@@ -1,0 +1,9 @@
+# Maestro workspace config: run the flows in this order, each from a reseeded API.
+flows:
+  - "*.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - First open
+    - With a plan
+    - Sign-in return link

@@ -1,0 +1,46 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ---- Node / web ----
+node_modules/
+apps/web/dist/
+apps/web/dev-dist/
+*.local
+
+# ---- Data / secrets / local state ----
+*.sqlite
+*.sqlite3
+*.db
+# Runtime data dirs only (SQLite DB, Garmin tokenstore) — NOT the `app/data` source package.
+/data/
+services/api/data/
+packages/exercise-db/full_exercises.json
+.garminconnect/
+garminconnect/
+secrets/
+
+# ---- Nix / direnv ----
+.direnv/
+result
+result-*
+
+# ---- Editor / OS ----
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# ---- Browser tests (apps/web/e2e) ----
+apps/web/e2e/.data/
+apps/web/test-results/
+apps/web/playwright-report/

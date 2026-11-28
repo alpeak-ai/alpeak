@@ -1,0 +1,553 @@
+"""Background scheduler for the automated daily sync of every connected provider (Phase 1.2).
+
+Runs periodic tasks using asyncio on a background thread to avoid blocking the main
+event loop. Tasks are best-effort — failures are logged but don't crash the scheduler.
+
+Current tasks:
+- Daily pull of each connected provider, e.g. Garmin (every morning ~6am, or right after startup on a fresh deployment):
+  the first pull runs the bounded ~12-month backfill and rebuilds the AthleteProfile
+  from the ingested history (DESIGN.md §7 Phase A); later pulls cover the last 3 days,
+  fold them into the plan, trigger crystallization, run medium-loop adaptation
+- Crystallization (after each pull)
+- Periodic knowledge synthesis (checked daily after the pull, runs on its weekly cadence):
+  bounded synthesis over new observations, queued in the curation gate for manual review
+  (DESIGN.md §9 long loop, §16 step 7; `app/knowledge/periodic.py`)
+
+This is designed to gracefully handle: no provider connected, network failures,
+no plan existing yet, etc.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from datetime import UTC, date, datetime, timedelta
+
+from app.coach import allowance, pull_sync
+from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_assistant_message
+from app.container import Container
+from app.integrations.registry import Provider, integrations_of
+from app.models import Feature
+from app.tenancy import OWNER_USER_ID, acting_as, is_owner
+
+logger = logging.getLogger("ai-gym-coach.scheduler")
+
+# How often to check if it's time for a daily pull (seconds)
+_CHECK_INTERVAL = 3600  # every hour
+
+# The hour of day (0-23) to trigger the daily pull
+_PULL_HOUR = 6  # 6am
+
+
+class BackgroundScheduler:
+    """Lightweight asyncio-based background task runner.
+
+    Started during FastAPI lifespan startup; cancelled on shutdown.
+    """
+
+    def __init__(self, container: Container) -> None:
+        self.container = container
+        self._task: asyncio.Task | None = None
+        self._last_pull_day: date | None = None
+        self._last_synthesis_check_day: date | None = None
+
+    def start(self) -> None:
+        """Start the background loop (called from lifespan startup)."""
+        if self._task is not None:
+            return
+        self._task = asyncio.create_task(self._loop())
+        logger.info("background scheduler started")
+
+    async def stop(self) -> None:
+        """Cancel the background loop (called from lifespan shutdown)."""
+        if self._task is None:
+            return
+        self._task.cancel()
+        try:
+            await self._task
+        except asyncio.CancelledError:
+            pass
+        self._task = None
+        logger.info("background scheduler stopped")
+
+    async def _loop(self) -> None:
+        """Main loop: check every interval if it's time to pull."""
+        while True:
+            try:
+                now = datetime.now(UTC)
+                today = now.date()
+                # Pull once per day at the configured hour — or shortly after startup
+                # when this deployment has never synced, so a redeploy shows Garmin
+                # data immediately instead of waiting for 6am.
+                never_synced = any(
+                    not any(p.last_sync_status(uid) for p in integrations_of(self.container).sources(uid))
+                    and integrations_of(self.container).sources(uid)
+                    for uid in self._user_ids()
+                )
+                if self._last_pull_day != today and (now.hour >= _PULL_HOUR or never_synced):
+                    logger.info("daily pull starting (last: %s)", self._last_pull_day)
+                    # The pull does blocking network I/O (and up to a ~12-month backfill
+                    # on first sync) — run it in a worker thread so the event loop (and
+                    # uvicorn startup, which logs only once the loop is free) never blocks.
+                    await asyncio.to_thread(self._run_daily_pull)
+                    await asyncio.to_thread(self._run_push_top_up)
+                    self._last_pull_day = today
+                # At most one synthesis check a day (after the pull, so new observations
+                # are in); the cadence inside decides whether it actually runs. Marked
+                # before running so a failing provider is retried tomorrow, not hourly.
+                if self._last_synthesis_check_day != today and now.hour >= _PULL_HOUR:
+                    self._last_synthesis_check_day = today
+                    await asyncio.to_thread(self._run_identity_deletions)
+                    await asyncio.to_thread(self._run_join_upkeep)
+                    await asyncio.to_thread(self._run_periodic_synthesis)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("scheduler loop error")
+            await asyncio.sleep(_CHECK_INTERVAL)
+
+    def _user_ids(self) -> list[str]:
+        """Everyone the daily work runs for: every user with stored state, and the owner."""
+        try:
+            ids = set(self.container.repo.list_user_ids())
+        except Exception:
+            logger.exception("listing users failed; running for the owner only")
+            ids = set()
+        return sorted(ids | {OWNER_USER_ID})
+
+    def _for_each_user(self, work, user_id: str | None) -> None:
+        """Run `work(uid)` for `user_id`, or for every user when None, each on that user's
+        behalf (LLM metering) and isolated: one user's failure never stops the others.
+        Someone who hasn't agreed to the privacy notice, or took their OK back, or isn't
+        let in yet, is skipped: no sync, no AI review, nothing (app.coach.consent,
+        app.coach.access). An account deleted while its work ran is swept up after."""
+        from app.coach import access, my_data
+        from app.coach.consent import has_consented
+
+        repo = self.container.repo
+        for uid in [user_id] if user_id is not None else self._user_ids():
+            if (not has_consented(repo, uid) or not access.is_active(repo, uid)
+                    or access.is_paused(repo, uid)):
+                continue
+            with acting_as(uid):
+                try:
+                    work(uid)
+                except Exception:
+                    logger.exception("scheduled %s failed for a user", getattr(work, "__name__", "work"))
+                finally:
+                    my_data.sweep_after_work(self.container, uid)
+
+    def _run_daily_pull(self, user_id: str | None = None) -> None:
+        self._for_each_user(self._daily_pull_for, user_id)
+
+    def _daily_pull_for(self, user_id: str) -> None:
+        """Ingest every connected provider's data (bounded backfill on its first sync,
+        else the last 3 days), rebuild the profile from the observation store, and fold
+        recent activities into plans.
+
+        Synchronous on purpose: the providers' network calls are blocking, so the caller
+        must run this via `asyncio.to_thread` (see `_loop`) to keep the event loop free."""
+        c = self.container
+        sources = integrations_of(c).sources(user_id)
+        if not sources:
+            # Nothing connected is not a failure: the Integrations page says so.
+            logger.debug("no provider connected — skipping daily pull")
+            return
+
+        # Report into a sync job so the UI can show a scheduled pull (the first one is
+        # the ~12-month backfill, minutes long) like a manual sync.
+        from app.coach.sync_jobs import SyncAlreadyRunning
+
+        try:
+            job = c.sync_jobs.start("import", user_id, trigger="scheduled")
+        except SyncAlreadyRunning:
+            logger.info("a sync is already running — skipping this daily pull")
+            return
+        try:
+            self._daily_pull(job, sources, user_id)
+        except Exception as exc:  # the job must end, whatever broke
+            logger.exception("daily pull crashed")
+            from app.coach.sync_runner import crash_text
+
+            job.fail(crash_text(user_id, exc))
+        finally:
+            if job.running:
+                job.complete(job.summary or "Daily sync done")
+
+    def _daily_pull(self, job, sources: list[Provider], user_id: str) -> None:
+        from app.coach.sync_runner import explain_sync_error, failure_text
+
+        c = self.container
+        end = date.today()
+        start = end - timedelta(days=3)
+
+        # Ingest activities + recovery into the observation store — independent of plans,
+        # so health data lands even before the first plan exists. A provider's first pull
+        # after it is connected runs the bounded historical backfill (DESIGN.md §7 Phase
+        # A); later pulls are incremental over the recent window. One provider failing
+        # doesn't stop the others.
+        added: list = []
+        ok_sources: list[Provider] = []
+        backfilled = False
+        failures: list[tuple[Provider, str]] = []
+        for p in sources:
+            try:
+                if p.is_backfill_complete(user_id):
+                    added.extend(p.pull_and_store_observations(user_id, start, end, progress=job))
+                else:
+                    job.begin("activities", "First sync: up to 12 months of history")
+                    added.extend(p.sync_with_backfill(user_id, progress=job))
+                    backfilled = True
+                ok_sources.append(p)
+            except Exception as exc:
+                logger.exception("%s observation ingest failed", p.name)
+                reason = explain_sync_error(exc, p)
+                failures.append((p, reason))
+                p.record_last_sync(user_id, ok=False, detail=f"ingest failed: {reason}")
+        if not ok_sources:
+            job.fail(failure_text(failures))
+            return
+        for p, reason in failures:
+            job.warn(f"{p.display_name}: {reason}", stage="activities")
+        ingest_detail = f"{len(added)} observation(s) ingested" + (" (initial backfill)" if backfilled else "")
+        job.finish("activities")
+        job.finish("recovery", f"{len(added)} new data points")
+
+        def _record_ok(detail: str) -> None:
+            for p in ok_sources:
+                p.record_last_sync(user_id, ok=True, detail=detail)
+
+        # Deep analysis + profile build over everything ingested so far, so a connected
+        # account yields a populated AthleteProfile out of the box (DESIGN.md §7, §11).
+        analysis_detail = self._analyze_and_build_profile(added, job=job, user_id=user_id)
+        detail_parts = [ingest_detail]
+        if analysis_detail:
+            detail_parts.append(analysis_detail)
+
+        # Tell the user in chat that the analysis is done and what it learned — posted to
+        # the main conversation the chat UI displays (DESIGN.md §3, §11).
+        analysis_msg = analysis_done_message(
+            c.repo, user_id, observations_ingested=len(added), ingest_detail=ingest_detail
+        )
+        if analysis_msg:
+            post_assistant_message(c.repo, analysis_msg, user_id=user_id)
+
+        try:
+            plans = c.repo.list_plans(user_id)
+        except Exception:
+            logger.exception("failed to list plans for daily pull")
+            plans = []
+
+        if not plans:
+            logger.info("no plans to sync")
+            job.skip("plan", "No plan yet")
+            job.complete(ingest_detail)
+            _record_ok("; ".join(detail_parts + ["no plans to fold into"]))
+            return
+
+        # The recent workouts of every provider that synced, fetched once for all plans.
+        job.begin("plan")
+        activities: list = []
+        for p in ok_sources:
+            if "workouts" not in p.capabilities:
+                continue
+            try:
+                activities.extend(p.pull_activities(start, end))
+            except Exception as exc:
+                logger.exception("%s pull_activities failed", p.name)
+                reason = explain_sync_error(exc, p)
+                job.warn(f"Couldn't match workouts to your plan: {reason}", stage="plan")
+                p.record_last_sync(user_id, ok=False, detail=f"pull failed: {reason}")
+
+        from app.data.dedupe import unique_activities
+
+        activities, same_as = unique_activities(activities, c.repo, user_id)
+        matched_total = 0
+        for plan in plans:
+            # Version-checked write (compare-and-set): a concurrent chat/log write that
+            # landed between our read and this save is not clobbered — update_plan
+            # reloads and retries on the fresh plan (DESIGN.md §4, §16 step 4).
+            from app.coach import plan_service
+            from app.data.repository import PlanVersionConflict
+
+            report: pull_sync.MatchReport | None = None
+
+            def _fold(p, _activities=activities) -> None:
+                nonlocal report
+                report = pull_sync.apply_activities(p, _activities, same_as)
+
+            try:
+                plan = plan_service.update_plan(c.repo, plan.id, _fold)
+            except PlanVersionConflict:
+                logger.info("plan %s changed concurrently — pull fold retried past limit", plan.id)
+                continue
+            if report is not None:
+                matched_total += report.matched_sessions
+            if report is not None and report.matched_sessions:
+                try:
+                    c.memory.crystallize(user_id, "scheduler")
+                except Exception:
+                    logger.exception("crystallization failed after pull")
+
+                try:
+                    self._post_pull_review(plan, report)
+                except Exception:
+                    logger.exception("post-pull review failed for plan %s", plan.id)
+
+                logger.info(
+                    "plan %s: %d sessions matched (%d rescheduled), %d actuals written, "
+                    "%d unmatched",
+                    plan.id,
+                    report.matched_sessions,
+                    report.rescheduled,
+                    report.actuals_written,
+                    report.unmatched_activities,
+                )
+            else:
+                logger.debug("plan %s: no new activities matched", plan.id)
+
+            try:
+                self._forecast_upkeep(plan)
+            except Exception:
+                logger.exception("forecast upkeep failed for plan %s", plan.id)
+
+        job.finish("plan", f"{matched_total} session(s) matched")
+        job.complete(f"{ingest_detail} · {matched_total} session(s) matched")
+        _record_ok("; ".join(detail_parts + [f"{len(plans)} plan(s) checked"]))
+
+    def _run_push_top_up(self, user_id: str | None = None) -> None:
+        self._for_each_user(self._push_top_up_for, user_id)
+
+    def _push_top_up_for(self, user_id: str) -> None:
+        """Roll the push window forward on the provider that receives workouts (DESIGN.md
+        §9 push): delete the app's workouts for sessions that have passed and push the
+        next upcoming ones, so the watch always holds the coming sessions without hitting
+        the provider's workout cap.
+
+        Runs only once the user has sent a plan (the app owns workouts there) and that
+        provider can still receive workouts. Blocking — run via `asyncio.to_thread`."""
+        c = self.container
+        target = integrations_of(c).workout_target(user_id)
+        if target is None:
+            return
+        from app.coach import red_flags
+
+        if red_flags.plan_pause(c.repo.get_user_model(user_id)) is not None:
+            return  # the plan is on hold for a health reason: nothing new on the watch
+        try:
+            plan_ids = target.pushed_plan_ids(user_id)
+            plan = c.repo.get_plan(plan_ids[-1]) if plan_ids else None
+            if plan is None:
+                return
+            results = target.push_plan(plan, dry_run=False)
+        except Exception:
+            logger.exception("%s push top-up failed", target.name)
+            return
+        failed = [r for r in results if r.status == "error"]
+        if failed:
+            logger.warning(
+                "%s push top-up: %d of %d session(s) failed (%s)",
+                target.name, len(failed), len(results), failed[0].detail,
+            )
+        else:
+            logger.info("%s push top-up: %d session(s) in the window", target.name, len(results))
+
+    # Kept for callers/tests that still name the Garmin top-up.
+    _run_garmin_top_up = _run_push_top_up
+
+    def _run_identity_deletions(self) -> None:
+        """Retry deleting sign-ins at the provider that an account delete couldn't reach."""
+        from app.coach import my_data
+
+        try:
+            pending = my_data.retry_identity_deletions(self.container)
+        except Exception:
+            logger.exception("retrying sign-in deletions failed")
+            return
+        if pending:
+            logger.warning("%d deleted account(s) still have a sign-in at the provider", pending)
+
+    def _run_join_upkeep(self) -> None:
+        """Let waiting people in while the day's cap allows ("anyone" mode); remove those
+        who waited too long (app.coach.access)."""
+        from app.coach import access
+
+        try:
+            access.daily_upkeep(self.container)
+        except Exception:
+            logger.exception("join upkeep failed")
+
+    def _run_periodic_synthesis(self, user_id: str | None = None) -> None:
+        self._for_each_user(self._periodic_synthesis_for, user_id)
+
+    def _periodic_synthesis_for(self, user_id: str) -> None:
+        """Bounded periodic synthesis into the curation gate. Best-effort: logged, never
+        fatal. Blocking (one LLM call) — run via `asyncio.to_thread`."""
+        from app.knowledge.periodic import run_periodic_synthesis
+
+        c = self.container
+        if not is_owner(user_id):
+            # Insights wait for the owner's review, so a member's would show the owner
+            # their health data: synthesis runs on the owner's own data only, until a
+            # member can review their own (security review M10).
+            return
+        if not allowance.allows(c.repo, user_id, c.settings, Feature.synthesis):
+            logger.debug("knowledge synthesis skipped: no LLM key or allowance")
+            return
+        try:
+            report = run_periodic_synthesis(
+                repo=c.repo, synthesizer=c.synthesizer, gate=c.curation,
+                user_id=user_id, settings=c.settings,
+            )
+        except Exception:
+            logger.exception("periodic knowledge synthesis failed")
+            return
+        if report.ran:
+            logger.info(
+                "knowledge synthesis: %d insight(s), %d queued for review, %d auto-approved",
+                report.insights, report.queued, report.auto_approved,
+            )
+        else:
+            logger.debug("knowledge synthesis skipped: %s", report.reason)
+
+    def _analyze_and_build_profile(
+        self, new_observations: list | None = None, job=None, user_id: str = OWNER_USER_ID,
+    ) -> str:
+        """Run the deterministic extractors over the stored observations and rebuild the
+        AthleteProfile, then hand the newly ingested data + current profile to the LLM for
+        suggested trait updates (DESIGN.md §7 Phase A step 3, §11 deep analysis on sync).
+
+        Returns a short summary for the last-sync status shown on the Settings page.
+        Best-effort: a failure is logged and reported as an empty detail, never fatal.
+        """
+        from app.coach.profile import ProfileService
+        from app.coach.profile_suggester import suggest_profile_updates
+        from app.data.observation import ObservationQuery
+
+        c = self.container
+        if job is not None:
+            job.begin("profile")
+        try:
+            n_obs = len(c.repo.query_observations(ObservationQuery(user_id=user_id)))
+            svc = ProfileService(c.repo)
+            profile = svc.build_profile(user_id)
+            detail = f"profile built from {n_obs} observation(s), {len(profile.traits)} trait(s)"
+            if job is not None:
+                if svc.last_failed_extractors:
+                    job.warn(
+                        "Some profile insights were skipped after an internal error ("
+                        + ", ".join(svc.last_failed_extractors) + ").",
+                        stage="profile",
+                    )
+                job.finish("profile", f"{len(profile.traits)} trait(s)")
+                coach_ok = allowance.allows(c.repo, user_id, c.settings, Feature.profile_suggestion)
+                if c.settings.llm_offline:
+                    job.skip("coach", "No coach model configured")
+                elif not coach_ok:
+                    job.skip("coach", "Paused until next month")
+                elif not new_observations:
+                    job.skip("coach", "No new data")
+                else:
+                    job.begin("coach")
+            errors: list[str] = []
+            applied = suggest_profile_updates(
+                settings=c.settings, gateway=c.gateway, repo=c.repo,
+                user_id=user_id, new_observations=new_observations or [],
+                errors=errors,
+            )
+            if job is not None and coach_ok and new_observations:
+                if errors:
+                    job.warn(f"Coach review failed: {errors[0]}", stage="coach")
+                job.finish("coach", f"{len(applied)} suggestion(s) to confirm" if applied else "Nothing new")
+            if applied:
+                detail += f"; {len(applied)} profile suggestion(s) proposed"
+            return detail
+        except Exception as exc:
+            logger.exception("profile build after ingest failed")
+            if job is not None:
+                job.warn(f"Profile update failed: {type(exc).__name__}: {exc}", stage="profile")
+            return ""
+
+    def _post_pull_review(self, plan, report: pull_sync.MatchReport) -> None:
+        """Generate a chat message summarizing the pull results (Phase 1.3)."""
+        lines: list[str] = []
+        if report.matched_sessions == 1:
+            session = next(s for s in plan.all_sessions() if s.status.value == "done")
+            latest = None
+            for p in session.prescriptions:
+                if p.actuals:
+                    a = p.actuals[-1]
+                    if a.rpe:
+                        latest = f"{p.display_name} — RPE {a.rpe}"
+                        break
+            if latest:
+                lines.append(
+                    f"Noticed you completed your **{session.focus.replace('_', ' ')}** "
+                    f"session. {latest}. How did it feel?"
+                )
+            else:
+                lines.append(
+                    f"Good work — your **{session.focus.replace('_', ' ')}** session is "
+                    "marked done!"
+                )
+        elif report.matched_sessions > 1:
+            lines.append(
+                f"I've logged {report.matched_sessions} completed sessions from your "
+                "Garmin data. "
+            )
+            if report.rescheduled:
+                lines.append(
+                    f"({report.rescheduled} were done on a different day — I've "
+                    "adjusted your calendar accordingly.)"
+                )
+            lines.append("Nice work!")
+
+        if not lines:
+            return
+
+        # Post to the main conversation so the chat UI actually shows it (deduped against
+        # an exact repeat).
+        msg = "\n\n".join(lines)
+        posted = post_assistant_message(
+            self.container.repo, msg, conversation_id=MAIN_CONVERSATION_ID, user_id=plan.user_id
+        )
+        if posted is not None:
+            logger.info("posted auto-review for plan %s", plan.id)
+
+    def _forecast_upkeep(self, plan) -> None:
+        """Forecasts (DESIGN.md §9): give a block built before forecasts existed its
+        forecast, and once a block is over post its review (predicted vs lifted) once."""
+        from datetime import date
+
+        from app.coach import forecast, plan_service
+
+        c = self.container
+        if not plan.blocks:
+            return
+        block = plan.blocks[0]
+        if not block.forecasts and not forecast.block_finished(plan, date.today()):
+            made = forecast.forecasts_of(plan, c.repo, c.catalog)
+            if made:
+                def _put(p, _made=made) -> None:
+                    p.blocks[0].forecasts = _made
+
+                plan = plan_service.update_plan(c.repo, plan.id, _put)
+                block = plan.blocks[0]
+        if block.forecast_reviewed or not block.forecasts:
+            return
+        items = forecast.review(plan, block.forecasts, forecast.history_for(c.repo, plan.user_id, plan),
+                                c.catalog)
+        if items is None:
+            return
+        msg = forecast.review_message(items)
+        if msg:
+            post_assistant_message(
+                c.repo, msg, conversation_id=MAIN_CONVERSATION_ID, user_id=plan.user_id
+            )
+
+        def _mark(p) -> None:
+            p.blocks[0].forecast_reviewed = True
+
+        plan_service.update_plan(c.repo, plan.id, _mark)
+
+

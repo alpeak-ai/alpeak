@@ -1,0 +1,243 @@
+"""A person's own data: download all of it, or delete the account (DESIGN.md §14, §16
+step 9; GDPR access, portability and erasure).
+
+* `export_user_data` gathers everything stored about one user into one JSON-ready dict:
+  account, profile, plans, every coach conversation, workouts and health data, readiness
+  check-ins, sync state and the coach's monthly use.
+* `delete_account` erases it. What stays, and why:
+  - the sign-in mapping, without email or name, marked deleted: so signing in again
+    opens a fresh, empty account under the same user and the trial isn't restarted;
+  - the membership (tier, trial end date), for the same reason;
+  - a record that consent was withdrawn (signing in again asks again);
+  - usage rows (feature, model, tokens, cost; no content): this month's allowance
+    can't be reset by deleting and coming back;
+  - a keyed fingerprint (HMAC with ACCOUNT_HASH_KEY) of the email, never the email, so
+    coming back with the same verified email continues the same user. It is cleared
+    when they come back.
+  The owner's data can't be deleted from the app.
+* Work already running when the account is deleted (a chat turn, a sync in the background,
+  the scheduler's daily work) could write rows back after the wipe. Each of those ends
+  through `sweep_after_work`, which wipes again when the account was deleted meanwhile
+  (re-audit L3); `DeletedAccountSweep` does it for every API request and its background
+  tasks.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from typing import Any
+
+from app.coach import consent
+from app.coach.feed import MAIN_CONVERSATION_ID
+from app.data.observation import ObservationQuery
+from app.models import utcnow
+from app.tenancy import conversation_key, is_owner, public_conversation_id
+
+FORMAT_VERSION = 1
+# How long after a delete running work is still swept up (a sync job takes minutes).
+SWEEP_WINDOW_SECONDS = 3600
+
+logger = logging.getLogger("ai-gym-coach.my_data")
+_deleted_lock = threading.Lock()
+_recently_deleted: dict[str, float] = {}  # user_id -> monotonic time of the delete
+
+
+def _mark_deleted(user_id: str) -> None:
+    now = time.monotonic()
+    with _deleted_lock:
+        for uid, at in list(_recently_deleted.items()):
+            if now - at > SWEEP_WINDOW_SECONDS:
+                del _recently_deleted[uid]
+        _recently_deleted[user_id] = now
+
+
+def sweep_after_work(c, user_id: str | None) -> bool:
+    """Work for `user_id` just ended: if their account was deleted while it ran, wipe
+    again what it wrote. True when it wiped."""
+    if not user_id or is_owner(user_id):
+        return False
+    with _deleted_lock:
+        at = _recently_deleted.get(user_id)
+    if at is None or time.monotonic() - at > SWEEP_WINDOW_SECONDS:
+        return False
+    accounts = c.repo.accounts_for_user(user_id)
+    if not accounts or any(a.deleted_at is None for a in accounts):
+        return False  # signed in again since: theirs again
+    c.repo.wipe_user_data(user_id)
+    logger.info("wiped what running work wrote after an account delete")
+    return True
+
+
+class DeletedAccountSweep:
+    """ASGI middleware: when a request ends (its background tasks included), sweep up
+    after a delete that happened while it ran. The user comes from the auth dependency
+    (`request.state.user_id`)."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            user_id = (scope.get("state") or {}).get("user_id")
+            if user_id and _recently_deleted:
+                from starlette.concurrency import run_in_threadpool
+
+                from app.container import get_container
+
+                try:
+                    await run_in_threadpool(sweep_after_work, get_container(), user_id)
+                except Exception:
+                    logger.exception("sweeping up after an account delete failed")
+
+
+def _dump(items) -> list[dict[str, Any]]:
+    return [i.model_dump(mode="json") for i in items]
+
+
+def export_user_data(c, user_id: str) -> dict[str, Any]:
+    repo = c.repo
+    mine = [a for a in repo.list_accounts() if a.user_id == user_id]
+    # The live sign-in, if any (an earlier, deleted one may remain after coming back).
+    account = next((a for a in mine if a.deleted_at is None), mine[0] if mine else None)
+    membership = repo.get_membership(user_id)
+    main = conversation_key(user_id, MAIN_CONVERSATION_ID)
+    keys = repo.list_conversations(user_id)
+    # The main conversation first, then any other one.
+    keys = [main, *sorted(k for k in keys if k != main)]
+
+    def conversation(key: str) -> dict[str, Any]:
+        summary = repo.get_summary(key)
+        return {
+            "id": public_conversation_id(user_id, key),
+            "messages": _dump(repo.get_messages(key)),
+            "summary": summary.model_dump(mode="json") if summary else None,
+        }
+
+    chats = [conversation(k) for k in keys]
+    return {
+        "format": "ai-gym-coach export",
+        "format_version": FORMAT_VERSION,
+        "exported_at": utcnow().isoformat(),
+        "account": None if account is None else {
+            "email": account.email, "name": account.display_name,
+            "created_at": account.created_at.isoformat(),
+        },
+        "consent": None if (cn := repo.get_consent(user_id)) is None else cn.model_dump(
+            mode="json", exclude={"user_id"}),
+        "membership": None if membership is None else membership.model_dump(
+            mode="json", exclude={"user_id"}),
+        "profile": repo.get_user_model(user_id).model_dump(mode="json"),
+        "profile_facts": _dump(repo.list_traits(user_id)),
+        "coach_notes": _dump(repo.list_learnings(user_id)),
+        "plans": _dump(repo.list_plans(user_id)),
+        "chat": chats[0],
+        "other_conversations": [c for c in chats[1:] if c["messages"] or c["summary"]],
+        "workouts_and_health": _dump(repo.query_observations(ObservationQuery(user_id=user_id))),
+        "readiness": _dump(repo.list_readiness(user_id, limit=100_000)),
+        "sync_state": _dump(repo.list_sync_cursors(user_id)),
+        "coach_use": _dump(repo.list_usage(user_id)),
+    }
+
+
+class OwnerDeletionError(ValueError):
+    """The owner's data is the server's own: not deletable from the app."""
+
+
+def _identity_provider():
+    """The sign-in provider when it can delete sign-ins (account sign-in on), else None."""
+    from app.auth import get_auth_provider
+    from app.auth_oidc import OidcAuthProvider
+
+    p = get_auth_provider()
+    return p if isinstance(p, OidcAuthProvider) else None
+
+
+def _forget_identity(c, account) -> None:
+    """Delete the sign-in at the provider; keep only a fingerprint of the email."""
+    p = _identity_provider()
+    if p is None or account.identity_deleted or not p.owns(account.subject):
+        return
+    if account.email and account.email_fingerprint is None:
+        account.email_fingerprint = p.fingerprint(account.email)
+    if p.admin_token:  # else not set up: the sign-in stays at the provider
+        account.identity_deleted = p.delete_identity(account.subject)
+    c.repo.save_account(account)
+
+
+def retry_identity_deletions(c) -> int:
+    """Daily: delete sign-ins a past account delete couldn't reach. Returns how many are
+    still pending."""
+    pending = 0
+    for account in c.repo.list_accounts():
+        if account.deleted_at is not None and not account.identity_deleted:
+            _forget_identity(c, account)
+            pending += not account.identity_deleted
+    return pending
+
+
+def delete_account(c, user_id: str) -> bool:
+    """Erase the user's data and their sign-in at the provider. True when the sign-in is
+    gone too (False: not set up, or retried daily)."""
+    if is_owner(user_id):
+        raise OwnerDeletionError("The server owner's account can't be deleted from the app.")
+    _mark_deleted(user_id)
+    # The adults-only hold outlives the data (kept on the account row).
+    minor_since = c.repo.get_user_model(user_id).safety_flags.get("minor")
+    c.repo.wipe_user_data(user_id)
+    consent.withdraw(c.repo, user_id)
+    # Synthesized knowledge is derived from this user's data: drop it too.
+    c.curation.forget_athlete(user_id)
+    c.knowledge.reindex()
+    sign_in_gone = False
+    for account in c.repo.list_accounts():
+        if account.user_id == user_id and account.deleted_at is None:
+            account.deleted_at = utcnow()
+            account.identity_deleted = False
+            account.adults_only_since = minor_since or account.adults_only_since
+            _forget_identity(c, account)
+            if account.email:  # signed up on the landing page with the same address
+                from app.routers.waitlist import forget_remote
+
+                c.repo.delete_waitlist_entry(account.email)
+                forget_remote(account.email)  # and where it waits before it gets here
+            account.email = None
+            account.display_name = None
+            c.repo.save_account(account)
+            sign_in_gone = account.identity_deleted
+    return sign_in_gone
+
+
+def replay_deletions(c, *, apply: bool = False) -> list[str]:
+    """After a restore from a backup: the accounts that are back although their owner
+    deleted them since the backup was taken (third audit M10).
+
+    Deleting an account deletes the sign-in at the provider too, and that is not undone
+    by restoring our database. So an account here that is not marked deleted, while its
+    sign-in at the provider is gone, was deleted after the backup. Returns their user
+    ids; with `apply` their data is erased again. Nothing is assumed when the provider
+    can't be asked: only a clear "no such user" counts."""
+    p = _identity_provider()
+    if p is None or not p.admin_token:
+        raise RuntimeError(
+            "replaying deletions needs account sign-in and OIDC_ADMIN_TOKEN to be set")
+    gone: list[str] = []
+    for account in c.repo.list_accounts():
+        if account.deleted_at is not None or is_owner(account.user_id):
+            continue
+        if not p.owns(account.subject) or p.identity_exists(account.subject) is not False:
+            continue
+        if account.user_id not in gone:
+            gone.append(account.user_id)
+    if apply:
+        for user_id in gone:
+            delete_account(c, user_id)
+    logger.info("replay of deletions: %d account(s) %s", len(gone),
+                "erased again" if apply else "found")
+    return gone

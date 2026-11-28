@@ -1,0 +1,95 @@
+"""Plain words for effort and weights (DESIGN.md §7; onboarding plan PR D copy rules).
+
+RIR stays inside the app; what the athlete reads says "reps in the tank", gives a weight or
+a way to choose one, and never names app internals.
+"""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from app.coach import start_loads
+from app.coach.session_edit import plain_numbers, summarize_change
+from app.models import IntensityType, Prescription
+from app.models.effort import in_the_tank
+from app.rulebook import get
+
+JARGON = re.compile(r"\b(rir|rpe|e1rm|1rm|deload|session|sessions|block|blocks|trait|"
+                    r"profile|server|api key)\b", re.IGNORECASE)
+
+
+def _p(**kw) -> Prescription:
+    base = {"exercise_id": "barbell_bench_press", "display_name": "Barbell Bench Press",
+            "sets": 3, "rep_low": 8, "rep_high": 12, "intensity_value": 2.0}
+    return Prescription(**{**base, **kw})
+
+
+@pytest.mark.parametrize(("rir", "words"), [
+    (0, "to your last clean rep"), (1, "1 to 2 reps in the tank"),
+    (2, "2 to 3 reps in the tank"), (2.5, "2 to 3 reps in the tank"),
+    (3, "3 to 4 reps in the tank"), (None, None),
+])
+def test_reps_in_the_tank(rir, words):
+    assert in_the_tank(rir) == words
+
+
+def test_every_kind_of_exercise_gets_a_cue():
+    # Weighted, nothing known: how to pick a weight, from the reps in reserve.
+    assert _p().cue == "Pick a weight you could lift 2 to 3 more times than the reps shown"
+    assert _p().needs_weight and _p().effort == "2 to 3 reps in the tank"
+    assert _p(intensity_value=0.0).cue == "Pick a weight you can lift for the reps shown, and no more"
+    # A known weight: start there.
+    known = _p(start_kg=42.5, start_from="declared")
+    assert known.cue == "Start at 42.5 kg · 2 to 3 reps in the tank" and not known.needs_weight
+    dumbbell = _p(exercise_id="dumbbell_bench_press", display_name="Dumbbell Bench Press",
+                  start_kg=20.0)
+    assert dumbbell.cue == "Start at 20 kg per dumbbell · 2 to 3 reps in the tank"
+    # Bodyweight and holds.
+    push_up = _p(exercise_id="pushups", display_name="Push-Up")
+    assert push_up.cue == "Bodyweight · 2 to 3 reps in the tank" and not push_up.needs_weight
+    plank = _p(exercise_id="plank", display_name="Plank", rep_low=None, rep_high=None,
+               work_seconds=30)
+    assert plank.cue == "Hold steady for 30 s"
+    assert _p(intensity_type=IntensityType.rpe, intensity_value=8.0).effort == "effort 8 out of 10"
+    for p in (_p(), known, dumbbell, push_up, plank):
+        assert JARGON.search(p.cue) is None, p.cue
+
+
+def test_a_plan_stored_with_the_old_start_note_reads_into_the_field():
+    p = Prescription.model_validate({
+        "exercise_id": "barbell_back_squat", "display_name": "Barbell Back Squat",
+        "rep_low": 5, "rep_high": 8, "intensity_value": 2,
+        "notes": "Start ~117.5 kg (from your measured e1RM); Stretch: one rung up"})
+    assert (p.start_kg, p.start_from, p.notes) == (117.5, "measured", "Stretch: one rung up")
+    assert p.cue.startswith("Start at 117.5 kg")
+
+
+def test_change_cards_say_effort_in_plain_words():
+    before = [_p(id="a")]
+    after = [_p(id="a", intensity_value=3.0)]
+    text = summarize_change(before, after)
+    assert text == "Barbell Bench Press 3×8-12, 2 to 3 reps in the tank → 3×8-12, 3 to 4 reps in the tank"
+    assert plain_numbers(_p(rest_override_seconds=90)) == "3×8-12, 2 to 3 reps in the tank, rest 1.5 min"
+    assert JARGON.search(text) is None
+
+
+def test_the_rule_books_why_texts_are_plain():
+    """The "Why?" sheets show these texts on the workout itself."""
+    for rule in get().rules:
+        texts = rule.why.values() if isinstance(rule.why, dict) else [rule.why]
+        for text in texts:
+            if text:
+                hit = JARGON.search(re.sub(r"\{[a-z_]+\}", "", text))  # not the {facts}
+                assert hit is None, f"{rule.id}: {hit.group(0)!r} in {text!r}"
+
+
+def test_starting_weight_from_an_estimate():
+    # 75 kg best single, 8 reps with 2 in reserve: Epley at 10 reps, in 2.5 kg steps.
+    assert start_loads.load_for(75.0, _p()) == 55.0
+    assert start_loads.load_for(75.0, _p(rep_low=None, rep_high=None, work_seconds=30)) is None
+    assert start_loads.estimate_1rm(60, 8) == pytest.approx(75.0, abs=1.5)
+    assert start_loads.known_value({"weight_kg": 60, "reps": 8}) == (60.0, 8)
+    assert start_loads.known_value({"weight_kg": 60, "reps": 40}) is None
+    assert start_loads.known_value("60x8") is None

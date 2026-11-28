@@ -1,0 +1,618 @@
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { adaptApply, BudgetReachedError, chat, CoachOfflineError, MESSAGE_MAX_CHARS, PlanConflictError } from '../api'
+import { useStore } from '../store'
+import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput, OnboardingQuestion, OnboardingRecap, QuickReply, Session } from '../types'
+import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme } from '../lib/plan'
+import { errMsg } from '../lib/sessionOps'
+import { webHref } from '../lib/links'
+import { Markdown } from './ui/Markdown'
+import { Icon } from './ui/Icon'
+import { OptionsCard, withOption } from './EventCards'
+import { RuleSheet } from './WhySheet'
+
+export interface Msg {
+  /** Server id; absent on a message sent from this tab until the next reload. */
+  id?: string
+  /** When it was written (ISO); drives the day separators. */
+  at?: string
+  role: 'user' | 'assistant'
+  text: string
+  /** A tool-driven plan proposal shown as a preview card (chat → plan-diff → apply). */
+  planDiff?: AdaptPreview
+  /** Curated sources the reply cites ([n] markers in `text`). */
+  citations?: Citation[]
+  appliedVersion?: number
+  conflict?: boolean
+  dismissed?: boolean
+  /** Suggested replies to this message (contextual chips above the composer). */
+  quickReplies?: QuickReply[]
+  /** On a planned-event card: the option the athlete picked (default: the recommended). */
+  picked?: number
+  /** Plan rules the reply explained from: "Why?" chips that open their evidence. */
+  reasons?: ChatReason[]
+}
+
+/** The plan-built message starts this way (orchestrator._plan_ready). */
+const PLAN_READY = 'Your plan is ready'
+
+/** Fallback chips: a generic check-in, used when the last message suggests nothing. */
+const QUICK: QuickReply[] = ['Feeling good', 'Sore', 'Tired', 'Short on time today', 'Swap an exercise'].map(
+  (label) => ({ label, action: 'send' }),
+)
+
+/** The chips for the conversation's current state: the last coach message's own
+ *  suggestions (card actions dropped once its card is settled), else the static check-in
+ *  once a plan exists, else nothing. */
+export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean): QuickReply[] {
+  // The plan-ready message loaded from the server (after a reload) carries no chips:
+  // keep its way to the first workout.
+  if (hasPlan && last?.role === 'assistant' && !last.quickReplies?.length && last.text.startsWith(PLAN_READY)) {
+    return [{ label: 'See my first workout', action: 'open_today' }]
+  }
+  if (last?.role === 'assistant' && last.quickReplies?.length) {
+    const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.appliedVersion && !last.conflict
+    // Card actions (apply / dismiss) only while the card is open; the rest always.
+    const chips = last.quickReplies.filter((q) => (q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
+    if (chips.length) return chips
+  }
+  return hasPlan ? QUICK : []
+}
+
+/** "Today", "Yesterday", "Monday 23 November" for a message's day separator. */
+export function dayLabel(at: string | undefined, today = isoDay()): string {
+  const d = at ? isoDay(new Date(at)) : today
+  if (d === today) return 'Today'
+  if (d === addDays(today, -1)) return 'Yesterday'
+  const sameYear = d.slice(0, 4) === today.slice(0, 4)
+  return fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) })
+}
+
+/** The stored recap message starts its card text here: the card replaces it on screen. */
+const RECAP_MARK = '**Your plan**'
+const WELCOME = "Let's set up your training."
+
+const timeOf = (at?: string) => (at ? new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '')
+
+/** Distance from the bottom (px) still counted as "reading the latest message". */
+const NEAR_BOTTOM = 120
+
+export function Coach({ active = true }: { active?: boolean }) {
+  const {
+    messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, plan, chatStatus, offline,
+    coachDraft, setCoachDraft, reloadPlan, reloadStatus, reloadProfile, replacePlan, toast, setTab, openSection, startSync,
+    onboarding: ob, setOnboarding: setOb, reloadOnboarding,
+  } = useStore()
+  // Onboarding (no plan yet): the question the coach asks now with its own tap answers, or
+  // the recap card (kept in the store, so Today's "Finish setting up" sees the same).
+  // Taps are applied by the server with no model, so they work offline-coach.
+  const [picked, setPicked] = useState<string[]>([])
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [budgetHit, setBudgetHit] = useState(false)
+  const [budgetMsg, setBudgetMsg] = useState('')
+  const [ruleOpen, setRuleOpen] = useState<ChatReason | null>(null)
+  const threadRef = useRef<HTMLDivElement>(null)
+  const taRef = useRef<HTMLTextAreaElement>(null)
+  // Conventional chat scrolling: open at the latest message; follow new messages only
+  // while the reader is at the bottom (else offer a jump button); keep the position when
+  // older messages are prepended on scroll-up.
+  const atBottom = useRef(true)
+  const [showJump, setShowJump] = useState(false)
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const prepend = useRef<{ height: number; top: number } | null>(null)
+  const lastKey = useRef('')
+
+  const toBottom = useCallback((smooth = false) => {
+    const el = threadRef.current
+    if (!el) return
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' })
+    atBottom.current = true
+    setShowJump(false)
+  }, [])
+
+  // Becoming visible (tab opened, or first load): jump straight to the latest message.
+  useLayoutEffect(() => {
+    if (active && messagesLoaded) toBottom()
+  }, [active, messagesLoaded, toBottom])
+
+  useLayoutEffect(() => {
+    const el = threadRef.current
+    if (!el || !messagesLoaded) return
+    const last = messages[messages.length - 1]
+    const key = `${last?.id ?? ''}:${last?.text.length ?? 0}:${messages.length && last?.role}:${busy}`
+    if (prepend.current) {
+      // Older page landed above: keep the message the reader was looking at in place.
+      el.scrollTop = prepend.current.top + (el.scrollHeight - prepend.current.height)
+      prepend.current = null
+      lastKey.current = key
+      return
+    }
+    if (key === lastKey.current) return
+    const appended = lastKey.current !== ''
+    lastKey.current = key
+    if (!appended) return
+    if (atBottom.current || last?.role === 'user') toBottom(true)
+    else if (!busy) setShowJump(true)
+  }, [messages, busy, messagesLoaded, toBottom])
+
+  async function onScroll() {
+    const el = threadRef.current
+    if (!el) return
+    atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM
+    if (atBottom.current) setShowJump(false)
+    if (el.scrollTop < 300 && hasOlder && !loadingOlder) {
+      setLoadingOlder(true)
+      prepend.current = { height: el.scrollHeight, top: el.scrollTop }
+      const n = await loadOlder()
+      if (n === 0) prepend.current = null
+      setLoadingOlder(false)
+    }
+  }
+
+  // Phones send with the button (Enter makes a new line); keyboards send on Enter.
+  const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+
+  const reason = offline
+    ? 'offline'
+    : budgetHit || chatStatus?.reason === 'budget_reached' || chatStatus?.reason === 'not_included'
+      ? 'budget'
+      : chatStatus && !chatStatus.available
+        ? 'nokey'
+        : null
+  const onboarding = !plan && !!ob && !!(ob.question || ob.recap)
+  // Taps need no model: during onboarding only being offline (no network) stops them.
+  const tapsPaused = onboarding ? reason === 'offline' : reason !== null
+  const paused = onboarding ? reason === 'offline' : reason !== null
+
+  // Where onboarding stands: on open, and each time the Coach tab comes back (an answer
+  // may have been picked in Profile, e.g. "Let me pick" equipment).
+  useEffect(() => {
+    if (plan || !active || !messagesLoaded || offline) return
+    void reloadOnboarding()
+  }, [plan, active, messagesLoaded, offline, reloadOnboarding])
+
+  const question = !plan ? ob?.question ?? null : null
+  const recap = !plan ? ob?.recap ?? null : null
+  // Multi-pick toggles start from the question's suggested spread.
+  useEffect(() => {
+    setPicked(question?.multi ? question.preselected : [])
+  }, [question?.step, question?.multi, question?.preselected?.join(',')])
+
+  // Draft handed over from Today's "Ask your coach": prefill, send when the coach is up.
+  useEffect(() => {
+    if (!coachDraft || !messagesLoaded) return
+    const d = coachDraft
+    setCoachDraft(null)
+    if (paused) setInput(d)
+    else void send(d)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coachDraft, messagesLoaded])
+
+  async function send(override?: string) {
+    const text = (override ?? input).trim()
+    if (!text || busy || paused) return
+    setInput('')
+    if (taRef.current) taRef.current.style.height = ''
+    setBusy(true)
+    setMessages((m) => [...m, { role: 'user', text, at: new Date().toISOString() }])
+    try {
+      const res = await chat(text, convo)
+      landed(res)
+      void reloadStatus()
+    } catch (e) {
+      if (e instanceof CoachOfflineError && onboarding) {
+        // Typed text needs the coach; the taps don't. Say so in the thread, keep going.
+        setMessages((m) => [...m, { role: 'assistant', at: new Date().toISOString(), text: e.message }])
+        void reloadStatus()
+        return
+      }
+      if (e instanceof BudgetReachedError) { setBudgetHit(true); setBudgetMsg(e.detail.message ?? '') }
+      else if (e instanceof CoachOfflineError) void reloadStatus()
+      else toast(errMsg(e), 'error')
+      // Put the unsent text back so nothing is lost.
+      setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === text ? m.slice(0, -1) : m))
+      setInput(text)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Show a coach reply, and follow where onboarding stands after it. */
+  function landed(res: ChatResponse) {
+    setConvo(res.conversation_id)
+    setMessages((m) => [
+      ...m,
+      {
+        role: 'assistant',
+        at: new Date().toISOString(),
+        text: res.reply,
+        planDiff: res.plan_diff ?? undefined,
+        citations: res.citations?.length ? res.citations : undefined,
+        quickReplies: res.quick_replies?.length ? res.quick_replies : undefined,
+        reasons: res.reasons?.length ? res.reasons : undefined,
+      },
+    ])
+    if (res.created_plan) {
+      setOb(null)
+      void reloadPlan()
+    } else if (res.question || res.recap) {
+      setOb({ ...(ob ?? {}), question: res.question ?? null, recap: res.recap ?? null, has_plan: false })
+      void reloadOnboarding() // the answered count, for Today
+    }
+    void reloadProfile()
+  }
+
+  /** A tap on an onboarding answer, a recap item or Build: no model, works with no key. */
+  async function tap(input: OnboardingInput, label: string) {
+    if (busy || tapsPaused) return
+    setBusy(true)
+    const at = new Date().toISOString()
+    // The opening question was only drawn (the server stores it with this first answer).
+    const opening: Msg[] = messages.length || !question ? [] : [{ role: 'assistant', text: `${WELCOME} ${question.text}`, at }]
+    setMessages((m) => [...m, ...opening, { role: 'user', text: label, at }])
+    try {
+      const res = await chat(label, convo, input)
+      landed(res)
+      // "Build my plan" lands on Today, the first workout on top; the plan-ready message
+      // keeps "See my first workout" for later.
+      if (input.kind === 'build' && res.created_plan) { setTab('today'); window.scrollTo({ top: 0 }) }
+    } catch (e) {
+      setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === label ? m.slice(0, -1) : m))
+      toast(offline ? "You're offline. Try again when connected." : errMsg(e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function tapChoice(q: OnboardingQuestion, value: string) {
+    const c = q.choices.find((x) => x.value === value)
+    if (!c) return
+    if (c.keyboard) {
+      taRef.current?.focus()
+      return
+    }
+    if (c.opens === 'equipment') {
+      // Pick each kind on the profile's Equipment screen; the coach carries on from there.
+      // It opens with each kind showing (EquipmentCard reads the hash).
+      openSection('equipment')
+      window.history.replaceState(window.history.state, '', '/profile/equipment#equipment')
+      return
+    }
+    void tap({ kind: 'answer', step: q.step, values: [value] }, c.label)
+  }
+
+  function donePicking(q: OnboardingQuestion) {
+    if (!picked.length) return
+    const order = q.choices.map((c) => c.value)
+    const values = [...picked].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+    const labels = values.map((v) => q.choices.find((c) => c.value === v)?.label ?? v)
+    void tap({ kind: 'answer', step: q.step, values }, labels.join(', '))
+  }
+
+  async function apply(i: number) {
+    const msg = messages[i]
+    if (!msg?.planDiff || busy) return
+    setBusy(true)
+    try {
+      const best = Math.max(0, (msg.planDiff.options ?? []).findIndex((o) => o.recommended))
+      const diff = withOption(msg.planDiff, msg.picked ?? best)
+      const p = await adaptApply(diff.plan_id, diff, diff.expected_version)
+      replacePlan(p)
+      setMessages((m) => m.map((x, k) => (k === i ? { ...x, appliedVersion: p.version, conflict: false } : x)))
+      toast('Plan updated')
+    } catch (e) {
+      if (e instanceof PlanConflictError) {
+        setMessages((m) => m.map((x, k) => (k === i ? { ...x, conflict: true } : x)))
+        void reloadPlan()
+      } else toast(errMsg(e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const next = plan ? nextSession(plan) : null
+  const greeting = plan
+    ? next
+      ? `Next up: **${focusLabel(next.focus)}**, ${relDay(next.date).toLowerCase()}. How are you feeling?`
+      : 'How are you feeling?'
+    : question
+      ? `${WELCOME} ${question.text}`
+      : WELCOME
+  const base: Msg[] = messages.length ? messages : messagesLoaded && (plan || ob || offline) ? [{ role: 'assistant', text: greeting }] : []
+  // The question asked now, when the thread doesn't end with it (answered in Profile, or
+  // after an offline note): shown, not stored.
+  const lastMsg = base[base.length - 1]
+  const askNow = !!question && !!lastMsg && !(lastMsg.role === 'assistant' && lastMsg.text.trimEnd().endsWith(question.text))
+  const shown: Msg[] = askNow && question ? [...base, { role: 'assistant', text: question.text }] : base
+  // The recap card goes under the last coach message that carries it.
+  const recapAt = recap
+    ? shown.length - 1 - [...shown].reverse().findIndex((m) => m.role === 'assistant' && m.text.includes(RECAP_MARK))
+    : -1
+
+  const chips = onboarding ? [] : quickRepliesFor(messages[messages.length - 1], !!plan)
+  // With the coach paused (offline coach, budget), chips that don't need it still work:
+  // "See my first workout", Sync.
+  const shownChips = paused ? chips.filter((q) => q.action === 'open_today' || q.action === 'sync') : chips
+  function tapChip(q: QuickReply) {
+    const i = messages.length - 1
+    if (q.action === 'apply') void apply(i)
+    else if (q.action === 'dismiss') setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, dismissed: true } : x)))
+    else if (q.action === 'sync') void startSync('sync', plan?.id)
+    else if (q.action === 'open_today') { setTab('today'); window.scrollTo({ top: 0 }) }
+    else void send(q.label)
+  }
+
+  const b = chatStatus?.budget
+  const statusText =
+    reason === 'offline'
+      ? 'Offline. Coach unavailable.'
+      : reason === 'budget'
+        ? (budgetMsg || chatStatus?.allowance?.message ||
+           // The owner's own cap (LLM_MONTHLY_BUDGET_USD): they may see the dollars.
+           `Monthly coach budget reached${b ? ` ($${b.spent_usd.toFixed(2)} / $${b.monthly_budget_usd.toFixed(0)})` : ''}.`)
+        : reason === 'nokey'
+          ? onboarding
+            ? 'The coach is offline right now. Tap an answer instead.'
+            : 'The coach is offline right now. You can still log workouts.'
+          : null
+
+  return (
+    <div className="coach">
+      <header className="coach-head">
+        <h1>Coach</h1>
+        <span className={`status-dot ${paused ? 'off' : 'on'}`} title={paused ? 'Unavailable' : 'Online'} />
+      </header>
+      <div className="thread-wrap">
+      <div className="thread" role="log" ref={threadRef} onScroll={() => void onScroll()}>
+        {loadingOlder && <div className="thread-more" aria-label="Loading earlier messages"><span className="spinner" /></div>}
+        {shown.map((m, i) => (
+          <Fragment key={m.id ?? `local-${i}`}>
+          {(i === 0 || dayLabel(m.at) !== dayLabel(shown[i - 1].at)) && (
+            <div className="day-sep"><span>{dayLabel(m.at)}</span></div>
+          )}
+          <div className={`msg ${m.role}`} title={timeOf(m.at)}>
+            {m.role === 'assistant'
+              ? i === recapAt && recap
+                ? m.text.split(RECAP_MARK)[0].trim() && <Markdown text={m.text.split(RECAP_MARK)[0].trim()} />
+                : <Markdown text={m.text} />
+              : <p>{m.text}</p>}
+            {i === recapAt && recap && (
+              <RecapCard
+                recap={recap}
+                busy={busy || tapsPaused}
+                onItem={(step, label) => void tap({ kind: 'ask', step }, `Change ${label.toLowerCase()}`)}
+                onBuild={() => void tap({ kind: 'build' }, recap.build_label)}
+              />
+            )}
+            {m.citations && (
+              <ol className="citations" aria-label="Sources">
+                {m.citations.map((c) => {
+                  const by = c.source_author ? `${c.source_author}${c.source_year ? ` (${c.source_year})` : ''}` : null
+                  const href = webHref(c.url, c.doi)
+                  return (
+                    <li key={c.n} value={c.n}>
+                      <span className="citation-title">{c.title}</span>
+                      {by && <> · {href ? <a href={href} target="_blank" rel="noreferrer">{by}</a> : by}</>}
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+            {m.reasons && (
+              <div className="why-chips" aria-label="Why">
+                <span className="why-chips-label">Why?</span>
+                {m.reasons.map((r) => (
+                  <button key={r.rule} className="why-chip" onClick={() => setRuleOpen(r)}>{r.title}</button>
+                ))}
+              </div>
+            )}
+            {m.planDiff && !m.dismissed && (m.planDiff.options?.length ?? 0) > 0 && (
+              <OptionsCard
+                preview={m.planDiff}
+                picked={m.picked ?? Math.max(0, (m.planDiff.options ?? []).findIndex((o) => o.recommended))}
+                onPick={(j) => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, picked: j } : x)))}
+                busy={busy}
+                applied={!!m.appliedVersion}
+                conflict={m.conflict}
+                onApply={() => void apply(i)}
+                onDismiss={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, dismissed: true } : x)))}
+              />
+            )}
+            {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && (
+              <div className="diff" data-testid="plan-diff-card">
+                <div className="diff-head"><Icon name="bolt" size={16} /> Proposed change</div>
+                {m.planDiff.rationale && <p className="diff-why">{m.planDiff.rationale}</p>}
+                <ul className="ops">
+                  {m.planDiff.ops.map((op, j) => <DiffOpRow key={j} op={op} />)}
+                </ul>
+                {(m.planDiff.over_time ?? []).map((o) => (
+                  <p key={o.session_id} className="diff-time" data-testid="over-time">
+                    <Icon name="clock" size={14} /> {o.day.split(' ')[0]}: about {o.minutes} min, over your usual {o.window_minutes}
+                  </p>
+                ))}
+                {!m.planDiff.applicable ? (
+                  <p className="error-text">
+                    Blocked: {m.planDiff.rejected_reason}
+                    {m.planDiff.new_issues.length ? ` (${m.planDiff.new_issues.join('; ')})` : ''}
+                  </p>
+                ) : m.appliedVersion ? (
+                  <p className="ok-text"><Icon name="check" size={14} /> Applied</p>
+                ) : m.conflict ? (
+                  <p className="error-text">The plan changed since this proposal. Ask again.</p>
+                ) : (
+                  <div className="row-end">
+                    <button
+                      className="btn ghost small"
+                      onClick={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, dismissed: true } : x)))}
+                    >
+                      Dismiss
+                    </button>
+                    <button className="btn primary small" disabled={busy} onClick={() => void apply(i)}>Apply</button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          </Fragment>
+        ))}
+        {busy && <div className="msg assistant typing" aria-label="Coach is typing"><span /><span /><span /></div>}
+      </div>
+      {showJump && (
+        <button className="jump-latest" onClick={() => toBottom(true)} aria-label="Jump to latest message">
+          <Icon name="down" size={18} />
+        </button>
+      )}
+      </div>
+      <div className="composer-wrap">
+        {statusText && <div className="coach-status" data-testid="coach-offline">{statusText}</div>}
+        {question && !tapsPaused && !busy && !input && (
+          <OnboardingChips
+            q={question}
+            picked={picked}
+            onToggle={(v) => setPicked((p) => (p.includes(v) ? p.filter((x) => x !== v) : [...p, v]))}
+            onTap={(v) => tapChoice(question, v)}
+            onDone={() => donePicking(question)}
+          />
+        )}
+        {!busy && !input && shownChips.length > 0 && (
+          <div className="quick" data-testid="quick-replies">
+            {shownChips.map((q) => (
+              <button key={`${q.action}:${q.label}`} className={`chip wide${q.action === 'apply' ? ' on' : ''}`} onClick={() => tapChip(q)}>
+                {q.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="composer">
+          <textarea
+            ref={taRef}
+            value={input}
+            rows={1}
+            maxLength={MESSAGE_MAX_CHARS}
+            disabled={paused}
+            placeholder={paused ? 'Coach offline' : onboarding ? 'Or type your answer' : 'Message'}
+            aria-label="Message"
+            onChange={(e) => {
+              setInput(e.target.value)
+              e.target.style.height = ''
+              e.target.style.height = `${Math.min(e.target.scrollHeight, 140)}px`
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey && !coarse && !e.nativeEvent.isComposing) {
+                e.preventDefault()
+                void send()
+              }
+            }}
+          />
+          <button className="icon-btn accent" onClick={() => void send()} disabled={busy || !input.trim() || paused} aria-label="Send">
+            <Icon name="send" />
+          </button>
+        </div>
+      </div>
+      {ruleOpen && <RuleSheet ruleId={ruleOpen.rule} title={ruleOpen.title} onClose={() => setRuleOpen(null)} />}
+    </div>
+  )
+}
+
+/** The question's own tap answers. One pick sends at once; a multi pick (training days)
+ *  toggles, then Done. A choice outside the toggles ("Any days") sends at once. */
+function OnboardingChips({ q, picked, onToggle, onTap, onDone }: {
+  q: OnboardingQuestion; picked: string[]; onToggle: (v: string) => void; onTap: (v: string) => void; onDone: () => void
+}) {
+  if (!q.multi) {
+    return (
+      <div className="quick ob-chips" data-testid="onboarding-chips" aria-label={q.text}>
+        {q.choices.map((c) => (
+          <button key={c.value} className="chip wide" data-keyboard={c.keyboard || undefined}
+            onClick={() => onTap(c.value)}>{c.label}</button>
+        ))}
+      </div>
+    )
+  }
+  const toggles = q.choices.filter((c) => c.value !== 'any')
+  const extra = q.choices.filter((c) => c.value === 'any')
+  return (
+    <div className="ob-multi" data-testid="onboarding-chips" aria-label={q.text}>
+      {/* Weekdays sit on one row; longer toggles ("What should I change?") wrap. */}
+      <div className={q.step === 'training_days' ? 'ob-days' : 'ob-days wrap'} role="group">
+        {toggles.map((c) => (
+          <button
+            key={c.value}
+            className={`chip${q.step === 'training_days' ? '' : ' wide'} ${picked.includes(c.value) ? 'on' : ''}`}
+            aria-pressed={picked.includes(c.value)}
+            onClick={() => onToggle(c.value)}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <div className="row-end">
+        {extra.map((c) => (
+          <button key={c.value} className="btn ghost small" onClick={() => onTap(c.value)}>{c.label}</button>
+        ))}
+        <button className="btn primary small" disabled={!picked.length} onClick={onDone}>{q.done_label}</button>
+      </div>
+    </div>
+  )
+}
+
+/** Every answer on one card: each line reopens its question; one button builds the plan. */
+function RecapCard({ recap, busy, onItem, onBuild }: {
+  recap: OnboardingRecap; busy: boolean; onItem: (step: string, label: string) => void; onBuild: () => void
+}) {
+  return (
+    <div className="diff recap" data-testid="recap-card">
+      <div className="diff-head"><Icon name="check" size={16} /> {recap.title}</div>
+      <ul className="recap-items">
+        {recap.items.map((it) => (
+          <li key={it.step}>
+            <button className="recap-item" disabled={busy} onClick={() => onItem(it.step, it.label)} aria-label={`Change ${it.label}`}>
+              <span className="recap-label">{it.label}</span>
+              <span className="recap-value">{it.value}</span>
+              <Icon name="chevron" size={14} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="recap-plan">{recap.plan}</p>
+      <p className="diff-why"><em>Why:</em> {recap.why}</p>
+      <button className="btn primary block" disabled={busy} onClick={onBuild}>{recap.build_label}</button>
+      <p className="hint">{recap.note}</p>
+    </div>
+  )
+}
+
+interface DiffOpView {
+  op?: string
+  rationale?: string
+  new_display_name?: string
+  new_date?: string
+  new_session?: Session
+}
+
+/** One change on the proposal card. A new session is shown in full (day, focus, each
+ * exercise with its sets and reps) since the card is the only place that lists it. */
+function DiffOpRow({ op }: { op: Record<string, unknown> }) {
+  const o = op as DiffOpView
+  if (o.op === 'add_session' && o.new_session) {
+    const s = o.new_session
+    return (
+      <li className="op-session">
+        <div className="op-title">
+          <span className="op-tag">New</span> {fmtDay(o.new_date ?? s.date, { weekday: 'long', day: 'numeric', month: 'short' })} · {focusLabel(s.focus)}
+        </div>
+        <ul className="op-exercises">
+          {s.prescriptions.map((p) => (
+            <li key={p.id}><span>{p.display_name}</span><span className="op-scheme">{scheme(p)}</span></li>
+          ))}
+        </ul>
+      </li>
+    )
+  }
+  return (
+    <li className="op-line">
+      {String(o.rationale || o.op)}
+      {o.op === 'swap_exercise' && o.new_display_name ? ` → ${o.new_display_name}` : ''}
+    </li>
+  )
+}

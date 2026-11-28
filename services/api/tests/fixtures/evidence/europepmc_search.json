@@ -1,0 +1,48 @@
+{
+  "_comment": "Hand-written in the shape of a Europe PMC REST search reply (resultType=core) for the keyless tests; the papers are made up.",
+  "hitCount": 3,
+  "resultList": {
+    "result": [
+      {
+        "id": "40000001",
+        "source": "MED",
+        "pmid": "40000001",
+        "pmcid": "PMC12000001",
+        "doi": "10.1000/example.2026.001",
+        "title": "Weekly set volume and hypertrophy in trained adults: an updated <i>meta-analysis</i>.",
+        "authorString": "Nakamura K, Silva P, Okafor T, Berg L.",
+        "authorList": {"author": [{"fullName": "Nakamura K", "firstName": "Ken", "lastName": "Nakamura"}]},
+        "journalInfo": {"journal": {"title": "Sports Medicine", "medlineAbbreviation": "Sports Med"}},
+        "pubYear": "2026",
+        "abstractText": "<h4>Background</h4>Volume is a key variable. <h4>Results</h4>Growth rose by 0.3% per weekly set up to about 20 sets in trained adults.",
+        "pubTypeList": {"pubType": ["Review", "Meta-Analysis", "Journal Article"]},
+        "isOpenAccess": "Y",
+        "firstPublicationDate": "2026-09-14"
+      },
+      {
+        "id": "40000002",
+        "source": "MED",
+        "pmid": "40000002",
+        "doi": "10.1000/example.2026.002",
+        "title": "Eight weeks of high-volume training in 20 students: a randomized trial",
+        "authorString": "Doe J, Roe R.",
+        "journalInfo": {"journal": {"title": "J Strength Cond Res"}},
+        "pubYear": "2026",
+        "abstractText": "A single trial.",
+        "pubTypeList": {"pubType": ["Randomized Controlled Trial", "Journal Article"]},
+        "isOpenAccess": "Y",
+        "firstPublicationDate": "2026-08-01"
+      },
+      {
+        "id": "40000003",
+        "source": "MED",
+        "pmid": "40000003",
+        "title": "A review with no DOI",
+        "authorString": "Anon A.",
+        "pubYear": "2025",
+        "pubTypeList": {"pubType": ["Review"]},
+        "firstPublicationDate": "2025-12-01"
+      }
+    ]
+  }
+}

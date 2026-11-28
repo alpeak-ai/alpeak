@@ -1,0 +1,185 @@
+# Account sign-in (ZITADEL)
+
+The app runs in one of three modes, set by `AUTH_MODE` or, when that is empty, by which
+settings are present:
+
+| Mode | When | Who is signed in |
+| --- | --- | --- |
+| Accounts (`oidc`) | `OIDC_ISSUER` set (production) | Each visitor signs in at ZITADEL (passkey, email code, Google/Apple when enabled). The owner's identity (`OIDC_OWNER_SUBJECT`) opens the existing data; anyone else with a verified email gets their own, empty account on first sign-in, active or waiting (see Who can join). |
+| Shared token (`token`) | `APP_TOKEN` set (32+ characters outside dev and tests), no issuer (PR previews) | Everyone who reaches the site is the owner: the web proxy adds `APP_TOKEN` to every API call. Requests a browser sends from another website are refused. |
+| Local (`local`) | nothing set | No token; only clients on the same machine. Dev and tests only (`APP_ENV` dev, test or e2e). |
+
+**Fail closed.** Production is any `APP_ENV` except `dev`, `test`, `e2e` and `preview`,
+and an unset `APP_ENV` is production too, so a typo such as `prod` gets every production
+check. In production the API and the web container refuse to start
+unless accounts mode is complete (`OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_OWNER_SUBJECT`,
+and `OIDC_ADMIN_TOKEN` so deleting an account deletes its sign-in), and the API also
+needs `GARMIN_TOKEN_KEY` (a valid Fernet key) and `ACCOUNT_HASH_KEY` (32+ characters),
+so a dropped or mistyped variable can't quietly make every visitor the owner. To run a
+production server in token mode on purpose, set `ALLOW_TOKEN_AUTH_IN_PRODUCTION=true` on
+both. Accounts mode always needs `OIDC_CLIENT_ID` (without it any token the instance issues
+to any application would pass), and the local mode refuses to start anywhere but dev and
+tests.
+
+**Operator token.** In accounts mode `APP_TOKEN` is ignored. Scripts that need to call the
+API as the owner use `OPS_TOKEN` instead: at least 32 characters (`openssl rand -hex 32`),
+never passed to the web container, and every use is logged. Empty = no static owner token.
+
+**What the API checks on each token:** the issuer's signature (keys fetched at most once a
+minute, so random tokens can't make it hammer ZITADEL), issuer, audience = the web or phone
+app's client id, expiry, and that it is an access token (ID tokens carry `at_hash` or
+`nonce` and are refused). Token checks run on worker threads, never on the event loop.
+
+**Revocation and blocking.**
+- Deleting an account refuses every token issued before the delete (another device, a
+  request in flight), and refreshed ones too: only a token whose `auth_time` is after the
+  delete opens the account again, empty. ZITADEL access tokens carry no `auth_time`, so in
+  practice the old sign-in never comes back; in production it is deleted at ZITADEL with
+  the account, and the person signs up again (same email = same user, no new trial).
+- Work still running when an account is deleted (a chat turn, a sync) is wiped again when
+  it ends.
+- The owner can pause a member in Settings → Admin (`PUT /admin/members/{id}/access`):
+  every request of theirs is refused at once (403 `account_blocked`) and the app shows
+  "Your account is paused". Removing someone at ZITADEL alone leaves their current access
+  token working until it expires, so keep ZITADEL's access-token lifetime short (below).
+- A person who deleted their account and comes back with the same email continues their
+  old user (no new trial) when their old sign-in is gone. A `+tag` in the address doesn't
+  make a new person. The stored fingerprint of the email is an HMAC keyed with
+  `ACCOUNT_HASH_KEY` (`openssl rand -hex 32`; fingerprints from before the key still match).
+
+**Other origins.** The web app calls `/api` on its own origin. CORS allows only the phone
+app's web views (`capacitor://localhost`, `https://localhost`), anything in `CORS_ORIGINS`,
+and, in local mode, a dev server on any localhost port.
+
+**What strangers can see.** `/healthz` answers only `ok`, `version` and `database`. It answers
+503 when the database doesn't respond, so the container check and any monitor see it. The
+setup details (store, provider, mode, Garmin push) are at `/healthz/details`, owner only.
+The interactive API docs (`/docs`, `/openapi.json`) exist only in dev and tests, and the
+debug routes (`/debug/*`) only in dev and tests (`APP_ENV` dev, test, e2e): never in production or on PR previews.
+
+## ZITADEL setup (once)
+
+1. ZITADEL Cloud instance in the Switzerland region; one project.
+2. In the project, a **Web / User Agent** application with **PKCE**.
+   - Redirect URIs: `https://<your domain>/auth/callback` and, for local testing,
+     `http://localhost:5173/auth/callback` (needs **Development mode** on).
+   - Post-logout URIs: the same addresses without `/auth/callback` and with no trailing slash, e.g. `https://gym.home.example`.
+   - Token settings: auth token type **JWT** (the API checks tokens offline against the
+     instance's published keys).
+   - Refresh tokens on, so a session renews without a new sign-in.
+   - Access token lifetime short (5 to 15 minutes; Settings → OIDC token lifetimes), so
+     someone removed at ZITADEL loses access within minutes.
+3. Login behaviour: passkeys and email one-time codes on; self-registration **off** while
+   the app is invite-only (add people under Users).
+4. Find your own user id: Users → you → the ID shown on the user page. That is
+   `OIDC_OWNER_SUBJECT`.
+
+## Sign in with Apple and Google
+
+The sign-in screen shows **Continue with Apple** and **Continue with Google** above
+**Sign in with email** for each provider whose ZITADEL id is set on the API. A tap goes
+straight to Apple or Google (the app asks ZITADEL for that provider with the reserved scope
+`urn:zitadel:iam:org:idp:id:<id>`), and the person comes back signed in. Nothing else
+changes: our API still only sees ZITADEL's token, so accounts, the owner mapping and
+account delete work the same. Without the ids the screen keeps its single Sign in button.
+
+While the app is invite-only, set each provider to **link** to existing users, never
+create new ones: you add the person under Users with their email as today, and the first
+time they tap Apple or Google, ZITADEL links that sign-in to the user with the same
+email (it may ask them once to confirm with a code sent to that email).
+Apple's "Hide my email" gives a relay address that won't match: ask Apple users to share
+their email, or add them with the relay address.
+
+### Google (once)
+
+1. Google Cloud console → a project (e.g. `alpeak`) → APIs & Services → OAuth consent
+   screen: External, app name, support email, scopes `openid`, `email`, `profile` only
+   (no review needed for these), then publish it to production.
+2. ZITADEL console → Settings → Identity Providers → **Google**. Leave the form open: it
+   shows the **callback URL** to give Google.
+3. Google: Credentials → Create credentials → OAuth client ID → Web application.
+   Authorized redirect URI = that ZITADEL callback URL. Copy the client id and secret.
+4. ZITADEL form: paste them, scopes `openid profile email`, options: account creation
+   **off** (invite-only), account linking **on**, automatic linking **check for existing
+   email**, automatic update **on**. Save, then **Activate**.
+5. Settings → Login Behavior and Security: external login allowed **on**.
+6. Copy the provider's id (shown on its page and in its URL) into `OIDC_GOOGLE_IDP_ID`.
+
+### Apple (once; needs the Apple Developer Program)
+
+1. developer.apple.com → Certificates, Identifiers & Profiles → Identifiers:
+   - the app's App ID `ai.alpeak.app` → tick **Sign in with Apple**;
+   - a new **Services ID** (e.g. `ai.alpeak.signin`) → Sign in with Apple → Configure:
+     primary App ID `ai.alpeak.app`, domain = the ZITADEL instance host
+     (`your-instance.zitadel.cloud`), return URL = the callback URL ZITADEL shows
+     in its Apple form.
+2. Keys → new key with **Sign in with Apple** (primary App ID `ai.alpeak.app`). Download
+   the `.p8` once; note the Key ID and your Team ID (top right of the page).
+3. ZITADEL → Settings → Identity Providers → **Apple**: client id = the Services ID,
+   Team ID, Key ID, upload the `.p8`, scopes `name email`, the same options as Google.
+   Save, Activate, copy its id into `OIDC_APPLE_IDP_ID`.
+
+Then set both ids on the API (Coolify) and redeploy it; the web app picks them up from
+`GET /auth/config` on next open, and so does the phone app (its sign-in already opens in
+the system browser, which Apple and Google both allow). The App Store asks for Sign in
+with Apple whenever another provider like Google is offered; this covers it.
+
+## Turning it on
+
+Set on the API (Coolify environment, or `services/api/.env` locally):
+
+```
+OIDC_ISSUER=https://your-instance.zitadel.cloud
+OIDC_CLIENT_ID=<client id>
+OIDC_OWNER_SUBJECT=<your ZITADEL user id>
+```
+
+and `OIDC_ISSUER` on the web service too (compose passes it), then redeploy both. The web
+app reads `GET /auth/config` at start and shows the sign-in screen.
+
+Set `OIDC_OWNER_SUBJECT` **before** the owner's first sign-in: without it, the owner's
+identity would get a new, empty account instead of the existing data.
+
+## Deleting the sign-in when someone deletes their account
+
+When a member deletes their account in the app (Settings → Your data), the API
+erases their data and, with `OIDC_ADMIN_TOKEN` set, deletes their user at ZITADEL too
+(`DELETE /v2/users/{id}`, which also ends their sessions). Without the token only our
+data goes and the ZITADEL user stays (remove it by hand under Users). A delete that
+can't reach ZITADEL is retried once a day.
+
+Setup at ZITADEL (once):
+
+1. Users → Service Users → New: e.g. `account-deleter`, access token type **Bearer**.
+2. Organization → the ⋯ menu → Managers (Authorizations) → add `account-deleter` with
+   the role **Org User Manager**.
+3. Service user → Personal Access Tokens → New. Copy it into the API's environment as
+   `OIDC_ADMIN_TOKEN` (Coolify, never in the repo), then redeploy the API.
+
+What we keep after a delete: the account row without email or name, the plan type
+(tier) and the coach-usage counts, and a sha256 fingerprint of the email, so someone who
+signs up again with the same email continues their old (empty) account instead of
+starting a new trial.
+
+The phone app signs in with its own **Native** client at ZITADEL
+(`OIDC_NATIVE_CLIENT_ID`); setup in docs/native.md.
+
+Leave PR previews without `OIDC_*` (their redirect URLs are not registered at ZITADEL).
+
+## Who can join
+
+ZITADEL decides who has a sign-in; the app decides who is a member
+(`services/api/app/coach/access.py`, security re-audit M1, docs/invites-plan.md).
+
+- A first sign-in needs an email ZITADEL calls verified (403 `email_unverified` and
+  nothing stored otherwise; the app asks them to confirm their email). Only verified
+  emails are kept, shown in Admin or fingerprinted.
+- The new account is **active** or **waiting**, by the owner's switch in Settings →
+  Admin → Who can join: "People I let in" (the default: everyone waits) or "Anyone" (in
+  straight away, up to a number of new members a day; past it they wait and get in the
+  next day).
+- Someone waiting gets 403 `access_pending` on every route but signing in, downloading
+  and deleting their account; the app shows "You're on the list". Nothing runs for them
+  and no model is called. The owner taps **Let in** in Admin; the trial starts then.
+- Anyone still waiting after 30 days is removed like an account delete, sign-in included.
+- Accounts from before the gate are active.

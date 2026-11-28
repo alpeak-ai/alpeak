@@ -1,0 +1,90 @@
+"""Planned events (DESIGN.md §9): commitments ahead the plan works around.
+
+`POST /plans/{id}/events` saves the event (a fact, saved straight away) and returns the
+rescheduler's card: 2-3 scored ways to fit the week around it, recommended first, each an
+applicable diff for `POST /plans/{id}/adapt/apply`. Nothing in the plan moves until one is
+applied.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.auth import get_user_id, plan_not_on_hold
+from app.coach import event_service, events, rescheduler
+from app.coach.schemas import AdaptPreviewOut, PlannedEventIn, PlannedEventOut
+from app.container import get_container
+from app.data.repository import PlanVersionConflict
+from app.models import Plan, PlannedEvent
+
+router = APIRouter()
+
+
+def _plan(plan_id: str, user_id: str) -> Plan:
+    plan = get_container().repo.get_plan(plan_id)
+    if plan is None or plan.user_id != user_id:
+        raise HTTPException(404, "plan not found")
+    return plan
+
+
+@router.get("/plans/{plan_id}/events", response_model=list[PlannedEvent])
+def list_events(plan_id: str, user_id: str = Depends(get_user_id)) -> list[PlannedEvent]:
+    return _plan(plan_id, user_id).events
+
+
+@router.post("/plans/{plan_id}/events", response_model=PlannedEventOut)
+def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user_id),
+    _hold: None = Depends(plan_not_on_hold)
+              ) -> PlannedEventOut:
+    """Save an event and return the ways to fit the plan around it."""
+    c = get_container()
+    _plan(plan_id, user_id)
+    today = date.today()
+    try:
+        event = events.make_event(
+            activity=req.activity, iso=req.date.isoformat(),
+            end_day=req.end_date.isoformat() if req.end_date else "",
+            minutes=req.minutes, intensity=req.intensity, unavailable=req.unavailable,
+            muscles=req.muscles, note=req.note, today=today,
+        )
+    except events.EventError as e:
+        raise HTTPException(422, str(e)) from e
+    try:
+        rec = event_service.record(c.repo, c.catalog, plan_id, event,
+                                   every_week=req.every_week, today=today)
+    except PlanVersionConflict as e:
+        raise HTTPException(409, {"reason": "version_conflict"}) from e
+    except events.EventError as e:  # the plan is full of events
+        raise HTTPException(422, str(e)) from e
+    return PlannedEventOut(plan=rec.plan, added=rec.added,
+                           preview=event_service.preview_out(rec.plan, rec.reschedule))
+
+
+@router.get("/plans/{plan_id}/events/{event_id}/options", response_model=AdaptPreviewOut)
+def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
+                  ) -> AdaptPreviewOut:
+    """The ways to fit the plan around an event already on it (recomputed now)."""
+    c = get_container()
+    plan = _plan(plan_id, user_id)
+    event = next((e for e in plan.events if e.id == event_id), None)
+    if event is None:
+        raise HTTPException(404, "event not found")
+    return event_service.preview_out(plan, rescheduler.options(plan, event, c.catalog))
+
+
+@router.delete("/plans/{plan_id}/events/{event_id}", response_model=Plan)
+def delete_event(plan_id: str, event_id: str, series: bool = False,
+                 user_id: str = Depends(get_user_id)) -> Plan:
+    """Take an event off the plan (`series=true`: every week of a weekly one, and the next
+    block stops planning around it). Sessions already moved for it stay where they are."""
+    c = get_container()
+    plan = _plan(plan_id, user_id)
+    if not any(e.id == event_id for e in plan.events):
+        raise HTTPException(404, "event not found")
+    try:
+        plan, _ = event_service.remove(c.repo, plan_id, event_id, series=series)
+    except PlanVersionConflict as e:
+        raise HTTPException(409, {"reason": "version_conflict"}) from e
+    return plan

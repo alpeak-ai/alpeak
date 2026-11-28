@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f161b" media="(prefers-color-scheme: dark)">
+  <title>Alpeak · A coach that keeps up with your life</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e5e74'/%3E%3Cpath d='M22 72 L50 28 L78 72' fill='none' stroke='%23fff' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M35.5 55 L64.5 55' stroke='%23fff' stroke-width='6.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Not everyone can have a personal coach. Alpeak gives you science-based workout planning and coaching tailored to you, in your pocket whenever you need it, and it adapts to whatever your week brings. Join the waitlist for the private beta.">
+  <meta property="og:title" content="Alpeak · A coach that keeps up with your life">
+  <meta property="og:description" content="Science-based workout planning and coaching tailored to you, that adapts to your everyday life. Private beta.">
+  <style>
+    /* Self-contained on purpose: no fonts, scripts or images from anywhere else (the heading
+       font sits next to this file), so the
+       page loads fast and tells no third party who visited. Colours, font and mark follow the app (docs/brand.md). */
+    @font-face {
+      font-family: 'Bricolage Grotesque'; src: url('bricolage-grotesque.woff2') format('woff2');
+      font-weight: 200 800; font-display: swap;
+    }
+    :root {
+      --bg: #f4f7f9; --bg-2: #eaf0f3; --surface: #ffffff; --surface-2: #eef3f6;
+      --line: #dde5ec; --fg: #10202b; --muted: #566877; --dim: #8697a3;
+      --accent: #0e5e74; --accent-fg: #ffffff; --accent-text: #0e6f84;
+      --accent-soft: rgba(14, 94, 116, 0.10); --glow: rgba(14, 111, 132, 0.18);
+      --contour: rgba(14, 94, 116, 0.16); --warn: #b45309;
+      --shadow: rgba(16, 32, 43, 0.12);
+      --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --radius: 20px; --max: 1160px;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f161b; --bg-2: #131c22; --surface: #172128; --surface-2: #1e2a32;
+        --line: #26333c; --fg: #e9f0f3; --muted: #93a3ae; --dim: #66757f;
+        --accent: #5cc4cf; --accent-fg: #0f161b; --accent-text: #7dd3dc;
+        --accent-soft: rgba(92, 196, 207, 0.12); --glow: rgba(92, 196, 207, 0.14);
+        --contour: rgba(125, 211, 220, 0.12); --warn: #fbbf24;
+        --shadow: rgba(0, 0, 0, 0.4);
+        color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+    a { color: inherit; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ---------- Nav ---------- */
+    header.nav {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    }
+    .nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.03em; text-decoration: none; }
+    .logo { text-transform: lowercase; letter-spacing: -0.02em; font-weight: 700; font-size: 22px; }
+    .logo-mark { width: 28px; height: 28px; display: block; }
+    .logo-mark svg { width: 28px; height: 28px; display: block; }
+    .nav nav { display: flex; gap: 24px; margin-left: auto; }
+    .nav nav a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 550; }
+    .nav nav a:hover { color: var(--fg); }
+    .nav nav a[aria-current] { color: var(--fg); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 44px; padding: 0 20px; border-radius: 999px; border: 0; cursor: pointer;
+      font: inherit; font-weight: 650; font-size: 15px; text-decoration: none; white-space: nowrap;
+      transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-fg); box-shadow: 0 0 0 0 var(--glow); }
+    .btn.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 30px var(--glow); }
+    .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+    .btn.ghost:hover { background: var(--surface); }
+    .btn.sm { height: 38px; padding: 0 16px; font-size: 14px; }
+
+    /* ---------- Hero ---------- */
+    .hero { position: relative; padding: 88px 0 64px; overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; inset: -20% -10% auto auto; width: 820px; height: 820px;
+      background: radial-gradient(closest-side, var(--glow), transparent 70%); pointer-events: none;
+    }
+    .hero::after {
+      /* Map contour lines around a summit: the lines are a mask, the colour follows the theme. */
+      content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--contour);
+      -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 800' preserveAspectRatio='xMidYMid slice'><g fill='none' stroke='%23000' stroke-width='1.4'><path d='M1140 170 L1139 174 L1137 177 L1134 181 L1130 184 L1126 186 L1122 188 L1118 190 L1114 191 L1111 193 L1109 196 L1107 198 L1104 201 L1102 204 L1098 207 L1095 210 L1090 212 L1085 214 L1080 214 L1075 214 L1070 214 L1065 212 L1060 211 L1055 209 L1051 207 L1047 205 L1043 203 L1039 200 L1036 197 L1034 194 L1032 190 L1032 187 L1032 183 L1033 179 L1034 176 L1035 173 L1035 170 L1035 167 L1035 164 L1034 161 L1033 157 L1032 153 L1032 149 L1032 145 L1034 141 L1037 138 L1041 135 L1045 133 L1051 132 L1056 132 L1061 132 L1066 132 L1071 132 L1076 132 L1080 132 L1085 132 L1089 132 L1094 132 L1098 133 L1103 134 L1107 135 L1111 137 L1114 140 L1117 142 L1120 145 L1123 148 L1126 150 L1129 153 L1132 156 L1135 159 L1138 162 L1139 166Z'/><path d='M1195 170 L1193 177 L1192 185 L1189 192 L1187 199 L1183 206 L1180 213 L1175 219 L1168 225 L1161 230 L1152 233 L1142 236 L1132 237 L1122 237 L1112 236 L1103 235 L1095 234 L1088 234 L1080 236 L1072 238 L1063 241 L1053 244 L1043 246 L1031 247 L1020 247 L1009 245 L1000 241 L992 235 L986 229 L981 221 L978 213 L976 206 L975 198 L974 191 L973 184 L972 177 L972 170 L973 163 L975 156 L978 150 L982 144 L988 138 L994 133 L1000 129 L1006 124 L1012 120 L1017 115 L1023 109 L1028 103 L1034 97 L1041 91 L1050 86 L1059 83 L1069 81 L1080 81 L1090 82 L1100 86 L1109 91 L1116 96 L1123 102 L1129 107 L1135 112 L1142 116 L1149 119 L1156 122 L1165 126 L1172 130 L1180 136 L1186 141 L1191 148 L1193 155 L1195 163Z'/><path d='M1249 170 L1249 181 L1248 192 L1246 203 L1243 214 L1240 225 L1235 236 L1228 247 L1220 257 L1209 265 L1196 272 L1181 276 L1165 278 L1148 278 L1133 277 L1118 275 L1104 272 L1092 271 L1080 270 L1068 272 L1055 274 L1041 276 L1027 279 L1011 280 L995 279 L980 276 L966 270 L955 263 L946 253 L940 243 L935 232 L932 221 L930 210 L928 200 L926 190 L924 180 L922 170 L921 160 L922 149 L924 139 L929 129 L936 120 L944 112 L952 104 L962 96 L971 89 L980 81 L989 73 L998 65 L1008 56 L1020 47 L1033 40 L1048 35 L1064 32 L1080 33 L1096 36 L1110 43 L1123 51 L1134 61 L1143 70 L1151 79 L1158 87 L1166 94 L1175 100 L1185 105 L1196 110 L1208 115 L1219 122 L1229 130 L1237 139 L1243 149 L1247 159Z'/><path d='M1315 170 L1314 185 L1310 200 L1301 214 L1289 226 L1274 237 L1258 246 L1243 254 L1228 262 L1215 270 L1203 279 L1193 289 L1182 301 L1170 313 L1156 325 L1140 336 L1121 344 L1101 349 L1080 350 L1059 347 L1039 341 L1021 332 L1006 322 L991 311 L978 300 L966 291 L954 282 L941 273 L928 264 L916 255 L904 245 L894 234 L886 222 L881 210 L877 196 L875 183 L874 170 L872 157 L871 143 L869 128 L867 113 L867 96 L869 80 L875 64 L885 49 L899 36 L918 27 L939 21 L962 19 L985 20 L1008 23 L1028 27 L1047 32 L1064 35 L1080 37 L1096 37 L1112 36 L1129 34 L1148 32 L1167 32 L1186 34 L1204 39 L1221 45 L1236 54 L1249 65 L1261 76 L1272 88 L1281 101 L1290 113 L1299 127 L1306 140 L1312 155Z'/><path d='M1356 170 L1354 188 L1351 205 L1346 223 L1339 240 L1329 256 L1316 271 L1300 284 L1281 295 L1262 305 L1242 313 L1222 320 L1203 328 L1185 337 L1167 347 L1148 359 L1128 370 L1105 380 L1080 388 L1054 392 L1027 391 L1002 385 L979 375 L960 361 L944 345 L931 328 L921 311 L911 295 L901 281 L890 268 L877 257 L862 245 L846 233 L831 219 L817 204 L807 188 L800 170 L798 152 L800 133 L805 115 L812 98 L820 80 L830 63 L841 46 L854 30 L869 14 L886 -1 L907 -13 L931 -22 L956 -27 L983 -27 L1010 -24 L1035 -18 L1059 -9 L1080 -1 L1099 6 L1118 11 L1136 14 L1157 14 L1179 13 L1203 12 L1230 12 L1256 14 L1282 20 L1306 30 L1325 43 L1340 59 L1350 77 L1355 96 L1358 115 L1358 134 L1357 152Z'/><path d='M1418 170 L1415 192 L1410 213 L1405 234 L1398 256 L1389 277 L1377 297 L1362 316 L1342 333 L1318 346 L1292 357 L1263 364 L1235 369 L1207 372 L1180 374 L1155 378 L1131 383 L1106 390 L1080 399 L1052 408 L1021 416 L989 421 L957 421 L925 416 L897 405 L873 389 L854 369 L841 347 L832 324 L826 302 L822 280 L817 261 L811 242 L804 225 L795 207 L786 189 L778 170 L773 150 L772 130 L774 109 L780 89 L790 70 L801 51 L814 32 L828 13 L843 -6 L859 -25 L877 -45 L898 -63 L923 -80 L951 -92 L982 -100 L1015 -102 L1048 -97 L1080 -87 L1109 -73 L1134 -57 L1156 -40 L1175 -24 L1194 -10 L1212 0 L1233 8 L1256 14 L1282 20 L1309 28 L1336 37 L1361 50 L1383 65 L1399 84 L1411 104 L1417 126 L1419 148Z'/><path d='M1452 170 L1436 193 L1419 214 L1402 234 L1388 253 L1378 273 L1370 294 L1365 318 L1360 344 L1352 372 L1340 399 L1321 425 L1296 447 L1265 464 L1230 475 L1192 479 L1153 478 L1116 472 L1080 463 L1047 453 L1015 442 L985 432 L956 421 L928 411 L901 399 L876 386 L853 371 L833 353 L816 334 L803 314 L791 293 L781 273 L769 254 L755 234 L739 215 L720 193 L700 170 L682 144 L668 116 L661 87 L663 58 L674 30 L695 5 L724 -15 L759 -30 L796 -40 L834 -47 L870 -52 L904 -56 L935 -61 L963 -67 L991 -75 L1019 -84 L1049 -93 L1080 -100 L1112 -105 L1145 -105 L1178 -101 L1210 -94 L1239 -83 L1267 -71 L1294 -57 L1320 -42 L1346 -27 L1372 -12 L1398 5 L1422 24 L1442 45 L1458 68 L1467 93 L1469 119 L1463 145Z'/><path d='M1521 170 L1537 200 L1550 231 L1556 265 L1553 298 L1540 329 L1516 357 L1483 379 L1443 396 L1399 406 L1354 412 L1311 415 L1272 416 L1236 418 L1204 422 L1174 429 L1144 438 L1113 449 L1080 459 L1045 467 L1008 472 L971 473 L933 469 L897 461 L862 450 L828 436 L796 421 L763 405 L730 387 L698 368 L668 346 L641 322 L620 294 L607 264 L603 232 L609 201 L624 170 L645 142 L671 117 L698 94 L722 74 L743 54 L760 33 L772 10 L783 -15 L794 -42 L808 -70 L827 -98 L852 -123 L883 -143 L919 -158 L959 -165 L1000 -167 L1041 -163 L1080 -156 L1117 -147 L1153 -137 L1188 -128 L1222 -119 L1256 -109 L1289 -99 L1322 -86 L1353 -71 L1380 -52 L1403 -31 L1422 -7 L1437 17 L1449 42 L1461 67 L1473 92 L1488 117 L1504 143Z'/><path d='M1642 170 L1652 207 L1649 244 L1633 280 L1605 311 L1567 338 L1524 360 L1479 377 L1435 391 L1394 403 L1357 415 L1323 427 L1292 442 L1261 457 L1229 473 L1195 487 L1158 499 L1120 506 L1080 510 L1040 511 L1000 508 L959 504 L919 498 L877 493 L834 486 L789 478 L743 468 L698 453 L657 433 L622 408 L596 377 L581 342 L576 306 L582 269 L596 233 L615 200 L634 170 L651 142 L663 116 L670 89 L674 60 L675 30 L677 -2 L683 -36 L696 -69 L717 -99 L745 -126 L780 -147 L821 -162 L864 -172 L909 -178 L953 -181 L996 -182 L1038 -183 L1080 -183 L1122 -182 L1163 -180 L1205 -174 L1245 -165 L1282 -152 L1317 -134 L1347 -112 L1373 -88 L1395 -64 L1417 -39 L1439 -16 L1464 6 L1492 28 L1524 50 L1558 75 L1592 103 L1621 135Z'/><path d='M1589 170 L1595 203 L1593 237 L1585 270 L1571 302 L1552 333 L1532 363 L1510 393 L1487 423 L1463 453 L1436 484 L1406 515 L1371 543 L1330 567 L1283 584 L1233 593 L1181 594 L1129 586 L1080 572 L1035 554 L993 534 L955 516 L917 501 L879 490 L837 482 L792 475 L742 468 L691 458 L641 443 L595 422 L556 394 L528 361 L510 324 L504 284 L507 245 L517 207 L530 170 L546 135 L562 102 L577 70 L594 39 L612 8 L634 -21 L660 -48 L691 -72 L726 -93 L763 -109 L803 -123 L842 -136 L880 -148 L917 -162 L954 -179 L992 -199 L1034 -221 L1080 -244 L1131 -263 L1187 -278 L1244 -283 L1301 -279 L1353 -264 L1399 -239 L1435 -206 L1463 -168 L1481 -127 L1493 -87 L1502 -49 L1510 -14 L1520 18 L1533 48 L1548 77 L1564 107 L1578 138Z'/><path d='M1647 170 L1620 205 L1591 237 L1563 266 L1540 294 L1523 323 L1511 354 L1504 390 L1497 429 L1487 472 L1471 515 L1445 556 L1409 592 L1363 620 L1310 638 L1252 647 L1193 646 L1135 638 L1080 625 L1028 610 L979 595 L931 582 L884 569 L837 556 L790 542 L744 526 L700 505 L661 481 L627 452 L599 420 L576 385 L558 350 L542 315 L526 280 L509 245 L491 208 L473 170 L458 130 L449 88 L449 45 L461 3 L486 -35 L523 -68 L570 -95 L623 -114 L679 -127 L734 -135 L785 -142 L831 -150 L872 -160 L910 -176 L948 -196 L987 -219 L1031 -243 L1080 -265 L1133 -282 L1190 -292 L1248 -293 L1304 -286 L1358 -271 L1407 -250 L1452 -224 L1494 -195 L1533 -165 L1569 -134 L1603 -101 L1633 -67 L1658 -30 L1675 9 L1684 50 L1681 91 L1669 132Z'/><path d='M1792 170 L1819 218 L1831 268 L1825 318 L1803 365 L1764 406 L1714 441 L1656 469 L1596 490 L1535 507 L1479 522 L1426 536 L1376 550 L1329 565 L1282 580 L1234 594 L1184 605 L1132 612 L1080 614 L1028 611 L977 604 L926 595 L876 585 L825 575 L772 565 L716 555 L656 544 L595 529 L536 508 L481 481 L435 446 L402 404 L385 357 L383 308 L395 260 L417 213 L446 170 L476 131 L503 95 L525 60 L540 25 L551 -13 L560 -53 L570 -95 L585 -137 L609 -179 L642 -217 L685 -248 L735 -273 L790 -291 L848 -301 L907 -307 L966 -309 L1023 -310 L1080 -309 L1136 -307 L1193 -304 L1249 -296 L1303 -285 L1355 -267 L1401 -242 L1442 -213 L1475 -179 L1502 -142 L1524 -106 L1546 -71 L1569 -39 L1596 -8 L1630 22 L1669 53 L1712 87 L1755 126Z'/><path d='M1763 170 L1735 212 L1706 252 L1680 289 L1659 326 L1645 365 L1635 407 L1626 453 L1614 502 L1595 552 L1566 599 L1525 641 L1473 674 L1411 696 L1343 706 L1274 705 L1205 696 L1140 682 L1080 665 L1023 649 L969 635 L916 623 L862 614 L807 604 L751 592 L695 577 L643 556 L594 530 L551 499 L514 464 L481 426 L451 387 L422 348 L392 307 L362 264 L333 218 L307 170 L289 119 L283 66 L291 13 L316 -36 L358 -80 L413 -115 L478 -142 L548 -161 L618 -172 L683 -180 L742 -188 L793 -198 L839 -213 L882 -234 L925 -259 L971 -287 L1023 -314 L1080 -337 L1142 -353 L1206 -360 L1271 -357 L1333 -346 L1393 -327 L1449 -304 L1502 -277 L1553 -248 L1603 -217 L1650 -185 L1695 -149 L1736 -110 L1769 -68 L1791 -22 L1802 27 L1800 76 L1786 124Z'/><path d='M1839 170 L1800 217 L1759 259 L1722 297 L1692 335 L1670 374 L1655 416 L1643 462 L1629 512 L1610 563 L1581 612 L1540 657 L1488 694 L1427 721 L1359 737 L1287 743 L1216 742 L1147 735 L1080 725 L1016 714 L953 703 L891 693 L829 681 L768 666 L709 646 L654 621 L605 590 L562 553 L527 514 L497 472 L471 430 L445 389 L416 349 L383 308 L346 266 L307 220 L270 170 L240 116 L223 58 L222 -0 L241 -56 L279 -107 L335 -149 L403 -181 L478 -204 L554 -220 L627 -230 L694 -238 L755 -247 L809 -260 L861 -277 L911 -296 L964 -317 L1020 -337 L1080 -353 L1143 -362 L1207 -365 L1272 -360 L1335 -349 L1397 -334 L1459 -316 L1520 -295 L1582 -273 L1645 -248 L1707 -220 L1766 -186 L1819 -146 L1862 -100 L1890 -48 L1901 7 L1894 64 L1873 119Z'/><path d='M1798 170 L1802 217 L1812 266 L1826 318 L1840 375 L1847 435 L1843 497 L1824 556 L1787 610 L1734 655 L1668 689 L1592 711 L1512 724 L1431 728 L1354 727 L1280 723 L1211 720 L1145 719 L1080 718 L1015 717 L950 715 L886 707 L822 695 L761 676 L704 652 L651 624 L601 593 L551 562 L500 530 L446 499 L388 466 L326 431 L263 390 L206 344 L158 290 L126 232 L114 170 L124 108 L156 49 L206 -3 L269 -49 L340 -86 L411 -116 L477 -143 L536 -168 L587 -195 L632 -225 L674 -259 L717 -296 L763 -333 L816 -368 L875 -396 L940 -418 L1009 -430 L1080 -434 L1151 -431 L1221 -422 L1290 -411 L1359 -397 L1428 -382 L1497 -365 L1566 -345 L1633 -319 L1695 -286 L1748 -245 L1789 -198 L1817 -145 L1830 -89 L1831 -32 L1823 22 L1812 74 L1803 123Z'/></g></svg>") center / cover no-repeat;
+      mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 800' preserveAspectRatio='xMidYMid slice'><g fill='none' stroke='%23000' stroke-width='1.4'><path d='M1140 170 L1139 174 L1137 177 L1134 181 L1130 184 L1126 186 L1122 188 L1118 190 L1114 191 L1111 193 L1109 196 L1107 198 L1104 201 L1102 204 L1098 207 L1095 210 L1090 212 L1085 214 L1080 214 L1075 214 L1070 214 L1065 212 L1060 211 L1055 209 L1051 207 L1047 205 L1043 203 L1039 200 L1036 197 L1034 194 L1032 190 L1032 187 L1032 183 L1033 179 L1034 176 L1035 173 L1035 170 L1035 167 L1035 164 L1034 161 L1033 157 L1032 153 L1032 149 L1032 145 L1034 141 L1037 138 L1041 135 L1045 133 L1051 132 L1056 132 L1061 132 L1066 132 L1071 132 L1076 132 L1080 132 L1085 132 L1089 132 L1094 132 L1098 133 L1103 134 L1107 135 L1111 137 L1114 140 L1117 142 L1120 145 L1123 148 L1126 150 L1129 153 L1132 156 L1135 159 L1138 162 L1139 166Z'/><path d='M1195 170 L1193 177 L1192 185 L1189 192 L1187 199 L1183 206 L1180 213 L1175 219 L1168 225 L1161 230 L1152 233 L1142 236 L1132 237 L1122 237 L1112 236 L1103 235 L1095 234 L1088 234 L1080 236 L1072 238 L1063 241 L1053 244 L1043 246 L1031 247 L1020 247 L1009 245 L1000 241 L992 235 L986 229 L981 221 L978 213 L976 206 L975 198 L974 191 L973 184 L972 177 L972 170 L973 163 L975 156 L978 150 L982 144 L988 138 L994 133 L1000 129 L1006 124 L1012 120 L1017 115 L1023 109 L1028 103 L1034 97 L1041 91 L1050 86 L1059 83 L1069 81 L1080 81 L1090 82 L1100 86 L1109 91 L1116 96 L1123 102 L1129 107 L1135 112 L1142 116 L1149 119 L1156 122 L1165 126 L1172 130 L1180 136 L1186 141 L1191 148 L1193 155 L1195 163Z'/><path d='M1249 170 L1249 181 L1248 192 L1246 203 L1243 214 L1240 225 L1235 236 L1228 247 L1220 257 L1209 265 L1196 272 L1181 276 L1165 278 L1148 278 L1133 277 L1118 275 L1104 272 L1092 271 L1080 270 L1068 272 L1055 274 L1041 276 L1027 279 L1011 280 L995 279 L980 276 L966 270 L955 263 L946 253 L940 243 L935 232 L932 221 L930 210 L928 200 L926 190 L924 180 L922 170 L921 160 L922 149 L924 139 L929 129 L936 120 L944 112 L952 104 L962 96 L971 89 L980 81 L989 73 L998 65 L1008 56 L1020 47 L1033 40 L1048 35 L1064 32 L1080 33 L1096 36 L1110 43 L1123 51 L1134 61 L1143 70 L1151 79 L1158 87 L1166 94 L1175 100 L1185 105 L1196 110 L1208 115 L1219 122 L1229 130 L1237 139 L1243 149 L1247 159Z'/><path d='M1315 170 L1314 185 L1310 200 L1301 214 L1289 226 L1274 237 L1258 246 L1243 254 L1228 262 L1215 270 L1203 279 L1193 289 L1182 301 L1170 313 L1156 325 L1140 336 L1121 344 L1101 349 L1080 350 L1059 347 L1039 341 L1021 332 L1006 322 L991 311 L978 300 L966 291 L954 282 L941 273 L928 264 L916 255 L904 245 L894 234 L886 222 L881 210 L877 196 L875 183 L874 170 L872 157 L871 143 L869 128 L867 113 L867 96 L869 80 L875 64 L885 49 L899 36 L918 27 L939 21 L962 19 L985 20 L1008 23 L1028 27 L1047 32 L1064 35 L1080 37 L1096 37 L1112 36 L1129 34 L1148 32 L1167 32 L1186 34 L1204 39 L1221 45 L1236 54 L1249 65 L1261 76 L1272 88 L1281 101 L1290 113 L1299 127 L1306 140 L1312 155Z'/><path d='M1356 170 L1354 188 L1351 205 L1346 223 L1339 240 L1329 256 L1316 271 L1300 284 L1281 295 L1262 305 L1242 313 L1222 320 L1203 328 L1185 337 L1167 347 L1148 359 L1128 370 L1105 380 L1080 388 L1054 392 L1027 391 L1002 385 L979 375 L960 361 L944 345 L931 328 L921 311 L911 295 L901 281 L890 268 L877 257 L862 245 L846 233 L831 219 L817 204 L807 188 L800 170 L798 152 L800 133 L805 115 L812 98 L820 80 L830 63 L841 46 L854 30 L869 14 L886 -1 L907 -13 L931 -22 L956 -27 L983 -27 L1010 -24 L1035 -18 L1059 -9 L1080 -1 L1099 6 L1118 11 L1136 14 L1157 14 L1179 13 L1203 12 L1230 12 L1256 14 L1282 20 L1306 30 L1325 43 L1340 59 L1350 77 L1355 96 L1358 115 L1358 134 L1357 152Z'/><path d='M1418 170 L1415 192 L1410 213 L1405 234 L1398 256 L1389 277 L1377 297 L1362 316 L1342 333 L1318 346 L1292 357 L1263 364 L1235 369 L1207 372 L1180 374 L1155 378 L1131 383 L1106 390 L1080 399 L1052 408 L1021 416 L989 421 L957 421 L925 416 L897 405 L873 389 L854 369 L841 347 L832 324 L826 302 L822 280 L817 261 L811 242 L804 225 L795 207 L786 189 L778 170 L773 150 L772 130 L774 109 L780 89 L790 70 L801 51 L814 32 L828 13 L843 -6 L859 -25 L877 -45 L898 -63 L923 -80 L951 -92 L982 -100 L1015 -102 L1048 -97 L1080 -87 L1109 -73 L1134 -57 L1156 -40 L1175 -24 L1194 -10 L1212 0 L1233 8 L1256 14 L1282 20 L1309 28 L1336 37 L1361 50 L1383 65 L1399 84 L1411 104 L1417 126 L1419 148Z'/><path d='M1452 170 L1436 193 L1419 214 L1402 234 L1388 253 L1378 273 L1370 294 L1365 318 L1360 344 L1352 372 L1340 399 L1321 425 L1296 447 L1265 464 L1230 475 L1192 479 L1153 478 L1116 472 L1080 463 L1047 453 L1015 442 L985 432 L956 421 L928 411 L901 399 L876 386 L853 371 L833 353 L816 334 L803 314 L791 293 L781 273 L769 254 L755 234 L739 215 L720 193 L700 170 L682 144 L668 116 L661 87 L663 58 L674 30 L695 5 L724 -15 L759 -30 L796 -40 L834 -47 L870 -52 L904 -56 L935 -61 L963 -67 L991 -75 L1019 -84 L1049 -93 L1080 -100 L1112 -105 L1145 -105 L1178 -101 L1210 -94 L1239 -83 L1267 -71 L1294 -57 L1320 -42 L1346 -27 L1372 -12 L1398 5 L1422 24 L1442 45 L1458 68 L1467 93 L1469 119 L1463 145Z'/><path d='M1521 170 L1537 200 L1550 231 L1556 265 L1553 298 L1540 329 L1516 357 L1483 379 L1443 396 L1399 406 L1354 412 L1311 415 L1272 416 L1236 418 L1204 422 L1174 429 L1144 438 L1113 449 L1080 459 L1045 467 L1008 472 L971 473 L933 469 L897 461 L862 450 L828 436 L796 421 L763 405 L730 387 L698 368 L668 346 L641 322 L620 294 L607 264 L603 232 L609 201 L624 170 L645 142 L671 117 L698 94 L722 74 L743 54 L760 33 L772 10 L783 -15 L794 -42 L808 -70 L827 -98 L852 -123 L883 -143 L919 -158 L959 -165 L1000 -167 L1041 -163 L1080 -156 L1117 -147 L1153 -137 L1188 -128 L1222 -119 L1256 -109 L1289 -99 L1322 -86 L1353 -71 L1380 -52 L1403 -31 L1422 -7 L1437 17 L1449 42 L1461 67 L1473 92 L1488 117 L1504 143Z'/><path d='M1642 170 L1652 207 L1649 244 L1633 280 L1605 311 L1567 338 L1524 360 L1479 377 L1435 391 L1394 403 L1357 415 L1323 427 L1292 442 L1261 457 L1229 473 L1195 487 L1158 499 L1120 506 L1080 510 L1040 511 L1000 508 L959 504 L919 498 L877 493 L834 486 L789 478 L743 468 L698 453 L657 433 L622 408 L596 377 L581 342 L576 306 L582 269 L596 233 L615 200 L634 170 L651 142 L663 116 L670 89 L674 60 L675 30 L677 -2 L683 -36 L696 -69 L717 -99 L745 -126 L780 -147 L821 -162 L864 -172 L909 -178 L953 -181 L996 -182 L1038 -183 L1080 -183 L1122 -182 L1163 -180 L1205 -174 L1245 -165 L1282 -152 L1317 -134 L1347 -112 L1373 -88 L1395 -64 L1417 -39 L1439 -16 L1464 6 L1492 28 L1524 50 L1558 75 L1592 103 L1621 135Z'/><path d='M1589 170 L1595 203 L1593 237 L1585 270 L1571 302 L1552 333 L1532 363 L1510 393 L1487 423 L1463 453 L1436 484 L1406 515 L1371 543 L1330 567 L1283 584 L1233 593 L1181 594 L1129 586 L1080 572 L1035 554 L993 534 L955 516 L917 501 L879 490 L837 482 L792 475 L742 468 L691 458 L641 443 L595 422 L556 394 L528 361 L510 324 L504 284 L507 245 L517 207 L530 170 L546 135 L562 102 L577 70 L594 39 L612 8 L634 -21 L660 -48 L691 -72 L726 -93 L763 -109 L803 -123 L842 -136 L880 -148 L917 -162 L954 -179 L992 -199 L1034 -221 L1080 -244 L1131 -263 L1187 -278 L1244 -283 L1301 -279 L1353 -264 L1399 -239 L1435 -206 L1463 -168 L1481 -127 L1493 -87 L1502 -49 L1510 -14 L1520 18 L1533 48 L1548 77 L1564 107 L1578 138Z'/><path d='M1647 170 L1620 205 L1591 237 L1563 266 L1540 294 L1523 323 L1511 354 L1504 390 L1497 429 L1487 472 L1471 515 L1445 556 L1409 592 L1363 620 L1310 638 L1252 647 L1193 646 L1135 638 L1080 625 L1028 610 L979 595 L931 582 L884 569 L837 556 L790 542 L744 526 L700 505 L661 481 L627 452 L599 420 L576 385 L558 350 L542 315 L526 280 L509 245 L491 208 L473 170 L458 130 L449 88 L449 45 L461 3 L486 -35 L523 -68 L570 -95 L623 -114 L679 -127 L734 -135 L785 -142 L831 -150 L872 -160 L910 -176 L948 -196 L987 -219 L1031 -243 L1080 -265 L1133 -282 L1190 -292 L1248 -293 L1304 -286 L1358 -271 L1407 -250 L1452 -224 L1494 -195 L1533 -165 L1569 -134 L1603 -101 L1633 -67 L1658 -30 L1675 9 L1684 50 L1681 91 L1669 132Z'/><path d='M1792 170 L1819 218 L1831 268 L1825 318 L1803 365 L1764 406 L1714 441 L1656 469 L1596 490 L1535 507 L1479 522 L1426 536 L1376 550 L1329 565 L1282 580 L1234 594 L1184 605 L1132 612 L1080 614 L1028 611 L977 604 L926 595 L876 585 L825 575 L772 565 L716 555 L656 544 L595 529 L536 508 L481 481 L435 446 L402 404 L385 357 L383 308 L395 260 L417 213 L446 170 L476 131 L503 95 L525 60 L540 25 L551 -13 L560 -53 L570 -95 L585 -137 L609 -179 L642 -217 L685 -248 L735 -273 L790 -291 L848 -301 L907 -307 L966 -309 L1023 -310 L1080 -309 L1136 -307 L1193 -304 L1249 -296 L1303 -285 L1355 -267 L1401 -242 L1442 -213 L1475 -179 L1502 -142 L1524 -106 L1546 -71 L1569 -39 L1596 -8 L1630 22 L1669 53 L1712 87 L1755 126Z'/><path d='M1763 170 L1735 212 L1706 252 L1680 289 L1659 326 L1645 365 L1635 407 L1626 453 L1614 502 L1595 552 L1566 599 L1525 641 L1473 674 L1411 696 L1343 706 L1274 705 L1205 696 L1140 682 L1080 665 L1023 649 L969 635 L916 623 L862 614 L807 604 L751 592 L695 577 L643 556 L594 530 L551 499 L514 464 L481 426 L451 387 L422 348 L392 307 L362 264 L333 218 L307 170 L289 119 L283 66 L291 13 L316 -36 L358 -80 L413 -115 L478 -142 L548 -161 L618 -172 L683 -180 L742 -188 L793 -198 L839 -213 L882 -234 L925 -259 L971 -287 L1023 -314 L1080 -337 L1142 -353 L1206 -360 L1271 -357 L1333 -346 L1393 -327 L1449 -304 L1502 -277 L1553 -248 L1603 -217 L1650 -185 L1695 -149 L1736 -110 L1769 -68 L1791 -22 L1802 27 L1800 76 L1786 124Z'/><path d='M1839 170 L1800 217 L1759 259 L1722 297 L1692 335 L1670 374 L1655 416 L1643 462 L1629 512 L1610 563 L1581 612 L1540 657 L1488 694 L1427 721 L1359 737 L1287 743 L1216 742 L1147 735 L1080 725 L1016 714 L953 703 L891 693 L829 681 L768 666 L709 646 L654 621 L605 590 L562 553 L527 514 L497 472 L471 430 L445 389 L416 349 L383 308 L346 266 L307 220 L270 170 L240 116 L223 58 L222 -0 L241 -56 L279 -107 L335 -149 L403 -181 L478 -204 L554 -220 L627 -230 L694 -238 L755 -247 L809 -260 L861 -277 L911 -296 L964 -317 L1020 -337 L1080 -353 L1143 -362 L1207 -365 L1272 -360 L1335 -349 L1397 -334 L1459 -316 L1520 -295 L1582 -273 L1645 -248 L1707 -220 L1766 -186 L1819 -146 L1862 -100 L1890 -48 L1901 7 L1894 64 L1873 119Z'/><path d='M1798 170 L1802 217 L1812 266 L1826 318 L1840 375 L1847 435 L1843 497 L1824 556 L1787 610 L1734 655 L1668 689 L1592 711 L1512 724 L1431 728 L1354 727 L1280 723 L1211 720 L1145 719 L1080 718 L1015 717 L950 715 L886 707 L822 695 L761 676 L704 652 L651 624 L601 593 L551 562 L500 530 L446 499 L388 466 L326 431 L263 390 L206 344 L158 290 L126 232 L114 170 L124 108 L156 49 L206 -3 L269 -49 L340 -86 L411 -116 L477 -143 L536 -168 L587 -195 L632 -225 L674 -259 L717 -296 L763 -333 L816 -368 L875 -396 L940 -418 L1009 -430 L1080 -434 L1151 -431 L1221 -422 L1290 -411 L1359 -397 L1428 -382 L1497 -365 L1566 -345 L1633 -319 L1695 -286 L1748 -245 L1789 -198 L1817 -145 L1830 -89 L1831 -32 L1823 22 L1812 74 L1803 123Z'/></g></svg>") center / cover no-repeat;
+    }
+    .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--muted);
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    h1.display, h2, .logo, .s-h1, .step h3, .float .v, .cta-box h2 { font-family: var(--font-display); }
+    h1.display {
+      font-size: clamp(44px, 6.4vw, 80px); line-height: 1; letter-spacing: -0.035em; font-weight: 750;
+      margin: 22px 0 22px;
+    }
+    h1.display em { font-style: normal; color: var(--accent-text); }
+    .lead { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 540px; margin: 0 0 32px; }
+    .signup { display: flex; gap: 8px; max-width: 480px; padding: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+    .signup input {
+      flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--fg);
+      font: inherit; font-size: 16px; padding: 0 16px;
+    }
+    .signup input::placeholder { color: var(--dim); }
+    .signup:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .fine { font-size: 13px; color: var(--dim); margin: 12px 0 0 8px; }
+    .signup-done { display: none; max-width: 480px; padding: 14px 18px; border-radius: 16px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); font-weight: 600; }
+    form.sent .signup { display: none; }
+    form.sent .signup-done { display: block; }
+    form.sent .fine { display: none; }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .signup-error { display: none; margin: 12px 0 0 8px; font-size: 14px; font-weight: 600; color: #dc2626; }
+    @media (prefers-color-scheme: dark) { .signup-error { color: #f87171; } }
+    form.failed .signup-error { display: block; }
+    .cta-box .signup-error { margin: 12px 0 0; text-align: center; }
+    .signup .btn[disabled] { opacity: .7; cursor: default; transform: none; }
+    .works-with { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 40px; color: var(--dim); font-size: 13px; font-weight: 600; }
+    .works-with span.brand { color: var(--muted); font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+
+    /* ---------- Phone mockup ---------- */
+    .stage { position: relative; display: flex; justify-content: center; }
+    .phone {
+      position: relative; width: 320px; aspect-ratio: 9 / 19.2; border-radius: 48px; padding: 12px;
+      background: linear-gradient(160deg, #2a2e34, #121418); box-shadow: 0 40px 80px var(--shadow), inset 0 0 0 1px rgba(255,255,255,.08);
+      transform: rotate(-3deg);
+    }
+    .screen { height: 100%; border-radius: 38px; background: var(--bg); overflow: hidden; padding: 44px 16px 16px; color: var(--fg); font-size: 13px; position: relative; }
+    .screen::before { content: ""; position: absolute; top: 12px; left: 50%; width: 96px; height: 26px; margin-left: -48px; border-radius: 20px; background: #000; }
+    .s-eyebrow { font-size: 11px; font-weight: 650; color: var(--muted); }
+    .s-h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; margin: 2px 0 14px; }
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+    .week div { text-align: center; padding: 6px 0; border-radius: 10px; background: var(--surface); font-size: 10px; color: var(--muted); }
+    .week b { display: block; font-size: 13px; color: var(--fg); margin-top: 2px; }
+    .week .done { background: var(--surface-2); }
+    .week .done b::after { content: " ✓"; color: var(--accent); font-size: 10px; }
+    .week .today { background: var(--accent); color: var(--accent-fg); }
+    .week .today b { color: var(--accent-fg); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+    .card-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .card-h strong { font-size: 15px; letter-spacing: -0.01em; }
+    .card-h span { font-size: 11px; color: var(--muted); }
+    .ex { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12px; }
+    .ex:first-of-type { border-top: 0; }
+    .ex span:last-child { color: var(--muted); }
+    .s-btn { display: block; text-align: center; margin-top: 10px; padding: 10px; border-radius: 12px; background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 13px; }
+    .bubble { border-radius: 16px 16px 16px 6px; background: var(--surface-2); padding: 10px 12px; font-size: 12px; line-height: 1.45; }
+    .bubble.me { border-radius: 16px 16px 6px 16px; background: var(--accent); color: var(--accent-fg); margin-left: 36px; }
+    .float {
+      position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px;
+      box-shadow: 0 20px 50px var(--shadow); font-size: 13px; width: 230px;
+    }
+    .float .k { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .float .v { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+    .float .v small { font-size: 13px; color: var(--accent-text); font-weight: 700; margin-left: 6px; }
+    .float.a { left: -118px; top: 96px; width: 200px; transform: rotate(2deg); }
+    .float.b { right: -118px; bottom: 150px; transform: rotate(-1.5deg); width: 220px; }
+    .spark { display: flex; align-items: flex-end; gap: 4px; height: 34px; margin-top: 8px; }
+    .spark i { flex: 1; border-radius: 3px; background: color-mix(in srgb, var(--accent) 28%, transparent); }
+    .spark i.on { background: var(--accent); }
+    .chip { display: inline-block; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); font-size: 11px; font-weight: 650; margin-top: 8px; }
+
+    /* ---------- Sections ---------- */
+    section { padding: 104px 0; }
+    .sec-head { max-width: 680px; margin-bottom: 56px; }
+    .kicker { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); }
+    h2 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 800; margin: 12px 0 16px; }
+    .sec-head p { color: var(--muted); font-size: 18px; margin: 0; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+    .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; position: relative; }
+    .step::before {
+      counter-increment: step; content: counter(step);
+      display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+      background: var(--accent-soft); color: var(--accent-text); font-weight: 800; font-size: 17px; margin-bottom: 22px;
+    }
+    .step h3 { font-size: 21px; letter-spacing: -0.02em; margin: 0 0 8px; }
+    .step p { color: var(--muted); margin: 0; }
+    .step .quote { margin-top: 20px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 14px; }
+    .step .quote b { color: var(--fg); }
+
+
+    /* ---------- Life happens: the interactive week (demo.js) ---------- */
+    .demo { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: start; }
+    .demo-chat, .demo-week { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .demo-chat { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .demo-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); font-weight: 600; }
+    .demo-ask .lbl { color: var(--muted); font-size: 13px; font-weight: 600; width: 100%; }
+    .days { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+    .days button {
+      border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 650;
+      height: 34px; min-width: 52px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+    }
+    .days button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+    .days button:focus-visible, .demo .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .stories { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stories button {
+      font: inherit; font-size: 14px; font-weight: 650; height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+      background: transparent; color: var(--muted); border: 1px solid var(--line);
+    }
+    .stories button[aria-pressed="true"] { color: var(--fg); border-color: var(--accent); background: var(--accent-soft); }
+    .stories button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .demo-log { display: flex; flex-direction: column; gap: 10px; min-height: 420px; }
+    .demo-log .bubble { font-size: 14.5px; padding: 11px 14px; max-width: 88%; animation: pop .3s ease both; }
+    .demo-log .bubble.me { align-self: flex-end; margin-left: 0; }
+    .demo-log .when { align-self: center; font-size: 12px; font-weight: 650; color: var(--dim); letter-spacing: .02em; margin: 4px 0 -2px; }
+    .typing { align-self: flex-start; display: inline-flex; gap: 4px; padding: 12px 14px; border-radius: 16px 16px 16px 6px; background: var(--surface-2); }
+    .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); animation: blink 1s infinite; }
+    .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+    .change-h { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); margin: 4px 0 8px; }
+    .change-row { display: grid; grid-template-columns: 74px 1fr; column-gap: 10px; padding: 5px 0; }
+    .change-row span { color: var(--dim); font-weight: 600; grid-row: span 2; }
+    .change-row s { color: var(--dim); }
+    .change-row b { font-weight: 650; }
+    .change-row em { font-style: normal; color: var(--muted); }
+    .proposal { align-self: stretch; max-width: 88%; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 16px; padding: 12px 14px; background: var(--bg); animation: pop .3s ease both; }
+    .proposal .change-row { grid-template-columns: 44px 1fr; font-size: 14px; }
+    .proposal .row-end { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .proposal .row-end span { font-size: 13px; color: var(--muted); }
+    .proposal .applied { font-weight: 700; color: var(--accent-text); font-size: 14px; }
+    .demo-replay { align-self: flex-start; }
+    .demo-week { padding: 8px 0; }
+    .demo-week .wk-h { display: flex; justify-content: space-between; padding: 12px 20px 8px; }
+    .demo-week .wk-h strong { font-size: 16px; }
+    .demo-week .wk-h span { font-size: 13px; color: var(--muted); }
+    .day { display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 10px; padding: 8px 20px; }
+    .day .dn { font-size: 13px; font-weight: 700; color: var(--dim); }
+    .sess { border-radius: 14px; padding: 9px 12px; background: var(--surface-2); border: 1px solid transparent; transition: background .35s ease, border-color .35s ease, transform .35s ease; }
+    .sess b { display: block; font-size: 14.5px; letter-spacing: -0.01em; }
+    .sess small { display: block; font-size: 12.5px; color: var(--muted); }
+    .sess s { display: block; font-size: 12px; color: var(--dim); }
+    .sess.rest { background: transparent; border-color: var(--line); border-style: dashed; }
+    .sess.rest b { color: var(--dim); font-weight: 600; }
+    .sess.event { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
+    .sess.pending { border: 1px dashed var(--accent); background: var(--accent-soft); }
+    .sess.changed { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); transform: translateX(-4px); }
+    .sess.done b::after { content: " ✓"; color: var(--accent-text); }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes blink { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+
+    /* ---------- Privacy + fair pricing ---------- */
+    .pledges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .pledge { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+    .pledge h3 { font-size: 18px; letter-spacing: -0.015em; margin: 0 0 8px; }
+    .pledge p { color: var(--muted); margin: 0; font-size: 15px; }
+    .pledge .ico { margin-bottom: 18px; }
+    .sec-foot { margin: 28px 0 0; color: var(--muted); font-size: 15px; }
+    .sec-foot a { color: var(--accent-text); }
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .tl { padding: 26px 24px; border-left: 1px solid var(--line); position: relative; }
+    .tl:first-child { border-left: 0; }
+    .tl .when { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); }
+    .tl h3 { font-size: 18px; letter-spacing: -0.015em; margin: 8px 0 6px; font-family: var(--font-display); }
+    .tl p { color: var(--muted); margin: 0; font-size: 15px; }
+    .tl .bar-dot { height: 4px; border-radius: 999px; margin-bottom: 18px; background: var(--accent); }
+    .tl:nth-child(2) .bar-dot { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
+    .tl:nth-child(3) .bar-dot { background: color-mix(in srgb, var(--accent) 30%, var(--surface-2)); }
+    .tl:nth-child(4) .bar-dot { background: var(--surface-2); }
+    .alt { background: var(--bg-2); border-block: 1px solid var(--line); }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .feature { background: var(--surface); padding: 32px 28px; }
+    .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); margin-bottom: 20px; }
+    .ico svg { width: 22px; height: 22px; stroke: var(--accent-text); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .feature h3 { font-size: 18px; letter-spacing: -0.015em; margin: 0 0 8px; }
+    .feature p { color: var(--muted); margin: 0; font-size: 15px; }
+
+    .science { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+    .science ul { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 18px; }
+    .science li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; }
+    .science li::before { content: ""; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e6f84' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 13px no-repeat; }
+    .science li b { display: block; }
+    .science li span { color: var(--muted); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px; }
+    .panel-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 22px; }
+    .panel-h strong { font-size: 17px; }
+    .panel-h span { color: var(--muted); font-size: 13px; }
+    .bar { display: grid; grid-template-columns: 92px 1fr 56px; gap: 12px; align-items: center; margin-bottom: 14px; font-size: 14px; }
+    .bar .track { height: 10px; border-radius: 999px; background: var(--surface-2); position: relative; overflow: hidden; }
+    .bar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--accent); }
+    .bar .fill.low { background: var(--warn); }
+    .bar .n { text-align: right; color: var(--muted); }
+    .panel-note { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    .panel-note b { color: var(--fg); }
+
+    .faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; }
+    details { border-bottom: 1px solid var(--line); padding: 20px 0; }
+    details:first-of-type { border-top: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; font-weight: 650; font-size: 17px; display: flex; justify-content: space-between; gap: 16px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--muted); font-size: 22px; line-height: 1; transition: transform .2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { color: var(--muted); margin: 12px 0 0; max-width: 620px; }
+
+    .cta { padding: 40px 0 112px; }
+    .cta-box {
+      position: relative; overflow: hidden; border-radius: 32px; padding: 72px 56px; text-align: center;
+      background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--accent) 22%, var(--surface)) 0%, var(--surface) 60%);
+      border: 1px solid var(--line);
+    }
+    .cta-box h2 { margin-top: 0; }
+    .cta-box p { color: var(--muted); font-size: 18px; margin: 0 auto 32px; max-width: 520px; }
+    .cta-box form { display: flex; flex-direction: column; align-items: center; }
+    .cta-box .signup { width: 100%; }
+    .cta-box .fine { margin: 12px 0 0; text-align: center; }
+    .cta-box .signup, .cta-box .signup-done { margin: 0 auto; }
+
+    footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--dim); font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
+    footer .links { display: flex; gap: 24px; margin-left: auto; }
+    footer a { text-decoration: none; color: var(--muted); }
+    footer a:hover { color: var(--fg); }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 960px) {
+      .hero .wrap, .science, .faq { grid-template-columns: 1fr; }
+      .hero { padding-top: 56px; }
+      .stage { margin-top: 24px; }
+      .steps, .features { grid-template-columns: 1fr 1fr; }
+      .demo { grid-template-columns: 1fr; max-width: 620px; }
+      .pledges { grid-template-columns: 1fr 1fr; }
+      .timeline { grid-template-columns: 1fr 1fr; }
+      .tl:nth-child(3) { border-left: 0; }
+      .tl:nth-child(n+3) { border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .nav nav { display: none; }
+      .nav .btn { margin-left: auto; }
+      section { padding: 72px 0; }
+      .steps, .features, .pledges, .timeline { grid-template-columns: 1fr; }
+      .tl { border-left: 0; }
+      .tl + .tl { border-top: 1px solid var(--line); }
+      .demo-chat { padding: 16px; }
+      .demo-log { min-height: 0; }
+      /* Week first and compact, so the change is in view while the chat plays below it. */
+      .demo-week { order: -1; padding: 4px 0; }
+      .demo-week .wk-h { padding: 10px 16px 4px; }
+      .day { padding: 4px 16px; grid-template-columns: 40px 1fr; }
+      .sess { padding: 7px 10px; }
+      .sess:not(.changed):not(.pending) small { display: none; }
+      .lead { font-size: 17px; }
+      .signup { flex-direction: column; border-radius: 20px; padding: 6px; }
+      .signup input { height: 48px; }
+      .signup .btn { width: 100%; }
+      .phone { width: 272px; }
+      .float { display: none; }
+      .cta-box { padding: 48px 20px; border-radius: 24px; }
+      footer .links { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; } .btn, .sess { transition: none; }
+      .demo-log .bubble, .proposal { animation: none; } .typing i { animation: none; opacity: .6; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="Alpeak home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0e5e74"/><path d="M22 72 L50 28 L78 72" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M35.5 55 L64.5 55" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg>
+        </span>
+        Alpeak
+      </a>
+      <nav aria-label="Sections">
+        <a href="#adapts">How it adapts</a>
+        <a href="#science">The method</a>
+        <a href="#privacy">Your data</a>
+        <a href="#pricing">Fair pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn primary sm" href="#join">Join the waitlist</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ---------- Hero ---------- -->
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <span class="pill"><span class="dot"></span>Private beta · invites going out now</span>
+          <h1 class="display">A coach that keeps up <em>with your life.</em></h1>
+          <p class="lead">Not all of us can afford a personal coach, or see one when work, travel and family keep moving the week around. Alpeak gives you science-based workout planning and coaching tailored to you, in your pocket whenever you need it.</p>
+          <form class="waitlist" action="#" novalidate>
+            <div class="signup">
+              <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+              <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="btn primary" type="submit">Join the waitlist</button>
+            </div>
+            <!-- turnstile -->
+            <p class="signup-done">You're on the list. We'll email you when your invite is ready.</p>
+            <p class="signup-error" role="alert"></p>
+            <p class="fine">Invites go out in small batches. Each one comes with a free 30-day trial. We only use your email to send it.</p>
+          </form>
+          <div class="works-with">
+            Works with
+            <span class="brand">Garmin</span>
+            <span class="brand">Apple Health</span>
+            <span class="brand">Health Connect</span>
+          </div>
+        </div>
+
+        <div class="stage" aria-hidden="true">
+          <div class="phone">
+            <div class="screen">
+              <div class="s-eyebrow">Thursday 27 November</div>
+              <div class="s-h1">Today</div>
+              <div class="week">
+                <div class="done">M<b>24</b></div><div>T<b>25</b></div><div class="done">W<b>26</b></div>
+                <div class="today">T<b>27</b></div><div>F<b>28</b></div><div>S<b>29</b></div><div>S<b>30</b></div>
+              </div>
+              <div class="card">
+                <div class="card-h"><strong>Full body</strong><span>40 min</span></div>
+                <div class="ex"><span>Goblet squat</span><span class="num">3 × 10 · 12 kg</span></div>
+                <div class="ex"><span>Incline push-up</span><span class="num">3 × 8</span></div>
+                <div class="ex"><span>Dumbbell row</span><span class="num">3 × 10 · 10 kg</span></div>
+                <div class="ex"><span>Reverse lunge</span><span class="num">3 × 8 each</span></div>
+                <span class="s-btn">Start workout</span>
+              </div>
+              <div class="bubble me">Knee's a bit sore from running. Can we change the lunges?</div>
+              <div style="height:8px"></div>
+              <div class="bubble">Swapped them for step-ups to a low box, same sets. Keep the squats, and only go as deep as feels fine.</div>
+            </div>
+          </div>
+          <div class="float a">
+            <div class="k">Workouts this month</div>
+            <div class="v num">11 of 12<small>on track</small></div>
+            <div class="spark"><i style="height:60%" class="on"></i><i style="height:60%" class="on"></i><i style="height:30%"></i><i style="height:60%" class="on"></i><i style="height:60%" class="on"></i><i style="height:90%" class="on"></i><i style="height:60%" class="on"></i><i style="height:60%" class="on"></i></div>
+          </div>
+          <div class="float b">
+            <div class="k">Coach</div>
+            <div style="margin-top:4px">Short night. Today's workout is a little lighter, and you still keep your streak.</div>
+            <span class="chip">Plan updated</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Adapts in real time (played by demo.js; this is the no-script view, and ?story=bouldering opens the other story) ---------- -->
+    <section id="adapts" class="alt">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="kicker">Life happens</div>
+          <h2>Plans change. Yours keeps up.</h2>
+          <p>Tell the coach what's coming, in your own words. It reworks your week around it, shows you the change before anything moves, and keeps adjusting the day after. Try it.</p>
+        </div>
+        <div class="demo" id="demo">
+          <div class="demo-chat">
+            <div class="stories" role="group" aria-label="Pick a story">
+              <button type="button" data-story="travel" aria-pressed="true">Work trip</button>
+              <button type="button" data-story="bouldering" aria-pressed="false">Bouldering with friends</button>
+            </div>
+            <div class="demo-ask">
+              <span class="lbl">Try it: work trip Tuesday to Thursday. The hotel has</span>
+              <span class="days" role="group" aria-label="What the hotel has">
+                <button type="button" aria-pressed="true">Nothing</button>
+                <button type="button" aria-pressed="false">Dumbbells</button>
+                <button type="button" aria-pressed="false">Small gym</button>
+              </span>
+            </div>
+            <div class="demo-log" aria-live="polite">
+              <div class="when">Monday</div>
+              <div class="bubble me">Work trip Tuesday to Thursday. The hotel has nothing, just my room.</div>
+              <div class="bubble">Got it. Wednesday becomes a 25-minute hotel-room workout: push-ups, backpack rows, split squats and a plank. Same muscles, no equipment.</div>
+              <div class="proposal">
+                <div class="change-h">Proposed change</div>
+                <div class="change-row"><span>Tue</span><s>Rest</s><b>Work trip</b></div>
+                <div class="change-row"><span>Wed</span><s>Upper body</s><b>Hotel-room workout, no equipment</b></div>
+                <div class="change-row"><span>Thu</span><s>Rest</s><b>Work trip</b></div>
+                <div class="row-end"><span class="applied">Applied ✓</span></div>
+              </div>
+              <div class="bubble">Done. Safe travels.</div>
+              <div class="when">Wednesday morning</div>
+              <div class="bubble me">Flight was delayed, I got in at 1 am.</div>
+              <div class="bubble">Then let's keep it short: 15 minutes, just push-ups, split squats and the plank. Friday stays as planned.</div>
+            </div>
+          </div>
+          <div class="demo-week" aria-label="Your week">
+            <div class="wk-h"><strong>Your week</strong><span>3 workouts</span></div>
+            <div class="day"><span class="dn">Mon</span><div class="sess done"><b>Lower body</b><small>45 min</small></div></div>
+            <div class="day"><span class="dn">Tue</span><div class="sess event changed"><s>Rest</s><b>Work trip</b><small>Travel day</small></div></div>
+            <div class="day"><span class="dn">Wed</span><div class="sess changed"><s>Upper body</s><b>Hotel-room workout</b><small>15 min · short version</small></div></div>
+            <div class="day"><span class="dn">Thu</span><div class="sess event changed"><s>Rest</s><b>Work trip</b><small>Travel day</small></div></div>
+            <div class="day"><span class="dn">Fri</span><div class="sess"><b>Lower body</b><small>45 min</small></div></div>
+            <div class="day"><span class="dn">Sat</span><div class="sess rest"><b>Rest</b></div></div>
+            <div class="day"><span class="dn">Sun</span><div class="sess rest"><b>Rest</b></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- How it works ---------- -->
+    <section id="how">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="kicker">How it works</div>
+          <h2>From first chat to first workout in five minutes.</h2>
+          <p>No forms, no spreadsheets. You talk, you train, it keeps up.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <h3>Tell it what you're after</h3>
+            <p>A short chat about your goal, the days you can train, what you have at hand and anything that hurts.</p>
+            <div class="quote">"<b>Three days a week, a pair of dumbbells at home, and I want my back to stop aching.</b>"</div>
+          </div>
+          <div class="step">
+            <h3>Train with a real plan</h3>
+            <p>Every workout has the exercises, sets, reps and rest worked out for you, right on your phone.</p>
+            <div class="quote">Today: <b>Full body, 40 min</b>, 6 exercises, rest timer included.</div>
+          </div>
+          <div class="step">
+            <h3>It adjusts as you go</h3>
+            <p>Log your workout in a few taps, or let your fitness app fill it in. Next week reflects what really happened, not what was planned.</p>
+            <div class="quote">That felt easy? <b>A little more next week.</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Features ---------- -->
+    <section id="features" class="alt">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="kicker">What you get</div>
+          <h2>A coach that pays attention. Every single week.</h2>
+          <p>Planning and coaching tailored to you, there whenever you need it: on the way to work, in a hotel room, or at 6 am before the kids wake up.</p>
+        </div>
+        <div class="features">
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+            <h3>A plan that bends with your life</h3>
+            <p>Travel, a busy week, a weekend away? Tell the coach and the plan moves around it. Missed days don't wreck anything.</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <h3>Talk to it like a coach</h3>
+            <p>"Something easier on my knees." "I only have 30 minutes." "No equipment today." It shows you the change first, and you decide.</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
+            <h3>Works with what you have</h3>
+            <p>Your phone is all you need. Already using Garmin, Apple Health or Health Connect? Your workouts and recovery come in on their own.</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h4v-6h4V9h4V4h4"/></svg></div>
+            <h3>Starts where you are</h3>
+            <p>No one-size-fits-all template. It starts from your level, then learns what suits you from your first workouts.</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></div>
+            <h3>Knows when to ease off</h3>
+            <p>Short night, sore knee, rough week: it swaps exercises and lightens the day so you keep going without getting hurt.</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></div>
+            <h3>Always tells you why</h3>
+            <p>Tap any exercise to see why it's there and what it's for. Nothing is a mystery.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Method ---------- -->
+    <section id="science">
+      <div class="wrap science">
+        <div>
+          <div class="kicker">The method</div>
+          <h2>Built on training science, not hype.</h2>
+          <p style="color:var(--muted);font-size:18px;margin:0">The coach answers in plain words, but the plan comes from proven training principles, checked on every change, and its knowledge keeps up with new research.</p>
+          <ul>
+            <li><div><b>Steady progress</b><span>Small steps you can keep taking for months, instead of big jumps that burn you out.</span></div></li>
+            <li><div><b>Balanced work</b><span>Every part of your body gets its share each week, so nothing gets left behind, or overdone.</span></div></li>
+            <li><div><b>Recovery built in</b><span>Easier weeks come before you need them, not after you've stalled.</span></div></li>
+            <li><div><b>Always up to date</b><span>The coach's training knowledge is reviewed against the latest published research, so your plan follows today's evidence, not last decade's.</span></div></li>
+            <li><div><b>Safety first</b><span>Injuries and things you never want to do are respected in every single workout.</span></div></li>
+          </ul>
+        </div>
+        <div class="panel" aria-label="Example: how this week's work is spread">
+          <div class="panel-h"><strong>This week's balance</strong><span>Week of 24 Nov</span></div>
+          <div class="bar"><span>Legs</span><span class="track"><span class="fill" style="width:74%"></span></span><span class="n num">On track</span></div>
+          <div class="bar"><span>Back</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="n num">On track</span></div>
+          <div class="bar"><span>Chest</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="n num">On track</span></div>
+          <div class="bar"><span>Shoulders</span><span class="track"><span class="fill" style="width:62%"></span></span><span class="n num">On track</span></div>
+          <div class="bar"><span>Hips</span><span class="track"><span class="fill low" style="width:32%"></span></span><span class="n num">Behind</span></div>
+          <div class="bar"><span>Core</span><span class="track"><span class="fill" style="width:68%"></span></span><span class="n num">On track</span></div>
+          <div class="panel-note"><b>Hips are a little behind.</b> Next week adds glute bridges on Thursday.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Privacy ---------- -->
+    <section id="privacy" class="alt">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="kicker">Your data</div>
+          <h2>Your training is your business.</h2>
+          <p>A coach learns a lot about you: your body, your health, your week. Alpeak treats it with the care it deserves.</p>
+        </div>
+        <div class="pledges">
+          <div class="pledge">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></div>
+            <h3>Never sold, never for ads</h3>
+            <p>Your data is used to coach you and for nothing else. No advertising, no data brokers, no exceptions.</p>
+          </div>
+          <div class="pledge">
+            <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+            <h3>Not used to train AI</h3>
+            <p>An AI service from a European company helps write the coach's replies. It never gets your name or email, and your data is never used to train AI models.</p>
+          </div>
+          <div class="pledge">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></div>
+            <h3>Yours to take or delete</h3>
+            <p>Nothing is used until you say OK, and you can take that back any time. Download everything, or delete your account and all of it, from the app.</p>
+          </div>
+        </div>
+        <p class="sec-foot">No ads and no analytics on this page. The one outside script is the check that keeps bots off the sign-up form. <a href="/privacypolicy.html">Read the privacy policy</a>, written to be read.</p>
+      </div>
+    </section>
+
+    <!-- ---------- Fair pricing ---------- -->
+    <section id="pricing">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="kicker">Fair pricing</div>
+          <h2>A subscription that's on your side.</h2>
+          <p>You pay for the months you use Alpeak, and only those. No forgotten subscription quietly charging you while you're busy living.</p>
+        </div>
+        <div class="timeline">
+          <div class="tl"><div class="bar-dot"></div><div class="when">To start</div><h3>Free for 30 days</h3><p>Every invite comes with a free trial. No credit card needed until you decide to subscribe.</p></div>
+          <div class="tl"><div class="bar-dot"></div><div class="when">While you train</div><h3>Leave whenever you like</h3><p>Cancel any time from the app. No emails, no phone calls, no catch.</p></div>
+          <div class="tl"><div class="bar-dot"></div><div class="when">A month away</div><h3>You pay nothing</h3><p>Didn't open Alpeak for a whole month? You aren't charged. Your subscription pauses, syncing stops, and it all picks up when you come back.</p></div>
+          <div class="tl"><div class="bar-dot"></div><div class="when">Three months away</div><h3>We let you go</h3><p>We cancel it for you and delete your data, so nothing lingers. A week before, you get a reminder with a download link, or one tap to keep your data.</p></div>
+        </div>
+        <p class="sec-foot">Not a fan of subscriptions at all? There will also be a one-month pass that never renews. Prices will be shared well before your trial ends.</p>
+      </div>
+    </section>
+
+    <!-- ---------- FAQ ---------- -->
+    <section id="faq" class="alt">
+      <div class="wrap faq">
+        <div class="sec-head" style="margin:0">
+          <div class="kicker">FAQ</div>
+          <h2>Questions, answered.</h2>
+          <p>Something else? <a href="mailto:info@alpeak.ai">Write to us.</a></p>
+        </div>
+        <div>
+          <details open>
+            <summary>Who is Alpeak for?</summary>
+            <p>Anyone who wants to get fitter and stronger with a plan that fits their week: complete beginners, people getting back into it after a break, and people who've trained for years. If you can make time for two workouts a week, it works.</p>
+          </details>
+          <details>
+            <summary>Is it meant to replace a personal coach?</summary>
+            <p>No. A good coach in person is hard to beat. Alpeak is for the many of us who can't afford one, or can't see one regularly because of work, travel or family, and still want a plan that's made for them and keeps up.</p>
+          </details>
+          <details>
+            <summary>Do I need a gym?</summary>
+            <p>No. Tell it what you have, from a full gym to a pair of dumbbells or nothing at all, and every workout uses only that.</p>
+          </details>
+          <details>
+            <summary>Do I need a watch or a fitness tracker?</summary>
+            <p>No. Your phone is enough: log a workout in a few taps. If you already use Garmin, Apple Health or Health Connect, connect it for less typing and a better read on your recovery.</p>
+          </details>
+          <details>
+            <summary>What happens to my data?</summary>
+            <p>It's used to coach you and nothing else. It's never sold, you can download all of it, and you can delete your account and everything in it at any time. An AI helps write the coach's replies; <a href="/privacypolicy.html#ai">here's exactly how</a>. <a href="/privacypolicy.html">Read the privacy policy.</a></p>
+          </details>
+          <details>
+            <summary>How much does it cost?</summary>
+            <p>Every invite comes with a free 30-day trial, with no credit card needed until you decide to subscribe. We'll share pricing well before your trial ends. Months you don't open the app aren't charged, and after three months away the subscription ends on its own. <a href="#pricing">How fair pricing works.</a></p>
+          </details>
+          <details>
+            <summary>Who's behind Alpeak?</summary>
+            <p>Alpeak is an independent project built in Switzerland. It's in early access, by invitation.</p>
+          </details>
+          <details>
+            <summary>When do I get in?</summary>
+            <p>We're letting people in a few at a time so everyone gets a coach that works properly. Join the waitlist and we'll email you when your invite is ready.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Final CTA ---------- -->
+    <section class="cta" id="join">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>A coach in your pocket,<br>whenever you need one.</h2>
+          <p>Join the waitlist for the private beta. We'll email you when your invite is ready.</p>
+          <form class="waitlist" action="#" novalidate>
+            <div class="signup">
+              <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+              <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="btn primary" type="submit">Join the waitlist</button>
+            </div>
+            <!-- turnstile -->
+            <p class="signup-done">You're on the list. We'll email you when your invite is ready.</p>
+            <p class="signup-error" role="alert"></p>
+            <p class="fine">One email when your invite is ready. Nothing else, ever.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Alpeak</span>
+      <div class="links">
+        <a href="/privacypolicy.html">Privacy</a>
+        <a href="mailto:info@alpeak.ai">Contact</a>
+        <a href="/">Sign in</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="signup.js"></script>
+  <script src="demo.js"></script>
+  <script src="nav.js"></script>
+</body>
+</html>

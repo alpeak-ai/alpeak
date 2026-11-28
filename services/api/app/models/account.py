@@ -1,0 +1,68 @@
+from __future__ import annotations
+
+from datetime import datetime
+from enum import Enum
+
+from pydantic import Field
+
+from .common import Base, new_id, utcnow
+
+
+class Access(str, Enum):
+    """Whether a sign-in may use the app (security re-audit M1, docs/invites-plan.md).
+
+    active: a member. waiting: signed in, but not let in yet (the join mode, or the day's
+      cap on new members): the app shows "you're on the list", stores nothing else and
+      makes no model calls. Accounts from before this field are active.
+    """
+
+    active = "active"
+    waiting = "waiting"
+
+
+class Account(Base):
+    """A sign-in identity mapped to our own user (DESIGN.md §14 tenancy path).
+
+    The identity provider's subject (`iss` + `sub`) never becomes a key in our data: rows
+    are keyed by `user_id`, so switching providers later is a migration of this one table.
+    """
+
+    subject: str  # "<issuer>|<sub>"
+    user_id: str
+    created_at: datetime = Field(default_factory=utcnow)
+    last_seen_at: datetime = Field(default_factory=utcnow)
+    # From the provider's profile (claims or userinfo), so the owner can tell members apart
+    # in the admin view. Never sent to the model.
+    email: str | None = None
+    display_name: str | None = None
+    # Set when the person deleted their account (their data is gone; signing in again
+    # starts an empty account under the same user).
+    deleted_at: datetime | None = None
+    # After a delete: whether the sign-in at the provider is gone too (retried daily until
+    # it is), and a fingerprint of the email (sha256, never the email itself) so a new
+    # sign-in with the same email continues this user instead of starting a new trial.
+    identity_deleted: bool = False
+    email_fingerprint: str | None = None
+    # Set by the owner (admin): this person can't use the app until unblocked, whatever
+    # their sign-in says.
+    blocked_at: datetime | None = None
+    # The day this person said they are under 18 (app/coach/red_flags.py). Kept here as
+    # well as on their data, so deleting the account and signing in again doesn't lift
+    # the adults-only hold (third audit M3); only the owner lifts it.
+    adults_only_since: str | None = None
+    access: Access = Access.active
+    # When the person was let in (their trial starts then). None: waiting, or an account
+    # from before the join gate.
+    activated_at: datetime | None = None
+
+
+class AdminAction(Base):
+    """One change the owner made in Admin (third audit L5): who, what, to whom, when.
+    `target` is a user id or a count, never an email address or a name."""
+
+    id: str = Field(default_factory=new_id)
+    at: datetime = Field(default_factory=utcnow)
+    actor: str
+    action: str
+    target: str = ""
+    detail: str = ""

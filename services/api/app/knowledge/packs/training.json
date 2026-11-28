@@ -1,0 +1,804 @@
+{
+  "id": "evidence-training-v1",
+  "name": "Training dose: volume, load, effort, rest",
+  "description": "How sets, reps, effort, frequency, order and rest drive strength and muscle growth, from the rule book's checked reviews and meta-analyses.",
+  "version": "1.1.0",
+  "domain": "volume",
+  "status": "approved",
+  "curator": "rulebook",
+  "sources": [
+    {
+      "id": "schoenfeld2017_volume",
+      "title": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis",
+      "author": "Schoenfeld BJ, Ogborn D, Krieger JW",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27433992/",
+      "publication_date": "2017-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1080/02640414.2016.1210197",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "J Sports Sci 35(11):1073-1082",
+        "pmid": "27433992",
+        "finding": "Each extra weekly set added about 0.37% growth; 10+ sets a week trended above fewer than 5 (9.8% vs 5.4%, P=0.074), a trend that weakened when one study was removed.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": "published online 19 Jul 2016, print 2017; full text read from an author-hosted PDF copy"
+        }
+      }
+    },
+    {
+      "id": "iversen2021_time",
+      "title": "No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review",
+      "author": "Iversen VM, Norum M, Schoenfeld BJ, et al.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/",
+      "publication_date": "2021-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1007/s40279-021-01490-1",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Sports Med 51(10):2079-2095",
+        "pmid": "34125411",
+        "finding": "Weekly volume matters more than frequency; at least 4 sets per muscle a week at 6-15RM; supersets roughly halve session time while keeping volume.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "ralston2017_volume_strength",
+      "title": "The effect of weekly set volume on strength gain: a meta-analysis",
+      "author": "Ralston GW, Kilgore L, Wyatt FB, Baker JS",
+      "url": "https://rd.springer.com/content/pdf/10.1007/s40279-017-0762-7.pdf",
+      "publication_date": "2017-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1007/s40279-017-0762-7",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 47(12):2585-2601",
+        "pmid": "28755103",
+        "finding": "10+ weekly sets per exercise gained a little more strength than fewer than 5 (ES difference 0.18); 5-9 sets sat in between.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "androulakis2020_min_dose",
+      "title": "The minimum effective training dose required to increase 1RM strength in resistance-trained men: a systematic review and meta-analysis",
+      "author": "Androulakis-Korakakis P, Fisher JP, Steele J",
+      "url": "https://link.springer.com/doi/10.1007/s40279-019-01236-0",
+      "publication_date": "2020-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-019-01236-0",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 50(4):751-765",
+        "pmid": "31797219",
+        "finding": "One set of 6-12 reps at about 70-85% 1RM, 2-3 times a week, raised 1RM strength over 8-12 weeks.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "lopez2021_load",
+      "title": "Resistance training load effects on muscle hypertrophy and strength gain: systematic review and network meta-analysis",
+      "author": "Lopez P, Radaelli R, Taaffe DR, et al.",
+      "url": "https://jyx.jyu.fi/jyx/Record/jyx_123456789_75929",
+      "publication_date": "2021-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1249/MSS.0000000000002585",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Med Sci Sports Exerc 53(6):1206-1216",
+        "pmid": "33433148",
+        "finding": "Muscle growth was the same with low (>15RM), moderate (9-15RM) and high (<=8RM) loads; strength gains were larger with high loads.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "acsm2009_progression",
+      "title": "Progression models in resistance training for healthy adults",
+      "author": "Ratamess NA, Alvar BA, Evetoch TK, et al. (American College of Sports Medicine)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "publication_date": "2009-01-01",
+      "source_type": "standard",
+      "confidence": 0.9,
+      "doi": "10.1249/MSS.0b013e3181915670",
+      "metadata": {
+        "kind": "position-stand",
+        "journal": "Med Sci Sports Exerc 41(3):687-708",
+        "pmid": "19204579",
+        "finding": "Novices 8-12RM, advanced emphasise 1-6RM with 3-5 min rest; hypertrophy 6-12RM with 1-2 min; add 2-10% load once reps exceed the target by 1-2 on two sessions.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "robinson2024_rir",
+      "title": "Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions",
+      "author": "Robinson ZP, Pelland JC, Remmert JF, et al.",
+      "url": "https://sportrxiv.org/index.php/server/preprint/view/295",
+      "publication_date": "2024-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-024-02069-2",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 54(9):2209-2231",
+        "pmid": null,
+        "finding": "Muscle growth improved as sets ended closer to failure; strength gains were similar across a wide range of reps in reserve.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "refalo2023_failure",
+      "title": "Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis",
+      "author": "Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748/",
+      "publication_date": "2023-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1007/s40279-022-01784-y",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 53(3):649-665",
+        "pmid": "36334240",
+        "finding": "Sets to failure gave at most a trivial growth advantage over stopping short (ES 0.19); no evidence failure itself is superior.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "grgic2022_failure",
+      "title": "Effects of resistance training performed to repetition failure or non-failure on muscular strength and hypertrophy: a systematic review and meta-analysis",
+      "author": "Grgic J, Schoenfeld BJ, et al.",
+      "url": "https://doaj.org/article/dc36ba7ccd994798964f66b93bd8f662",
+      "publication_date": "2022-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1016/j.jshs.2021.01.007",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "J Sport Health Sci 11(2):202-211",
+        "pmid": null,
+        "finding": "Training to failure was not needed for strength or size (strength ES -0.09, size ES 0.22); trained lifters saw a small size benefit (ES 0.15).",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "helms2016_rir",
+      "title": "Application of the repetitions in reserve-based rating of perceived exertion scale for resistance training",
+      "author": "Helms ER, Cronin J, Storey A, Zourdos MC",
+      "url": "https://core.ac.uk/download/85256189.pdf",
+      "publication_date": "2016-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1519/SSC.0000000000000218",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Strength Cond J 38(4):42-49",
+        "pmid": null,
+        "finding": "Reps in reserve (RIR) is a practical way to set effort: hypertrophy 6-12 reps at 0-2 RIR, main lifts mostly 2-4 RIR.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "schoenfeld2016_frequency",
+      "title": "Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis",
+      "author": "Schoenfeld BJ, Ogborn D, Krieger JW",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27102172/",
+      "publication_date": "2016-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-016-0543-8",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 46(11):1689-1697",
+        "pmid": "27102172",
+        "finding": "Training a muscle twice a week grew more than once a week (ES 0.49 vs 0.30); whether three times beats twice is open.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "grgic2018_frequency",
+      "title": "Effect of resistance training frequency on gains in muscular strength: a systematic review and meta-analysis",
+      "author": "Grgic J, Schoenfeld BJ, Davies TB, et al.",
+      "url": "https://link.springer.com/10.1007/s40279-018-0872-x",
+      "publication_date": "2018-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-018-0872-x",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 48(5):1207-1220",
+        "pmid": "29470825",
+        "finding": "Strength gains rose with sessions per week (ES 0.74 at 1/week to 1.08 at 4+), but not once weekly volume was equated.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "ramoscampo2024_split",
+      "title": "Efficacy of split versus full-body resistance training on strength and muscle growth: a systematic review with meta-analysis",
+      "author": "Ramos-Campo DJ, Benito-Peinado PJ, Andreu-Caravaca L, et al.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38595233/",
+      "publication_date": "2024-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1519/JSC.0000000000004774",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "J Strength Cond Res 38(7):1330-1340",
+        "pmid": "38595233",
+        "finding": "With weekly volume equated, split and full-body routines gave the same strength and muscle growth.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "who2020_guidelines",
+      "title": "World Health Organization 2020 guidelines on physical activity and sedentary behaviour",
+      "author": "Bull FC, Al-Ansari SS, Biddle S, et al.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/",
+      "publication_date": "2020-01-01",
+      "source_type": "standard",
+      "confidence": 0.9,
+      "doi": "10.1136/bjsports-2020-102955",
+      "metadata": {
+        "kind": "guideline",
+        "journal": "Br J Sports Med 54(24):1451-1462",
+        "pmid": "33239350",
+        "finding": "Adults: muscle-strengthening work for all major muscle groups on 2 or more days a week; older adults add balance and strength 3+ days.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "garber2011_acsm",
+      "title": "Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: guidance for prescribing exercise",
+      "author": "Garber CE, Blissmer B, Deschenes MR, et al. (American College of Sports Medicine)",
+      "url": "https://digitalcommons.uri.edu/kinesiology_facpubs/137",
+      "publication_date": "2011-01-01",
+      "source_type": "standard",
+      "confidence": 0.8,
+      "doi": "10.1249/MSS.0b013e318213fefb",
+      "metadata": {
+        "kind": "position-stand",
+        "journal": "Med Sci Sports Exerc 43(7):1334-1359",
+        "pmid": "21694556",
+        "finding": "Resistance exercise for each major muscle group on 2-3 days a week, with about 48 h between sessions for the same muscle group.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": "48 h spacing read in a secondary summary (Kravitz, UNM), not in the abstract"
+        }
+      }
+    },
+    {
+      "id": "nunes2021_order",
+      "title": "What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis",
+      "author": "Nunes JP, Grgic J, Cunha PM, et al.",
+      "url": "https://searchworks.jioinstitute.edu.in/articles/cmedm__32077380",
+      "publication_date": "2021-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1080/17461391.2020.1733672",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Eur J Sport Sci 21(2):149-157",
+        "pmid": "32077380",
+        "finding": "Strength gains were largest in the exercises done first (multi-joint first favoured multi-joint lifts, ES 0.32); order did not change muscle growth.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "singer2024_rest",
+      "title": "Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy",
+      "author": "Singer A, Wolf M, Generoso L, et al.",
+      "url": "https://frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2024.1429789/abstract",
+      "publication_date": "2024-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.3389/fspor.2024.1429789",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Front Sports Act Living 6:1429789",
+        "pmid": "39205815",
+        "finding": "Resting more than 60 s gave a small growth benefit; beyond 90 s no appreciable difference.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "volume-hypertrophy-dose-response",
+      "title": "Weekly sets for muscle growth",
+      "content": "Across studies, each extra weekly set per muscle was linked to about 0.4% more muscle growth (a linear average). Around 10+ sets a week tended to beat fewer than 5 (about 10% vs 5%), but this trend was not significant. Fewer than 5 sets still build muscle, though less; at least about 4 sets a week is advised. Evidence (meta-analysis, low certainty, Adults in the studies, mostly untrained, with some resistance-trained men; results are not broken out by training status): Each extra weekly set added about 0.37% growth; 10+ sets a week trended above fewer than 5 (9.8% vs 5.4%, P=0.074), a trend that weakened when one study was removed. Weekly volume matters more than frequency; at least 4 sets per muscle a week at 6-15RM; supersets roughly halve session time while keeping volume.",
+      "tags": [
+        "sets",
+        "per week",
+        "weekly volume",
+        "hypertrophy",
+        "muscle growth",
+        "how many sets"
+      ],
+      "citations": [
+        "schoenfeld2017_volume",
+        "iversen2021_time"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "volume_hypertrophy_dose_response",
+        "variable": "weekly hard sets per muscle",
+        "effect": "more growth as sets rise, with smaller gains per set at high volumes",
+        "rules": [
+          "volume.weekly_floor.v1",
+          "safety.volume_ceiling.v1",
+          "selection.undertrained_lead.v1"
+        ]
+      }
+    },
+    {
+      "id": "volume-strength-modest",
+      "title": "Weekly sets for strength",
+      "content": "More weekly sets add a little strength (10+ beats fewer than 5 by a small margin), and a single set 2-3 times a week already raises 1RM in trained men. Evidence (meta-analysis, moderate certainty, adults, trained and untrained): 10+ weekly sets per exercise gained a little more strength than fewer than 5 (ES difference 0.18); 5-9 sets sat in between. One set of 6-12 reps at about 70-85% 1RM, 2-3 times a week, raised 1RM strength over 8-12 weeks.",
+      "tags": [
+        "sets",
+        "per week",
+        "strength",
+        "1rm",
+        "minimum dose"
+      ],
+      "citations": [
+        "ralston2017_volume_strength",
+        "androulakis2020_min_dose"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "volume_strength_modest",
+        "variable": "weekly sets per exercise",
+        "effect": "small extra strength gain with more sets",
+        "rules": [
+          "volume.strength.main_lift.v1"
+        ]
+      }
+    },
+    {
+      "id": "load-hypertrophy-flat",
+      "title": "Rep ranges and loads for muscle growth",
+      "content": "In 6-14 week trials of mostly young, untrained or recreationally trained adults, sets taken to volitional failure grew similar muscle with heavy (8RM or fewer), moderate (9-15RM) and light (over 15RM) loads. Differences were small and nonsignificant, though moderate loads ranked best. Heavy loads gave larger strength gains. Evidence is mostly low quality. Evidence (meta-analysis, moderate certainty, Healthy young adults, mostly untrained or recreationally trained (mean age about 23); not strength athletes): Muscle growth was the same with low (>15RM), moderate (9-15RM) and high (<=8RM) loads; strength gains were larger with high loads. Weekly volume matters more than frequency; at least 4 sets per muscle a week at 6-15RM; supersets roughly halve session time while keeping volume.",
+      "tags": [
+        "reps",
+        "rep range",
+        "load",
+        "light weights",
+        "heavy weights",
+        "hypertrophy"
+      ],
+      "citations": [
+        "lopez2021_load",
+        "iversen2021_time"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "load_hypertrophy_flat",
+        "variable": "load / rep range",
+        "effect": "similar growth from about 6 to 30+ reps when sets are hard",
+        "rules": [
+          "goal.bands.v1",
+          "dose.strength.isolation.v1",
+          "dose.hypertrophy.compound.v1",
+          "dose.hypertrophy.isolation.v1",
+          "dose.conditioning.compound.v1",
+          "dose.conditioning.isolation.v1"
+        ]
+      }
+    },
+    {
+      "id": "load-strength-heavy",
+      "title": "Heavy loads for maximal strength",
+      "content": "In short programs (about 6-12 weeks) in healthy, mostly young, untrained or recreationally trained adults, heavy loads (about 8RM or heavier) give larger 1RM strength gains than light loads (over 15RM). The edge over moderate loads (9-15RM) is small and not statistically clear. Evidence (meta-analysis, moderate certainty, Healthy, mostly young, untrained or recreationally trained adults (mostly men); not strength athletes): Muscle growth was the same with low (>15RM), moderate (9-15RM) and high (<=8RM) loads; strength gains were larger with high loads. Novices 8-12RM, advanced emphasise 1-6RM with 3-5 min rest; hypertrophy 6-12RM with 1-2 min; add 2-10% load once reps exceed the target by 1-2 on two sessions.",
+      "tags": [
+        "heavy",
+        "load",
+        "1rm",
+        "strength",
+        "low reps"
+      ],
+      "citations": [
+        "lopez2021_load",
+        "acsm2009_progression"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "load_strength_heavy",
+        "variable": "load",
+        "effect": "heavier loads build more maximal strength",
+        "rules": [
+          "goal.bands.v1",
+          "dose.strength.compound.v1"
+        ]
+      }
+    },
+    {
+      "id": "proximity-hypertrophy",
+      "title": "How close to failure for muscle growth",
+      "content": "Growth improves as sets end closer to failure, but going all the way to failure adds at most a trivial amount. Evidence (meta-analysis, moderate certainty, healthy adults): Muscle growth improved as sets ended closer to failure; strength gains were similar across a wide range of reps in reserve. Sets to failure gave at most a trivial growth advantage over stopping short (ES 0.19); no evidence failure itself is superior. Training to failure was not needed for strength or size (strength ES -0.09, size ES 0.22); trained lifters saw a small size benefit (ES 0.15).",
+      "tags": [
+        "failure",
+        "reps in reserve",
+        "rir",
+        "effort",
+        "hypertrophy"
+      ],
+      "citations": [
+        "robinson2024_rir",
+        "refalo2023_failure",
+        "grgic2022_failure"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "proximity_hypertrophy",
+        "variable": "reps in reserve",
+        "effect": "more growth as sets end closer to failure; failure itself adds little",
+        "rules": [
+          "dose.hypertrophy.compound.v1",
+          "dose.hypertrophy.isolation.v1"
+        ]
+      }
+    },
+    {
+      "id": "proximity-strength-flat",
+      "title": "How close to failure for strength",
+      "content": "In young adults, strength gains were similar whether sets stopped a few reps short of failure or went to failure, especially when training volume was matched. The studies compared failure with non-failure, often 1-3 reps short, so how many reps short is enough is not established. Evidence (meta-analysis, low certainty, young adults (mostly untrained; evidence in trained lifters is limited to two studies)): Muscle growth improved as sets ended closer to failure; strength gains were similar across a wide range of reps in reserve. Training to failure was not needed for strength or size (strength ES -0.09, size ES 0.22); trained lifters saw a small size benefit (ES 0.15).",
+      "tags": [
+        "failure",
+        "reps in reserve",
+        "rir",
+        "strength"
+      ],
+      "citations": [
+        "robinson2024_rir",
+        "grgic2022_failure"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "proximity_strength_flat",
+        "variable": "reps in reserve",
+        "effect": "strength gains similar across a wide range of reps in reserve",
+        "rules": [
+          "dose.strength.compound.v1"
+        ]
+      }
+    },
+    {
+      "id": "rir-scale-practical",
+      "title": "Reps in reserve (RIR) and RPE",
+      "content": "Rating effort as reps in reserve can let load follow the lifter's day, though this is argued rather than tested. In squat data, experienced lifters rated it more accurately than novices. Novices should track it as an extra measure until their accuracy is checked. Evidence (narrative-review, low certainty, experienced lifters, mainly squat data; novices should track reps in reserve only): Reps in reserve (RIR) is a practical way to set effort: hypertrophy 6-12 reps at 0-2 RIR, main lifts mostly 2-4 RIR.",
+      "tags": [
+        "rir",
+        "rpe",
+        "effort",
+        "reps in reserve",
+        "autoregulation"
+      ],
+      "citations": [
+        "helms2016_rir"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "rir_scale_practical",
+        "variable": "effort prescription",
+        "effect": "reps in reserve is a usable way to set and adjust effort",
+        "rules": [
+          "effort.rir.v1"
+        ]
+      }
+    },
+    {
+      "id": "frequency-hypertrophy-twice",
+      "title": "Training frequency for muscle growth",
+      "content": "Training each muscle at least twice a week grows more than once a week at the same weekly volume. Evidence (meta-analysis, moderate certainty, adults, volume-equated studies): Training a muscle twice a week grew more than once a week (ES 0.49 vs 0.30); whether three times beats twice is open.",
+      "tags": [
+        "frequency",
+        "times per week",
+        "sessions per week",
+        "hypertrophy"
+      ],
+      "citations": [
+        "schoenfeld2016_frequency"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "frequency_hypertrophy_twice",
+        "variable": "sessions per muscle per week",
+        "effect": "twice a week beats once; more than twice unclear",
+        "rules": [
+          "frequency.default_days.v1",
+          "split.full_body.v1",
+          "selection.lower_main_every_full_day.v1"
+        ]
+      }
+    },
+    {
+      "id": "frequency-strength-volume",
+      "title": "Training frequency for strength",
+      "content": "Strength rises with training frequency, but at equal weekly volume frequency stops mattering: spread volume where it fits the week. Evidence (meta-analysis, moderate certainty, adults, mostly untrained): Strength gains rose with sessions per week (ES 0.74 at 1/week to 1.08 at 4+), but not once weekly volume was equated. Weekly volume matters more than frequency; at least 4 sets per muscle a week at 6-15RM; supersets roughly halve session time while keeping volume.",
+      "tags": [
+        "frequency",
+        "times per week",
+        "sessions per week",
+        "strength"
+      ],
+      "citations": [
+        "grgic2018_frequency",
+        "iversen2021_time"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "frequency_strength_volume",
+        "variable": "sessions per week",
+        "effect": "more sessions help strength mostly by adding volume",
+        "rules": [
+          "frequency.athlete.v1",
+          "time.session_window.v1"
+        ]
+      }
+    },
+    {
+      "id": "split-equivalent",
+      "title": "Split vs full-body routines",
+      "content": "When weekly volume is equal, split and full-body routines showed no significant difference in strength or muscle growth in healthy adults. The confidence intervals are wide and the muscle data are thin, so small differences can't be ruled out. Choosing by preference or schedule is reasonable. Evidence (meta-analysis, moderate certainty, healthy adults): With weekly volume equated, split and full-body routines gave the same strength and muscle growth.",
+      "tags": [
+        "split",
+        "full body",
+        "upper lower",
+        "bro split",
+        "routine"
+      ],
+      "citations": [
+        "ramoscampo2024_split"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "split_equivalent",
+        "variable": "split vs full body",
+        "effect": "no difference at equal volume",
+        "rules": [
+          "split.full_body.v1",
+          "split.upper_lower.v1"
+        ]
+      }
+    },
+    {
+      "id": "health-minimum-twice-weekly",
+      "title": "Minimum strength training for health",
+      "content": "Adults aged 18-64 should do muscle-strengthening for all major muscle groups on at least 2 days a week (ACSM: 2-3 days). Older adults (65+) should add multicomponent activity with balance and strength on 3 or more days. No added benefit at higher volumes has been shown. Evidence (guideline, moderate certainty, Adults aged 18-64 (ACSM: apparently healthy adults of any age); adults 65+ have a separate 3+ day multicomponent recommendation): Adults: muscle-strengthening work for all major muscle groups on 2 or more days a week; older adults add balance and strength 3+ days. Resistance exercise for each major muscle group on 2-3 days a week, with about 48 h between sessions for the same muscle group.",
+      "tags": [
+        "health",
+        "guidelines",
+        "who",
+        "minimum",
+        "twice a week"
+      ],
+      "citations": [
+        "who2020_guidelines",
+        "garber2011_acsm"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "health_minimum_twice_weekly",
+        "variable": "muscle-strengthening days per week",
+        "effect": "health benefits from 2+ days a week",
+        "rules": [
+          "dose.conditioning.compound.v1",
+          "frequency.default_days.v1"
+        ]
+      }
+    },
+    {
+      "id": "order-first-gains-most",
+      "title": "Exercise order",
+      "content": "Lifts done first in a session gain the most strength (multi-joint lifts first favours them); muscle growth is similar whatever the order. Evidence (meta-analysis, moderate certainty, adults): Strength gains were largest in the exercises done first (multi-joint first favoured multi-joint lifts, ES 0.32); order did not change muscle growth. Novices 8-12RM, advanced emphasise 1-6RM with 3-5 min rest; hypertrophy 6-12RM with 1-2 min; add 2-10% load once reps exceed the target by 1-2 on two sessions.",
+      "tags": [
+        "exercise order",
+        "first",
+        "compound first",
+        "sequence"
+      ],
+      "citations": [
+        "nunes2021_order",
+        "acsm2009_progression"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "order_first_gains_most",
+        "variable": "exercise order",
+        "effect": "the lift done first gains the most strength; growth similar",
+        "rules": [
+          "selection.pattern_order.v1",
+          "selection.main_lift_first.v1",
+          "selection.lower_main_every_full_day.v1",
+          "selection.undertrained_lead.v1"
+        ]
+      }
+    },
+    {
+      "id": "rest-strength-longer",
+      "title": "Rest between sets for strength",
+      "content": "Heavy core lifts get at least 2-3 minutes between sets; 1-2 minutes is enough for assistance work. Evidence (position-stand, moderate certainty, healthy adults): Novices 8-12RM, advanced emphasise 1-6RM with 3-5 min rest; hypertrophy 6-12RM with 1-2 min; add 2-10% load once reps exceed the target by 1-2 on two sessions.",
+      "tags": [
+        "rest",
+        "rest between sets",
+        "rest interval",
+        "strength",
+        "minutes"
+      ],
+      "citations": [
+        "acsm2009_progression"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "rest_strength_longer",
+        "variable": "rest between sets",
+        "effect": "longer rests (2+ min) favour maximal strength in trained lifters",
+        "rules": [
+          "rest.strength.v1",
+          "rest.hypertrophy.v1"
+        ]
+      }
+    },
+    {
+      "id": "rest-hypertrophy-over-60s",
+      "title": "Rest between sets for muscle growth",
+      "content": "Resting longer than 60 s between sets may give a small or negligible growth benefit, mainly in the thigh, and little or none for the arm or whole body. The evidence is highly uncertain, and it is unclear whether resting beyond 90 s adds anything. No flat response past 90 s is shown. Evidence (meta-analysis, low certainty, healthy adults, mostly untrained and younger, in 5-10 week studies; trained lifters could not be analyzed): Resting more than 60 s gave a small growth benefit; beyond 90 s no appreciable difference.",
+      "tags": [
+        "rest",
+        "rest between sets",
+        "rest interval",
+        "hypertrophy",
+        "seconds"
+      ],
+      "citations": [
+        "singer2024_rest"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "rest_hypertrophy_over_60s",
+        "variable": "rest between sets",
+        "effect": "small growth benefit above 60 s; flat beyond 90 s",
+        "rules": [
+          "rest.hypertrophy.v1",
+          "rest.conditioning.v1"
+        ]
+      }
+    },
+    {
+      "id": "time-efficient-supersets",
+      "title": "Time-efficient training and supersets",
+      "content": "Pairing exercises for different muscles in supersets cuts session time by about half. Acute studies found volume was not reduced, and one small 8-week trial in trained men found similar strength gains. The review advises against supersets for heavy free-weight compounds on safety grounds, not outcome data. Evidence is thin. Evidence (narrative-review, low certainty, time-limited lifters; the only longitudinal trial used 15 trained men, and no superset data in untrained or recreational people): Weekly volume matters more than frequency; at least 4 sets per muscle a week at 6-15RM; supersets roughly halve session time while keeping volume.",
+      "tags": [
+        "superset",
+        "short on time",
+        "time efficient",
+        "quick workout",
+        "circuits"
+      ],
+      "citations": [
+        "iversen2021_time"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "time_efficient_supersets",
+        "variable": "supersets, set structure",
+        "effect": "similar outcomes in about half the time",
+        "rules": [
+          "time.superset_accessories.v1",
+          "rest.superset_round.v1"
+        ]
+      }
+    },
+    {
+      "id": "rest-endurance-short",
+      "title": "Rest for muscular endurance work",
+      "content": "For muscular endurance, one narrative review recommends sets of 12 or more reps with rests under 2 minutes, taken close to failure (RIR 0-1), as most of an endurance session. This is expert guidance, not a measured effect, and it was not tested against longer rests. Evidence (narrative-review, low certainty, Lifters training for muscular endurance; the source gives no novice vs experienced breakdown for this work): Reps in reserve (RIR) is a practical way to set effort: hypertrophy 6-12 reps at 0-2 RIR, main lifts mostly 2-4 RIR.",
+      "tags": [
+        "rest",
+        "endurance",
+        "high reps",
+        "conditioning"
+      ],
+      "citations": [
+        "helms2016_rir"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "rest_endurance_short",
+        "variable": "rest between sets",
+        "effect": "shorter rests for muscular endurance work",
+        "rules": [
+          "dose.conditioning.isolation.v1",
+          "rest.conditioning.v1"
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-11-26T00:00:00Z",
+  "updated_at": "2026-11-26T00:00:00Z",
+  "metadata": {
+    "generated_from": "rulebook 1.1.0",
+    "regenerate": "uv run python -m app.rulebook.pack"
+  }
+}

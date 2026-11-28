@@ -1,0 +1,91 @@
+/** Shared steps for the browser tests. Selectors are what the athlete sees (roles, names,
+ *  labels), so a restyled screen still passes and a renamed button fails loudly. */
+import { test as base, expect, type Page } from '@playwright/test'
+
+import { API_URL } from './env'
+
+/** Every test starts as a brand-new athlete: the account is wiped through the app's own
+ *  endpoint (the same one Settings → Developer uses), not by touching the database. */
+export const test = base.extend<{ fresh: void; csp: { allowBlocked: () => void } }>({
+  /** The web build is served with the production security headers (vite.config.ts reads
+   *  nginx/security-headers.conf), so anything the Content-Security-Policy blocks fails the
+   *  test that hit it instead of breaking the app in production. */
+  csp: [
+    async ({ page }, use) => {
+      const blocked: string[] = []
+      page.on('console', (msg) => {
+        if (msg.type() === 'error' && /Content Security Policy/i.test(msg.text())) blocked.push(msg.text())
+      })
+      let allowed = false
+      // A test that injects a script on purpose expects it to be blocked.
+      await use({ allowBlocked: () => { allowed = true } })
+      if (!allowed) expect(blocked, 'blocked by the Content-Security-Policy').toEqual([])
+    },
+    { auto: true },
+  ],
+  fresh: [
+    async ({ request }, use) => {
+      const res = await request.post(`${API_URL}/debug/wipe`)
+      expect(res.ok(), `wipe failed: ${res.status()}`).toBeTruthy()
+      await use()
+    },
+    { auto: true },
+  ],
+})
+
+export { expect }
+export type { Page } from '@playwright/test'
+
+/** Tap through onboarding in the Coach tab, down to "Build my plan" (which opens Today).
+ *  Taps need no model,
+ *  so this works keyless. It answers whatever question is on screen with its first tap answer
+ *  (multi-picks keep their suggested days), so new or reordered questions don't break it. */
+export async function onboard(page: Page): Promise<void> {
+  await page.goto('/coach')
+  await skipWelcome(page)
+  const build = page.getByRole('button', { name: 'Build my plan' })
+  const chips = page.getByTestId('onboarding-chips')
+  for (let step = 0; step < 15; step++) {
+    await expect(build.or(chips).first()).toBeVisible()
+    if (await build.isVisible()) {
+      await build.click()
+      // Build lands on Today with the plan's first workout on top.
+      await expect(page).toHaveURL(/\/$/)
+      await expect(page.getByText(/^Your first workout: /)).toBeVisible()
+      return
+    }
+    const question = await chips.getAttribute('aria-label')
+    const toggles = chips.getByRole('group').getByRole('button')
+    if (await toggles.count()) {
+      // Multi-pick (training days): keep the suggestion, or pick the first if none is,
+      // then the confirm button (last).
+      if (!(await chips.locator('[aria-pressed="true"]').count())) await toggles.first().click()
+      await chips.getByRole('button').last().click()
+    } else {
+      // A typed answer ("Add them", "Something else") only opens the keyboard.
+      await chips.locator('button:not([data-keyboard])').first().click()
+    }
+    // The next question (or the recap) replaces this one.
+    await expect(page.getByTestId('onboarding-chips').and(page.getByLabel(question ?? '', { exact: true })))
+      .toHaveCount(0)
+  }
+  throw new Error('onboarding never reached the recap card')
+}
+
+/** A new athlete first sees the welcome: "Connect …" + "Skip for now", or one "Get
+ *  started" when nothing can be connected (as here). Pass it if it is showing; the app then
+ *  opens on the Coach's first onboarding question. */
+export async function skipWelcome(page: Page): Promise<void> {
+  const skip = page.getByRole('button', { name: /^(Skip for now|Get started)$/ })
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(skip.or(nav).first()).toBeVisible()
+  if (await skip.isVisible()) {
+    await skip.click()
+    await expect(nav).toBeVisible()
+  }
+}
+
+/** The bottom navigation tab. */
+export function tab(page: Page, name: 'Today' | 'Plan' | 'Coach' | 'Profile' | 'Settings') {
+  return page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name, exact: true })
+}

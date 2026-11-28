@@ -1,0 +1,94 @@
+import { useEffect, useState } from 'react'
+import { getForecast } from '../api'
+import type { ForecastReport, LiftForecast, LiftStatus } from '../types'
+import { Icon } from './ui/Icon'
+import './forecast.css'
+
+export const LIFT_LABEL: Record<LiftStatus['status'], string> = {
+  ahead: 'Ahead',
+  inside: 'On track',
+  below: 'Behind',
+  no_data: 'No logs yet',
+  not_started: 'Starts soon',
+}
+
+/** Plan › Forecast: what each key lift should reach this week, and where it stands
+ * (DESIGN.md §9 forecasts). Numbers come from the server; nothing is computed here. */
+export function ForecastCard({ planId, version, week }: { planId: string; version: number; week: number | null }) {
+  const [report, setReport] = useState<ForecastReport | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
+
+  useEffect(() => {
+    let live = true
+    getForecast(planId).then((r) => { if (live) setReport(r) }).catch(() => { if (live) setReport(null) })
+    return () => { live = false }
+  }, [planId, version])
+
+  if (!report || report.forecasts.length === 0) return null
+  const status = new Map(report.status.map((s) => [s.exercise_id, s]))
+
+  return (
+    <section className="card forecast">
+      <div className="card-head">
+        <h3>Where you're heading</h3>
+      </div>
+      {report.review && report.review.some((r) => r.verdict !== 'no_data') && (
+        <div className="fc-review">
+          <p className="fc-review-title">Block review</p>
+          <ul>{report.review.filter((r) => r.verdict !== 'no_data').map((r) => <li key={r.exercise_id}>{r.text}</li>)}</ul>
+        </div>
+      )}
+      <div className="fc-list">
+        {report.forecasts.map((f) => (
+          <LiftRow
+            key={f.exercise_id}
+            f={f}
+            st={status.get(f.exercise_id)}
+            week={week}
+            open={open === f.exercise_id}
+            onToggle={() => setOpen((o) => (o === f.exercise_id ? null : f.exercise_id))}
+          />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function LiftRow({ f, st, week, open, onToggle }: {
+  f: LiftForecast; st?: LiftStatus; week: number | null; open: boolean; onToggle: () => void
+}) {
+  const w = f.weeks.find((x) => x.index === week) ?? f.weeks[0]
+  const tone = st?.status === 'ahead' ? 'accent' : st?.status === 'below' ? 'warn' : st?.status === 'inside' ? 'ok' : ''
+  return (
+    <div className={`fc-row${open ? ' open' : ''}`}>
+      <button className="fc-main" onClick={onToggle} aria-expanded={open}>
+        <span className="fc-body">
+          <span className="fc-name">{f.display_name}</span>
+          <span className="fc-target num">
+            {w.deload ? 'Lighter week' : `${w.weight_mid} kg × ${f.reps}`}
+            {!w.deload && <span className="dim"> · likely {w.weight_low}-{w.weight_high}</span>}
+          </span>
+        </span>
+        {st && <span className={`pill ${tone}`}>{LIFT_LABEL[st.status]}</span>}
+        <Icon name="down" className={`caret${open ? ' up' : ''}`} />
+      </button>
+      {open && (
+        <div className="fc-detail">
+          {st && <p>{st.text}{st.actual_set && !st.actual_set.endsWith(`× ${f.reps}`) ? ` Best set: ${st.actual_set}.` : ''}</p>}
+          <div className="fc-weeks">
+            {f.weeks.map((x) => (
+              <span key={x.index} className={`fc-week${x.index === week ? ' now' : ''}`}>
+                <span className="fc-week-label">W{x.index}</span>
+                <span className="num">{x.deload ? 'lighter' : `${x.weight_mid}`}</span>
+              </span>
+            ))}
+          </div>
+          <p className="hint">
+            kg × {f.reps}{f.rir ? ` with ${f.rir} in the tank` : ''}.{' '}
+            {f.why.filter((y) => y.rule === 'forecast.rate.v1' || y.text.includes('old level')).map((y) => y.text).join(' ')}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}

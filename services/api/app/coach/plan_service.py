@@ -1,0 +1,144 @@
+"""Plan mutation service — the single write path for the versioned Plan
+(DESIGN.md §2.1, §4, §16 step 4).
+
+Every plan mutation (chat proposal, adaptation apply, manual session log, scheduler
+pull, calendar slide) goes through here so two invariants hold mechanically:
+
+1. **Validate-then-persist.** A diff is applied to a *copy*, re-validated by the full
+   safety validator, and persisted only if it introduces no new hard violation
+   (delegated to `adaptation.validate_and_apply`).
+2. **Version check (compare-and-set).** Persist happens via
+   `repo.save_plan_versioned(plan_id, expected_version, …)` so a concurrent writer
+   (chat / scheduler / manual logging) can't clobber the change — the loser gets a
+   `conflict` verdict (HTTP 409 at the API) instead of silently overwriting.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import date
+
+from app.coach import adaptation
+from app.coach.adaptation import DiffResult
+from app.data.exercise_db import ExerciseCatalog
+from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
+from app.models import Plan, PlanDiff, UserModel
+
+
+def apply_diff_versioned(
+    repo: Repository,
+    catalog: ExerciseCatalog,
+    plan_id: str,
+    diff: PlanDiff,
+    *,
+    expected_version: int | None = None,
+) -> DiffResult:
+    """Apply `diff` to a copy of the stored plan, re-validate, and — only if clean —
+    persist with a version check.
+
+    * `expected_version` given and stale → `DiffResult(applied=False, conflict=True)`.
+    * Diff introduces a new hard violation → `applied=False` with `new_issues`.
+    * Otherwise the version-bumped plan is persisted via `save_plan_versioned` (a
+      race between read and write still lands as `conflict=True`).
+    Raises PlanNotFoundError when the plan doesn't exist.
+    """
+    plan = repo.get_plan(plan_id)
+    if plan is None:
+        raise PlanNotFoundError(plan_id)
+    if expected_version is not None and plan.version != expected_version:
+        return DiffResult(
+            plan=plan, diff=diff, applied=False, conflict=True,
+            rejected_reason="version_conflict", version=plan.version,
+        )
+    result = adaptation.validate_and_apply(plan, diff, catalog)
+    result.version = plan.version
+    if not result.applied:
+        return result
+    try:
+        repo.save_plan_versioned(plan.id, plan.version, result.plan)
+    except PlanVersionConflict as exc:
+        current = repo.get_plan(plan_id) or plan
+        return DiffResult(
+            plan=current, diff=diff, applied=False, conflict=True,
+            rejected_reason="version_conflict", version=exc.current_version,
+        )
+    result.conflict = False
+    result.version = result.plan.version
+    return result
+
+
+def update_plan(
+    repo: Repository,
+    plan_id: str,
+    mutator: Callable[[Plan], object],
+    *,
+    retries: int = 1,
+) -> Plan:
+    """Read-modify-write a plan with a version check: load, run `mutator(plan)` in
+    place, persist via `save_plan_versioned`. On conflict, reload and retry (bounded),
+    so concurrent writers converge instead of clobbering each other. Returns the
+    persisted plan. Raises PlanNotFoundError / PlanVersionConflict (after retries)."""
+    last_exc: PlanVersionConflict | None = None
+    for _ in range(max(0, retries) + 1):
+        stored = repo.get_plan(plan_id)
+        if stored is None:
+            raise PlanNotFoundError(plan_id)
+        # Mutate a copy: some Repository implementations (in-memory) return the live
+        # stored object, and mutating it in place would make the compare-and-set below
+        # see the already-bumped version and always conflict.
+        plan = stored.model_copy(deep=True)
+        expected = plan.version
+        mutator(plan)
+        try:
+            repo.save_plan_versioned(plan.id, expected, plan)
+            return plan
+        except PlanVersionConflict as exc:
+            last_exc = exc
+    assert last_exc is not None
+    raise last_exc
+
+
+def create_plan(
+    repo: Repository,
+    catalog: ExerciseCatalog,
+    user: UserModel,
+    *,
+    weeks: int = 4,
+    start: date | None = None,
+    from_day: date | None = None,
+) -> Plan:
+    """Build and persist a new block for `user`, calibrated by their current profile
+    (DESIGN.md §9 bridge: layoff ramp, starting loads from active e1RMs, avoided exercises,
+    measured frequency), their earlier blocks (novelty budget) and their planned events.
+    Declared intake on `user` always wins; the planner's validator is still the single
+    verdict. `from_day` starts training this week (a short lead-in week; the first plan)."""
+    from app.coach import events, forecast, novelty, planner
+    from app.coach.profile import ProfileService
+
+    inputs = ProfileService(repo).get_planning_inputs(user.user_id)
+    plans = repo.list_plans(user.user_id)
+    previous = max(plans, key=lambda p: p.created_at, default=None)
+    # Earlier blocks: last block's lifts stay, new exercises come in on the novelty budget
+    # (DESIGN.md §10).
+    history = novelty.history_for(plans, user, catalog)
+    # What the athlete told the coach that shapes the plan (coach notes → plan brief):
+    # the lift that matters most, a tired weekday, a focus area.
+    from app.coach import plan_brief
+
+    plan = planner.generate_plan(user, catalog, weeks=weeks, start=start, inputs=inputs,
+                                 history=history, from_day=from_day,
+                                 brief=plan_brief.from_notes(user.coach_notes))
+    # Planned events carry over (DESIGN.md §9): one-offs still ahead from the last plan,
+    # and the weekly ones on every week of the new block.
+    today = start or date.today()
+    if previous is not None:
+        events.add_events(plan, [e.model_copy(deep=True) for e in previous.events
+                                 if e.series is None and (e.end_date or e.date) >= today])
+    span = events.plan_days(plan)
+    if inputs.recurring_events and span is not None:
+        events.add_events(plan, events.recurring_events_on(
+            plan, inputs.recurring_events, start=max(span[0], today)))
+    # Expected progress on the block's key lifts, from the history before it (§9 forecasts).
+    forecast.attach(plan, repo, catalog, user=user, inputs=inputs)
+    repo.save_plan(plan)
+    return plan

@@ -1,0 +1,580 @@
+"""Persistence seam.
+
+`Repository` is the interface the app codes against. `InMemoryRepository` is the M1
+implementation (zero setup, keeps the scaffold runnable and testable). The Postgres +
+pgvector implementation lands next behind the *same* interface — see DESIGN.md §13.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import Protocol
+
+from app.data.observation import ObservationQuery
+from app.models import (
+    Account,
+    AdminAction,
+    AllowanceConfig,
+    ChatMessage,
+    Consent,
+    ConversationSummary,
+    JoinConfig,
+    Learning,
+    Membership,
+    Observation,
+    Plan,
+    ProfileTrait,
+    SyncCursor,
+    UsageEvent,
+    UserModel,
+    WaitlistEntry,
+)
+from app.models.readiness import ReadinessEntry
+from app.tenancy import conversation_belongs_to
+
+
+class PlanNotFoundError(Exception):
+    """Raised when a versioned plan write targets a plan id that doesn't exist."""
+
+
+class PlanVersionConflict(Exception):
+    """Optimistic-concurrency failure: the stored plan's version moved past the
+    expected version, so the write was refused instead of clobbering a concurrent
+    writer (chat / scheduler / manual logging)."""
+
+    def __init__(self, plan_id: str, expected_version: int, current_version: int) -> None:
+        self.plan_id = plan_id
+        self.expected_version = expected_version
+        self.current_version = current_version
+        super().__init__(
+            f"plan {plan_id} version conflict: expected v{expected_version}, "
+            f"stored v{current_version}"
+        )
+
+
+class Repository(Protocol):
+    def ping(self) -> None:
+        """Raise when the store can't answer a query (the health check)."""
+        ...
+
+    # --- user model + learnings (semantic memory) ---
+    def get_user_model(self, user_id: str) -> UserModel: ...
+    def save_user_model(self, model: UserModel) -> UserModel: ...
+    def list_learnings(self, user_id: str) -> list[Learning]: ...
+    def add_learning(self, learning: Learning) -> Learning: ...
+
+    # --- profile traits (DESIGN.md §5; one row per (user_id, key)) ---
+    def list_traits(self, user_id: str) -> list[ProfileTrait]: ...
+    def save_trait(self, trait: ProfileTrait) -> ProfileTrait: ...
+    def delete_trait(self, user_id: str, key: str) -> None: ...
+
+    # --- plans ---
+    def get_plan(self, plan_id: str) -> Plan | None: ...
+    def save_plan(self, plan: Plan) -> Plan: ...
+    def save_plan_versioned(self, plan_id: str, expected_version: int, plan: Plan) -> Plan:
+        """Persist `plan` only if the stored plan's version is still `expected_version`
+        (compare-and-set). Raises PlanNotFoundError / PlanVersionConflict otherwise, so
+        concurrent writers can't clobber each other (DESIGN.md §4, §16 step 4)."""
+        ...
+    def list_plans(self, user_id: str) -> list[Plan]: ...
+    def delete_plans(self, user_id: str) -> int:
+        """Remove every plan of `user_id` (Start over); returns how many."""
+        ...
+
+    # --- chat (episodic memory) ---
+    def append_message(self, message: ChatMessage) -> ChatMessage: ...
+    def get_messages(self, conversation_id: str) -> list[ChatMessage]: ...
+    def list_conversations(self, user_id: str) -> list[str]:
+        """Storage keys of every conversation of `user_id` (messages or a summary)."""
+        ...
+    def get_messages_page(
+        self, conversation_id: str, limit: int, before_id: str | None = None
+    ) -> list[ChatMessage]: ...
+    def delete_messages(self, conversation_id: str, message_ids: list[str]) -> int: ...
+    def get_summary(self, conversation_id: str) -> ConversationSummary | None: ...
+    def save_summary(self, summary: ConversationSummary) -> ConversationSummary: ...
+
+    # --- readiness (Phase 2.7) ---
+    def save_readiness(self, entry: ReadinessEntry) -> ReadinessEntry: ...
+    def get_readiness(self, user_id: str, day: str) -> ReadinessEntry | None: ...
+    def list_readiness(self, user_id: str, limit: int = 14) -> list[ReadinessEntry]: ...
+
+    # --- cost metering ---
+    def record_usage(self, event: UsageEvent) -> UsageEvent: ...
+    def list_usage(self, user_id: str) -> list[UsageEvent]: ...
+
+    # --- observation store (DESIGN.md §6, §16 step 2) ---
+    def add_observation(self, observation: Observation) -> Observation | None: ...
+    def add_observations(self, observations: list[Observation]) -> list[Observation]: ...
+    def get_observation(
+        self, user_id: str, kind: str, source: str, external_id: str
+    ) -> Observation | None: ...
+    def query_observations(self, query: ObservationQuery) -> list[Observation]: ...
+    def delete_observations(self, user_id: str, source: str, external_id_prefix: str) -> int:
+        """Remove a user's observations from `source` whose external id starts with
+        `external_id_prefix` (e.g. every set of one manually logged session, when the user
+        deletes that log). Returns how many were removed."""
+        ...
+    def get_sync_cursor(self, user_id: str, source: str, stream: str) -> SyncCursor | None: ...
+    def set_sync_cursor(self, cursor: SyncCursor) -> SyncCursor: ...
+    def list_sync_cursors(self, user_id: str) -> list[SyncCursor]: ...
+    def advance_sync_cursor(
+        self, user_id: str, source: str, stream: str, cursor_value: str, backfill_complete: bool = False
+    ) -> SyncCursor: ...
+
+    # --- tenancy ---
+    def get_account(self, subject: str) -> Account | None:
+        """The sign-in identity `subject` ("<issuer>|<sub>"), if it signed in before."""
+        ...
+
+    def save_account(self, account: Account) -> Account: ...
+
+    def add_account(self, account: Account) -> Account:
+        """Store `account` unless its subject is already stored; the stored one either way
+        (two first requests of one new identity agree on one user)."""
+        ...
+
+    def list_accounts(self) -> list[Account]:
+        """Every sign-in identity, oldest first (the owner's admin view)."""
+        ...
+
+    def accounts_for_user(self, user_id: str) -> list[Account]:
+        """The sign-ins of one user (a deleted one and its successor), oldest first."""
+        ...
+
+    def get_membership(self, user_id: str) -> Membership | None: ...
+
+    def save_membership(self, membership: Membership) -> Membership: ...
+
+    def get_consent(self, user_id: str) -> Consent | None: ...
+
+    def save_consent(self, consent: Consent) -> Consent: ...
+
+    def get_allowance_config(self) -> AllowanceConfig | None: ...
+
+    def save_allowance_config(self, config: AllowanceConfig) -> AllowanceConfig: ...
+
+    def get_join_config(self) -> JoinConfig | None: ...
+
+    def save_join_config(self, config: JoinConfig) -> JoinConfig: ...
+
+    def add_waitlist_entry(self, entry: WaitlistEntry) -> bool:
+        """Store a landing-page sign-up; False (and nothing changes) if the address is
+        already on the list."""
+        ...
+
+    def list_waitlist(self) -> list[WaitlistEntry]:
+        """Everyone on the waiting list, oldest first."""
+        ...
+
+    def delete_waitlist_entry(self, email: str) -> bool: ...
+
+    def add_admin_action(self, action: AdminAction) -> None:
+        """Record one change the owner made in Admin."""
+        ...
+
+    def list_admin_actions(self, limit: int = 200) -> list[AdminAction]:
+        """The latest admin changes, newest first."""
+        ...
+
+    def month_spend_by_user(self, month: str) -> dict[str, float]:
+        """LLM spend (USD) per user for the UTC month "YYYY-MM"."""
+        ...
+
+    def list_user_ids(self) -> list[str]:
+        """Every user with stored state (a profile, a plan or a sync cursor), sorted: the
+        users the scheduler's daily work runs for."""
+        ...
+
+    # --- debug / wipe ---
+    def wipe_user_data(self, user_id: str) -> None:
+        """Remove all data for a given user. DEBUG ONLY."""
+        ...
+
+
+class InMemoryRepository:
+    """Dict-backed store. Process-local; fine for M1 and tests."""
+
+    def ping(self) -> None:
+        """Nothing to reach: the data lives in this process."""
+
+    def __init__(self) -> None:
+        self._users: dict[str, UserModel] = {}
+        self._learnings: dict[str, list[Learning]] = {}
+        self._traits: dict[tuple[str, str], ProfileTrait] = {}
+        self._plans: dict[str, Plan] = {}
+        self._messages: dict[str, list[ChatMessage]] = {}
+        self._summaries: dict[str, ConversationSummary] = {}
+        self._usage: list[UsageEvent] = []
+        self._readiness: list[ReadinessEntry] = []
+        # Observation store
+        self._observations: dict[tuple[str, str, str, str], Observation] = {}
+        self._sync_cursors: dict[tuple[str, str, str], SyncCursor] = {}
+        self._accounts: dict[str, Account] = {}
+        self._memberships: dict[str, Membership] = {}
+        self._allowance_config: AllowanceConfig | None = None
+        self._join_config: JoinConfig | None = None
+        self._consents: dict[str, Consent] = {}
+        self._waitlist: dict[str, WaitlistEntry] = {}
+        self._admin_actions: list[AdminAction] = []
+
+    def get_user_model(self, user_id: str) -> UserModel:
+        # Not stored until saved (third audit L6), like the SQL store.
+        return self._users.get(user_id) or UserModel(user_id=user_id)
+
+    def save_user_model(self, model: UserModel) -> UserModel:
+        self._users[model.user_id] = model
+        return model
+
+    def list_learnings(self, user_id: str) -> list[Learning]:
+        return list(self._learnings.get(user_id, []))
+
+    def add_learning(self, learning: Learning) -> Learning:
+        # Upsert by id (matches the SQL backends' ON CONFLICT behaviour) so crystallization
+        # can update a learning in place (confidence/last_seen/status) by reusing its id.
+        bucket = self._learnings.setdefault(learning.user_id, [])
+        for i, existing in enumerate(bucket):
+            if existing.id == learning.id:
+                bucket[i] = learning
+                return learning
+        bucket.append(learning)
+        return learning
+
+    def list_traits(self, user_id: str) -> list[ProfileTrait]:
+        return [t for (uid, _), t in self._traits.items() if uid == user_id]
+
+    def save_trait(self, trait: ProfileTrait) -> ProfileTrait:
+        # Upsert by (user_id, key): one governed row per trait key. Keep the row's
+        # original id so evidence/audit references stay stable across rebuilds.
+        key = (trait.user_id, trait.key)
+        existing = self._traits.get(key)
+        if existing is not None:
+            trait = trait.model_copy(update={"id": existing.id})
+        self._traits[key] = trait
+        return trait
+
+    def delete_trait(self, user_id: str, key: str) -> None:
+        self._traits.pop((user_id, key), None)
+
+    def get_plan(self, plan_id: str) -> Plan | None:
+        return self._plans.get(plan_id)
+
+    def save_plan(self, plan: Plan) -> Plan:
+        self._plans[plan.id] = plan
+        return plan
+
+    def save_plan_versioned(self, plan_id: str, expected_version: int, plan: Plan) -> Plan:
+        current = self._plans.get(plan_id)
+        if current is None:
+            raise PlanNotFoundError(plan_id)
+        if current.version != expected_version:
+            raise PlanVersionConflict(plan_id, expected_version, current.version)
+        self._plans[plan_id] = plan
+        return plan
+
+    def delete_plans(self, user_id: str) -> int:
+        doomed = [pid for pid, p in self._plans.items() if p.user_id == user_id]
+        for pid in doomed:
+            self._plans.pop(pid, None)
+        return len(doomed)
+
+    def list_plans(self, user_id: str) -> list[Plan]:
+        return [p for p in self._plans.values() if p.user_id == user_id]
+
+    def append_message(self, message: ChatMessage) -> ChatMessage:
+        self._messages.setdefault(message.conversation_id, []).append(message)
+        return message
+
+    def get_messages(self, conversation_id: str) -> list[ChatMessage]:
+        return list(self._messages.get(conversation_id, []))
+
+    def list_conversations(self, user_id: str) -> list[str]:
+        keys = [*self._messages, *(k for k in self._summaries if k not in self._messages)]
+        return [k for k in keys if conversation_belongs_to(user_id, k)]
+
+    def get_messages_page(
+        self, conversation_id: str, limit: int, before_id: str | None = None
+    ) -> list[ChatMessage]:
+        msgs = self._messages.get(conversation_id, [])
+        end = len(msgs)
+        if before_id is not None:
+            end = next((i for i, m in enumerate(msgs) if m.id == before_id), 0)
+        return list(msgs[max(0, end - limit):end])
+
+    def delete_messages(self, conversation_id: str, message_ids: list[str]) -> int:
+        drop = set(message_ids)
+        msgs = self._messages.get(conversation_id, [])
+        kept = [m for m in msgs if m.id not in drop]
+        self._messages[conversation_id] = kept
+        return len(msgs) - len(kept)
+
+    def get_summary(self, conversation_id: str) -> ConversationSummary | None:
+        return self._summaries.get(conversation_id)
+
+    def save_summary(self, summary: ConversationSummary) -> ConversationSummary:
+        self._summaries[summary.conversation_id] = summary
+        return summary
+
+    def record_usage(self, event: UsageEvent) -> UsageEvent:
+        self._usage.append(event)
+        return event
+
+    def list_usage(self, user_id: str) -> list[UsageEvent]:
+        return [e for e in self._usage if e.user_id == user_id]
+
+    # --- readiness ---
+    def save_readiness(self, entry: ReadinessEntry) -> ReadinessEntry:
+        # Upsert by user_id + day
+        for i, existing in enumerate(self._readiness):
+            if existing.user_id == entry.user_id and existing.day == entry.day:
+                self._readiness[i] = entry
+                return entry
+        self._readiness.append(entry)
+        return entry
+
+    def get_readiness(self, user_id: str, day: str) -> ReadinessEntry | None:
+        for r in self._readiness:
+            if r.user_id == user_id and str(r.day) == day:
+                return r
+        return None
+
+    def list_readiness(self, user_id: str, limit: int = 14) -> list[ReadinessEntry]:
+        entries = [r for r in self._readiness if r.user_id == user_id]
+        entries.sort(key=lambda x: str(x.day), reverse=True)
+        return entries[:limit]
+
+    # --- observation store ---
+    def add_observation(self, observation: Observation) -> Observation | None:
+        """Add an observation if not already present (idempotent)."""
+        key = observation.idempotency_key
+        if key in self._observations:
+            return None
+        self._observations[key] = observation
+        return observation
+
+    def add_observations(self, observations: list[Observation]) -> list[Observation]:
+        """Add multiple observations. Returns the list of observations that were actually added."""
+        added = []
+        for obs in observations:
+            result = self.add_observation(obs)
+            if result is not None:
+                added.append(result)
+        return added
+
+    def get_observation(
+        self, user_id: str, kind: str, source: str, external_id: str
+    ) -> Observation | None:
+        """Get an observation by its idempotency key."""
+        key = (user_id, kind, source, external_id)
+        return self._observations.get(key)
+
+    def delete_observations(self, user_id: str, source: str, external_id_prefix: str) -> int:
+        doomed = [
+            k for k, o in self._observations.items()
+            if o.user_id == user_id and o.source == source
+            and o.external_id.startswith(external_id_prefix)
+        ]
+        for k in doomed:
+            del self._observations[k]
+        return len(doomed)
+
+    def query_observations(self, query: ObservationQuery) -> list[Observation]:
+        """Query observations matching the criteria."""
+        results = []
+        for obs in self._observations.values():
+            if obs.user_id != query.user_id:
+                continue
+            if query.kind is not None and obs.kind != query.kind:
+                continue
+            if query.source is not None and obs.source != query.source:
+                continue
+            if query.start_day is not None and obs.day < query.start_day:
+                continue
+            if query.end_day is not None and obs.day > query.end_day:
+                continue
+            results.append(obs)
+
+        # Sort by timestamp descending
+        results.sort(key=lambda o: o.timestamp, reverse=True)
+        if query.limit is not None:
+            results = results[: query.limit]
+        return results
+
+    def get_sync_cursor(self, user_id: str, source: str, stream: str) -> SyncCursor | None:
+        """Get the sync cursor for a (user_id, source, stream) combination."""
+        key = (user_id, source, stream)
+        return self._sync_cursors.get(key)
+
+    def list_sync_cursors(self, user_id: str) -> list[SyncCursor]:
+        return [c for k, c in self._sync_cursors.items() if k[0] == user_id]
+
+    def set_sync_cursor(self, cursor: SyncCursor) -> SyncCursor:
+        """Set/update a sync cursor."""
+        self._sync_cursors[cursor.sync_key] = cursor
+        return cursor
+
+    def advance_sync_cursor(
+        self, user_id: str, source: str, stream: str, cursor_value: str, backfill_complete: bool = False
+    ) -> SyncCursor:
+        """Advance a sync cursor to a new value."""
+        key = (user_id, source, stream)
+        now = datetime.now(UTC)
+        if key in self._sync_cursors:
+            cursor = self._sync_cursors[key]
+            cursor.cursor_value = cursor_value
+            cursor.last_sync = now
+            cursor.backfill_complete = backfill_complete
+        else:
+            cursor = SyncCursor(
+                user_id=user_id,
+                source=source,
+                stream=stream,
+                last_sync=now,
+                cursor_value=cursor_value,
+                backfill_complete=backfill_complete,
+            )
+        self._sync_cursors[key] = cursor
+        return cursor
+
+    def get_account(self, subject: str) -> Account | None:
+        return self._accounts.get(subject)
+
+    def save_account(self, account: Account) -> Account:
+        self._accounts[account.subject] = account
+        return account
+
+    def add_account(self, account: Account) -> Account:
+        return self._accounts.setdefault(account.subject, account)
+
+    def list_accounts(self) -> list[Account]:
+        return sorted(self._accounts.values(), key=lambda a: a.created_at)
+
+    def accounts_for_user(self, user_id: str) -> list[Account]:
+        return [a for a in self.list_accounts() if a.user_id == user_id]
+
+    def get_membership(self, user_id: str) -> Membership | None:
+        return self._memberships.get(user_id)
+
+    def save_membership(self, membership: Membership) -> Membership:
+        self._memberships[membership.user_id] = membership
+        return membership
+
+    def get_consent(self, user_id: str) -> Consent | None:
+        return self._consents.get(user_id)
+
+    def save_consent(self, consent: Consent) -> Consent:
+        self._consents[consent.user_id] = consent
+        return consent
+
+    def get_allowance_config(self) -> AllowanceConfig | None:
+        return self._allowance_config
+
+    def save_allowance_config(self, config: AllowanceConfig) -> AllowanceConfig:
+        self._allowance_config = config
+        return config
+
+    def get_join_config(self) -> JoinConfig | None:
+        return self._join_config
+
+    def save_join_config(self, config: JoinConfig) -> JoinConfig:
+        self._join_config = config
+        return config
+
+    def add_waitlist_entry(self, entry: WaitlistEntry) -> bool:
+        if entry.email in self._waitlist:
+            return False
+        self._waitlist[entry.email] = entry
+        return True
+
+    def list_waitlist(self) -> list[WaitlistEntry]:
+        return sorted(self._waitlist.values(), key=lambda e: e.created_at)
+
+    def delete_waitlist_entry(self, email: str) -> bool:
+        return self._waitlist.pop(email.strip().lower(), None) is not None
+
+    def add_admin_action(self, action: AdminAction) -> None:
+        self._admin_actions.append(action)
+
+    def list_admin_actions(self, limit: int = 200) -> list[AdminAction]:
+        return sorted(self._admin_actions, key=lambda a: a.at, reverse=True)[:limit]
+
+    def month_spend_by_user(self, month: str) -> dict[str, float]:
+        return _month_spend(self._usage, month)
+
+    def list_user_ids(self) -> list[str]:
+        ids = set(self._users) | {p.user_id for p in self._plans.values()}
+        ids |= {k[0] for k in self._sync_cursors}
+        return sorted(ids)
+
+    def wipe_user_data(self, user_id: str) -> None:
+        """Remove all data for a given user."""
+        self._users.pop(user_id, None)
+        self._learnings.pop(user_id, None)
+        self._traits = {k: t for k, t in self._traits.items() if k[0] != user_id}
+        self._readiness = [r for r in self._readiness if r.user_id != user_id]
+        # Usage rows stay: they are this month's spend against the allowance, and starting
+        # over must not reset it.
+        plan_ids_to_remove = [p.id for p in self._plans.values() if p.user_id == user_id]
+        for plan_id in plan_ids_to_remove:
+            self._plans.pop(plan_id, None)
+        self._messages = {
+            k: v for k, v in self._messages.items() if not conversation_belongs_to(user_id, k)
+        }
+        self._summaries = {
+            k: v for k, v in self._summaries.items() if not conversation_belongs_to(user_id, k)
+        }
+        keys_to_remove = [
+            key for key, obs in self._observations.items()
+            if obs.user_id == user_id
+        ]
+        for key in keys_to_remove:
+            self._observations.pop(key, None)
+        keys_to_remove = [
+            key for key in self._sync_cursors
+            if key[0] == user_id
+        ]
+        for key in keys_to_remove:
+            self._sync_cursors.pop(key, None)
+
+
+def make_repository(settings) -> Repository:
+    """Pick the repository implementation from `settings.database_url` (DESIGN §12).
+
+    * ``memory://`` (or empty)     → in-process store (tests, ephemeral runs)
+    * ``sqlite:///path`` / ``.db`` → durable local dev DB (stdlib sqlite3)
+    * ``postgresql://…``          → deploy DB (psycopg, from the `db` extra)
+
+    The whole app depends only on the `Repository` protocol; this is the one place that
+    knows which concrete store is live.
+    """
+    url = (settings.database_url or "").strip()
+    if not url or url.startswith("memory:"):
+        return InMemoryRepository()
+    if url.startswith("sqlite"):
+        from app.data.repository_sql import SqliteRepository
+
+        # sqlite:///rel/path → "rel/path" (relative); sqlite:////abs → "/abs" (absolute);
+        # a bare path is taken as-is.
+        if url.startswith("sqlite:////"):
+            path = "/" + url[len("sqlite:////") :]
+        elif url.startswith("sqlite:///"):
+            path = url[len("sqlite:///") :]
+        elif "://" in url:
+            path = url.split("://", 1)[1]
+        else:
+            path = url
+        return SqliteRepository(path or "./data/coach.db")
+    if url.startswith("postgres"):
+        from app.data.repository_sql import PostgresRepository
+
+        return PostgresRepository(url)
+    raise ValueError(f"Unsupported database_url: {url!r}")
+
+
+def _month_spend(events, month: str) -> dict[str, float]:
+    """Sum `cost_usd` per user over the usage events created in UTC month `month`."""
+    out: dict[str, float] = {}
+    for e in events:
+        if e.created_at is not None and e.created_at.astimezone(UTC).strftime("%Y-%m") == month:
+            out[e.user_id] = out.get(e.user_id, 0.0) + e.cost_usd
+    return {k: round(v, 6) for k, v in out.items()}

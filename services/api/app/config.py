@@ -1,0 +1,224 @@
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Everything else counts as production (security re-audit L6): a typo ("prod", "live")
+# gets production's checks, never the shortcuts meant for these.
+NON_PRODUCTION_ENVS = ("dev", "test", "e2e", "preview")
+
+
+# Where the interactive API docs and the debug routes (wipe, raw conversation dumps) are
+# served: only where the app is developed and tested. Never in production, and not on PR
+# previews either, which run on real keys at an address others may reach.
+DEV_ENVS = ("dev", "test", "e2e")
+
+
+def debug_routes_on(app_env: str) -> bool:
+    return app_env.strip().lower() in DEV_ENVS
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_name: str = "ai-gym-coach"
+    # dev, test, e2e, preview, or anything else = production (the default, so a server
+    # started without it gets every production check). Local runs set APP_ENV=dev in .env.
+    app_env: str = "production"
+    tz: str = "Europe/Paris"
+    # Logs (app.observability): level, and "json" (one object per line) or "text".
+    # Empty format = json on a deployed server (production, preview), text elsewhere.
+    log_level: str = "INFO"
+    log_format: str = ""
+    # Error tracking (app.error_tracking): a Sentry-compatible DSN (Sentry EU, or a
+    # self-hosted Bugsink/GlitchTip). Empty = off.
+    sentry_dsn: str = ""
+
+    database_url: str = "sqlite:///./data/coach.db"
+
+    # How requests are authenticated (DESIGN.md §14): "oidc" (account sign-in), "token"
+    # (one shared APP_TOKEN, the web proxy adds it: everyone who reaches the site is the
+    # owner), "local" (no token, loopback clients only; dev and tests). Empty = inferred:
+    # oidc when OIDC_ISSUER is set, else token when APP_TOKEN is set, else local.
+    # Production (APP_ENV=production) refuses to start in anything but a complete oidc
+    # setup, unless ALLOW_TOKEN_AUTH_IN_PRODUCTION=true (token mode on purpose).
+    auth_mode: str = ""
+    allow_token_auth_in_production: bool = False
+    # Auth: single shared bearer token for self-hosted v1 (DESIGN.md §14). Only used in
+    # token mode: with account sign-in on it is ignored (see OPS_TOKEN).
+    app_token: str = ""
+    # Account sign-in mode only: a static owner token for operator scripts (at least 32
+    # characters; every use is logged). Empty = none (the default).
+    ops_token: str = ""
+    # Browser origins allowed to call the API from another origin (CORS), comma-separated,
+    # on top of the phone app's own (capacitor://localhost, https://localhost). The web
+    # app itself is same-origin (/api), so it needs no entry.
+    cors_origins: str = ""
+    # Key for the fingerprint of a deleted account's email (HMAC-SHA256), so the stored
+    # value can't be reversed by hashing guessed addresses. Empty = a bare hash (legacy).
+    account_hash_key: str = ""
+    # Account sign-in (OpenID Connect, e.g. ZITADEL; DESIGN.md §14). Set the issuer to turn
+    # it on: requests then carry the provider's access token (a JWT) and each identity
+    # maps to its own user. OIDC_OWNER_SUBJECT is the owner's `sub` at that provider: that
+    # identity signs in to the existing (single-user) data. APP_TOKEN is ignored then
+    # (OPS_TOKEN is for scripts) and the web proxy stops injecting it.
+    oidc_issuer: str = ""
+    oidc_client_id: str = ""
+    # The provider's client for the store app (DESIGN.md §16 step 8): a native app whose
+    # redirect is the app's private scheme. Its tokens are accepted alongside the web ones.
+    oidc_native_client_id: str = ""
+    oidc_owner_subject: str = ""
+    # A ZITADEL service user's personal access token (role Org User Manager): lets deleting
+    # an account in the app delete the sign-in at ZITADEL too. Empty = only our data goes.
+    oidc_admin_token: str = ""
+    # One-tap sign-in with Apple / Google: the identity provider ids ZITADEL gives these
+    # providers (Settings -> Identity Providers). Empty = no button; the provider's own page
+    # still lists every option it has.
+    oidc_apple_idp_id: str = ""
+    oidc_google_idp_id: str = ""
+
+    # The public landing page's waitlist on Cloudflare (site/functions/api/waitlist.js):
+    # Admin pulls new sign-ups from here into the app and then removes them there. The app
+    # only calls out; nothing on this server is exposed. Empty URL = local list only.
+    waitlist_remote_url: str = ""  # e.g. https://alpeak.ai/api/waitlist
+    waitlist_sync_token: str = ""
+    # Sign-ups straight to this server (POST /waitlist, the app's own /welcome page):
+    # "on" or "off". Empty = off in production, where the public page on Cloudflare (bot
+    # check, rate rule) takes sign-ups and this server only imports them; on elsewhere.
+    waitlist_signup: str = ""
+
+    # LLM
+    # Mistral (EU) by default: the privacy notice promises a European AI service, so a
+    # deployment that forgets LLM_PROVIDER must not send health data elsewhere.
+    llm_provider: str = "mistral"  # "mistral" | "anthropic" | "google"
+    anthropic_api_key: str = ""
+    google_api_key: str = ""
+    mistral_api_key: str = ""
+    # Model tier for the chat coach: "" keeps the routing default (cheap), or "mid" /
+    # "premium". Lets an eval run compare tiers without a code change (tests/evals).
+    llm_chat_tier: str = ""
+
+    # Garmin — two auth methods:
+    # 1. Personal API (official, read-only): set GARMIN_PERSONAL_API_KEY
+    #    Used for pull_activities() and pull_recovery()
+    # 2. python-garminconnect (unofficial, push+pull): set GARMIN_EMAIL + GARMIN_PASSWORD
+    #    Used for push (create+scheduler workouts) and as fallback for pull
+    garmin_personal_api_key: str = ""
+    # Off on a deployment open to other people before the official Garmin program is in
+    # place (production): nobody, the owner included, can sign in, read or push through the
+    # server's own Garmin login; everyone sees Garmin as coming soon. Keep it on for a
+    # personal box (the home sandbox) where the owner uses their own login.
+    garmin_unofficial_enabled: bool = True
+    garmin_email: str = ""
+    garmin_password: str = ""
+    garmin_tokenstore: str = "./data/garminconnect"
+    # Encrypts the Garmin OAuth tokens at rest (app/integrations/garmin/token_vault.py): a
+    # Fernet key (`python -c "from cryptography.fernet import Fernet;
+    # print(Fernet.generate_key().decode())"`). Empty = tokens stay plain JSON as before.
+    # Losing it means one fresh Garmin sign-in; keep it with the other Coolify env vars.
+    garmin_token_key: str = ""
+    # Push keeps a rolling window on Garmin (DESIGN.md §9): at most this many upcoming
+    # app-created workouts at a time (Garmin and the watch cap stored workouts); the
+    # daily scheduler tops the window up and deletes the app's past workouts.
+    garmin_max_app_workouts: int = 7
+    # Pause between Garmin write calls, and the base of the retry backoff (seconds), so a
+    # full push stays under Garmin's rate limit.
+    # Off on a deployment that must never write to the athlete's Garmin calendar (a PR
+    # preview, a test box): every push is refused with a reason, reads keep working.
+    garmin_push_enabled: bool = True
+    garmin_push_pause_seconds: float = 0.5
+    garmin_push_backoff_seconds: float = 2.0
+
+    # Per-user hard monthly LLM budget in USD (DESIGN.md §2.10/§8). 0 = no cap.
+    # At the cap, POST /chat pauses with an explicit budget-reached state;
+    # non-chat features are unaffected.
+    llm_monthly_budget_usd: float = 0.0
+
+    # Coaching allowance for everyone but the owner (DESIGN.md §16 step 9, cost control):
+    # the DEFAULTS until the owner sets them in the app (admin API, stored in the
+    # database). Monthly LLM spend per tier, in USD. Free has none. Background work (profile
+    # learning, knowledge synthesis, summaries) pauses at `allowance_background_share` of
+    # it so the athlete's own chat keeps working longest.
+    allowance_trial_usd: float = 1.5
+    allowance_coach_usd: float = 1.5
+    allowance_background_share: float = 0.8
+    trial_days: int = 30
+    # All non-owner users together, per month: past it, their coach pauses (0 = no ceiling).
+    members_monthly_ceiling_usd: float = 10.0
+    # Trial accounts together may use only this share of that ceiling, so a few throwaway
+    # trials can't pause the coach for members on Coach (1 = no separate trial limit).
+    trial_ceiling_share: float = 0.5
+
+    # Abuse guards on the routes that call the model (security review 2026-11-27, H3).
+    # Each member may start this many model turns (chat, message-driven adapt) per
+    # window; the owner is exempt. Everyone runs one model turn at a time.
+    llm_rate_limit_turns: int = 20
+    llm_rate_limit_window_seconds: int = 600
+    # After this many failed model calls in the window (timeouts, provider errors) a
+    # member's next turn waits: a turn that keeps failing is not retried at full speed.
+    llm_failed_calls_limit: int = 6
+    # Each member may make this many changing requests (anything but GET) per window, so
+    # a script can't fill the database; far above what using the app does. Owner exempt.
+    write_rate_limit_requests: int = 300
+    write_rate_limit_window_seconds: int = 600
+    # Reading requests per member per window (the app polls a little; a script loops),
+    # and the lower cap for the two reads that rebuild or dump everything (the profile,
+    # the data download). Owner exempt.
+    read_rate_limit_requests: int = 1200
+    heavy_read_rate_limit_requests: int = 60
+    read_rate_limit_window_seconds: int = 600
+    # Records a member's phone may upload per day (the first sync sends about 1,400).
+    upload_rows_per_day: int = 6000
+    # One chat turn stops calling the model once it has cost this much (USD).
+    chat_turn_max_usd: float = 0.10
+
+    # AI engine tuning
+    context_token_budget: int = 12_000
+    compaction_turn_threshold: int = 16
+    recent_turns_verbatim: int = 6
+    # Compaction re-summarizes only once this many older messages are not yet covered by
+    # the rolling summary (batches the LLM call instead of paying for one every turn).
+    compaction_batch_messages: int = 6
+    # Chat retention: messages older than this many days are deleted from the transcript
+    # once the rolling summary covers them (durable facts already live in the profile).
+    # 0 keeps everything. The newest `chat_min_kept_messages` are always kept.
+    chat_retention_days: int = 90
+    chat_min_kept_messages: int = 100
+    # Hard cap on the LLM rolling summary (tokens); assemble_context also caps it at 40%
+    # of context_token_budget.
+    rolling_summary_max_tokens: int = 800
+    # Per-request LLM timeout (seconds). Bounds any single provider call so a slow/blocked
+    # network fails fast instead of hanging the request (or a test run) indefinitely.
+    llm_timeout_seconds: float = 30.0
+
+    # Knowledge curation state (DESIGN.md §16 step 7): the curation queue, audit log and
+    # synthesized packs, as one JSON file. Empty = in memory only (lost on restart).
+    knowledge_state_path: str = ""
+
+    @property
+    def env(self) -> str:
+        return self.app_env.strip().lower()
+
+    @property
+    def is_production(self) -> bool:
+        """Production unless APP_ENV names one of NON_PRODUCTION_ENVS."""
+        return self.env not in NON_PRODUCTION_ENVS
+
+    @property
+    def llm_offline(self) -> bool:
+        """No key configured for the selected provider → no LLM: the gateway refuses to
+        answer (LLMNotConfiguredError) and chat is disabled (503 no_llm_key + the UI's
+        "coach offline" state). Everything except chat keeps working keyless."""
+        if self.llm_provider == "anthropic":
+            return not self.anthropic_api_key
+        if self.llm_provider == "google":
+            return not self.google_api_key
+        if self.llm_provider == "mistral":
+            return not self.mistral_api_key
+        return True
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

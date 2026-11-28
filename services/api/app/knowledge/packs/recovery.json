@@ -1,0 +1,227 @@
+{
+  "id": "evidence-recovery-v1",
+  "name": "Recovery: spacing, sleep, protein, HRV",
+  "description": "Recovery between sessions, sleep, protein and reading HRV, from the rule book's checked sources.",
+  "version": "1.1.0",
+  "domain": "recovery",
+  "status": "approved",
+  "curator": "rulebook",
+  "sources": [
+    {
+      "id": "garber2011_acsm",
+      "title": "Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: guidance for prescribing exercise",
+      "author": "Garber CE, Blissmer B, Deschenes MR, et al. (American College of Sports Medicine)",
+      "url": "https://digitalcommons.uri.edu/kinesiology_facpubs/137",
+      "publication_date": "2011-01-01",
+      "source_type": "standard",
+      "confidence": 0.8,
+      "doi": "10.1249/MSS.0b013e318213fefb",
+      "metadata": {
+        "kind": "position-stand",
+        "journal": "Med Sci Sports Exerc 43(7):1334-1359",
+        "pmid": "21694556",
+        "finding": "Resistance exercise for each major muscle group on 2-3 days a week, with about 48 h between sessions for the same muscle group.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": "48 h spacing read in a secondary summary (Kravitz, UNM), not in the abstract"
+        }
+      }
+    },
+    {
+      "id": "acsm2009_progression",
+      "title": "Progression models in resistance training for healthy adults",
+      "author": "Ratamess NA, Alvar BA, Evetoch TK, et al. (American College of Sports Medicine)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "publication_date": "2009-01-01",
+      "source_type": "standard",
+      "confidence": 0.9,
+      "doi": "10.1249/MSS.0b013e3181915670",
+      "metadata": {
+        "kind": "position-stand",
+        "journal": "Med Sci Sports Exerc 41(3):687-708",
+        "pmid": "19204579",
+        "finding": "Novices 8-12RM, advanced emphasise 1-6RM with 3-5 min rest; hypertrophy 6-12RM with 1-2 min; add 2-10% load once reps exceed the target by 1-2 on two sessions.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "morton2018_protein",
+      "title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults",
+      "author": "Morton RW, Murphy KT, McKellar SR, et al.",
+      "url": "https://openrepository.aut.ac.nz/items/8dea98a4-4e37-4c60-be43-4b6ece0bd9a5",
+      "publication_date": "2018-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1136/bjsports-2017-097608",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Br J Sports Med 52(6):376-384",
+        "pmid": "28698222",
+        "finding": "Gains in lean mass plateaued above about 1.6 g protein per kg per day (95% CI up to 2.2).",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "walsh2021_sleep",
+      "title": "Sleep and the athlete: narrative review and 2021 expert consensus recommendations",
+      "author": "Walsh NP, Halson SL, Sargent C, et al.",
+      "url": "https://researchonline.ljmu.ac.uk/id/eprint/16297/",
+      "publication_date": "2021-01-01",
+      "source_type": "standard",
+      "confidence": 0.8,
+      "doi": "10.1136/bjsports-2020-102025",
+      "metadata": {
+        "kind": "consensus",
+        "journal": "Br J Sports Med 55(7):356-368",
+        "pmid": null,
+        "finding": "Sleep needs are individual: a one-size 7-9 hours is unlikely ideal; protect habitual sleep and plan around the athlete's own needs.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "plews2013_hrv",
+      "title": "Training adaptation and heart rate variability in elite endurance athletes: opening the door to effective monitoring",
+      "author": "Plews DJ, Laursen PB, Stanley J, et al.",
+      "url": "https://link.springer.com/doi/10.1007/s40279-013-0071-8",
+      "publication_date": "2013-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-013-0071-8",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Sports Med 43:773-781",
+        "pmid": null,
+        "finding": "HRV is useful for monitoring adaptation when read with appropriate averaging, not from single-day values.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "recovery-48h-same-muscle",
+      "title": "Recovery between sessions for the same muscle",
+      "content": "ACSM's 2011 position stand recommends resistance exercise for each major muscle group on 2-3 days a week in apparently healthy adults. The retrieved text does not show a specific 48 h gap between sessions. ACSM 2009 gives whole-program (not per-muscle) frequencies: 2-3 days novice, 3-4 intermediate, 4-5 advanced. Evidence (position-stand, low certainty, apparently healthy adults): Resistance exercise for each major muscle group on 2-3 days a week, with about 48 h between sessions for the same muscle group. Novices 8-12RM, advanced emphasise 1-6RM with 3-5 min rest; hypertrophy 6-12RM with 1-2 min; add 2-10% load once reps exceed the target by 1-2 on two sessions.",
+      "tags": [
+        "recovery",
+        "rest days",
+        "48 hours",
+        "consecutive days",
+        "same muscle"
+      ],
+      "citations": [
+        "garber2011_acsm",
+        "acsm2009_progression"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "recovery_48h_same_muscle",
+        "variable": "time between sessions for one muscle",
+        "effect": "about 48 h between sessions for the same muscle group",
+        "rules": [
+          "safety.same_muscle_recovery.v1",
+          "split.upper_lower.v1",
+          "schedule.spread.v1",
+          "events.spacing.v1"
+        ]
+      }
+    },
+    {
+      "id": "protein-plateau",
+      "title": "Protein intake for muscle growth",
+      "content": "Gains from lifting level off above about 1.6 g of protein per kg per day; up to about 2.2 g/kg covers almost everyone. Evidence (meta-analysis, moderate certainty, healthy adults lifting): Gains in lean mass plateaued above about 1.6 g protein per kg per day (95% CI up to 2.2).",
+      "tags": [
+        "protein",
+        "nutrition",
+        "grams per kg",
+        "diet",
+        "muscle growth"
+      ],
+      "citations": [
+        "morton2018_protein"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "protein_plateau",
+        "variable": "daily protein intake",
+        "effect": "lean-mass gains plateau near 1.6 g/kg/day",
+        "rules": [
+          "recovery.protein.v1"
+        ]
+      }
+    },
+    {
+      "id": "sleep-individual",
+      "title": "Sleep and recovery",
+      "content": "Expert consensus says a one-size-fits-all 7-9 hours is unlikely to be ideal for athletes. Sleep need should be individualised to the athlete's perceived needs, with habitual sleep protected and ongoing risks avoided. Long-term sleep improvement seems to help performance; direct evidence that it aids recovery is limited. Evidence (consensus, low certainty, Mostly elite athletes; female athletes under-represented): Sleep needs are individual: a one-size 7-9 hours is unlikely ideal; protect habitual sleep and plan around the athlete's own needs.",
+      "tags": [
+        "sleep",
+        "hours of sleep",
+        "recovery",
+        "rest"
+      ],
+      "citations": [
+        "walsh2021_sleep"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "sleep_individual",
+        "variable": "sleep",
+        "effect": "individual sleep needs; protect habitual sleep",
+        "rules": [
+          "recovery.sleep.v1"
+        ]
+      }
+    },
+    {
+      "id": "hrv-averaged",
+      "title": "Reading heart rate variability (HRV)",
+      "content": "Read HRV as an average over repeated measures, tracked over time against the athlete's own baseline, rather than from one day's value. In elite endurance athletes the evidence is mixed, and practical monitoring methods are not yet established. Evidence (narrative-review, low certainty, elite endurance athletes): HRV is useful for monitoring adaptation when read with appropriate averaging, not from single-day values.",
+      "tags": [
+        "hrv",
+        "heart rate variability",
+        "readiness",
+        "recovery",
+        "morning"
+      ],
+      "citations": [
+        "plews2013_hrv"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "hrv_averaged",
+        "variable": "heart rate variability",
+        "effect": "trends over several days, not single readings",
+        "rules": [
+          "recovery.hrv_trend.v1"
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-11-26T00:00:00Z",
+  "updated_at": "2026-11-26T00:00:00Z",
+  "metadata": {
+    "generated_from": "rulebook 1.1.0",
+    "regenerate": "uv run python -m app.rulebook.pack"
+  }
+}

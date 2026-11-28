@@ -1,0 +1,67 @@
+from __future__ import annotations
+
+from datetime import datetime
+from enum import Enum
+
+from pydantic import Field
+
+from .common import Base, utcnow
+
+
+class Tier(str, Enum):
+    """What a person's coaching includes (DESIGN.md §16 step 9, cost control).
+
+    owner: the server's operator, never capped by the allowance (LLM_MONTHLY_BUDGET_USD
+      still applies). trial: every new account, the full coach for the first weeks.
+    coach: the full coach, inside the monthly allowance. free: plan, logging and sync,
+      no coach model calls.
+    """
+
+    owner = "owner"
+    trial = "trial"
+    coach = "coach"
+    free = "free"
+
+
+class Membership(Base):
+    """A user's tier. Stored per user; billing will set it later, the owner sets it now."""
+
+    user_id: str
+    tier: Tier = Tier.trial
+    trial_ends_at: datetime | None = None
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class AllowanceConfig(Base):
+    """The allowance numbers, as the owner set them (admin API); unset = env defaults."""
+
+    trial_usd: float = Field(ge=0)
+    coach_usd: float = Field(ge=0)
+    members_ceiling_usd: float = Field(ge=0)  # 0 = no ceiling
+    background_share: float = Field(gt=0, le=1)
+    trial_days: int = Field(ge=0, le=365)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class JoinMode(str, Enum):
+    """Who becomes a member on their first sign-in (the owner's switch, Admin)."""
+
+    invite_only = "invite_only"  # everyone waits until the owner lets them in
+    anyone = "anyone"  # straight in, up to `daily_new_members` a day; the rest wait
+
+
+class JoinConfig(Base):
+    """The owner's join settings (admin API); unset = invite only, 5 new members a day."""
+
+    mode: JoinMode = JoinMode.invite_only
+    daily_new_members: int = Field(default=5, ge=0, le=1000)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class Consent(Base):
+    """A person's OK to process their training and health data (GDPR art. 9(2)(a)): which
+    version of the privacy notice they agreed to, and when."""
+
+    user_id: str
+    version: str
+    accepted_at: datetime = Field(default_factory=utcnow)

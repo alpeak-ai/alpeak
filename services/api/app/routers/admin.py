@@ -1,0 +1,252 @@
+"""The owner's admin API (DESIGN.md §16 step 9, cost control): the allowance numbers, and
+each member's tier and spend. Owner only (`require_admin`).
+
+* GET/PUT /admin/allowance — the numbers every non-owner's coaching allowance uses; PUT
+  stores them in the database, so they change without a redeploy.
+* GET /admin/members — everyone who signed in: tier, this month's spend, last seen.
+* PUT /admin/members/{user_id} — set someone's tier (Coach by hand until billing exists).
+* PUT /admin/members/{user_id}/access — block someone (every request of theirs is refused
+  at once, whatever their sign-in) or let them back in.
+* POST /admin/members/{user_id}/let-in — let a waiting person in: their trial starts now
+  (app.coach.access).
+* GET/PUT /admin/join — who becomes a member on first sign-in: "invite_only" (everyone
+  waits for the owner) or "anyone" (up to `daily_new_members` a day).
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+
+from app.auth import require_admin
+from app.coach import access, allowance, red_flags
+from app.container import get_container
+from app.models import (
+    Access,
+    AdminAction,
+    AllowanceConfig,
+    JoinConfig,
+    JoinMode,
+    Tier,
+    utcnow,
+)
+from app.tenancy import OWNER_USER_ID
+
+router = APIRouter()
+
+
+class AllowanceConfigIn(BaseModel):
+    trial_usd: float
+    coach_usd: float
+    members_ceiling_usd: float
+    background_share: float
+    trial_days: int
+
+
+class AllowanceConfigOut(AllowanceConfigIn):
+    stored: bool  # False = still the env defaults
+    month: str
+    members_spent_usd: float  # all non-owner users this month
+
+
+def record(c, actor: str, action: str, target: str = "", detail: str = "") -> None:
+    """Keep a line on a change the owner made (third audit L5). `target` is a user id or
+    a count; never an email address."""
+    c.repo.add_admin_action(AdminAction(actor=actor, action=action, target=target,
+                                        detail=detail[:120]))
+
+
+class AdminActionOut(BaseModel):
+    at: datetime
+    action: str
+    target: str
+    detail: str
+
+
+@router.get("/admin/audit", response_model=list[AdminActionOut])
+def audit(_: str = Depends(require_admin)) -> list[AdminActionOut]:
+    """The latest changes made in Admin, newest first."""
+    return [AdminActionOut(at=a.at, action=a.action, target=a.target, detail=a.detail)
+            for a in get_container().repo.list_admin_actions()]
+
+
+@router.get("/admin/allowance", response_model=AllowanceConfigOut)
+def get_allowance(_: str = Depends(require_admin)) -> AllowanceConfigOut:
+    c = get_container()
+    return _config_out(c)
+
+
+@router.put("/admin/allowance", response_model=AllowanceConfigOut)
+def put_allowance(body: AllowanceConfigIn,
+                  admin: str = Depends(require_admin)) -> AllowanceConfigOut:
+    c = get_container()
+    try:
+        cfg = AllowanceConfig(**body.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    c.repo.save_allowance_config(cfg)
+    record(c, admin, "allowance_changed")
+    return _config_out(c)
+
+
+def _config_out(c) -> AllowanceConfigOut:
+    cfg = allowance.config(c.repo, c.settings)
+    month = allowance.month_key(datetime.now(UTC))
+    spend = c.repo.month_spend_by_user(month)
+    return AllowanceConfigOut(
+        **cfg.model_dump(include=set(AllowanceConfigIn.model_fields)),
+        stored=c.repo.get_allowance_config() is not None, month=month,
+        members_spent_usd=round(sum(v for u, v in spend.items() if u != OWNER_USER_ID), 6),
+    )
+
+
+class MemberOut(BaseModel):
+    user_id: str
+    email: str | None = None
+    display_name: str | None = None
+    tier: str  # stored tier
+    effective_tier: str  # an expired trial reads "free"
+    trial_ends_on: str | None
+    month_spent_usd: float
+    allowance_usd: float | None
+    created_at: datetime
+    last_seen_at: datetime
+    blocked: bool = False
+    # Health red flags on the member (app/coach/red_flags.py): "minor" stops coaching,
+    # "medical" / "pregnancy" pause the plan.
+    safety_flags: list[str] = []
+    access: Access = Access.active  # waiting = signed in, not let in yet
+
+
+@router.get("/admin/members", response_model=list[MemberOut])
+def members(_: str = Depends(require_admin)) -> list[MemberOut]:
+    return _members(get_container())
+
+
+def _members(c) -> list[MemberOut]:
+    now = datetime.now(UTC)
+    spend = c.repo.month_spend_by_user(allowance.month_key(now))
+    seen: dict[str, MemberOut] = {}
+    for acct in c.repo.list_accounts():
+        if acct.user_id == OWNER_USER_ID or acct.user_id in seen or acct.deleted_at:
+            continue
+        m = allowance.membership_for(c.repo, acct.user_id, c.settings, now)
+        st = allowance.status(c.repo, acct.user_id, c.settings, now)
+        seen[acct.user_id] = MemberOut(
+            user_id=acct.user_id, email=acct.email, display_name=acct.display_name,
+            tier=m.tier.value, effective_tier=st.tier.value,
+            trial_ends_on=m.trial_ends_at.date().isoformat() if m.trial_ends_at else None,
+            month_spent_usd=spend.get(acct.user_id, 0.0), allowance_usd=st.allowance_usd,
+            created_at=acct.created_at, last_seen_at=acct.last_seen_at,
+            blocked=acct.blocked_at is not None,
+            safety_flags=sorted(k for k in c.repo.get_user_model(acct.user_id).safety_flags
+                                if k in red_flags.HOLDS),
+            access=Access.active if access.is_active(c.repo, acct.user_id) else Access.waiting,
+        )
+    return list(seen.values())
+
+
+class MemberTierIn(BaseModel):
+    tier: Tier
+    trial_days: int | None = None  # with tier=trial: restart a trial of this many days
+
+
+@router.put("/admin/members/{user_id}", response_model=MemberOut)
+def set_member_tier(user_id: str, body: MemberTierIn,
+                    admin: str = Depends(require_admin)) -> MemberOut:
+    c = get_container()
+    if user_id == OWNER_USER_ID or body.tier is Tier.owner:
+        raise HTTPException(status_code=400, detail="the owner's tier can't be changed")
+    if not any(a.user_id == user_id for a in c.repo.list_accounts()):
+        raise HTTPException(status_code=404, detail="no such member")
+    m = allowance.membership_for(c.repo, user_id, c.settings)
+    m.tier = body.tier
+    if body.tier is Tier.trial:
+        days = body.trial_days if body.trial_days is not None else allowance.config(
+            c.repo, c.settings).trial_days
+        m.trial_ends_at = utcnow() + timedelta(days=days)
+    m.updated_at = utcnow()
+    c.repo.save_membership(m)
+    record(c, admin, "tier_changed", user_id, body.tier.value)
+    return next(x for x in _members(c) if x.user_id == user_id)
+
+
+class MemberAccessIn(BaseModel):
+    blocked: bool
+
+
+@router.put("/admin/members/{user_id}/access", response_model=MemberOut)
+def set_member_access(user_id: str, body: MemberAccessIn,
+                      admin: str = Depends(require_admin)) -> MemberOut:
+    c = get_container()
+    if user_id == OWNER_USER_ID:
+        raise HTTPException(status_code=400, detail="the owner can't be blocked")
+    accounts = [a for a in c.repo.list_accounts() if a.user_id == user_id]
+    if not any(a.deleted_at is None for a in accounts):
+        raise HTTPException(status_code=404, detail="no such member")
+    for a in accounts:  # every sign-in of this person
+        a.blocked_at = (a.blocked_at or utcnow()) if body.blocked else None
+        c.repo.save_account(a)
+    record(c, admin, "paused" if body.blocked else "unpaused", user_id)
+    return next(x for x in _members(c) if x.user_id == user_id)
+
+
+@router.post("/admin/members/{user_id}/let-in", response_model=MemberOut)
+def let_in(user_id: str, admin: str = Depends(require_admin)) -> MemberOut:
+    c = get_container()
+    if user_id == OWNER_USER_ID or not access.activate(c.repo, c.settings, user_id):
+        raise HTTPException(status_code=404, detail="no such member")
+    record(c, admin, "let_in", user_id)
+    return next(x for x in _members(c) if x.user_id == user_id)
+
+
+class JoinConfigIn(BaseModel):
+    mode: JoinMode
+    daily_new_members: int
+
+
+class JoinConfigOut(JoinConfigIn):
+    waiting: int  # people signed in and not let in yet
+
+
+def _join_out(c) -> JoinConfigOut:
+    cfg = access.join_config(c.repo)
+    return JoinConfigOut(mode=cfg.mode, daily_new_members=cfg.daily_new_members,
+                         waiting=len(access.waiting_users(c.repo)))
+
+
+@router.get("/admin/join", response_model=JoinConfigOut)
+def get_join(_: str = Depends(require_admin)) -> JoinConfigOut:
+    return _join_out(get_container())
+
+
+@router.put("/admin/join", response_model=JoinConfigOut)
+def put_join(body: JoinConfigIn, admin: str = Depends(require_admin)) -> JoinConfigOut:
+    c = get_container()
+    try:
+        cfg = JoinConfig(**body.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    c.repo.save_join_config(cfg)
+    record(c, admin, "join_changed", detail=cfg.mode.value)
+    return _join_out(c)
+
+
+@router.delete("/admin/members/{user_id}/safety-hold", response_model=MemberOut)
+def clear_safety_hold(user_id: str, admin: str = Depends(require_admin)) -> MemberOut:
+    """Lift a member's health holds after the owner has checked (a minor flag that was a
+    mistake, or a pause the member can't lift in words). Security review M3."""
+    c = get_container()
+    if not any(a.user_id == user_id and a.deleted_at is None for a in c.repo.list_accounts()):
+        raise HTTPException(status_code=404, detail="no such member")
+    user = c.repo.get_user_model(user_id)
+    user.safety_flags = {}
+    c.repo.save_user_model(user)
+    for acct in c.repo.accounts_for_user(user_id):
+        if acct.adults_only_since:
+            acct.adults_only_since = None
+            c.repo.save_account(acct)
+    record(c, admin, "health_hold_lifted", user_id)
+    return next(x for x in _members(c) if x.user_id == user_id)

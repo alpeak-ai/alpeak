@@ -1,0 +1,431 @@
+from __future__ import annotations
+
+import re
+from datetime import date as date_
+from datetime import datetime
+from enum import Enum
+from typing import Any
+
+from pydantic import Field, computed_field, model_validator
+
+from .common import SINGLE_USER_ID, Base, Discipline, new_id, utcnow
+
+
+class SessionStatus(str, Enum):
+    planned = "planned"
+    synced = "synced"  # pushed to Garmin
+    done = "done"
+    skipped = "skipped"
+
+
+class IntensityType(str, Enum):
+    rpe = "rpe"
+    rir = "rir"
+    percent_1rm = "percent_1rm"
+    bodyweight = "bodyweight"
+    none = "none"
+
+
+class ProgressionRule(str, Enum):
+    double_progression = "double_progression"
+    linear_load = "linear_load"
+    rpe_autoregulated = "rpe_autoregulated"
+    none = "none"
+
+
+class Actual(Base):
+    """What was actually performed (from a logged session or pulled from Garmin)."""
+
+    sets: int | None = None
+    reps: int | None = None
+    weight_kg: float | None = None
+    rpe: float | None = None
+    rest_seconds: int | None = None  # rest actually taken after this set (Garmin rest step)
+    duration_seconds: int | None = None  # how long the set lasted (a timed set / interval)
+    performed_at: datetime | None = None
+    source: str = "manual"  # "manual" | "garmin"
+
+
+class Why(Base):
+    """One step of the decision trace (DESIGN.md §10 rule book): the rule that fired, the
+    athlete facts it used, and what it means in plain coaching language. The evidence
+    behind `rule` is in the rule book (`GET /rulebook/rules/{rule}`), never in `text`."""
+
+    rule: str  # rule id, e.g. "dose.hypertrophy.v1"
+    kind: str  # what it decided: selection | dose | volume | rest | load | phase | split | ...
+    text: str
+    facts: dict[str, str | int | float | bool] = Field(default_factory=dict)
+
+
+def set_why(trail: list[Why], entry: Why) -> None:
+    """Put `entry` on a trace, replacing any earlier entry of the same kind and rule."""
+    trail[:] = [w for w in trail if not (w.kind == entry.kind and w.rule == entry.rule)]
+    trail.append(entry)
+
+
+def drop_why(trail: list[Why], *kinds: str) -> None:
+    trail[:] = [w for w in trail if w.kind not in kinds]
+
+
+#: Equipment whose load is logged per implement, not as the pair's total.
+PER_IMPLEMENT = ("dumbbell", "kettlebell")
+
+
+def load_per(exercise_id: str) -> str | None:
+    """The implement a weight on `exercise_id` is per ("dumbbell" / "kettlebell"), or None
+    when it is the whole load. Unknown ids (free-text ad hoc names) count as whole loads."""
+    from app.data.exercise_db import get_catalog  # lazy: the catalog imports these models
+
+    ex = get_catalog().get(exercise_id)
+    return ex.equipment if ex is not None and ex.equipment in PER_IMPLEMENT else None
+
+
+_OLD_START = re.compile(r"^Start ~([\d.]+) kg \(from your measured e1RM\)(?:; )?(.*)$", re.DOTALL)
+
+
+class ExerciseOption(Base):
+    """Another exercise the athlete can do in a slot instead (DESIGN.md §5): the step below
+    or above on the same ladder ("Too hard? Incline push-up")."""
+
+    exercise_id: str
+    display_name: str
+
+
+class Prescription(Base):
+    """A prescribed exercise within a session."""
+
+    id: str = Field(default_factory=new_id)
+    exercise_id: str
+    display_name: str
+    sets: int = 3
+    rep_low: int | None = None
+    rep_high: int | None = None
+    # Timed work: each set (each interval of a circuit) lasts this many seconds and ends on
+    # time instead of on reps (a 60 s plank, 1 min of leg raises). Per side when per_side.
+    # None with no rep range is a default-length hold (HOLD_SECONDS).
+    work_seconds: int | None = None
+    intensity_type: IntensityType = IntensityType.rir
+    intensity_value: float | None = None  # e.g. RIR 2, or 75 (%1RM)
+    tempo: str | None = None  # e.g. "3-1-1"
+    # Rest between sets. For a superset / circuit it is the rest after each full round
+    # (inside a round, `rest_after_seconds` of each exercise but the last is the gap).
+    rest_seconds: int | None = None
+    # Rest after this exercise's last set, before the next exercise starts (setup +
+    # recovery). Inside a superset / circuit: the gap before the next exercise of the round
+    # (0 = straight into it). None = last exercise of the session.
+    rest_after_seconds: int | None = None
+    # A rest the coach stated for this exercise ("30 s pause"), kept when rests are
+    # re-derived. Solo exercise: rest between its sets. In a circuit: the rest after this
+    # exercise before the next one of the round; on the circuit's last exercise, the rest
+    # between rounds.
+    rest_override_seconds: int | None = None
+    progression: ProgressionRule = ProgressionRule.double_progression
+    # Same tag on adjacent exercises ⇒ done back to back as one round: a superset (two) or
+    # a circuit (three or more); `sets` is the number of rounds.
+    superset_group: str | None = None
+    per_side: bool = False
+    notes: str | None = None
+    actuals: list[Actual] = Field(default_factory=list)
+    # A log correction after the fact (DESIGN.md §7): the athlete did another exercise in
+    # this slot ("the row machine instead of the chest-supported row"). The slot now names
+    # what was done; these keep what was planned, so the Garmin sets recorded under the
+    # planned name still match it and deleting the log puts the plan back.
+    planned_exercise_id: str | None = None
+    planned_display_name: str | None = None
+    # Garmin-pulled records a correction replaced with the athlete's numbers: kept, not
+    # lost, so deleting the manual log restores them.
+    replaced_actuals: list[Actual] = Field(default_factory=list)
+    # An exercise added to the session when it was logged (not in the plan): deleting the
+    # manual log removes it.
+    added_in_log: bool = False
+    # Why the planner chose this exercise and dose (decision trace, DESIGN.md §10).
+    why: list[Why] = Field(default_factory=list)
+    # The weight to start at (kg; per implement when `load_per` is set), when the coach knows
+    # one, and where it comes from: "measured" (the athlete's history), "declared" (the usual
+    # weight × reps they gave on "I know my weights") or "last_workout" (sets they logged in
+    # this plan). See app/coach/start_loads.py.
+    start_kg: float | None = None
+    start_from: str | None = None
+    # A bodyweight exercise on a capability ladder (DESIGN.md §5): the step easier and the
+    # step harder the athlete can switch to in the workout, when there is one they can do
+    # with their kit.
+    easier: ExerciseOption | None = None
+    harder: ExerciseOption | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _start_from_notes(cls, data: Any) -> Any:
+        """Plans stored before `start_kg` existed said it in the notes ("Start ~40 kg (from
+        your measured e1RM)"): read it into the field, and drop the jargon."""
+        if isinstance(data, dict) and data.get("start_kg") is None:
+            m = _OLD_START.match(str(data.get("notes") or ""))
+            if m:
+                rest = m.group(2)
+                data = {**data, "start_kg": float(m.group(1)), "start_from": "measured",
+                        "notes": rest or None}
+        return data
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def cue(self) -> str:
+        """What to lift, in plain words, so no exercise shows with nothing to go on: the
+        starting weight, a cue for choosing one, "Bodyweight", or a hold (app/models/effort)."""
+        from app.models.effort import cue
+
+        return cue(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def effort(self) -> str | None:
+        """The effort target in plain words: "2 to 3 reps in the tank" (never "RIR 2")."""
+        from app.models.effort import effort_words
+
+        return effort_words(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def needs_weight(self) -> bool:
+        """A weighted lift with no starting weight yet (its cue says how to pick one)."""
+        from app.models.effort import needs_weight
+
+        return needs_weight(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def load_per(self) -> str | None:
+        """What a logged or forecast weight on this exercise counts: "dumbbell" or
+        "kettlebell" = the weight of ONE implement (2 x 20 kg dumbbells -> 20 kg), never the
+        pair's total; None = the whole load (barbell, machine, cable, bodyweight). Every
+        weight in the app is compared only within its own exercise, so the convention just
+        has to be the same each time; Garmin keeps whatever number is typed on the watch."""
+        return load_per(self.exercise_id)
+
+
+class Session(Base):
+    id: str = Field(default_factory=new_id)
+    date: date_
+    focus: str = "full_body"
+    status: SessionStatus = SessionStatus.planned
+    prescriptions: list[Prescription] = Field(default_factory=list)
+    garmin_workout_id: int | None = None
+    # A one-off session outside the planned schedule: an extra workout the athlete asked
+    # the coach for, or one done on their own and logged after the fact (DESIGN.md §7).
+    ad_hoc: bool = False
+    # Why the session looks the way it does: day type, exercise count, supersets.
+    why: list[Why] = Field(default_factory=list)
+    # The provider activity (e.g. Garmin activity id) this session was matched to, so a
+    # re-pull of the same activity never marks a second session done (DESIGN.md §9).
+    activity_id: str | None = None
+    # Said once, on the next workout after the first logged one: "Weights set from your
+    # last workout" (app/coach/start_loads.py).
+    load_note: str | None = None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def estimated_minutes(self) -> int:
+        """Working sets plus every prescribed rest, rounded up to the minute (no warm-up)."""
+        return -(-estimate_session_seconds(self.prescriptions) // 60)
+
+
+# Time under load per set when a prescription has no explicit duration: ~4 s per rep, and
+# a static hold (no rep range) is a 40 s set. Unilateral work counts both sides.
+SECONDS_PER_REP = 4
+HOLD_SECONDS = 40
+
+
+def is_timed(p: Prescription) -> bool:
+    """A set that ends on time (explicit work_seconds, or a hold with no rep range)."""
+    return p.work_seconds is not None or (p.rep_low is None and p.rep_high is None)
+
+
+def set_seconds(p: Prescription) -> int:
+    if p.work_seconds is not None:
+        work = p.work_seconds
+    elif p.rep_low is None and p.rep_high is None:
+        work = HOLD_SECONDS
+    else:
+        lo = p.rep_low or p.rep_high or 0
+        hi = p.rep_high or lo
+        work = SECONDS_PER_REP * ((lo + hi + 1) // 2)
+    return work * (2 if p.per_side else 1)
+
+
+def groups(prescriptions: list[Prescription]) -> list[list[Prescription]]:
+    """A session's blocks in order: a single exercise, or a superset / circuit (adjacent
+    exercises with the same `superset_group`, done back to back each round)."""
+    out: list[list[Prescription]] = []
+    for p in prescriptions:
+        if out and p.superset_group and out[-1][-1].superset_group == p.superset_group:
+            out[-1].append(p)
+        else:
+            out.append([p])
+    return out
+
+
+def estimate_session_seconds(prescriptions: list[Prescription]) -> int:
+    """Total session time from the prescription: every working set, the rest between sets
+    (between rounds for a superset / circuit, plus the gaps inside each round) and the
+    rest between exercises."""
+    total = 0
+    for group in groups(prescriptions):
+        last = group[-1]
+        if len(group) > 1:
+            rounds = max(p.sets for p in group)
+            inside = sum(set_seconds(p) for p in group)
+            inside += sum(p.rest_after_seconds or 0 for p in group[:-1])
+            total += rounds * inside
+            total += (rounds - 1) * (last.rest_seconds or group[0].rest_seconds or 0)
+        else:
+            total += last.sets * set_seconds(last) + (last.sets - 1) * (last.rest_seconds or 0)
+        total += last.rest_after_seconds or 0
+    return total
+
+
+class Week(Base):
+    # 1-based within the block. A week holding only ad hoc sessions before the block
+    # starts is a lead-in week: index 0 for the week just before week 1, -1 before that.
+    index: int
+    is_deload: bool = False
+    note: str | None = None
+    sessions: list[Session] = Field(default_factory=list)
+
+
+class NoveltyStatus(str, Enum):
+    pending = "pending"  # shown on the block-start card, not answered yet
+    kept = "kept"
+    vetoed = "vetoed"  # swapped back at the athlete's request
+
+
+class NewExercise(Base):
+    """An exercise new to the athlete this block (DESIGN.md §10 novelty budget): why it came
+    in (`need`), what it replaced, and whether the athlete kept or vetoed it."""
+
+    exercise_id: str
+    display_name: str
+    # stalled | stale (an accessory run long enough) | gap (nothing they know fits the slot)
+    # | undertrained | stretch | swap (offered after a veto)
+    need: str
+    text: str
+    replaces_id: str | None = None
+    replaces_name: str | None = None
+    # Counts against the block's budget (a chosen change), unlike a gap the plan must fill.
+    budgeted: bool = False
+    status: NoveltyStatus = NoveltyStatus.pending
+
+
+class ForecastWeek(Base):
+    """One week of a lift forecast: the expected e1RM band, and the same band as the weight
+    to expect for the forecast's rep target ("26 kg × 10, likely 24-28")."""
+
+    index: int  # the block week (Week.index)
+    deload: bool = False  # a deload week holds: no gain expected, not a test of the band
+    low: float
+    mid: float
+    high: float
+    weight_low: float
+    weight_mid: float
+    weight_high: float
+
+
+class LiftForecast(Base):
+    """A block's forecast for one key lift (DESIGN.md §9 forecasts): deterministic, from the
+    athlete's own rate of gain on the lift (else a prior by training age), adjusted for
+    adherence and the block's volume change. Only lifts with logged weights get one."""
+
+    exercise_id: str
+    display_name: str
+    pattern: str | None = None
+    reps: int  # the rep target the weights are given for (bottom of the range)
+    rir: float = 0.0  # ... with this many reps in reserve (the prescription's target)
+    basis: str  # own | prior | blend: where the weekly rate came from
+    rate_pct_per_week: float  # expected e1RM gain per training week, % of baseline
+    baseline_e1rm: float  # the logged e1RM before the block (week 1 starts lower after a break)
+    last_logged: date_ | None = None
+    points: int = 0  # weeks of history behind the athlete's own rate
+    weeks: list[ForecastWeek] = Field(default_factory=list)
+    why: list[Why] = Field(default_factory=list)
+
+
+class Block(Base):
+    """A mesocycle: a goal-coherent span of weeks with a progression model."""
+
+    id: str = Field(default_factory=new_id)
+    name: str
+    goal: str
+    progression: ProgressionRule = ProgressionRule.double_progression
+    weeks: list[Week] = Field(default_factory=list)
+    # Block-level decisions: goal band, schedule, progression, deload, ramp, novelty.
+    why: list[Why] = Field(default_factory=list)
+    # The exercises new to the athlete this block, for the block-start card (keep / veto).
+    novelty: list[NewExercise] = Field(default_factory=list)
+    # Expected progress on 3-5 key lifts, made when the block is built (app/coach/forecast.py).
+    forecasts: list[LiftForecast] = Field(default_factory=list)
+    # The block-end review (predicted vs happened) has been posted to the coach chat.
+    forecast_reviewed: bool = False
+
+
+class EventIntensity(str, Enum):
+    easy = "easy"
+    moderate = "moderate"
+    hard = "hard"
+
+
+class PlannedEvent(Base):
+    """A commitment ahead that the plan works around (DESIGN.md §9 planned events): a
+    sport ("bouldering Wednesday", 90 min, hard), or a stretch the athlete can't train
+    (`unavailable`: travel, illness, a wedding). `muscles` are the ones it loads (the same
+    sport map `athlete_state` reads Garmin activities with); the rescheduler keeps lifting
+    for them 48 h away. `series` ties together the weekly copies of a recurring event
+    (one id per "every Wednesday"); the recurring pattern itself is a declared schedule
+    trait the planner builds the next block around (`recurring_events`)."""
+
+    id: str = Field(default_factory=new_id)
+    date: date_
+    # Last day of a multi-day event (travel Friday to Sunday); None = one day.
+    end_date: date_ | None = None
+    activity: str = "event"
+    minutes: int | None = None
+    intensity: EventIntensity = EventIntensity.moderate
+    muscles: list[str] = Field(default_factory=list)
+    unavailable: bool = False
+    series: str | None = None
+    note: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+    def days(self) -> list[date_]:
+        from datetime import timedelta
+
+        last = max(self.end_date or self.date, self.date)
+        return [self.date + timedelta(days=i) for i in range((last - self.date).days + 1)]
+
+    def covers(self, day: date_) -> bool:
+        return self.date <= day <= max(self.end_date or self.date, self.date)
+
+
+class Plan(Base):
+    """The source of truth. Versioned + diffable: chat edits and auto-adaptations are
+    applied as diffs that bump `version`; the calendar and Garmin sync render from this."""
+
+    id: str = Field(default_factory=new_id)
+    user_id: str = SINGLE_USER_ID
+    title: str
+    discipline: Discipline = Discipline.strength
+    blocks: list[Block] = Field(default_factory=list)
+    # Commitments ahead the plan works around (DESIGN.md §9 planned events).
+    events: list[PlannedEvent] = Field(default_factory=list)
+    version: int = 1
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+    # The athlete was told once that their logged sets now set the next weights.
+    load_note_told: bool = False
+    # Weekdays (0 = Monday) the athlete said they're tired on: a session on one has a set
+    # fewer per lift, kept when sessions move (app/coach/lighter_day.py).
+    lighter_weekdays: list[int] = Field(default_factory=list)
+
+    def all_sessions(self) -> list[Session]:
+        return [s for b in self.blocks for w in b.weeks for s in w.sessions]
+
+    def start_date(self) -> date_ | None:
+        """Date of the first planned (non ad hoc) session: when the block itself starts."""
+        dates = [s.date for s in self.all_sessions() if not s.ad_hoc]
+        return min(dates) if dates else None

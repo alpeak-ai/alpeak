@@ -1,0 +1,79 @@
+import { StoreProvider, useStore } from './store'
+import type { Tab } from './store'
+import { Today } from './components/Today'
+import { Plan } from './components/Plan'
+import { Coach } from './components/Coach'
+import { Profile, Settings } from './components/You'
+import { Icon } from './components/ui/Icon'
+import { Toasts } from './components/ui/Toasts'
+import { SyncBar } from './components/SyncBar'
+import { Welcome } from './components/Welcome'
+
+const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'today', label: 'Today', icon: 'today' },
+  { id: 'plan', label: 'Plan', icon: 'plan' },
+  { id: 'coach', label: 'Coach', icon: 'coach' },
+  { id: 'profile', label: 'Profile', icon: 'you' },
+  { id: 'settings', label: 'Settings', icon: 'settings' },
+]
+
+export function App() {
+  return (
+    <StoreProvider>
+      <Shell />
+    </StoreProvider>
+  )
+}
+
+function Shell() {
+  const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline } = useStore()
+  // Until the plan and (without one) where onboarding stands are both known, show
+  // nothing: neither Today's empty state nor the welcome flashes first.
+  if (!plan && !offline && (!planLoaded || onboarding === null)) {
+    return <div className="signin-screen" aria-busy="true" aria-label="Loading" />
+  }
+  // First open: the welcome comes before the tabs until the athlete connects or skips.
+  if (planLoaded && !plan && onboarding?.welcome) {
+    return (
+      <div className="app welcome-app">
+        <Welcome />
+        <SyncBar />
+        <Toasts />
+      </div>
+    )
+  }
+  const badge: Partial<Record<Tab, boolean>> = {
+    profile: (profile?.to_confirm ?? []).length > 0,
+    today: pendingLogs > 0,
+  }
+  return (
+    <div className={syncJob ? 'app has-sync' : 'app'}>
+      <main className={tab === 'coach' ? 'main coach-main' : 'main'}>
+        {tab === 'today' && <Today />}
+        {tab === 'plan' && <Plan />}
+        {/* Coach stays mounted so the thread and scroll position survive tab switches. */}
+        <div className="coach-host" hidden={tab !== 'coach'}><Coach active={tab === 'coach'} /></div>
+        {tab === 'profile' && <Profile />}
+        {tab === 'settings' && <Settings />}
+      </main>
+      <nav className="tabbar" aria-label="Main">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            className={tab === t.id ? 'active' : ''}
+            aria-current={tab === t.id ? 'page' : undefined}
+            onClick={() => { setTab(t.id); window.scrollTo({ top: 0 }) }}
+          >
+            <span className="tab-icon">
+              <Icon name={t.icon} size={22} />
+              {badge[t.id] && <span className="tab-badge" />}
+            </span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+      <SyncBar />
+      <Toasts />
+    </div>
+  )
+}

@@ -1,0 +1,221 @@
+# CI — runs on pushes to master and on PRs (.vibe/skills/dev-workflow §5).
+# GitHub-hosted runners, all jobs in parallel. No secrets anywhere here, so a pull request
+# from a fork can run it safely: unit, scenario, browser and image tests need no keys.
+# Live tests with real AI and Garmin keys are run by the maintainers, outside this repo.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  # By hand, e.g. on a branch opened by a bot whose pushes don't trigger pull_request runs.
+  workflow_dispatch:
+
+# A newer push to the same PR cancels the older run (frees the runners); master pushes
+# always finish so every merge gets a full result.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Read-only token for every job: CI builds PR code and never needs to write.
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version files agree (scripts/version.py check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # VERSION is semver and every manifest mirrors it. PRs don't bump it: master does after
+      # the merge (release.yml, AGENTS.md rule 6).
+      - name: scripts/version.py check
+        run: python3 scripts/version.py check
+
+  lint:
+    name: Lint (ruff api, tsc web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: ruff check (services/api)
+        working-directory: services/api
+        run: uv run ruff check .
+      # Focused type check ([tool.basedpyright] in pyproject.toml): attribute/call errors on
+      # paths no keyless test reaches. --extra llm so provider SDK types are known.
+      - name: basedpyright (services/api)
+        working-directory: services/api
+        run: uv run --extra llm basedpyright
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: tsc --noEmit (apps/web)
+        working-directory: apps/web
+        run: npm ci && npm run typecheck
+
+  audit:
+    name: Dependency audits (pip-audit, npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      # The extras the production image installs (services/api/Dockerfile), so the Garmin
+      # chain, provider SDKs and psycopg are audited too, not just the base venv.
+      - name: pip-audit (services/api, production extras)
+        working-directory: services/api
+        run: |
+          uv export --frozen --no-dev --no-emit-project --no-hashes \
+            --extra llm --extra garmin --extra garmin-personal-api --extra db > "$RUNNER_TEMP/prod-requirements.txt"
+          uvx pip-audit@2.10.1 --disable-pip --no-deps -r "$RUNNER_TEMP/prod-requirements.txt"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      # high+ only for now; tighten to moderate once the lockfile is clean
+      - name: npm audit (apps/web)
+        working-directory: apps/web
+        run: npm ci && npm audit --audit-level=high
+      - name: npm audit (site)
+        working-directory: site
+        run: npm ci && npm audit --audit-level=high
+
+  # Secrets must never land in the repo (it may go public). Scans the full history on
+  # master and the PR's commits on a PR. gitleaks also runs in the local agent hook
+  # (.vibe/skills/security-baseline), this is the backstop that can't be skipped.
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: gitleaks
+        env:
+          GITLEAKS_VERSION: 8.28.0
+          GITLEAKS_SHA256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 .
+
+  test-api:
+    name: Unit tests (services/api, no keys needed)
+    runs-on: ubuntu-latest
+    # A throwaway Postgres, same image as production (deploy/docker-compose.yml): the
+    # store's failure handling differs from SQLite (a refused statement poisons the
+    # connection), so tests/test_database_resilience.py runs against the real thing.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+        env:
+          POSTGRES_USER: coach
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: coach
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U coach"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: pytest (unit; live integration tests self-skip without keys)
+        working-directory: services/api
+        env:
+          DATABASE_URL: memory://
+          TEST_POSTGRES_URL: postgresql://coach:ci-only@localhost:5432/coach
+        # -rx prints the known product gaps pinned in tests/scenarios (strict xfails)
+        # --extra llm: provider SDKs are installed (never called — no keys) so the wire
+        # translation tests validate against the real SDK request models.
+        # --extra garmin: the real garminconnect client saves and restores its tokens
+        # through the at-rest encryption (tests/test_garmin_token_vault.py).
+        # --extra db: the Postgres driver, for the store tests against the service above.
+        run: uv run --extra llm --extra garmin --extra db pytest -q -rx
+
+  e2e:
+    name: Browser tests (apps/web, Playwright, no keys needed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: npm ci
+        working-directory: apps/web
+        run: npm ci
+      - name: Install Chromium for Playwright
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+      # playwright.config.ts starts the real API (fresh SQLite, LLM_PROVIDER=offline, no
+      # APP_TOKEN, no Garmin) and the production web build, then walks the app keyless.
+      - name: playwright test
+        working-directory: apps/web
+        run: npm run e2e
+      - name: Upload report + traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+
+  site:
+    name: Public site (site/, Cloudflare Pages + waitlist function, local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: npm ci
+        working-directory: site
+        run: npm ci
+      # Builds the site from apps/web/public and runs it under `wrangler pages dev` with a
+      # local D1 database: the page, the privacy policy and the waitlist function.
+      - name: npm test
+        working-directory: site
+        run: npm test
+
+  build:
+    name: docker compose build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: build all images
+        run: docker compose -f deploy/docker-compose.yml build
+      # Backups must restore: dump -> encrypted snapshot -> throwaway Postgres, rows counted.
+      - name: backup round trip (deploy/backup)
+        run: deploy/backup/test-roundtrip.sh
+      # The web image's nginx, checked from outside: security headers on every response,
+      # no version shown, the sign-in provider allowed, the visitor's real address.
+      - name: web security headers
+        run: sh apps/web/nginx/test-image.sh

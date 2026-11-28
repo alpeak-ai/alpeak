@@ -1,0 +1,4 @@
+{"insights": [
+  {"insight_type": null, "title": null, "content": "Sleep under 7 h precedes the weakest sessions.", "confidence": null, "citations": null, "evidence": null, "scope": null, "scope_value": null, "metadata": null},
+  {"insight_type": "recommendation", "title": "Empty one", "content": null, "confidence": 0.9}
+]}

@@ -1,0 +1,62 @@
+// Builds the public site into site/dist from the pages the app already serves, so the
+// landing page has one source (apps/web/public). Run: node site/build.mjs
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const pub = join(here, '..', 'apps', 'web', 'public');
+const out = join(here, 'dist');
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+
+// The landing page becomes the home page. The app isn't public yet, so its "Sign in"
+// link goes (set APP_URL once it is).
+const appUrl = process.env.APP_URL || '';
+let landing = readFileSync(join(pub, 'welcome', 'index.html'), 'utf8');
+const signIn = /\s*<a href="\/">Sign in<\/a>/;
+if (!signIn.test(landing)) throw new Error('landing page: Sign in link not found');
+landing = landing.replace(signIn, appUrl ? `\n        <a href="${appUrl}">Sign in</a>` : '');
+// Cloudflare Turnstile on the sign-up forms when a site key is set at build time (the
+// function checks the token once TURNSTILE_SECRET_KEY is set on the Pages project). Without
+// it the page has no third-party script at all.
+const turnstileKey = process.env.TURNSTILE_SITE_KEY || '';
+const marker = /<!-- turnstile -->/g;
+if ((landing.match(marker) || []).length !== 2) throw new Error('landing page: turnstile markers not found');
+if (turnstileKey) {
+  if (!/^[\w-]+$/.test(turnstileKey)) throw new Error('TURNSTILE_SITE_KEY looks wrong');
+  landing = landing.replace(marker,
+    `<div class="cf-turnstile" data-sitekey="${turnstileKey}" data-appearance="interaction-only" data-size="flexible"></div>`);
+  landing = landing.replace('</head>',
+    '  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>\n</head>');
+}
+writeFileSync(join(out, 'index.html'), landing);
+cpSync(join(pub, 'welcome', 'bricolage-grotesque.woff2'), join(out, 'bricolage-grotesque.woff2'));
+for (const f of ['signup.js', 'demo.js', 'nav.js']) cpSync(join(pub, 'welcome', f), join(out, f));
+
+// Privacy policy: linked from the page and given to Garmin's developer program.
+let privacy = readFileSync(join(pub, 'privacypolicy.html'), 'utf8');
+privacy = privacy.replace('href="/about.html"', 'href="/"');
+writeFileSync(join(out, 'privacypolicy.html'), privacy);
+for (const f of ['icon.svg', 'apple-touch-icon.png', 'icon-192.png']) cpSync(join(pub, f), join(out, f));
+
+// With Turnstile on, its script, check calls and challenge frame come from Cloudflare.
+const cf = turnstileKey ? ' https://challenges.cloudflare.com' : '';
+
+// Old in-app addresses land on the home page.
+writeFileSync(join(out, '_redirects'), ['/welcome / 301', '/welcome/ / 301', '/about.html / 301', ''].join('\n'));
+writeFileSync(join(out, '_headers'), [
+  '/*',
+  // Self-contained pages: own script file, inline styles, self-hosted font, data: images.
+  `  Content-Security-Policy: default-src 'none'; script-src 'self'${cf}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'${cf}; frame-src${cf || " 'none'"}; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
+  '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+  '  X-Content-Type-Options: nosniff',
+  '  Referrer-Policy: strict-origin-when-cross-origin',
+  '  X-Frame-Options: DENY',
+  '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
+  '/bricolage-grotesque.woff2',
+  '  Cache-Control: public, max-age=31536000, immutable',
+  '',
+].join('\n'));
+console.log(`site built in ${out}`);

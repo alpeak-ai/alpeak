@@ -1,0 +1,280 @@
+"""Session logging service (M2, Chunk 2).
+
+The Plan is the single source of truth (DESIGN §5), and it already carries
+`Session.status` and `Prescription.actuals`. Logging is therefore a *mutation of the plan
+document*, not a separate store: load the plan, apply the change to the nested
+session/prescription, bump `version` + `updated_at`, and persist. This keeps one coherent,
+versioned artifact that the calendar, Garmin sync, and (next) the adaptation loop all read
+from.
+
+The functions here are pure plan→plan transforms (plus a repo save) so they're easy to
+test and reuse from the router.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+from app.models import Actual, Exercise, Plan, Prescription, Session, SessionStatus, utcnow
+
+
+class LogError(ValueError):
+    """Raised when a log request references a session/prescription not in the plan, or
+    carries incoherent values. The router maps this to a 404/422."""
+
+
+def find_session(plan: Plan, session_id: str) -> Session | None:
+    return next((s for s in plan.all_sessions() if s.id == session_id), None)
+
+
+def bump(plan: Plan) -> None:
+    plan.version += 1
+    plan.updated_at = utcnow()
+
+
+def performed_at_for(session: Session) -> datetime:
+    """When a logged set happened: a session logged after the fact happened on its own
+    day, not when it was typed in, so date the evidence to the session (midday UTC) and
+    recency, weekday patterns and load timelines stay true (§5, §6). Today's or a future
+    session is stamped now."""
+    now = utcnow()
+    if session.date >= now.date():
+        return now
+    return datetime(session.date.year, session.date.month, session.date.day, 12, 0, tzinfo=UTC)
+
+
+def log_session(
+    plan: Plan,
+    session_id: str,
+    entries: dict[str, Actual],
+    *,
+    mark_done: bool = True,
+) -> Session:
+    """Attach performed `Actual`s to prescriptions in a session.
+
+    `entries` maps prescription_id → Actual. Each referenced prescription must exist in the
+    session. Logging a session marks it `done` by default (the common case: you log it when
+    you've finished it). Appends rather than replaces, so re-logging adds another performed
+    record (history is kept; the latest is what the adaptation loop reads).
+    """
+    session = find_session(plan, session_id)
+    if session is None:
+        raise LogError(f"session {session_id!r} not in plan {plan.id!r}")
+
+    by_id = {p.id: p for p in session.prescriptions}
+    unknown = set(entries) - set(by_id)
+    if unknown:
+        raise LogError(f"prescriptions not in session: {sorted(unknown)}")
+
+    when = performed_at_for(session)
+    for presc_id, actual in entries.items():
+        if actual.performed_at is None:
+            actual.performed_at = when
+        by_id[presc_id].actuals.append(actual)
+
+    if mark_done:
+        session.status = SessionStatus.done
+    bump(plan)
+    return session
+
+
+def set_session_status(plan: Plan, session_id: str, status: SessionStatus) -> Session:
+    """Mark a session planned / synced / done / skipped without logging numbers
+    (e.g. "I skipped leg day", or reopening a session logged by mistake)."""
+    session = find_session(plan, session_id)
+    if session is None:
+        raise LogError(f"session {session_id!r} not in plan {plan.id!r}")
+    session.status = status
+    bump(plan)
+    return session
+
+
+def find_session_on_date(plan: Plan, target_date, exclude_id: str | None = None) -> Session | None:
+    """Return the first session on a given date, optionally excluding a specific session id.
+    Used for conflict detection during rescheduling."""
+    for s in plan.all_sessions():
+        if s.date == target_date and (exclude_id is None or s.id != exclude_id):
+            return s
+    return None
+
+
+def reschedule_session(plan: Plan, session_id: str, new_date) -> Session:
+    """Change a session's date. Updates the plan version."""
+    session = find_session(plan, session_id)
+    if session is None:
+        raise LogError(f"session {session_id!r} not in plan {plan.id!r}")
+    session.date = new_date
+    bump(plan)
+    return session
+
+
+def manual_actuals(session: Session) -> int:
+    """How many performed records on `session` were entered by hand (the app's log sheet
+    or the coach's log tools), as opposed to pulled from Garmin."""
+    return sum(1 for p in session.prescriptions for a in p.actuals if a.source != "garmin")
+
+
+def corrected(p: Prescription) -> bool:
+    """True when the athlete corrected this slot's log (another exercise, their own
+    numbers over Garmin's, or an exercise added when logging)."""
+    return bool(p.planned_exercise_id or p.replaced_actuals or p.added_in_log)
+
+
+def manual_edits(session: Session) -> int:
+    """Manual records plus log corrections on `session`: what deleting the log undoes."""
+    return manual_actuals(session) + sum(1 for p in session.prescriptions if corrected(p))
+
+
+def correct_logged_exercise(
+    plan: Plan,
+    session_id: str,
+    prescription_id: str | None,
+    *,
+    done_instead: Exercise | None = None,
+    actuals: list[Actual] | None = None,
+    not_done: bool = False,
+    today=None,
+) -> Prescription:
+    """Correct what was done in one slot of a session already trained (DESIGN.md §7).
+
+    * `done_instead`: the athlete did this exercise in the slot instead of the planned one.
+      The slot takes its name (the plan, the history and the profile then say what was
+      really done) and remembers the planned one (`planned_exercise_id`), so Garmin sets
+      recorded under the planned name still match it. Naming the planned exercise again
+      undoes the swap.
+    * `actuals`: the athlete's own numbers for the slot. They replace what is there (a
+      Garmin pull's per-set records are moved to `replaced_actuals`, earlier manual
+      records are dropped): manual wins (§2.6), and nothing is counted twice.
+    * `not_done`: the athlete didn't do this exercise; its records go (Garmin's are kept
+      aside the same way).
+    * No `prescription_id` with `done_instead`: an exercise done on top of the plan, added
+      to the session (`added_in_log`), with `actuals` as its numbers.
+
+    The session is marked done. Only today's or a past session can be corrected. Raises
+    LogError on an unknown session/slot, a future session, or nothing to change."""
+    from datetime import date
+
+    session = find_session(plan, session_id)
+    if session is None:
+        raise LogError(f"session {session_id!r} not in plan {plan.id!r}")
+    if session.date > (today or date.today()) and session.status != SessionStatus.done:
+        raise LogError("that session is still ahead: change it with propose_plan_change")
+    if done_instead is None and not actuals and not not_done:
+        raise LogError("nothing to correct: give done_instead, numbers, or not_done")
+
+    if prescription_id is None:
+        if done_instead is None:
+            raise LogError("give the prescription_id of the exercise to correct")
+        first = actuals[0] if actuals else None
+        presc = Prescription(
+            exercise_id=done_instead.id, display_name=done_instead.name,
+            sets=sum(a.sets or 1 for a in actuals) if actuals else 3,
+            rep_low=first.reps if first else None, rep_high=first.reps if first else None,
+            added_in_log=True,
+        )
+        session.prescriptions.append(presc)
+    else:
+        presc = next((p for p in session.prescriptions if p.id == prescription_id), None)
+        if presc is None:
+            raise LogError(f"prescription {prescription_id!r} not in session {session_id!r}")
+        if done_instead is not None and done_instead.id != presc.exercise_id:
+            if presc.planned_exercise_id == done_instead.id:
+                # Back to what was planned: the swap is undone.
+                presc.planned_exercise_id = presc.planned_display_name = None
+            elif presc.planned_exercise_id is None and not presc.added_in_log:
+                presc.planned_exercise_id = presc.exercise_id
+                presc.planned_display_name = presc.display_name
+            presc.exercise_id = done_instead.id
+            presc.display_name = done_instead.name
+
+    if actuals or not_done:
+        presc.replaced_actuals.extend(a for a in presc.actuals if a.source == "garmin")
+        presc.actuals = []
+        for actual in actuals or []:
+            actual.source = "manual"
+            if actual.performed_at is None:
+                actual.performed_at = performed_at_for(session)
+            presc.actuals.append(actual)
+
+    session.status = SessionStatus.done
+    bump(plan)
+    return presc
+
+
+def delete_manual_log(plan: Plan, session_id: str) -> Session | None:
+    """Undo a manual log (DESIGN.md §7, §8).
+
+    * A workout logged after the fact (`ad_hoc` and done, every record manual) exists only
+      because it was logged, so the session itself leaves the plan (and an emptied lead-in
+      week with it). Returns None.
+    * Otherwise the session stays: its manual records go, Garmin-pulled ones are kept, and
+      a session left with no records goes back to `planned`. Returns the session.
+
+    Raises LogError when the session isn't there or has nothing logged by hand."""
+    from app.coach import ad_hoc
+
+    session = find_session(plan, session_id)
+    if session is None:
+        raise LogError(f"session {session_id!r} not in plan {plan.id!r}")
+    if manual_edits(session) == 0:
+        raise LogError("this session has no manually logged sets to delete")
+
+    only_manual = all(a.source != "garmin" for p in session.prescriptions for a in p.actuals)
+    if (session.ad_hoc and session.status == SessionStatus.done and only_manual
+            and not any(p.replaced_actuals for p in session.prescriptions)):
+        ad_hoc.remove_session(plan, session_id)
+        bump(plan)
+        return None
+
+    # Corrections are undone too: exercises added when logging go, a swapped slot names
+    # the planned exercise again, and Garmin records a correction replaced come back.
+    session.prescriptions = [p for p in session.prescriptions if not p.added_in_log]
+    for p in session.prescriptions:
+        if p.planned_exercise_id:
+            p.exercise_id = p.planned_exercise_id
+            p.display_name = p.planned_display_name or p.display_name
+            p.planned_exercise_id = p.planned_display_name = None
+        p.actuals = [a for a in p.actuals if a.source == "garmin"] + p.replaced_actuals
+        p.replaced_actuals = []
+    if not any(p.actuals for p in session.prescriptions):
+        session.status = SessionStatus.planned
+    bump(plan)
+    return session
+
+
+def forget_session_evidence(repo, user_id: str, session_id: str) -> int:
+    """Take a deleted log out of the profile: drop the session's manual set observations
+    (`manual:<session_id>:…`, see `session_log_to_observations`), then rebuild the profile
+    so traits are recomputed from what is left. A data-inferred trait that only that
+    session produced (its key is extracted before the delete and not after) is removed,
+    since the rebuild alone only adds and updates. Declared traits and the user's
+    rejected/superseded dispositions are never touched. Returns observations removed."""
+    from app.coach.extractors import ExtractionContext, ProfileExtractor
+    from app.coach.profile import ProfileService
+    from app.data.observation import ObservationQuery
+    from app.models import TraitSource, TraitStatus
+
+    now = utcnow()
+
+    def extracted_keys() -> set[str] | None:
+        obs = repo.query_observations(ObservationQuery(user_id=user_id))
+        ctx = ExtractionContext(user_id=user_id, observations=obs, as_of=now)
+        out = ProfileExtractor.extract(ctx, planned_dates=None)
+        # An extractor that crashed emits nothing, which would read as "orphaned".
+        return None if out.failed else {t.key for t in out.traits}
+
+    before = extracted_keys()
+    removed = repo.delete_observations(user_id, "manual", f"manual:{session_id}:")
+    if removed == 0:
+        return 0
+    after = extracted_keys()
+    orphaned = before - after if before is not None and after is not None else set()
+    for trait in repo.list_traits(user_id):
+        if (
+            trait.key in orphaned
+            and trait.source != TraitSource.declared
+            and trait.status not in (TraitStatus.rejected, TraitStatus.superseded)
+        ):
+            repo.delete_trait(user_id, trait.key)
+    ProfileService(repo).build_profile(user_id)
+    return removed

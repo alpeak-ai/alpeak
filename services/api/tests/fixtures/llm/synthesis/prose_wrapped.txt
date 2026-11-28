@@ -1,0 +1,5 @@
+Here are the insights I found in the athlete's recent data:
+
+{"insights": [{"insight_type": "pattern", "title": "Consistent Monday sessions", "content": "The athlete trains every Monday evening without exception.", "confidence": 0.9}]}
+
+Let me know if you want more detail.

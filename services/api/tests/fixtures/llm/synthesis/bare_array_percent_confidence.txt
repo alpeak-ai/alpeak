@@ -1,0 +1,1 @@
+[{"insight_type": "anomaly", "title": "Resting HR spike", "content": "Resting HR rose 6 bpm in three days.", "confidence": 85, "scope": "athlete-specific-not-a-real-scope"}]

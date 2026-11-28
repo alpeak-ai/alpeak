@@ -1,0 +1,211 @@
+"""A chat reply never claims a plan change the athlete can't see (DESIGN.md §7, §8).
+
+The live failure on 0.9.0: with a proposal still on screen, the athlete wrote "I prefer
+dumbbells or machines over barbells, and a time-based core routine at the end". The coach
+answered "I've updated the proposal…", listed revised Thursday/Saturday sessions and
+ended with "Nothing changes until you tap Apply", but no card came with it: no
+propose_plan_change succeeded that turn. The model wrote the change in prose (copying the
+shape of the server-written replies earlier in the conversation) instead of proposing it,
+so there was nothing to apply.
+
+A proposal exists only as a card. So when a turn ends with a reply that claims a change
+and no proposal came out of it, the model gets one more round to actually propose it;
+if it still doesn't, the reply is replaced by an honest one ("nothing changed").
+"""
+
+from __future__ import annotations
+
+import re
+
+# Mentions of the card's Apply button, or of a proposal, are only true with a card.
+_APPLY = re.compile(r"\btap(?:ping)?\s+\W*apply\b|\bapply\W*\s+button\b|\bhit\s+\W*apply\b", re.IGNORECASE)
+_PROPOSAL = re.compile(
+    r"\b(?:updated|revised|new)\s+proposal\b"
+    r"|\b(?:updated|revised|changed)\s+(?:the|your|my)\s+proposal\b"
+    r"|\bproposal\s+(?:is|has been)\s+(?:updated|revised|ready)"
+    r"|\b(?:proposal|card)\s+below\b"
+    r"|\bproposed\s+(?:change|session|plan)"
+    r"|\bI(?:['’]ve|\s+have)?\s+(?:proposed|drafted)\b",
+    re.IGNORECASE,
+)
+# "I've updated / swapped / added … session" — a change to the plan, said as done.
+_DONE_CHANGE = re.compile(
+    r"\bI(?:['’]ve|\s+have)\s+(?:now\s+|also\s+)?"
+    r"(?:updated|changed|reshaped|swapped|replaced|added|moved|removed|adjusted|rebuilt|"
+    r"revised|reworked|tweaked|modified|switched|scheduled|built)\b"
+    r"[^.\n]{0,100}?\b(?:plan|sessions?|workouts?|exercises?|routine|block|program(?:me)?)\b",
+    re.IGNORECASE,
+)
+# "I'll swap the hinge work out of Monday's session": a change promised for now, which
+# exists only as a card (live eval sore_lower_back, 2026-11-28: no card came with it).
+_WILL_CHANGE = re.compile(
+    r"\bI(?:['’]ll|\s+will)\s+(?:now\s+|also\s+)?"
+    r"(?:swap|replace|remove|take|drop|add|move|switch|change|update|adjust|cut)\b"
+    r"[^.\n?]{0,100}?\b(?:sessions?|workouts?|exercises?|plan)\b(?![^.\n]*\?)",
+    re.IGNORECASE,
+)
+
+# Tools that really do something during the turn: a reply about them ("I've added your
+# workout from yesterday") is true without a proposal card.
+ACTION_TOOLS = frozenset({"log_session", "log_extra_workout", "clear_limitation", "sync_to_garmin",
+                          "plan_event", "cancel_event", "correct_logged_workout",
+                          "record_exercise_preference"})
+
+NUDGE = (
+    "[app] Your reply says the plan or the proposal changed, but no propose_plan_change "
+    "succeeded this turn, so the athlete sees no card and has nothing to apply. Call "
+    "propose_plan_change now with that change (find_exercises gives real exercise names; "
+    "the ids of sessions that are only proposed are in the note about the proposal on the "
+    "athlete's screen). If part of it can't be expressed as exercises with sets and reps, "
+    "propose the rest and say plainly what you left out. If you did not mean to change "
+    "anything, answer again without saying that you did."
+)
+
+
+def claims_change(reply: str, acted: set[str] | frozenset[str] = frozenset()) -> bool:
+    """Whether `reply` tells the athlete a plan change was made or proposed.
+
+    `acted` names the tools that succeeded this turn: after a real action (a logged
+    workout, a cleared limitation, a Garmin send), "I've added…" describes that action, so
+    only an explicit Apply / proposal mention still counts."""
+    if _APPLY.search(reply) or _PROPOSAL.search(reply):
+        return True
+    if acted & ACTION_TOOLS:
+        return False
+    return bool(_DONE_CHANGE.search(reply) or _WILL_CHANGE.search(reply))
+
+
+def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
+              card_applicable: bool = True, left_out: bool = False) -> str:
+    """What to do with a prose reply that ends a tool-loop round:
+
+    - "accept": send it (a card came with it, or it claims nothing);
+    - "nudge": ask the model once more to propose the change it described;
+    - "replace": it still claims a change with no card: send `unbacked_reply` instead;
+    - "blocked_nudge" / "blocked_replace": the same for a reply that says "tap Apply" on a
+      card that can't be applied (live run 2026-11-28, timed core finisher);
+    - "left_out_nudge": the card leaves out a step the athlete named in this message
+      (`named_but_unchanged`): one more round to include it, then the card stands."""
+    if has_card and not card_applicable and _APPLY.search(reply):
+        return "blocked_replace" if nudged else "blocked_nudge"
+    if has_card and card_applicable and left_out and not nudged:
+        return "left_out_nudge"
+    if has_card or not claims_change(reply, acted):
+        return "accept"
+    return "replace" if nudged else "nudge"
+
+
+BLOCKED_NUDGE = (
+    "[app] Your reply tells the athlete to apply the card, but the change failed the plan's "
+    "safety checks, so the card can't be applied (see rejected_reason and new_issues in "
+    "the propose_plan_change result). Propose a version that passes, or tell the athlete "
+    "plainly why it can't be done as asked and what you suggest instead."
+)
+
+
+def left_out_nudge(lines: list[str]) -> str:
+    """The extra round for a card that leaves out a step the athlete named."""
+    return ("[app] Before the athlete sees your card: it leaves out something they named "
+            "in this message. " + " ".join(lines) + " Call propose_plan_change again with "
+            "the whole change they described, then answer.")
+
+
+def blocked_reply(reason: str | None, issues: list[str]) -> str:
+    """The honest reply when the coach still said "tap Apply" on a card that can't be applied."""
+    why = "; ".join(athlete_reasons(list(issues))) or "; ".join(
+        athlete_reasons([reason] if reason else []))
+    text = "Sorry, that change didn't pass the plan's safety checks, so it can't be applied"
+    text += f": {why}." if why else "."
+    return text + " Could you tell me again what you'd like, in a few words?"
+
+
+def unbacked_reply(failures: list[dict], pending: bool) -> str:
+    """The honest reply when the coach described a change it never proposed."""
+    text = "Sorry, I couldn't turn that into a proposal, so there's nothing to apply and your plan hasn't changed."
+    why = failure_reason(failures)
+    if why:
+        text += f" What went wrong: {why}."
+    if pending:
+        text += " The earlier proposal is still there, unchanged, if you want to apply it."
+    text += " Could you tell me again what you'd like, in a few words?"
+    # Parsed into the chips by quick_replies.split_trailer, like a model's own trailer.
+    return text + "\nQuick replies: Show me the plan | Never mind"
+
+
+#: A tool's reasons are written for the model: ids, tool names, op names and hints such as
+#: "(find_exercises lists real names)". The athlete gets only the reasons that make sense
+#: to them, reworded (coach eval `knee_lunges`, 2026-11-26: the out-of-rounds reply pasted
+#: "find_exercises lists real names" and "the knee the athlete needs to protect").
+_INTERNAL_REASON = re.compile(
+    r"(_id\b|\bid\b|nothing to change|give the exercises|unknown action|invalid op|expected_version|\bversion\b|failed on the server|invalid input at)",
+    re.IGNORECASE,
+)
+_OP_PREFIX = re.compile(r"^\s*[a-z_]+:\s+")
+_TOOL_HINT = re.compile(r"\s*\([^)]*\b[a-z]+_[a-z_]+\b[^)]*\)")
+
+
+def _for_athlete(reason: str) -> str:
+    text = _TOOL_HINT.sub("", _OP_PREFIX.sub("", reason.strip()))
+    text = re.sub(r"\bthe athlete (needs|has|is)\b",
+                  lambda m: "you " + {"needs": "need", "has": "have", "is": "are"}[m[1]], text)
+    text = re.sub(r"\bthe athlete's\b", "your", text)
+    text = re.sub(r"\bthe athlete\b", "you", text)
+    return text.strip(" ;.")
+
+
+def failure_reason(failures: list[dict]) -> str:
+    """One plain line for the athlete from the last failed tool call of the turn, or "".
+    Reasons only the model can act on (unknown ids, empty ops) are left out."""
+    last = failures[-1] if failures else None
+    if last is None:
+        return ""
+    raw = [str(d) for d in last.get("dropped") or [] if d] or [
+        str(last.get("detail") or last.get("rejected_reason") or "")]
+    return "; ".join(athlete_reasons(raw))
+
+
+def athlete_reasons(reasons: list) -> list[str]:
+    """The tool's reasons the athlete can act on, in their words (see `_INTERNAL_REASON`)."""
+    kept = [_for_athlete(str(r)) for r in reasons if r and not _INTERNAL_REASON.search(str(r))]
+    return [k for k in kept if k]
+
+
+# ---------------------------------------------------------------- blank replies
+# A reply can be all scaffolding: only a "Quick replies:" line and/or citation tags. Both
+# are stripped before the athlete sees it, which left an empty chat bubble (coach eval
+# `never_squats`, first live run: search_knowledge, then a reply with no visible text).
+_CITE = re.compile(r"\[\s*source\s*:[^\]]*\]", re.IGNORECASE)
+
+BLANK_NUDGE = (
+    "[app] Your last message had no text for the athlete (only quick replies or source "
+    "tags, which the app strips). Answer the athlete now in plain words."
+)
+BLANK_REPLY = (
+    "Sorry, my answer got lost on the way. Could you ask me that again?"
+)
+
+
+def is_blank(reply: str) -> bool:
+    """Whether nothing of `reply` would be left for the athlete to read."""
+    from app.coach.quick_replies import split_trailer
+
+    visible = _CITE.sub("", split_trailer(reply)[0])
+    return not re.search(r"\w", visible)
+
+
+# Setup (onboarding): only the app builds the first plan. Seen live 2026-11-27: a typed
+# go-ahead at the recap card answered "Done — your 4-week plan is set" with no plan built.
+_PLAN_BUILT = re.compile(
+    r"^\W*(?:all\s+)?done\b"
+    r"|\b(?:plan|it)(?:['’]s|\s+is|\s+has\s+been)\s+(?:now\s+)?(?:built|set|ready|done|"
+    r"created|good to go|all set)\b"
+    r"|\bI(?:['’]ve|\s+have)\s+(?:now\s+)?(?:built|created|made|set\s+up|put together)\b"
+    r"[^.\n]{0,40}?\bplan\b"
+    r"|\bbuilding\s+(?:your|the)\s+(?:\d+-week\s+)?plan\s+now\b",
+    re.IGNORECASE,
+)
+
+
+def claims_plan_built(reply: str) -> bool:
+    """Whether a setup reply says the plan was built (or is being built right now)."""
+    return bool(_PLAN_BUILT.search(reply or ""))

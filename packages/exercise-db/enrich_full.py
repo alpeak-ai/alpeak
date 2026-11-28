@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""Enrich the full public-domain free-exercise-db into our catalog schema.
+
+Reads `full_exercises.json` (produced by `fetch_full.py`) and writes
+`seed_exercises.json` — the catalog the Planner actually loads — with every entry
+enriched with the fields we add on top of free-exercise-db:
+
+  * `movement_pattern` — squat | hinge | horizontal_push | ... (what the Planner selects by)
+  * `unilateral`       — one side at a time (doubled across both sides)
+  * `garmin_category`  — Garmin's top-level exercise_category enum (for push)
+
+`garmin_exercise_name` is intentionally left null: the Garmin adapter fuzzy-matches the
+display name to a real sub-exercise enum on push, and falls back to the category alone
+(a valid Garmin step) when no sub-exercise fits. Hand-curated entries in
+`CURATED` win verbatim so their tuned mappings / tests stay stable.
+
+Deterministic + offline (needs only the downloaded JSON). Re-run after `fetch_full.py`:
+
+    python3 fetch_full.py && python3 enrich_full.py
+
+`python3 enrich_full.py --kit` re-applies only the kit fields (`needs`, equipment fixes)
+to the committed seed, without the download.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+HERE = Path(__file__).parent
+FULL = HERE / "full_exercises.json"
+OUT = HERE / "seed_exercises.json"
+
+# Equipment normalization: free-exercise-db uses a wider vocabulary than the user can
+# actually pick (see app/coach/intake.py). Map niche gear onto the closest *selectable*
+# bucket so these exercises are reachable by the Planner instead of silently unusable.
+EQUIPMENT_MAP = {
+    "kettlebells": "kettlebell",
+    "e-z curl bar": "barbell",
+    "bands": "cable",          # elastic resistance ≈ cable stack for selection purposes
+    "medicine ball": "body only",
+    "exercise ball": "body only",
+    "foam roll": "body only",
+    "other": "body only",
+    None: "body only",
+}
+SELECTABLE_EQUIPMENT = {"barbell", "dumbbell", "machine", "cable", "kettlebell", "body only"}
+
+# ---- kit beyond the equipment kind ------------------------------------------------
+# free-exercise-db files sleds, bands, balls, bars, boxes and ropes under "body only" (or
+# "other"), so a plan for someone with no kit could ask for a sled push or a pull-up bar
+# (2026-11-27). `needs` names the extra kit an exercise takes; the API only offers it to
+# athletes who have that kit (app/data/exercise_db.py `kit_for`). A chair, a table, a wall,
+# a towel or stairs count as no kit. First matching name rule adds its kit; KIT_IDS add
+# more by id; EQUIPMENT_FIX moves mislabelled loaded lifts to their real equipment.
+KIT_RULES: list[tuple[str, str]] = [
+    (r"\bsled\b|drag", "sled"),
+    (r"medicine ball|\bslam\b|\bthrow\b|chest pass|chest push", "medicine ball"),
+    (r"exercise ball|physioball|\bball leg curl|weighted ball", "exercise ball"),
+    (r"\bbands?\b|banded|band assisted", "bands"),
+    (r"\brings?\b|straps?\b|suspend|suspension|\btrx\b", "rings or straps"),
+    (r"pull[- ]?ups?|chin-?ups?|\bchins?\b|chin crunch|hanging|muscle.?up|"
+     r"pulldowns", "pull-up bar"),
+    (r"parallel bars?|\bdips? -|parallel bar dip|^dips", "dip bars"),
+    (r"\bbox\b|depth jump|drop push", "box"),
+    (r"flat bench|bench jump|bench sprint|weighted bench|decline (crunch|oblique|reverse)",
+     "bench"),
+    (r"\bplate\b|weighted (crunch|sit|squat)|otis|svend", "weight plate"),
+    (r"\bropes?\b|london bridge", "rope"),
+    (r"ab roller", "ab wheel"),
+    (r"\btire\b|atlas|\bkeg\b|\blog lift|rickshaw|sandbag|yoke|conan|circus bell|"
+     r"car deadlift|sledgehammer|heavy bag|chain", "strongman kit"),
+    (r"hyperextensions? ?(/|\(|$)|back extensions|45-degree", "hyperextension bench"),
+    (r"wrist roller", "wrist roller"),
+    (r"\bharness\b", "neck harness"),
+    (r"hurdle|\bcone", "cones or hurdles"),
+    (r"balance board", "balance board"),
+    (r"platform hamstring slides", "sliders"),
+    (r"\bswim", "pool"),
+]
+KIT_IDS: dict[str, tuple[str, ...]] = {
+    "inverted_row": ("low bar",),
+    "bodyweight_mid_row": ("low bar",),
+    "knee_hip_raise_on_parallel_bars": ("dip bars",),
+    "power_stairs": ("box",),
+    "donkey_calf_raises": ("training partner",),
+    "monster_walk": ("bands",),
+    "prone_manual_hamstring": ("training partner",),
+}
+EQUIPMENT_FIX = {
+    "trap_bar_deadlift": "barbell", "axle_deadlift": "barbell",
+    "close_grip_push_up_off_of_a_dumbbell": "dumbbell", "farmer_s_walk": "dumbbell",
+    # A barbell bench press with bands added, not a band exercise.
+    "bench_press_with_bands": "barbell",
+}
+#: Resistance-band moves free-exercise-db files under "bands" (mapped to "cable" for the
+#: gym). A band is home kit (2026-11-28: a home athlete with a band couldn't get one), so
+#: band-only moves are body weight plus the "bands" kit, and a gym still has them all.
+_BAND = re.compile(r"\bbands?\b|banded|band assisted|monster walk")
+
+
+def kit_needs(rec: dict) -> list[str]:
+    """The kit `rec` takes beyond its equipment kind (see KIT_RULES)."""
+    name = rec["name"].lower()
+    out = [kit for pattern, kit in KIT_RULES if re.search(pattern, name)]
+    out += [k for k in KIT_IDS.get(rec["id"], ()) if k not in out]
+    return out
+
+
+def with_kit(rec: dict) -> dict:
+    """`rec` with its equipment fixed and its `needs` filled in (curated entries too)."""
+    rec = dict(rec)
+    rec["equipment"] = EQUIPMENT_FIX.get(rec["id"], rec["equipment"])
+    if rec["equipment"] == "cable" and _BAND.search(rec["name"].lower()):
+        rec["equipment"] = "body only"
+    rec["needs"] = kit_needs(rec) if rec["equipment"] == "body only" else \
+        [k for k in kit_needs(rec) if k in ("bench", "box")]
+    return rec
+
+
+# Categories we never want the Planner to prescribe as resistance training. Dropped
+# entirely from the catalog (cardio/stretching have no place in a strength session plan).
+DROP_CATEGORIES = {"stretching", "cardio"}
+
+# ---- movement pattern heuristics --------------------------------------------------
+# Order matters: the first matching rule wins. Each rule is (regex on the lowercased
+# name, movement_pattern). Name-based rules run before the muscle-based fallback.
+NAME_RULES: list[tuple[str, str]] = [
+    # Calf and shrug work named after a compound lift ("Calf Press On The Leg Press
+    # Machine", "Clean Shrug") is still isolation: it must not fill a squat or hinge slot.
+    (r"\b(calf|shrug)\b", "isolation"),
+    (r"\b(squat|hack squat|leg press|pistol|sissy squat|wall sit)\b", "squat"),
+    (
+        r"\b(deadlift|romanian|rdl|good ?morning|hip thrust|glute bridge|"
+        + r"kettlebell swing|clean|snatch|swing|hyperextension|back extension|"
+        + r"pull-?through)\b",
+        "hinge",
+    ),
+    (r"\b(lunge|split squat|step-?up|step up|bulgarian)\b", "lunge"),
+    (r"\b(pull-?up|chin-?up|pulldown|pull down|lat pull)\b", "vertical_pull"),
+    (r"\b(row|face pull|rear delt|high pull)\b", "horizontal_pull"),
+    (
+        r"\b(overhead press|shoulder press|military press|push press|arnold|"
+        + r"ohp|handstand)\b",
+        "vertical_push",
+    ),
+    (
+        r"\b(bench press|chest press|push-?up|dip|fly|flye|pec deck|pullover)\b",
+        "horizontal_push",
+    ),
+    (r"\b(carry|farmer|suitcase|yoke|waiter)\b", "carry"),
+    (
+        r"\b(pallof|wood ?chop|woodchop|russian twist|twist|rotation|landmine)\b",
+        "rotation",
+    ),
+    (
+        r"\b(plank|crunch|sit-?up|leg raise|knee raise|ab |abs|hollow|"
+        + r"dead ?bug|bicycle|v-?up|mountain climber|hanging)\b",
+        "core",
+    ),
+    (
+        r"\b(curl|extension|raise|pushdown|kickback|shrug|calf|pressdown|"
+        + r"preacher|concentration|cable cross)\b",
+        "isolation",
+    ),
+]
+NAME_RULES_C = [(re.compile(p), mp) for p, mp in NAME_RULES]
+
+# muscle → movement_pattern fallback when the name is inconclusive.
+MUSCLE_PATTERN = {
+    "quadriceps": "squat",
+    "hamstrings": "hinge",
+    "glutes": "hinge",
+    "lower back": "hinge",
+    "chest": "horizontal_push",
+    "shoulders": "vertical_push",
+    "lats": "vertical_pull",
+    "middle back": "horizontal_pull",
+    "traps": "horizontal_pull",
+    "biceps": "isolation",
+    "triceps": "isolation",
+    "forearms": "isolation",
+    "calves": "isolation",
+    "abductors": "isolation",
+    "adductors": "isolation",
+    "neck": "isolation",
+    "abdominals": "core",
+}
+
+# ---- Garmin top-level exercise_category heuristics --------------------------------
+# Keyed by movement_pattern first (cheap default), refined by name where Garmin has a
+# more specific bucket. The adapter still resolves the sub-exercise name at push time.
+GARMIN_BY_PATTERN = {
+    "squat": "squat",
+    "hinge": "deadlift",
+    "lunge": "lunge",
+    "vertical_pull": "pull_up",
+    "horizontal_pull": "row",
+    "vertical_push": "shoulder_press",
+    "horizontal_push": "bench_press",
+    "carry": "carry",
+    "rotation": "chop",
+    "core": "core",
+    "isolation": "curl",
+    "other": "total_body",
+}
+GARMIN_NAME_RULES: list[tuple[str, str]] = [
+    (r"\bpush-?up\b", "push_up"),
+    (r"\bpull-?up|chin-?up\b", "pull_up"),
+    (r"\b(fly|flye|pec deck)\b", "flye"),
+    (r"\bhip thrust|glute bridge|hip raise\b", "hip_raise"),
+    (r"\b(kettlebell )?swing\b", "hip_swing"),
+    (r"\b(hyperextension|back extension|good ?morning)\b", "hyperextension"),
+    (r"\bshrug\b", "shrug"),
+    (r"\bcalf\b", "calf_raise"),
+    (r"\blateral raise|side raise\b", "lateral_raise"),
+    (
+        r"\b(triceps|tricep).*(extension|pushdown|kickback|pressdown)\b",
+        "triceps_extension",
+    ),
+    (r"\b(curl)\b", "curl"),
+    (r"\b(plank)\b", "plank"),
+    (r"\b(crunch)\b", "crunch"),
+    (r"\b(sit-?up)\b", "sit_up"),
+    (r"\b(leg raise|knee raise|hanging)\b", "leg_raise"),
+    (r"\b(leg curl)\b", "leg_curl"),
+    (r"\b(wood ?chop|woodchop|chop)\b", "chop"),
+    (r"\b(pallof|anti-?rotation)\b", "core"),
+    (r"\b(clean|snatch|jerk)\b", "olympic_lift"),
+    (r"\b(carry|farmer|suitcase)\b", "carry"),
+]
+GARMIN_NAME_RULES_C = [(re.compile(p), c) for p, c in GARMIN_NAME_RULES]
+
+UNILATERAL_RE = re.compile(
+    r"\b(single-?arm|one-?arm|single-?leg|one-?leg|single arm|one arm|single leg|"
+    r"one leg|unilateral|bulgarian|split squat|lunge|step-?up|step up|"
+    r"pistol|suitcase|concentration)\b"
+)
+
+
+def _slugify(name: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+    return s or "exercise"
+
+
+def _movement_pattern(name: str, primary: list[str]) -> str:
+    low = name.lower()
+    for rx, mp in NAME_RULES_C:
+        if rx.search(low):
+            return mp
+    for m in primary:
+        if m in MUSCLE_PATTERN:
+            return MUSCLE_PATTERN[m]
+    return "other"
+
+
+def _garmin_category(name: str, pattern: str) -> str:
+    low = name.lower()
+    for rx, cat in GARMIN_NAME_RULES_C:
+        if rx.search(low):
+            return cat
+    return GARMIN_BY_PATTERN.get(pattern, "total_body")
+
+
+def _unilateral(name: str) -> bool:
+    return bool(UNILATERAL_RE.search(name.lower()))
+
+
+def _transform(raw: dict) -> dict | None:
+    if raw.get("category") in DROP_CATEGORIES:
+        return None
+    name = raw["name"]
+    primary = [m.lower() for m in (raw.get("primaryMuscles") or [])]
+    secondary = [m.lower() for m in (raw.get("secondaryMuscles") or [])]
+    equipment = EQUIPMENT_MAP.get(raw.get("equipment"), raw.get("equipment"))
+    if equipment not in SELECTABLE_EQUIPMENT:
+        equipment = "body only"
+    pattern = _movement_pattern(name, primary)
+    return {
+        "id": _slugify(name),
+        "name": name,
+        "primary_muscles": primary,
+        "secondary_muscles": secondary,
+        "equipment": equipment,
+        "mechanic": raw.get("mechanic"),
+        "force": raw.get("force"),
+        "level": raw.get("level"),
+        "category": raw.get("category") or "strength",
+        "movement_pattern": pattern,
+        "unilateral": _unilateral(name),
+        "garmin_category": _garmin_category(name, pattern),
+        "garmin_exercise_name": None,
+        "instructions": [],
+    }
+
+
+def _load_curated() -> list[dict]:
+    """The hand-tuned seed, carried over verbatim. We re-read the committed file *before*
+    it is overwritten; callers pass it in. Returned entries win over generated ones with
+    the same id or (case-insensitive) name."""
+    return json.loads((HERE / "curated_exercises.json").read_text())
+
+
+def main() -> None:
+    full = json.loads(FULL.read_text())
+    curated = _load_curated()
+
+    curated_ids = {e["id"] for e in curated}
+    curated_names = {e["name"].lower() for e in curated}
+
+    out: list[dict] = list(curated)
+    seen_ids = set(curated_ids)
+    kept = dropped = 0
+    for raw in full:
+        rec = _transform(raw)
+        if rec is None:
+            dropped += 1
+            continue
+        if rec["name"].lower() in curated_names or rec["id"] in seen_ids:
+            continue  # curated version wins / de-dupe generated collisions
+        seen_ids.add(rec["id"])
+        out.append(rec)
+        kept += 1
+
+    out = [with_kit(r) for r in out]
+    OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
+    print(
+        f"Wrote {OUT.name}: {len(out)} exercises "
+        f"({len(curated)} curated + {kept} enriched; {dropped} dropped as cardio/stretch)"
+    )
+
+
+def kit_only() -> None:
+    seed = json.loads(OUT.read_text())
+    out = [with_kit(r) for r in seed]
+    OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
+    print(f"Wrote {OUT.name}: kit on {sum(1 for r in out if r['needs'])} of {len(out)}")
+
+
+if __name__ == "__main__":
+    import sys
+
+    kit_only() if "--kit" in sys.argv else main()

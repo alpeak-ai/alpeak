@@ -1,0 +1,794 @@
+export interface Actual {
+  sets: number | null
+  reps: number | null
+  weight_kg: number | null
+  rpe: number | null
+  /** Rest actually taken after this set (from the Garmin watch). */
+  rest_seconds?: number | null
+  /** How long a timed set lasted, in seconds. */
+  duration_seconds?: number | null
+  performed_at: string | null
+  source: string
+}
+
+/** One step of the plan's decision trace: the rule that fired, what it decided (`kind`)
+ * and why, in plain coaching words. The evidence is behind GET /rulebook/rules/{rule}. */
+export interface Why {
+  rule: string
+  kind: string
+  text: string
+  facts?: Record<string, string | number | boolean>
+}
+
+/** A rule with the claims and checked sources behind it (the "Why?" sheet's evidence). */
+export interface RuleEvidence {
+  rule: { id: string; title: string; basis: 'evidence' | 'consensus' | 'convention' | 'preference' | 'safety'; note?: string | null }
+  claims: { id: string; title: string; statement: string; certainty: 'low' | 'moderate' | 'high'; evidence_level: string; sources: string[] }[]
+  sources: { id: string; citation: string; url: string; doi?: string | null; kind: string; finding: string }[]
+}
+
+/** A rule the coach's answer rested on (it read the plan's decision trace). */
+export interface ChatReason {
+  rule: string
+  title: string
+  basis: string
+}
+
+export interface ExerciseOption {
+  exercise_id: string
+  display_name: string
+}
+
+export interface Prescription {
+  id: string
+  exercise_id: string
+  display_name: string
+  sets: number
+  rep_low: number | null
+  rep_high: number | null
+  /** Timed work: each set / interval lasts this many seconds (instead of reps). */
+  work_seconds?: number | null
+  /** A rest the coach stated for this exercise; already applied to the rests below. */
+  rest_override_seconds?: number | null
+  /** Rest between sets; for a superset / circuit, after each round. */
+  rest_seconds: number | null
+  /** Rest before the next exercise (inside a superset / circuit: the pause before the next
+   * exercise of the round, 0 = straight into it); null = last exercise. */
+  rest_after_seconds?: number | null
+  intensity_type?: string
+  intensity_value?: number | null
+  per_side: boolean
+  /** "dumbbell" / "kettlebell": weights on it are for ONE implement, not the pair; null = whole load. */
+  load_per?: 'dumbbell' | 'kettlebell' | null
+  superset_group: string | null
+  notes: string | null
+  tempo: string | null
+  actuals: Actual[]
+  /** A corrected log: the exercise planned in this slot (the slot names what was done). */
+  planned_exercise_id?: string | null
+  planned_display_name?: string | null
+  /** Garmin records the athlete's own numbers replaced (restored if the log is deleted). */
+  replaced_actuals?: Actual[]
+  /** An exercise added to the session when it was logged. */
+  added_in_log?: boolean
+  /** Why the planner picked and dosed it (decision trace). */
+  why?: Why[]
+  /** The weight to start at, when the coach knows one (kg; per implement when load_per is set). */
+  start_kg?: number | null
+  /** Where start_kg comes from: your history, the weights you gave, or your last workout. */
+  start_from?: 'measured' | 'declared' | 'last_workout' | null
+  /** Bodyweight work: the step easier / harder to switch to in the workout, if any. */
+  easier?: ExerciseOption | null
+  harder?: ExerciseOption | null
+  /** What to lift, in plain words: "Start at 40 kg · 2 to 3 reps in the tank", "Pick a
+   * weight you could lift 2 to 3 more times than the reps shown", "Bodyweight", "Hold steady
+   * for 30 s". */
+  cue?: string | null
+  /** The effort on its own: "2 to 3 reps in the tank" (null when there's no target). */
+  effort?: string | null
+  /** A weighted exercise with no starting weight yet (the cue says how to pick one). */
+  needs_weight?: boolean
+}
+
+/** A main lift of the plan for "I know my weights": the weight × reps the athlete usually
+ * does, and the weight the plan starts it at. */
+export interface KnownWeight {
+  exercise_id: string
+  display_name: string
+  load_per?: 'dumbbell' | 'kettlebell' | null
+  weight_kg: number | null
+  reps: number | null
+  /** declared (you gave it) | measured (from your workouts) | null (not known yet) */
+  source: 'declared' | 'measured' | null
+  start_kg: number | null
+}
+
+export interface KnownWeightsOut {
+  lifts: KnownWeight[]
+  /** Upcoming workouts whose starting weights changed (after a save). */
+  updated?: number
+}
+
+export interface Session {
+  id: string
+  date: string
+  focus: string
+  status: string
+  prescriptions: Prescription[]
+  /** A one-off session outside the planned schedule (an extra workout, or one logged after the fact). */
+  ad_hoc?: boolean
+  /** Working sets plus every prescribed rest, in minutes (no warm-up). */
+  estimated_minutes?: number
+  /** Why the session looks the way it does (decision trace). */
+  why?: Why[]
+  /** Said once, on the next workout: "Weights set from your last workout". */
+  load_note?: string | null
+}
+
+export interface Week {
+  index: number
+  is_deload: boolean
+  note: string | null
+  sessions: Session[]
+}
+
+/** An exercise new to the athlete this block (novelty budget), for the block-start card. */
+export interface NewExercise {
+  exercise_id: string
+  display_name: string
+  /** stalled | stale | gap | undertrained | stretch | swap */
+  need: string
+  text: string
+  replaces_id?: string | null
+  replaces_name?: string | null
+  /** A chosen change (counts against the block's budget), not a slot the plan had to fill. */
+  budgeted: boolean
+  status: 'pending' | 'kept' | 'vetoed'
+}
+
+export interface Block {
+  id: string
+  name: string
+  goal: string
+  weeks: Week[]
+  novelty?: NewExercise[]
+  /** Block-level decisions: goal, frequency, days, length, deload (decision trace). */
+  why?: Why[]
+}
+
+export interface Plan {
+  id: string
+  title: string
+  discipline: string
+  blocks: Block[]
+  /** Commitments ahead the plan works around (sports, days off). */
+  events?: PlannedEvent[]
+  version: number
+}
+
+export type EventIntensity = 'easy' | 'moderate' | 'hard'
+
+/** Something coming up the plan works around: a sport, or days the athlete can't train. */
+export interface PlannedEvent {
+  id: string
+  date: string
+  end_date: string | null
+  activity: string
+  minutes: number | null
+  intensity: EventIntensity
+  muscles: string[]
+  unavailable: boolean
+  /** Same id on every week of a weekly event. */
+  series: string | null
+  note: string | null
+}
+
+export interface PlannedEventIn {
+  activity: string
+  date: string
+  end_date?: string | null
+  minutes?: number | null
+  intensity?: EventIntensity
+  unavailable?: boolean
+  every_week?: boolean
+}
+
+/** One way to fit the plan around an event, scored; apply it with its own ops. */
+export interface RescheduleOption {
+  kind: 'move' | 'ease' | 'skip' | 'keep'
+  label: string
+  summary: string[]
+  ops: Record<string, unknown>[]
+  recommended: boolean
+  score: Record<string, number>
+}
+
+export interface PlannedEventOut {
+  plan: Plan
+  added: PlannedEvent[]
+  preview: AdaptPreview
+}
+
+export interface Usage {
+  model: string
+  feature: string
+  tokens_in: number
+  tokens_out: number
+  cost_usd: number
+  offline: boolean
+}
+
+export interface ChatResponse {
+  conversation_id: string
+  reply: string
+  flags: string[]
+  plan_id: string | null
+  created_plan: boolean
+  usage: Usage
+  /** A tool-driven plan proposal (validated on a copy, NOT yet persisted) — the
+   *  client previews it and commits via adaptApply (version-checked). */
+  plan_diff: AdaptPreview | null
+  /** Curated Knowledge Pack entries the reply cites, numbered as its [n] markers. */
+  citations: Citation[]
+  /** Suggested replies to this message. Empty → the client's static check-in chips. */
+  quick_replies?: QuickReply[]
+  /** Plan rules the reply explained from (the "Why?" chips under it). */
+  reasons?: ChatReason[]
+  /** Onboarding: the one question this reply asks, with its own tap answers. */
+  question?: OnboardingQuestion | null
+  /** Onboarding: the recap card once every answer is in. */
+  recap?: OnboardingRecap | null
+}
+
+/** A suggested-reply chip: `send` posts the label; `apply` / `dismiss` act on the
+ *  proposal card of the same message; `sync` runs the app's Sync; `open_today` opens
+ *  Today (the plan's first workout on top). */
+export interface QuickReply {
+  label: string
+  action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today'
+}
+
+/** One tap answer to an onboarding question. `keyboard`: opens the keyboard (typed
+ *  answer); `opens`: opens that screen instead ("equipment": the Equipment screen in Profile). */
+export interface OnboardingChoice {
+  value: string
+  label: string
+  keyboard: boolean
+  opens: string | null
+}
+
+export interface OnboardingQuestion {
+  step: string
+  text: string
+  choices: OnboardingChoice[]
+  /** Toggles plus a Done button (with `preselected` on), instead of one tap. */
+  multi: boolean
+  preselected: string[]
+  done_label: string
+  number: number
+  total: number
+}
+
+export interface OnboardingRecapItem {
+  step: string
+  label: string
+  value: string
+}
+
+export interface OnboardingRecap {
+  title: string
+  items: OnboardingRecapItem[]
+  plan: string
+  why: string
+  note: string
+  build_label: string
+}
+
+/** GET /onboarding — the question to ask now, or the recap card. */
+export interface OnboardingState {
+  question: OnboardingQuestion | null
+  recap: OnboardingRecap | null
+  has_plan: boolean
+  /** Questions answered so far, of `total` (Today's "Finish setting up"). */
+  answered?: number
+  total?: number
+  /** Show the first-open welcome (Connect a health app / Skip for now). */
+  welcome?: boolean
+}
+
+/** A tap on an onboarding question (`answer`), a recap item (`ask`), or Build (`build`). */
+export interface OnboardingInput {
+  kind: 'answer' | 'ask' | 'build'
+  step?: string
+  values?: string[]
+}
+
+export interface Citation {
+  n: number
+  pack_id: string
+  entry_id: string
+  title: string
+  source_id: string | null
+  source_title: string | null
+  source_author: string | null
+  source_year: number | null
+  url: string | null
+  doi: string | null
+}
+
+export interface Budget {
+  monthly_budget_usd: number
+  month: string
+  spent_usd: number
+  remaining_usd: number
+  reached: boolean
+}
+
+/** GET /healthz — server health: app version, LLM provider + keyless flag, database. */
+/** GET /healthz: public, says only that the server is up and which version it runs. */
+export interface Health {
+  ok: boolean
+  version: string
+  database: string
+}
+
+/** GET /healthz/details: the owner's view of how this server is set up. */
+export interface HealthDetails extends Health {
+  app: string
+  llm_provider: string
+  llm_offline: boolean
+  database_error?: string
+  app_env: string
+  auth_mode: string
+  database_backend: string
+  garmin_push_enabled: boolean
+  debug_routes: boolean
+}
+
+/** GET /chat/status — is the coach available right now? (DESIGN.md §2.9/§8) */
+/** This month's coaching allowance as the athlete sees it: a share, never dollars. */
+export interface Allowance {
+  tier: 'owner' | 'trial' | 'coach' | 'free' | string
+  state: 'ok' | 'low' | 'reached' | 'not_included' | string
+  percent_used: number
+  resets_on: string
+  trial_ends_on: string | null
+  message: string
+}
+
+export interface ChatStatus {
+  available: boolean
+  reason: 'ok' | 'no_llm_key' | 'budget_reached' | 'not_included' | string
+  llm_offline: boolean
+  budget: Budget
+  allowance?: Allowance
+}
+
+export interface UsageSummary {
+  total_usd: number
+  event_count: number
+  by_feature: Record<string, number>
+  by_model: Record<string, number>
+  tokens_in: number
+  tokens_out: number
+  month: string
+  month_usd: number
+}
+
+export interface SyncResult {
+  plan_id: string
+  dry_run: boolean
+  detail: string
+  workouts: { session_date: string; status: string; detail: string; workout_id: number | null }[]
+}
+
+export interface ActualEntry {
+  prescription_id: string
+  sets?: number | null
+  reps?: number | null
+  weight_kg?: number | null
+  rpe?: number | null
+  duration_seconds?: number | null
+}
+
+export interface Learning {
+  id: string
+  type: string
+  key: string
+  value: string
+  confidence: number
+  status: string
+  first_seen: string
+  last_seen: string
+}
+
+export interface AdaptPreview {
+  plan_id: string
+  loop: string
+  scope: string
+  rationale: string
+  ops: Record<string, unknown>[]
+  applicable: boolean
+  rejected_reason: string | null
+  new_issues: string[]
+  /** Plan version the preview was computed against; sent back on apply (compare-and-set). */
+  expected_version: number | null
+  /** A planned-event card: the event and the ways to fit the plan around it, best first
+   *  (`ops` above are the recommended option's). */
+  event?: PlannedEvent | null
+  options?: RescheduleOption[]
+  note?: string | null
+  /** Sessions the change makes run past the athlete's usual workout length. */
+  over_time?: OverTime[]
+}
+
+export interface OverTime {
+  session_id: string
+  day: string
+  minutes: number
+  window_minutes: number
+  over_by: number
+  drop_options: { prescription_id: string; exercise: string; saves_minutes: number; minutes_after: number }[]
+}
+
+export type IntegrationState = 'connected' | 'not_connected' | 'needs_attention' | 'coming_soon'
+
+/** A data / workout provider on the Integrations page (GET /integrations). */
+export interface Integration {
+  id: string
+  name: string
+  /** 'workouts' | 'recovery' | 'send_workouts' */
+  capabilities: string[]
+  state: IntegrationState
+  /** 'sign_in' (account in the app) | 'phone_app' (health permissions, native app) | 'none' */
+  connect_method: string
+  summary: string
+  last_sync_at: string | null
+  last_sync_ok: boolean | null
+  last_sync_detail: string
+  can_disconnect: boolean
+  can_send_workouts: boolean
+  /** Garmin sent a verification code and is waiting for it. */
+  awaiting_code: boolean
+  /** Phone health stores: the one platform the app shows it on ('ios' | 'android'). */
+  platform?: string | null
+}
+
+export interface Integrations {
+  providers: Integration[]
+  /** The connected provider the plan's workouts are sent to, if any. */
+  workout_target: string | null
+  any_connected: boolean
+}
+
+export interface SignInResult {
+  state: 'connected' | 'needs_code'
+  integrations: Integrations
+}
+
+export interface IngestResult {
+  start: string
+  end: string
+  observations_added: number
+  detail: string
+}
+
+export interface PullResult {
+  plan_id: string
+  version: number
+  activities_pulled: number
+  matched_sessions: number
+  actuals_written: number
+  unmatched_activities: number
+  rescheduled: number
+  detail: string
+  learnings_added?: number
+}
+
+/** One governed trait of the AthleteProfile (DESIGN.md §5) — GET /profile. */
+export interface ProfileTrait {
+  id: string
+  user_id: string
+  key: string
+  value: unknown
+  source: 'declared' | 'inferred_activity' | 'inferred_health' | 'inferred_chat' | 'derived' | string
+  confidence: number
+  evidence: string[]
+  first_seen: string
+  last_seen: string
+  half_life: number | null
+  status: 'candidate' | 'active' | 'stale' | 'superseded' | 'rejected' | string
+  metadata: Record<string, unknown>
+}
+
+/** The calibration bridge profile → planner (DESIGN.md §9). */
+export interface PlanningInputs {
+  user_id: string
+  days_per_week: number | null
+  session_minutes: number | null
+  experience_band: string | null
+  volume_targets: Record<string, [number, number]>
+  starting_loads: Record<string, number>
+  e1rm_estimates: Record<string, number>
+  avoid: string[]
+  exercise_prior: string[]
+  training_days: string[]
+  weekly_sets_by_pattern: Record<string, number>
+  undertrained_patterns: string[]
+  ramp: number
+  confidence: number
+  detraining_flag: boolean
+  acwr: number | null
+  readiness_score: number | null
+}
+
+/** GET /profile — the assembled AthleteProfile as the Profile screen sees it (§13). */
+export interface ProfileOut {
+  user_id: string
+  updated_at: string
+  traits: ProfileTrait[]
+  planning_inputs: PlanningInputs | null
+  /** Keys worth a Yes/No: unconfirmed, user-steerable preferences only (session length,
+   *  frequency, equipment, goals…). Hard facts and data inferences are never asked. */
+  to_confirm?: string[]
+  /** key → about | preferences | history | strength | training | recovery | other. */
+  categories?: Record<string, string>
+  /** The fixed categories the coach plans from (DESIGN.md §5 structured profile). */
+  structured?: StructuredProfile | null
+  /** Keys of the traits no profile section shows (listed under "Other details"). */
+  other_facts?: string[]
+  /** What the athlete said to keep in mind that no field holds, as plain facts. */
+  coach_notes?: CoachNote[]
+  /** Vocabularies the You tab's pickers offer (equipment, presets, style meanings, ladders). */
+  options?: ProfileOptions | null
+}
+
+/** One coach note ("Deadlift matters most"); removable on Profile. */
+export interface CoachNote {
+  id: string
+  text: string
+}
+
+/** One capability ladder: rung names easiest first (app/coach/capability.py). */
+export interface Ladder {
+  key: string
+  label: string
+  rung_names: string[]
+  reps_based: boolean
+}
+
+export interface ProfileOptions {
+  equipment_kinds: string[]
+  equipment_presets: Record<string, string[]>
+  /** dial (push | novelty | explanation) -> level -> what it means. */
+  style_meaning: Record<string, Record<string, string>>
+  ladders: Ladder[]
+}
+
+/** Per-family capability: measured from history or declared ("I can do 10 pull-ups"). */
+export interface RungInfo {
+  rung: number
+  rung_name?: string
+  of?: number
+  exercise?: string
+  best_reps?: number | null
+  best_e1rm_kg?: number | null
+  reps?: number | null
+  sessions?: number
+  last?: string
+  recent?: boolean
+  trend?: string
+  ready?: boolean
+  source?: 'measured' | 'declared'
+}
+
+/** GET /exercises?q= — catalog name search for the exercise pickers. */
+export interface ExerciseSuggestion {
+  id: string
+  name: string
+  equipment: string | null
+}
+
+export type FieldSource = 'declared' | 'measured' | 'inferred' | 'default' | 'unknown'
+
+/** One structured-profile field: its value, where it came from, and the trait key a
+ *  correction is written to (POST /profile/traits). `unknown` = "Not known yet". */
+export interface ProfileField<T = unknown> {
+  value: T | null
+  source: FieldSource
+  trait_key: string | null
+  confidence: number | null
+}
+
+export interface StructuredProfile {
+  goals: { primary: ProfileField<string>; secondary: ProfileField<string[]>; target_event: ProfileField }
+  schedule: {
+    days_per_week: ProfileField<number>
+    training_days: ProfileField<string[]>
+    session_minutes: ProfileField<number>
+    planned_events: ProfileField<unknown[]>
+  }
+  /** Three tiers: preferred ranks first, available is the limit, never is a hard exclusion. */
+  equipment: {
+    preset: ProfileField<string>
+    available: ProfileField<string[]>
+    preferred: ProfileField<string[]>
+    never: ProfileField<string[]>
+  }
+  exercises: {
+    liked: ProfileField<string[]>
+    disliked: ProfileField<string[]>
+    never: ProfileField<string[]>
+    comfort_zone: ProfileField<string[]>
+  }
+  capabilities: {
+    experience_level: ProfileField<string>
+    strength: ProfileField<Record<string, number>>
+    /** family -> rung info; corrections go to declared_capabilities. */
+    rungs?: ProfileField<Record<string, RungInfo>>
+    /** Family labels with no history and no word from the athlete. */
+    unknown_families?: ProfileField<string[]>
+  }
+  body: Record<'age' | 'sex' | 'body_mass_kg' | 'injuries' | 'soreness' | 'limitations', ProfileField>
+  recovery: Record<'hrv_baseline_ms' | 'rhr_baseline_bpm' | 'sleep_baseline_hours' | 'readiness' | 'life_load', ProfileField>
+  history: Record<
+    'sessions_per_week' | 'weekly_sets_by_pattern' | 'undertrained_patterns' | 'consistency' | 'activity_mix' | 'endurance' | 'races' | 'lifetime',
+    ProfileField
+  >
+  /** low | moderate | high; moderate by default. */
+  coaching_style: { push: ProfileField<string>; novelty: ProfileField<string>; explanation: ProfileField<string> }
+  /** Dotted paths of steerable fields nobody answered yet ("equipment.available"). */
+  unknown: string[]
+}
+
+/** One message of the main conversation (GET /chat/messages) — includes coach-posted
+ *  messages such as the post-pull review and the Garmin analysis-done notice. */
+export interface ChatMessageOut {
+  id: string
+  conversation_id: string
+  role: string
+  content: string
+  created_at: string
+  tokens_in: number | null
+  tokens_out: number | null
+}
+
+/** GET /plans/{id}/report — per-week per-muscle hard sets (planned + performed), validator
+ *  issues and soft advisories. Week keys are Week.index. */
+export interface PlanReport {
+  plan_id: string
+  version: number
+  by_week: Record<string, Record<string, number>>
+  completed_by_week: Record<string, Record<string, number>>
+  issues: string[]
+  advisories: string[]
+}
+
+export type SyncStageStatus = 'pending' | 'running' | 'done' | 'warning' | 'error' | 'skipped'
+
+/** A sync run the UI follows live (GET /sync/jobs/latest). */
+export interface SyncJob {
+  id: string
+  /** 'sync' is the one two-way Sync; 'import' a pull alone (the scheduled one). */
+  kind: 'sync' | 'import' | 'push'
+  trigger: 'manual' | 'scheduled'
+  state: 'running' | 'succeeded' | 'partial' | 'failed'
+  stages: { key: string; label: string; status: SyncStageStatus; detail: string; done: number; total: number }[]
+  summary: string
+  error: string | null
+  warnings: string[]
+  started_at: string
+  finished_at: string | null
+  /** Set when the push sends one workout rather than the plan's window. */
+  session_id?: string | null
+}
+
+/** GET /plans/{id}/forecast — per-lift forecasts vs actual (DESIGN.md §9 forecasts). */
+export interface ForecastWeek {
+  index: number
+  deload: boolean
+  low: number
+  mid: number
+  high: number
+  weight_low: number
+  weight_mid: number
+  weight_high: number
+}
+
+export interface LiftForecast {
+  exercise_id: string
+  display_name: string
+  reps: number
+  rir: number
+  basis: 'own' | 'blend' | 'prior'
+  rate_pct_per_week: number
+  baseline_e1rm: number
+  weeks: ForecastWeek[]
+  why: { rule: string; kind: string; text: string }[]
+}
+
+export interface LiftStatus {
+  exercise_id: string
+  lift: string
+  status: 'ahead' | 'inside' | 'below' | 'no_data' | 'not_started'
+  text: string
+  week?: number
+  actual?: number
+  actual_set?: string
+  weeks_below?: number
+  causes?: string[]
+}
+
+export interface ForecastReview {
+  exercise_id: string
+  lift: string
+  verdict: 'ahead' | 'inside' | 'below' | 'no_data'
+  text: string
+}
+
+export interface ForecastReport {
+  plan_id: string
+  forecasts: LiftForecast[]
+  status: LiftStatus[]
+  review: ForecastReview[] | null
+}
+
+/** Owner-only coaching caps (GET/PUT /admin/allowance). Amounts are LLM spend per month. */
+export interface AllowanceSettings {
+  trial_usd: number
+  coach_usd: number
+  /** Ceiling on everyone but the owner together, per month; 0 = no ceiling. */
+  members_ceiling_usd: number
+  /** Share of an allowance background jobs may use, (0..1]; they pause first. */
+  background_share: number
+  trial_days: number
+}
+
+export interface AdminAllowance extends AllowanceSettings {
+  /** false: still the server's defaults. */
+  stored: boolean
+  /** "2026-11" */
+  month: string
+  members_spent_usd: number
+}
+
+export type MemberTier = 'trial' | 'coach' | 'free'
+
+/** A row of GET /admin/waitlist: someone waiting for an invite (not an account). */
+export interface WaitlistEntry {
+  email: string
+  created_at: string
+}
+
+/** A row of GET /admin/members (the owner is not listed). */
+export interface AdminMember {
+  user_id: string
+  email?: string | null
+  display_name?: string | null
+  tier: MemberTier
+  /** An expired trial reads free. */
+  effective_tier: MemberTier
+  trial_ends_on: string | null
+  month_spent_usd: number
+  /** null: no cap. */
+  allowance_usd: number | null
+  created_at: string
+  last_seen_at: string | null
+  /** Paused by the owner: every request of theirs is refused. */
+  blocked?: boolean
+  /** Health holds on the member: "minor" stops coaching, "medical" / "pregnancy" pause the plan. */
+  safety_flags?: string[]
+  /** waiting: signed in, not let in yet (the join gate). */
+  access?: 'active' | 'waiting'
+}
+
+/** Who becomes a member on their first sign-in (owner only). */
+export interface JoinSettings {
+  mode: 'invite_only' | 'anyone'
+  /** In "anyone" mode: at most this many new members a day; the rest wait. */
+  daily_new_members: number
+}
+
+export interface AdminJoin extends JoinSettings {
+  waiting: number
+}

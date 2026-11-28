@@ -1,0 +1,10 @@
+# What decides where code runs and with which secrets needs the owner's review once branch
+# protection requires code-owner approval (docs/security.md).
+/.github/                      @Horneth
+/deploy/                       @Horneth
+/services/api/Dockerfile*      @Horneth
+/services/api/docker-entrypoint.sh @Horneth
+/apps/web/Dockerfile*          @Horneth
+/apps/web/docker-entrypoint.sh @Horneth
+/apps/web/nginx.conf           @Horneth
+/scripts/                      @Horneth

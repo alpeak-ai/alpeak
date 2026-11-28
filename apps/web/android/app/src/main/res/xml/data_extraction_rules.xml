@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing of the app goes into cloud backups or a transfer to a new phone (Android 12+;
+     older versions read allowBackup="false" in the manifest). The web view's storage holds
+     the sign-in (with its refresh token) and the cached plan: a restored copy would be signed
+     in on another device without signing in. After a restore or a new phone, the athlete
+     signs in again and everything comes back from the server. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

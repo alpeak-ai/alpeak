@@ -1,0 +1,494 @@
+{
+  "id": "evidence-periodization-v1",
+  "name": "Progression, deloads, breaks and concurrent training",
+  "description": "How to progress, deload, come back from a break and combine lifting with endurance work, from the rule book's checked sources.",
+  "version": "1.1.0",
+  "domain": "periodization",
+  "status": "approved",
+  "curator": "rulebook",
+  "sources": [
+    {
+      "id": "acsm2009_progression",
+      "title": "Progression models in resistance training for healthy adults",
+      "author": "Ratamess NA, Alvar BA, Evetoch TK, et al. (American College of Sports Medicine)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "publication_date": "2009-01-01",
+      "source_type": "standard",
+      "confidence": 0.9,
+      "doi": "10.1249/MSS.0b013e3181915670",
+      "metadata": {
+        "kind": "position-stand",
+        "journal": "Med Sci Sports Exerc 41(3):687-708",
+        "pmid": "19204579",
+        "finding": "Novices 8-12RM, advanced emphasise 1-6RM with 3-5 min rest; hypertrophy 6-12RM with 1-2 min; add 2-10% load once reps exceed the target by 1-2 on two sessions.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "bell2023_deload",
+      "title": "Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach",
+      "author": "Bell L, Strafford BW, Coleman M, et al.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/",
+      "publication_date": "2023-01-01",
+      "source_type": "standard",
+      "confidence": 0.9,
+      "doi": "10.1186/s40798-023-00633-0",
+      "metadata": {
+        "kind": "consensus",
+        "journal": "Sports Med Open 9:87",
+        "pmid": "37730925",
+        "finding": "A deload is a period of reduced training stress, can sit in each mesocycle, and cuts volume by fewer sets, reps or days; ~7 days every 4-6 weeks is common practice.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": "the 4-6 week interval is the paper's background, not a consensus item"
+        }
+      }
+    },
+    {
+      "id": "bosquet2013_cessation",
+      "title": "Effect of training cessation on muscular performance: a meta-analysis",
+      "author": "Bosquet L, Berryman N, Dupuy O, et al.",
+      "url": "https://pesquisa.bvsalud.org/bvsms/resource/pt/mdl-23347054",
+      "publication_date": "2013-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1111/sms.12047",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Scand J Med Sci Sports 23(3):e140-e149",
+        "pmid": "23347054",
+        "finding": "Stopping training reduces strength (max force SMD -0.46), more the longer the break, and more after 65.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "spiering2021_maintenance",
+      "title": "Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time",
+      "author": "Spiering BA, Mujika I, Sharp MA, Foulis SA",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33629972",
+      "publication_date": "2021-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1519/JSC.0000000000003964",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "J Strength Cond Res 35(5):1449-1458",
+        "pmid": "33629972",
+        "finding": "Strength and size hold for up to 32 weeks on 1 session a week, 1 set per exercise, if load stays high; older adults may need 2 sessions and 2-3 sets.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "schumann2022_concurrent",
+      "title": "Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis",
+      "author": "Schumann M, Feuerbacher JF, Sünkeler M, et al.",
+      "url": "https://researchonline.jcu.edu.au/71546/",
+      "publication_date": "2022-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-021-01587-7",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 52(3):601-612",
+        "pmid": "34757594",
+        "finding": "Adding aerobic training did not blunt muscle growth or maximal strength; explosive strength was blunted (SMD -0.28), more in the same session.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "wilson2012_concurrent",
+      "title": "Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises",
+      "author": "Wilson JM, Marin PJ, Rhea MR, et al.",
+      "url": "https://pesquisa.bvsalud.org/sms/resource/pt/mdl-22002517",
+      "publication_date": "2012-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1519/JSC.0b013e31823a3e2d",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "J Strength Cond Res 26(8):2293-2307",
+        "pmid": "22002517",
+        "finding": "Running (not cycling) alongside lifting reduced growth and strength gains, more with frequent and long endurance sessions.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "fragala2019_older",
+      "title": "Resistance training for older adults: position statement from the National Strength and Conditioning Association",
+      "author": "Fragala MS, Cadore EL, Dorgo S, et al. (National Strength and Conditioning Association)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31343601/",
+      "publication_date": "2019-01-01",
+      "source_type": "standard",
+      "confidence": 0.8,
+      "doi": "10.1519/JSC.0000000000003230",
+      "metadata": {
+        "kind": "position-stand",
+        "journal": "J Strength Cond Res 33(8):2019-2052",
+        "pmid": "31343601",
+        "finding": "Older adults should do individualised, progressive resistance training; it counters age-related loss of strength and function.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "who2020_guidelines",
+      "title": "World Health Organization 2020 guidelines on physical activity and sedentary behaviour",
+      "author": "Bull FC, Al-Ansari SS, Biddle S, et al.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/",
+      "publication_date": "2020-01-01",
+      "source_type": "standard",
+      "confidence": 0.9,
+      "doi": "10.1136/bjsports-2020-102955",
+      "metadata": {
+        "kind": "guideline",
+        "journal": "Br J Sports Med 54(24):1451-1462",
+        "pmid": "33239350",
+        "finding": "Adults: muscle-strengthening work for all major muscle groups on 2 or more days a week; older adults add balance and strength 3+ days.",
+        "checked": {
+          "on": "2026-11-26",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "acog2020_804",
+      "title": "Physical activity and exercise during pregnancy and the postpartum period: ACOG Committee Opinion No. 804",
+      "author": "American College of Obstetricians and Gynecologists, Committee on Obstetric Practice",
+      "url": "https://read.qxmd.com/read/32217980/physical-activity-and-exercise-during-pregnancy-and-the-postpartum-period-acog-committee-opinion-number-804",
+      "publication_date": "2020-01-01",
+      "source_type": "standard",
+      "confidence": 0.8,
+      "doi": "10.1097/AOG.0000000000003772",
+      "metadata": {
+        "kind": "guideline",
+        "journal": "Obstet Gynecol 135(4):e178-e188",
+        "pmid": "32217980",
+        "finding": "Physical activity in pregnancy and after birth is safe and desirable; after birth, activity resumes gradually towards 150 minutes of moderate activity a week, and pelvic floor exercises can begin soon after birth.",
+        "checked": {
+          "on": "2026-11-28",
+          "read": "abstract",
+          "note": "the postpartum details (gradual return, pelvic floor exercises soon after birth, 150 min a week) were read in a secondary summary of the opinion (DONA International), not in its full text"
+        }
+      }
+    },
+    {
+      "id": "woodley2020_pfmt",
+      "title": "Pelvic floor muscle training for preventing and treating urinary and faecal incontinence in antenatal and postnatal women",
+      "author": "Woodley SJ, Lawrenson P, Boyle R, Cody JD, Morkved S, Kernohan A, Hay-Smith EJC",
+      "url": "https://www.cochrane.org/evidence/CD007471_how-effective-pelvic-floor-muscle-training-undertaken-during-pregnancy-or-after-birth-preventing-or",
+      "publication_date": "2020-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1002/14651858.CD007471.pub4",
+      "metadata": {
+        "kind": "systematic-review",
+        "journal": "Cochrane Database Syst Rev 2020(5):CD007471",
+        "pmid": null,
+        "finding": "Pelvic floor training started in pregnancy slightly lowers leaking 3-6 months after birth (high-quality evidence); offered to every woman after birth it is not likely to reduce leaking, and harms were rare (low to moderate quality overall).",
+        "checked": {
+          "on": "2026-11-28",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "oppert2021_easo",
+      "title": "Exercise training in the management of overweight and obesity in adults: synthesis of the evidence and recommendations from the European Association for the Study of Obesity Physical Activity Working Group",
+      "author": "Oppert JM, Bellicha A, van Baak MA, et al. (European Association for the Study of Obesity Physical Activity Working Group)",
+      "url": "https://eprints.whiterose.ac.uk/id/eprint/174925/1/obr.13273.pdf",
+      "publication_date": "2021-01-01",
+      "source_type": "standard",
+      "confidence": 0.9,
+      "doi": "10.1111/obr.13273",
+      "metadata": {
+        "kind": "consensus",
+        "journal": "Obes Rev 22(Suppl 4):e13273",
+        "pmid": "34076949",
+        "finding": "Advise 150-200 min a week of at least moderate aerobic exercise for weight and fat loss, and resistance training at moderate-to-high intensity to limit the loss of lean mass during weight loss; tailor the prescription to each person's capacity, corpulence and health.",
+        "checked": {
+          "on": "2026-11-28",
+          "read": "full_text",
+          "note": "recommendations table and evidence statements read in full; the closing sections only in summary"
+        }
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "progression-double",
+      "title": "Progressive overload and double progression",
+      "content": "Progress by adding load (about 2-10%) once the lifter beats the target reps by 1-2 on two sessions in a row. Evidence (position-stand, moderate certainty, healthy adults): Novices 8-12RM, advanced emphasise 1-6RM with 3-5 min rest; hypertrophy 6-12RM with 1-2 min; add 2-10% load once reps exceed the target by 1-2 on two sessions.",
+      "tags": [
+        "progression",
+        "progressive overload",
+        "add weight",
+        "double progression",
+        "stalled",
+        "periodize"
+      ],
+      "citations": [
+        "acsm2009_progression"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "progression_double",
+        "variable": "load progression",
+        "effect": "add 2-10% load once reps pass the target",
+        "rules": [
+          "progression.double.v1"
+        ]
+      }
+    },
+    {
+      "id": "deload-reduces-volume",
+      "title": "Deloads",
+      "content": "A deload is a short period of reduced training stress meant to shed fatigue, usually by cutting sets or reps, sometimes frequency, intensity or exercise choice. Coaches commonly use about 7 days (one session to 2 weeks), often at the end of a mesocycle every 4-8 weeks, but also earlier or when fatigued. Expert consensus only; no effect sizes. Evidence (consensus, low certainty, strength and physique sport coaches and experts (Delphi consensus, 34 coaches); not tested in trainees): A deload is a period of reduced training stress, can sit in each mesocycle, and cuts volume by fewer sets, reps or days; ~7 days every 4-6 weeks is common practice.",
+      "tags": [
+        "deload",
+        "deload week",
+        "fatigue",
+        "reduce volume",
+        "recovery week"
+      ],
+      "citations": [
+        "bell2023_deload"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "deload_reduces_volume",
+        "variable": "planned deload",
+        "effect": "a period of reduced training stress to shed fatigue",
+        "rules": [
+          "block.length.v1",
+          "deload.last_week.v1"
+        ]
+      }
+    },
+    {
+      "id": "detraining-strength-loss",
+      "title": "Returning after a break from training",
+      "content": "Stopping resistance training lowers strength, including submaximal strength (SMD -0.62, 95% CI -0.80 to -0.45). The loss differs by training status, age and break length. It is larger in inactive people than in recreational athletes, and apparently larger over 65. Whether the first week back is easier is not shown. Evidence (meta-analysis, low certainty, Resistance-trained and other adults across training statuses; losses larger in inactive people and apparently in those over 65): Stopping training reduces strength (max force SMD -0.46), more the longer the break, and more after 65.",
+      "tags": [
+        "detraining",
+        "break",
+        "time off",
+        "weeks off",
+        "returning",
+        "lost strength",
+        "vacation",
+        "layoff"
+      ],
+      "citations": [
+        "bosquet2013_cessation"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "detraining_strength_loss",
+        "variable": "time off training",
+        "effect": "strength drops with the length of a break",
+        "rules": [
+          "ramp.return.v1",
+          "ramp.detraining.v1",
+          "forecast.band.v1"
+        ]
+      }
+    },
+    {
+      "id": "maintenance-minimal-dose",
+      "title": "Keeping strength in a busy stretch",
+      "content": "In a busy stretch, one session a week with one hard set per exercise keeps strength and size for months, as long as the load stays heavy. Evidence (narrative-review, moderate certainty, younger adults; older adults need more): Strength and size hold for up to 32 weeks on 1 session a week, 1 set per exercise, if load stays high; older adults may need 2 sessions and 2-3 sets.",
+      "tags": [
+        "maintenance",
+        "busy",
+        "travel",
+        "minimum",
+        "keep gains"
+      ],
+      "citations": [
+        "spiering2021_maintenance"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "maintenance_minimal_dose",
+        "variable": "reduced training dose",
+        "effect": "strength and size kept with about 1 session a week if load stays high",
+        "rules": [
+          "maintenance.busy_weeks.v1"
+        ]
+      }
+    },
+    {
+      "id": "concurrent-compatible",
+      "title": "Combining running or cardio with lifting",
+      "content": "Adding endurance training to lifting does not cost muscle growth or maximal strength on average. Explosive strength is blunted a little, more when both are done in the same session. Whether running interferes more than cycling is unclear: the older meta-analysis says yes, the newer one found no difference. Evidence (meta-analysis, moderate certainty, Adults, untrained and recreationally active, under and over 40; health status not stated in the sources): Adding aerobic training did not blunt muscle growth or maximal strength; explosive strength was blunted (SMD -0.28), more in the same session. Running (not cycling) alongside lifting reduced growth and strength gains, more with frequent and long endurance sessions.",
+      "tags": [
+        "cardio",
+        "running",
+        "run",
+        "cycling",
+        "concurrent",
+        "interference",
+        "endurance"
+      ],
+      "citations": [
+        "schumann2022_concurrent",
+        "wilson2012_concurrent"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "concurrent_compatible",
+        "variable": "adding endurance training",
+        "effect": "no loss of growth or maximal strength; explosive strength blunted, running more than cycling",
+        "rules": [
+          "concurrent.endurance.v1"
+        ]
+      }
+    },
+    {
+      "id": "older-adults-progressive",
+      "title": "Strength training for older adults",
+      "content": "Older adults (65+) should do varied multicomponent activity that emphasises balance and strength training at moderate or greater intensity on 3 or more days a week, adjusting effort to their fitness level. Resistance training is a powerful way to counter age-related loss of muscle mass, strength and function. Evidence (position-stand, moderate certainty, Older adults aged 65+, including those with chronic conditions or disability): Older adults should do individualised, progressive resistance training; it counters age-related loss of strength and function. Adults: muscle-strengthening work for all major muscle groups on 2 or more days a week; older adults add balance and strength 3+ days.",
+      "tags": [
+        "older adults",
+        "aging",
+        "age",
+        "seniors",
+        "balance"
+      ],
+      "citations": [
+        "fragala2019_older",
+        "who2020_guidelines"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "older_adults_progressive",
+        "variable": "resistance training in older adults",
+        "effect": "individualised progressive training counters age-related strength loss",
+        "rules": [
+          "age.older_adults.v1",
+          "population.older_adults.v1"
+        ]
+      }
+    },
+    {
+      "id": "after-birth-gradual-return",
+      "title": "Returning to exercise after having a baby",
+      "content": "After an uncomplicated birth, exercise is safe and worth doing: build up gradually towards about 150 minutes of moderate activity a week. Pelvic floor exercises can start soon after birth; they rarely cause harm, but offered to everyone after birth they did not clearly prevent leaking, so they are a gentle start rather than a cure. Pain, heaviness or leaking is a reason to stop and see a doctor or pelvic health physio. Evidence (guideline, low certainty, Women after an uncomplicated birth): Physical activity in pregnancy and after birth is safe and desirable; after birth, activity resumes gradually towards 150 minutes of moderate activity a week, and pelvic floor exercises can begin soon after birth. Pelvic floor training started in pregnancy slightly lowers leaking 3-6 months after birth (high-quality evidence); offered to every woman after birth it is not likely to reduce leaking, and harms were rare (low to moderate quality overall). Adults: muscle-strengthening work for all major muscle groups on 2 or more days a week; older adults add balance and strength 3+ days.",
+      "tags": [
+        "after birth",
+        "postpartum",
+        "postnatal",
+        "new mum",
+        "new mom",
+        "pelvic floor",
+        "baby"
+      ],
+      "citations": [
+        "acog2020_804",
+        "woodley2020_pfmt",
+        "who2020_guidelines"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "after_birth_gradual_return",
+        "variable": "return to exercise after birth",
+        "effect": "a gradual return is safe and desirable; pelvic floor training is low-risk, its benefit after birth is modest",
+        "rules": [
+          "population.after_birth.v1"
+        ]
+      }
+    },
+    {
+      "id": "obesity-exercise-training",
+      "title": "Exercise when starting from a high body weight",
+      "content": "For adults with obesity, about 150-200 minutes a week of at least moderate aerobic exercise helps weight and fat loss, and resistance training at moderate-to-high intensity limits the muscle lost while losing weight. The prescription should fit the person's capacity and body size. Evidence (consensus, moderate certainty, Adults with overweight or obesity): Advise 150-200 min a week of at least moderate aerobic exercise for weight and fat loss, and resistance training at moderate-to-high intensity to limit the loss of lean mass during weight loss; tailor the prescription to each person's capacity, corpulence and health.",
+      "tags": [
+        "obesity",
+        "overweight",
+        "high body weight",
+        "weight loss",
+        "lean mass"
+      ],
+      "citations": [
+        "oppert2021_easo"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "obesity_exercise_training",
+        "variable": "exercise training in adults with obesity",
+        "effect": "aerobic exercise drives fat loss; resistance training limits lean-mass loss",
+        "rules": [
+          "population.high_body_weight.v1"
+        ]
+      }
+    },
+    {
+      "id": "aerobic-weekly-minutes",
+      "title": "How much moving a week",
+      "content": "Adults should get 150-300 minutes a week of moderate activity (or 75-150 of vigorous), plus muscle-strengthening work on 2 or more days. For weight and fat loss, about 150-200 minutes a week of at least moderate aerobic exercise is advised. After an uncomplicated birth, build back up to about 150 minutes a week gradually. Evidence (guideline, moderate certainty, Adults, including after birth and with obesity): Adults: muscle-strengthening work for all major muscle groups on 2 or more days a week; older adults add balance and strength 3+ days. Advise 150-200 min a week of at least moderate aerobic exercise for weight and fat loss, and resistance training at moderate-to-high intensity to limit the loss of lean mass during weight loss; tailor the prescription to each person's capacity, corpulence and health. Physical activity in pregnancy and after birth is safe and desirable; after birth, activity resumes gradually towards 150 minutes of moderate activity a week, and pelvic floor exercises can begin soon after birth.",
+      "tags": [
+        "cardio",
+        "walking",
+        "aerobic",
+        "minutes a week",
+        "activity",
+        "steps"
+      ],
+      "citations": [
+        "who2020_guidelines",
+        "oppert2021_easo",
+        "acog2020_804"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "aerobic_weekly_minutes",
+        "variable": "weekly minutes of moderate aerobic activity",
+        "effect": "health benefits from 150 min a week, more for weight and fat loss",
+        "rules": [
+          "cardio.weekly_minutes.v1"
+        ]
+      }
+    }
+  ],
+  "created_at": "2026-11-26T00:00:00Z",
+  "updated_at": "2026-11-26T00:00:00Z",
+  "metadata": {
+    "generated_from": "rulebook 1.1.0",
+    "regenerate": "uv run python -m app.rulebook.pack"
+  }
+}

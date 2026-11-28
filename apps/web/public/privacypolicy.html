@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpeak privacy policy</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <!-- The public privacy policy: linked from the landing page (about.html), shown by
+       Health Connect's "Privacy policy" link, and given to Garmin's developer program.
+       Keep it in line with the in-app notice (src/components/Consent.tsx) and bump the
+       version in both, plus app/coach/consent.py CURRENT_VERSION, when people must agree again. -->
+  <style>
+    :root { color-scheme: light dark; --fg: #10202b; --muted: #566877; --bg: #f4f7f9; --line: #dde5ec; --accent: #0e6f84; }
+    @media (prefers-color-scheme: dark) { :root { --fg: #e9f0f3; --muted: #93a3ae; --bg: #0f161b; --line: #26333c; --accent: #7dd3dc; } }
+    body { margin: 0; padding: 24px 16px 40px; background: var(--bg); color: var(--fg);
+           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 24px; line-height: 1.3; margin: 0 0 12px; }
+    h2 { font-size: 17px; margin: 28px 0 6px; }
+    a { color: var(--accent); }
+    .ai { border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px 12px; margin: 20px 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Alpeak privacy policy</h1>
+  <p>Alpeak is a strength training coach. It plans your workouts and adjusts them to how you actually train and recover. This page explains what it keeps, how it uses it, and what you can do about it.</p>
+
+  <section class="ai" id="ai">
+    <h2>How Alpeak uses AI</h2>
+    <p>An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs at that moment: your goals, your plan, your recent workouts, health data such as sleep and heart rate (including data from Garmin or your phone's health app if you connect them), and your chat with the coach.</p>
+    <p>Your training plan itself is built by fixed coaching rules. Changes the AI suggests reach your plan only when you approve them.</p>
+    <p>The AI never gets your name, email or account details. Your data is not used to train AI models, by us or by the AI service, which is run by a European company. It is used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it.</p>
+    <p>Alpeak asks for your explicit OK before it uses any of your data, AI included. You can take that OK back at any time in the app under Settings, Your data, "Stop using my data". Alpeak then stops syncing, coaching and using AI with your data until you agree again.</p>
+  </section>
+
+  <h2>What Alpeak keeps</h2>
+  <p>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (workouts, sleep, resting heart rate and heart rate variability), readiness check-ins, your chat with the coach, and the email you sign in with.</p>
+
+  <h2>What it's for</h2>
+  <p>Building your plan, adjusting it as you train, and answering your questions. Your data is never sold, never used for advertising, and never shared with anyone except the services below.</p>
+
+  <h2>Apps you connect</h2>
+  <ul>
+    <li><strong>Garmin.</strong> When you connect Garmin, you approve it on Garmin's own page. Garmin then shares your workouts, sleep and heart rate with Alpeak, and Alpeak puts your planned workouts on your Garmin calendar so they reach your watch. Garmin handles your data under <a href="https://www.garmin.com/privacy/connect">its own privacy policy</a>.</li>
+    <li><strong>Your phone's health app</strong> (Health Connect or Apple Health). Alpeak only reads your workouts, sleep, resting heart rate and heart rate variability, and never writes to it. You choose what it may read in the health app's settings.</li>
+  </ul>
+  <p>You can disconnect any app in Alpeak under Settings, Integrations. What was already brought in stays until you delete it.</p>
+
+  <h2>Who helps us run it</h2>
+  <p>A sign-in service handles your login (if you sign in with Apple or Google, they confirm it's you and share your name and email), the AI service described above writes the coach's replies, and the apps you choose to connect share your workouts. Each gets only what its job needs. Data travels over encrypted connections.</p>
+
+  <h2>The waiting list</h2>
+  <p>If you join the waiting list on our website, we keep only your email address, to tell you when your invite is ready. Our website host holds it until we bring it into Alpeak, usually within days. To stop spam, the website also keeps a scrambled form of your internet address for one hour, and the form may ask our website host to check that you are a person rather than a bot. That check runs in your browser when you sign up and is not used to follow you around the web. Want off the list? Write to us at the address below.</p>
+
+  <h2>How long</h2>
+  <p>As long as you use Alpeak. Chat messages older than 90 days are summed up and removed; your most recent messages always stay.</p>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li>Stop Alpeak using your data, download all of it, or delete your account, any time in the app under Settings, Your data.</li>
+    <li>Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Encrypted backup copies are kept for up to six months, then they are gone too.</li>
+    <li>Want something corrected, or have a question? Write to us at the address below.</li>
+    <li>You also have the right to contact your local data protection authority.</li>
+  </ul>
+
+  <footer class="muted">Alpeak is run by Thibault Jeandet, <a href="mailto:info@alpeak.ai">info@alpeak.ai</a>. Version 2026-11-27.3. <a href="/about.html">About Alpeak</a></footer>
+</main>
+</body>
+</html>

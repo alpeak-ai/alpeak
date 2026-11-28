@@ -1,0 +1,503 @@
+{
+  "_comment": "Rule book sources (DESIGN.md §10). Only reviews, meta-analyses, position stands, guidelines and consensus statements. Every entry was opened on the date in `checked`; `read` says how much of it (full_text, abstract, or metadata when only the citation could be confirmed). `finding` is what the source says, in one line, from what was read.",
+  "sources": [
+    {
+      "id": "schoenfeld2017_volume",
+      "kind": "meta-analysis",
+      "authors": "Schoenfeld BJ, Ogborn D, Krieger JW",
+      "year": 2017,
+      "title": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis",
+      "journal": "J Sports Sci 35(11):1073-1082",
+      "doi": "10.1080/02640414.2016.1210197",
+      "pmid": "27433992",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27433992/",
+      "population": "15 studies, mostly untrained adults (loads >=65% 1RM, >=6 weeks)",
+      "finding": "Each extra weekly set added about 0.37% growth; 10+ sets a week trended above fewer than 5 (9.8% vs 5.4%, P=0.074), a trend that weakened when one study was removed.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "full_text",
+        "note": "published online 19 Jul 2016, print 2017; full text read from an author-hosted PDF copy"
+      }
+    },
+    {
+      "id": "schoenfeld2016_frequency",
+      "kind": "meta-analysis",
+      "authors": "Schoenfeld BJ, Ogborn D, Krieger JW",
+      "year": 2016,
+      "title": "Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis",
+      "journal": "Sports Med 46(11):1689-1697",
+      "doi": "10.1007/s40279-016-0543-8",
+      "pmid": "27102172",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27102172/",
+      "population": "adults without chronic disease or injury (10 studies, volume-equated)",
+      "finding": "Training a muscle twice a week grew more than once a week (ES 0.49 vs 0.30); whether three times beats twice is open.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "grgic2018_frequency",
+      "kind": "meta-analysis",
+      "authors": "Grgic J, Schoenfeld BJ, Davies TB, et al.",
+      "year": 2018,
+      "title": "Effect of resistance training frequency on gains in muscular strength: a systematic review and meta-analysis",
+      "journal": "Sports Med 48(5):1207-1220",
+      "doi": "10.1007/s40279-018-0872-x",
+      "pmid": "29470825",
+      "url": "https://link.springer.com/10.1007/s40279-018-0872-x",
+      "population": "22 studies, mostly untrained participants",
+      "finding": "Strength gains rose with sessions per week (ES 0.74 at 1/week to 1.08 at 4+), but not once weekly volume was equated.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "ralston2017_volume_strength",
+      "kind": "meta-analysis",
+      "authors": "Ralston GW, Kilgore L, Wyatt FB, Baker JS",
+      "year": 2017,
+      "title": "The effect of weekly set volume on strength gain: a meta-analysis",
+      "journal": "Sports Med 47(12):2585-2601",
+      "doi": "10.1007/s40279-017-0762-7",
+      "pmid": "28755103",
+      "url": "https://rd.springer.com/content/pdf/10.1007/s40279-017-0762-7.pdf",
+      "population": "9 studies, 223 men aged 18-60, trained and untrained",
+      "finding": "10+ weekly sets per exercise gained a little more strength than fewer than 5 (ES difference 0.18); 5-9 sets sat in between.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "full_text"
+      }
+    },
+    {
+      "id": "androulakis2020_min_dose",
+      "kind": "meta-analysis",
+      "authors": "Androulakis-Korakakis P, Fisher JP, Steele J",
+      "year": 2020,
+      "title": "The minimum effective training dose required to increase 1RM strength in resistance-trained men: a systematic review and meta-analysis",
+      "journal": "Sports Med 50(4):751-765",
+      "doi": "10.1007/s40279-019-01236-0",
+      "pmid": "31797219",
+      "url": "https://link.springer.com/doi/10.1007/s40279-019-01236-0",
+      "population": "resistance-trained men",
+      "finding": "One set of 6-12 reps at about 70-85% 1RM, 2-3 times a week, raised 1RM strength over 8-12 weeks.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "lopez2021_load",
+      "kind": "meta-analysis",
+      "authors": "Lopez P, Radaelli R, Taaffe DR, et al.",
+      "year": 2021,
+      "title": "Resistance training load effects on muscle hypertrophy and strength gain: systematic review and network meta-analysis",
+      "journal": "Med Sci Sports Exerc 53(6):1206-1216",
+      "doi": "10.1249/MSS.0000000000002585",
+      "pmid": "33433148",
+      "url": "https://jyx.jyu.fi/jyx/Record/jyx_123456789_75929",
+      "population": "28 studies, 747 healthy adults, sets to volitional failure",
+      "finding": "Muscle growth was the same with low (>15RM), moderate (9-15RM) and high (<=8RM) loads; strength gains were larger with high loads.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "refalo2023_failure",
+      "kind": "meta-analysis",
+      "authors": "Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ",
+      "year": 2023,
+      "title": "Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis",
+      "journal": "Sports Med 53(3):649-665",
+      "doi": "10.1007/s40279-022-01784-y",
+      "pmid": "36334240",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748/",
+      "population": "15 studies, healthy adults, trained and untrained",
+      "finding": "Sets to failure gave at most a trivial growth advantage over stopping short (ES 0.19); no evidence failure itself is superior.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "full_text"
+      }
+    },
+    {
+      "id": "robinson2024_rir",
+      "kind": "meta-analysis",
+      "authors": "Robinson ZP, Pelland JC, Remmert JF, et al.",
+      "year": 2024,
+      "title": "Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions",
+      "journal": "Sports Med 54(9):2209-2231",
+      "doi": "10.1007/s40279-024-02069-2",
+      "pmid": null,
+      "url": "https://sportrxiv.org/index.php/server/preprint/view/295",
+      "population": "meta-regressions adjusted for training status, load and volume",
+      "finding": "Muscle growth improved as sets ended closer to failure; strength gains were similar across a wide range of reps in reserve.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "grgic2022_failure",
+      "kind": "meta-analysis",
+      "authors": "Grgic J, Schoenfeld BJ, et al.",
+      "year": 2022,
+      "title": "Effects of resistance training performed to repetition failure or non-failure on muscular strength and hypertrophy: a systematic review and meta-analysis",
+      "journal": "J Sport Health Sci 11(2):202-211",
+      "doi": "10.1016/j.jshs.2021.01.007",
+      "pmid": null,
+      "url": "https://doaj.org/article/dc36ba7ccd994798964f66b93bd8f662",
+      "population": "15 studies, young adults",
+      "finding": "Training to failure was not needed for strength or size (strength ES -0.09, size ES 0.22); trained lifters saw a small size benefit (ES 0.15).",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "singer2024_rest",
+      "kind": "meta-analysis",
+      "authors": "Singer A, Wolf M, Generoso L, et al.",
+      "year": 2024,
+      "title": "Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy",
+      "journal": "Front Sports Act Living 6:1429789",
+      "doi": "10.3389/fspor.2024.1429789",
+      "pmid": "39205815",
+      "url": "https://frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2024.1429789/abstract",
+      "population": "9 randomised studies, healthy adults (mostly untrained)",
+      "finding": "Resting more than 60 s gave a small growth benefit; beyond 90 s no appreciable difference.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "iversen2021_time",
+      "kind": "narrative-review",
+      "authors": "Iversen VM, Norum M, Schoenfeld BJ, et al.",
+      "year": 2021,
+      "title": "No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review",
+      "journal": "Sports Med 51(10):2079-2095",
+      "doi": "10.1007/s40279-021-01490-1",
+      "pmid": "34125411",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/",
+      "population": "people with little training time, mostly untrained or recreational",
+      "finding": "Weekly volume matters more than frequency; at least 4 sets per muscle a week at 6-15RM; supersets roughly halve session time while keeping volume.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "full_text"
+      }
+    },
+    {
+      "id": "nunes2021_order",
+      "kind": "meta-analysis",
+      "authors": "Nunes JP, Grgic J, Cunha PM, et al.",
+      "year": 2021,
+      "title": "What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis",
+      "journal": "Eur J Sport Sci 21(2):149-157",
+      "doi": "10.1080/17461391.2020.1733672",
+      "pmid": "32077380",
+      "url": "https://searchworks.jioinstitute.edu.in/articles/cmedm__32077380",
+      "population": "11 studies of good-to-excellent quality",
+      "finding": "Strength gains were largest in the exercises done first (multi-joint first favoured multi-joint lifts, ES 0.32); order did not change muscle growth.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "ramoscampo2024_split",
+      "kind": "meta-analysis",
+      "authors": "Ramos-Campo DJ, Benito-Peinado PJ, Andreu-Caravaca L, et al.",
+      "year": 2024,
+      "title": "Efficacy of split versus full-body resistance training on strength and muscle growth: a systematic review with meta-analysis",
+      "journal": "J Strength Cond Res 38(7):1330-1340",
+      "doi": "10.1519/JSC.0000000000004774",
+      "pmid": "38595233",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38595233/",
+      "population": "14 studies, 392 healthy adults",
+      "finding": "With weekly volume equated, split and full-body routines gave the same strength and muscle growth.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "acsm2009_progression",
+      "kind": "position-stand",
+      "authors": "Ratamess NA, Alvar BA, Evetoch TK, et al. (American College of Sports Medicine)",
+      "year": 2009,
+      "title": "Progression models in resistance training for healthy adults",
+      "journal": "Med Sci Sports Exerc 41(3):687-708",
+      "doi": "10.1249/MSS.0b013e3181915670",
+      "pmid": "19204579",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "population": "healthy adults, novice to advanced",
+      "finding": "Novices 8-12RM, advanced emphasise 1-6RM with 3-5 min rest; hypertrophy 6-12RM with 1-2 min; add 2-10% load once reps exceed the target by 1-2 on two sessions.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "full_text"
+      }
+    },
+    {
+      "id": "garber2011_acsm",
+      "kind": "position-stand",
+      "authors": "Garber CE, Blissmer B, Deschenes MR, et al. (American College of Sports Medicine)",
+      "year": 2011,
+      "title": "Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: guidance for prescribing exercise",
+      "journal": "Med Sci Sports Exerc 43(7):1334-1359",
+      "doi": "10.1249/MSS.0b013e318213fefb",
+      "pmid": "21694556",
+      "url": "https://digitalcommons.uri.edu/kinesiology_facpubs/137",
+      "population": "apparently healthy adults",
+      "finding": "Resistance exercise for each major muscle group on 2-3 days a week, with about 48 h between sessions for the same muscle group.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract",
+        "note": "48 h spacing read in a secondary summary (Kravitz, UNM), not in the abstract"
+      }
+    },
+    {
+      "id": "who2020_guidelines",
+      "kind": "guideline",
+      "authors": "Bull FC, Al-Ansari SS, Biddle S, et al.",
+      "year": 2020,
+      "title": "World Health Organization 2020 guidelines on physical activity and sedentary behaviour",
+      "journal": "Br J Sports Med 54(24):1451-1462",
+      "doi": "10.1136/bjsports-2020-102955",
+      "pmid": "33239350",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/",
+      "population": "all ages, including older adults and people with chronic conditions",
+      "finding": "Adults: muscle-strengthening work for all major muscle groups on 2 or more days a week; older adults add balance and strength 3+ days.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "full_text"
+      }
+    },
+    {
+      "id": "helms2016_rir",
+      "kind": "narrative-review",
+      "authors": "Helms ER, Cronin J, Storey A, Zourdos MC",
+      "year": 2016,
+      "title": "Application of the repetitions in reserve-based rating of perceived exertion scale for resistance training",
+      "journal": "Strength Cond J 38(4):42-49",
+      "doi": "10.1519/SSC.0000000000000218",
+      "pmid": null,
+      "url": "https://core.ac.uk/download/85256189.pdf",
+      "population": "novice and experienced lifters",
+      "finding": "Reps in reserve (RIR) is a practical way to set effort: hypertrophy 6-12 reps at 0-2 RIR, main lifts mostly 2-4 RIR.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "full_text"
+      }
+    },
+    {
+      "id": "bell2023_deload",
+      "kind": "consensus",
+      "authors": "Bell L, Strafford BW, Coleman M, et al.",
+      "year": 2023,
+      "title": "Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach",
+      "journal": "Sports Med Open 9:87",
+      "doi": "10.1186/s40798-023-00633-0",
+      "pmid": "37730925",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/",
+      "population": "expert strength and physique coaches (Delphi panel)",
+      "finding": "A deload is a period of reduced training stress, can sit in each mesocycle, and cuts volume by fewer sets, reps or days; ~7 days every 4-6 weeks is common practice.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "full_text",
+        "note": "the 4-6 week interval is the paper's background, not a consensus item"
+      }
+    },
+    {
+      "id": "bosquet2013_cessation",
+      "kind": "meta-analysis",
+      "authors": "Bosquet L, Berryman N, Dupuy O, et al.",
+      "year": 2013,
+      "title": "Effect of training cessation on muscular performance: a meta-analysis",
+      "journal": "Scand J Med Sci Sports 23(3):e140-e149",
+      "doi": "10.1111/sms.12047",
+      "pmid": "23347054",
+      "url": "https://pesquisa.bvsalud.org/bvsms/resource/pt/mdl-23347054",
+      "population": "103 studies; trained and untrained, young and older",
+      "finding": "Stopping training reduces strength (max force SMD -0.46), more the longer the break, and more after 65.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "spiering2021_maintenance",
+      "kind": "narrative-review",
+      "authors": "Spiering BA, Mujika I, Sharp MA, Foulis SA",
+      "year": 2021,
+      "title": "Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time",
+      "journal": "J Strength Cond Res 35(5):1449-1458",
+      "doi": "10.1519/JSC.0000000000003964",
+      "pmid": "33629972",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33629972",
+      "population": "general and older populations",
+      "finding": "Strength and size hold for up to 32 weeks on 1 session a week, 1 set per exercise, if load stays high; older adults may need 2 sessions and 2-3 sets.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "schumann2022_concurrent",
+      "kind": "meta-analysis",
+      "authors": "Schumann M, Feuerbacher JF, Sünkeler M, et al.",
+      "year": 2022,
+      "title": "Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis",
+      "journal": "Sports Med 52(3):601-612",
+      "doi": "10.1007/s40279-021-01587-7",
+      "pmid": "34757594",
+      "url": "https://researchonline.jcu.edu.au/71546/",
+      "population": "43 studies, healthy adults",
+      "finding": "Adding aerobic training did not blunt muscle growth or maximal strength; explosive strength was blunted (SMD -0.28), more in the same session.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "wilson2012_concurrent",
+      "kind": "meta-analysis",
+      "authors": "Wilson JM, Marin PJ, Rhea MR, et al.",
+      "year": 2012,
+      "title": "Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises",
+      "journal": "J Strength Cond Res 26(8):2293-2307",
+      "doi": "10.1519/JSC.0b013e31823a3e2d",
+      "pmid": "22002517",
+      "url": "https://pesquisa.bvsalud.org/sms/resource/pt/mdl-22002517",
+      "population": "21 studies",
+      "finding": "Running (not cycling) alongside lifting reduced growth and strength gains, more with frequent and long endurance sessions.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "fragala2019_older",
+      "kind": "position-stand",
+      "authors": "Fragala MS, Cadore EL, Dorgo S, et al. (National Strength and Conditioning Association)",
+      "year": 2019,
+      "title": "Resistance training for older adults: position statement from the National Strength and Conditioning Association",
+      "journal": "J Strength Cond Res 33(8):2019-2052",
+      "doi": "10.1519/JSC.0000000000003230",
+      "pmid": "31343601",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31343601/",
+      "population": "older adults",
+      "finding": "Older adults should do individualised, progressive resistance training; it counters age-related loss of strength and function.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "morton2018_protein",
+      "kind": "meta-analysis",
+      "authors": "Morton RW, Murphy KT, McKellar SR, et al.",
+      "year": 2018,
+      "title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults",
+      "journal": "Br J Sports Med 52(6):376-384",
+      "doi": "10.1136/bjsports-2017-097608",
+      "pmid": "28698222",
+      "url": "https://openrepository.aut.ac.nz/items/8dea98a4-4e37-4c60-be43-4b6ece0bd9a5",
+      "population": "49 RCTs, 1863 healthy adults",
+      "finding": "Gains in lean mass plateaued above about 1.6 g protein per kg per day (95% CI up to 2.2).",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "full_text"
+      }
+    },
+    {
+      "id": "walsh2021_sleep",
+      "kind": "consensus",
+      "authors": "Walsh NP, Halson SL, Sargent C, et al.",
+      "year": 2021,
+      "title": "Sleep and the athlete: narrative review and 2021 expert consensus recommendations",
+      "journal": "Br J Sports Med 55(7):356-368",
+      "doi": "10.1136/bjsports-2020-102025",
+      "pmid": null,
+      "url": "https://researchonline.ljmu.ac.uk/id/eprint/16297/",
+      "population": "athletes (expert consensus)",
+      "finding": "Sleep needs are individual: a one-size 7-9 hours is unlikely ideal; protect habitual sleep and plan around the athlete's own needs.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "plews2013_hrv",
+      "kind": "narrative-review",
+      "authors": "Plews DJ, Laursen PB, Stanley J, et al.",
+      "year": 2013,
+      "title": "Training adaptation and heart rate variability in elite endurance athletes: opening the door to effective monitoring",
+      "journal": "Sports Med 43:773-781",
+      "doi": "10.1007/s40279-013-0071-8",
+      "pmid": null,
+      "url": "https://link.springer.com/doi/10.1007/s40279-013-0071-8",
+      "population": "elite endurance athletes",
+      "finding": "HRV is useful for monitoring adaptation when read with appropriate averaging, not from single-day values.",
+      "checked": {
+        "on": "2026-11-26",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "acog2020_804",
+      "kind": "guideline",
+      "authors": "American College of Obstetricians and Gynecologists, Committee on Obstetric Practice",
+      "year": 2020,
+      "title": "Physical activity and exercise during pregnancy and the postpartum period: ACOG Committee Opinion No. 804",
+      "journal": "Obstet Gynecol 135(4):e178-e188",
+      "doi": "10.1097/AOG.0000000000003772",
+      "pmid": "32217980",
+      "url": "https://read.qxmd.com/read/32217980/physical-activity-and-exercise-during-pregnancy-and-the-postpartum-period-acog-committee-opinion-number-804",
+      "population": "pregnant and postpartum women without complications",
+      "finding": "Physical activity in pregnancy and after birth is safe and desirable; after birth, activity resumes gradually towards 150 minutes of moderate activity a week, and pelvic floor exercises can begin soon after birth.",
+      "checked": {
+        "on": "2026-11-28",
+        "read": "abstract",
+        "note": "the postpartum details (gradual return, pelvic floor exercises soon after birth, 150 min a week) were read in a secondary summary of the opinion (DONA International), not in its full text"
+      }
+    },
+    {
+      "id": "woodley2020_pfmt",
+      "kind": "systematic-review",
+      "authors": "Woodley SJ, Lawrenson P, Boyle R, Cody JD, Morkved S, Kernohan A, Hay-Smith EJC",
+      "year": 2020,
+      "title": "Pelvic floor muscle training for preventing and treating urinary and faecal incontinence in antenatal and postnatal women",
+      "journal": "Cochrane Database Syst Rev 2020(5):CD007471",
+      "doi": "10.1002/14651858.CD007471.pub4",
+      "pmid": null,
+      "url": "https://www.cochrane.org/evidence/CD007471_how-effective-pelvic-floor-muscle-training-undertaken-during-pregnancy-or-after-birth-preventing-or",
+      "population": "46 trials, 10,832 antenatal and postnatal women",
+      "finding": "Pelvic floor training started in pregnancy slightly lowers leaking 3-6 months after birth (high-quality evidence); offered to every woman after birth it is not likely to reduce leaking, and harms were rare (low to moderate quality overall).",
+      "checked": {
+        "on": "2026-11-28",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "oppert2021_easo",
+      "kind": "consensus",
+      "authors": "Oppert JM, Bellicha A, van Baak MA, et al. (European Association for the Study of Obesity Physical Activity Working Group)",
+      "year": 2021,
+      "title": "Exercise training in the management of overweight and obesity in adults: synthesis of the evidence and recommendations from the European Association for the Study of Obesity Physical Activity Working Group",
+      "journal": "Obes Rev 22(Suppl 4):e13273",
+      "doi": "10.1111/obr.13273",
+      "pmid": "34076949",
+      "url": "https://eprints.whiterose.ac.uk/id/eprint/174925/1/obr.13273.pdf",
+      "population": "adults with overweight or obesity (synthesis of 12 systematic reviews)",
+      "finding": "Advise 150-200 min a week of at least moderate aerobic exercise for weight and fat loss, and resistance training at moderate-to-high intensity to limit the loss of lean mass during weight loss; tailor the prescription to each person's capacity, corpulence and health.",
+      "checked": {
+        "on": "2026-11-28",
+        "read": "full_text",
+        "note": "recommendations table and evidence statements read in full; the closing sections only in summary"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# Keeps the pinned supply chain fresh (security review M13): actions pinned to commit SHAs,
+# base images pinned by digest, and the three lockfiles. Weekly, grouped, so it's one PR
+# per ecosystem rather than a stream. Security updates come as soon as an advisory lands.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: docker
+    directories: [/services/api, /apps/web, /deploy/backup]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      images: { patterns: ["*"] }
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule: { interval: weekly, day: monday }
+  - package-ecosystem: uv
+    directory: /services/api
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      python: { patterns: ["*"], update-types: [minor, patch] }
+  - package-ecosystem: npm
+    directories: [/apps/web, /site]
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 3
+    groups:
+      npm: { patterns: ["*"], update-types: [minor, patch] }

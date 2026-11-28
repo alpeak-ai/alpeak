@@ -1,0 +1,45 @@
+#!/bin/sh
+set -e
+
+CONF=/etc/nginx/conf.d/default.conf
+
+# Mirrors the API's own check (services/api/app/auth.py check_auth_settings): the shared
+# APP_TOKEN makes everyone who reaches the site the owner, so a production web container
+# never adds it unless that is set on purpose.
+if [ -n "$OIDC_ISSUER" ]; then
+  # Account sign-in is on: every visitor signs in and the browser sends its own token.
+  # Injecting the shared APP_TOKEN here would sign every visitor in as the owner.
+  sed -i '/proxy_set_header Authorization/d' "$CONF"
+elif [ -n "$APP_TOKEN" ]; then
+  # Production is any APP_ENV but dev, test, e2e and preview (app/config.py), so a typo
+  # like "prod" gets production's checks.
+  case "$(printf '%s' "${APP_ENV:-production}" | tr '[:upper:]' '[:lower:]' | tr -d ' ')" in
+    dev|test|e2e|preview) production=false ;;
+    *) production=true ;;
+  esac
+  if [ "$production" = "true" ] && [ "$ALLOW_TOKEN_AUTH_IN_PRODUCTION" != "true" ]; then
+    echo "refusing to start: production without account sign-in (OIDC_ISSUER) would make every visitor the owner." >&2
+    echo "Set OIDC_ISSUER, or ALLOW_TOKEN_AUTH_IN_PRODUCTION=true to use the shared APP_TOKEN on purpose." >&2
+    exit 1
+  fi
+  # The token is written into the nginx config: only characters that can't end the
+  # header value or start a directive there (third audit L20).
+  case "$APP_TOKEN" in
+    *[!A-Za-z0-9._~+/=-]*)
+      echo "refusing to start: APP_TOKEN may only hold letters, digits and . _ ~ + / = -" >&2
+      exit 1 ;;
+  esac
+  # Self-hosted single user: the proxy adds the shared token to every API call.
+  escaped=$(printf '%s' "$APP_TOKEN" | sed 's/[&/\]/\\&/g')
+  sed -i "s/\${APP_TOKEN}/$escaped/g" "$CONF"
+else
+  # No token at all: send none (the API refuses or, in dev, answers localhost only).
+  sed -i '/proxy_set_header Authorization/d' "$CONF"
+fi
+unset APP_TOKEN
+
+# Security headers + the visitor's real address (nginx/security-headers.sh).
+/security-headers.sh
+
+# Start nginx
+exec nginx -g 'daemon off;'

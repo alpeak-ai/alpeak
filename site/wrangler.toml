@@ -1,0 +1,13 @@
+# Public marketing site (alpeak.ai) on Cloudflare Pages: the landing page, the privacy
+# policy and the waitlist function. Built by build.mjs, deployed by .github/workflows/site.yml.
+# Nothing here reaches the home server: sign-ups stay in Cloudflare D1 until the app's
+# Admin screen pulls them in (services/api/app/routers/waitlist.py).
+name = "alpeak"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "alpeak-waitlist"
+# Created 2026-11-27 in a tester's Cloudflare account (Western Europe).
+database_id = "fe7124eb-b367-46dd-a555-e4c318a91894"

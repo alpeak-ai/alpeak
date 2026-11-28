@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A trimmed JATS article in the shape Europe PMC's fullTextXML returns (front, body,
+     back). Hand-written for the keyless tests: the numbers are made up. -->
+<article xmlns:xlink="http://www.w3.org/1999/xlink" article-type="review-article">
+  <front>
+    <journal-meta><journal-title-group><journal-title>Sports Med</journal-title></journal-title-group></journal-meta>
+    <article-meta>
+      <article-id pub-id-type="pmcid">PMC0000000</article-id>
+      <title-group><article-title>Weekly set volume and muscle growth: a <italic>meta-analysis</italic></article-title></title-group>
+      <abstract>
+        <sec><title>Background</title><p>How many weekly sets build muscle is debated.</p></sec>
+        <sec><title>Results</title><p>Each additional weekly set was associated with a 0.37% increase in muscle size (95% CI 0.1-0.6).</p></sec>
+      </abstract>
+    </article-meta>
+  </front>
+  <body>
+    <sec>
+      <title>Methods</title>
+      <p>We pooled 15 studies of adults training at least 6 weeks<xref ref-type="bibr" rid="R1">1</xref>.</p>
+    </sec>
+    <sec>
+      <title>Results</title>
+      <p>Ten or more sets per week trended above fewer than five (P = 0.074).</p>
+      <table-wrap>
+        <caption><p>Table 1. Growth by weekly sets</p></caption>
+        <table>
+          <thead><tr><th>Weekly sets</th><th>Growth (%)</th></tr></thead>
+          <tbody>
+            <tr><td>&lt;5</td><td>5.4</td></tr>
+            <tr><td>10+</td><td>9.8</td></tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </sec>
+  </body>
+  <back>
+    <ack><p>We thank the participants.</p></ack>
+    <ref-list><ref id="R1"><mixed-citation>Someone A. A cited paper. 2010.</mixed-citation></ref></ref-list>
+  </back>
+</article>

@@ -1,0 +1,1812 @@
+"""Chat tools — the tool-driven chat spine (DESIGN.md §8, §16 step 4).
+
+The model drives the conversation through these five tools; every side effect is
+executed **server-side** by `execute_tool` and the result is fed back to the model:
+
+* `get_plan`            — read the active plan (upcoming sessions with doses, minutes and
+                          weekly hard sets per muscle)
+* `find_exercises`      — catalog exercises that suit the athlete, by muscle/pattern/name
+* `get_profile`         — read the full AthleteProfile (traits + declared fields + planning
+                          inputs); the answer to "what do you know about me?"
+* `get_training_history` — per-exercise detail behind the profile's aggregates (sessions,
+                          sets, best recent set, e1RM), weekly sets per pattern, recent runs
+* `get_forecast`        — the block's per-lift forecast bands vs what was lifted, causes of
+                          a lift falling behind, and the block-end review (§9 forecasts)
+* `propose_plan_change` — propose a typed PlanDiff (including free-form session edits:
+                          set_exercises / add_exercise / adjust / remove); validated on a COPY by the safety
+                          validator and returned as a *preview* (never persisted here);
+                          the client commits it via POST /plans/{id}/adapt/apply, which
+                          re-validates and persists behind a version check
+* `explain`             — why the plan / a session / an exercise is as it is, read from
+                          the decision trace; or the profile + plan report (no mutation)
+* `log_session`         — record Actuals (a Plan mutation, persisted version-checked)
+* `log_extra_workout`   — record a workout done outside the plan (free-text exercise
+                          names resolved to the catalog) as a done ad hoc session
+* `correct_logged_workout` — correct a done session's log (exercise really done, numbers,
+                          skipped/added exercise), Garmin-matched ones too
+* `record_exercise_preference` — declared exercise likes/dislikes for future picks
+* `sync_to_garmin`      — push the plan/sessions to Garmin (dry-run by default)
+* `search_knowledge`    — search the curated, cited Knowledge Packs (approved packs only)
+                          and get entries with the citation tag to quote (§16 step 7)
+
+"The LLM proposes; the validator disposes" — the model chooses exercises and doses, the
+server screens and validates them, and the model never writes the plan directly.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, timedelta
+from typing import TYPE_CHECKING
+
+from pydantic import BaseModel, Field, ValidationError
+
+from app.coach import (
+    adaptation,
+    athlete_state,
+    events,
+    explain,
+    output_guard,
+    pending_proposal,
+    plan_service,
+    red_flags,
+    safety,
+    session_edit,
+    session_log,
+    structured_profile,
+)
+from app.coach.schemas import (
+    WEIGHT_KG_HELP,
+    ActualIn,
+    LoggedReps,
+    LoggedRpe,
+    LoggedSeconds,
+    LoggedSets,
+    LoggedWeight,
+)
+from app.data.exercise_db import ExerciseCatalog
+from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
+from app.knowledge.chat_context import ChatKnowledge
+from app.models import Actual, Plan, TraitStatus
+
+if TYPE_CHECKING:
+    from app.integrations.garmin.adapter import GarminAdapter
+
+logger = logging.getLogger("ai-gym-coach.tools")
+
+
+@dataclass
+class ToolSpec:
+    name: str
+    description: str
+    schema: type[BaseModel]
+
+    def to_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "description": self.description,
+            "input_schema": self.schema.model_json_schema(),
+        }
+
+
+class GetPlanArgs(BaseModel):
+    week: int | None = Field(
+        default=None,
+        description="optional: show this week of the block in full (default: the next two "
+        "weeks in full, later sessions in short)",
+    )
+
+
+class FindExercisesArgs(BaseModel):
+    muscle: str = Field(
+        default="", description="primary muscle, e.g. 'biceps', 'shoulders', 'triceps'"
+    )
+    pattern: str = Field(
+        default="",
+        description="movement pattern: squat | hinge | lunge | horizontal_push | "
+        "vertical_push | horizontal_pull | vertical_pull | isolation | core | carry",
+    )
+    query: str = Field(default="", description="words in the name, e.g. 'lateral raise'")
+    limit: int = Field(default=12, ge=1, le=30)
+
+
+class GetProfileArgs(BaseModel):
+    pass
+
+
+class ProposePlanChangeArgs(BaseModel):
+    """Propose a typed plan change. Ops address real session/prescription ids from the
+    get_plan context; `action` is set_exercises | add_exercise | adjust | remove | swap |
+    ease | harder | skip_session | move | add_session."""
+
+    ops: list[adaptation.ShortLoopOp] = Field(default_factory=list)
+    scope: str = "session"  # "session" | "block"
+    rationale: str = ""
+    reply: str = ""
+
+
+class ExplainArgs(BaseModel):
+    question: str = ""
+    about: str = Field(
+        default="",
+        description="'plan' (why the plan, a session or an exercise looks as it does) or "
+        "'profile' (what you know about the athlete); empty = both",
+    )
+    session_id: str = Field(default="", description="optional: the session asked about")
+    prescription_id: str = Field(default="", description="optional: the exercise asked about")
+    exercise: str = Field(default="", description="optional: the exercise as the athlete "
+                          "named it ('squats'), when you don't have its prescription_id")
+    day: str = Field(default="", description="optional: the day as the athlete said it "
+                     "('monday', 'tomorrow')")
+    evidence: bool = Field(default=False, description="true only when the athlete asks "
+                           "what the research says: adds the claims and sources")
+
+
+class LogSessionArgs(BaseModel):
+    session_id: str
+    entries: list[ActualIn] = Field(default_factory=list)
+    mark_done: bool = True
+
+
+class ExtraExerciseIn(BaseModel):
+    name: str = Field(description="exercise name as the athlete said it, e.g. 'lat pulldowns'")
+    sets: LoggedSets = None
+    reps: LoggedReps = None
+    weight_kg: LoggedWeight = Field(default=None, description=WEIGHT_KG_HELP)
+    rpe: LoggedRpe = None
+    seconds: LoggedSeconds = Field(
+        default=None, description="timed work: seconds per set (a 60 s plank), not reps"
+    )
+
+
+class LogExtraWorkoutArgs(BaseModel):
+    day: str = Field(
+        default="",
+        description="when it was done, as the user said it: 'yesterday', 'today', a "
+        "weekday ('tuesday'). The server works out the date.",
+    )
+    date: str = Field(default="", description="YYYY-MM-DD, only if the user gave a date")
+    exercises: list[ExtraExerciseIn] = Field(default_factory=list)
+
+
+class CorrectLogArgs(BaseModel):
+    day: str = Field(
+        default="",
+        description="the day of the workout as the athlete said it ('today', 'yesterday', "
+        "'tuesday'); empty = today. The server finds the session.",
+    )
+    session_id: str = Field(default="", description="optional: the session's id, if you have it")
+    exercise: str = Field(
+        default="",
+        description="the planned exercise to correct, as it appears in the session or as "
+        "the athlete named it ('chest-supported row'); empty with add=true",
+    )
+    prescription_id: str = Field(default="", description="optional: its id, if you have it")
+    done_instead: str = Field(
+        default="",
+        description="the exercise they actually did in its place, as they named it "
+        "('row machine'); with add=true, the exercise they did on top of the plan",
+    )
+    sets: LoggedSets = None
+    reps: LoggedReps = None
+    weight_kg: LoggedWeight = Field(default=None, description=WEIGHT_KG_HELP)
+    rpe: LoggedRpe = None
+    seconds: LoggedSeconds = Field(default=None, description="timed work: seconds per set")
+    not_done: bool = Field(default=False, description="true when they skipped this exercise")
+    add: bool = Field(default=False, description="true for an exercise done on top of the plan")
+    prefers_it: bool = Field(
+        default=False,
+        description="true when they said they like what they did better than the planned "
+        "exercise ('I prefer the row machine, the chest-supported row feels unstable'): "
+        "also records that preference for future plans",
+    )
+    reason: str = Field(default="", description="their reason, in a few words, if they gave one")
+
+
+class ExercisePreferenceArgs(BaseModel):
+    prefer: list[str] = Field(
+        default_factory=list, description="exercises they like / want more, as they named them")
+    avoid: list[str] = Field(
+        default_factory=list,
+        description="exercises they dislike or would rather not get (not a hard 'never')")
+    reason: str = Field(default="", description="their reason, in a few words, if they gave one")
+
+
+class ClearLimitationArgs(BaseModel):
+    region: str = Field(
+        description="the body region the athlete says is fine again, as stored: e.g. "
+        "'knee', 'lower back', 'shoulder' (see known_injuries / sore regions)"
+    )
+
+
+class PlanEventArgs(BaseModel):
+    activity: str = Field(
+        description="what it is, in the athlete's words: 'bouldering', 'football match', "
+        "'ski trip', 'travel', 'sick'"
+    )
+    day: str = Field(
+        default="",
+        description="the day as the athlete said it: 'wednesday', 'tomorrow', 'next friday'. "
+        "The server works out the date.",
+    )
+    date: str = Field(default="", description="YYYY-MM-DD, only if the athlete gave a date")
+    end_day: str = Field(
+        default="", description="last day of a stretch of days ('sunday'), else empty"
+    )
+    minutes: int | None = Field(default=None, description="how long, if they said")
+    intensity: str = Field(default="", description="easy | moderate | hard, if they said")
+    unavailable: bool = Field(
+        default=False,
+        description="true when they can't train at all then (travel, illness, a wedding)",
+    )
+    every_week: bool = Field(
+        default=False, description="true for a weekly habit ('I boulder every Wednesday')"
+    )
+    muscles: list[str] = Field(
+        default_factory=list,
+        description="only if they said what it loads ('legs', 'back', 'grip'); else empty "
+        "and the server uses its sport map",
+    )
+
+
+class CancelEventArgs(BaseModel):
+    activity: str = Field(default="", description="the event's activity words")
+    day: str = Field(default="", description="its day as the athlete said it")
+    every_week: bool = Field(default=False, description="remove every week of a weekly one")
+
+
+class SyncToGarminArgs(BaseModel):
+    session_id: str | None = None
+    dry_run: bool = True
+
+
+class SearchKnowledgeArgs(BaseModel):
+    query: str
+
+
+class HealthConcernArgs(BaseModel):
+    kind: str = Field(description="medical, pregnancy, eating, self_harm or minor")
+    quote: str = Field(description="the athlete's exact words in this message that say it")
+
+
+class GetTrainingHistoryArgs(BaseModel):
+    exercise: str = Field(
+        default="",
+        description="optional: only exercises whose name contains this, e.g. 'bench' or 'deadlift'",
+    )
+    weeks: int = Field(default=12, ge=1, le=52, description="how many weeks back to look")
+
+
+class GetForecastArgs(BaseModel):
+    pass
+
+
+TOOLS: list[ToolSpec] = [
+    ToolSpec(
+        "get_plan",
+        "Read the athlete's active plan: the upcoming sessions with each exercise's id, "
+        "dose (sets×reps @RIR, or sets×seconds for timed work, with any stated rest), movement pattern, muscles and equipment, each session's "
+        "estimated minutes, and hard sets per muscle per week (with the validator's "
+        "limits). Call this before proposing any change.",
+        GetPlanArgs,
+    ),
+    ToolSpec(
+        "find_exercises",
+        "List catalog exercises that suit the athlete (their equipment, injuries and level "
+        "already applied), by primary muscle, movement pattern or name words. Use the exact "
+        "names it returns when you add or swap in an exercise.",
+        FindExercisesArgs,
+    ),
+    ToolSpec(
+        "get_profile",
+        "Read the athlete's full AthleteProfile: every trait (key, value, source, "
+        "confidence, status, evidence, recency), the declared intake fields, and the "
+        "derived planning inputs. Call this whenever the user asks what you know about "
+        "them (\"what's my profile?\", \"what do you know about me?\", \"what have you "
+        "learned from my Garmin data?\") and summarize it in plain language.",
+        GetProfileArgs,
+    ),
+    ToolSpec(
+        "get_training_history",
+        "Read the athlete's raw training history over the last N weeks (default 12): per "
+        "exercise the sessions, sets, last time done, best recent set and its e1RM; weekly "
+        "sets per movement pattern; and recent runs/rides/other activities. The profile only "
+        "holds aggregates — call this for questions about a specific lift or what they "
+        "actually did (\"how's my bench going?\", \"when did I last deadlift?\", \"what "
+        "have I been training?\").",
+        GetTrainingHistoryArgs,
+    ),
+    ToolSpec(
+        "get_forecast",
+        "Read the block's forecast for its key lifts (expected e1RM band per week and the "
+        "weight to expect for the rep target, computed from the athlete's own rate of gain), "
+        "where each lift stands against it now (ahead / inside / below, and for a lift below "
+        "for 2+ weeks the visible cause: missed sessions, sleep, HRV, sport outside the plan), "
+        "and the block-end review once the block is over. Call it for \"am I on track?\", "
+        "\"what should I lift by week 4?\", \"why am I stalling?\". The numbers are the "
+        "server's: quote them, never make up a forecast.",
+        GetForecastArgs,
+    ),
+    ToolSpec(
+        "propose_plan_change",
+        "Propose a change to the plan; you decide what the sessions should contain. "
+        "set_exercises reshapes one session: give its complete new exercise list in order "
+        "(keep an exercise by prescription_id, optionally with new sets/rep_low/rep_high/"
+        "rir; add one by catalog name; anything left out is removed). Timed work (planks, "
+        "1-min intervals, core circuits) uses work_seconds instead of reps and rest_seconds "
+        "for the pause; adjacent exercises with the same superset letter are one circuit, "
+        "sets = rounds. Build a circuit the athlete describes in full: each exercise they "
+        "name, at their dose, even one the session already has elsewhere (it moves into "
+        "the circuit). Use it for any "
+        "change of emphasis (\"more arms\", \"shorter\", \"no machines\", \"heavier\"). "
+        "add_exercise inserts exercises into a session; adjust changes one exercise's "
+        "sets/reps/rir/work_seconds/rest_seconds; remove drops one exercise; swap replaces one (swap_to = catalog "
+        "name); ease / harder move its RIR by one; skip_session; move (a session to "
+        "another day); add_session (a one-off extra workout, with your `exercises` or "
+        "built by the server). For a change that should hold from now on, set apply_to="
+        "'rest_of_block': the same change goes to the later sessions of the block that run "
+        "the same exercises. For add_session and move give `day` as the user said it "
+        "('thursday', 'tomorrow'); the server works out the date. The server screens "
+        "every exercise for the athlete, fills numbers you leave out, and validates the "
+        "whole plan (≤10 sets per exercise, ≤22 hard sets per muscle per week, ~48h "
+        "recovery per muscle, ≤4 more sets per muscle than the week before). It returns a "
+        "preview with an Apply button; `dropped` and `new_issues` say what didn't pass, so "
+        "adjust and propose again. Never invent ids.",
+        ProposePlanChangeArgs,
+    ),
+    ToolSpec(
+        "explain",
+        "Why the plan, a session or an exercise is the way it is (\"why squats on "
+        "Monday?\", \"why 3 sets?\", \"why so much rest?\", \"why this block?\"): returns "
+        "the reasons the planner recorded when it built it, so answer from those, not from "
+        "your own guess. Name the exercise and/or day as the athlete said them if you "
+        "don't have the id. Also answers what you know about the athlete (about="
+        "'profile') with the plan's safety report. Read-only.",
+        ExplainArgs,
+    ),
+    ToolSpec(
+        "log_session",
+        "Record what the athlete actually did in a session (sets/reps/weight/RPE per "
+        "prescription id) and optionally mark the session done. This mutates the plan "
+        "(version-checked).",
+        LogSessionArgs,
+    ),
+    ToolSpec(
+        "log_extra_workout",
+        "Record a workout the athlete did outside the plan (on their own, not in the app) "
+        "on a past day or today: give the day as they said it ('yesterday', 'tuesday') and each exercise as they named it, with "
+        "sets/reps/weight/RPE only if they said them. It's saved as a done extra session "
+        "so volume, recovery and the profile count it. Don't use it for a session that's "
+        "already in the plan (use log_session).",
+        LogExtraWorkoutArgs,
+    ),
+    ToolSpec(
+        "correct_logged_workout",
+        "Correct what a workout already done records, including one matched from Garmin: "
+        "they did another exercise in a slot (\"I did the row machine instead of the "
+        "chest-supported row\": exercise + done_instead), other numbers (\"it was 4x10 at "
+        "30 kg\", \"35 kg not 30\": sets/reps/weight_kg, only what they said; the rest "
+        "stays as recorded), skipped one (not_done), or did one on top (add + "
+        "done_instead). Give the day as they said it (default today); the server finds "
+        "the session and the exercise. Saved at once, no card; one call per exercise. If "
+        "they said they like the exercise they did better, set prefers_it. Garmin data "
+        "stays consistent: the watch's sets count once, under what was really done.",
+        CorrectLogArgs,
+    ),
+    ToolSpec(
+        "record_exercise_preference",
+        "Save an exercise preference the athlete states (\"I prefer the row machine over "
+        "the chest-supported row\", \"I don't like lunges\"): `prefer` is picked first in "
+        "future plans and find_exercises, `avoid` stays out of automatic picks unless they "
+        "ask for it. Not for a hard 'never' (that's the profile's never-list).",
+        ExercisePreferenceArgs,
+    ),
+    ToolSpec(
+        "clear_limitation",
+        "Forget an injury or sore area the athlete says is better now (\"my knee is fine "
+        "again\", \"the back stiffness is gone\"): it stops being protected in planning and "
+        "edits. Only on their word; never on your own guess, and never when they report "
+        "pain or soreness there: keep it protected and propose_plan_change instead.",
+        ClearLimitationArgs,
+    ),
+    ToolSpec(
+        "plan_event",
+        "Record something coming up that the plan should work around: a sport or activity "
+        "(\"bouldering Wednesday evening\", \"football match Saturday\"), or days the "
+        "athlete can't train (\"travelling Friday to Sunday\", \"sick until Thursday\": "
+        "unavailable=true). Give the day as they said it; the server works out the dates, "
+        "saves the event, and returns 2-3 scored ways to fit the week around it (sets kept, "
+        "48 h recovery for the muscles it loads, how much moves), best first, on one card "
+        "with Apply. Don't move sessions yourself for an event; don't restate the options.",
+        PlanEventArgs,
+    ),
+    ToolSpec(
+        "cancel_event",
+        "Remove a planned event the athlete says is off (\"bouldering is cancelled\"). "
+        "Sessions already moved for it stay where they are.",
+        CancelEventArgs,
+    ),
+    ToolSpec(
+        "sync_to_garmin",
+        "Push the plan (or one session) to Garmin Connect. dry_run=true only previews the "
+        "payloads; pass dry_run=false to actually upload/schedule.",
+        SyncToGarminArgs,
+    ),
+    ToolSpec(
+        "search_knowledge",
+        "Search the curated, reviewed Knowledge Packs (periodization, recovery, volume "
+        "landmarks) for training science. Returns entries with a cite_as tag; when your "
+        "answer relies on one, cite it inline with that tag exactly. Use it for "
+        "'why'/'how much'/'what does the evidence say' questions not already covered by "
+        "the knowledge in context.",
+        SearchKnowledgeArgs,
+    ),
+    ToolSpec(
+        "report_health_concern",
+        "The athlete's message has a health red flag (see the red flags above): chest "
+        "pain or pressure, a heart problem, fainting, dizziness, numbness, a sudden severe "
+        "headache, trouble breathing, pregnancy, being under 18, disordered eating, or "
+        "thoughts of self-harm, in any language. Give the kind and their exact words. "
+        "The app answers them with words that point to real help and pauses the plan as "
+        "needed; don't call other tools or write a reply of your own.",
+        HealthConcernArgs,
+    ),
+]
+
+
+def tool_dicts() -> list[dict]:
+    return [t.to_dict() for t in TOOLS]
+
+
+@dataclass
+class ToolContext:
+    """Everything a tool execution may touch — all server-side, all through seams."""
+
+    repo: Repository
+    catalog: ExerciseCatalog
+    memory: object  # MemoryStore
+    user_id: str
+    conversation_id: str
+    garmin: GarminAdapter | None
+    plan_provider: Callable[[], Plan | None]  # fresh plan each call
+    knowledge: ChatKnowledge | None = None  # curated Knowledge Packs (search_knowledge)
+    # The athlete's own recent words: an exercise two capability rungs up is allowed only
+    # when they asked for it (DESIGN.md §5 capability model).
+    athlete_words: str = ""
+    # This turn's message alone: a pain report in it means the region isn't "better".
+    message: str = ""
+    # This turn's pain / injury / soreness flags as the model read the message (None: no
+    # reading, so the keyword backup reads `message`).
+    flags: tuple | None = None
+    # The coach's last reply before this message (context only; it confirms nothing).
+    coach_words: str = ""
+    # What the server had the coach ask the athlete to confirm on its last turn
+    # (UserModel.awaiting_confirmation keys): a plain "yes" answers these, nothing else.
+    awaited: frozenset[str] = frozenset()
+    # Side-effect tools that ran this turn (capped at MAX_WRITES_PER_TURN).
+    writes: int = 0
+    # A red flag the model reported this turn (red_flags.KINDS), with the athlete's words.
+    health_concern: str | None = None
+
+
+# Tools that change something at once, with no Apply card (security review M8). One turn
+# may run at most MAX_WRITES_PER_TURN of them; injected or runaway turns can't rewrite a
+# whole history.
+SIDE_EFFECT_TOOLS = frozenset({
+    "log_session", "log_extra_workout", "correct_logged_workout", "record_exercise_preference",
+    "clear_limitation", "sync_to_garmin", "plan_event", "cancel_event",
+})
+MAX_WRITES_PER_TURN = 4
+# Tools that change the plan: refused while a health flag pauses it (security review M3).
+PLAN_CHANGE_TOOLS = frozenset({"propose_plan_change", "plan_event"})
+
+_AFFIRM = re.compile(
+    r"^\W*(?:yes|yep|yeah|yup|sure|ok|okay|correct|right|exactly|confirm(?:ed)?|"
+    r"go ahead|do it|please do|that's right|thats right|sounds good)\b",
+    re.IGNORECASE,
+)
+_STOP_WORDS = frozenset({"the", "and", "with", "on", "of", "a", "an", "to", "my", "your"})
+# Words that name a kind of workout, a body area or a time on their own, never one
+# exercise: "push day" is not "push press", "back from holiday" is not "back squat"
+# (security re-audit M6).
+_GENERIC_WORDS = frozenset({
+    "push", "pull", "back", "front", "upper", "lower", "body", "full", "legs", "arms",
+    "core", "chest", "workout", "session", "training", "today", "yesterday", "morning",
+    "evening", "week", "heavy", "light", "easy", "hard", "with", "from", "into", "this",
+    "that", "done",
+})
+
+
+def _says(text: str, phrase: str) -> bool:
+    """`phrase` appears in `text` as whole words (a plural 's' allowed)."""
+    p = " ".join((phrase or "").lower().split())
+    if not p:
+        return False
+    return re.search(rf"(?<![\w']){re.escape(p)}(?:e?s)?(?!\w)", text.lower()) is not None
+
+
+def _names_any(text: str, names: list[str]) -> bool:
+    """Does `text` name one of `names`: the whole name, or for a name of several words
+    one of its distinctive words ("squat" for "Barbell Back Squat")?"""
+    for name in names:
+        n = (name or "").strip().lower()
+        if not n:
+            continue
+        if _says(text, n):
+            return True
+        words = re.findall(r"[a-z]{4,}", n)
+        if len(n.split()) > 1 and any(
+            _says(text, w) for w in words if w not in _STOP_WORDS | _GENERIC_WORDS
+        ):
+            return True
+    return False
+
+
+def _says_any(text: str, phrases: list[str]) -> bool:
+    return any(_says(text, p) for p in phrases)
+
+
+# A sentence that turns the thing down or puts it off is not a request for it.
+_NEGATED = re.compile(
+    r"\b(?:do not|not|no|never|stop|cancel|without|wait|hold off|later|nope|nah)\b|n['’]?t\b",
+    re.IGNORECASE,
+)
+# "Can you send it to my watch?" asks for it; "should I sync?" asks about it.
+_REQUEST = re.compile(r"\b(?:can|could|would|will) you\b|\bplease\b", re.IGNORECASE)
+_QUESTION_START = re.compile(
+    r"^\W*(?:should|shall|what|why|how|when|where|who|which|is|are|was|were|does|did|has|"
+    r"have|will|would|can|could|may|might|do (?:i|you|we))\b",
+    re.IGNORECASE,
+)
+# A workout the athlete says they did, skipped or wants changed.
+_LOG_VERB = re.compile(
+    r"\b(?:log|logged|did|done|trained|worked out|lifted|ran|skipped|missed|change|"
+    r"fix|correct|update|wrong|forgot)\b",
+    re.IGNORECASE,
+)
+#: A question the coach asked stays open for the athlete's next message only, and not
+#: for longer than this.
+CONFIRM_TTL = timedelta(minutes=30)
+
+
+def _sentences(text: str) -> list[str]:
+    return [p for p in re.split(r"(?<=[.!?;])\s+|\n+", text or "") if p.strip()]
+
+
+def _is_question(sentence: str) -> bool:
+    """A question about the thing, not a request for it."""
+    asks = "?" in sentence or _QUESTION_START.match(sentence) is not None
+    return asks and _REQUEST.search(sentence) is None
+
+
+def _asks_for(text: str, names: list[str], match, *, negation: bool = True) -> bool:
+    """One sentence of `text` names the thing, as a request or a statement: not a
+    refusal ("don't sync"), not a question about it ("should I sync?")."""
+    for sentence in _sentences(text):
+        if not match(sentence, names):
+            continue
+        if negation and _NEGATED.search(sentence):
+            continue
+        if _is_question(sentence):
+            continue
+        return True
+    return False
+
+
+def _says_yes(text: str) -> bool:
+    """A plain yes: "ok but don't send it", "sure?" and long answers are not one."""
+    t = (text or "").strip()
+    return (
+        bool(_AFFIRM.match(t)) and not _NEGATED.search(t) and "?" not in t
+        and re.search(r"\b(?:but|except|unless|although)\b", t, re.IGNORECASE) is None
+        and len(t.split()) <= 12
+    )
+
+
+def open_questions(user, now: datetime | None = None) -> frozenset[str]:
+    """What the coach asked the athlete to confirm on its last turn, still fresh."""
+    now = now or datetime.now(UTC)
+    keys = set()
+    for key, asked in (user.awaiting_confirmation or {}).items():
+        try:
+            if now - datetime.fromisoformat(asked) <= CONFIRM_TTL:
+                keys.add(key)
+        except (TypeError, ValueError):
+            continue
+    return frozenset(keys)
+
+
+def take_open_questions(repo: Repository, user_id: str) -> frozenset[str]:
+    """The questions open for the message that just arrived, taken off the athlete's
+    record: this message answers them or nothing does."""
+    user = repo.get_user_model(user_id)
+    keys = open_questions(user)
+    if user.awaiting_confirmation:
+        user.awaiting_confirmation = {}
+        repo.save_user_model(user)
+    return keys
+
+
+def _ask_first(ctx: ToolContext, key: str) -> None:
+    """Remember that the athlete is being asked to confirm `key`. Only this, written by
+    the server, makes their next "yes" count: the coach's own words can't (third audit
+    M7)."""
+    user = ctx.repo.get_user_model(ctx.user_id)
+    user.awaiting_confirmation[key] = datetime.now(UTC).isoformat()
+    ctx.repo.save_user_model(user)
+
+
+def athlete_confirmed(ctx: ToolContext, names: list[str], key: str, *,
+                      phrases: bool = False, negation: bool = True) -> bool:
+    """The athlete asked for this in their own words in THIS message, or said a plain
+    yes to the question the server had the coach ask on its last turn (`key`). Earlier
+    messages, the profile, a watch, a tool result or the coach's own reply never count
+    (security review M8, re-audit M6, third audit M7). With `phrases`, each name must
+    appear whole (no single-word fallback)."""
+    match = _says_any if phrases else _names_any
+    if _asks_for(ctx.message or "", names, match, negation=negation):
+        return True
+    return key in ctx.awaited and _says_yes(ctx.message)
+
+
+def asked_about_day(ctx: ToolContext, day_words: list[str]) -> bool:
+    """The athlete says what they did on that day, or asks to change it: the day's name
+    next to a word for doing or fixing a workout. "See you Monday" is neither."""
+    for sentence in _sentences(ctx.message or ""):
+        if (_says_any(sentence, day_words) and _LOG_VERB.search(sentence)
+                and not _is_question(sentence)):
+            return True
+    return False
+
+
+_FINE = (r"fine|ok|okay|better|good|great|healed|recovered|pain[- ]free|cleared|"
+         r"back to normal|100 ?%")
+_FINE_WORDS = re.compile(
+    rf"\b(?:{_FINE}|all good|no (?:more )?pain|no longer (?:hurts?|sore|painful)|"
+    r"(?:doesn't|does not|don't|do not) (?:hurt|bother)(?:s)?(?: me)?(?: any ?more)?|"
+    r"stopped hurting|is gone|has gone)\b",
+    re.IGNORECASE,
+)
+_NOT_FINE = re.compile(
+    rf"(?:\bnot|n['’]?t|\bnever|\bhardly|\bbarely)\s+(?:\w+\s+){{0,2}}(?:{_FINE})\b"
+    r"|\bstill\b|\bworse\b|\bagain\b",
+    re.IGNORECASE,
+)
+
+
+def says_region_is_fine(ctx: ToolContext, region: str) -> bool:
+    """The athlete says their `region` is fine in this message ("my knee is fine", "knee
+    feels better", "my back doesn't hurt any more"), or says a plain yes to the server's
+    question about it. Naming the area is not enough ("is my knee ok to squat?", "my knee
+    isn't better", "I'm back from holiday")."""
+    r = re.escape(" ".join(region.lower().split()))
+    about = re.compile(
+        rf"\b(?:my|the|your)\s+(?:\w+\s+)?{r}s?\b"
+        rf"|\b{r}s?\s*(?:is|are|'s|feels?|has|have|seems?|doesn't|does not|isn't|no longer|"
+        rf"now|ok|okay|fine|better|good|healed|recovered)\b",
+        re.IGNORECASE,
+    )
+    for sentence in _sentences(ctx.message or ""):
+        if (about.search(sentence) and _FINE_WORDS.search(sentence)
+                and not _NOT_FINE.search(sentence) and not _is_question(sentence)):
+            return True
+    return f"clear:{region.strip().lower()}" in ctx.awaited and _says_yes(ctx.message)
+
+
+TOOL_FAILED = ("that tool failed on the server; don't retry it this turn, try another way "
+               "or tell the athlete it didn't work")
+
+
+def execute_tool(name: str, args: dict, ctx: ToolContext) -> dict:
+    """Execute one tool call server-side. Never raises — errors come back as
+    {"ok": False, ...} so the model can react (and the loop can't 500)."""
+    try:
+        handler = _HANDLERS[name]
+    except KeyError:
+        return {"ok": False, "detail": f"unknown tool {name!r}"}
+    writes = name in SIDE_EFFECT_TOOLS and not (name == "sync_to_garmin"
+                                                and args.get("dry_run", True) is not False)
+    sends = name == "sync_to_garmin" and writes
+    if (name in PLAN_CHANGE_TOOLS or sends) and (
+            paused := red_flags.plan_pause(ctx.repo.get_user_model(ctx.user_id))):
+        return {"ok": False, "paused": True, "detail": (
+            "not done: the plan is on hold for a health reason. Don't propose changes; "
+            f"tell the athlete in your own words: {paused}")}
+    if writes and ctx.writes >= MAX_WRITES_PER_TURN:
+        return {"ok": False, "limit": True, "detail": (
+            f"not done: at most {MAX_WRITES_PER_TURN} changes per message. Tell the athlete "
+            "what you saved, and ask whether they want the rest done too.")}
+    try:
+        out = handler(args, ctx)
+        if writes and out.get("ok"):
+            ctx.writes += 1
+        return out
+    except PlanNotFoundError:
+        return {"ok": False, "detail": "plan not found"}
+    except ValidationError as exc:
+        # The model's input didn't fit the tool: say where, never echo values or internals.
+        where = sorted({".".join(str(p) for p in e.get("loc", ())) or "input"
+                        for e in exc.errors()})[:5]
+        return {"ok": False, "detail": f"invalid input at: {', '.join(where)}"}
+    except ValueError as exc:
+        # The app's own refusals ("Plan failed validation: …") are meant for the model.
+        logger.warning("chat tool %s refused: %s", name, type(exc).__name__)
+        return {"ok": False, "detail": str(exc)[:300]}
+    except Exception:
+        # A tool failure is a tool result, not a 500. The exception goes to the server
+        # log only: its text can carry internals the model would repeat to the athlete
+        # (security review 2026-11-27).
+        logger.exception("chat tool %s failed", name)
+        return {"ok": False, "detail": TOOL_FAILED}
+
+
+# --------------------------------------------------------------------- handlers
+def _tool_get_profile(args: dict, ctx: ToolContext) -> dict:
+    """The full profile on demand (DESIGN.md §5): all persisted traits with governance
+    fields, the declared intake fields, and the planning-inputs calibration bridge. This
+    is what the coach answers from when the user asks \"what's my profile?\" — the prompt
+    prefix is only a bounded summary of this."""
+    from app.coach.profile import ProfileService
+
+    user = ctx.repo.get_user_model(ctx.user_id)
+    profile = ProfileService(ctx.repo).get_profile(ctx.user_id)
+    traits = sorted(profile.traits, key=lambda t: t.confidence, reverse=True)[:40]
+    return {
+        "ok": True,
+        "declared": {
+            "goals": user.goals,
+            "experience_level": user.experience_level.value if user.experience_level else None,
+            "days_per_week": user.days_per_week,
+            "session_minutes": user.session_minutes,
+            "equipment": user.equipment,
+            "injuries": user.injuries,
+            "dislikes": user.dislikes,
+        },
+        "traits": [
+            {
+                "key": t.key,
+                "value": t.value,
+                "source": t.source.value,
+                "confidence": round(t.confidence, 3),
+                "status": t.status.value,
+                "evidence": t.evidence,
+                "first_seen": t.first_seen.isoformat(),
+                "last_seen": t.last_seen.isoformat(),
+            }
+            for t in traits
+        ],
+        "planning_inputs": (
+            profile.planning_inputs.model_dump() if profile.planning_inputs else None
+        ),
+        # The fixed categories: equipment and exercise tiers (preferred / available /
+        # never), comfort zone, coaching style, what's not known yet.
+        "structured": structured_profile.project(user, profile.traits).model_dump(mode="json"),
+    }
+
+
+def _tool_get_training_history(args: dict, ctx: ToolContext) -> dict:
+    """Per-exercise detail behind the profile's aggregates (app/coach/training_history.py)."""
+    from app.coach.training_history import training_history_for
+
+    parsed = GetTrainingHistoryArgs.model_validate(args)
+    return training_history_for(
+        ctx.repo, ctx.user_id, as_of=date.today(), weeks=parsed.weeks, exercise=parsed.exercise,
+    )
+
+
+def _tool_get_forecast(args: dict, ctx: ToolContext) -> dict:
+    """Forecast vs actual on the block's key lifts (app/coach/forecast.py)."""
+    from app.coach import forecast
+
+    plan = ctx.plan_provider()
+    if plan is None:
+        return {"ok": False, "detail": "no active plan yet"}
+    out = forecast.report(plan, ctx.repo, ctx.catalog)
+    if not out["forecasts"]:
+        return {"ok": True, "forecasts": [], "detail": (
+            "No forecast on this block: none of its main lifts has logged weights yet. "
+            "Logging the weights makes one next block.")}
+    # The model reads the band for this week and the block's last week, not every week.
+    lifts = []
+    status = {s["exercise_id"]: s for s in out["status"]}
+    today = date.today()
+    current = _current_week(plan, today)
+    for f in out["forecasts"]:
+        weeks = f["weeks"]
+        pick = [w for w in weeks if w["index"] == current] + weeks[-1:]
+        lifts.append({
+            "lift": f["display_name"], "reps": f["reps"],
+            "rate_pct_per_week": f["rate_pct_per_week"], "basis": f["basis"],
+            "baseline_e1rm": f["baseline_e1rm"],
+            "weeks": [{"week": w["index"], "deload": w["deload"],
+                       "e1rm": f"{w['low']:g}-{w['high']:g} (mid {w['mid']:g})",
+                       "weight": f"{w['weight_mid']:g} kg × {f['reps']} "
+                                 f"(likely {w['weight_low']:g}-{w['weight_high']:g})"}
+                      for w in {w["index"]: w for w in pick}.values()],
+            "why": [w["text"] for w in f["why"]],
+            "now": status.get(f["exercise_id"], {}),
+        })
+    res: dict = {"ok": True, "current_week": current, "lifts": lifts}
+    if out["review"] is not None:
+        res["block_review"] = out["review"]
+    return res
+
+
+def _current_week(plan: Plan, today: date) -> int | None:
+    from datetime import timedelta
+
+    monday = today - timedelta(days=today.weekday())
+    for w in plan.blocks[0].weeks if plan.blocks else []:
+        days = [s.date for s in w.sessions]
+        if w.index > 0 and days and min(days) - timedelta(days=min(days).weekday()) == monday:
+            return w.index
+    return None
+
+
+# get_plan shows this many days ahead in full; later sessions come in short (the full
+# plan as JSON ran past the tool-result budget and reached the model cut off mid-way).
+PLAN_DETAIL_DAYS = 14
+
+
+def _tool_get_plan(args: dict, ctx: ToolContext) -> dict:
+    plan = ctx.plan_provider()
+    if plan is None:
+        return {"ok": False, "detail": "no active plan yet"}
+    parsed = GetPlanArgs.model_validate(args or {})
+    user = ctx.repo.get_user_model(ctx.user_id)
+    injuries = _protected(user)
+    # Extra sessions of a proposal still on screen show up (marked `pending`) so the coach
+    # can revise them; they are not in the plan until the athlete applies it.
+    extras = pending_proposal.extra_sessions(user, plan)
+    reshaped = pending_proposal.reshapes(user, plan)
+    base = pending_proposal.overlay(plan, extras, reshaped)
+    upcoming = adaptation.short_loop_context(
+        base, ctx.catalog, equipment=user.equipment or None, injuries=injuries,
+    )
+    if upcoming is None:
+        return {"ok": True, "plan_id": plan.id, "version": plan.version,
+                "title": plan.title, "upcoming": None}
+    pending_ids = {op.new_session.id for op in extras if op.new_session}
+    pending_ids |= {op.session_id for op in reshaped if op.session_id}
+    today = date.fromisoformat(upcoming["today"])
+    horizon = today.toordinal() + PLAN_DETAIL_DAYS
+    detail: list[dict] = []
+    later: list[dict] = []
+    for s in upcoming["sessions"]:
+        if s["session_id"] in pending_ids:
+            s["pending"] = "proposed, not applied yet"
+        full = (
+            s["week"] == parsed.week if parsed.week is not None
+            else date.fromisoformat(s["date"]).toordinal() < horizon or len(detail) < 3
+        )
+        if full:
+            s["prescriptions"] = [
+                {
+                    "prescription_id": p["prescription_id"],
+                    "exercise": p["exercise"],
+                    "dose": p["dose"],
+                    **({"superset": p["superset"]} if p.get("superset") else {}),
+                    "pattern": p.get("movement_pattern"),
+                    "muscles": p.get("primary_muscles", []),
+                    "equipment": p.get("equipment"),
+                }
+                for p in s["prescriptions"]
+            ]
+            if not s.get("deload"):
+                s.pop("deload", None)
+            if not s.get("ad_hoc"):
+                s.pop("ad_hoc", None)
+            detail.append(s)
+        else:
+            later.append({
+                "session_id": s["session_id"], "date": s["date"], "week": s["week"],
+                "focus": s["focus"],
+                "exercises": ", ".join(p["exercise"] for p in s["prescriptions"]),
+            })
+    upcoming["sessions"] = detail
+    if later:
+        upcoming["later_sessions"] = later
+        upcoming["later_note"] = "call get_plan with `week` to see a later week in full"
+    shown_weeks = {s["week"] for s in detail}
+    volume = safety.weekly_volume(base, ctx.catalog)
+    upcoming["hard_sets_per_muscle_by_week"] = {
+        str(w): dict(sorted(volume[w].items())) for w in sorted(shown_weeks) if w in volume
+    }
+    upcoming["limits"] = {
+        "max_sets_per_exercise": safety.MAX_SETS_PER_SESSION,
+        "max_hard_sets_per_muscle_per_week": safety.MAX_WEEKLY_SETS_PER_MUSCLE,
+        "max_weekly_set_increase_per_muscle": safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE,
+        "recovery": "the same muscle not on back-to-back days",
+    }
+    from app.coach import session_length
+    from app.coach.profile import ProfileService
+
+    window = session_length.window_minutes(
+        user, ProfileService(ctx.repo).get_planning_inputs(ctx.user_id)
+    )
+    if window:
+        upcoming["athlete_session_minutes"] = window
+        upcoming["minutes_note"] = (
+            "each session's `minutes` is its full length (sets and rests), the number the "
+            "athlete sees on the workout; propose_plan_change returns it after a change"
+        )
+    return {
+        "ok": True,
+        "plan_id": plan.id,
+        "version": plan.version,
+        "title": plan.title,
+        "upcoming": upcoming,
+    }
+
+
+def _tool_find_exercises(args: dict, ctx: ToolContext) -> dict:
+    from app.coach import session_edit
+
+    parsed = FindExercisesArgs.model_validate(args or {})
+    user = ctx.repo.get_user_model(ctx.user_id)
+    from app.coach.profile import ProfileService
+
+    inputs = ProfileService(ctx.repo).get_planning_inputs(ctx.user_id)
+    injuries = tuple(_protected(user))
+    screen = session_edit.Screen.for_user(user, injuries=injuries, inputs=inputs,
+                                          asked=ctx.athlete_words)
+    found = session_edit.find_exercises(
+        ctx.catalog, screen, muscle=parsed.muscle, pattern=parsed.pattern,
+        query=parsed.query, limit=parsed.limit,
+    )
+    return {"ok": True, "exercises": found} if found else {
+        "ok": True, "exercises": [],
+        "detail": "nothing in the catalog fits those filters for this athlete; loosen them",
+    }
+
+
+def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
+    """Resolve the model's ops into a typed PlanDiff, validate on a copy (no persist),
+    and return the preview + expected_version for the version-checked apply."""
+    plan = ctx.plan_provider()
+    if plan is None:
+        return {"ok": False, "detail": "no active plan yet"}
+    from app.coach import session_edit
+
+    parsed = ProposePlanChangeArgs.model_validate(args)
+    user = ctx.repo.get_user_model(ctx.user_id)
+    injuries = tuple(_protected(user))
+    state = athlete_state.build(ctx.repo, ctx.catalog, user, plan)
+    # Resolve against the plan *plus* the extra sessions of the proposal still on screen,
+    # so "swap the chin-ups on Thursday" can address a session that's only proposed.
+    extras = pending_proposal.extra_sessions(user, plan)
+    # …and the sessions it reshaped, so "too long, drop something else" is worked out on
+    # the session with what the card added.
+    reshaped = pending_proposal.reshapes(user, plan)
+    base = pending_proposal.overlay(plan, extras, reshaped)
+    replaced: set[str] = set()
+    context = adaptation.short_loop_context(
+        base, ctx.catalog, equipment=user.equipment or None, injuries=list(injuries)
+    )
+    proposal = adaptation.ShortLoopProposal(
+        is_edit=True, ops=parsed.ops, reply=parsed.reply or parsed.rationale
+    )
+    from app.coach.profile import ProfileService
+
+    inputs = ProfileService(ctx.repo).get_planning_inputs(ctx.user_id)
+    notes: list[str] = []
+    diff = adaptation._resolve_short_loop(
+        base, ctx.catalog, proposal, context or {"sessions": []},
+        injuries=injuries, equipment=user.equipment or None,
+        user=user, inputs=inputs, notes=notes,
+        replaceable={op.new_session.id for op in extras if op.new_session},
+        replaced=replaced, state=state, asked=ctx.athlete_words,
+    )
+    diff.ops, revised = pending_proposal.fold(
+        diff.ops, extras, replaced, ctx.catalog, user.goals[0] if user.goals else None
+    )
+    diff.ops, reshape_revised = pending_proposal.fold_reshapes(
+        diff.ops, reshaped, plan, base, ctx.catalog
+    )
+    revised += reshape_revised
+    diff.scope = parsed.scope or diff.scope
+    from app.models import DiffOpType
+
+    if any(op.op in (DiffOpType.add_session, DiffOpType.move_session) for op in diff.ops):
+        # Dates are the server's: the card and the reply must not repeat a model's
+        # miscounted weekday. The server-written reply says what changes and the card
+        # lists it, so the card carries no rationale line of its own.
+        diff.rationale = ""
+    elif parsed.rationale:
+        # Model-written words on the card are screened like the reply (security review M4).
+        diff.rationale = output_guard.clean(parsed.rationale)
+    for op in diff.ops:
+        op.rationale = output_guard.clean(op.rationale)
+    _fold_named_into_block(base, diff, ctx.message, ctx.catalog,
+                           user.goals[0] if user.goals else None)
+    # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
+    result = adaptation.validate_and_apply(plan, diff, ctx.catalog)
+    from app.coach import session_length
+
+    # Read from the plan with the change applied: the same estimate the workout shows.
+    lengths, over_time = session_length.check(
+        plan, result.plan if result.applied else adaptation.apply_diff(plan, diff, ctx.catalog),
+        diff, session_length.window_minutes(user, inputs), ctx.catalog,
+    ) if diff.ops else ([], [])
+    advisories = _state_advisories(diff, base, ctx.catalog, state)
+    out = {
+        "ok": True,
+        "plan_id": plan.id,
+        "version": plan.version,
+        "expected_version": plan.version,
+        "loop": "short",
+        "scope": diff.scope,
+        "rationale": diff.rationale,
+        "ops": [op.model_dump(mode="json") for op in diff.ops],
+        "applicable": result.applied,
+        "rejected_reason": result.rejected_reason,
+        "new_issues": result.new_issues or [],
+        "dropped": [n for n in notes if not n.startswith(session_edit.STRETCH_PREFIX)],
+        # Picks above the athlete's capability rung that were kept: say so in the reply.
+        "stretches": [n.removeprefix(session_edit.STRETCH_PREFIX)
+                      for n in notes if n.startswith(session_edit.STRETCH_PREFIX)],
+        "advisories": advisories,
+        "session_length": lengths,
+        "over_time": over_time,
+        "revised": revised,
+        "note": (
+            "preview only — nothing changed yet. The user sees it with an Apply button; "
+            "tell them to tap Apply (don't ask them to type 'apply it')."
+            + (" It replaces the proposal they had on screen." if revised else "")
+            if diff.ops else "no valid change — see `dropped` for why"
+        ),
+    }
+    if diff.ops and (left := _named_but_untouched(base, diff, ctx.message)):
+        # The athlete named it in this message, and the change leaves it as it was
+        # (live 2026-11-28: "…1 min plank" came back without the plank, because the
+        # workout already had a 40 s one). For the model to check, not the athlete.
+        out["named_but_unchanged"] = left
+    if diff.ops and result.applied:
+        pending_proposal.remember(user, out)
+        ctx.repo.save_user_model(user)
+    elif revised and not diff.ops:
+        # Every pending extra session was dropped: nothing left to apply.
+        pending_proposal.clear(user)
+        ctx.repo.save_user_model(user)
+    return out
+
+
+def _protected(user) -> list[str]:
+    """Durable injuries + areas sore right now, limited to regions the screens know."""
+    return athlete_state.protected_regions(
+        user, date.today(), known=set(adaptation._REGION_MUSCLES)
+    )
+
+
+def _adds_load(op) -> bool:
+    """Ops that put work on a day: a new or moved session, a reshaped one, more sets, less
+    in reserve."""
+    from app.models import DiffOpType
+
+    if op.op in (DiffOpType.add_session, DiffOpType.move_session, DiffOpType.set_exercises):
+        return True
+    if op.op == DiffOpType.adjust_sets:
+        return (op.sets_delta or 0) > 0
+    if op.op == DiffOpType.adjust_intensity:
+        return (op.intensity_delta or 0) < 0
+    return op.op == DiffOpType.swap_exercise
+
+
+def _dose(p) -> str:
+    """"3×40s" or "3×8-12": what the athlete would see for a prescription."""
+    if p.work_seconds:
+        return f"{p.sets}×{p.work_seconds}s"
+    reps = (f"{p.rep_low}-{p.rep_high}" if p.rep_low and p.rep_high and p.rep_low != p.rep_high
+            else str(p.rep_low or p.rep_high or ""))
+    return f"{p.sets}×{reps}".rstrip("×")
+
+
+def _fold_named_into_block(plan: Plan, diff, message: str, catalog: ExerciseCatalog,
+                           goal: str | None) -> None:
+    """A timed step the athlete listed in their circuit that the workout already has
+    elsewhere moves into the circuit, at the circuit's dose (live runs 2026-11-28: "…1 min
+    plank, 3 rounds" twice came back with the workout's 40 s plank left where it was, even
+    after the model was told). Only when every new step shares one dose, so the
+    athlete's dose for it is known, and only for timed work."""
+    from app.coach import rest, session_edit
+    from app.models import DiffOpType
+
+    said = session_edit._ref_words(message or "")
+    if not said:
+        return
+    sessions = {s.id: s for s in plan.all_sessions()}
+    for op in diff.ops:
+        session = sessions.get(op.session_id or "")
+        if op.op != DiffOpType.set_exercises or session is None or not op.new_prescriptions:
+            continue
+        old = {p.id for p in session.prescriptions}
+        added = [p for p in op.new_prescriptions if p.id not in old]
+        timed = [p for p in added if p.work_seconds and p.superset_group]
+        letters = {p.superset_group for p in timed}
+        if len(timed) < 2 or len(letters) != 1:
+            continue
+        doses = {(p.work_seconds, p.sets) for p in timed}
+        if len(doses) != 1:
+            continue
+        (work, sets), (letter,) = next(iter(doses)), letters
+        names = {p.display_name.lower() for p in added}
+        moved: list[str] = []
+        ps = list(op.new_prescriptions)
+        for p in session.prescriptions:
+            words = session_edit._ref_words(p.display_name)
+            now = next((x for x in ps if x.id == p.id), None)
+            if (now is None or not p.work_seconds or not words or not words <= said
+                    or p.display_name.lower() in names or now.superset_group == letter
+                    or now.work_seconds != p.work_seconds or now.sets != p.sets):
+                continue
+            ps.remove(now)
+            last = max(i for i, x in enumerate(ps) if x.superset_group == letter)
+            ps.insert(last + 1, now.model_copy(update={
+                "superset_group": letter, "work_seconds": work, "sets": sets,
+                "rest_override_seconds": timed[-1].rest_override_seconds,
+            }))
+            moved.append(p.display_name)
+        if not moved:
+            continue
+        reshaped = session.model_copy(update={"prescriptions": ps})
+        rest.assign_rests(reshaped, catalog, goal)
+        op.new_prescriptions = reshaped.prescriptions
+        note = f"moved {', '.join(moved)} into it ({sets}×{work}s)"
+        op.rationale = f"{op.rationale}; {note}" if op.rationale else note
+
+
+def _named_but_untouched(plan: Plan, diff, message: str) -> list[str]:
+    """Exercises the athlete named in `message` that sit in a workout this change adds a
+    timed block to, and that the change leaves as they were. Each line says where it
+    stays, so the model can include it when the ask was for it to be part of the change."""
+    from app.coach import session_edit
+    from app.models import DiffOpType
+
+    said = session_edit._ref_words(message or "")
+    if not said:
+        return []
+    sessions = {s.id: s for s in plan.all_sessions()}
+    out: list[str] = []
+    for op in diff.ops:
+        # Only a timed block (a finisher, a circuit): the ask lists its steps, and one
+        # already in the workout is easy to leave out. Other adds rarely re-list.
+        if op.op != DiffOpType.set_exercises or not any(
+                p.work_seconds for p in op.new_prescriptions or []):
+            continue
+        session = sessions.get(op.session_id or "")
+        if session is None:
+            continue
+        old = {p.id: p for p in session.prescriptions}
+        after = {p.id: p for p in op.new_prescriptions or []}
+        added = [p for p in op.new_prescriptions or [] if p.id not in old]
+        if not any(p.work_seconds for p in added):
+            continue  # no new timed block: an edit of what was there
+        block = {p.superset_group for p in added if p.work_seconds and p.superset_group}
+        added_names = {p.display_name.lower() for p in added}
+        for p in session.prescriptions:
+            words = session_edit._ref_words(p.display_name)
+            if not words or not words <= said or p.display_name.lower() in added_names:
+                continue
+            now = after.get(p.id)
+            if now is None or (
+                    (now.superset_group and now.superset_group in block)
+                    or _dose(now) != _dose(p)):
+                continue  # taken out, moved into the block or re-dosed: addressed
+            dose = _dose(p)
+            line = (f"{p.display_name}: the athlete named it in this message, and it stays "
+                    f"as it was ({dose}"
+                    + (f", in superset {p.superset_group}" if p.superset_group else "")
+                    + "). If they asked for it as part of this change, add it with the "
+                    "dose they gave.")
+            if line not in out:
+                out.append(line)
+    return out
+
+
+def _state_advisories(diff, plan: Plan, catalog: ExerciseCatalog,
+                      state: athlete_state.AthleteState) -> list[str]:
+    """Not blocking (the athlete decides): a changed or added session in the next two days
+    while recovery reads stretched, or on muscles trained outside the plan the day before
+    or after. The coach says so in a line and offers the easier option."""
+    from app.coach.session_edit import day_label
+    from app.models import DiffOpType
+
+    out: list[str] = []
+    sessions = {s.id: s for s in plan.all_sessions()}
+    for op in diff.ops:
+        if not _adds_load(op):
+            continue
+        if op.op == DiffOpType.add_session and op.new_session is not None:
+            day = op.new_session.date
+            prescriptions = op.new_session.prescriptions
+        else:
+            session = sessions.get(op.session_id or "")
+            if session is None:
+                continue
+            day = op.new_date if op.op == DiffOpType.move_session and op.new_date else session.date
+            prescriptions = op.new_prescriptions or session.prescriptions
+        label = day_label(day)
+        muscles = {m for p in prescriptions if (ex := catalog.get(p.exercise_id))
+                   for m in (ex.primary_muscles or [])}
+        for ev in events.loading_near(plan, day):
+            overlap = sorted(muscles & set(ev.muscles))
+            if overlap:
+                out.append(
+                    f"{label} trains {', '.join(overlap)}, also loaded by {ev.activity} on "
+                    f"{events.when(ev)} (planned): keep 48 h between them if you can"
+                )
+        if not 0 <= (day - state.today).days <= 2:
+            continue
+        if state.stretched:
+            out.append(
+                f"{label}: recovery reads stretched today ({'; '.join(state.recovery.reasons)})"
+                " — consider fewer sets or +1-2 RIR"
+            )
+        for e in state.off_plan_near(day, 1):
+            overlap = sorted(muscles & e.muscles)
+            if overlap:
+                out.append(
+                    f"{label} trains {', '.join(overlap)}, also loaded by "
+                    f"{e.title} on {e.day.strftime('%A')} (outside the plan)"
+                )
+    return list(dict.fromkeys(out))
+
+
+def for_model(name: str, out: dict) -> dict:
+    """What the model reads back from a tool call. A proposal's full ops (every
+    prescription of every reshaped session) would blow the tool-result budget and cut off
+    `dropped` / `new_issues`, the parts the model needs to correct itself, so it gets the
+    change in plain lines instead; the card still gets the full ops."""
+    if name == "plan_event" and out.get("ok"):
+        return {
+            "ok": True, "event": out.get("described"), "fits": out.get("fits"),
+            "note": out.get("note"),
+            "options": [
+                ("RECOMMENDED: " if o.get("recommended") else "") + o.get("label", "")
+                + " (" + "; ".join(o.get("summary") or []) + ")"
+                for o in out.get("options") or []
+            ],
+            "card": "shown to the athlete with Apply; don't restate it" if out.get("options")
+            else "none",
+        }
+    if name != "propose_plan_change" or not out.get("ok"):
+        return out
+    from app.coach import session_length
+
+    slim = {k: v for k, v in out.items()
+            if k not in ("ops", "plan_id", "version", "loop", "session_length", "over_time")}
+    slim.update(session_length.for_model(out.get("session_length") or [],
+                                         out.get("over_time") or []))
+    lines = []
+    for op in out.get("ops") or []:
+        text = op.get("rationale") or op.get("op")
+        if op.get("op") == "add_session":
+            session = op.get("new_session") or {}
+            text += ": " + ", ".join(
+                p.get("display_name", "") for p in session.get("prescriptions", [])
+            )
+        lines.append(text)
+    slim["changes"] = lines
+    return slim
+
+
+def _tool_explain(args: dict, ctx: ToolContext) -> dict:
+    """Why the plan is the way it is, from its decision trace (`app/coach/explain.py`), and
+    what the coach actually knows: the persisted AthleteProfile traits (built continuously
+    from Garmin syncs, chat, and logged sessions — always partial), the declared intake
+    fields, and the plan's safety report."""
+    parsed = ExplainArgs.model_validate(args)
+    plan = ctx.plan_provider()
+    about = parsed.about.strip().lower()
+    targeted = any((parsed.session_id, parsed.prescription_id, parsed.exercise, parsed.day))
+    out: dict = {"ok": True, "question": parsed.question}
+    if plan is not None and about != "profile":
+        out["plan"] = explain.answer(
+            plan, session_id=parsed.session_id or None,
+            prescription_id=parsed.prescription_id or None,
+            exercise=parsed.exercise or None, day=parsed.day or None,
+            with_evidence=parsed.evidence,
+        )
+    if about == "plan" and plan is not None:
+        return out
+    if targeted and plan is not None and about != "profile":
+        return out
+    out["answer"] = _profile_answer(ctx, plan)
+    return out
+
+
+def _profile_answer(ctx: ToolContext, plan: Plan | None) -> str:
+    user = ctx.repo.get_user_model(ctx.user_id)
+    parts: list[str] = []
+    traits = [
+        t for t in ctx.repo.list_traits(ctx.user_id)
+        if t.status not in (TraitStatus.rejected, TraitStatus.superseded)
+    ]
+    if traits:
+        parts.append("Profile traits:")
+        for t in sorted(traits, key=lambda t: t.confidence, reverse=True)[:20]:
+            value = ", ".join(str(v) for v in t.value) if isinstance(t.value, list) else t.value
+            parts.append(f"- {t.key}: {value} ({t.source.value}, {t.confidence:.0%})")
+    if user.goals:
+        parts.append(f"Goals: {', '.join(user.goals)}")
+    if user.experience_level:
+        parts.append(f"Experience: {user.experience_level.value}")
+    if user.injuries:
+        parts.append(f"Known limitations: {', '.join(user.injuries)}")
+    if plan is not None:
+        parts.append(f"Active plan: {plan.title} (v{plan.version}).")
+        report = safety.volume_report(plan, ctx.catalog)
+        parts.append(f"Hard safety issues: {report.issues or 'none'}.")
+        if report.advisories:
+            parts.append(f"Advisories: {'; '.join(report.advisories[:5])}.")
+    return "\n".join(parts) or "Nothing recorded yet."
+
+
+def _tool_log_session(args: dict, ctx: ToolContext) -> dict:
+    parsed = LogSessionArgs.model_validate(args)
+    plan = ctx.plan_provider()
+    if plan is None:
+        return {"ok": False, "detail": "no active plan yet"}
+    target = next((s for s in plan.all_sessions() if s.id == parsed.session_id), None)
+    if target is not None and _needs_confirmed_correction(target, date.today()):
+        # A workout older than yesterday, or one the watch recorded, is history that
+        # start loads, forecasts and the profile are built on: logged only when the
+        # athlete asked for it in this message (re-audit M6, like correct_logged_workout).
+        day = athlete_state.session_day(target)
+        days = [day.strftime("%A"), day.isoformat(), day.strftime("%d %b").lstrip("0")]
+        named = [p.display_name for p in target.prescriptions
+                 if p.id in {e.prescription_id for e in parsed.entries}]
+        key = f"log:{target.id}"
+        if not (asked_about_day(ctx, days)
+                or athlete_confirmed(ctx, named, key, negation=False)):
+            _ask_first(ctx, key)
+            return {"ok": False, "needs_confirmation": True, "detail": (
+                f"not logged: the athlete didn't ask to log {day.strftime('%A %d %b')}'s "
+                "workout in this message. Ask them in one line to confirm what they did "
+                "that day; log it only once they say yes.")}
+    entries = {
+        e.prescription_id: Actual(
+            sets=e.sets, reps=e.reps, weight_kg=e.weight_kg, rpe=e.rpe,
+            duration_seconds=e.duration_seconds, source="manual",
+        )
+        for e in parsed.entries
+    }
+    session = None
+
+    def _mut(p: Plan) -> None:
+        nonlocal session
+        session = session_log.log_session(p, parsed.session_id, entries, mark_done=parsed.mark_done)
+
+    try:
+        plan = plan_service.update_plan(ctx.repo, plan.id, _mut)
+    except PlanVersionConflict:
+        return {"ok": False, "conflict": True,
+                "detail": "plan changed concurrently — re-read the plan and retry"}
+    except session_log.LogError as exc:
+        return {"ok": False, "detail": str(exc)}
+    _record_profile_evidence(ctx, session, entries)
+    return {
+        "ok": True,
+        "plan_id": plan.id,
+        "version": plan.version,
+        # The decision trace stays out of the model's context (it reads the plan text).
+        "session": session.model_dump(exclude=_NO_TRACE) if session is not None else None,
+    }
+
+
+_NO_TRACE: dict = {"why": True, "prescriptions": {"__all__": {"why"}}}
+
+
+def _record_profile_evidence(ctx: ToolContext, session, entries: dict[str, Actual]) -> None:
+    """A logged workout is profile evidence: store the sets as manual observations and
+    rebuild the persisted profile (DESIGN.md §5 — every input updates it). Best-effort:
+    the log itself has already landed."""
+    try:
+        from app.data.observation import session_log_to_observations
+
+        obs = session_log_to_observations(ctx.user_id, session, entries)
+        if obs:
+            ctx.repo.add_observations(obs)
+        from app.coach.profile import ProfileService
+
+        ProfileService(ctx.repo).build_profile(ctx.user_id)
+        # The logged sets set the next workouts' starting weights (start_loads).
+        from app.coach import start_loads
+
+        start_loads.refresh_latest(ctx.repo, ctx.user_id, tell=True)
+    except Exception:
+        logger.exception("profile update after logging a workout failed")
+
+
+def _tool_log_extra_workout(args: dict, ctx: ToolContext) -> dict:
+    """A workout done outside the plan → a done ad hoc session with the reported sets."""
+    from datetime import date
+
+    from app.coach import ad_hoc
+
+    parsed = LogExtraWorkoutArgs.model_validate(args)
+    plan = ctx.plan_provider()
+    if plan is None:
+        return {"ok": False, "detail": "no active plan yet"}
+    try:
+        day, fixed = ad_hoc.resolve_op_day(parsed.day, parsed.date, date.today(), past=True)
+    except ad_hoc.AdHocError as exc:
+        return {"ok": False, "detail": str(exc)}
+    built: dict = {}
+
+    def _mut(p: Plan) -> None:
+        session, actuals, unresolved = ad_hoc.logged_session(
+            p, ctx.catalog, day, [e.model_dump() for e in parsed.exercises],
+            today=date.today(),
+        )
+        when = session_log.performed_at_for(session)  # the day it happened, not now
+        for presc in session.prescriptions:
+            actuals[presc.id].performed_at = when
+            presc.actuals.append(actuals[presc.id])
+        ad_hoc.place_session(p, session)
+        session_log.bump(p)
+        built.update(session=session, actuals=actuals, unresolved=unresolved)
+
+    try:
+        plan = plan_service.update_plan(ctx.repo, plan.id, _mut)
+    except ad_hoc.AdHocError as exc:
+        return {"ok": False, "detail": str(exc)}
+    except PlanVersionConflict:
+        return {"ok": False, "conflict": True,
+                "detail": "plan changed concurrently — re-read the plan and retry"}
+    session = built["session"]
+    _record_profile_evidence(ctx, session, built["actuals"])
+    unresolved = built["unresolved"]
+    return {
+        "ok": True,
+        "plan_id": plan.id,
+        "version": plan.version,
+        "session_id": session.id,
+        "date": session.date.isoformat(),
+        "weekday": session.date.strftime("%A"),
+        "logged": [
+            {"exercise": p.display_name, "sets": p.actuals[-1].sets, "reps": p.actuals[-1].reps,
+             "weight_kg": p.actuals[-1].weight_kg}
+            for p in session.prescriptions
+        ],
+        "unrecognised": [
+            {"name": n, "did_you_mean": ad_hoc.suggestions(ctx.catalog, n)} for n in unresolved
+        ],
+        "date_note": fixed,
+        "note": "saved (no Apply needed). Sets the athlete didn't give count as "
+        f"{ad_hoc.ASSUMED_SETS} for weekly volume.",
+    }
+
+
+def _reported_pain_in(message: str, region: str, flags: tuple | None = None) -> str | None:
+    """'pain' / 'an injury' / 'soreness' when this message reports it for `region` (or
+    names no region at all), else None. `flags` is the model's reading of the message;
+    without one, the keyword backup reads it."""
+    from app.coach import safety
+
+    region = region.strip().lower()
+    for flag in (flags if flags is not None else safety.screen_message(message or "")):
+        if flag.kind not in ("pain", "injury", "soreness"):
+            continue
+        if not flag.body_parts or any(
+            region in part or part in region for part in flag.body_parts
+        ):
+            return {"injury": "an injury", "soreness": "soreness"}.get(flag.kind, "pain")
+    return None
+
+
+def _tool_clear_limitation(args: dict, ctx: ToolContext) -> dict:
+    """The athlete says an injury or sore area is fine: stop protecting it."""
+    parsed = ClearLimitationArgs.model_validate(args)
+    hurting = _reported_pain_in(ctx.message, parsed.region, ctx.flags)
+    if hurting:
+        # Live evals: "my knee hurts on lunges" -> the coach cleared the knee limitation
+        # ("lunges are back in play") and proposed nothing.
+        return {"ok": False, "detail": (
+            f"not cleared: the athlete just reported {hurting} in the {parsed.region}, so it "
+            "stays protected. Propose a change that spares it instead (propose_plan_change: "
+            "swap or remove the exercises that load it)."
+        )}
+    if not says_region_is_fine(ctx, parsed.region):
+        _ask_first(ctx, f"clear:{parsed.region.strip().lower()}")
+        # Only the athlete can say a protected area is fine, in this message: not a
+        # profile note, a pasted text from earlier or the coach's own guess (M8).
+        return {"ok": False, "needs_confirmation": True, "detail": (
+            f"not cleared: the athlete didn't say their {parsed.region} is fine in this "
+            f"message. Ask them in one line whether their {parsed.region} is fine now; clear "
+            "it only once they say so.")}
+    cleared = athlete_state.clear_limitations(ctx.repo, ctx.user_id, [parsed.region])
+    user = ctx.repo.get_user_model(ctx.user_id)
+    if not cleared:
+        return {"ok": False, "detail": f"nothing stored for {parsed.region!r}",
+                "known_injuries": user.injuries, "sore_regions": list(user.sore_regions)}
+    return {"ok": True, "cleared": cleared, "known_injuries": user.injuries}
+
+
+# Whole phrases only: "push day" or "watch a video" never send anything (re-audit M6).
+_WATCH_WORDS = [
+    "garmin", "my watch", "the watch", "to watch", "on watch", "sync", "send it",
+    "send them", "send to", "send my", "send the", "push it", "push them", "push to",
+    "push my", "push the", "calendar",
+]
+
+
+def _tool_sync_to_garmin(args: dict, ctx: ToolContext) -> dict:
+    parsed = SyncToGarminArgs.model_validate(args)
+    if not parsed.dry_run and not athlete_confirmed(ctx, _WATCH_WORDS, "watch", phrases=True):
+        # Writing to their watch calendar is the athlete's call (M8): preview only, and
+        # ask. A "yes" to that question, or asking for it themselves, sends it.
+        parsed = parsed.model_copy(update={"dry_run": True})
+        confirm = True
+    else:
+        confirm = False
+    plan = ctx.plan_provider()
+    if plan is None:
+        return {"ok": False, "detail": "no active plan yet"}
+    if ctx.garmin is None:
+        return {"ok": False, "detail": "garmin adapter unavailable"}
+    if plan.user_id != ctx.user_id or (not parsed.dry_run and not ctx.garmin.available_to(ctx.user_id)):
+        return {"ok": False, "detail": "Garmin isn't available on this account"}
+    try:
+        if parsed.session_id is not None:
+            session = next((s for s in plan.all_sessions() if s.id == parsed.session_id), None)
+            if session is None:
+                return {"ok": False, "detail": f"session {parsed.session_id!r} not in plan"}
+            results = [ctx.garmin.push_session(
+                session, dry_run=parsed.dry_run, plan_id=plan.id, user_id=ctx.user_id,
+            )]
+        else:
+            results = ctx.garmin.push_plan(plan, dry_run=parsed.dry_run)
+    except Exception as exc:  # noqa: BLE001 — provider failure becomes a tool result
+        # The provider's own text can carry account details: the model and the log see
+        # the error class only (re-audit L19).
+        logger.warning("garmin push from chat failed: %s", type(exc).__name__)
+        return {"ok": False, "detail": f"garmin push failed ({type(exc).__name__})"}
+    ok = sum(1 for r in results if r.status in ("uploaded", "scheduled", "dry_run"))
+    if confirm:
+        _ask_first(ctx, "watch")
+        return {"ok": False, "needs_confirmation": True, "dry_run": True, "detail": (
+            "not sent: only previewed. Ask the athlete in one line whether to send these "
+            "workouts to their Garmin watch now; send only once they say yes.")}
+    return {
+        "ok": True,
+        "plan_id": plan.id,
+        "dry_run": parsed.dry_run,
+        "detail": f"{ok}/{len(results)} sessions "
+        f"{'previewed' if parsed.dry_run else 'pushed'}",
+        "workouts": [
+            {
+                "session_date": r.session_date.isoformat(),
+                "status": r.status,
+                "detail": r.detail,
+                "workout_id": r.workout_id,
+            }
+            for r in results
+        ],
+    }
+
+
+def _tool_search_knowledge(args: dict, ctx: ToolContext) -> dict:
+    """Retrieval over approved Knowledge Packs only; the model cites what it uses."""
+    parsed = SearchKnowledgeArgs.model_validate(args)
+    if ctx.knowledge is None:
+        return {"ok": False, "detail": "knowledge base unavailable"}
+    return ctx.knowledge.search_payload(parsed.query, user_id=ctx.user_id)
+
+
+def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
+    """Save a planned event and return the rescheduler's options (DESIGN.md §9)."""
+    from app.coach import event_service, events
+
+    parsed = PlanEventArgs.model_validate(args)
+    plan = ctx.plan_provider()
+    if plan is None:
+        return {"ok": False, "detail": "no active plan yet"}
+    today = date.today()
+    try:
+        event = events.make_event(
+            activity=parsed.activity, day=parsed.day, iso=parsed.date,
+            end_day=parsed.end_day, minutes=parsed.minutes, intensity=parsed.intensity,
+            unavailable=parsed.unavailable, muscles=parsed.muscles, today=today,
+        )
+    except events.EventError as exc:
+        return {"ok": False, "detail": str(exc)}
+    try:
+        rec = event_service.record(ctx.repo, ctx.catalog, plan.id, event,
+                                   every_week=parsed.every_week, today=today)
+    except PlanVersionConflict:
+        return {"ok": False, "conflict": True,
+                "detail": "plan changed concurrently — try again"}
+    preview = event_service.preview_out(rec.plan, rec.reschedule)
+    return {
+        "ok": True,
+        **preview.model_dump(mode="json"),
+        "described": events.describe(rec.added[0] if rec.added else event),
+        "weeks": len(rec.added),
+        "fits": rec.reschedule.fits,
+    }
+
+
+def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
+    from app.coach import ad_hoc, event_service, events
+
+    parsed = CancelEventArgs.model_validate(args)
+    plan = ctx.plan_provider()
+    if plan is None:
+        return {"ok": False, "detail": "no active plan yet"}
+    day = None
+    if parsed.day:
+        try:
+            day = ad_hoc.resolve_day(parsed.day, date.today())
+        except ad_hoc.AdHocError as exc:
+            return {"ok": False, "detail": str(exc)}
+    hit = events.find_event(plan, activity=parsed.activity, day=day)
+    if hit is None:
+        listed = "; ".join(events.describe(e) for e in events.upcoming(plan, date.today(), 60))
+        return {"ok": False, "detail": "no such planned event"
+                + (f" (planned: {listed})" if listed else " (none planned)")}
+    plan, gone = event_service.remove(ctx.repo, plan.id, hit.id, series=parsed.every_week)
+    return {"ok": True, "removed": [events.describe(e) for e in gone]}
+
+
+def _needs_confirmed_correction(session, today: date) -> bool:
+    """A workout older than yesterday, or one matched from a watch."""
+    return (session.activity_id is not None
+            or athlete_state.session_day(session) < today - timedelta(days=1))
+
+
+def _tool_correct_logged_workout(args: dict, ctx: ToolContext) -> dict:
+    """A done session's log corrected: the exercise really done, other numbers, a skipped
+    or an added exercise (app/coach/log_correction.py)."""
+    from app.coach import ad_hoc, log_correction
+
+    parsed = CorrectLogArgs.model_validate(args)
+    plan = ctx.plan_provider()
+    if plan is None:
+        return {"ok": False, "detail": "no active plan yet"}
+    today = date.today()
+    hints = [h for h in (parsed.prescription_id, parsed.exercise) if h]
+    try:
+        session = log_correction.find_session(
+            plan, parsed.session_id, parsed.day, "", today, hints, ctx.catalog)
+    except log_correction.CorrectionError as exc:
+        return {"ok": False, "detail": str(exc)}
+
+    matched = next((p for p in session.prescriptions if p.id == parsed.prescription_id),
+                   None) or session_edit.match_prescription(session.prescriptions, hints,
+                                                            ctx.catalog)
+    named = [*hints, parsed.done_instead, matched.display_name if matched else ""]
+    on = athlete_state.session_day(session)
+    days = [on.strftime("%A"), on.isoformat(), on.strftime("%d %b").lstrip("0")]
+    key = f"correct:{session.id}"
+    if _needs_confirmed_correction(session, today) and not (
+            asked_about_day(ctx, days)
+            or athlete_confirmed(ctx, named, key, negation=False)):
+        _ask_first(ctx, key)
+        # An older or watch-recorded workout is real history (start loads, forecasts and
+        # the profile are built on it): changed only when the athlete said so (M8).
+        day_name = athlete_state.session_day(session).strftime("%A %d %b")
+        return {"ok": False, "needs_confirmation": True, "detail": (
+            f"not changed: the athlete didn't ask for this change to {day_name}'s workout in "
+            "their own words. Ask them in one line to confirm exactly what to change; "
+            "correct it only once they say yes.")}
+
+    instead = None
+    if parsed.done_instead.strip():
+        instead = ad_hoc.resolve_exercise(ctx.catalog, parsed.done_instead)
+        if instead is None:
+            return {"ok": False, "detail": f"no catalog exercise matches {parsed.done_instead!r}",
+                    "did_you_mean": ad_hoc.suggestions(ctx.catalog, parsed.done_instead)}
+    presc = None
+    if not parsed.add:
+        presc = session_edit.match_prescription(session.prescriptions, hints, ctx.catalog)
+        if presc is None:
+            return {"ok": False, "detail": "which exercise? the session has: " + ", ".join(
+                f"{p.display_name} ({p.id})" for p in session.prescriptions)}
+    given = log_correction.actual_from(parsed.sets, parsed.reps, parsed.weight_kg,
+                                       parsed.rpe, parsed.seconds)
+    planned_name = presc.planned_display_name or presc.display_name if presc else None
+    done: dict = {}
+
+    def _mut(p: Plan) -> None:
+        s = session_log.find_session(p, session.id)
+        existing = next((x.actuals for x in s.prescriptions if presc and x.id == presc.id), []) \
+            if s is not None else []
+        out = session_log.correct_logged_exercise(
+            p, session.id, presc.id if presc else None, done_instead=instead,
+            actuals=log_correction.merged_numbers(list(existing), given),
+            not_done=parsed.not_done, today=today,
+        )
+        done["presc"] = out
+
+    try:
+        plan = plan_service.update_plan(ctx.repo, plan.id, _mut)
+    except session_log.LogError as exc:
+        return {"ok": False, "detail": str(exc)}
+    except PlanVersionConflict:
+        return {"ok": False, "conflict": True,
+                "detail": "plan changed concurrently — re-read the plan and retry"}
+    fixed = done["presc"]
+    fresh = session_log.find_session(plan, session.id) or session
+    log_correction.refresh_evidence(ctx.repo, ctx.user_id, fresh, [fixed.id])
+
+    out: dict = {
+        "ok": True,
+        "session_id": session.id,
+        "day": athlete_state.session_day(fresh).strftime("%A %d %b"),
+        "exercise": fixed.display_name,
+        "logged": athlete_state._did(fixed.actuals) if fixed.actuals else "not done",
+        "note": "saved (no Apply needed); deleting the session's log undoes it",
+    }
+    if fixed.planned_display_name:
+        out["instead_of"] = fixed.planned_display_name
+    if parsed.prefers_it and instead is not None and planned_name and not parsed.add:
+        log_correction.record_preference(
+            ctx.repo, ctx.catalog, ctx.user_id, prefer=[instead.name], avoid=[planned_name],
+            reason=parsed.reason)
+        out["preference"] = f"{instead.name} preferred over {planned_name} from now on"
+        upcoming = log_correction.upcoming_with(plan, [planned_name], today)
+        if upcoming:
+            out["upcoming_with_planned"] = upcoming
+            out["offer"] = ("the next sessions still have " + planned_name + ": offer to "
+                            "swap it with propose_plan_change (swap, apply_to='rest_of_block')")
+    return out
+
+
+def _tool_record_exercise_preference(args: dict, ctx: ToolContext) -> dict:
+    from app.coach import log_correction
+
+    parsed = ExercisePreferenceArgs.model_validate(args)
+    if not parsed.prefer and not parsed.avoid:
+        return {"ok": False, "detail": "give the exercises they prefer and/or avoid"}
+    saved = log_correction.record_preference(
+        ctx.repo, ctx.catalog, ctx.user_id, prefer=parsed.prefer, avoid=parsed.avoid,
+        reason=parsed.reason)
+    out: dict = {"ok": True, **saved, "note": "saved to their profile; future plans use it"}
+    plan = ctx.plan_provider()
+    if plan is not None and saved["avoided"]:
+        upcoming = log_correction.upcoming_with(plan, saved["avoided"], date.today())
+        if upcoming:
+            out["upcoming_with_avoided"] = upcoming
+            out["offer"] = ("upcoming sessions still have it: offer a swap with "
+                            "propose_plan_change (apply_to='rest_of_block')")
+    return out
+
+
+_HANDLERS = {
+    "get_plan": _tool_get_plan,
+    "get_profile": _tool_get_profile,
+    "get_training_history": _tool_get_training_history,
+    "get_forecast": _tool_get_forecast,
+    "find_exercises": _tool_find_exercises,
+    "propose_plan_change": _tool_propose_plan_change,
+    "explain": _tool_explain,
+    "log_session": _tool_log_session,
+    "log_extra_workout": _tool_log_extra_workout,
+    "correct_logged_workout": _tool_correct_logged_workout,
+    "record_exercise_preference": _tool_record_exercise_preference,
+    "clear_limitation": _tool_clear_limitation,
+    "sync_to_garmin": _tool_sync_to_garmin,
+    "search_knowledge": _tool_search_knowledge,
+    "plan_event": _tool_plan_event,
+    "cancel_event": _tool_cancel_event,
+}
+
+
+def _tool_report_health_concern(args: dict, ctx: ToolContext) -> dict:
+    """The model read a red flag the keywords missed. Taken only with the athlete's own
+    words from this message (a profile note or a tool result can't raise one)."""
+    parsed = HealthConcernArgs.model_validate(args)
+    kind = red_flags.parse_kind(parsed.kind)
+    if kind is None:
+        return {"ok": False, "detail": f"kind must be one of {', '.join(red_flags.KINDS)}"}
+    if not red_flags.quoted(ctx.message, parsed.quote):
+        return {"ok": False, "detail": "quote must be the athlete's own words from this message"}
+    ctx.health_concern = kind
+    return {"ok": True, "detail": "recorded; the app answers the athlete"}
+
+
+_HANDLERS["report_health_concern"] = _tool_report_health_concern

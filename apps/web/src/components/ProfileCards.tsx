@@ -1,0 +1,1051 @@
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { searchExercises } from '../api'
+import type { CoachNote, ExerciseSuggestion, Ladder, ProfileField, ProfileOptions, RungInfo, StructuredProfile } from '../types'
+import { ValueEditor } from './ValueEditor'
+import { Sheet } from './ui/Sheet'
+import { Icon } from './ui/Icon'
+import { KnownWeightsSheet } from './KnownWeights'
+import { useStore } from '../store'
+
+/**
+ * The Profile tab over the structured profile (DESIGN.md §5, §13). The overview is short:
+ * quick questions (to confirm + not known yet), then one line per section. Each section
+ * (goals and schedule, equipment, exercises, body, level, coaching style, what the coach
+ * has learned) opens on its own screen. Every write is a declared trait
+ * (POST /profile/traits on the field's trait key), so it wins over any inference.
+ */
+
+export type Save = (pairs: [string, unknown][], ok: string) => Promise<boolean>
+
+interface Props {
+  sp: StructuredProfile
+  options: ProfileOptions
+  /** Raw trait values the cards merge into (measured / declared capability maps). */
+  measuredRungs: Record<string, RungInfo>
+  declaredRungs: Record<string, RungInfo>
+  offline: boolean
+  busy: boolean
+  save: Save
+  notify: (msg: string) => void
+  /** "Is this right?" rows for facts the coach picked up; they join the quick questions. */
+  toConfirm: { rows: ReactNode; count: number }
+  /** Facts no section shows, with where each came from ("What the coach has learned"). */
+  otherFacts: ReactNode
+  /** What the athlete said to keep in mind that no field holds, as plain facts. */
+  notes: CoachNote[]
+  onRemoveNote: (id: string) => void
+  /** The section open on its own screen, or null for the overview. */
+  section: string | null
+  onOpen: (section: string) => void
+}
+
+// ------------------------------------------------------------------------------ vocab
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+const KIND_LABEL: Record<string, string> = {
+  barbell: 'Barbell',
+  dumbbell: 'Dumbbells',
+  machine: 'Machines',
+  cable: 'Cables',
+  kettlebell: 'Kettlebells',
+  'body only': 'Body weight',
+  'pull-up bar': 'Pull-up bar',
+  bench: 'Bench',
+  bands: 'Resistance bands',
+}
+const PRESET_LABEL: Record<string, string> = {
+  full_gym: 'Full gym',
+  home_gym: 'Home gym',
+  dumbbells_only: 'Dumbbells only',
+  bands_home: 'Resistance bands',
+  bodyweight_only: 'Body weight only',
+  travel: 'Travel',
+  custom: 'Custom',
+}
+const STYLE_DIALS: { key: 'push' | 'novelty' | 'explanation'; label: string }[] = [
+  { key: 'push', label: 'How hard to push' },
+  { key: 'novelty', label: 'New exercises' },
+  { key: 'explanation', label: 'How much to explain' },
+]
+const LEVELS = ['low', 'moderate', 'high']
+/** What each dial setting means for you, in your words (the server's meanings are
+ *  written for the coach). */
+const STYLE_HINT: Record<string, Record<string, string>> = {
+  push: {
+    low: 'Stays well inside what you can do.',
+    moderate: 'Now and then, one exercise a step harder, and the coach says why.',
+    high: 'Pushes the edge of what you can do, always within safe limits.',
+  },
+  novelty: {
+    low: 'Sticks to exercises you know, and changes them only when needed.',
+    moderate: 'One or two new exercises every few weeks, each with a reason.',
+    high: 'Changes the extra exercises often, up to three new ones every few weeks.',
+  },
+  explanation: {
+    low: 'One plain line of why, only when it matters.',
+    moderate: 'A line or two of why, in plain words.',
+    high: 'The full reasoning, with the research when you ask for it.',
+  },
+}
+
+type Choice = { value: string | number; label: string }
+type Editor =
+  | { kind: 'choice'; choices: Choice[]; free?: 'text' | 'number'; unit?: string }
+  | { kind: 'days' }
+  | { kind: 'number'; unit?: string; min: number; max: number }
+  | { kind: 'text'; placeholder?: string }
+  | { kind: 'list'; placeholder?: string }
+
+interface FieldDef {
+  label: string
+  editor: Editor
+  unit?: string
+}
+
+/** How each editable field is labelled and answered. */
+const FIELDS: Record<string, FieldDef> = {
+  'goals.primary': {
+    label: 'Main goal',
+    editor: {
+      kind: 'choice', free: 'text',
+      choices: [
+        { value: 'strength', label: 'Get stronger' },
+        { value: 'hypertrophy', label: 'Build muscle' },
+        { value: 'general fitness', label: 'General fitness' },
+        { value: 'fat loss', label: 'Lose fat' },
+      ],
+    },
+  },
+  'goals.secondary': { label: 'Other goals', editor: { kind: 'list' } },
+  'goals.target_event': { label: 'Target event', editor: { kind: 'text', placeholder: 'Half marathon in May' } },
+  'schedule.days_per_week': {
+    label: 'Days per week',
+    editor: { kind: 'choice', choices: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: n, label: String(n) })) },
+  },
+  'schedule.training_days': { label: 'Training days', editor: { kind: 'days' } },
+  'schedule.session_minutes': {
+    label: 'Workout length',
+    unit: 'min',
+    editor: {
+      kind: 'choice', free: 'number', unit: 'min',
+      choices: [30, 45, 60, 75, 90].map((n) => ({ value: n, label: `${n} min` })),
+    },
+  },
+  'capabilities.experience_level': {
+    label: 'Experience',
+    editor: {
+      kind: 'choice',
+      choices: [
+        { value: 'beginner', label: 'Beginner' },
+        { value: 'returning', label: 'Returning' },
+        { value: 'intermediate', label: 'Intermediate' },
+        { value: 'advanced', label: 'Advanced' },
+      ],
+    },
+  },
+  'body.age': { label: 'Age', unit: 'yrs', editor: { kind: 'number', unit: 'yrs', min: 10, max: 100 } },
+  'body.sex': {
+    label: 'Sex',
+    editor: { kind: 'choice', free: 'text', choices: [{ value: 'male', label: 'Male' }, { value: 'female', label: 'Female' }] },
+  },
+  'body.body_mass_kg': { label: 'Body weight', unit: 'kg', editor: { kind: 'number', unit: 'kg', min: 30, max: 250 } },
+  'body.injuries': { label: 'Injuries', editor: { kind: 'list', placeholder: 'left knee' } },
+  'body.limitations': { label: 'Limitations', editor: { kind: 'list', placeholder: 'no overhead pressing' } },
+  'equipment.available': { label: 'Equipment', editor: { kind: 'list' } },
+}
+
+// ---------------------------------------------------------------------------- helpers
+
+function cap(s: string): string {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s
+}
+
+function num(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '')
+}
+
+function fmt(value: unknown, unit?: string): string {
+  if (value === null || value === undefined || value === '') return '—'
+  if (typeof value === 'number') return unit ? `${num(value)} ${unit}` : num(value)
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+  if (Array.isArray(value)) return value.length ? value.map((v) => fmt(v)).join(', ') : 'None'
+  if (typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([k, v]) => `${cap(k.replace(/_/g, ' '))} ${fmt(v)}`)
+      .join(' · ')
+  }
+  return cap(String(value))
+}
+
+function fieldAt(sp: StructuredProfile, path: string): ProfileField | undefined {
+  const [cat, name] = path.split('.')
+  const group = (sp as unknown as Record<string, Record<string, ProfileField>>)[cat]
+  return group?.[name]
+}
+
+function list(f: ProfileField | undefined): string[] {
+  return Array.isArray(f?.value) ? (f!.value as unknown[]).map(String) : []
+}
+
+function same(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((x) => b.includes(x))
+}
+
+function Card({ title, children, extra, id }: { title?: string; children: ReactNode; extra?: ReactNode; id?: string }) {
+  return (
+    <section className="card" id={id}>
+      {title && <div className="card-head"><h3>{title}</h3>{extra}</div>}
+      {children}
+    </section>
+  )
+}
+
+/** One label / value row; tappable when the field has a trait key to write to. */
+function FieldRow({ label, field, unit, onTap, sub }: {
+  label: string; field: ProfileField | undefined; unit?: string; onTap?: () => void; sub?: string
+}) {
+  const known = !!field && field.source !== 'unknown'
+  const body = (
+    <>
+      <span className="trait-label">{label}</span>
+      <span className="trait-value">
+        {known ? fmt(field!.value, unit) : <span className="dim">Not known yet</span>}
+      </span>
+    </>
+  )
+  return (
+    <div className="trait-row">
+      {onTap ? <button className="trait-main" onClick={onTap}>{body}</button> : <div className="trait-main">{body}</div>}
+      {sub && <p className="provenance">{sub}</p>}
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------------------ cards
+
+/** The profile's sections, in the order people change them most. Each opens on its own
+ *  screen (/profile/<id>); the overview shows one line per section. */
+export const SECTIONS = [
+  { id: 'training', title: 'Goals and schedule' },
+  { id: 'equipment', title: 'Equipment' },
+  { id: 'exercises', title: 'Exercises' },
+  { id: 'body', title: 'Body and health' },
+  { id: 'level', title: 'Level' },
+  { id: 'style', title: 'Coaching style' },
+  { id: 'learned', title: 'What the coach has learned' },
+] as const
+
+export type SectionId = (typeof SECTIONS)[number]['id']
+
+export function sectionTitle(id: string): string | null {
+  return SECTIONS.find((s) => s.id === id)?.title ?? null
+}
+
+const DAY_SHORT = (d: string) => cap(d).slice(0, 3)
+
+/** The overview's one line for a section: the values that matter, no field names. */
+function summary(id: SectionId, sp: StructuredProfile): string {
+  const known = (f: ProfileField | undefined) => !!f && f.source !== 'unknown' && f.value !== null && f.value !== ''
+  switch (id) {
+    case 'training': {
+      const g = sp.goals.primary
+      const s = sp.schedule
+      const days = list(s.training_days)
+      const parts = [
+        known(g) ? fmt(g.value) : '',
+        days.length ? days.map(DAY_SHORT).join(', ') : known(s.days_per_week) ? `${fmt(s.days_per_week.value)} days a week` : '',
+        known(s.session_minutes) ? fmt(s.session_minutes.value, 'min') : '',
+      ].filter(Boolean)
+      return parts.join(' · ') || 'Not set yet'
+    }
+    case 'equipment': {
+      const eq = sp.equipment
+      const preset = eq.preset.value
+      const base = preset && preset !== 'custom'
+        ? PRESET_LABEL[preset] ?? cap(preset)
+        : eq.available.source !== 'unknown'
+          ? list(eq.available).map((k) => KIND_LABEL[k] ?? cap(k)).join(', ')
+          : ''
+      const extra = gearSummary(list(eq.preferred), list(eq.never)).toLowerCase()
+      return [base, extra].filter(Boolean).join(' · ') || 'Not set yet'
+    }
+    case 'exercises': {
+      const liked = list(sp.exercises.liked)
+      const off = [...list(sp.exercises.disliked), ...list(sp.exercises.never)]
+      const parts = [
+        liked.length ? `Likes ${liked.join(', ')}` : '',
+        off.length ? `Avoids ${off.join(', ')}` : '',
+      ].filter(Boolean)
+      return parts.join(' · ') || 'No favourites yet'
+    }
+    case 'body': {
+      const hurts = [...list(sp.body.injuries), ...list(sp.body.limitations)]
+      const sore = sp.body.soreness.source !== 'unknown' ? 'Sore right now' : ''
+      return [hurts.length ? hurts.map(cap).join(', ') : sp.body.injuries.source !== 'unknown' ? 'No injuries' : '', sore]
+        .filter(Boolean).join(' · ') || 'No injuries noted'
+    }
+    case 'level': {
+      const lvl = sp.capabilities.experience_level
+      return known(lvl) ? fmt(lvl.value) : 'Not set yet'
+    }
+    case 'style': {
+      const s = sp.coaching_style
+      const words = [
+        s.push.value === 'high' ? 'Pushes hard' : s.push.value === 'low' ? 'Easy pace' : '',
+        s.novelty.value === 'high' ? 'Lots of variety' : s.novelty.value === 'low' ? 'Familiar exercises' : '',
+        s.explanation.value === 'high' ? 'Full explanations' : s.explanation.value === 'low' ? 'Short explanations' : '',
+      ].filter(Boolean)
+      return words.join(' · ') || 'Balanced'
+    }
+    case 'learned':
+      return 'From your workouts, health data and chats'
+  }
+}
+
+export function ProfileCards(props: Props) {
+  const { sp, options, offline, busy, save, notify, toConfirm, otherFacts, notes, onRemoveNote, section, onOpen } = props
+  const [editing, setEditing] = useState<string | null>(null)
+  const [exerciseTier, setExerciseTier] = useState<Tier | null>(null)
+  const [ladder, setLadder] = useState<Ladder | null>(null)
+  const [showUnknownFamilies, setShowUnknownFamilies] = useState(false)
+  const [weights, setWeights] = useState(false)
+  const { plan } = useStore()
+
+  const edit = (path: string) => (offline || !fieldAt(sp, path)?.trait_key ? undefined : () => setEditing(path))
+  const row = (path: string, sub?: string) => {
+    const def = FIELDS[path]
+    return <FieldRow key={path} label={def.label} unit={def.unit} field={fieldAt(sp, path)} onTap={edit(path)} sub={sub} />
+  }
+  const saveField = async (path: string, value: unknown) => {
+    const key = fieldAt(sp, path)?.trait_key
+    if (!key) return
+    if (await save([[key, value]], 'Saved')) setEditing(null)
+  }
+
+  // Level
+  const rungs = (sp.capabilities.rungs?.value ?? {}) as Record<string, RungInfo>
+  const knownLadders = options.ladders.filter((l) => rungs[l.key])
+  const unknownLadders = options.ladders.filter((l) => !rungs[l.key])
+  const strength = sp.capabilities.strength.value ?? {}
+
+  const recoveryRows = (['hrv_baseline_ms', 'rhr_baseline_bpm', 'sleep_baseline_hours', 'readiness', 'life_load'] as const)
+    .filter((k) => sp.recovery[k].source !== 'unknown')
+  const historyRows = (['sessions_per_week', 'weekly_sets_by_pattern', 'undertrained_patterns', 'consistency', 'activity_mix', 'endurance', 'races', 'lifetime'] as const)
+    .filter((k) => sp.history[k].source !== 'unknown')
+  const knowWell = list(sp.exercises.comfort_zone)
+  const strengthRows = Object.entries(strength)
+
+  const quickCount = sp.unknown.length + toConfirm.count
+
+  const overview = (
+    <>
+      {quickCount > 0 && (
+        <Card title="Quick questions" extra={<span className="pill warn">{quickCount}</span>}>
+          <div className="trait-rows">
+            {toConfirm.rows}
+            {sp.unknown.map((path) => (
+              <UnknownRow
+                key={path}
+                path={path}
+                options={options}
+                disabled={busy || offline}
+                onAnswer={(key, value) => void save([[key, value]], 'Saved')}
+                onMore={() => setEditing(path)}
+                traitKey={fieldAt(sp, path)?.trait_key ?? null}
+              />
+            ))}
+          </div>
+        </Card>
+      )}
+      <nav className="card section-list" aria-label="Profile">
+        {SECTIONS.map((s) => (
+          <button key={s.id} className="section-row" onClick={() => onOpen(s.id)}>
+            <span className="grow">
+              <span className="section-title">{s.title}</span>
+              <span className="section-sum">{summary(s.id, sp)}</span>
+            </span>
+            <Icon name="chevron" size={16} />
+          </button>
+        ))}
+      </nav>
+    </>
+  )
+
+  let body: ReactNode
+  switch (section as SectionId | null) {
+    case 'training':
+      body = (
+        <>
+        <Card>
+          <div className="trait-rows">
+            {row('goals.primary')}
+            {row('goals.secondary')}
+            {row('goals.target_event')}
+            {row('schedule.days_per_week')}
+            {row('schedule.training_days')}
+            {row('schedule.session_minutes')}
+          </div>
+        </Card>
+        {notes.length > 0 && (
+          <Card title="Keep in mind">
+            <div className="trait-rows">
+              {notes.map((n) => (
+                <div className="trait-row" key={n.id}>
+                  <div className="trait-main"><span className="trait-label">{n.text}</span></div>
+                  {!offline && (
+                    <button className="btn small ghost" disabled={busy} onClick={() => onRemoveNote(n.id)}>
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <p className="hint">Your plan and your coach use these. Remove one that's no longer true.</p>
+          </Card>
+        )}
+        </>
+      )
+      break
+    case 'equipment':
+      body = <EquipmentCard sp={sp} options={options} disabled={busy || offline} save={save} notify={notify} />
+      break
+    case 'exercises':
+      body = (
+        <Card>
+          <div className="tiers">
+            {TIERS.map((t) => (
+              <TierList
+                key={t.key}
+                tier={t}
+                items={list(sp.exercises[t.path])}
+                disabled={busy || offline}
+                onAdd={() => setExerciseTier(t)}
+                onRemove={(name) => void save([[t.key, list(sp.exercises[t.path]).filter((n) => n !== name)]], 'Removed')}
+              />
+            ))}
+          </div>
+        </Card>
+      )
+      break
+    case 'body':
+      body = (
+        <Card>
+          <div className="trait-rows">
+            {row('body.injuries')}
+            {row('body.limitations')}
+            {sp.body.soreness.source !== 'unknown' && (
+              <FieldRow label="Sore right now" field={sp.body.soreness} sub="Clears after 4 days, or as soon as you say it's fine." />
+            )}
+            {row('body.age')}
+            {row('body.sex')}
+            {row('body.body_mass_kg')}
+          </div>
+        </Card>
+      )
+      break
+    case 'level':
+      body = (
+        <Card>
+          <div className="trait-rows">
+            {row('capabilities.experience_level')}
+            {knownLadders.map((l) => (
+              <RungRow key={l.key} ladder={l} info={rungs[l.key]} onTap={offline ? undefined : () => setLadder(l)} />
+            ))}
+            {unknownLadders.length > 0 && (
+              <div className="trait-row">
+                <button className="trait-main" onClick={() => setShowUnknownFamilies(!showUnknownFamilies)} aria-expanded={showUnknownFamilies}>
+                  <span className="trait-label">{knownLadders.length ? 'Other movements' : 'Movements'}</span>
+                  <span className="trait-value muted">
+                    {unknownLadders.length} to check
+                    <Icon name="down" size={16} className={showUnknownFamilies ? 'flip' : ''} />
+                  </span>
+                </button>
+                {showUnknownFamilies && (
+                  <div className="chip-wrap">
+                    {unknownLadders.map((l) => (
+                      <button key={l.key} className="chip wide" disabled={offline} onClick={() => setLadder(l)}>{cap(l.label)}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          <p className="hint">The coach picks exercises at your level, and tells you when one is a step up.</p>
+          {plan && (
+            <button className="why-link" disabled={offline} onClick={() => setWeights(true)}>I know my weights</button>
+          )}
+          {weights && <KnownWeightsSheet onClose={() => setWeights(false)} />}
+        </Card>
+      )
+      break
+    case 'style':
+      body = (
+        <Card>
+          <div className="dials">
+            {STYLE_DIALS.map((d) => {
+              const f = sp.coaching_style[d.key]
+              const level = f.value ?? 'moderate'
+              return (
+                <div className="dial" key={d.key}>
+                  <div className="tier-head">
+                    <span className="tier-title">{d.label}</span>
+                  </div>
+                  <div className="seg" role="radiogroup" aria-label={d.label}>
+                    {LEVELS.map((lv) => (
+                      <button
+                        key={lv}
+                        role="radio"
+                        aria-checked={level === lv}
+                        className={level === lv ? 'on' : ''}
+                        disabled={busy || offline || (level === lv && f.source === 'declared')}
+                        onClick={() => f.trait_key && void save([[f.trait_key, lv]], 'Saved')}
+                      >
+                        {cap(lv)}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="hint">{STYLE_HINT[d.key]?.[level] ?? options.style_meaning[d.key]?.[level] ?? ''}</p>
+                </div>
+              )
+            })}
+          </div>
+        </Card>
+      )
+      break
+    case 'learned':
+      body = (
+        <>
+          {strengthRows.length > 0 && (
+            <Card title="Your estimated bests">
+              <div className="trait-rows">
+                {strengthRows.map(([pattern, kg]) => (
+                  <FieldRow
+                    key={pattern}
+                    label={cap(pattern.replace(/_/g, ' '))}
+                    field={{ value: kg, source: 'measured', trait_key: null, confidence: null }}
+                    unit="kg"
+                  />
+                ))}
+              </div>
+            </Card>
+          )}
+          <Card title="Exercises you know well">
+            <div className="tag-list">
+              {knowWell.length
+                ? knowWell.map((n) => <span key={n} className="tag-chip static">{n}</span>)
+                : <span className="dim">Fills in as you log workouts</span>}
+            </div>
+            <p className="hint">The coach tells you when a pick is new to you.</p>
+          </Card>
+          {recoveryRows.length > 0 && (
+            <Card title="Recovery">
+              <div className="trait-rows">
+                {recoveryRows.map((k) => (
+                  <FieldRow key={k} label={RECOVERY_LABEL[k]} field={sp.recovery[k]} unit={RECOVERY_UNIT[k]} />
+                ))}
+              </div>
+            </Card>
+          )}
+          {historyRows.length > 0 && (
+            <Card title="Training history">
+              <div className="trait-rows">
+                {historyRows.map((k) => (
+                  <FieldRow key={k} label={HISTORY_LABEL[k]} field={sp.history[k]} />
+                ))}
+              </div>
+            </Card>
+          )}
+          <Card title="Other details">{otherFacts}</Card>
+        </>
+      )
+      break
+    default:
+      body = overview
+  }
+
+  return (
+    <>
+      {body}
+
+      {editing && FIELDS[editing] && (
+        <FieldSheet
+          def={FIELDS[editing]}
+          field={fieldAt(sp, editing)}
+          busy={busy}
+          onClose={() => setEditing(null)}
+          onSave={(v) => void saveField(editing, v)}
+        />
+      )}
+      {exerciseTier && (
+        <ExerciseSheet
+          tier={exerciseTier}
+          busy={busy}
+          onClose={() => setExerciseTier(null)}
+          onPick={async (name) => {
+            // One exercise lives in one tier: adding it here takes it out of the others.
+            const pairs: [string, unknown][] = []
+            for (const t of TIERS) {
+              const cur = list(sp.exercises[t.path])
+              const without = cur.filter((n) => n.toLowerCase() !== name.toLowerCase())
+              if (t.key === exerciseTier.key) pairs.push([t.key, [...without, name]])
+              else if (without.length !== cur.length) pairs.push([t.key, without])
+            }
+            if (await save(pairs, `Added to ${exerciseTier.title.toLowerCase()}`)) setExerciseTier(null)
+          }}
+        />
+      )}
+      {ladder && (
+        <RungSheet
+          ladder={ladder}
+          info={rungs[ladder.key]}
+          measured={props.measuredRungs[ladder.key]}
+          declared={!!props.declaredRungs[ladder.key]}
+          busy={busy}
+          onClose={() => setLadder(null)}
+          onSave={async (rung, reps) => {
+            const next = { ...props.declaredRungs, [ladder.key]: { rung, ...(reps ? { reps } : {}) } }
+            if (await save([['declared_capabilities', next]], 'Saved')) setLadder(null)
+          }}
+          onUseData={async () => {
+            const next = { ...props.declaredRungs }
+            delete next[ladder.key]
+            if (await save([['declared_capabilities', next]], 'Using your data')) setLadder(null)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+const RECOVERY_LABEL: Record<string, string> = {
+  hrv_baseline_ms: 'HRV baseline',
+  rhr_baseline_bpm: 'Resting HR',
+  sleep_baseline_hours: 'Sleep',
+  readiness: 'Readiness',
+  life_load: 'Life load',
+}
+const RECOVERY_UNIT: Record<string, string> = { hrv_baseline_ms: 'ms', rhr_baseline_bpm: 'bpm', sleep_baseline_hours: 'h' }
+const HISTORY_LABEL: Record<string, string> = {
+  sessions_per_week: 'Sessions per week',
+  weekly_sets_by_pattern: 'Weekly sets by movement',
+  undertrained_patterns: 'Barely trained',
+  consistency: 'Consistency',
+  activity_mix: 'Activity mix',
+  endurance: 'Endurance',
+  races: 'Races',
+  lifetime: 'Background',
+}
+
+// -------------------------------------------------------------------- not known yet
+
+function UnknownRow({ path, options, disabled, traitKey, onAnswer, onMore }: {
+  path: string; options: ProfileOptions; disabled: boolean; traitKey: string | null
+  onAnswer: (key: string, value: unknown) => void; onMore: () => void
+}) {
+  const def = FIELDS[path]
+  if (!def || !traitKey) return null
+  let chips: { label: string; key: string; value: unknown }[] | null = null
+  if (path === 'equipment.available') {
+    chips = Object.keys(options.equipment_presets).map((p) => ({ label: PRESET_LABEL[p] ?? p, key: 'equipment_preset', value: p }))
+  } else if (def.editor.kind === 'choice' && def.editor.choices.length <= 7) {
+    chips = def.editor.choices.map((c) => ({ label: c.label, key: traitKey, value: c.value }))
+  }
+  return (
+    <div className="trait-row unknown-row">
+      <button className="trait-main" disabled={disabled} onClick={onMore}>
+        <span className="trait-label">{def.label}</span>
+        {!chips && <span className="trait-value link">Answer</span>}
+      </button>
+      {chips && (
+        <div className="chip-wrap">
+          {chips.map((c) => (
+            <button key={c.label} className="chip wide" disabled={disabled} onClick={() => onAnswer(c.key, c.value)}>{c.label}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------------ equipment
+
+type GearTier = 'prefer' | 'have' | 'never' | 'none'
+
+/** Body weight is always there: it can be preferred or ruled out, never "not had". */
+const ALWAYS_HAD = 'body only'
+
+function EquipmentCard({ sp, options, disabled, save, notify }: {
+  sp: StructuredProfile; options: ProfileOptions; disabled: boolean; save: Save; notify: (msg: string) => void
+}) {
+  const eq = sp.equipment
+  const availableKnown = eq.available.source !== 'unknown'
+  const available = list(eq.available)
+  const preferred = list(eq.preferred)
+  const never = list(eq.never)
+  const preset = eq.preset.value
+  // On its own screen each kind shows straight away; "Fine-tune" folds them away.
+  const [fineTune, setFineTune] = useState(true)
+
+  const tierOf = (kind: string): GearTier =>
+    never.includes(kind) ? 'never' : preferred.includes(kind) ? 'prefer' : available.includes(kind) ? 'have' : 'none'
+
+  function setTier(kind: string, tier: GearTier) {
+    const nextAvail = available.filter((k) => k !== kind)
+    if (tier === 'prefer' || tier === 'have' || (kind === ALWAYS_HAD && tier === 'none' && availableKnown)) nextAvail.push(kind)
+    const nextPref = preferred.filter((k) => k !== kind)
+    if (tier === 'prefer') nextPref.push(kind)
+    const nextNever = never.filter((k) => k !== kind)
+    if (tier === 'never') nextNever.push(kind)
+    const pairs: [string, unknown][] = []
+    // An unknown "available" stays unknown when only the never / prefer tiers change.
+    if (!same(nextAvail, available) && (availableKnown || tier === 'have' || tier === 'prefer')) {
+      if (!nextAvail.length) {
+        notify('Keep at least one kind of equipment')
+        return
+      }
+      pairs.push(['equipment_access', nextAvail])
+    }
+    if (!same(nextPref, preferred)) pairs.push(['preferred_equipment', nextPref])
+    if (!same(nextNever, never)) pairs.push(['never_equipment', nextNever])
+    if (pairs.length) void save(pairs, 'Saved')
+  }
+
+  return (
+    <Card id="equipment-card">
+      <div className="chip-wrap preset-chips" role="radiogroup" aria-label="Where you train">
+        {[...Object.keys(options.equipment_presets), ...(preset === 'custom' ? ['custom'] : [])].map((p) => (
+          <button
+            key={p}
+            role="radio"
+            aria-checked={preset === p}
+            className={`chip wide ${preset === p ? 'on' : ''}`}
+            disabled={disabled || p === 'custom'}
+            onClick={() => void save([['equipment_preset', p]], `${PRESET_LABEL[p] ?? p} set`)}
+          >
+            {PRESET_LABEL[p] ?? p}
+          </button>
+        ))}
+      </div>
+      {!availableKnown && <p className="hint">Pick where you train first, then fine-tune each kind below.</p>}
+      {availableKnown && (
+        <button className="fine-tune" onClick={() => setFineTune(!fineTune)} aria-expanded={fineTune}>
+          <span className="grow">Fine-tune</span>
+          <span className="muted small-text">{gearSummary(preferred, never)}</span>
+          <Icon name="down" size={16} className={fineTune ? 'flip' : ''} />
+        </button>
+      )}
+      {fineTune && (
+        <>
+          <div className="gear-rows">
+            {options.equipment_kinds.map((kind) => {
+              const t = tierOf(kind)
+              return (
+                <div className="gear-row" key={kind}>
+                  <span className="trait-label">{KIND_LABEL[kind] ?? cap(kind)}</span>
+                  <div className="seg small" role="radiogroup" aria-label={KIND_LABEL[kind] ?? kind}>
+                    {(kind === ALWAYS_HAD ? (['prefer', 'never'] as const) : (['prefer', 'have', 'never'] as const)).map((tier) => (
+                      <button
+                        key={tier}
+                        role="radio"
+                        aria-checked={t === tier}
+                        className={`${t === tier ? 'on' : ''} ${tier === 'never' ? 'neg' : ''}`}
+                        disabled={disabled}
+                        onClick={() => setTier(kind, t === tier ? 'none' : tier)}
+                      >
+                        {tier === 'prefer' ? 'Prefer' : tier === 'have' ? 'Have' : 'Never'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          <p className="hint">Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear.</p>
+        </>
+      )}
+    </Card>
+  )
+}
+
+/** The collapsed "Fine-tune" line: what differs from a plain "have it". */
+function gearSummary(preferred: string[], never: string[]): string {
+  const name = (k: string) => (KIND_LABEL[k] ?? k).toLowerCase()
+  const parts: string[] = []
+  if (preferred.length) parts.push(`Prefer ${preferred.map(name).join(', ')}`)
+  if (never.length) parts.push(`Never ${never.map(name).join(', ')}`)
+  return parts.join(' · ')
+}
+
+// ------------------------------------------------------------------------ exercises
+
+interface Tier {
+  key: string
+  path: 'liked' | 'disliked' | 'never'
+  title: string
+  hint: string
+}
+
+const TIERS: Tier[] = [
+  { key: 'liked_exercises', path: 'liked', title: 'Liked', hint: 'Picked first when they fit.' },
+  { key: 'avoided_exercises', path: 'disliked', title: 'Disliked', hint: 'Left out unless you ask for them.' },
+  { key: 'never_exercises', path: 'never', title: 'Never', hint: 'Never given, even if you ask. "Squat" rules out every squat.' },
+]
+
+function TierList({ tier, items, disabled, onAdd, onRemove }: {
+  tier: Tier; items: string[]; disabled: boolean; onAdd: () => void; onRemove: (name: string) => void
+}) {
+  return (
+    <div className="tier">
+      <div className="tier-head">
+        <span className="tier-title">{tier.title}</span>
+        <button className="link" disabled={disabled} onClick={onAdd} aria-label={`Add to ${tier.title.toLowerCase()}`}>Add</button>
+      </div>
+      <p className="hint">{tier.hint}</p>
+      <div className="tag-list">
+        {items.length === 0 && <span className="dim">None</span>}
+        {items.map((n) => (
+          <span key={n} className={`tag-chip ${tier.path === 'never' ? 'neg' : ''}`}>
+            {n}
+            <button disabled={disabled} onClick={() => onRemove(n)} aria-label={`Remove ${n}`}>
+              <Icon name="close" size={14} />
+            </button>
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ExerciseSheet({ tier, busy, onClose, onPick }: {
+  tier: Tier; busy: boolean; onClose: () => void; onPick: (name: string) => void
+}) {
+  const [q, setQ] = useState('')
+  const [hits, setHits] = useState<ExerciseSuggestion[]>([])
+  useEffect(() => {
+    const text = q.trim()
+    if (text.length < 2) {
+      setHits([])
+      return
+    }
+    let live = true
+    const t = setTimeout(() => {
+      searchExercises(text).then((r) => live && setHits(r)).catch(() => live && setHits([]))
+    }, 200)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [q])
+  const typed = q.trim()
+  return (
+    <Sheet title={`Add to ${tier.title.toLowerCase()}`} onClose={onClose}>
+      <label className="field">
+        <span>Exercise or movement</span>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tier.path === 'never' ? 'burpees' : 'goblet squat'} autoFocus />
+      </label>
+      <div className="action-list">
+        {typed && (
+          <button className="action-row" disabled={busy} onClick={() => onPick(typed)}>
+            Add “{typed}”
+          </button>
+        )}
+        {hits.filter((h) => h.name.toLowerCase() !== typed.toLowerCase()).map((h) => (
+          <button key={h.id} className="action-row" disabled={busy} onClick={() => onPick(h.name)}>
+            {h.name}
+            {h.equipment && <span className="dim"> · {h.equipment}</span>}
+          </button>
+        ))}
+      </div>
+    </Sheet>
+  )
+}
+
+// --------------------------------------------------------------------- capabilities
+
+function rungDetail(info: RungInfo): string {
+  const parts: string[] = []
+  if (info.best_reps) parts.push(`best ${info.best_reps} reps`)
+  else if (info.reps) parts.push(`${info.reps} reps`)
+  if (info.best_e1rm_kg) parts.push(`max about ${num(info.best_e1rm_kg)} kg`)
+  if (info.trend && info.trend !== 'new') parts.push(`trend ${info.trend}`)
+  if (info.source === 'measured' && info.recent === false) parts.push('not done lately')
+  if (info.source === 'measured' && info.sessions) parts.push(`${info.sessions} sessions`)
+  return parts.join(' · ')
+}
+
+function RungRow({ ladder, info, onTap }: { ladder: Ladder; info: RungInfo; onTap?: () => void }) {
+  const name = ladder.rung_names[info.rung] ?? info.rung_name ?? ''
+  const detail = rungDetail(info)
+  const body = (
+    <>
+      <span className="trait-label rung-label">
+        {cap(ladder.label)}
+        {detail && <small>{detail}</small>}
+      </span>
+      <span className="trait-value">
+        <span className="rung-value">
+          {cap(name)}
+          <small className="muted num">{info.rung + 1} of {ladder.rung_names.length}</small>
+        </span>
+      </span>
+    </>
+  )
+  return (
+    <div className="trait-row">
+      {onTap ? <button className="trait-main" onClick={onTap}>{body}</button> : <div className="trait-main">{body}</div>}
+    </div>
+  )
+}
+
+function RungSheet({ ladder, info, measured, declared, busy, onClose, onSave, onUseData }: {
+  ladder: Ladder; info?: RungInfo; measured?: RungInfo; declared: boolean; busy: boolean
+  onClose: () => void; onSave: (rung: number, reps: number | null) => void; onUseData: () => void
+}) {
+  const [rung, setRung] = useState<number | null>(info?.rung ?? null)
+  const [reps, setReps] = useState(info?.reps ? String(info.reps) : '')
+  const repsNum = reps.trim() ? Number(reps) : null
+  const repsOk = repsNum === null || (Number.isInteger(repsNum) && repsNum > 0 && repsNum < 200)
+  return (
+    <Sheet
+      title={cap(ladder.label)}
+      onClose={onClose}
+      footer={
+        <div className="row-split">
+          {declared && measured ? (
+            <button className="btn ghost" disabled={busy} onClick={onUseData}>Use my data</button>
+          ) : declared ? (
+            <button className="btn ghost" disabled={busy} onClick={onUseData}>Clear</button>
+          ) : <span />}
+          <button
+            className="btn primary"
+            disabled={busy || rung === null || !repsOk}
+            onClick={() => rung !== null && onSave(rung, repsNum)}
+          >
+            Save
+          </button>
+        </div>
+      }
+    >
+      <p className="hint">The hardest one you can do with good form today. Easiest first.</p>
+      <div className="rung-list" role="radiogroup" aria-label={`${ladder.label} level`}>
+        {ladder.rung_names.map((name, i) => (
+          <button
+            key={name}
+            role="radio"
+            aria-checked={rung === i}
+            className={`rung ${rung === i ? 'on' : ''}`}
+            onClick={() => setRung(i)}
+          >
+            <span className="rung-n num">{i + 1}</span>
+            <span className="grow">{cap(name)}</span>
+            {measured?.rung === i && <span className="tag src-measured">Data</span>}
+            {info?.rung === i && info.source === 'declared' && <span className="tag src-declared">You</span>}
+          </button>
+        ))}
+      </div>
+      {ladder.reps_based && (
+        <label className="field rung-reps">
+          <span>Reps you can do on it (optional)</span>
+          <input inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value.replace(/[^0-9]/g, ''))} placeholder="8" />
+        </label>
+      )}
+      {measured && (
+        <p className="provenance">
+          Your data says {ladder.rung_names[measured.rung] ?? measured.rung_name}
+          {rungDetail(measured) ? ` (${rungDetail(measured)})` : ''}. What you set here wins.
+        </p>
+      )}
+    </Sheet>
+  )
+}
+
+// ------------------------------------------------------------------- field editors
+
+function FieldSheet({ def, field, busy, onClose, onSave }: {
+  def: FieldDef; field: ProfileField | undefined; busy: boolean; onClose: () => void; onSave: (v: unknown) => void
+}) {
+  const initial = field && field.source !== 'unknown' ? field.value : null
+  const [draft, setDraft] = useState<unknown>(initial ?? (def.editor.kind === 'list' || def.editor.kind === 'days' ? [] : ''))
+  const ed = def.editor
+  let valid = draft !== '' && draft !== null && draft !== undefined
+  if (ed.kind === 'number') valid = typeof draft === 'number' && draft >= ed.min && draft <= ed.max
+  if (ed.kind === 'days') valid = Array.isArray(draft) && draft.length > 0
+  return (
+    <Sheet
+      title={def.label}
+      onClose={onClose}
+      footer={<button className="btn primary block" disabled={busy || !valid} onClick={() => onSave(draft)}>Save</button>}
+    >
+      {ed.kind === 'choice' && (
+        <>
+          <div className="chip-wrap">
+            {ed.choices.map((c) => (
+              <button key={String(c.value)} className={`chip wide ${draft === c.value ? 'on' : ''}`} onClick={() => setDraft(c.value)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+          {ed.free && (
+            <label className="field" style={{ marginTop: 14 }}>
+              <span>{ed.free === 'number' ? `Or type it${ed.unit ? ` (${ed.unit})` : ''}` : 'Or in your words'}</span>
+              <input
+                inputMode={ed.free === 'number' ? 'numeric' : undefined}
+                value={ed.choices.some((c) => c.value === draft) ? '' : String(draft ?? '')}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setDraft(ed.free === 'number' ? (v.trim() ? Number(v.replace(/[^0-9]/g, '')) : '') : v)
+                }}
+              />
+            </label>
+          )}
+        </>
+      )}
+      {ed.kind === 'days' && (
+        <div className="chip-wrap">
+          {WEEKDAYS.map((d) => {
+            const on = Array.isArray(draft) && draft.includes(d)
+            return (
+              <button
+                key={d}
+                className={`chip ${on ? 'on' : ''}`}
+                aria-pressed={on}
+                onClick={() => {
+                  const cur = Array.isArray(draft) ? (draft as string[]) : []
+                  const next = on ? cur.filter((x) => x !== d) : [...cur, d]
+                  setDraft(WEEKDAYS.filter((w) => next.includes(w)))
+                }}
+              >
+                {d.slice(0, 3)}
+              </button>
+            )
+          })}
+        </div>
+      )}
+      {ed.kind === 'number' && (
+        <label className="field">
+          <span>{def.label}{ed.unit ? ` (${ed.unit})` : ''}</span>
+          <input
+            inputMode="decimal"
+            value={draft === '' || draft === null ? '' : String(draft)}
+            onChange={(e) => {
+              const v = e.target.value.replace(',', '.').replace(/[^0-9.]/g, '')
+              setDraft(v ? Number(v) : '')
+            }}
+            autoFocus
+          />
+        </label>
+      )}
+      {ed.kind === 'text' && (
+        <label className="field">
+          <span>{def.label}</span>
+          <input value={String(draft ?? '')} onChange={(e) => setDraft(e.target.value)} placeholder={ed.placeholder} autoFocus />
+        </label>
+      )}
+      {ed.kind === 'list' && (
+        <ValueEditor initial={Array.isArray(initial) ? initial : []} onChange={(v) => setDraft(v ?? [])} />
+      )}
+    </Sheet>
+  )
+}

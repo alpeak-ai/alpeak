@@ -1,0 +1,4 @@
+# Findings reviewed and known not to be secrets (gitleaks fingerprint per line).
+# A throwaway Fernet key written into a test in an early commit of PR #142; the test now
+# makes its key at run time.
+af5e969a03478f2603fbb305e80cdabd16b0dfd8:services/api/tests/test_auth.py:generic-api-key:317

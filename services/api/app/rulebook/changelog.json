@@ -1,0 +1,336 @@
+{
+  "_comment": "Rule book changes made by the evidence engine (DESIGN.md §10), newest last. Each passed the guardrails and a challenger on another model family. Roll one back by reverting its commit.",
+  "entries": [
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "volume_hypertrophy_dose_response",
+      "changes": [
+        "statement: \"Muscle growth rises with weekly sets per muscle (about 0.4% per extra set); around 10 or more hard sets a week trends above fewer than 5, and a few sets a week still work.\" -> \"Across studies, each extra weekly set per muscle was linked to about 0.4% more muscle growth (a linear average). Around 10+ sets a week tended to beat fewer than 5 (about 10% vs 5%), but this trend was not significant. Fewer than 5 sets still build muscle, though less; at least about 4 sets a week is advised.\"",
+        "population: \"healthy adults, trained and untrained\" -> \"Adults in the studies, mostly untrained, with some resistance-trained men; results are not broken out by training status\""
+      ],
+      "sources_added": [],
+      "rationale": "schoenfeld2017_volume supports ~0.37% per set (P=0.002) and only a non-significant trend for 10+ vs <5 sets (P=0.074). It models sets linearly and reports no diminishing returns and no population. iversen2021_time gives ~5%/7%/10% for <5/5-9/10+ sets, says <5 sets can still work but advises at least 4. Its only diminishing-returns data (Krieger, 1 to 2-3 vs 2-3 to 4-6 sets) cover low volumes, so the high-volume claim is dropped. Its populations include untrained people, astronauts and trained men, so 'healthy adults' was not confirmed. The floor rule (6 sets, range 4-10) is consistent with the 4-set minimum and the 10-set suggestion, so it is unchanged. Certainty stays low.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "More weekly sets tend to build more muscle, but the edge of 10+ sets over fewer than 5 is uncertain, and a few sets still work, with about 4 a week as a sensible minimum.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "load_hypertrophy_flat",
+      "changes": [
+        "statement: \"Muscle growth is about the same with light, moderate or heavy loads when sets are taken close to failure.\" -> \"In 6-14 week trials of mostly young, untrained or recreationally trained adults, sets taken to volitional failure grew similar muscle with heavy (8RM or fewer), moderate (9-15RM) and light (over 15RM) loads. Differences were small and nonsignificant, though moderate loads ranked best. Heavy loads gave larger strength gains. Evidence is mostly low quality.\"",
+        "certainty: \"high\" -> \"moderate\"",
+        "population: \"healthy adults\" -> \"Healthy young adults, mostly untrained or recreationally trained (mean age about 23); not strength athletes\""
+      ],
+      "sources_added": [],
+      "rationale": "All three objections are accepted. (1) The '5 to 40 reps' range is dropped. The statement now uses lopez2021_load's own load categories (<=8RM, 9-15RM, >15RM), and no source reports a '6 to 30+' span. (2) The wording now says 'volitional failure', as lopez2021_load does. iversen2021_time says only 'high effort' with equated sets and that failure is not essential with heavy loads. Neither source shows that near-failure sets give the same result, so the claim no longer implies it. (3) The conflicting points in the Lopez discussion are now in the statement: moderate loads had the highest probability of being best (84.5%), and the discussion favors moderate-to-high loads and discourages many reps with light loads. The pooled hypertrophy SMDs were null (0.12, 0.20, -0.09; I²=0%), the authors judged them too small to matter, and the best-quality subgroup was null, so the finding is 'similar', not 'identical'. Certainty is moderate, not high. The authors call the evidence mostly low quality, with randomization concerns and 6-14 week durations, and no formal rating is given. Yet the result is consistent across the pooled data and higher-quality studies. Rule parameters are unchanged because the sources do not clearly put the current rep, RIR or set ranges elsewhere. The wide hypertrophy rep ranges still sit within the load categories studied, including 30-40RM work in Lopez's low-load group.",
+      "rounds": 2,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Light, moderate and heavy weights build similar muscle when sets go to failure, though moderate weights looked slightly best and heavier weights build more strength.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "load_strength_heavy",
+      "changes": [
+        "statement: \"Maximal strength gains are larger with heavy loads (about 8RM or heavier) than with light ones.\" -> \"In short programs (about 6-12 weeks) in healthy, mostly young, untrained or recreationally trained adults, heavy loads (about 8RM or heavier) give larger 1RM strength gains than light loads (over 15RM). The edge over moderate loads (9-15RM) is small and not statistically clear.\"",
+        "certainty: \"high\" -> \"moderate\"",
+        "population: \"healthy adults\" -> \"Healthy, mostly young, untrained or recreationally trained adults (mostly men); not strength athletes\""
+      ],
+      "sources_added": [],
+      "rationale": "Only lopez2021_load speaks to load and strength. High vs low load was SMD 0.60 (95% CI 0.38-0.82) and moderate vs low was 0.34. High vs moderate was not significant (P=0.068-0.072), so the claim as worded overstates it. Certainty drops to moderate. Most studies were low quality, testers were unblinded in all 23 strength studies, repeated 1RM testing may inflate differences, and publication-bias evidence conflicts. Participants were mostly young, untrained or recreational, and followed for 6-12 weeks, so the population is narrowed. acsm2009_progression gives prescriptions, not a comparison of strength gains by load, so it does not support the claim. No source clearly puts the rule's rep or set numbers elsewhere; the ≤8RM definition fits the existing rep_high range, so no rule changes.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Heavy training builds more strength than light training, but the edge over moderate weights is small and the evidence comes mostly from short studies in non-elite lifters.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "proximity_strength_flat",
+      "changes": [
+        "statement: \"Strength gains are similar whether sets stop a few reps short or go to failure.\" -> \"In young adults, strength gains were similar whether sets stopped a few reps short of failure or went to failure, especially when training volume was matched. The studies compared failure with non-failure, often 1-3 reps short, so how many reps short is enough is not established.\"",
+        "certainty: \"moderate\" -> \"low\"",
+        "population: \"healthy adults\" -> \"young adults (mostly untrained; evidence in trained lifters is limited to two studies)\""
+      ],
+      "sources_added": [],
+      "rationale": "grgic2022_failure found no significant strength difference between failure and non-failure (ES -0.09, CI -0.22 to 0.05), and ES 0.01 when volume was equated. Studies that did not equate volume favored non-failure (ES -0.32), which the authors attribute to higher volume. It compared failure with non-failure, often 1-3 RIR, not a graded RIR range. The authors say the literature cannot show how many reps short are needed and that results apply only to young adults. They hedge ('may produce similar') and call the evidence in trained people preliminary. No passages from robinson2024_rir were retrieved, so its 'wide RIR range' finding can't be checked. The wording is narrowed and certainty lowered. Nothing clearly puts the rule's numbers elsewhere. Its 1-3 RIR range matches the studied range, so the rule is left unchanged.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Stopping a few reps short of failure builds strength about as well as going to failure in young adults, but nobody has shown exactly how many reps short is best.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "rir_scale_practical",
+      "changes": [
+        "statement: \"Rating effort as reps in reserve lets each set's load follow the lifter's day; experienced lifters rate it more accurately.\" -> \"Rating effort as reps in reserve can let load follow the lifter's day, though this is argued rather than tested. In squat data, experienced lifters rated it more accurately than novices. Novices should track it as an extra measure until their accuracy is checked.\"",
+        "certainty: \"moderate\" -> \"low\"",
+        "population: \"novice and experienced lifters\" -> \"experienced lifters, mainly squat data; novices should track reps in reserve only\""
+      ],
+      "sources_added": [],
+      "rationale": "helms2016_rir is a narrative review. It argues, without testing, that RIR accommodates day-to-day variation. The experienced-versus-novice accuracy finding rests on one squat study (1RM accuracy 9.80 vs 8.96; RIR-velocity r -0.88 vs -0.77). The authors advise novices to track RIR as an extra variable and not base intensity or progression on it until their accuracy is tested. They also say to use the scale once an athlete is adequately experienced and familiarized, and they note that many questions remain. Moderate certainty is too high, so it drops to low, and the population narrows to experienced lifters. No rules have movable parameters.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Judging effort by reps left in the tank works best once you have some experience; if you're newer, note it down but don't base your loads on it yet.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "split_equivalent",
+      "changes": [
+        "statement: \"Split and full-body routines give the same strength and growth when weekly volume is equal, so the schedule can decide.\" -> \"When weekly volume is equal, split and full-body routines showed no significant difference in strength or muscle growth in healthy adults. The confidence intervals are wide and the muscle data are thin, so small differences can't be ruled out. Choosing by preference or schedule is reasonable.\""
+      ],
+      "sources_added": [],
+      "rationale": "ramoscampo2024_split (14 studies, 392 healthy adults) found no significant difference at equated volume. That covers bench press (MD 1.19, CI -1.28 to 3.65) and lower-limb strength (MD 2.47, CI -2.11 to 7.05). It also covers CSA, vastus lateralis and lean mass. Non-significance is not equivalence, no equivalence margin was reported, and the muscle outcomes rest on only 4-6 studies, so 'the same' overstates the result. The authors frame the choice as preference, so 'the schedule can decide' goes slightly past them, though it is a close extension. The audit's concerns hold. The population and 'equal volume' condition match the source, and moderate certainty still fits, so I left it unchanged. No rules have movable parameters.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "If your weekly sets are equal, pick the split or full-body plan that fits your week. Results look similar, though small differences can't be ruled out.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "recovery_48h_same_muscle",
+      "changes": [
+        "statement: \"Train each major muscle group 2-3 days a week with about 48 hours between sessions for the same group.\" -> \"ACSM's 2011 position stand recommends resistance exercise for each major muscle group on 2-3 days a week in apparently healthy adults. The retrieved text does not show a specific 48 h gap between sessions. ACSM 2009 gives whole-program (not per-muscle) frequencies: 2-3 days novice, 3-4 intermediate, 4-5 advanced.\"",
+        "certainty: \"moderate\" -> \"low\""
+      ],
+      "sources_added": [],
+      "rationale": "Objection 1 stands: no retrieved passage from garber2011_acsm or acsm2009_progression mentions a 48 h interval, so it is no longer stated as a finding. Only the abstract was read, so the wording may exist in the full text, but it is not shown. Objection 2 is met: certainty is low, as neither source reports effect sizes or formal certainty ratings and the only support is consensus guidance. Objection 3 is met: the statement now says the 2009 frequencies describe the whole program by training status, not per-muscle spacing, and 2-3 days/week per muscle group is credited only to garber2011_acsm. No rule has movable parameters, so there are no rule changes.",
+      "rounds": 2,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Training each muscle 2-3 days a week is standard guidance, but the sources we checked don't show an exact 48-hour gap, and more experienced lifters often train more days overall.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "health_minimum_twice_weekly",
+      "changes": [
+        "statement: \"Adults should do muscle-strengthening work for all major muscle groups on at least 2 days a week.\" -> \"Adults aged 18-64 should do muscle-strengthening for all major muscle groups on at least 2 days a week (ACSM: 2-3 days). Older adults (65+) should add multicomponent activity with balance and strength on 3 or more days. No added benefit at higher volumes has been shown.\"",
+        "certainty: \"high\" -> \"moderate\"",
+        "population: \"adults of all ages\" -> \"Adults aged 18-64 (ACSM: apparently healthy adults of any age); adults 65+ have a separate 3+ day multicomponent recommendation\""
+      ],
+      "sources_added": [],
+      "rationale": "who2020_guidelines gives a strong recommendation on moderate-certainty evidence for 2+ days a week for adults 18-64, so certainty drops from high to moderate. Its excerpts report no effect sizes, and the listed health benefits are tied to aerobic activity. It also found no dose-response at higher strengthening volumes, and it sets 3+ days for adults 65+, so 'all ages' is overstated. garber2011_acsm gives 2-3 days for apparently healthy adults, with no formal certainty grade. The rules' day default of 3 (range 2-4) is still consistent with the sources, and the sources say nothing on reps, sets or RIR, so no parameters change.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Train each major muscle group at least 2 days a week; 2-3 is the usual advice, and people over 65 should aim for 3 or more days with balance work.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "rest_hypertrophy_over_60s",
+      "changes": [
+        "statement: \"Resting more than a minute between sets gives a small growth benefit; beyond about 90 seconds it makes little difference.\" -> \"Resting longer than 60 s between sets may give a small or negligible growth benefit, mainly in the thigh, and little or none for the arm or whole body. The evidence is highly uncertain, and it is unclear whether resting beyond 90 s adds anything. No flat response past 90 s is shown.\"",
+        "population: \"healthy adults, mostly untrained\" -> \"healthy adults, mostly untrained and younger, in 5-10 week studies; trained lifters could not be analyzed\""
+      ],
+      "sources_added": [],
+      "rationale": "All passages come from singer2024_rest. Its conclusion of a 'small' benefit above 60 s and no appreciable difference beyond 90 s rests on pairwise estimates whose credible intervals include zero (arm 0.13, thigh 0.17, whole body -0.08). The probability that the benefit exceeds a small effect is only 0.45 overall. The benefit shows up mainly in the thigh (0.17-0.31) and is negligible for arm (0.02-0.04) and whole body (-0.05). The authors call the evidence equivocal past 90 s, note a U-shaped pattern, and identify no 60 s threshold or plateau. Only 9 studies were included, with substantial heterogeneity. Certainty stays low and the population wording fits. The sources give no clear reason to move any rule's rest times, so the rules are unchanged.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Resting over a minute between sets may help growth a little, mostly for the thighs, but the evidence is shaky and it's unclear whether going past 90 seconds adds anything.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "time_efficient_supersets",
+      "changes": [
+        "statement: \"Supersets roughly halve session time while keeping volume, and suit accessory work better than heavy free-weight compounds.\" -> \"Pairing exercises for different muscles in supersets cuts session time by about half. Acute studies found volume was not reduced, and one small 8-week trial in trained men found similar strength gains. The review advises against supersets for heavy free-weight compounds on safety grounds, not outcome data. Evidence is thin.\"",
+        "population: \"people short on time, mostly untrained or recreational\" -> \"time-limited lifters; the only longitudinal trial used 15 trained men, and no superset data in untrained or recreational people\""
+      ],
+      "sources_added": [],
+      "rationale": "iversen2021_time (Table 1 and the trial passage) supports the roughly halved time. Volume is described as not compromised only in acute agonist/antagonist crossover studies, and the conclusion says supersets raise volume efficiently rather than hold it constant. The one longitudinal trial (Robbins, 15 trained males, 3-6RM bench press and pull) showed similar gains, so the stated untrained or recreational population is unsupported. The accessory-versus-compound contrast rests on a safety caution and a machines-for-beginners tip, not outcome data, and the trial showed no strength deficit with heavy bench press. The authors call the fatigue mechanism unverified and the evidence thin. Certainty stays low. No rules have movable parameters.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Supersets can still save about half your gym time, but the proof is thin and comes mostly from trained lifters; use machines or lighter accessory moves rather than heavy barbell lifts.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "deload_reduces_volume",
+      "changes": [
+        "statement: \"A deload is a short period of reduced training stress, usually by cutting sets, reps or days, placed within each training block.\" -> \"A deload is a short period of reduced training stress meant to shed fatigue, usually by cutting sets or reps, sometimes frequency, intensity or exercise choice. Coaches commonly use about 7 days (one session to 2 weeks), often at the end of a mesocycle every 4-8 weeks, but also earlier or when fatigued. Expert consensus only; no effect sizes.\"",
+        "population: \"strength and physique trainees (expert consensus)\" -> \"strength and physique sport coaches and experts (Delphi consensus, 34 coaches); not tested in trainees\""
+      ],
+      "sources_added": [],
+      "rationale": "bell2023_deload is a Delphi expert consensus. It defines a deload as reduced training stress to mitigate fatigue and reduces volume via fewer sets or reps. Lower frequency appears in only one passage, and intensity and exercise selection can also change. About 7 days (one session to 2 weeks) comes from one passage. Placement is usually the end of a mesocycle every 4-8 weeks, but the panel also accepted first or middle weeks, fatigue-triggered use and multiple deloads. The claim's 'within each training block' was therefore too strong. The source reports no effect sizes, calls the evidence low quality, and notes regular deloads may not be needed. Certainty stays low. The population is narrowed to coaches and experts, since trainees were not studied. No rules have movable parameters.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Deloads are usually about a week of easier training, often every 4-8 weeks. You can also take one earlier if you feel worn down, and the advice comes from coaches' opinion rather than trials.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "detraining_strength_loss",
+      "changes": [
+        "statement: \"Strength falls during a break from training, more the longer the break, so the first week after it should be easier.\" -> \"Stopping resistance training lowers strength, including submaximal strength (SMD -0.62, 95% CI -0.80 to -0.45). The loss differs by training status, age and break length. It is larger in inactive people than in recreational athletes, and apparently larger over 65. Whether the first week back is easier is not shown.\"",
+        "certainty: \"moderate\" -> \"low\"",
+        "population: \"trained and untrained; larger after 65\" -> \"Resistance-trained and other adults across training statuses; losses larger in inactive people and apparently in those over 65\""
+      ],
+      "sources_added": [],
+      "rationale": "bosquet2013_cessation shows that stopping training harms all muscular performance components (submaximal strength SMD -0.62, CI -0.80 to -0.45). The recorded max force SMD of -0.46 is not in the passage. The abstract is partly garbled, so a clear 'more the longer the break' direction and the over-65 effect are only indicated, not confirmed. The passage says larger effects in inactive people than in recreational athletes, so lumping trained and untrained together was wrong. It says nothing about the first week back, so that conclusion is removed. With one source and garbled moderator text, certainty falls to low. No rules have movable parameters.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Strength does drop when you stop training, more so if you were not already training regularly, but this source doesn't show that the first week back will feel easier.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "concurrent_compatible",
+      "changes": [
+        "statement: \"Endurance training alongside lifting doesn't cost muscle growth or maximal strength on average; explosive strength suffers a little, mostly in the same session, and frequent long runs interfere more than cycling.\" -> \"Adding endurance training to lifting does not cost muscle growth or maximal strength on average. Explosive strength is blunted a little, more when both are done in the same session. Whether running interferes more than cycling is unclear: the older meta-analysis says yes, the newer one found no difference.\"",
+        "population: \"healthy adults\" -> \"Adults, untrained and recreationally active, under and over 40; health status not stated in the sources\""
+      ],
+      "sources_added": [],
+      "rationale": "Schumann (43 studies) found no interference with maximal strength (SMD -0.06) or hypertrophy (-0.01), and explosive strength was blunted (-0.28), worse when both were done in the same session. The running-vs-cycling and 'frequent long runs' parts are not supported by Schumann, whose aerobic-type moderator was non-significant. Wilson 2012 found running, not cycling, reduced growth and strength, but only via correlations for frequency and duration across endurance modes. Wilson also found concurrent hypertrophy not significantly different from strength-only. So the running claim is conflicting and is reworded as unclear. 'Healthy adults' is not stated in any passage; the sources only show untrained vs active and age under vs over 40. Studies were of medium quality (PEDro 4.3/10), so certainty stays moderate for the headline findings.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Adding cardio to your lifting won't cost you muscle or max strength, but it can dull explosive power, especially in the same session; whether running hurts more than cycling is unsettled.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "older_adults_progressive",
+      "changes": [
+        "statement: \"Older adults benefit from individualised, progressive resistance training, with balance work added on 3 or more days a week.\" -> \"Older adults (65+) should do varied multicomponent activity that emphasises balance and strength training at moderate or greater intensity on 3 or more days a week, adjusting effort to their fitness level. Resistance training is a powerful way to counter age-related loss of muscle mass, strength and function.\"",
+        "certainty: \"high\" -> \"moderate\"",
+        "population: \"older adults\" -> \"Older adults aged 65+, including those with chronic conditions or disability\""
+      ],
+      "sources_added": [],
+      "rationale": "who2020_guidelines gives a strong recommendation for varied multicomponent activity with balance and strength work on 3+ days a week for adults 65+. That frequency covers the whole multicomponent programme, not balance work added to resistance training. The 2+ day strength rule is for adults 18-64 and was wrongly blended in. High certainty is stated only for balance and functional exercise reducing falls. fragala2019_older was seen only as an abstract, which says resistance training counters age-related loss of muscle mass, strength and function. It gives no effect sizes and no detail on individualisation or progression, so the certainty drops to moderate and the 'individualised, progressive' wording is removed. WHO only says to adjust effort to fitness level. Nothing in the sources clearly puts the rule parameters (extra_rir, easy_weeks) elsewhere, so they stay as they are.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Older adults should do balance and strength work on 3 or more days a week and match the effort to their fitness. Resistance training helps hold off age-related muscle and strength loss.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "sleep_individual",
+      "changes": [
+        "statement: \"Sleep needs are individual rather than a fixed 7-9 hours; regular, protected sleep supports recovery.\" -> \"Expert consensus says a one-size-fits-all 7-9 hours is unlikely to be ideal for athletes. Sleep need should be individualised to the athlete's perceived needs, with habitual sleep protected and ongoing risks avoided. Long-term sleep improvement seems to help performance; direct evidence that it aids recovery is limited.\"",
+        "population: \"athletes\" -> \"Mostly elite athletes; female athletes under-represented\""
+      ],
+      "sources_added": [],
+      "rationale": "walsh2021_sleep (abstract) says a one-size-fits-all 7-9 h is unlikely to be ideal and recommends an individualised approach. Box 1 recommends protecting habitual sleep and avoiding ongoing risks. The same paper uses thresholds (<7 h inadequate, >8 h as an extension target) and calls it unresolved how benefit varies with habitual sleep, so the individual-needs advice is precautionary. The excerpts link sleep to performance, not directly to recovery; one passage only notes that restricted sleep opportunity can limit recovery between sessions. The source is an expert consensus and narrative review with no effect sizes or confidence rating. Extension studies often lacked objective measures or controls. Certainty stays low, and no rules have movable parameters.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Don't aim for a set 7-9 hours; work out how much sleep you personally need and protect your usual sleep, though proof that it speeds recovery is thin.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "hrv_averaged",
+      "changes": [
+        "statement: \"Read HRV as a rolling average or trend; a single morning's value says little.\" -> \"Read HRV as an average over repeated measures, tracked over time against the athlete's own baseline, rather than from one day's value. In elite endurance athletes the evidence is mixed, and practical monitoring methods are not yet established.\"",
+        "population: \"endurance athletes\" -> \"elite endurance athletes\""
+      ],
+      "sources_added": [],
+      "rationale": "The only source, plews2013_hrv, is an abstract. It recommends 'appropriate averaging techniques' and longitudinal monitoring of each athlete's own HRV profile. It does not recommend a rolling average, say a single reading says little, or give a window such as several days. It also calls the evidence in elites equivocal: HRV rises and falls have both been linked to poor adaptation, and fitness gains have occurred alongside HRV decreases. Practical methods are 'yet to be established'. So the claim is narrowed to elite athletes, its specifics are softened, and certainty stays low. No rule parameters are affected.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Judge HRV from an average of repeated readings against your own baseline, not from one morning, and treat it as a rough guide because the evidence is mixed.",
+      "origin": "audit"
+    },
+    {
+      "on": "2026-11-27",
+      "rulebook_version": "1.1.0",
+      "claim": "rest_endurance_short",
+      "changes": [
+        "statement: \"Muscular endurance work uses sets of 12 or more reps with rests under 2 minutes.\" -> \"For muscular endurance, one narrative review recommends sets of 12 or more reps with rests under 2 minutes, taken close to failure (RIR 0-1), as most of an endurance session. This is expert guidance, not a measured effect, and it was not tested against longer rests.\"",
+        "population: \"novice and experienced lifters\" -> \"Lifters training for muscular endurance; the source gives no novice vs experienced breakdown for this work\"",
+        "dose.conditioning.isolation.v1.rir: 2 -> 1",
+        "dose.conditioning.isolation.v1.rir range: [1, 3] -> [0, 3]"
+      ],
+      "sources_added": [],
+      "rationale": "Only helms2016_rir (chunk 8) addresses the claim. It recommends 12+ reps, rests under 2 minutes and RIR 0-1 (RPE 9-10) for most of an endurance session. It gives no effect sizes, no comparison with longer rests, and no novice vs experienced split for endurance work. The other excerpts concern RIR accuracy, hypertrophy and strength rest, so they neither support nor contradict it. The audit's findings hold: the claim left out the near-failure condition and the 'most of a session' scope, and the population was unsupported. Certainty stays low. The source puts endurance effort at RIR 0-1, so the rule's RIR range now includes 0. The rest values already sit mostly under 2 minutes and the source has no measured data on rest, so they stay unchanged.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "For endurance work, aim for 12 or more reps with under 2 minutes of rest, and take sets close to failure; this is expert advice rather than tested proof.",
+      "origin": "audit"
+    }
+  ]
+}

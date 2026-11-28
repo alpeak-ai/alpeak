@@ -1,0 +1,249 @@
+"""Chat spine endpoints (DESIGN.md §8, §16 step 4).
+
+Chat is LLM-only — no model, no chat answer:
+
+* POST /chat — one tool-driven turn. No LLM key configured ⇒ 503 `no_llm_key` (there is no
+  deterministic fallback). At the monthly budget cap ⇒ 429 budget-reached and the UI pauses
+  chat; non-chat features are unaffected (§2.10).
+* Onboarding taps (POST /chat with `onboarding`: an answer chip, a recap item, "Build my
+  plan") and a typed "build it" at the recap card need no model, so they work with no key
+  and past the budget cap; GET /onboarding is the question to ask now (or the recap card).
+* The coaching allowance (app.coach.allowance) pauses chat for a non-owner who used
+  this month's share, or is on Free: 429 with the athlete's own words in `message`.
+* GET /chat/status — is the coach available right now? Keyless or at the cap ⇒
+  available=false with an explicit reason, so the UI shows the "coach offline" / "budget
+  reached" state and pauses the composer (§2.9, §8).
+"""
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from app.auth import get_user_id
+from app.coach import allowance, budget
+from app.coach.feed import MAIN_CONVERSATION_ID
+from app.coach.schemas import (
+    AllowanceOut,
+    BudgetOut,
+    ChatRequest,
+    ChatResponse,
+    ChatStatusOut,
+    OnboardingStateOut,
+    UsageOut,
+    WelcomeIn,
+)
+from app.coach.turn_limits import TurnRefusedError
+from app.container import get_container
+from app.llm.gateway import AllowanceReachedError, LLMNotConfiguredError
+from app.models import ChatMessage, Feature
+from app.tenancy import SEPARATOR, conversation_key, is_owner, public_conversation_id
+
+router = APIRouter()
+
+
+@router.get("/chat/messages", response_model=list[ChatMessage])
+def chat_messages(
+    conversation_id: str = MAIN_CONVERSATION_ID,
+    limit: int = Query(default=200, ge=1, le=200),
+    before: str | None = None,
+    user_id: str = Depends(get_user_id),
+) -> list[ChatMessage]:
+    """The main conversation's transcript — including coach-initiated messages the scheduler
+    and the Garmin sync post (post-pull review, analysis-done), so the chat UI can show
+    them (DESIGN.md §3, §11).
+
+    Always paged: the latest `limit` messages (200 when not given), or the `limit` just
+    before message id `before` (oldest first either way). A page shorter than `limit`
+    means the start of the conversation."""
+    repo = get_container().repo
+    key = _conversation(user_id, conversation_id)
+    page = repo.get_messages_page(key, limit, before)
+    if not is_owner(user_id):
+        # Token counts are the owner's, like dollars and models (third audit L12).
+        page = [m.model_copy(update={"tokens_in": None, "tokens_out": None}) for m in page]
+    return page
+
+
+def _conversation(user_id: str, conversation_id: str | None) -> str:
+    """This user's storage key for a client-given conversation id. A client never sends
+    a scoped key: one with the separator is refused, so no id can reach another user's
+    conversation."""
+    conversation_id = conversation_id or MAIN_CONVERSATION_ID
+    if SEPARATOR in conversation_id:
+        raise HTTPException(status_code=400, detail="invalid conversation id")
+    return conversation_key(user_id, conversation_id)
+
+
+@router.get("/chat/status", response_model=ChatStatusOut)
+def chat_status(user_id: str = Depends(get_user_id)) -> ChatStatusOut:
+    c = get_container()
+    b = budget.budget_status(c.repo, user_id, c.settings)
+    a = allowance.status(c.repo, user_id, c.settings)
+    if a.state == "not_included":
+        reason = "not_included"
+    elif b.reached or a.reached:
+        reason = "budget_reached"
+    elif c.settings.llm_offline:
+        reason = "no_llm_key"
+    else:
+        reason = "ok"
+    owner = is_owner(user_id)
+    return ChatStatusOut(
+        available=reason == "ok",
+        reason=reason,
+        llm_offline=c.settings.llm_offline,
+        # Dollars are the owner's: a member reads their allowance in plain words.
+        budget=BudgetOut(
+            monthly_budget_usd=b.monthly_budget_usd if owner else 0.0,
+            month=b.month,
+            spent_usd=b.spent_usd if owner else 0.0,
+            remaining_usd=b.remaining_usd if owner else 0.0,
+            reached=b.reached,
+        ),
+        allowance=allowance_out(a),
+    )
+
+
+def allowance_out(a: allowance.AllowanceStatus) -> AllowanceOut:
+    return AllowanceOut(
+        tier=a.tier.value, state=a.state, percent_used=round(a.fraction * 100),
+        resets_on=a.resets_on.isoformat(),
+        trial_ends_on=a.trial_ends_on.isoformat() if a.trial_ends_on else None,
+        message=a.message(),
+    )
+
+
+def for_client(resp: ChatResponse, user_id: str) -> ChatResponse:
+    """What a member's client gets: no dollars, models or tool trace (those are for the
+    owner and the eval suite; security review 2026-11-27)."""
+    if is_owner(user_id):
+        return resp
+    resp.usage = UsageOut(feature=resp.usage.feature, offline=resp.usage.offline,
+                          truncated=resp.usage.truncated)
+    resp.tool_calls = []
+    return resp
+
+
+# Typed text during onboarding with no model key: the athlete can still tap the answers.
+OFFLINE_ONBOARDING = "The coach is offline right now. Tap an answer instead."
+OFFLINE = "The coach is offline right now. You can still log workouts."
+
+
+@router.get("/onboarding", response_model=OnboardingStateOut)
+def onboarding_state(user_id: str = Depends(get_user_id)) -> OnboardingStateOut:
+    """The onboarding question to ask now (with its tap answers) or the recap card; both
+    empty once a plan exists. No model, no writes."""
+    c = get_container()
+    return _state_out(c, user_id, c.orchestrator.onboarding_state(user_id))
+
+
+def _state_out(c, user_id: str, st) -> OnboardingStateOut:
+    return OnboardingStateOut(
+        question=st.question, recap=st.recap,
+        has_plan=bool(c.repo.list_plans(user_id)),
+        answered=st.answered, total=st.total, welcome=st.welcome,
+    )
+
+
+@router.post("/onboarding/welcome", response_model=OnboardingStateOut)
+def onboarding_welcome(req: WelcomeIn, user_id: str = Depends(get_user_id)) -> OnboardingStateOut:
+    """The first-open welcome's choice (a health app connected, or "Skip for now"),
+    remembered so the welcome isn't shown again. No model."""
+    c = get_container()
+    return _state_out(c, user_id, c.orchestrator.choose_welcome(user_id, req.choice))
+
+
+@router.post("/onboarding/restart", response_model=OnboardingStateOut)
+def onboarding_restart(user_id: str = Depends(get_user_id)) -> OnboardingStateOut:
+    """Settings → Start over: removes the plan and the onboarding answers and asks
+    the questions again; logged workouts, measured history and connections stay. No model."""
+    c = get_container()
+    return _state_out(c, user_id, c.orchestrator.start_over(user_id))
+
+
+@router.post("/chat", response_model=ChatResponse)
+def chat(
+    req: ChatRequest,
+    user_id: str = Depends(get_user_id),
+) -> ChatResponse:
+    c = get_container()
+    # A short typed "yes" at the history confirm is its "Looks right" tap.
+    tap = req.onboarding or c.orchestrator.typed_tap(user_id, req.message)
+    if (tap is not None or c.orchestrator.typed_build_ready(user_id, req.message)
+            or c.orchestrator.safety_answers(user_id, req.message)):
+        # Applied in code (app/coach/onboarding.py), or answered by safety with fixed
+        # words (app/coach/red_flags.py: a red flag, a minor, a pause lifted): no model
+        # call, nothing metered.
+        key = _conversation(user_id, req.conversation_id)
+        building = (tap is not None and tap.kind == "build") or (
+            tap is None and c.orchestrator.typed_build_ready(user_id, req.message))
+        if not building:
+            resp = c.orchestrator.handle_message(user_id, req.message, key, tap=tap)
+        else:
+            # "Build my plan" may ask the model once (the tailoring pass,
+            # app/coach/tailoring.py), so it runs under the same guard as a typed
+            # message: one at a time per person, and the rolling limit (fourth audit M1).
+            try:
+                with c.turns.turn(user_id):
+                    resp = c.orchestrator.handle_message(user_id, req.message, key, tap=tap)
+            except TurnRefusedError as exc:
+                raise HTTPException(status_code=exc.status_code, detail=exc.detail(),
+                                    headers=exc.headers()) from exc
+        resp.conversation_id = public_conversation_id(user_id, resp.conversation_id)
+        return for_client(resp, user_id)
+    if not req.message.strip():
+        raise HTTPException(status_code=422, detail="message must not be empty")
+    try:
+        with c.turns.turn(user_id):
+            return _model_turn(c, req, user_id)
+    except TurnRefusedError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail(),
+                            headers=exc.headers()) from exc
+
+
+def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
+    """One typed message answered by the model (one at a time per user, see `turns`)."""
+    a = allowance.status(c.repo, user_id, c.settings)
+    if not a.allows(Feature.chat):
+        # The coaching allowance (app.coach.allowance): used up, or Free. Plain words for
+        # the athlete; plan, logging and sync keep working.
+        raise HTTPException(
+            status_code=429,
+            detail={"reason": "not_included" if a.state == "not_included" else "budget_reached",
+                    "message": a.message(), "month": a.month},
+        )
+    b = budget.budget_status(c.repo, user_id, c.settings)
+    if b.reached:
+        # Hard monthly cap (DESIGN.md §2.10/§8): chat pauses with an explicit
+        # budget-reached state; every non-chat endpoint keeps working. Dollars only for
+        # the owner.
+        raise HTTPException(
+            status_code=429,
+            detail={
+                "reason": "budget_reached",
+                "month": b.month,
+                **({"spent_usd": b.spent_usd, "monthly_budget_usd": b.monthly_budget_usd}
+                   if is_owner(user_id) else {}),
+            },
+        )
+    if c.settings.llm_offline:
+        # No LLM key ⇒ no chat: there is no deterministic fallback answer.
+        # The message is the athlete's copy (the reason is for the owner, in Settings).
+        onboarding = not c.repo.list_plans(user_id)
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "reason": "no_llm_key",
+                "message": OFFLINE_ONBOARDING if onboarding else OFFLINE,
+            },
+        )
+    try:
+        key = _conversation(user_id, req.conversation_id)
+        resp = c.orchestrator.handle_message(user_id, req.message, key)
+        resp.conversation_id = public_conversation_id(user_id, resp.conversation_id)
+        return for_client(resp, user_id)
+    except AllowanceReachedError as exc:
+        # Used up mid-turn (several model calls in one message).
+        raise HTTPException(
+            status_code=429, detail={"reason": "budget_reached", "message": str(exc)},
+        ) from exc
+    except LLMNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail={"reason": "no_llm_key", "message": str(exc)}) from exc

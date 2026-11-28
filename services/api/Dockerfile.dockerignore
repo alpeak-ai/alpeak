@@ -1,0 +1,13 @@
+# Used instead of a root .dockerignore when building services/api/Dockerfile (context =
+# repo root): send only what the API image needs. No .git, no .env, no local data.
+*
+!VERSION
+!packages/
+!services/api/pyproject.toml
+!services/api/uv.lock
+!services/api/app/
+!services/api/docker-entrypoint.sh
+**/__pycache__/
+**/*.pyc
+services/api/app/**/.env
+packages/exercise-db/full_exercises.json

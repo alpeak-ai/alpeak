@@ -1,0 +1,942 @@
+"""Durable document-store repositories (M2, DESIGN.md D10/§8/§12).
+
+The app codes against the `Repository` seam. M1 shipped `InMemoryRepository` (still used by
+tests). M2 adds durable implementations so the adaptation loop's accumulated signal —
+session logs, Actuals, corroborated learnings — survives restarts:
+
+* `SqliteRepository`  — zero-setup dev DB (stdlib `sqlite3`, no extra deps). DESIGN §12.
+* `PostgresRepository` — deploy DB (psycopg, from the `db` extra). DESIGN §12.
+
+Both are *document stores*: each aggregate (plan, user model, learning, message, …) is
+persisted as a JSON blob of its canonical Pydantic model, keyed by id. This keeps the
+plan's versioned/diffable shape byte-for-byte and makes the Postgres↔SQLite swap trivial
+(D10 "keep the swap cheap"). pgvector columns for RAG/embeddings slot in later without
+reworking this.
+
+The two backends share all CRUD logic in `_DocumentRepository`; they differ only in how a
+connection is opened, the parameter placeholder (`?` vs `%s`), and the column type for the
+JSON `doc` (TEXT vs JSONB). Everything else is identical.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import sqlite3
+import threading
+from pathlib import Path
+from typing import Any
+
+from app.data.observation import ObservationQuery
+from app.models import (
+    Account,
+    AdminAction,
+    AllowanceConfig,
+    ChatMessage,
+    Consent,
+    ConversationSummary,
+    JoinConfig,
+    Learning,
+    Membership,
+    Observation,
+    Plan,
+    ProfileTrait,
+    ReadinessEntry,
+    SyncCursor,
+    UsageEvent,
+    UserModel,
+    WaitlistEntry,
+)
+from app.tenancy import conversation_belongs_to, conversation_key, is_owner
+
+logger = logging.getLogger(__name__)
+
+
+def _dump(model: Any) -> str:
+    return model.model_dump_json()
+
+
+class _DocumentRepository:
+    """Shared document-store CRUD. Subclasses supply a DB-API connection and dialect bits.
+
+    `_ph` is the parameter placeholder ("?" for sqlite, "%s" for psycopg). `_doc_type` is
+    the SQL type for the JSON column. A single lock serializes access so the repo is safe
+    under FastAPI's sync-handler threadpool; a module-global monotonic counter orders
+    append-only rows (messages, usage) independent of wall-clock timestamps.
+    """
+
+    _ph = "?"
+    _doc_type = "TEXT"
+    _doc_ph = "?"  # placeholder for the JSON `doc` value (Postgres needs a ::jsonb cast)
+    # SQL expression reading the plan's `version` out of the JSON doc, for the
+    # compare-and-set in save_plan_versioned (dialect-specific).
+    _version_expr = "json_extract(doc, '$.version')"
+    # SQL expressions for extracting JSON fields (dialect-specific).
+    _json_extract_day = "json_extract(doc, '$.day')"
+    _json_extract_timestamp = "json_extract(doc, '$.timestamp')"
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._seq = 0
+
+    # -- hooks subclasses implement --
+    def _execute(self, sql: str, params: tuple = ()) -> Any:  # pragma: no cover - abstract
+        raise NotImplementedError
+
+    def _commit(self) -> None:  # pragma: no cover - abstract
+        raise NotImplementedError
+
+    # -- schema --
+    def _schema(self) -> list[str]:
+        d = self._doc_type
+        return [
+            f"CREATE TABLE IF NOT EXISTS user_models (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            (
+                "CREATE TABLE IF NOT EXISTS learnings "
+                f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, doc {d} NOT NULL)"
+            ),
+            (
+                "CREATE TABLE IF NOT EXISTS traits "
+                f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, key TEXT NOT NULL, doc {d} NOT NULL)"
+            ),
+            (
+                "CREATE TABLE IF NOT EXISTS plans "
+                f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, doc {d} NOT NULL)"
+            ),
+            (
+                "CREATE TABLE IF NOT EXISTS messages "
+                "(pk TEXT PRIMARY KEY, conversation_id TEXT NOT NULL, seq BIGINT NOT NULL, "
+                f"doc {d} NOT NULL)"
+            ),
+            f"CREATE TABLE IF NOT EXISTS summaries (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            (
+                f"CREATE TABLE IF NOT EXISTS readiness "
+                f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, doc {d} NOT NULL)"
+            ),
+            (
+                "CREATE TABLE IF NOT EXISTS usage "
+                "(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, seq BIGINT NOT NULL, "
+                f"doc {d} NOT NULL)"
+            ),
+            # Observation store tables
+            (
+                f"CREATE TABLE IF NOT EXISTS observations "
+                f"(user_id TEXT NOT NULL, kind TEXT NOT NULL, source TEXT NOT NULL, "
+                f"external_id TEXT NOT NULL, doc {d} NOT NULL, "
+                f"PRIMARY KEY (user_id, kind, source, external_id))"
+            ),
+            (
+                f"CREATE TABLE IF NOT EXISTS sync_cursors "
+                f"(user_id TEXT NOT NULL, source TEXT NOT NULL, stream TEXT NOT NULL, "
+                f"doc {d} NOT NULL, PRIMARY KEY (user_id, source, stream))"
+            ),
+            (
+                "CREATE TABLE IF NOT EXISTS accounts "
+                f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, doc {d} NOT NULL)"
+            ),
+            f"CREATE TABLE IF NOT EXISTS memberships (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS app_config (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS consents (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS waitlist (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS admin_actions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS ix_accounts_user ON accounts(user_id)",
+            "CREATE INDEX IF NOT EXISTS ix_learnings_user ON learnings(user_id)",
+            "CREATE INDEX IF NOT EXISTS ix_traits_user ON traits(user_id)",
+            "CREATE INDEX IF NOT EXISTS ix_plans_user ON plans(user_id)",
+            "CREATE INDEX IF NOT EXISTS ix_messages_convo ON messages(conversation_id, seq)",
+            "CREATE INDEX IF NOT EXISTS ix_usage_user ON usage(user_id, seq)",
+            "CREATE INDEX IF NOT EXISTS ix_observations_user ON observations(user_id)",
+            "CREATE INDEX IF NOT EXISTS ix_observations_day ON observations(user_id, kind, source, external_id)",
+            "CREATE INDEX IF NOT EXISTS ix_sync_cursors_user ON sync_cursors(user_id)",
+            "CREATE INDEX IF NOT EXISTS ix_readiness_user ON readiness(user_id)",
+        ]
+
+    def _init_schema(self) -> None:
+        with self._lock:
+            for stmt in self._schema():
+                self._execute(stmt)
+            # Seed the seq counter past any rows already on disk so a restart never reuses
+            # ordering values (which would scramble chronological reads).
+            row = self._execute(
+                "SELECT MAX(seq) FROM (SELECT seq FROM messages UNION ALL SELECT seq FROM usage)"
+            ).fetchone()
+            self._seq = int(row[0]) if row and row[0] is not None else 0
+            self._commit()
+
+    def _sql(self, template: str) -> str:
+        """Rewrite placeholders to the backend dialect. `@doc@` marks the JSON `doc` value
+        (Postgres casts text→jsonb there); `?` marks every other bound parameter."""
+        template = template.replace("@doc@", self._doc_ph)
+        return template.replace("?", self._ph) if self._ph != "?" else template
+
+    def _next_seq(self) -> int:
+        self._seq += 1
+        return self._seq
+
+    # --- user model + learnings (semantic memory) ---
+    def get_user_model(self, user_id: str) -> UserModel:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM user_models WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        if row is None:
+            # Nothing is stored for someone until something about them is saved (a
+            # waiting or not-yet-consenting person stays rowless; third audit L6).
+            return UserModel(user_id=user_id)
+        return UserModel.model_validate_json(_text(row[0]))
+
+    def save_user_model(self, model: UserModel) -> UserModel:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO user_models (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (model.user_id, _dump(model)),
+            )
+            self._commit()
+        return model
+
+    def list_learnings(self, user_id: str) -> list[Learning]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT doc FROM learnings WHERE user_id = ? ORDER BY pk"), (user_id,)
+            ).fetchall()
+        return [Learning.model_validate_json(_text(r[0])) for r in rows]
+
+    def add_learning(self, learning: Learning) -> Learning:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO learnings (pk, user_id, doc) VALUES (?, ?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc, user_id = excluded.user_id"
+                ),
+                (learning.id, learning.user_id, _dump(learning)),
+            )
+            self._commit()
+        return learning
+
+    # --- profile traits (DESIGN.md §5; one row per (user_id, key), pk = "user:key") ---
+    def list_traits(self, user_id: str) -> list[ProfileTrait]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT doc FROM traits WHERE user_id = ? ORDER BY key"), (user_id,)
+            ).fetchall()
+        return [ProfileTrait.model_validate_json(_text(r[0])) for r in rows]
+
+    def save_trait(self, trait: ProfileTrait) -> ProfileTrait:
+        # Upsert by (user_id, key); keep the row's original id so evidence/audit
+        # references stay stable across profile rebuilds.
+        pk = f"{trait.user_id}:{trait.key}"
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM traits WHERE pk = ?"), (pk,)
+            ).fetchone()
+            if row is not None:
+                trait = trait.model_copy(
+                    update={"id": ProfileTrait.model_validate_json(_text(row[0])).id}
+                )
+            self._execute(
+                self._sql(
+                    "INSERT INTO traits (pk, user_id, key, doc) VALUES (?, ?, ?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc, user_id = excluded.user_id, "
+                    "key = excluded.key"
+                ),
+                (pk, trait.user_id, trait.key, _dump(trait)),
+            )
+            self._commit()
+        return trait
+
+    def delete_trait(self, user_id: str, key: str) -> None:
+        with self._lock:
+            self._execute(self._sql("DELETE FROM traits WHERE pk = ?"), (f"{user_id}:{key}",))
+            self._commit()
+
+    # --- plans ---
+    def get_plan(self, plan_id: str) -> Plan | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM plans WHERE pk = ?"), (plan_id,)
+            ).fetchone()
+        return Plan.model_validate_json(_text(row[0])) if row else None
+
+    def save_plan(self, plan: Plan) -> Plan:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO plans (pk, user_id, doc) VALUES (?, ?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc, user_id = excluded.user_id"
+                ),
+                (plan.id, plan.user_id, _dump(plan)),
+            )
+            self._commit()
+        return plan
+
+    def save_plan_versioned(self, plan_id: str, expected_version: int, plan: Plan) -> Plan:
+        """Compare-and-set: UPDATE … WHERE pk = ? AND version = expected, atomically under
+        the repo lock (and atomically in SQL for Postgres multi-process deploys)."""
+        from app.data.repository import PlanNotFoundError, PlanVersionConflict
+
+        with self._lock:
+            cur = self._execute(
+                self._sql(
+                    f"UPDATE plans SET doc = @doc@, user_id = ? "
+                    f"WHERE pk = ? AND {self._version_expr} = ?"
+                ),
+                (_dump(plan), plan.user_id, plan_id, expected_version),
+            )
+            if getattr(cur, "rowcount", 1) == 0:
+                row = self._execute(
+                    self._sql("SELECT doc FROM plans WHERE pk = ?"), (plan_id,)
+                ).fetchone()
+                if row is None:
+                    raise PlanNotFoundError(plan_id)
+                current = Plan.model_validate_json(_text(row[0])).version
+                raise PlanVersionConflict(plan_id, expected_version, current)
+            self._commit()
+        return plan
+
+    def delete_plans(self, user_id: str) -> int:
+        with self._lock:
+            cur = self._execute(self._sql("DELETE FROM plans WHERE user_id = ?"), (user_id,))
+            self._commit()
+        return max(0, int(getattr(cur, "rowcount", 0) or 0))
+
+    def list_plans(self, user_id: str) -> list[Plan]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT doc FROM plans WHERE user_id = ? ORDER BY pk"), (user_id,)
+            ).fetchall()
+        return [Plan.model_validate_json(_text(r[0])) for r in rows]
+
+    # --- chat (episodic memory) ---
+    def append_message(self, message: ChatMessage) -> ChatMessage:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO messages (pk, conversation_id, seq, doc) "
+                    "VALUES (?, ?, ?, @doc@)"
+                ),
+                (message.id, message.conversation_id, self._next_seq(), _dump(message)),
+            )
+            self._commit()
+        return message
+
+    def get_messages(self, conversation_id: str) -> list[ChatMessage]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT doc FROM messages WHERE conversation_id = ? ORDER BY seq"),
+                (conversation_id,),
+            ).fetchall()
+        return [ChatMessage.model_validate_json(_text(r[0])) for r in rows]
+
+    def list_conversations(self, user_id: str) -> list[str]:
+        with self._lock:
+            rows = self._execute(
+                self._sql(
+                    "SELECT conversation_id FROM messages GROUP BY conversation_id "
+                    "UNION SELECT pk FROM summaries"
+                )
+            ).fetchall()
+        return sorted(r[0] for r in rows if conversation_belongs_to(user_id, r[0]))
+
+    def get_messages_page(
+        self, conversation_id: str, limit: int, before_id: str | None = None
+    ) -> list[ChatMessage]:
+        """The `limit` messages just before `before_id` (or the latest), oldest first. An
+        unknown `before_id` (pruned or foreign) returns nothing rather than the newest page."""
+        with self._lock:
+            if before_id is None:
+                rows = self._execute(
+                    self._sql(
+                        "SELECT doc FROM messages WHERE conversation_id = ? "
+                        "ORDER BY seq DESC LIMIT ?"
+                    ),
+                    (conversation_id, limit),
+                ).fetchall()
+            else:
+                rows = self._execute(
+                    self._sql(
+                        "SELECT doc FROM messages WHERE conversation_id = ? AND seq < "
+                        "(SELECT seq FROM messages WHERE pk = ? AND conversation_id = ?) "
+                        "ORDER BY seq DESC LIMIT ?"
+                    ),
+                    (conversation_id, before_id, conversation_id, limit),
+                ).fetchall()
+        return [ChatMessage.model_validate_json(_text(r[0])) for r in reversed(rows)]
+
+    def delete_messages(self, conversation_id: str, message_ids: list[str]) -> int:
+        if not message_ids:
+            return 0
+        n = 0
+        with self._lock:
+            for i in range(0, len(message_ids), 500):
+                chunk = message_ids[i:i + 500]
+                marks = ", ".join("?" for _ in chunk)
+                cur = self._execute(
+                    self._sql(
+                        f"DELETE FROM messages WHERE conversation_id = ? AND pk IN ({marks})"
+                    ),
+                    (conversation_id, *chunk),
+                )
+                n += max(cur.rowcount or 0, 0)
+            self._commit()
+        return n
+
+    def get_summary(self, conversation_id: str) -> ConversationSummary | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM summaries WHERE pk = ?"), (conversation_id,)
+            ).fetchone()
+        return ConversationSummary.model_validate_json(_text(row[0])) if row else None
+
+    def save_summary(self, summary: ConversationSummary) -> ConversationSummary:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO summaries (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (summary.conversation_id, _dump(summary)),
+            )
+            self._commit()
+        return summary
+
+    # --- readiness (daily self-report; upsert by user_id + day) ---
+    def save_readiness(self, entry: ReadinessEntry) -> ReadinessEntry:
+        pk = f"{entry.user_id}:{entry.day.isoformat()}"
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO readiness (pk, user_id, doc) VALUES (?, ?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (pk, entry.user_id, _dump(entry)),
+            )
+            self._commit()
+        return entry
+
+    def get_readiness(self, user_id: str, day: str) -> ReadinessEntry | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM readiness WHERE pk = ?"), (f"{user_id}:{day}",)
+            ).fetchone()
+        return ReadinessEntry.model_validate_json(_text(row[0])) if row else None
+
+    def list_readiness(self, user_id: str, limit: int = 14) -> list[ReadinessEntry]:
+        with self._lock:
+            rows = self._execute(
+                self._sql(
+                    f"SELECT doc FROM readiness WHERE user_id = ? "
+                    f"ORDER BY {self._json_extract_day} DESC LIMIT ?"
+                ),
+                (user_id, limit),
+            ).fetchall()
+        return [ReadinessEntry.model_validate_json(_text(r[0])) for r in rows]
+
+    # --- cost metering ---
+    # Usage events aren't user-scoped in the model, but the seam is (list_usage(user_id)).
+    # Tag each with the single user so the multi-tenant lift stays a no-op.
+    def record_usage(self, event: UsageEvent) -> UsageEvent:
+        with self._lock:
+            self._execute(
+                self._sql("INSERT INTO usage (pk, user_id, seq, doc) VALUES (?, ?, ?, @doc@)"),
+                (event.id, event.user_id, self._next_seq(), _dump(event)),
+            )
+            self._commit()
+        return event
+
+    def list_usage(self, user_id: str) -> list[UsageEvent]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT doc FROM usage WHERE user_id = ? ORDER BY seq"), (user_id,)
+            ).fetchall()
+        return [UsageEvent.model_validate_json(_text(r[0])) for r in rows]
+
+    # --- observation store (DESIGN.md 76, 716 step 2) ---
+    def add_observation(self, observation: Observation) -> Observation | None:
+        """Add an observation if not already present (idempotent)."""
+        with self._lock:
+            # Check if observation already exists
+            key = observation.idempotency_key
+            row = self._execute(
+                self._sql(
+                    "SELECT 1 FROM observations WHERE user_id = ? AND kind = ? AND source = ? AND external_id = ?"
+                ),
+                key,
+            ).fetchone()
+            if row is not None:
+                return None
+            
+            self._execute(
+                self._sql(
+                    "INSERT INTO observations (user_id, kind, source, external_id, doc) "
+                    "VALUES (?, ?, ?, ?, @doc@)"
+                ),
+                (key[0], key[1], key[2], key[3], _dump(observation)),
+            )
+            self._commit()
+        return observation
+
+    def add_observations(self, observations: list[Observation]) -> list[Observation]:
+        """Add multiple observations. Returns the list of observations that were actually added."""
+        added = []
+        for obs in observations:
+            result = self.add_observation(obs)
+            if result is not None:
+                added.append(result)
+        return added
+
+    def get_observation(
+        self, user_id: str, kind: str, source: str, external_id: str
+    ) -> Observation | None:
+        """Get an observation by its idempotency key."""
+        with self._lock:
+            row = self._execute(
+                self._sql(
+                    "SELECT doc FROM observations WHERE user_id = ? AND kind = ? AND source = ? AND external_id = ?"
+                ),
+                (user_id, kind, source, external_id),
+            ).fetchone()
+        if row is None:
+            return None
+        return Observation.model_validate_json(_text(row[0]))
+
+    def delete_observations(self, user_id: str, source: str, external_id_prefix: str) -> int:
+        # substr, not LIKE: an id's `_` or `%` must not act as a wildcard.
+        with self._lock:
+            cur = self._execute(
+                self._sql(
+                    "DELETE FROM observations WHERE user_id = ? AND source = ? "
+                    "AND substr(external_id, 1, ?) = ?"
+                ),
+                (user_id, source, len(external_id_prefix), external_id_prefix),
+            )
+            self._commit()
+        return max(cur.rowcount or 0, 0)
+
+    def query_observations(self, query: ObservationQuery) -> list[Observation]:
+        """Query observations matching the criteria."""
+        with self._lock:
+            conditions = ["user_id = ?"]
+            params: list = [query.user_id]
+            
+            if query.kind is not None:
+                conditions.append("kind = ?")
+                params.append(query.kind)
+            if query.source is not None:
+                conditions.append("source = ?")
+                params.append(query.source)
+            if query.start_day is not None:
+                conditions.append(f"{self._json_extract_day} >= ?")
+                params.append(query.start_day.isoformat())
+            if query.end_day is not None:
+                conditions.append(f"{self._json_extract_day} <= ?")
+                params.append(query.end_day.isoformat())
+            
+            where_clause = " AND ".join(conditions) if len(conditions) > 1 else conditions[0]
+            sql = self._sql(f"SELECT doc FROM observations WHERE {where_clause} ORDER BY {self._json_extract_timestamp} DESC")
+            
+            if query.limit is not None:
+                sql += self._sql(" LIMIT ?")
+                params.append(query.limit)
+            
+            rows = self._execute(sql, tuple(params)).fetchall()
+        
+        results = [Observation.model_validate_json(_text(r[0])) for r in rows]
+        return results
+
+    def list_sync_cursors(self, user_id: str) -> list[SyncCursor]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT doc FROM sync_cursors WHERE user_id = ?"), (user_id,)
+            ).fetchall()
+        return [SyncCursor.model_validate_json(_text(r[0])) for r in rows]
+
+    def get_sync_cursor(self, user_id: str, source: str, stream: str) -> SyncCursor | None:
+        """Get the sync cursor for a (user_id, source, stream) combination."""
+        with self._lock:
+            row = self._execute(
+                self._sql(
+                    "SELECT doc FROM sync_cursors WHERE user_id = ? AND source = ? AND stream = ?"
+                ),
+                (user_id, source, stream),
+            ).fetchone()
+        if row is None:
+            return None
+        return SyncCursor.model_validate_json(_text(row[0]))
+
+    def set_sync_cursor(self, cursor: SyncCursor) -> SyncCursor:
+        """Set/update a sync cursor."""
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO sync_cursors (user_id, source, stream, doc) "
+                    "VALUES (?, ?, ?, @doc@) "
+                    "ON CONFLICT (user_id, source, stream) DO UPDATE SET doc = excluded.doc"
+                ),
+                (cursor.user_id, cursor.source, cursor.stream, _dump(cursor)),
+            )
+            self._commit()
+        return cursor
+
+    def advance_sync_cursor(
+        self, user_id: str, source: str, stream: str, cursor_value: str, backfill_complete: bool = False
+    ) -> SyncCursor:
+        """Advance a sync cursor to a new value."""
+        from datetime import UTC, datetime
+        
+        now = datetime.now(UTC)
+        cursor = self.get_sync_cursor(user_id, source, stream)
+        if cursor is not None:
+            cursor.cursor_value = cursor_value
+            cursor.last_sync = now
+            cursor.backfill_complete = backfill_complete
+            return self.set_sync_cursor(cursor)
+        else:
+            cursor = SyncCursor(
+                user_id=user_id,
+                source=source,
+                stream=stream,
+                last_sync=now,
+                cursor_value=cursor_value,
+                backfill_complete=backfill_complete,
+            )
+            return self.set_sync_cursor(cursor)
+
+    def get_account(self, subject: str) -> Account | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM accounts WHERE pk = ?"), (subject,)
+            ).fetchone()
+        return Account.model_validate_json(_text(row[0])) if row else None
+
+    def save_account(self, account: Account) -> Account:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO accounts (pk, user_id, doc) VALUES (?, ?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc, user_id = excluded.user_id"
+                ),
+                (account.subject, account.user_id, _dump(account)),
+            )
+            self._commit()
+        return account
+
+    def add_account(self, account: Account) -> Account:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO accounts (pk, user_id, doc) VALUES (?, ?, @doc@) "
+                    "ON CONFLICT (pk) DO NOTHING"
+                ),
+                (account.subject, account.user_id, _dump(account)),
+            )
+            self._commit()
+            row = self._execute(
+                self._sql("SELECT doc FROM accounts WHERE pk = ?"), (account.subject,)
+            ).fetchone()
+        return Account.model_validate_json(_text(row[0]))
+
+    def list_accounts(self) -> list[Account]:
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM accounts")).fetchall()
+        accounts = [Account.model_validate_json(_text(r[0])) for r in rows]
+        return sorted(accounts, key=lambda a: a.created_at)
+
+    def accounts_for_user(self, user_id: str) -> list[Account]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT doc FROM accounts WHERE user_id = ?"), (user_id,)
+            ).fetchall()
+        accounts = [Account.model_validate_json(_text(r[0])) for r in rows]
+        return sorted(accounts, key=lambda a: a.created_at)
+
+    def get_membership(self, user_id: str) -> Membership | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM memberships WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        return Membership.model_validate_json(_text(row[0])) if row else None
+
+    def save_membership(self, membership: Membership) -> Membership:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO memberships (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (membership.user_id, _dump(membership)),
+            )
+            self._commit()
+        return membership
+
+    def get_consent(self, user_id: str) -> Consent | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM consents WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        return Consent.model_validate_json(_text(row[0])) if row else None
+
+    def save_consent(self, consent: Consent) -> Consent:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO consents (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (consent.user_id, _dump(consent)),
+            )
+            self._commit()
+        return consent
+
+    def get_allowance_config(self) -> AllowanceConfig | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM app_config WHERE pk = ?"), ("allowance",)
+            ).fetchone()
+        return AllowanceConfig.model_validate_json(_text(row[0])) if row else None
+
+    def save_allowance_config(self, config: AllowanceConfig) -> AllowanceConfig:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO app_config (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                ("allowance", _dump(config)),
+            )
+            self._commit()
+        return config
+
+    def get_join_config(self) -> JoinConfig | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM app_config WHERE pk = ?"), ("join",)
+            ).fetchone()
+        return JoinConfig.model_validate_json(_text(row[0])) if row else None
+
+    def save_join_config(self, config: JoinConfig) -> JoinConfig:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO app_config (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                ("join", _dump(config)),
+            )
+            self._commit()
+        return config
+
+    def add_waitlist_entry(self, entry: WaitlistEntry) -> bool:
+        with self._lock:
+            cur = self._execute(
+                self._sql(
+                    "INSERT INTO waitlist (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO NOTHING"
+                ),
+                (entry.email, _dump(entry)),
+            )
+            self._commit()
+        return cur.rowcount == 1
+
+    def list_waitlist(self) -> list[WaitlistEntry]:
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM waitlist")).fetchall()
+        entries = [WaitlistEntry.model_validate_json(_text(r[0])) for r in rows]
+        return sorted(entries, key=lambda e: e.created_at)
+
+    def delete_waitlist_entry(self, email: str) -> bool:
+        with self._lock:
+            cur = self._execute(
+                self._sql("DELETE FROM waitlist WHERE pk = ?"), (email.strip().lower(),)
+            )
+            self._commit()
+        return cur.rowcount == 1
+
+    def add_admin_action(self, action: AdminAction) -> None:
+        with self._lock:
+            self._execute(
+                self._sql("INSERT INTO admin_actions (pk, doc) VALUES (?, @doc@)"),
+                (action.id, _dump(action)),
+            )
+            self._commit()
+
+    def list_admin_actions(self, limit: int = 200) -> list[AdminAction]:
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM admin_actions")).fetchall()
+        actions = [AdminAction.model_validate_json(_text(r[0])) for r in rows]
+        return sorted(actions, key=lambda a: a.at, reverse=True)[:limit]
+
+    def month_spend_by_user(self, month: str) -> dict[str, float]:
+        from app.data.repository import _month_spend
+
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM usage")).fetchall()
+        return _month_spend((UsageEvent.model_validate_json(_text(r[0])) for r in rows), month)
+
+    def list_user_ids(self) -> list[str]:
+        with self._lock:
+            rows = self._execute(
+                self._sql(
+                    "SELECT pk FROM user_models UNION SELECT user_id FROM plans "
+                    "UNION SELECT user_id FROM sync_cursors"
+                )
+            ).fetchall()
+        return sorted({r[0] for r in rows})
+
+    def wipe_user_data(self, user_id: str) -> None:
+        """Remove all data for a given user. DEBUG ONLY."""
+        with self._lock:
+            self._execute(self._sql("DELETE FROM user_models WHERE pk = ?"), (user_id,))
+            self._execute(self._sql("DELETE FROM learnings WHERE user_id = ?"), (user_id,))
+            self._execute(self._sql("DELETE FROM traits WHERE user_id = ?"), (user_id,))
+            self._execute(self._sql("DELETE FROM plans WHERE user_id = ?"), (user_id,))
+            # Conversations are keyed by `tenancy.conversation_key`: the owner's are the
+            # unscoped keys, anyone else's start with "<user_id>:".
+            if is_owner(user_id):
+                self._execute(self._sql("DELETE FROM messages WHERE conversation_id NOT LIKE ?"), ("%:%",))
+                self._execute(self._sql("DELETE FROM summaries WHERE pk NOT LIKE ?"), ("%:%",))
+            else:
+                prefix = conversation_key(user_id, "")
+                self._execute(
+                    self._sql("DELETE FROM messages WHERE substr(conversation_id, 1, ?) = ?"),
+                    (len(prefix), prefix),
+                )
+                self._execute(
+                    self._sql("DELETE FROM summaries WHERE substr(pk, 1, ?) = ?"),
+                    (len(prefix), prefix),
+                )
+            self._execute(self._sql("DELETE FROM readiness WHERE user_id = ?"), (user_id,))
+            # Usage rows stay: this month's spend counts against the allowance, and starting
+            # over must not reset it.
+            self._execute(self._sql("DELETE FROM observations WHERE user_id = ?"), (user_id,))
+            self._execute(self._sql("DELETE FROM sync_cursors WHERE user_id = ?"), (user_id,))
+            self._commit()
+
+
+def _text(value: Any) -> str:
+    """psycopg returns JSONB as already-parsed Python objects; sqlite returns the raw TEXT.
+    Normalize to a JSON string that `model_validate_json` accepts either way."""
+    if isinstance(value, (bytes, bytearray)):
+        return value.decode()
+    if isinstance(value, str):
+        return value
+    import json
+
+    return json.dumps(value)
+
+
+class SqliteRepository(_DocumentRepository):
+    """Document store on stdlib sqlite3 (dev / tests). `:memory:` for an ephemeral DB."""
+
+    _ph = "?"
+    _doc_type = "TEXT"
+
+    def __init__(self, path: str) -> None:
+        super().__init__()
+        if path != ":memory:":
+            Path(path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
+        self._conn = sqlite3.connect(path, check_same_thread=False)
+        self._conn.execute("PRAGMA journal_mode=WAL")
+        self._conn.execute("PRAGMA foreign_keys=ON")
+        self._init_schema()
+
+    def _execute(self, sql: str, params: tuple = ()) -> Any:
+        try:
+            return self._conn.execute(sql, params)
+        except Exception:
+            # Drop what this operation wrote so far: the next commit must not keep half of it.
+            self._conn.rollback()
+            raise
+
+    def _commit(self) -> None:
+        self._conn.commit()
+
+    def ping(self) -> None:
+        with self._lock:
+            self._conn.execute("SELECT 1").fetchone()
+
+
+class PostgresRepository(_DocumentRepository):
+    """Document store on Postgres via psycopg (deploy). JSONB `doc` column; pgvector
+    columns for embeddings can be added later alongside it without touching this logic."""
+
+    _ph = "%s"
+    _doc_type = "JSONB"
+    _doc_ph = "%s::jsonb"
+    _version_expr = "(doc::jsonb ->> 'version')::int"
+    _json_extract_day = "(doc::jsonb ->> 'day')"
+    _json_extract_timestamp = "(doc::jsonb ->> 'timestamp')"
+
+    def __init__(self, dsn: str) -> None:
+        super().__init__()
+        # psycopg DSN doesn't understand SQLAlchemy's "+psycopg" driver suffix; strip it.
+        self._dsn = dsn.replace("postgresql+psycopg://", "postgresql://")
+        self._conn = self._connect()
+        self._init_schema()
+
+    def _connect(self) -> Any:
+        import psycopg
+
+        return psycopg.connect(self._dsn, autocommit=False)
+
+    def _usable(self) -> Any:
+        """The connection, replaced when the last one died (database restart, network)."""
+        if self._conn.closed or self._conn.broken:
+            logger.warning("database connection lost: reconnecting")
+            self._conn = self._connect()
+        return self._conn
+
+    def _recover(self) -> None:
+        """After a failed statement or commit. Postgres refuses every later statement on
+        a connection whose transaction failed until it is rolled back, and this one
+        connection serves every request: without this, one bad query (or a database
+        restart) took the whole API down until it was restarted."""
+        try:
+            self._conn.rollback()
+        except Exception:
+            logger.warning("database rollback failed: the next query reconnects", exc_info=True)
+            try:
+                self._conn.close()
+            except Exception:
+                logger.debug("closing the dead database connection failed", exc_info=True)
+
+    def _execute(self, sql: str, params: tuple = ()) -> Any:
+        conn = self._usable()
+        try:
+            cur = conn.cursor()
+            cur.execute(sql, tuple(_no_nul(p) for p in params))
+            return cur
+        except Exception:
+            self._recover()
+            raise
+
+    def _commit(self) -> None:
+        try:
+            self._conn.commit()
+        except Exception:
+            self._recover()
+            raise
+
+    def ping(self) -> None:
+        with self._lock:
+            self._execute("SELECT 1").fetchone()
+            self._commit()
+
+
+# A NUL character can't be stored in Postgres text or jsonb (the statement is refused).
+# It is never meaningful in what people type, so it is dropped at the door of the store:
+# raw in a plain parameter, and as its JSON escape inside a serialized document (an
+# escaped backslash before "u0000" is the athlete's own text and stays).
+_JSON_NUL = re.compile(r"(?<!\\)((?:\\\\)*)\\u0000")
+
+
+def _no_nul(param: Any) -> Any:
+    if not isinstance(param, str):
+        return param
+    if "\x00" in param:
+        param = param.replace("\x00", "")
+    if "\\u0000" in param:
+        param = _JSON_NUL.sub(r"\1", param)
+    return param

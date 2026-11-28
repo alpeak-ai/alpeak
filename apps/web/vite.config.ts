@@ -1,0 +1,92 @@
+import { defineConfig, loadEnv } from 'vite'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+// Single source of the app version: the repo-root VERSION file (scripts/version.py bumps it).
+// Baked into the bundle so Settings shows which web build is running.
+const appVersion = readFileSync(fileURLToPath(new URL('../../VERSION', import.meta.url)), 'utf8').trim()
+
+/** The production security headers (nginx/security-headers.conf, filled the way
+ *  nginx/security-headers.sh fills them) for `vite preview`, so the browser tests run the
+ *  real bundle under the real Content-Security-Policy. */
+function securityHeaders(apiUrl: string): Record<string, string> {
+  const conf = readFileSync(fileURLToPath(new URL('./nginx/security-headers.conf', import.meta.url)), 'utf8')
+  const api = /^https?:\/\//.test(apiUrl) ? ` ${new URL(apiUrl).origin}` : ''
+  const headers: Record<string, string> = {}
+  for (const [, name, value] of conf.matchAll(/^add_header ([\w-]+) "([^"]*)" always;$/gm)) {
+    const filled = value.replace('__CONNECT_SRC__', api).replace('__FRAME_SRC__', '').replace('__HSTS__', '')
+    if (filled) headers[name] = filled
+  }
+  if (!headers['Content-Security-Policy']) throw new Error('nginx/security-headers.conf: no Content-Security-Policy found')
+  return headers
+}
+
+/** The store app has no server to send headers, so its page carries the policy itself:
+ *  only its own bundled scripts run, and it talks only to its API and, over https, the
+ *  sign-in provider (whose address the API tells it at run time). */
+function nativePolicy(apiUrl: string) {
+  // With VITE_OIDC_ISSUER set at build time the app may reach only its API and that
+  // sign-in address; without it, any https host (the API names the provider at run time).
+  const issuer = process.env.VITE_OIDC_ISSUER
+  const signIn = issuer ? new URL(issuer).origin : 'https:'
+  const policy = [
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:", "font-src 'self' data:",
+    `connect-src 'self' ${signIn} ${new URL(apiUrl).origin}`,
+    "object-src 'none'", "base-uri 'self'", "form-action 'none'",
+  ].join('; ')
+  return {
+    name: 'native-content-security-policy',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' as const },
+    ],
+  }
+}
+
+// `--mode native` builds the bundle for the store app (capacitor.config.ts): no service
+// worker (the app updates through the stores, and iOS web views don't run one), and the
+// API must be an absolute address since there is no proxy next to the files.
+// host: true binds 0.0.0.0 so you can open the dev server on your phone over the LAN/tailnet.
+export default defineConfig(({ mode }) => {
+  const native = mode === 'native'
+  if (native && !/^https?:\/\//.test(loadEnv(mode, process.cwd(), '').VITE_API_URL ?? '')) {
+    throw new Error('npm run build:native needs VITE_API_URL, e.g. VITE_API_URL=https://gym.example.com/api')
+  }
+  return {
+    server: { host: true, port: 5173 },
+    preview: { headers: securityHeaders(loadEnv(mode, process.cwd(), '').VITE_API_URL ?? '') },
+    define: { __APP_VERSION__: JSON.stringify(appVersion) },
+    plugins: [
+      react(),
+      ...(native ? [nativePolicy(loadEnv(mode, process.cwd(), '').VITE_API_URL)] : []),
+      VitePWA({
+        disable: native,
+        registerType: 'autoUpdate',
+        manifest: {
+          name: 'Alpeak',
+          short_name: 'Alpeak',
+          description: 'Your strength coach',
+          theme_color: '#f4f7f9',
+          background_color: '#f4f7f9',
+          display: 'standalone',
+          start_url: '/',
+          icons: [
+            { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+            { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          ],
+        },
+        workbox: {
+          // The heading font ships with the app so it also works offline.
+          globPatterns: ['**/*.{js,css,html,woff2,svg,png}'],
+          navigateFallback: '/index.html',
+          // Static pages next to the app (the /welcome landing page, about, privacy
+          // policy) are plain HTML, not app routes.
+          navigateFallbackDenylist: [/^\/welcome/, /\.html$/],
+        },
+      }),
+    ],
+  }
+})

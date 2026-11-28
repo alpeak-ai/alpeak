@@ -1,0 +1,270 @@
+# AI Gym Coach — docker-compose (Coolify-friendly for Tailscale).
+#
+# Coolify: point a new "Docker Compose" resource at this file.
+# Set ALL secrets in Coolify's Environment Variables (no defaults in this file).
+#
+# Required secrets (set in Coolify):
+#   POSTGRES_PASSWORD - Database password (generate with: openssl rand -hex 32)
+#   Production: account sign-in (OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_OWNER_SUBJECT); the api and
+#     web refuse to start without it unless ALLOW_TOKEN_AUTH_IN_PRODUCTION=true.
+#   APP_TOKEN - shared bearer token, token mode only (PR previews; openssl rand -hex 32)
+#   ACCOUNT_HASH_KEY - keys deleted accounts' email fingerprints (openssl rand -hex 32)
+#   VITE_API_URL - API URL for web app (e.g., http://100.x.y.z:8080 for Tailscale)
+#
+# Optional secrets (can be empty for offline mode):
+#   ANTHROPIC_API_KEY, GOOGLE_API_KEY, MISTRAL_API_KEY
+#   GARMIN_EMAIL, GARMIN_PASSWORD, GARMIN_PERSONAL_API_KEY
+#   LLM_PROVIDER (default: mistral, the European service the privacy notice names)
+#   TZ (default: Europe/Paris)
+#   LOG_LEVEL (default: INFO), LOG_FORMAT (json|text; default json on production/preview)
+#   SENTRY_DSN - error tracking (Sentry EU or a self-hosted Bugsink/GlitchTip). Empty = off.
+#   GARMIN_PUSH_ENABLED (default: true; set false for PR previews)
+#   GARMIN_UNOFFICIAL_ENABLED (default: true; false on the hosted production app until the
+#     official Garmin program: no Garmin sign-in, reads or pushes for anyone)
+#   DATABASE_URL (default: the db service; PR previews: sqlite:////data/coach.db)
+#   APP_ENV (default: production; PR previews: preview)
+#   OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_OWNER_SUBJECT, OIDC_NATIVE_CLIENT_ID - account sign-in (ZITADEL); see
+#     docs/auth.md. Leave empty to keep the single shared APP_TOKEN.
+#   OIDC_ADMIN_TOKEN - ZITADEL service-user token so an account delete removes the sign-in too.
+#   OPS_TOKEN - account sign-in only: 32+ character owner token for operator scripts (logged).
+#   CORS_ORIGINS - extra browser origins allowed to call the API (comma-separated).
+#   OIDC_APPLE_IDP_ID, OIDC_GOOGLE_IDP_ID - ZITADEL ids of those providers: one-tap buttons on sign-in.
+#   GARMIN_TOKEN_KEY - Fernet key that encrypts the Garmin OAuth tokens on the apidata volume.
+#   RESTIC_REPOSITORY, RESTIC_PASSWORD, BACKUP_S3_ACCESS_KEY_ID, BACKUP_S3_SECRET_ACCESS_KEY,
+#     BACKUP_S3_REGION, BACKUP_HEARTBEAT_URL, BACKUP_AT - nightly encrypted backups
+#     (docs/backups.md). Leave RESTIC_REPOSITORY empty on previews: backups stay off.
+#   WAITLIST_REMOTE_URL, WAITLIST_SYNC_TOKEN - the public landing page's waitlist on Cloudflare
+#     (docs/site.md); Admin pulls new sign-ups from it. Outbound only. WAITLIST_SIGNUP=on|off:
+#     the app's own sign-up form (default off in production).
+#   HSTS_MAX_AGE, REAL_IP_FROM, REAL_IP_HEADER - web container, see deploy/.env.example.
+#
+# Access via Tailscale: The services are only accessible on your Tailscale network.
+# Locally: `docker compose -f deploy/docker-compose.yml up --build`
+#
+# NOTE: the API persists to Postgres via DATABASE_URL (the PostgresRepository).
+# Plan and chat state survive container restarts via the apidata volume.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    restart: unless-stopped
+    # Capped (5 x 10 MB) so logs can never fill the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      POSTGRES_USER: coach
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: coach
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coach"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    # DB is NOT exposed externally - only accessible by api service on internal network
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+
+  api:
+    build:
+      context: ..
+      dockerfile: services/api/Dockerfile
+    restart: unless-stopped
+    # Capped (5 x 10 MB) so logs can never fill the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      # Production: the db service below. A PR preview overrides it with its own
+      # throwaway store (Coolify preview env var DATABASE_URL=sqlite:////data/coach.db),
+      # so a preview can never read or write the real plan (docs/infra.md).
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://coach:${POSTGRES_PASSWORD}@db:5432/coach}
+      APP_ENV: ${APP_ENV:-production}
+      # Production refuses to start without complete account sign-in (OIDC_* below)
+      # unless ALLOW_TOKEN_AUTH_IN_PRODUCTION=true (app/auth.py check_auth_settings).
+      AUTH_MODE: ${AUTH_MODE:-}
+      ALLOW_TOKEN_AUTH_IN_PRODUCTION: ${ALLOW_TOKEN_AUTH_IN_PRODUCTION:-false}
+      # Token mode only (previews); ignored with account sign-in on.
+      APP_TOKEN: ${APP_TOKEN:-}
+      # Account sign-in only: a 32+ character owner token for operator scripts (logged).
+      OPS_TOKEN: ${OPS_TOKEN:-}
+      # Extra browser origins allowed to call the API (the phone app's are built in).
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Keys the stored fingerprint of a deleted account's email (openssl rand -hex 32).
+      ACCOUNT_HASH_KEY: ${ACCOUNT_HASH_KEY:-}
+      # Account sign-in (ZITADEL). Empty = single-user APP_TOKEN mode, as before.
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_OWNER_SUBJECT: ${OIDC_OWNER_SUBJECT:-}
+      OIDC_NATIVE_CLIENT_ID: ${OIDC_NATIVE_CLIENT_ID:-}
+      OIDC_ADMIN_TOKEN: ${OIDC_ADMIN_TOKEN:-}
+      OIDC_APPLE_IDP_ID: ${OIDC_APPLE_IDP_ID:-}
+      OIDC_GOOGLE_IDP_ID: ${OIDC_GOOGLE_IDP_ID:-}
+      WAITLIST_REMOTE_URL: ${WAITLIST_REMOTE_URL:-}
+      WAITLIST_SYNC_TOKEN: ${WAITLIST_SYNC_TOKEN:-}
+      # Sign-ups straight to this server: off in production unless "on" (docs/site.md).
+      WAITLIST_SIGNUP: ${WAITLIST_SIGNUP:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mistral}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      GARMIN_EMAIL: ${GARMIN_EMAIL:-}
+      GARMIN_PASSWORD: ${GARMIN_PASSWORD:-}
+      GARMIN_PERSONAL_API_KEY: ${GARMIN_PERSONAL_API_KEY:-}
+      GARMIN_TOKENSTORE: /data/garminconnect
+      GARMIN_TOKEN_KEY: ${GARMIN_TOKEN_KEY:-}
+      GARMIN_MAX_APP_WORKOUTS: ${GARMIN_MAX_APP_WORKOUTS:-7}
+      # false on PR previews: reads from Garmin still work, nothing is ever pushed.
+      GARMIN_PUSH_ENABLED: ${GARMIN_PUSH_ENABLED:-true}
+      # false on production until the official Garmin program: no Garmin at all, owner included.
+      GARMIN_UNOFFICIAL_ENABLED: ${GARMIN_UNOFFICIAL_ENABLED:-true}
+      TZ: ${TZ:-Europe/Paris}
+      LLM_MONTHLY_BUDGET_USD: ${LLM_MONTHLY_BUDGET_USD:-0}
+      # Documented settings that never reached the container before (third audit L29).
+      # Defaults are the app's own (services/api/app/config.py); set them in Coolify to
+      # change them. Production refuses to start with a limit at zero or less.
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-}
+      # Error reports (docs/monitoring.md). Empty = off, and the API says so at start.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      LLM_CHAT_TIER: ${LLM_CHAT_TIER:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      ALLOWANCE_TRIAL_USD: ${ALLOWANCE_TRIAL_USD:-1.5}
+      ALLOWANCE_COACH_USD: ${ALLOWANCE_COACH_USD:-1.5}
+      ALLOWANCE_BACKGROUND_SHARE: ${ALLOWANCE_BACKGROUND_SHARE:-0.8}
+      TRIAL_DAYS: ${TRIAL_DAYS:-30}
+      MEMBERS_MONTHLY_CEILING_USD: ${MEMBERS_MONTHLY_CEILING_USD:-10}
+      TRIAL_CEILING_SHARE: ${TRIAL_CEILING_SHARE:-0.5}
+      CHAT_TURN_MAX_USD: ${CHAT_TURN_MAX_USD:-0.10}
+      LLM_RATE_LIMIT_TURNS: ${LLM_RATE_LIMIT_TURNS:-20}
+      LLM_RATE_LIMIT_WINDOW_SECONDS: ${LLM_RATE_LIMIT_WINDOW_SECONDS:-600}
+      LLM_FAILED_CALLS_LIMIT: ${LLM_FAILED_CALLS_LIMIT:-6}
+      WRITE_RATE_LIMIT_REQUESTS: ${WRITE_RATE_LIMIT_REQUESTS:-300}
+      WRITE_RATE_LIMIT_WINDOW_SECONDS: ${WRITE_RATE_LIMIT_WINDOW_SECONDS:-600}
+      READ_RATE_LIMIT_REQUESTS: ${READ_RATE_LIMIT_REQUESTS:-1200}
+      HEAVY_READ_RATE_LIMIT_REQUESTS: ${HEAVY_READ_RATE_LIMIT_REQUESTS:-60}
+      READ_RATE_LIMIT_WINDOW_SECONDS: ${READ_RATE_LIMIT_WINDOW_SECONDS:-600}
+      UPLOAD_ROWS_PER_DAY: ${UPLOAD_ROWS_PER_DAY:-6000}
+      KNOWLEDGE_STATE_PATH: /data/knowledge/curation.json
+    volumes:
+      - apidata:/data
+    # Least privilege (security review): the app runs as an unprivileged user (the image's
+    # entrypoint only fixes /data ownership as root, then drops to it), with no extra
+    # capabilities beyond that handover and no way to regain privileges.
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "SETUID", "SETGID", "FOWNER", "DAC_OVERRIDE"]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+    # No external ports - Coolify proxy handles it
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # python:3.12-slim has no curl (the check always failed and Coolify showed the api
+      # "unhealthy" while it answered 200): use the interpreter the image already has.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  web:
+    build:
+      # Repo root: the image needs the root VERSION file (see apps/web/Dockerfile).
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    restart: unless-stopped
+    # Capped (5 x 10 MB) so logs can never fill the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      # Token mode only (previews): the proxy adds it to every API call. A production
+      # web container refuses to start with it unless ALLOW_TOKEN_AUTH_IN_PRODUCTION=true.
+      APP_TOKEN: ${APP_TOKEN:-}
+      APP_ENV: ${APP_ENV:-production}
+      ALLOW_TOKEN_AUTH_IN_PRODUCTION: ${ALLOW_TOKEN_AUTH_IN_PRODUCTION:-false}
+      # Set together with the api's: the proxy then stops adding APP_TOKEN (each visitor
+      # signs in and sends their own token).
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      # Security headers (apps/web/nginx/security-headers.sh). HSTS_MAX_AGE (seconds, e.g.
+      # 31536000) turns on Strict-Transport-Security: only once the address has a real
+      # certificate (production warns while it's empty). REAL_IP_FROM: the exact proxies
+      # whose address header is trusted (default: every private network, which production
+      # warns about; "off" when nginx faces visitors directly). REAL_IP_HEADER:
+      # X-Forwarded-For (default) or CF-Connecting-IP behind a Cloudflare tunnel.
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-}
+      REAL_IP_FROM: ${REAL_IP_FROM:-}
+      REAL_IP_HEADER: ${REAL_IP_HEADER:-}
+    security_opt: ["no-new-privileges:true"]
+    # nginx starts as root only to open port 80 and hand its workers to the unprivileged
+    # nginx user; nothing else (apps/web/nginx/test-image.sh runs the image this way).
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "SETUID", "SETGID", "NET_BIND_SERVICE"]
+    pids_limit: 256
+    # No external ports - Coolify proxy handles it
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Nightly encrypted off-site backups of the database and the apidata volume, plus a
+  # monthly restore check into a throwaway Postgres (docs/backups.md). Off until
+  # RESTIC_REPOSITORY and RESTIC_PASSWORD are set (leave them blank on PR previews).
+  backup:
+    build:
+      context: ..
+      dockerfile: deploy/backup/Dockerfile
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: coach
+      PGDATABASE: coach
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${BACKUP_S3_REGION:-}
+      # Optional second copy at another provider (docs/backups.md), its own key and password.
+      RESTIC_COPY_REPOSITORY: ${RESTIC_COPY_REPOSITORY:-}
+      RESTIC_COPY_PASSWORD: ${RESTIC_COPY_PASSWORD:-}
+      COPY_AWS_ACCESS_KEY_ID: ${BACKUP_COPY_S3_ACCESS_KEY_ID:-}
+      COPY_AWS_SECRET_ACCESS_KEY: ${BACKUP_COPY_S3_SECRET_ACCESS_KEY:-}
+      COPY_AWS_DEFAULT_REGION: ${BACKUP_COPY_S3_REGION:-}
+      BACKUP_COPY_DAY: ${BACKUP_COPY_DAY:-7}
+      BACKUP_AT: ${BACKUP_AT:-03:30}
+      BACKUP_HEARTBEAT_URL: ${BACKUP_HEARTBEAT_URL:-}
+      # Production (the default) warns every day while backups or the alert ping are off.
+      APP_ENV: ${APP_ENV:-production}
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - apidata:/apidata:ro
+      # When the last backup went through and whether the last restore check failed:
+      # kept across deploys, which start a new container each time.
+      - backupstate:/state
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    pids_limit: 128
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:
+  apidata:
+  backupstate:

@@ -1,0 +1,23 @@
+/* Plan › Lift forecast (components/Forecast.tsx). */
+.forecast .fc-list { display: flex; flex-direction: column; }
+.fc-row { border-top: 1px solid var(--line); }
+.fc-row:first-child { border-top: 0; }
+.fc-main {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 0; background: none; border: 0; color: inherit; text-align: left; cursor: pointer;
+}
+.fc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fc-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-target { font-size: 13.5px; color: var(--muted); }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.fc-detail { padding: 0 0 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.fc-weeks { display: flex; gap: 6px; flex-wrap: wrap; }
+.fc-week {
+  display: flex; flex-direction: column; align-items: center; min-width: 52px;
+  padding: 6px 8px; border-radius: 10px; background: var(--surface-2); font-size: 13px;
+}
+.fc-week.now { outline: 2px solid var(--accent); }
+.fc-week-label { font-size: 11px; color: var(--muted); font-weight: 650; }
+.fc-review { margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; }
+.fc-review-title { font-weight: 650; margin-bottom: 4px; }
+.fc-review ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }

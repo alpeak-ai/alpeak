@@ -1,0 +1,48 @@
+// Seeds the test API the app talks to (Maestro runScript, GraalJS: `http`, `json`,
+// `output`). API_URL is passed with `maestro test -e API_URL=...` and is the address the
+// machine running Maestro uses (localhost), not the one inside the emulator.
+var API = API_URL
+var H = { 'Content-Type': 'application/json' }
+
+function call(method, path, body) {
+  var opts = { headers: H }
+  // Maestro's http.post refuses a POST without a body.
+  if (method !== 'GET') opts.body = JSON.stringify(body === undefined ? {} : body)
+  var res = method === 'GET' ? http.get(API + path, opts) : http.post(API + path, opts)
+  if (res.status >= 300) throw new Error(method + ' ' + path + ' -> ' + res.status + ': ' + res.body)
+  return json(res.body)
+}
+
+// A brand-new athlete every flow: the app's own wipe endpoint, as in the browser tests.
+call('POST', '/debug/wipe')
+
+if (MODE === 'plan') {
+  // Past the welcome and through onboarding with the first tap answer (multi-picks keep
+  // their suggestion), then "Build my plan": the same taps the app sends, no model needed.
+  call('POST', '/onboarding/welcome', { choice: 'skip' })
+  var conversation = null
+  for (var i = 0; i < 20; i++) {
+    var state = call('GET', '/onboarding')
+    var q = state.question
+    if (!q) break
+    var values
+    if (q.multi && q.preselected && q.preselected.length) {
+      values = q.preselected
+    } else {
+      var plain = q.choices.filter(function (c) { return !c.keyboard && !c.opens })
+      values = [plain[0].value]
+    }
+    var r = call('POST', '/chat', {
+      message: 'answer', conversation_id: conversation,
+      onboarding: { kind: 'answer', step: q.step, values: values },
+    })
+    conversation = r.conversation_id
+  }
+  var built = call('POST', '/chat', {
+    message: 'Build my plan', conversation_id: conversation, onboarding: { kind: 'build' },
+  })
+  if (!built.created_plan) throw new Error('no plan was built: ' + JSON.stringify(built))
+  output.seeded = 'plan'
+} else {
+  output.seeded = 'fresh'
+}

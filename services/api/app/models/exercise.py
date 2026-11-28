@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+from enum import Enum
+
+from pydantic import Field
+
+from .common import Base
+
+
+class MovementPattern(str, Enum):
+    squat = "squat"
+    hinge = "hinge"
+    horizontal_push = "horizontal_push"
+    vertical_push = "vertical_push"
+    horizontal_pull = "horizontal_pull"
+    vertical_pull = "vertical_pull"
+    lunge = "lunge"
+    carry = "carry"
+    rotation = "rotation"
+    core = "core"
+    isolation = "isolation"
+    other = "other"
+
+
+class Exercise(Base):
+    """One exercise. Schema is a superset of free-exercise-db (public domain) plus the
+    enrichment the Planner needs and the Garmin enum mapping used on push."""
+
+    id: str
+    name: str
+    primary_muscles: list[str] = Field(default_factory=list)
+    secondary_muscles: list[str] = Field(default_factory=list)
+    equipment: str | None = None
+    mechanic: str | None = None  # "compound" | "isolation"
+    force: str | None = None  # "push" | "pull" | "static"
+    level: str | None = None  # "beginner" | "intermediate" | "expert"
+    category: str = "strength"
+    instructions: list[str] = Field(default_factory=list)
+
+    # ---- enrichment (added by us) ----
+    movement_pattern: MovementPattern | None = None
+    unilateral: bool = False
+    # Kit it takes beyond its equipment kind ("pull-up bar", "sled", "box"): the catalog
+    # offers it only to athletes who have that kit (ExerciseCatalog.fits).
+    needs: list[str] = Field(default_factory=list)
+
+    # ---- Garmin enum mapping (two-level); None → degrade to <category>_unknown on push ----
+    garmin_category: str | None = None
+    garmin_exercise_name: str | None = None

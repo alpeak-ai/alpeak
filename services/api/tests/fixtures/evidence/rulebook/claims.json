@@ -1,0 +1,592 @@
+{
+  "_comment": "Mechanism claims (DESIGN.md §10): variable -> effect -> for whom -> evidence level -> certainty. Rules cite claims, claims cite sources. Seeded by hand in rule book v1; the evidence engine (roadmap PR 10) refreshes them.",
+  "claims": [
+    {
+      "id": "volume_hypertrophy_dose_response",
+      "title": "Weekly sets for muscle growth",
+      "topic": "volume",
+      "tags": [
+        "sets",
+        "per week",
+        "weekly volume",
+        "hypertrophy",
+        "muscle growth",
+        "how many sets"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"training volume\" OR \"number of sets\" OR \"weekly sets\") AND (hypertrophy OR \"muscle growth\" OR \"muscle size\" OR \"muscle thickness\")",
+      "variable": "weekly hard sets per muscle",
+      "effect": "more growth as sets rise, with smaller gains per set at high volumes",
+      "population": "healthy adults, trained and untrained",
+      "evidence_level": "meta-analysis",
+      "certainty": "low",
+      "statement": "Muscle growth rises with weekly sets per muscle (about 0.4% per extra set); around 10 or more hard sets a week trends above fewer than 5, and a few sets a week still work.",
+      "sources": [
+        "schoenfeld2017_volume",
+        "iversen2021_time"
+      ]
+    },
+    {
+      "id": "volume_strength_modest",
+      "title": "Weekly sets for strength",
+      "topic": "volume",
+      "tags": [
+        "sets",
+        "per week",
+        "strength",
+        "1rm",
+        "minimum dose"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"training volume\" OR \"number of sets\" OR \"weekly sets\") AND (strength OR 1RM)",
+      "variable": "weekly sets per exercise",
+      "effect": "small extra strength gain with more sets",
+      "population": "adults, trained and untrained",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "More weekly sets add a little strength (10+ beats fewer than 5 by a small margin), and a single set 2-3 times a week already raises 1RM in trained men.",
+      "sources": [
+        "ralston2017_volume_strength",
+        "androulakis2020_min_dose"
+      ]
+    },
+    {
+      "id": "load_hypertrophy_flat",
+      "title": "Rep ranges and loads for muscle growth",
+      "topic": "volume",
+      "tags": [
+        "reps",
+        "rep range",
+        "load",
+        "light weights",
+        "heavy weights",
+        "hypertrophy"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (load OR \"low-load\" OR \"high-load\" OR \"repetition range\") AND (hypertrophy OR \"muscle growth\" OR \"muscle size\")",
+      "variable": "load / rep range",
+      "effect": "similar growth from about 6 to 30+ reps when sets are hard",
+      "population": "healthy adults",
+      "evidence_level": "meta-analysis",
+      "certainty": "high",
+      "statement": "Muscle growth is about the same with light, moderate or heavy loads when sets are taken close to failure.",
+      "sources": [
+        "lopez2021_load",
+        "iversen2021_time"
+      ]
+    },
+    {
+      "id": "load_strength_heavy",
+      "title": "Heavy loads for maximal strength",
+      "topic": "volume",
+      "tags": [
+        "heavy",
+        "load",
+        "1rm",
+        "strength",
+        "low reps"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"low-load\" OR \"high-load\" OR \"heavy load\" OR intensity) AND (\"maximal strength\" OR 1RM)",
+      "variable": "load",
+      "effect": "heavier loads build more maximal strength",
+      "population": "healthy adults",
+      "evidence_level": "meta-analysis",
+      "certainty": "high",
+      "statement": "Maximal strength gains are larger with heavy loads (about 8RM or heavier) than with light ones.",
+      "sources": [
+        "lopez2021_load",
+        "acsm2009_progression"
+      ]
+    },
+    {
+      "id": "proximity_hypertrophy",
+      "title": "How close to failure for muscle growth",
+      "topic": "volume",
+      "tags": [
+        "failure",
+        "reps in reserve",
+        "rir",
+        "effort",
+        "hypertrophy"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"muscle failure\" OR \"momentary failure\" OR \"repetitions in reserve\" OR \"proximity to failure\") AND hypertrophy",
+      "variable": "reps in reserve",
+      "effect": "more growth as sets end closer to failure; failure itself adds little",
+      "population": "healthy adults",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Growth improves as sets end closer to failure, but going all the way to failure adds at most a trivial amount.",
+      "sources": [
+        "robinson2024_rir",
+        "refalo2023_failure",
+        "grgic2022_failure"
+      ]
+    },
+    {
+      "id": "proximity_strength_flat",
+      "title": "How close to failure for strength",
+      "topic": "volume",
+      "tags": [
+        "failure",
+        "reps in reserve",
+        "rir",
+        "strength"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"muscle failure\" OR \"momentary failure\" OR \"repetitions in reserve\" OR \"proximity to failure\") AND strength",
+      "variable": "reps in reserve",
+      "effect": "strength gains similar across a wide range of reps in reserve",
+      "population": "healthy adults",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Strength gains are similar whether sets stop a few reps short or go to failure.",
+      "sources": [
+        "robinson2024_rir",
+        "grgic2022_failure"
+      ]
+    },
+    {
+      "id": "rir_scale_practical",
+      "title": "Reps in reserve (RIR) and RPE",
+      "topic": "volume",
+      "tags": [
+        "rir",
+        "rpe",
+        "effort",
+        "reps in reserve",
+        "autoregulation"
+      ],
+      "search": "(\"repetitions in reserve\" OR \"reps in reserve\" OR \"rating of perceived exertion\" OR RPE) AND (\"resistance training\" OR \"resistance exercise\")",
+      "variable": "effort prescription",
+      "effect": "reps in reserve is a usable way to set and adjust effort",
+      "population": "novice and experienced lifters",
+      "evidence_level": "narrative-review",
+      "certainty": "moderate",
+      "statement": "Rating effort as reps in reserve lets each set's load follow the lifter's day; experienced lifters rate it more accurately.",
+      "sources": [
+        "helms2016_rir"
+      ]
+    },
+    {
+      "id": "frequency_hypertrophy_twice",
+      "title": "Training frequency for muscle growth",
+      "topic": "volume",
+      "tags": [
+        "frequency",
+        "times per week",
+        "sessions per week",
+        "hypertrophy"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"training frequency\" OR \"sessions per week\") AND (hypertrophy OR \"muscle growth\")",
+      "variable": "sessions per muscle per week",
+      "effect": "twice a week beats once; more than twice unclear",
+      "population": "adults, volume-equated studies",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Training each muscle at least twice a week grows more than once a week at the same weekly volume.",
+      "sources": [
+        "schoenfeld2016_frequency"
+      ]
+    },
+    {
+      "id": "frequency_strength_volume",
+      "title": "Training frequency for strength",
+      "topic": "volume",
+      "tags": [
+        "frequency",
+        "times per week",
+        "sessions per week",
+        "strength"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"training frequency\" OR \"sessions per week\") AND (strength OR 1RM)",
+      "variable": "sessions per week",
+      "effect": "more sessions help strength mostly by adding volume",
+      "population": "adults, mostly untrained",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Strength rises with training frequency, but at equal weekly volume frequency stops mattering: spread volume where it fits the week.",
+      "sources": [
+        "grgic2018_frequency",
+        "iversen2021_time"
+      ]
+    },
+    {
+      "id": "split_equivalent",
+      "title": "Split vs full-body routines",
+      "topic": "volume",
+      "tags": [
+        "split",
+        "full body",
+        "upper lower",
+        "bro split",
+        "routine"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"split routine\" OR \"split training\" OR \"full-body\" OR \"whole-body\")",
+      "variable": "split vs full body",
+      "effect": "no difference at equal volume",
+      "population": "healthy adults",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Split and full-body routines give the same strength and growth when weekly volume is equal, so the schedule can decide.",
+      "sources": [
+        "ramoscampo2024_split"
+      ]
+    },
+    {
+      "id": "recovery_48h_same_muscle",
+      "title": "Recovery between sessions for the same muscle",
+      "topic": "recovery",
+      "tags": [
+        "recovery",
+        "rest days",
+        "48 hours",
+        "consecutive days",
+        "same muscle"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (recovery OR \"rest days\" OR \"inter-session\") AND (\"muscle damage\" OR \"same muscle\" OR \"48 h\" OR \"recovery time\")",
+      "variable": "time between sessions for one muscle",
+      "effect": "about 48 h between sessions for the same muscle group",
+      "population": "apparently healthy adults",
+      "evidence_level": "position-stand",
+      "certainty": "moderate",
+      "statement": "Train each major muscle group 2-3 days a week with about 48 hours between sessions for the same group.",
+      "sources": [
+        "garber2011_acsm",
+        "acsm2009_progression"
+      ]
+    },
+    {
+      "id": "health_minimum_twice_weekly",
+      "title": "Minimum strength training for health",
+      "topic": "volume",
+      "tags": [
+        "health",
+        "guidelines",
+        "who",
+        "minimum",
+        "twice a week"
+      ],
+      "search": "(\"muscle-strengthening\" OR \"resistance training\" OR \"strength training\") AND (mortality OR \"health outcomes\" OR \"physical activity guidelines\")",
+      "variable": "muscle-strengthening days per week",
+      "effect": "health benefits from 2+ days a week",
+      "population": "adults of all ages",
+      "evidence_level": "guideline",
+      "certainty": "high",
+      "statement": "Adults should do muscle-strengthening work for all major muscle groups on at least 2 days a week.",
+      "sources": [
+        "who2020_guidelines",
+        "garber2011_acsm"
+      ]
+    },
+    {
+      "id": "order_first_gains_most",
+      "title": "Exercise order",
+      "topic": "volume",
+      "tags": [
+        "exercise order",
+        "first",
+        "compound first",
+        "sequence"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"exercise order\" OR \"exercise sequence\")",
+      "variable": "exercise order",
+      "effect": "the lift done first gains the most strength; growth similar",
+      "population": "adults",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Lifts done first in a session gain the most strength (multi-joint lifts first favours them); muscle growth is similar whatever the order.",
+      "sources": [
+        "nunes2021_order",
+        "acsm2009_progression"
+      ]
+    },
+    {
+      "id": "rest_strength_longer",
+      "title": "Rest between sets for strength",
+      "topic": "volume",
+      "tags": [
+        "rest",
+        "rest between sets",
+        "rest interval",
+        "strength",
+        "minutes"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"rest interval\" OR \"inter-set rest\" OR \"rest period\") AND (strength OR 1RM)",
+      "variable": "rest between sets",
+      "effect": "longer rests (2+ min) favour maximal strength in trained lifters",
+      "population": "healthy adults",
+      "evidence_level": "position-stand",
+      "certainty": "moderate",
+      "statement": "Heavy core lifts get at least 2-3 minutes between sets; 1-2 minutes is enough for assistance work.",
+      "sources": [
+        "acsm2009_progression"
+      ]
+    },
+    {
+      "id": "rest_hypertrophy_over_60s",
+      "title": "Rest between sets for muscle growth",
+      "topic": "volume",
+      "tags": [
+        "rest",
+        "rest between sets",
+        "rest interval",
+        "hypertrophy",
+        "seconds"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"rest interval\" OR \"inter-set rest\" OR \"rest period\") AND (hypertrophy OR \"muscle growth\")",
+      "variable": "rest between sets",
+      "effect": "small growth benefit above 60 s; flat beyond 90 s",
+      "population": "healthy adults, mostly untrained",
+      "evidence_level": "meta-analysis",
+      "certainty": "low",
+      "statement": "Resting more than a minute between sets gives a small growth benefit; beyond about 90 seconds it makes little difference.",
+      "sources": [
+        "singer2024_rest"
+      ]
+    },
+    {
+      "id": "time_efficient_supersets",
+      "title": "Time-efficient training and supersets",
+      "topic": "volume",
+      "tags": [
+        "superset",
+        "short on time",
+        "time efficient",
+        "quick workout",
+        "circuits"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (superset OR \"paired sets\" OR \"circuit training\" OR \"time-efficient\" OR \"drop sets\")",
+      "variable": "supersets, set structure",
+      "effect": "similar outcomes in about half the time",
+      "population": "people short on time, mostly untrained or recreational",
+      "evidence_level": "narrative-review",
+      "certainty": "low",
+      "statement": "Supersets roughly halve session time while keeping volume, and suit accessory work better than heavy free-weight compounds.",
+      "sources": [
+        "iversen2021_time"
+      ]
+    },
+    {
+      "id": "progression_double",
+      "title": "Progressive overload and double progression",
+      "topic": "periodization",
+      "tags": [
+        "progression",
+        "progressive overload",
+        "add weight",
+        "double progression",
+        "stalled",
+        "periodize"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"progressive overload\" OR progression OR \"load progression\" OR autoregulation)",
+      "variable": "load progression",
+      "effect": "add 2-10% load once reps pass the target",
+      "population": "healthy adults",
+      "evidence_level": "position-stand",
+      "certainty": "moderate",
+      "statement": "Progress by adding load (about 2-10%) once the lifter beats the target reps by 1-2 on two sessions in a row.",
+      "sources": [
+        "acsm2009_progression"
+      ]
+    },
+    {
+      "id": "deload_reduces_volume",
+      "title": "Deloads",
+      "topic": "periodization",
+      "tags": [
+        "deload",
+        "deload week",
+        "fatigue",
+        "reduce volume",
+        "recovery week"
+      ],
+      "search": "(deload OR \"deloading\" OR tapering) AND (\"resistance training\" OR \"strength training\" OR powerlifting OR bodybuilding)",
+      "variable": "planned deload",
+      "effect": "a period of reduced training stress to shed fatigue",
+      "population": "strength and physique trainees (expert consensus)",
+      "evidence_level": "consensus",
+      "certainty": "low",
+      "statement": "A deload is a short period of reduced training stress, usually by cutting sets, reps or days, placed within each training block.",
+      "sources": [
+        "bell2023_deload"
+      ]
+    },
+    {
+      "id": "detraining_strength_loss",
+      "title": "Returning after a break from training",
+      "topic": "periodization",
+      "tags": [
+        "detraining",
+        "break",
+        "time off",
+        "weeks off",
+        "returning",
+        "lost strength",
+        "vacation",
+        "layoff"
+      ],
+      "search": "(detraining OR \"training cessation\" OR \"training break\") AND (strength OR \"muscle mass\")",
+      "variable": "time off training",
+      "effect": "strength drops with the length of a break",
+      "population": "trained and untrained; larger after 65",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Strength falls during a break from training, more the longer the break, so the first week after it should be easier.",
+      "sources": [
+        "bosquet2013_cessation"
+      ]
+    },
+    {
+      "id": "maintenance_minimal_dose",
+      "title": "Keeping strength in a busy stretch",
+      "topic": "periodization",
+      "tags": [
+        "maintenance",
+        "busy",
+        "travel",
+        "minimum",
+        "keep gains"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"minimal dose\" OR \"maintenance\" OR \"reduced training\") AND (strength OR \"muscle mass\")",
+      "variable": "reduced training dose",
+      "effect": "strength and size kept with about 1 session a week if load stays high",
+      "population": "younger adults; older adults need more",
+      "evidence_level": "narrative-review",
+      "certainty": "moderate",
+      "statement": "In a busy stretch, one session a week with one hard set per exercise keeps strength and size for months, as long as the load stays heavy.",
+      "sources": [
+        "spiering2021_maintenance"
+      ]
+    },
+    {
+      "id": "concurrent_compatible",
+      "title": "Combining running or cardio with lifting",
+      "topic": "periodization",
+      "tags": [
+        "cardio",
+        "running",
+        "run",
+        "cycling",
+        "concurrent",
+        "interference",
+        "endurance"
+      ],
+      "search": "(\"concurrent training\" OR \"interference effect\") AND (strength OR hypertrophy OR power)",
+      "variable": "adding endurance training",
+      "effect": "no loss of growth or maximal strength; explosive strength blunted, running more than cycling",
+      "population": "healthy adults",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Endurance training alongside lifting doesn't cost muscle growth or maximal strength on average; explosive strength suffers a little, mostly in the same session, and frequent long runs interfere more than cycling.",
+      "sources": [
+        "schumann2022_concurrent",
+        "wilson2012_concurrent"
+      ]
+    },
+    {
+      "id": "older_adults_progressive",
+      "title": "Strength training for older adults",
+      "topic": "periodization",
+      "tags": [
+        "older adults",
+        "aging",
+        "age",
+        "seniors",
+        "balance"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"older adults\" OR elderly OR sarcopenia) AND (strength OR \"muscle mass\")",
+      "variable": "resistance training in older adults",
+      "effect": "individualised progressive training counters age-related strength loss",
+      "population": "older adults",
+      "evidence_level": "position-stand",
+      "certainty": "high",
+      "statement": "Older adults benefit from individualised, progressive resistance training, with balance work added on 3 or more days a week.",
+      "sources": [
+        "fragala2019_older",
+        "who2020_guidelines"
+      ]
+    },
+    {
+      "id": "protein_plateau",
+      "title": "Protein intake for muscle growth",
+      "topic": "recovery",
+      "tags": [
+        "protein",
+        "nutrition",
+        "grams per kg",
+        "diet",
+        "muscle growth"
+      ],
+      "search": "(\"protein intake\" OR \"protein supplementation\") AND (\"resistance training\" OR \"resistance exercise\") AND (\"lean mass\" OR \"fat-free mass\" OR \"muscle mass\")",
+      "variable": "daily protein intake",
+      "effect": "lean-mass gains plateau near 1.6 g/kg/day",
+      "population": "healthy adults lifting",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Gains from lifting level off above about 1.6 g of protein per kg per day; up to about 2.2 g/kg covers almost everyone.",
+      "sources": [
+        "morton2018_protein"
+      ]
+    },
+    {
+      "id": "sleep_individual",
+      "title": "Sleep and recovery",
+      "topic": "recovery",
+      "tags": [
+        "sleep",
+        "hours of sleep",
+        "recovery",
+        "rest"
+      ],
+      "search": "(sleep) AND (athletes OR \"athletic performance\" OR recovery)",
+      "variable": "sleep",
+      "effect": "individual sleep needs; protect habitual sleep",
+      "population": "athletes",
+      "evidence_level": "consensus",
+      "certainty": "low",
+      "statement": "Sleep needs are individual rather than a fixed 7-9 hours; regular, protected sleep supports recovery.",
+      "sources": [
+        "walsh2021_sleep"
+      ]
+    },
+    {
+      "id": "hrv_averaged",
+      "title": "Reading heart rate variability (HRV)",
+      "topic": "recovery",
+      "tags": [
+        "hrv",
+        "heart rate variability",
+        "readiness",
+        "recovery",
+        "morning"
+      ],
+      "search": "(\"heart rate variability\" OR HRV) AND (training OR athletes) AND (monitoring OR \"training load\" OR readiness)",
+      "variable": "heart rate variability",
+      "effect": "trends over several days, not single readings",
+      "population": "endurance athletes",
+      "evidence_level": "narrative-review",
+      "certainty": "low",
+      "statement": "Read HRV as a rolling average or trend; a single morning's value says little.",
+      "sources": [
+        "plews2013_hrv"
+      ]
+    },
+    {
+      "id": "rest_endurance_short",
+      "title": "Rest for muscular endurance work",
+      "topic": "volume",
+      "tags": [
+        "rest",
+        "endurance",
+        "high reps",
+        "conditioning"
+      ],
+      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"rest interval\" OR \"inter-set rest\" OR \"rest period\") AND (\"muscular endurance\" OR \"local muscular endurance\")",
+      "variable": "rest between sets",
+      "effect": "shorter rests for muscular endurance work",
+      "population": "novice and experienced lifters",
+      "evidence_level": "narrative-review",
+      "certainty": "low",
+      "statement": "Muscular endurance work uses sets of 12 or more reps with rests under 2 minutes.",
+      "sources": [
+        "helms2016_rir"
+      ]
+    }
+  ]
+}

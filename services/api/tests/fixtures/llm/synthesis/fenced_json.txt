@@ -1,0 +1,15 @@
+```json
+{
+  "insights": [
+    {
+      "insight_type": "trend",
+      "title": "HRV trending down",
+      "content": "HRV has dropped about 3 ms per day over the last 10 days while sleep shortened.",
+      "confidence": 0.82,
+      "citations": ["recovery-basics:hrv"],
+      "evidence": ["hrv-3", "hrv-9"],
+      "scope": "general"
+    }
+  ]
+}
+```

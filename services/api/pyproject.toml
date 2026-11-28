@@ -1,0 +1,116 @@
+[project]
+name = "ai-gym-coach-api"
+version = "1.10.2"
+description = "AI Gym Coach — backend API, AI engine, and integrations"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.5",
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+    "pyjwt[crypto]>=2.9",
+    "sentry-sdk[fastapi]>=2.20,<3",
+]
+
+[project.optional-dependencies]
+# Heavy, provider-specific deps are optional so the app imports/runs without them.
+# They are lazily imported only where actually used.
+llm = [
+    "anthropic>=0.96",
+    "google-genai>=0.3",
+    "mistralai>=1.1",
+]
+garmin = [
+    "garminconnect>=0.3.20",
+    "garmin-fit-sdk>=21.200",
+]
+garmin-personal-api = [
+    "garmin-connect-personal-api-python>=0.1",
+]
+db = [
+    "sqlmodel>=0.0.22",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.3",
+]
+# Coaching eval suite (run by the maintainers outside this repo, with real keys): LangWatch Scenario drives the
+# real POST /chat with a simulated athlete and an LLM judge. Pinned: it sits behind our own
+# interface (tests/evals/engine.py), so a version bump is a deliberate, reviewed change.
+evals = [
+    "langwatch-scenario==1.7.1",
+    # Cases run in parallel processes: the app under test keeps process-wide singletons
+    # (settings, container), so cases can't share one process (-n EVAL_WORKERS in CI).
+    "pytest-xdist>=3.6",
+]
+# Data analysis libraries for deep Garmin analysis and profile building
+analysis = [
+    "pandas>=3.0",
+    "numpy>=2.5",
+    "rapidfuzz>=3.14",
+]
+# Evidence engine (the maintainers' private tooling, run by hand): PaperQA2 reads
+# the rule book's sources and checks each claim against them. Pinned like `evals`: it sits
+# behind app/evidence/audit.py, so a version bump is a deliberate, reviewed change.
+evidence = [
+    "paper-qa==2026.8.12",
+]
+
+# PEP 735 dev group — installed by default on `uv sync`.
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    # Pure-Python FIT profile (no network, no keys): lets the keyless suites check the
+    # Garmin workout mapping against the real exercise enums.
+    "garmin-fit-sdk>=21.200",
+    # Focused type check (CI lint job): catches attribute/call bugs on paths no keyless
+    # test reaches, e.g. a config field that doesn't exist (see [tool.basedpyright]).
+    "basedpyright>=1.40.2",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.uv]
+# This is an application, not a library: uv manages the venv + deps but must NOT try to
+# install the project itself (an editable .pth into the read-only Nix store Python fails).
+package = false
+# PaperQA2 pins an older LiteLLM than LangWatch Scenario: resolve the two extras apart so
+# adding the evidence engine never moves the eval suite's dependencies (or the reverse).
+conflicts = [[{ extra = "evals" }, { extra = "evidence" }]]
+
+[tool.pytest.ini_options]
+# `app` is importable via CWD (we don't install the project); make pytest agree.
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "llm: real LLM provider integration tests — need LLM_PROVIDER + matching *_API_KEY; skipped by default (tests/integration/)",
+    "eval: coaching eval suite — simulated athlete + LLM judge over the real POST /chat; needs an LLM key + the evals extra; skipped otherwise (tests/evals/)",
+    "garmin: real Garmin Personal API integration tests — need GARMIN_PERSONAL_API_KEY + the garmin-personal-api extra; skipped by default (tests/integration/)",
+]
+
+[tool.basedpyright]
+# Not a full strict type check (the codebase isn't annotated for that yet): every rule is
+# off except the ones that are near-certain runtime crashes. Each is a bug on a path that
+# can hide behind a best-effort `except Exception` — the 2026-11-24 synthesis crash
+# (`SynthesisConfig.max_context_tokens`) was a reportAttributeAccessIssue. Tighten over time.
+include = ["app"]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "off"
+reportAttributeAccessIssue = "error"
+reportCallIssue = "error"
+reportUndefinedVariable = "error"
+reportPossiblyUnboundVariable = "error"
+reportOptionalMemberAccess = "error"
+reportIndexIssue = "error"

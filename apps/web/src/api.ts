@@ -1,0 +1,652 @@
+import type {
+  AdminAllowance,
+  AdminJoin,
+  AdminMember,
+  JoinSettings,
+  WaitlistEntry,
+  AllowanceSettings,
+  MemberTier,
+  ActualEntry,
+  AdaptPreview,
+  ChatMessageOut,
+  ChatResponse,
+  ChatStatus,
+  CoachNote,
+  OnboardingInput,
+  OnboardingState,
+  ForecastReport,
+  Health,
+  HealthDetails,
+  Integrations,
+  Learning,
+  Plan,
+  PlannedEventIn,
+  PlannedEventOut,
+  PlanReport,
+  RuleEvidence,
+  ExerciseSuggestion,
+  KnownWeightsOut,
+  ProfileOut,
+  ProfileTrait,
+  Session,
+  SignInResult,
+  SyncJob,
+  UsageSummary,
+} from './types'
+
+import type { HealthUpload } from './lib/healthUpload'
+import { accessToken, signedOut } from './auth'
+import { API_URL } from './apiUrl'
+
+export { API_URL }
+
+/** Every API call: adds the signed-in account's token when there is one (in token mode
+ *  the proxy adds the shared one), and a refused token ends the session so the app asks
+ *  to sign in again. */
+async function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const token = accessToken()
+  const headers = new Headers(init.headers)
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  const res = await fetch(input, { ...init, headers })
+  if (res.status === 401 && token) signedOut()
+  return res
+}
+
+/** Who this session is signed in as: the server owner sees the operator settings. */
+export async function getMe(): Promise<{ signed_in: boolean; owner: boolean }> {
+  return json(await apiFetch(`${API_URL}/auth/me`))
+}
+
+/** A refused API call; the message is the server's detail, as before. */
+export class HttpError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+/** The sentence inside a `{"detail": {"message": ...}}` refusal (a plan on hold, adults
+ * only), so screens show the words and not the JSON around them. */
+function plainDetail(text: string): string {
+  try {
+    const message = JSON.parse(text)?.detail?.message
+    return typeof message === 'string' && message ? message : text
+  } catch {
+    return text
+  }
+}
+
+async function json<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    const detail = await res.text().catch(() => res.statusText)
+    throw new HttpError(res.status, plainDetail(detail) || `HTTP ${res.status}`)
+  }
+  return res.json() as Promise<T>
+}
+
+/** The longest message the coach takes (the API's MESSAGE_MAX_CHARS). */
+export const MESSAGE_MAX_CHARS = 4000
+
+/** POST /chat at the monthly budget cap → 429 budget-reached (DESIGN.md §2.10/§8). */
+export class BudgetReachedError extends Error {
+  detail: { reason: string; message?: string; month?: string; spent_usd?: number; monthly_budget_usd?: number }
+  constructor(detail: BudgetReachedError['detail']) {
+    super('Chat paused: monthly LLM budget reached')
+    this.detail = detail
+  }
+}
+
+/** POST /chat with no LLM key configured → 503 no_llm_key (typed chat needs the model).
+ *  `message` is the server's copy for the athlete. */
+export class CoachOfflineError extends Error {
+  constructor(message = 'The coach is offline right now.') {
+    super(message)
+    this.name = 'CoachOfflineError'
+  }
+}
+
+/** adapt/apply with a stale expected_version → 409 (a concurrent writer moved the plan). */
+export class PlanConflictError extends Error {
+  currentVersion: number | null
+  constructor(currentVersion: number | null) {
+    super('Plan changed since the preview (version conflict)')
+    this.currentVersion = currentVersion
+  }
+}
+
+/** POST /chat. `onboarding`: a tap on an onboarding question or the recap card, applied
+ *  without a model (works with no key); `message` is then the chip's label. */
+export async function chat(message: string, conversationId: string | null, onboarding?: OnboardingInput): Promise<ChatResponse> {
+  const res = await apiFetch(`${API_URL}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, conversation_id: conversationId, onboarding: onboarding ?? null }),
+  })
+  if (res.status === 409 || res.status === 429) {
+    const body = await res.json().catch(() => null)
+    const reason = body?.detail?.reason
+    // Too fast, or the last message is still being answered: say so, don't pause chat.
+    if (reason === 'busy' || reason === 'slow_down') throw new Error(body.detail.message ?? 'Try again in a moment.')
+    if (res.status === 429) throw new BudgetReachedError(body?.detail ?? { reason: 'budget_reached' })
+    throw new Error(body?.detail?.message ?? `HTTP ${res.status}`)
+  }
+  if (res.status === 503) {
+    const body = await res.json().catch(() => null)
+    throw new CoachOfflineError(body?.detail?.message)
+  }
+  return json<ChatResponse>(res)
+}
+
+/** GET /onboarding — the onboarding question to ask now, or the recap card. */
+export async function getOnboarding(): Promise<OnboardingState> {
+  return json<OnboardingState>(await apiFetch(`${API_URL}/onboarding`))
+}
+
+
+/** GET /healthz — app version, LLM provider + keyless flag, database connectivity. */
+export async function getHealth(): Promise<Health> {
+  return json<Health>(await apiFetch(`${API_URL}/healthz`))
+}
+
+/** Owner only (403 for anyone else). */
+export async function getHealthDetails(): Promise<HealthDetails> {
+  return json<HealthDetails>(await apiFetch(`${API_URL}/healthz/details`))
+}
+
+/** Is the coach available right now? No LLM key / budget-capped ⇒ unavailable with a reason. */
+export async function getChatStatus(): Promise<ChatStatus> {
+  return json<ChatStatus>(await apiFetch(`${API_URL}/chat/status`))
+}
+
+export async function getPlans(): Promise<Plan[]> {
+  return json<Plan[]>(await apiFetch(`${API_URL}/plans`))
+}
+
+const rules = new Map<string, Promise<RuleEvidence>>()
+
+/** GET /rulebook/rules/{id} — a rule with its claims and sources (cached: the book is
+ * versioned with the app). */
+export function getRule(ruleId: string): Promise<RuleEvidence> {
+  let hit = rules.get(ruleId)
+  if (!hit) {
+    hit = apiFetch(`${API_URL}/rulebook/rules/${encodeURIComponent(ruleId)}`).then((r) => json<RuleEvidence>(r))
+    hit.catch(() => rules.delete(ruleId))
+    rules.set(ruleId, hit)
+  }
+  return hit
+}
+
+/** GET /plans/{id}/report — weekly volume per muscle (planned and performed). */
+export async function getPlanReport(planId: string): Promise<PlanReport> {
+  return json<PlanReport>(await apiFetch(`${API_URL}/plans/${planId}/report`))
+}
+
+export async function saveReadiness(data: {
+  day: string
+  sleep?: number | null
+  soreness?: number | null
+  energy?: number | null
+  stress?: number | null
+  note?: string | null
+}): Promise<Record<string, unknown>> {
+  const res = await apiFetch(`${API_URL}/readiness`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return json<Record<string, unknown>>(res)
+}
+
+export async function getTodayReadiness(): Promise<Record<string, unknown> | null> {
+  try {
+    const res = await apiFetch(`${API_URL}/readiness/today`)
+    if (res.status === 404) return null
+    return json<Record<string, unknown> | null>(res)
+  } catch { return null }
+}
+
+export async function getUsage(): Promise<UsageSummary> {
+  return json<UsageSummary>(await apiFetch(`${API_URL}/usage`))
+}
+
+export async function logSession(
+  planId: string,
+  sessionId: string,
+  entries: ActualEntry[],
+  markDone = true,
+): Promise<Session> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/log`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ entries, mark_done: markDone }),
+  })
+  return json<Session>(res)
+}
+
+export interface DeleteLogOut {
+  plan_version: number
+  /** The session left the plan (a workout logged after the fact). */
+  removed: boolean
+  session: Session | null
+  observations_removed: number
+}
+
+/** Delete what was logged by hand for a session (Garmin-pulled sets stay). */
+export async function deleteSessionLog(planId: string, sessionId: string): Promise<DeleteLogOut> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/log`, { method: 'DELETE' })
+  return json<DeleteLogOut>(res)
+}
+
+export async function setSessionStatus(
+  planId: string,
+  sessionId: string,
+  status: string,
+): Promise<Session> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/status`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })
+  return json<Session>(res)
+}
+
+export async function adaptPreview(
+  planId: string,
+  message?: string,
+): Promise<AdaptPreview> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/adapt/preview`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: message ?? null }),
+  })
+  return json<AdaptPreview>(res)
+}
+
+export async function adaptApply(
+  planId: string,
+  preview: AdaptPreview,
+  expectedVersion?: number | null,
+): Promise<Plan> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/adapt/apply`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      loop: preview.loop,
+      scope: preview.scope,
+      rationale: preview.rationale,
+      ops: preview.ops,
+      expected_version: expectedVersion ?? preview.expected_version ?? null,
+    }),
+  })
+  if (res.status === 409) {
+    const body = await res.json().catch(() => null)
+    throw new PlanConflictError(body?.detail?.current_version ?? null)
+  }
+  return json<Plan>(res)
+}
+
+export async function getLearnings(): Promise<Learning[]> {
+  return json<Learning[]>(await apiFetch(`${API_URL}/learnings`))
+}
+
+/** Start a sync (kind 'sync': the one two-way Sync, pulling what's new from every
+ *  connected provider then bringing the watch up to date with the plan, re-sending only
+ *  what changed; 'push': only send the plan) in the background; follow it with
+ *  getLatestSyncJob(). A sync already running is returned instead of a second one. */
+export async function startSyncJob(
+  kind: 'sync' | 'push', planId?: string, days = 30, sessionId?: string,
+): Promise<SyncJob> {
+  const params = new URLSearchParams({ kind, days: String(days) })
+  if (planId) params.set('plan_id', planId)
+  if (sessionId) params.set('session_id', sessionId)
+  return json<SyncJob>(await apiFetch(`${API_URL}/sync/jobs?${params.toString()}`, { method: 'POST' }))
+}
+
+export async function getIntegrations(): Promise<Integrations> {
+  return json<Integrations>(await apiFetch(`${API_URL}/integrations`))
+}
+
+/** Garmin sign-in step 1. `needs_code` → Garmin sent a verification code. */
+export async function garminSignIn(email: string, password: string): Promise<SignInResult> {
+  return json<SignInResult>(await apiFetch(`${API_URL}/integrations/garmin/sign-in`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
+  }))
+}
+
+export async function garminSignInCode(code: string): Promise<SignInResult> {
+  return json<SignInResult>(await apiFetch(`${API_URL}/integrations/garmin/sign-in/code`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
+  }))
+}
+
+/** The athlete allowed the app to read the phone's health store. */
+export async function connectPhoneStore(id: string): Promise<Integrations> {
+  return json<Integrations>(await apiFetch(`${API_URL}/integrations/${encodeURIComponent(id)}/connect`, { method: 'POST' }))
+}
+
+/** What the app read from the phone's health store (src/lib/healthUpload.ts). */
+export async function uploadPhoneStore(id: string, body: HealthUpload): Promise<{ workouts: number; days: number; integrations: Integrations }> {
+  return json(await apiFetch(`${API_URL}/integrations/${encodeURIComponent(id)}/upload`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }))
+}
+
+export async function disconnectIntegration(id: string): Promise<Integrations> {
+  return json<Integrations>(await apiFetch(`${API_URL}/integrations/${encodeURIComponent(id)}`, { method: 'DELETE' }))
+}
+
+export async function getLatestSyncJob(): Promise<SyncJob | null> {
+  return json<SyncJob | null>(await apiFetch(`${API_URL}/sync/jobs/latest`))
+}
+
+/** Reschedule a session to a new date. Returns the updated session. */
+export async function rescheduleSession(
+  planId: string,
+  sessionId: string,
+  newDate: string,
+): Promise<Session> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/reschedule`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ new_date: newDate }),
+  })
+  return json<Session>(res)
+}
+
+/** Slide all sessions from `fromWeek` onward by `days` days. */
+/** Save a planned event; returns the plan and the card of ways to fit the week around it. */
+export async function addEvent(planId: string, body: PlannedEventIn): Promise<PlannedEventOut> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/events`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  return json<PlannedEventOut>(res)
+}
+
+/** The ways to fit the plan around an event already on it (recomputed now). */
+export async function eventOptions(planId: string, eventId: string): Promise<AdaptPreview> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/events/${eventId}/options`)
+  return json<AdaptPreview>(res)
+}
+
+/** Remove a planned event (`series`: every week of a weekly one). */
+export async function deleteEvent(planId: string, eventId: string, series = false): Promise<Plan> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/events/${eventId}?series=${series}`, { method: 'DELETE' })
+  return json<Plan>(res)
+}
+
+export async function slidePlan(
+  planId: string,
+  fromWeek: number,
+  days: number,
+): Promise<Plan> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/slide`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from_week: fromWeek, days }),
+  })
+  return json<Plan>(res)
+}
+
+/** Keep or veto a new exercise on the block-start card (veto swaps it back). */
+export async function answerNovelty(
+  planId: string,
+  exerciseId: string,
+  keep: boolean,
+): Promise<{ plan: Plan; message: string; disliked?: string | null }> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/novelty/${encodeURIComponent(exerciseId)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ keep }),
+  })
+  return json<{ plan: Plan; message: string; disliked?: string | null }>(res)
+}
+
+export type ConsentStatus = { required: boolean; version: string; accepted_at: string | null }
+
+/** GET /me/consent: has this member agreed to the current privacy notice? */
+export async function getConsent(): Promise<ConsentStatus> {
+  return json<ConsentStatus>(await apiFetch(`${API_URL}/me/consent`))
+}
+
+/** POST /me/consent: agree to privacy notice `version`, confirming I'm an adult. */
+export async function giveConsent(version: string): Promise<ConsentStatus> {
+  return json<ConsentStatus>(await apiFetch(`${API_URL}/me/consent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ version, adult: true }),
+  }))
+}
+
+/** DELETE /me/consent: take my OK back. The app stops using my data until I agree again. */
+export async function withdrawConsent(): Promise<ConsentStatus> {
+  return json<ConsentStatus>(await apiFetch(`${API_URL}/me/consent`, { method: 'DELETE' }))
+}
+
+/** GET /me/export: everything stored about me, saved as a JSON file. */
+export async function downloadMyData(): Promise<void> {
+  const res = await apiFetch(`${API_URL}/me/export`)
+  if (!res.ok) throw new Error((await res.text().catch(() => '')) || `HTTP ${res.status}`)
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'my-training-data.json'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** DELETE /me: delete my account and its data. */
+/** DELETE /me: erase my data. `sign_in_deleted`: the sign-in at the provider is gone
+ *  too (its sessions with it). */
+export async function deleteMyAccount(): Promise<{ sign_in_deleted: boolean }> {
+  const res = await apiFetch(`${API_URL}/me`, { method: 'DELETE' })
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.detail || `HTTP ${res.status}`)
+  }
+  const body = await res.json().catch(() => null)
+  return { sign_in_deleted: Boolean(body?.sign_in_deleted) }
+}
+
+export async function wipeUserData(): Promise<{ status: string; message: string }> {
+  const res = await apiFetch(`${API_URL}/debug/wipe`, {
+    method: 'POST',
+  })
+  return json<{ status: string; message: string }>(res)
+}
+
+export async function getConversationsJson(): Promise<{ conversations: Record<string, Array<{ id: string; role: string; content: string; created_at: string | null }>> }> {
+  const res = await apiFetch(`${API_URL}/debug/conversations`)
+  return json<{ conversations: Record<string, Array<{ id: string; role: string; content: string; created_at: string | null }>> }>(res)
+}
+
+/** GET /chat/messages — the main conversation's transcript, including coach-posted
+ *  messages (post-pull review, Garmin analysis-done). */
+/** A page of the main conversation, oldest first: the latest `limit` messages, or the
+ *  `limit` just before message `before`. A page shorter than `limit` is the start. */
+export async function getChatMessages(limit: number, before?: string, conversationId = 'main'): Promise<ChatMessageOut[]> {
+  const params = new URLSearchParams({ conversation_id: conversationId, limit: String(limit) })
+  if (before) params.set('before', before)
+  return json<ChatMessageOut[]>(await apiFetch(`${API_URL}/chat/messages?${params}`))
+}
+
+/** GET /profile — the assembled AthleteProfile (every trait + planning inputs). */
+export async function getProfile(): Promise<ProfileOut> {
+  return json<ProfileOut>(await apiFetch(`${API_URL}/profile`))
+}
+
+/** POST /profile/traits — declare a new trait by hand (declared wins, §2.6). */
+export async function createProfileTrait(key: string, value: unknown): Promise<ProfileTrait> {
+  const res = await apiFetch(`${API_URL}/profile/traits`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key, value }),
+  })
+  return json<ProfileTrait>(res)
+}
+
+/** GET /exercises?q= — catalog exercises whose name holds the query's words. */
+export async function searchExercises(q: string, limit = 8): Promise<ExerciseSuggestion[]> {
+  const params = new URLSearchParams({ q, limit: String(limit) })
+  return json<ExerciseSuggestion[]>(await apiFetch(`${API_URL}/exercises?${params}`))
+}
+
+/** POST /profile/traits/{key}/confirm — promote a candidate trait to active. */
+export async function confirmProfileTrait(key: string): Promise<ProfileTrait> {
+  const res = await apiFetch(`${API_URL}/profile/traits/${encodeURIComponent(key)}/confirm`, {
+    method: 'POST',
+  })
+  return json<ProfileTrait>(res)
+}
+
+/** POST /profile/traits/{key}/correct — correct a trait's value (stored as declared). */
+export async function correctProfileTrait(key: string, value: unknown): Promise<ProfileTrait> {
+  const res = await apiFetch(`${API_URL}/profile/traits/${encodeURIComponent(key)}/correct`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ value }),
+  })
+  return json<ProfileTrait>(res)
+}
+
+/** POST /profile/traits/{key}/reject — reject (delete) a trait; never resurrected. */
+/** Remove a coach note; returns the notes left. */
+export async function deleteCoachNote(id: string): Promise<CoachNote[]> {
+  const res = await apiFetch(`${API_URL}/profile/notes/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  return json<CoachNote[]>(res)
+}
+
+export async function rejectProfileTrait(key: string, reason: string): Promise<ProfileTrait> {
+  const res = await apiFetch(`${API_URL}/profile/traits/${encodeURIComponent(key)}/reject`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason }),
+  })
+  return json<ProfileTrait>(res)
+}
+
+/** GET /weights — the plan's main lifts for "I know my weights", with what's known. */
+export async function getKnownWeights(): Promise<KnownWeightsOut> {
+  return json<KnownWeightsOut>(await apiFetch(`${API_URL}/weights`))
+}
+
+/** POST /weights — the weight × reps the athlete usually does on each main lift; stored as
+ * declared, then the upcoming workouts' starting weights are worked out again. */
+export async function saveKnownWeights(lifts: { exercise_id: string; weight_kg: number; reps: number }[]): Promise<KnownWeightsOut> {
+  const res = await apiFetch(`${API_URL}/weights`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lifts }),
+  })
+  return json<KnownWeightsOut>(res)
+}
+
+/** GET /plans/{id}/forecast — the block's per-lift forecasts, where each lift stands and
+ * the block-end review. */
+export async function getForecast(planId: string): Promise<ForecastReport> {
+  return json<ForecastReport>(await apiFetch(`${API_URL}/plans/${planId}/forecast`))
+}
+
+/** Owner-only admin API: coaching caps and members (403 for anyone else). */
+export async function getAllowance(): Promise<AdminAllowance> {
+  return json(await apiFetch(`${API_URL}/admin/allowance`))
+}
+
+/** Takes all five numbers; the new caps apply from the next call. */
+export async function saveAllowance(body: AllowanceSettings): Promise<AdminAllowance> {
+  return json(await apiFetch(`${API_URL}/admin/allowance`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }))
+}
+
+export async function getAdminMembers(): Promise<AdminMember[]> {
+  return json(await apiFetch(`${API_URL}/admin/members`))
+}
+
+/** tier "trial" restarts a trial of `trialDays` (default: the configured length) from now. */
+export async function setMemberTier(userId: string, tier: MemberTier, trialDays?: number): Promise<AdminMember> {
+  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(trialDays ? { tier, trial_days: trialDays } : { tier }),
+  }))
+}
+
+/** Pause a member (every request of theirs is refused at once) or let them back in. */
+export async function setMemberBlocked(userId: string, blocked: boolean): Promise<AdminMember> {
+  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/access`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ blocked }),
+  }))
+}
+
+/** Lift a member's health holds (an under-18 hold set by mistake, or a paused plan). */
+export async function liftMemberHold(userId: string): Promise<AdminMember> {
+  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/safety-hold`, {
+    method: 'DELETE',
+  }))
+}
+
+/** Let a waiting person in: their trial starts now. */
+export async function letMemberIn(userId: string): Promise<AdminMember> {
+  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/let-in`, { method: 'POST' }))
+}
+
+export async function getJoinSettings(): Promise<AdminJoin> {
+  return json(await apiFetch(`${API_URL}/admin/join`))
+}
+
+export async function saveJoinSettings(body: JoinSettings): Promise<AdminJoin> {
+  return json(await apiFetch(`${API_URL}/admin/join`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }))
+}
+
+/** People who left their email on the landing page, newest first. `synced` is false when
+ * the website's new sign-ups couldn't be brought in this time (they wait there). */
+export async function getWaitlist(): Promise<{ entries: WaitlistEntry[]; synced: boolean }> {
+  const res = await apiFetch(`${API_URL}/admin/waitlist`)
+  const entries = await json<WaitlistEntry[]>(res)
+  return { entries, synced: res.headers.get('X-Waitlist-Sync') !== 'failed' }
+}
+
+export async function removeFromWaitlist(email: string): Promise<void> {
+  const res = await apiFetch(`${API_URL}/admin/waitlist/${encodeURIComponent(email)}`, { method: 'DELETE' })
+  if (!res.ok) throw new Error(`Couldn't remove ${email} (${res.status})`)
+}
+
+/** Take many addresses off the waiting list at once (a flood of junk sign-ups). */
+export async function removeManyFromWaitlist(emails: string[]): Promise<number> {
+  const res = await apiFetch(`${API_URL}/admin/waitlist/remove`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ emails }),
+  })
+  return (await json<{ removed: number }>(res)).removed
+}
+
+// ---- Onboarding: the first-open welcome and Start over (PR B)
+
+/** POST /onboarding/welcome — the welcome's choice, remembered on the server. */
+export async function chooseWelcome(choice: 'connect' | 'skip'): Promise<OnboardingState> {
+  return json<OnboardingState>(await apiFetch(`${API_URL}/onboarding/welcome`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ choice }),
+  }))
+}
+
+/** POST /onboarding/restart — Settings → Start over: plan and answers go, logged
+ *  workouts and connected apps stay; the questions run again. */
+export async function restartOnboarding(): Promise<OnboardingState> {
+  return json<OnboardingState>(await apiFetch(`${API_URL}/onboarding/restart`, { method: 'POST' }))
+}

@@ -1,0 +1,426 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import {
+  getChatMessages,
+  getChatStatus,
+  getIntegrations,
+  getOnboarding,
+  getLatestSyncJob,
+  getHealth,
+  getPlanReport,
+  getPlans,
+  getProfile,
+  getTodayReadiness,
+  getUsage,
+  startSyncJob,
+} from './api'
+import { FIRST_SYNC_DAYS, LATER_SYNC_DAYS, phoneStore, readAndUpload } from './health'
+import { forThisDevice } from './lib/integrations'
+import { nativePlatform } from './native'
+import { errMsg } from './lib/sessionOps'
+import { readCachedPlan, writeCachedPlan } from './localData'
+import { getPendingCount, syncQueue } from './offlineQueue'
+import type { ChatMessageOut, ChatStatus, Health, Integrations, OnboardingState, Plan, PlanReport, ProfileOut, SyncJob, UsageSummary } from './types'
+import type { Msg } from './components/Coach'
+
+
+export type Tab = 'today' | 'plan' | 'coach' | 'profile' | 'settings'
+
+/** Each tab has its own URL so a refresh (or a shared link) lands on the same screen. */
+const TAB_PATH: Record<Tab, string> = { today: '/', plan: '/plan', coach: '/coach', profile: '/profile', settings: '/settings' }
+
+function segments(path: string): string[] {
+  return path.replace(/\/+$/, '').split('/').filter(Boolean)
+}
+
+export function tabFromPath(path: string): Tab {
+  const [seg = '', sub] = segments(path)
+  // Older links: the profile used to live at /you and Settings at /you/settings.
+  if (seg === 'you') return sub === 'settings' ? 'settings' : 'profile'
+  return (Object.keys(TAB_PATH) as Tab[]).find((t) => t !== 'today' && seg === t) ?? 'today'
+}
+
+/** A profile section open on its own screen (/profile/<section>), else null (the overview). */
+function sectionFromPath(path: string): string | null {
+  const [seg, sub] = segments(path)
+  return seg === 'profile' && sub ? sub : null
+}
+
+/** Rewrite an older /you address to where that screen lives now. */
+function canonicalPath(path: string): string | null {
+  const [seg, sub] = segments(path)
+  if (seg !== 'you') return null
+  return sub === 'settings' ? TAB_PATH.settings : TAB_PATH.profile
+}
+
+/** Messages per chat page: the first load and each "older" fetch on scroll-up. */
+export const CHAT_PAGE = 40
+
+function toMsgs(history: ChatMessageOut[]): Msg[] {
+  return history
+    .filter((m) => m.role === 'user' || m.role === 'assistant')
+    .map((m) => ({ id: m.id, at: m.created_at, role: m.role as 'user' | 'assistant', text: m.content }))
+}
+export interface Toast { id: number; text: string; kind: 'ok' | 'error' | 'info' }
+
+interface Store {
+  tab: Tab
+  setTab: (t: Tab) => void
+  /** The profile section open on its own screen, or null for the overview. The Profile
+   *  tab button always opens the overview. */
+  section: string | null
+  openSection: (section: string | null) => void
+  openSettings: () => void
+  plan: Plan | null
+  planLoaded: boolean
+  report: PlanReport | null
+  offline: boolean
+  profile: ProfileOut | null
+  readiness: Record<string, unknown> | null
+  setReadiness: (r: Record<string, unknown> | null) => void
+  chatStatus: ChatStatus | null
+  /** Connected data / workout providers (Garmin, …). */
+  integrations: Integrations | null
+  setIntegrations: (i: Integrations) => void
+  health: Health | null
+  usage: UsageSummary | null
+  pendingLogs: number
+  messages: Msg[]
+  setMessages: React.Dispatch<React.SetStateAction<Msg[]>>
+  messagesLoaded: boolean
+  /** More (older) messages exist on the server. */
+  hasOlder: boolean
+  /** Fetch the page before the oldest loaded message; resolves to how many were added. */
+  loadOlder: () => Promise<number>
+  convo: string | null
+  setConvo: (c: string | null) => void
+  /** Draft handed from Today's "Ask coach" to the Coach composer. */
+  coachDraft: string | null
+  setCoachDraft: (s: string | null) => void
+  reloadPlan: () => Promise<void>
+  reloadProfile: () => Promise<void>
+  /** Where onboarding stands (no plan yet): the question now, the recap card, how many
+   *  answers are in, and whether to show the welcome. Null until loaded / with a plan. */
+  onboarding: OnboardingState | null
+  setOnboarding: (s: OnboardingState | null) => void
+  reloadOnboarding: () => Promise<void>
+  /** Fetch the latest page of the conversation and append what's new. */
+  reloadMessages: () => Promise<void>
+  reloadStatus: () => Promise<void>
+  refreshPending: () => Promise<void>
+  replacePlan: (p: Plan) => void
+  toast: (text: string, kind?: Toast['kind']) => void
+  toasts: Toast[]
+  /** The sync the UI is following (running, or just finished), else null. */
+  syncJob: SyncJob | null
+  /** Pass `sessionId` with kind 'push' to send one workout instead of the plan. */
+  startSync: (kind: 'sync' | 'push', planId?: string, sessionId?: string) => Promise<void>
+  dismissSync: () => void
+}
+
+const Ctx = createContext<Store | null>(null)
+
+export function useStore(): Store {
+  const s = useContext(Ctx)
+  if (!s) throw new Error('useStore outside StoreProvider')
+  return s
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [tab, setTabState] = useState<Tab>(() => {
+    const fixed = canonicalPath(window.location.pathname)
+    if (fixed) window.history.replaceState(window.history.state, '', fixed + window.location.hash)
+    return tabFromPath(window.location.pathname)
+  })
+  const [section, setSection] = useState<string | null>(() => sectionFromPath(window.location.pathname))
+  const setTab = useCallback((t: Tab) => {
+    setTabState(t)
+    setSection(null)
+    if (window.location.pathname !== TAB_PATH[t]) window.history.pushState({ tab: t }, '', TAB_PATH[t])
+  }, [])
+  const openSection = useCallback((s: string | null) => {
+    setTabState('profile')
+    setSection(s)
+    const path = s ? `${TAB_PATH.profile}/${s}` : TAB_PATH.profile
+    if (window.location.pathname !== path) window.history.pushState({ tab: 'profile' }, '', path)
+    window.scrollTo({ top: 0 })
+  }, [])
+  const openSettings = useCallback(() => {
+    setTab('settings')
+    window.scrollTo({ top: 0 })
+  }, [setTab])
+  useEffect(() => {
+    const onPop = () => {
+      setTabState(tabFromPath(window.location.pathname))
+      setSection(sectionFromPath(window.location.pathname))
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const [plan, setPlan] = useState<Plan | null>(readCachedPlan)
+  const [planLoaded, setPlanLoaded] = useState(false)
+  const [report, setReport] = useState<PlanReport | null>(null)
+  const [offline, setOffline] = useState(!navigator.onLine)
+  const [profile, setProfile] = useState<ProfileOut | null>(null)
+  const [readiness, setReadiness] = useState<Record<string, unknown> | null>(null)
+  const [chatStatus, setChatStatus] = useState<ChatStatus | null>(null)
+  const [integrations, setAllIntegrations] = useState<Integrations | null>(null)
+  // Only the providers this device can connect (the phone health stores need the app).
+  // The latest listing for startSync, which may run right after a connect set it.
+  const integrationsRef = useRef<Integrations | null>(null)
+  const setIntegrations = useCallback((i: Integrations) => {
+    const mine = forThisDevice(i, nativePlatform)
+    integrationsRef.current = mine
+    setAllIntegrations(mine)
+  }, [])
+  const [health, setHealth] = useState<Health | null>(null)
+  const [usage, setUsage] = useState<UsageSummary | null>(null)
+  const [pendingLogs, setPendingLogs] = useState(0)
+  const [messages, setMessages] = useState<Msg[]>([])
+  const [messagesLoaded, setMessagesLoaded] = useState(false)
+  const [hasOlder, setHasOlder] = useState(false)
+  const olderBusy = useRef(false)
+  const [convo, setConvo] = useState<string | null>(null)
+  const [coachDraft, setCoachDraft] = useState<string | null>(null)
+  const [toasts, setToasts] = useState<Toast[]>([])
+  const toastId = useRef(0)
+  const [syncJob, setSyncJob] = useState<SyncJob | null>(null)
+  const [onboarding, setOnboarding] = useState<OnboardingState | null>(null)
+  // Jobs seen running in this tab: only those get an outcome shown when they finish (a
+  // scheduled pull that finished while the app was closed is not news).
+  const followed = useRef<Set<string>>(new Set())
+
+  // Volume report follows the plan: refetch whenever the plan id or version changes.
+  const planKey = plan ? `${plan.id}:${plan.version}:${plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions.map((s) => s.status))).join('')}` : ''
+  useEffect(() => {
+    if (!plan) { setReport(null); return }
+    let live = true
+    getPlanReport(plan.id).then((r) => live && setReport(r)).catch(() => {})
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planKey])
+
+  const toast = useCallback((text: string, kind: Toast['kind'] = 'ok') => {
+    const id = ++toastId.current
+    setToasts((t) => [...t.slice(-2), { id, text, kind }])
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), kind === 'error' ? 5000 : 2600)
+  }, [])
+
+  const replacePlan = useCallback((p: Plan) => {
+    setPlan(p)
+    writeCachedPlan(p)
+  }, [])
+
+  const reloadPlan = useCallback(async () => {
+    try {
+      const plans = await getPlans()
+      const latest = plans[plans.length - 1] ?? null
+      setOffline(false)
+      setPlan(latest)
+      writeCachedPlan(latest)
+    } catch {
+      setOffline(true)
+    } finally {
+      setPlanLoaded(true)
+    }
+  }, [])
+
+  const reloadOnboarding = useCallback(async () => {
+    try {
+      setOnboarding(await getOnboarding())
+    } catch {
+      // Keep the last state; with none yet, settle on "nothing to show" so the app
+      // never waits on it forever.
+      setOnboarding((cur) => cur ?? { question: null, recap: null, has_plan: false })
+    }
+  }, [])
+
+  const reloadMessages = useCallback(async () => {
+    try {
+      const history = await getChatMessages(CHAT_PAGE)
+      setMessages((cur) => mergeLatest(cur, toMsgs(history)))
+      if (history.length) setConvo(history[0].conversation_id)
+    } catch { /* keep last */ }
+  }, [])
+
+  const reloadProfile = useCallback(async () => {
+    try { setProfile(await getProfile()) } catch { /* keep last */ }
+  }, [])
+
+  const reloadStatus = useCallback(async () => {
+    const [c, g, h, u, r] = await Promise.allSettled([
+      getChatStatus(), getIntegrations(), getHealth(), getUsage(), getTodayReadiness(),
+    ])
+    if (c.status === 'fulfilled') setChatStatus(c.value)
+    if (g.status === 'fulfilled') setIntegrations(g.value)
+    if (h.status === 'fulfilled') setHealth(h.value)
+    if (u.status === 'fulfilled') setUsage(u.value)
+    if (r.status === 'fulfilled') setReadiness(r.value)
+  }, [])
+
+  const refreshPending = useCallback(async () => {
+    try { setPendingLogs(await getPendingCount()) } catch { /* IndexedDB unavailable */ }
+  }, [])
+
+  // Onboarding follows the plan: loaded while there is none, cleared once there is.
+  useEffect(() => {
+    if (!planLoaded) return
+    if (plan) setOnboarding(null)
+    else void reloadOnboarding()
+  }, [planLoaded, plan?.id, reloadOnboarding]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Initial load: everything in parallel, plan renders from cache meanwhile.
+  useEffect(() => {
+    void reloadPlan()
+    void reloadProfile()
+    void reloadStatus()
+    void refreshPending()
+    getChatMessages(CHAT_PAGE)
+      .then((history) => {
+        setMessages(toMsgs(history))
+        setHasOlder(history.length >= CHAT_PAGE)
+        if (history.length) setConvo(history[0].conversation_id)
+      })
+      .catch(() => {})
+      .finally(() => setMessagesLoaded(true))
+  }, [reloadPlan, reloadProfile, reloadStatus, refreshPending])
+
+  // Connectivity: flush queued logs when back online, refresh everything.
+  useEffect(() => {
+    const onOnline = async () => {
+      setOffline(false)
+      const n = await getPendingCount().catch(() => 0)
+      if (n > 0) {
+        const r = await syncQueue().catch(() => null)
+        if (r?.synced) toast(`Synced ${r.synced} queued log${r.synced > 1 ? 's' : ''}`)
+      }
+      void refreshPending()
+      void reloadPlan()
+      void reloadStatus()
+      void reloadProfile()
+    }
+    const onOffline = () => setOffline(true)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    // Flush anything queued while the app was closed.
+    if (navigator.onLine) {
+      getPendingCount()
+        .then(async (n) => {
+          if (n === 0) return
+          const r = await syncQueue()
+          if (r.synced) {
+            toast(`Synced ${r.synced} queued log${r.synced > 1 ? 's' : ''}`)
+            void reloadPlan()
+          }
+          void refreshPending()
+        })
+        .catch(() => {})
+    }
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+    }
+  }, [toast, refreshPending, reloadPlan, reloadStatus, reloadProfile])
+
+  // ---- Sync jobs: follow the running one, refresh data when it ends.
+  const onSyncUpdate = useCallback((j: SyncJob | null) => {
+    if (!j) return
+    if (j.state === 'running') {
+      followed.current.add(j.id)
+      setSyncJob(j)
+      return
+    }
+    if (!followed.current.has(j.id)) return
+    followed.current.delete(j.id)
+    setSyncJob(j)
+    void reloadPlan(); void reloadStatus(); void reloadProfile(); void reloadOnboarding()
+    // The coach may have posted (sync review, or the history confirm during setup):
+    // append what's new, keep loaded history.
+    getChatMessages(CHAT_PAGE)
+      .then((history) => setMessages((cur) => mergeLatest(cur, toMsgs(history))))
+      .catch(() => {})
+  }, [reloadPlan, reloadStatus, reloadProfile, reloadOnboarding])
+
+  const running = syncJob?.state === 'running'
+  useEffect(() => {
+    if (offline) return
+    // Fast while a sync runs; a slow idle check picks up scheduled pulls (the first
+    // one is a ~12-month backfill) so they show too.
+    const t = setInterval(() => {
+      if (!running && document.visibilityState !== 'visible') return
+      getLatestSyncJob().then(onSyncUpdate).catch(() => {})
+    }, running ? 1000 : 30000)
+    if (!running) getLatestSyncJob().then(onSyncUpdate).catch(() => {})
+    return () => clearInterval(t)
+  }, [running, offline, onSyncUpdate])
+
+  // A clean success clears itself; warnings and failures stay until dismissed.
+  useEffect(() => {
+    if (syncJob?.state !== 'succeeded') return
+    const t = setTimeout(() => setSyncJob((j) => (j?.id === syncJob.id ? null : j)), 6000)
+    return () => clearTimeout(t)
+  }, [syncJob])
+
+  const loadOlder = useCallback(async () => {
+    const oldest = messages.find((m) => m.id)?.id
+    if (olderBusy.current || !hasOlder || !oldest) return 0
+    olderBusy.current = true
+    try {
+      const page = await getChatMessages(CHAT_PAGE, oldest)
+      setHasOlder(page.length >= CHAT_PAGE)
+      const older = toMsgs(page)
+      setMessages((cur) => [...older, ...cur])
+      return older.length
+    } catch {
+      return 0
+    } finally {
+      olderBusy.current = false
+    }
+  }, [messages, hasOlder])
+
+  const startSync = useCallback(async (kind: 'sync' | 'push', planId?: string, sessionId?: string) => {
+    // In the app, the phone's health store is read first: the sync then matches what it
+    // brought in. A failed read still syncs everything else.
+    const store = kind === 'sync' ? phoneStore() : null
+    const mine = store ? integrationsRef.current?.providers.find((p) => p.id === store) : undefined
+    if (store && mine && (mine.state === 'connected' || mine.state === 'needs_attention')) {
+      try {
+        setIntegrations(await readAndUpload(store, mine.last_sync_at ? LATER_SYNC_DAYS : FIRST_SYNC_DAYS))
+      } catch (e) {
+        toast(`Couldn't read ${mine.name}: ${errMsg(e)}`, 'error')
+      }
+    }
+    try {
+      onSyncUpdate(await startSyncJob(kind, planId, 30, sessionId))
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    }
+  }, [onSyncUpdate, toast, setIntegrations])
+  const dismissSync = useCallback(() => setSyncJob(null), [])
+
+  const value = useMemo<Store>(() => ({
+    tab, setTab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, setReadiness, chatStatus, integrations, setIntegrations, health,
+    usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft,
+    reloadPlan, reloadProfile, reloadStatus, refreshPending, replacePlan, toast, toasts,
+    syncJob, startSync, dismissSync, onboarding, setOnboarding, reloadOnboarding, reloadMessages,
+  }), [onboarding, reloadOnboarding, reloadMessages, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
+    messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, setTab, reloadPlan, reloadProfile, reloadStatus, refreshPending,
+    replacePlan, toast, toasts])
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+/** Fold the server's latest page into what's shown: append messages not seen yet. A
+ *  message sent from this tab has no id until reload, so a server copy with the same role
+ *  and text as one of those is the same message, not a new one. */
+export function mergeLatest(cur: Msg[], latest: Msg[]): Msg[] {
+  const ids = new Set(cur.map((m) => m.id).filter(Boolean))
+  const local = cur.filter((m) => !m.id).map((m) => `${m.role}:${m.text}`)
+  const fresh = latest.filter((m) => {
+    if (m.id && ids.has(m.id)) return false
+    const k = local.indexOf(`${m.role}:${m.text}`)
+    if (k >= 0) { local.splice(k, 1); return false }
+    return true
+  })
+  return fresh.length ? [...cur, ...fresh] : cur
+}

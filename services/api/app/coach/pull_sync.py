@@ -1,0 +1,251 @@
+"""Pull → match → Actual (M2, Chunk 6).
+
+Takes provider-neutral `ActivitySummary` objects (from any `IntegrationAdapter`) and folds
+them into the Plan: a strength activity on a session's date marks that session `done` and,
+where the provider recorded per-set detail, writes `Actual`s on the matching prescriptions.
+This is what feeds the medium loop (DESIGN §9 pull → adaptation) without the core ever
+touching Garmin-specific JSON.
+
+Deterministic and provider-agnostic: it only reads the neutral types, so it works the same
+for Garmin now and Strava/Whoop/Terra later.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass
+from datetime import date as date_
+
+from app.models import (
+    ActivityKind,
+    ActivitySummary,
+    Actual,
+    PerformedSet,
+    Plan,
+    Session,
+    SessionStatus,
+    utcnow,
+)
+from app.models.plan import is_timed
+
+# How many days ± the activity date we search for a matching planned session when the
+# exact-date match misses. This handles the common case of doing a Friday workout on
+# Saturday (or skipping a session and doing it the next day).
+_FUZZY_WINDOW_DAYS = 3
+_DONE_NOTE = re.compile(r"\s*\(done (\d{4}-\d{2}-\d{2})\)")
+
+
+@dataclass
+class MatchReport:
+    matched_sessions: int = 0
+    actuals_written: int = 0
+    unmatched_activities: int = 0
+    rescheduled: int = 0  # activities matched via fuzzy date offset
+    repaired: int = 0  # sessions an earlier re-pull wrongly marked done, put back to planned
+
+
+def _norm(name: str) -> str:
+    return " ".join(name.lower().replace("_", " ").replace("-", " ").split())
+
+
+def _match_prescription(session: Session, pset: PerformedSet):
+    """Best-effort pair a performed set to a prescription by exercise display name; falls
+    back to None (caller then can't attribute it to a specific exercise). A slot the
+    athlete corrected ("row machine instead") still matches the planned exercise's name,
+    which is what the watch was sent and recorded."""
+    if not pset.exercise_name:
+        return None
+    name = _norm(pset.exercise_name)
+    # The watch records the Garmin enum the push sent ("lying_straight_leg_raise" for
+    # "Lying Leg Raise"): match it to the prescription's own mapping first.
+    from app.data.exercise_db import get_catalog
+
+    catalog = get_catalog()
+    for p in session.prescriptions:
+        for ex_id in (p.exercise_id, p.planned_exercise_id):
+            ex = catalog.get(ex_id) if ex_id else None
+            if ex is not None and ex.garmin_exercise_name and _norm(ex.garmin_exercise_name) == name:
+                return p
+    # exact-ish containment either direction (Garmin names are terse, ours are descriptive;
+    # Garmin's enum names use underscores: "barbell_back_squat" ~ "Barbell Back Squat")
+    for p in session.prescriptions:
+        for shown in (p.display_name, p.planned_display_name):
+            dn = _norm(shown or "")
+            if dn and (name in dn or dn in name):
+                return p
+    return None
+
+
+def _find_session_by_date(plan: Plan, day) -> Session | None:
+    """Find the first still-planned session on a given date."""
+    for s in plan.all_sessions():
+        if s.date == day and s.status == SessionStatus.planned:
+            return s
+    return None
+
+
+def _find_session_fuzzy(plan: Plan, day, window: int = _FUZZY_WINDOW_DAYS) -> Session | None:
+    """When no session exists on the exact date, search backward/forward within `window`
+    days for a still-planned session. Checks the late case first (activity was done AFTER
+    the planned date — far more common: Friday's session done Saturday), then the early case
+    (activity was done before the planned date — pre-poned). Each session can only be matched
+    once: once marked done, _find_session_by_date skips it."""
+    # Late: the activity was done 1..N days after the planned date (e.g. Friday session
+    # done Saturday). Look BACKWARD from the activity date.
+    for offset in range(1, window + 1):
+        candidate = day - __import__('datetime').timedelta(days=offset)
+        s = _find_session_by_date(plan, candidate)
+        if s is not None:
+            return s
+    # Early / pre-poned: the activity was done 1..N days before the planned date (e.g.
+    # Monday's session done Sunday). Look FORWARD from the activity date.
+    for offset in range(1, window + 1):
+        candidate = day + __import__('datetime').timedelta(days=offset)
+        s = _find_session_by_date(plan, candidate)
+        if s is not None:
+            return s
+    return None
+
+
+def _trained_on(session: Session) -> date_:
+    """The day a done session was trained: a fuzzy match keeps the planned date and notes
+    the real one in the focus ("Upper body (done 2026-11-26)")."""
+    m = _DONE_NOTE.search(session.focus or "")
+    return date_.fromisoformat(m.group(1)) if m else session.date
+
+
+def _write_actuals(session: Session, act: ActivitySummary) -> int:
+    written = 0
+    for pset in act.exercise_sets:
+        presc = _match_prescription(session, pset)
+        if presc is None:
+            continue
+        presc.actuals.append(
+            Actual(
+                sets=1,
+                reps=pset.reps,
+                weight_kg=pset.weight_kg,
+                rest_seconds=pset.rest_seconds,
+                duration_seconds=pset.duration_seconds if is_timed(presc) else None,
+                performed_at=act.start,
+                source="garmin",
+            )
+        )
+        written += 1
+    return written
+
+
+def _undo_duplicate_matches(plan: Plan, activities: list[ActivitySummary]) -> int:
+    """Repair plans hit by the old re-pull bug: before sessions recorded their activity id,
+    every pull folded each activity again, and once its own session was done the fuzzy
+    search marked the next open session within 3 days done too (Thursday's workout also
+    "did" Saturday's session). When a day has more done sessions than the pull has strength
+    activities on it, the surplus fuzzy matches go back to planned: the "(done …)" note and
+    their Garmin actuals are removed, manual logs are never touched."""
+    per_day = Counter(a.day for a in activities if a.kind == ActivityKind.strength)
+    undone = 0
+    for day, n_activities in per_day.items():
+        done = [s for s in plan.all_sessions()
+                if s.status == SessionStatus.done and _trained_on(s) == day]
+        surplus = len(done) - n_activities
+        if surplus <= 0:
+            continue
+        dupes = [s for s in done
+                 if s.activity_id is None and s.date != day and _DONE_NOTE.search(s.focus or "")]
+        dupes.sort(key=lambda s: abs((s.date - day).days), reverse=True)
+        for s in dupes[:surplus]:
+            s.focus = _DONE_NOTE.sub("", s.focus or "").strip() or "full_body"
+            for p in s.prescriptions:
+                p.actuals = [a for a in p.actuals if a.source != "garmin"]
+            s.status = SessionStatus.planned
+            undone += 1
+    return undone
+
+
+def _unclaimed_done_on(plan: Plan, day: date_) -> Session | None:
+    """A session already done on this day that no activity has claimed: the athlete logged
+    this workout by hand, or it was matched before sessions kept their activity id. The
+    session planned on that day wins over a fuzzy match noted for it."""
+    found = [s for s in plan.all_sessions()
+             if s.status == SessionStatus.done and s.activity_id is None and _trained_on(s) == day]
+    found.sort(key=lambda s: (s.date != day, s.date))
+    return found[0] if found else None
+
+
+def _hand_over(plan: Plan, activities: list[ActivitySummary], same_as: dict[str, str]) -> int:
+    """A session a phone health store's copy of a workout marked done goes to the same
+    workout's richer record (Garmin, with its sets) once that arrives: it takes over the
+    claim, so it isn't folded into another session as a second workout."""
+    by_id = {a.external_id: a for a in activities}
+    handed = 0
+    for s in plan.all_sessions():
+        winner = by_id.get(same_as.get(s.activity_id or "", ""))
+        if winner is None:
+            continue
+        s.activity_id = winner.external_id
+        if not any(p.actuals for p in s.prescriptions):
+            _write_actuals(s, winner)
+        handed += 1
+    return handed
+
+
+def apply_activities(
+    plan: Plan, activities: list[ActivitySummary], same_as: dict[str, str] | None = None,
+) -> MatchReport:
+    """Fold strength activities into the plan by date. Mutates + version-bumps the plan when
+    anything changed. Returns a report so the endpoint can tell you what landed.
+
+    Every pull re-sends the whole window, so an activity is folded once: the session it
+    marks done records its id, and a workout already done that day (logged by hand, or
+    matched before ids were kept) claims the activity instead of letting the fuzzy search
+    mark another session done. Only an activity with nothing on its day falls through to the
+    fuzzy window (a Friday workout done on Saturday); the session's focus then records the
+    real date so the adaptation loop has signal.
+
+    Pass activities through `dedupe.unique_activities` first (with its `same_as`): the
+    phone health stores repeat other providers' workouts.
+    """
+    report = MatchReport()
+
+    report.repaired = _undo_duplicate_matches(plan, activities)
+    changed = report.repaired > 0
+    if same_as and _hand_over(plan, activities, same_as):
+        changed = True
+    claimed = {s.activity_id for s in plan.all_sessions() if s.activity_id}
+    for act in activities:
+        if act.kind != ActivityKind.strength or act.external_id in claimed:
+            continue
+
+        already = _unclaimed_done_on(plan, act.day)
+        if already is not None:
+            already.activity_id = act.external_id
+            claimed.add(act.external_id)
+            if not any(p.actuals for p in already.prescriptions):
+                report.actuals_written += _write_actuals(already, act)
+            changed = True
+            continue
+
+        session = _find_session_by_date(plan, act.day)
+        if session is None:
+            # Fuzzy match: look forward/backward for a still-planned session.
+            session = _find_session_fuzzy(plan, act.day)
+            if session is not None:
+                report.rescheduled += 1
+                old_note = session.focus or ""
+                session.focus = f"{old_note} (done {act.day})"
+            else:
+                report.unmatched_activities += 1
+                continue
+
+        report.actuals_written += _write_actuals(session, act)
+        session.status = SessionStatus.done
+        session.activity_id = act.external_id
+        claimed.add(act.external_id)
+        report.matched_sessions += 1
+        changed = True
+
+    if changed:
+        plan.version += 1
+        plan.updated_at = utcnow()
+    return report

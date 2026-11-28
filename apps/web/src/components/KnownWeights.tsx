@@ -1,0 +1,105 @@
+import { useEffect, useRef, useState } from 'react'
+import { getKnownWeights, saveKnownWeights } from '../api'
+import { useStore } from '../store'
+import type { KnownWeight } from '../types'
+import { errMsg } from '../lib/sessionOps'
+import { Sheet } from './ui/Sheet'
+
+type Row = { kg: string; reps: string }
+
+/** "I know my weights": the weight × reps the athlete usually does on the plan's main lifts.
+ *  Saved as their own word (it wins over a guess), then the upcoming workouts' starting
+ *  weights are worked out again; the plan's exercises and days stay as they are. */
+export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
+  const { offline, reloadPlan, reloadProfile, toast } = useStore()
+  const [lifts, setLifts] = useState<KnownWeight[] | null>(null)
+  const [rows, setRows] = useState<Record<string, Row>>({})
+  const [busy, setBusy] = useState(false)
+  // Loaded once: callers pass a fresh onClose on every render, and a refetch would wipe
+  // what the athlete has typed.
+  const close = useRef(onClose)
+  close.current = onClose
+
+  useEffect(() => {
+    let live = true
+    getKnownWeights()
+      .then((r) => {
+        if (!live) return
+        setLifts(r.lifts)
+        setRows(Object.fromEntries(r.lifts.map((l) => [l.exercise_id, {
+          kg: l.source === 'declared' && l.weight_kg != null ? String(l.weight_kg) : '',
+          reps: l.source === 'declared' && l.reps != null ? String(l.reps) : '',
+        }])))
+      })
+      .catch((e) => { if (live) { toast(errMsg(e), 'error'); close.current() } })
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const set = (id: string, f: keyof Row, v: string) => setRows((r) => ({ ...r, [id]: { ...r[id], [f]: v } }))
+  const filled = (lifts ?? [])
+    .map((l) => ({ l, kg: Number(rows[l.exercise_id]?.kg), reps: Number(rows[l.exercise_id]?.reps) }))
+    .filter(({ kg, reps }) => kg > 0 && reps > 0 && Number.isFinite(kg) && Number.isInteger(reps) && reps <= 30)
+
+  async function save() {
+    setBusy(true)
+    try {
+      const r = await saveKnownWeights(filled.map(({ l, kg, reps }) => ({ exercise_id: l.exercise_id, weight_kg: kg, reps })))
+      toast(r.updated ? 'Starting weights set for your next workouts' : 'Saved')
+      onClose()
+      void reloadPlan()
+      void reloadProfile()
+    } catch (e) {
+      toast(errMsg(e), 'error')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Sheet
+      title="I know my weights"
+      onClose={onClose}
+      footer={
+        <button className="btn primary block" disabled={busy || offline || filled.length === 0} onClick={() => void save()}>
+          {busy ? 'Saving…' : 'Set my starting weights'}
+        </button>
+      }
+    >
+      <p className="muted">
+        For each exercise, a weight you can do for a few clean reps, and how many. Leave out any you don't know.
+      </p>
+      {lifts === null ? (
+        <div className="card skeleton" style={{ height: 120 }} />
+      ) : lifts.length === 0 ? (
+        <p className="muted">Your plan has no weighted lifts to set.</p>
+      ) : (
+        <div className="known-weights">
+          <div className="kw-head"><span /><span>kg</span><span>Reps</span></div>
+          {lifts.map((l) => (
+            <div className="kw-row" key={l.exercise_id}>
+              <div className="kw-name">
+                <span>{l.display_name}</span>
+                {l.load_per && <small>kg per {l.load_per}</small>}
+                {l.source === 'measured' && l.start_kg != null && <small>From your workouts: start at {l.start_kg} kg</small>}
+              </div>
+              <input
+                inputMode="decimal"
+                aria-label={`${l.display_name} kg`}
+                placeholder="–"
+                value={rows[l.exercise_id]?.kg ?? ''}
+                onChange={(e) => set(l.exercise_id, 'kg', e.target.value)}
+              />
+              <input
+                inputMode="numeric"
+                aria-label={`${l.display_name} reps`}
+                placeholder="–"
+                value={rows[l.exercise_id]?.reps ?? ''}
+                onChange={(e) => set(l.exercise_id, 'reps', e.target.value)}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </Sheet>
+  )
+}

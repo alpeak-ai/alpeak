@@ -1,0 +1,95 @@
+"""FastAPI entrypoint. `uvicorn app.main:app --reload`."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.auth import check_server_settings, cors_origin_regex, cors_origins
+from app.coach.my_data import DeletedAccountSweep
+from app.config import debug_routes_on, get_settings
+from app.container import get_container
+from app.error_tracking import init_error_tracking
+from app.observability import RequestLogMiddleware, configure_logging
+from app.routers import (
+    adapt,
+    admin,
+    auth,
+    chat,
+    debug,
+    events,
+    forecast,
+    health,
+    integrations,
+    knowledge,
+    log,
+    me,
+    plans,
+    profile,
+    readiness,
+    rulebook,
+    sync,
+    usage,
+    waitlist,
+    weights,
+)
+from app.scheduler import BackgroundScheduler
+from app.version import app_version
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Start/stop background tasks (Phase 1.2: automated Garmin pull)."""
+    scheduler = BackgroundScheduler(get_container())
+    scheduler.start()
+    yield
+    await scheduler.stop()
+
+
+
+
+def create_app() -> FastAPI:
+    s = get_settings()
+    # Refuse to start with settings that would leave the API open (app.auth).
+    check_server_settings(s)
+    configure_logging(s.log_level, s.log_format, s.app_env)
+    init_error_tracking(s)
+    dev = debug_routes_on(s.env)
+    app = FastAPI(
+        title=s.app_name, version=app_version(), lifespan=lifespan,
+        # The API's own map (/docs, /openapi.json) only where it's developed.
+        docs_url="/docs" if dev else None, redoc_url="/redoc" if dev else None,
+        openapi_url="/openapi.json" if dev else None,
+    )
+
+    # The web app calls the API on its own origin (/api). Other origins: the phone app's
+    # web views, any listed in CORS_ORIGINS, and a localhost dev server in local mode.
+    # Work still running when its account was deleted (a chat turn, a sync in the
+    # background) is swept up when it ends (app.coach.my_data, re-audit L3).
+    app.add_middleware(DeletedAccountSweep)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins(s),
+        allow_origin_regex=cors_origin_regex(s),
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # Outermost of ours: every request gets an id and one log line (app.observability).
+    app.add_middleware(RequestLogMiddleware)
+
+    modules = [
+        health, chat, plans, sync, usage, log, adapt, readiness, profile, knowledge,
+        rulebook, events, forecast, integrations, auth, admin, me, weights, waitlist,
+    ]
+    if dev:
+        modules.append(debug)  # wipe / raw dumps: dev and tests only (DEV_ENVS)
+    for module in modules:
+        app.include_router(module.router)
+    return app
+
+
+app = create_app()

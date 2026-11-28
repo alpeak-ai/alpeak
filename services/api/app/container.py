@@ -1,0 +1,91 @@
+"""Tiny DI container. Builds the singletons and wires the seams together. Swapping an
+implementation (repo, gateway provider, memory, adapter) happens here and nowhere else."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from app.auth import AppTokenAuthProvider
+from app.coach import allowance
+from app.coach.memory.store import DefaultMemoryStore
+from app.coach.orchestrator import Orchestrator
+from app.coach.sync_jobs import SyncJobRegistry
+from app.coach.turn_limits import ReadLimiter, RowBudget, TurnLimiter, WriteLimiter
+from app.config import get_settings
+from app.data.exercise_db import get_catalog
+from app.data.repository import make_repository
+from app.integrations.garmin.adapter import GarminAdapter
+from app.integrations.phone_health import phone_health_providers
+from app.integrations.registry import IntegrationRegistry, Provider, integrations_of
+from app.knowledge.chat_context import BUNDLED_PACKS_DIR, ChatKnowledge
+from app.knowledge.periodic import PersistentCurationGate
+from app.knowledge.repository import InMemoryKnowledgeRepository
+from app.knowledge.synthesizer import create_synthesizer
+from app.llm.gateway import LLMGateway
+from app.models import Feature, UsageEvent
+
+
+class Container:
+    def __init__(self) -> None:
+        self.settings = get_settings()
+        _require_prices(self.settings.llm_provider)
+        self.repo = make_repository(self.settings)
+        self.catalog = get_catalog()
+        self.gateway = LLMGateway(
+            self.settings, record_usage=self._record_usage, spend_guard=self._spend_guard,
+            on_failure=lambda user_id: self.turns.failed(user_id),
+        )
+        self.memory = DefaultMemoryStore(self.repo, self.settings, gateway=self.gateway)
+        self.garmin = GarminAdapter(self.settings, self.catalog)
+        # The phone's health stores: the store app reads them and uploads (phone_health.py).
+        self.phone_health = phone_health_providers(lambda: self.repo)
+        # Further live providers.
+        self.other_providers: list[Provider] = []
+        # Live Garmin sync jobs (stage / progress / outcome the UI polls).
+        self.sync_jobs = SyncJobRegistry()
+        # One knowledge repository: the bundled packs + the synthesized packs the curation
+        # gate restores from KNOWLEDGE_STATE_PATH. Chat only ever sees approved packs.
+        self.knowledge_repo = InMemoryKnowledgeRepository()
+        self.knowledge_repo.load_packs_from_directory(BUNDLED_PACKS_DIR)
+        self.curation = PersistentCurationGate(
+            self.knowledge_repo, self.settings.knowledge_state_path or None
+        )
+        self.synthesizer = create_synthesizer(self.gateway, self.knowledge_repo, self.settings)
+        self.knowledge = ChatKnowledge(self.knowledge_repo)
+        self.orchestrator = Orchestrator(
+            self.settings, self.repo, self.gateway, self.memory, self.catalog,
+            garmin=self.garmin, knowledge=self.knowledge,
+        )
+        self.auth_provider = AppTokenAuthProvider(self.settings)
+        # One model turn at a time per user, and a rolling per-member window.
+        self.turns = TurnLimiter(self.settings)
+        self.writes = WriteLimiter(self.settings)
+        self.reads = ReadLimiter(self.settings)
+        self.upload_rows = RowBudget(self.settings)
+
+    def _record_usage(self, event: UsageEvent) -> None:
+        self.repo.record_usage(event)
+        allowance.record_spend(self.repo, event)
+
+    def _spend_guard(self, user_id: str, feature: Feature, cost_usd: float):
+        return allowance.reserve(self.repo, self.settings, user_id, feature, cost_usd)
+
+    @property
+    def integrations(self) -> IntegrationRegistry:
+        """Every provider the athlete can connect (Garmin, and the ones coming)."""
+        return integrations_of(self)
+
+
+def _require_prices(provider: str) -> None:
+    """Refuse to start with a routed model that has no price: it would be metered as free,
+    past every allowance and the members ceiling."""
+    from app.llm.pricing import price_of
+    from app.llm.routing import TIER_MODEL
+
+    for model in TIER_MODEL.get(provider, {}).values():
+        price_of(model)
+
+
+@lru_cache(maxsize=1)
+def get_container() -> Container:
+    return Container()

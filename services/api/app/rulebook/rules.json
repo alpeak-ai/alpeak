@@ -1,0 +1,2216 @@
+{
+  "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
+  "version": "1.1.0",
+  "rules": [
+    {
+      "id": "goal.bands.v1",
+      "domain": "goal",
+      "title": "Read the goal as strength, muscle, fat loss, fitness, everyday strength or a return after birth",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "strength": [
+          "strength",
+          "stronger",
+          "strong",
+          "power"
+        ],
+        "conditioning": [
+          "fitness",
+          "fitter",
+          "endurance",
+          "fat",
+          "lose",
+          "weight loss",
+          "conditioning",
+          "health",
+          "lean",
+          "cut",
+          "tone",
+          "slim",
+          "shred"
+        ],
+        "fat_loss": [
+          "fat",
+          "lose",
+          "weight loss",
+          "lean",
+          "cut",
+          "tone",
+          "slim",
+          "shred"
+        ],
+        "after_birth": [
+          "baby",
+          "birth",
+          "postpartum",
+          "post-partum",
+          "postnatal",
+          "post-natal",
+          "pregnancy",
+          "new mom",
+          "new mum",
+          "c-section"
+        ],
+        "health": [
+          "independen",
+          "balance",
+          "mobility",
+          "move better",
+          "moving better",
+          "everyday",
+          "daily life",
+          "longevity",
+          "age well",
+          "ageing",
+          "aging",
+          "falls",
+          "falling",
+          "stairs",
+          "grandchild",
+          "grandkid",
+          "keep up with"
+        ],
+        "order": [
+          "after_birth",
+          "health",
+          "strength",
+          "fat_loss",
+          "fitness"
+        ],
+        "fallback": "hypertrophy"
+      },
+      "why": {
+        "strength": "Built for strength: main lifts go heavy for fewer reps, with long rests.",
+        "hypertrophy": "Built for muscle: moderate reps with sets ending close to failure.",
+        "conditioning": "Built for general fitness: lighter loads, more reps and shorter rests.",
+        "fat_loss": "Built for fat loss: strength work keeps your muscle while the weight comes off, with higher reps and shorter rests to keep workouts brisk. The fat loss itself comes mostly from eating a little less and staying active.",
+        "health": "Built for everyday strength: the movements daily life asks for (standing up, carrying, stairs, keeping your balance), at a steady effort with moderate reps.",
+        "after_birth": "Built for getting back in shape after having a baby: core and pelvic floor first, then steady whole-body strength at a comfortable effort. Get the all clear at your postnatal check first, and stop and check with your doctor or a pelvic health physio if you feel pain, heaviness or leaking."
+      },
+      "claims": [
+        "load_strength_heavy",
+        "load_hypertrophy_flat"
+      ],
+      "used_by": [
+        "rest.goal_kind",
+        "rest.goal_band",
+        "rest.goal_focus"
+      ],
+      "note": "The goal kinds (app/models/goal.py GoalKind) are read in `order`, first match wins: a return after birth, then everyday strength and independence (\"stay strong and independent\" is not a heavy-strength goal), then strength, fat loss and fitness; anything else is muscle. fat_loss, health and after_birth are focuses inside the conditioning band: same dose and rests, but the coach explains the plan in the athlete's terms, never as built for growth or maximal strength."
+    },
+    {
+      "id": "dose.strength.compound.v1",
+      "domain": "dose",
+      "title": "Strength dose, main and compound lifts",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "strength",
+        "lift": "compound"
+      },
+      "then": {
+        "rep_low": 4,
+        "rep_high": 6,
+        "rir": 2,
+        "sets": 3
+      },
+      "range": {
+        "rep_low": [
+          3,
+          6
+        ],
+        "rep_high": [
+          5,
+          8
+        ],
+        "rir": [
+          1,
+          3
+        ],
+        "sets": [
+          2,
+          5
+        ]
+      },
+      "why": "{rep_low}-{rep_high} heavy reps with {in_reserve} in the tank: heavy loads build the most strength, and strength doesn't need sets taken to failure.",
+      "claims": [
+        "load_strength_heavy",
+        "proximity_strength_flat"
+      ],
+      "used_by": [
+        "planner.params_for",
+        "planner._prescribe"
+      ],
+      "note": "Ranges, not exact numbers: inside the range the planner picks what fits the athlete."
+    },
+    {
+      "id": "dose.strength.isolation.v1",
+      "domain": "dose",
+      "title": "Strength dose, single-joint accessories",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "strength",
+        "lift": "isolation"
+      },
+      "then": {
+        "rep_low": 8,
+        "rep_high": 12,
+        "rir": 2,
+        "sets": 3
+      },
+      "range": {
+        "rep_low": [
+          6,
+          15
+        ],
+        "rep_high": [
+          8,
+          20
+        ],
+        "rir": [
+          1,
+          3
+        ],
+        "sets": [
+          2,
+          4
+        ]
+      },
+      "why": "{rep_low}-{rep_high} reps on this accessory: moderate loads grow muscle just as well, which saves the heavy work for the main lifts.",
+      "claims": [
+        "load_hypertrophy_flat"
+      ],
+      "used_by": [
+        "planner.params_for",
+        "planner._prescribe"
+      ],
+      "note": "Ranges, not exact numbers: inside the range the planner picks what fits the athlete."
+    },
+    {
+      "id": "dose.hypertrophy.compound.v1",
+      "domain": "dose",
+      "title": "Muscle dose, main and compound lifts",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "hypertrophy",
+        "lift": "compound"
+      },
+      "then": {
+        "rep_low": 6,
+        "rep_high": 12,
+        "rir": 1,
+        "sets": 3
+      },
+      "range": {
+        "rep_low": [
+          5,
+          15
+        ],
+        "rep_high": [
+          8,
+          30
+        ],
+        "rir": [
+          0,
+          3
+        ],
+        "sets": [
+          2,
+          5
+        ]
+      },
+      "why": "{rep_low}-{rep_high} reps, {in_reserve} short of failure: muscle grows across a wide rep range as long as sets end close to failure.",
+      "claims": [
+        "load_hypertrophy_flat",
+        "proximity_hypertrophy"
+      ],
+      "used_by": [
+        "planner.params_for",
+        "planner._prescribe"
+      ],
+      "note": "Ranges, not exact numbers: inside the range the planner picks what fits the athlete."
+    },
+    {
+      "id": "dose.hypertrophy.isolation.v1",
+      "domain": "dose",
+      "title": "Muscle dose, single-joint accessories",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "hypertrophy",
+        "lift": "isolation"
+      },
+      "then": {
+        "rep_low": 10,
+        "rep_high": 15,
+        "rir": 1,
+        "sets": 3
+      },
+      "range": {
+        "rep_low": [
+          8,
+          20
+        ],
+        "rep_high": [
+          10,
+          30
+        ],
+        "rir": [
+          0,
+          3
+        ],
+        "sets": [
+          2,
+          5
+        ]
+      },
+      "why": "{rep_low}-{rep_high} reps on this accessory: lighter loads grow muscle just as well when sets end close to failure.",
+      "claims": [
+        "load_hypertrophy_flat",
+        "proximity_hypertrophy"
+      ],
+      "used_by": [
+        "planner.params_for",
+        "planner._prescribe"
+      ],
+      "note": "Ranges, not exact numbers: inside the range the planner picks what fits the athlete."
+    },
+    {
+      "id": "dose.conditioning.compound.v1",
+      "domain": "dose",
+      "title": "Fitness dose, main and compound lifts",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "conditioning",
+        "lift": "compound"
+      },
+      "then": {
+        "rep_low": 10,
+        "rep_high": 15,
+        "rir": 2,
+        "sets": 3
+      },
+      "range": {
+        "rep_low": [
+          8,
+          15
+        ],
+        "rep_high": [
+          12,
+          20
+        ],
+        "rir": [
+          1,
+          3
+        ],
+        "sets": [
+          2,
+          4
+        ]
+      },
+      "why": "{rep_low}-{rep_high} reps with {in_reserve} in the tank: lighter, higher-rep sets build work capacity and still grow muscle.",
+      "claims": [
+        "load_hypertrophy_flat",
+        "health_minimum_twice_weekly"
+      ],
+      "used_by": [
+        "planner.params_for",
+        "planner._prescribe"
+      ],
+      "note": "Ranges, not exact numbers: inside the range the planner picks what fits the athlete."
+    },
+    {
+      "id": "dose.conditioning.isolation.v1",
+      "domain": "dose",
+      "title": "Fitness dose, single-joint accessories",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "conditioning",
+        "lift": "isolation"
+      },
+      "then": {
+        "rep_low": 12,
+        "rep_high": 20,
+        "rir": 1,
+        "sets": 3
+      },
+      "range": {
+        "rep_low": [
+          10,
+          20
+        ],
+        "rep_high": [
+          15,
+          30
+        ],
+        "rir": [
+          0,
+          3
+        ],
+        "sets": [
+          2,
+          4
+        ]
+      },
+      "why": "{rep_low}-{rep_high} reps with {in_reserve} in the tank: light accessory work for muscular endurance.",
+      "claims": [
+        "load_hypertrophy_flat",
+        "rest_endurance_short"
+      ],
+      "used_by": [
+        "planner.params_for",
+        "planner._prescribe"
+      ],
+      "note": "Ranges, not exact numbers: inside the range the planner picks what fits the athlete."
+    },
+    {
+      "id": "dose.hold.v1",
+      "domain": "dose",
+      "title": "Core holds are dosed by time",
+      "basis": "convention",
+      "status": "active",
+      "when": {
+        "lift": "hold"
+      },
+      "then": {
+        "work_seconds": 40
+      },
+      "why": "A {work_seconds} s hold: holds are dosed by time, not reps.",
+      "claims": [],
+      "used_by": [
+        "models.plan.HOLD_SECONDS",
+        "planner._prescribe"
+      ]
+    },
+    {
+      "id": "dose.bodyweight.v1",
+      "domain": "dose",
+      "title": "Bodyweight lifts progress by reps, then by rung",
+      "basis": "convention",
+      "status": "active",
+      "when": {
+        "intensity": "bodyweight"
+      },
+      "then": {},
+      "why": "Bodyweight: no load to pick, so add reps across the range, then move up a rung.",
+      "claims": [],
+      "used_by": [
+        "planner._prescribe"
+      ]
+    },
+    {
+      "id": "dose.guessed_level.v1",
+      "domain": "dose",
+      "title": "A bodyweight exercise at a guessed level asks for reps anyone at that level can reach",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "rep_low": 5,
+        "rep_high": 10
+      },
+      "range": {
+        "rep_low": [
+          3,
+          8
+        ],
+        "rep_high": [
+          8,
+          12
+        ]
+      },
+      "why": "We don't know yet how many of these you can do: aim for {rep_low}–{rep_high} clean reps. Your first workout shows us, and the next ones follow.",
+      "note": "Coaching practice, not a study: a target someone can't reach on the first set teaches them the plan isn't for them. Applies until a logged set or the athlete's own word sets the level.",
+      "claims": [],
+      "used_by": [
+        "planner._prescribe"
+      ]
+    },
+    {
+      "id": "progression.first_log_rung.v1",
+      "domain": "progression",
+      "title": "The first logged sets on a bodyweight exercise move its rung",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "easy_rpe": 7
+      },
+      "why": {
+        "down": "Last time {done} reps was the most you got on {old}: this one is a step easier, so you can reach the target.",
+        "down_reps": "Last time {done} reps was the most you got: the target starts there now.",
+        "up": "Last time you cleared {old} easily: this is the next step up."
+      },
+      "note": "Coaching practice: missing the bottom of the range means the rung is too hard; clearing the top with plenty left means it's too easy. One workout is enough to move a guess.",
+      "claims": [],
+      "used_by": [
+        "calibration.calibrate"
+      ]
+    },
+    {
+      "id": "effort.rir.v1",
+      "domain": "effort",
+      "title": "Effort is set as reps in reserve",
+      "basis": "evidence",
+      "status": "active",
+      "then": {},
+      "why": "Effort is set as reps left in the tank: how many more clean reps you could have done.",
+      "claims": [
+        "rir_scale_practical"
+      ],
+      "used_by": [
+        "planner._assemble"
+      ]
+    },
+    {
+      "id": "effort.beginner_start.v1",
+      "domain": "effort",
+      "title": "New to training: the first weeks stay further from failure",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "extra_rir": 1,
+        "easy_weeks": 2
+      },
+      "range": {
+        "extra_rir": [
+          0,
+          2
+        ],
+        "easy_weeks": [
+          1,
+          3
+        ]
+      },
+      "why": {
+        "block": "You're new to this: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank while you learn the movements.",
+        "exercise": "First weeks: {in_reserve} in the tank while you learn the movement."
+      },
+      "note": "Coaching practice, not a study: new lifters misjudge how close they are to failure, and form comes first.",
+      "claims": [],
+      "used_by": [
+        "planner._assemble",
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "volume.strength.main_lift.v1",
+      "domain": "volume",
+      "title": "Extra sets on the strength main lift",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "strength"
+      },
+      "then": {
+        "main_sets": 4
+      },
+      "range": {
+        "main_sets": [
+          3,
+          5
+        ]
+      },
+      "why": "{sets} sets on the workout's main lift: a few more weekly sets on a lift add a little more strength.",
+      "claims": [
+        "volume_strength_modest"
+      ],
+      "used_by": [
+        "planner.params_for",
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "volume.weekly_floor.v1",
+      "domain": "volume",
+      "title": "Weekly sets below which a muscle is likely under-trained",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "min_sets_per_muscle": 6
+      },
+      "range": {
+        "min_sets_per_muscle": [
+          4,
+          10
+        ]
+      },
+      "why": "Under {min_sets_per_muscle} hard sets a week is likely too little to grow a muscle.",
+      "claims": [
+        "volume_hypertrophy_dose_response"
+      ],
+      "used_by": [
+        "safety.MIN_WEEKLY_SETS_PER_MUSCLE"
+      ],
+      "note": "An advisory, not a hard limit: the coach is told, nothing is blocked."
+    },
+    {
+      "id": "safety.volume_ceiling.v1",
+      "domain": "safety",
+      "title": "Weekly sets per muscle ceiling",
+      "basis": "safety",
+      "status": "active",
+      "then": {
+        "max_sets_per_muscle": 22
+      },
+      "why": "At most {max_sets_per_muscle} hard sets a week per muscle so recovery keeps up.",
+      "claims": [
+        "volume_hypertrophy_dose_response"
+      ],
+      "used_by": [
+        "safety.MAX_WEEKLY_SETS_PER_MUSCLE"
+      ],
+      "locked": true,
+      "note": "The studies don't establish an upper limit; this ceiling is a conservative guard."
+    },
+    {
+      "id": "safety.sets_per_exercise.v1",
+      "domain": "safety",
+      "title": "Sets per exercise per session cap",
+      "basis": "safety",
+      "status": "active",
+      "then": {
+        "max_sets": 10
+      },
+      "claims": [],
+      "used_by": [
+        "safety.MAX_SETS_PER_SESSION"
+      ],
+      "locked": true
+    },
+    {
+      "id": "safety.weekly_increase.v1",
+      "domain": "safety",
+      "title": "Week-over-week set increase cap",
+      "basis": "safety",
+      "status": "active",
+      "then": {
+        "max_increase": 4
+      },
+      "claims": [],
+      "used_by": [
+        "safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE"
+      ],
+      "locked": true
+    },
+    {
+      "id": "safety.same_muscle_recovery.v1",
+      "domain": "safety",
+      "title": "No same muscle on back-to-back days",
+      "basis": "safety",
+      "status": "active",
+      "then": {
+        "min_hours": 48
+      },
+      "claims": [
+        "recovery_48h_same_muscle"
+      ],
+      "used_by": [
+        "safety._recovery_issues"
+      ],
+      "locked": true
+    },
+    {
+      "id": "safety.rest_bounds.v1",
+      "domain": "safety",
+      "title": "Rest between sets stays within sane bounds",
+      "basis": "safety",
+      "status": "active",
+      "then": {
+        "min_seconds": 30,
+        "max_seconds": 300,
+        "min_timed_seconds": 10
+      },
+      "claims": [],
+      "used_by": [
+        "rest.MIN_REST",
+        "rest.MAX_REST",
+        "rest.MIN_TIMED_REST"
+      ],
+      "locked": true
+    },
+    {
+      "id": "safety.pain.v1",
+      "domain": "safety",
+      "title": "Pain and injury protection",
+      "basis": "safety",
+      "status": "active",
+      "then": {},
+      "claims": [],
+      "used_by": [
+        "safety.screen_message",
+        "session_edit.Screen"
+      ],
+      "locked": true,
+      "note": "Pain screening, protected regions and swaps are code, outside the rule book's reach."
+    },
+    {
+      "id": "frequency.default_days.v1",
+      "domain": "frequency",
+      "title": "Sessions per week when the athlete hasn't said",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "days": 3,
+        "min_days": 1,
+        "max_days": 6
+      },
+      "range": {
+        "days": [
+          2,
+          4
+        ]
+      },
+      "why": "{days} workouts a week: enough to train every muscle at least twice.",
+      "claims": [
+        "health_minimum_twice_weekly",
+        "frequency_hypertrophy_twice"
+      ],
+      "used_by": [
+        "planner.generate_plan"
+      ]
+    },
+    {
+      "id": "frequency.athlete.v1",
+      "domain": "frequency",
+      "title": "The athlete's own sessions per week",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": "{days} workouts a week, as you train.",
+      "claims": [
+        "frequency_strength_volume"
+      ],
+      "used_by": [
+        "planner.generate_plan"
+      ],
+      "note": "At equal weekly volume frequency matters little, so the athlete's schedule wins."
+    },
+    {
+      "id": "split.full_body.v1",
+      "domain": "split",
+      "title": "Full body up to 3 days a week",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "max_days": 3
+      },
+      "why": {
+        "default": "Full body, {days} days a week: every muscle gets trained {days} times a week.",
+        "single": "Full body once a week: one workout still covers every muscle."
+      },
+      "claims": [
+        "split_equivalent",
+        "frequency_hypertrophy_twice"
+      ],
+      "used_by": [
+        "planner._assemble"
+      ]
+    },
+    {
+      "id": "split.upper_lower.v1",
+      "domain": "split",
+      "title": "Upper/lower from 4 days a week",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "from_days": 4
+      },
+      "why": {
+        "upper": "Upper-body day: with {days} days a week, upper/lower trains every muscle twice without hitting it two days running.",
+        "lower": "Lower-body day: with {days} days a week, upper/lower trains every muscle twice without hitting it two days running."
+      },
+      "claims": [
+        "split_equivalent",
+        "recovery_48h_same_muscle"
+      ],
+      "used_by": [
+        "planner._assemble"
+      ]
+    },
+    {
+      "id": "schedule.spread.v1",
+      "domain": "schedule",
+      "title": "Default weekday spread",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "1": [
+          0
+        ],
+        "2": [
+          0,
+          3
+        ],
+        "3": [
+          0,
+          2,
+          4
+        ],
+        "4": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "5": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "6": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "why": "Workouts on {weekdays}, spread so the same muscles get rest between workouts.",
+      "claims": [
+        "recovery_48h_same_muscle"
+      ],
+      "used_by": [
+        "planner._WEEKDAYS"
+      ]
+    },
+    {
+      "id": "schedule.start_this_week.v1",
+      "domain": "schedule",
+      "title": "Start this week, on your days",
+      "basis": "preference",
+      "status": "active",
+      "when": {},
+      "then": {},
+      "why": "Your first workout is on your next training day, not next Monday: this short first week leads into the plan.",
+      "note": "Starting now, on a day the athlete chose, beats waiting for a Monday; the short week sits outside the block's week-to-week progression.",
+      "claims": [],
+      "used_by": [
+        "planner._lead_in_week"
+      ]
+    },
+    {
+      "id": "schedule.athlete_days.v1",
+      "domain": "schedule",
+      "title": "The athlete's training days",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": "Workouts on {weekdays}, the days you train.",
+      "claims": [],
+      "used_by": [
+        "planner._preferred_schedule"
+      ],
+      "note": "Used unless the days break a recovery rule (full body on back-to-back days); then the default spread."
+    },
+    {
+      "id": "events.spacing.v1",
+      "domain": "events",
+      "title": "Keep lifting 48 h away from a sport that loads the same muscles",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "min_hours": 48,
+        "intensity_weight": {
+          "easy": 0.3,
+          "moderate": 0.6,
+          "hard": 1.0
+        }
+      },
+      "why": "Keeps {muscles} work at least 48 h away from {activity}, which loads them too.",
+      "claims": [
+        "recovery_48h_same_muscle"
+      ],
+      "used_by": [
+        "rescheduler._close",
+        "tools._state_advisories"
+      ],
+      "note": "The same 48 h same-muscle rule the validator enforces between sessions, applied to a planned sport. How much a sport loads a muscle (the intensity weights) is coaching convention."
+    },
+    {
+      "id": "events.option_score.v1",
+      "domain": "events",
+      "title": "Rank the ways to fit a week around an event",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "weights": {
+          "volume": 100,
+          "close_set": 3.0,
+          "same_day": 5,
+          "move": 3,
+          "day_shift": 1,
+          "ease": 1
+        },
+        "eased_factor": 0.5,
+        "max_options": 3
+      },
+      "why": "Ranked on the week's sets kept, recovery around {activity} and how little the week changes.",
+      "claims": [],
+      "used_by": [
+        "rescheduler._score",
+        "rescheduler.options"
+      ],
+      "note": "Score = 100 x share of the week's sets kept, minus 3 per set for the event's muscles within 48 h (weighted by intensity), 5 per lifting session on a hard event's day, 3 per session moved, 1 per day it moves and 1 per eased lift. Eased lifts (one set fewer, one more rep in reserve) count half."
+    },
+    {
+      "id": "events.recurring.v1",
+      "domain": "events",
+      "title": "Build the week around a weekly sport",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": "Built around your {activity} on {weekday}: it counts as training for {muscles}.",
+      "claims": [],
+      "used_by": [
+        "planner._event_schedule"
+      ],
+      "note": "Weekdays are chosen to keep the sport's muscles 48 h from lifting for them, staying as close as possible to the athlete's own training days."
+    },
+    {
+      "id": "events.unavailable.v1",
+      "domain": "events",
+      "title": "No session on days the athlete can't train",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": "No workout on {days}: you can't train then.",
+      "claims": [],
+      "used_by": [
+        "rescheduler._week",
+        "planner._event_schedule"
+      ]
+    },
+    {
+      "id": "selection.pattern_order.v1",
+      "domain": "selection",
+      "title": "Movement pattern order per day type",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "full": [
+          "squat",
+          "hinge",
+          "horizontal_push",
+          "horizontal_pull",
+          "vertical_pull",
+          "vertical_push",
+          "lunge",
+          "core",
+          "isolation",
+          "carry"
+        ],
+        "upper": [
+          "horizontal_push",
+          "horizontal_pull",
+          "vertical_pull",
+          "vertical_push",
+          "isolation"
+        ],
+        "lower": [
+          "squat",
+          "hinge",
+          "lunge",
+          "core",
+          "isolation"
+        ]
+      },
+      "why": "Covers {pattern} so the week trains every main movement pattern.",
+      "claims": [
+        "order_first_gains_most"
+      ],
+      "used_by": [
+        "planner.PATTERN_PRIORITY"
+      ],
+      "note": "Multi-joint patterns before single-joint ones; full-body days rotate the order so each pattern leads some day."
+    },
+    {
+      "id": "selection.main_lift_first.v1",
+      "domain": "selection",
+      "title": "The main lift goes first",
+      "basis": "evidence",
+      "status": "active",
+      "then": {},
+      "why": "First in the workout, while you're fresh: the lift you do first gains the most strength.",
+      "claims": [
+        "order_first_gains_most"
+      ],
+      "used_by": [
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "selection.lower_main_every_full_day.v1",
+      "domain": "selection",
+      "title": "Every full-body day has a squat or a hinge",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "odd_day": ["squat", "hinge", "lunge"],
+        "even_day": ["hinge", "squat", "lunge"],
+        "position": 1
+      },
+      "why": "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a hinge, alternating, so the week covers both.",
+      "claims": [
+        "frequency_hypertrophy_twice",
+        "order_first_gains_most"
+      ],
+      "used_by": [
+        "planner._build_session"
+      ],
+      "note": "The rotating pattern order alone left the third of three full-body days with no squat or hinge. The first workable pattern of the day's list is placed second (after the day's lead), so a short session keeps it."
+    },
+    {
+      "id": "selection.undertrained_lead.v1",
+      "domain": "selection",
+      "title": "Undertrained patterns lead",
+      "basis": "evidence",
+      "status": "active",
+      "then": {},
+      "why": {
+        "measured": "{pattern} leads this workout: you've averaged {weekly_sets} sets of it a week lately, well under the rest of your training.",
+        "default": "{pattern} leads this workout: it's the pattern you've trained least lately."
+      },
+      "claims": [
+        "order_first_gains_most",
+        "volume_hypertrophy_dose_response"
+      ],
+      "used_by": [
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "selection.preferred_lift.v1",
+      "domain": "selection",
+      "title": "Lifts the athlete already does come first",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": "A lift you already do, so it stays: when two lifts fit, the familiar one wins.",
+      "claims": [],
+      "used_by": [
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "selection.preferred_equipment.v1",
+      "domain": "selection",
+      "title": "Preferred equipment first",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": "Uses {equipment}, which you prefer.",
+      "claims": [],
+      "used_by": [
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "selection.staples_first.v1",
+      "domain": "selection",
+      "title": "Standard strength lifts before novelties",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "rank": {
+          "strength": 0,
+          "powerlifting": 1,
+          "olympic weightlifting": 2,
+          "plyometrics": 3,
+          "strongman": 3
+        },
+        "default_rank": 2
+      },
+      "claims": [],
+      "used_by": [
+        "planner._selection_rank"
+      ]
+    },
+    {
+      "id": "selection.capability.v1",
+      "domain": "selection",
+      "title": "Automatic picks stay at the athlete's rung",
+      "basis": "convention",
+      "status": "active",
+      "then": {},
+      "claims": [],
+      "used_by": [
+        "planner._Constraints.capable",
+        "capability.judge"
+      ],
+      "note": "Capability ladders (DESIGN.md §5): within the current rung is fine, one rung up only as the block's stretch."
+    },
+    {
+      "id": "selection.stretch.v1",
+      "domain": "selection",
+      "title": "One deliberate stretch per block",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "budget": {
+          "low": 0,
+          "moderate": 1,
+          "high": 2
+        }
+      },
+      "why": "A stretch, one rung up from your {current}: stop the set when form slips, and drop back a rung if you can't reach the bottom of the range.",
+      "claims": [],
+      "used_by": [
+        "planner._pick_stretches",
+        "capability.stretch_budget"
+      ]
+    },
+    {
+      "id": "selection.never.v1",
+      "domain": "selection",
+      "title": "Never-lists are hard exclusions",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "claims": [],
+      "used_by": [
+        "planner._Constraints.never_reason",
+        "session_edit.Screen"
+      ]
+    },
+    {
+      "id": "selection.dislikes.v1",
+      "domain": "selection",
+      "title": "Disliked exercises stay out of automatic picks",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "claims": [],
+      "used_by": [
+        "planner._Constraints.allows"
+      ]
+    },
+    {
+      "id": "selection.injury.v1",
+      "domain": "selection",
+      "title": "Protected regions stay out of selection",
+      "basis": "safety",
+      "status": "active",
+      "then": {},
+      "claims": [],
+      "used_by": [
+        "planner._constraints_for",
+        "safety.REGION_MUSCLES"
+      ],
+      "locked": true
+    },
+    {
+      "id": "selection.equipment.v1",
+      "domain": "selection",
+      "title": "Only the athlete's equipment",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "claims": [],
+      "used_by": [
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "selection.beginner_basics.v1",
+      "domain": "selection",
+      "title": "New to training: beginner-level picks, no jumps, Olympic or strongman lifts",
+      "basis": "convention",
+      "status": "active",
+      "then": {},
+      "why": "New to training: beginner-level exercises first; jumps, Olympic lifts and harder variations can come later.",
+      "note": "Coaching practice, not a study: landing, fast lifts and intermediate-level movements need a base of strength and technique first. Exercises the athlete already does stay; the athlete or the coach can still add others by name, and the block's one stretch may be a step harder.",
+      "claims": [],
+      "used_by": [
+        "planner._Constraints.option_ok",
+        "planner._Constraints.capable"
+      ]
+    },
+    {
+      "id": "time.exercise_count.v1",
+      "domain": "time",
+      "title": "Exercises per session by session length",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "default": 5,
+        "medium_minutes": 45,
+        "medium": 7,
+        "long_minutes": 60,
+        "long": 8,
+        "min": 3,
+        "fill": {"upper": [["cable_seated_lateral_raise", "side_lateral_raise", "lateral_raise_with_bands"], ["triceps_pushdown", "dumbbell_one_arm_triceps_extension", "machine_triceps_extension", "band_skull_crusher"], ["dumbbell_bicep_curl", "standing_biceps_cable_curl", "barbell_curl", "machine_bicep_curl"], ["face_pull", "reverse_flyes", "cable_rear_delt_fly"]], "lower": [["lying_leg_curls", "seated_leg_curl", "ball_leg_curl"], ["leg_extensions"], ["standing_calf_raise", "calf_raise_on_a_dumbbell", "standing_barbell_calf_raise", "supported_calf_raise"], ["hip_thrust", "barbell_glute_bridge", "single_leg_glute_bridge"]], "full": [["cable_seated_lateral_raise", "side_lateral_raise", "lateral_raise_with_bands"], ["lying_leg_curls", "seated_leg_curl", "ball_leg_curl"], ["dumbbell_bicep_curl", "standing_biceps_cable_curl", "barbell_curl", "machine_bicep_curl"], ["triceps_pushdown", "dumbbell_one_arm_triceps_extension", "machine_triceps_extension", "band_skull_crusher"], ["standing_calf_raise", "calf_raise_on_a_dumbbell", "standing_barbell_calf_raise", "supported_calf_raise"]]}
+      },
+      "note": "An upright count the session is then trimmed to fit (time.session_window.v1); a day with fewer patterns than the count fills with accessories on muscles it hasn't trained. Was 6 at 60 and 7 at 75 minutes until 2026-11-27: a 60-minute window got 35-41 minutes of training.",
+      "claims": [],
+      "used_by": [
+        "planner.params_for",
+        "planner.fit_count"
+      ]
+    },
+    {
+      "id": "time.session_window.v1",
+      "domain": "time",
+      "title": "Trim the session to the athlete's window",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": "{count} exercises, about {estimated} minutes with rests, to fit your {minutes}-minute window.",
+      "claims": [
+        "frequency_strength_volume"
+      ],
+      "used_by": [
+        "planner.fit_count"
+      ],
+      "note": "Main lifts come first, so the tail goes first when time is short."
+    },
+    {
+      "id": "time.superset_accessories.v1",
+      "domain": "time",
+      "title": "The last two accessories are a superset",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "trailing": 2
+      },
+      "why": "The last two exercises are a superset, done back to back, to save time.",
+      "claims": [
+        "time_efficient_supersets"
+      ],
+      "used_by": [
+        "planner._finish"
+      ]
+    },
+    {
+      "id": "rest.strength.v1",
+      "domain": "rest",
+      "title": "Rest between sets, strength goal",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "strength"
+      },
+      "then": {
+        "heavy": 180,
+        "compound": 150,
+        "isolation": 90,
+        "core": 60
+      },
+      "range": {
+        "heavy": [
+          120,
+          240
+        ],
+        "compound": [
+          90,
+          210
+        ],
+        "isolation": [
+          30,
+          150
+        ],
+        "core": [
+          30,
+          120
+        ]
+      },
+      "why": {
+        "heavy": "{rest} between sets: heavy strength work needs long rests so every set stays heavy.",
+        "compound": "{rest} between sets: enough to keep the load up on compound work.",
+        "isolation": "{rest} between sets: accessories recover faster than the main lifts.",
+        "core": "{rest} between sets: core work recovers quickly."
+      },
+      "claims": [
+        "rest_strength_longer"
+      ],
+      "used_by": [
+        "rest.REST_TABLE",
+        "rest.assign_rests"
+      ]
+    },
+    {
+      "id": "rest.hypertrophy.v1",
+      "domain": "rest",
+      "title": "Rest between sets, muscle goal",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "hypertrophy"
+      },
+      "then": {
+        "heavy": 150,
+        "compound": 120,
+        "isolation": 75,
+        "core": 60
+      },
+      "range": {
+        "heavy": [
+          90,
+          210
+        ],
+        "compound": [
+          60,
+          180
+        ],
+        "isolation": [
+          30,
+          135
+        ],
+        "core": [
+          30,
+          120
+        ]
+      },
+      "why": {
+        "heavy": "{rest} between sets: long enough that the next set isn't cut short.",
+        "compound": "{rest} between sets: past a minute or so, longer rests add little growth.",
+        "isolation": "{rest} between sets: small muscles recover quickly.",
+        "core": "{rest} between sets: core work recovers quickly."
+      },
+      "claims": [
+        "rest_hypertrophy_over_60s",
+        "rest_strength_longer"
+      ],
+      "used_by": [
+        "rest.REST_TABLE",
+        "rest.assign_rests"
+      ]
+    },
+    {
+      "id": "rest.conditioning.v1",
+      "domain": "rest",
+      "title": "Rest between sets, fitness goal",
+      "basis": "evidence",
+      "status": "active",
+      "when": {
+        "goal_band": "conditioning"
+      },
+      "then": {
+        "heavy": 120,
+        "compound": 90,
+        "isolation": 60,
+        "core": 45
+      },
+      "range": {
+        "heavy": [
+          60,
+          180
+        ],
+        "compound": [
+          30,
+          150
+        ],
+        "isolation": [
+          30,
+          120
+        ],
+        "core": [
+          30,
+          105
+        ]
+      },
+      "why": {
+        "heavy": "{rest} between sets: a bit shorter for general fitness, still enough to lift well.",
+        "compound": "{rest} between sets: short rests keep the workout moving and build work capacity.",
+        "isolation": "{rest} between sets: short rests for muscular endurance.",
+        "core": "{rest} between sets: short rests for muscular endurance."
+      },
+      "claims": [
+        "rest_endurance_short",
+        "rest_hypertrophy_over_60s"
+      ],
+      "used_by": [
+        "rest.REST_TABLE",
+        "rest.assign_rests"
+      ]
+    },
+    {
+      "id": "rest.lift_class.v1",
+      "domain": "rest",
+      "title": "Which sets count as heavy",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "heavy_max_reps": 5
+      },
+      "claims": [],
+      "used_by": [
+        "rest.lift_class"
+      ],
+      "note": "Main lift, heavy barbell squat or hinge, or 5 reps or fewer: heavy."
+    },
+    {
+      "id": "rest.easy_sets.v1",
+      "domain": "rest",
+      "title": "Easier sets rest a little less",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "rir_at_least": 3,
+        "minus_seconds": 15
+      },
+      "claims": [],
+      "used_by": [
+        "rest.rest_between_sets"
+      ]
+    },
+    {
+      "id": "rest.superset_round.v1",
+      "domain": "rest",
+      "title": "Rest after each superset or circuit round",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "strength": 120,
+        "hypertrophy": 90,
+        "conditioning": 60
+      },
+      "why": "{rest} after each round, nothing between the exercises of a round.",
+      "claims": [
+        "time_efficient_supersets"
+      ],
+      "used_by": [
+        "rest.SUPERSET_ROUND_REST"
+      ]
+    },
+    {
+      "id": "rest.transition.v1",
+      "domain": "rest",
+      "title": "Rest between exercises",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "floor": 90,
+        "cap": 180
+      },
+      "claims": [],
+      "used_by": [
+        "rest.TRANSITION_FLOOR",
+        "rest.TRANSITION_CAP"
+      ],
+      "note": "The longer of the two exercises' rests, floored for setup, capped so sessions don't drag."
+    },
+    {
+      "id": "rest.stated.v1",
+      "domain": "rest",
+      "title": "A rest the coach stated wins",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": "{rest} rest, as set for this exercise.",
+      "claims": [],
+      "used_by": [
+        "rest.assign_rests"
+      ]
+    },
+    {
+      "id": "progression.double.v1",
+      "domain": "progression",
+      "title": "Double progression",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "load_step_pct": [
+          2,
+          10
+        ]
+      },
+      "why": "Double progression: add reps until every set reaches the top of the range, then add a little weight and start again at the bottom.",
+      "claims": [
+        "progression_double"
+      ],
+      "used_by": [
+        "planner._prescribe"
+      ]
+    },
+    {
+      "id": "progression.medium_loop.v1",
+      "domain": "progression",
+      "title": "Weekly adjustments need two sessions of evidence",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "min_sessions": 2,
+        "max_sets_change": 1,
+        "min_sets": 2
+      },
+      "claims": [],
+      "used_by": [
+        "medium_loop.MIN_SESSIONS_FOR_SIGNAL",
+        "medium_loop.MAX_SETS_CHANGE_PER_PASS",
+        "medium_loop.MIN_SETS"
+      ]
+    },
+    {
+      "id": "block.length.v1",
+      "domain": "block",
+      "title": "Block length",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "weeks": 4
+      },
+      "why": "A {weeks}-week plan; the next one is built from how this one went.",
+      "claims": [
+        "deload_reduces_volume"
+      ],
+      "used_by": [
+        "planner.generate_plan"
+      ]
+    },
+    {
+      "id": "deload.last_week.v1",
+      "domain": "deload",
+      "title": "The last week of a 4+ week block is a deload",
+      "basis": "consensus",
+      "status": "active",
+      "then": {
+        "min_block_weeks": 4,
+        "sets_minus": 1,
+        "min_sets": 2
+      },
+      "why": {
+        "block": "Week {week} is a lighter week: one set fewer per exercise to shed fatigue before the next plan.",
+        "exercise": "Lighter week: {sets} sets instead of {base_sets}."
+      },
+      "claims": [
+        "deload_reduces_volume"
+      ],
+      "used_by": [
+        "planner._assemble",
+        "planner._prescribe"
+      ]
+    },
+    {
+      "id": "ramp.return.v1",
+      "domain": "ramp",
+      "title": "Ease back in after a break",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "main_sets_minus": 1,
+        "extra_rir": 1,
+        "min_sets": 2
+      },
+      "why": {
+        "block": "Ramp-up first week after your break: one set fewer on each main lift and an extra rep in the tank.",
+        "exercise": "Ramp-up week: {in_reserve} in the tank while you get back into it."
+      },
+      "claims": [
+        "detraining_strength_loss"
+      ],
+      "used_by": [
+        "planner._build_session",
+        "ad_hoc.build_session"
+      ]
+    },
+    {
+      "id": "age.older_adults.v1",
+      "domain": "age",
+      "title": "Older adults: a gentler start and balance work",
+      "basis": "evidence",
+      "status": "active",
+      "when": {},
+      "then": {
+        "from_age": 60,
+        "extra_rir": 1,
+        "easy_weeks": 2,
+        "balance_min_days": 3
+      },
+      "range": {
+        "extra_rir": [
+          0,
+          2
+        ],
+        "easy_weeks": [
+          1,
+          3
+        ]
+      },
+      "why": {
+        "block": "You're {age_band}: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank, picks stay joint-friendly (no jumps or expert-level lifts), and each workout ends with a short balance finisher. Warm up a few minutes longer than you think you need.",
+        "exercise": "First weeks at {age_band}: {in_reserve} in the tank while your joints and tendons catch up with your muscles.",
+        "balance": "A short balance finisher: balance work on 3 or more days a week is part of strength training from 60."
+      },
+      "claims": [
+        "older_adults_progressive"
+      ],
+      "used_by": [
+        "planner._assemble",
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "age.midlife.v1",
+      "domain": "age",
+      "title": "From 45: a slightly gentler first week",
+      "basis": "convention",
+      "status": "active",
+      "when": {},
+      "then": {
+        "from_age": 45,
+        "extra_rir": 1,
+        "easy_weeks": 1
+      },
+      "range": {
+        "extra_rir": [
+          0,
+          1
+        ],
+        "easy_weeks": [
+          1,
+          2
+        ]
+      },
+      "why": {
+        "block": "You're {age_band}: the first week keeps {extra_rir} extra rep in the tank while you settle in.",
+        "exercise": "First week: {in_reserve} in the tank while you settle in."
+      },
+      "note": "Coaching practice, not a study: an easier first week costs little at any age.",
+      "claims": [],
+      "used_by": [
+        "planner._assemble",
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "sex.same_program.v1",
+      "domain": "sex",
+      "title": "Same exercises and principles for everyone",
+      "basis": "convention",
+      "status": "active",
+      "when": {},
+      "then": {},
+      "why": "Your sex doesn't change which exercises you do or how hard you train: the same principles apply. Starting weights come from what you lift.",
+      "note": "No claim in this rule book backs a sex-specific program, so the planner uses none. Sex is kept for the profile and for future evidence-backed rules only.",
+      "claims": [],
+      "used_by": [
+        "planner._block_why"
+      ]
+    },
+    {
+      "id": "ramp.detraining.v1",
+      "domain": "ramp",
+      "title": "A break long enough to need a ramp",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "days_off": 14
+      },
+      "claims": [
+        "detraining_strength_loss"
+      ],
+      "used_by": [
+        "long_loop.DETRAINING_THRESHOLD_DAYS"
+      ]
+    },
+    {
+      "id": "load.e1rm_start.v1",
+      "domain": "load",
+      "title": "Starting weight from your own sets",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "round_kg": 2.5
+      },
+      "why": {
+        "default": "Start around {kg} kg: worked out from your recent best sets for {reps} reps with {in_reserve} in the tank.",
+        "declared": "Start around {kg} kg: worked out from the weight you told me you usually lift, for {reps} reps with {in_reserve} in the tank.",
+        "logged": "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps with {in_reserve} in the tank."
+      },
+      "claims": [],
+      "used_by": [
+        "planner._starting_load",
+        "start_loads.refresh"
+      ],
+      "note": "Every source (your history, the usual weight x reps you gave, your last logged sets) becomes one estimated best single (mean of Epley and Brzycki for logged sets); the starting weight is Epley's estimate inverted at the bottom of the rep range plus the reps in reserve, in 2.5 kg steps. A weight you gave wins over older history; sets you log after it win over it."
+    },
+    {
+      "id": "change.coach.v1",
+      "domain": "change",
+      "title": "A change the athlete asked for",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": "{reason}",
+      "claims": [],
+      "used_by": [
+        "adaptation.apply_diff"
+      ],
+      "note": "Edits the athlete asks for win over the plan's defaults, inside the safety limits."
+    },
+    {
+      "id": "concurrent.endurance.v1",
+      "domain": "concurrent",
+      "title": "Endurance training alongside lifting",
+      "basis": "evidence",
+      "status": "reference",
+      "then": {},
+      "why": "Running or riding alongside lifting doesn't cost muscle or strength; keep hard endurance work away from workouts that need power.",
+      "claims": [
+        "concurrent_compatible"
+      ],
+      "used_by": []
+    },
+    {
+      "id": "maintenance.busy_weeks.v1",
+      "domain": "maintenance",
+      "title": "Minimum dose to keep strength in a busy stretch",
+      "basis": "evidence",
+      "status": "reference",
+      "then": {
+        "sessions_per_week": 1,
+        "sets_per_exercise": 1
+      },
+      "why": "In a busy stretch, one heavy workout a week keeps your strength and muscle.",
+      "claims": [
+        "maintenance_minimal_dose"
+      ],
+      "used_by": []
+    },
+    {
+      "id": "cardio.weekly_minutes.v1",
+      "domain": "cardio",
+      "title": "Moving more: easy cardio in every workout, about 150 minutes a week in all",
+      "basis": "evidence",
+      "status": "active",
+      "when": {},
+      "then": {
+        "weekly_minutes": 150,
+        "finisher_minutes": 10,
+        "short_finisher_minutes": 5,
+        "short_below_minutes": 45,
+        "goals": [
+          "fat_loss",
+          "health",
+          "after_birth",
+          "fitness"
+        ],
+        "picks": [
+          "stationary_bike",
+          "elliptical",
+          "incline_treadmill_walk",
+          "rowing_machine",
+          "brisk_walk",
+          "marching_in_place"
+        ]
+      },
+      "range": {
+        "weekly_minutes": [
+          150,
+          300
+        ],
+        "finisher_minutes": [
+          5,
+          20
+        ],
+        "short_finisher_minutes": [
+          3,
+          10
+        ]
+      },
+      "why": {
+        "block": "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of easy cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts.",
+        "exercise": "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and fat loss."
+      },
+      "note": "WHO 2020: 150-300 min a week of moderate activity for adults, after birth too; EASO 2021: 150-200 min for weight and fat loss. Most of it is walking outside the workouts; the in-workout minutes are a start, kept short in a short session so the strength work still fits. Low-impact machines come first (bike, elliptical) for every body; at home, a brisk walk or marching on the spot. Goals that are only muscle or strength get none added (the athlete can still ask).",
+      "claims": [
+        "aerobic_weekly_minutes"
+      ],
+      "used_by": [
+        "planner.cardio_minutes",
+        "planner.pick_cardio",
+        "planner._build_session",
+        "planner._block_why"
+      ]
+    },
+    {
+      "id": "population.after_birth.v1",
+      "domain": "population",
+      "title": "Back after having a baby: a gentle start, core and pelvic floor work, no jumping",
+      "basis": "consensus",
+      "status": "active",
+      "when": {},
+      "then": {
+        "easy_weeks": 2,
+        "extra_rir": 1
+      },
+      "range": {
+        "easy_weeks": [
+          1,
+          4
+        ],
+        "extra_rir": [
+          0,
+          2
+        ]
+      },
+      "why": {
+        "block": "Back after having a baby: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank, there's no jumping, and every workout ends with a few minutes of breathing and pelvic floor work. If anything feels like pain, heaviness or leaking, stop and check with your doctor or a pelvic health physio.",
+        "exercise": "First weeks back after the birth: {in_reserve} in the tank while your body rebuilds.",
+        "finisher": "A few minutes of breathing and pelvic floor work to reconnect your core after the birth."
+      },
+      "note": "A gradual return after an uncomplicated birth (ACOG 804). The pelvic floor finisher is a low-risk gentle start: offered to everyone after birth it did not clearly prevent leaking (Woodley 2020), so it never replaces a pelvic health physio. Pregnancy itself is not coached (red_flags).",
+      "claims": [
+        "after_birth_gradual_return"
+      ],
+      "used_by": [
+        "planner._Constraints.option_ok",
+        "planner._build_session",
+        "planner._assemble"
+      ]
+    },
+    {
+      "id": "population.high_body_weight.v1",
+      "domain": "population",
+      "title": "Starting from a high body weight: nothing that lifts the whole body, no jumping",
+      "basis": "convention",
+      "status": "active",
+      "when": {},
+      "then": {
+        "from_bmi": 35,
+        "from_kg_without_height": 120,
+        "whole_body_families": [
+          "vertical_pull",
+          "bodyweight_row",
+          "dip"
+        ],
+        "whole_body_ids": [
+          "london_bridges"
+        ],
+        "impact_words": [
+          "battling rope",
+          "jump",
+          "burpee",
+          "skipping"
+        ]
+      },
+      "range": {
+        "from_bmi": [
+          30,
+          40
+        ]
+      },
+      "why": {
+        "block": "To start, nothing in your plan asks you to lift your whole body weight (no pull-ups, dips or hanging rows) and nothing jumps: machines, cables and dumbbells do the pulling, so you can train hard without straining your joints."
+      },
+      "note": "The evidence (EASO 2021) asks for resistance training at moderate-to-high intensity and a prescription fitted to each person's body size; which moves count as lifting the whole body is coaching practice. A level the athlete shows or tells (\"I can do 5 pull-ups\") still wins.",
+      "claims": [
+        "obesity_exercise_training"
+      ],
+      "used_by": [
+        "planner._Constraints.option_ok"
+      ]
+    },
+    {
+      "id": "selection.start_below_entry.v1",
+      "domain": "selection",
+      "title": "New to training and starting low: one step easier on every ladder, with full reps",
+      "basis": "convention",
+      "status": "active",
+      "when": {},
+      "then": {
+        "rungs_below": 1
+      },
+      "range": {
+        "rungs_below": [
+          0,
+          2
+        ]
+      },
+      "why": "You're new to training and starting from a low base, so each movement starts one step easier (a wall push-up before an incline one, sit-to-stand before squats), with enough reps to learn it well.",
+      "note": "Applies to beginners who are 60 or over, back after having a baby, starting from a high body weight or mostly sitting day to day, until a logged set or their own word sets the level. The step down keeps the dose's reps (10-15 at an easy effort) instead of the guessed-level 5-10 (dose.guessed_level.v1): the NSCA statement starts older beginners at 10-15 reps at low loads, as summarised by Kravitz (UNM).",
+      "claims": [],
+      "used_by": [
+        "capability.levels_for",
+        "planner._prescribe"
+      ]
+    },
+    {
+      "id": "population.older_adults.v1",
+      "domain": "population",
+      "title": "Older adults",
+      "basis": "evidence",
+      "status": "reference",
+      "then": {},
+      "why": "Progressive strength training with balance work counters age-related strength loss.",
+      "claims": [
+        "older_adults_progressive"
+      ],
+      "used_by": []
+    },
+    {
+      "id": "recovery.protein.v1",
+      "domain": "recovery",
+      "title": "Daily protein for lifting",
+      "basis": "evidence",
+      "status": "reference",
+      "then": {
+        "g_per_kg": [
+          1.6,
+          2.2
+        ]
+      },
+      "why": "About 1.6 g of protein per kg a day covers most of what lifting needs; up to 2.2 g/kg covers almost everyone.",
+      "claims": [
+        "protein_plateau"
+      ],
+      "used_by": []
+    },
+    {
+      "id": "recovery.sleep.v1",
+      "domain": "recovery",
+      "title": "Sleep",
+      "basis": "consensus",
+      "status": "reference",
+      "then": {},
+      "why": "Regular, protected sleep supports recovery; needs vary from person to person.",
+      "claims": [
+        "sleep_individual"
+      ],
+      "used_by": []
+    },
+    {
+      "id": "recovery.hrv_trend.v1",
+      "domain": "recovery",
+      "title": "Read HRV as a trend",
+      "basis": "evidence",
+      "status": "reference",
+      "then": {},
+      "why": "HRV is read as a several-day trend, not a single morning.",
+      "claims": [
+        "hrv_averaged"
+      ],
+      "used_by": []
+    },
+    {
+      "id": "novelty.budget.v1",
+      "domain": "novelty",
+      "title": "New exercises come in at block boundaries, on a budget",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "budget": {
+          "low": 0,
+          "moderate": 2,
+          "high": 3
+        },
+        "stale_blocks": {
+          "moderate": 2,
+          "high": 1
+        }
+      },
+      "why": {
+        "default": "Up to {budget} new exercises by choice this plan (novelty: {appetite}); the rest stays as you know it, so your progress shows.",
+        "none": "No new exercises by choice this plan (novelty: low): you keep the ones you know, and only a slot nothing you know can fill gets a new one."
+      },
+      "claims": [],
+      "used_by": [
+        "novelty.plan_swaps",
+        "planner._block_why"
+      ],
+      "note": "Coaching practice. Reviews on exercise variation are not checked into the rule book yet; the evidence engine (roadmap PR 10) may back or move this."
+    },
+    {
+      "id": "novelty.continuity.v1",
+      "domain": "novelty",
+      "title": "Last block's lifts stay",
+      "basis": "convention",
+      "status": "active",
+      "then": {},
+      "why": "You did this last plan, so it stays: keeping a lift for a plan is what lets progress be measured.",
+      "claims": [],
+      "used_by": [
+        "planner._build_session"
+      ],
+      "note": "Coaching practice. Reviews on exercise variation are not checked into the rule book yet; the evidence engine (roadmap PR 10) may back or move this."
+    },
+    {
+      "id": "novelty.stalled.v1",
+      "domain": "novelty",
+      "title": "A stalled lift gets a variation",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "exposures": 3
+      },
+      "range": {
+        "exposures": [
+          2,
+          6
+        ]
+      },
+      "why": "New: replaces {old}, which hasn't beaten its best in your last {exposures} workouts. Same pattern, a different stimulus.",
+      "claims": [],
+      "used_by": [
+        "novelty.stalled_ids",
+        "novelty.plan_swaps"
+      ],
+      "note": "Coaching practice. Reviews on exercise variation are not checked into the rule book yet; the evidence engine (roadmap PR 10) may back or move this."
+    },
+    {
+      "id": "novelty.stale.v1",
+      "domain": "novelty",
+      "title": "Accessories rotate after a run of blocks",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "why": {
+        "default": "New: replaces {old} after {blocks} plans on it. Same pattern, a fresh angle; main lifts stay put.",
+        "one": "New: replaces {old} after a plan on it. Same pattern, a fresh angle; main lifts stay put."
+      },
+      "claims": [],
+      "used_by": [
+        "novelty.plan_swaps"
+      ]
+    },
+    {
+      "id": "novelty.new.v1",
+      "domain": "novelty",
+      "title": "Say when an exercise is new to the athlete",
+      "basis": "convention",
+      "status": "active",
+      "then": {},
+      "why": {
+        "default": "New to you: nothing you've done fits this slot, so it's a fresh pick.",
+        "undertrained": "New to you: it fills {pattern} work, which you've barely trained lately.",
+        "stretch": "New to you: this plan's stretch, one rung up.",
+        "swap": "New to you: offered in place of {old}, which you turned down."
+      },
+      "claims": [],
+      "used_by": [
+        "planner._build_session",
+        "novelty.veto"
+      ]
+    },
+    {
+      "id": "novelty.veto.v1",
+      "domain": "novelty",
+      "title": "A turned-down new exercise is not offered again",
+      "basis": "preference",
+      "status": "active",
+      "then": {
+        "dislike_after": 3
+      },
+      "why": {
+        "default": "Swapped back to {kept}: you'd rather not take on {vetoed} this plan. It won't be offered as new again.",
+        "dislike": "You've turned down {count} new {family} exercises, so new ones there stop being offered; the ones you know stay."
+      },
+      "claims": [],
+      "used_by": [
+        "novelty.veto"
+      ]
+    },
+    {
+      "id": "forecast.lifts.v1",
+      "domain": "forecast",
+      "title": "Forecast the block's key lifts",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "max_lifts": 5,
+        "max_reps": 12
+      },
+      "range": {
+        "max_lifts": [
+          3,
+          5
+        ]
+      },
+      "why": "{lift} is one of this plan's main lifts and you have logged weights on it, so the plan forecasts it.",
+      "claims": [],
+      "used_by": [
+        "forecast.pick_lifts"
+      ],
+      "note": "Main lifts first (the first exercise of a session), then other loaded compounds, by how often the block trains them. Lifts with no logged weight, timed work and bodyweight sets get no forecast."
+    },
+    {
+      "id": "forecast.rate.v1",
+      "domain": "forecast",
+      "title": "Weekly rate of gain",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "history_weeks": 52,
+        "min_points": 4,
+        "full_weight_points": 12,
+        "max_pct": 2.0,
+        "prior_pct": {
+          "beginner": 1.0,
+          "returning": 1.0,
+          "intermediate": 0.5,
+          "advanced": 0.25
+        }
+      },
+      "range": {
+        "max_pct": [
+          1.0,
+          3.0
+        ]
+      },
+      "why": {
+        "own": "Your own rate on {lift}: about {rate}% a week, from {points} weeks of logs over the last year.",
+        "blend": "Your {points} weeks of logs on {lift} mixed with a typical rate for a {level} lifter: about {rate}% a week.",
+        "prior": "Not enough history on {lift} for your own rate yet, so a typical rate for a {level} lifter: about {rate}% a week."
+      },
+      "claims": [],
+      "used_by": [
+        "forecast._rate"
+      ],
+      "note": "A straight line through the weekly best e1RM over the last year. Your own rate takes full weight from 12 weekly points; fewer points blend it with the prior by training age. A falling line counts as holding (0 %): a plan aims to at least keep what you have. Prior rates are coaching rules of thumb (beginners gain fastest), not a study figure."
+    },
+    {
+      "id": "forecast.adjust.v1",
+      "domain": "forecast",
+      "title": "Adjust for attendance and volume",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "default_adherence": 0.85,
+        "adherence_floor": 0.5,
+        "volume_weight": 0.25,
+        "volume_min": 0.85,
+        "volume_max": 1.15
+      },
+      "range": {
+        "volume_weight": [
+          0.0,
+          0.5
+        ]
+      },
+      "why": "Adjusted for how often you train (about {adherence}% of planned workouts) and for {sets} weekly sets on {pattern} this plan against your usual {usual}.",
+      "claims": [],
+      "used_by": [
+        "forecast._adjust"
+      ],
+      "note": "The rate scales with the share of planned sessions you usually do, and by a quarter of the block's change in weekly sets for the lift's pattern (capped at ±15 %). Deload weeks hold."
+    },
+    {
+      "id": "forecast.band.v1",
+      "domain": "forecast",
+      "title": "Forecast band",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "min_half_width_pct": 2.5,
+        "prior_widen": 1.5,
+        "stale_days": 28,
+        "stale_widen": 1.5,
+        "widen_per_week": 0.1,
+        "round_kg": {
+          "barbell": 2.5,
+          "dumbbell": 2.0,
+          "default": 1.0
+        },
+        "break_loss_pct_per_week": 1.0,
+        "break_loss_max_pct": 15
+      },
+      "range": {
+        "min_half_width_pct": [
+          1.5,
+          5.0
+        ]
+      },
+      "why": {
+        "default": "The likely range is ±{half_width}%: wider when your logs on it are few, old or scattered, and a little wider each week out.",
+        "break": "You last logged {lift} {weeks_off} weeks before this plan, so the forecast starts about {loss}% under your old level, with a wider range (±{half_width}%)."
+      },
+      "claims": [
+        "detraining_strength_loss"
+      ],
+      "used_by": [
+        "forecast._band"
+      ],
+      "note": "Half-width = the scatter of your weekly bests around the trend line, at least 2.5 %; ×1.5 on a prior rate or when the last log is over 4 weeks old; +10 % per week ahead. After a break of over 4 weeks the baseline drops 1 % per week off beyond the first two (at most 15 %): strength falls during a break, more the longer it lasts; the exact figure is a rule of thumb."
+    },
+    {
+      "id": "forecast.check.v1",
+      "domain": "forecast",
+      "title": "Expected vs actual",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "ahead_sessions": 2,
+        "below_weeks": 2,
+        "missed_share": 0.25,
+        "short_sleep_hours": 6.5,
+        "sleep_drop_hours": 0.5,
+        "hrv_drop_sd": 1.0,
+        "off_plan_minutes": 90
+      },
+      "range": {
+        "below_weeks": [
+          2,
+          3
+        ]
+      },
+      "why": {
+        "ahead": "{lift} is ahead of its forecast: your sets work out to about {actual} kg × {reps} against {low}-{high}, so it can progress faster.",
+        "inside": "{lift} is on track: about {actual} kg × {reps}, forecast {low}-{high}.",
+        "below": "{lift} has been below its forecast for {weeks} weeks: about {actual} kg × {reps} against {low}-{high}. {cause}",
+        "review": "{lift}: forecast {mid} kg × {reps} by week {week} (likely {low}-{high}); you reached about {actual} kg × {reps}. {next}"
+      },
+      "claims": [],
+      "used_by": [
+        "forecast.check",
+        "forecast.review",
+        "adaptation.propose_medium_loop"
+      ],
+      "note": "Ahead: above the band in the latest week with logs, acted on once 2 sessions beat it (one good day never moves the plan). Below: under it 2 weeks running, then look for a visible cause first (missed sessions, short or worse sleep, HRV down, sport outside the plan loading the same muscles) and name it before easing."
+    },
+    {
+      "id": "selection.priority_lift.v1",
+      "domain": "selection",
+      "title": "The lift that matters most to you leads its day",
+      "basis": "preference",
+      "status": "active",
+      "when": {},
+      "then": {},
+      "why": "You said {lift} matters most to you, so it opens the workouts it is in, when you're fresh.",
+      "note": "An athlete's stated priority lift gets the first slot of the day it is trained, where effort and technique are best.",
+      "claims": [],
+      "used_by": [
+        "planner._build_session"
+      ]
+    },
+    {
+      "id": "volume.lighter_day.v1",
+      "domain": "volume",
+      "title": "A lighter workout on the day you're tired",
+      "basis": "preference",
+      "status": "active",
+      "when": {},
+      "then": {
+        "sets_minus": 1,
+        "min_sets": 2
+      },
+      "why": "You said you're usually tired on {weekday}s, so this workout has one set fewer per exercise.",
+      "note": "A weekday the athlete reports low energy keeps the same exercises with one set fewer (never below two), every week of the block.",
+      "claims": [],
+      "used_by": [
+        "planner._assemble"
+      ]
+    },
+    {
+      "id": "selection.focus_area.v1",
+      "domain": "selection",
+      "title": "What you asked to work on, every workout",
+      "basis": "preference",
+      "status": "active",
+      "when": {},
+      "then": {},
+      "why": "You asked to work on this, so {exercise} closes each workout.",
+      "note": "A focus area the athlete named (posture, mobility, core, balance) gets one exercise at the end of each workout.",
+      "claims": [],
+      "used_by": [
+        "planner._build_session"
+      ]
+    }
+  ]
+}

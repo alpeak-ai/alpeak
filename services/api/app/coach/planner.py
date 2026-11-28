@@ -1,0 +1,1705 @@
+"""Planner — deterministic program generation.
+
+The LLM gathers intake and *proposes* parameters; this module *assembles and validates*
+the actual plan (exercise selection, sets/reps/intensity, progression, deloads, dates).
+Keeping the numbers here is what makes plans coherent, safe, and reproducible.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections import defaultdict
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field, replace
+from datetime import date, timedelta
+
+from app import rulebook
+from app.coach import capability, novelty, rest, safety
+from app.coach.plan_brief import FOCUS_PICKS, PlanBrief
+from app.data.exercise_db import ExerciseCatalog, fits
+from app.models import (
+    Block,
+    Discipline,
+    Exercise,
+    ExerciseOption,
+    IntensityType,
+    MovementPattern,
+    NewExercise,
+    Plan,
+    PlanningInputs,
+    Prescription,
+    ProgressionRule,
+    Session,
+    UserModel,
+    Week,
+    Why,
+)
+from app.models.body import ActivityLevel, LifeStage, bmi
+from app.models.goal import GoalKind
+from app.models.plan import HOLD_SECONDS, drop_why
+from app.models.profile import WEEKDAYS
+from app.models.structured_profile import never_match
+
+logger = logging.getLogger("ai-gym-coach.planner")
+
+MP = MovementPattern
+BOOK = rulebook.get()
+
+
+@dataclass(frozen=True)
+class PlanParams:
+    """Fixed program parameters for the science-based full-body default — the planner's
+    only methodology (no user-selectable variants)."""
+
+    rep_low: int = 6
+    rep_high: int = 12
+    sets: int = 3
+    rir: float = 1.0
+    exercises_per_session: int = 5
+    include_power: bool = False
+    tempo: str | None = None
+    # Goal-specific: isolation rep range (None = derived from the compound range), sets on
+    # each session's first (main) lift.
+    isolation_rep_low: int | None = None
+    isolation_rep_high: int | None = None
+    main_sets: int | None = None
+    # Cap from the athlete's session window (fit_count): the session stops at this many.
+    max_exercises: int | None = None
+    # The goal band the dose rules were picked for (rest.goal_band).
+    band: str = "hypertrophy"
+
+
+_COUNT = BOOK.rule("time.exercise_count.v1")
+#: Accessories that fill a window the day's patterns leave short, by day type: each group
+#: is one muscle's staples, the first the athlete's kit allows taken.
+_FILL: dict[str, list[list[str]]] = {k: [list(g) for g in v]
+                                     for k, v in dict(_COUNT["fill"]).items()}
+
+
+def _band_params(band: str) -> PlanParams:
+    """A goal band's dose from the rule book (DESIGN.md §9-10): heavier, lower-rep main
+    lifts with more in reserve for strength; 6-12 near failure for hypertrophy; higher reps
+    for conditioning / general fitness / fat loss; each with its own accessory range."""
+    main = BOOK.pick("dose", goal_band=band, lift="compound")
+    iso = BOOK.pick("dose", goal_band=band, lift="isolation")
+    extra = [r for r in BOOK.rules if r.domain == "volume" and r.when.get("goal_band") == band]
+    return PlanParams(
+        rep_low=int(main["rep_low"]), rep_high=int(main["rep_high"]), sets=int(main["sets"]),
+        rir=float(main["rir"]), exercises_per_session=int(_COUNT["default"]),
+        isolation_rep_low=int(iso["rep_low"]), isolation_rep_high=int(iso["rep_high"]),
+        main_sets=int(extra[0]["main_sets"]) if extra else None, band=band,
+    )
+
+
+#: What each goal band trains, from the dose rules (dose.<band>.<lift>.v1).
+GOAL_PARAMS: dict[str, PlanParams] = {band: _band_params(band) for band in rest.BANDS}
+DEFAULT_PARAMS = GOAL_PARAMS[rest.HYPERTROPHY]
+
+#: Exercises per session before trimming to the athlete's session length.
+MAX_EXERCISES_PER_SESSION = int(_COUNT["long"])
+MIN_EXERCISES_PER_SESSION = int(_COUNT["min"])
+
+
+def params_for(goal: str | None, session_minutes: int | None = None) -> PlanParams:
+    """The program parameters for the athlete's goal; a long session window allows more
+    exercises (the planner then trims each session to fit the window)."""
+    params = GOAL_PARAMS[rest.goal_band(goal)]
+    if session_minutes:
+        n = MAX_EXERCISES_PER_SESSION if session_minutes >= _COUNT["long_minutes"] else (
+            int(_COUNT["medium"]) if session_minutes >= _COUNT["medium_minutes"]
+            else params.exercises_per_session
+        )
+        params = replace(params, exercises_per_session=n)
+    return params
+
+
+# The profile's undertrained main patterns ("squat", "hinge", "push", "pull") as movement
+# patterns the planner puts first in every session that can take them.
+_UNDERTRAINED_PATTERNS: dict[str, list[MovementPattern]] = {
+    "squat": [MovementPattern.squat],
+    "hinge": [MovementPattern.hinge],
+    "push": [MovementPattern.horizontal_push],
+    "pull": [MovementPattern.horizontal_pull],
+}
+
+_ORDER = BOOK.rule("selection.pattern_order.v1")
+# Full-body priority: legs (knee+hip), then balanced push/pull, then accessories.
+PATTERN_PRIORITY: list[MovementPattern] = [MP(p) for p in _ORDER["full"]]
+
+#: Default weekday spread per sessions-a-week (schedule.spread.v1).
+_WEEKDAYS: dict[int, list[int]] = {
+    int(n): list(days) for n, days in BOOK.rule("schedule.spread.v1").then.items()
+}
+_DAYS = BOOK.rule("frequency.default_days.v1")
+
+
+def default_weekdays(days: int) -> list[int]:
+    """The standard weekday spread (0 = Monday) for `days` sessions a week."""
+    return list(_WEEKDAYS.get(days, _WEEKDAYS[int(_DAYS["days"])]))
+
+
+def splits_upper_lower(days: int) -> bool:
+    """True when `days` a week is trained as upper/lower days rather than whole-body."""
+    return days >= int(BOOK.rule("split.upper_lower.v1")["from_days"])
+
+
+_LOWER_MAIN = BOOK.rule("selection.lower_main_every_full_day.v1")
+_LOWER_KEEP = frozenset({MP.squat, MP.hinge})
+
+
+def _with_lower_main(
+    order: list[MovementPattern], slot: int, cap: int,
+    workable: Callable[[MovementPattern], bool],
+) -> tuple[list[MovementPattern], MovementPattern | None]:
+    """A full-body day's pattern order with a squat or a hinge in reach
+    (selection.lower_main_every_full_day.v1). The rotation alone pushes both past the
+    session's last slot on the third of three days. Returns the order and the pattern this
+    rule placed (None when the day already had one, or nothing lower-body can be done)."""
+    usable = [p for p in order if workable(p)]
+    head = usable[:cap]
+    wanted = [MP(p) for p in _LOWER_MAIN[("odd_day" if slot % 2 == 0 else "even_day")]]
+    # The day's own pattern (squat on the 1st/3rd workout, hinge on the 2nd), or the next
+    # one they can do (a knee that rules out squats → hinge; neither → a single-leg lift).
+    pick = next((p for p in wanted if p in usable), None)
+    if pick is None or pick in head:
+        return order, None
+    rest = [p for p in order if p != pick]
+    at = int(_LOWER_MAIN["position"])
+    if head and at:
+        # After the day's lead (counted among the patterns that can actually be filled).
+        at = rest.index(head[0]) + 1 if head[0] != pick else 0
+    return rest[:at] + [pick] + rest[at:], pick
+
+
+def _rotate(seq: list, n: int) -> list:
+    if not seq:
+        return seq
+    n %= len(seq)
+    return seq[n:] + seq[:n]
+
+
+# Category preference for main-slot selection: plain strength staples first, then
+# powerlifting/olympic compounds, with plyometric/strongman novelties last. Stable sort
+# keeps the catalog's curated-first order within a tier.
+_STAPLES = BOOK.rule("selection.staples_first.v1")
+_CATEGORY_RANK: dict[str, int] = dict(_STAPLES["rank"])
+
+
+def _selection_rank(ex: Exercise) -> int:
+    return _CATEGORY_RANK.get(ex.category, int(_STAPLES["default_rank"]))
+
+
+def _next_monday(today: date) -> date:
+    return today + timedelta(days=(0 - today.weekday()) % 7)
+
+
+_DELOAD = BOOK.rule("deload.last_week.v1")
+_RAMP = BOOK.rule("ramp.return.v1")
+_OLDER_BANDS = frozenset({"60_69", "70_plus"})
+_JOINT_UNFRIENDLY = frozenset({"plyometrics", "olympic weightlifting", "strongman"})
+#: The balance finisher from 60 (catalog id; movement pattern "other", so never an
+#: automatic pick).
+BALANCE_FINISHER = "single_leg_balance"
+#: Back after having a baby: a short breathing and pelvic floor finisher
+#: (population.after_birth.v1).
+PELVIC_FLOOR_FINISHER = "breathing_pelvic_floor"
+_AFTER_BIRTH_RULE = "population.after_birth.v1"
+_HIGH_BW = BOOK.rule("population.high_body_weight.v1")
+_CARDIO = BOOK.rule("cardio.weekly_minutes.v1")
+
+
+def cardio_minutes(goal: str | None, session_minutes: int | None) -> int:
+    """Minutes of easy cardio at the end of each workout for this goal (0: none), shorter
+    in a short session (cardio.weekly_minutes.v1)."""
+    if rest.goal_kind(goal).value not in _CARDIO["goals"]:
+        return 0
+    if session_minutes and session_minutes < int(_CARDIO["short_below_minutes"]):
+        return int(_CARDIO["short_finisher_minutes"])
+    return int(_CARDIO["finisher_minutes"])
+
+
+def pick_cardio(catalog: ExerciseCatalog, equipment: list[str] | None, slot: int,
+                constraints: _Constraints) -> Exercise | None:
+    """The day's cardio: the rule's picks the kit allows, taken in turn across the week."""
+    from app.data.exercise_db import fits
+
+    kit = implied_kit(equipment, None)
+    picks = [ex for i in _CARDIO["picks"]
+             if (ex := catalog.get(i)) is not None and fits(ex, kit)
+             and constraints.option_ok(ex)]
+    return picks[slot % len(picks)] if picks else None
+_BELOW_ENTRY = BOOK.rule("selection.start_below_entry.v1")
+
+
+def high_body_weight(user: UserModel) -> bool:
+    """Starting from a high body weight (population.high_body_weight.v1): a BMI from the
+    rule's threshold, or, with no height given, a body weight from its kg threshold."""
+    kg = user.body_mass_kg
+    if kg is None:
+        return False
+    if user.height_cm:
+        return bool((b := bmi(kg, user.height_cm)) and b >= float(_HIGH_BW["from_bmi"]))
+    return kg >= float(_HIGH_BW["from_kg_without_height"])
+
+
+def after_birth(user: UserModel) -> bool:
+    """Back to training after having a baby: the life stage, or a goal that says so."""
+    return user.life_stage == LifeStage.after_birth or any(
+        rest.goal_kind(g) == GoalKind.after_birth for g in user.goals)
+
+
+def starts_low(user: UserModel, experience: str | None) -> bool:
+    """A beginner starting from a low base (selection.start_below_entry.v1): 60 or over,
+    back after a birth, from a high body weight, or mostly sitting day to day."""
+    if experience not in (None, "beginner"):
+        return False
+    return (user.age_group() in _OLDER_BANDS or after_birth(user) or high_body_weight(user)
+            or user.activity_level == ActivityLevel.inactive)
+_AGE_LABEL = {"under_30": "under 30", "30_44": "30 to 44", "45_59": "45 to 59",
+              "60_69": "60 to 69", "70_plus": "70 or over"}
+
+
+def in_reserve(rir: float | None) -> str:
+    n = rir or 0
+    shown = int(n) if float(n).is_integer() else n
+    return f"{shown} rep" if n == 1 else f"{shown} reps"
+
+
+_BEGINNER = "effort.beginner_start.v1"
+_GUESSED = BOOK.rule("dose.guessed_level.v1")
+
+
+def _prescribe(
+    ex: Exercise, params: PlanParams, *, is_deload: bool, power: bool, guessed: bool = False
+) -> Prescription:
+    sets = max(int(_DELOAD["min_sets"]), params.sets - int(_DELOAD["sets_minus"])) \
+        if is_deload else params.sets
+    isolation = ex.mechanic == "isolation"
+    static = ex.force == "static"
+
+    rl: int | None
+    rh: int | None
+    if static:
+        rl = rh = None
+    elif isolation and params.isolation_rep_low is not None:
+        rl, rh = params.isolation_rep_low, params.isolation_rep_high or params.isolation_rep_low
+    elif isolation:
+        rl, rh = max(params.rep_low + 2, 10), params.rep_high + 3
+    else:
+        rl, rh = params.rep_low, params.rep_high
+
+    if ex.equipment == "body only":
+        intensity_type, intensity_value = IntensityType.bodyweight, None
+    else:
+        intensity_type, intensity_value = IntensityType.rir, params.rir
+    # A guessed level on bodyweight work: reps anyone at that rung can reach, whatever the
+    # goal's band says (fat loss asked a new account for 10-15 push-ups, 2026-11-27).
+    guessed = guessed and intensity_type == IntensityType.bodyweight and rl is not None
+    if guessed and rl is not None and rh is not None:
+        rl = min(rl, int(_GUESSED["rep_low"]))
+        rh = max(rl, min(rh, int(_GUESSED["rep_high"])))
+
+    notes = None
+    if power and not isolation and not static:
+        notes = "Explosive concentric (power emphasis)"
+
+    presc = Prescription(
+        exercise_id=ex.id,
+        display_name=ex.name,
+        sets=sets,
+        rep_low=rl,
+        rep_high=rh,
+        work_seconds=HOLD_SECONDS if static else None,  # a timed hold: ends on time
+        intensity_type=intensity_type if not static else IntensityType.bodyweight,
+        intensity_value=intensity_value,
+        tempo=params.tempo if not static else None,
+        progression=ProgressionRule.double_progression,
+        per_side=ex.unilateral,
+        notes=notes,
+    )
+    presc.why = dose_why(presc, params.band, isolation=isolation)
+    if guessed:
+        presc.why.append(_GUESSED.trace(kind="dose", rep_low=presc.rep_low or 0,
+                                        rep_high=presc.rep_high or 0))
+    if is_deload:
+        presc.why.append(_DELOAD.trace("exercise", kind="phase", sets=sets,
+                                       base_sets=params.sets))
+    return presc
+
+
+def dose_why(presc: Prescription, band: str, *, isolation: bool) -> list[Why]:
+    """The dose rule behind a prescription's reps and effort (DESIGN.md §10)."""
+    if presc.work_seconds is not None or (presc.rep_low is None and presc.rep_high is None):
+        rule = BOOK.pick("dose", lift="hold")
+        return [rule.trace(kind="dose", work_seconds=presc.work_seconds or HOLD_SECONDS)]
+    rule = BOOK.pick("dose", goal_band=band, lift="isolation" if isolation else "compound")
+    rir = presc.intensity_value if presc.intensity_type == IntensityType.rir else None
+    out = [rule.trace(kind="dose", rep_low=presc.rep_low or 0, rep_high=presc.rep_high or 0,
+                      rir=float(rir if rir is not None else rule["rir"]),
+                      in_reserve=in_reserve(rir if rir is not None else rule["rir"]),
+                      goal_band=band)]
+    if presc.intensity_type == IntensityType.bodyweight:
+        out.append(BOOK.rule("dose.bodyweight.v1").trace(kind="dose"))
+    return out
+
+
+_EXPERT_LEVELS = frozenset({"expert", "advanced"})
+
+
+def _beginner_level(ex: Exercise) -> bool:
+    return (ex.level or "beginner").strip().lower() == "beginner"
+
+
+def is_expert_level(ex: Exercise) -> bool:
+    """The catalog's expert-level skills: a one-arm chin-up is not a sensible default for
+    anyone short of an advanced lifter."""
+    return (ex.level or "").strip().lower() in _EXPERT_LEVELS
+
+
+@dataclass(frozen=True)
+class _Swap:
+    """A chosen change for the block: `new_id` replaces an exercise, because of `need`
+    (stalled | stale), with the facts its trace text uses."""
+
+    old_id: str
+    new_id: str
+    need: str
+    old_name: str
+    facts: Mapping[str, int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class _Constraints:
+    """What a new plan must respect beyond equipment: declared injuries (muscles to keep
+    out), disliked/avoided exercises, measured starting loads, and whether the first week
+    is a conservative ramp (DESIGN.md §9 calibration bridge)."""
+
+    excluded_muscles: frozenset[str] = frozenset()
+    excluded_patterns: frozenset[MovementPattern] = frozenset()
+    avoid_names: tuple[str, ...] = ()
+    e1rm_by_name: dict[str, float] | None = None
+    ramp: bool = False
+    # Expert-level skills on no capability ladder only for advanced lifters.
+    allow_expert: bool = False
+    # Lifts the athlete does or asked for, picked first within a pattern (normalized names).
+    preferred: tuple[str, ...] = ()
+    # Patterns the athlete barely trains: first in every session that can take them.
+    lead_patterns: tuple[MovementPattern, ...] = ()
+    # Equipment kinds the athlete prefers ("dumbbell", "machine"): picked first in a pattern.
+    preferred_equipment: tuple[str, ...] = ()
+    # The athlete's never-lists (declared "no barbells ever"): hard exclusions, unlike
+    # `avoid_names` (dislikes), which only keep an exercise out of automatic picks.
+    never_equipment: frozenset[str] = frozenset()
+    never_names: tuple[str, ...] = ()
+    # Capability ladders (DESIGN.md §5): the athlete's current rung per family, and the
+    # one-rung-up stretch exercises this block carries (chosen once, by coaching push).
+    levels: Mapping[str, capability.Level] = field(default_factory=dict)
+    stretch_ids: frozenset[str] = frozenset()
+    push: str = "moderate"
+    # The athlete's measured weekly sets per pattern ("push": 8.5), for the decision trace.
+    weekly_sets: Mapping[str, float] = field(default_factory=dict)
+    # Novelty budget (DESIGN.md §10): what the athlete already knows, their novelty dial,
+    # and the block's chosen changes (old exercise id -> its new replacement).
+    history: novelty.History | None = None
+    appetite: str = "moderate"
+    swaps: Mapping[str, _Swap] = field(default_factory=dict)
+    # Where each e1RM came from (normalized name -> "declared" | "measured").
+    e1rm_from: Mapping[str, str] = field(default_factory=dict)
+    # Age and sex (DESIGN.md §7 onboarding; rule book age.* / sex.*): the age range
+    # (`AGE_BANDS` key) and the sex the athlete gave. Age shapes the first weeks and, from
+    # 60, keeps picks joint-friendly; sex changes nothing (no claim backs it).
+    age_group: str | None = None
+    sex: str | None = None
+    # New to training (onboarding answer, not raised by the record): the first weeks stay
+    # further from failure (effort.beginner_start.v1).
+    beginner: bool = False
+    # Who the plan is for, beyond lifting (population.* rules): back after having a baby,
+    # starting from a high body weight, and a beginner starting a step below the ladders'
+    # entry rungs (selection.start_below_entry.v1).
+    after_birth: bool = False
+    high_body_weight: bool = False
+    start_low: bool = False
+    # The part of excluded_muscles / excluded_patterns kept out only for the lower back:
+    # a back-sparing machine exercise (safety.spares_lower_back) may still train them.
+    back_only_muscles: frozenset[str] = frozenset()
+    back_only_patterns: frozenset[MovementPattern] = frozenset()
+    # The plan brief (app/coach/plan_brief.py): lifts that matter most to the athlete
+    # (catalog ids: picked for their pattern, which leads the day), weekdays they're
+    # tired on (one set fewer), and one exercise for a focus area at the end of each day.
+    priority_ids: tuple[str, ...] = ()
+    lighter_days: frozenset[int] = frozenset()
+    focus_ids: tuple[str, ...] = ()
+    cardio_focus: bool = False  # they asked for cardio: a few minutes at the end of each day
+
+    def region_reason(self, ex: Exercise) -> str | None:
+        """Why a known injury keeps `ex` out, or None. Machine isolation work is still fine
+        for a lower back (safety.spares_lower_back) when nothing else keeps it out."""
+        spared = safety.spares_lower_back(ex)
+        hit = self.excluded_muscles & set(ex.primary_muscles or [])
+        if hit and not (spared and hit <= self.back_only_muscles):
+            return "trains a muscle kept out for a known injury"
+        if ex.movement_pattern in self.excluded_patterns and not (
+                spared and ex.movement_pattern in self.back_only_patterns):
+            return "a movement pattern kept out for a known injury"
+        return None
+
+    @property
+    def older(self) -> bool:
+        return self.age_group in _OLDER_BANDS
+
+    @property
+    def easy_rule(self) -> str | None:
+        """The rule behind the plan's easy first weeks (an extra rep in the tank): the age
+        rule or the beginner rule, whichever eases in longer. They never stack."""
+        rules = [r for r in (self.age_rule, _BEGINNER if self.beginner else None,
+                             _AFTER_BIRTH_RULE if self.after_birth else None) if r]
+        if not rules:
+            return None
+        return max(rules, key=lambda r: int(BOOK.rule(r)["easy_weeks"]))
+
+    def guessed(self, ex: Exercise) -> bool:
+        """`ex` is bodyweight work on a ladder and the athlete's rung there is only a guess
+        from their experience: no logged set or word of theirs sets it yet."""
+        placed = capability.place(ex)
+        if placed is None or not placed.family.reps_based or ex.id in self.stretch_ids:
+            return False
+        if self.start_low and placed.rung < capability.default_rung(placed.family, "beginner"):
+            # A step below the entry rung already (a wall push-up): the dose's own reps,
+            # not the guessed level's 5-10 (selection.start_below_entry.v1). A ladder with
+            # no rung below its entry (single-leg work) stays a guess.
+            return False
+        level = self.levels.get(placed.family.key)
+        return level is None or not level.known
+
+    @property
+    def age_rule(self) -> str | None:
+        if self.older:
+            return "age.older_adults.v1"
+        if self.age_group == "45_59":
+            return "age.midlife.v1"
+        return None
+
+    def familiar(self, ex: Exercise) -> bool:
+        h = self.history
+        return bool(h and ex.id in h.familiar) or _is_preferred(ex, self.preferred)
+
+    def verdict(self, ex: Exercise) -> capability.Verdict:
+        levels = self.levels or capability.levels_for(None, None)
+        return capability.judge(ex, levels)
+
+    def below_level(self, ex: Exercise) -> bool:
+        """`ex` is on a step added below a ladder's first rung (wall push-up, sit-to-stand,
+        door-frame row) and the athlete's level is above it: those steps are for people
+        whose level is there, not a default pick."""
+        v = self.verdict(ex)
+        p = v.placement
+        return bool(p and p.rung < p.family.added_below and v.gap < 0)
+
+    def capable(self, ex: Exercise) -> bool:
+        """Automatic picks stay at or below the athlete's rung (a block's chosen stretch
+        excepted); an exercise on no ladder keeps the expert-skill gate."""
+        v = self.verdict(ex)
+        if not v.placed:
+            if self.beginner and not _beginner_level(ex) and not self.familiar(ex):
+                # New to training: beginner-level picks only, off the ladders too; a
+                # harder one only as the block's chosen stretch (selection.beginner_basics).
+                return ex.id in self.stretch_ids
+            return self.allow_expert or not is_expert_level(ex)
+        return v.gap <= 0 or ex.id in self.stretch_ids
+
+    def never_reason(self, ex: Exercise) -> str | None:
+        """Why the athlete's never-list rules `ex` out, or None."""
+        if ex.equipment and ex.equipment in self.never_equipment:
+            return f"uses {ex.equipment}, which the athlete never wants to use"
+        hit = never_match(ex.name, self.never_names) if self.never_names else None
+        return f"the athlete never wants to do {hit}" if hit else None
+
+    def allows(self, ex: Exercise) -> bool:
+        return self.capable(ex) and self.option_ok(ex)
+
+    def option_ok(self, ex: Exercise) -> bool:
+        """Everything `allows` checks but the athlete's rung: an easier or harder option
+        offered beside a prescription may sit a step off their level, never off their
+        never-lists, injuries or age limits."""
+        if self.never_reason(ex) is not None:
+            return False
+        if self.older and (ex.category in _JOINT_UNFRIENDLY or is_expert_level(ex)):
+            # From 60: no jumps or expert-level lifts in automatic picks (age.older_adults).
+            return False
+        if (self.after_birth or self.high_body_weight) and ex.category in _JOINT_UNFRIENDLY:
+            # Back after a birth, or from a high body weight: no jumps, Olympic or
+            # strongman lifts (population.after_birth.v1, population.high_body_weight.v1).
+            return False
+        if self.high_body_weight and _lifts_whole_body(ex):
+            return False
+        if self.beginner and ex.category in _JOINT_UNFRIENDLY:
+            # New to training: strength first, no jumps, Olympic or strongman lifts in
+            # automatic picks (selection.beginner_basics.v1).
+            return False
+        if self.region_reason(ex) is not None:
+            return False
+        name = ex.name.lower()
+        return not any(a and a in name for a in self.avoid_names)
+
+
+def _lifts_whole_body(ex: Exercise) -> bool:
+    """Pull-ups, dips, hanging rows and jumping moves (population.high_body_weight.v1)."""
+    placed = capability.place(ex)
+    if placed is not None and placed.family.key in _HIGH_BW["whole_body_families"]:
+        return True
+    name = ex.name.lower()
+    return ex.id in _HIGH_BW["whole_body_ids"] or any(
+        w in name for w in _HIGH_BW["impact_words"])
+
+
+# Day types. Up to 3 days/week every session is full body. From 4 days the week alternates
+# upper / lower so the same muscle is never trained on back-to-back days and weekly volume
+# stays under the per-muscle ceiling (the validator's recovery + ceiling invariants).
+_UPPER_MUSCLES = frozenset({
+    "chest", "lats", "middle back", "shoulders", "triceps", "biceps", "traps", "forearms", "neck",
+})
+_LOWER_MUSCLES = frozenset({
+    "quadriceps", "hamstrings", "glutes", "calves", "lower back", "abductors", "adductors",
+    "abdominals",
+})
+_UPPER_PATTERNS: list[MovementPattern] = [MP(p) for p in _ORDER["upper"]]
+_LOWER_PATTERNS: list[MovementPattern] = [MP(p) for p in _ORDER["lower"]]
+
+#: How a movement pattern reads in the decision trace.
+PATTERN_WORDS = {
+    MP.squat: "Squat", MP.hinge: "Hinge", MP.lunge: "Single-leg", MP.horizontal_push: "Push",
+    MP.vertical_push: "Overhead push", MP.horizontal_pull: "Row", MP.vertical_pull: "Pull-down",
+    MP.core: "Core", MP.isolation: "Accessory", MP.carry: "Carry",
+}
+#: The profile's pattern names (weekly_sets_by_pattern keys) per movement pattern.
+_PROFILE_PATTERN = {MP.squat: "squat", MP.hinge: "hinge", MP.horizontal_push: "push",
+                    MP.horizontal_pull: "pull"}
+
+
+def _norm(name: str) -> str:
+    return "".join(ch if ch.isalnum() else "_" for ch in name.lower()).strip("_").replace("__", "_")
+
+
+def _starting_load(
+    ex: Exercise, presc: Prescription, constraints: _Constraints
+) -> float | None:
+    """Starting load from a measured or declared e1RM for this exercise (Epley inverted at
+    the bottom of the rep range plus the prescribed reps in reserve), rounded to 2.5 kg."""
+    if not constraints.e1rm_by_name or presc.rep_low is None:
+        return None
+    e1rm = constraints.e1rm_by_name.get(_norm(ex.name))
+    if not e1rm:
+        return None
+    from app.coach.start_loads import load_for
+
+    return load_for(e1rm, presc)
+
+
+def set_start(presc: Prescription, ex: Exercise, load: float,
+              constraints: _Constraints) -> None:
+    """Put the starting weight on the prescription, with its decision trace."""
+    source = constraints.e1rm_from.get(_norm(ex.name), "measured")
+    presc.start_kg = float(load)
+    presc.start_from = source
+    presc.why.append(BOOK.rule("load.e1rm_start.v1").trace(
+        "declared" if source == "declared" else None,
+        kind="load", kg=float(load), reps=presc.rep_low or 0,
+        in_reserve=in_reserve(presc.intensity_value),
+    ))
+
+
+def _build_session(
+    session_date: date,
+    slot: int,
+    catalog: ExerciseCatalog,
+    equipment: list[str],
+    params: PlanParams,
+    *,
+    is_deload: bool,
+    day_type: str = "full",
+    constraints: _Constraints | None = None,
+    is_ramp: bool = False,
+    goal: str | None = None,
+    age_easy: bool = False,
+    finisher: Exercise | None = None,
+    cardio: Exercise | None = None,
+    cardio_minutes: int = 0,
+) -> Session:
+    constraints = constraints or _Constraints()
+    if day_type == "upper":
+        order, muscles, variety = _UPPER_PATTERNS, _UPPER_MUSCLES, slot // 2
+    elif day_type == "lower":
+        order, muscles, variety = _LOWER_PATTERNS, _LOWER_MUSCLES, slot // 2
+    else:
+        order, muscles, variety = _rotate(PATTERN_PRIORITY, slot), None, slot
+    if constraints.lead_patterns:
+        # Undertrained patterns lead every session that can take them (a full-body day 3
+        # that rotated squat and hinge out would otherwise skip them all week).
+        lead = [p for p in constraints.lead_patterns if p in order]
+        order = lead + [p for p in order if p not in lead]
+    cap = min(params.exercises_per_session, params.max_exercises or 99)
+
+    def candidates_for(pattern: MovementPattern, used: set[str]) -> list[Exercise]:
+        return [
+            ex for ex in catalog.by_pattern(pattern, equipment)
+            if ex.id not in used
+            and constraints.allows(ex)
+            and (muscles is None or (ex.primary_muscles and set(ex.primary_muscles) <= muscles))
+        ]
+
+    lower_main = None
+    if day_type == "full":
+        order, lower_main = _with_lower_main(
+            order, slot, cap, lambda p: bool(candidates_for(p, set())))
+    if muscles is None and not (
+        constraints.excluded_muscles or constraints.excluded_patterns or constraints.avoid_names
+        or constraints.never_equipment or constraints.never_names
+    ):
+        # Unrestricted full body: the top-N patterns of the rotation that have something
+        # this athlete can do (no kit at home has no pulling at all), so an empty one
+        # doesn't leave the session short. With exclusions, keep walking the priority list
+        # so the session stays full.
+        order = [p for p in order if candidates_for(p, set())][: params.exercises_per_session]
+
+    priority_lead = None
+    top: list[Exercise] = []
+    for pid in constraints.priority_ids:
+        # A lift the athlete said matters most: on a day its pattern is trained, it is the
+        # pick and it leads (selection.priority_lift.v1).
+        pex = catalog.get(pid)
+        if pex is not None and pex.movement_pattern in order and any(
+                c.id == pid for c in candidates_for(pex.movement_pattern, set())):
+            priority_lead, top = pex.movement_pattern, [pex]
+            order = [priority_lead, *(p for p in order if p != priority_lead)]
+            break
+
+    # Time left once every pattern has its lift (an upper or lower day has only five
+    # patterns): more accessories, each on a muscle the day hasn't trained yet
+    # (time.exercise_count.v1), so a 60-minute window isn't a 35-minute workout.
+    fill_from = len(order)
+    groups = [[ex for i in group if (ex := catalog.get(i)) is not None]
+              for group in _FILL.get(day_type, [])]
+    order = [*order, *([MP.isolation] * len(groups))]
+    prescriptions: list[Prescription] = []
+    used: set[str] = set()
+    # Muscles the day's accessories already train: one fill pick per muscle.
+    trained: set[str] = set()
+    for n, pattern in enumerate(order):
+        if len(prescriptions) >= cap:
+            break
+        # Equipment filter is a hard constraint: never fall back to all exercises when
+        # the user's equipment yields no candidate for a pattern (that would prescribe
+        # equipment they don't have) — just skip the slot.
+        if n >= fill_from:
+            group = groups[n - fill_from]
+            if not group or set(group[0].primary_muscles) & trained:
+                continue
+            candidates = [ex for ex in group if ex.id not in used and constraints.allows(ex)
+                          and fits(ex, equipment)]
+        else:
+            candidates = candidates_for(pattern, used)
+        if not candidates:
+            continue
+        # With the full catalog, prefer conventional resistance movements over
+        # plyometric/strongman novelties so the main slots are sensible staples; the
+        # slot rotation below still varies the pick within the preferred tier.
+        # The steps added below a ladder's first rung come last unless that is the
+        # athlete's level.
+        candidates = sorted(candidates, key=lambda c: (_selection_rank(c), constraints.below_level(c)))
+        if pattern in _LOWER_KEEP:
+            # A squat or hinge slot is the day's lower-body main lift: multi-joint lifts
+            # before back extensions and bridges (selection.lower_main_every_full_day.v1).
+            # Only multi-joint lifts when there are any: rotating through the pool would
+            # otherwise hand day 2 a glute bridge when a compound hinge exists.
+            candidates = [c for c in candidates if c.mechanic == "compound"] or candidates
+        # Their preferred equipment first ("dumbbells or machines over barbells"), when
+        # the pattern has any: a ranking, so a pattern without it still gets filled.
+        gear = [c for c in candidates if c.equipment in constraints.preferred_equipment]
+        # A lift the athlete does or named ("the row machine over the chest-supported row")
+        # is more specific than an equipment preference: it is still picked when its
+        # equipment isn't the preferred kind.
+        liked = [c for c in (gear or candidates) if _is_preferred(c, constraints.preferred)] or [
+            c for c in candidates if _is_preferred(c, constraints.preferred)]
+        candidates = gear or candidates
+        in_pool = {c.id for c in candidates}
+        candidates = [*(c for c in liked if c.id not in in_pool), *candidates]
+        # The block's stretch (one rung up, in a family they own) takes its pattern's slot
+        # every time the pattern comes round, so it gets practiced; then a lift the athlete
+        # already does (or asked for) beats a catalog pick; the slot rotation still varies
+        # it when they do several for one pattern.
+        stretch = [c for c in candidates if c.id in constraints.stretch_ids]
+        # Last block's lift for this slot stays (novelty budget continuity).
+        history = constraints.history
+        kept = [c for c in candidates if history and c.id in history.previous]
+        if pattern == priority_lead and top and top[0] in candidates:
+            ex = top[0]
+        elif stretch:
+            ex = stretch[0]
+        elif kept:
+            mine = history.slots.get(novelty.slot_key(slot, pattern.value)) if history else None
+            ex = next((c for c in kept if c.id == mine), None) or kept[variety % len(kept)]
+        elif liked:
+            ex = liked[variety % len(liked)]
+        else:
+            if history is not None and history.known:
+                # Nothing they know fits: a fresh pick, but never one they turned down.
+                h = history
+                candidates = sorted(candidates, key=lambda c: not h.offerable(c))
+            ex = candidates[variety % len(candidates)]
+        swap = None if stretch else constraints.swaps.get(ex.id)
+        if swap is not None:
+            new = catalog.get(swap.new_id)
+            if new is not None and new.id not in used and constraints.allows(new) and (
+                muscles is None or set(new.primary_muscles) <= muscles
+            ):
+                ex = new
+            else:
+                swap = None
+        used.add(ex.id)
+        presc = _prescribe(ex, params, is_deload=is_deload, power=params.include_power,
+                           guessed=constraints.guessed(ex))
+        presc.easier, presc.harder = ladder_options(ex, catalog, equipment, constraints.option_ok)
+        if pattern == priority_lead and top and ex.id == top[0].id:
+            presc.why.insert(0, BOOK.rule("selection.priority_lift.v1").trace(
+                kind="selection", lift=ex.name))
+        presc.why[:0] = _selection_why(
+            ex, pattern, constraints, first=not prescriptions, stretch=bool(stretch),
+            liked=ex in liked, gear=ex in gear, kept=ex in kept and swap is None,
+            lower=pattern == lower_main,
+        )
+        fresh = _novelty_why(ex, pattern, constraints, swap, stretch=bool(stretch))
+        if fresh is not None:
+            presc.why.append(fresh)
+        if stretch:
+            v = constraints.verdict(ex)
+            presc.notes = (f"Stretch: one rung up from your {v.current_name}. Stop the set "
+                           "when form slips; drop back a rung if you can't get the bottom "
+                           "of the rep range")
+        if not prescriptions and params.main_sets and not is_deload:
+            presc.sets = params.main_sets
+            presc.why.append(BOOK.pick("volume", goal_band=params.band).trace(
+                kind="volume", sets=presc.sets))
+        if is_ramp:
+            # Ease in: one set fewer on the session's main lift (kept to one exercise per
+            # session so week 1 → 2 stays inside the validator's progression cap) and an
+            # extra rep in reserve everywhere.
+            if not prescriptions:
+                presc.sets = max(int(_RAMP["min_sets"]), presc.sets - int(_RAMP["main_sets_minus"]))
+            if presc.intensity_type == IntensityType.rir:
+                presc.intensity_value = (presc.intensity_value or 0) + float(_RAMP["extra_rir"])
+                drop_why(presc.why, "dose")
+                presc.why[1:1] = dose_why(presc, params.band,
+                                          isolation=ex.mechanic == "isolation")
+            presc.why.append(_RAMP.trace("exercise", kind="phase",
+                                         in_reserve=in_reserve(presc.intensity_value),
+                                         sets=presc.sets))
+        if age_easy and not is_ramp and constraints.easy_rule \
+                and presc.intensity_type == IntensityType.rir:
+            # The first weeks at this age, or new to training: an extra rep in reserve
+            # (age.* rules, effort.beginner_start.v1).
+            easy = BOOK.rule(constraints.easy_rule)
+            presc.intensity_value = (presc.intensity_value or 0) + float(easy["extra_rir"])
+            drop_why(presc.why, "dose")
+            presc.why[1:1] = dose_why(presc, params.band, isolation=ex.mechanic == "isolation")
+            presc.why.append(easy.trace(
+                "exercise", kind=easy.domain, in_reserve=in_reserve(presc.intensity_value),
+                age_band=_AGE_LABEL.get(constraints.age_group or "", "your age")))
+        load = _starting_load(ex, presc, constraints)
+        if load:
+            set_start(presc, ex, load, constraints)
+        prescriptions.append(presc)
+        if ex.mechanic == "isolation" or n >= fill_from:
+            trained.update(ex.primary_muscles)
+
+    for focus_id in constraints.focus_ids:
+        # A focus area the athlete asked for ("fix my posture"): one exercise for it at
+        # the end of each workout (selection.focus_area.v1).
+        fx = catalog.get(focus_id)
+        if fx is None or fx.id in used:
+            continue
+        presc = _prescribe(fx, params, is_deload=is_deload, power=False)
+        presc.sets = min(presc.sets, 3)
+        presc.why.insert(0, BOOK.rule("selection.focus_area.v1").trace(
+            kind="selection", exercise=fx.name))
+        used.add(fx.id)
+        prescriptions.append(presc)
+
+    if cardio is not None and cardio_minutes and cardio.id not in used:
+        # Moving more, not only lifting: a few minutes of easy cardio at the end
+        # (cardio.weekly_minutes.v1).
+        presc = _prescribe(cardio, params, is_deload=False, power=False)
+        presc.sets = 1
+        presc.rep_low = presc.rep_high = None
+        presc.work_seconds = cardio_minutes * 60
+        presc.intensity_type, presc.intensity_value = IntensityType.none, None
+        presc.tempo = None
+        presc.why = [_CARDIO.trace("exercise", kind="cardio", minutes=cardio_minutes,
+                                   weekly_minutes=int(_CARDIO["weekly_minutes"]))]
+        prescriptions.append(presc)
+
+    if finisher is not None and finisher.id not in used:
+        # From 60: a short balance finisher every workout (age.older_adults.v1); back
+        # after a birth: breathing and pelvic floor work (population.after_birth.v1).
+        presc = _prescribe(finisher, params, is_deload=False, power=False)
+        presc.sets = 2
+        presc.why = [BOOK.rule("age.older_adults.v1").trace("balance", kind="age")
+                     if finisher.id == BALANCE_FINISHER else
+                     BOOK.rule(_AFTER_BIRTH_RULE).trace("finisher", kind="population")]
+        prescriptions.append(presc)
+
+    focus = {"upper": "upper_body", "lower": "lower_body"}.get(day_type, "full_body")
+    return _finish(session_date, focus, prescriptions, catalog, goal)
+
+
+def ladder_options(
+    ex: Exercise, catalog: ExerciseCatalog, equipment: list[str] | None,
+    ok: Callable[[Exercise], bool] | None = None,
+) -> tuple[ExerciseOption | None, ExerciseOption | None]:
+    """The step easier and the step harder than `ex` on its capability ladder (DESIGN.md
+    §5) that the athlete can do with their kit (and that `ok` accepts): the nearest rung
+    below and the next rung above. (None, None) off the ladders or for loaded lifts."""
+    placed = capability.place(ex)
+    if placed is None or not placed.family.reps_based:
+        return None, None
+    fam = placed.family
+
+    def first_on(rung: int) -> ExerciseOption | None:
+        for ex_id in fam.rungs[rung]:
+            cand = catalog.get(ex_id)
+            if cand is None or cand.id == ex.id:
+                continue
+            if not fits(cand, equipment):
+                continue
+            if ok is not None and not ok(cand):
+                continue
+            return ExerciseOption(exercise_id=cand.id, display_name=cand.name)
+        return None
+
+    easier = next((o for r in range(placed.rung - 1, -1, -1) if (o := first_on(r))), None)
+    harder = first_on(placed.rung + 1) if placed.rung < fam.top else None
+    return easier, harder
+
+
+def _novelty_why(ex: Exercise, pattern: MovementPattern, constraints: _Constraints,
+                 swap: _Swap | None, *, stretch: bool) -> Why | None:
+    """The novelty trace on an exercise new to the athlete (DESIGN.md §10 novelty budget):
+    why it came in, and what it replaced. None when it isn't new, or there's no history to
+    be new against."""
+    history = constraints.history
+    if history is None or not history.known:
+        return None
+    if swap is not None:
+        rule = BOOK.rule("novelty.stalled.v1" if swap.need == "stalled" else "novelty.stale.v1")
+        variant = "one" if swap.need == "stale" and swap.facts.get("blocks") == 1 else None
+        return rule.trace(variant, kind="novelty", need=swap.need, old=swap.old_name,
+                          replaces_id=swap.old_id,
+                          budgeted=True, **dict(swap.facts))
+    if constraints.familiar(ex):
+        return None
+    words = PATTERN_WORDS.get(pattern, pattern.value.replace("_", " ").capitalize()).lower()
+    rule = BOOK.rule("novelty.new.v1")
+    if stretch:
+        return rule.trace("stretch", kind="novelty", need="stretch", budgeted=False)
+    if pattern in constraints.lead_patterns:
+        return rule.trace("undertrained", kind="novelty", need="undertrained", pattern=words,
+                          budgeted=False)
+    return rule.trace(kind="novelty", need="gap", budgeted=False)
+
+
+def _selection_why(ex: Exercise, pattern: MovementPattern, constraints: _Constraints, *,
+                   first: bool, stretch: bool, liked: bool, gear: bool,
+                   kept: bool = False, lower: bool = False) -> list[Why]:
+    """Why this exercise got its slot (DESIGN.md §10 decision trace)."""
+    words = PATTERN_WORDS.get(pattern, pattern.value.replace("_", " ").capitalize())
+    out: list[Why] = []
+    if lower:
+        # The slot itself came from the full-body legs rule; the pick reason (familiar,
+        # preferred gear...) still follows below.
+        out.append(_LOWER_MAIN.trace(kind="selection", pattern=words))
+    if stretch:
+        v = constraints.verdict(ex)
+        out.append(BOOK.rule("selection.stretch.v1").trace(
+            kind="selection", current=v.current_name or "current level"))
+    elif pattern in constraints.lead_patterns:
+        key = _PROFILE_PATTERN.get(pattern)
+        sets = constraints.weekly_sets.get(key) if key else None
+        rule = BOOK.rule("selection.undertrained_lead.v1")
+        out.append(rule.trace("measured", kind="selection", pattern=words, weekly_sets=sets)
+                   if sets is not None else rule.trace(kind="selection", pattern=words))
+    elif kept:
+        out.append(BOOK.rule("novelty.continuity.v1").trace(kind="selection"))
+    elif liked:
+        out.append(BOOK.rule("selection.preferred_lift.v1").trace(kind="selection"))
+    elif gear and ex.equipment:
+        out.append(BOOK.rule("selection.preferred_equipment.v1").trace(
+            kind="selection", equipment=_gear_words(ex.equipment)))
+    elif not lower:
+        out.append(BOOK.rule("selection.pattern_order.v1").trace(
+            kind="selection", pattern=words.lower() + " work"))
+    if first:
+        out.append(BOOK.rule("selection.main_lift_first.v1").trace(kind="selection"))
+    return out
+
+
+def _gear_words(equipment: str) -> str:
+    return {"body only": "your bodyweight", "dumbbell": "dumbbells", "barbell": "a barbell",
+            "machine": "a machine", "cable": "the cable stack", "kettlebells": "kettlebells",
+            "bands": "bands"}.get(equipment, equipment)
+
+
+def _finish(session_date: date, focus: str, prescriptions: list[Prescription],
+            catalog: ExerciseCatalog, goal: str | None) -> Session:
+    for p in prescriptions:
+        p.superset_group = None
+    # Superset the two trailing accessories to save time (never the finishers: cardio,
+    # balance or pelvic floor work come on their own at the end).
+    session_why: list[Why] = []
+    trailing = int(BOOK.rule("time.superset_accessories.v1")["trailing"])
+    lifts = [p for p in prescriptions if not _is_finisher(catalog.get(p.exercise_id))]
+    if len(lifts) >= trailing:
+        for p in lifts[-trailing:]:
+            p.superset_group = "A"
+        session_why.append(BOOK.rule("time.superset_accessories.v1").trace(kind="time"))
+    session = Session(date=session_date, focus=focus, prescriptions=prescriptions,
+                      why=session_why)
+    rest.assign_rests(session, catalog, goal)
+    return session
+
+
+_FINISHER_CATEGORIES = frozenset({"cardio", "mobility", "balance"})
+
+
+def _lighten(session: Session, catalog: ExerciseCatalog) -> None:
+    """A day the athlete said they're tired on: one set fewer on every lift, never below
+    two (volume.lighter_day.v1). Finishers and cardio stay as they are."""
+    from app.coach import lighter_day
+
+    lighter_day.lighten(session, catalog)
+
+
+def _is_finisher(ex: Exercise | None) -> bool:
+    return ex is not None and (ex.category in _FINISHER_CATEGORIES
+                               or ex.id in (BALANCE_FINISHER, PELVIC_FLOOR_FINISHER))
+
+
+def fit_count(session: Session, catalog: ExerciseCatalog, goal: str | None,
+              minutes: int | None) -> int:
+    """How many of the session's exercises fit the athlete's session window (work + rests;
+    the first exercises are the main lifts, so the tail goes first)."""
+    n = len(session.prescriptions)
+    if not minutes:
+        return n
+    while n > MIN_EXERCISES_PER_SESSION:
+        trimmed = _finish(session.date, session.focus,
+                          [p.model_copy(deep=True) for p in session.prescriptions[:n]],
+                          catalog, goal)
+        if trimmed.estimated_minutes <= minutes:
+            break
+        n -= 1
+    return n
+
+
+#: How much training each experience level stands for, lowest first ("returning" has
+#: trained before but is coming back from a break).
+_EXPERIENCE_RANK = {"beginner": 0, "returning": 1, "intermediate": 2, "advanced": 3}
+
+
+def _experience(user: UserModel, inputs: PlanningInputs | None) -> str | None:
+    """The experience the plan is built for: the onboarding answer, or what the training
+    record shows when it shows more. A record can prove someone has trained at least that
+    much, never that they haven't (a watch holds a year, not a career), so it only ever
+    raises the answer (2026-11-27: a lifter of eight years who tapped "A few years")."""
+    declared = user.experience_level.value if user.experience_level else None
+    inferred = inputs.experience_band if inputs is not None else None
+    if declared is None or inferred not in _EXPERIENCE_RANK:
+        return declared or inferred
+    if _EXPERIENCE_RANK[inferred] > _EXPERIENCE_RANK.get(declared, -1):
+        return inferred
+    return declared
+
+
+def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
+                     history: novelty.History | None = None) -> _Constraints:
+    regions = safety.injury_regions(user.injuries)
+    excluded = frozenset(m for r in regions for m in safety.REGION_MUSCLES.get(r, set()))
+    patterns = frozenset(p for r in regions for p in safety.REGION_PATTERNS.get(r, set()))
+    back_muscles, back_patterns = safety.lower_back_only(regions)
+    avoid = tuple(
+        a.strip().lower() for a in [*user.dislikes, *(inputs.avoid if inputs else [])] if a.strip()
+    )
+    e1rm: dict[str, float] = {}
+    if inputs is not None:
+        for key, value in inputs.e1rm_estimates.items():
+            if value and value > 0:
+                e1rm[_norm(key.split(":", 1)[-1])] = float(value)
+    ramp = user.experience_level == "returning" or bool(
+        inputs is not None and (inputs.detraining_flag or (inputs.ramp or 1.0) < 1.0)
+    )
+    allow_expert = user.experience_level == "advanced" and user.age_group() not in _OLDER_BANDS
+    preferred = tuple(dict.fromkeys(
+        _norm(n) for n in [*user.preferred_exercises, *(inputs.exercise_prior if inputs else [])]
+        if n and n.strip()
+    ))
+    lead = tuple(dict.fromkeys(
+        mp for p in (inputs.undertrained_patterns if inputs else [])
+        for mp in _UNDERTRAINED_PATTERNS.get(str(p).strip().lower(), [])
+        if mp not in patterns
+    ))
+    never_gear = frozenset(inputs.never_equipment) if inputs is not None else frozenset()
+    never_names = tuple(inputs.never_exercises) if inputs is not None else ()
+    gear = tuple(
+        g for g in (inputs.preferred_equipment if inputs is not None else []) if g not in never_gear
+    )
+    experience = _experience(user, inputs)
+    start_low = starts_low(user, experience)
+    levels = capability.levels_for(inputs.capabilities if inputs is not None else None,
+                                   experience,
+                                   below=int(_BELOW_ENTRY["rungs_below"]) if start_low else 0)
+    push = inputs.coaching_push if inputs is not None else "moderate"
+    if not allow_expert and (capability.band(levels) == "advanced" or experience == "advanced") \
+            and user.age_group() not in _OLDER_BANDS:
+        allow_expert = True
+    base = _Constraints(excluded, patterns, avoid, e1rm or None, ramp, allow_expert,
+                        preferred, lead, gear, never_gear, never_names, levels, frozenset(),
+                        push, weekly_sets=dict(inputs.weekly_sets_by_pattern) if inputs else {},
+                        history=history,
+                        appetite=inputs.novelty_appetite if inputs is not None else "moderate",
+                        age_group=user.age_group(), sex=user.sex,
+                        beginner=experience == "beginner",
+                        after_birth=after_birth(user), high_body_weight=high_body_weight(user),
+                        start_low=start_low,
+                        e1rm_from=dict(inputs.e1rm_sources) if inputs is not None else {},
+                        back_only_muscles=back_muscles, back_only_patterns=back_patterns)
+    return replace(base, stretch_ids=_pick_stretches(base, implied_kit(user.equipment, inputs)))
+
+
+def _pick_stretches(constraints: _Constraints, equipment: list[str] | None) -> frozenset[str]:
+    """The block's deliberate stretches (DESIGN.md §5): in a family where the athlete owns
+    their rung (measured or declared, enough reps), the next rung up, as many as the
+    coaching push allows (low none, moderate one, high two). Never during a ramp."""
+    budget = capability.stretch_budget(constraints.push)
+    if budget <= 0 or constraints.ramp:
+        return frozenset()
+    from app.data.exercise_db import get_catalog
+
+    catalog = get_catalog()
+    picked: list[str] = []
+    for fam in capability.FAMILIES:
+        level = constraints.levels.get(fam.key)
+        if level is None or not level.ready or level.rung >= fam.top:
+            continue
+        for ex_id in fam.rungs[level.rung + 1]:
+            ex = catalog.get(ex_id)
+            if ex is None or not fits(ex, equipment):
+                continue
+            if replace(constraints, stretch_ids=frozenset({ex_id})).allows(ex):
+                picked.append(ex_id)
+                break
+        if len(picked) >= budget:
+            break
+    return frozenset(picked)
+
+
+def _novelty_swaps(probes: list[tuple[str, list[Prescription]]], catalog: ExerciseCatalog,
+                   equipment: list[str], constraints: _Constraints) -> dict[str, _Swap]:
+    """The block's chosen changes (DESIGN.md §10 novelty budget), at most the budget: a
+    stalled lift (main lifts too) first, longest stall first; then accessories that ran
+    long enough, longest run first. Main lifts never rotate just for variety. Each
+    replacement trains the same pattern with the same mechanic, is new to last block, fits
+    every day it lands on, passes the athlete's constraints (rung, never-lists, injuries)
+    and their preferred gear ranks first."""
+    history = constraints.history
+    n = novelty.budget(constraints.appetite)
+    if history is None or n <= 0:
+        return {}
+    stale_after = novelty.stale_blocks(constraints.appetite)
+    days: dict[str, set[str]] = defaultdict(set)
+    main: set[str] = set()
+    for day, prescriptions in probes:
+        for i, p in enumerate(prescriptions):
+            days[p.exercise_id].add(day)
+            if i == 0:
+                main.add(p.exercise_id)
+    in_use = set(days)
+    needs: list[tuple[int, int, str, str]] = []
+    for ex_id in days:
+        if ex_id in constraints.stretch_ids or ex_id not in history.previous:
+            continue
+        if ex_id in history.stalled:
+            needs.append((0, -history.stalled[ex_id], ex_id, "stalled"))
+        elif (ex_id not in main and stale_after
+              and history.trained_blocks.get(ex_id, 0) >= stale_after):
+            needs.append((1, -history.trained_blocks[ex_id], ex_id, "stale"))
+    swaps: dict[str, _Swap] = {}
+    for _, _, ex_id, need in sorted(needs):
+        if len(swaps) >= n:
+            break
+        old = catalog.get(ex_id)
+        if old is None or old.movement_pattern is None:
+            continue
+        isolation = old.mechanic == "isolation"
+        known = history
+
+        def fits(c: Exercise, old: Exercise = old, isolation: bool = isolation,
+                 ex_id: str = ex_id, known: novelty.History = known) -> bool:
+            if c.id == old.id or c.id in in_use or c.id in known.previous:
+                return False
+            if (c.mechanic == "isolation") != isolation or not known.offerable(c):
+                return False
+            if old.force and c.force and c.force != old.force:
+                return False  # a rear-delt fly is no variation of an overhead press
+            if not constraints.allows(c) or not c.primary_muscles or not _a_variation(c, old):
+                return False
+            return all(day == "full" or set(c.primary_muscles) <= (
+                _UPPER_MUSCLES if day == "upper" else _LOWER_MUSCLES) for day in days[ex_id])
+
+        pool = [c for c in catalog.by_pattern(old.movement_pattern, equipment) if fits(c)]
+        if not pool:
+            continue
+        shared = set(old.primary_muscles)
+        # Their preferred gear, then the same gear (a barbell squat stalls → another
+        # barbell squat), then the most shared muscles, staples first.
+        gear = old.equipment
+        pool.sort(key=lambda c: (c.equipment not in constraints.preferred_equipment,
+                                 c.equipment != gear,
+                                 -len(shared & set(c.primary_muscles)), _selection_rank(c)))
+        new = pool[0]
+        in_use.add(new.id)
+        facts = ({"exposures": history.stalled[ex_id]} if need == "stalled"
+                 else {"blocks": history.trained_blocks[ex_id]})
+        swaps[ex_id] = _Swap(old_id=ex_id, new_id=new.id, need=need, old_name=old.name,
+                             facts=facts)
+    return swaps
+
+
+_FOCUS_MUSCLES = {"upper_body": _UPPER_MUSCLES, "lower_body": _LOWER_MUSCLES}
+
+
+def alternative_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
+                    inputs: PlanningInputs | None, history: novelty.History, *,
+                    taken: set[str], focuses: set[str]) -> Exercise | None:
+    """What a vetoed new exercise goes back to: the same pattern and mechanic, inside the
+    athlete's constraints, fitting every day it sits on, not already in the plan. A lift
+    they know comes first, then their preferred gear, the same gear and shared muscles."""
+    if ex.movement_pattern is None:
+        return None
+    constraints = _constraints_for(user, inputs, history)
+    isolation = ex.mechanic == "isolation"
+    shared = set(ex.primary_muscles)
+    pool = [
+        c for c in catalog.by_pattern(ex.movement_pattern, user.equipment)
+        if c.id != ex.id and c.id not in taken and (c.mechanic == "isolation") == isolation
+        and not (ex.force and c.force and c.force != ex.force)
+        and constraints.allows(c) and c.primary_muscles
+        and (constraints.familiar(c) or history.offerable(c))
+        and all(set(c.primary_muscles) <= _FOCUS_MUSCLES[f] for f in focuses
+                if f in _FOCUS_MUSCLES)
+    ]
+    pool.sort(key=lambda c: (not constraints.familiar(c),
+                             c.equipment not in constraints.preferred_equipment,
+                             c.equipment != ex.equipment,
+                             -len(shared & set(c.primary_muscles)), _selection_rank(c)))
+    return pool[0] if pool else None
+
+
+_SAME_LIFT_WORDS = frozenset({
+    "barbell", "dumbbell", "dumbbells", "cable", "machine", "the", "a", "with", "to", "and",
+    "full", "standard", "regular", "basic", "traditional", "conventional", "back", "bb", "db",
+    "medium", "grip", "normal", "flat",
+})
+
+
+def _words(name: str) -> set[str]:
+    return {w for w in _norm(name).split("_") if w and not w.isdigit()}
+
+
+def _a_variation(c: Exercise, old: Exercise) -> bool:
+    """`c` trains the pattern differently, not the same lift under another catalog name
+    ("Barbell Full Squat" is the back squat; "Barbell Hack Squat" is a variation)."""
+    return bool(_words(c.name) - _words(old.name) - _SAME_LIFT_WORDS)
+
+
+def novelty_entries(weeks: list[Week]) -> list[NewExercise]:
+    """The block-start card's list: every exercise the trace marks new, once, in plan order."""
+    out: dict[str, NewExercise] = {}
+    for week in weeks:
+        for session in week.sessions:
+            for p in session.prescriptions:
+                w = next((w for w in p.why if w.kind == "novelty"), None)
+                if w is None or p.exercise_id in out:
+                    continue
+                replaces = str(w.facts.get("replaces_id") or "") or None
+                out[p.exercise_id] = NewExercise(
+                    exercise_id=p.exercise_id, display_name=p.display_name,
+                    need=str(w.facts.get("need", "gap")), text=w.text,
+                    replaces_id=replaces,
+                    replaces_name=str(w.facts["old"]) if "old" in w.facts else None,
+                    budgeted=bool(w.facts.get("budgeted")),
+                )
+    return list(out.values())
+
+
+def _is_preferred(ex: Exercise, preferred: tuple[str, ...]) -> bool:
+    name = _norm(ex.name)
+    return any(p == name or (len(p) > 4 and (p in name or name in p)) for p in preferred)
+
+
+def _preference_rank(ex: Exercise, preferred: tuple[str, ...]) -> int:
+    """Where `ex` stands in the athlete's preferred lifts (declared ones come first), or
+    len(preferred) when it isn't one."""
+    name = _norm(ex.name)
+    return next((i for i, p in enumerate(preferred)
+                 if p == name or (len(p) > 4 and (p in name or name in p))), len(preferred))
+
+
+BLOCK_WEEKS = int(BOOK.rule("block.length.v1")["weeks"])
+
+
+#: Kit an athlete clearly has when they can do a rung that needs it: someone who does
+#: pull-ups (logged, or in their own words) has a bar to do them on.
+_KIT_FROM_LEVELS: dict[str, tuple[str, int]] = {"pull-up bar": ("vertical_pull", 1)}
+
+
+def implied_kit(equipment: list[str], inputs: PlanningInputs | None) -> list[str]:
+    """`equipment` plus the home kit their known levels show they have (_KIT_FROM_LEVELS).
+    Unknown (guessed) levels imply nothing; a gym has every kit already."""
+    if not equipment or inputs is None or not inputs.capabilities:
+        return list(equipment)
+    out = list(equipment)
+    for kit, (fam, rung) in _KIT_FROM_LEVELS.items():
+        info = inputs.capabilities.get(fam) or {}
+        try:
+            known = int(info.get("rung", -1)) >= rung
+        except (TypeError, ValueError):
+            known = False
+        if known and kit not in out:
+            out.append(kit)
+    return out
+
+
+def generate_plan(
+    user: UserModel,
+    catalog: ExerciseCatalog,
+    *,
+    weeks: int = BLOCK_WEEKS,
+    start: date | None = None,
+    inputs: PlanningInputs | None = None,
+    history: novelty.History | None = None,
+    from_day: date | None = None,
+    brief: PlanBrief | None = None,
+) -> Plan:
+    """Assemble a validated block. `inputs` (the profile's calibration bridge, DESIGN.md §9)
+    is optional: when present it supplies the layoff ramp, starting loads, avoided exercises
+    and a measured frequency; declared answers on `user` always win. `history` (earlier
+    blocks, logged lifts, vetoes) turns on the novelty budget: last block's lifts stay and
+    new exercises come in only for a reason (DESIGN.md §10). `from_day` (the first plan:
+    today) starts training this week: the chosen days still ahead this week become a short
+    lead-in week before the block's first Monday (schedule.start_this_week.v1)."""
+    kit = implied_kit(user.equipment, inputs)
+    if kit != list(user.equipment):
+        user = user.model_copy(update={"equipment": kit})
+    constraints = _with_brief(_constraints_for(user, inputs, history), brief, catalog, user)
+    said = user.days_per_week or (inputs.days_per_week if inputs else None)
+    days = said or int(_DAYS["days"])
+    days = max(int(_DAYS["min_days"]), min(int(_DAYS["max_days"]), days))
+    default = _WEEKDAYS.get(days, _WEEKDAYS[int(_DAYS["days"])])
+    preferred = _preferred_schedule(days, inputs.training_days if inputs else [])
+    minutes = user.session_minutes or (inputs.session_minutes if inputs else None)
+    frequency = (BOOK.rule("frequency.athlete.v1") if said
+                 else BOOK.rule("frequency.default_days.v1")).trace(kind="frequency", days=days)
+    recurring = list(inputs.recurring_events) if inputs else []
+    if recurring:
+        # A weekly sport or a day they can't train: the weekdays that keep its muscles
+        # 48 h from lifting for them, closest to their usual days (events.recurring.v1).
+        base = preferred or default
+        for schedule in _event_schedules(user, catalog, days, base, recurring, constraints,
+                                         minutes, start):
+            try:
+                plan = _assemble(user, catalog, weeks, start, days, schedule, constraints,
+                                 minutes, from_day)
+            except ValueError:
+                continue
+            rule = ("schedule.athlete_days.v1" if preferred and schedule == preferred
+                    else "schedule.spread.v1")
+            plan = _block_why(plan, frequency, rule, schedule, constraints, weeks)
+            plan.blocks[0].why.extend(_recurring_why(recurring))
+            return plan
+    if preferred and preferred != default:
+        # The athlete's own training days, unless they break a recovery rule (e.g. full
+        # body on back-to-back days): then the standard spread.
+        try:
+            plan = _assemble(user, catalog, weeks, start, days, preferred, constraints, minutes,
+                             from_day)
+            return _block_why(plan, frequency, "schedule.athlete_days.v1", preferred,
+                              constraints, weeks)
+        except ValueError:
+            logger.info("Training days %s fail validation; using the standard spread", preferred)
+    plan = _assemble(user, catalog, weeks, start, days, default, constraints, minutes, from_day)
+    return _block_why(plan, frequency, "schedule.spread.v1", default, constraints, weeks)
+
+
+def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[int],
+               constraints: _Constraints, weeks: int) -> Plan:
+    """The block-level decisions on the plan's decision trace (DESIGN.md §10)."""
+    block = plan.blocks[0]
+    band = rest.goal_band(block.goal)
+    names = [WEEKDAYS[d].capitalize() for d in schedule]
+    weekdays = ", ".join(names[:-1]) + f" and {names[-1]}" if len(names) > 1 else names[0]
+    why = [
+        BOOK.rule("goal.bands.v1").trace(rest.goal_focus(block.goal), kind="goal",
+                                         goal_band=band),
+        frequency,
+        BOOK.rule(schedule_rule).trace(kind="schedule", weekdays=weekdays),
+        BOOK.rule("block.length.v1").trace(kind="block", weeks=weeks),
+        BOOK.rule("effort.rir.v1").trace(kind="effort"),
+        BOOK.rule("progression.double.v1").trace(kind="progression"),
+    ]
+    deload = next((w for w in block.weeks if w.is_deload), None)
+    if deload is not None:
+        why.append(_DELOAD.trace("block", kind="deload", week=deload.index))
+    if constraints.ramp:
+        why.append(_RAMP.trace("block", kind="ramp"))
+    if constraints.age_rule:
+        age = BOOK.rule(constraints.age_rule)
+        why.append(age.trace("block", kind="age",
+                             age_band=_AGE_LABEL.get(constraints.age_group or "", "your age"),
+                             easy_weeks=int(age["easy_weeks"]),
+                             extra_rir=int(age["extra_rir"])))
+    if constraints.easy_rule == _BEGINNER:
+        easy = BOOK.rule(_BEGINNER)
+        why.append(easy.trace("block", kind="effort", easy_weeks=int(easy["easy_weeks"]),
+                              extra_rir=int(easy["extra_rir"])))
+    if cardio_minutes(block.goal, None):
+        why.append(_CARDIO.trace("block", kind="cardio",
+                                 weekly_minutes=int(_CARDIO["weekly_minutes"])))
+    if constraints.after_birth:
+        rule = BOOK.rule(_AFTER_BIRTH_RULE)
+        why.append(rule.trace("block", kind="population", easy_weeks=int(rule["easy_weeks"]),
+                              extra_rir=int(rule["extra_rir"])))
+    if constraints.high_body_weight:
+        why.append(_HIGH_BW.trace("block", kind="population"))
+    if constraints.start_low:
+        why.append(_BELOW_ENTRY.trace(kind="selection"))
+    if constraints.sex:
+        why.append(BOOK.rule("sex.same_program.v1").trace(kind="sex"))
+    if constraints.history is not None and constraints.history.known:
+        n = novelty.budget(constraints.appetite)
+        why.append(BOOK.rule("novelty.budget.v1").trace(
+            None if n else "none", kind="novelty", budget=n, appetite=constraints.appetite,
+            chosen=sum(1 for e in block.novelty if e.budgeted)))
+    block.why = why
+    return plan
+
+
+def _recurring_why(recurring: list[dict]) -> list[Why]:
+    out = []
+    for ev in recurring:
+        day = str(ev.get("weekday", "")).capitalize() + "s"
+        if ev.get("unavailable"):
+            out.append(BOOK.rule("events.unavailable.v1").trace(kind="event", days=day))
+        else:
+            muscles = ", ".join(ev.get("muscles") or []) or "the muscles it uses"
+            out.append(BOOK.rule("events.recurring.v1").trace(
+                kind="event", activity=str(ev.get("activity") or "your sport"),
+                weekday=day, muscles=muscles))
+    return out
+
+
+def _event_schedules(
+    user: UserModel, catalog: ExerciseCatalog, days: int, base: list[int],
+    recurring: list[dict], constraints: _Constraints, minutes: int | None,
+    start: date | None,
+) -> list[list[int]]:
+    """Weekday sets for `days` sessions, best first, around the athlete's weekly events:
+    never on a day they can't train, few sets for a sport's muscles within 48 h of it (the
+    week wraps: Sunday is next to Monday), not on a hard sport's day, and as close to
+    `base` (their own days, else the standard spread) as that allows. Scored with the
+    rescheduler's weights (events.option_score.v1)."""
+    from itertools import combinations
+
+    spacing = BOOK.rule("events.spacing.v1")
+    weights = BOOK.rule("events.option_score.v1")["weights"]
+    def wd(e: dict) -> int:
+        return WEEKDAYS.index(str(e["weekday"]).capitalize())
+
+    recurring = [e for e in recurring if str(e.get("weekday", "")).capitalize() in WEEKDAYS]
+    away = {wd(e) for e in recurring if e.get("unavailable")}
+    sport = [e for e in recurring if not e.get("unavailable") and e.get("muscles")]
+    hard = {wd(e) for e in recurring
+            if not e.get("unavailable") and str(e.get("intensity")) == "hard"}
+    goal = user.goals[0] if user.goals else None
+    params = params_for(goal, minutes)
+    split = days >= int(BOOK.rule("split.upper_lower.v1")["from_days"])
+    monday = _next_monday(start or date.today())
+    # What each slot loads: the same probe the block is built from.
+    loads: list[dict[str, int]] = []
+    for slot in range(days):
+        kind = ("upper" if slot % 2 == 0 else "lower") if split else "full"
+        probe = _build_session(monday + timedelta(days=base[slot] if slot < len(base) else slot),
+                               slot, catalog, user.equipment, params, is_deload=False,
+                               day_type=kind, constraints=constraints, goal=goal)
+        per: dict[str, int] = {}
+        for p in probe.prescriptions:
+            ex = catalog.get(p.exercise_id)
+            for m in (ex.primary_muscles if ex else []) or []:
+                per[m] = per.get(m, 0) + p.sets
+        loads.append(per)
+
+    def cost(schedule: tuple[int, ...]) -> float:
+        total = 0.0
+        for slot, day in enumerate(schedule):
+            for ev in sport:
+                gap = abs(day - wd(ev))
+                gap = min(gap, 7 - gap)
+                if gap * 24 < int(spacing["min_hours"]):
+                    w = float(spacing["intensity_weight"].get(str(ev.get("intensity")), 0.6))
+                    total += w * sum(loads[slot].get(m, 0) for m in ev["muscles"])
+            if day in hard:
+                total += float(weights["same_day"]) / float(weights["close_set"])
+        moved = sum(1 for day in schedule if day not in base)
+        return float(weights["close_set"]) * total + float(weights["move"]) * moved
+
+    combos = [c for c in combinations(range(7), days) if not away & set(c)]
+    combos.sort(key=lambda c: (cost(c), sum(abs(a - b) for a, b in zip(c, base, strict=False))))
+    return [list(c) for c in combos[:12]]
+
+
+_START_THIS_WEEK = BOOK.rule("schedule.start_this_week.v1")
+
+
+def _lead_in_week(schedule: list[int], block_start: date, from_day: date | None,
+                  build) -> Week | None:
+    """The short first week (schedule.start_this_week.v1): the chosen training days from
+    `from_day` up to the block's first Monday, built like week 1, as a lead-in week (index
+    0: not part of the block's week-to-week progression). None when the block already
+    starts on `from_day` or no chosen day is left this week."""
+    if from_day is None or from_day >= block_start:
+        return None
+    monday = block_start - timedelta(days=7)
+    sessions = []
+    days = [monday + timedelta(days=wd) for wd in schedule]
+    # The first workout someone ever does is the plan's opener (slot 0), whatever day they
+    # start: a Friday start used to take the week's 3rd template, which led with push-ups
+    # (2026-11-27). The days left this week run the week's workouts in order.
+    for slot, day in enumerate(d for d in days if from_day <= d < block_start):
+        session = build(slot, day)
+        session.why.append(_START_THIS_WEEK.trace(kind="schedule"))
+        sessions.append(session)
+    if not sessions:
+        return None
+    return Week(index=0, sessions=sessions,
+                note="Short first week: your first full week starts Monday")
+
+
+def _preferred_schedule(days: int, training_days: list[str]) -> list[int] | None:
+    """Weekday indexes for `days` sessions on the athlete's training days: all of them when
+    the counts match, an even spread when they list more, topped up from the standard
+    spread when they list fewer. None when they named no usable weekday."""
+    wanted = sorted({WEEKDAYS.index(d) for d in training_days if d in WEEKDAYS})
+    if not wanted:
+        return None
+    if len(wanted) > days:
+        step = len(wanted) / days
+        return [wanted[int(i * step)] for i in range(days)]
+    extra = [d for d in _WEEKDAYS.get(days, _WEEKDAYS[3]) if d not in wanted]
+    return sorted(wanted + extra[: days - len(wanted)])
+
+
+def _priority_pick(phrase: str, catalog: ExerciseCatalog, constraints: _Constraints,
+                   user: UserModel) -> str | None:
+    """The catalog lift an athlete means by "the deadlift matters most": its name says it
+    (exactly, else contains it), the barbell version when they didn't say (that is what
+    "the deadlift" means in a gym), a staple first; None when they can't do any."""
+    hits = [ex for ex in catalog.all()
+            if ex.category in ("strength", "powerlifting") and _is_preferred(ex, (phrase,))
+            and constraints.allows(ex) and fits(ex, user.equipment or None)]
+    if not hits:
+        return None
+    named_kit = next((k for k in ("dumbbell", "kettlebell", "cable", "machine", "barbell")
+                      if k in phrase), None)
+    best = min(hits, key=lambda ex: (
+        _norm(ex.name) not in (phrase, f"barbell_{phrase}"),
+        ex.equipment != (named_kit or "barbell"),
+        ex.mechanic != "compound",
+        _selection_rank(ex),
+        len(ex.name),
+    ))
+    return best.id
+
+
+def _with_brief(constraints: _Constraints, brief: PlanBrief | None,
+                catalog: ExerciseCatalog, user: UserModel) -> _Constraints:
+    """The plan brief (what the athlete told the coach) as planner constraints."""
+    if not brief:
+        return constraints
+    focus_ids: list[str] = []
+    for area in brief.focus:
+        pick = next((ex.id for i in FOCUS_PICKS.get(area, ())
+                     if (ex := catalog.get(i)) is not None and constraints.allows(ex)
+                     and fits(ex, user.equipment or None)),
+                    None)
+        if pick is not None and pick not in focus_ids:
+            focus_ids.append(pick)
+    priority_ids = [pid for phrase in brief.priority
+                    if (pid := _priority_pick(phrase, catalog, constraints, user)) is not None]
+    return replace(
+        constraints,
+        priority_ids=tuple(dict.fromkeys(priority_ids)),
+        lighter_days=brief.lighter_days,
+        focus_ids=tuple(focus_ids),
+        cardio_focus="cardio" in brief.focus,
+    )
+
+
+def _assemble(
+    user: UserModel,
+    catalog: ExerciseCatalog,
+    weeks: int,
+    start: date | None,
+    days: int,
+    schedule: list[int],
+    constraints: _Constraints,
+    minutes: int | None = None,
+    from_day: date | None = None,
+) -> Plan:
+    goal_text = user.goals[0] if user.goals else None
+    params = params_for(goal_text, minutes)
+    block_start = _next_monday(start or from_day or date.today())
+
+    split = days >= int(BOOK.rule("split.upper_lower.v1")["from_days"])
+
+    def day_type(slot: int) -> str:
+        return ("upper" if slot % 2 == 0 else "lower") if split else "full"
+
+    def day_why(slot: int) -> Why:
+        kind = day_type(slot)
+        if kind == "full":
+            return BOOK.rule("split.full_body.v1").trace(
+                "single" if days == 1 else None, kind="split", days=days)
+        return BOOK.rule("split.upper_lower.v1").trace(kind, kind="split", days=days)
+
+    # Exercises per slot that fit the athlete's session window, decided once on a regular
+    # week so every week of the block runs the same sessions.
+    finisher = (catalog.get(BALANCE_FINISHER) if constraints.older
+                else catalog.get(PELVIC_FLOOR_FINISHER) if constraints.after_birth else None)
+    cardio_min = cardio_minutes(goal_text, minutes) or (
+        cardio_minutes("fitness", minutes) if constraints.cardio_focus else 0)
+    cardio = {slot: pick_cardio(catalog, user.equipment, slot, constraints) if cardio_min
+              else None for slot in range(len(schedule))}
+    per_slot: dict[int, PlanParams] = {}
+    probes: list[tuple[str, list[Prescription]]] = []
+    for slot, wd in enumerate(schedule):
+        probe = _build_session(
+            block_start + timedelta(days=wd), slot, catalog, user.equipment, params,
+            is_deload=False, day_type=day_type(slot), constraints=constraints, goal=goal_text,
+        )
+        window = minutes
+        if (finisher is not None or cardio[slot] is not None) and minutes:
+            # The finishers' minutes (balance or pelvic floor, cardio) come out of the
+            # window first.
+            with_it = _build_session(
+                block_start + timedelta(days=wd), slot, catalog, user.equipment, params,
+                is_deload=False, day_type=day_type(slot), constraints=constraints,
+                goal=goal_text, finisher=finisher, cardio=cardio[slot],
+                cardio_minutes=cardio_min,
+            )
+            window = max(1, minutes - (with_it.estimated_minutes - probe.estimated_minutes))
+        fits = fit_count(probe, catalog, goal_text, window)
+        per_slot[slot] = (
+            replace(params, max_exercises=fits)
+            if fits < len(probe.prescriptions) else params
+        )
+        # A shorter cap can reorder the day (the lower-body main lift moves up to stay in),
+        # so the capped day is checked against the window itself.
+        while window and fits > MIN_EXERCISES_PER_SESSION and fits < len(probe.prescriptions):
+            capped = _build_session(
+                block_start + timedelta(days=wd), slot, catalog, user.equipment,
+                per_slot[slot], is_deload=False, day_type=day_type(slot),
+                constraints=constraints, goal=goal_text, finisher=finisher,
+                cardio=cardio[slot], cardio_minutes=cardio_min,
+            )
+            if capped.estimated_minutes <= minutes:
+                break
+            fits -= 1
+            per_slot[slot] = replace(params, max_exercises=fits)
+        probes.append((day_type(slot), probe.prescriptions[:fits]))
+    if constraints.history is not None and constraints.history.known:
+        constraints = replace(constraints, swaps=_novelty_swaps(
+            probes, catalog, user.equipment, constraints))
+
+    easy_weeks = int(BOOK.rule(constraints.easy_rule)["easy_weeks"]) if constraints.easy_rule else 0
+    built_weeks: list[Week] = []
+    for w in range(weeks):
+        is_deload = w == weeks - 1 and weeks >= int(_DELOAD["min_block_weeks"])
+        is_ramp = constraints.ramp and w == 0 and not is_deload
+        age_easy = w < easy_weeks and not is_deload
+        sessions = [
+            _build_session(
+                block_start + timedelta(weeks=w, days=wd),
+                slot,
+                catalog,
+                user.equipment,
+                per_slot[slot],
+                is_deload=is_deload,
+                day_type=day_type(slot),
+                constraints=constraints,
+                is_ramp=is_ramp,
+                goal=goal_text,
+                age_easy=age_easy,
+                finisher=finisher,
+                cardio=cardio[slot],
+                cardio_minutes=cardio_min,
+            )
+            for slot, wd in enumerate(schedule)
+        ]
+        for slot, session in enumerate(sessions):
+            session.why.insert(0, day_why(slot))
+            if not is_deload and session.date.weekday() in constraints.lighter_days:
+                _lighten(session, catalog)
+            if minutes:
+                session.why.append(BOOK.rule("time.session_window.v1").trace(
+                    kind="time", count=len(session.prescriptions),
+                    estimated=session.estimated_minutes, minutes=minutes))
+        note = None
+        if is_deload:
+            note = "Lighter week — fewer sets, keep technique crisp"
+        elif is_ramp:
+            note = "Ramp-up week — lighter main lifts and an extra rep in the tank after your break"
+        elif age_easy:
+            note = "Easy start — an extra rep in the tank while you settle in"
+        built_weeks.append(Week(index=w + 1, is_deload=is_deload, sessions=sessions, note=note))
+
+    lead_in = _lead_in_week(schedule, block_start, from_day, lambda slot, day: _build_session(
+        day, slot, catalog, user.equipment, per_slot[slot], is_deload=False,
+        day_type=day_type(slot), constraints=constraints, is_ramp=constraints.ramp,
+        goal=goal_text, age_easy=easy_weeks > 0, finisher=finisher,
+        cardio=cardio[slot], cardio_minutes=cardio_min,
+    ))
+    if lead_in is not None:
+        for slot, session in enumerate(lead_in.sessions):
+            session.why.insert(0, day_why(slot))
+        built_weeks.insert(0, lead_in)
+
+    goal = (user.goals[0] if user.goals else "strength").capitalize()
+    shape = "Upper/lower" if split else "Full-body"
+    plan = Plan(
+        user_id=user.user_id,
+        lighter_weekdays=sorted(constraints.lighter_days),
+        title=f"{shape} {goal.lower()} — {weeks}-week block",
+        discipline=Discipline.strength,
+        blocks=[
+            Block(
+                name="Ramp-up block" if constraints.ramp else "Block 1",
+                goal=goal,
+                progression=ProgressionRule.double_progression,
+                weeks=built_weeks,
+                novelty=novelty_entries(built_weeks),
+            )
+        ],
+    )
+
+    issues = safety.validate_plan(plan, catalog)
+    issues += [i for s in plan.all_sessions() for i in rest.rest_issues(s)]
+    if issues:  # surface rather than silently ship an incoherent/unsafe plan.
+        raise ValueError("Plan failed validation: " + "; ".join(issues))
+    return plan

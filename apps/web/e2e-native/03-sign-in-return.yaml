@@ -1,0 +1,27 @@
+# The sign-in page sends the phone back to the app on its private scheme
+# (src/native.ts NATIVE_REDIRECT_URI). Opening that address from outside must land in the
+# app: proof the iOS URL type and the Android intent filter are registered. (The sign-in
+# itself needs a real account, so it isn't driven here.)
+appId: ai.alpeak.app
+name: Sign-in return link
+---
+- runScript:
+    file: scripts/api.js
+    env:
+      MODE: plan
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Details"
+    timeout: 60000
+- stopApp
+- openLink: "ai.alpeak.app:/auth/signed-out"
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Details"
+    timeout: 30000
+- takeScreenshot: 20-opened-by-link

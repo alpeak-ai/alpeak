@@ -1,0 +1,12 @@
+# Used instead of a root .dockerignore when building apps/web/Dockerfile (context = repo
+# root): send only what the web image needs.
+*
+!VERSION
+!apps/web/
+apps/web/node_modules/
+apps/web/dist/
+apps/web/dev-dist/
+apps/web/.env
+# The store app's native projects (capacitor.config.ts) aren't part of the web image.
+apps/web/android/
+apps/web/ios/

@@ -1,0 +1,357 @@
+"""Planned events: commitments ahead that the plan works around (DESIGN.md §9).
+
+A `PlannedEvent` on the plan is a sport ("bouldering Wednesday, 90 min, hard"), or a stretch
+the athlete can't train (`unavailable`: travel, illness). It loads the muscles the sport map
+names (`athlete_state.sport_muscles`, the same one Garmin activities are read with), so the
+rescheduler (`app/coach/rescheduler.py`) keeps lifting for them 48 h away.
+
+A recurring event ("I boulder every Wednesday") is two things: a declared schedule trait
+(`recurring_events`) the planner builds the next block around, and weekly copies on the
+current plan (one `series` id) so this block works around it too.
+
+Everything here is deterministic: days are resolved in code (`ad_hoc.resolve_day`), never by
+the model.
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from typing import Any
+
+from app.coach import ad_hoc
+from app.coach.athlete_state import MIN_LOADING_MINUTES, sport_muscles
+from app.models import EventIntensity, Plan, PlannedEvent, ProfileTrait, SessionStatus
+from app.models.common import new_id
+
+#: The declared trait holding weekly events: {series id: {weekday, activity, minutes,
+#: intensity, muscles, unavailable}}.
+RECURRING_KEY = "recurring_events"
+#: A planned sport with no stated length is assumed to last this long.
+DEFAULT_MINUTES = 60
+#: How long an event stays on the athlete-state note before it happens.
+UPCOMING_DAYS = 14
+#: Longest stretch one event may cover (a holiday is two weeks at most here).
+MAX_EVENT_DAYS = 14
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+#: Muscle words the athlete or the coach may name → catalog muscles.
+_MUSCLE_WORDS: dict[str, tuple[str, ...]] = {
+    "legs": ("quadriceps", "hamstrings", "glutes", "calves"),
+    "quads": ("quadriceps",), "quadriceps": ("quadriceps",),
+    "hamstrings": ("hamstrings",), "glutes": ("glutes",), "calves": ("calves",),
+    "back": ("lats", "middle back"), "lats": ("lats",), "upper back": ("middle back",),
+    "biceps": ("biceps",), "arms": ("biceps", "triceps", "forearms"),
+    "forearms": ("forearms",), "grip": ("forearms",), "fingers": ("forearms",),
+    "triceps": ("triceps",), "shoulders": ("shoulders",), "chest": ("chest",),
+    "core": ("abdominals",), "abs": ("abdominals",), "abdominals": ("abdominals",),
+    "lower back": ("lower back",),
+}
+
+
+class EventError(ValueError):
+    """An event the server can't place (no day, past day, outside the plan)."""
+
+
+# A plan holds at most this many events (a weekly sport for a year is 52; third audit M1).
+MAX_EVENTS_PER_PLAN = 200
+
+
+class TooManyEventsError(EventError):
+    """The plan is full of events."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            f"A plan holds up to {MAX_EVENTS_PER_PLAN} events. Remove some before adding more.")
+
+
+def intensity_of(text: str | None) -> EventIntensity:
+    raw = (text or "").strip().lower()
+    if raw in ("hard", "intense", "high", "max", "heavy", "tough", "race", "competition"):
+        return EventIntensity.hard
+    if raw in ("easy", "light", "low", "gentle", "recovery", "casual"):
+        return EventIntensity.easy
+    return EventIntensity.moderate
+
+
+def muscles_for(activity: str, minutes: int | None, named: list[str] | None = None
+                ) -> list[str]:
+    """The muscles an event loads: the sport map's, plus any named for it. Named muscles
+    add to a known sport and never replace it (a model naming "shoulders" for bouldering
+    must not drop the grip and pulling the climbing loads)."""
+    out: set[str] = set(sport_muscles(activity, None,
+                                      max(minutes or DEFAULT_MINUTES, MIN_LOADING_MINUTES)))
+    for word in named or []:
+        out.update(_MUSCLE_WORDS.get(word.strip().lower(), ()))
+    return sorted(out)
+
+
+def label(event: PlannedEvent) -> str:
+    """'bouldering' / 'away' — how the event reads in a sentence."""
+    if event.unavailable:
+        return (event.activity if event.activity not in ("", "event") else "away").lower()
+    return event.activity.lower()
+
+
+def when(event: PlannedEvent) -> str:
+    """'Wed 3 Dec' or 'Fri 5 – Sun 7 Dec'."""
+    first = f"{event.date.strftime('%a')} {event.date.day} {event.date.strftime('%b')}"
+    if event.end_date and event.end_date > event.date:
+        e = event.end_date
+        return f"{first} – {e.strftime('%a')} {e.day} {e.strftime('%b')}"
+    return first
+
+
+def describe(event: PlannedEvent) -> str:
+    """One line for the coach's context and the card: what, when, how hard, what it loads."""
+    text = f"{event.activity} {when(event)}"
+    if event.unavailable:
+        return text + " (can't train)" + (" every week" if event.series else "")
+    bits = [f"{event.minutes} min" if event.minutes else "", event.intensity.value]
+    text += " (" + ", ".join(b for b in bits if b) + ")"
+    if event.muscles:
+        text += f", loads {', '.join(event.muscles)}"
+    if event.series:
+        text += ", every week"
+    return text
+
+
+# ------------------------------------------------------------------ building
+
+def make_event(
+    *,
+    activity: str,
+    day: str = "",
+    iso: str = "",
+    end_day: str = "",
+    minutes: int | None = None,
+    intensity: str | None = None,
+    unavailable: bool = False,
+    muscles: list[str] | None = None,
+    note: str | None = None,
+    today: date,
+) -> PlannedEvent:
+    """An event from what the athlete said: the day as they said it ('wednesday', 'next
+    friday') or an ISO date; the weekday wins when both disagree."""
+    activity = (activity or "").strip() or ("away" if unavailable else "event")
+    try:
+        start, _ = ad_hoc.resolve_op_day(day or None, iso or None, today)
+    except ad_hoc.AdHocError as e:
+        raise EventError(str(e)) from e
+    if start < today:
+        raise EventError(f"{start.isoformat()} is in the past")
+    end = None
+    if end_day:
+        end = _end_day(end_day, start)
+        if end < start:
+            end = None
+        elif (end - start).days >= MAX_EVENT_DAYS:
+            raise EventError(f"an event covers at most {MAX_EVENT_DAYS} days")
+    if minutes is not None and minutes <= 0:
+        minutes = None
+    if not unavailable and minutes is None:
+        minutes = DEFAULT_MINUTES
+    return PlannedEvent(
+        date=start, end_date=end if end and end > start else None, activity=activity,
+        minutes=None if unavailable else minutes,
+        intensity=intensity_of(intensity),
+        muscles=[] if unavailable else muscles_for(activity, minutes, muscles),
+        unavailable=unavailable, note=note,
+    )
+
+
+def _end_day(text: str, start: date) -> date:
+    """The last day of a stretch: an ISO date, or the first such weekday on or after the
+    start ("Thursday to next Sunday" ends that Sunday, not a week later: the "next" is
+    relative to today, which the start already took care of)."""
+    try:
+        return date.fromisoformat(text.strip()[:10])
+    except ValueError:
+        pass
+    words = text.lower().split()
+    names = list(WEEKDAYS)
+    wd = next((names.index(w.strip(".,")) for w in words if w.strip(".,") in names), None)
+    if wd is None:
+        try:
+            return ad_hoc.resolve_day(text, start)
+        except ad_hoc.AdHocError as e:
+            raise EventError(str(e)) from e
+    return start + timedelta(days=(wd - start.weekday()) % 7)
+
+
+def plan_days(plan: Plan) -> tuple[date, date] | None:
+    """First and last day of the plan's weeks (Monday of the first to Sunday of the last)."""
+    days = [s.date for s in plan.all_sessions()]
+    if not days:
+        return None
+    return ad_hoc.monday(min(days)), ad_hoc.monday(max(days)) + timedelta(days=6)
+
+
+def weekly_copies(plan: Plan, event: PlannedEvent, *, until: date | None = None
+                  ) -> list[PlannedEvent]:
+    """The event and its copies every week to the end of the plan, as one series."""
+    span = plan_days(plan)
+    last = until or (span[1] if span else event.date)
+    series = event.series or new_id()
+    out: list[PlannedEvent] = []
+    length = (event.end_date - event.date) if event.end_date else None
+    day = event.date
+    while day <= last:
+        out.append(event.model_copy(update={
+            "id": event.id if day == event.date else new_id(),
+            "date": day, "end_date": day + length if length else None, "series": series,
+        }))
+        day += timedelta(weeks=1)
+    return out
+
+
+def add_events(plan: Plan, events: list[PlannedEvent]) -> list[PlannedEvent]:
+    """Put events on the plan (replacing an earlier one of the same activity on the same
+    day, so saying it twice doesn't double it). Returns the ones added. Past events make
+    room first; a plan still over `MAX_EVENTS_PER_PLAN` raises `TooManyEventsError` and
+    is left as it was."""
+    before = list(plan.events)
+    try:
+        return _add_events(plan, events)
+    except TooManyEventsError:
+        plan.events = before
+        raise
+
+
+def _add_events(plan: Plan, events: list[PlannedEvent]) -> list[PlannedEvent]:
+    added: list[PlannedEvent] = []
+    for ev in events:
+        plan.events = [
+            e for e in plan.events
+            if not (e.date == ev.date and e.activity.lower() == ev.activity.lower())
+        ]
+        plan.events.append(ev)
+        added.append(ev)
+    if len(plan.events) > MAX_EVENTS_PER_PLAN:
+        today = date.today()
+        keep = {id(e) for e in added}
+        plan.events = [e for e in plan.events
+                       if id(e) in keep or (e.end_date or e.date) >= today]
+        if len(plan.events) > MAX_EVENTS_PER_PLAN:
+            raise TooManyEventsError
+    plan.events.sort(key=lambda e: (e.date, e.created_at))
+    return added
+
+
+def remove_event(plan: Plan, event_id: str, *, series: bool = False) -> list[PlannedEvent]:
+    """Take an event (or, with `series`, its whole weekly series) off the plan."""
+    target = next((e for e in plan.events if e.id == event_id), None)
+    if target is None:
+        return []
+    if series and target.series:
+        gone = [e for e in plan.events if e.series == target.series]
+    else:
+        gone = [target]
+    ids = {e.id for e in gone}
+    plan.events = [e for e in plan.events if e.id not in ids]
+    return gone
+
+
+def find_event(plan: Plan, *, event_id: str = "", activity: str = "", day: date | None = None
+               ) -> PlannedEvent | None:
+    """An event by id, else by activity words and/or day (the next one that matches)."""
+    if event_id:
+        hit = next((e for e in plan.events if e.id == event_id), None)
+        if hit is not None:
+            return hit
+    words = [w for w in (activity or "").lower().split() if len(w) > 2]
+    for e in sorted(plan.events, key=lambda e: e.date):
+        if day is not None and not e.covers(day):
+            continue
+        if words and not any(w in e.activity.lower() for w in words):
+            continue
+        if words or day is not None:
+            return e
+    return None
+
+
+def upcoming(plan: Plan | None, today: date, days: int = UPCOMING_DAYS) -> list[PlannedEvent]:
+    if plan is None:
+        return []
+    horizon = today + timedelta(days=days)
+    return [e for e in plan.events
+            if max(e.end_date or e.date, e.date) >= today and e.date <= horizon]
+
+
+def unavailable_days(plan: Plan) -> set[date]:
+    return {d for e in plan.events if e.unavailable for d in e.days()}
+
+
+def loading_near(plan: Plan, day: date, *, hours: int = 48) -> list[PlannedEvent]:
+    """Sport events that load muscles less than `hours` from a session on `day`."""
+    reach = hours // 24 - 1 if hours >= 24 else 0
+    return [e for e in plan.events if e.muscles and not e.unavailable
+            and any(abs((d - day).days) <= reach for d in e.days())]
+
+
+def open_sessions_on(plan: Plan, days: set[date]) -> list[str]:
+    return [s.id for s in plan.all_sessions()
+            if s.date in days and s.status in (SessionStatus.planned, SessionStatus.synced)]
+
+
+# ------------------------------------------------------------------ recurring trait
+
+def recurring_entry(event: PlannedEvent) -> dict[str, Any]:
+    return {
+        "weekday": WEEKDAYS[event.date.weekday()],
+        "activity": event.activity,
+        "minutes": event.minutes,
+        "intensity": event.intensity.value,
+        "muscles": list(event.muscles),
+        "unavailable": event.unavailable,
+    }
+
+
+def recurring_from(traits: list[ProfileTrait]) -> list[dict[str, Any]]:
+    """The athlete's weekly events from the declared trait (empty when none)."""
+    from app.models import TraitSource, TraitStatus
+
+    t = next((t for t in traits if t.key == RECURRING_KEY
+              and t.source == TraitSource.declared
+              and t.status not in (TraitStatus.rejected, TraitStatus.superseded)), None)
+    if t is None or not isinstance(t.value, dict):
+        return []
+    out = []
+    for series, raw in t.value.items():
+        if isinstance(raw, dict) and str(raw.get("weekday", "")).lower() in WEEKDAYS:
+            out.append({**raw, "series": series, "weekday": str(raw["weekday"]).lower()})
+    return out
+
+
+def recurring_events_on(plan: Plan, entries: list[dict[str, Any]], *, start: date
+                        ) -> list[PlannedEvent]:
+    """Weekly copies of the declared recurring events from `start` to the plan's end."""
+    out: list[PlannedEvent] = []
+    for raw in entries:
+        wd = WEEKDAYS.index(raw["weekday"])
+        first = start + timedelta(days=(wd - start.weekday()) % 7)
+        ev = PlannedEvent(
+            date=first, activity=str(raw.get("activity") or "event"),
+            minutes=raw.get("minutes") if isinstance(raw.get("minutes"), int) else None,
+            intensity=intensity_of(str(raw.get("intensity") or "")),
+            muscles=[str(m) for m in raw.get("muscles") or []],
+            unavailable=bool(raw.get("unavailable")), series=str(raw.get("series") or new_id()),
+        )
+        out.extend(weekly_copies(plan, ev))
+    return out
+
+
+def summary_for_profile(entries: list[dict[str, Any]]) -> list[str]:
+    """'bouldering every Wednesday (90 min, hard)' per recurring event."""
+    out = []
+    for raw in entries:
+        text = f"{raw.get('activity', 'event')} every {str(raw['weekday']).capitalize()}"
+        if raw.get("unavailable"):
+            text += " (can't train)"
+        else:
+            bits = [f"{raw['minutes']} min" if raw.get("minutes") else "",
+                    str(raw.get("intensity") or "")]
+            bits = [b for b in bits if b]
+            if bits:
+                text += f" ({', '.join(bits)})"
+        out.append(text)
+    return out

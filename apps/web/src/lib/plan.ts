@@ -1,0 +1,220 @@
+import type { Actual, Plan, Prescription, Session, Week } from '../types'
+
+/** Local-date ISO (YYYY-MM-DD) — avoids the UTC shift of toISOString(). */
+export function isoDay(d = new Date()): string {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+/** Parse YYYY-MM-DD as a local date (new Date('YYYY-MM-DD') is UTC midnight). */
+export function parseDay(s: string): Date {
+  const [y, m, d] = s.slice(0, 10).split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+export function addDays(s: string, n: number): string {
+  const d = parseDay(s)
+  d.setDate(d.getDate() + n)
+  return isoDay(d)
+}
+
+export function fmtDay(s: string, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }): string {
+  return parseDay(s).toLocaleDateString(undefined, opts)
+}
+
+/** "Today", "Tomorrow", "Thu 26 Nov". */
+export function relDay(s: string, today = isoDay()): string {
+  if (s === today) return 'Today'
+  if (s === addDays(today, 1)) return 'Tomorrow'
+  if (s === addDays(today, -1)) return 'Yesterday'
+  return fmtDay(s)
+}
+
+export function focusLabel(focus: string): string {
+  const s = focus.replace(/_/g, ' ')
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+export interface WeekRef {
+  week: Week
+  blockName: string
+  /** 1-based position among the plan's own weeks; a lead-in week keeps its index (<= 0). */
+  ordinal: number
+  /** A lead-in week: only extra sessions, before the block starts (index <= 0). */
+  extra: boolean
+}
+
+export function allWeeks(plan: Plan): WeekRef[] {
+  const out: WeekRef[] = []
+  let n = 0
+  for (const b of plan.blocks) {
+    for (const w of b.weeks) {
+      const extra = w.index <= 0
+      out.push({ week: w, blockName: b.name, ordinal: extra ? w.index : ++n, extra })
+    }
+  }
+  return out
+}
+
+/** The plan's own weeks, without lead-in weeks of extra sessions. */
+export function planWeeks(plan: Plan): WeekRef[] {
+  return allWeeks(plan).filter((w) => !w.extra)
+}
+
+export function allSessions(plan: Plan): Session[] {
+  return plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
+}
+
+export const isOpen = (s: Session) => s.status === 'planned' || s.status === 'synced'
+
+/** The week containing `today`, else the nearest upcoming week, else the last one. */
+export function currentWeek(plan: Plan, today = isoDay()): WeekRef | null {
+  const weeks = allWeeks(plan)
+  if (weeks.length === 0) return null
+  for (const w of weeks) {
+    const dates = w.week.sessions.map((s) => s.date).sort()
+    if (dates.length === 0) continue
+    const start = weekStart(dates[0])
+    if (today >= start && today <= addDays(start, 6)) return w
+  }
+  const upcoming = weeks.find((w) => w.week.sessions.some((s) => s.date >= today))
+  return upcoming ?? weeks[weeks.length - 1]
+}
+
+/** Monday of the week containing `s`. */
+export function weekStart(s: string): string {
+  const d = parseDay(s)
+  const dow = (d.getDay() + 6) % 7
+  d.setDate(d.getDate() - dow)
+  return isoDay(d)
+}
+
+export function todaySession(plan: Plan, today = isoDay()): Session | null {
+  return allSessions(plan).find((s) => s.date === today) ?? null
+}
+
+export function nextSession(plan: Plan, today = isoDay()): Session | null {
+  return allSessions(plan).find((s) => s.date > today && isOpen(s)) ?? null
+}
+
+/** Sessions due so far (date < today, or today and closed) → share done. */
+export function adherence(plan: Plan, today = isoDay()): { done: number; due: number; pct: number | null } {
+  const due = allSessions(plan).filter((s) => s.date < today || (s.date === today && !isOpen(s)))
+  const done = due.filter((s) => s.status === 'done').length
+  return { done, due: due.length, pct: due.length ? Math.round((done / due.length) * 100) : null }
+}
+
+/** A set that ends on time: explicit work seconds, or a hold with no rep range. */
+export function isTimed(p: Prescription): boolean {
+  return p.work_seconds != null || (p.rep_low == null && p.rep_high == null)
+}
+
+/** 60 → "1 min", 90 → "1:30", 45 → "45 s". */
+export function fmtWork(seconds: number): string {
+  const s = Math.round(seconds)
+  if (s < 60) return `${s} s`
+  if (s % 60 === 0) return `${s / 60} min`
+  return fmtRest(s)
+}
+
+export function scheme(p: Prescription): string {
+  if (p.work_seconds != null) return `${p.sets} × ${fmtWork(p.work_seconds)}${p.per_side ? ' /side' : ''}`
+  const reps = p.rep_low ? (p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`) : 'hold'
+  return `${p.sets} × ${reps}${p.per_side ? ' /side' : ''}`
+}
+
+/** What was done in one logged record: "3 × 10 @ 40 kg", "3 × 1 min". */
+export function actualScheme(a: Actual): string {
+  const per = a.duration_seconds != null && a.reps == null ? fmtWork(a.duration_seconds) : `${a.reps ?? '?'}`
+  return `${a.sets ?? '?'} × ${per}${a.weight_kg != null ? ` @ ${a.weight_kg} kg` : ''}`
+}
+
+export function lastActual(p: Prescription) {
+  return p.actuals.length ? p.actuals[p.actuals.length - 1] : null
+}
+
+/** Last load used for an exercise anywhere in the plan before `beforeDate` (for target hints). */
+export function lastLoadFor(plan: Plan, displayName: string, beforeDate: string): number | null {
+  let best: { date: string; kg: number } | null = null
+  for (const s of allSessions(plan)) {
+    if (s.date >= beforeDate) continue
+    for (const p of s.prescriptions) {
+      if (p.display_name !== displayName) continue
+      const a = lastActual(p)
+      if (a?.weight_kg != null && (!best || s.date > best.date)) best = { date: s.date, kg: a.weight_kg }
+    }
+  }
+  return best?.kg ?? null
+}
+
+/** 150 → "2:30", 45 → "0:45". */
+export function fmtRest(seconds: number): string {
+  const s = Math.round(seconds)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** Average rest actually taken between sets (Garmin actuals), excluding the last set's rest
+ * which is the transition to the next exercise. Null when nothing was recorded. */
+export function actualRestBetweenSets(p: Prescription): number | null {
+  const rests = p.actuals.filter((a) => a.source === 'garmin').map((a) => a.rest_seconds)
+  const between = rests.slice(0, -1).filter((r): r is number => r != null)
+  if (between.length === 0) return null
+  return between.reduce((a, b) => a + b, 0) / between.length
+}
+
+/** The effort target in plain words: "2 to 3 reps in the tank" (never "RIR 2"). The API
+ * sends it as `effort`; this covers a plan cached before it did. */
+export function intensityLabel(p: Prescription): string | null {
+  if (p.effort !== undefined) return p.effort ?? null
+  if (p.intensity_value == null) return null
+  if (p.intensity_type === 'rir') return inTheTank(p.intensity_value)
+  if (p.intensity_type === 'rpe') return `effort ${p.intensity_value} out of 10`
+  if (p.intensity_type === 'percent_1rm') return `${p.intensity_value}% of your best single`
+  return null
+}
+
+export function inTheTank(rir: number): string {
+  const n = Math.floor(rir)
+  return n <= 0 ? 'to your last clean rep' : `${n} to ${n + 1} reps in the tank`
+}
+
+/** What to lift, in plain words, for every exercise: the starting weight when one is known,
+ * else a cue to choose one. The API sends it as `cue`. */
+export function liftCue(p: Prescription): string {
+  if (p.cue) return p.cue
+  if (p.start_kg != null) return [`Start at ${p.start_kg} kg`, intensityLabel(p)].filter(Boolean).join(' · ')
+  if (isTimed(p)) return p.work_seconds != null ? `Hold steady for ${fmtWork(p.work_seconds)}` : 'Hold steady'
+  const effort = intensityLabel(p)
+  return effort ?? 'Pick a weight that makes the last reps hard'
+}
+
+/** Group a session's prescriptions into blocks: a single exercise, a superset pair, or a
+ * circuit (any run of adjacent exercises with the same superset tag). */
+export function exerciseBlocks(s: Session): Prescription[][] {
+  const out: Prescription[][] = []
+  for (const p of s.prescriptions) {
+    const prev = out[out.length - 1]
+    if (prev && p.superset_group && prev[prev.length - 1].superset_group === p.superset_group) prev.push(p)
+    else out.push([p])
+  }
+  return out
+}
+
+/** A week named by its dates, the way a person says it: "This week", "Next week",
+ *  "Last week", else "Week of 30 Nov". `monday` is the week's Monday. */
+export function weekLabel(monday: string, today = isoDay()): string {
+  const cur = weekStart(today)
+  if (monday === cur) return 'This week'
+  if (monday === addDays(cur, 7)) return 'Next week'
+  if (monday === addDays(cur, -7)) return 'Last week'
+  const sameYear = monday.slice(0, 4) === today.slice(0, 4)
+  return `Week of ${fmtDay(monday, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })}`
+}
+
+/** Monday of a plan week (from its first session), or null for an empty week. */
+export function weekMonday(w: Week): string | null {
+  const dates = w.sessions.map((s) => s.date).sort()
+  return dates.length ? weekStart(dates[0]) : null
+}

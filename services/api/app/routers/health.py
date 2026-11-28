@@ -1,0 +1,71 @@
+import logging
+
+from fastapi import APIRouter, Depends, Response
+
+from app.auth import auth_mode, require_admin
+from app.config import debug_routes_on, get_settings
+from app.container import get_container
+from app.version import app_version
+
+router = APIRouter()
+logger = logging.getLogger(__name__)
+
+
+def _database_check() -> str | None:
+    """None when the store answers a query, else what went wrong (for the owner's eyes
+    only). Asked through the repository, so it shares its lock and its recovery."""
+    try:
+        get_container().repo.ping()
+    except Exception as e:
+        logger.warning("database health check failed", exc_info=True)
+        return str(e) or type(e).__name__
+    return None
+
+
+@router.get("/healthz")
+def healthz(response: Response) -> dict:
+    """Public: up or not, and which version (the app shows a reload hint on a mismatch).
+    Nothing about how the server is set up. 503 when the store doesn't answer, so the
+    container's health check (and any monitor) sees it: a 200 with `ok: false` reads as
+    healthy to everything that only looks at the status."""
+    ok = _database_check() is None
+    if not ok:
+        response.status_code = 503
+    return {"ok": ok, "version": app_version(), "database": "ok" if ok else "unhealthy"}
+
+
+@router.get("/healthz/details")
+def healthz_details(_: str = Depends(require_admin)) -> dict:
+    """The owner's view: which store, provider and mode this deployment runs, so a PR
+    preview can be checked at a glance before testing on it."""
+    s = get_settings()
+    error = _database_check()
+    result = {
+        "ok": error is None,
+        "app": s.app_name,
+        "version": app_version(),
+        "llm_provider": s.llm_provider,
+        "llm_offline": s.llm_offline,
+        "database": "ok" if error is None else "unhealthy",
+        "app_env": s.app_env,
+        "auth_mode": auth_mode(s),
+        "database_backend": _backend(s.database_url),
+        "garmin_push_enabled": s.garmin_push_enabled,
+        "garmin_unofficial_enabled": s.garmin_unofficial_enabled,
+        "debug_routes": debug_routes_on(s.env),
+    }
+    if error:
+        result["database_error"] = error
+    return result
+
+
+def _backend(url: str) -> str:
+    """The store kind behind DATABASE_URL, never the URL itself (it holds the password)."""
+    u = (url or "").strip().lower()
+    if not u or u.startswith("memory"):
+        return "memory"
+    if u.startswith("sqlite") or u.endswith(".db"):
+        return "sqlite"
+    if u.startswith("postgres"):
+        return "postgres"
+    return "other"

@@ -1,0 +1,56 @@
+# A returning athlete with a plan: Today leads with the first workout, its details open
+# and close, Plan and Coach load, and (Android) the system back button walks back through
+# the tabs instead of dropping the app.
+appId: ai.alpeak.app
+name: With a plan
+---
+- runScript:
+    file: scripts/api.js
+    env:
+      MODE: plan
+- launchApp:
+    clearState: true
+# Today's first card is the plan's first workout, with its Details button.
+- extendedWaitUntil:
+    visible: "Details"
+    timeout: 60000
+- assertVisible: "This week"
+- takeScreenshot: 10-today
+- tapOn: "Details"
+# The workout sheet opens, with its log button.
+- extendedWaitUntil:
+    visible: "Log workout"
+    timeout: 15000
+- takeScreenshot: 11-workout-details
+# Closing sheets is covered by the browser tests (the close button is an icon with no
+# text to find here): reopen the app, which also checks the plan survives a restart.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Details"
+    timeout: 30000
+- tapOn:
+    text: "Plan"
+    index: 0
+- extendedWaitUntil:
+    visible: "Week of .*|This week"
+    timeout: 20000
+- takeScreenshot: 12-plan
+- tapOn: "Coach"
+# The chat history from onboarding loads; the test server has no model key, so the coach
+# says it is offline (the same check as the browser tests).
+- extendedWaitUntil:
+    visible: "Your plan is ready.*"
+    timeout: 20000
+- assertVisible: "The coach is offline right now.*"
+- takeScreenshot: 13-coach
+# Android: back goes to the previous tab (Plan), it doesn't close the app.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - extendedWaitUntil:
+          visible: "Week of .*|This week"
+          timeout: 10000
+      - takeScreenshot: 14-back-to-plan

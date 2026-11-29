@@ -152,7 +152,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
     <Sheet title="Privacy notice" onClose={onClose}>
       <div className="privacy-notice">
         <h3>How AI is used</h3>
-        <p>An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan itself is built by fixed coaching rules, and the AI's changes reach it only when you approve them.</p>
+        <p>An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them.</p>
         <p>The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it.</p>
         <p>This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again.</p>
         <h3>What the app keeps</h3>
@@ -164,7 +164,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
         <h3>Apps you connect</h3>
         <p>When you connect Garmin, it shares your workouts, sleep and heart rate with the app, and the app puts your planned workouts on your Garmin calendar so they reach your watch. Garmin handles your data under <a href="https://www.garmin.com/privacy/connect" target="_blank" rel="noreferrer">its own privacy policy</a>. Your phone's health app works the same way, and you choose there what the app may read. Disconnect any app in Settings → Integrations.</p>
         <h3>Who helps us run it</h3>
-        <p>A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts.</p>
+        <p>A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose.</p>
         <h3>How long</h3>
         <p>As long as you use the app. Chat messages older than 90 days are summed up and removed; your most recent messages always stay.</p>
         <h3>Your choices</h3>
@@ -179,7 +179,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
 const PRIVACY = {
   // The version people agree to: the same as app/coach/consent.py CURRENT_VERSION and
   // public/privacypolicy.html (tests/test_consent_version.py keeps them in step).
-  version: '2026-11-27.3',
+  version: '2026-11-28.1',
   controller: 'Thibault Jeandet',
   contact: 'info@alpeak.ai',
 }

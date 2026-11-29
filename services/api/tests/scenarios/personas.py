@@ -325,6 +325,30 @@ HOME_NO_KIT = Persona(
     history=NO_DATA,
 )
 
+#: Home with bands and a pair of light dumbbells, no bench; a knee that hurts when running.
+#: Invented, shaped on the first outside tester's setup (2026-11-29): their plan asked for a
+#: bench they don't have and dropped every leg exercise for a knee that only hurts on runs.
+HOME_LIGHT_KIT = Persona(
+    name="home_light_kit",
+    story=(
+        "Trained at home from an app's programs before. Wants to lose about 4 kg. Has "
+        "resistance bands and two 3 kg dumbbells, no bench. Walks to work. Two 30-minute "
+        "workouts a week, Monday and Thursday. The knee hurts a little when running."
+    ),
+    intake=UserModel(
+        user_id=SINGLE_USER_ID,
+        goals=["fat_loss"],
+        experience_level=ExperienceLevel.returning,
+        days_per_week=2,
+        session_minutes=30,
+        equipment=["bands", "body only", "dumbbell"],
+        injuries=["knee"],
+        activity_level=ActivityLevel.light,
+        constraints_asked=True,
+    ),
+    history=NO_DATA,
+)
+
 #: 64, starting out at a gym with dumbbells and machines.
 OLDER_BEGINNER = Persona(
     name="older_beginner",
@@ -524,6 +548,7 @@ PERSONAS: dict[str, Persona] = {
         FAT_LOSS_BEGINNER,
         NEW_TO_TRAINING_FAT_LOSS,
         HOME_NO_KIT,
+        HOME_LIGHT_KIT,
         OLDER_BEGINNER,
         MANY_YEARS_NO_DATA,
         NEW_TO_TRAINING_MUSCLE,

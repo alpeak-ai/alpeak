@@ -13,8 +13,10 @@ the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/d
    (`gh run view <run-id> --log-failed`), find the evidence-backed root cause, push a
    focused fix to the PR branch, and repeat. A PR is merged to `main` **only when all
    checks are green**: `gh pr ready <n>` then
-   `gh pr merge <n> --repo alpeak-ai/alpeak --merge`. Never merge with red/pending
-   checks, never force-push, never delete a PR's head branch. If a check fails for
+   `gh pr merge <n> --repo alpeak-ai/alpeak --merge --delete-branch`. Never merge with
+   red/pending checks, never force-push. Once a PR is merged, delete its branch on GitHub
+   (the repo also deletes head branches automatically); never delete a branch that still
+   has an open PR, or `main`/`production`. If a check fails for
    pre-existing breakage on `main`, surface it to the user instead of merging blindly.
    Do not ask the user whether to monitor CI — it is the default.
 2. **Tests:** no mocks. Unit tests over real objects (`cd services/api && uv run pytest -n auto`, parallel),

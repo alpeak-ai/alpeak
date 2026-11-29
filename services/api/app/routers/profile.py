@@ -36,6 +36,7 @@ from app.coach.profile import ProfileService
 from app.coach.schemas import (
     MAX_TRAITS_PER_USER,
     CoachNoteOut,
+    ExerciseHowTo,
     ExerciseSuggestion,
     LadderOut,
     ProfileOptions,
@@ -159,6 +160,18 @@ def search_exercises(
                          ExerciseSuggestion(id=ex.id, name=ex.name, equipment=ex.equipment)))
     hits.sort(key=lambda h: h[:3])
     return [h[3] for h in hits[: max(1, min(limit, 50))]]
+
+
+@router.get("/exercises/{exercise_id}", response_model=ExerciseHowTo)
+def exercise_how_to(exercise_id: str, _: str = Depends(get_user_id)) -> ExerciseHowTo:
+    """How to do one exercise (the workout and log screens' how-to)."""
+    ex = get_container().catalog.get(exercise_id)
+    if ex is None:
+        raise HTTPException(404, "no such exercise")
+    return ExerciseHowTo(
+        id=ex.id, name=ex.name, steps=ex.instructions[:3], cue=ex.cue,
+        image=f"/exercises/{ex.id}.webp" if ex.image_source else None,
+    )
 
 
 def _checked_value(key: str, value):

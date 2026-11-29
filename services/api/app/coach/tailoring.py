@@ -29,7 +29,7 @@ from datetime import date
 
 from pydantic import BaseModel, Field
 
-from app.coach import adaptation, coach_notes, output_guard, pending_proposal
+from app.coach import adaptation, coach_notes, output_guard, pending_proposal, reply_language
 from app.coach import tools as chat_tools
 from app.coach.chat_traits import safe_text
 from app.data.exercise_db import ExerciseCatalog
@@ -129,7 +129,7 @@ def tailor(
         reply, usage = gateway.complete_json(
             schema=TailorReply,
             messages=[{"role": "user", "content": prompt}],
-            system=SYSTEM,
+            system=reply_language.add(SYSTEM),
             feature=Feature.plan_generation,
             max_tokens=2048,
             retry_unusable=False,

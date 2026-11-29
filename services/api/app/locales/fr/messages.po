@@ -158,6 +158,22 @@ msgstr "Préférez-vous vous entraîner avec {gear} ?"
 msgid "Would you rather skip {exercises}?"
 msgstr "Préférez-vous éviter {exercises} ?"
 
+#: app/coach/output_guard.py
+msgid "I can't advise on medication, supplements or performance drugs, or on doses of anything. A doctor or pharmacist is the right person for that. I'm happy to help with your training, though."
+msgstr "Je ne peux pas vous conseiller sur des médicaments, des compléments ou des produits dopants, ni sur des doses de quoi que ce soit. Un médecin ou un pharmacien est la bonne personne pour cela. Je reste à votre disposition pour votre entraînement."
+
+#: app/coach/output_guard.py
+msgid "I won't suggest eating that little or going without food: it isn't safe and it works against your training. For a diet plan, a doctor or registered dietitian is the right person. I'm happy to help with your training."
+msgstr "Je ne vous conseillerai pas de manger aussi peu ni de vous priver de nourriture : ce n’est pas sûr et cela nuit à votre entraînement. Pour un plan alimentaire, un médecin ou un diététicien est la bonne personne. Je reste à votre disposition pour votre entraînement."
+
+#: app/coach/output_guard.py
+msgid "Please don't train through pain. Stop the exercise that hurts, and if it's sharp, doesn't settle in a few days or gets worse, get it checked by a doctor or physio. I can change the plan around it in the meantime."
+msgstr "Ne vous entraînez pas malgré la douleur. Arrêtez l’exercice qui fait mal et, si la douleur est vive, ne passe pas en quelques jours ou s’aggrave, faites-la examiner par un médecin ou un kinésithérapeute. En attendant, je peux adapter le plan autour."
+
+#: app/coach/output_guard.py
+msgid "I can't diagnose this, though. If it doesn't settle in a few days, or it's sharp or getting worse, please get it checked by a doctor or physio."
+msgstr "Je ne peux pas poser de diagnostic, cependant. Si cela ne passe pas en quelques jours, ou si la douleur est vive ou s’aggrave, faites-la examiner par un médecin ou un kinésithérapeute."
+
 #: app/coach/quick_replies.py
 msgid "Drop {exercise}"
 msgstr "Retirer {exercise}"
@@ -205,6 +221,42 @@ msgstr "Voir ma première séance"
 #: app/coach/quick_replies.py
 msgid "Sync"
 msgstr "Synchroniser"
+
+#: app/coach/reply_guard.py
+msgid "Sorry, my answer got lost on the way. Could you ask me that again?"
+msgstr "Désolé, ma réponse s’est perdue en route. Pouvez-vous reposer votre question ?"
+
+#: app/coach/reply_guard.py
+msgid "Sorry, I couldn't turn that into a proposal, so there's nothing to apply and your plan hasn't changed."
+msgstr "Désolé, je n’ai pas pu en faire une proposition : il n’y a donc rien à appliquer et votre plan n’a pas changé."
+
+#: app/coach/reply_guard.py
+msgid "Sorry, that change didn't pass the plan's safety checks, so it can't be applied: {why}."
+msgstr "Désolé, ce changement n’a pas passé les contrôles de sécurité du plan et ne peut pas être appliqué : {why}."
+
+#: app/coach/reply_guard.py
+msgid "Sorry, that change didn't pass the plan's safety checks, so it can't be applied."
+msgstr "Désolé, ce changement n’a pas passé les contrôles de sécurité du plan et ne peut pas être appliqué."
+
+#: app/coach/reply_guard.py
+msgid "Could you tell me again what you'd like, in a few words?"
+msgstr "Pouvez-vous me redire ce que vous souhaitez, en quelques mots ?"
+
+#: app/coach/reply_guard.py
+msgid "Never mind"
+msgstr "Laisser tomber"
+
+#: app/coach/reply_guard.py
+msgid "What went wrong: {why}."
+msgstr "Ce qui n’a pas marché : {why}."
+
+#: app/coach/reply_guard.py
+msgid "The earlier proposal is still there, unchanged, if you want to apply it."
+msgstr "La proposition précédente est toujours là, inchangée, si vous voulez l’appliquer."
+
+#: app/coach/reply_guard.py
+msgid "Show me the plan"
+msgstr "Montrez-moi le plan"
 
 #: app/coach/rescheduler.py
 msgid "{event}. Ranked on the week's volume kept, recovery around it and how little the week changes."
@@ -325,6 +377,18 @@ msgstr "{exercise} : une série de moins ({event} tout proche)"
 #: app/coach/rescheduler.py
 msgid "{exercise}: one more rep in reserve"
 msgstr "{exercise} : une répétition de plus en réserve"
+
+#: app/coach/safety.py
+msgid "That sounds like a possible injury. I'll keep things conservative and avoid loading it — but if it's sharp, persistent, or worsening, please see a professional."
+msgstr "Cela ressemble à une blessure possible. Je vais rester prudent et éviter de charger cette zone, mais si la douleur est vive, persistante ou s’aggrave, consultez un professionnel."
+
+#: app/coach/safety.py
+msgid "Noted some discomfort — I'll work around it and swap aggravating movements for gentler options today."
+msgstr "J’ai noté une gêne : je vais l’éviter et remplacer aujourd’hui les mouvements qui l’aggravent par des options plus douces."
+
+#: app/coach/safety.py
+msgid "Noted the soreness — I'll keep that area out of the next few days' changes."
+msgstr "J’ai noté les courbatures : je laisserai cette zone de côté dans les changements des prochains jours."
 
 #: app/coach/sync_jobs.py
 msgid "Update workouts on your watch"

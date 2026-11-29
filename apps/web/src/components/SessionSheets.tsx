@@ -116,7 +116,7 @@ export function needsWeight(p: Prescription): boolean {
  * watch recorded it. The only place rest times are shown. */
 export function WorkoutSheet({ session: given, onClose, onLog }: { session: Session; onClose: () => void; onLog: () => void }) {
   const { plan, offline } = useStore()
-  // The plan's current copy: starting weights change under an open sheet ("I know my weights").
+  // The plan's current copy: starting weights change under an open sheet ("Set starting weights").
   const session = (plan && allSessions(plan).find((s) => s.id === given.id)) || given
   const [why, setWhy] = useState<{ title: string; sections: WhySection[] } | null>(null)
   const [weights, setWeights] = useState(false)
@@ -153,7 +153,7 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
       {(hasWhy || askWeights) && (
         <div className="link-row">
           {hasWhy && <button className="why-link" onClick={whyWorkout}>Why this workout?</button>}
-          {askWeights && <button className="why-link" onClick={() => setWeights(true)}>I know my weights</button>}
+          {askWeights && <button className="why-link" onClick={() => setWeights(true)}>Set starting weights</button>}
         </div>
       )}
       <ol className="wo">

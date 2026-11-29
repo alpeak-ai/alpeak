@@ -47,6 +47,7 @@ from pydantic import BaseModel, Field, ValidationError
 from app.coach import (
     adaptation,
     athlete_state,
+    card_words,
     events,
     explain,
     output_guard,
@@ -124,7 +125,8 @@ class ProposePlanChangeArgs(BaseModel):
 
     ops: list[adaptation.ShortLoopOp] = Field(default_factory=list)
     scope: str = "session"  # "session" | "block"
-    rationale: str = ""
+    rationale: str = Field(default="", description=(
+        "one short line to the athlete ('you'): why, in their terms; no app internals"))
     reply: str = ""
 
 
@@ -354,7 +356,12 @@ TOOLS: list[ToolSpec] = [
         "whole plan (≤10 sets per exercise, ≤22 hard sets per muscle per week, ~48h "
         "recovery per muscle, ≤4 more sets per muscle than the week before). It returns a "
         "preview with an Apply button; `dropped` and `new_issues` say what didn't pass, so "
-        "adjust and propose again. Never invent ids.",
+        "adjust and propose again. Never invent ids. `rationale` is the one line of why "
+        "on the card, read by the athlete: write it to them as 'you', in their terms "
+        "(\"You prefer dumbbells, so the barbell lifts become dumbbell ones.\"); never "
+        "'the athlete', quotes around names, or the app's workings (an exercise that "
+        "wasn't found or is unavailable, the catalog, ids, tools). The card lists each "
+        "exercise change itself, so don't list them in the rationale.",
         ProposePlanChangeArgs,
     ),
     ToolSpec(
@@ -1017,7 +1024,8 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         diff.rationale = ""
     elif parsed.rationale:
         # Model-written words on the card are screened like the reply (security review M4).
-        diff.rationale = output_guard.clean(parsed.rationale)
+        # …and read as the athlete's line: "you", no app internals (card_words).
+        diff.rationale = card_words.reason(output_guard.clean(parsed.rationale))
     for op in diff.ops:
         op.rationale = output_guard.clean(op.rationale)
     _fold_named_into_block(base, diff, ctx.message, ctx.catalog,
@@ -1040,7 +1048,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         "loop": "short",
         "scope": diff.scope,
         "rationale": diff.rationale,
-        "ops": [op.model_dump(mode="json") for op in diff.ops],
+        "ops": [session_edit.card_op(op, plan, base) for op in diff.ops],
         "applicable": result.applied,
         "rejected_reason": result.rejected_reason,
         "new_issues": result.new_issues or [],

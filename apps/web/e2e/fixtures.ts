@@ -41,7 +41,10 @@ export type { Page } from '@playwright/test'
  *  Taps need no model,
  *  so this works keyless. It answers whatever question is on screen with its first tap answer
  *  (multi-picks keep their suggested days), so new or reordered questions don't break it. */
-export async function onboard(page: Page, { tour = 'skip' }: { tour?: 'skip' | 'keep' } = {}): Promise<void> {
+export async function onboard(
+  page: Page,
+  { tour = 'skip', beforeBuild }: { tour?: 'skip' | 'keep'; beforeBuild?: () => Promise<void> } = {},
+): Promise<void> {
   await page.goto('/coach')
   await skipWelcome(page)
   const build = page.getByRole('button', { name: 'Build my plan' })
@@ -49,6 +52,7 @@ export async function onboard(page: Page, { tour = 'skip' }: { tour?: 'skip' | '
   for (let step = 0; step < 15; step++) {
     await expect(build.or(chips).first()).toBeVisible()
     if (await build.isVisible()) {
+      await beforeBuild?.()
       await build.click()
       // Build lands on Plan, with the plan's weeks.
       await expect(page).toHaveURL(/\/plan$/)

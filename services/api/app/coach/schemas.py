@@ -234,6 +234,12 @@ class AdaptPreviewRequest(BaseModel):
     message: str | None = Field(default=None, max_length=MESSAGE_MAX_CHARS)
 
 
+class ChatProgressOut(BaseModel):
+    """GET /chat/progress: the step the coach is on ("Reading your plan"), or None."""
+
+    status: str | None = None
+
+
 class AdaptPreviewOut(BaseModel):
     """A previewable PlanDiff: what would change, why, and whether it passes the validator.
     The client previews, then POSTs /apply to commit it (bumping the plan version)."""

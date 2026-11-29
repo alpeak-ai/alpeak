@@ -345,6 +345,11 @@ KIT: dict[str, tuple[tuple[str, ...], str]] = {
     "machines": (("machine", "cable"), "Machines"),
     "none": ((), "Nothing yet"),
 }
+# Where it hurts, tapped in the setup flow (stored as the athlete's injuries, in their words).
+INJURY_AREAS: tuple[str, ...] = (
+    "neck", "shoulder", "elbow", "wrist", "upper back", "lower back", "hip", "knee", "ankle",
+)
+
 KIT_STEP = Step(
     "kit", "What can you train with? Pick everything you have.",
     tuple(Choice(value=v, label=label) for v, (_, label) in KIT.items()),
@@ -790,6 +795,22 @@ def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
     return out
 
 
+def apply_injury_areas(user: UserModel, values: list[str]) -> bool:
+    """The setup flow's "Where?" taps (body areas) as injuries to plan around. Their words
+    about it come next as a typed message. False when no known area was tapped."""
+    areas = [v for v in values if v in INJURY_AREAS]
+    if not areas:
+        return False
+    for a in areas:
+        if a not in user.injuries and len(user.injuries) < 8:  # intake.MAX_INJURIES
+            user.injuries.append(a)
+    user.constraints_asked = True
+    _mark(user, "injuries")
+    if user.onboarding_asking == "injuries":
+        user.onboarding_asking = None
+    return True
+
+
 def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
                dumbbell_max_kg: float | None = None) -> list[str]:
     """The setup card's answers, applied like taps, in the steps' order. Returns the
@@ -799,6 +820,9 @@ def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
     for s in STEPS:
         key = "kit" if s.key == "equipment" else s.key
         vals = [v for v in answers.get(key, []) if isinstance(v, str)][:8]
+        if key == "injuries" and apply_injury_areas(user, vals):
+            applied.append(key)
+            continue
         if not vals or (key == "injuries" and vals[0] == "explain"):
             continue
         if key == "body" and vals[0] == "add":

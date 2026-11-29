@@ -1,5 +1,5 @@
-/** First open to a built plan, keyless: every answer is on one setup card (no model call). */
-import { expect, fillSetupCard, onboard, skipWelcome, tab, test, type Page } from './fixtures'
+/** First open to a built plan, keyless: setup is a flow of short screens (no model call). */
+import { expect, fillSetupFlow, onboard, skipWelcome, tab, test, type Page } from './fixtures'
 
 test('a new athlete is welcomed and taps through to a plan', async ({ page }) => {
   await page.goto('/')
@@ -15,8 +15,8 @@ test('a new athlete is welcomed and taps through to a plan', async ({ page }) =>
   else await expect(page.getByRole('button', { name: /^Connect / })).toBeVisible()
   await skipWelcome(page)
   await expect(page).toHaveURL(/\/coach$/)
-  // Every question on one card, not one message at a time.
-  await expect(page.getByTestId('setup-card')).toBeVisible()
+  // Setup is its own flow of screens, not one message at a time.
+  await expect(page.getByTestId('setup-flow')).toBeVisible()
   await expect(page.getByTestId('onboarding-chips')).toHaveCount(0)
 
   await onboard(page)
@@ -34,70 +34,102 @@ test('a new athlete is welcomed and taps through to a plan', async ({ page }) =>
   await expect(page.getByRole('button', { name: /Lighter week/ })).toBeVisible()
 })
 
-function question(page: Page, step: string) {
-  return page.getByTestId('setup-card').locator(`fieldset[data-step="${step}"]`).getByRole('group')
-}
-
-test('the setup card takes several kinds of kit, their weight and "Prefer not to say"', async ({ page }) => {
-  // First outside tester (2026-11-29): "Home with resistance bands" was all they could
-  // pick, their 3 kg dumbbells were lost, and "Prefer not to say" read as "Not said".
+async function open(page: Page) {
   await page.goto('/coach')
   await skipWelcome(page)
-  const card = page.getByTestId('setup-card')
-  await question(page, 'goal').getByRole('button', { name: 'Lose fat' }).click()
-  await question(page, 'sex').getByRole('button', { name: 'Prefer not to say' }).click()
-  await question(page, 'kit').getByRole('button', { name: 'Resistance bands' }).click()
-  await question(page, 'kit').getByRole('button', { name: 'Dumbbells' }).click()
-  await expect(question(page, 'kit').getByRole('button', { name: 'Dumbbells' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(question(page, 'kit').getByRole('button', { name: 'Resistance bands' })).toHaveAttribute('aria-pressed', 'true')
-  await card.getByLabel('Heaviest dumbbell in kg').fill('3')
-  await fillSetupCard(page)
-  await card.getByRole('button', { name: 'Done' }).click()
+  const flow = page.getByTestId('setup-flow')
+  await expect(flow).toBeVisible()
+  return flow
+}
+
+test('one screen at a time: a single question moves on by itself, Back keeps the answer', async ({ page }) => {
+  const flow = await open(page)
+  await expect(flow).toHaveAttribute('data-screen', 'goal')
+  await expect(flow.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+  await flow.getByRole('radio', { name: 'Lose fat' }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'experience')
+  await expect(flow.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
+  await flow.getByRole('button', { name: 'Back' }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'goal')
+  await expect(flow.getByRole('radio', { name: 'Lose fat' })).toHaveAttribute('aria-checked', 'true')
+  // Nothing in the flow says how the app works inside.
+  await expect(flow).not.toContainText(/trait|preset|kit\b|block/i)
+})
+
+test('equipment takes several kinds and the dumbbells\' weight; "Prefer not to say" is kept', async ({ page }) => {
+  // First outside tester (2026-11-29): "Home with resistance bands" was all they could
+  // pick, their 3 kg dumbbells were lost, and "Prefer not to say" read as "Not said".
+  await open(page)
+  await fillSetupFlow(page, {
+    goal: async (f) => { await f.getByRole('radio', { name: 'Lose fat' }).click() },
+    about: async (f) => { await f.getByRole('radio', { name: 'Prefer not to say' }).click() },
+    equipment: async (f) => {
+      await f.getByRole('button', { name: 'Resistance bands' }).click()
+      await f.getByRole('button', { name: 'Dumbbells' }).click()
+      await expect(f.getByRole('button', { name: 'Dumbbells' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(f.getByRole('button', { name: 'Resistance bands' })).toHaveAttribute('aria-pressed', 'true')
+      // The stepper starts at 5 and goes down a kilo at a time.
+      await f.getByRole('button', { name: 'Heavier' }).click()
+      await expect(f.getByLabel('Heaviest dumbbell in kg')).toHaveValue('5')
+      await f.getByRole('button', { name: 'Lighter' }).click()
+      await f.getByRole('button', { name: 'Lighter' }).click()
+      await expect(f.getByLabel('Heaviest dumbbell in kg')).toHaveValue('3')
+    },
+  })
 
   const recap = page.getByTestId('recap-card')
   await expect(recap).toBeVisible()
   await expect(page.getByRole('button', { name: 'Change Equipment' })).toContainText('Bands and dumbbells up to 3 kg')
   await expect(page.getByRole('button', { name: 'Change Sex' })).toContainText('Prefer not to say')
-  // One message for the answers, no question-by-question exchange.
+  // One message for the answers, then the coach asks if there's anything else.
   await expect(page.getByRole('log').locator('.msg.user')).toHaveText(['Here are my answers'])
+  await expect(page.getByRole('log')).toContainText('anything else')
+  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'Add something or ask a question')
 })
 
 test('days must add up, and "Something else" asks for a few words', async ({ page }) => {
-  await page.goto('/coach')
-  await skipWelcome(page)
-  const card = page.getByTestId('setup-card')
-  await fillSetupCard(page)
-  const done = card.getByRole('button', { name: 'Done' })
-  await expect(done).toBeEnabled()
-  // Three days a week with two days picked: not yet.
-  await question(page, 'days_per_week').getByRole('button', { name: '3', exact: true }).click()
-  await question(page, 'training_days').getByRole('button', { name: 'Mon' }).click()
-  await question(page, 'training_days').getByRole('button', { name: 'Wed' }).click()
-  await expect(card.getByText('Pick 3 days, or Any days.')).toBeVisible()
-  await expect(done).toBeDisabled()
-  await question(page, 'training_days').getByRole('button', { name: 'Fri' }).click()
-  await expect(done).toBeEnabled()
-  // A goal in their own words needs the box.
-  await question(page, 'goal').getByRole('button', { name: 'Something else' }).click()
-  await expect(done).toBeDisabled()
-  await expect(card.getByLabel('Anything else I should know?')).toHaveAttribute('placeholder', 'Tell me in your own words')
+  const flow = await open(page)
+  await flow.getByRole('button', { name: 'Something else' }).click()
+  const next = flow.getByRole('button', { name: 'Continue' })
+  await expect(next).toBeDisabled()
+  await flow.getByLabel('What you want from training').fill('Climb a 6a by summer')
+  await expect(next).toBeEnabled()
+  await next.click()
+  await flow.getByRole('radio').first().click() // experience
+  await expect(flow).toHaveAttribute('data-screen', 'about')
+  await flow.getByRole('radio', { name: 'Under 30' }).click()
+  await expect(next).toBeDisabled() // who to plan for is still open
+  await flow.getByRole('radio', { name: 'Female' }).click()
+  await next.click()
+
+  await expect(flow).toHaveAttribute('data-screen', 'week')
+  await flow.getByRole('radio', { name: '3', exact: true }).click()
+  await flow.getByRole('radio', { name: '45 min' }).click()
+  await flow.getByRole('button', { name: 'Mon' }).click()
+  await flow.getByRole('button', { name: 'Wed' }).click()
+  await expect(flow.getByText('2 of 3 picked')).toBeVisible()
+  await expect(flow.getByText('Pick 3 days, or Any days work.')).toBeVisible()
+  await expect(next).toBeDisabled()
+  await flow.getByRole('button', { name: 'Fri' }).click()
+  await expect(next).toBeEnabled()
+  // A fourth day: the first one picked makes room.
+  await flow.getByRole('button', { name: 'Sat' }).click()
+  await expect(flow.getByRole('button', { name: 'Mon' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(next).toBeEnabled()
 })
 
-test('the recap reopens the card with every answer kept, and the old recap stays a card', async ({ page }) => {
-  await page.goto('/coach')
-  await skipWelcome(page)
-  await question(page, 'goal').getByRole('button', { name: 'Lose fat' }).click()
-  await fillSetupCard(page)
-  await page.getByTestId('setup-card').getByRole('button', { name: 'Done' }).click()
+test('the recap reopens the flow with every answer kept, and the old recap stays a card', async ({ page }) => {
+  await open(page)
+  await fillSetupFlow(page, { goal: async (f) => { await f.getByRole('radio', { name: 'Lose fat' }).click() } })
   await expect(page.getByTestId('recap-card')).toBeVisible()
   const days = await page.getByRole('button', { name: 'Change Days' }).textContent()
 
   await page.getByRole('button', { name: 'Change Goal' }).click()
-  const card = page.getByTestId('setup-card')
-  await expect(card).toBeVisible()
-  await expect(question(page, 'goal').getByRole('button', { name: 'Lose fat' })).toHaveAttribute('aria-pressed', 'true')
-  await question(page, 'goal').getByRole('button', { name: 'Get stronger' }).click()
-  await card.getByRole('button', { name: 'Done' }).click()
+  const flow = page.getByTestId('setup-flow')
+  await expect(flow).toHaveAttribute('data-screen', 'goal')
+  await expect(flow.getByRole('radio', { name: 'Lose fat' })).toHaveAttribute('aria-checked', 'true')
+  await flow.getByRole('radio', { name: 'Get stronger' }).click()
+  await fillSetupFlow(page)
 
   await expect(page.getByTestId('recap-card')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Change Goal' })).toContainText('Get stronger')
@@ -106,43 +138,61 @@ test('the recap reopens the card with every answer kept, and the old recap stays
   await expect(page.getByTestId('past-recap')).toHaveCount(1)
   await expect(page.getByTestId('past-recap')).toContainText('Lose fat')
   await expect(page.getByRole('log')).not.toContainText('- Goal:')
+
+  // "Change answers" opens it from the start; closing it changes nothing.
+  await page.getByRole('button', { name: 'Change answers' }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'goal')
+  await flow.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByTestId('recap-card')).toBeVisible()
 })
 
-test('height and weight on the card answer that question', async ({ page }) => {
-  await page.goto('/coach')
-  await skipWelcome(page)
-  const card = page.getByTestId('setup-card')
-  await question(page, 'body').getByRole('button', { name: 'Add them' }).click()
-  const done = card.getByRole('button', { name: 'Done' })
-  await card.getByLabel('Height in cm').fill('90')
-  await expect(card.getByRole('alert')).toContainText('looks off')
-  await card.getByLabel('Height in cm').fill('172')
-  await card.getByLabel('Weight in kg').fill('81.5')
-  await fillSetupCard(page)
-  await done.click()
+test('height and weight in the flow answer that question', async ({ page }) => {
+  await open(page)
+  await fillSetupFlow(page, {
+    about: async (f) => {
+      const metric = f.getByRole('button', { name: 'Use cm / kg' })
+      if (await metric.isVisible()) await metric.click()
+      await f.getByLabel('Height in cm').fill('90')
+      await expect(f.getByRole('alert')).toContainText('looks off')
+      await expect(f.getByRole('button', { name: 'Continue' })).toBeDisabled()
+      await f.getByLabel('Height in cm').fill('172')
+      await f.getByLabel('Weight in kg').fill('81.5')
+    },
+  })
   await expect(page.getByRole('button', { name: /^Change Height and weight/ })).toContainText('172 cm, 81.5 kg')
 })
 
-test('words in the box are sent to the coach, and with the coach offline it says so', async ({ page }) => {
-  await page.goto('/coach')
-  await skipWelcome(page)
-  const card = page.getByTestId('setup-card')
-  await fillSetupCard(page)
-  await card.getByLabel('Anything else I should know?').fill('I also run twice a week')
-  await card.getByRole('button', { name: 'Done' }).click()
-  await expect(page.getByTestId('recap-card')).toBeVisible()
+test('what hurts is sent to the coach in their words, and with the coach offline it says so', async ({ page }) => {
+  await open(page)
+  await fillSetupFlow(page, {
+    care: async (f) => {
+      await f.getByRole('radio', { name: /Yes, something/ }).click()
+      await expect(f.getByRole('button', { name: 'Finish' })).toBeDisabled()
+      await f.getByRole('button', { name: 'Knee' }).click()
+      await f.getByLabel('Tell me more').fill('Sore on stairs')
+    },
+  })
+  // The tapped area is in without the coach; their words go to it as a message.
+  await expect(page.getByRole('button', { name: 'Change Take care of' })).toContainText('Knee')
   const log = page.getByRole('log')
-  await expect(log.getByText('I also run twice a week', { exact: true })).toBeVisible()
+  await expect(log.getByText('Something to work around: knee. Sore on stairs', { exact: true })).toBeVisible()
   await expect(log.getByText('The coach is offline right now.')).toBeVisible()
+})
+
+test('they can tell the coach in their own words instead, and go back to the taps', async ({ page }) => {
+  const flow = await open(page)
+  await flow.getByRole('button', { name: 'Or tell the coach in your own words' }).click()
+  await expect(flow).toHaveCount(0)
+  await expect(page.getByLabel('Message')).toBeVisible()
+  await page.getByRole('button', { name: 'Answer with taps instead' }).click()
+  await expect(page.getByTestId('setup-flow')).toHaveAttribute('data-screen', 'goal')
 })
 
 test('after a reload the thread keeps its order and the next answer still lands', async ({ page }) => {
   // First-user feedback (2026-11-29): after a reload the app sent back the conversation id
   // history carried, which a member's account can't use, and messages could show out of order.
-  await page.goto('/coach')
-  await skipWelcome(page)
-  await fillSetupCard(page)
-  await page.getByTestId('setup-card').getByRole('button', { name: 'Done' }).click()
+  await open(page)
+  await fillSetupFlow(page)
   await expect(page.getByTestId('recap-card')).toBeVisible()
 
   await page.reload()
@@ -153,8 +203,10 @@ test('after a reload the thread keeps its order and the next answer still lands'
   const sent = page.waitForRequest((r) => r.url().endsWith('/chat') && r.method() === 'POST')
   const answered = page.waitForResponse((r) => r.url().endsWith('/chat') && r.request().method() === 'POST')
   await page.getByRole('button', { name: 'Change Goal' }).click()
+  await page.getByTestId('setup-flow').getByRole('radio', { name: 'Get stronger' }).click()
+  await fillSetupFlow(page)
   // Never a stored key (`<account>:main`): no id at all, or the public one.
   expect([null, 'main']).toContain((await sent).postDataJSON().conversation_id)
   expect((await answered).status()).toBe(200)
-  await expect(mine).toHaveText(['Here are my answers', 'Change goal'])
+  await expect(mine).toHaveText(['Here are my answers', 'Here are my answers'])
 })

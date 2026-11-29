@@ -9,7 +9,8 @@ import { Markdown } from './ui/Markdown'
 import { Icon } from './ui/Icon'
 import { OptionsCard, withOption } from './EventCards'
 import { RuleSheet } from './WhySheet'
-import { PastRecap, SetupCard, type SetupAnswers } from './SetupCard'
+import { PastRecap } from './PastRecap'
+import { screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 
 export interface Msg {
   /** Server id; absent on a message sent from this tab until the next reload. */
@@ -71,8 +72,8 @@ export function dayLabel(at: string | undefined, today = isoDay()): string {
 /** The stored recap message starts its card text here: the card replaces it on screen. */
 const RECAP_MARK = '**Your plan**'
 const WELCOME = "Let's set up your training."
-/** Said above the setup card (the server stores the same line with the card's answers). */
-const FORM_INTRO = 'Answer what you can below. It takes about a minute.'
+/** The setup's opening line (the server stores the same line with the flow's answers). */
+const FORM_INTRO = 'A few quick questions first.'
 
 const timeOf = (at?: string) => (at ? new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '')
 
@@ -93,6 +94,12 @@ export function Coach({ active = true }: { active?: boolean }) {
   const [typing, setTyping] = useState<string | null>(null)
   // "Add them" at the height and weight question: fields replace the chips.
   const [bodyOpen, setBodyOpen] = useState(false)
+  // A recap line or "Change answers" reopens the setup flow on that screen.
+  const [editing, setEditing] = useState<number | null>(null)
+  // "Or tell the coach in your own words": the chat instead of the flow, until they go back.
+  const [typingSetup, setTypingSetup] = useState(false)
+  // Between the flow's answers and the words sent after them: the flow stays closed.
+  const [finishing, setFinishing] = useState(false)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   // What the wait is for: a typed message (the coach model works on it), a tap, a build.
@@ -188,6 +195,8 @@ export function Coach({ active = true }: { active?: boolean }) {
   const formQs = !plan ? ob?.form ?? [] : []
   const historyStep = !!question && /^(history|conflict_)/.test(question.step)
   const showForm = onboarding && !recap && formQs.length > 0 && !!question && !historyStep
+  // The setup flow takes the whole tab: first time through, or reopened from the recap.
+  const showFlow = !busy && !finishing && formQs.length > 0 && onboarding && ((showForm && !typingSetup) || (editing !== null && !!recap))
   // Multi-pick toggles start from the question's suggested spread.
   useEffect(() => {
     setPicked(question?.multi ? question.preselected : [])
@@ -309,11 +318,17 @@ export function Coach({ active = true }: { active?: boolean }) {
     void tap({ kind: 'answer', step: q.step, values: [value] }, c.label)
   }
 
-  /** The setup card's Done: its answers in one go (no model), then anything they typed
+  /** The setup flow's Finish: its answers in one go (no model), then anything they typed
    *  as a message the coach reads. */
   async function finishForm(a: SetupAnswers) {
-    await tap({ kind: 'form', answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg }, 'Here are my answers')
-    if (a.note) await send(a.note)
+    setEditing(null)
+    setFinishing(true)
+    try {
+      await tap({ kind: 'form', answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg }, 'Here are my answers')
+      if (a.note) await send(a.note)
+    } finally {
+      setFinishing(false)
+    }
   }
 
   function donePicking(q: OnboardingQuestion) {
@@ -393,6 +408,18 @@ export function Coach({ active = true }: { active?: boolean }) {
             : 'The coach is offline right now. You can still log workouts.'
           : null
 
+  if (showFlow) {
+    return (
+      <div className="coach setup-mode">
+        {statusText && reason === 'offline' && <div className="coach-status" data-testid="coach-offline">{statusText}</div>}
+        <SetupFlow key={`${editing ?? 'new'}:${formQs.map((q) => `${q.step}:${q.preselected.join('+')}`).join('|')}`}
+          questions={formQs} busy={busy || tapsPaused} start={editing ?? 0}
+          onDone={(a) => void finishForm(a)} onClose={editing !== null ? () => setEditing(null) : undefined}
+          onType={editing === null ? () => { setTypingSetup(true); requestAnimationFrame(() => taRef.current?.focus()) } : undefined} />
+      </div>
+    )
+  }
+
   return (
     <div className="coach">
       <header className="coach-head">
@@ -420,7 +447,8 @@ export function Coach({ active = true }: { active?: boolean }) {
               <RecapCard
                 recap={recap}
                 busy={busy || tapsPaused}
-                onItem={(step, label) => void tap({ kind: 'ask', step }, `Change ${label.toLowerCase()}`)}
+                onItem={(step) => setEditing(screenOf(step))}
+                onEdit={() => setEditing(0)}
                 onBuild={() => void tap({ kind: 'build' }, recap.build_label)}
               />
             )}
@@ -495,10 +523,6 @@ export function Coach({ active = true }: { active?: boolean }) {
           </div>
           </Fragment>
         ))}
-        {showForm && !busy && (
-          <SetupCard key={formQs.map((q) => `${q.step}:${q.preselected.join('+')}`).join('|')}
-            questions={formQs} busy={busy || tapsPaused} onDone={(a) => void finishForm(a)} />
-        )}
         {busy && (
           <div className="msg assistant typing" aria-label="Coach is typing" data-testid="coach-typing">
             <span className="dots" aria-hidden="true"><span /><span /><span /></span>
@@ -531,6 +555,11 @@ export function Coach({ active = true }: { active?: boolean }) {
             onDone={() => donePicking(question)}
           />
         )}
+        {showForm && typingSetup && !busy && !input && (
+          <div className="quick" data-testid="quick-replies">
+            <button className="chip wide" onClick={() => setTypingSetup(false)}>Answer with taps instead</button>
+          </div>
+        )}
         {!busy && !input && shownChips.length > 0 && (
           <div className="quick" data-testid="quick-replies">
             {shownChips.map((q) => (
@@ -548,6 +577,8 @@ export function Coach({ active = true }: { active?: boolean }) {
             maxLength={MESSAGE_MAX_CHARS}
             disabled={paused}
             placeholder={paused ? 'Coach offline'
+              : recap ? 'Add something or ask a question'
+              : showForm ? 'Your goal, your week, your equipment…'
               : onboarding ? (question?.choices.find((c) => c.value === typing)?.prompt ?? 'Or type your answer')
                 : 'Message'}
             aria-label="Message"
@@ -696,8 +727,8 @@ function BodyFields({ label, onSave, onBack }: {
 }
 
 /** Every answer on one card: each line reopens its question; one button builds the plan. */
-function RecapCard({ recap, busy, onItem, onBuild }: {
-  recap: OnboardingRecap; busy: boolean; onItem: (step: string, label: string) => void; onBuild: () => void
+function RecapCard({ recap, busy, onItem, onEdit, onBuild }: {
+  recap: OnboardingRecap; busy: boolean; onItem: (step: string, label: string) => void; onEdit: () => void; onBuild: () => void
 }) {
   return (
     <div className="diff recap" data-testid="recap-card">
@@ -716,7 +747,7 @@ function RecapCard({ recap, busy, onItem, onBuild }: {
       <p className="recap-plan">{recap.plan}</p>
       <p className="diff-why"><em>Why:</em> {recap.why}</p>
       <button className="btn primary block" disabled={busy} onClick={onBuild}>{recap.build_label}</button>
-      <p className="hint">{recap.note}</p>
+      <button className="btn ghost block recap-edit" disabled={busy} onClick={onEdit}>Change answers</button>
     </div>
   )
 }

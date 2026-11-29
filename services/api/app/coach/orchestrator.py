@@ -455,9 +455,9 @@ class Orchestrator:
     # ----------------------------------------------------------- onboarding
     def onboarding_state(self, user_id: str) -> onboarding.State:
         """GET /onboarding: the question to ask now or the recap card; empty with a plan."""
-        if _latest_plan(self.repo, user_id) is not None:
-            return onboarding.State(answered=len(onboarding.STEPS))
         user = self.repo.get_user_model(user_id)
+        if _latest_plan(self.repo, user_id) is not None:
+            return onboarding.State(answered=len(onboarding.STEPS), tour=not user.tour_seen)
         welcome = onboarding.shows_welcome(
             self.repo, user, conversation_key(user_id, MAIN_CONVERSATION_ID))
         return onboarding.state(self.repo, user, welcome=welcome)
@@ -468,6 +468,15 @@ class Orchestrator:
         user = self.repo.get_user_model(user_id)
         user.welcome_choice = choice
         self.repo.save_user_model(user)
+        return self.onboarding_state(user_id)
+
+    def finish_tour(self, user_id: str) -> onboarding.State:
+        """The first-run tour was finished or skipped: remembered on the user, so it
+        isn't shown again on this or another device (Settings can still replay it)."""
+        user = self.repo.get_user_model(user_id)
+        if not user.tour_seen:
+            user.tour_seen = True
+            self.repo.save_user_model(user)
         return self.onboarding_state(user_id)
 
     def start_over(self, user_id: str) -> onboarding.State:

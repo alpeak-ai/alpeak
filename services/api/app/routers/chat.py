@@ -139,7 +139,7 @@ def _state_out(c, user_id: str, st) -> OnboardingStateOut:
     return OnboardingStateOut(
         question=st.question, recap=st.recap,
         has_plan=bool(c.repo.list_plans(user_id)),
-        answered=st.answered, total=st.total, welcome=st.welcome,
+        answered=st.answered, total=st.total, welcome=st.welcome, tour=st.tour,
     )
 
 
@@ -149,6 +149,14 @@ def onboarding_welcome(req: WelcomeIn, user_id: str = Depends(get_user_id)) -> O
     remembered so the welcome isn't shown again. No model."""
     c = get_container()
     return _state_out(c, user_id, c.orchestrator.choose_welcome(user_id, req.choice))
+
+
+@router.post("/onboarding/tour", response_model=OnboardingStateOut)
+def onboarding_tour(user_id: str = Depends(get_user_id)) -> OnboardingStateOut:
+    """The first-run tour of the tabs was finished or skipped: remembered so it isn't
+    shown again. No model."""
+    c = get_container()
+    return _state_out(c, user_id, c.orchestrator.finish_tour(user_id))
 
 
 @router.post("/onboarding/restart", response_model=OnboardingStateOut)

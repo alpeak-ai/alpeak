@@ -107,6 +107,9 @@ class State(BaseModel):
     answered: int = 0
     total: int = Field(default_factory=lambda: len(STEPS))
     welcome: bool = False
+    # Show the first-run tour of the tabs: a plan exists and the athlete hasn't been shown
+    # around yet.
+    tour: bool = False
 
 
 class Answer(BaseModel):

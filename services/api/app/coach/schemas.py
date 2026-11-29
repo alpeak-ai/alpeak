@@ -101,6 +101,8 @@ class OnboardingStateOut(BaseModel):
     total: int = 9
     # Show the first-open welcome (Connect a health app / Skip for now).
     welcome: bool = False
+    # Show the first-run tour of the tabs (a plan exists, not shown around yet).
+    tour: bool = False
 
 
 class WelcomeIn(BaseModel):

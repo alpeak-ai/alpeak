@@ -95,7 +95,7 @@ uv run pytest -m "llm or garmin" tests/integration   # REAL LLM + REAL Garmin (r
   `cd apps/web && npx playwright install chromium && npm run e2e` (starts both servers
   itself; needs `uv`). CI runs them on every PR.
 
-Full stack (Coolify / local): `docker compose -f deploy/docker-compose.yml up --build`
+Full stack (Coolify / local): `docker compose up --build`
 
 (services `db` = Postgres+pgvector, `api`, `web`; the web container's nginx proxies `/api/` to
 the API and injects the `APP_TOKEN` bearer header; the DB port is never exposed).

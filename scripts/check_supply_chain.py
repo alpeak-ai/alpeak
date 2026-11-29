@@ -92,10 +92,10 @@ def main() -> list[str]:
     api = (REPO / "services/api/Dockerfile").read_text()
     if "uv sync --frozen" not in api:
         problems.append("services/api/Dockerfile: dependencies must come from uv.lock (uv sync --frozen)")
-    compose = (REPO / "deploy/docker-compose.yml").read_text()
+    compose = (REPO / "docker-compose.yml").read_text()
     for m in re.finditer(r"^\s*image:\s*(\S+)", compose, re.MULTILINE):
         if "@sha256:" not in m.group(1):
-            problems.append(f"deploy/docker-compose.yml: image not pinned by digest: {m.group(1)}")
+            problems.append(f"docker-compose.yml: image not pinned by digest: {m.group(1)}")
     return problems
 
 

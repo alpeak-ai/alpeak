@@ -97,6 +97,33 @@ def spares_lower_back(ex) -> bool:
             and "lower back" not in worked)
 
 
+#: Leg work a sore knee usually tolerates when kept to a pain-free depth: sitting down to a
+#: chair and standing up, a squat holding a chair, a step onto the bottom stair. A knee
+#: injury used to drop every squat and lunge, so a plan for someone whose knee only hurt
+#: when running had no leg work but hinges (first-user feedback 2026-11-29). The planner
+#: adds KNEE_FRIENDLY_NOTE to each.
+KNEE_FRIENDLY_IDS: frozenset[str] = frozenset({"sit_to_stand", "supported_squat", "low_step_up"})
+KNEE_FRIENDLY_NOTE = "Go only as deep as feels fine for your knee, and skip it if it hurts."
+
+
+def spares_knee(ex) -> bool:
+    return ex.id in KNEE_FRIENDLY_IDS
+
+
+def region_only(regions, region: str) -> tuple[frozenset[str], frozenset[MovementPattern]]:
+    """The muscles and patterns kept out only because of `region` (no other region in
+    `regions` keeps them out)."""
+    regions = set(regions)
+    if region not in regions:
+        return frozenset(), frozenset()
+    others = regions - {region}
+    muscles = REGION_MUSCLES.get(region, set()) - {
+        m for r in others for m in REGION_MUSCLES.get(r, set())}
+    patterns = REGION_PATTERNS.get(region, set()) - {
+        p for r in others for p in REGION_PATTERNS.get(r, set())}
+    return frozenset(muscles), frozenset(patterns)
+
+
 def lower_back_only(regions) -> tuple[frozenset[str], frozenset[MovementPattern]]:
     """The muscles and patterns kept out only because of the lower back (no other region
     in `regions` keeps them out): what a back-sparing machine exercise may still train."""

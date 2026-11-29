@@ -76,12 +76,17 @@ def test_first_session_is_in_the_future(scenario, name):
 
 
 def test_knee_injury_keeps_quad_dominant_work_out_of_the_plan(scenario):
+    """Only knee-friendly leg work (a chair squat, the bottom stair) with its pain-free
+    depth note; no loaded squats, lunges or leg extensions."""
+    from app.coach.safety import spares_knee
+
     s: Scenario = scenario("knee_injury")
     plan = _plan_for(s)
     offenders = sorted({
         p["display_name"]
         for ses in s.sessions(plan) for p in ses["prescriptions"]
         if "quadriceps" in s.exercise(p["exercise_id"]).primary_muscles
+        and not (spares_knee(s.exercise(p["exercise_id"])) and "knee" in (p.get("notes") or ""))
     })
     assert not offenders, f"knee-loading exercises prescribed: {offenders}"
 

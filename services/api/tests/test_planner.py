@@ -626,6 +626,10 @@ def test_declared_injury_keeps_its_patterns_and_muscles_out(region):
         if region == "lower back" and safety.spares_lower_back(ex):
             # Machine isolation (leg curl, leg extension) puts no load through the spine.
             continue
+        if region == "knee" and safety.spares_knee(ex):
+            # Knee-friendly leg work, kept to a pain-free depth (first-user feedback).
+            assert p.notes and "knee" in p.notes, p.display_name
+            continue
         assert ex.movement_pattern not in safety.REGION_PATTERNS[region], p.display_name
         assert not set(ex.primary_muscles) & safety.REGION_MUSCLES[region], p.display_name
 
@@ -764,3 +768,30 @@ def test_lifts_the_athlete_does_are_picked_first():
     all_names = {p.display_name for s in liked.all_sessions() for p in s.prescriptions}
     assert {"Lat Pulldown", "Seated Cable Row"} <= all_names
     assert names  # the default plan still builds
+
+
+def test_a_ramp_up_week_never_asks_for_zero_reps_in_the_tank():
+    """First-user feedback 2026-11-29: body-weight sets have no effort target, and the
+    ramp-up week printed "0 reps in the tank" (train to failure) on them."""
+    import re
+
+    from app.coach.planner import generate_plan
+    from app.data.exercise_db import get_catalog
+    from app.models import ExperienceLevel, UserModel
+
+    user = UserModel(user_id="u", goals=["lose fat"], experience_level=ExperienceLevel.returning,
+                     days_per_week=3, session_minutes=30, equipment=["body only"],
+                     constraints_asked=True)
+    plan = generate_plan(user, get_catalog())
+    ramp = [w.text for s in plan.blocks[0].weeks[0].sessions for p in s.prescriptions
+            for w in p.why if w.rule == "ramp.return.v1"]
+    assert ramp, "the ramp-up week explains itself"
+    assert not any(re.search(r"\b0 reps?\b", t) for t in ramp), ramp
+
+
+def test_the_plan_title_reads_as_the_goal_in_plain_words():
+    from app.coach.planner import plan_goal_words
+
+    assert plan_goal_words("fat_loss") == "Lose fat"
+    assert plan_goal_words("lose fat") == "Lose fat"
+    assert plan_goal_words("run a half marathon in May") == "Run a half marathon in May"

@@ -208,6 +208,9 @@ services:
       # warns about; "off" when nginx faces visitors directly). REAL_IP_HEADER:
       # X-Forwarded-For (default) or CF-Connecting-IP behind a Cloudflare tunnel.
       HSTS_MAX_AGE: ${HSTS_MAX_AGE:-}
+      # host:port of the API (default the api service). Production, where the API is its own
+      # Coolify app with rolling updates, sets its network alias (docs/deploys.md).
+      API_UPSTREAM: ${API_UPSTREAM:-}
       REAL_IP_FROM: ${REAL_IP_FROM:-}
       REAL_IP_HEADER: ${REAL_IP_HEADER:-}
     security_opt: ["no-new-privileges:true"]

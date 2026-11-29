@@ -58,6 +58,10 @@ jobs:
       - name: tsc --noEmit (apps/web)
         working-directory: apps/web
         run: npm ci && npm run typecheck
+      # The text catalogs match the code, and languages offered to everyone are complete.
+      - name: text catalogs (apps/web)
+        working-directory: apps/web
+        run: npm run i18n:check
 
   audit:
     name: Dependency audits (pip-audit, npm audit)

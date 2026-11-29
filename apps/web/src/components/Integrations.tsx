@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n'
 import { useState } from 'react'
 import { connectPhoneStore, disconnectIntegration, garminSignIn, garminSignInCode } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
@@ -178,7 +179,7 @@ function ConnectedSheet({ provider, onClose }: { provider: Integration; onClose:
         <div>
           <dt>Last sync</dt>
           <dd className={provider.last_sync_ok === false ? 'error' : provider.last_sync_at ? 'ok' : ''}>
-            {provider.last_sync_at ? new Date(provider.last_sync_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Not yet'}
+            {provider.last_sync_at ? new Date(provider.last_sync_at).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : 'Not yet'}
           </dd>
         </div>
         {provider.capabilities.includes('send_workouts') && (

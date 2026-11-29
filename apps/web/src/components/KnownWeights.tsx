@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { parseDecimal } from '../i18n'
 import { getKnownWeights, saveKnownWeights } from '../api'
 import { useStore } from '../store'
 import type { KnownWeight } from '../types'
@@ -39,7 +40,7 @@ export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
 
   const set = (id: string, f: keyof Row, v: string) => setRows((r) => ({ ...r, [id]: { ...r[id], [f]: v } }))
   const filled = (lifts ?? [])
-    .map((l) => ({ l, kg: Number(rows[l.exercise_id]?.kg), reps: Number(rows[l.exercise_id]?.reps) }))
+    .map((l) => ({ l, kg: parseDecimal(rows[l.exercise_id]?.kg ?? ''), reps: Number(rows[l.exercise_id]?.reps) }))
     .filter(({ kg, reps }) => kg > 0 && reps > 0 && Number.isFinite(kg) && Number.isInteger(reps) && reps <= 30)
 
   async function save() {

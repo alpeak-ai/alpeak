@@ -130,6 +130,9 @@ class UserModel(Base):
     # card, which is the current question until it is answered.
     onboarding_answered: list[str] = Field(default_factory=list)
     onboarding_asking: str | None = None
+    # The language they read the app in ("en", "fr"; app.i18n.SUPPORTED). None = not
+    # chosen yet: requests then follow the app's Accept-Language, background work English.
+    locale: str | None = None
     # The first-open welcome (DESIGN.md §7): what the athlete picked ("connect" | "skip");
     # None = not shown yet. Remembered here so it doesn't come back on another device.
     welcome_choice: str | None = None

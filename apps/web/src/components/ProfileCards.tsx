@@ -148,7 +148,8 @@ const FIELDS: Record<string, FieldDef> = {
   'body.age': { label: 'Age', unit: 'yrs', editor: { kind: 'number', unit: 'yrs', min: 10, max: 100 } },
   'body.sex': {
     label: 'Sex',
-    editor: { kind: 'choice', free: 'text', choices: [{ value: 'male', label: 'Male' }, { value: 'female', label: 'Female' }] },
+    // Only these three (first-user feedback, 2026-11-29); the API refuses anything else.
+    editor: { kind: 'choice', choices: [{ value: 'male', label: 'Male' }, { value: 'female', label: 'Female' }, { value: 'unsaid', label: 'Prefer not to say' }] },
   },
   'body.body_mass_kg': { label: 'Body weight', unit: 'kg', editor: { kind: 'number', unit: 'kg', min: 30, max: 250 } },
   'body.injuries': { label: 'Injuries', editor: { kind: 'list', placeholder: 'left knee' } },
@@ -316,7 +317,12 @@ export function ProfileCards(props: Props) {
   const edit = (path: string) => (offline || !fieldAt(sp, path)?.trait_key ? undefined : () => setEditing(path))
   const row = (path: string, sub?: string) => {
     const def = FIELDS[path]
-    return <FieldRow key={path} label={def.label} unit={def.unit} field={fieldAt(sp, path)} onTap={edit(path)} sub={sub} />
+    const field = fieldAt(sp, path)
+    // A choice shows its own label ("Prefer not to say"), not the stored value.
+    const pick = def.editor?.kind === 'choice' && field && typeof field.value === 'string'
+      ? def.editor.choices.find((c) => c.value === field.value) : undefined
+    const shown = pick && field ? { ...field, value: pick.label } : field
+    return <FieldRow key={path} label={def.label} unit={def.unit} field={shown} onTap={edit(path)} sub={sub} />
   }
   const saveField = async (path: string, value: unknown) => {
     const key = fieldAt(sp, path)?.trait_key

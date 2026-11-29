@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { adaptApply, BudgetReachedError, chat, CoachOfflineError, MESSAGE_MAX_CHARS, PlanConflictError } from '../api'
 import { useStore } from '../store'
 import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput, OnboardingQuestion, OnboardingRecap, QuickReply, Session } from '../types'
@@ -86,6 +86,10 @@ export function Coach({ active = true }: { active?: boolean }) {
   // the recap card (kept in the store, so Today's "Finish setting up" sees the same).
   // Taps are applied by the server with no model, so they work offline-coach.
   const [picked, setPicked] = useState<string[]>([])
+  // A typed answer's chip ("Something else"): it stays lit and the box shows its hint.
+  const [typing, setTyping] = useState<string | null>(null)
+  // "Add them" at the height and weight question: fields replace the chips.
+  const [bodyOpen, setBodyOpen] = useState(false)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [budgetHit, setBudgetHit] = useState(false)
@@ -176,6 +180,8 @@ export function Coach({ active = true }: { active?: boolean }) {
   // Multi-pick toggles start from the question's suggested spread.
   useEffect(() => {
     setPicked(question?.multi ? question.preselected : [])
+    setTyping(null)
+    setBodyOpen(false)
   }, [question?.step, question?.multi, question?.preselected?.join(',')])
 
   // Draft handed over from Today's "Ask your coach": prefill, send when the coach is up.
@@ -268,7 +274,14 @@ export function Coach({ active = true }: { active?: boolean }) {
     const c = q.choices.find((x) => x.value === value)
     if (!c) return
     if (c.keyboard) {
+      setTyping(c.value)
       taRef.current?.focus()
+      return
+    }
+    if (c.opens === 'body') {
+      setBodyOpen(true)
+      // The fields are taller than the chips: keep the question in view above them.
+      requestAnimationFrame(() => toBottom())
       return
     }
     if (c.opens === 'equipment') {
@@ -465,10 +478,18 @@ export function Coach({ active = true }: { active?: boolean }) {
       </div>
       <div className="composer-wrap">
         {statusText && <div className="coach-status" data-testid="coach-offline">{statusText}</div>}
-        {question && !tapsPaused && !busy && !input && (
+        {question && !tapsPaused && !busy && bodyOpen && question.step === 'body' && (
+          <BodyFields
+            label={question.text}
+            onSave={(text) => void tap({ kind: 'answer', step: 'body', values: [text] }, text)}
+            onBack={() => setBodyOpen(false)}
+          />
+        )}
+        {question && !tapsPaused && !busy && !input && !(bodyOpen && question.step === 'body') && (
           <OnboardingChips
             q={question}
             picked={picked}
+            typing={typing}
             onToggle={(v) => setPicked((p) => (p.includes(v) ? p.filter((x) => x !== v) : [...p, v]))}
             onTap={(v) => tapChoice(question, v)}
             onDone={() => donePicking(question)}
@@ -490,7 +511,9 @@ export function Coach({ active = true }: { active?: boolean }) {
             rows={1}
             maxLength={MESSAGE_MAX_CHARS}
             disabled={paused}
-            placeholder={paused ? 'Coach offline' : onboarding ? 'Or type your answer' : 'Message'}
+            placeholder={paused ? 'Coach offline'
+              : onboarding ? (question?.choices.find((c) => c.value === typing)?.prompt ?? 'Or type your answer')
+                : 'Message'}
             aria-label="Message"
             onChange={(e) => {
               setInput(e.target.value)
@@ -516,14 +539,17 @@ export function Coach({ active = true }: { active?: boolean }) {
 
 /** The question's own tap answers. One pick sends at once; a multi pick (training days)
  *  toggles, then Done. A choice outside the toggles ("Any days") sends at once. */
-function OnboardingChips({ q, picked, onToggle, onTap, onDone }: {
-  q: OnboardingQuestion; picked: string[]; onToggle: (v: string) => void; onTap: (v: string) => void; onDone: () => void
+function OnboardingChips({ q, picked, typing, onToggle, onTap, onDone }: {
+  q: OnboardingQuestion; picked: string[]; typing: string | null
+  onToggle: (v: string) => void; onTap: (v: string) => void; onDone: () => void
 }) {
   if (!q.multi) {
     return (
       <div className="quick ob-chips" data-testid="onboarding-chips" aria-label={q.text}>
         {q.choices.map((c) => (
-          <button key={c.value} className="chip wide" data-keyboard={c.keyboard || undefined}
+          <button key={c.value} className={`chip wide${typing === c.value ? ' on' : ''}`}
+            data-keyboard={c.keyboard || undefined} data-opens={c.opens || undefined}
+            aria-pressed={c.keyboard ? typing === c.value : undefined}
             onClick={() => onTap(c.value)}>{c.label}</button>
         ))}
       </div>
@@ -553,6 +579,83 @@ function OnboardingChips({ q, picked, onToggle, onTap, onDone }: {
         <button className="btn primary small" disabled={!picked.length} onClick={onDone}>{q.done_label}</button>
       </div>
     </div>
+  )
+}
+
+const HEIGHT_CM = [120, 230]
+const WEIGHT_KG = [30, 300]
+const LB_PER_KG = 2.20462
+
+/** Height and weight, typed into fields with their units ("Add them"). Either one is
+ *  enough; sent as the step's answer ("170 cm, 80 kg" / "5 ft 10 in, 180 lb"), which
+ *  the server reads in code like any tap. US English starts in feet and pounds. */
+function BodyFields({ label, onSave, onBack }: {
+  label: string; onSave: (text: string) => void; onBack: () => void
+}) {
+  const [imperial, setImperial] = useState(() => typeof navigator !== 'undefined' && /^en-(US|LR|MM)$/i.test(navigator.language))
+  const [cm, setCm] = useState('')
+  const [kg, setKg] = useState('')
+  const [ft, setFt] = useState('')
+  const [inch, setInch] = useState('')
+  const [lb, setLb] = useState('')
+  const num = (v: string) => (v.trim() ? Number(v.replace(',', '.')) : null)
+  const r1 = (n: number) => Math.round(n * 10) / 10
+
+  const heightCm = imperial
+    ? (num(ft) !== null ? ((num(ft) ?? 0) * 12 + (num(inch) ?? 0)) * 2.54 : null)
+    : num(cm)
+  const weightKg = imperial ? (num(lb) !== null ? (num(lb) ?? 0) / LB_PER_KG : null) : num(kg)
+  const heightBad = heightCm !== null && !(heightCm >= HEIGHT_CM[0] && heightCm <= HEIGHT_CM[1])
+  const weightBad = weightKg !== null && !(weightKg >= WEIGHT_KG[0] && weightKg <= WEIGHT_KG[1])
+  const ready = (heightCm !== null || weightKg !== null) && !heightBad && !weightBad
+
+  function save() {
+    if (!ready) return
+    const parts = imperial
+      ? [heightCm !== null ? `${Math.trunc(num(ft) ?? 0)} ft ${Math.round(num(inch) ?? 0)} in` : '',
+         weightKg !== null ? `${r1(num(lb) ?? 0)} lb` : '']
+      : [heightCm !== null ? `${r1(heightCm)} cm` : '', weightKg !== null ? `${r1(weightKg)} kg` : '']
+    onSave(parts.filter(Boolean).join(', '))
+  }
+  const digits = (set: (v: string) => void) => (e: ChangeEvent<HTMLInputElement>) =>
+    set(e.target.value.replace(/[^\d.,]/g, ''))
+
+  return (
+    <form className="ob-body" data-testid="body-fields" aria-label={label}
+      onSubmit={(e) => { e.preventDefault(); save() }}>
+      <div className="seg small" role="group" aria-label="Units">
+        <button type="button" className={imperial ? '' : 'on'} aria-pressed={!imperial} onClick={() => setImperial(false)}>cm, kg</button>
+        <button type="button" className={imperial ? 'on' : ''} aria-pressed={imperial} onClick={() => setImperial(true)}>ft, lb</button>
+      </div>
+      <div className="ob-body-row">
+        <span className="ob-body-label">Height</span>
+        {imperial ? (
+          <>
+            <label className="unit-input"><input inputMode="numeric" aria-label="Height, feet" value={ft} onChange={digits(setFt)} autoFocus /><span>ft</span></label>
+            <label className="unit-input"><input inputMode="numeric" aria-label="Height, inches" value={inch} onChange={digits(setInch)} /><span>in</span></label>
+          </>
+        ) : (
+          <label className="unit-input"><input inputMode="decimal" aria-label="Height in cm" value={cm} onChange={digits(setCm)} autoFocus /><span>cm</span></label>
+        )}
+      </div>
+      <div className="ob-body-row">
+        <span className="ob-body-label">Weight</span>
+        {imperial ? (
+          <label className="unit-input"><input inputMode="decimal" aria-label="Weight in lb" value={lb} onChange={digits(setLb)} /><span>lb</span></label>
+        ) : (
+          <label className="unit-input"><input inputMode="decimal" aria-label="Weight in kg" value={kg} onChange={digits(setKg)} /><span>kg</span></label>
+        )}
+      </div>
+      {(heightBad || weightBad) && (
+        <p className="error-text" role="alert">
+          {heightBad ? 'That height looks off. ' : ''}{weightBad ? 'That weight looks off.' : ''}
+        </p>
+      )}
+      <div className="row-end">
+        <button type="button" className="btn ghost small" onClick={onBack}>Back</button>
+        <button type="submit" className="btn primary small" disabled={!ready}>Save</button>
+      </div>
+    </form>
   )
 }
 

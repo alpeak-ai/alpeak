@@ -210,6 +210,7 @@ def test_choices_handled_by_the_app_answer_nothing(scenario):
     q = s.onboarding()["question"]
     other = next(c for c in q["choices"] if c["value"] == "other")
     assert other["keyboard"] is True  # "Something else" opens the keyboard
+    assert other["prompt"]  # with a hint in the box, so the tap visibly does something
     body = s.tap("goal", "other")
     assert body["question"]["step"] == "goal"
     for step, values in TAPS[:9]:
@@ -247,6 +248,11 @@ def test_height_and_weight_are_optional_and_read_from_what_was_typed(scenario):
     q = s.onboarding()["question"]
     assert q["step"] == "body"
     assert [c["label"] for c in q["choices"]] == ["Add them", "Skip"]
+    # "Add them" opens height and weight fields (a tap that only focused the message box
+    # looked dead, seen in prod 2026-11-29); "add" by itself answers nothing.
+    add = q["choices"][0]
+    assert (add["opens"], add["keyboard"]) == ("body", False)
+    assert s.tap("body", "add")["question"]["step"] == "body"
     r = s.client.post("/chat", json={"message": "I'm 1m65 and weigh about 135 kg"})
     assert r.status_code == 200, r.text
     assert r.json()["question"]["step"] == "days_per_week"
@@ -257,4 +263,19 @@ def test_height_and_weight_are_optional_and_read_from_what_was_typed(scenario):
     items = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert items["body"] == "165 cm, 135 kg"
     assert items["activity"] == "Some walking"
+    assert s.client.get("/usage").json()["event_count"] == 0
+
+
+def test_height_and_weight_fields_answer_the_question_in_either_unit(scenario):
+    """What the "Add them" fields send back: metric or imperial, either value alone."""
+    s: Scenario = scenario("steady_intermediate")
+    for step, values in TAPS[:5]:
+        s.tap(step, *values)
+    assert s.tap("body", "5 ft 10 in, 180 lb")["question"]["step"] == "days_per_week"
+    user = s.container.repo.get_user_model(SINGLE_USER_ID)
+    assert (user.height_cm, user.body_mass_kg) == (178.0, 81.6)
+    s.tap("body", kind="ask")
+    assert s.tap("body", "172.5 cm")["question"]["step"] == "days_per_week"
+    user = s.container.repo.get_user_model(SINGLE_USER_ID)
+    assert (user.height_cm, user.body_mass_kg) == (172.0, 81.6)
     assert s.client.get("/usage").json()["event_count"] == 0

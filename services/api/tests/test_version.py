@@ -1,5 +1,5 @@
 """App version: one semver source (repo-root VERSION), reported by the API, and the bump
-tooling master's release workflow runs after each merge (AGENTS.md rule 6)."""
+tooling main's release workflow runs after each merge (AGENTS.md rule 6)."""
 
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ def _commit_version(repo: Path, v: str, msg: str) -> str:
 
 
 def test_release_skips_a_commit_that_bumped_by_hand(tmp_path, monkeypatch):
-    """A PR opened before master bumped by itself still carries its own bump: master keeps
+    """A PR opened before main bumped by itself still carries its own bump: main keeps
     it instead of bumping twice. Any other merge gets bumped."""
     _git(tmp_path, "init", "-q")
     _commit_version(tmp_path, "0.4.0", "start")

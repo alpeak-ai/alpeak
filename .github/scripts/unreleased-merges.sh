@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the commits on master's first-parent line in <range> that are NOT the release
+# Prints the commits on main's first-parent line in <range> that are NOT the release
 # job's own "Release X.Y.Z" commits (one "<sha> <subject>" per line, nothing when none).
 #
 # A release commit is recognised by what it is, never by who it says wrote it (an author

@@ -105,7 +105,7 @@ the API and injects the `APP_TOKEN` bearer header; the DB port is never exposed)
 The app follows [semantic versioning](https://semver.org). The repo-root `VERSION` file is
 the single source; `/healthz` reports it and Settings shows it (plus the server's
 version if the web bundle is older). PRs don't touch it: label a PR `minor` for a feature or
-`major` for a breaking change (no label = patch), and after the merge master bumps the
+`major` for a breaking change (no label = patch), and after the merge main bumps the
 version, tags it `vX.Y.Z` and deploys (`.github/workflows/release.yml`).
 
 ```sh

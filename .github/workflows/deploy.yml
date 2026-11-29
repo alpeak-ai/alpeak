@@ -1,0 +1,102 @@
+# Production deploy. Runs after Release has bumped and tagged a green main commit, or by
+# hand. Every run waits in the protected `production` environment until the owner approves
+# it in GitHub (docs/security.md, "Where code runs"): nothing reaches production without a
+# person.
+#
+# How it reaches the server: the job joins the tailnet for its own lifetime as tag:ci
+# (Tailscale workload identity: GitHub's OIDC token proves this repo + environment, so no
+# Tailscale secret exists). The tailnet policy lets tag:ci reach only Coolify on the prod
+# server. The Coolify token in the environment can deploy, nothing else.
+#
+# Coolify deploys the branch head, not a SHA, so the job first checks that main's tip is
+# still the release commit this run is about; if another merge landed meanwhile, that
+# merge's own release deploys both.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Only this repository's own Release run on main counts (a pull request can add a
+    # workflow with any name).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.event != 'pull_request_target')
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write  # Tailscale workload identity
+    steps:
+      - name: main's tip is a released commit
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        shell: python3 {0}
+        run: |
+          import base64, json, os, sys, urllib.error, urllib.request
+
+          def get(path):
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{os.environ['REPO']}/{path}",
+                  headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                           "Accept": "application/vnd.github+json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      return json.load(resp)
+              except urllib.error.HTTPError as err:
+                  if err.code == 404:
+                      return None
+                  raise
+
+          tip = get("commits/main")["sha"]
+          version = base64.b64decode(get(f"contents/VERSION?ref={tip}")["content"]).decode().strip()
+          ref = get(f"git/ref/tags/v{version}")
+          tagged = (ref or {}).get("object", {}).get("sha")
+          print(f"main is {tip[:7]}, VERSION {version}, tag v{version} -> {(tagged or 'missing')[:7]}")
+          ship = tagged == tip
+          if not ship:
+              msg = f"main's tip {tip[:7]} is not the tagged release v{version}; the next green release deploys it."
+              if os.environ["EVENT"] == "workflow_dispatch":
+                  sys.exit(f"::error::{msg} Run Release first, or wait for it.")
+              print(f"::notice::{msg} Nothing deployed by this run.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"ship={'true' if ship else 'false'}\n")
+
+      - name: Join the tailnet (tag:ci, this job only)
+        if: steps.tip.outputs.ship == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ vars.TS_CLIENT_ID }}
+          audience: ${{ vars.TS_AUDIENCE }}
+          tags: tag:ci
+
+      - name: Ask Coolify to deploy
+        if: steps.tip.outputs.ship == 'true'
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
+          COOLIFY_API_URL: ${{ vars.COOLIFY_API_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+        run: |
+          # Over the tailnet (WireGuard), to the prod server's Coolify only.
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            --request POST "${COOLIFY_API_URL%/}/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=false" \
+            --header "Authorization: Bearer $COOLIFY_TOKEN" \
+            --header "Accept: application/json"

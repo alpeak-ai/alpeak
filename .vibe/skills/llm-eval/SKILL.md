@@ -20,7 +20,7 @@ description: "Load before any run that might call a live LLM. Live LLM happens o
 
   CI never runs them on PRs: `.github/workflows/integration-live.yml` runs
   `pytest -m "llm or garmin" tests/integration` with secrets on the **self-hosted** runner
-  only (push to master / manual dispatch — never `pull_request`). Local live runs are the
+  only (push to main / manual dispatch — never `pull_request`). Local live runs are the
   same command on a laptop with keys in `.env`.
 - **Cost is observable from day one** (§2.10, §8): every real LLM call is metered per request
   per user and surfaced at `GET /usage` and in the app (`app/llm/pricing.py`,

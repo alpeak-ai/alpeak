@@ -12,6 +12,7 @@ from app.coach.my_data import DeletedAccountSweep
 from app.config import debug_routes_on, get_settings
 from app.container import get_container
 from app.error_tracking import init_error_tracking
+from app.i18n import LocaleMiddleware
 from app.observability import RequestLogMiddleware, configure_logging
 from app.routers import (
     adapt,
@@ -77,6 +78,9 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Server-written text follows the language the app asks for (app.i18n).
+    app.add_middleware(LocaleMiddleware)
 
     # Outermost of ours: every request gets an id and one log line (app.observability).
     app.add_middleware(RequestLogMiddleware)

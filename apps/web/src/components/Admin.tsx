@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
 import { getAdminMembers, getAllowance, getJoinSettings, getWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberTier } from '../api'
 import { useStore } from '../store'
@@ -64,10 +65,10 @@ function daysAgo(iso: string | null): string {
   if (days <= 0) return 'today'
   if (days === 1) return 'yesterday'
   if (days < 30) return `${days} days ago`
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
 
 /** What a member's health hold means, for the owner. */
 export function holdLine(flags: string[]): string {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { parseDecimal } from '../i18n'
 import { Icon } from './ui/Icon'
 
 /** The editor shape a trait value gets: friendly controls instead of raw JSON. */
@@ -136,7 +137,7 @@ function RecordEditor({ initial, onChange }: { initial: Record<string, string | 
     for (const [key, t] of Object.entries(next)) {
       const orig = initial[key]
       if (typeof orig === 'number') {
-        const n = Number(t)
+        const n = parseDecimal(t)
         if (!t.trim() || !Number.isFinite(n)) return onChange(undefined)
         out[key] = n
       } else if (typeof orig === 'boolean') {

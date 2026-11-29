@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
 import {
@@ -40,7 +41,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} />
 
   const set = (id: string, f: keyof Row, v: string) => setRows((r) => ({ ...r, [id]: { ...r[id], [f]: v } }))
-  const num = (v: string) => (v.trim() === '' ? null : Number(v))
+  const num = (v: string) => (v.trim() === '' ? null : parseDecimal(v))
 
   async function save() {
     if (!plan) return

@@ -1,3 +1,8 @@
+import { useEffect } from 'react'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react'
+import { syncAccountLocale } from './i18n/account'
 import { StoreProvider, useStore } from './store'
 import type { Tab } from './store'
 import { Today } from './components/Today'
@@ -10,15 +15,17 @@ import { SyncBar } from './components/SyncBar'
 import { Welcome } from './components/Welcome'
 import { Tour } from './components/Tour'
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'today', label: 'Today', icon: 'today' },
-  { id: 'plan', label: 'Plan', icon: 'plan' },
-  { id: 'coach', label: 'Coach', icon: 'coach' },
-  { id: 'profile', label: 'Profile', icon: 'you' },
-  { id: 'settings', label: 'Settings', icon: 'settings' },
+const TABS: { id: Tab; label: MessageDescriptor; icon: string }[] = [
+  { id: 'today', label: msg`Today`, icon: 'today' },
+  { id: 'plan', label: msg`Plan`, icon: 'plan' },
+  { id: 'coach', label: msg`Coach`, icon: 'coach' },
+  { id: 'profile', label: msg`Profile`, icon: 'you' },
+  { id: 'settings', label: msg`Settings`, icon: 'settings' },
 ]
 
 export function App() {
+  // The account's language (chosen on another device) wins over this device's.
+  useEffect(() => { void syncAccountLocale() }, [])
   return (
     <StoreProvider>
       <Shell />
@@ -28,6 +35,7 @@ export function App() {
 
 function Shell() {
   const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen } = useStore()
+  const { _ } = useLingui()
   // Until the plan and (without one) where onboarding stands are both known, show
   // nothing: neither Today's empty state nor the welcome flashes first.
   if (!plan && !offline && (!planLoaded || onboarding === null)) {
@@ -70,7 +78,7 @@ function Shell() {
               <Icon name={t.icon} size={22} />
               {badge[t.id] && <span className="tab-badge" />}
             </span>
-            <span>{t.label}</span>
+            <span>{_(t.label)}</span>
           </button>
         ))}
       </nav>

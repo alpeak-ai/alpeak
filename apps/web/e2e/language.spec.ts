@@ -1,0 +1,32 @@
+/** The language the app is in (translation plan PR 1): picked in Settings, applied at
+ *  once, kept across a reload, and sent with every API call so server text matches. The
+ *  e2e runs as the owner, who also sees languages still being translated. */
+import { API_URL } from './env'
+import { expect, onboard, tab, test } from './fixtures'
+
+test('picking French switches the app, survives a reload and asks the server in French', async ({ page }) => {
+  await onboard(page)
+  await tab(page, 'Settings').click()
+  await page.getByRole('button', { name: /^Language/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Language' })
+  await expect(sheet.getByRole('button', { name: /English/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(sheet.getByRole('button', { name: /Français/ })).toContainText('In progress')
+
+  const asked = page.waitForRequest((r) => r.url().includes('/me/settings') && r.method() === 'PUT')
+  await sheet.getByRole('button', { name: /Français/ }).click()
+  expect((await asked).postDataJSON()).toEqual({ locale: 'fr' })
+
+  await expect(page.getByRole('heading', { name: 'Réglages', level: 1 })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Aujourd’hui' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+
+  const call = page.waitForRequest((r) => r.url().startsWith(`${API_URL}/me/settings`))
+  await page.reload()
+  expect((await call).headers()['accept-language']).toBe('fr')
+  await expect(page.getByRole('heading', { name: 'Réglages', level: 1 })).toBeVisible()
+
+  // And back.
+  await page.getByRole('button', { name: /^Langue/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /English/ }).click()
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
+})

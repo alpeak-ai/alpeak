@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n'
 import { useState } from 'react'
 import { connectPhoneStore, disconnectIntegration, garminSignIn, garminSignInCode } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
@@ -7,31 +8,34 @@ import { useStore } from '../store'
 import type { Integration, Integrations } from '../types'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 export type Conn = 'ok' | 'warn' | 'error' | 'unknown'
 
 export function ago(ts: string): string {
   const m = Math.round((Date.now() - new Date(ts).getTime()) / 60000)
-  if (m < 1) return 'now'
-  if (m < 60) return `${m}m ago`
+  if (m < 1) return t`now`
+  if (m < 60) return t`${m}m ago`
   const h = Math.round(m / 60)
-  if (h < 24) return `${h}h ago`
-  return `${Math.round(h / 24)}d ago`
+  if (h < 24) return t`${h}h ago`
+  const d = Math.round(h / 24)
+  return t`${d}d ago`
 }
 
 /** Badge for one provider: state + a short line. */
 export function providerBadge(p: Integration): [Conn, string] {
-  if (p.state === 'coming_soon') return ['unknown', 'Coming soon']
-  if (p.state === 'not_connected') return ['unknown', p.awaiting_code ? 'Waiting for code' : 'Not connected']
-  if (p.state === 'needs_attention') return ['warn', 'Sync failed']
-  return ['ok', p.last_sync_at ? `Synced ${ago(p.last_sync_at)}` : 'Connected']
+  if (p.state === 'coming_soon') return ['unknown', t`Coming soon`]
+  if (p.state === 'not_connected') return ['unknown', p.awaiting_code ? t`Waiting for code` : t`Not connected`]
+  if (p.state === 'needs_attention') return ['warn', t`Sync failed`]
+  return ['ok', p.last_sync_at ? t`Synced ${ago(p.last_sync_at)}` : t`Connected`]
 }
 
 /** The Settings row's badge: which providers are connected, or that none is. */
 export function integrationsBadge(i: Integrations | null): [Conn, string] {
   if (!i) return ['unknown', '—']
   const live = i.providers.filter((p) => p.state === 'connected' || p.state === 'needs_attention')
-  if (!live.length) return ['unknown', 'None connected']
+  if (!live.length) return ['unknown', t`None connected`]
   const names = live.map((p) => p.name).join(', ')
   return [live.some((p) => p.state === 'needs_attention') ? 'warn' : 'ok', names]
 }
@@ -43,8 +47,8 @@ export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
   const provider = integrations?.providers.find((p) => p.id === open) ?? null
   if (provider) return <ProviderSheet provider={provider} onClose={() => setOpen(null)} />
   return (
-    <Sheet title="Integrations" onClose={onClose}>
-      <p className="hint integrations-lead">Connect where your workouts and recovery come from. The coach uses all of them.</p>
+    <Sheet title={t`Integrations`} onClose={onClose}>
+      <p className="hint integrations-lead"><Trans>Connect where your workouts and recovery come from. The coach uses all of them.</Trans></p>
       <div className="integration-list">
         {(integrations?.providers ?? []).map((p) => {
           const [conn, text] = providerBadge(p)
@@ -60,7 +64,7 @@ export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
             </button>
           )
         })}
-        {!integrations && <p className="hint">Loading…</p>}
+        {!integrations && <p className="hint"><Trans>Loading…</Trans></p>}
       </div>
     </Sheet>
   )
@@ -95,7 +99,7 @@ function PhoneStoreSheet({ provider, onClose, onConnected }: {
       if (!(await storeAvailable())) { setStep('missing'); return }
       if (!(await askToRead())) { setStep('refused'); return }
       setIntegrations(await connectPhoneStore(provider.id))
-      toast(`${provider.name} connected`)
+      toast(t`${provider.name} connected`)
       onClose()
       void startSync('sync', plan?.id) // first sync right away: the last months
       onConnected?.()
@@ -112,32 +116,36 @@ function PhoneStoreSheet({ provider, onClose, onConnected }: {
 
   return (
     <Sheet
-      title={`Connect ${provider.name}`}
+      title={t`Connect ${provider.name}`}
       onClose={onClose}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
           {step !== 'intro' && android && (
-            <button className="btn secondary" onClick={() => void settings()}>Open Health Connect</button>
+            <button className="btn secondary" onClick={() => void settings()}><Trans>Open Health Connect</Trans></button>
           )}
           <button className="btn primary" disabled={busy || offline} onClick={() => void connect()}>
-            {busy ? 'Connecting…' : step === 'intro' ? 'Continue' : 'Try again'}
+            {busy ? t`Connecting…` : step === 'intro' ? t`Continue` : t`Try again`}
           </button>
         </div>
       }
     >
       {step === 'intro' && (
         <>
-          <p className="hint">Bring in the workouts and sleep your phone already has, from your watch, ring or other apps. The coach plans around how you train and recover.</p>
-          <p className="hint">Next, {android ? 'Health Connect' : 'your iPhone'} asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery.</p>
+          <p className="hint"><Trans>Bring in the workouts and sleep your phone already has, from your watch, ring or other apps. The coach plans around how you train and recover.</Trans></p>
+          <p className="hint">{android
+            ? t`Next, Health Connect asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery.`
+            : t`Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery.`}</p>
         </>
       )}
       {step === 'missing' && (
         <p className="detail">{android
-          ? "Health Connect isn't set up on this phone yet. Open it to install it, then try again."
-          : "Health isn't available on this device."}</p>
+          ? t`Health Connect isn't set up on this phone yet. Open it to install it, then try again.`
+          : t`Health isn't available on this device.`}</p>
       )}
       {step === 'refused' && (
-        <p className="detail">Nothing was shared. To connect, allow at least workouts or sleep{android ? ' in Health Connect' : ''}, then try again.</p>
+        <p className="detail">{android
+          ? t`Nothing was shared. To connect, allow at least workouts or sleep in Health Connect, then try again.`
+          : t`Nothing was shared. To connect, allow at least workouts or sleep, then try again.`}</p>
       )}
     </Sheet>
   )
@@ -161,35 +169,35 @@ function ConnectedSheet({ provider, onClose }: { provider: Integration; onClose:
               setBusy(true)
               try {
                 setIntegrations(await disconnectIntegration(provider.id))
-                toast(`${provider.name} disconnected`)
+                toast(t`${provider.name} disconnected`)
                 onClose()
               } catch (e) { toast(errMsg(e), 'error') }
               setBusy(false)
-            }}>{confirm ? 'Disconnect' : 'Disconnect…'}</button>
+            }}>{confirm ? t`Disconnect` : t`Disconnect…`}</button>
           )}
           <button className="btn primary" disabled={syncing || offline} onClick={() => { onClose(); void startSync('sync', plan?.id) }}>
-            {syncing ? 'Syncing…' : 'Sync now'}
+            {syncing ? t`Syncing…` : t`Sync now`}
           </button>
         </div>
       }
     >
       <dl className="meta integration-meta">
-        <div><dt>Brings in</dt><dd>{capabilityLine(provider)}</dd></div>
+        <div><dt><Trans>Brings in</Trans></dt><dd>{capabilityLine(provider)}</dd></div>
         <div>
-          <dt>Last sync</dt>
+          <dt><Trans>Last sync</Trans></dt>
           <dd className={provider.last_sync_ok === false ? 'error' : provider.last_sync_at ? 'ok' : ''}>
-            {provider.last_sync_at ? new Date(provider.last_sync_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Not yet'}
+            {provider.last_sync_at ? new Date(provider.last_sync_at).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : t`Not yet`}
           </dd>
         </div>
         {provider.capabilities.includes('send_workouts') && (
-          <div><dt>Sends your plan</dt><dd>{provider.can_send_workouts ? 'Yes' : 'Not on this server'}</dd></div>
+          <div><dt><Trans>Sends your plan</Trans></dt><dd>{provider.can_send_workouts ? t`Yes` : t`Not on this server`}</dd></div>
         )}
       </dl>
       {failed && <p className="detail">{syncFailureReason(provider.last_sync_detail)}</p>}
       {provider.connect_method === 'phone_app' && phoneStore() === 'health_connect' && (
-        <button className="btn ghost block" onClick={() => { void openStoreSettings().catch((e: unknown) => toast(errMsg(e), 'error')) }}>Choose what's shared</button>
+        <button className="btn ghost block" onClick={() => { void openStoreSettings().catch((e: unknown) => toast(errMsg(e), 'error')) }}><Trans>Choose what's shared</Trans></button>
       )}
-      {confirm && <p className="detail">Syncing stops. Workouts and history already imported stay.</p>}
+      {confirm && <p className="detail"><Trans>Syncing stops. Workouts and history already imported stay.</Trans></p>}
     </Sheet>
   )
 }
@@ -209,7 +217,7 @@ export function SignInSheet({ provider, onClose, onConnected }: {
 
   const done = (i: Integrations) => {
     setIntegrations(i)
-    toast(`${provider.name} connected`)
+    toast(t`${provider.name} connected`)
     onClose()
     void startSync('sync', plan?.id) // first sync right away
     onConnected?.()
@@ -234,12 +242,12 @@ export function SignInSheet({ provider, onClose, onConnected }: {
 
   return (
     <Sheet
-      title={`Connect ${provider.name}`}
+      title={t`Connect ${provider.name}`}
       onClose={onClose}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
           <button className="btn primary block" disabled={!ready || busy || offline} onClick={() => void submit()}>
-            {busy ? 'Connecting…' : step === 'account' ? 'Connect' : 'Verify'}
+            {busy ? t`Connecting…` : step === 'account' ? t`Connect` : t`Verify`}
           </button>
         </div>
       }
@@ -247,21 +255,21 @@ export function SignInSheet({ provider, onClose, onConnected }: {
       <form onSubmit={(e) => { e.preventDefault(); if (ready && !busy) void submit() }}>
         {step === 'account' ? (
           <>
-            <p className="hint">Sign in with your {provider.name} account. We pass your password on to {provider.name} once to sign you in, and never save it.</p>
+            <p className="hint"><Trans>Sign in with your {provider.name} account. We pass your password on to {provider.name} once to sign you in, and never save it.</Trans></p>
             <label className="field">
-              <span>Email</span>
+              <span><Trans>Email</Trans></span>
               <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
             </label>
             <label className="field">
-              <span>Password</span>
+              <span><Trans>Password</Trans></span>
               <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </label>
           </>
         ) : (
           <>
-            <p className="hint">{provider.name} sent you a verification code. Enter it to finish.</p>
+            <p className="hint"><Trans>{provider.name} sent you a verification code. Enter it to finish.</Trans></p>
             <label className="field">
-              <span>Code</span>
+              <span><Trans>Code</Trans></span>
               <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
             </label>
           </>

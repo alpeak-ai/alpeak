@@ -107,13 +107,16 @@ jobs:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
           COOLIFY_API_URL: ${{ vars.COOLIFY_API_URL }}
           # The API and the web app are their own Coolify apps with rolling updates
-          # (docs/deploys.md). Until then, the one compose stack (COOLIFY_APP_UUID).
-          API_APP: ${{ vars.COOLIFY_API_APP_UUID || vars.COOLIFY_APP_UUID }}
+          # (docs/deploys.md). The old one-stack COOLIFY_APP_UUID is never read: that stack
+          # is stopped, and starting it would open the data stack's Postgres volume twice.
+          API_APP: ${{ vars.COOLIFY_API_APP_UUID }}
           WEB_APP: ${{ vars.COOLIFY_WEB_APP_UUID }}
           SITE_URL: ${{ vars.PRODUCTION_URL }}
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
           set -euo pipefail
+          [ -n "$API_APP" ] && [ -n "$WEB_APP" ] || {
+            echo "::error::set COOLIFY_API_APP_UUID and COOLIFY_WEB_APP_UUID in the production environment"; exit 1; }
           want=${TAG#v}
           deploy() { # Over the tailnet (WireGuard), to the prod server's Coolify only.
             curl --fail-with-body --silent --show-error --max-time 60 \
@@ -134,23 +137,16 @@ jobs:
           # API first: the web app of a release may call endpoints that release added.
           deploy "$API_APP"
           serving /api/healthz
-          if [ -n "$WEB_APP" ]; then
-            deploy "$WEB_APP"
-          fi
+          deploy "$WEB_APP"
           serving /version.json
 
       - name: Every request during the deploy answered
         if: always()
         env:
           SITE_URL: ${{ vars.PRODUCTION_URL }}
-          WEB_APP: ${{ vars.COOLIFY_WEB_APP_UUID }}
         run: |
           [ -n "$SITE_URL" ] || exit 0
           sleep 15  # the old copies finish stopping
           touch "$RUNNER_TEMP/probe.log.stop"
           sleep 2
-          if ! scripts/deploy-probe.sh --report "$RUNNER_TEMP/probe.log"; then
-            # The one compose stack restarts everything on a deploy: a gap is expected there.
-            [ -n "$WEB_APP" ] && exit 1
-            echo "::warning::requests failed during the deploy (expected until the split: docs/deploys.md)"
-          fi
+          scripts/deploy-probe.sh --report "$RUNNER_TEMP/probe.log"

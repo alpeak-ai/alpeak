@@ -24,6 +24,7 @@ import type {
   PlannedEventOut,
   PlanReport,
   RuleEvidence,
+  ExerciseHowTo,
   ExerciseSuggestion,
   KnownWeightsOut,
   ProfileOut,
@@ -501,6 +502,11 @@ export async function createProfileTrait(key: string, value: unknown): Promise<P
 export async function searchExercises(q: string, limit = 8): Promise<ExerciseSuggestion[]> {
   const params = new URLSearchParams({ q, limit: String(limit) })
   return json<ExerciseSuggestion[]>(await apiFetch(`${API_URL}/exercises?${params}`))
+}
+
+/** GET /exercises/{id} — how to do one exercise. */
+export async function getHowTo(id: string): Promise<ExerciseHowTo> {
+  return json<ExerciseHowTo>(await apiFetch(`${API_URL}/exercises/${encodeURIComponent(id)}`))
 }
 
 /** POST /profile/traits/{key}/confirm — promote a candidate trait to active. */

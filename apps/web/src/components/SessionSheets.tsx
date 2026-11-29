@@ -11,6 +11,7 @@ import { ActionSheet, Sheet } from './ui/Sheet'
 import { LoadPerHint } from './LoadPerHint'
 import { WhySheet, type WhySection } from './WhySheet'
 import { KnownWeightsSheet } from './KnownWeights'
+import { HowToSheet } from './HowToSheet'
 
 /** `left`: reps left in the tank on the last set (stored as RPE = 10 − left). */
 type Row = { sets: string; reps: string; kg: string; left: string }
@@ -19,6 +20,7 @@ type Row = { sets: string; reps: string; kg: string; left: string }
 export function LogSheet({ session, onClose }: { session: Session; onClose: () => void }) {
   const { plan, offline, replacePlan, reloadPlan, refreshPending, toast } = useStore()
   const [busy, setBusy] = useState(false)
+  const [howTo, setHowTo] = useState<Prescription | null>(null)
   const [rows, setRows] = useState<Record<string, Row>>(() => {
     const init: Record<string, Row> = {}
     for (const p of session.prescriptions) {
@@ -35,6 +37,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     return init
   })
   if (!plan) return null
+  if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} />
 
   const set = (id: string, f: keyof Row, v: string) => setRows((r) => ({ ...r, [id]: { ...r[id], [f]: v } }))
   const num = (v: string) => (v.trim() === '' ? null : Number(v))
@@ -74,7 +77,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
         {session.prescriptions.map((p) => (
           <div className="log-ex" key={p.id}>
             <div className="log-name">
-              <span>{p.display_name}</span>
+              <button className="ex-link" aria-label={`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>{p.display_name}</button>
               <small>{scheme(p)}{p.rest_seconds ? ` · rest ${fmtRest(p.rest_seconds)}` : ''}</small>
             </div>
             {p.load_per && <LoadPerHint per={p.load_per} />}
@@ -120,12 +123,14 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
   const session = (plan && allSessions(plan).find((s) => s.id === given.id)) || given
   const [why, setWhy] = useState<{ title: string; sections: WhySection[] } | null>(null)
   const [weights, setWeights] = useState(false)
+  const [howTo, setHowTo] = useState<Prescription | null>(null)
   const askWeights = session.status !== 'done' && !offline && session.prescriptions.some(needsWeight)
   const blocks = exerciseBlocks(session)
   const sets = session.prescriptions.reduce((n, p) => n + p.sets, 0)
   const hasWhy = (session.why?.length ?? 0) > 0 || session.prescriptions.some((p) => (p.why?.length ?? 0) > 0)
   if (why) return <WhySheet title={why.title} sections={why.sections} onClose={() => setWhy(null)} />
   if (weights) return <KnownWeightsSheet onClose={() => setWeights(false)} />
+  if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} />
   const whyWorkout = () => setWhy({
     title: 'Why this workout',
     sections: [
@@ -175,7 +180,7 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
                     <div className="wo-line">
                       <span className="ex-name">
                         {superset && <span className="ss">{`${p.superset_group}${i + 1}`}</span>}
-                        {p.display_name}
+                        <button className="ex-link" aria-label={`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>{p.display_name}</button>
                       </span>
                       <span className="ex-scheme num">{scheme(p)}</span>
                     </div>

@@ -1,6 +1,6 @@
 /** Security headers and local data (security review, client findings 1, 4, 9). */
 import { API_URL } from './env'
-import { expect, onboard, test } from './fixtures'
+import { expect, onboard, tab, test } from './fixtures'
 
 test('the app and the landing page are served with the security headers', async ({ page }) => {
   for (const path of ['/', '/welcome/']) {
@@ -42,6 +42,7 @@ test('the landing page script still runs under the policy', async ({ page }) => 
 
 test("another account's cached plan is never shown", async ({ page }) => {
   await onboard(page)
+  await tab(page, 'Today').click()
   const cached = await page.evaluate(() => JSON.parse(localStorage.getItem('coach.plan') ?? 'null'))
   // Shared-token mode: one athlete, account ''.
   expect(cached).toMatchObject({ owner: '' })

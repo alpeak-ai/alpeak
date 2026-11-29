@@ -90,7 +90,7 @@ export interface Prescription {
   needs_weight?: boolean
 }
 
-/** A main lift of the plan for "I know my weights": the weight × reps the athlete usually
+/** A main lift of the plan for "Set starting weights": the weight × reps the athlete usually
  * does, and the weight the plan starts it at. */
 export interface KnownWeight {
   exercise_id: string

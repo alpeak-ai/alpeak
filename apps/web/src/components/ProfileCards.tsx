@@ -474,7 +474,7 @@ export function ProfileCards(props: Props) {
           </div>
           <p className="hint">The coach picks exercises at your level, and tells you when one is a step up.</p>
           {plan && (
-            <button className="why-link" disabled={offline} onClick={() => setWeights(true)}>I know my weights</button>
+            <button className="why-link" disabled={offline} onClick={() => setWeights(true)}>Set starting weights</button>
           )}
           {weights && <KnownWeightsSheet onClose={() => setWeights(false)} />}
         </Card>

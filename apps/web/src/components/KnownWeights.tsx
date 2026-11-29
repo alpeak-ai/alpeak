@@ -7,7 +7,8 @@ import { Sheet } from './ui/Sheet'
 
 type Row = { kg: string; reps: string }
 
-/** "I know my weights": the weight × reps the athlete usually does on the plan's main lifts.
+/** "Set starting weights": the weight × reps the athlete can already do on the plan's
+ *  weighted exercises, for anyone who knows (nobody has to: the coach starts light).
  *  Saved as their own word (it wins over a guess), then the upcoming workouts' starting
  *  weights are worked out again; the plan's exercises and days stay as they are. */
 export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
@@ -57,7 +58,7 @@ export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet
-      title="I know my weights"
+      title="Starting weights"
       onClose={onClose}
       footer={
         <button className="btn primary block" disabled={busy || offline || filled.length === 0} onClick={() => void save()}>
@@ -66,12 +67,13 @@ export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
       }
     >
       <p className="muted">
-        For each exercise, a weight you can do for a few clean reps, and how many. Leave out any you don't know.
+        Already know a weight you can manage for a few clean reps? Add it and how many. Leave out
+        anything you don't know: you'll start light and the next workouts adjust to how it went.
       </p>
       {lifts === null ? (
         <div className="card skeleton" style={{ height: 120 }} />
       ) : lifts.length === 0 ? (
-        <p className="muted">Your plan has no weighted lifts to set.</p>
+        <p className="muted">None of your exercises use weights.</p>
       ) : (
         <div className="known-weights">
           <div className="kw-head"><span /><span>kg</span><span>Reps</span></div>

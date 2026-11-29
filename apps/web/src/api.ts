@@ -529,7 +529,7 @@ export async function rejectProfileTrait(key: string, reason: string): Promise<P
   return json<ProfileTrait>(res)
 }
 
-/** GET /weights — the plan's main lifts for "I know my weights", with what's known. */
+/** GET /weights — the plan's main lifts for "Set starting weights", with what's known. */
 export async function getKnownWeights(): Promise<KnownWeightsOut> {
   return json<KnownWeightsOut>(await apiFetch(`${API_URL}/weights`))
 }

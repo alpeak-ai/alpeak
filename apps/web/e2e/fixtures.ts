@@ -36,7 +36,7 @@ export const test = base.extend<{ fresh: void; csp: { allowBlocked: () => void }
 export { expect }
 export type { Page } from '@playwright/test'
 
-/** Tap through onboarding in the Coach tab, down to "Build my plan" (which opens Today).
+/** Tap through onboarding in the Coach tab, down to "Build my plan" (which opens Plan).
  *  Taps need no model,
  *  so this works keyless. It answers whatever question is on screen with its first tap answer
  *  (multi-picks keep their suggested days), so new or reordered questions don't break it. */
@@ -49,9 +49,9 @@ export async function onboard(page: Page): Promise<void> {
     await expect(build.or(chips).first()).toBeVisible()
     if (await build.isVisible()) {
       await build.click()
-      // Build lands on Today with the plan's first workout on top.
-      await expect(page).toHaveURL(/\/$/)
-      await expect(page.getByText(/^Your first workout: /)).toBeVisible()
+      // Build lands on Plan, with the plan's weeks.
+      await expect(page).toHaveURL(/\/plan$/)
+      await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
       return
     }
     const question = await chips.getAttribute('aria-label')

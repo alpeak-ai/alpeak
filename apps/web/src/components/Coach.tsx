@@ -259,9 +259,10 @@ export function Coach({ active = true }: { active?: boolean }) {
     try {
       const res = await chat(label, convo, input)
       landed(res)
-      // "Build my plan" lands on Today, the first workout on top; the plan-ready message
-      // keeps "See my first workout" for later.
-      if (input.kind === 'build' && res.created_plan) { setTab('today'); window.scrollTo({ top: 0 }) }
+      // "Build my plan" lands on Plan: the whole plan, even when its first workout is days
+      // away (built on a Sunday, Today's week has nothing left). The plan-ready message keeps
+      // "See my first workout" for later.
+      if (input.kind === 'build' && res.created_plan) { setTab('plan'); window.scrollTo({ top: 0 }) }
     } catch (e) {
       setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === label ? m.slice(0, -1) : m))
       toast(offline ? "You're offline. Try again when connected." : errMsg(e), 'error')

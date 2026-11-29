@@ -1,16 +1,29 @@
 /** Today: the week at a glance, tappable days, the next workout and the check-in. */
 import { expect, onboard, tab, test } from './fixtures'
+import { API_URL } from './env'
+
+type PlanDates = { blocks: { weeks: { sessions: { date: string }[] }[] }[] }
+/** Every workout day of the plan, in order. */
+const sessionDates = (plan: PlanDates): string[] =>
+  plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions.map((s) => s.date))).sort()
 
 test.beforeEach(async ({ page }) => {
   await onboard(page)
   await tab(page, 'Today').click()
 })
 
-test('the week strip has seven tappable days that open a day sheet', async ({ page }) => {
+test('the week strip has seven tappable days that open a day sheet', async ({ page, request }) => {
   const days = page.getByRole('button', { name: /^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, / })
   await expect(days).toHaveCount(7)
-  // Today's own day says so in its sheet.
-  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Europe/Paris' })
+  // Fix the clock on the day after the plan's last workout: a day with nothing on it, in a
+  // week with nothing left, so the strip stays on today's week and today's own day opens
+  // its day sheet (a day with one workout opens the workout instead).
+  const plans = await (await request.get(`${API_URL}/plans`)).json()
+  const dates = sessionDates(plans[0])
+  const day = new Date(new Date(`${dates[dates.length - 1]}T12:00:00+01:00`).getTime() + 24 * 3600 * 1000)
+  await page.clock.setFixedTime(day)
+  await page.reload()
+  const today = day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Europe/Paris' })
   await page.getByRole('button', { name: new RegExp(`^${today}:`) }).click()
   const sheet = page.getByRole('dialog')
   await expect(sheet.getByRole('heading', { name: /^Today · / })).toBeVisible()
@@ -42,3 +55,26 @@ test('a check-in is saved and shown on the card', async ({ page }) => {
   await page.reload()
   await expect(page.getByText(/Energy 4/)).toBeVisible()
 })
+
+test('a week with nothing left shows the next week instead of an empty one', async ({ page, request }) => {
+  // Seen on the day before a plan starts: this week is over and the first workout is next
+  // week. Put the browser a week before the plan's first workout (same weekday), so its
+  // own week has nothing in it, like a plan built on a Sunday that starts Monday.
+  const plans = await (await request.get(`${API_URL}/plans`)).json()
+  const dates = sessionDates(plans[0])
+  const first = new Date(`${dates[0]}T12:00:00+01:00`)
+  await page.clock.setFixedTime(new Date(first.getTime() - 7 * 24 * 3600 * 1000))
+  await page.reload()
+
+  const week = page.getByRole('region', { name: 'Next week' })
+  await expect(week.getByRole('heading', { name: 'Next week' })).toBeVisible()
+  await expect(week.getByText(/^\d+ workouts?$/)).toBeVisible()
+  await expect(page.getByText('No workouts planned')).toHaveCount(0)
+  // The week's sets are next week's too.
+  await expect(page.getByRole('heading', { name: 'Sets next week' })).toBeVisible()
+  // The first workout's day is in the strip, and it still leads the screen.
+  const firstDay = new Date(`${dates[0]}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
+  await expect(week.getByRole('button', { name: new RegExp(`^${firstDay}: .*planned`) })).toBeVisible()
+  await expect(page.getByText(/^Your first workout: /)).toBeVisible()
+})
+

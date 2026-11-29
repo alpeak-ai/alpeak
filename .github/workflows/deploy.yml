@@ -29,10 +29,13 @@ permissions:
 jobs:
   deploy:
     # Only this repository's own Release run on main counts (a pull request can add a
-    # workflow with any name).
+    # workflow with any name). GitHub enforces the environment's required reviewer only on
+    # public repositories, so while this one is private nothing deploys on its own: the owner
+    # starts each deploy by hand (Actions -> Deploy -> Run workflow), which is the approval.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
+      (!github.event.repository.private &&
+       github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.event != 'pull_request' &&

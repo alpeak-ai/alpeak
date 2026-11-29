@@ -17,7 +17,7 @@ the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/d
    checks, never force-push, never delete a PR's head branch. If a check fails for
    pre-existing breakage on `main`, surface it to the user instead of merging blindly.
    Do not ask the user whether to monitor CI — it is the default.
-2. **Tests:** no mocks. Unit tests over real objects (`cd services/api && uv run pytest`),
+2. **Tests:** no mocks. Unit tests over real objects (`cd services/api && uv run pytest -n auto`, parallel),
    live LLM/Garmin integration tests under `services/api/tests/integration/` (markers
    `llm`/`garmin`, self-skip without keys). Lint: `uv run ruff check .` and
    `uv run --extra llm basedpyright` in `services/api`, `npm run typecheck` in `apps/web`.

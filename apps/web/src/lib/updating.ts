@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+
 /** Riding out a deploy (zero-downtime deploys, plan 2026-11-29, PR 2).
  *
  *  While a new release starts, the API can be unreachable for a few seconds: the web
@@ -9,12 +11,13 @@
 /** Pauses between tries of a read: about a minute in all. */
 export const RETRY_DELAYS_MS = [500, 1000, 2000, 3000, 4000, 5000, 5000, 8000, 10000, 10000, 10000]
 
-export const UPDATING_MESSAGE = 'Alpeak is updating. Try again in a few seconds.'
+/** In the app's language, read when the error is made. */
+export const updatingMessage = () => t`Alpeak is updating. Try again in a few seconds.`
 
 /** A write refused while the API restarts; nothing was saved by this attempt. */
 export class UpdatingError extends Error {
   constructor() {
-    super(UPDATING_MESSAGE)
+    super(updatingMessage())
     this.name = 'UpdatingError'
   }
 }

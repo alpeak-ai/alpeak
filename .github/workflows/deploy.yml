@@ -1,4 +1,4 @@
-# Production deploy. Runs after Release has bumped and tagged a green master commit, or by
+# Production deploy. Runs after Release has bumped and tagged a green main commit, or by
 # hand. Every run waits in the protected `production` environment until the owner approves
 # it in GitHub (docs/security.md, "Where code runs"): nothing reaches production without a
 # person.
@@ -8,7 +8,7 @@
 # Tailscale secret exists). The tailnet policy lets tag:ci reach only Coolify on the prod
 # server. The Coolify token in the environment can deploy, nothing else.
 #
-# Coolify deploys the branch head, not a SHA, so the job first checks that master's tip is
+# Coolify deploys the branch head, not a SHA, so the job first checks that main's tip is
 # still the release commit this run is about; if another merge landed meanwhile, that
 # merge's own release deploys both.
 name: Deploy
@@ -28,12 +28,12 @@ permissions:
 
 jobs:
   deploy:
-    # Only this repository's own Release run on master counts (a pull request can add a
+    # Only this repository's own Release run on main counts (a pull request can add a
     # workflow with any name).
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'master' &&
+       github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.event != 'pull_request' &&
        github.event.workflow_run.event != 'pull_request_target')
@@ -43,7 +43,7 @@ jobs:
       contents: read
       id-token: write  # Tailscale workload identity
     steps:
-      - name: master's tip is a released commit
+      - name: main's tip is a released commit
         id: tip
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,14 +66,14 @@ jobs:
                       return None
                   raise
 
-          tip = get("commits/master")["sha"]
+          tip = get("commits/main")["sha"]
           version = base64.b64decode(get(f"contents/VERSION?ref={tip}")["content"]).decode().strip()
           ref = get(f"git/ref/tags/v{version}")
           tagged = (ref or {}).get("object", {}).get("sha")
-          print(f"master is {tip[:7]}, VERSION {version}, tag v{version} -> {(tagged or 'missing')[:7]}")
+          print(f"main is {tip[:7]}, VERSION {version}, tag v{version} -> {(tagged or 'missing')[:7]}")
           ship = tagged == tip
           if not ship:
-              msg = f"master's tip {tip[:7]} is not the tagged release v{version}; the next green release deploys it."
+              msg = f"main's tip {tip[:7]} is not the tagged release v{version}; the next green release deploys it."
               if os.environ["EVENT"] == "workflow_dispatch":
                   sys.exit(f"::error::{msg} Run Release first, or wait for it.")
               print(f"::notice::{msg} Nothing deployed by this run.")

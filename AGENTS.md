@@ -11,11 +11,11 @@ the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/d
    a PR, it **always monitors that PR's CI until green** — poll
    `gh pr checks <n> --repo alpeak-ai/alpeak --watch`; on failure read the logs
    (`gh run view <run-id> --log-failed`), find the evidence-backed root cause, push a
-   focused fix to the PR branch, and repeat. A PR is merged to `master` **only when all
+   focused fix to the PR branch, and repeat. A PR is merged to `main` **only when all
    checks are green**: `gh pr ready <n>` then
    `gh pr merge <n> --repo alpeak-ai/alpeak --merge`. Never merge with red/pending
    checks, never force-push, never delete a PR's head branch. If a check fails for
-   pre-existing breakage on `master`, surface it to the user instead of merging blindly.
+   pre-existing breakage on `main`, surface it to the user instead of merging blindly.
    Do not ask the user whether to monitor CI — it is the default.
 2. **Tests:** no mocks. Unit tests over real objects (`cd services/api && uv run pytest`),
    live LLM/Garmin integration tests under `services/api/tests/integration/` (markers
@@ -31,16 +31,16 @@ the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/d
    Push only when the task calls for it; one push per session per branch unless
    pre-authorized.
 5. **Branching:** features on `vibe/<topic>-<hash>` branches + PR; design/scaffolding/process
-   docs (like this file) may go straight to `master`. Branch protection on `master`
+   docs (like this file) may go straight to `main`. Branch protection on `main`
    requires green CI.
-6. **Versioning (semver, master bumps it):** the repo-root `VERSION` file is the single
+6. **Versioning (semver, main bumps it):** the repo-root `VERSION` file is the single
    source of the app version (API `/healthz` + Settings show it). **PRs never touch
    `VERSION` or the manifests.** Instead, label the PR: `minor` for a user-visible feature,
    `major` for a breaking change (API contract, stored data, or config the user must
    change), no label for a `patch` (fixes, refactors, docs, chores). After each merge and a
-   green CI on `master`, `.github/workflows/release.yml` bumps by that label with
+   green CI on `main`, `.github/workflows/release.yml` bumps by that label with
    `scripts/version.py release` (VERSION, pyproject/uv.lock/package(-lock).json, the Xcode
    project), commits `Release X.Y.Z`, tags `vX.Y.Z`, and then production deploys. Never
    edit the version files by hand; CI's `version` job only checks they agree. If a branch
-   from before this rule still carries a bump, it's kept (master won't bump twice); on a
-   conflict in a version file, take `master`'s.
+   from before this rule still carries a bump, it's kept (main won't bump twice); on a
+   conflict in a version file, take `main`'s.

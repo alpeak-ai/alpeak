@@ -1,4 +1,4 @@
-You are starting work on the ai_gym_coach repo (branch: master, clean tree).
+You are starting work on the ai_gym_coach repo (branch: main, clean tree).
 The product design is committed in DESIGN.md and README.md (commit c6c2cd7) —
 read both fully first. DESIGN.md is the contract: every change must stay true
 to it (§1: the core is the profile → loops → plan loop; §16: build order).

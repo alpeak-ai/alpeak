@@ -1031,7 +1031,7 @@ Regenerating the catalog (fetch upstream → re-enrich seed) is a dev workflow �
 | Data | Postgres (deploy, `pgvector/pgvector:pg16` image; pgvector columns for RAG embeddings slot in later) · SQLite (dev) · in-memory (tests) |
 | Repository | one seam: JSON-document store keyed by id (`app/data/repository.py` + `repository_sql.py`); `memory://` / `sqlite://` / `postgresql://` selected by `DATABASE_URL` |
 | Background work | in-process asyncio scheduler in the API lifespan (`app/scheduler.py`): daily ~6am Garmin pull → fold Actuals (version-checked) → crystallize → post-pull review; manual pulls on demand. A separate worker container is a later option, not current |
-| Deploy | Docker Compose (Coolify-friendly): `db`, `api`, `web` — the web nginx proxies `/api/` to the API and injects `Authorization: Bearer $APP_TOKEN`; a green, tagged release on `master` deploys to Coolify after a maintainer approves it; previews run on their own server with a throwaway store and Garmin push off |
+| Deploy | Docker Compose (Coolify-friendly): `db`, `api`, `web` — the web nginx proxies `/api/` to the API and injects `Authorization: Bearer $APP_TOKEN`; a green, tagged release on `main` deploys to Coolify after a maintainer approves it; previews run on their own server with a throwaway store and Garmin push off |
 | Optional deps | uv extras: `llm` (provider SDKs), `garmin` (unofficial push), `garmin-personal-api` (official read), `db` (psycopg + pgvector); lazily imported where used |
 
 **Deployment & tenancy path** — one codebase, two postures:
@@ -1081,7 +1081,7 @@ dev — default `http://localhost:8080`).
 
 ## 16. Build order
 
-Status: **steps 1–6 are in the code** (merged via PRs #1–#4 plus follow-ups on `master`),
+Status: **steps 1–6 are in the code** (merged via PRs #1–#4 plus follow-ups on `main`),
 with a green unit test suite (`services/api/tests/`) and live LLM/Garmin integration tests
 (`services/api/tests/integration/`, run with real keys by the maintainers). Step 7's
 knowledge layer is complete: cited answers over approved packs in the chat spine, and

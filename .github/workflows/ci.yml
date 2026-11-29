@@ -1,4 +1,4 @@
-# CI — runs on pushes to master and on PRs (.vibe/skills/dev-workflow §5).
+# CI — runs on pushes to main and on PRs (.vibe/skills/dev-workflow §5).
 # GitHub-hosted runners, all jobs in parallel. No secrets anywhere here, so a pull request
 # from a fork can run it safely: unit, scenario, browser and image tests need no keys.
 # Live tests with real AI and Garmin keys are run by the maintainers, outside this repo.
@@ -6,12 +6,12 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   # By hand, e.g. on a branch opened by a bot whose pushes don't trigger pull_request runs.
   workflow_dispatch:
 
-# A newer push to the same PR cancels the older run (frees the runners); master pushes
+# A newer push to the same PR cancels the older run (frees the runners); main pushes
 # always finish so every merge gets a full result.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # VERSION is semver and every manifest mirrors it. PRs don't bump it: master does after
+      # VERSION is semver and every manifest mirrors it. PRs don't bump it: main does after
       # the merge (release.yml, AGENTS.md rule 6).
       - name: scripts/version.py check
         run: python3 scripts/version.py check
@@ -89,7 +89,7 @@ jobs:
         run: npm ci && npm audit --audit-level=high
 
   # Secrets must never land in the repo (it may go public). Scans the full history on
-  # master and the PR's commits on a PR. gitleaks also runs in the local agent hook
+  # main and the PR's commits on a PR. gitleaks also runs in the local agent hook
   # (.vibe/skills/security-baseline), this is the backstop that can't be skipped.
   secrets:
     name: Secret scan (gitleaks)

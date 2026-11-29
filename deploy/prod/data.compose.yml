@@ -1,0 +1,82 @@
+# Production data stack: Postgres + nightly backups, one Coolify Docker Compose resource
+# (docs/deploys.md). The API and the web app are their own Coolify apps beside it, so a
+# release updates them one copy at a time and never restarts the database.
+#
+# Coolify: "Connect To Predefined Network" ON, so the API app reaches Postgres at this stack's
+# db container name. Secrets are the compose stack's ones (POSTGRES_PASSWORD, RESTIC_*,
+# BACKUP_*), set on this resource only.
+#
+# APIDATA_VOLUME: the exact Docker volume name of the API app's /data storage (Garmin tokens,
+# knowledge curation state), mounted read-only so it is backed up with the database.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    restart: unless-stopped
+    # Capped (5 x 10 MB) so logs can never fill the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      POSTGRES_USER: coach
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: coach
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coach"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    # DB is NOT exposed externally - only accessible by api service on internal network
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+
+  backup:
+    build:
+      context: ../..
+      dockerfile: deploy/backup/Dockerfile
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: coach
+      PGDATABASE: coach
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${BACKUP_S3_REGION:-}
+      # Optional second copy at another provider (docs/backups.md), its own key and password.
+      RESTIC_COPY_REPOSITORY: ${RESTIC_COPY_REPOSITORY:-}
+      RESTIC_COPY_PASSWORD: ${RESTIC_COPY_PASSWORD:-}
+      COPY_AWS_ACCESS_KEY_ID: ${BACKUP_COPY_S3_ACCESS_KEY_ID:-}
+      COPY_AWS_SECRET_ACCESS_KEY: ${BACKUP_COPY_S3_SECRET_ACCESS_KEY:-}
+      COPY_AWS_DEFAULT_REGION: ${BACKUP_COPY_S3_REGION:-}
+      BACKUP_COPY_DAY: ${BACKUP_COPY_DAY:-7}
+      BACKUP_AT: ${BACKUP_AT:-03:30}
+      BACKUP_HEARTBEAT_URL: ${BACKUP_HEARTBEAT_URL:-}
+      # Production (the default) warns every day while backups or the alert ping are off.
+      APP_ENV: ${APP_ENV:-production}
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - apidata:/apidata:ro
+      # When the last backup went through and whether the last restore check failed:
+      # kept across deploys, which start a new container each time.
+      - backupstate:/state
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    pids_limit: 128
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:
+  backupstate:
+  apidata:
+    external: true
+    name: ${APIDATA_VOLUME:?set APIDATA_VOLUME to the API app's data volume name}

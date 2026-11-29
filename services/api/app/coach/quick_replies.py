@@ -26,6 +26,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app import i18n
 from app.models.diff import DiffOpType
 
 MAX_REPLIES = 4
@@ -90,30 +91,30 @@ def drop_reply(diff) -> QuickReply | None:
     drops = over[0].get("drop_options") or [] if over else []
     if not drops:
         return None
-    label = f"Drop {drops[0]['exercise']}"
-    return QuickReply(label=label if len(label) <= MAX_LABEL_CHARS else "Drop an exercise")
+    label = i18n._("Drop {exercise}", exercise=drops[0]["exercise"])
+    return QuickReply(label=label if len(label) <= MAX_LABEL_CHARS else i18n._("Drop an exercise"))
 
 
 def _diff_replies(diff) -> list[QuickReply]:
     """Chips for a proposal card. `diff` is an `AdaptPreviewOut` (duck-typed: `applicable`
     and `ops`, a list of op dicts)."""
     if not diff.applicable:
-        return [QuickReply(label="Why not?"), QuickReply(label="Try something else")]
+        return [QuickReply(label=i18n._("Why not?")), QuickReply(label=i18n._("Try something else"))]
     ops = {str(op.get("op", "")) for op in diff.ops if isinstance(op, dict)}
     if ops & {DiffOpType.add_session.value, DiffOpType.move_session.value}:
-        middle = "Pick another day"
+        middle = i18n._("Pick another day")
     elif DiffOpType.swap_exercise.value in ops:
-        middle = "Show other options"
+        middle = i18n._("Show other options")
     else:
-        middle = "Why this change?"
+        middle = i18n._("Why this change?")
     drop = drop_reply(diff)
     if drop is not None:
-        return [QuickReply(label="Apply it", action="apply"), drop,
-                QuickReply(label="Keep the plan", action="dismiss")]
+        return [QuickReply(label=i18n._("Apply it"), action="apply"), drop,
+                QuickReply(label=i18n._("Keep the plan"), action="dismiss")]
     return [
-        QuickReply(label="Apply it", action="apply"),
+        QuickReply(label=i18n._("Apply it"), action="apply"),
         QuickReply(label=middle),
-        QuickReply(label="Keep the plan", action="dismiss"),
+        QuickReply(label=i18n._("Keep the plan"), action="dismiss"),
     ]
 
 
@@ -132,9 +133,9 @@ def build(
         base = _diff_replies(plan_diff)
     elif created_plan:
         # Sync only when an app is connected to sync with; nothing else names a provider.
-        base = [QuickReply(label="See my first workout", action="open_today")] + (
-            [QuickReply(label="Sync", action="sync")] if can_sync else []) + [
-            QuickReply(label="Explain the plan"),
+        base = [QuickReply(label=i18n._("See my first workout"), action="open_today")] + (
+            [QuickReply(label=i18n._("Sync"), action="sync")] if can_sync else []) + [
+            QuickReply(label=i18n._("Explain the plan")),
         ]
     elif awaiting_build:
         # The recap card carries "Build my plan"; typed "build it" still builds

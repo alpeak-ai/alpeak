@@ -25,7 +25,7 @@ export const TOUR_STEPS: { tab: Tab; title: MessageDescriptor; text: MessageDesc
   {
     tab: 'profile',
     title: msg`Profile`,
-    text: msg`Your goals, schedule, equipment and anything to look after. Change something here and your plan follows.`,
+    text: msg`Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step.`,
   },
   {
     tab: 'settings',

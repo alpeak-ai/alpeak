@@ -37,7 +37,7 @@ const LABELS: Record<string, string> = {
   training_consistency: 'Consistency',
   weekly_sets_by_pattern: 'Weekly sets by movement',
   undertrained_patterns: 'Barely trained',
-  volume_tolerance: 'Volume tolerance',
+  volume_tolerance: 'How much training suits you',
   stress_level: 'Stress',
   motivation: 'Motivation',
 }
@@ -84,7 +84,7 @@ function titleCase(s: string): string {
 }
 
 export function traitLabel(key: string): string {
-  if (key.startsWith('e1rm:')) return `${titleCase(key.slice(5))}: best single (est.)`
+  if (key.startsWith('e1rm:')) return `${titleCase(key.slice(5))}: heaviest single rep (estimate)`
   if (key.startsWith('known_weight:')) return `${titleCase(key.slice(13))}: your usual weight`
   return LABELS[key] ?? titleCase(key)
 }

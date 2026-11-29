@@ -686,7 +686,7 @@ def _resolve_short_loop(
             new_prescriptions=[p.model_copy(deep=True) for p in built.prescriptions],
             rationale=(
                 f"Same change on {session_edit.day_label(session.date)}"
-                + (" (deload week: lighter)" if deload else "")
+                + (" (lighter week)" if deload else "")
                 if same_as is not None
                 else f"{session_edit.day_label(session.date)}: {summary}"
             ),

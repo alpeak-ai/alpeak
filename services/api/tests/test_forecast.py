@@ -66,4 +66,4 @@ def test_sport_outside_the_plan_on_the_same_muscles_is_a_cause():
 def test_review_message_skips_lifts_with_nothing_to_compare():
     assert forecast.review_message([{"verdict": "no_data", "text": "x"}]) is None
     msg = forecast.review_message([{"verdict": "inside", "text": "Squat: on forecast."}])
-    assert msg and "Block review" in msg and "- Squat: on forecast." in msg
+    assert msg and "How your last plan went" in msg and "- Squat: on forecast." in msg

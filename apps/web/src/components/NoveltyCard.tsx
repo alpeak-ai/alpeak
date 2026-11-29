@@ -27,7 +27,7 @@ export function NoveltyCard({ plan }: { plan: Plan }) {
 
   return (
     <section className="card novelty-card">
-      <div className="card-head"><h3>New this block</h3></div>
+      <div className="card-head"><h3>New in this plan</h3></div>
       <ul className="novelty-list">
         {pending.map((e) => (
           <li key={e.exercise_id}>

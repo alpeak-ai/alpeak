@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AdaptPreview, EventIntensity, PlannedEvent, PlannedEventIn } from '../types'
 import { fmtDay, isoDay } from '../lib/plan'
+import { muscleName } from '../lib/muscles'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { t } from '@lingui/core/macro'
@@ -177,7 +178,7 @@ export function EventRow({ e, onOpen }: { e: PlannedEvent; onOpen: () => void })
         </span>
         <span className="srow-body">
           <span className="srow-title">{e.activity}{e.series && <span className="pill"><Trans>Weekly</Trans></span>}</span>
-          <span className="srow-sub">{e.end_date && e.end_date > e.date ? `${eventWhen(e)} · ` : ''}{eventMeta(e)}{!e.unavailable && e.muscles.length ? ` · ${e.muscles.join(', ')}` : ''}</span>
+          <span className="srow-sub">{e.end_date && e.end_date > e.date ? `${eventWhen(e)} · ` : ''}{eventMeta(e)}{!e.unavailable && e.muscles.length ? ` · ${e.muscles.map(muscleName).join(', ')}` : ''}</span>
         </span>
         <span className="status event"><Trans>Event</Trans></span>
       </button>

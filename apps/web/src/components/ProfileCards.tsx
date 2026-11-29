@@ -365,7 +365,6 @@ export function ProfileCards(props: Props) {
     const next = options.ladders.find((l) => l.key === rest[0])
     setQueue(rest)
     setLadder(next ?? null)
-    if (!next && queue.length) notify('Thanks, your workouts will start at the right step')
   }
   const strength = sp.capabilities.strength.value ?? {}
 
@@ -401,7 +400,7 @@ export function ProfileCards(props: Props) {
       {plan && setCount === 0 && options.ladders.length > 0 && !hideNudge && !offline && (
         <section className="card moves-nudge" aria-labelledby="moves-nudge-title">
           <h3 id="moves-nudge-title">What can you already do?</h3>
-          <p className="muted">Pick the hardest push-up, pull-up or squat you can do, and a few more. Your workouts then start at the right step: not too easy, not too hard. About two minutes.</p>
+          <p className="muted">Pick the hardest push-up, pull-up or squat you can do, so your workouts start at the right step.</p>
           <div className="row-split">
             <button className="btn ghost small" onClick={() => { writeFlag(NUDGE_KEY); setHideNudge(true) }}>Not now</button>
             <button className="btn primary small" onClick={() => { onOpen('level'); startMovements() }}>Start</button>
@@ -508,8 +507,7 @@ export function ProfileCards(props: Props) {
         </Card>
         <Card title="What you can do" extra={<span className="pill">{setCount} of {options.ladders.length}</span>}>
           <p className="muted moves-intro">
-            For each movement, pick the hardest version you can do with good form, so your workouts start at the right
-            step. Skip any you never do: the coach goes by your experience and what you log until you pick.
+            Pick the hardest version you can do of each, so your workouts start at the right step.
           </p>
           <div className="trait-rows">
             {options.ladders.map((l) => (
@@ -962,7 +960,6 @@ function RungSheet({ ladder, info, measured, declared, busy, left, onClose, onSa
   const [reps, setReps] = useState(info?.reps ? String(info.reps) : '')
   const repsNum = reps.trim() ? Number(reps) : null
   const repsOk = repsNum === null || (Number.isInteger(repsNum) && repsNum > 0 && repsNum < 200)
-  const inRun = left !== undefined
   return (
     <Sheet
       title={ladderTitle(ladder)}
@@ -986,8 +983,7 @@ function RungSheet({ ladder, info, measured, declared, busy, left, onClose, onSa
         </div>
       }
     >
-      {inRun && <p className="tour-count">{left ? `${left} more after this one` : 'Last one'}</p>}
-      <p className="hint">Pick the hardest one you can do with good form today. They go from easiest to hardest.{inRun ? ' Never do this one? Skip it.' : ''}</p>
+      <p className="hint">The hardest one you can do with good form.</p>
       <div className="rung-list" role="radiogroup" aria-label={`${ladderTitle(ladder)}: hardest you can do`}>
         {ladder.rung_names.map((name, i) => (
           <button

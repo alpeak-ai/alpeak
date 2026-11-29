@@ -129,7 +129,6 @@ test('the overview asks what you can already do, and Level goes through the move
 
   // First movement: pick a step, save, and the next one opens.
   let sheet = page.getByRole('dialog', { name: 'Pull-ups' })
-  await expect(sheet).toContainText('more after this one')
   await sheet.getByRole('radio', { name: /Chin-up/ }).click()
   await sheet.getByRole('button', { name: 'Save and next' }).click()
   // Second one: never done it, skip.

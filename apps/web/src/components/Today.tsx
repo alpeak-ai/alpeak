@@ -132,7 +132,7 @@ export function Today() {
 
       <LiftsCard planId={plan.id} version={plan.version} week={cw && !cw.extra ? cw.week.index : null} onOpen={() => setTab('plan')} />
 
-      {cw && <VolumeCard weekIndex={cw.week.index} />}
+      {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
 
       {last && <LastWorkout session={last} today={today} onOpen={() => setDetailFor(last)} />}
 
@@ -400,7 +400,7 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
 }
 
 /** This week's hard sets per muscle: performed vs planned (from the plan report). */
-function VolumeCard({ weekIndex }: { weekIndex: number }) {
+function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcoming?: boolean }) {
   const { report } = useStore()
   const [all, setAll] = useState(false)
   if (!report) return <div className="card skeleton" style={{ height: 200 }} />
@@ -417,7 +417,7 @@ function VolumeCard({ weekIndex }: { weekIndex: number }) {
   return (
     <section className="card">
       <div className="card-head">
-        <h3>Sets this week</h3>
+        <h3>{upcoming ? 'Sets next week' : 'Sets this week'}</h3>
         <span className="muted num">{totD} / {totP} sets</span>
       </div>
       <div className="vol">

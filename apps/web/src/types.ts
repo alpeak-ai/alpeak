@@ -603,6 +603,15 @@ export interface ExerciseSuggestion {
   equipment: string | null
 }
 
+/** GET /exercises/{id}: how to do it (a few steps, one cue, the app's own picture). */
+export interface ExerciseHowTo {
+  id: string
+  name: string
+  steps: string[]
+  cue: string | null
+  image: string | null
+}
+
 export type FieldSource = 'declared' | 'measured' | 'inferred' | 'default' | 'unknown'
 
 /** One structured-profile field: its value, where it came from, and the trait key a

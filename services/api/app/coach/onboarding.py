@@ -499,9 +499,12 @@ def equipment_label(repo: Repository, user: UserModel) -> str:
     )
     preset = equipment_preset(declared.value) if declared is not None else None
     preset = preset or preset_for(user.equipment)
+    weight = (f" up to {user.dumbbell_max_kg:g} kg"
+              if user.dumbbell_max_kg and "dumbbell" in user.equipment else "")
     if preset in PRESET_LABEL:
-        return PRESET_LABEL[preset]
-    names = {"body only": "body weight"}
+        label = PRESET_LABEL[preset]
+        return label + weight if label.endswith("dumbbells") else label
+    names = {"body only": "body weight", "dumbbell": f"dumbbells{weight}"}
     return _join([names.get(k, k) for k in user.equipment]).capitalize()
 
 

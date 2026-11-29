@@ -52,9 +52,26 @@ def valid_height_cm(value: object) -> float | None:
     return float(round(v))
 
 
+#: Words for each level beyond its own name: the tap labels ("Mostly sitting") and how
+#: people and models put it ("sedentary", "moderately active"). Checked in this order, so
+#: "not very active" is inactive before "active" can match.
+_ACTIVITY_WORDS: tuple[tuple[str, ActivityLevel], ...] = (
+    ((r"\b(inactive|sedentary|mostly sitting|sit(ting)? (most|all)|desk|"
+     r"not (very |really |that )?active|barely|hardly)"), ActivityLevel.inactive),
+    ((r"\b(light(ly)?|some walking|walk(s|ing)? (a bit|some)|moderate(ly)?|somewhat|"
+     r"a bit|fairly|average|on and off)"), ActivityLevel.light),
+    ((r"\b(active|very active|on my feet|physical job|manual|most days|every day|daily|"
+     r"athletic|sporty)"), ActivityLevel.active),
+)
+
+
 def valid_activity_level(value: object) -> ActivityLevel | None:
-    v = str(getattr(value, "value", value) or "").strip().lower()
-    return ActivityLevel._value2member_map_.get(v)  # type: ignore[return-value]
+    """One of the three levels, from its own name, its tap label or plain words for it
+    ("sedentary", "moderately active"); None when it says none of them."""
+    v = str(getattr(value, "value", value) or "").strip().lower().replace("_", " ")
+    if (exact := ActivityLevel._value2member_map_.get(v)) is not None:
+        return exact  # type: ignore[return-value]
+    return next((level for pattern, level in _ACTIVITY_WORDS if re.search(pattern, v)), None)
 
 
 def valid_life_stage(value: object) -> LifeStage | None:

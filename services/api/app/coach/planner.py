@@ -448,6 +448,7 @@ class _Constraints:
     lighter_days: frozenset[int] = frozenset()
     focus_ids: tuple[str, ...] = ()
     cardio_focus: bool = False  # they asked for cardio: a few minutes at the end of each day
+    own_activity: tuple[str, ...] = ()  # other sport they do, counted in the weekly advice
 
     def region_reason(self, ex: Exercise) -> str | None:
         """Why a known injury keeps `ex` out, or None. Machine isolation work is still fine
@@ -1416,8 +1417,13 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
         why.append(easy.trace("block", kind="effort", easy_weeks=int(easy["easy_weeks"]),
                               extra_rir=int(easy["extra_rir"])))
     if cardio_minutes(block.goal, None):
-        why.append(_CARDIO.trace("block", kind="cardio",
-                                 weekly_minutes=int(_CARDIO["weekly_minutes"])))
+        if constraints.own_activity:
+            why.append(_CARDIO.trace(
+                "block_own", kind="cardio", weekly_minutes=int(_CARDIO["weekly_minutes"]),
+                activities="; ".join(a[:1].lower() + a[1:] for a in constraints.own_activity)))
+        else:
+            why.append(_CARDIO.trace("block", kind="cardio",
+                                     weekly_minutes=int(_CARDIO["weekly_minutes"])))
     if constraints.after_birth:
         rule = BOOK.rule(_AFTER_BIRTH_RULE)
         why.append(rule.trace("block", kind="population", easy_weeks=int(rule["easy_weeks"]),
@@ -1594,6 +1600,7 @@ def _with_brief(constraints: _Constraints, brief: PlanBrief | None,
         lighter_days=brief.lighter_days,
         focus_ids=tuple(focus_ids),
         cardio_focus="cardio" in brief.focus,
+        own_activity=brief.own_activity,
     )
 
 

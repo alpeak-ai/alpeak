@@ -45,6 +45,7 @@ HeardKind = Literal[
     "soreness",        # ordinary post-training soreness or stiffness
     "all_clear",       # they say nothing hurts / no injuries / it's fine now
     "life_context",    # life around training (new job, baby, travel, stress)
+    "other_activity",  # a sport or training they do besides the plan ("I run twice a week")
     "change_request",  # a change to the plan or a workout
     "question",        # a question for the coach
     "other",

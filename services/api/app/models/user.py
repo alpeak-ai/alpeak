@@ -129,6 +129,9 @@ class UserModel(Base):
     # The first-open welcome (DESIGN.md §7): what the athlete picked ("connect" | "skip");
     # None = not shown yet. Remembered here so it doesn't come back on another device.
     welcome_choice: str | None = None
+    # The first-run tour of the tabs (shown once a plan exists): True once finished or
+    # skipped, on any device. Replaying it from Settings doesn't change it.
+    tour_seen: bool = False
     # Connected history during onboarding (app/coach/onboarding.py): None = nothing read
     # yet; "offered" = the one confirm message is the pending question; "changing" = they
     # tapped "Change something" and pick what to re-ask; "done" = settled. What was offered

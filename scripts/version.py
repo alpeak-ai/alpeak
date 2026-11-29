@@ -6,7 +6,7 @@
     python3 scripts/version.py check
     python3 scripts/version.py release --commit SHA --labels "minor,ui"
 
-PRs never touch VERSION (AGENTS.md rule 6): master bumps it after each merge
+PRs never touch VERSION (AGENTS.md rule 6): main bumps it after each merge
 (.github/workflows/release.yml), by the merged PR's `major` / `minor` label, `patch` without
 one. `release` is that step: it bumps the tree (or does nothing when the commit already
 changed VERSION by hand) and prints the version to tag.
@@ -146,7 +146,7 @@ def part_from_labels(labels: list[str]) -> str:
 
 def changed_by_hand(commit: str) -> bool:
     """True when `commit` itself changed VERSION against its first parent (a PR from before
-    master bumped by itself, or a deliberate hand bump): master then doesn't bump again."""
+    main bumped by itself, or a deliberate hand bump): main then doesn't bump again."""
     before, after = version_at(f"{commit}^1"), version_at(commit)
     return after is not None and before is not None and after != before
 
@@ -188,7 +188,7 @@ def main() -> int:
     b.add_argument("part", choices=["patch", "minor", "major"])
     sub.add_parser("check")
     r = sub.add_parser("release")
-    r.add_argument("--commit", help="the merged commit on master (omit: always bump)")
+    r.add_argument("--commit", help="the merged commit on main (omit: always bump)")
     r.add_argument("--labels", default="", help="the merged PR's labels, comma-separated")
     args = ap.parse_args()
     if args.cmd == "show":

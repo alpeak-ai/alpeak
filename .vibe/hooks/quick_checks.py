@@ -2,7 +2,7 @@
 """post_agent hook: quick checks on changed files.
 
 After the main agent's turn, on the files changed in the working tree (and
-committed on this branch vs master): ruff lint on Python, `tsc --noEmit` on
+committed on this branch vs main): ruff lint on Python, `tsc --noEmit` on
 web changes, the unit-test subset with DATABASE_URL=memory:// (live LLM/Garmin
 integration tests in tests/integration/ self-skip without credentials), and a
 secret scan (gitleaks when installed, plus built-in patterns).
@@ -72,7 +72,7 @@ def changed_files(root):
             if " -> " in path:
                 path = path.split(" -> ", 1)[1]
             files.add(path)
-    mb = git(["merge-base", "HEAD", "master"], root)
+    mb = git(["merge-base", "HEAD", "main"], root)
     if mb:
         out = git(["diff", "--name-only", f"{mb.strip()}..HEAD"], root)
         if out:

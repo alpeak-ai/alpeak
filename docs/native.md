@@ -19,7 +19,7 @@ treat `ai.alpeak.app` as a different app: an installed Kova test build doesn't u
 delete it and install `alpeak-debug.apk` fresh (sign in again). The sign-in provider's native
 client needs the new redirect and post-logout URIs below; the old `app.kova.app:` ones can go.
 
-Version: the repo-root `VERSION`, bumped on master after each merge (release.yml). Android
+Version: the repo-root `VERSION`, bumped on main after each merge (release.yml). Android
 reads it at build time; `scripts/version.py` writes it into the Xcode project. The store build number is `major*1000000 + minor*1000 + patch`.
 
 ## How the app reaches the server
@@ -114,7 +114,7 @@ your iPhone → Run.
 
 ## Android (Android Studio, or none)
 
-Easiest: every PR or master push that touches the native shell runs `Native app` on
+Easiest: every PR or main push that touches the native shell runs `Native app` on
 GitHub, which publishes a debug APK (see "Installing a test build" below). Set
 the repo variable `NATIVE_API_URL` to your server's `/api` address so that APK reaches it.
 Install it on the phone (allow installs from your file manager or browser).
@@ -124,7 +124,7 @@ Install it on the phone (allow installs from your file manager or browser).
 Every build is also published as a GitHub release you open on the phone and tap to install
 (signed in to GitHub in the phone's browser, since the repo is private):
 
-- master's latest: `https://github.com/alpeak-ai/alpeak/releases/download/android-latest/alpeak-debug.apk`
+- main's latest: `https://github.com/alpeak-ai/alpeak/releases/download/android-latest/alpeak-debug.apk`
 - a PR's build: `https://github.com/alpeak-ai/alpeak/releases/download/android-pr-<number>/alpeak-debug.apk`
   (deleted when the PR closes)
 
@@ -168,9 +168,9 @@ npx cap open android      # or: npx cap run android, with the phone plugged in
    the app (the scheme ZITADEL uses to hand sign-in back).
 
 `native.yml` runs them on Android emulators (API 31, the oldest whose built-in WebView runs
-the bundle, and API 36, the newest) on every master push that changes the phone app, plus
+the bundle, and API 36, the newest) on every main push that changes the phone app, plus
 weekly and by hand (Actions → Native app → Run workflow). PRs only build the APK, to save
-GitHub minutes, so a broken flow shows up on master right after merge. The iOS
+GitHub minutes, so a broken flow shows up on main right after merge. The iOS
 simulator run (macOS runner, ~120 billed minutes on a private repo) is by hand: Actions →
 Native app → Run workflow, tick "ios". Each run starts a fresh keyless API on the runner, the
 same setup as the browser tests. Screenshots, a JUnit report and the API log land in the

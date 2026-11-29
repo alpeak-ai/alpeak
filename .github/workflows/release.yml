@@ -1,9 +1,9 @@
-# Release: master bumps the version after each merge (AGENTS.md rule 6), so PRs never touch
+# Release: main bumps the version after each merge (AGENTS.md rule 6), so PRs never touch
 # VERSION and parallel PRs stop clashing on it (product decision, 2026-11-27).
 #
-# Chain: push to master -> CI -> (green) this workflow -> deploy.yml.
+# Chain: push to main -> CI -> (green) this workflow -> deploy.yml.
 #   1. Find the PR the merged commit came from and read its labels: `major` or `minor` picks
-#      the bump, anything else is `patch`. A direct push to master (no PR) is a patch.
+#      the bump, anything else is `patch`. A direct push to main (no PR) is a patch.
 #   2. `scripts/version.py release` writes VERSION + the manifests + the Xcode project. A
 #      commit that already changed VERSION by hand (a PR from before this rule) is kept.
 #   3. Commit "Release X.Y.Z", tag vX.Y.Z, push. The push uses the workflow token, which
@@ -20,8 +20,8 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [master]
-  # Re-run a release by hand (e.g. after a red master build was fixed).
+    branches: [main]
+  # Re-run a release by hand (e.g. after a red main build was fixed).
   workflow_dispatch:
     inputs:
       part:
@@ -31,7 +31,7 @@ on:
         default: patch
 
 concurrency:
-  group: release-master
+  group: release-main
   cancel-in-progress: false
 
 permissions:
@@ -41,7 +41,7 @@ permissions:
 
 jobs:
   release:
-    # A green CI run of a push to master (not a PR run that merely targets master).
+    # A green CI run of a push to main (not a PR run that merely targets main).
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
@@ -56,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: master
+          ref: main
           fetch-depth: 0
 
       - name: Bump labels exist
@@ -68,13 +68,13 @@ jobs:
       # top of $SHA, this run steps aside and that merge's green CI releases both (its
       # labels below cover every PR since the last tag). The release commit is made on
       # $SHA's tree, never on a newer tip.
-      - name: Is this still master's newest merge?
+      - name: Is this still main's newest merge?
         id: newest
         run: |
-          git fetch -q origin master
-          newer=$(.github/scripts/unreleased-merges.sh "$SHA..origin/master")
+          git fetch -q origin main
+          newer=$(.github/scripts/unreleased-merges.sh "$SHA..origin/main")
           if [ "$EVENT" != workflow_dispatch ] && [ -n "$newer" ]; then
-            echo "::notice::master has newer merges after ${SHA::7}; their own green CI releases them together:"
+            echo "::notice::main has newer merges after ${SHA::7}; their own green CI releases them together:"
             echo "$newer"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
@@ -113,11 +113,11 @@ jobs:
           commit_arg="--commit=$SHA"
           [ "$EVENT" = workflow_dispatch ] && commit_arg=""
           for attempt in 1 2 3 4; do
-            git fetch -q origin master && git reset -q --hard origin/master
+            git fetch -q origin main && git reset -q --hard origin/main
             # A merge that landed since the check above: it releases itself (and this one).
             if [ "$EVENT" != workflow_dispatch ] && \
                [ -n "$(.github/scripts/unreleased-merges.sh "$SHA..HEAD")" ]; then
-              echo "::notice::a newer merge landed on master; its release ships ${SHA::7} too"; exit 0
+              echo "::notice::a newer merge landed on main; its release ships ${SHA::7} too"; exit 0
             fi
             out=$(python3 scripts/version.py release $commit_arg --labels "$LABELS")
             v=${out#* }
@@ -129,7 +129,7 @@ jobs:
               echo "v$v is already tagged; nothing to push"; exit 0
             fi
             git tag "v$v"
-            if git push --atomic origin HEAD:master "v$v"; then
+            if git push --atomic origin HEAD:main "v$v"; then
               echo "### Released $v" >> "$GITHUB_STEP_SUMMARY"; exit 0
             fi
             git tag -d "v$v"; sleep $((attempt * 5))

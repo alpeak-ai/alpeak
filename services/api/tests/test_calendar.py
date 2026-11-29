@@ -11,7 +11,7 @@ Tests pin the invariants:
 from __future__ import annotations
 
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -101,13 +101,13 @@ class TestCalendarDataTransformation:
         )
         session_future = Session(
             id=new_id(),
-            date=today.replace(day=today.day + 1),
+            date=today + timedelta(days=1),
             focus="full_body",
             prescriptions=[],
         )
         session_past = Session(
             id=new_id(),
-            date=today.replace(day=today.day - 1),
+            date=today - timedelta(days=1),
             focus="full_body",
             prescriptions=[],
         )
@@ -133,7 +133,7 @@ class TestCalendarDataTransformation:
 
         session_past = Session(
             id=new_id(),
-            date=today.replace(day=today.day - 2),
+            date=today - timedelta(days=2),
             focus="full_body",
             status=SessionStatus.done,
             prescriptions=[],
@@ -147,14 +147,14 @@ class TestCalendarDataTransformation:
         )
         session_future = Session(
             id=new_id(),
-            date=today.replace(day=today.day + 1),
+            date=today + timedelta(days=1),
             focus="full_body",
             status=SessionStatus.planned,
             prescriptions=[],
         )
         session_skipped = Session(
             id=new_id(),
-            date=today.replace(day=today.day + 2),
+            date=today + timedelta(days=2),
             focus="full_body",
             status=SessionStatus.skipped,
             prescriptions=[],
@@ -183,7 +183,7 @@ class TestCalendarDataTransformation:
 
         session_past = Session(
             id=new_id(),
-            date=today.replace(day=today.day - 1),
+            date=today - timedelta(days=1),
             focus="full_body",
             status=SessionStatus.done,
             prescriptions=[],
@@ -197,7 +197,7 @@ class TestCalendarDataTransformation:
         )
         session_future = Session(
             id=new_id(),
-            date=today.replace(day=today.day + 1),
+            date=today + timedelta(days=1),
             focus="full_body",
             status=SessionStatus.planned,
             prescriptions=[],

@@ -29,7 +29,7 @@ def git(repo: Path, *args: str, env: dict | None = None) -> str:
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    git(tmp_path, "init", "-q", "-b", "master")
+    git(tmp_path, "init", "-q", "-b", "main")
     for path, text in {RULES: '{"rules": []}\n', CODE: "X = 1\n", "VERSION": "1.0.0\n",
                        ".github/CODEOWNERS": "* @owner\n"}.items():
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)

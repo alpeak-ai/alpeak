@@ -41,7 +41,7 @@ app server     ── outbound, when the owner opens Admin ──> GET/DELETE al
   database stays the one list: removing someone in Admin, or `DELETE /me`, leaves no copy
   on Cloudflare. If Cloudflare can't be reached, Admin shows the local list and the
   sign-ups wait for the next open, and Admin says that they didn't come in. Without the token the read/delete endpoints answer 404.
-- **Deploy.** `.github/workflows/site.yml` on pushes to master that touch the site (or by
+- **Deploy.** `.github/workflows/site.yml` on pushes to main that touch the site (or by
   hand): builds, creates the Pages project `alpeak` the first time, sets the sync token as a
   Pages secret, deploys. CI's `site` job runs the real function under `wrangler pages dev`
   with a local D1 database (`site/test/`).
@@ -73,7 +73,7 @@ GitHub → alpeak-ai/alpeak → **Settings** → **Secrets and variables** → *
 | `CLOUDFLARE_ACCOUNT_ID` | the account id from step 1 |
 | `WAITLIST_SYNC_TOKEN` | a random string of 32+ characters (`openssl rand -hex 32`); the same value goes into Coolify in step 4 |
 
-Then **Actions** → **Public site** → **Run workflow** (master). The site is now live at
+Then **Actions** → **Public site** → **Run workflow** (main). The site is now live at
 `https://alpeak.pages.dev` (Cloudflare adds a suffix if that name is taken; the run log
 prints the address).
 
@@ -110,7 +110,7 @@ step 2, then redeploy. Opening Admin → Waiting list shows the landing page's s
    - **Variables** tab → **New repository variable** `TURNSTILE_SITE_KEY` = the site key.
    - **Secrets** tab → **New repository secret** `TURNSTILE_SECRET_KEY` = the secret key.
    The deploy stops if either is missing.
-3. **Actions** → **Public site** → **Run workflow** (master). The form then shows Cloudflare's
+3. **Actions** → **Public site** → **Run workflow** (main). The form then shows Cloudflare's
    check only when Cloudflare isn't sure (invisible for most visitors), and the function
    refuses sign-ups without a valid token.
 

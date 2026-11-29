@@ -1,9 +1,10 @@
 /** A weight for every exercise: the first workout says what to lift on each exercise, in
- *  plain words, and "I know my weights" sets starting weights for the main lifts. */
-import { expect, onboard, test } from './fixtures'
+ *  plain words, and "Set starting weights" sets them for the weighted exercises. */
+import { expect, onboard, tab, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await onboard(page)
+  await tab(page, 'Today').click()
 })
 
 test('the first workout gives every exercise a weight or a cue, never "RIR"', async ({ page }) => {
@@ -22,10 +23,10 @@ test('the first workout gives every exercise a weight or a cue, never "RIR"', as
   await expect(sheet.getByRole('button', { name: 'Log workout' })).toBeVisible()
 })
 
-test('"I know my weights" sets the starting weight on the first workout', async ({ page }) => {
+test('"Set starting weights" sets the starting weight on the first workout', async ({ page }) => {
   // The link sits on the first-workout card on Today.
-  await page.getByRole('button', { name: 'I know my weights' }).first().click()
-  const sheet = page.getByRole('dialog', { name: 'I know my weights' })
+  await page.getByRole('button', { name: 'Set starting weights' }).first().click()
+  const sheet = page.getByRole('dialog', { name: 'Starting weights' })
   await expect(sheet).toBeVisible()
   const save = sheet.getByRole('button', { name: 'Set my starting weights' })
   await expect(save).toBeDisabled()

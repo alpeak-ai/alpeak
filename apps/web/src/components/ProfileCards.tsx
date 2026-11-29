@@ -404,7 +404,7 @@ export function ProfileCards(props: Props) {
           <p className="muted">Pick the hardest push-up, pull-up or squat you can do, and a few more. Your workouts then start at the right step: not too easy, not too hard. About two minutes.</p>
           <div className="row-split">
             <button className="btn ghost small" onClick={() => { writeFlag(NUDGE_KEY); setHideNudge(true) }}>Not now</button>
-            <button className="btn primary small" onClick={() => onOpen('level')}>Start</button>
+            <button className="btn primary small" onClick={() => { onOpen('level'); startMovements() }}>Start</button>
           </div>
         </section>
       )}
@@ -511,11 +511,6 @@ export function ProfileCards(props: Props) {
             For each movement, pick the hardest version you can do with good form, so your workouts start at the right
             step. Skip any you never do: the coach goes by your experience and what you log until you pick.
           </p>
-          {unknownLadders.length > 0 && !offline && (
-            <button className="btn primary block moves-start" onClick={startMovements}>
-              {setCount ? `Go through the ${unknownLadders.length} left` : 'Go through them, one at a time'}
-            </button>
-          )}
           <div className="trait-rows">
             {options.ladders.map((l) => (
               <RungRow key={l.key} ladder={l} info={rungs[l.key]} onTap={offline ? undefined : () => { setQueue([]); setLadder(l) }} />

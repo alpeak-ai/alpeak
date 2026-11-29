@@ -122,14 +122,10 @@ test('the overview asks what you can already do, and Level goes through the move
   await expect(nudge).toContainText('start at the right step')
   const level = page.getByRole('navigation', { name: 'Profile' }).getByRole('button', { name: /^Level/ })
   await expect(level).toContainText('Say what you can do')
+  // Start opens Level and the first movement right away.
   await nudge.getByRole('button', { name: 'Start' }).click()
   await expect(page.getByRole('heading', { name: 'Level', level: 1 })).toBeVisible()
-
   const card = page.getByRole('heading', { name: 'What you can do', level: 3 }).locator('xpath=ancestor::section[1]')
-  // Everyday names, never the movement-science ones.
-  await expect(card).toContainText('Pull-ups')
-  await expect(card).not.toContainText(/vertical pull|hinge|anti-extension|to check/i)
-  await card.getByRole('button', { name: 'Go through them, one at a time' }).click()
 
   // First movement: pick a step, save, and the next one opens.
   let sheet = page.getByRole('dialog', { name: 'Pull-ups' })
@@ -144,9 +140,14 @@ test('the overview asks what you can already do, and Level goes through the move
   await sheet.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
+  // Everyday names, never the movement-science ones.
+  await expect(card).not.toContainText(/vertical pull|hinge|anti-extension|to check/i)
   await expect(card.getByRole('button', { name: /^Pull-ups/ })).toContainText('Chin-up')
   await expect(card).toContainText('1 of 15')
-  await expect(card.getByRole('button', { name: 'Go through the 14 left' })).toBeVisible()
+  // Any movement opens on its own from the list.
+  await card.getByRole('button', { name: /^Push-ups/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Push-ups' }).getByRole('button', { name: 'Save' })).toBeVisible()
+  await page.getByRole('dialog', { name: 'Push-ups' }).getByRole('button', { name: 'Close' }).click()
 
   // The overview now counts it, and the card has done its job.
   await page.getByRole('button', { name: 'Back to Profile' }).click()

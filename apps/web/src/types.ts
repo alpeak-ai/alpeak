@@ -306,7 +306,7 @@ export interface OnboardingState {
 }
 
 /** A tap on an onboarding question (`answer`), a recap item (`ask`), Build (`build`), or
- *  the setup card's answers at once (`form`). */
+ *  the setup flow's answers at once (`form`). */
 export interface OnboardingInput {
   kind: 'answer' | 'ask' | 'build' | 'form'
   step?: string

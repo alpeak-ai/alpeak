@@ -232,7 +232,7 @@ function UpNext({ today, next, first = false, onLog, onMenu, onOpen }: {
         <button className="icon-btn" onClick={() => onMenu(s)} aria-label="Workout actions"><Icon name="more" /></button>
       </div>
       {first && !done && !offline && s.prescriptions.some(needsWeight) && (
-        <button className="why-link" onClick={() => setWeights(true)}>I know my weights</button>
+        <button className="why-link" onClick={() => setWeights(true)}>Set starting weights</button>
       )}
       {weights && <KnownWeightsSheet onClose={() => setWeights(false)} />}
       <div className="row-end upnext-actions">
@@ -451,19 +451,35 @@ function Stat({ label, value, unit, hint }: { label: string; value: string; unit
 
 /** This week, Monday to Sunday. Every day is tappable: it opens that day's workout, or
  *  offers to plan one (or log one already done) with the coach. */
-function WeekCard({ sessions, today, onDay }: { sessions: Session[]; today: string; onDay: (d: string) => void }) {
+/** The week to show: this one, or the next when this one has nothing done and nothing
+ *  left to do (a plan built on a Sunday that starts Monday) and the next has workouts. */
+function shownWeek(sessions: Session[], today: string): { start: string; next: boolean } {
   const start = weekStart(today)
+  const end = addDays(start, 6)
+  const thisWeek = sessions.filter((s) => s.date >= start && s.date <= end)
+  const left = thisWeek.some((s) => s.status === 'done' || (s.date >= today && isOpen(s)))
+  if (left) return { start, next: false }
+  const nextStart = addDays(start, 7)
+  const nextEnd = addDays(nextStart, 6)
+  const upcoming = sessions.some((s) => s.date >= nextStart && s.date <= nextEnd && s.status !== 'skipped')
+  return upcoming ? { start: nextStart, next: true } : { start, next: false }
+}
+
+function WeekCard({ sessions, today, onDay }: { sessions: Session[]; today: string; onDay: (d: string) => void }) {
+  const { start, next } = shownWeek(sessions, today)
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
   const week = sessions.filter((s) => s.date >= start && s.date <= days[6])
   const done = week.filter((s) => s.status === 'done').length
   const planned = week.filter((s) => s.status !== 'skipped').length
   return (
-    <section className="card">
+    <section className="card" aria-label={next ? 'Next week' : 'This week'}>
       <div className="card-head">
-        <h3>This week</h3>
-        <span className="muted num">{planned ? `${done} of ${planned} done` : 'No workouts planned'}</span>
+        <h3>{next ? 'Next week' : 'This week'}</h3>
+        <span className="muted num">
+          {next ? `${planned} workout${planned === 1 ? '' : 's'}` : planned ? `${done} of ${planned} done` : 'No workouts planned'}
+        </span>
       </div>
-      {planned > 0 && (
+      {planned > 0 && !next && (
         <div className="week-progress" aria-hidden="true"><span style={{ width: `${(done / planned) * 100}%` }} /></div>
       )}
       <div className="week-strip">

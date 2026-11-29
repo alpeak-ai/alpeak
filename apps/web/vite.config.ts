@@ -60,6 +60,14 @@ export default defineConfig(({ mode }) => {
     define: { __APP_VERSION__: JSON.stringify(appVersion) },
     plugins: [
       react(),
+      // /version.json: which release this web app is, so the deploy job can tell when the new
+      // one is serving (.github/workflows/deploy.yml). Not precached: always the live one.
+      {
+        name: 'version-file',
+        generateBundle() {
+          this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: appVersion }) })
+        },
+      },
       ...(native ? [nativePolicy(loadEnv(mode, process.cwd(), '').VITE_API_URL)] : []),
       VitePWA({
         disable: native,

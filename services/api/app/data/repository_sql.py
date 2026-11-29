@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from app.data.observation import ObservationQuery
+from app.i18n_content import STORE
 from app.models import (
     Account,
     AdminAction,
@@ -54,7 +55,8 @@ logger = logging.getLogger(__name__)
 
 
 def _dump(model: Any) -> str:
-    return model.model_dump_json()
+    # Saved text stays as written; only what a reader is sent is in their language.
+    return model.model_dump_json(context=STORE)
 
 
 class _DocumentRepository:

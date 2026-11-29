@@ -31,6 +31,7 @@ from datetime import date, timedelta
 
 from pydantic import Field
 
+from app import i18n, i18n_content
 from app.coach import ad_hoc, adaptation, events
 from app.data.exercise_db import ExerciseCatalog
 from app.models import EventIntensity, Plan, PlannedEvent, Session, SessionStatus
@@ -281,11 +282,11 @@ def _candidates(week: _Week, catalog: ExerciseCatalog) -> list[_Candidate]:
 # ------------------------------------------------------------------ ops and words
 
 def _day(d: date) -> str:
-    return f"{d.strftime('%a')} {d.day} {d.strftime('%b')}"
+    return i18n_content.short_date(d)
 
 
 def _focus(s: Session) -> str:
-    return (s.focus or "session").split(" (done")[0].replace("_", " ")
+    return i18n_content.focus_name(s.focus)
 
 
 def _ops(cands: Iterable[_Candidate], ev: PlannedEvent) -> list[DiffOp]:
@@ -297,13 +298,15 @@ def _ops(cands: Iterable[_Candidate], ev: PlannedEvent) -> list[DiffOp]:
             if day is None:
                 ops.append(DiffOp(
                     op=DiffOpType.set_session_status, session_id=s.id, new_status="skipped",
-                    rationale=f"Skip {_focus(s)} on {_day(s.date)} ({name})",
+                    rationale=i18n._("Skip {focus} on {day} ({event})", focus=_focus(s), day=_day(s.date),
+                                     event=name),
                 ))
                 continue
             if day != s.date:
                 ops.append(DiffOp(
                     op=DiffOpType.move_session, session_id=s.id, new_date=day,
-                    rationale=f"Move {_focus(s)} from {_day(s.date)} to {_day(day)}",
+                    rationale=i18n._("Move {focus} from {day} to {new_day}", focus=_focus(s),
+                                     day=_day(s.date), new_day=_day(day)),
                 ))
             if s.id in c.eased:
                 for p in s.prescriptions:
@@ -313,13 +316,16 @@ def _ops(cands: Iterable[_Candidate], ev: PlannedEvent) -> list[DiffOp]:
                         ops.append(DiffOp(
                             op=DiffOpType.adjust_sets, session_id=s.id, prescription_id=p.id,
                             sets_delta=-1,
-                            rationale=f"{p.display_name}: one set fewer ({name} close by)",
+                            rationale=i18n._("{exercise}: one set fewer ({event} close by)",
+                                             exercise=i18n_content.exercise_name(p.exercise_id, p.display_name),
+                                             event=name),
                         ))
                     if p.intensity_value is not None:
                         ops.append(DiffOp(
                             op=DiffOpType.adjust_intensity, session_id=s.id,
                             prescription_id=p.id, intensity_delta=1.0,
-                            rationale=f"{p.display_name}: one more rep in reserve",
+                            rationale=i18n._("{exercise}: one more rep in reserve",
+                                             exercise=i18n_content.exercise_name(p.exercise_id, p.display_name)),
                         ))
     return ops
 
@@ -329,29 +335,33 @@ def _label(cands: list[_Candidate], ev: PlannedEvent, weeks: int) -> str:
     parts: list[str] = []
     for slot, day in zip(first.week.slots, first.placement, strict=True):
         s = slot.session
-        wd = s.date.strftime("%A")
-        lighter = f"lighter {_muscle_phrase(first.week)} work"
+        wd = i18n.day_name(s.date)
+        muscles = _muscle_phrase(first.week)
         if day is None:
-            parts.append(f"skip {wd}'s {_focus(s)}")
+            parts.append(i18n._("skip {weekday}'s {focus}", weekday=wd, focus=_focus(s)))
         elif day != s.date:
             # The eased lifts travel with the session: name them on the move, not on the
             # day the session left.
-            parts.append(f"move {wd}'s {_focus(s)} to {day.strftime('%A')}"
-                         + (f" with {lighter}" if s.id in first.eased else ""))
+            if s.id in first.eased:
+                parts.append(i18n._("move {weekday}'s {focus} to {new_day} with lighter {muscles} work",
+                                    weekday=wd, focus=_focus(s), new_day=i18n.day_name(day), muscles=muscles))
+            else:
+                parts.append(i18n._("move {weekday}'s {focus} to {new_day}", weekday=wd, focus=_focus(s),
+                                    new_day=i18n.day_name(day)))
         elif s.id in first.eased:
-            parts.append(f"{lighter} on {wd}")
+            parts.append(i18n._("lighter {muscles} work on {weekday}", muscles=muscles, weekday=wd))
     if not parts:
-        return "Keep the week as it is"
+        return i18n._("Keep the week as it is")
     text = "; ".join(parts)
     text = text[0].upper() + text[1:]
-    return text + (" (every week)" if ev.series and weeks > 1 else "")
+    return text + (" " + i18n._("(every week)") if ev.series and weeks > 1 else "")
 
 
 _MUSCLE_GROUPS: list[tuple[frozenset[str], str]] = [
-    (frozenset({"lats", "biceps", "forearms", "middle back", "traps"}), "pulling"),
+    (frozenset({"lats", "biceps", "forearms", "middle back", "traps"}), i18n.N_("pulling")),
     (frozenset({"quadriceps", "hamstrings", "glutes", "calves", "adductors", "abductors"}),
-     "leg"),
-    (frozenset({"chest", "triceps", "shoulders"}), "pushing"),
+     i18n.N_("leg")),
+    (frozenset({"chest", "triceps", "shoulders"}), i18n.N_("pushing")),
 ]
 
 
@@ -361,8 +371,8 @@ def _muscle_phrase(week: _Week, ev: PlannedEvent | None = None) -> str:
         m for e in week.events if not e.unavailable for m in e.muscles}
     for group, word in _MUSCLE_GROUPS:
         if muscles and muscles <= group:
-            return word
-    return " and ".join(sorted(muscles)[:2]) or "same-muscle"
+            return i18n._(word)
+    return i18n.join_and([i18n_content.muscle_name(m) for m in sorted(muscles)[:2]]) or i18n._("same-muscle")
 
 
 def _sport(week: _Week, ev: PlannedEvent) -> PlannedEvent | None:
@@ -377,30 +387,29 @@ def _summary(cands: list[_Candidate], ev: PlannedEvent, *, each_week: bool = Fal
     """What an option keeps and changes, in plain words (for a weekly event: one week's
     worth, said once)."""
     sc = _sum_scores(cands[:1] if each_week else cands)
-    per = " each week" if each_week else ""
+    per = " " + i18n._("each week") if each_week else ""
     lines = []
     if sc.sets_kept >= sc.sets_planned:
-        lines.append("Keeps all of the week's sets"
+        lines.append(i18n._("Keeps all of the week's sets")
                      + (f" ({sc.sets_planned})" if sc.sets_planned else ""))
     else:
-        lines.append(f"Keeps {round(100 * sc.volume_kept)}% of the week's sets "
-                     f"({sc.sets_kept} of {sc.sets_planned})")
+        lines.append(i18n._("Keeps {pct}% of the week's sets ({kept} of {planned})",
+                            pct=round(100 * sc.volume_kept), kept=sc.sets_kept, planned=sc.sets_planned))
     sport = _sport(cands[0].week, ev)
     if sport is not None:
         what, name = _muscle_phrase(cands[0].week, sport), events.label(sport)
         if sc.close_sets <= 0:
-            lines.append(f"No {what} work within 48 h of {name}")
+            lines.append(i18n._("No {muscles} work within 48 h of {event}", muscles=what, event=name))
+        elif sc.eased:
+            lines.append(i18n._("Some {muscles} work within 48 h of {event} (lighter)", muscles=what, event=name))
         else:
-            lines.append(f"Some {what} work within 48 h of {name}"
-                         + (" (lighter)" if sc.eased else ""))
+            lines.append(i18n._("Some {muscles} work within 48 h of {event}", muscles=what, event=name))
     if sc.moved:
-        lines.append(("1 session moves" if sc.moved == 1 else f"{sc.moved} sessions move")
-                     + per)
+        lines.append(i18n.ngettext("{n} workout moves", "{n} workouts move", sc.moved) + per)
     if sc.skipped:
-        lines.append(("1 session skipped" if sc.skipped == 1
-                      else f"{sc.skipped} sessions skipped") + per)
+        lines.append(i18n.ngettext("{n} workout skipped", "{n} workouts skipped", sc.skipped) + per)
     if not (sc.moved or sc.skipped or sc.eased):
-        lines.append("Nothing moves")
+        lines.append(i18n._("Nothing moves"))
     return lines
 
 
@@ -445,19 +454,19 @@ def options(plan: Plan, event: PlannedEvent, catalog: ExerciseCatalog, *,
     name = events.label(event)
     if not weeks:
         out.fits = True
-        out.note = f"No open sessions near {name}, so nothing in the plan needs to change."
+        out.note = i18n._("No open workouts near {event}, so nothing in the plan needs to change.", event=name)
         return out
 
     combos = _combos(weeks, catalog, series=event.series, plan=work)
     if not combos:
-        out.note = f"I couldn't find a way to fit the week around {name}."
+        out.note = i18n._("I couldn't find a way to fit the week around {event}.", event=name)
         return out
     top = combos[0]
     if all(c.kind() == "keep" for c in top) and all(
             c.score is not None and c.score.close_sets == 0 and c.score.same_day == 0
             for c in top):
         out.fits = True
-        out.note = f"The plan already works around {name}: nothing needs to move."
+        out.note = i18n._("The plan already works around {event}: nothing needs to move.", event=name)
         return out
 
     picked: list[Option] = []
@@ -486,12 +495,12 @@ def options(plan: Plan, event: PlannedEvent, catalog: ExerciseCatalog, *,
                 break  # the validator keeps refusing this kind (e.g. back-to-back muscles)
     picked.sort(key=lambda o: -o.score.total)
     if not picked:
-        out.note = f"Every way to move the week around {name} breaks a recovery rule."
+        out.note = i18n._("Every way to move the week around {event} breaks a recovery rule.", event=name)
         return out
     picked[0].recommended = True
     out.options = picked
-    out.rationale = (f"{events.describe(event)}. Ranked on the week's volume kept, "
-                     "recovery around it and how little the week changes.")
+    out.rationale = i18n._("{event}. Ranked on the week's volume kept, recovery around it and how "
+                           "little the week changes.", event=events.describe(event))
     out.note = out.rationale
     return out
 
@@ -601,7 +610,7 @@ def _option(plan: Plan, chosen: list[_Candidate], ev: PlannedEvent, weeks: int,
     kind = _kind(chosen, series=bool(ev.series))
     if ops:
         diff = PlanDiff(ops=ops, scope="block" if weeks > 1 else "session",
-                        rationale=f"Around {events.label(ev)}", loop_type=LoopType.short)
+                        rationale=i18n._("Around {event}", event=events.label(ev)), loop_type=LoopType.short)
         result = adaptation.validate_and_apply(plan, diff, catalog)
         if not result.applied:
             return None

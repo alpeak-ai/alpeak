@@ -1,0 +1,9 @@
+# French translation of the sentences the API writes (app.i18n).
+# English is the source: msgid is the English sentence exactly as in the code.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "That language isn't available yet."
+msgstr "Cette langue n’est pas encore disponible."

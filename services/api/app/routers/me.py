@@ -5,6 +5,7 @@
 * POST /me/consent — agree to it (`version` must be the current one).
 * DELETE /me/consent — take that OK back: the app stops using the person's data (it
   stays until they delete it) and asks again next time. Not for the owner (400).
+* GET /me/settings, PUT /me/settings — the language they read the app in.
 * DELETE /me — delete the account and its data (see app.coach.my_data for what stays and
   why). The owner's data can't be deleted here (400).
 """
@@ -16,6 +17,7 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 
+from app import i18n
 from app.auth import get_user_id
 from app.coach import consent, my_data
 from app.container import get_container
@@ -84,3 +86,31 @@ def withdraw_consent(user_id: str = Depends(get_user_id)) -> ConsentOut:
     except consent.OwnerWithdrawalError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return _consent_out(user_id)
+
+
+class SettingsOut(BaseModel):
+    # The language they read the app in; None = not chosen yet (app.i18n).
+    locale: str | None = None
+    supported: list[str]
+
+
+class SettingsIn(BaseModel):
+    locale: str | None = None
+
+
+@router.get("/me/settings", response_model=SettingsOut)
+def get_settings_(user_id: str = Depends(get_user_id)) -> SettingsOut:
+    user = get_container().repo.get_user_model(user_id)
+    return SettingsOut(locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED))
+
+
+@router.put("/me/settings", response_model=SettingsOut)
+def save_settings(body: SettingsIn, user_id: str = Depends(get_user_id)) -> SettingsOut:
+    locale = i18n.normalize(body.locale)
+    if body.locale is not None and locale is None:
+        raise HTTPException(status_code=422, detail=i18n._("That language isn't available yet."))
+    repo = get_container().repo
+    user = repo.get_user_model(user_id)
+    user.locale = locale
+    repo.save_user_model(user)
+    return SettingsOut(locale=locale, supported=list(i18n.SUPPORTED))

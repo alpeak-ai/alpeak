@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { getForecast, saveReadiness } from '../api'
@@ -63,7 +64,7 @@ export function Today() {
     setTab('coach')
   }
 
-  const dateLine = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+  const dateLine = new Date().toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   if (!plan) {
     return (

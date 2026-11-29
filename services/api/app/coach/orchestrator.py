@@ -739,7 +739,11 @@ class Orchestrator:
             # The setup card: every answer at once, applied like taps (no model).
             applied = onboarding.apply_form(self.repo, user, tap.answers, tap.dumbbell_max_kg)
             done = onboarding.complete(user, onboarding.prepare(self.repo, user))
-            lead = ("Thanks, that's everything I need." if applied and done
+            # The coach takes over from the setup flow: anything else, or a question,
+            # before the plan is built (Thib, 2026-11-29).
+            lead = ("Thanks, that's everything I need. Is there anything else you'd like to "
+                    "add, like other sports you do, or anything you'd like to ask before I "
+                    "build your plan?" if applied and done
                     else "Thanks." if applied else "")
         else:
             lead = onboarding.apply_answer(self.repo, user, tap.step or "", tap.values) or ""
@@ -1467,7 +1471,7 @@ class Orchestrator:
 
 _WELCOME = "Let's set up your training."
 # Above the setup card, every question on one card (apps/web SetupCard).
-_FORM_INTRO = "Answer what you can below. It takes about a minute."
+_FORM_INTRO = "A few quick questions first."
 
 
 def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...] = ()) -> str:

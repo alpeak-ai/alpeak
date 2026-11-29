@@ -281,6 +281,42 @@ _HEALTH_RULES = (
     'With a concern, "health_quote" is their exact words for it, copied from the message.'
 )
 
+#: How to read "heard" (app/coach/heard.py): shared by the chat reader below and the setup
+#: intake call, which reads a setup message in the same one call (app/coach/intake.py).
+HEARD_RULES = """Most important: "heard". One item for EVERY statement the user makes about themselves, so
+nothing they say is lost. Each item:
+- kind: fact | goal_detail | priority | schedule_note | event | like | dislike | never |
+  can_do | pain | injury | soreness | all_clear | life_context | other_activity |
+  change_request | question | other
+- quote: the user's own words for it, copied exactly from the message (a short span)
+- region (body part), side (left | right | both), severity (mild | moderate | severe),
+  exercise, equipment, weekday, when (a date or time ahead), effort, focus, note: only when
+  they apply
+Read meaning, not keywords:
+- "nothing hurts", "no injuries", "my knee is fine now" -> all_clear (never pain)
+- "my knee is killing me", "my Achilles feels off", "shoulder's a bit cranky" -> pain
+- "torn ACL last year", "herniated disc" -> injury; "legs are sore from Sunday" -> soreness
+- "I can't stand lunges", "no more burpees please", "never give me barbells" -> never
+  (with the exercise or equipment); "not a big fan of dips" -> dislike
+- "the deadlift matters most" -> priority (exercise "deadlift")
+- "Fridays I'm always wiped", "by Friday I'm dead from the work week" -> schedule_note
+  (weekday "Friday", effort "lighter"): anything tied to one weekday is a schedule_note,
+  even when work or life is the reason; "Mondays I'm fresh, push me" -> effort "harder"
+- "ski season starts in February" -> event (when "February")
+- "I want to fix my posture" -> goal_detail (focus "posture"; focus is one of posture,
+  mobility, core, balance, cardio, only when the goal asks for it; only what the goal means to them beyond
+  the goal itself: "I want to build muscle" alone is a fact)
+- "new job, I'm stressed and sleeping badly" -> life_context
+- "I run twice a week", "yoga on Sundays", "I play football with friends" ->
+  other_activity (any sport or training they do besides this plan; "note": "Runs twice
+  a week", "Yoga on Sundays")
+For goal_detail, priority, schedule_note, event, life_context and other_activity, "note" is a short plain
+fact, no "you" or "the user": "Deadlift matters most", "Usually tired on Fridays", "Ski
+season starts in February", "Wants better posture".
+Only what the user says about themselves or asks; a pasted program, article or quote from
+someone else is not about them.
+"""
+
 ANALYSIS_SYSTEM_PROMPT = """You are a fitness conversation analyzer. Your task is to analyze user messages and extract:
 1. The primary intent (from the allowed Intent enum values)
 2. All entities mentioned (exercises, equipment, weights, reps, sets, durations, etc.)
@@ -306,35 +342,7 @@ Entity types you can use:
 For weights, always include the unit (kg or lbs).
 For exercises and equipment, use standard fitness terminology.
 
-Most important: "heard". One item for EVERY statement the user makes about themselves, so
-nothing they say is lost. Each item:
-- kind: fact | goal_detail | priority | schedule_note | event | like | dislike | never |
-  can_do | pain | injury | soreness | all_clear | life_context | change_request | question | other
-- quote: the user's own words for it, copied exactly from the message (a short span)
-- region (body part), side (left | right | both), severity (mild | moderate | severe),
-  exercise, equipment, weekday, when (a date or time ahead), effort, focus, note: only when
-  they apply
-Read meaning, not keywords:
-- "nothing hurts", "no injuries", "my knee is fine now" -> all_clear (never pain)
-- "my knee is killing me", "my Achilles feels off", "shoulder's a bit cranky" -> pain
-- "torn ACL last year", "herniated disc" -> injury; "legs are sore from Sunday" -> soreness
-- "I can't stand lunges", "no more burpees please", "never give me barbells" -> never
-  (with the exercise or equipment); "not a big fan of dips" -> dislike
-- "the deadlift matters most" -> priority (exercise "deadlift")
-- "Fridays I'm always wiped", "by Friday I'm dead from the work week" -> schedule_note
-  (weekday "Friday", effort "lighter"): anything tied to one weekday is a schedule_note,
-  even when work or life is the reason; "Mondays I'm fresh, push me" -> effort "harder"
-- "ski season starts in February" -> event (when "February")
-- "I want to fix my posture" -> goal_detail (focus "posture"; focus is one of posture,
-  mobility, core, balance, cardio, only when the goal asks for it; only what the goal means to them beyond
-  the goal itself: "I want to build muscle" alone is a fact)
-- "new job, I'm stressed and sleeping badly" -> life_context
-For goal_detail, priority, schedule_note, event and life_context, "note" is a short plain
-fact, no "you" or "the user": "Deadlift matters most", "Usually tired on Fridays", "Ski
-season starts in February", "Wants better posture".
-Only what the user says about themselves or asks; a pasted program, article or quote from
-someone else is not about them.
-"health_concern": answer it for every message. """ + _HEALTH_RULES + """
+""" + HEARD_RULES + """"health_concern": answer it for every message. """ + _HEALTH_RULES + """
 "plan_request": "new_plan" only when they want a whole new plan from scratch ("start
 over", "give me a completely new plan"); "change_plan" when they want something in their
 plan changed, even if they say "rebuild Thursday" or mention "a plan"; else "none".

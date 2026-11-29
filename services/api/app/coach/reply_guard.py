@@ -224,7 +224,9 @@ _PROMISE = re.compile(
     re.IGNORECASE,
 )
 _UNSUPPORTED = re.compile(
-    r"\b(?:wheel\s?chair|seated|sitting\s+(?:down|position)|accessib\w*|disabilit\w*|"
+    # Training seated is planned now (population.trains_seated.v1): "I'll keep your
+    # workouts seated" is true. "Accessible", a disability or a condition still isn't.
+    r"\b(?:accessib\w*|disabilit\w*|"
     r"paraplegi\w*|tetraplegi\w*|quadriplegi\w*|amput\w*|prosthe\w*|mobility\s+aid|"
     r"medication|medicines?|diabet\w*|asthma|arthritis|osteopor\w*|heart\s+condition|"
     r"blood\s+pressure|epilep\w*|multiple\s+sclerosis|parkinson\w*|condition)\b",
@@ -234,7 +236,7 @@ _UNSUPPORTED = re.compile(
 
 def promises_unsupported(reply: str) -> bool:
     """True when a setup reply promises to shape the plan around something the plan has
-    no rule for yet (a wheelchair, a medical condition, medicines): only what the code
+    no rule for yet (a disability, a medical condition, medicines): only what the code
     does may be promised; the app says the honest line itself (app/coach/setup_turn.py)."""
     for sentence in re.split(r"(?<=[.!?])\s+|\n+", reply or ""):
         if _UNSUPPORTED.search(sentence) and _PROMISE.search(sentence):

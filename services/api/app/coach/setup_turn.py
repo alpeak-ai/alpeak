@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import re
 
-from app.coach import onboarding
+from app.coach import onboarding, plan_brief
 from app.coach.intake import IntakeTurn, answers_injuries, apply_updates, unread_steps
 from app.data.repository import Repository
 from app.models import CoachNote, UserModel
@@ -55,8 +55,8 @@ _KEPT: dict[str, str] = {
     "injuries": "what to work around",
 }
 
-# Training seated: the plan has no seated version yet (plan doc PR 7), so the coach
-# can't promise one. Words for it, read in code from what they typed.
+# Training seated: the plan keeps every workout seated (population.trains_seated.v1),
+# and the app says so itself. Words for it, read in code from what they typed.
 _SEATED = re.compile(
     r"\b(?:wheel\s?chair|wheelchair\s+user|paraplegi\w*|tetraplegi\w*|quadriplegi\w*|"
     r"can(?:no|['’])t\s+stand|unable\s+to\s+stand|(?:train|exercise|work\s?out)\w*\s+seated|"
@@ -64,11 +64,11 @@ _SEATED = re.compile(
     re.IGNORECASE,
 )
 SEATED_LINE = (
-    "Thanks for telling me. I can't build workouts for training seated yet, so some "
-    "exercises in your plan may not suit you. Tell me any that don't work and I'll find "
-    "you another."
+    "Thanks for telling me. I'll keep every workout seated: upper-body and core work from "
+    "your chair, and seated cardio. Tell me any exercise that doesn't work for you and "
+    "I'll find you another."
 )
-SEATED_NOTE = "Trains seated"
+SEATED_NOTE = plan_brief.SEATED_NOTE
 
 
 def apply_turn(repo: Repository, user: UserModel, turn: IntakeTurn, message: str) -> list[str]:
@@ -100,8 +100,8 @@ def seated(message: str) -> bool:
 
 
 def keep_seated(user: UserModel) -> bool:
-    """Keep "Trains seated" as a coach note (shown on Profile, read every coach turn), so
-    it isn't lost while the plan can't act on it yet. False when it was already kept."""
+    """Keep "Trains seated" as a coach note (shown on Profile, read every coach turn); the
+    plan brief reads it at every build. False when it was already kept."""
     if any(n.kind == "condition" and n.text == SEATED_NOTE for n in user.coach_notes):
         return False
     user.coach_notes = [*user.coach_notes, CoachNote(kind="condition", text=SEATED_NOTE)]

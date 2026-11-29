@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from app.models import SINGLE_USER_ID, UserModel
+from app.models import SINGLE_USER_ID, CoachNote, UserModel
 from app.models.body import ActivityLevel, LifeStage
 from app.models.user import ExperienceLevel
 
@@ -349,6 +349,29 @@ HOME_LIGHT_KIT = Persona(
     history=NO_DATA,
 )
 
+#: Trains from a wheelchair, at home with bands and dumbbells. Invented, shaped on the
+#: first outside tester's setup (2026-11-29): they said they train seated and the plan
+#: still had standing and floor exercises.
+TRAINS_SEATED = Persona(
+    name="trains_seated",
+    story=(
+        "Uses a wheelchair and trains seated at home with resistance bands and a set of "
+        "dumbbells. Wants to feel healthier and stronger. Three 45-minute workouts a week."
+    ),
+    intake=UserModel(
+        user_id=SINGLE_USER_ID,
+        goals=["health"],
+        experience_level=ExperienceLevel.beginner,
+        days_per_week=3,
+        session_minutes=45,
+        equipment=["bands", "body only", "dumbbell"],
+        activity_level=ActivityLevel.inactive,
+        constraints_asked=True,
+        coach_notes=[CoachNote(kind="condition", text="Trains seated")],
+    ),
+    history=NO_DATA,
+)
+
 #: 64, starting out at a gym with dumbbells and machines.
 OLDER_BEGINNER = Persona(
     name="older_beginner",
@@ -549,6 +572,7 @@ PERSONAS: dict[str, Persona] = {
         NEW_TO_TRAINING_FAT_LOSS,
         HOME_NO_KIT,
         HOME_LIGHT_KIT,
+        TRAINS_SEATED,
         OLDER_BEGINNER,
         MANY_YEARS_NO_DATA,
         NEW_TO_TRAINING_MUSCLE,

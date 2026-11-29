@@ -157,10 +157,8 @@ class ConversationTraitMapper:
         
         # Group entities by type
         exercises = [e for e in entities if e.type == "exercise"]
-        equipment = [e for e in entities if e.type == "equipment"]
         # Map exercises to preferred_exercises
         exercises = [e for e in exercises if chat_traits.safe_entity_name(e.value)]
-        equipment = [e for e in equipment if chat_traits.safe_entity_name(e.value)]
         if exercises:
             exercise_names = list(dict.fromkeys(
                 chat_traits.safe_entity_name(e.value) for e in exercises
@@ -179,28 +177,12 @@ class ConversationTraitMapper:
                 metadata={"from_conversation": True, "entity_type": "exercise"},
             ))
         
-        # Map equipment to equipment_access
-        if equipment:
-            equipment_names = list(dict.fromkeys(
-                chat_traits.safe_entity_name(e.value) for e in equipment
-            ))[:chat_traits.MAX_LIST_ITEMS]
-            traits.append(ProfileTrait(
-                user_id=user_id,
-                key="equipment_access",
-                value=equipment_names,
-                source=TraitSource.inferred_chat,
-                confidence=min(0.9, 0.6 + len(equipment) * 0.05),
-                evidence=chat_traits.clip_evidence([e.context or e.value for e in equipment][:3])
-                + ([message_id] if message_id else []),
-                first_seen=utcnow(),
-                last_seen=utcnow(),
-                status=TraitStatus.candidate,
-                metadata={
-                    "from_conversation": True, "entity_type": "equipment",
-                    "requires_confirmation": True,
-                },
-            ))
-        
+        # Equipment the athlete merely names is not equipment they have: "I prefer
+        # dumbbells over barbells" mentions both and says nothing about access, and asking
+        # "Equipment: dumbbells, barbells?" afterwards reads as a question about their whole
+        # kit. What they have comes from intake, the Equipment screen, or the analyzer's
+        # equipment_access trait ("I've got dumbbells at home").
+
         return traits
 
 
@@ -208,6 +190,22 @@ _PREFER = re.compile(
     r"\b(?:prefer(?:s|red|ring)?|rather use|would rather|'d rather|’d rather)\s+(?P<rest>[^.!?\n]+)",
     re.IGNORECASE,
 )
+
+
+def _canonical_key(key: str) -> str:
+    canon = canonical_trait(key, None)
+    return canon[0] if canon is not None else key
+
+
+def states_equipment_preference(analysis: MessageAnalysis, message: str) -> bool:
+    """Whether this turn ranks equipment ("I prefer dumbbells over barbells"), as parsed in
+    code or as the analyzer read it: such a turn says nothing about what the athlete has."""
+    if message and stated_equipment_preference(message):
+        return True
+    return any(
+        _canonical_key(t.key) == "preferred_equipment" and t.value
+        for t in analysis.potential_traits
+    )
 
 
 def stated_equipment_preference(message: str) -> list[str]:
@@ -318,6 +316,7 @@ class ProfileRefiner:
         self,
         analysis: MessageAnalysis,
         user_id: str = SINGLE_USER_ID,
+        message: str = "",
     ) -> list[ProfileTrait]:
         """Refine the profile from a conversation analysis.
         
@@ -329,10 +328,14 @@ class ProfileRefiner:
             List of traits that were added or updated
         """
         updated_traits = []
-        
+        states_preference = states_equipment_preference(analysis, message)
+
         # Map potential traits from analysis
         for potential in analysis.potential_traits:
             if potential.value is None:  # an unstated value is not a trait (§5)
+                continue
+            if states_preference and _canonical_key(potential.key) == "equipment_access":
+                # "I prefer dumbbells over barbells" ranks gear; it doesn't list the kit.
                 continue
             trait = self.mapper.map_potential_trait(
                 potential, user_id, analysis.message_id
@@ -356,6 +359,16 @@ class ProfileRefiner:
         self.profile_service.get_profile(user_id)
         
         return updated_traits
+
+    def refine_from_turn(
+        self, analysis: MessageAnalysis, message: str, user_id: str = SINGLE_USER_ID,
+    ) -> list[ProfileTrait]:
+        """Everything one chat turn teaches the profile: the analyzer's reading, then what
+        the athlete stated outright (declared, wins over the reading)."""
+        return [
+            *self.refine_from_analysis(analysis, user_id, message=message),
+            *self.record_stated_preferences(message, user_id),
+        ]
 
     def record_stated_preferences(
         self,
@@ -494,7 +507,7 @@ class ProfileRefiner:
         analysis = analyzer.analyze(message, user_id, conversation_id)
         
         # Refine from analysis
-        return self.refine_from_analysis(analysis, user_id)
+        return self.refine_from_analysis(analysis, user_id, message=message)
 
     def _apply_trait(
         self,

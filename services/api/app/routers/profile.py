@@ -30,7 +30,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.auth import get_user_id
-from app.coach import athlete_state, capability, coach_notes, structured_profile
+from app.coach import athlete_state, capability, coach_notes, confirm_questions, structured_profile
 from app.coach.profile import ProfileService
 from app.coach.schemas import (
     MAX_TRAITS_PER_USER,
@@ -97,12 +97,14 @@ def get_profile(user_id: str = Depends(get_user_id)) -> ProfileOut:
         for t in traits
     ]
     user = c.repo.get_user_model(user_id)
+    asked = [t for t in traits if needs_confirmation(t)]
     return ProfileOut(
         user_id=user_id,
         updated_at=profile.updated_at.isoformat(),
         traits=traits,
         planning_inputs=profile.planning_inputs,
-        to_confirm=[t.key for t in traits if needs_confirmation(t)],
+        to_confirm=[t.key for t in asked],
+        questions=confirm_questions.questions(asked),
         categories={t.key: trait_category(t.key) for t in traits},
         structured=structured_profile.project(user, profile.traits),
         other_facts=[t.key for t in traits if not structured_profile.shown_on_profile(t.key)],

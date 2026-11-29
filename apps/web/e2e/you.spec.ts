@@ -95,3 +95,17 @@ test('what the coach has learned does not repeat what the sections show', async 
     await expect(other.getByRole('button', { name: new RegExp(`^${label} `) })).toHaveCount(0)
   }
 })
+
+test('where a fact comes from is one plain sentence, with no scores, counts or dates', async ({ page }) => {
+  await open(page, 'What the coach has learned')
+  await page.getByRole('button', { name: 'Add something' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByLabel('What').fill('favourite sport')
+  await sheet.getByLabel('Value').fill('climbing')
+  await sheet.getByRole('button', { name: 'Add' }).click()
+  await expect(sheet).toHaveCount(0)
+  await page.getByRole('button', { name: 'Where "Favourite sport" comes from' }).click()
+  const why = page.locator('.provenance')
+  await expect(why).toHaveText('You told the coach this.')
+  await expect(why).not.toContainText(/confident|data point|updated|%/)
+})

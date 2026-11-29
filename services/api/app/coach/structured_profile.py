@@ -22,6 +22,7 @@ from app.models import (
     UserModel,
     concrete_steerable_value,
     equipment_kinds,
+    is_named_gear_only,
     normalize_trait_value,
     preferred_equipment_kinds,
 )
@@ -56,6 +57,7 @@ def _usable(traits: Iterable[ProfileTrait]) -> dict[str, ProfileTrait]:
     return {
         t.key: t for t in traits
         if t.status not in (TraitStatus.rejected, TraitStatus.superseded)
+        and not is_named_gear_only(t)
     }
 
 

@@ -1,9 +1,754 @@
 # French translation of the sentences the API writes (app.i18n).
 # English is the source: msgid is the English sentence exactly as in the code.
+# Kept in step with the code by `python -m app.i18n_catalog`; only msgstr is edited by hand.
 msgid ""
 msgstr ""
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: app/auth_oidc.py
+msgid "Sign-in is busy. Try again in a moment."
+msgstr "La connexion est occupée. Réessayez dans un instant."
+
+#: app/coach/confirm_questions.py
+msgid "dumbbells"
+msgstr "des haltères"
+
+#: app/coach/confirm_questions.py
+msgid "a barbell"
+msgstr "une barre"
+
+#: app/coach/confirm_questions.py
+msgid "machines"
+msgstr "des machines"
+
+#: app/coach/confirm_questions.py
+msgid "cables"
+msgstr "une poulie"
+
+#: app/coach/confirm_questions.py
+msgid "kettlebells"
+msgstr "des kettlebells"
+
+#: app/coach/confirm_questions.py
+msgid "just your body weight"
+msgstr "seulement votre poids du corps"
+
+#: app/coach/confirm_questions.py
+msgid "a pull-up bar"
+msgstr "une barre de traction"
+
+#: app/coach/confirm_questions.py
+msgid "a bench"
+msgstr "un banc"
+
+#: app/coach/confirm_questions.py
+msgid "resistance bands"
+msgstr "des élastiques"
+
+#: app/coach/confirm_questions.py
+msgid "getting stronger"
+msgstr "gagner en force"
+
+#: app/coach/confirm_questions.py
+msgid "building muscle"
+msgstr "prendre du muscle"
+
+#: app/coach/confirm_questions.py
+msgid "losing fat"
+msgstr "perdre de la graisse"
+
+#: app/coach/confirm_questions.py
+msgid "endurance"
+msgstr "l’endurance"
+
+#: app/coach/confirm_questions.py
+msgid "general fitness"
+msgstr "la forme générale"
+
+#: app/coach/confirm_questions.py
+msgid "power"
+msgstr "la puissance"
+
+#: app/coach/confirm_questions.py
+msgid "Are you fairly new to strength training?"
+msgstr "Débutez-vous plutôt en musculation ?"
+
+#: app/coach/confirm_questions.py
+msgid "Would you say you've got a solid base of training behind you?"
+msgstr "Diriez-vous que vous avez déjà une bonne base d’entraînement ?"
+
+#: app/coach/confirm_questions.py
+msgid "Would you call yourself an experienced lifter?"
+msgstr "Vous considérez-vous comme expérimenté en musculation ?"
+
+#: app/coach/confirm_questions.py
+msgid "Are you getting back into training after a break?"
+msgstr "Reprenez-vous l’entraînement après une pause ?"
+
+#: app/coach/confirm_questions.py
+msgid "{n} times"
+msgstr "{n} fois"
+
+#: app/coach/confirm_questions.py
+msgid "at {slot}"
+msgstr "à {slot}"
+
+#: app/coach/confirm_questions.py
+msgid "once"
+msgstr "une fois"
+
+#: app/coach/confirm_questions.py
+msgid "twice"
+msgstr "deux fois"
+
+#: app/coach/confirm_questions.py
+msgid "in the morning"
+msgstr "le matin"
+
+#: app/coach/confirm_questions.py
+msgid "in the early morning"
+msgstr "tôt le matin"
+
+#: app/coach/confirm_questions.py
+msgid "in the afternoon"
+msgstr "l’après-midi"
+
+#: app/coach/confirm_questions.py
+msgid "in the evening"
+msgstr "le soir"
+
+#: app/coach/confirm_questions.py
+msgid "around lunchtime"
+msgstr "à midi"
+
+#: app/coach/confirm_questions.py
+msgid "Is your goal {goals}?"
+msgstr "Votre objectif est-il de {goals} ?"
+
+#: app/coach/confirm_questions.py
+msgid "Are you training for {event}?"
+msgstr "Vous préparez-vous pour {event} ?"
+
+#: app/coach/confirm_questions.py
+msgid "Do your workouts usually last about {minutes} minutes?"
+msgstr "Vos séances durent-elles en général environ {minutes} minutes ?"
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {times} a week?"
+msgstr "Vous entraînez-vous en général {times} par semaine ?"
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train on {days}?"
+msgstr "Vous entraînez-vous en général le {days} ?"
+
+#: app/coach/confirm_questions.py
+msgid "Do you like to train {when}?"
+msgstr "Aimez-vous vous entraîner {when} ?"
+
+#: app/coach/confirm_questions.py
+msgid "Can you train with {gear}?"
+msgstr "Pouvez-vous vous entraîner avec {gear} ?"
+
+#: app/coach/confirm_questions.py
+msgid "Would you rather train with {gear}?"
+msgstr "Préférez-vous vous entraîner avec {gear} ?"
+
+#: app/coach/confirm_questions.py
+msgid "Would you rather skip {exercises}?"
+msgstr "Préférez-vous éviter {exercises} ?"
+
+#: app/coach/quick_replies.py
+msgid "Drop {exercise}"
+msgstr "Retirer {exercise}"
+
+#: app/coach/quick_replies.py
+msgid "Pick another day"
+msgstr "Choisir un autre jour"
+
+#: app/coach/quick_replies.py
+msgid "Show other options"
+msgstr "Voir d’autres options"
+
+#: app/coach/quick_replies.py
+msgid "Why this change?"
+msgstr "Pourquoi ce changement ?"
+
+#: app/coach/quick_replies.py
+msgid "Drop an exercise"
+msgstr "Retirer un exercice"
+
+#: app/coach/quick_replies.py
+msgid "Apply it"
+msgstr "Appliquer"
+
+#: app/coach/quick_replies.py
+msgid "Keep the plan"
+msgstr "Garder le plan"
+
+#: app/coach/quick_replies.py
+msgid "Why not?"
+msgstr "Pourquoi pas ?"
+
+#: app/coach/quick_replies.py
+msgid "Try something else"
+msgstr "Essayer autre chose"
+
+#: app/coach/quick_replies.py
+msgid "Explain the plan"
+msgstr "Expliquer le plan"
+
+#: app/coach/quick_replies.py
+msgid "See my first workout"
+msgstr "Voir ma première séance"
+
+#: app/coach/quick_replies.py
+msgid "Sync"
+msgstr "Synchroniser"
+
+#: app/coach/sync_jobs.py
+msgid "Update workouts on your watch"
+msgstr "Mettre à jour les séances sur votre montre"
+
+#: app/coach/sync_jobs.py
+msgid "Fetch activities"
+msgstr "Récupérer les activités"
+
+#: app/coach/sync_jobs.py
+msgid "Fetch sleep & recovery"
+msgstr "Récupérer le sommeil et la récupération"
+
+#: app/coach/sync_jobs.py
+msgid "Match workouts to plan"
+msgstr "Associer les séances au plan"
+
+#: app/coach/sync_jobs.py
+msgid "Update profile"
+msgstr "Mettre à jour le profil"
+
+#: app/coach/sync_jobs.py
+msgid "Coach review"
+msgstr "Revue du coach"
+
+#: app/coach/sync_jobs.py
+msgid "Send workouts to watch"
+msgstr "Envoyer les séances à la montre"
+
+#: app/coach/sync_runner.py
+msgid "Nothing connected yet. Connect your watch or app in Settings → Integrations."
+msgstr "Rien n’est encore connecté. Connectez votre montre ou votre app dans Réglages → Intégrations."
+
+#: app/coach/sync_runner.py
+msgid "Connect a watch in Settings → Integrations to send workouts to it."
+msgstr "Connectez une montre dans Réglages → Intégrations pour y envoyer vos séances."
+
+#: app/coach/sync_runner.py
+msgid "Everything's up to date"
+msgstr "Tout est à jour"
+
+#: app/coach/sync_runner.py
+msgid "Something went wrong on our side. Please try again later."
+msgstr "Un problème est survenu de notre côté. Réessayez plus tard."
+
+#: app/coach/sync_runner.py
+msgid "{sent}/{window} sent"
+msgstr "{sent}/{window} envoyées"
+
+#: app/coach/sync_runner.py
+msgid "{n} day checked"
+msgid_plural "{n} days checked"
+msgstr[0] "{n} jour vérifié"
+msgstr[1] "{n} jours vérifiés"
+
+#: app/coach/sync_runner.py
+msgid "{n} on your watch"
+msgstr "{n} sur votre montre"
+
+#: app/coach/sync_runner.py
+msgid "{n} workout updated on your watch"
+msgid_plural "{n} workouts updated on your watch"
+msgstr[0] "{n} séance mise à jour sur votre montre"
+msgstr[1] "{n} séances mises à jour sur votre montre"
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Nothing new"
+msgstr "Rien de nouveau"
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "No plan yet"
+msgstr "Pas encore de plan"
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "The coach isn't available right now"
+msgstr "Le coach n’est pas disponible pour le moment"
+
+#: app/coach/sync_runner.py
+msgid "{n} new activity"
+msgid_plural "{n} new activities"
+msgstr[0] "{n} nouvelle activité"
+msgstr[1] "{n} nouvelles activités"
+
+#: app/coach/sync_runner.py
+msgid "{n} workout matched to your plan"
+msgid_plural "{n} workouts matched to your plan"
+msgstr[0] "{n} séance associée à votre plan"
+msgstr[1] "{n} séances associées à votre plan"
+
+#: app/coach/sync_runner.py
+msgid "{n} moved to the day you trained"
+msgid_plural "{n} moved to the day you trained"
+msgstr[0] "{n} déplacée au jour où vous vous êtes entraîné"
+msgstr[1] "{n} déplacées au jour où vous vous êtes entraîné"
+
+#: app/coach/sync_runner.py
+msgid "No watch to update"
+msgstr "Aucune montre à mettre à jour"
+
+#: app/coach/sync_runner.py
+msgid "Your plan is on hold"
+msgstr "Votre plan est en pause"
+
+#: app/coach/sync_runner.py
+msgid "Workouts not sent to {watch}: {reason}"
+msgstr "Séances non envoyées à {watch} : {reason}"
+
+#: app/coach/sync_runner.py
+msgid "Not sent"
+msgstr "Non envoyé"
+
+#: app/coach/sync_runner.py
+msgid "{n} workout not sent: {reason}"
+msgid_plural "{n} workouts not sent: {reason}"
+msgstr[0] "{n} séance non envoyée : {reason}"
+msgstr[1] "{n} séances non envoyées : {reason}"
+
+#: app/coach/sync_runner.py
+msgid "{n} workout {reason}"
+msgid_plural "{n} workouts {reason}"
+msgstr[0] "{n} séance {reason}"
+msgstr[1] "{n} séances {reason}"
+
+#: app/coach/sync_runner.py
+msgid "No upcoming workouts"
+msgstr "Aucune séance à venir"
+
+#: app/coach/sync_runner.py
+msgid "{n} workout updated"
+msgid_plural "{n} workouts updated"
+msgstr[0] "{n} séance mise à jour"
+msgstr[1] "{n} séances mises à jour"
+
+#: app/coach/sync_runner.py
+msgid "{n} more as earlier ones pass"
+msgstr "{n} de plus au fil des séances"
+
+#: app/coach/sync_runner.py
+msgid "Your plan is on hold, so nothing was sent"
+msgstr "Votre plan est en pause, rien n’a été envoyé"
+
+#: app/coach/sync_runner.py
+msgid "Nothing to send"
+msgstr "Rien à envoyer"
+
+#: app/coach/sync_runner.py
+msgid "{n} queued for later"
+msgstr "{n} en attente"
+
+#: app/coach/sync_runner.py
+msgid "{n} workout on your watch"
+msgid_plural "{n} workouts on your watch"
+msgstr[0] "{n} séance sur votre montre"
+msgstr[1] "{n} séances sur votre montre"
+
+#: app/coach/sync_runner.py
+msgid "{n} strength"
+msgstr "{n} en musculation"
+
+#: app/coach/sync_runner.py
+msgid "No new workouts"
+msgstr "Aucune nouvelle séance"
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Updated"
+msgstr "Mis à jour"
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Some of your profile couldn't be updated this time."
+msgstr "Une partie de votre profil n’a pas pu être mise à jour cette fois."
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Paused until next month"
+msgstr "En pause jusqu’au mois prochain"
+
+#: app/coach/sync_runner.py
+msgid "That workout is no longer in the plan"
+msgstr "Cette séance n’est plus dans le plan"
+
+#: app/coach/sync_runner.py
+msgid "No new workouts to match"
+msgstr "Aucune nouvelle séance à associer"
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Your profile couldn't be updated this time."
+msgstr "Votre profil n’a pas pu être mis à jour cette fois."
+
+#: app/coach/sync_runner.py
+msgid "Failed"
+msgstr "Échec"
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "No new data"
+msgstr "Aucune nouvelle donnée"
+
+#: app/coach/sync_runner.py
+msgid "Already up to date"
+msgstr "Déjà à jour"
+
+#: app/coach/sync_runner.py
+msgid "{n} set logged"
+msgid_plural "{n} sets logged"
+msgstr[0] "{n} série enregistrée"
+msgstr[1] "{n} séries enregistrées"
+
+#: app/coach/sync_runner.py
+msgid "{n} workout wrongly marked done put back"
+msgid_plural "{n} workouts wrongly marked done put back"
+msgstr[0] "{n} séance marquée faite par erreur remise"
+msgstr[1] "{n} séances marquées faites par erreur remises"
+
+#: app/coach/sync_runner.py
+msgid "The plan changed during the sync; sync again to match workouts."
+msgstr "Le plan a changé pendant la synchronisation ; synchronisez à nouveau pour associer les séances."
+
+#: app/coach/sync_runner.py
+msgid "Skipped: plan changed meanwhile"
+msgstr "Ignoré : le plan a changé entre-temps"
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "The coach couldn't look over your new data this time."
+msgstr "Le coach n’a pas pu examiner vos nouvelles données cette fois."
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "{n} workout matched"
+msgid_plural "{n} workouts matched"
+msgstr[0] "{n} séance associée"
+msgstr[1] "{n} séances associées"
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "{n} suggestion to confirm"
+msgid_plural "{n} suggestions to confirm"
+msgstr[0] "{n} suggestion à confirmer"
+msgstr[1] "{n} suggestions à confirmer"
+
+#: app/coach/turn_status.py
+msgid "Reading your message"
+msgstr "Lecture de votre message"
+
+#: app/coach/turn_status.py
+msgid "Thinking it over"
+msgstr "Réflexion en cours"
+
+#: app/coach/turn_status.py
+msgid "Putting your answer together"
+msgstr "Préparation de la réponse"
+
+#: app/coach/turn_status.py
+msgid "Reading your plan"
+msgstr "Lecture de votre plan"
+
+#: app/coach/turn_status.py
+msgid "Looking for exercises that fit"
+msgstr "Recherche d’exercices adaptés"
+
+#: app/coach/turn_status.py
+msgid "Checking your equipment and preferences"
+msgstr "Vérification de votre matériel et de vos préférences"
+
+#: app/coach/turn_status.py
+msgid "Looking at your recent training"
+msgstr "Analyse de vos derniers entraînements"
+
+#: app/coach/turn_status.py
+msgid "Checking how your lifts are going"
+msgstr "Point sur vos progrès"
+
+#: app/coach/turn_status.py
+msgid "Drafting the change"
+msgstr "Préparation du changement"
+
+#: app/coach/turn_status.py
+msgid "Looking up why your plan is set up this way"
+msgstr "Recherche des raisons de votre plan"
+
+#: app/coach/turn_status.py
+msgid "Logging your workout"
+msgstr "Enregistrement de votre séance"
+
+#: app/coach/turn_status.py
+msgid "Fixing your log"
+msgstr "Correction de votre séance"
+
+#: app/coach/turn_status.py
+msgid "Noting your preference"
+msgstr "Prise en compte de votre préférence"
+
+#: app/coach/turn_status.py
+msgid "Updating your notes"
+msgstr "Mise à jour de vos notes"
+
+#: app/coach/turn_status.py
+msgid "Fitting your plan around it"
+msgstr "Adaptation de votre plan"
+
+#: app/coach/turn_status.py
+msgid "Updating your plan"
+msgstr "Mise à jour de votre plan"
+
+#: app/coach/turn_status.py
+msgid "Updating your watch"
+msgstr "Mise à jour de votre montre"
+
+#: app/coach/turn_status.py
+msgid "Checking the research"
+msgstr "Consultation de la recherche"
+
+#: app/i18n.py
+msgctxt "list"
+msgid "{items} and {last}"
+msgstr "{items} et {last}"
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Monday"
+msgstr "lundi"
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Tuesday"
+msgstr "mardi"
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Wednesday"
+msgstr "mercredi"
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Thursday"
+msgstr "jeudi"
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Friday"
+msgstr "vendredi"
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Saturday"
+msgstr "samedi"
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Sunday"
+msgstr "dimanche"
+
+#: app/integrations/garmin/adapter.py
+msgid "Sending workouts is turned off on this server: nothing was sent to Garmin."
+msgstr "L’envoi des séances est désactivé sur ce serveur : rien n’a été envoyé à Garmin."
+
+#: app/integrations/garmin/adapter.py
+#: app/routers/sync.py
+msgid "Garmin isn't available on your account yet."
+msgstr "Garmin n’est pas encore disponible sur votre compte."
+
+#: app/integrations/garmin/adapter.py
+msgid "Garmin answered but couldn't load your account, usually because of too many sign-ins. Wait a few minutes and retry; if it keeps failing, sign in to Garmin again in Settings → Integrations."
+msgstr "Garmin a répondu mais n’a pas pu charger votre compte, en général à cause de trop nombreuses connexions. Attendez quelques minutes et réessayez ; si cela continue, reconnectez Garmin dans Réglages → Intégrations."
+
+#: app/integrations/garmin/adapter.py
+msgid "Garmin isn't connected. Connect it in Settings → Integrations."
+msgstr "Garmin n’est pas connecté. Connectez-le dans Réglages → Intégrations."
+
+#: app/integrations/garmin/adapter.py
+msgid "Garmin is busy right now. Wait a few minutes and try again."
+msgstr "Garmin est très sollicité en ce moment. Attendez quelques minutes et réessayez."
+
+#: app/integrations/garmin/adapter.py
+msgid "Couldn't log in to Garmin. Sign in again in Settings → Integrations, or retry later if Garmin is down."
+msgstr "Connexion à Garmin impossible. Reconnectez-vous dans Réglages → Intégrations, ou réessayez plus tard si Garmin est en panne."
+
+#: app/integrations/garmin/adapter.py
+msgid "Garmin rejected the login. Sign in again in Settings → Integrations."
+msgstr "Garmin a refusé la connexion. Reconnectez-vous dans Réglages → Intégrations."
+
+#: app/integrations/garmin/adapter.py
+msgid "Alpeak can't reach Garmin right now. Try again later."
+msgstr "Alpeak n’arrive pas à joindre Garmin pour le moment. Réessayez plus tard."
+
+#: app/integrations/garmin/adapter.py
+msgid "Garmin sync isn't set up on this server yet."
+msgstr "La synchronisation Garmin n’est pas encore configurée sur ce serveur."
+
+#: app/integrations/garmin/adapter.py
+#: app/integrations/phone_health.py
+msgid "Not connected"
+msgstr "Non connecté"
+
+#: app/integrations/garmin/adapter.py
+msgid "Sleep & recovery missing for {failed} of {days} days: {reason}"
+msgstr "Sommeil et récupération manquants pour {failed} jours sur {days} : {reason}"
+
+#: app/integrations/garmin/adapter.py
+msgid "Coming soon"
+msgstr "Bientôt"
+
+#: app/integrations/garmin/adapter.py
+#: app/integrations/phone_health.py
+msgid "Last sync failed"
+msgstr "La dernière synchronisation a échoué"
+
+#: app/integrations/garmin/adapter.py
+#: app/integrations/phone_health.py
+msgid "Connected"
+msgstr "Connecté"
+
+#: app/integrations/garmin/adapter.py
+msgid "unknown error"
+msgstr "erreur inconnue"
+
+#: app/integrations/garmin/sign_in.py
+msgid "Couldn't reach Garmin to sign in. Try again in a moment."
+msgstr "Impossible de joindre Garmin pour la connexion. Réessayez dans un instant."
+
+#: app/integrations/garmin/sign_in.py
+msgid "Garmin is limiting sign-ins right now. Wait a few minutes and try again."
+msgstr "Garmin limite les connexions en ce moment. Attendez quelques minutes et réessayez."
+
+#: app/integrations/garmin/sign_in.py
+msgid "That code didn't work. Check it and try again."
+msgstr "Ce code n’a pas fonctionné. Vérifiez-le et réessayez."
+
+#: app/integrations/garmin/sign_in.py
+msgid "Garmin didn't accept that email and password."
+msgstr "Garmin n’a pas accepté cet e-mail et ce mot de passe."
+
+#: app/integrations/garmin/sign_in.py
+msgid "Enter your Garmin email and password."
+msgstr "Saisissez votre e-mail et votre mot de passe Garmin."
+
+#: app/integrations/garmin/sign_in.py
+msgid "That code request expired. Sign in again."
+msgstr "La demande de code a expiré. Reconnectez-vous."
+
+#: app/integrations/garmin/sign_in.py
+msgid "Enter the code Garmin sent you."
+msgstr "Saisissez le code que Garmin vous a envoyé."
+
+#: app/integrations/garmin/sign_in.py
+msgid "Garmin sign-in isn't available on this server yet."
+msgstr "La connexion Garmin n’est pas encore disponible sur ce serveur."
+
+#: app/routers/adapt.py
+msgid "That change can't be read."
+msgstr "Ce changement est illisible."
+
+#: app/routers/chat.py
+msgid "Write a message first."
+msgstr "Écrivez d’abord un message."
+
+#: app/routers/integrations.py
+msgid "This one can't be disconnected from the app."
+msgstr "Celle-ci ne peut pas être déconnectée depuis l’app."
+
+#: app/routers/me.py
 msgid "That language isn't available yet."
 msgstr "Cette langue n’est pas encore disponible."
+
+#: app/routers/profile.py
+msgid "Your profile is full. Remove something before adding more."
+msgstr "Votre profil est plein. Retirez un élément avant d’en ajouter."
+
+#: app/routers/profile.py
+msgid "Age must be between {low} and 100."
+msgstr "L’âge doit être entre {low} et 100."
+
+#: app/routers/profile.py
+msgid "Pick male, female or prefer not to say."
+msgstr "Choisissez homme, femme ou je préfère ne pas le dire."
+
+#: app/routers/profile.py
+msgid "Age must be a number."
+msgstr "L’âge doit être un nombre."
+
+#: app/routers/sync.py
+msgid "Busy sending workouts. Try again when it finishes."
+msgstr "Envoi des séances en cours. Réessayez une fois terminé."
+
+#: app/routers/sync.py
+msgid "Busy with a sync. Try again when it finishes."
+msgstr "Synchronisation en cours. Réessayez une fois terminée."
+
+#: app/routers/waitlist.py
+msgid "That doesn't look like an email address."
+msgstr "Cela ne ressemble pas à une adresse e-mail."
+
+#: app/routers/waitlist.py
+msgid "Too many tries. Please try again later."
+msgstr "Trop d’essais. Réessayez plus tard."
+
+#: app/routers/weights.py
+msgid "You don't have a plan yet."
+msgstr "Vous n’avez pas encore de plan."
+
+#: app/scheduler.py
+msgid "History brought in"
+msgstr "Historique importé"
+
+#: app/scheduler.py
+msgid "Up to date"
+msgstr "À jour"
+
+#: app/scheduler.py
+msgid "Noticed you completed your **{focus}** workout. {latest}. How did it feel?"
+msgstr "J’ai vu que vous avez terminé votre séance **{focus}**. {latest}. Comment c’était ?"
+
+#: app/scheduler.py
+msgid "Good work: your **{focus}** workout is marked done!"
+msgstr "Bien joué : votre séance **{focus}** est marquée comme faite !"
+
+#: app/scheduler.py
+msgid "I've logged {n} workouts you did from your watch."
+msgstr "J’ai enregistré {n} séances faites, depuis votre montre."
+
+#: app/scheduler.py
+msgid "Nice work!"
+msgstr "Beau travail !"
+
+#: app/scheduler.py
+msgid "First sync: up to 12 months of history"
+msgstr "Première synchronisation : jusqu’à 12 mois d’historique"
+
+#: app/scheduler.py
+msgid "Couldn't match workouts to your plan: {reason}"
+msgstr "Impossible d’associer les séances à votre plan : {reason}"
+
+#: app/scheduler.py
+msgid "({n} was done on a different day, so I moved it in your plan.)"
+msgid_plural "({n} were done on a different day, so I moved them in your plan.)"
+msgstr[0] "({n} a été faite un autre jour, je l’ai donc déplacée dans votre plan.)"
+msgstr[1] "({n} ont été faites un autre jour, je les ai donc déplacées dans votre plan.)"
+
+#: app/scheduler.py
+msgid "Daily sync done"
+msgstr "Synchronisation du jour terminée"

@@ -54,3 +54,10 @@ the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/d
    the web app uses it. Nothing that must agree across copies lives in process memory (the
    row order is a Postgres sequence; the scheduler runs only in the copy holding
    `hold_scheduler_lease`).
+8. **Every sentence a person reads is translatable (English is the source):** web text goes
+   through Lingui (`t\`…\``, `plural()`, `msg\`…\``, `<Trans>`), then `npm run i18n` in
+   `apps/web` (CI runs `npm run i18n:check`). Server text goes through `app.i18n` (`_()`,
+   `ngettext()`, `pgettext()`, `N_()` for constants, `join_and()`, `day_name()`), never an
+   f-string sentence, then `uv run python -m app.i18n_catalog` (a test checks it). Add the
+   French (`msgstr`) for new sentences when you can; a missing one falls back to English.
+   Work after the response writes in the person's language (`with use(locale)`).

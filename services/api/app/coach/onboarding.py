@@ -54,12 +54,15 @@ TRAINING_DAYS_KEY = "primary_training_days"
 
 class Choice(BaseModel):
     """One tap answer. `keyboard`: the client opens the keyboard instead of sending
-    (the answer is typed). `opens`: the client opens that screen instead ("equipment":
-    the Equipment screen in Profile)."""
+    (the answer is typed), with `prompt` as the box's hint so the tap visibly does
+    something. `opens`: the client opens that input instead ("equipment": the Equipment
+    screen in Profile; "body": height and weight fields under the question, sent back as
+    this step's answer, e.g. "170 cm, 80 kg")."""
 
     value: str
     label: str
     keyboard: bool = False
+    prompt: str | None = None
     opens: str | None = None
 
 
@@ -203,7 +206,8 @@ STEPS: tuple[Step, ...] = (
         "What do you want from training right now?",
         (
             *(Choice(value=v, label=label) for v, (_, label) in GOALS.items()),
-            Choice(value="other", label="Something else", keyboard=True),
+            Choice(value="other", label="Something else", keyboard=True,
+                   prompt="Tell me what you want from training"),
         ),
         acks={
             "build_muscle": "Building muscle, got it.",
@@ -260,7 +264,9 @@ STEPS: tuple[Step, ...] = (
         "Your height and weight help me pick a good starting point. It's optional: want "
         "to add them?",
         (
-            Choice(value="add", label="Add them", keyboard=True),
+            # Fields under the question, not the keyboard: a tap that only focused the
+            # message box looked dead (seen in prod, 2026-11-29).
+            Choice(value="add", label="Add them", opens="body"),
             Choice(value="skip", label="Skip"),
         ),
         acks={"skip": "No problem."},
@@ -304,7 +310,8 @@ STEPS: tuple[Step, ...] = (
         "Anything that hurts or that I should work around?",
         (
             Choice(value="none", label="Nothing to note"),
-            Choice(value="explain", label="Yes, let me explain", keyboard=True),
+            Choice(value="explain", label="Yes, let me explain", keyboard=True,
+                   prompt="What hurts, or what should I work around?"),
         ),
         acks={"none": "Good to hear."},
     ),

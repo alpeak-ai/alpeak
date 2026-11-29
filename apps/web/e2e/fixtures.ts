@@ -62,8 +62,8 @@ export async function onboard(page: Page): Promise<void> {
       if (!(await chips.locator('[aria-pressed="true"]').count())) await toggles.first().click()
       await chips.getByRole('button').last().click()
     } else {
-      // A typed answer ("Add them", "Something else") only opens the keyboard.
-      await chips.locator('button:not([data-keyboard])').first().click()
+      // A typed answer ("Something else") or one with its own input ("Add them") answers nothing by itself.
+      await chips.locator('button:not([data-keyboard]):not([data-opens])').first().click()
     }
     // The next question (or the recap) replaces this one.
     await expect(page.getByTestId('onboarding-chips').and(page.getByLabel(question ?? '', { exact: true })))

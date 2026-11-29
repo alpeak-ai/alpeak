@@ -126,25 +126,26 @@ export const SOURCE_TAG: Record<string, string> = {
 
 const SOURCE_TEXT: Record<string, string> = {
   declared: 'You told the coach this.',
-  inferred_activity: 'Computed from your logged workouts and activities.',
-  inferred_health: 'Computed from your health data (HRV, sleep, resting heart rate).',
-  inferred_chat: 'Picked up from your chats with the coach.',
-  inferred_llm: 'Inferred by the coach from your synced data.',
-  derived: 'Calculated from other facts in your profile.',
+  inferred_activity: 'From your logged workouts and activities.',
+  inferred_health: 'From your health data.',
+  inferred_chat: 'From what you told the coach.',
+  inferred_llm: 'From your synced workouts and health data.',
+  derived: 'Worked out from the rest of your profile.',
 }
 
-/** One plain sentence on where a trait comes from and how sure the coach is. */
+/** One plain sentence on where a fact comes from. No confidence scores, counts or
+ *  dates: the athlete cares about their training, not how the app keeps its notes. */
 export function provenance(t: ProfileTrait): string {
-  const parts = [SOURCE_TEXT[t.source] ?? `Source: ${t.source}.`]
-  const details: string[] = []
-  if (t.source !== 'declared') details.push(`${Math.round(t.confidence * 100)}% confident`)
-  const points = t.evidence.filter((e) => !/^(llm_suggestion|declared_by_user|corrected_by_user)$/.test(e)).length
-  if (points > 0) details.push(`based on ${points} data point${points > 1 ? 's' : ''}`)
-  if (t.last_seen) details.push(`last updated ${new Date(t.last_seen).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`)
-  if (details.length) parts.push(details.join(' · ').replace(/^./, (c) => c.toUpperCase()) + '.')
+  const parts = [SOURCE_TEXT[t.source] ?? '']
   const rationale = typeof t.metadata?.rationale === 'string' ? t.metadata.rationale : ''
   if (rationale) parts.push(rationale)
-  return parts.join(' ')
+  return parts.filter(Boolean).join(' ')
+}
+
+/** The Yes/No question for a fact the coach picked up ("Would you rather train with
+ *  dumbbells?"); the API words it. Falls back to the fact itself. */
+export function confirmQuestion(t: ProfileTrait, questions?: Record<string, string>): string {
+  return questions?.[t.key] ?? `${traitLabel(t.key)}: ${traitValue(t)}?`
 }
 
 export function numericValue(t: ProfileTrait | undefined): number | null {

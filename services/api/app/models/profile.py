@@ -756,6 +756,20 @@ def concrete_steerable_value(key: str, value: Any) -> Any | None:
     return _concrete_text(value)
 
 
+def is_named_gear_only(trait: ProfileTrait) -> bool:
+    """An "equipment you have" row stored only because the athlete named some gear in
+    chat ("I prefer dumbbells over barbells" -> "Equipment: dumbbells, barbells"). Naming
+    gear says nothing about having it, so these rows are never asked about or planned
+    from, and the profile rebuild deletes them. No longer written (app/coach/
+    profile_refiner.map_entities_to_traits); this cleans rows stored before."""
+    return (
+        trait.key == "equipment_access"
+        and trait.source == TraitSource.inferred_chat
+        and trait.metadata.get("entity_type") == "equipment"
+        and not trait.metadata.get("confirmed_by_user")
+    )
+
+
 def is_inferred_unconfirmed(trait: ProfileTrait) -> bool:
     """An inference the athlete has not stood behind (not declared, not confirmed)."""
     return trait.source != TraitSource.declared and not trait.metadata.get("confirmed_by_user")
@@ -777,6 +791,7 @@ def needs_confirmation(trait: ProfileTrait) -> bool:
         )
         and trait.source != TraitSource.declared
         and not trait.metadata.get("confirmed_by_user")
+        and not is_named_gear_only(trait)
         and is_confirmable_key(trait.key)
         # Never ask about a vague value ("Multiple times per week"): nothing to steer.
         and concrete_steerable_value(trait.key, trait.value) is not None

@@ -330,11 +330,10 @@ class Orchestrator:
                 t for t in analysis.potential_traits
                 if t.key not in athlete_state.INJURY_TRAIT_KEYS
             ]
-        # Refine profile from conversation analysis
-        self.profile_refiner.refine_from_analysis(analysis, user_id)
-        # Stated in so many words ("I prefer dumbbells or machines over barbells"): a
-        # declared, lasting preference, whatever the analyzer made of it.
-        self.profile_refiner.record_stated_preferences(message, user_id)
+        # Refine the profile from the analyzer's reading of the turn…
+        # …and what they stated in so many words ("I prefer dumbbells or machines over
+        # barbells"): a declared, lasting preference, whatever the analyzer made of it.
+        self.profile_refiner.refine_from_turn(analysis, message, user_id)
         # "I can't stand lunges", "no more burpees please": the never-lists, in any
         # wording the model read (the exact phrasings above are parsed in code too).
         self.profile_refiner.record_never_items(*heard.never_asks(said), message, user_id)

@@ -389,6 +389,9 @@ class ProfileOut(BaseModel):
     # user-steerable preferences (session length, frequency, equipment, goals…).
     # Hard facts and data inferences are kept silently (§5, §13).
     to_confirm: list[str] = Field(default_factory=list)
+    # key → the plain Yes/No question for each `to_confirm` trait ("Would you rather train
+    # with dumbbells?"), never a field name next to a raw value (app/coach/confirm_questions).
+    questions: dict[str, str] = Field(default_factory=dict)
     # key → category (about / preferences / history / strength / training / recovery /
     # other) so every client groups traits the same way the coach reasons about them.
     categories: dict[str, str] = Field(default_factory=dict)

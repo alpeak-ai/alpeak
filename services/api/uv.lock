@@ -83,6 +83,7 @@ dev = [
     { name = "basedpyright" },
     { name = "garmin-fit-sdk" },
     { name = "pytest" },
+    { name = "pytest-xdist" },
     { name = "ruff" },
 ]
 
@@ -119,6 +120,7 @@ dev = [
     { name = "basedpyright", specifier = ">=1.40.2" },
     { name = "garmin-fit-sdk", specifier = ">=21.200" },
     { name = "pytest", specifier = ">=8.0" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
     { name = "ruff", specifier = ">=0.6" },
 ]
 

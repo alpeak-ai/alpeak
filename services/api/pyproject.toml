@@ -67,6 +67,7 @@ dev = [
     # Focused type check (CI lint job): catches attribute/call bugs on paths no keyless
     # test reaches, e.g. a config field that doesn't exist (see [tool.basedpyright]).
     "basedpyright>=1.40.2",
+    "pytest-xdist>=3.6",
 ]
 
 [build-system]

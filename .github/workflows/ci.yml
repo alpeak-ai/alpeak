@@ -146,7 +146,10 @@ jobs:
         # --extra garmin: the real garminconnect client saves and restores its tokens
         # through the at-rest encryption (tests/test_garmin_token_vault.py).
         # --extra db: the Postgres driver, for the store tests against the service above.
-        run: uv run --extra llm --extra garmin --extra db pytest -q -rx
+        # -n auto: one pytest-xdist worker per core (4 on ubuntu-latest), ~6 min -> ~2 min.
+        # Each test already gets its own app/store; --dist loadgroup keeps the tests that
+        # share the Postgres service on one worker (xdist_group "postgres").
+        run: uv run --extra llm --extra garmin --extra db pytest -q -rx -n auto --dist loadgroup
 
   e2e:
     name: Browser tests (apps/web, Playwright, no keys needed)

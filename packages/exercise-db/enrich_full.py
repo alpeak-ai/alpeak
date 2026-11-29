@@ -423,6 +423,36 @@ def plain_name(name: str) -> str:
     return re.sub(r"\s+", " ", s).strip(" ,")
 
 
+# ---- training seated (first outside tester, 2026-11-29: trains from a wheelchair) ----
+# `seated`: done sitting in a chair or wheelchair, no standing and no getting onto a bench
+# or the floor. Named seated upper-body and core work, plus the lifts below that are
+# done seated just as well.
+SEATED_IDS: frozenset[str] = frozenset({
+    "dumbbell_curl", "hammer_curls", "alternate_hammer_curl", "lateral_raise",
+    "front_dumbbell_raise", "dumbbell_one_arm_triceps_extension",
+    "standing_dumbbell_triceps_extension", "face_pull", "lat_pulldown",
+    "wide_grip_lat_pulldown", "close_grip_front_lat_pulldown", "one_arm_lat_pulldown",
+    "machine_chest_press", "leverage_chest_press", "butterfly", "reverse_machine_flyes",
+    "machine_shoulder_military_press", "leverage_shoulder_press", "machine_bicep_curl",
+    "triceps_pushdown", "cable_hammer_curls_rope_attachment", "pallof_press", "band_row",
+    "band_pull_apart", "back_flyes_with_bands", "shoulder_press_with_bands",
+    "breathing_pelvic_floor", "pelvic_floor_squeezes", "arm_ergometer", "seated_punches",
+    "seated_band_chest_press",
+})
+_SEATED_WORD = re.compile(r"\b(seated|sitting|chair)\b", re.I)
+_LEGS = {"quadriceps", "hamstrings", "glutes", "calves", "adductors", "abductors"}
+_NOT_SEATED = frozenset({"seated_flat_bench_leg_pull_in", "seated_good_mornings",
+                         "seated_head_harness_neck_resistance", "seated_leg_tucks"})
+
+
+def is_seated(rec: dict) -> bool:
+    if rec["id"] in SEATED_IDS:
+        return True
+    return bool(_SEATED_WORD.search(rec["name"])) and rec["id"] not in _NOT_SEATED \
+        and not (set(rec.get("primary_muscles") or []) & _LEGS) \
+        and rec.get("category") != "cardio"
+
+
 def finish(rec: dict, full_by_id: dict[str, dict]) -> dict:
     """`rec` with its plain name, how-to and picture source (curated ones from
     curated_how_to.py)."""
@@ -435,6 +465,7 @@ def finish(rec: dict, full_by_id: dict[str, dict]) -> dict:
     if src is not None and src.get("images"):
         rec["image_source"] = src["images"][0]
     rec.setdefault("image_source", None)
+    rec["seated"] = is_seated(rec)
     rec["name"] = RENAMES.get(rec["id"]) or plain_name(rec["name"])
     return rec
 

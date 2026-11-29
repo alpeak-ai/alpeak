@@ -11,6 +11,8 @@ planner inputs, in code, at every build (first plan, start over, each new block)
   day, every week.
 - **Focus areas** ("I want to fix my posture"): one exercise for it at the end of each
   workout (upper back for posture, a mobility drill, core, balance), or cardio minutes.
+- **Training seated** (a wheelchair, can't stand): only exercises done from a chair, and
+  seated cardio.
 - **Other activity** ("I run twice a week", "yoga on Sundays"): named in the plan's
   weekly activity advice as counting toward it.
 
@@ -23,6 +25,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.models import CoachNote
+
+#: The coach note that says they train seated (app/coach/setup_turn.py keeps it).
+SEATED_NOTE = "Trains seated"
 
 _WEEKDAY = {"monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4,
             "saturday": 5, "sunday": 6}
@@ -48,9 +53,13 @@ class PlanBrief:
     #: Other sport or training they do ("Runs twice a week"): counted in the weekly
     #: activity the cardio rule asks for (cardio.weekly_minutes.v1).
     own_activity: tuple[str, ...] = ()
+    #: They train seated (the "Trains seated" note, from setup or chat): only exercises
+    #: done from a chair (population.trains_seated.v1).
+    seated: bool = False
 
     def __bool__(self) -> bool:
-        return bool(self.priority or self.lighter_days or self.focus or self.own_activity)
+        return bool(self.priority or self.lighter_days or self.focus or self.own_activity
+                    or self.seated)
 
 
 def _norm(name: str) -> str:
@@ -63,7 +72,11 @@ def from_notes(notes: list[CoachNote]) -> PlanBrief:
     lighter: set[int] = set()
     focus: list[str] = []
     own: list[str] = []
+    seated = False
     for n in notes:
+        if n.kind == "condition" and n.text == SEATED_NOTE:
+            seated = True
+            continue
         if n.kind == "other_activity" and n.text and n.text not in own:
             own.append(n.text)
             continue
@@ -81,7 +94,7 @@ def from_notes(notes: list[CoachNote]) -> PlanBrief:
                 n.focus in FOCUS_PICKS or n.focus == "cardio") and n.focus not in focus:
             focus.append(n.focus)
     return PlanBrief(tuple(priority[:3]), frozenset(lighter), tuple(focus[:2]),
-                     tuple(own[-3:]))
+                     tuple(own[-3:]), seated)
 
 
 def _add(seen: list[str], value: object) -> None:

@@ -1810,6 +1810,31 @@
       ]
     },
     {
+      "id": "population.trains_seated.v1",
+      "domain": "population",
+      "title": "Training seated: every exercise done from a chair, seated cardio",
+      "basis": "convention",
+      "status": "active",
+      "when": {},
+      "then": {
+        "cardio_picks": [
+          "arm_ergometer",
+          "seated_punches"
+        ]
+      },
+      "range": {},
+      "why": {
+        "block": "Every workout is done seated: upper-body and core work from your chair, and seated cardio. Nothing asks you to stand or get down to the floor. Tell your coach about any exercise that doesn't work for you and it gets swapped."
+      },
+      "note": "Which exercises can be done from a chair or wheelchair is coaching practice (the catalog's `seated` tag). Lower-body work is left out: it can't be planned safely seated without knowing more, and the athlete can tell the coach what they can do.",
+      "claims": [],
+      "used_by": [
+        "planner._Constraints.option_ok",
+        "planner.pick_cardio",
+        "planner._block_why"
+      ]
+    },
+    {
       "id": "selection.start_below_entry.v1",
       "domain": "selection",
       "title": "New to training and starting low: one step easier on every ladder, with full reps",

@@ -26,7 +26,8 @@
 ],
 "needs": [],
 "cue": "Keep your chest up and your back flat the whole way.",
-"image_source": "Barbell_Full_Squat/0.jpg"
+"image_source": "Barbell_Full_Squat/0.jpg",
+"seated": false
 },
 {
 "id": "goblet_squat",
@@ -53,7 +54,8 @@
 ],
 "needs": [],
 "cue": "Keep the weight close to your chest.",
-"image_source": "Goblet_Squat/0.jpg"
+"image_source": "Goblet_Squat/0.jpg",
+"seated": false
 },
 {
 "id": "leg_press",
@@ -81,7 +83,8 @@
 ],
 "needs": [],
 "cue": "Keep your lower back on the pad.",
-"image_source": "Leg_Press/0.jpg"
+"image_source": "Leg_Press/0.jpg",
+"seated": false
 },
 {
 "id": "bulgarian_split_squat",
@@ -109,7 +112,8 @@
 ],
 "needs": [],
 "cue": "Most of your weight stays on the front foot.",
-"image_source": "Split_Squat_with_Dumbbells/0.jpg"
+"image_source": "Split_Squat_with_Dumbbells/0.jpg",
+"seated": false
 },
 {
 "id": "bodyweight_bulgarian_split_squat",
@@ -137,7 +141,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "romanian_deadlift",
@@ -165,7 +170,8 @@
 ],
 "needs": [],
 "cue": "Keep your back flat; the movement is at the hips, not the knees.",
-"image_source": "Romanian_Deadlift/0.jpg"
+"image_source": "Romanian_Deadlift/0.jpg",
+"seated": false
 },
 {
 "id": "conventional_deadlift",
@@ -195,7 +201,8 @@
 ],
 "needs": [],
 "cue": "Keep the bar touching your legs all the way.",
-"image_source": "Barbell_Deadlift/0.jpg"
+"image_source": "Barbell_Deadlift/0.jpg",
+"seated": false
 },
 {
 "id": "hip_thrust",
@@ -222,7 +229,8 @@
 ],
 "needs": [],
 "cue": "Tuck your chin and keep your ribs down at the top.",
-"image_source": "Barbell_Hip_Thrust/0.jpg"
+"image_source": "Barbell_Hip_Thrust/0.jpg",
+"seated": false
 },
 {
 "id": "back_extension",
@@ -252,7 +260,8 @@
 "hyperextension bench"
 ],
 "cue": "Stop at straight; don't arch back past it.",
-"image_source": "Hyperextensions_Back_Extensions/0.jpg"
+"image_source": "Hyperextensions_Back_Extensions/0.jpg",
+"seated": false
 },
 {
 "id": "kettlebell_swing",
@@ -281,7 +290,8 @@
 ],
 "needs": [],
 "cue": "The power comes from your hips, not your arms.",
-"image_source": "One-Arm_Kettlebell_Swings/0.jpg"
+"image_source": "One-Arm_Kettlebell_Swings/0.jpg",
+"seated": false
 },
 {
 "id": "barbell_bench_press",
@@ -311,7 +321,8 @@
 "bench"
 ],
 "cue": "Keep your shoulder blades squeezed together on the bench.",
-"image_source": "Barbell_Bench_Press_-_Medium_Grip/0.jpg"
+"image_source": "Barbell_Bench_Press_-_Medium_Grip/0.jpg",
+"seated": false
 },
 {
 "id": "dumbbell_bench_press",
@@ -341,7 +352,8 @@
 "bench"
 ],
 "cue": "Elbows about 45 degrees from your body, not flared out.",
-"image_source": "Dumbbell_Bench_Press/0.jpg"
+"image_source": "Dumbbell_Bench_Press/0.jpg",
+"seated": false
 },
 {
 "id": "push_up",
@@ -370,7 +382,8 @@
 ],
 "needs": [],
 "cue": "Keep your hips in line; don't let them sag.",
-"image_source": "Pushups/0.jpg"
+"image_source": "Pushups/0.jpg",
+"seated": false
 },
 {
 "id": "machine_chest_press",
@@ -398,7 +411,8 @@
 ],
 "needs": [],
 "cue": "Keep your shoulders down and back against the pad.",
-"image_source": "Machine_Bench_Press/0.jpg"
+"image_source": "Machine_Bench_Press/0.jpg",
+"seated": true
 },
 {
 "id": "cable_fly",
@@ -423,7 +437,8 @@
 ],
 "needs": [],
 "cue": "Keep the same bend in your elbows the whole time.",
-"image_source": "Cable_Crossover/0.jpg"
+"image_source": "Cable_Crossover/0.jpg",
+"seated": false
 },
 {
 "id": "overhead_press",
@@ -450,7 +465,8 @@
 ],
 "needs": [],
 "cue": "Squeeze your glutes so your lower back doesn't arch.",
-"image_source": "Standing_Military_Press/0.jpg"
+"image_source": "Standing_Military_Press/0.jpg",
+"seated": false
 },
 {
 "id": "dumbbell_shoulder_press",
@@ -477,7 +493,8 @@
 ],
 "needs": [],
 "cue": "Keep your ribs down and your back against the pad if seated.",
-"image_source": "Dumbbell_Shoulder_Press/0.jpg"
+"image_source": "Dumbbell_Shoulder_Press/0.jpg",
+"seated": true
 },
 {
 "id": "lateral_raise",
@@ -502,7 +519,8 @@
 ],
 "needs": [],
 "cue": "Lead with your elbows and keep your shoulders away from your ears.",
-"image_source": "Side_Lateral_Raise/0.jpg"
+"image_source": "Side_Lateral_Raise/0.jpg",
+"seated": true
 },
 {
 "id": "barbell_row",
@@ -531,7 +549,8 @@
 ],
 "needs": [],
 "cue": "Keep your back flat and still; only your arms move.",
-"image_source": "Bent_Over_Barbell_Row/0.jpg"
+"image_source": "Bent_Over_Barbell_Row/0.jpg",
+"seated": false
 },
 {
 "id": "seated_cable_row",
@@ -559,7 +578,8 @@
 ],
 "needs": [],
 "cue": "Sit tall; don't rock back to pull.",
-"image_source": "Seated_Cable_Rows/0.jpg"
+"image_source": "Seated_Cable_Rows/0.jpg",
+"seated": true
 },
 {
 "id": "chest_supported_db_row",
@@ -589,7 +609,8 @@
 "bench"
 ],
 "cue": "Keep your chest on the pad the whole time.",
-"image_source": "Dumbbell_Incline_Row/0.jpg"
+"image_source": "Dumbbell_Incline_Row/0.jpg",
+"seated": false
 },
 {
 "id": "seated_machine_row",
@@ -617,7 +638,8 @@
 ],
 "needs": [],
 "cue": "Keep your chest on the pad; don't lean back.",
-"image_source": "Seated_Cable_Rows/0.jpg"
+"image_source": "Seated_Cable_Rows/0.jpg",
+"seated": true
 },
 {
 "id": "inverted_row",
@@ -647,7 +669,8 @@
 "low bar"
 ],
 "cue": "Easier: bend your knees. Harder: walk your feet further forward.",
-"image_source": "Inverted_Row/0.jpg"
+"image_source": "Inverted_Row/0.jpg",
+"seated": false
 },
 {
 "id": "pull_up",
@@ -677,7 +700,8 @@
 "pull-up bar"
 ],
 "cue": "Start each rep by pulling your shoulders down, away from your ears.",
-"image_source": "Pullups/0.jpg"
+"image_source": "Pullups/0.jpg",
+"seated": false
 },
 {
 "id": "lat_pulldown",
@@ -705,7 +729,8 @@
 ],
 "needs": [],
 "cue": "Think of pulling your elbows down to your sides.",
-"image_source": "Wide-Grip_Lat_Pulldown/0.jpg"
+"image_source": "Wide-Grip_Lat_Pulldown/0.jpg",
+"seated": true
 },
 {
 "id": "walking_lunge",
@@ -733,7 +758,8 @@
 ],
 "needs": [],
 "cue": "Keep your front knee over your foot.",
-"image_source": "Bodyweight_Walking_Lunge/0.jpg"
+"image_source": "Bodyweight_Walking_Lunge/0.jpg",
+"seated": false
 },
 {
 "id": "reverse_lunge",
@@ -761,7 +787,8 @@
 ],
 "needs": [],
 "cue": "Keep your chest up and most of your weight on the front foot.",
-"image_source": "Dumbbell_Rear_Lunge/0.jpg"
+"image_source": "Dumbbell_Rear_Lunge/0.jpg",
+"seated": false
 },
 {
 "id": "step_up",
@@ -789,7 +816,8 @@
 ],
 "needs": [],
 "cue": "Push with the top leg; don't spring off the bottom one.",
-"image_source": "Dumbbell_Step_Ups/0.jpg"
+"image_source": "Dumbbell_Step_Ups/0.jpg",
+"seated": false
 },
 {
 "id": "farmers_carry",
@@ -818,7 +846,8 @@
 ],
 "needs": [],
 "cue": "Shoulders back and down; don't let the weights pull you sideways.",
-"image_source": "Farmers_Walk/0.jpg"
+"image_source": "Farmers_Walk/0.jpg",
+"seated": false
 },
 {
 "id": "plank",
@@ -845,7 +874,8 @@
 ],
 "needs": [],
 "cue": "Squeeze your glutes and don't let your hips sag.",
-"image_source": "Plank/0.jpg"
+"image_source": "Plank/0.jpg",
+"seated": false
 },
 {
 "id": "hanging_leg_raise",
@@ -874,7 +904,8 @@
 "pull-up bar"
 ],
 "cue": "Easier: bend your knees.",
-"image_source": "Hanging_Leg_Raise/0.jpg"
+"image_source": "Hanging_Leg_Raise/0.jpg",
+"seated": false
 },
 {
 "id": "cable_crunch",
@@ -899,7 +930,8 @@
 ],
 "needs": [],
 "cue": "Keep your hips still; the bend is in your spine.",
-"image_source": "Cable_Crunch/0.jpg"
+"image_source": "Cable_Crunch/0.jpg",
+"seated": false
 },
 {
 "id": "pallof_press",
@@ -926,7 +958,8 @@
 ],
 "needs": [],
 "cue": "Don't let the cable twist you; stay square.",
-"image_source": "Pallof_Press/0.jpg"
+"image_source": "Pallof_Press/0.jpg",
+"seated": true
 },
 {
 "id": "dumbbell_curl",
@@ -953,7 +986,8 @@
 ],
 "needs": [],
 "cue": "Don't swing; keep your elbows still.",
-"image_source": "Dumbbell_Bicep_Curl/0.jpg"
+"image_source": "Dumbbell_Bicep_Curl/0.jpg",
+"seated": true
 },
 {
 "id": "triceps_pushdown",
@@ -978,7 +1012,8 @@
 ],
 "needs": [],
 "cue": "Only your forearms move; keep your elbows pinned.",
-"image_source": "Triceps_Pushdown/0.jpg"
+"image_source": "Triceps_Pushdown/0.jpg",
+"seated": true
 },
 {
 "id": "face_pull",
@@ -1006,7 +1041,8 @@
 ],
 "needs": [],
 "cue": "Finish with your elbows high and shoulder blades squeezed.",
-"image_source": "Face_Pull/0.jpg"
+"image_source": "Face_Pull/0.jpg",
+"seated": true
 },
 {
 "id": "standing_calf_raise",
@@ -1031,7 +1067,8 @@
 ],
 "needs": [],
 "cue": "Pause at the top and at the bottom of each rep.",
-"image_source": "Standing_Calf_Raises/0.jpg"
+"image_source": "Standing_Calf_Raises/0.jpg",
+"seated": false
 },
 {
 "id": "russian_twist",
@@ -1058,7 +1095,8 @@
 ],
 "needs": [],
 "cue": "Keep your back long; turn from your ribs, not just your arms.",
-"image_source": "Russian_Twist/0.jpg"
+"image_source": "Russian_Twist/0.jpg",
+"seated": false
 },
 {
 "id": "dead_bug",
@@ -1083,7 +1121,8 @@
 ],
 "needs": [],
 "cue": "Keep your lower back pressed into the floor.",
-"image_source": "Dead_Bug/0.jpg"
+"image_source": "Dead_Bug/0.jpg",
+"seated": false
 },
 {
 "id": "reverse_crunch",
@@ -1108,7 +1147,8 @@
 ],
 "needs": [],
 "cue": "Move slowly; don't use momentum.",
-"image_source": "Reverse_Crunch/0.jpg"
+"image_source": "Reverse_Crunch/0.jpg",
+"seated": false
 },
 {
 "id": "mountain_climbers",
@@ -1136,7 +1176,8 @@
 ],
 "needs": [],
 "cue": "Keep your hips low and level.",
-"image_source": "Mountain_Climbers/0.jpg"
+"image_source": "Mountain_Climbers/0.jpg",
+"seated": false
 },
 {
 "id": "flutter_kicks",
@@ -1163,7 +1204,8 @@
 ],
 "needs": [],
 "cue": "Keep your lower back on the floor.",
-"image_source": "Flutter_Kicks/0.jpg"
+"image_source": "Flutter_Kicks/0.jpg",
+"seated": false
 },
 {
 "id": "lying_leg_raise",
@@ -1190,7 +1232,8 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees. Keep your lower back down.",
-"image_source": "Flat_Bench_Lying_Leg_Raise/0.jpg"
+"image_source": "Flat_Bench_Lying_Leg_Raise/0.jpg",
+"seated": false
 },
 {
 "id": "side_plank",
@@ -1217,7 +1260,8 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees and rest on them.",
-"image_source": "Side_Bridge/0.jpg"
+"image_source": "Side_Bridge/0.jpg",
+"seated": false
 },
 {
 "id": "hollow_body_hold",
@@ -1242,7 +1286,8 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees or bring your arms to your sides.",
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "bicycle_crunch",
@@ -1267,7 +1312,8 @@
 ],
 "needs": [],
 "cue": "Turn from your ribs; don't pull on your neck.",
-"image_source": "Air_Bike/0.jpg"
+"image_source": "Air_Bike/0.jpg",
+"seated": false
 },
 {
 "id": "v_up",
@@ -1292,7 +1338,8 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees as you come up.",
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "single_leg_balance",
@@ -1320,7 +1367,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "wall_push_up",
@@ -1348,7 +1396,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "kneeling_push_up",
@@ -1375,7 +1424,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "sit_to_stand",
@@ -1403,7 +1453,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "supported_squat",
@@ -1430,7 +1481,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "wall_sit",
@@ -1457,7 +1509,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "low_step_up",
@@ -1485,7 +1538,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "doorway_row",
@@ -1513,7 +1567,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "band_row",
@@ -1543,7 +1598,8 @@
 "bands"
 ],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": true
 },
 {
 "id": "supported_calf_raise",
@@ -1567,7 +1623,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "standing_hip_abduction",
@@ -1594,7 +1651,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "side_lying_clam",
@@ -1621,7 +1679,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "bird_dog",
@@ -1649,7 +1708,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "tandem_stance",
@@ -1676,7 +1736,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "heel_to_toe_walk",
@@ -1702,7 +1763,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "single_leg_balance_reach",
@@ -1730,7 +1792,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "breathing_pelvic_floor",
@@ -1755,7 +1818,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": true
 },
 {
 "id": "pelvic_floor_squeezes",
@@ -1780,7 +1844,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": true
 },
 {
 "id": "pelvic_tilt",
@@ -1807,7 +1872,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "heel_slide",
@@ -1832,7 +1898,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "cat_cow",
@@ -1859,7 +1926,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "brisk_walk",
@@ -1881,7 +1949,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "marching_in_place",
@@ -1903,7 +1972,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "stationary_bike",
@@ -1925,7 +1995,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "rowing_machine",
@@ -1947,7 +2018,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "elliptical",
@@ -1968,7 +2040,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "incline_treadmill_walk",
@@ -1990,7 +2063,8 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "easy_swim",
@@ -2013,7 +2087,8 @@
 "pool"
 ],
 "cue": null,
-"image_source": null
+"image_source": null,
+"seated": false
 },
 {
 "id": "bodyweight_good_morning",
@@ -2041,7 +2116,87 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": "Good_Morning/0.jpg"
+"image_source": "Good_Morning/0.jpg",
+"seated": false
+},
+{
+"id": "arm_ergometer",
+"name": "Arm Bike",
+"primary_muscles": [],
+"secondary_muscles": [],
+"equipment": "machine",
+"mechanic": null,
+"force": null,
+"level": "beginner",
+"category": "cardio",
+"movement_pattern": null,
+"unilateral": false,
+"garmin_category": "cardio",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit facing the arm bike with the handles at shoulder height.",
+"Turn the handles in steady circles at a pace where you can still talk.",
+"Switch direction now and then."
+],
+"needs": [],
+"cue": null,
+"image_source": null,
+"seated": true
+},
+{
+"id": "seated_punches",
+"name": "Seated Punches",
+"primary_muscles": [],
+"secondary_muscles": [],
+"equipment": "body only",
+"mechanic": null,
+"force": null,
+"level": "beginner",
+"category": "cardio",
+"movement_pattern": null,
+"unilateral": false,
+"garmin_category": "cardio",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit tall near the front of your chair, fists up by your chin.",
+"Punch straight ahead, one arm then the other, at a steady pace.",
+"Breathe harder but keep it easy enough to talk."
+],
+"needs": [],
+"cue": null,
+"image_source": null,
+"seated": true
+},
+{
+"id": "seated_band_chest_press",
+"name": "Seated Band Chest Press",
+"primary_muscles": [
+"chest"
+],
+"secondary_muscles": [
+"shoulders",
+"triceps"
+],
+"equipment": "body only",
+"mechanic": "compound",
+"force": "push",
+"level": "beginner",
+"category": "strength",
+"movement_pattern": "horizontal_push",
+"unilateral": false,
+"garmin_category": "bench_press",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit tall and pass a resistance band behind your back, under your arms, one end in each hand at chest height.",
+"Press both hands straight forward until your arms are almost straight.",
+"Let them come back slowly to your chest."
+],
+"cue": "Keep your shoulders down and your back against the chair.",
+"needs": [
+"bands"
+],
+"image_source": null,
+"seated": true
 },
 {
 "id": "3_4_sit_up",
@@ -2062,7 +2217,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "3_4_Sit-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "ab_crunch_machine",
@@ -2083,7 +2239,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Ab_Crunch_Machine/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "ab_roller",
@@ -2108,7 +2265,8 @@
 "image_source": "Ab_Roller/0.jpg",
 "needs": [
 "ab wheel"
-]
+],
+"seated": false
 },
 {
 "id": "advanced_kettlebell_windmill",
@@ -2133,7 +2291,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Advanced_Kettlebell_Windmill/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "air_bike",
@@ -2154,7 +2313,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Air_Bike/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "alternate_hammer_curl",
@@ -2177,7 +2337,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternate_Hammer_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "alternate_heel_touchers",
@@ -2198,7 +2359,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternate_Heel_Touchers/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "alternate_incline_dumbbell_curl",
@@ -2223,7 +2385,8 @@
 "image_source": "Alternate_Incline_Dumbbell_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "alternate_leg_diagonal_bound",
@@ -2250,7 +2413,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternate_Leg_Diagonal_Bound/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "alternating_cable_shoulder_press",
@@ -2273,7 +2437,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternating_Cable_Shoulder_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "alternating_deltoid_raise",
@@ -2294,7 +2459,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternating_Deltoid_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "alternating_floor_press",
@@ -2319,7 +2485,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternating_Floor_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "alternating_hang_clean",
@@ -2347,7 +2514,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternating_Hang_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "alternating_kettlebell_press",
@@ -2370,7 +2538,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternating_Kettlebell_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "alternating_kettlebell_row",
@@ -2394,7 +2563,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternating_Kettlebell_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "alternating_renegade_row",
@@ -2421,7 +2591,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Alternating_Renegade_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "anti_gravity_press",
@@ -2446,7 +2617,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Anti-Gravity_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "arnold_dumbbell_press",
@@ -2469,7 +2641,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Arnold_Dumbbell_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "around_the_worlds",
@@ -2492,7 +2665,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Around_The_Worlds/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "atlas_stone_trainer",
@@ -2521,7 +2695,8 @@
 "image_source": "Atlas_Stone_Trainer/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "atlas_stones",
@@ -2555,7 +2730,8 @@
 "image_source": "Atlas_Stones/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "axle_deadlift",
@@ -2583,7 +2759,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Axle_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "back_flyes_with_bands",
@@ -2609,7 +2786,8 @@
 "image_source": "Back_Flyes_-_With_Bands/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": true
 },
 {
 "id": "backward_drag",
@@ -2638,7 +2816,8 @@
 "image_source": "Backward_Drag/0.jpg",
 "needs": [
 "sled"
-]
+],
+"seated": false
 },
 {
 "id": "backward_medicine_ball_throw",
@@ -2661,7 +2840,8 @@
 "image_source": "Backward_Medicine_Ball_Throw/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "balance_board",
@@ -2687,7 +2867,8 @@
 "image_source": "Balance_Board/0.jpg",
 "needs": [
 "balance board"
-]
+],
+"seated": false
 },
 {
 "id": "ball_leg_curl",
@@ -2713,7 +2894,8 @@
 "image_source": "Ball_Leg_Curl/0.jpg",
 "needs": [
 "exercise ball"
-]
+],
+"seated": false
 },
 {
 "id": "band_assisted_pull_up",
@@ -2741,7 +2923,8 @@
 "needs": [
 "bands",
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "band_good_morning",
@@ -2767,7 +2950,8 @@
 "image_source": "Band_Good_Morning/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "band_good_morning_pull_through",
@@ -2793,7 +2977,8 @@
 "image_source": "Band_Good_Morning_Pull_Through/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "band_hip_adductions",
@@ -2816,7 +3001,8 @@
 "image_source": "Band_Hip_Adductions/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "band_pull_apart",
@@ -2842,7 +3028,8 @@
 "image_source": "Band_Pull_Apart/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": true
 },
 {
 "id": "band_skull_crusher",
@@ -2865,7 +3052,8 @@
 "image_source": "Band_Skull_Crusher/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "barbell_ab_rollout",
@@ -2889,7 +3077,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Ab_Rollout/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_ab_rollout_on_knees",
@@ -2913,7 +3102,8 @@
 "instructions": [],
 "cue": "Go slowly and keep your abs tight at all times.",
 "image_source": "Barbell_Ab_Rollout_-_On_Knees/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_bench_press_medium_grip",
@@ -2939,7 +3129,8 @@
 "image_source": "Barbell_Bench_Press_-_Medium_Grip/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "barbell_curl",
@@ -2962,7 +3153,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_curls_lying_against_an_incline",
@@ -2985,7 +3177,8 @@
 "image_source": "Barbell_Curls_Lying_Against_An_Incline/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "barbell_deadlift",
@@ -3015,7 +3208,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_full_squat",
@@ -3041,7 +3235,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Full_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_glute_bridge",
@@ -3065,7 +3260,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Glute_Bridge/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_guillotine_bench_press",
@@ -3091,7 +3287,8 @@
 "image_source": "Barbell_Guillotine_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "barbell_hack_squat",
@@ -3116,7 +3313,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Hack_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_incline_bench_press_medium_grip",
@@ -3142,7 +3340,8 @@
 "image_source": "Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "barbell_incline_shoulder_raise",
@@ -3167,7 +3366,8 @@
 "image_source": "Barbell_Incline_Shoulder_Raise/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "barbell_lunge",
@@ -3192,7 +3392,8 @@
 "instructions": [],
 "cue": "Do not allow your knee to go forward beyond your toes as you come down, as this will put undue stress on the knee joint.",
 "image_source": "Barbell_Lunge/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_rear_delt_row",
@@ -3217,7 +3418,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Rear_Delt_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_rollout_from_bench",
@@ -3245,7 +3447,8 @@
 "image_source": "Barbell_Rollout_from_Bench/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "barbell_seated_calf_raise",
@@ -3266,7 +3469,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Seated_Calf_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_shoulder_press",
@@ -3290,7 +3494,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Shoulder_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_shrug",
@@ -3311,7 +3516,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Shrug/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_shrug_behind_the_back",
@@ -3335,7 +3541,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Shrug_Behind_The_Back/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_side_bend",
@@ -3358,7 +3565,8 @@
 "instructions": [],
 "cue": "Keep the rest of the body stationary.",
 "image_source": "Barbell_Side_Bend/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_side_split_squat",
@@ -3383,7 +3591,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Side_Split_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_squat",
@@ -3409,7 +3618,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_squat_to_a_bench",
@@ -3435,7 +3645,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Squat_To_A_Bench/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_step_ups",
@@ -3461,7 +3672,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Step_Ups/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "barbell_walking_lunge",
@@ -3486,7 +3698,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Barbell_Walking_Lunge/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "battling_ropes",
@@ -3512,7 +3725,8 @@
 "image_source": "Battling_Ropes/0.jpg",
 "needs": [
 "rope"
-]
+],
+"seated": false
 },
 {
 "id": "bear_crawl_sled_drags",
@@ -3539,7 +3753,8 @@
 "image_source": "Bear_Crawl_Sled_Drags/0.jpg",
 "needs": [
 "sled"
-]
+],
+"seated": false
 },
 {
 "id": "bench_dips",
@@ -3563,7 +3778,8 @@
 "instructions": [],
 "cue": "Keep the elbows as close as possible throughout the movement.",
 "image_source": "Bench_Dips/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bench_jump",
@@ -3590,7 +3806,8 @@
 "image_source": "Bench_Jump/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "bench_press_powerlifting",
@@ -3618,7 +3835,8 @@
 "image_source": "Bench_Press_-_Powerlifting/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "bench_press_with_bands",
@@ -3644,7 +3862,8 @@
 "image_source": "Bench_Press_-_With_Bands/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "bench_press_with_chains",
@@ -3671,7 +3890,8 @@
 "image_source": "Bench_Press_with_Chains/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "bench_sprint",
@@ -3698,7 +3918,8 @@
 "image_source": "Bench_Sprint/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "bent_arm_barbell_pullover",
@@ -3724,7 +3945,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bent-Arm_Barbell_Pullover/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bent_arm_dumbbell_pullover",
@@ -3749,7 +3971,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bent-Arm_Dumbbell_Pullover/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bent_knee_hip_raise",
@@ -3770,7 +3993,8 @@
 "instructions": [],
 "cue": "Maintain a controlled motion at all times.",
 "image_source": "Bent-Knee_Hip_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bent_over_barbell_row",
@@ -3795,7 +4019,8 @@
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
 "image_source": "Bent_Over_Barbell_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bent_over_dumbbell_rear_delt_raise_with_head_on_bench",
@@ -3818,7 +4043,8 @@
 "image_source": "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "bent_over_low_pulley_side_lateral",
@@ -3843,7 +4069,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bent_Over_Low-Pulley_Side_Lateral/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bent_over_one_arm_long_bar_row",
@@ -3869,7 +4096,8 @@
 "instructions": [],
 "cue": "Do not allow for any swinging of the torso.",
 "image_source": "Bent_Over_One-Arm_Long_Bar_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bent_over_two_arm_long_bar_row",
@@ -3893,7 +4121,8 @@
 "instructions": [],
 "cue": "Do not let the plates touch the floor.",
 "image_source": "Bent_Over_Two-Arm_Long_Bar_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bent_over_two_dumbbell_row",
@@ -3918,7 +4147,8 @@
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
 "image_source": "Bent_Over_Two-Dumbbell_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bent_over_two_dumbbell_row_with_palms_in",
@@ -3942,7 +4172,8 @@
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
 "image_source": "Bent_Over_Two-Dumbbell_Row_With_Palms_In/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bent_press",
@@ -3970,7 +4201,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bent_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "board_press",
@@ -3996,7 +4228,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Board_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "body_up",
@@ -4020,7 +4253,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Body-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "body_tricep_press",
@@ -4041,7 +4275,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Body_Tricep_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bodyweight_flyes",
@@ -4066,7 +4301,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bodyweight_Flyes/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bodyweight_mid_row",
@@ -4092,7 +4328,8 @@
 "image_source": "Bodyweight_Mid_Row/0.jpg",
 "needs": [
 "low bar"
-]
+],
+"seated": false
 },
 {
 "id": "bodyweight_squat",
@@ -4116,7 +4353,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bodyweight_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bodyweight_walking_lunge",
@@ -4141,7 +4379,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bodyweight_Walking_Lunge/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bosu_ball_cable_crunch_with_side_bends",
@@ -4162,7 +4401,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bosu_Ball_Cable_Crunch_With_Side_Bends/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bottoms_up_clean_from_the_hang_position",
@@ -4186,7 +4426,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bottoms-Up_Clean_From_The_Hang_Position/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "bottoms_up",
@@ -4207,7 +4448,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bottoms_Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "box_jump_multiple_response",
@@ -4236,7 +4478,8 @@
 "image_source": "Box_Jump_Multiple_Response/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "box_skip",
@@ -4265,7 +4508,8 @@
 "image_source": "Box_Skip/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "box_squat",
@@ -4294,7 +4538,8 @@
 "image_source": "Box_Squat/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "box_squat_with_bands",
@@ -4324,7 +4569,8 @@
 "image_source": "Box_Squat_with_Bands/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "box_squat_with_chains",
@@ -4354,7 +4600,8 @@
 "image_source": "Box_Squat_with_Chains/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "bradford_rocky_presses",
@@ -4377,7 +4624,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Bradford_Rocky_Presses/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "butt_ups",
@@ -4398,7 +4646,8 @@
 "instructions": [],
 "cue": "Don't let your back sag downwards.",
 "image_source": "Butt-Ups/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "butt_lift_bridge",
@@ -4421,7 +4670,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Butt_Lift_Bridge/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "butterfly",
@@ -4442,7 +4692,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Butterfly/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "cable_chest_press",
@@ -4466,7 +4717,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Chest_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_crossover",
@@ -4489,7 +4741,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Crossover/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_deadlifts",
@@ -4515,7 +4768,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Deadlifts/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_hammer_curls_rope_attachment",
@@ -4536,7 +4790,8 @@
 "instructions": [],
 "cue": "Remember to keep the elbows in and your upper arms stationary.",
 "image_source": "Cable_Hammer_Curls_-_Rope_Attachment/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "cable_hip_adduction",
@@ -4557,7 +4812,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Hip_Adduction/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_incline_pushdown",
@@ -4578,7 +4834,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Incline_Pushdown/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_incline_triceps_extension",
@@ -4601,7 +4858,8 @@
 "image_source": "Cable_Incline_Triceps_Extension/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "cable_internal_rotation",
@@ -4622,7 +4880,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Internal_Rotation/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_iron_cross",
@@ -4643,7 +4902,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Iron_Cross/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_judo_flip",
@@ -4664,7 +4924,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Judo_Flip/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_lying_triceps_extension",
@@ -4685,7 +4946,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Lying_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_one_arm_tricep_extension",
@@ -4706,7 +4968,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_One_Arm_Tricep_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_preacher_curl",
@@ -4731,7 +4994,8 @@
 "image_source": "Cable_Preacher_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "cable_rear_delt_fly",
@@ -4752,7 +5016,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Rear_Delt_Fly/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_reverse_crunch",
@@ -4773,7 +5038,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Reverse_Crunch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_rope_overhead_triceps_extension",
@@ -4794,7 +5060,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Rope_Overhead_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_rope_rear_delt_rows",
@@ -4818,7 +5085,8 @@
 "instructions": [],
 "cue": "Keep your upper arms horizontal, perpendicular to the torso and parallel to the floor throughout the motion.",
 "image_source": "Cable_Rope_Rear-Delt_Rows/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_russian_twists",
@@ -4839,7 +5107,8 @@
 "instructions": [],
 "cue": "Keep your hips elevated and abs engaged.",
 "image_source": "Cable_Russian_Twists/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_seated_crunch",
@@ -4860,7 +5129,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Seated_Crunch/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "cable_seated_lateral_raise",
@@ -4884,7 +5154,8 @@
 "instructions": [],
 "cue": "Maintain upper arms perpendicular to torso and a fixed elbow position (10 degree to 30 degree angle) throughout exercise.",
 "image_source": "Cable_Seated_Lateral_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "cable_shoulder_press",
@@ -4907,7 +5178,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Shoulder_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_shrugs",
@@ -4928,7 +5200,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cable_Shrugs/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cable_wrist_curl",
@@ -4949,7 +5222,8 @@
 "instructions": [],
 "cue": "Keep the contraction for a second.",
 "image_source": "Cable_Wrist_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "calf_machine_shoulder_shrug",
@@ -4970,7 +5244,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Calf-Machine_Shoulder_Shrug/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "calf_press",
@@ -4991,7 +5266,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Calf_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "calf_press_on_the_leg_press_machine",
@@ -5012,7 +5288,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Calf_Press_On_The_Leg_Press_Machine/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "calf_raise_on_a_dumbbell",
@@ -5033,7 +5310,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Calf_Raise_On_A_Dumbbell/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "calf_raises_with_bands",
@@ -5056,7 +5334,8 @@
 "image_source": "Calf_Raises_-_With_Bands/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "car_deadlift",
@@ -5085,7 +5364,8 @@
 "image_source": "Car_Deadlift/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "car_drivers",
@@ -5108,7 +5388,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Car_Drivers/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "carioca_quick_step",
@@ -5136,7 +5417,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Carioca_Quick_Step/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "catch_and_overhead_throw",
@@ -5163,7 +5445,8 @@
 "image_source": "Catch_and_Overhead_Throw/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "chain_handle_extension",
@@ -5186,7 +5469,8 @@
 "image_source": "Chain_Handle_Extension/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "chain_press",
@@ -5212,7 +5496,8 @@
 "image_source": "Chain_Press/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "chair_squat",
@@ -5237,7 +5522,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Chair_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "chest_push_from_3_point_stance",
@@ -5264,7 +5550,8 @@
 "image_source": "Chest_Push_from_3_point_stance/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "chest_push_multiple_response",
@@ -5291,7 +5578,8 @@
 "image_source": "Chest_Push_multiple_response/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "chest_push_single_response",
@@ -5318,7 +5606,8 @@
 "image_source": "Chest_Push_single_response/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "chest_push_with_run_release",
@@ -5345,7 +5634,8 @@
 "image_source": "Chest_Push_with_Run_Release/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "chin_up",
@@ -5372,7 +5662,8 @@
 "image_source": "Chin-Up/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "circus_bell",
@@ -5402,7 +5693,8 @@
 "image_source": "Circus_Bell/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "clean",
@@ -5431,7 +5723,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "clean_deadlift",
@@ -5459,7 +5752,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Clean_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "clean_pull",
@@ -5486,7 +5780,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Clean_Pull/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "clean_shrug",
@@ -5510,7 +5805,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Clean_Shrug/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "clean_and_jerk",
@@ -5539,7 +5835,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Clean_and_Jerk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "clean_and_press",
@@ -5571,7 +5868,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Clean_and_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "clean_from_blocks",
@@ -5598,7 +5896,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Clean_from_Blocks/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "clock_push_up",
@@ -5622,7 +5921,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Clock_Push-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "close_grip_barbell_bench_press",
@@ -5648,7 +5948,8 @@
 "image_source": "Close-Grip_Barbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "close_grip_dumbbell_press",
@@ -5672,7 +5973,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Close-Grip_Dumbbell_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "close_grip_ez_bar_curl_with_band",
@@ -5695,7 +5997,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Close-Grip_EZ-Bar_Curl_with_Band/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "close_grip_ez_bar_press",
@@ -5719,7 +6022,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Close-Grip_EZ-Bar_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "close_grip_ez_bar_curl",
@@ -5742,7 +6046,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Close-Grip_EZ_Bar_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "close_grip_front_lat_pulldown",
@@ -5767,7 +6072,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Close-Grip_Front_Lat_Pulldown/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "close_grip_push_up_off_of_a_dumbbell",
@@ -5792,7 +6098,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Close-Grip_Push-Up_off_of_a_Dumbbell/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "close_grip_standing_barbell_curl",
@@ -5815,7 +6122,8 @@
 "instructions": [],
 "cue": "You will keep your upper arms and elbows stationary throughout the movement.",
 "image_source": "Close-Grip_Standing_Barbell_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cocoons",
@@ -5836,7 +6144,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cocoons/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "conan_s_wheel",
@@ -5867,7 +6176,8 @@
 "image_source": "Conans_Wheel/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "concentration_curls",
@@ -5890,7 +6200,8 @@
 "instructions": [],
 "cue": "At the top of the movement make sure that the little finger of your arm is higher than your thumb.",
 "image_source": "Concentration_Curls/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cross_body_crunch",
@@ -5911,7 +6222,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cross-Body_Crunch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cross_body_hammer_curl",
@@ -5934,7 +6246,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cross_Body_Hammer_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cross_over_with_bands",
@@ -5960,7 +6273,8 @@
 "image_source": "Cross_Over_-_With_Bands/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "crucifix",
@@ -5983,7 +6297,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Crucifix/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "crunch_hands_overhead",
@@ -6004,7 +6319,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Crunch_-_Hands_Overhead/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "crunch_legs_on_exercise_ball",
@@ -6027,7 +6343,8 @@
 "image_source": "Crunch_-_Legs_On_Exercise_Ball/0.jpg",
 "needs": [
 "exercise ball"
-]
+],
+"seated": false
 },
 {
 "id": "crunches",
@@ -6048,7 +6365,8 @@
 "instructions": [],
 "cue": "Don't lock your fingers behind your head.",
 "image_source": "Crunches/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "cuban_press",
@@ -6071,7 +6389,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Cuban_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "deadlift_with_bands",
@@ -6099,7 +6418,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Deadlift_with_Bands/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "deadlift_with_chains",
@@ -6127,7 +6447,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Deadlift_with_Chains/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "decline_barbell_bench_press",
@@ -6153,7 +6474,8 @@
 "image_source": "Decline_Barbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "decline_close_grip_bench_to_skull_crusher",
@@ -6179,7 +6501,8 @@
 "image_source": "Decline_Close-Grip_Bench_To_Skull_Crusher/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "decline_crunch",
@@ -6202,7 +6525,8 @@
 "image_source": "Decline_Crunch/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "decline_dumbbell_bench_press",
@@ -6228,7 +6552,8 @@
 "image_source": "Decline_Dumbbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "decline_dumbbell_flyes",
@@ -6251,7 +6576,8 @@
 "image_source": "Decline_Dumbbell_Flyes/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "decline_dumbbell_triceps_extension",
@@ -6274,7 +6600,8 @@
 "image_source": "Decline_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "decline_ez_bar_triceps_extension",
@@ -6297,7 +6624,8 @@
 "image_source": "Decline_EZ_Bar_Triceps_Extension/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "decline_oblique_crunch",
@@ -6320,7 +6648,8 @@
 "image_source": "Decline_Oblique_Crunch/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "decline_push_up",
@@ -6344,7 +6673,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Decline_Push-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "decline_reverse_crunch",
@@ -6367,7 +6697,8 @@
 "image_source": "Decline_Reverse_Crunch/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "decline_smith_press",
@@ -6393,7 +6724,8 @@
 "image_source": "Decline_Smith_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "deficit_deadlift",
@@ -6421,7 +6753,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Deficit_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "depth_jump_leap",
@@ -6450,7 +6783,8 @@
 "image_source": "Depth_Jump_Leap/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "dip_machine",
@@ -6474,7 +6808,8 @@
 "instructions": [],
 "cue": "At the bottom of the movement, focus on keeping a little bend in your arms to keep tension on the triceps muscle.",
 "image_source": "Dip_Machine/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dips_chest_version",
@@ -6500,7 +6835,8 @@
 "image_source": "Dips_-_Chest_Version/0.jpg",
 "needs": [
 "dip bars"
-]
+],
+"seated": false
 },
 {
 "id": "dips_triceps_version",
@@ -6526,7 +6862,8 @@
 "image_source": "Dips_-_Triceps_Version/0.jpg",
 "needs": [
 "dip bars"
-]
+],
+"seated": false
 },
 {
 "id": "donkey_calf_raises",
@@ -6549,7 +6886,8 @@
 "image_source": "Donkey_Calf_Raises/0.jpg",
 "needs": [
 "training partner"
-]
+],
+"seated": false
 },
 {
 "id": "double_kettlebell_alternating_hang_clean",
@@ -6578,7 +6916,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Double_Kettlebell_Alternating_Hang_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "double_kettlebell_jerk",
@@ -6603,7 +6942,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Double_Kettlebell_Jerk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "double_kettlebell_push_press",
@@ -6628,7 +6968,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Double_Kettlebell_Push_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "double_kettlebell_snatch",
@@ -6653,7 +6994,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Double_Kettlebell_Snatch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "double_kettlebell_windmill",
@@ -6679,7 +7021,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Double_Kettlebell_Windmill/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "double_leg_butt_kick",
@@ -6706,7 +7049,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Double_Leg_Butt_Kick/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "downward_facing_balance",
@@ -6730,7 +7074,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Downward_Facing_Balance/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "drag_curl",
@@ -6753,7 +7098,8 @@
 "instructions": [],
 "cue": "Also, do not lift your shoulders.",
 "image_source": "Drag_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "drop_push",
@@ -6779,7 +7125,8 @@
 "image_source": "Drop_Push/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "dumbbell_alternate_bicep_curl",
@@ -6802,7 +7149,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Alternate_Bicep_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_bench_press_with_neutral_grip",
@@ -6828,7 +7176,8 @@
 "image_source": "Dumbbell_Bench_Press_with_Neutral_Grip/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "dumbbell_bicep_curl",
@@ -6851,7 +7200,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Bicep_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_clean",
@@ -6880,7 +7230,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_floor_press",
@@ -6904,7 +7255,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Floor_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_flyes",
@@ -6925,7 +7277,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Flyes/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_incline_row",
@@ -6953,7 +7306,8 @@
 "image_source": "Dumbbell_Incline_Row/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "dumbbell_incline_shoulder_raise",
@@ -6978,7 +7332,8 @@
 "image_source": "Dumbbell_Incline_Shoulder_Raise/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "dumbbell_lunges",
@@ -7003,7 +7358,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Lunges/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_lying_one_arm_rear_lateral_raise",
@@ -7026,7 +7382,8 @@
 "instructions": [],
 "cue": "Maintain your arm perpendicular to the torso while keeping your arm extended throughout the movement.",
 "image_source": "Dumbbell_Lying_One-Arm_Rear_Lateral_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_lying_pronation",
@@ -7047,7 +7404,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Lying_Pronation/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_lying_rear_lateral_raise",
@@ -7068,7 +7426,8 @@
 "instructions": [],
 "cue": "Maintain your arms perpendicular to the torso while keeping them extended throughout the movement.",
 "image_source": "Dumbbell_Lying_Rear_Lateral_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_lying_supination",
@@ -7089,7 +7448,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Lying_Supination/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_one_arm_shoulder_press",
@@ -7112,7 +7472,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_One-Arm_Shoulder_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_one_arm_triceps_extension",
@@ -7133,7 +7494,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_One-Arm_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "dumbbell_one_arm_upright_row",
@@ -7157,7 +7519,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_One-Arm_Upright_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_prone_incline_curl",
@@ -7180,7 +7543,8 @@
 "image_source": "Dumbbell_Prone_Incline_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "dumbbell_raise",
@@ -7203,7 +7567,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_rear_lunge",
@@ -7228,7 +7593,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Rear_Lunge/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_scaption",
@@ -7251,7 +7617,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Scaption/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_seated_box_jump",
@@ -7278,7 +7645,8 @@
 "image_source": "Dumbbell_Seated_Box_Jump/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "dumbbell_seated_one_leg_calf_raise",
@@ -7299,7 +7667,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Seated_One-Leg_Calf_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_shrug",
@@ -7320,7 +7689,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Shrug/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_side_bend",
@@ -7341,7 +7711,8 @@
 "instructions": [],
 "cue": "Keep the rest of the body stationary.",
 "image_source": "Dumbbell_Side_Bend/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_squat",
@@ -7367,7 +7738,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_squat_to_a_bench",
@@ -7393,7 +7765,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Squat_To_A_Bench/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_step_ups",
@@ -7418,7 +7791,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Step_Ups/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "dumbbell_tricep_extension_pronated_grip",
@@ -7439,7 +7813,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Dumbbell_Tricep_Extension_-Pronated_Grip/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "ez_bar_curl",
@@ -7460,7 +7835,8 @@
 "instructions": [],
 "cue": "Keep your elbows close to your torso.",
 "image_source": "EZ-Bar_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "ez_bar_skullcrusher",
@@ -7483,7 +7859,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "EZ-Bar_Skullcrusher/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "elbow_to_knee",
@@ -7504,7 +7881,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Elbow_to_Knee/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "elevated_back_lunge",
@@ -7528,7 +7906,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Elevated_Back_Lunge/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "elevated_cable_rows",
@@ -7552,7 +7931,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Elevated_Cable_Rows/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "exercise_ball_crunch",
@@ -7575,7 +7955,8 @@
 "image_source": "Exercise_Ball_Crunch/0.jpg",
 "needs": [
 "exercise ball"
-]
+],
+"seated": false
 },
 {
 "id": "exercise_ball_pull_in",
@@ -7598,7 +7979,8 @@
 "image_source": "Exercise_Ball_Pull-In/0.jpg",
 "needs": [
 "exercise ball"
-]
+],
+"seated": false
 },
 {
 "id": "extended_range_one_arm_kettlebell_floor_press",
@@ -7622,7 +8004,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Extended_Range_One-Arm_Kettlebell_Floor_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "external_rotation",
@@ -7643,7 +8026,8 @@
 "instructions": [],
 "cue": "Keep the arm parallel to your torso.",
 "image_source": "External_Rotation/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "external_rotation_with_band",
@@ -7666,7 +8050,8 @@
 "image_source": "External_Rotation_with_Band/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "external_rotation_with_cable",
@@ -7687,7 +8072,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "External_Rotation_with_Cable/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "farmer_s_walk",
@@ -7715,7 +8101,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Farmers_Walk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "fast_skipping",
@@ -7742,7 +8129,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Fast_Skipping/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "finger_curls",
@@ -7763,7 +8151,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Finger_Curls/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "flat_bench_cable_flyes",
@@ -7786,7 +8175,8 @@
 "image_source": "Flat_Bench_Cable_Flyes/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "flat_bench_leg_pull_in",
@@ -7809,7 +8199,8 @@
 "image_source": "Flat_Bench_Leg_Pull-In/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "flat_bench_lying_leg_raise",
@@ -7832,7 +8223,8 @@
 "image_source": "Flat_Bench_Lying_Leg_Raise/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "flexor_incline_dumbbell_curls",
@@ -7855,7 +8247,8 @@
 "image_source": "Flexor_Incline_Dumbbell_Curls/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "floor_glute_ham_raise",
@@ -7879,7 +8272,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Floor_Glute-Ham_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "floor_press",
@@ -7903,7 +8297,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Floor_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "floor_press_with_chains",
@@ -7927,7 +8322,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Floor_Press_with_Chains/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "forward_drag_with_press",
@@ -7957,7 +8353,8 @@
 "image_source": "Forward_Drag_with_Press/0.jpg",
 "needs": [
 "sled"
-]
+],
+"seated": false
 },
 {
 "id": "frankenstein_squat",
@@ -7983,7 +8380,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Frankenstein_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "freehand_jump_squat",
@@ -8008,7 +8406,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Freehand_Jump_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "frog_sit_ups",
@@ -8029,7 +8428,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Frog_Sit-Ups/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "front_barbell_squat",
@@ -8054,7 +8454,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Front_Barbell_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "front_barbell_squat_to_a_bench",
@@ -8079,7 +8480,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Front_Barbell_Squat_To_A_Bench/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "front_box_jump",
@@ -8108,7 +8510,8 @@
 "image_source": "Front_Box_Jump/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "front_cable_raise",
@@ -8129,7 +8532,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Front_Cable_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "front_cone_hops_or_hurdle_hops",
@@ -8158,7 +8562,8 @@
 "image_source": "Front_Cone_Hops_or_hurdle_hops/0.jpg",
 "needs": [
 "cones or hurdles"
-]
+],
+"seated": false
 },
 {
 "id": "front_dumbbell_raise",
@@ -8179,7 +8584,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Front_Dumbbell_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "front_incline_dumbbell_raise",
@@ -8202,7 +8608,8 @@
 "image_source": "Front_Incline_Dumbbell_Raise/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "front_plate_raise",
@@ -8225,7 +8632,8 @@
 "image_source": "Front_Plate_Raise/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "front_raise_and_pullover",
@@ -8250,7 +8658,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Front_Raise_And_Pullover/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "front_squat_clean_grip",
@@ -8275,7 +8684,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Front_Squat_Clean_Grip/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "front_squats_with_two_kettlebells",
@@ -8299,7 +8709,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Front_Squats_With_Two_Kettlebells/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "front_two_dumbbell_raise",
@@ -8320,7 +8731,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Front_Two-Dumbbell_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "full_range_of_motion_lat_pulldown",
@@ -8345,7 +8757,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Full_Range-Of-Motion_Lat_Pulldown/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "gironda_sternum_chins",
@@ -8371,7 +8784,8 @@
 "image_source": "Gironda_Sternum_Chins/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "glute_ham_raise",
@@ -8395,7 +8809,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Glute_Ham_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "glute_kickback",
@@ -8418,7 +8833,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Glute_Kickback/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "good_morning",
@@ -8443,7 +8859,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Good_Morning/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "good_morning_off_pins",
@@ -8468,7 +8885,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Good_Morning_off_Pins/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "gorilla_chin_crunch",
@@ -8494,7 +8912,8 @@
 "image_source": "Gorilla_Chin_Crunch/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "hack_squat",
@@ -8519,7 +8938,8 @@
 "instructions": [],
 "cue": "Keep your head up at all times and also maintain the back on the pad at all times.",
 "image_source": "Hack_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "hammer_curls",
@@ -8540,7 +8960,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Hammer_Curls/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "hammer_grip_incline_db_bench_press",
@@ -8566,7 +8987,8 @@
 "image_source": "Hammer_Grip_Incline_DB_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "handstand_push_ups",
@@ -8589,7 +9011,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Handstand_Push-Ups/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "hang_clean",
@@ -8618,7 +9041,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Hang_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "hang_clean_below_the_knees",
@@ -8647,7 +9071,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Hang_Clean_-_Below_the_Knees/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "hang_snatch",
@@ -8677,7 +9102,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Hang_Snatch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "hang_snatch_below_knees",
@@ -8707,7 +9133,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Hang_Snatch_-_Below_Knees/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "hanging_bar_good_morning",
@@ -8732,7 +9159,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Hanging_Bar_Good_Morning/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "hanging_pike",
@@ -8755,7 +9183,8 @@
 "image_source": "Hanging_Pike/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "heaving_snatch_balance",
@@ -8783,7 +9212,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Heaving_Snatch_Balance/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "heavy_bag_thrust",
@@ -8810,7 +9240,8 @@
 "image_source": "Heavy_Bag_Thrust/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "high_cable_curls",
@@ -8831,7 +9262,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "High_Cable_Curls/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "hip_extension_with_bands",
@@ -8856,7 +9288,8 @@
 "image_source": "Hip_Extension_with_Bands/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "hip_flexion_with_band",
@@ -8879,7 +9312,8 @@
 "image_source": "Hip_Flexion_with_Band/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "hip_lift_with_band",
@@ -8905,7 +9339,8 @@
 "image_source": "Hip_Lift_with_Band/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "hurdle_hops",
@@ -8934,7 +9369,8 @@
 "image_source": "Hurdle_Hops/0.jpg",
 "needs": [
 "cones or hurdles"
-]
+],
+"seated": false
 },
 {
 "id": "hyperextensions_back_extensions",
@@ -8960,7 +9396,8 @@
 "image_source": "Hyperextensions_Back_Extensions/0.jpg",
 "needs": [
 "hyperextension bench"
-]
+],
+"seated": false
 },
 {
 "id": "hyperextensions_with_no_hyperextension_bench",
@@ -8987,7 +9424,8 @@
 "needs": [
 "bench",
 "training partner"
-]
+],
+"seated": false
 },
 {
 "id": "incline_barbell_triceps_extension",
@@ -9012,7 +9450,8 @@
 "image_source": "Incline_Barbell_Triceps_Extension/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_bench_pull",
@@ -9038,7 +9477,8 @@
 "image_source": "Incline_Bench_Pull/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_cable_chest_press",
@@ -9064,7 +9504,8 @@
 "image_source": "Incline_Cable_Chest_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_cable_flye",
@@ -9089,7 +9530,8 @@
 "image_source": "Incline_Cable_Flye/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_dumbbell_bench_with_palms_facing_in",
@@ -9115,7 +9557,8 @@
 "image_source": "Incline_Dumbbell_Bench_With_Palms_Facing_In/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_dumbbell_curl",
@@ -9138,7 +9581,8 @@
 "image_source": "Incline_Dumbbell_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_dumbbell_flyes",
@@ -9163,7 +9607,8 @@
 "image_source": "Incline_Dumbbell_Flyes/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_dumbbell_flyes_with_a_twist",
@@ -9188,7 +9633,8 @@
 "image_source": "Incline_Dumbbell_Flyes_-_With_A_Twist/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_dumbbell_press",
@@ -9214,7 +9660,8 @@
 "image_source": "Incline_Dumbbell_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_hammer_curls",
@@ -9237,7 +9684,8 @@
 "image_source": "Incline_Hammer_Curls/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_inner_biceps_curl",
@@ -9260,7 +9708,8 @@
 "image_source": "Incline_Inner_Biceps_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "incline_push_up",
@@ -9284,7 +9733,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Incline_Push-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "incline_push_up_close_grip",
@@ -9308,7 +9758,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Incline_Push-Up_Close-Grip/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "incline_push_up_depth_jump",
@@ -9334,7 +9785,8 @@
 "image_source": "Incline_Push-Up_Depth_Jump/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "incline_push_up_medium",
@@ -9359,7 +9811,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Incline_Push-Up_Medium/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "incline_push_up_reverse_grip",
@@ -9384,7 +9837,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Incline_Push-Up_Reverse_Grip/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "incline_push_up_wide",
@@ -9409,7 +9863,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Incline_Push-Up_Wide/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "internal_rotation_with_band",
@@ -9432,7 +9887,8 @@
 "image_source": "Internal_Rotation_with_Band/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "inverted_row_with_straps",
@@ -9458,7 +9914,8 @@
 "image_source": "Inverted_Row_with_Straps/0.jpg",
 "needs": [
 "rings or straps"
-]
+],
+"seated": false
 },
 {
 "id": "iron_cross",
@@ -9490,7 +9947,8 @@
 ],
 "cue": "Use light weights and keep a slight bend in your elbows.",
 "image_source": "Iron_Cross/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "isometric_chest_squeezes",
@@ -9514,7 +9972,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Isometric_Chest_Squeezes/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "isometric_neck_exercise_front_and_back",
@@ -9535,7 +9994,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Isometric_Neck_Exercise_-_Front_And_Back/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "isometric_neck_exercise_sides",
@@ -9556,7 +10016,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Isometric_Neck_Exercise_-_Sides/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "isometric_wipers",
@@ -9581,7 +10042,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Isometric_Wipers/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "jm_press",
@@ -9605,7 +10067,8 @@
 "instructions": [],
 "cue": "Keep the bend at the elbows constant as you bring the upper arms forward.",
 "image_source": "JM_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "jackknife_sit_up",
@@ -9626,7 +10089,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Jackknife_Sit-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "janda_sit_up",
@@ -9647,7 +10111,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Janda_Sit-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "jefferson_squats",
@@ -9674,7 +10139,8 @@
 "instructions": [],
 "cue": "Keep your back as vertical as possible with the floor and your head up.",
 "image_source": "Jefferson_Squats/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "jerk_balance",
@@ -9700,7 +10166,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Jerk_Balance/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "jerk_dip_squat",
@@ -9724,7 +10191,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Jerk_Dip_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "keg_load",
@@ -9758,7 +10226,8 @@
 "image_source": "Keg_Load/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "kettlebell_arnold_press",
@@ -9781,7 +10250,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Arnold_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_dead_clean",
@@ -9808,7 +10278,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Dead_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_figure_8",
@@ -9832,7 +10303,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Figure_8/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_halo",
@@ -9858,7 +10330,8 @@
 "instructions": [],
 "cue": null,
 "image_source": null,
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_halo_with_overhead_extension",
@@ -9884,7 +10357,8 @@
 "instructions": [],
 "cue": null,
 "image_source": null,
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_hang_clean",
@@ -9911,7 +10385,8 @@
 "instructions": [],
 "cue": "Keep your head up at all times.",
 "image_source": "Kettlebell_Hang_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_one_legged_deadlift",
@@ -9935,7 +10410,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_One-Legged_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_overhead_triceps_extension",
@@ -9959,7 +10435,8 @@
 "instructions": [],
 "cue": null,
 "image_source": null,
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_pass_between_the_legs",
@@ -9984,7 +10461,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Pass_Between_The_Legs/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_pirate_ships",
@@ -10007,7 +10485,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Pirate_Ships/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_pistol_squat",
@@ -10033,7 +10512,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Pistol_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_seated_press",
@@ -10056,7 +10536,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Seated_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "kettlebell_seesaw_press",
@@ -10079,7 +10560,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Seesaw_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_sumo_high_pull",
@@ -10106,7 +10588,8 @@
 "instructions": [],
 "cue": "Keep your chest and head up.",
 "image_source": "Kettlebell_Sumo_High_Pull/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_thruster",
@@ -10130,7 +10613,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Thruster/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_turkish_get_up_lunge_style",
@@ -10156,7 +10640,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Turkish_Get-Up_Lunge_style/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_turkish_get_up_squat_style",
@@ -10183,7 +10668,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Turkish_Get-Up_Squat_style/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kettlebell_windmill",
@@ -10209,7 +10695,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kettlebell_Windmill/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kipping_muscle_up",
@@ -10240,7 +10727,8 @@
 "image_source": "Kipping_Muscle_Up/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "knee_hip_raise_on_parallel_bars",
@@ -10263,7 +10751,8 @@
 "image_source": "Knee_Hip_Raise_On_Parallel_Bars/0.jpg",
 "needs": [
 "dip bars"
-]
+],
+"seated": false
 },
 {
 "id": "knee_tuck_jump",
@@ -10290,7 +10779,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Knee_Tuck_Jump/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kneeling_arm_drill",
@@ -10313,7 +10803,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kneeling_Arm_Drill/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kneeling_cable_crunch_with_alternating_oblique_twists",
@@ -10334,7 +10825,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kneeling_cable_triceps_extension",
@@ -10355,7 +10847,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kneeling_Cable_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kneeling_high_pulley_row",
@@ -10379,7 +10872,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kneeling_High_Pulley_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kneeling_jump_squat",
@@ -10404,7 +10898,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kneeling_Jump_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kneeling_single_arm_high_pulley_row",
@@ -10428,7 +10923,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kneeling_Single-Arm_High_Pulley_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "kneeling_squat",
@@ -10453,7 +10949,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Kneeling_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "landmine_180_s",
@@ -10478,7 +10975,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Landmine_180s/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "landmine_linear_jammer",
@@ -10506,7 +11004,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Landmine_Linear_Jammer/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lateral_bound",
@@ -10533,7 +11032,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lateral_Bound/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lateral_box_jump",
@@ -10562,7 +11062,8 @@
 "image_source": "Lateral_Box_Jump/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "lateral_cone_hops",
@@ -10591,7 +11092,8 @@
 "image_source": "Lateral_Cone_Hops/0.jpg",
 "needs": [
 "cones or hurdles"
-]
+],
+"seated": false
 },
 {
 "id": "lateral_raise_with_bands",
@@ -10614,7 +11116,8 @@
 "image_source": "Lateral_Raise_-_With_Bands/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "leg_over_floor_press",
@@ -10638,7 +11141,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leg-Over_Floor_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "leg_extensions",
@@ -10659,7 +11163,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leg_Extensions/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "leg_lift",
@@ -10682,7 +11187,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leg_Lift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "leg_pull_in",
@@ -10703,7 +11209,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leg_Pull-In/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "leverage_chest_press",
@@ -10727,7 +11234,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leverage_Chest_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "leverage_deadlift",
@@ -10751,7 +11259,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leverage_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "leverage_decline_chest_press",
@@ -10777,7 +11286,8 @@
 "image_source": "Leverage_Decline_Chest_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "leverage_high_row",
@@ -10800,7 +11310,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leverage_High_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "leverage_incline_chest_press",
@@ -10826,7 +11337,8 @@
 "image_source": "Leverage_Incline_Chest_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "leverage_iso_row",
@@ -10850,7 +11362,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leverage_Iso_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "leverage_shoulder_press",
@@ -10873,7 +11386,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leverage_Shoulder_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "leverage_shrug",
@@ -10896,7 +11410,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Leverage_Shrug/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "linear_3_part_start_technique",
@@ -10920,7 +11435,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Linear_3-Part_Start_Technique/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "linear_acceleration_wall_drill",
@@ -10945,7 +11461,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Linear_Acceleration_Wall_Drill/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "linear_depth_jump",
@@ -10972,7 +11489,8 @@
 "image_source": "Linear_Depth_Jump/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "log_lift",
@@ -11005,7 +11523,8 @@
 "image_source": "Log_Lift/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "london_bridges",
@@ -11032,7 +11551,8 @@
 "image_source": "London_Bridges/0.jpg",
 "needs": [
 "rope"
-]
+],
+"seated": false
 },
 {
 "id": "low_cable_crossover",
@@ -11055,7 +11575,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Low_Cable_Crossover/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "low_cable_triceps_extension",
@@ -11076,7 +11597,8 @@
 "instructions": [],
 "cue": "Keep the elbows in and make sure that the upper arms point to the ceiling while your forearms point towards the pulley above your head.",
 "image_source": "Low_Cable_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "low_pulley_row_to_neck",
@@ -11101,7 +11623,8 @@
 "instructions": [],
 "cue": "Keep your back almost completely vertical and your arms fully extended in front of you.",
 "image_source": "Low_Pulley_Row_To_Neck/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lunge_pass_through",
@@ -11126,7 +11649,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lunge_Pass_Through/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lunge_sprint",
@@ -11151,7 +11675,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lunge_Sprint/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_cable_curl",
@@ -11172,7 +11697,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lying_Cable_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_cambered_barbell_row",
@@ -11197,7 +11723,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lying_Cambered_Barbell_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_close_grip_bar_curl_on_high_pulley",
@@ -11218,7 +11745,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lying_Close-Grip_Bar_Curl_On_High_Pulley/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_close_grip_barbell_triceps_extension_behind_the_head",
@@ -11239,7 +11767,8 @@
 "instructions": [],
 "cue": "Keep your elbows in at all times.",
 "image_source": "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_close_grip_barbell_triceps_press_to_chin",
@@ -11260,7 +11789,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lying_Close-Grip_Barbell_Triceps_Press_To_Chin/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_dumbbell_tricep_extension",
@@ -11284,7 +11814,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lying_Dumbbell_Tricep_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_face_down_plate_neck_resistance",
@@ -11307,7 +11838,8 @@
 "image_source": "Lying_Face_Down_Plate_Neck_Resistance/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "lying_face_up_plate_neck_resistance",
@@ -11330,7 +11862,8 @@
 "image_source": "Lying_Face_Up_Plate_Neck_Resistance/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "lying_high_bench_barbell_curl",
@@ -11353,7 +11886,8 @@
 "image_source": "Lying_High_Bench_Barbell_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "lying_leg_curls",
@@ -11374,7 +11908,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lying_Leg_Curls/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_machine_squat",
@@ -11399,7 +11934,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lying_Machine_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_one_arm_lateral_raise",
@@ -11420,7 +11956,8 @@
 "instructions": [],
 "cue": "Maintain your arm perpendicular to the torso while keeping your arm extended throughout the movement.",
 "image_source": "Lying_One-Arm_Lateral_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_rear_delt_raise",
@@ -11441,7 +11978,8 @@
 "instructions": [],
 "cue": "Maintain your arms perpendicular to the torso while keeping them extended throughout the movement.",
 "image_source": "Lying_Rear_Delt_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_supine_dumbbell_curl",
@@ -11462,7 +12000,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lying_Supine_Dumbbell_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_t_bar_row",
@@ -11486,7 +12025,8 @@
 "instructions": [],
 "cue": "Keep the upper arms as close to the torso as possible throughout the movement in order to better engage the back muscles.",
 "image_source": "Lying_T-Bar_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "lying_triceps_press",
@@ -11507,7 +12047,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Lying_Triceps_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "machine_bench_press",
@@ -11533,7 +12074,8 @@
 "image_source": "Machine_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "machine_bicep_curl",
@@ -11554,7 +12096,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Machine_Bicep_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "machine_preacher_curls",
@@ -11577,7 +12120,8 @@
 "image_source": "Machine_Preacher_Curls/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "machine_shoulder_military_press",
@@ -11600,7 +12144,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Machine_Shoulder_Military_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "machine_triceps_extension",
@@ -11621,7 +12166,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Machine_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "medicine_ball_chest_pass",
@@ -11647,7 +12193,8 @@
 "image_source": "Medicine_Ball_Chest_Pass/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "medicine_ball_full_twist",
@@ -11672,7 +12219,8 @@
 "image_source": "Medicine_Ball_Full_Twist/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "medicine_ball_scoop_throw",
@@ -11699,7 +12247,8 @@
 "image_source": "Medicine_Ball_Scoop_Throw/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "middle_back_shrug",
@@ -11720,7 +12269,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Middle_Back_Shrug/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "mixed_grip_chin",
@@ -11746,7 +12296,8 @@
 "image_source": "Mixed_Grip_Chin/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "monster_walk",
@@ -11769,7 +12320,8 @@
 "image_source": "Monster_Walk/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "moving_claw_series",
@@ -11793,7 +12345,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Moving_Claw_Series/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "muscle_snatch",
@@ -11820,7 +12373,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Muscle_Snatch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "muscle_up",
@@ -11851,7 +12405,8 @@
 "image_source": "Muscle_Up/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "narrow_stance_hack_squats",
@@ -11876,7 +12431,8 @@
 "instructions": [],
 "cue": "Keep your head up at all times and also maintain the back on the pad at all times.",
 "image_source": "Narrow_Stance_Hack_Squats/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "narrow_stance_leg_press",
@@ -11901,7 +12457,8 @@
 "instructions": [],
 "cue": "Keep your head up at all times and also maintain the back on the pad at all times.",
 "image_source": "Narrow_Stance_Leg_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "narrow_stance_squats",
@@ -11927,7 +12484,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Narrow_Stance_Squats/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "natural_glute_ham_raise",
@@ -11952,7 +12510,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Natural_Glute_Ham_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "neck_press",
@@ -11976,7 +12535,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Neck_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "oblique_crunches",
@@ -11997,7 +12557,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Oblique_Crunches/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "oblique_crunches_on_the_floor",
@@ -12018,7 +12579,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Oblique_Crunches_-_On_The_Floor/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "olympic_squat",
@@ -12043,7 +12605,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Olympic_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_dumbbell_row",
@@ -12068,7 +12631,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Dumbbell_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_flat_bench_dumbbell_flye",
@@ -12091,7 +12655,8 @@
 "image_source": "One-Arm_Flat_Bench_Dumbbell_Flye/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "one_arm_high_pulley_cable_side_bends",
@@ -12112,7 +12677,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_High-Pulley_Cable_Side_Bends/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_incline_lateral_raise",
@@ -12135,7 +12701,8 @@
 "image_source": "One-Arm_Incline_Lateral_Raise/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_clean",
@@ -12161,7 +12728,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_clean_and_jerk",
@@ -12182,7 +12750,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Clean_and_Jerk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_floor_press",
@@ -12205,7 +12774,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Floor_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_jerk",
@@ -12230,7 +12800,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Jerk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_military_press_to_the_side",
@@ -12253,7 +12824,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Military_Press_To_The_Side/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_para_press",
@@ -12276,7 +12848,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Para_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_push_press",
@@ -12301,7 +12874,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Push_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_row",
@@ -12327,7 +12901,8 @@
 ],
 "cue": "Keep your back straight.",
 "image_source": "One-Arm_Kettlebell_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_snatch",
@@ -12355,7 +12930,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Snatch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_split_jerk",
@@ -12381,7 +12957,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Split_Jerk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_split_snatch",
@@ -12405,7 +12982,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Kettlebell_Split_Snatch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_kettlebell_swings",
@@ -12435,7 +13013,8 @@
 ],
 "cue": "The power comes from your hips, not your arm.",
 "image_source": "One-Arm_Kettlebell_Swings/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_long_bar_row",
@@ -12459,7 +13038,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Long_Bar_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_medicine_ball_slam",
@@ -12485,7 +13065,8 @@
 "image_source": "One-Arm_Medicine_Ball_Slam/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "one_arm_open_palm_kettlebell_clean",
@@ -12512,7 +13093,8 @@
 "instructions": [],
 "cue": "Make sure to work both arms.",
 "image_source": "One-Arm_Open_Palm_Kettlebell_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_overhead_kettlebell_squats",
@@ -12538,7 +13120,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Overhead_Kettlebell_Squats/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_side_deadlift",
@@ -12566,7 +13149,8 @@
 "instructions": [],
 "cue": "Make sure to bend your knees while lowering the weight to avoid any injury from occurring.",
 "image_source": "One-Arm_Side_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_side_laterals",
@@ -12587,7 +13171,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Arm_Side_Laterals/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_legged_cable_kickback",
@@ -12610,7 +13195,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One-Legged_Cable_Kickback/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_chin_up",
@@ -12637,7 +13223,8 @@
 "image_source": "One_Arm_Chin-Up/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "one_arm_dumbbell_bench_press",
@@ -12663,7 +13250,8 @@
 "image_source": "One_Arm_Dumbbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "one_arm_dumbbell_preacher_curl",
@@ -12686,7 +13274,8 @@
 "image_source": "One_Arm_Dumbbell_Preacher_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "one_arm_floor_press",
@@ -12710,7 +13299,8 @@
 "instructions": [],
 "cue": "Make sure your knees are bent.",
 "image_source": "One_Arm_Floor_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_lat_pulldown",
@@ -12734,7 +13324,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One_Arm_Lat_Pulldown/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "one_arm_pronated_dumbbell_triceps_extension",
@@ -12755,7 +13346,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One_Arm_Pronated_Dumbbell_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_arm_supinated_dumbbell_triceps_extension",
@@ -12776,7 +13368,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "One_Arm_Supinated_Dumbbell_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "one_leg_barbell_squat",
@@ -12801,7 +13394,8 @@
 "instructions": [],
 "cue": "Make sure your back is straight and chest is out while performing this exercise.",
 "image_source": "One_Leg_Barbell_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "open_palm_kettlebell_clean",
@@ -12827,7 +13421,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Open_Palm_Kettlebell_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "otis_up",
@@ -12854,7 +13449,8 @@
 "image_source": "Otis-Up/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "overhead_cable_curl",
@@ -12875,7 +13471,8 @@
 "instructions": [],
 "cue": "Make sure that the amount of weight selected is the same on each side.",
 "image_source": "Overhead_Cable_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "overhead_slam",
@@ -12898,7 +13495,8 @@
 "image_source": "Overhead_Slam/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "overhead_squat",
@@ -12927,7 +13525,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Overhead_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "pallof_press_with_rotation",
@@ -12952,7 +13551,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Pallof_Press_With_Rotation/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "palms_down_dumbbell_wrist_curl_over_a_bench",
@@ -12975,7 +13575,8 @@
 "image_source": "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "palms_down_wrist_curl_over_a_bench",
@@ -12998,7 +13599,8 @@
 "image_source": "Palms-Down_Wrist_Curl_Over_A_Bench/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "palms_up_barbell_wrist_curl_over_a_bench",
@@ -13021,7 +13623,8 @@
 "image_source": "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "palms_up_dumbbell_wrist_curl_over_a_bench",
@@ -13044,7 +13647,8 @@
 "image_source": "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "parallel_bar_dip",
@@ -13070,7 +13674,8 @@
 "image_source": "Parallel_Bar_Dip/0.jpg",
 "needs": [
 "dip bars"
-]
+],
+"seated": false
 },
 {
 "id": "physioball_hip_bridge",
@@ -13095,7 +13700,8 @@
 "image_source": "Physioball_Hip_Bridge/0.jpg",
 "needs": [
 "exercise ball"
-]
+],
+"seated": false
 },
 {
 "id": "pin_presses",
@@ -13122,7 +13728,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Pin_Presses/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "plate_pinch",
@@ -13145,7 +13752,8 @@
 "image_source": "Plate_Pinch/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "plate_twist",
@@ -13168,7 +13776,8 @@
 "image_source": "Plate_Twist/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "platform_hamstring_slides",
@@ -13193,7 +13802,8 @@
 "image_source": "Platform_Hamstring_Slides/0.jpg",
 "needs": [
 "sliders"
-]
+],
+"seated": false
 },
 {
 "id": "plie_dumbbell_squat",
@@ -13219,7 +13829,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Plie_Dumbbell_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "plyo_kettlebell_pushups",
@@ -13243,7 +13854,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Plyo_Kettlebell_Pushups/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "plyo_push_up",
@@ -13267,7 +13879,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Plyo_Push-up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "power_clean",
@@ -13298,7 +13911,8 @@
 "instructions": [],
 "cue": "The upper torso should maintain the same angle.",
 "image_source": "Power_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "power_clean_from_blocks",
@@ -13321,7 +13935,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Power_Clean_from_Blocks/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "power_jerk",
@@ -13349,7 +13964,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Power_Jerk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "power_partials",
@@ -13370,7 +13986,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Power_Partials/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "power_snatch",
@@ -13399,7 +14016,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Power_Snatch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "power_snatch_from_blocks",
@@ -13429,7 +14047,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Power_Snatch_from_Blocks/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "power_stairs",
@@ -13460,7 +14079,8 @@
 "image_source": "Power_Stairs/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "preacher_curl",
@@ -13483,7 +14103,8 @@
 "image_source": "Preacher_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "preacher_hammer_dumbbell_curl",
@@ -13508,7 +14129,8 @@
 "image_source": "Preacher_Hammer_Dumbbell_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "press_sit_up",
@@ -13533,7 +14155,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Press_Sit-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "prone_manual_hamstring",
@@ -13556,7 +14179,8 @@
 "image_source": "Prone_Manual_Hamstring/0.jpg",
 "needs": [
 "training partner"
-]
+],
+"seated": false
 },
 {
 "id": "pull_through",
@@ -13580,7 +14204,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Pull_Through/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "pullups",
@@ -13606,7 +14231,8 @@
 "image_source": "Pullups/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "push_up_wide",
@@ -13631,7 +14257,8 @@
 "instructions": [],
 "cue": "Do not allow your hips to sag.",
 "image_source": "Push-Up_Wide/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "push_ups_close_triceps_position",
@@ -13655,7 +14282,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Push-Ups_-_Close_Triceps_Position/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "push_ups_with_feet_elevated",
@@ -13679,7 +14307,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Push-Ups_With_Feet_Elevated/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "push_ups_with_feet_on_an_exercise_ball",
@@ -13705,7 +14334,8 @@
 "image_source": "Push-Ups_With_Feet_On_An_Exercise_Ball/0.jpg",
 "needs": [
 "exercise ball"
-]
+],
+"seated": false
 },
 {
 "id": "push_press",
@@ -13733,7 +14363,8 @@
 ],
 "cue": "Dip straight down; keep your chest up.",
 "image_source": "Push_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "push_press_behind_the_neck",
@@ -13758,7 +14389,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Push_Press_-_Behind_the_Neck/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "push_up_to_side_plank",
@@ -13783,7 +14415,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Push_Up_to_Side_Plank/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "pushups",
@@ -13807,7 +14440,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Pushups/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "pushups_close_and_wide_hand_positions",
@@ -13831,7 +14465,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Pushups_Close_and_Wide_Hand_Positions/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "quick_leap",
@@ -13855,7 +14490,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Quick_Leap/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "rack_delivery",
@@ -13879,7 +14515,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Rack_Delivery/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "rack_pull_with_bands",
@@ -13906,7 +14543,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Rack_Pull_with_Bands/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "rack_pulls",
@@ -13932,7 +14570,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Rack_Pulls/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "return_push_from_stance",
@@ -13956,7 +14595,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Return_Push_from_Stance/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_band_bench_press",
@@ -13985,7 +14625,8 @@
 "image_source": "Reverse_Band_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "reverse_band_box_squat",
@@ -14016,7 +14657,8 @@
 "image_source": "Reverse_Band_Box_Squat/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "reverse_band_deadlift",
@@ -14044,7 +14686,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Band_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_band_power_squat",
@@ -14071,7 +14714,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Band_Power_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_band_sumo_deadlift",
@@ -14101,7 +14745,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Band_Sumo_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_barbell_curl",
@@ -14124,7 +14769,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Barbell_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_barbell_preacher_curls",
@@ -14149,7 +14795,8 @@
 "image_source": "Reverse_Barbell_Preacher_Curls/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "reverse_cable_curl",
@@ -14172,7 +14819,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Cable_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_flyes",
@@ -14193,7 +14841,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Flyes/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_flyes_with_external_rotation",
@@ -14214,7 +14863,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Flyes_With_External_Rotation/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_grip_bent_over_rows",
@@ -14239,7 +14889,8 @@
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
 "image_source": "Reverse_Grip_Bent-Over_Rows/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_grip_triceps_pushdown",
@@ -14260,7 +14911,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Grip_Triceps_Pushdown/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_hyperextension",
@@ -14284,7 +14936,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Hyperextension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "reverse_machine_flyes",
@@ -14305,7 +14958,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Reverse_Machine_Flyes/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "reverse_plate_curls",
@@ -14330,7 +14984,8 @@
 "image_source": "Reverse_Plate_Curls/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "reverse_triceps_bench_press",
@@ -14356,7 +15011,8 @@
 "image_source": "Reverse_Triceps_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "rickshaw_carry",
@@ -14387,7 +15043,8 @@
 "image_source": "Rickshaw_Carry/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "rickshaw_deadlift",
@@ -14416,7 +15073,8 @@
 "image_source": "Rickshaw_Deadlift/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "ring_dips",
@@ -14442,7 +15100,8 @@
 "image_source": "Ring_Dips/0.jpg",
 "needs": [
 "rings or straps"
-]
+],
+"seated": false
 },
 {
 "id": "rocket_jump",
@@ -14466,7 +15125,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Rocket_Jump/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "rocking_standing_calf_raise",
@@ -14487,7 +15147,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Rocking_Standing_Calf_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "rocky_pull_ups_pulldowns",
@@ -14514,7 +15175,8 @@
 "image_source": "Rocky_Pull-Ups_Pulldowns/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "romanian_deadlift_from_deficit",
@@ -14540,7 +15202,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Romanian_Deadlift_from_Deficit/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "rope_climb",
@@ -14568,7 +15231,8 @@
 "image_source": "Rope_Climb/0.jpg",
 "needs": [
 "rope"
-]
+],
+"seated": false
 },
 {
 "id": "rope_crunch",
@@ -14589,7 +15253,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Rope_Crunch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "rope_straight_arm_pulldown",
@@ -14610,7 +15275,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Rope_Straight-Arm_Pulldown/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "sandbag_load",
@@ -14644,7 +15310,8 @@
 "image_source": "Sandbag_Load/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "scapular_pull_up",
@@ -14670,7 +15337,8 @@
 "image_source": "Scapular_Pull-Up/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "scissors_jump",
@@ -14694,7 +15362,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Scissors_Jump/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "seated_band_hamstring_curl",
@@ -14717,7 +15386,8 @@
 "image_source": "Seated_Band_Hamstring_Curl/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "seated_barbell_military_press",
@@ -14740,7 +15410,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Barbell_Military_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_barbell_twist",
@@ -14761,7 +15432,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Barbell_Twist/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_bent_over_one_arm_dumbbell_triceps_extension",
@@ -14782,7 +15454,8 @@
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
 "image_source": "Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_bent_over_rear_delt_raise",
@@ -14803,7 +15476,8 @@
 "instructions": [],
 "cue": "Avoid swinging the torso or bringing the arms back as opposed to the side.).",
 "image_source": "Seated_Bent-Over_Rear_Delt_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_bent_over_two_arm_dumbbell_triceps_extension",
@@ -14824,7 +15498,8 @@
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
 "image_source": "Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_cable_rows",
@@ -14849,7 +15524,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Cable_Rows/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_cable_shoulder_press",
@@ -14872,7 +15548,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Cable_Shoulder_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_calf_raise",
@@ -14893,7 +15570,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Calf_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "seated_close_grip_concentration_barbell_curl",
@@ -14914,7 +15592,8 @@
 "instructions": [],
 "cue": "Avoid swinging motions at any time.",
 "image_source": "Seated_Close-Grip_Concentration_Barbell_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_dumbbell_curl",
@@ -14935,7 +15614,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Dumbbell_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_dumbbell_inner_biceps_curl",
@@ -14956,7 +15636,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Dumbbell_Inner_Biceps_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_dumbbell_palms_down_wrist_curl",
@@ -14977,7 +15658,8 @@
 "instructions": [],
 "cue": "Make sure to keep your feet on the floor.",
 "image_source": "Seated_Dumbbell_Palms-Down_Wrist_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_dumbbell_palms_up_wrist_curl",
@@ -14998,7 +15680,8 @@
 "instructions": [],
 "cue": "Make sure to keep your feet on the floor.",
 "image_source": "Seated_Dumbbell_Palms-Up_Wrist_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_dumbbell_press",
@@ -15021,7 +15704,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Dumbbell_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_flat_bench_leg_pull_in",
@@ -15044,7 +15728,8 @@
 "image_source": "Seated_Flat_Bench_Leg_Pull-In/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "seated_good_mornings",
@@ -15067,7 +15752,8 @@
 "instructions": [],
 "cue": "Keep your head facing forward.",
 "image_source": "Seated_Good_Mornings/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "seated_head_harness_neck_resistance",
@@ -15090,7 +15776,8 @@
 "image_source": "Seated_Head_Harness_Neck_Resistance/0.jpg",
 "needs": [
 "neck harness"
-]
+],
+"seated": false
 },
 {
 "id": "seated_leg_curl",
@@ -15111,7 +15798,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Leg_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "seated_leg_tucks",
@@ -15132,7 +15820,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Leg_Tucks/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "seated_one_arm_dumbbell_palms_down_wrist_curl",
@@ -15153,7 +15842,8 @@
 "instructions": [],
 "cue": "Make sure that the back of the wrist lies on top of your knees.",
 "image_source": "Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_one_arm_dumbbell_palms_up_wrist_curl",
@@ -15174,7 +15864,8 @@
 "instructions": [],
 "cue": "Make sure that the front of the wrist lies on top of your knees.",
 "image_source": "Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_one_arm_cable_pulley_rows",
@@ -15199,7 +15890,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_One-arm_Cable_Pulley_Rows/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_palm_up_barbell_wrist_curl",
@@ -15220,7 +15912,8 @@
 "instructions": [],
 "cue": "Make sure that the front of the wrists lay on top of your knees.",
 "image_source": "Seated_Palm-Up_Barbell_Wrist_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_palms_down_barbell_wrist_curl",
@@ -15241,7 +15934,8 @@
 "instructions": [],
 "cue": "Make sure that the back of the wrists lay on top of your knees.",
 "image_source": "Seated_Palms-Down_Barbell_Wrist_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_side_lateral_raise",
@@ -15262,7 +15956,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Side_Lateral_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_triceps_press",
@@ -15283,7 +15978,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Triceps_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "seated_two_arm_palms_up_low_pulley_wrist_curl",
@@ -15304,7 +16000,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "see_saw_press_alternating_side_press",
@@ -15328,7 +16025,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "See-Saw_Press_Alternating_Side_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "shotgun_row",
@@ -15352,7 +16050,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Shotgun_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "shoulder_press_with_bands",
@@ -15377,7 +16076,8 @@
 "image_source": "Shoulder_Press_-_With_Bands/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": true
 },
 {
 "id": "side_bridge",
@@ -15404,7 +16104,8 @@
 ],
 "cue": "Easier: bend your knees and rest on them.",
 "image_source": "Side_Bridge/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "side_hop_sprint",
@@ -15430,7 +16131,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Side_Hop-Sprint/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "side_jackknife",
@@ -15455,7 +16157,8 @@
 ],
 "cue": "Move slowly and squeeze at the top.",
 "image_source": "Side_Jackknife/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "side_lateral_raise",
@@ -15476,7 +16179,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Side_Lateral_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "side_laterals_to_front_raise",
@@ -15499,7 +16203,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Side_Laterals_to_Front_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "side_standing_long_jump",
@@ -15524,7 +16229,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Side_Standing_Long_Jump/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "side_to_side_chins",
@@ -15552,7 +16258,8 @@
 "image_source": "Side_To_Side_Chins/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "side_to_side_box_shuffle",
@@ -15580,7 +16287,8 @@
 "image_source": "Side_to_Side_Box_Shuffle/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "single_arm_cable_crossover",
@@ -15601,7 +16309,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single-Arm_Cable_Crossover/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_arm_linear_jammer",
@@ -15625,7 +16334,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single-Arm_Linear_Jammer/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_arm_push_up",
@@ -15649,7 +16359,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single-Arm_Push-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_cone_sprint_drill",
@@ -15676,7 +16387,8 @@
 "image_source": "Single-Cone_Sprint_Drill/0.jpg",
 "needs": [
 "cones or hurdles"
-]
+],
+"seated": false
 },
 {
 "id": "single_leg_high_box_squat",
@@ -15702,7 +16414,8 @@
 "image_source": "Single-Leg_High_Box_Squat/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "single_leg_hop_progression",
@@ -15728,7 +16441,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single-Leg_Hop_Progression/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_leg_lateral_hop",
@@ -15754,7 +16468,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single-Leg_Lateral_Hop/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_leg_leg_extension",
@@ -15775,7 +16490,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single-Leg_Leg_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_leg_stride_jump",
@@ -15801,7 +16517,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single-Leg_Stride_Jump/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_dumbbell_raise",
@@ -15825,7 +16542,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single_Dumbbell_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_leg_butt_kick",
@@ -15849,7 +16567,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single_Leg_Butt_Kick/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_leg_glute_bridge",
@@ -15872,7 +16591,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single_Leg_Glute_Bridge/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "single_leg_push_off",
@@ -15896,7 +16616,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Single_Leg_Push-off/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "sit_up",
@@ -15917,7 +16638,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Sit-Up/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "sled_drag_harness",
@@ -15945,7 +16667,8 @@
 "needs": [
 "sled",
 "neck harness"
-]
+],
+"seated": false
 },
 {
 "id": "sled_overhead_backward_walk",
@@ -15972,7 +16695,8 @@
 "image_source": "Sled_Overhead_Backward_Walk/0.jpg",
 "needs": [
 "sled"
-]
+],
+"seated": false
 },
 {
 "id": "sled_overhead_triceps_extension",
@@ -15995,7 +16719,8 @@
 "image_source": "Sled_Overhead_Triceps_Extension/0.jpg",
 "needs": [
 "sled"
-]
+],
+"seated": false
 },
 {
 "id": "sled_push",
@@ -16024,7 +16749,8 @@
 "image_source": "Sled_Push/0.jpg",
 "needs": [
 "sled"
-]
+],
+"seated": false
 },
 {
 "id": "sled_reverse_flye",
@@ -16047,7 +16773,8 @@
 "image_source": "Sled_Reverse_Flye/0.jpg",
 "needs": [
 "sled"
-]
+],
+"seated": false
 },
 {
 "id": "sled_row",
@@ -16073,7 +16800,8 @@
 "image_source": "Sled_Row/0.jpg",
 "needs": [
 "sled"
-]
+],
+"seated": false
 },
 {
 "id": "sledgehammer_swings",
@@ -16102,7 +16830,8 @@
 "image_source": "Sledgehammer_Swings/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "smith_incline_shoulder_raise",
@@ -16127,7 +16856,8 @@
 "image_source": "Smith_Incline_Shoulder_Raise/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "smith_machine_behind_the_back_shrug",
@@ -16150,7 +16880,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Behind_the_Back_Shrug/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_bench_press",
@@ -16176,7 +16907,8 @@
 "image_source": "Smith_Machine_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "smith_machine_bent_over_row",
@@ -16201,7 +16933,8 @@
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
 "image_source": "Smith_Machine_Bent_Over_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_calf_raise",
@@ -16222,7 +16955,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Calf_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_close_grip_bench_press",
@@ -16248,7 +16982,8 @@
 "image_source": "Smith_Machine_Close-Grip_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "smith_machine_decline_press",
@@ -16274,7 +17009,8 @@
 "image_source": "Smith_Machine_Decline_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "smith_machine_hang_power_clean",
@@ -16301,7 +17037,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Hang_Power_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_hip_raise",
@@ -16322,7 +17059,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Hip_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_incline_bench_press",
@@ -16348,7 +17086,8 @@
 "image_source": "Smith_Machine_Incline_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "smith_machine_leg_press",
@@ -16373,7 +17112,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Leg_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_one_arm_upright_row",
@@ -16397,7 +17137,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_One-Arm_Upright_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_overhead_shoulder_press",
@@ -16420,7 +17161,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Overhead_Shoulder_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_pistol_squat",
@@ -16445,7 +17187,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Pistol_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_reverse_calf_raises",
@@ -16466,7 +17209,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Reverse_Calf_Raises/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_squat",
@@ -16492,7 +17236,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_stiff_legged_deadlift",
@@ -16516,7 +17261,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Stiff-Legged_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_machine_upright_row",
@@ -16541,7 +17287,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Machine_Upright_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "smith_single_leg_split_squat",
@@ -16566,7 +17313,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Smith_Single-Leg_Split_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "snatch",
@@ -16595,7 +17343,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Snatch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "snatch_balance",
@@ -16622,7 +17371,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Snatch_Balance/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "snatch_deadlift",
@@ -16650,7 +17400,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Snatch_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "snatch_pull",
@@ -16677,7 +17428,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Snatch_Pull/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "snatch_shrug",
@@ -16701,7 +17453,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Snatch_Shrug/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "snatch_from_blocks",
@@ -16731,7 +17484,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Snatch_from_Blocks/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "speed_band_overhead_triceps",
@@ -16754,7 +17508,8 @@
 "image_source": "Speed_Band_Overhead_Triceps/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "speed_box_squat",
@@ -16781,7 +17536,8 @@
 "image_source": "Speed_Box_Squat/0.jpg",
 "needs": [
 "box"
-]
+],
+"seated": false
 },
 {
 "id": "speed_squats",
@@ -16807,7 +17563,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Speed_Squats/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "spell_caster",
@@ -16831,7 +17588,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Spell_Caster/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "spider_crawl",
@@ -16856,7 +17614,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Spider_Crawl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "spider_curl",
@@ -16877,7 +17636,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Spider_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "split_clean",
@@ -16906,7 +17666,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Split_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "split_jerk",
@@ -16932,7 +17693,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Split_Jerk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "split_jump",
@@ -16957,7 +17719,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Split_Jump/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "split_snatch",
@@ -16988,7 +17751,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Split_Snatch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "split_squat_with_dumbbells",
@@ -17012,7 +17776,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Split_Squat_with_Dumbbells/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "squat_jerk",
@@ -17039,7 +17804,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Squat_Jerk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "squat_with_bands",
@@ -17066,7 +17832,8 @@
 "instructions": [],
 "cue": "Keep your head facing forward.",
 "image_source": "Squat_with_Bands/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "squat_with_chains",
@@ -17093,7 +17860,8 @@
 "instructions": [],
 "cue": "Keep your head facing forward.",
 "image_source": "Squat_with_Chains/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "squat_with_plate_movers",
@@ -17120,7 +17888,8 @@
 "instructions": [],
 "cue": "Keep your head up at all times.",
 "image_source": "Squat_with_Plate_Movers/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "squats_with_bands",
@@ -17148,7 +17917,8 @@
 "image_source": "Squats_-_With_Bands/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "standing_alternating_dumbbell_press",
@@ -17171,7 +17941,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Alternating_Dumbbell_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_barbell_calf_raise",
@@ -17192,7 +17963,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Barbell_Calf_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_barbell_press_behind_neck",
@@ -17215,7 +17987,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Barbell_Press_Behind_Neck/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_bent_over_one_arm_dumbbell_triceps_extension",
@@ -17238,7 +18011,8 @@
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
 "image_source": "Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_bent_over_two_arm_dumbbell_triceps_extension",
@@ -17259,7 +18033,8 @@
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
 "image_source": "Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_biceps_cable_curl",
@@ -17280,7 +18055,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Biceps_Cable_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_bradford_press",
@@ -17303,7 +18079,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Bradford_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_cable_chest_press",
@@ -17327,7 +18104,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Cable_Chest_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_cable_lift",
@@ -17350,7 +18128,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Cable_Lift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_cable_wood_chop",
@@ -17373,7 +18152,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Cable_Wood_Chop/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_calf_raises",
@@ -17394,7 +18174,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Calf_Raises/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_concentration_curl",
@@ -17417,7 +18198,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Concentration_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_dumbbell_calf_raise",
@@ -17438,7 +18220,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Dumbbell_Calf_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_dumbbell_press",
@@ -17461,7 +18244,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Dumbbell_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_dumbbell_reverse_curl",
@@ -17484,7 +18268,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Dumbbell_Reverse_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_dumbbell_straight_arm_front_delt_raise_above_head",
@@ -17505,7 +18290,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_dumbbell_triceps_extension",
@@ -17526,7 +18312,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Dumbbell_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "standing_dumbbell_upright_row",
@@ -17550,7 +18337,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Dumbbell_Upright_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_front_barbell_raise_over_head",
@@ -17571,7 +18359,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Front_Barbell_Raise_Over_Head/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_inner_biceps_curl",
@@ -17592,7 +18381,8 @@
 "instructions": [],
 "cue": "Keep the forearms aligned with your outer deltoids.",
 "image_source": "Standing_Inner-Biceps_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_leg_curl",
@@ -17613,7 +18403,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Leg_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_long_jump",
@@ -17638,7 +18429,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Long_Jump/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_low_pulley_deltoid_raise",
@@ -17661,7 +18453,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Low-Pulley_Deltoid_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_low_pulley_one_arm_triceps_extension",
@@ -17685,7 +18478,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Low-Pulley_One-Arm_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_military_press",
@@ -17708,7 +18502,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Military_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_olympic_plate_hand_squeeze",
@@ -17733,7 +18528,8 @@
 "image_source": "Standing_Olympic_Plate_Hand_Squeeze/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "standing_one_arm_cable_curl",
@@ -17754,7 +18550,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_One-Arm_Cable_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_one_arm_dumbbell_curl_over_incline_bench",
@@ -17777,7 +18574,8 @@
 "image_source": "Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "standing_one_arm_dumbbell_triceps_extension",
@@ -17801,7 +18599,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_One-Arm_Dumbbell_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_overhead_barbell_triceps_extension",
@@ -17824,7 +18623,8 @@
 "instructions": [],
 "cue": "Keep your elbows in.",
 "image_source": "Standing_Overhead_Barbell_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_palm_in_one_arm_dumbbell_press",
@@ -17847,7 +18647,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Palm-In_One-Arm_Dumbbell_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_palms_in_dumbbell_press",
@@ -17870,7 +18671,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Palms-In_Dumbbell_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_palms_up_barbell_behind_the_back_wrist_curl",
@@ -17891,7 +18693,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_rope_crunch",
@@ -17912,7 +18715,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Rope_Crunch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_towel_triceps_extension",
@@ -17933,7 +18737,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Standing_Towel_Triceps_Extension/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "standing_two_arm_overhead_throw",
@@ -17959,7 +18764,8 @@
 "image_source": "Standing_Two-Arm_Overhead_Throw/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "star_jump",
@@ -17985,7 +18791,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Star_Jump/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "step_up_with_knee_raise",
@@ -18009,7 +18816,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Step-up_with_Knee_Raise/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "stiff_legged_barbell_deadlift",
@@ -18033,7 +18841,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Stiff-Legged_Barbell_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "stiff_legged_dumbbell_deadlift",
@@ -18057,7 +18866,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Stiff-Legged_Dumbbell_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "stiff_leg_barbell_good_morning",
@@ -18081,7 +18891,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Stiff_Leg_Barbell_Good_Morning/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "straight_arm_dumbbell_pullover",
@@ -18106,7 +18917,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Straight-Arm_Dumbbell_Pullover/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "straight_arm_pulldown",
@@ -18127,7 +18939,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Straight-Arm_Pulldown/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "straight_bar_bench_mid_rows",
@@ -18153,7 +18966,8 @@
 "image_source": "Straight_Bar_Bench_Mid_Rows/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "straight_raises_on_incline_bench",
@@ -18178,7 +18992,8 @@
 "image_source": "Straight_Raises_on_Incline_Bench/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "stride_jump_crossover",
@@ -18204,7 +19019,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Stride_Jump_Crossover/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "sumo_deadlift",
@@ -18233,7 +19049,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Sumo_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "sumo_deadlift_with_bands",
@@ -18262,7 +19079,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Sumo_Deadlift_with_Bands/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "sumo_deadlift_with_chains",
@@ -18292,7 +19110,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Sumo_Deadlift_with_Chains/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "supine_chest_throw",
@@ -18318,7 +19137,8 @@
 "image_source": "Supine_Chest_Throw/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "supine_one_arm_overhead_throw",
@@ -18345,7 +19165,8 @@
 "image_source": "Supine_One-Arm_Overhead_Throw/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "supine_two_arm_overhead_throw",
@@ -18372,7 +19193,8 @@
 "image_source": "Supine_Two-Arm_Overhead_Throw/0.jpg",
 "needs": [
 "medicine ball"
-]
+],
+"seated": false
 },
 {
 "id": "suspended_fallout",
@@ -18399,7 +19221,8 @@
 "image_source": "Suspended_Fallout/0.jpg",
 "needs": [
 "rings or straps"
-]
+],
+"seated": false
 },
 {
 "id": "suspended_push_up",
@@ -18425,7 +19248,8 @@
 "image_source": "Suspended_Push-Up/0.jpg",
 "needs": [
 "rings or straps"
-]
+],
+"seated": false
 },
 {
 "id": "suspended_reverse_crunch",
@@ -18448,7 +19272,8 @@
 "image_source": "Suspended_Reverse_Crunch/0.jpg",
 "needs": [
 "rings or straps"
-]
+],
+"seated": false
 },
 {
 "id": "suspended_row",
@@ -18474,7 +19299,8 @@
 "image_source": "Suspended_Row/0.jpg",
 "needs": [
 "rings or straps"
-]
+],
+"seated": false
 },
 {
 "id": "suspended_split_squat",
@@ -18503,7 +19329,8 @@
 "image_source": "Suspended_Split_Squat/0.jpg",
 "needs": [
 "rings or straps"
-]
+],
+"seated": false
 },
 {
 "id": "svend_press",
@@ -18530,7 +19357,8 @@
 "image_source": "Svend_Press/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "t_bar_row_with_handle",
@@ -18554,7 +19382,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "T-Bar_Row_with_Handle/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "tate_press",
@@ -18578,7 +19407,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Tate_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "thigh_abductor",
@@ -18601,7 +19431,8 @@
 "instructions": [],
 "cue": "Remember to keep your upper body stationary to prevent any injuries from occurring.",
 "image_source": "Thigh_Abductor/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "thigh_adductor",
@@ -18625,7 +19456,8 @@
 "instructions": [],
 "cue": "Remember to keep your upper body stationary and avoid fast jerking motions in order to prevent any injuries from occurring.",
 "image_source": "Thigh_Adductor/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "tire_flip",
@@ -18658,7 +19490,8 @@
 "image_source": "Tire_Flip/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "trap_bar_deadlift",
@@ -18682,7 +19515,8 @@
 "instructions": [],
 "cue": "Avoid rounding your back at all times.",
 "image_source": "Trap_Bar_Deadlift/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "tricep_dumbbell_kickback",
@@ -18703,7 +19537,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Tricep_Dumbbell_Kickback/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "triceps_overhead_extension_with_rope",
@@ -18724,7 +19559,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Triceps_Overhead_Extension_with_Rope/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "triceps_pushdown_rope_attachment",
@@ -18745,7 +19581,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Triceps_Pushdown_-_Rope_Attachment/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "triceps_pushdown_v_bar_attachment",
@@ -18766,7 +19603,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Triceps_Pushdown_-_V-Bar_Attachment/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "tuck_crunch",
@@ -18787,7 +19625,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Tuck_Crunch/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "two_arm_dumbbell_preacher_curl",
@@ -18810,7 +19649,8 @@
 "image_source": "Two-Arm_Dumbbell_Preacher_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "two_arm_kettlebell_clean",
@@ -18837,7 +19677,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Two-Arm_Kettlebell_Clean/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "two_arm_kettlebell_jerk",
@@ -18864,7 +19705,8 @@
 ],
 "cue": null,
 "image_source": "Two-Arm_Kettlebell_Jerk/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "two_arm_kettlebell_military_press",
@@ -18887,7 +19729,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Two-Arm_Kettlebell_Military_Press/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "two_arm_kettlebell_row",
@@ -18911,7 +19754,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Two-Arm_Kettlebell_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "underhand_cable_pulldowns",
@@ -18936,7 +19780,8 @@
 "instructions": [],
 "cue": "Concentrate on squeezing the back muscles once you reach the fully contracted position and keep the elbows close to your body.",
 "image_source": "Underhand_Cable_Pulldowns/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "upright_barbell_row",
@@ -18959,7 +19804,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Upright_Barbell_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "upright_cable_row",
@@ -18982,7 +19828,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Upright_Cable_Row/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "upright_row_with_bands",
@@ -19007,7 +19854,8 @@
 "image_source": "Upright_Row_-_With_Bands/0.jpg",
 "needs": [
 "bands"
-]
+],
+"seated": false
 },
 {
 "id": "v_bar_pulldown",
@@ -19032,7 +19880,8 @@
 "instructions": [],
 "cue": "Keep the torso stationary throughout the movement.",
 "image_source": "V-Bar_Pulldown/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "v_bar_pullup",
@@ -19059,7 +19908,8 @@
 "image_source": "V-Bar_Pullup/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "vertical_swing",
@@ -19084,7 +19934,8 @@
 "instructions": [],
 "cue": "Keep your back straight and your head up.",
 "image_source": "Vertical_Swing/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "weighted_ball_hyperextension",
@@ -19112,7 +19963,8 @@
 "needs": [
 "exercise ball",
 "hyperextension bench"
-]
+],
+"seated": false
 },
 {
 "id": "weighted_ball_side_bend",
@@ -19135,7 +19987,8 @@
 "image_source": "Weighted_Ball_Side_Bend/0.jpg",
 "needs": [
 "exercise ball"
-]
+],
+"seated": false
 },
 {
 "id": "weighted_bench_dip",
@@ -19161,7 +20014,8 @@
 "image_source": "Weighted_Bench_Dip/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "weighted_crunches",
@@ -19184,7 +20038,8 @@
 "image_source": "Weighted_Crunches/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "weighted_jump_squat",
@@ -19210,7 +20065,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Weighted_Jump_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "weighted_pull_ups",
@@ -19236,7 +20092,8 @@
 "image_source": "Weighted_Pull_Ups/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "weighted_sissy_squat",
@@ -19261,7 +20118,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Weighted_Sissy_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "weighted_sit_ups_with_bands",
@@ -19285,7 +20143,8 @@
 "needs": [
 "bands",
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "weighted_squat",
@@ -19312,7 +20171,8 @@
 "image_source": "Weighted_Squat/0.jpg",
 "needs": [
 "weight plate"
-]
+],
+"seated": false
 },
 {
 "id": "wide_grip_barbell_bench_press",
@@ -19338,7 +20198,8 @@
 "image_source": "Wide-Grip_Barbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "wide_grip_decline_barbell_bench_press",
@@ -19364,7 +20225,8 @@
 "image_source": "Wide-Grip_Decline_Barbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "wide_grip_decline_barbell_pullover",
@@ -19390,7 +20252,8 @@
 "image_source": "Wide-Grip_Decline_Barbell_Pullover/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 },
 {
 "id": "wide_grip_lat_pulldown",
@@ -19415,7 +20278,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Wide-Grip_Lat_Pulldown/0.jpg",
-"needs": []
+"needs": [],
+"seated": true
 },
 {
 "id": "wide_grip_pulldown_behind_the_neck",
@@ -19440,7 +20304,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Wide-Grip_Pulldown_Behind_The_Neck/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "wide_grip_rear_pull_up",
@@ -19467,7 +20332,8 @@
 "image_source": "Wide-Grip_Rear_Pull-Up/0.jpg",
 "needs": [
 "pull-up bar"
-]
+],
+"seated": false
 },
 {
 "id": "wide_grip_standing_barbell_curl",
@@ -19488,7 +20354,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Wide-Grip_Standing_Barbell_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "wide_stance_barbell_squat",
@@ -19514,7 +20381,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Wide_Stance_Barbell_Squat/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "wide_stance_stiff_legs",
@@ -19539,7 +20407,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Wide_Stance_Stiff_Legs/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "wind_sprints",
@@ -19560,7 +20429,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Wind_Sprints/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "wrist_roller",
@@ -19585,7 +20455,8 @@
 "image_source": "Wrist_Roller/0.jpg",
 "needs": [
 "wrist roller"
-]
+],
+"seated": false
 },
 {
 "id": "wrist_rotations_with_straight_bar",
@@ -19606,7 +20477,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Wrist_Rotations_with_Straight_Bar/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "yoke_walk",
@@ -19637,7 +20509,8 @@
 "image_source": "Yoke_Walk/0.jpg",
 "needs": [
 "strongman kit"
-]
+],
+"seated": false
 },
 {
 "id": "zercher_squats",
@@ -19662,7 +20535,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Zercher_Squats/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "zottman_curl",
@@ -19685,7 +20559,8 @@
 "instructions": [],
 "cue": null,
 "image_source": "Zottman_Curl/0.jpg",
-"needs": []
+"needs": [],
+"seated": false
 },
 {
 "id": "zottman_preacher_curl",
@@ -19710,6 +20585,7 @@
 "image_source": "Zottman_Preacher_Curl/0.jpg",
 "needs": [
 "bench"
-]
+],
+"seated": false
 }
 ]

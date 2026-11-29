@@ -49,6 +49,9 @@ class Exercise(Base):
     # Kit it takes beyond its equipment kind ("pull-up bar", "sled", "box"): the catalog
     # offers it only to athletes who have that kit (ExerciseCatalog.fits).
     needs: list[str] = Field(default_factory=list)
+    # Done sitting in a chair or wheelchair: no standing, no getting onto a bench or the
+    # floor (population.trains_seated.v1).
+    seated: bool = False
 
     # ---- Garmin enum mapping (two-level); None → degrade to <category>_unknown on push ----
     garmin_category: str | None = None

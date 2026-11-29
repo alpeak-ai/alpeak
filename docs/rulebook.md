@@ -2,7 +2,7 @@
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 
-92 rules, 29 mechanism claims, 29 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
+93 rules, 29 mechanism claims, 29 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
 
 ## Goal
 
@@ -217,6 +217,7 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 |---|---|---|---|
 | `population.after_birth.v1` | **Back after having a baby: a gentle start, core and pelvic floor work, no jumping.** easy_weeks 2 (range 1-4); extra_rir 1 (range 0-2). A gradual return after an uncomplicated birth (ACOG 804). The pelvic floor finisher is a low-risk gentle start: offered to everyone after birth it did not clearly prevent leaking (Woodley 2020), so it never replaces a pelvic health physio. Pregnancy itself is not coached (red_flags). | consensus | Returning to exercise after having a baby (low) |
 | `population.high_body_weight.v1` | **Starting from a high body weight: nothing that lifts the whole body, no jumping.** from_bmi 35 (range 30-40); from_kg_without_height 120; whole_body_families …; whole_body_ids …; impact_words …. The evidence (EASO 2021) asks for resistance training at moderate-to-high intensity and a prescription fitted to each person's body size; which moves count as lifting the whole body is coaching practice. A level the athlete shows or tells ("I can do 5 pull-ups") still wins. | convention | Exercise when starting from a high body weight (moderate) |
+| `population.trains_seated.v1` | **Training seated: every exercise done from a chair, seated cardio.** cardio_picks …. Which exercises can be done from a chair or wheelchair is coaching practice (the catalog's `seated` tag). Lower-body work is left out: it can't be planned safely seated without knowing more, and the athlete can tell the coach what they can do. | convention | — |
 | `population.older_adults.v1` | **Older adults.** — | evidence · reference | Strength training for older adults (moderate) |
 
 | `recovery.protein.v1` | **Daily protein for lifting.** g_per_kg … | evidence · reference | Protein intake for muscle growth (moderate) |

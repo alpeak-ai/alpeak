@@ -138,6 +138,9 @@ class Screen:
         never = self.constraints.never_reason(ex)
         if never is not None:
             return f"{never} (their never-list; don't offer it)"
+        if self.constraints.seated and not ex.seated:
+            # population.trains_seated.v1: offer only work done from a chair.
+            return "isn't done seated, and the athlete trains seated"
         if self.equipment is not None and ex.equipment not in self.equipment:
             return f"needs {ex.equipment}, which isn't in the athlete's equipment"
         if self.equipment is not None and not fits(ex, {str(e) for e in self.equipment if e}):

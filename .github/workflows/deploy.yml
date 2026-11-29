@@ -93,14 +93,64 @@ jobs:
           audience: ${{ vars.TS_AUDIENCE }}
           tags: tag:ci
 
-      - name: Ask Coolify to deploy
+      - name: Watch the site through the deploy
+        env:
+          SITE_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          # Every request during the deploy must answer 200 (docs/deploys.md). Over the
+          # public address, as a visitor sees it.
+          [ -n "$SITE_URL" ] || { echo "::warning::PRODUCTION_URL not set: no probe"; exit 0; }
+          nohup scripts/deploy-probe.sh "$SITE_URL" "$RUNNER_TEMP/probe.log" > /dev/null 2>&1 &
+
+      - name: Deploy the API, then the web app
         env:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
           COOLIFY_API_URL: ${{ vars.COOLIFY_API_URL }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          # The API and the web app are their own Coolify apps with rolling updates
+          # (docs/deploys.md). Until then, the one compose stack (COOLIFY_APP_UUID).
+          API_APP: ${{ vars.COOLIFY_API_APP_UUID || vars.COOLIFY_APP_UUID }}
+          WEB_APP: ${{ vars.COOLIFY_WEB_APP_UUID }}
+          SITE_URL: ${{ vars.PRODUCTION_URL }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          # Over the tailnet (WireGuard), to the prod server's Coolify only.
-          curl --fail-with-body --silent --show-error --max-time 60 \
-            --request POST "${COOLIFY_API_URL%/}/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=false" \
-            --header "Authorization: Bearer $COOLIFY_TOKEN" \
-            --header "Accept: application/json"
+          set -euo pipefail
+          want=${TAG#v}
+          deploy() { # Over the tailnet (WireGuard), to the prod server's Coolify only.
+            curl --fail-with-body --silent --show-error --max-time 60 \
+              --request POST "${COOLIFY_API_URL%/}/api/v1/deploy?uuid=$1&force=false" \
+              --header "Authorization: Bearer $COOLIFY_TOKEN" \
+              --header "Accept: application/json"
+            echo
+          }
+          serving() { # url: wait until it reports the release being deployed (25 min: a build)
+            [ -n "$SITE_URL" ] || return 0
+            for _ in $(seq 1 300); do
+              v=$(curl -fs --max-time 5 "$SITE_URL$1" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || true)
+              [ "$v" = "$want" ] && { echo "$1 serves $want"; return 0; }
+              sleep 5
+            done
+            echo "::error::$1 still not on $want after 25 minutes"; return 1
+          }
+          # API first: the web app of a release may call endpoints that release added.
+          deploy "$API_APP"
+          serving /api/healthz
+          if [ -n "$WEB_APP" ]; then
+            deploy "$WEB_APP"
+          fi
+          serving /version.json
+
+      - name: Every request during the deploy answered
+        if: always()
+        env:
+          SITE_URL: ${{ vars.PRODUCTION_URL }}
+          WEB_APP: ${{ vars.COOLIFY_WEB_APP_UUID }}
+        run: |
+          [ -n "$SITE_URL" ] || exit 0
+          sleep 15  # the old copies finish stopping
+          touch "$RUNNER_TEMP/probe.log.stop"
+          sleep 2
+          if ! scripts/deploy-probe.sh --report "$RUNNER_TEMP/probe.log"; then
+            # The one compose stack restarts everything on a deploy: a gap is expected there.
+            [ -n "$WEB_APP" ] && exit 1
+            echo "::warning::requests failed during the deploy (expected until the split: docs/deploys.md)"
+          fi

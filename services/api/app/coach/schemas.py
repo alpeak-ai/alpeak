@@ -427,6 +427,8 @@ class LadderOut(BaseModel):
 
     key: str
     label: str
+    #: The everyday name shown to the athlete ("Pull-ups", not "vertical pull").
+    title: str = ""
     rung_names: list[str]
     reps_based: bool
 

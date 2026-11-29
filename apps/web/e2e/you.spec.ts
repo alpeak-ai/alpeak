@@ -115,3 +115,50 @@ test('where a fact comes from is one plain sentence, with no scores, counts or d
   await expect(why).toHaveText('You told the coach this.')
   await expect(why).not.toContainText(/confident|data point|updated|%/)
 })
+
+test('the overview asks what you can already do, and Level goes through the movements one at a time', async ({ page }) => {
+  // Thib (2026-11-29): "Movements, 15 to check" was buried and said nothing about what to do.
+  const nudge = page.getByRole('region', { name: 'What can you already do?' })
+  await expect(nudge).toContainText('start at the right step')
+  const level = page.getByRole('navigation', { name: 'Profile' }).getByRole('button', { name: /^Level/ })
+  await expect(level).toContainText('Say what you can do')
+  await nudge.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByRole('heading', { name: 'Level', level: 1 })).toBeVisible()
+
+  const card = page.getByRole('heading', { name: 'What you can do', level: 3 }).locator('xpath=ancestor::section[1]')
+  // Everyday names, never the movement-science ones.
+  await expect(card).toContainText('Pull-ups')
+  await expect(card).not.toContainText(/vertical pull|hinge|anti-extension|to check/i)
+  await card.getByRole('button', { name: 'Go through them, one at a time' }).click()
+
+  // First movement: pick a step, save, and the next one opens.
+  let sheet = page.getByRole('dialog', { name: 'Pull-ups' })
+  await expect(sheet).toContainText('more after this one')
+  await sheet.getByRole('radio', { name: /Chin-up/ }).click()
+  await sheet.getByRole('button', { name: 'Save and next' }).click()
+  // Second one: never done it, skip.
+  sheet = page.getByRole('dialog', { name: 'Rows with your body weight' })
+  await sheet.getByRole('button', { name: 'Skip' }).click()
+  sheet = page.getByRole('dialog', { name: 'Push-ups' })
+  await expect(sheet).toBeVisible()
+  await sheet.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await expect(card.getByRole('button', { name: /^Pull-ups/ })).toContainText('Chin-up')
+  await expect(card).toContainText('1 of 15')
+  await expect(card.getByRole('button', { name: 'Go through the 14 left' })).toBeVisible()
+
+  // The overview now counts it, and the card has done its job.
+  await page.getByRole('button', { name: 'Back to Profile' }).click()
+  await expect(level).toContainText('1 of 15 movements set')
+  await expect(nudge).toHaveCount(0)
+})
+
+test('"Not now" puts the movements card away', async ({ page }) => {
+  const nudge = page.getByRole('region', { name: 'What can you already do?' })
+  await nudge.getByRole('button', { name: 'Not now' }).click()
+  await expect(nudge).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Profile', level: 1 })).toBeVisible()
+  await expect(nudge).toHaveCount(0)
+})

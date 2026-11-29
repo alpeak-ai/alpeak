@@ -39,6 +39,8 @@ import type { HealthUpload } from './lib/healthUpload'
 import { accessToken, signedOut } from './auth'
 import { API_URL } from './apiUrl'
 import { retryingFetch } from './lib/updating'
+import { currentLocale } from './i18n'
+import { t } from '@lingui/core/macro'
 
 export { API_URL }
 
@@ -50,6 +52,8 @@ async function apiFetch(input: string, init: RequestInit = {}): Promise<Response
   const token = accessToken()
   const headers = new Headers(init.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
+  // Text the server writes (questions, statuses, errors) comes back in the app's language.
+  if (!headers.has('Accept-Language')) headers.set('Accept-Language', currentLocale())
   const res = await retryingFetch(input, { ...init, headers })
   if (res.status === 401 && token) signedOut()
   return res
@@ -95,7 +99,7 @@ export const MESSAGE_MAX_CHARS = 4000
 export class BudgetReachedError extends Error {
   detail: { reason: string; message?: string; month?: string; spent_usd?: number; monthly_budget_usd?: number }
   constructor(detail: BudgetReachedError['detail']) {
-    super('Chat paused: monthly LLM budget reached')
+    super(t`The coach is paused for now. Try again later.`)
     this.detail = detail
   }
 }
@@ -103,8 +107,8 @@ export class BudgetReachedError extends Error {
 /** POST /chat with no LLM key configured → 503 no_llm_key (typed chat needs the model).
  *  `message` is the server's copy for the athlete. */
 export class CoachOfflineError extends Error {
-  constructor(message = 'The coach is offline right now.') {
-    super(message)
+  constructor(message?: string) {
+    super(message ?? t`The coach is offline right now.`)
     this.name = 'CoachOfflineError'
   }
 }
@@ -113,7 +117,7 @@ export class CoachOfflineError extends Error {
 export class PlanConflictError extends Error {
   currentVersion: number | null
   constructor(currentVersion: number | null) {
-    super('Plan changed since the preview (version conflict)')
+    super(t`Your plan changed in the meantime. Try again.`)
     this.currentVersion = currentVersion
   }
 }
@@ -130,7 +134,7 @@ export async function chat(message: string, conversationId: string | null, onboa
     const body = await res.json().catch(() => null)
     const reason = body?.detail?.reason
     // Too fast, or the last message is still being answered: say so, don't pause chat.
-    if (reason === 'busy' || reason === 'slow_down') throw new Error(body.detail.message ?? 'Try again in a moment.')
+    if (reason === 'busy' || reason === 'slow_down') throw new Error(body.detail.message ?? t`Try again in a moment.`)
     if (res.status === 429) throw new BudgetReachedError(body?.detail ?? { reason: 'budget_reached' })
     throw new Error(body?.detail?.message ?? `HTTP ${res.status}`)
   }
@@ -668,4 +672,19 @@ export async function finishTour(): Promise<OnboardingState> {
  *  workouts and connected apps stay; the questions run again. */
 export async function restartOnboarding(): Promise<OnboardingState> {
   return json<OnboardingState>(await apiFetch(`${API_URL}/onboarding/restart`, { method: 'POST' }))
+}
+
+/** The person's saved settings: the language they read the app in (null = not chosen). */
+export type AccountSettings = { locale: string | null; supported: string[] }
+
+/** GET /me/settings. */
+export async function getAccountSettings(): Promise<AccountSettings> {
+  return json<AccountSettings>(await apiFetch(`${API_URL}/me/settings`))
+}
+
+/** PUT /me/settings. */
+export async function saveAccountSettings(body: { locale: string | null }): Promise<AccountSettings> {
+  return json<AccountSettings>(await apiFetch(`${API_URL}/me/settings`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }))
 }

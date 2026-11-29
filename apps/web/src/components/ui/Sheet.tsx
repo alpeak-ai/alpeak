@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
+import { t } from '@lingui/core/macro'
 
 /** Bottom sheet (modal on desktop widths). Closes on backdrop tap and Escape. */
 export function Sheet({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
@@ -14,7 +15,7 @@ export function Sheet({ title, onClose, children, footer }: { title: string; onC
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Close">
+          <button className="icon-btn" onClick={onClose} aria-label={t`Close`}>
             <Icon name="close" />
           </button>
         </div>

@@ -3,13 +3,17 @@ import { getForecast } from '../api'
 import type { ForecastReport, LiftForecast, LiftStatus } from '../types'
 import { Icon } from './ui/Icon'
 import './forecast.css'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+import { i18n } from '../i18n'
 
-export const LIFT_LABEL: Record<LiftStatus['status'], string> = {
-  ahead: 'Ahead',
-  inside: 'On track',
-  below: 'Behind',
-  no_data: 'No logs yet',
-  not_started: 'Starts soon',
+export const LIFT_LABEL: Record<LiftStatus['status'], MessageDescriptor> = {
+  ahead: msg`Ahead`,
+  inside: msg`On track`,
+  below: msg`Behind`,
+  no_data: msg`No logs yet`,
+  not_started: msg`Starts soon`,
 }
 
 /** Plan › Forecast: what each key lift should reach this week, and where it stands
@@ -30,11 +34,11 @@ export function ForecastCard({ planId, version, week }: { planId: string; versio
   return (
     <section className="card forecast">
       <div className="card-head">
-        <h3>Where you're heading</h3>
+        <h3><Trans>Where you're heading</Trans></h3>
       </div>
       {report.review && report.review.some((r) => r.verdict !== 'no_data') && (
         <div className="fc-review">
-          <p className="fc-review-title">Block review</p>
+          <p className="fc-review-title"><Trans>Block review</Trans></p>
           <ul>{report.review.filter((r) => r.verdict !== 'no_data').map((r) => <li key={r.exercise_id}>{r.text}</li>)}</ul>
         </div>
       )}
@@ -65,26 +69,26 @@ function LiftRow({ f, st, week, open, onToggle }: {
         <span className="fc-body">
           <span className="fc-name">{f.display_name}</span>
           <span className="fc-target num">
-            {w.deload ? 'Lighter week' : `${w.weight_mid} kg × ${f.reps}`}
-            {!w.deload && <span className="dim"> · likely {w.weight_low}-{w.weight_high}</span>}
+            {w.deload ? t`Lighter week` : `${w.weight_mid} kg × ${f.reps}`}
+            {!w.deload && <span className="dim"> · <Trans>likely {w.weight_low}-{w.weight_high}</Trans></span>}
           </span>
         </span>
-        {st && <span className={`pill ${tone}`}>{LIFT_LABEL[st.status]}</span>}
+        {st && <span className={`pill ${tone}`}>{i18n._(LIFT_LABEL[st.status])}</span>}
         <Icon name="down" className={`caret${open ? ' up' : ''}`} />
       </button>
       {open && (
         <div className="fc-detail">
-          {st && <p>{st.text}{st.actual_set && !st.actual_set.endsWith(`× ${f.reps}`) ? ` Best set: ${st.actual_set}.` : ''}</p>}
+          {st && <p>{st.text}{st.actual_set && !st.actual_set.endsWith(`× ${f.reps}`) ? ' ' + t`Best set: ${st.actual_set}.` : ''}</p>}
           <div className="fc-weeks">
             {f.weeks.map((x) => (
               <span key={x.index} className={`fc-week${x.index === week ? ' now' : ''}`}>
                 <span className="fc-week-label">W{x.index}</span>
-                <span className="num">{x.deload ? 'lighter' : `${x.weight_mid}`}</span>
+                <span className="num">{x.deload ? t`lighter` : `${x.weight_mid}`}</span>
               </span>
             ))}
           </div>
           <p className="hint">
-            kg × {f.reps}{f.rir ? ` with ${f.rir} in the tank` : ''}.{' '}
+            kg × {f.reps}{f.rir ? ' ' + t`with ${f.rir} in the tank` : ''}.{' '}
             {f.why.filter((y) => y.rule === 'forecast.rate.v1' || y.text.includes('old level')).map((y) => y.text).join(' ')}
           </p>
         </div>

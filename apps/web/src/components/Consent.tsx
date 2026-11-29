@@ -3,6 +3,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { deleteMyAccount, giveConsent, getConsent } from '../api'
 import { signInEnabled, signOut } from '../auth'
 import { Sheet } from './ui/Sheet'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 type Gate = 'loading' | 'ask' | 'blocked' | 'waiting' | 'unverified' | 'ok'
 
@@ -50,13 +52,13 @@ function WaitingScreen({ onCheck }: { onCheck: () => void }) {
   return (
     <main className="signin-screen" data-testid="waiting-screen">
       <div className="signin-card">
-        <h1>You're on the list</h1>
-        <p>Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. Open the app again later to start.</p>
-        <button className="btn primary block" onClick={onCheck}>Check again</button>
-        <button className="btn secondary block" onClick={() => { void signOut() }}>Sign out</button>
+        <h1><Trans>You're on the list</Trans></h1>
+        <p><Trans>Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. Open the app again later to start.</Trans></p>
+        <button className="btn primary block" onClick={onCheck}><Trans>Check again</Trans></button>
+        <button className="btn secondary block" onClick={() => { void signOut() }}><Trans>Sign out</Trans></button>
         {confirm ? (
           <>
-            <p className="hint">This removes your sign-in and anything we stored about you. You can sign up again any time.</p>
+            <p className="hint"><Trans>This removes your sign-in and anything we stored about you. You can sign up again any time.</Trans></p>
             <button className="btn danger block" disabled={busy} onClick={async () => {
               setBusy(true)
               setFailed(false)
@@ -67,11 +69,11 @@ function WaitingScreen({ onCheck }: { onCheck: () => void }) {
                 setFailed(true)
                 setBusy(false)
               }
-            }}>{busy ? 'Deleting…' : 'Delete my sign-in'}</button>
-            {failed && <p className="hint">That didn't work. Try again in a moment.</p>}
+            }}>{busy ? t`Deleting…` : t`Delete my sign-in`}</button>
+            {failed && <p className="hint"><Trans>That didn't work. Try again in a moment.</Trans></p>}
           </>
         ) : (
-          <button className="link-btn" onClick={() => setConfirm(true)}>Delete my sign-in</button>
+          <button className="link-btn" onClick={() => setConfirm(true)}><Trans>Delete my sign-in</Trans></button>
         )}
       </div>
     </main>
@@ -82,9 +84,9 @@ function UnverifiedScreen() {
   return (
     <main className="signin-screen" data-testid="unverified-screen">
       <div className="signin-card">
-        <h1>Confirm your email first</h1>
-        <p>We need to know this email address is yours. Open the link we sent when you signed up, then sign in again.</p>
-        <button className="btn primary block" onClick={() => { void signOut() }}>Sign in again</button>
+        <h1><Trans>Confirm your email first</Trans></h1>
+        <p><Trans>We need to know this email address is yours. Open the link we sent when you signed up, then sign in again.</Trans></p>
+        <button className="btn primary block" onClick={() => { void signOut() }}><Trans>Sign in again</Trans></button>
       </div>
     </main>
   )
@@ -94,9 +96,9 @@ function BlockedScreen() {
   return (
     <main className="signin-screen">
       <div className="signin-card">
-        <h1>Your account is paused</h1>
-        <p>You can't use the app with this account right now. If you think that's a mistake, write to {PRIVACY.contact}.</p>
-        <button className="btn secondary block" onClick={() => { void signOut() }}>Sign out</button>
+        <h1><Trans>Your account is paused</Trans></h1>
+        <p><Trans>You can't use the app with this account right now. If you think that's a mistake, write to {PRIVACY.contact}.</Trans></p>
+        <button className="btn secondary block" onClick={() => { void signOut() }}><Trans>Sign out</Trans></button>
       </div>
     </main>
   )
@@ -111,21 +113,21 @@ function ConsentScreen({ version, onDone }: { version: string; onDone: () => voi
   return (
     <main className="signin-screen">
       <div className="signin-card consent-card">
-        <h1>Before we start</h1>
-        <p>Your coach plans your training from your workouts, health data like heart rate and sleep, and anything you tell it, such as an injury. That's sensitive, so we ask first.</p>
+        <h1><Trans>Before we start</Trans></h1>
+        <p><Trans>Your coach plans your training from your workouts, health data like heart rate and sleep, and anything you tell it, such as an injury. That's sensitive, so we ask first.</Trans></p>
         <ul className="consent-points">
-          <li>It's used only to coach you, never sold or used for ads.</li>
-          <li>An AI writes your coach's replies and suggests changes to your plan. To do that it reads your training, your health data and your chat. It never gets your name or email, and your data isn't used to train AI.</li>
-          <li>You can change your mind any time in Settings → Your data: stop the app using your data, download it or delete it.</li>
+          <li><Trans>It's used only to coach you, never sold or used for ads.</Trans></li>
+          <li><Trans>An AI writes your coach's replies and suggests changes to your plan. To do that it reads your training, your health data and your chat. It never gets your name or email, and your data isn't used to train AI.</Trans></li>
+          <li><Trans>You can change your mind any time in Settings → Your data: stop the app using your data, download it or delete it.</Trans></li>
         </ul>
-        <button className="link-btn" onClick={() => setNotice(true)}>Read the privacy notice</button>
+        <button className="link-btn" onClick={() => setNotice(true)}><Trans>Read the privacy notice</Trans></button>
         <label className="consent-check">
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          <span>I agree that my training and health data, including from apps I connect like Garmin, is used by AI to coach me.</span>
+          <span><Trans>I agree that my training and health data, including from apps I connect like Garmin, is used by AI to coach me.</Trans></span>
         </label>
         <label className="consent-check">
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-          <span>I'm 18 or older.</span>
+          <span><Trans>I'm 18 or older.</Trans></span>
         </label>
         <button className="btn primary block" disabled={!agreed || !adult || busy} onClick={async () => {
           setBusy(true)
@@ -137,9 +139,9 @@ function ConsentScreen({ version, onDone }: { version: string; onDone: () => voi
             setFailed(true)
             setBusy(false)
           }
-        }}>{busy ? 'Saving…' : 'Continue'}</button>
-        <button className="btn secondary block" disabled={busy} onClick={() => { void signOut() }}>Not now</button>
-        {failed && <p className="signin-error">Couldn't save that. Check your connection and try again.</p>}
+        }}>{busy ? t`Saving…` : t`Continue`}</button>
+        <button className="btn secondary block" disabled={busy} onClick={() => { void signOut() }}><Trans>Not now</Trans></button>
+        {failed && <p className="signin-error"><Trans>Couldn't save that. Check your connection and try again.</Trans></p>}
       </div>
       {notice && <PrivacyNotice onClose={() => setNotice(false)} />}
     </main>
@@ -149,27 +151,27 @@ function ConsentScreen({ version, onDone }: { version: string; onDone: () => voi
 /** The privacy notice, in plain words. */
 export function PrivacyNotice({ onClose }: { onClose: () => void }) {
   return (
-    <Sheet title="Privacy notice" onClose={onClose}>
+    <Sheet title={t`Privacy notice`} onClose={onClose}>
       <div className="privacy-notice">
-        <h3>How AI is used</h3>
-        <p>An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them.</p>
-        <p>The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it.</p>
-        <p>This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again.</p>
-        <h3>What the app keeps</h3>
-        <p>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with.</p>
-        <h3>What it's for</h3>
-        <p>Building your plan, adjusting it as you train and answering your questions. Your data is never sold or used for ads.</p>
-        <h3>Who it's for</h3>
-        <p>Adults, 18 and over. The coach plans training; it isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor.</p>
-        <h3>Apps you connect</h3>
-        <p>When you connect Garmin, it shares your workouts, sleep and heart rate with the app, and the app puts your planned workouts on your Garmin calendar so they reach your watch. Garmin handles your data under <a href="https://www.garmin.com/privacy/connect" target="_blank" rel="noreferrer">its own privacy policy</a>. Your phone's health app works the same way, and you choose there what the app may read. Disconnect any app in Settings → Integrations.</p>
-        <h3>Who helps us run it</h3>
-        <p>A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose.</p>
-        <h3>How long</h3>
-        <p>As long as you use the app. Chat messages older than 90 days are summed up and removed; your most recent messages always stay.</p>
-        <h3>Your choices</h3>
-        <p>In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority.</p>
-        <p className="muted">Run by {PRIVACY.controller}, {PRIVACY.contact}. Version {PRIVACY.version}.</p>
+        <h3><Trans>How AI is used</Trans></h3>
+        <p><Trans>An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them.</Trans></p>
+        <p><Trans>The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it.</Trans></p>
+        <p><Trans>This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again.</Trans></p>
+        <h3><Trans>What the app keeps</Trans></h3>
+        <p><Trans>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with.</Trans></p>
+        <h3><Trans>What it's for</Trans></h3>
+        <p><Trans>Building your plan, adjusting it as you train and answering your questions. Your data is never sold or used for ads.</Trans></p>
+        <h3><Trans>Who it's for</Trans></h3>
+        <p><Trans>Adults, 18 and over. The coach plans training; it isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor.</Trans></p>
+        <h3><Trans>Apps you connect</Trans></h3>
+        <p><Trans>When you connect Garmin, it shares your workouts, sleep and heart rate with the app, and the app puts your planned workouts on your Garmin calendar so they reach your watch. Garmin handles your data under <a href="https://www.garmin.com/privacy/connect" target="_blank" rel="noreferrer">its own privacy policy</a>. Your phone's health app works the same way, and you choose there what the app may read. Disconnect any app in Settings → Integrations.</Trans></p>
+        <h3><Trans>Who helps us run it</Trans></h3>
+        <p><Trans>A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose.</Trans></p>
+        <h3><Trans>How long</Trans></h3>
+        <p><Trans>As long as you use the app. Chat messages older than 90 days are summed up and removed; your most recent messages always stay.</Trans></p>
+        <h3><Trans>Your choices</Trans></h3>
+        <p><Trans>In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority.</Trans></p>
+        <p className="muted"><Trans>Run by {PRIVACY.controller}, {PRIVACY.contact}. Version {PRIVACY.version}.</Trans></p>
       </div>
     </Sheet>
   )

@@ -3,7 +3,7 @@
 # security headers on every kind of response, no version in the Server header, the sign-in
 # provider allowed in the policy (and a malformed one refused), and the visitor's address
 # taken from the hosting proxy's X-Forwarded-For. Runs with the same few capabilities as
-# deploy/docker-compose.yml, so a change that needs more fails here. Needs Docker; run from the repo root:
+# docker-compose.yml, so a change that needs more fails here. Needs Docker; run from the repo root:
 #   sh apps/web/nginx/test-image.sh
 set -eu
 

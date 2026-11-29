@@ -79,7 +79,7 @@ API-level integration tests cover the chat spine end to end.
 `.github/workflows/ci.yml` runs on PRs and `main` with no secrets: lint (`uv run ruff
 check`, `npm run typecheck`) → dependency audits (`pip-audit`, `npm audit --audit-level=high`)
 → unit pytest (`DATABASE_URL=memory://`; the live integration tests self-skip without keys)
-→ `docker compose -f deploy/docker-compose.yml build`, plus a `version` job
+→ `docker compose build`, plus a `version` job
 (`scripts/version.py check`: `VERSION` is semver and the manifests agree with it; see §10).
 `.github/workflows/integration-live.yml` runs the real LLM + Garmin integration tests with
 secrets by the maintainers (push to `main` / manual dispatch, never `pull_request`).
@@ -134,7 +134,7 @@ CI; per-user encrypted secrets only arrive with the SaaS step (`DESIGN.md` §14)
 
 ## 9. Dogfooding loop (the real eval)
 
-Self-host with `docker compose -f deploy/docker-compose.yml up --build`, use the app daily
+Self-host with `docker compose up --build`, use the app daily
 from the phone, and weekly review `uv run python -m app.tools.export_session` (Markdown or
 JSON) — evidence trails, plan diffs, per-request cost. What the review surfaces goes into
 the next build step's task.

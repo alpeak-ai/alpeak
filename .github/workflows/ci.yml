@@ -113,7 +113,7 @@ jobs:
   test-api:
     name: Unit tests (services/api, no keys needed)
     runs-on: ubuntu-latest
-    # A throwaway Postgres, same image as production (deploy/docker-compose.yml): the
+    # A throwaway Postgres, same image as production (docker-compose.yml): the
     # store's failure handling differs from SQLite (a refused statement poisons the
     # connection), so tests/test_database_resilience.py runs against the real thing.
     services:
@@ -211,7 +211,7 @@ jobs:
         with:
           persist-credentials: false
       - name: build all images
-        run: docker compose -f deploy/docker-compose.yml build
+        run: docker compose build
       # Backups must restore: dump -> encrypted snapshot -> throwaway Postgres, rows counted.
       - name: backup round trip (deploy/backup)
         run: deploy/backup/test-roundtrip.sh

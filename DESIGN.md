@@ -1036,7 +1036,7 @@ Regenerating the catalog (fetch upstream → re-enrich seed) is a dev workflow �
 
 **Deployment & tenancy path** — one codebase, two postures:
 
-- **Self-hosted v1 (today):** `docker compose -f deploy/docker-compose.yml up --build` via
+- **Self-hosted v1 (today):** `docker compose up --build` via
   Coolify (or plain locally). The API is protected by a single shared bearer token
   (`APP_TOKEN`; fail-closed when set, open only from localhost when unset —
   `app/auth.py`); the DB port is never exposed; HTTPS once exposed beyond localhost

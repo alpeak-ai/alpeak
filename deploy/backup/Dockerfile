@@ -1,4 +1,4 @@
-# Nightly encrypted backups (deploy/docker-compose.yml `backup`, docs/backups.md).
+# Nightly encrypted backups (docker-compose.yml `backup`, docs/backups.md).
 #
 # Same Postgres image as the db service (pinned by digest), so pg_dump matches the server
 # and the monthly restore check can load the dump, pgvector included, into a throwaway

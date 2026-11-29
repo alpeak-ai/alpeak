@@ -43,4 +43,6 @@ RUN groupadd --system --gid 10001 app \
 
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
+# On stop (a deploy), answers already being written get 25 s to finish (a coach turn takes
+# up to ~30 s of model calls at worst); docker-compose.yml gives the container 30 s.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--timeout-graceful-shutdown", "25"]

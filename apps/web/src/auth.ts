@@ -15,6 +15,7 @@ import { forgetLocalData, forgetOnForcedSignOut, forgetOtherAccounts } from './l
 import { isNative, NATIVE_POST_LOGOUT_URI, NATIVE_REDIRECT_URI } from './native'
 import { launchCallbackUrl, SystemBrowserNavigator } from './nativeAuth'
 import { syncQueue } from './offlineQueue'
+import { retryingFetch } from './lib/updating'
 
 export type AuthConfig = {
   mode: 'oidc' | 'token'
@@ -50,7 +51,7 @@ function readCachedConfig(): AuthConfig | null {
 
 async function loadConfig(): Promise<AuthConfig> {
   try {
-    const res = await fetch(`${API_URL}/auth/config`)
+    const res = await retryingFetch(`${API_URL}/auth/config`)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const cfg = (await res.json()) as AuthConfig
     try { localStorage.setItem(CONFIG_CACHE, JSON.stringify(cfg)) } catch { /* private mode */ }

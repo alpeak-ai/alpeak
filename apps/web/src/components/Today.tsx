@@ -1,4 +1,4 @@
-import { intlLocale } from '../i18n'
+import { i18n, intlLocale } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { getForecast, saveReadiness } from '../api'
@@ -18,6 +18,8 @@ import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { eventMeta } from './EventCards'
 import { LIFT_LABEL } from './Forecast'
+import { msg, plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 /** No plan yet: start the questions, or (some answered) "Finish setting up: N of 7
  *  answered" with Continue, which opens the coach on the current question. */
@@ -29,20 +31,20 @@ function SetupCard({ onOpen }: { onOpen: () => void }) {
     const left = onboarding.recap && !onboarding.question
     return (
       <section className="card hero" data-testid="resume-card">
-        <p className="hero-label">No plan yet</p>
-        <h2 className="hero-title">Finish setting up</h2>
-        <p className="muted">{left ? 'All answered. Check it and build your plan.' : `${answered} of ${total} answered`}</p>
+        <p className="hero-label"><Trans>No plan yet</Trans></p>
+        <h2 className="hero-title"><Trans>Finish setting up</Trans></h2>
+        <p className="muted">{left ? t`All answered. Check it and build your plan.` : t`${answered} of ${total} answered`}</p>
         <div className="resume-progress" aria-hidden="true"><span style={{ width: `${Math.round((Math.min(answered, total) / total) * 100)}%` }} /></div>
-        <button className="btn primary block" onClick={onOpen}>Continue</button>
+        <button className="btn primary block" onClick={onOpen}><Trans>Continue</Trans></button>
       </section>
     )
   }
   return (
     <section className="card hero">
-      <p className="hero-label">No plan yet</p>
-      <h2 className="hero-title">Let's set up your training</h2>
-      <p className="muted">A few quick questions, mostly taps. About two minutes.</p>
-      <button className="btn primary block" onClick={onOpen}>Start with the coach</button>
+      <p className="hero-label"><Trans>No plan yet</Trans></p>
+      <h2 className="hero-title"><Trans>Let's set up your training</Trans></h2>
+      <p className="muted"><Trans>A few quick questions, mostly taps. About two minutes.</Trans></p>
+      <button className="btn primary block" onClick={onOpen}><Trans>Start with the coach</Trans></button>
     </section>
   )
 }
@@ -71,7 +73,7 @@ export function Today() {
       <div className="screen">
         <header className="screen-head">
           <p className="eyebrow">{dateLine}</p>
-          <h1>Today</h1>
+          <h1><Trans>Today</Trans></h1>
         </header>
         {!planLoaded ? (
           <div className="card skeleton" style={{ height: 180 }} />
@@ -118,8 +120,8 @@ export function Today() {
     <div className="screen">
       <header className="screen-head">
         <p className="eyebrow">{dateLine}</p>
-        <h1>Today</h1>
-        {cw?.week.is_deload && <p className="sub">Lighter week: easier loads, fresher by next week.</p>}
+        <h1><Trans>Today</Trans></h1>
+        {cw?.week.is_deload && <p className="sub"><Trans>Lighter week: easier loads, fresher by next week.</Trans></p>}
       </header>
 
       <Attention />
@@ -140,9 +142,9 @@ export function Today() {
       {last && <LastWorkout session={last} today={today} onOpen={() => setDetailFor(last)} />}
 
       <div className="stats">
-        <Stat label="Consistency" value={adh.pct != null ? `${adh.pct}%` : '—'} hint={adh.due ? `${adh.done} of ${adh.due} done` : 'Nothing due yet'} />
-        <Stat label="HRV" value={hrv != null ? `${Math.round(hrv)}` : '—'} unit={hrv != null ? 'ms' : ''} hint="7-day baseline" />
-        <Stat label="Resting HR" value={rhr != null ? `${Math.round(rhr)}` : '—'} unit={rhr != null ? 'bpm' : ''} hint="7-day baseline" />
+        <Stat label={t`Consistency`} value={adh.pct != null ? `${adh.pct}%` : '—'} hint={adh.due ? t`${adh.done} of ${adh.due} done` : t`Nothing due yet`} />
+        <Stat label={t`HRV`} value={hrv != null ? `${Math.round(hrv)}` : '—'} unit={hrv != null ? 'ms' : ''} hint={t`7-day baseline`} />
+        <Stat label={t`Resting HR`} value={rhr != null ? `${Math.round(rhr)}` : '—'} unit={rhr != null ? t`bpm` : ''} hint={t`7-day baseline`} />
       </div>
 
       <form
@@ -153,8 +155,8 @@ export function Today() {
           setAsk('')
         }}
       >
-        <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask your coach" aria-label="Ask your coach" />
-        <button className="icon-btn accent" type="submit" aria-label="Open coach"><Icon name="send" /></button>
+        <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={t`Ask your coach`} aria-label={t`Ask your coach`} />
+        <button className="icon-btn accent" type="submit" aria-label={t`Open coach`}><Icon name="send" /></button>
       </form>
 
       {dayFor && (
@@ -187,9 +189,11 @@ export function Today() {
 const sumSets = (s: Session) => s.prescriptions.reduce((n, p) => n + p.sets, 0)
 
 function sessionMeta(s: Session): string {
-  const parts = [`${s.prescriptions.length} exercises`]
-  if (s.estimated_minutes) parts.push(`~${s.estimated_minutes} min`)
-  else parts.push(`${sumSets(s)} sets`)
+  const n = s.prescriptions.length
+  const parts = [plural(n, { one: '# exercise', other: '# exercises' })]
+  const minutes = s.estimated_minutes
+  if (minutes) parts.push(t`~${minutes} min`)
+  else parts.push(plural(sumSets(s), { one: '# set', other: '# sets' }))
   return parts.join(' · ')
 }
 
@@ -207,39 +211,43 @@ function UpNext({ today, next, first = false, onLog, onMenu, onOpen }: {
   if (!s) {
     return (
       <section className="card upnext rest">
-        <p className="hero-label">Up next</p>
-        <h2 className="upnext-title">Nothing scheduled</h2>
-        <p className="muted">Ask your coach for your next plan.</p>
+        <p className="hero-label"><Trans>Up next</Trans></p>
+        <h2 className="upnext-title"><Trans>Nothing scheduled</Trans></h2>
+        <p className="muted"><Trans>Ask your coach for your next plan.</Trans></p>
       </section>
     )
   }
   const isToday = s === today
   const done = s.status === 'done'
+  const weekday = fmtDay(s.date, { weekday: 'long' })
+  const rel = relDay(s.date)
   const label = first && !done
-    ? `Your first workout: ${isToday ? 'today' : fmtDay(s.date, { weekday: 'long' })}`
-    : isToday ? (done ? 'Done today' : 'Today') : `Next · ${relDay(s.date)}`
+    ? (isToday ? t`Your first workout: today` : t`Your first workout: ${weekday}`)
+    : isToday ? (done ? t`Done today` : t`Today`) : t`Next · ${rel}`
+  const focus = focusLabel(s.focus)
+  const loggedCount = s.prescriptions.filter((p) => p.actuals.length).length
   return (
     <section className={`card upnext${isToday && !done ? ' live' : ''}${done ? ' done' : ''}`}>
       <div className="upnext-row">
-        <button className="upnext-main" onClick={() => onOpen(s)} aria-label={`${focusLabel(s.focus)} details`}>
-          <p className="hero-label">{label}{s.status === 'synced' && <span className="pill">On watch</span>}</p>
+        <button className="upnext-main" onClick={() => onOpen(s)} aria-label={t`${focus} details`}>
+          <p className="hero-label">{label}{s.status === 'synced' && <span className="pill"><Trans>On watch</Trans></span>}</p>
           <h2 className="upnext-title">{focusLabel(s.focus)}</h2>
           <p className="muted">
-            {done ? s.prescriptions.filter((p) => p.actuals.length).length + ' exercises logged' : sessionMeta(s)}
-            {offline && isToday && !done ? ' · offline, logs will sync' : ''}
+            {done ? plural(loggedCount, { one: '# exercise logged', other: '# exercises logged' }) : sessionMeta(s)}
+            {offline && isToday && !done ? t` · offline, logs will sync` : ''}
           </p>
           {s.load_note && !done && <p className="muted small-note">{s.load_note}</p>}
         </button>
-        <button className="icon-btn" onClick={() => onMenu(s)} aria-label="Workout actions"><Icon name="more" /></button>
+        <button className="icon-btn" onClick={() => onMenu(s)} aria-label={t`Workout actions`}><Icon name="more" /></button>
       </div>
       {first && !done && !offline && s.prescriptions.some(needsWeight) && (
-        <button className="why-link" onClick={() => setWeights(true)}>Set starting weights</button>
+        <button className="why-link" onClick={() => setWeights(true)}>{t`Set starting weights`}</button>
       )}
       {weights && <KnownWeightsSheet onClose={() => setWeights(false)} />}
       <div className="row-end upnext-actions">
-        <button className="btn secondary" onClick={() => onOpen(s)}>Details</button>
+        <button className="btn secondary" onClick={() => onOpen(s)}><Trans>Details</Trans></button>
         {isToday && (
-          <button className={`btn ${done ? 'secondary' : 'primary'}`} onClick={() => onLog(s)}>{done ? 'Edit log' : 'Log workout'}</button>
+          <button className={`btn ${done ? 'secondary' : 'primary'}`} onClick={() => onLog(s)}>{done ? t`Edit log` : t`Log workout`}</button>
         )}
       </div>
     </section>
@@ -261,14 +269,14 @@ function LastWorkout({ session, today, onOpen }: { session: Session; today: stri
     <section className="card tappable-card" role="button" tabIndex={0} onClick={onOpen}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}>
       <div className="card-head">
-        <h3>Last workout</h3>
+        <h3><Trans>Last workout</Trans></h3>
         <span className="muted">{relDay(session.date, today)}</span>
       </div>
       <div className="last-row">
         <span className="last-title">{focusLabel(session.focus)}</span>
-        <span className="muted num">{logged.length ? `${sets} sets` : 'Done'}</span>
+        <span className="muted num">{logged.length ? plural(sets, { one: '# set', other: '# sets' }) : t`Done`}</span>
       </div>
-      {top && <p className="muted last-top">Heaviest: {top.name}, {top.text}</p>}
+      {top && <p className="muted last-top"><Trans>Heaviest: {top.name}, {top.text}</Trans></p>}
     </section>
   )
 }
@@ -287,7 +295,7 @@ function LiftsCard({ planId, version, week, onOpen }: { planId: string; version:
     <section className="card tappable-card" role="button" tabIndex={0} onClick={onOpen}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}>
       <div className="card-head">
-        <h3>Main exercises</h3>
+        <h3><Trans>Main exercises</Trans></h3>
         <Icon name="chevron" />
       </div>
       <div className="lifts">
@@ -298,8 +306,8 @@ function LiftsCard({ planId, version, week, onOpen }: { planId: string; version:
           return (
             <div className="lift-row" key={f.exercise_id}>
               <span className="lift-name">{f.display_name}</span>
-              <span className="lift-target num muted">{w && !w.deload ? `${w.weight_mid} kg × ${f.reps}` : 'Lighter week'}</span>
-              {st && <span className={`pill ${tone}`}>{LIFT_LABEL[st.status]}</span>}
+              <span className="lift-target num muted">{w && !w.deload ? `${w.weight_mid} kg × ${f.reps}` : t`Lighter week`}</span>
+              {st && <span className={`pill ${tone}`}>{i18n._(LIFT_LABEL[st.status])}</span>}
             </div>
           )
         })}
@@ -315,11 +323,11 @@ function DaySheet({ day, today, sessions, events, onClose, onOpen, onAsk }: {
 }) {
   const long = fmtDay(day, { weekday: 'long', day: 'numeric', month: 'long' })
   const past = day < today
-  const when = day === today ? 'today' : `on ${long}`
+  const isToday = day === today
   return (
     <Sheet title={relDay(day, today) === fmtDay(day) ? long : `${relDay(day, today)} · ${fmtDay(day, { day: 'numeric', month: 'short' })}`} onClose={onClose}>
       {sessions.length === 0 && events.length === 0 && (
-        <p className="muted">{past ? 'No workout logged.' : 'Rest day.'}</p>
+        <p className="muted">{past ? t`No workout logged.` : t`Rest day.`}</p>
       )}
       {(sessions.length > 0 || events.length > 0) && (
         <div className="action-list">
@@ -327,7 +335,7 @@ function DaySheet({ day, today, sessions, events, onClose, onOpen, onAsk }: {
             <button key={s.id} className="action-row day-row" onClick={() => onOpen(s)}>
               <span className="grow">
                 <span className="need-title">{focusLabel(s.focus)}</span>
-                <span className="need-sub">{s.status === 'done' ? 'Done' : s.status === 'skipped' ? 'Skipped' : sessionMeta(s)}</span>
+                <span className="need-sub">{s.status === 'done' ? t`Done` : s.status === 'skipped' ? t`Skipped` : sessionMeta(s)}</span>
               </span>
               <Icon name="chevron" />
             </button>
@@ -344,12 +352,12 @@ function DaySheet({ day, today, sessions, events, onClose, onOpen, onAsk }: {
       )}
       <div className="day-actions">
         {past ? (
-          <button className="btn secondary block" onClick={() => onAsk(`I trained ${when} but it isn't logged. Can you help me log it?`)}>
-            Log a workout I did
+          <button className="btn secondary block" onClick={() => onAsk(isToday ? t`I trained today but it isn't logged. Can you help me log it?` : t`I trained on ${long} but it isn't logged. Can you help me log it?`)}>
+            <Trans>Log a workout I did</Trans>
           </button>
         ) : (
-          <button className="btn secondary block" onClick={() => onAsk(`Can you add a workout ${when}?`)}>
-            {sessions.length ? 'Add another workout with the coach' : 'Plan a workout with the coach'}
+          <button className="btn secondary block" onClick={() => onAsk(isToday ? t`Can you add a workout today?` : t`Can you add a workout on ${long}?`)}>
+            {sessions.length ? t`Add another workout with the coach` : t`Plan a workout with the coach`}
           </button>
         )}
       </div>
@@ -367,7 +375,7 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
   const { plan } = useStore()
   const open = onOpen
     ? {
-        role: 'button', tabIndex: 0, 'aria-label': 'Workout details', onClick: onOpen,
+        role: 'button', tabIndex: 0, 'aria-label': t`Workout details`, onClick: onOpen,
         onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } },
       }
     : {}
@@ -381,7 +389,7 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
             <span className="ex-name">
               {p.superset_group && <span className="ss">{p.superset_group}</span>}
               {p.display_name}
-              {isNew(plan, p.exercise_id) && <span className="pill new">New</span>}
+              {isNew(plan, p.exercise_id) && <span className="pill new"><Trans>New</Trans></span>}
             </span>
             <span className="ex-scheme num">
               {a ? (
@@ -418,8 +426,8 @@ function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcomi
   return (
     <section className="card">
       <div className="card-head">
-        <h3>{upcoming ? 'Sets next week' : 'Sets this week'}</h3>
-        <span className="muted num">{totD} / {totP} sets</span>
+        <h3>{upcoming ? t`Sets next week` : t`Sets this week`}</h3>
+        <span className="muted num"><Trans>{totD} / {totP} sets</Trans></span>
       </div>
       <div className="vol">
         {(all ? rows : rows.slice(0, 5)).map((r) => (
@@ -434,7 +442,7 @@ function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcomi
         ))}
       </div>
       {rows.length > 5 && (
-        <button className="link vol-more" onClick={() => setAll((x) => !x)}>{all ? 'Show less' : `All ${rows.length} muscles`}</button>
+        <button className="link vol-more" onClick={() => setAll((x) => !x)}>{all ? t`Show less` : t`All ${rows.length} muscles`}</button>
       )}
     </section>
   )
@@ -473,11 +481,11 @@ function WeekCard({ sessions, today, onDay }: { sessions: Session[]; today: stri
   const done = week.filter((s) => s.status === 'done').length
   const planned = week.filter((s) => s.status !== 'skipped').length
   return (
-    <section className="card" aria-label={next ? 'Next week' : 'This week'}>
+    <section className="card" aria-label={next ? t`Next week` : t`This week`}>
       <div className="card-head">
-        <h3>{next ? 'Next week' : 'This week'}</h3>
+        <h3>{next ? t`Next week` : t`This week`}</h3>
         <span className="muted num">
-          {next ? `${planned} workout${planned === 1 ? '' : 's'}` : planned ? `${done} of ${planned} done` : 'No workouts planned'}
+          {next ? plural(planned, { one: '# workout', other: '# workouts' }) : planned ? t`${done} of ${planned} done` : t`No workouts planned`}
         </span>
       </div>
       {planned > 0 && !next && (
@@ -488,7 +496,8 @@ function WeekCard({ sessions, today, onDay }: { sessions: Session[]; today: stri
           const on = week.filter((s) => s.date === d)
           const s = on.find((x) => x.status === 'done') ?? on.find((x) => isOpen(x)) ?? on[0]
           const state = !s ? 'rest' : s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : d < today && isOpen(s) ? 'missed' : 'planned'
-          const what = s ? `${focusLabel(s.focus)}, ${state === 'planned' ? 'planned' : state}` : 'rest day'
+          const stateWord = { rest: t`rest day`, done: t`done`, skipped: t`skipped`, missed: t`missed`, planned: t`planned` }[state]
+          const what = s ? `${focusLabel(s.focus)}, ${stateWord}` : stateWord
           return (
             <button
               key={d}
@@ -509,12 +518,13 @@ function WeekCard({ sessions, today, onDay }: { sessions: Session[]; today: stri
 /** The check-in, every line "more stars = better" (first outside tester, 2026-11-29: a
  *  5 on Soreness and Stress read as a good day and was stored as their worst). The stored
  *  scales are unchanged: soreness and stress are 1 = none, so those two are flipped. */
-const SCALES = [
-  { key: 'sleep', label: 'Sleep', flip: false },
-  { key: 'energy', label: 'Energy', flip: false },
-  { key: 'soreness', label: 'Muscles feel fresh', flip: true },
-  { key: 'stress', label: 'Calm', flip: true },
+const SCALE_DEFS = [
+  { key: 'sleep', label: msg`Sleep`, flip: false },
+  { key: 'energy', label: msg`Energy`, flip: false },
+  { key: 'soreness', label: msg`Muscles feel fresh`, flip: true },
+  { key: 'stress', label: msg`Calm`, flip: true },
 ] as const
+const scales = () => SCALE_DEFS.map((s) => ({ ...s, label: i18n._(s.label) }))
 const stars = (flip: boolean, stored: number | null | undefined) => (stored == null ? null : flip ? 6 - stored : stored)
 
 function Readiness() {
@@ -524,6 +534,7 @@ function Readiness() {
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
   const logged = readiness && !editing
+  const SCALES = scales()
 
   if (logged) {
     const r = readiness as Record<string, number | null>
@@ -532,9 +543,9 @@ function Readiness() {
         <div className="readiness-done">
           <span className="ok-dot"><Icon name="check" size={14} /></span>
           <span className="grow">
-            {SCALES.filter((s) => r[s.key] != null).map((s) => `${s.label} ${stars(s.flip, r[s.key])}/5`).join(' · ') || 'Readiness logged'}
+            {SCALES.filter((s) => r[s.key] != null).map((s) => `${s.label} ${stars(s.flip, r[s.key])}/5`).join(' · ') || t`Readiness logged`}
           </span>
-          {!offline && <button className="link" onClick={() => { setVals({ ...r }); setEditing(true) }}>Edit</button>}
+          {!offline && <button className="link" onClick={() => { setVals({ ...r }); setEditing(true) }}><Trans>Edit</Trans></button>}
         </div>
       </section>
     )
@@ -544,8 +555,8 @@ function Readiness() {
     return (
       <section className="card compact">
         <div className="readiness-done">
-          <span className="grow">How do you feel today?</span>
-          <button className="btn small" onClick={() => setOpen(true)}>Check in</button>
+          <span className="grow"><Trans>How do you feel today?</Trans></span>
+          <button className="btn small" onClick={() => setOpen(true)}><Trans>Check in</Trans></button>
         </div>
       </section>
     )
@@ -559,7 +570,7 @@ function Readiness() {
       setReadiness(saved ?? payload)
       setEditing(false)
       setOpen(false)
-      toast('Check-in saved')
+      toast(t`Check-in saved`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -567,10 +578,10 @@ function Readiness() {
     }
   }
 
-  const any = SCALES.some((s) => vals[s.key] != null)
+  const any = SCALE_DEFS.some((s) => vals[s.key] != null)
   return (
     <section className="card">
-      <div className="card-head"><h3>How do you feel?</h3></div>
+      <div className="card-head"><h3><Trans>How do you feel?</Trans></h3></div>
       <div className="scales">
         {SCALES.map((s) => (
           <div className="scale" key={s.key}>
@@ -583,7 +594,7 @@ function Readiness() {
                     key={n}
                     role="radio"
                     aria-checked={now === n}
-                    aria-label={`${n} star${n > 1 ? 's' : ''}`}
+                    aria-label={plural(n, { one: '# star', other: '# stars' })}
                     className={`star${now != null && n <= now ? ' on' : ''}`}
                     onClick={() => setVals((v) => ({ ...v, [s.key]: now === n ? null : (s.flip ? 6 - n : n) }))}
                   >
@@ -596,8 +607,8 @@ function Readiness() {
         ))}
       </div>
       <div className="row-end">
-        <button className="btn ghost" onClick={() => { setEditing(false); setOpen(false) }}>Cancel</button>
-        <button className="btn primary" disabled={!any || busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Save'}</button>
+        <button className="btn ghost" onClick={() => { setEditing(false); setOpen(false) }}><Trans>Cancel</Trans></button>
+        <button className="btn primary" disabled={!any || busy} onClick={() => void save()}>{busy ? t`Saving…` : t`Save`}</button>
       </div>
     </section>
   )
@@ -617,16 +628,16 @@ function Attention() {
     items.push(
       <div className="need" key="pending">
         <Icon name="sync" />
-        <span className="grow">{pendingLogs} workout{pendingLogs > 1 ? 's' : ''} waiting to sync</span>
+        <span className="grow">{plural(pendingLogs, { one: '# workout waiting to sync', other: '# workouts waiting to sync' })}</span>
         {!offline && (
           <button className="btn small" disabled={busy} onClick={async () => {
             setBusy(true)
             const r = await syncQueue().catch(() => null)
             setBusy(false)
-            if (r) toast(r.failed ? `Synced ${r.synced}, ${r.failed} failed` : `Synced ${r.synced}`, r.failed ? 'error' : 'ok')
+            if (r) toast(r.failed ? t`Synced ${r.synced}, ${r.failed} failed` : t`Synced ${r.synced}`, r.failed ? 'error' : 'ok')
             void refreshPending()
             void reloadPlan()
-          }}>Sync</button>
+          }}><Trans>Sync</Trans></button>
         )}
       </div>,
     )
@@ -635,7 +646,7 @@ function Attention() {
     items.push(
       <button className="need link-row" key={`sync-${p.id}`} onClick={openSettings}>
         <Icon name="watch" />
-        <span className="grow"><span className="need-title">Sync failed</span><span className="need-sub">{p.name}: {syncFailureReason(p.last_sync_detail)}</span></span>
+        <span className="grow"><span className="need-title"><Trans>Sync failed</Trans></span><span className="need-sub">{p.name}: {syncFailureReason(p.last_sync_detail)}</span></span>
         <Icon name="chevron" />
       </button>,
     )
@@ -650,5 +661,5 @@ function Attention() {
     )
   }
   if (items.length === 0) return null
-  return <section className="card attention" data-testid="attention" aria-label="Needs attention"><div className="needs">{items}</div></section>
+  return <section className="card attention" data-testid="attention" aria-label={t`Needs attention`}><div className="needs">{items}</div></section>
 }

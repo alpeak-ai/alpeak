@@ -12,6 +12,8 @@ import { ActionSheet, Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
 import { NoveltyCard } from './NoveltyCard'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 export function Plan() {
   const { plan, planLoaded, offline, replacePlan, toast, setTab, syncJob, startSync, integrations } = useStore()
@@ -35,11 +37,11 @@ export function Plan() {
   if (!plan) {
     return (
       <div className="screen">
-        <header className="screen-head"><h1>Plan</h1></header>
+        <header className="screen-head"><h1><Trans>Plan</Trans></h1></header>
         {!planLoaded ? <div className="card skeleton" style={{ height: 240 }} /> : (
           <section className="card empty-card">
-            <p>No plan yet.</p>
-            <button className="btn primary" onClick={() => setTab('coach')}>Build one with the coach</button>
+            <p><Trans>No plan yet.</Trans></p>
+            <button className="btn primary" onClick={() => setTab('coach')}><Trans>Build one with the coach</Trans></button>
           </section>
         )}
       </div>
@@ -86,24 +88,24 @@ export function Plan() {
     <div className="screen">
       <header className="screen-head row">
         <div className="grow">
-          <h1>Plan</h1>
-          <p className="sub">{plan.title} · <span className="num">{done}/{sessions.length}</span> workouts</p>
-          {blockWhy.length > 0 && <button className="why-link" onClick={() => setPlanWhy(true)}>Why this plan?</button>}
+          <h1><Trans>Plan</Trans></h1>
+          <p className="sub">{plan.title} · <span className="num">{done}/{sessions.length}</span> <Trans>workouts</Trans></p>
+          {blockWhy.length > 0 && <button className="why-link" onClick={() => setPlanWhy(true)}><Trans>Why this plan?</Trans></button>}
         </div>
         {!offline && (
-          <button className="icon-btn bordered" onClick={() => setPlanMenu(true)} aria-label="Plan actions" disabled={!!busy}>
+          <button className="icon-btn bordered" onClick={() => setPlanMenu(true)} aria-label={t`Plan actions`} disabled={!!busy}>
             {busy ? <span className="spinner" /> : <Icon name="more" />}
           </button>
         )}
       </header>
 
-      {offline && <div className="notice">Offline. Showing the saved plan; logs are queued.</div>}
+      {offline && <div className="notice"><Trans>Offline. Showing the saved plan; logs are queued.</Trans></div>}
 
       <NoveltyCard plan={plan} />
 
       {adapt && (
         <section className="card proposal">
-          <div className="card-head"><h3>Progress review</h3></div>
+          <div className="card-head"><h3><Trans>Progress review</Trans></h3></div>
           <p>{adapt.rationale}</p>
           {adapt.ops.length > 0 && (
             <ul className="ops">
@@ -111,16 +113,16 @@ export function Plan() {
             </ul>
           )}
           {adapt.ops.length > 0 && !adapt.applicable && (
-            <p className="error-text">Blocked: {adapt.rejected_reason}{adapt.new_issues.length ? ` (${adapt.new_issues.join('; ')})` : ''}</p>
+            <p className="error-text"><Trans>Blocked: {adapt.rejected_reason}</Trans>{adapt.new_issues.length ? ` (${adapt.new_issues.join('; ')})` : ''}</p>
           )}
           <div className="row-end">
-            <button className="btn ghost" onClick={() => setAdapt(null)}>{adapt.ops.length && adapt.applicable ? 'Dismiss' : 'Close'}</button>
+            <button className="btn ghost" onClick={() => setAdapt(null)}>{adapt.ops.length && adapt.applicable ? t`Dismiss` : t`Close`}</button>
             {adapt.ops.length > 0 && adapt.applicable && (
               <button className="btn primary" disabled={busy === 'apply'} onClick={() => void run('apply', async () => {
                 replacePlan(await adaptApply(planId, adapt))
                 setAdapt(null)
-                return 'Plan updated'
-              })}>Apply</button>
+                return t`Plan updated`
+              })}><Trans>Apply</Trans></button>
             )}
           </div>
         </section>
@@ -139,7 +141,7 @@ export function Plan() {
               try {
                 replacePlan(await adaptApply(planId, withOption(eventCard.preview, eventCard.picked)))
                 setEventCard(null)
-                return 'Plan updated'
+                return t`Plan updated`
               } catch (e) {
                 if (e instanceof PlanConflictError) { setEventCard((c) => (c ? { ...c, conflict: true } : c)); return }
                 throw e
@@ -161,11 +163,11 @@ export function Plan() {
           <section key={ordinal} className={`week-card${isCur ? ' current' : ''}${past ? ' past' : ''}`}>
             <button className="week-head" onClick={() => toggle(ordinal)} aria-expanded={isOpenW}>
               <span className="week-title">
-                {monday ? weekLabel(monday, today) : 'Week'}
-                {isCur && monday !== thisMonday && <span className="pill accent">Now</span>}
-                {week.is_deload && <span className="pill">Lighter week</span>}
+                {monday ? weekLabel(monday, today) : t`Week`}
+                {isCur && monday !== thisMonday && <span className="pill accent"><Trans>Now</Trans></span>}
+                {week.is_deload && <span className="pill"><Trans>Lighter week</Trans></span>}
               </span>
-              <span className="week-meta num">{wDone}/{week.sessions.length} done</span>
+              <span className="week-meta num"><Trans>{wDone}/{week.sessions.length} done</Trans></span>
               <Icon name="down" className={`caret${isOpenW ? ' up' : ''}`} />
             </button>
             {isOpenW && (
@@ -195,21 +197,21 @@ export function Plan() {
 
       {planMenu && (
         <ActionSheet
-          title="Plan"
+          title={t`Plan`}
           onClose={() => setPlanMenu(false)}
           actions={[
-            { label: 'Add an event', keepOpen: true, onClick: () => { setPlanMenu(false); setEventSheet(true) } },
-            { label: 'Review my progress', onClick: () => void run('review', async () => { setAdapt(await adaptPreview(planId)) }) },
-            ...(integrations?.any_connected ? [{ label: 'Sync', disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
-            { label: 'Shift schedule', keepOpen: true, onClick: () => { setPlanMenu(false); setShift(true) } },
+            { label: t`Add an event`, keepOpen: true, onClick: () => { setPlanMenu(false); setEventSheet(true) } },
+            { label: t`Review my progress`, onClick: () => void run('review', async () => { setAdapt(await adaptPreview(planId)) }) },
+            ...(integrations?.any_connected ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
+            { label: t`Shift schedule`, keepOpen: true, onClick: () => { setPlanMenu(false); setShift(true) } },
           ]}
         />
       )}
-      {shift && <ShiftSheet weeks={planWeeks(plan).map((w) => { const m = weekMonday(w.week); return m ? weekLabel(m, today) : `Week ${w.ordinal}` })} current={cw && !cw.extra ? cw.ordinal : 1} onClose={() => setShift(false)} onApply={(from, days) => {
+      {shift && <ShiftSheet weeks={planWeeks(plan).map((w) => { const m = weekMonday(w.week); return m ? weekLabel(m, today) : t`Week ${w.ordinal}` })} current={cw && !cw.extra ? cw.ordinal : 1} onClose={() => setShift(false)} onApply={(from, days) => {
         setShift(false)
         void run('shift', async () => {
           replacePlan(await slidePlan(planId, from, days))
-          return `Schedule moved ${days} day${days === 1 ? '' : 's'} later`
+          return plural(days, { one: 'Schedule moved # day later', other: 'Schedule moved # days later' })
         })
       }} />}
       {eventSheet && (
@@ -229,19 +231,19 @@ export function Plan() {
           title={`${eventMenu.activity} · ${eventWhen(eventMenu)}`}
           onClose={() => setEventMenu(null)}
           actions={[
-            { label: 'Fit the week around it', onClick: () => void run('event-options', async () => { showCard(await eventOptions(planId, eventMenu.id)) }) },
-            { label: eventMenu.series ? 'Remove this week only' : 'Remove', danger: !eventMenu.series, onClick: () => void run('event-remove', async () => {
+            { label: t`Fit the week around it`, onClick: () => void run('event-options', async () => { showCard(await eventOptions(planId, eventMenu.id)) }) },
+            { label: eventMenu.series ? t`Remove this week only` : t`Remove`, danger: !eventMenu.series, onClick: () => void run('event-remove', async () => {
               replacePlan(await deleteEvent(planId, eventMenu.id))
-              return 'Event removed'
+              return t`Event removed`
             }) },
-            ...(eventMenu.series ? [{ label: 'Remove every week', danger: true, onClick: () => void run('event-remove', async () => {
+            ...(eventMenu.series ? [{ label: t`Remove every week`, danger: true, onClick: () => void run('event-remove', async () => {
               replacePlan(await deleteEvent(planId, eventMenu.id, true))
-              return 'Weekly event removed'
+              return t`Weekly event removed`
             }) }] : []),
           ]}
         />
       )}
-      {planWhy && <WhySheet title="Why this plan" sections={[{ why: blockWhy }]} onClose={() => setPlanWhy(false)} />}
+      {planWhy && <WhySheet title={t`Why this plan`} sections={[{ why: blockWhy }]} onClose={() => setPlanWhy(false)} />}
       {logFor && <LogSheet session={logFor} onClose={() => setLogFor(null)} />}
       {menuFor && (
         <SessionMenu
@@ -263,7 +265,8 @@ function SessionRow({ s, today, expanded, onToggle, onLog, onMenu, onOpen }: {
 }) {
   const missed = s.date < today && isOpen(s)
   const state = s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : missed ? 'missed' : s.date === today ? 'today' : 'planned'
-  const label = { done: 'Done', skipped: 'Skipped', missed: 'Missed', today: 'Today', planned: s.status === 'synced' ? 'On watch' : '' }[state]
+  const label = { done: t`Done`, skipped: t`Skipped`, missed: t`Missed`, today: t`Today`, planned: s.status === 'synced' ? t`On watch` : '' }[state]
+  const setCount = s.prescriptions.reduce((n, p) => n + p.sets, 0)
   return (
     <div className={`srow ${state}${expanded ? ' open' : ''}`}>
       <button className="srow-main" onClick={onToggle} aria-expanded={expanded}>
@@ -272,8 +275,8 @@ function SessionRow({ s, today, expanded, onToggle, onLog, onMenu, onOpen }: {
           <span className="dnum num">{fmtDay(s.date, { day: 'numeric' })}</span>
         </span>
         <span className="srow-body">
-          <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill">Extra</span>}</span>
-          <span className="srow-sub">{s.prescriptions.length} exercises · {s.prescriptions.reduce((n, p) => n + p.sets, 0)} sets</span>
+          <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill"><Trans>Extra</Trans></span>}</span>
+          <span className="srow-sub">{plural(s.prescriptions.length, { one: '# exercise', other: '# exercises' })} · {plural(setCount, { one: '# set', other: '# sets' })}</span>
         </span>
         {label && <span className={`status ${state}`}>{state === 'done' && <Icon name="check" size={14} />}{label}</span>}
       </button>
@@ -281,10 +284,10 @@ function SessionRow({ s, today, expanded, onToggle, onLog, onMenu, onOpen }: {
         <div className="srow-detail">
           <ExerciseList session={s} onOpen={onOpen} />
           <div className="row-end">
-            <button className="icon-btn bordered" onClick={onMenu} aria-label="Session actions"><Icon name="more" /></button>
+            <button className="icon-btn bordered" onClick={onMenu} aria-label={t`Session actions`}><Icon name="more" /></button>
             {s.status !== 'skipped' && (
               <button className={`btn ${s.status === 'done' ? 'secondary' : 'primary'}`} onClick={onLog}>
-                {s.status === 'done' ? 'Edit log' : 'Log'}
+                {s.status === 'done' ? t`Edit log` : t`Log`}
               </button>
             )}
           </div>
@@ -298,18 +301,18 @@ function ShiftSheet({ weeks, current, onClose, onApply }: { weeks: string[]; cur
   const [from, setFrom] = useState(current)
   const [days, setDays] = useState(7)
   return (
-    <Sheet title="Shift schedule" onClose={onClose} footer={<button className="btn primary block" onClick={() => onApply(from, days)}>Shift</button>}>
+    <Sheet title={t`Shift schedule`} onClose={onClose} footer={<button className="btn primary block" onClick={() => onApply(from, days)}><Trans>Shift</Trans></button>}>
       <label className="field">
-        <span>Starting</span>
+        <span><Trans>Starting</Trans></span>
         <select value={from} onChange={(e) => setFrom(Number(e.target.value))}>
           {weeks.map((label, i) => <option key={i} value={i + 1}>{label}</option>)}
         </select>
       </label>
       <label className="field">
-        <span>Push back by</span>
+        <span><Trans>Push back by</Trans></span>
         <div className="chips">
           {[1, 2, 3, 7, 14].map((d) => (
-            <button key={d} className={`chip wide${days === d ? ' on' : ''}`} onClick={() => setDays(d)}>{d === 7 ? '1 wk' : d === 14 ? '2 wk' : `${d} d`}</button>
+            <button key={d} className={`chip wide${days === d ? ' on' : ''}`} onClick={() => setDays(d)}>{d === 7 ? t`1 wk` : d === 14 ? t`2 wk` : t`${d} d`}</button>
           ))}
         </div>
       </label>

@@ -1,0 +1,185 @@
+"""Saved text, shown in the reader's language (translation plan, PR 4).
+
+Some text is saved with the plan: the decision trace (`Why.text`), exercise names on a
+workout. It was written once, in English, but the reader may read the app in another
+language, or change it later. So what is shown is worked out when it is read:
+
+* a `Why` is the rule's plain text (`rules.json` `why`) with the athlete's facts filled in.
+  Its translation is in the catalog (context "rulebook", `python -m app.i18n_catalog`).
+  A Why whose text no rule template gives (written by hand) is shown as saved;
+* an exercise name comes from `locales/<lang>/exercises.json` (`{id: {"name", "steps",
+  "cue"}}`), by the exercise's id; an exercise without one keeps its saved name.
+
+Only what is sent to the reader changes: the saved copy stays as written (the store
+serializes with `STORE`, see `app.data.repository_sql`).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import date as date_
+from functools import cache
+from typing import TYPE_CHECKING, Any
+
+from app import i18n
+
+if TYPE_CHECKING:
+    from pydantic import SerializationInfo
+
+    from app.models.plan import Why
+
+#: Serialization context the store passes: keep saved text as written.
+STORE = {"store": True}
+
+
+def for_reader(info: SerializationInfo | None) -> bool:
+    """Is this serialization for someone to read (not for the store)?"""
+    ctx = info.context if info is not None else None
+    return not (isinstance(ctx, dict) and ctx.get("store"))
+
+
+# ------------------------------------------------------------------------------ the trace
+
+
+def _show(value: Any) -> str:
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
+def _fill(template: str, facts: dict[str, Any]) -> str | None:
+    try:
+        return template.format(**{k: _show(v) for k, v in facts.items()})
+    except (KeyError, IndexError, ValueError):
+        return None
+
+
+_REPS = re.compile(r"^(\d+(?:\.\d+)?) reps?$")
+_DAYS = re.compile(r"^[A-Z][a-z]+day(, [A-Z][a-z]+day)*( and [A-Z][a-z]+day)?$")
+
+
+def _fact(value: Any) -> Any:
+    """A fact as the reader reads it: "2 reps", weekdays ("Monday, Thursday and Friday")."""
+    if not isinstance(value, str) or i18n.current() == i18n.SOURCE:
+        return value
+    if m := _REPS.match(value):
+        n = float(m.group(1))
+        return i18n.ngettext("{reps} rep", "{reps} reps", int(n) if n.is_integer() else 2, reps=m.group(1))
+    if _DAYS.match(value):
+        return i18n.join_and([i18n.day_name(d) for d in re.split(r", | and ", value)])
+    return value
+
+
+def why_text(w: Why) -> str:
+    """`w`'s text in the current language (its saved text when no rule template gives it)."""
+    from app import rulebook
+
+    try:
+        rule = rulebook.get().rule(w.rule)
+    except KeyError:
+        return w.text
+    templates = rule.why if isinstance(rule.why, dict) else {"default": rule.why} if rule.why else {}
+    if w.variant is not None:
+        names = [w.variant if w.variant in templates else "default"]
+        names = [n for n in names if n in templates]
+    else:
+        # Saved before the variant was kept: the one whose English is the saved text.
+        names = [n for n, t in templates.items() if _fill(t, w.facts) == w.text]
+    if not names:
+        return w.text
+    template = templates[names[0]]
+    shown = _fill(i18n.pgettext("rulebook", template), {k: _fact(v) for k, v in w.facts.items()})
+    return shown if shown is not None else w.text
+
+
+# ------------------------------------------------------------------------------ exercises
+
+
+@cache
+def _exercises(locale: str) -> dict[str, dict[str, Any]]:
+    path = i18n.LOCALES_DIR / locale / "exercises.json"
+    if locale == i18n.SOURCE or not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def exercise(exercise_id: str | None) -> dict[str, Any]:
+    """The current language's text for an exercise ({} when it has none)."""
+    if not exercise_id:
+        return {}
+    return _exercises(i18n.current()).get(exercise_id, {})
+
+
+def exercise_name(exercise_id: str | None, saved: str) -> str:
+    """An exercise's name in the current language, else the name it was saved with."""
+    return exercise(exercise_id).get("name") or saved
+
+
+# ------------------------------------------------------------------------------ vocabulary
+
+#: A session's focus key ("upper_body") as the reader reads it.
+_FOCUS = {
+    "full_body": i18n.N_("full body"),
+    "upper_body": i18n.N_("upper body"),
+    "lower_body": i18n.N_("lower body"),
+    "upper": i18n.N_("upper body"),
+    "lower": i18n.N_("lower body"),
+    "push": i18n.N_("push"),
+    "pull": i18n.N_("pull"),
+    "legs": i18n.N_("legs"),
+    "cardio": i18n.N_("cardio"),
+    "mobility": i18n.N_("mobility"),
+    "logged_workout": i18n.N_("logged workout"),
+    "session": i18n.N_("workout"),
+}
+
+#: The catalog's muscle names (packages/exercise-db).
+_MUSCLE = {
+    "abdominals": i18n.N_("abs"),
+    "abductors": i18n.N_("abductors"),
+    "adductors": i18n.N_("adductors"),
+    "biceps": i18n.N_("biceps"),
+    "calves": i18n.N_("calves"),
+    "chest": i18n.N_("chest"),
+    "forearms": i18n.N_("forearms"),
+    "glutes": i18n.N_("glutes"),
+    "hamstrings": i18n.N_("hamstrings"),
+    "hip flexors": i18n.N_("hip flexors"),
+    "lats": i18n.N_("lats"),
+    "lower back": i18n.N_("lower back"),
+    "middle back": i18n.N_("middle back"),
+    "neck": i18n.N_("neck"),
+    "obliques": i18n.N_("obliques"),
+    "quadriceps": i18n.N_("quads"),
+    "shoulders": i18n.N_("shoulders"),
+    "traps": i18n.N_("traps"),
+    "triceps": i18n.N_("triceps"),
+}
+
+
+def focus_name(focus: str | None) -> str:
+    """'upper body' for "upper_body" (a logged session's " (done …)" tail dropped)."""
+    key = (focus or "session").split(" (done")[0].strip()
+    shown = _FOCUS.get(key.lower())
+    return i18n._(shown) if shown else key.replace("_", " ")
+
+
+def muscle_name(muscle: str) -> str:
+    shown = _MUSCLE.get(muscle.lower())
+    return i18n._(shown) if shown else muscle
+
+
+def short_date(d: date_) -> str:
+    """'Wed 3 Dec' in the current language ('mer. 3 déc.')."""
+    day = (i18n.pgettext("weekday short", "Mon"), i18n.pgettext("weekday short", "Tue"),
+           i18n.pgettext("weekday short", "Wed"), i18n.pgettext("weekday short", "Thu"),
+           i18n.pgettext("weekday short", "Fri"), i18n.pgettext("weekday short", "Sat"),
+           i18n.pgettext("weekday short", "Sun"))[d.weekday()]
+    month = (i18n.pgettext("month short", "Jan"), i18n.pgettext("month short", "Feb"),
+             i18n.pgettext("month short", "Mar"), i18n.pgettext("month short", "Apr"),
+             i18n.pgettext("month short", "May"), i18n.pgettext("month short", "Jun"),
+             i18n.pgettext("month short", "Jul"), i18n.pgettext("month short", "Aug"),
+             i18n.pgettext("month short", "Sep"), i18n.pgettext("month short", "Oct"),
+             i18n.pgettext("month short", "Nov"), i18n.pgettext("month short", "Dec"))[d.month - 1]
+    return i18n.pgettext("short date", "{weekday} {day} {month}", weekday=day, day=d.day, month=month)

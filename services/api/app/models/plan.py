@@ -6,7 +6,9 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from pydantic import Field, computed_field, model_validator
+from pydantic import Field, SerializationInfo, computed_field, field_serializer, model_validator
+
+from app import i18n_content
 
 from .common import SINGLE_USER_ID, Base, Discipline, new_id, utcnow
 
@@ -55,6 +57,13 @@ class Why(Base):
     kind: str  # what it decided: selection | dose | volume | rest | load | phase | split | ...
     text: str
     facts: dict[str, str | int | float | bool] = Field(default_factory=dict)
+    # Which of the rule's `why` texts it is (None: the default one, or saved before this
+    # was kept). With `facts` it lets `text` be written again in the reader's language.
+    variant: str | None = None
+
+    @field_serializer("text")
+    def _text_for_reader(self, text: str, info: SerializationInfo) -> str:
+        return i18n_content.why_text(self) if i18n_content.for_reader(info) else text
 
 
 def set_why(trail: list[Why], entry: Why) -> None:
@@ -89,6 +98,10 @@ class ExerciseOption(Base):
 
     exercise_id: str
     display_name: str
+
+    @field_serializer("display_name")
+    def _name_for_reader(self, name: str, info: SerializationInfo) -> str:
+        return i18n_content.exercise_name(self.exercise_id, name) if i18n_content.for_reader(info) else name
 
 
 class Prescription(Base):
@@ -138,6 +151,16 @@ class Prescription(Base):
     # An exercise added to the session when it was logged (not in the plan): deleting the
     # manual log removes it.
     added_in_log: bool = False
+
+    @field_serializer("display_name")
+    def _name_for_reader(self, name: str, info: SerializationInfo) -> str:
+        return i18n_content.exercise_name(self.exercise_id, name) if i18n_content.for_reader(info) else name
+
+    @field_serializer("planned_display_name")
+    def _planned_name_for_reader(self, name: str | None, info: SerializationInfo) -> str | None:
+        if name is None or not i18n_content.for_reader(info):
+            return name
+        return i18n_content.exercise_name(self.planned_exercise_id, name)
     # Why the planner chose this exercise and dose (decision trace, DESIGN.md §10).
     why: list[Why] = Field(default_factory=list)
     # The weight to start at (kg; per implement when `load_per` is set), when the coach knows
@@ -312,6 +335,16 @@ class NewExercise(Base):
     budgeted: bool = False
     status: NoveltyStatus = NoveltyStatus.pending
 
+    @field_serializer("display_name")
+    def _name_for_reader(self, name: str, info: SerializationInfo) -> str:
+        return i18n_content.exercise_name(self.exercise_id, name) if i18n_content.for_reader(info) else name
+
+    @field_serializer("replaces_name")
+    def _replaced_for_reader(self, name: str | None, info: SerializationInfo) -> str | None:
+        if name is None or not i18n_content.for_reader(info):
+            return name
+        return i18n_content.exercise_name(self.replaces_id, name)
+
 
 class ForecastWeek(Base):
     """One week of a lift forecast: the expected e1RM band, and the same band as the weight
@@ -344,6 +377,10 @@ class LiftForecast(Base):
     points: int = 0  # weeks of history behind the athlete's own rate
     weeks: list[ForecastWeek] = Field(default_factory=list)
     why: list[Why] = Field(default_factory=list)
+
+    @field_serializer("display_name")
+    def _name_for_reader(self, name: str, info: SerializationInfo) -> str:
+        return i18n_content.exercise_name(self.exercise_id, name) if i18n_content.for_reader(info) else name
 
 
 class Block(Base):

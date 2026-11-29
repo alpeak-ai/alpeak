@@ -148,7 +148,7 @@ class TestAnswer:
         plan = _plan()
         deload = next(w for w in plan.blocks[0].weeks if w.is_deload)
         out = explain.answer(plan, session_id=deload.sessions[0].id, today=TODAY)
-        assert "deload" in out["week"]
+        assert "lighter week" in out["week"]
 
     def test_a_session_with_no_trace_is_told_not_to_invent_one(self):
         plan = _plan()

@@ -386,7 +386,7 @@ def advisories(plan: Plan, catalog: ExerciseCatalog) -> list[str]:
             if sets < MIN_WEEKLY_SETS_PER_MUSCLE:
                 out.append(
                     f"Week {week_index}: {muscle} has only {sets} hard sets "
-                    f"(< {MIN_WEEKLY_SETS_PER_MUSCLE}/wk target); consider adding volume."
+                    f"(< {MIN_WEEKLY_SETS_PER_MUSCLE}/wk target); consider adding sets."
                 )
     return out
 

@@ -70,7 +70,7 @@ def family_of(ex: Exercise) -> str:
 def family_words(family: str) -> str:
     return {"lunge": "single-leg", "horizontal_push": "pressing", "horizontal_pull": "rowing",
             "vertical_pull": "pull-up", "vertical_push": "overhead pressing",
-            "isolation": "accessory"}.get(family, family.replace("_", " "))
+            "isolation": "smaller-muscle"}.get(family, family.replace("_", " "))
 
 
 @dataclass(frozen=True)

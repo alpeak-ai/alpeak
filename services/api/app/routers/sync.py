@@ -6,6 +6,7 @@ from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response
 
+from app import i18n
 from app.auth import get_user_id
 from app.coach import pull_sync
 from app.coach.feed import analysis_done_message, post_assistant_message
@@ -33,7 +34,7 @@ def _require_garmin(c, user_id: str) -> None:
     """The server's Garmin login is the owner's: nobody else may pull from or push to it
     (members get Garmin through the official developer program, as its own provider)."""
     if not c.garmin.available_to(user_id):
-        raise HTTPException(404, "Garmin isn't available on your account yet.")
+        raise HTTPException(404, i18n._("Garmin isn't available on your account yet."))
 
 
 def _rebuild_profile(c, user_id: str) -> str:
@@ -189,9 +190,9 @@ def start_sync_job(
     current = c.sync_jobs.latest(user_id)
     if current is None or not current.running:  # a running job answers below either way
         if kind == "push" and target is None:
-            raise HTTPException(409, NO_WORKOUT_TARGET)
+            raise HTTPException(409, i18n._(NO_WORKOUT_TARGET))
         if kind == "sync" and not integrations.sources(user_id):
-            raise HTTPException(409, NOTHING_CONNECTED)
+            raise HTTPException(409, i18n._(NOTHING_CONNECTED))
     if session_id is not None and (
         plan is None or not any(s.id == session_id for s in plan.all_sessions())
     ):
@@ -205,10 +206,9 @@ def start_sync_job(
         if not same_family(running.job.kind, kind):
             # Returning the other job (as for a double tap) silently dropped the request:
             # "Send plan to Garmin" during an import just showed the import.
-            what = "sending workouts" if running.job.kind == "push" else "a sync"
-            raise HTTPException(
-                409, f"Busy with {what}. Try again when it finishes."
-            ) from running
+            busy = (i18n._("Busy sending workouts. Try again when it finishes.")
+                    if running.job.kind == "push" else i18n._("Busy with a sync. Try again when it finishes."))
+            raise HTTPException(409, busy) from running
         response.status_code = 200
         return SyncJobOut(**running.job.to_dict())
     if kind == "sync":

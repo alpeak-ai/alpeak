@@ -21,6 +21,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from app import i18n
 from app.auth import get_user_id
 from app.coach import allowance, budget, turn_status
 from app.coach.feed import MAIN_CONVERSATION_ID
@@ -255,7 +256,7 @@ def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
         resp.conversation_id = public_conversation_id(user_id, resp.conversation_id)
         return for_client(resp, user_id)
     if not req.message.strip():
-        raise HTTPException(status_code=422, detail="message must not be empty")
+        raise HTTPException(status_code=422, detail=i18n._("Write a message first."))
     try:
         with c.turns.turn(user_id):
             return _model_turn(c, req, user_id)

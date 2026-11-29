@@ -11,6 +11,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import ValidationError
 
+from app import i18n
 from app.auth import get_user_id
 from app.coach import (
     adaptation,
@@ -198,7 +199,7 @@ def adapt_apply(
         )
     except ValidationError as exc:
         # A malformed change is the caller's error, not a server fault (third audit L3).
-        raise HTTPException(422, "That change can't be read.") from exc
+        raise HTTPException(422, i18n._("That change can't be read.")) from exc
     if not diff.ops:
         raise HTTPException(422, "no operations to apply")
 

@@ -48,6 +48,7 @@ import jwt
 from fastapi import HTTPException, Request
 from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 
+from app import i18n
 from app.data.repository import Repository
 from app.models import Account, new_id, utcnow
 from app.tenancy import OWNER_USER_ID
@@ -348,7 +349,7 @@ class OidcAuthProvider:
         try:
             info = self._userinfo(claims, token, strict=True) if token else dict(claims)
         except _LookupFailed:
-            raise HTTPException(status_code=503, detail="Sign-in is busy. Try again in a moment.") from None
+            raise HTTPException(status_code=503, detail=i18n._("Sign-in is busy. Try again in a moment.")) from None
         email, name = self._name_email(info)
         if email is None:
             logger.info("refused a first sign-in without a verified email")

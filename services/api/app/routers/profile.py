@@ -30,6 +30,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from app import i18n
 from app.auth import get_user_id
 from app.coach import athlete_state, capability, coach_notes, confirm_questions, structured_profile
 from app.coach.profile import ProfileService
@@ -189,16 +190,16 @@ def _checked_value(key: str, value):
         try:
             age = int(value)
         except (TypeError, ValueError):
-            raise HTTPException(422, "age must be a number") from None
+            raise HTTPException(422, i18n._("Age must be a number.")) from None
         if not MIN_AGE <= age <= 100:
-            raise HTTPException(422, f"age must be between {MIN_AGE} and 100")
+            raise HTTPException(422, i18n._("Age must be between {low} and 100.", low=MIN_AGE))
         return age
     if key == "sex":
         # Male, Female or Prefer not to say: nothing else (first-user feedback, 2026-11-29).
         v = str(value or "").strip().lower()
         v = structured_profile.SEX_UNSAID if re.search(r"prefer not|rather not|unsaid", v) else v
         if v not in structured_profile.SEX_VALUES:
-            raise HTTPException(422, "sex must be male, female or unsaid")
+            raise HTTPException(422, i18n._("Pick male, female or prefer not to say."))
         return v
     if key == EQUIPMENT_PRESET_KEY:
         preset = equipment_preset(value)
@@ -336,7 +337,7 @@ def create_trait(
     value = _checked_value(key, value)
     existing = ProfileService(c.repo).get_trait(key, user_id)
     if existing is None and len(c.repo.list_traits(user_id)) >= MAX_TRAITS_PER_USER:
-        raise HTTPException(422, "Your profile is full. Remove something before adding more.")
+        raise HTTPException(422, i18n._("Your profile is full. Remove something before adding more."))
     saved = c.repo.save_trait(_declared(user_id, key, value))
     _sync_user_equipment(c, user_id, key, value)
     _sync_user_sex(c, user_id, key, value)

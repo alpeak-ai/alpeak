@@ -17,6 +17,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from app import i18n
 from app.auth import get_user_id, plan_not_on_hold
 from app.coach import start_loads
 from app.coach.profile import ProfileService
@@ -90,7 +91,7 @@ def save_weights(req: KnownWeightsIn, user_id: str = Depends(get_user_id),
     c = get_container()
     plan = _latest_plan(c, user_id)
     if plan is None:
-        raise HTTPException(404, "no plan yet")
+        raise HTTPException(404, i18n._("You don't have a plan yet."))
     names = {p.exercise_id: p.display_name for s in plan.all_sessions() for p in s.prescriptions}
     for lift in req.lifts:
         name = names.get(lift.exercise_id)

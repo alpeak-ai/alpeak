@@ -13,46 +13,41 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.i18n import N_, _, day_name, join_and
 from app.models import ProfileTrait, canonical_trait, concrete_steerable_value
 from app.models.profile import FREQUENCY_KEYS, SESSION_LENGTH_KEYS, TRAINING_DAY_KEYS
 
+# Shown in the reader's language: English here, marked for the catalog, read with `_()`.
 _GEAR_WORDS = {
-    "dumbbell": "dumbbells",
-    "barbell": "a barbell",
-    "machine": "machines",
-    "cable": "cables",
-    "kettlebell": "kettlebells",
-    "body only": "just your body weight",
-    "pull-up bar": "a pull-up bar",
-    "bench": "a bench",
-    "bands": "resistance bands",
+    "dumbbell": N_("dumbbells"),
+    "barbell": N_("a barbell"),
+    "machine": N_("machines"),
+    "cable": N_("cables"),
+    "kettlebell": N_("kettlebells"),
+    "body only": N_("just your body weight"),
+    "pull-up bar": N_("a pull-up bar"),
+    "bench": N_("a bench"),
+    "bands": N_("resistance bands"),
 }
 
 _GOAL_WORDS = {
-    "strength": "getting stronger",
-    "hypertrophy": "building muscle",
-    "muscle": "building muscle",
-    "fat_loss": "losing fat",
-    "fat loss": "losing fat",
-    "endurance": "endurance",
-    "general_fitness": "general fitness",
-    "general fitness": "general fitness",
-    "power": "power",
+    "strength": N_("getting stronger"),
+    "hypertrophy": N_("building muscle"),
+    "muscle": N_("building muscle"),
+    "fat_loss": N_("losing fat"),
+    "fat loss": N_("losing fat"),
+    "endurance": N_("endurance"),
+    "general_fitness": N_("general fitness"),
+    "general fitness": N_("general fitness"),
+    "power": N_("power"),
 }
 
 _EXPERIENCE = {
-    "beginner": "Are you fairly new to strength training?",
-    "intermediate": "Would you say you've got a solid base of training behind you?",
-    "advanced": "Would you call yourself an experienced lifter?",
-    "returning": "Are you getting back into training after a break?",
+    "beginner": N_("Are you fairly new to strength training?"),
+    "intermediate": N_("Would you say you've got a solid base of training behind you?"),
+    "advanced": N_("Would you call yourself an experienced lifter?"),
+    "returning": N_("Are you getting back into training after a break?"),
 }
-
-
-def _and(items: list[str]) -> str:
-    items = [i for i in items if i]
-    if len(items) <= 1:
-        return "".join(items)
-    return f"{', '.join(items[:-1])} and {items[-1]}"
 
 
 def _items(value: Any) -> list[str]:
@@ -63,31 +58,41 @@ def _items(value: Any) -> list[str]:
 
 
 def _gear(value: Any) -> str:
-    return _and([_GEAR_WORDS.get(k, k) for k in _items(value)])
+    return join_and([_(_GEAR_WORDS[k]) if k in _GEAR_WORDS else k for k in _items(value)])
 
 
 def _plain(value: Any) -> str:
-    return _and([i.replace("_", " ").lower() for i in _items(value)])
+    return join_and([i.replace("_", " ").lower() for i in _items(value)])
+
+
+def _days(value: Any) -> str:
+    return join_and([day_name(d) for d in _items(value)])
 
 
 def _times(n: Any) -> str:
     try:
         count = float(n)
     except (TypeError, ValueError):
-        return f"{n} times"
+        return _("{n} times", n=n)
     if count == 1:
-        return "once"
+        return _("once")
     if count == 2:
-        return "twice"
-    return f"{count:g} times"
+        return _("twice")
+    return _("{n} times", n=f"{count:g}")
 
 
 def _when(slot: str) -> str:
-    if slot in ("morning", "early morning", "afternoon", "evening"):
-        return f"in the {slot}"
+    if slot == "morning":
+        return _("in the morning")
+    if slot == "early morning":
+        return _("in the early morning")
+    if slot == "afternoon":
+        return _("in the afternoon")
+    if slot == "evening":
+        return _("in the evening")
     if slot.startswith("lunch") or slot in ("midday", "noon"):
-        return "around lunchtime"
-    return f"at {slot}"  # "at night", "at 7am"
+        return _("around lunchtime")
+    return _("at {slot}", slot=slot)  # "at night", "at 7am"
 
 
 def question(trait: ProfileTrait) -> str | None:
@@ -98,26 +103,28 @@ def question(trait: ProfileTrait) -> str | None:
     if value is None or value == [] or value == "":
         return None
     if key in ("goal", "goals"):
-        goals = [_GOAL_WORDS.get(g.lower(), g.replace("_", " ").lower()) for g in _items(value)]
-        return f"Is your goal {_and(list(dict.fromkeys(goals)))}?"
+        goals = [_(_GOAL_WORDS[g.lower()]) if g.lower() in _GOAL_WORDS else g.replace("_", " ").lower()
+                 for g in _items(value)]
+        return _("Is your goal {goals}?", goals=join_and(list(dict.fromkeys(goals))))
     if key == "target_event":
-        return f"Are you training for {_and(_items(value))}?"
+        return _("Are you training for {event}?", event=join_and(_items(value)))
     if key in SESSION_LENGTH_KEYS:
-        return f"Do your workouts usually last about {value} minutes?"
+        return _("Do your workouts usually last about {minutes} minutes?", minutes=value)
     if key in FREQUENCY_KEYS or key in ("days_per_week", "avg_sessions_per_week"):
-        return f"Do you usually train {_times(value)} a week?"
+        return _("Do you usually train {times} a week?", times=_times(value))
     if key in TRAINING_DAY_KEYS:
-        return f"Do you usually train on {_and(_items(value))}?"
+        return _("Do you usually train on {days}?", days=_days(value))
     if key == "preferred_training_time":
-        return f"Do you like to train {_when(str(value))}?"
+        return _("Do you like to train {when}?", when=_when(str(value)))
     if key == "equipment_access":
-        return f"Can you train with {_gear(value)}?"
+        return _("Can you train with {gear}?", gear=_gear(value))
     if key == "preferred_equipment":
-        return f"Would you rather train with {_gear(value)}?"
+        return _("Would you rather train with {gear}?", gear=_gear(value))
     if key == "avoided_exercises":
-        return f"Would you rather skip {_plain(value)}?"
+        return _("Would you rather skip {exercises}?", exercises=_plain(value))
     if key == "experience_level":
-        return _EXPERIENCE.get(str(value))
+        q = _EXPERIENCE.get(str(value))
+        return _(q) if q else None
     return None
 
 

@@ -35,6 +35,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from app import i18n
 from app.auth import require_admin
 from app.config import get_settings
 from app.container import get_container
@@ -153,9 +154,9 @@ def join(body: WaitlistIn, request: Request) -> WaitlistOut:
         raise HTTPException(status_code=503, detail=ELSEWHERE)
     email = body.email.strip().lower()
     if not valid_email(email):
-        raise HTTPException(status_code=422, detail="That doesn't look like an email address.")
+        raise HTTPException(status_code=422, detail=i18n._("That doesn't look like an email address."))
     if not _allow(_client(request), time.monotonic()):
-        raise HTTPException(status_code=429, detail="Too many tries. Please try again later.")
+        raise HTTPException(status_code=429, detail=i18n._("Too many tries. Please try again later."))
     if body.website:
         return WaitlistOut()
     repo = get_container().repo

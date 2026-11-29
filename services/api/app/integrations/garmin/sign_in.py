@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+from app import i18n
+
 PENDING_CODE_TTL_SECONDS = 600
 
 SignInOutcome = Literal["connected", "needs_code"]
@@ -69,7 +71,7 @@ def _library():
     try:
         from garminconnect import Garmin
     except ImportError as exc:
-        raise SignInError("Garmin sign-in isn't available on this server yet.") from exc
+        raise SignInError(i18n._("Garmin sign-in isn't available on this server yet.")) from exc
     return Garmin
 
 
@@ -78,7 +80,7 @@ def start(user_id: str, email: str, password: str, tokenstore: str) -> SignInOut
     verification code (finish with `finish`), else writes the tokens and returns
     "connected"."""
     if not email.strip() or not password:
-        raise SignInError("Enter your Garmin email and password.")
+        raise SignInError(i18n._("Enter your Garmin email and password."))
     garmin_cls = _library()
     client = garmin_cls(email=email.strip(), password=password, return_on_mfa=True)
     _protect(client)
@@ -101,9 +103,9 @@ def finish(user_id: str, code: str, tokenstore: str) -> None:
         pending = _pending.get(user_id)
     if pending is None or time.monotonic() - pending.created >= PENDING_CODE_TTL_SECONDS:
         clear_pending(user_id)
-        raise SignInError("That code request expired. Sign in again.")
+        raise SignInError(i18n._("That code request expired. Sign in again."))
     if not code.strip():
-        raise SignInError("Enter the code Garmin sent you.")
+        raise SignInError(i18n._("Enter the code Garmin sent you."))
     garmin_cls = _library()
     client = garmin_cls(return_on_mfa=True)
     _protect(client)
@@ -132,9 +134,9 @@ def _save(client: Any, tokenstore: str) -> None:
 def _reason(exc: Exception, *, code_step: bool = False) -> str:
     low = str(exc).lower()
     if "429" in low or "too many" in low:
-        return "Garmin is limiting sign-ins right now. Wait a few minutes and try again."
+        return i18n._("Garmin is limiting sign-ins right now. Wait a few minutes and try again.")
     if code_step and ("mfa" in low or "code" in low or "401" in low or "invalid" in low):
-        return "That code didn't work. Check it and try again."
+        return i18n._("That code didn't work. Check it and try again.")
     if "401" in low or "403" in low or "credentials" in low or "password" in low or "authentication" in low:
-        return "Garmin didn't accept that email and password."
-    return "Couldn't reach Garmin to sign in. Try again in a moment."
+        return i18n._("Garmin didn't accept that email and password.")
+    return i18n._("Couldn't reach Garmin to sign in. Try again in a moment.")

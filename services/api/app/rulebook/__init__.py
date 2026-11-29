@@ -143,7 +143,9 @@ class Rule(BaseModel):
         """A decision-trace entry: this rule fired, with these facts."""
         return Why(rule=self.id, kind=kind or self.domain,
                    text=text if text is not None else self.text(variant, **facts),
-                   facts={k: v for k, v in facts.items() if v is not None})
+                   facts={k: v for k, v in facts.items() if v is not None},
+                   # The reader's language re-writes it from the template (app.i18n_content).
+                   variant=variant if text is None and isinstance(self.why, dict) else None)
 
     def matches(self, facts: dict[str, FactValue]) -> bool:
         for key, want in self.when.items():

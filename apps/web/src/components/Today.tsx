@@ -10,6 +10,7 @@ import {
   actualScheme, lastActual, lastLoadFor, nextSession, relDay, scheme, todaySession, weekStart,
 } from '../lib/plan'
 import { numericValue } from '../lib/traits'
+import { muscleName } from '../lib/muscles'
 import { errMsg } from '../lib/sessionOps'
 import { syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, WorkoutSheet, needsWeight } from './SessionSheets'
@@ -432,7 +433,7 @@ function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcomi
       <div className="vol">
         {(all ? rows : rows.slice(0, 5)).map((r) => (
           <div className="vol-row" key={r.muscle}>
-            <span className="vol-name">{r.muscle.charAt(0).toUpperCase() + r.muscle.slice(1)}</span>
+            <span className="vol-name">{muscleName(r.muscle).charAt(0).toUpperCase() + muscleName(r.muscle).slice(1)}</span>
             <span className="vol-track">
               <span className="vol-plan" style={{ width: `${(r.planned / scale) * 100}%` }} />
               <span className="vol-done" style={{ width: `${(Math.min(r.done, r.planned) / scale) * 100}%` }} />

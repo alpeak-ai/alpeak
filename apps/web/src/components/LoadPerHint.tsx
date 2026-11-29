@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '@lingui/core/macro'
 import { Icon } from './ui/Icon'
 
 /** The load convention on a dumbbell / kettlebell exercise: kg is for ONE implement. Tap the
@@ -10,15 +11,17 @@ export function LoadPerHint({ per }: { per: 'dumbbell' | 'kettlebell' }) {
       <button
         className="load-per-btn"
         aria-expanded={open}
-        aria-label={`Weight is per ${per}`}
+        aria-label={per === 'dumbbell' ? t`Weight is per dumbbell` : t`Weight is per kettlebell`}
         onClick={() => setOpen((o) => !o)}
       >
         <Icon name="info" size={14} />
-        <span>kg per {per}</span>
+        <span>{per === 'dumbbell' ? t`kg per dumbbell` : t`kg per kettlebell`}</span>
       </button>
       {open && (
         <span className="load-per-text">
-          Log one {per}'s weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch.
+          {per === 'dumbbell'
+            ? t`Log one dumbbell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch.`
+            : t`Log one kettlebell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch.`}
         </span>
       )}
     </p>

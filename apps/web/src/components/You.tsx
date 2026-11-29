@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Trans } from '@lingui/react/macro'
 import {
   confirmProfileTrait,
   correctProfileTrait,
@@ -15,10 +16,12 @@ import {
   withdrawConsent,
 } from '../api'
 import { signedOut, signInEnabled, signOut } from '../auth'
+import { currentLocale, intlLocale, LANGUAGE_NAMES, PREVIEW, SHIPPED } from '../i18n'
+import { chooseLocale } from '../i18n/account'
 import { forgetLocalData } from '../localData'
 import { useStore } from '../store'
 import type { HealthDetails, ProfileTrait, RungInfo } from '../types'
-import { confirmQuestion, GROUP_ORDER, provenance, traitGroup, traitLabel, traitValue } from '../lib/traits'
+import { confirmQuestion, GROUP_ORDER, groupLabel, provenance, traitGroup, traitLabel, traitValue } from '../lib/traits'
 import { ValueEditor, draftValid } from './ValueEditor'
 import { ProfileCards, sectionTitle } from './ProfileCards'
 import type { Save } from './ProfileCards'
@@ -29,20 +32,21 @@ import { IntegrationsSheet, integrationsBadge } from './Integrations'
 import { AdminSheet } from './Admin'
 import { PrivacyNotice } from './Consent'
 import type { Conn } from './Integrations'
+import { t } from '@lingui/core/macro'
 
 /** Parse a typed value: a number, a comma-separated list ("barbell, dumbbells"), else text. */
 function parseValue(text: string): unknown {
-  const t = text.trim()
-  if (!t) return ''
-  if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t)
-  if (t.includes(',')) return t.split(',').map((x) => x.trim()).filter(Boolean)
-  return t
+  const v = text.trim()
+  if (!v) return ''
+  if (/^-?\d+([.,]\d+)?$/.test(v)) return Number(v.replace(',', '.'))
+  if (v.includes(',')) return v.split(',').map((x) => x.trim()).filter(Boolean)
+  return v
 }
 
-function rungMap(t: ProfileTrait | undefined, declaredOnly = false): Record<string, RungInfo> {
-  if (!t || !t.value || typeof t.value !== 'object' || Array.isArray(t.value)) return {}
-  if (declaredOnly && t.source !== 'declared' && !t.metadata?.confirmed_by_user) return {}
-  return t.value as Record<string, RungInfo>
+function rungMap(tr: ProfileTrait | undefined, declaredOnly = false): Record<string, RungInfo> {
+  if (!tr || !tr.value || typeof tr.value !== 'object' || Array.isArray(tr.value)) return {}
+  if (declaredOnly && tr.source !== 'declared' && !tr.metadata?.confirmed_by_user) return {}
+  return tr.value as Record<string, RungInfo>
 }
 
 /**
@@ -102,20 +106,20 @@ export function Profile() {
 
   // One plain question per row ("Would you rather train with dumbbells?"): tap it to
   // change the answer instead.
-  const confirmRows = candidates.map((t) => (
-    <div className="trait-row" key={t.id}>
-      <button className="trait-main" onClick={() => setEditing(t)}>
-        <span className="trait-question">{confirmQuestion(t, profile?.questions)}</span>
+  const confirmRows = candidates.map((tr) => (
+    <div className="trait-row" key={tr.id}>
+      <button className="trait-main" onClick={() => setEditing(tr)}>
+        <span className="trait-question">{confirmQuestion(tr, profile?.questions)}</span>
       </button>
       <button
         className="btn small ghost"
         disabled={busy || offline}
-        onClick={() => void run(() => rejectProfileTrait(t.key, 'rejected on profile'), 'Removed')}
+        onClick={() => void run(() => rejectProfileTrait(tr.key, 'rejected on profile'), t`Removed`)}
       >
-        No
+        <Trans>No</Trans>
       </button>
-      <button className="btn small" disabled={busy || offline} onClick={() => void run(() => confirmProfileTrait(t.key), 'Confirmed')}>
-        Yes
+      <button className="btn small" disabled={busy || offline} onClick={() => void run(() => confirmProfileTrait(tr.key), t`Confirmed`)}>
+        <Trans>Yes</Trans>
       </button>
     </div>
   ))
@@ -124,7 +128,7 @@ export function Profile() {
     <>
       {GROUP_ORDER.filter((g) => groups.has(g)).map((g) => (
         <div className="fact-group" key={g}>
-          {groups.size > 1 && <h4 className="fact-group-title">{g}</h4>}
+          {groups.size > 1 && <h4 className="fact-group-title">{groupLabel(g as Parameters<typeof groupLabel>[0])}</h4>}
           <div className="trait-rows">
             {groups.get(g)!.map((t) => (
               <div className="trait-row" key={t.id}>
@@ -139,10 +143,10 @@ export function Profile() {
           </div>
         </div>
       ))}
-      {others.length === 0 && <p className="hint">Anything else the coach picks up shows here.</p>}
+      {others.length === 0 && <p className="hint"><Trans>Anything else the coach picks up shows here.</Trans></p>}
       {!offline && (
         <button className="btn secondary block add-fact" onClick={() => setAdding(true)}>
-          <Icon name="plus" size={18} /> Add something
+          <Icon name="plus" size={18} /> <Trans>Add something</Trans>
         </button>
       )}
     </>
@@ -152,11 +156,11 @@ export function Profile() {
     <div className="screen">
       <header className={title ? 'screen-head row section-head' : 'screen-head row'}>
         {title && (
-          <button className="icon-btn back" aria-label="Back to Profile" onClick={() => openSection(null)}>
+          <button className="icon-btn back" aria-label={t`Back to Profile`} onClick={() => openSection(null)}>
             <Icon name="chevron" size={22} className="flip-x" />
           </button>
         )}
-        <div className="grow"><h1>{title ?? 'Profile'}</h1></div>
+        <div className="grow"><h1>{title ?? t`Profile`}</h1></div>
       </header>
 
       {!profile ? (
@@ -174,7 +178,7 @@ export function Profile() {
           toConfirm={{ rows: confirmRows, count: candidates.length }}
           otherFacts={factList}
           notes={profile.coach_notes ?? []}
-          onRemoveNote={(id) => void run(() => deleteCoachNote(id), 'Removed')}
+          onRemoveNote={(id) => void run(() => deleteCoachNote(id), t`Removed`)}
           section={title ? section : null}
           onOpen={openSection}
         />
@@ -185,18 +189,18 @@ export function Profile() {
           trait={editing}
           busy={busy}
           onClose={() => setEditing(null)}
-          onSave={(v) => void run(() => correctProfileTrait(editing.key, v), 'Saved')}
-          onDelete={() => void run(() => rejectProfileTrait(editing.key, 'removed on profile'), 'Removed')}
+          onSave={(v) => void run(() => correctProfileTrait(editing.key, v), t`Saved`)}
+          onDelete={() => void run(() => rejectProfileTrait(editing.key, 'removed on profile'), t`Removed`)}
         />
       )}
       {adding && (
-        <AddSheet busy={busy} onClose={() => setAdding(false)} onAdd={(k, v) => void run(() => createProfileTrait(k, v), 'Added')} />
+        <AddSheet busy={busy} onClose={() => setAdding(false)} onAdd={(k, v) => void run(() => createProfileTrait(k, v), t`Added`)} />
       )}
     </div>
   )
 }
 
-type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'admin' | 'restart' | 'data'
+type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'admin' | 'restart' | 'data' | 'language'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
@@ -205,36 +209,44 @@ export function Settings() {
   const conn = useConn()
   const owner = useIsOwner()
   const details = useHealthDetails(owner)
+  const languages = owner ? [...SHIPPED, ...PREVIEW] : SHIPPED
   return (
     <div className="screen">
       <header className="screen-head">
-        <h1>Settings</h1>
+        <h1><Trans>Settings</Trans></h1>
       </header>
 
       <section className="card settings-card">
         <CoachingThisMonth />
         <button className="setting" onClick={() => setSheet('integrations')}>
-          <span className="grow">Integrations</span>
+          <span className="grow"><Trans>Integrations</Trans></span>
           <span className={`badge ${conn.integrations[0]}`}>{conn.integrations[1]}</span>
           <Icon name="chevron" size={16} />
         </button>
         <button className="setting" onClick={() => setSheet('data')}>
-          <span className="grow">Your data</span>
+          <span className="grow"><Trans>Your data</Trans></span>
           <Icon name="chevron" size={16} />
         </button>
+        {languages.length > 1 && (
+          <button className="setting" onClick={() => setSheet('language')}>
+            <span className="grow"><Trans>Language</Trans></span>
+            <span className="muted">{LANGUAGE_NAMES[currentLocale()] ?? currentLocale()}</span>
+            <Icon name="chevron" size={16} />
+          </button>
+        )}
         {plan && (
           <button className="setting" onClick={startTour}>
-            <span className="grow">Show me around</span>
+            <span className="grow"><Trans>Show me around</Trans></span>
             <Icon name="chevron" size={16} />
           </button>
         )}
         <button className="setting" onClick={() => setSheet('restart')}>
-          <span className="grow">Start over</span>
+          <span className="grow"><Trans>Start over</Trans></span>
           <Icon name="chevron" size={16} />
         </button>
         {signInEnabled() && (
           <button className="setting" onClick={() => { void signOut() }}>
-            <span className="grow">Sign out</span>
+            <span className="grow"><Trans>Sign out</Trans></span>
           </button>
         )}
       </section>
@@ -265,9 +277,9 @@ export function Settings() {
       )}
 
       <p className="version">
-        Version {__APP_VERSION__}
+        <Trans>Version {__APP_VERSION__}</Trans>
         {health && health.version !== __APP_VERSION__ && (
-          <span className="version-skew"> · server {health.version} (reload to update)</span>
+          <span className="version-skew"> · <Trans>server {health.version} (reload to update)</Trans></span>
         )}
       </p>
 
@@ -277,7 +289,39 @@ export function Settings() {
       {sheet === 'admin' && <AdminSheet onClose={() => setSheet(null)} />}
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
+      {sheet === 'language' && <LanguageSheet languages={languages} onClose={() => setSheet(null)} />}
     </div>
+  )
+}
+
+/** Pick the language the app is in. A language still being translated (owner only)
+ *  is marked, since parts of the app stay in English. */
+function LanguageSheet({ languages, onClose }: { languages: string[]; onClose: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const current = currentLocale()
+  return (
+    <Sheet title={t`Language`} onClose={onClose}>
+      <div className="settings-card">
+        {languages.map((lang) => (
+          <button
+            key={lang}
+            className="setting"
+            aria-pressed={lang === current}
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              await chooseLocale(lang)
+              setBusy(false)
+              onClose()
+            }}
+          >
+            <span className="grow" lang={lang}>{LANGUAGE_NAMES[lang] ?? lang}</span>
+            {PREVIEW.includes(lang) && <span className="badge"><Trans>In progress</Trans></span>}
+            {lang === current && <Icon name="check" size={16} />}
+          </button>
+        ))}
+      </div>
+    </Sheet>
   )
 }
 
@@ -286,7 +330,7 @@ function InfoButton({ trait, open, onToggle }: { trait: ProfileTrait; open: bool
   return (
     <button
       className={`info-btn ${open ? 'on' : ''}`}
-      aria-label={`Where "${traitLabel(trait.key)}" comes from`}
+      aria-label={t`Where "${traitLabel(trait.key)}" comes from`}
       aria-expanded={open}
       onClick={onToggle}
     >
@@ -307,9 +351,9 @@ function TraitSheet({ trait, busy, onClose, onSave, onDelete }: {
       footer={
         <div className="row-split">
           <button className={`btn ${confirmDel ? 'danger' : 'ghost'}`} disabled={busy} onClick={() => (confirmDel ? onDelete() : setConfirmDel(true))}>
-            {confirmDel ? 'Confirm delete' : 'Delete'}
+            {confirmDel ? t`Confirm delete` : t`Delete`}
           </button>
-          <button className="btn primary" disabled={busy || !draftValid(draft)} onClick={() => onSave(draft)}>Save</button>
+          <button className="btn primary" disabled={busy || !draftValid(draft)} onClick={() => onSave(draft)}><Trans>Save</Trans></button>
         </div>
       }
     >
@@ -325,17 +369,17 @@ function AddSheet({ busy, onClose, onAdd }: { busy: boolean; onClose: () => void
   const key = k.trim().toLowerCase().replace(/\s+/g, '_')
   return (
     <Sheet
-      title="Add something"
+      title={t`Add something`}
       onClose={onClose}
-      footer={<button className="btn primary block" disabled={busy || !key || !v.trim()} onClick={() => onAdd(key, parseValue(v))}>Add</button>}
+      footer={<button className="btn primary block" disabled={busy || !key || !v.trim()} onClick={() => onAdd(key, parseValue(v))}><Trans>Add</Trans></button>}
     >
       <label className="field">
-        <span>What</span>
-        <input value={k} onChange={(e) => setK(e.target.value)} placeholder="injuries" autoFocus />
+        <span><Trans>What</Trans></span>
+        <input value={k} onChange={(e) => setK(e.target.value)} placeholder={t`injuries`} autoFocus />
       </label>
       <label className="field">
-        <span>Value</span>
-        <input value={v} onChange={(e) => setV(e.target.value)} placeholder="left knee (commas make a list)" />
+        <span><Trans>Value</Trans></span>
+        <input value={v} onChange={(e) => setV(e.target.value)} placeholder={t`left knee (commas make a list)`} />
       </label>
     </Sheet>
   )
@@ -344,16 +388,16 @@ function AddSheet({ busy, onClose, onAdd }: { busy: boolean; onClose: () => void
 function useConn() {
   const { chatStatus, integrations, offline } = useStore()
   const coach: [Conn, string] = offline
-    ? ['error', 'Offline']
+    ? ['error', t`Offline`]
     : !chatStatus
       ? ['unknown', '—']
       : chatStatus.reason === 'ok'
-        ? ['ok', 'Connected']
+        ? ['ok', t`Connected`]
         : chatStatus.reason === 'budget_reached'
-          ? ['warn', 'Paused']
+          ? ['warn', t`Paused`]
           : chatStatus.reason === 'not_included'
-            ? ['warn', 'Not on Free']
-          : ['error', 'No API key']
+            ? ['warn', t`Not on Free`]
+          : ['error', t`No API key`]
   return { coach, integrations: integrationsBadge(integrations) }
 }
 
@@ -378,7 +422,7 @@ function useIsOwner(): boolean {
 }
 
 function shortDate(iso: string): string {
-  return new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+  return new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
 }
 
 /** A member's coaching this month: a share and plain words, never dollars. */
@@ -387,18 +431,20 @@ function CoachingThisMonth() {
   const a = chatStatus?.allowance
   if (!a || a.tier === 'owner') return null
   const free = a.tier === 'free'
+  const trialEnds = a.trial_ends_on ? shortDate(a.trial_ends_on) : ''
+  const renews = shortDate(a.resets_on)
   const note = free
     ? a.message
     : a.tier === 'trial' && a.trial_ends_on
-      ? `Your trial runs until ${shortDate(a.trial_ends_on)}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan.`
+      ? t`Your trial runs until ${trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan.`
       : a.state === 'ok'
-        ? `Renews ${shortDate(a.resets_on)}.`
+        ? t`Renews ${renews}.`
         : a.message
   return (
     <div className="setting static allowance">
       <div className="allowance-head">
-        <span className="grow">Coaching this month</span>
-        {!free && <span className="muted num">{a.percent_used}% used</span>}
+        <span className="grow"><Trans>Coaching this month</Trans></span>
+        {!free && <span className="muted num"><Trans>{a.percent_used}% used</Trans></span>}
       </div>
       {!free && (
         <div className={`allowance-bar ${a.state}`} role="progressbar" aria-valuenow={a.percent_used} aria-valuemin={0} aria-valuemax={100}>
@@ -406,7 +452,7 @@ function CoachingThisMonth() {
         </div>
       )}
       {/* What spends it, in plain words (first outside tester, 2026-11-29: "5% used" after setup, with no idea by what). */}
-      {!free && <p className="allowance-note muted">Setting up your plan and chats use your monthly coaching.</p>}
+      {!free && <p className="allowance-note muted"><Trans>Setting up your plan and chats use your monthly coaching.</Trans></p>}
       <p className="allowance-note muted">{note}</p>
     </div>
   )
@@ -452,11 +498,11 @@ function StartOverSheet({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false)
   return (
     <Sheet
-      title="Start over?"
+      title={t`Start over?`}
       onClose={onClose}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
-          <button className="btn secondary" disabled={busy} onClick={onClose}>Cancel</button>
+          <button className="btn secondary" disabled={busy} onClick={onClose}><Trans>Cancel</Trans></button>
           <button className="btn danger" disabled={busy || offline} onClick={async () => {
             setBusy(true)
             try {
@@ -467,15 +513,15 @@ function StartOverSheet({ onClose }: { onClose: () => void }) {
               onClose()
               setTab('coach')
             } catch (e) {
-              toast(offline ? "You're offline. Try again when connected." : errMsg(e), 'error')
+              toast(offline ? t`You're offline. Try again when connected.` : errMsg(e), 'error')
               setBusy(false)
             }
-          }}>{busy ? 'Starting over…' : 'Start over'}</button>
+          }}>{busy ? t`Starting over…` : t`Start over`}</button>
         </div>
       }
     >
-      <p className="detail">Your plan and your setup answers are cleared, and the coach asks the questions again.</p>
-      <p className="detail">Your logged workouts and connected apps stay.</p>
+      <p className="detail"><Trans>Your plan and your setup answers are cleared, and the coach asks the questions again.</Trans></p>
+      <p className="detail"><Trans>Your logged workouts and connected apps stay.</Trans></p>
     </Sheet>
   )
 }
@@ -490,19 +536,19 @@ function MyDataSheet({ onClose }: { onClose: () => void }) {
   const [notice, setNotice] = useState(false)
   if (notice) return <PrivacyNotice onClose={() => setNotice(false)} />
   return (
-    <Sheet title="Your data" onClose={onClose}>
-      <p className="detail">Download everything the app keeps about you: your profile, plans, workouts, health data and your chat with the coach, as one file.</p>
+    <Sheet title={t`Your data`} onClose={onClose}>
+      <p className="detail"><Trans>Download everything the app keeps about you: your profile, plans, workouts, health data and your chat with the coach, as one file.</Trans></p>
       <div className="action-list">
         <button className="action-row" disabled={!!busy || offline} onClick={async () => {
           setBusy('export')
           try { await downloadMyData() } catch (e) { toast(errMsg(e), 'error') }
           setBusy(null)
-        }}>{busy === 'export' ? 'Preparing…' : 'Download my data'}</button>
-        <button className="action-row" onClick={() => setNotice(true)}>Privacy notice</button>
+        }}>{busy === 'export' ? t`Preparing…` : t`Download my data`}</button>
+        <button className="action-row" onClick={() => setNotice(true)}><Trans>Privacy notice</Trans></button>
       </div>
       {!owner && signInEnabled() && (
         <>
-          <p className="detail">If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app.</p>
+          <p className="detail"><Trans>If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app.</Trans></p>
           <div className="action-list">
             <button className="action-row" disabled={!!busy || offline} onClick={async () => {
               if (!confirmStop) {
@@ -518,9 +564,9 @@ function MyDataSheet({ onClose }: { onClose: () => void }) {
                 toast(errMsg(e), 'error')
                 setBusy(null)
               }
-            }}>{busy === 'stop' ? 'Stopping…' : confirmStop ? 'Tap again to stop' : 'Stop using my data'}</button>
+            }}>{busy === 'stop' ? t`Stopping…` : confirmStop ? t`Tap again to stop` : t`Stop using my data`}</button>
           </div>
-          <p className="detail">Deleting your account erases your profile, plans, workouts, health data and chat. Your sign-in is deleted too. It can't be undone.</p>
+          <p className="detail"><Trans>Deleting your account erases your profile, plans, workouts, health data and chat. Your sign-in is deleted too. It can't be undone.</Trans></p>
           <div className="action-list">
             <button className="action-row danger" disabled={!!busy || offline} onClick={async () => {
               if (!confirm) {
@@ -540,7 +586,7 @@ function MyDataSheet({ onClose }: { onClose: () => void }) {
                 toast(errMsg(e), 'error')
                 setBusy(null)
               }
-            }}>{busy === 'delete' ? 'Deleting…' : confirm ? 'Tap again to delete for good' : 'Delete my account'}</button>
+            }}>{busy === 'delete' ? t`Deleting…` : confirm ? t`Tap again to delete for good` : t`Delete my account`}</button>
           </div>
         </>
       )}

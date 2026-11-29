@@ -901,6 +901,10 @@ class PostgresRepository(_DocumentRepository):
     creation is serialized by an advisory lock, and only one copy runs the background
     scheduler (`hold_scheduler_lease`)."""
 
+    # The advisory lock that elects the scheduler copy. Every copy against one database must
+    # use the same key; tests that share one database across parallel workers pick their own.
+    scheduler_lock_key: int = _SCHEDULER_LOCK_KEY
+
     _ph = "%s"
     _doc_type = "JSONB"
     _doc_ph = "%s::jsonb"
@@ -973,7 +977,7 @@ class PostgresRepository(_DocumentRepository):
                 logger.warning("scheduler lease: database unreachable", exc_info=True)
                 return False
             row = conn.execute(
-                "SELECT pg_try_advisory_lock(%s)", (_SCHEDULER_LOCK_KEY,)
+                "SELECT pg_try_advisory_lock(%s)", (self.scheduler_lock_key,)
             ).fetchone()
             if row is not None and row[0]:
                 self._lease_conn = conn

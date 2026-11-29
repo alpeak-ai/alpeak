@@ -18,7 +18,7 @@ check() { # description, command...
 start() { # name, env...
   name=$1; shift
   docker rm -f "$name" >/dev/null 2>&1 || true
-  # "api" must resolve or nginx won't start; nothing listens there (API calls get 502).
+  # Nothing answers as "api" here: API calls get the "updating" stand-in (section 4 runs one).
   docker run -d --name "$name" --add-host api:127.0.0.1 -p 127.0.0.1::80 \
     --cap-drop ALL --cap-add CHOWN --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE \
     --security-opt no-new-privileges:true "$@" "$IMAGE" >/dev/null
@@ -70,5 +70,44 @@ docker rm -f web-tunnel >/dev/null
 p=$(start web-preview -e APP_ENV=preview -e APP_TOKEN=abc123 -e REAL_IP_FROM=172.18.0.1/32)
 check "a preview doesn't warn about production settings" sh -c "! docker logs web-preview 2>&1 | grep -q 'WARNING'"
 docker rm -f web-preview >/dev/null
+
+# 4. A deploy replaces the API container (zero-downtime deploys, PR 2): while none answers,
+#    the app gets a marked 503 it retries; a new container at a new address is found again
+#    within seconds (nginx looks the name up again instead of keeping the first address).
+NET=alpeak-web-test-net
+API_IMAGE=${API_IMAGE:-python:3.12-slim}
+docker network rm "$NET" >/dev/null 2>&1 || true
+docker network create "$NET" >/dev/null
+api_up() { # name: a stand-in API that answers every path with it
+  docker run -d --name "$1" --network "$NET" --network-alias api "$API_IMAGE" \
+    python -c "import http.server as h
+class H(h.BaseHTTPRequestHandler):
+    def do_GET(s):
+        b=('$1 '+s.path).encode(); s.send_response(200); s.send_header('Content-Type','text/plain'); s.end_headers(); s.wfile.write(b)
+h.ThreadingHTTPServer(('',8080),H).serve_forever()" >/dev/null
+}
+docker rm -f web-deploy api-old api-new >/dev/null 2>&1 || true
+docker run -d --name web-deploy --network "$NET" -p 127.0.0.1::80 -e OIDC_ISSUER=https://auth.example.com \
+  --cap-drop ALL --cap-add CHOWN --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE \
+  --security-opt no-new-privileges:true "$IMAGE" >/dev/null
+p=$(docker port web-deploy 80/tcp | head -n1 | sed 's/.*://')
+for _ in $(seq 1 50); do curl -fs "http://127.0.0.1:$p/" >/dev/null 2>&1 && break; sleep 0.2; done
+h=$(headers "http://127.0.0.1:$p/api/healthz")
+check "no API: a 503 the app recognises" has "$h" "^HTTP/1.1 503"
+check "no API: marked as updating" has "$h" "^x-alpeak-updating: 1"
+check "no API: the stand-in has the policy" has "$h" "^content-security-policy: default-src 'self'"
+check "no API: the stand-in is JSON" sh -c "curl -s http://127.0.0.1:$p/api/healthz | grep -q '\"reason\":\"updating\"'"
+api_up api-old
+for _ in $(seq 1 50); do curl -fs "http://127.0.0.1:$p/api/healthz" >/dev/null 2>&1 && break; sleep 0.2; done
+check "the API gets the path without /api, query kept" sh -c "curl -s 'http://127.0.0.1:$p/api/plans/x?week=2' | grep -qx 'api-old /plans/x?week=2'"
+docker rm -f api-old >/dev/null
+check "API gone: the stand-in again" sh -c "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/api/healthz | grep -qx 503"
+docker run -d --name api-pad --network "$NET" "$API_IMAGE" sleep 60 >/dev/null  # takes the old address
+api_up api-new
+ok=1
+for _ in $(seq 1 50); do curl -s "http://127.0.0.1:$p/api/healthz" | grep -q '^api-new' && { ok=0; break; }; sleep 0.2; done
+check "a new API container at a new address is found within 10 s" test "$ok" = 0
+docker rm -f web-deploy api-new api-pad >/dev/null
+docker network rm "$NET" >/dev/null
 
 exit $fail

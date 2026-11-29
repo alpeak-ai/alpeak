@@ -163,6 +163,9 @@ services:
     security_opt: ["no-new-privileges:true"]
     pids_limit: 512
     # No external ports - Coolify proxy handles it
+    # A deploy stops the old API with SIGTERM: it stops taking requests and finishes the
+    # ones in flight (uvicorn --timeout-graceful-shutdown 25, services/api/Dockerfile).
+    stop_grace_period: 30s
     depends_on:
       db:
         condition: service_healthy

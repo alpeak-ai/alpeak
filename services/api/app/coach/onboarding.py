@@ -154,6 +154,9 @@ GOALS: dict[str, tuple[str, str]] = {
     # after having a baby.
     "feel_healthier": (GOAL_TEXT[GoalKind.health], "Feel healthier, move better"),
     "after_baby": (GOAL_TEXT[GoalKind.after_birth], "Get back in shape after a baby"),
+    # The setup flow's tile in its place (Thib, 2026-11-29: "after a baby" was oddly
+    # specific): a general fitness start; a return after birth is heard from their words.
+    "get_back": (GOAL_TEXT[GoalKind.fitness], "Get back in shape"),
 }
 
 ACTIVITY: dict[str, tuple[ActivityLevel, str]] = {
@@ -213,7 +216,7 @@ STEPS: tuple[Step, ...] = (
         "goal",
         "What do you want from training right now?",
         (
-            *(Choice(value=v, label=label) for v, (_, label) in GOALS.items()),
+            *(Choice(value=v, label=label) for v, (_, label) in GOALS.items() if v != "get_back"),
             Choice(value="other", label="Something else", keyboard=True,
                    prompt="Tell me what you want from training"),
         ),
@@ -224,6 +227,7 @@ STEPS: tuple[Step, ...] = (
             "get_fitter": "Getting fitter overall, got it.",
             "feel_healthier": "Feeling healthier and moving better, got it.",
             "after_baby": "Congratulations! We'll start gently and build from there.",
+            "get_back": "Getting back in shape, got it.",
         },
     ),
     Step(
@@ -345,6 +349,11 @@ KIT: dict[str, tuple[tuple[str, ...], str]] = {
     "machines": (("machine", "cable"), "Machines"),
     "none": ((), "Nothing yet"),
 }
+# Where it hurts, tapped in the setup flow (stored as the athlete's injuries, in their words).
+INJURY_AREAS: tuple[str, ...] = (
+    "neck", "shoulder", "elbow", "wrist", "upper back", "lower back", "hip", "knee", "ankle",
+)
+
 KIT_STEP = Step(
     "kit", "What can you train with? Pick everything you have.",
     tuple(Choice(value=v, label=label) for v, (_, label) in KIT.items()),
@@ -780,6 +789,11 @@ def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
                          preselected=kit_values(user))
         else:
             q = question(s, user, inputs)
+            # "Get back in shape" instead of "… after a baby", too specific for a tile
+            # (Thib, 2026-11-29): a return after birth is heard from their own words.
+            if s.key == "goal" and _current(user, inputs, "goal") != ["after_baby"]:
+                q.choices = [Choice(value="get_back", label=GOALS["get_back"][1])
+                             if c.value == "after_baby" else c for c in q.choices]
             if s.key == "injuries":
                 q.choices = [Choice(value="none", label="Nothing to note"),
                              Choice(value="explain", label="Yes, I'll say below")]
@@ -788,6 +802,22 @@ def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
         q.number, q.total = len(out) + 1, len(STEPS)
         out.append(q)
     return out
+
+
+def apply_injury_areas(user: UserModel, values: list[str]) -> bool:
+    """The setup flow's "Where?" taps (body areas) as injuries to plan around. Their words
+    about it come next as a typed message. False when no known area was tapped."""
+    areas = [v for v in values if v in INJURY_AREAS]
+    if not areas:
+        return False
+    for a in areas:
+        if a not in user.injuries and len(user.injuries) < 8:  # intake.MAX_INJURIES
+            user.injuries.append(a)
+    user.constraints_asked = True
+    _mark(user, "injuries")
+    if user.onboarding_asking == "injuries":
+        user.onboarding_asking = None
+    return True
 
 
 def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
@@ -799,6 +829,9 @@ def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
     for s in STEPS:
         key = "kit" if s.key == "equipment" else s.key
         vals = [v for v in answers.get(key, []) if isinstance(v, str)][:8]
+        if key == "injuries" and apply_injury_areas(user, vals):
+            applied.append(key)
+            continue
         if not vals or (key == "injuries" and vals[0] == "explain"):
             continue
         if key == "body" and vals[0] == "add":

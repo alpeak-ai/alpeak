@@ -17,7 +17,8 @@ async function slowChat(page: Page, ms: number): Promise<void> {
 test('a typed message shows what the coach is doing until the answer lands', async ({ page }) => {
   await page.goto('/coach')
   await skipWelcome(page)
-  await expect(page.getByTestId('setup-card')).toBeVisible()
+  // Typing it all instead of the setup flow's taps.
+  await page.getByTestId('setup-flow').getByRole('button', { name: 'Or tell the coach in your own words' }).click()
   await slowChat(page, 4_000)
   const progress = page.waitForResponse((r) => r.url() === `${API_URL}/chat/progress` && r.ok())
 

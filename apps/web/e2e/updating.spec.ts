@@ -47,7 +47,8 @@ test('reads wait out a restarting API and the screen fills in, no error', async 
 test('a message sent while the API restarts is not sent twice and says to try again', async ({ page }) => {
   await page.goto('/coach')
   await skipWelcome(page)
-  await expect(page.getByTestId('setup-card')).toBeVisible()
+  // Typing it all instead of the setup flow's taps.
+  await page.getByTestId('setup-flow').getByRole('button', { name: 'Or tell the coach in your own words' }).click()
   let posts = 0
   await page.route(`${API_URL}/chat`, async (route) => {
     if (route.request().method() !== 'POST') return route.continue()

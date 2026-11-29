@@ -1,6 +1,6 @@
 /** Shared steps for the browser tests. Selectors are what the athlete sees (roles, names,
  *  labels), so a restyled screen still passes and a renamed button fails loudly. */
-import { test as base, expect, type Page } from '@playwright/test'
+import { test as base, expect, type Locator, type Page } from '@playwright/test'
 
 import { API_URL } from './env'
 
@@ -49,13 +49,12 @@ export async function onboard(
   await skipWelcome(page)
   const build = page.getByRole('button', { name: 'Build my plan' })
   const chips = page.getByTestId('onboarding-chips')
-  const card = page.getByTestId('setup-card')
+  const flow = page.getByTestId('setup-flow')
   for (let step = 0; step < 15; step++) {
-    await expect(build.or(chips).or(card).first()).toBeVisible()
-    if (await card.isVisible()) {
-      await fillSetupCard(page)
-      await card.getByRole('button', { name: 'Done' }).click()
-      await expect(card).toHaveCount(0)
+    await expect(build.or(chips).or(flow).first()).toBeVisible()
+    if (await flow.isVisible()) {
+      await fillSetupFlow(page)
+      await expect(flow).toHaveCount(0)
       continue
     }
     if (await build.isVisible()) {
@@ -91,26 +90,56 @@ export async function onboard(
   throw new Error('onboarding never reached the recap card')
 }
 
-/** Answer every question on the setup card that has nothing picked yet with its first
- *  chip ("Any days" for the days), leaving the optional box empty. */
-export async function fillSetupCard(page: Page): Promise<void> {
-  const card = page.getByTestId('setup-card')
-  await expect(card).toBeVisible()
-  const steps = card.locator('fieldset[data-step]')
-  for (let i = 0; i < (await steps.count()); i++) {
-    const q = steps.nth(i)
-    const group = q.getByRole('group')
-    if (await group.locator('[aria-pressed="true"]').count()) continue
-    const step = await q.getAttribute('data-step')
-    if (step === 'training_days') await group.getByRole('button', { name: 'Any days' }).click()
-    else if (step === 'body') await group.getByRole('button', { name: 'Skip' }).click()
-    else await group.getByRole('button').first().click()
+/** Walk the setup flow to its end: on each screen, every question with nothing picked
+ *  gets its first answer ("Any days work" for the days, "All good" for the body), then
+ *  Continue, and Finish on the last screen. `on` runs on a screen before that, by its id
+ *  (goal, experience, about, week, equipment, care). */
+export async function fillSetupFlow(
+  page: Page, on: Record<string, (flow: Locator) => Promise<void>> = {},
+): Promise<void> {
+  const flow = page.getByTestId('setup-flow')
+  for (let i = 0; i < 10; i++) {
+    await expect(flow).toBeVisible()
+    const screen = (await flow.getAttribute('data-screen')) ?? ''
+    await on[screen]?.(flow)
+    // A one-question screen moves on by itself once answered.
+    if ((await flow.getAttribute('data-screen')) !== screen) continue
+    const groups = flow.locator('[role="radiogroup"], [role="group"]')
+    for (let g = 0; g < (await groups.count()); g++) {
+      const group = groups.nth(g)
+      const label = (await group.getAttribute('aria-label')) ?? ''
+      if (await group.locator('[aria-checked="true"], [aria-pressed="true"]').count()) continue
+      if (/Outside of workouts|^Where$/.test(label)) continue // optional
+      if (/Which days/.test(label)) {
+        if (!(await flow.getByRole('button', { name: 'Any days work' }).getAttribute('aria-pressed') === 'true')) {
+          await flow.getByRole('button', { name: 'Any days work' }).click()
+        }
+        continue
+      }
+      if (screen === 'care') await group.getByRole('radio', { name: /All good/ }).click()
+      else await group.getByRole(screen === 'equipment' ? 'button' : 'radio').first().click()
+      if (screen === 'goal' || screen === 'experience') {
+        await expect(flow).not.toHaveAttribute('data-screen', screen)
+        break
+      }
+    }
+    if ((await flow.count()) === 0) return
+    if ((await flow.getAttribute('data-screen')) !== screen) continue
+    const finish = flow.getByRole('button', { name: 'Finish' })
+    if (await finish.isVisible()) {
+      await finish.click()
+      await expect(flow).toHaveCount(0)
+      return
+    }
+    await flow.getByRole('button', { name: 'Continue' }).click()
+    await expect(flow).not.toHaveAttribute('data-screen', screen)
   }
+  throw new Error('the setup flow never finished')
 }
 
 /** A new athlete first sees the welcome: "Connect …" + "Skip for now", or one "Get
  *  started" when nothing can be connected (as here). Pass it if it is showing; the app then
- *  opens on the Coach's setup card. */
+ *  opens on the Coach's setup flow. */
 export async function skipWelcome(page: Page): Promise<void> {
   const skip = page.getByRole('button', { name: /^(Skip for now|Get started)$/ })
   const nav = page.getByRole('navigation', { name: 'Main' })

@@ -1,0 +1,447 @@
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import type { OnboardingQuestion } from '../types'
+import { Icon } from './ui/Icon'
+
+/** What the setup flow sends: each question's picked values, the dumbbells' weight, and
+ *  anything they wrote in their own words (read by the coach as a message). */
+export interface SetupAnswers {
+  answers: Record<string, string[]>
+  dumbbell_max_kg?: number
+  note: string
+}
+
+const ANY = 'any'
+const HEIGHT_CM = [120, 230]
+const WEIGHT_KG = [30, 300]
+const DUMBBELL_KG = [0.5, 100]
+const LB_PER_KG = 2.20462
+
+/** The screens, in order, and the questions each one holds. */
+export const SCREENS: { id: string; eyebrow: string; title: string; sub: string; steps: string[] }[] = [
+  { id: 'goal', eyebrow: 'Your goal', title: 'What do you want from training?',
+    sub: 'Pick the one that matters most right now.', steps: ['goal'] },
+  { id: 'experience', eyebrow: 'Where you start', title: 'Done any strength training before?',
+    sub: 'So the first weeks feel right, not too easy or too hard.', steps: ['experience'] },
+  { id: 'about', eyebrow: 'About you', title: 'A little about you',
+    sub: 'This sets a safe pace for your first weeks.', steps: ['age', 'activity', 'sex', 'body'] },
+  { id: 'week', eyebrow: 'Your week', title: 'When can you train?',
+    sub: "We'll build the week around you.", steps: ['days_per_week', 'training_days', 'session_minutes'] },
+  { id: 'equipment', eyebrow: 'Equipment', title: 'What can you train with?',
+    sub: 'Pick everything you have.', steps: ['kit'] },
+  { id: 'care', eyebrow: 'Your body', title: 'Anything to work around?',
+    sub: 'An injury, a sore spot, a health condition.', steps: ['injuries'] },
+]
+
+/** The screen that asks a recap line's question (recap steps use "equipment"). */
+export function screenOf(step: string): number {
+  const key = step === 'equipment' ? 'kit' : step
+  return Math.max(0, SCREENS.findIndex((s) => s.steps.includes(key)))
+}
+
+const ICONS: Record<string, string> = {
+  build_muscle: 'muscle', get_stronger: 'barbell', lose_fat: 'flame', get_fitter: 'run',
+  feel_healthier: 'heart', after_baby: 'stroller', get_back: 'sync', other: 'pencil',
+  new: 'seed', some: 'bars', few_years: 'barbell', many_years: 'mountain', returning: 'sync',
+  full_gym: 'gym', dumbbells: 'dumbbell', bands: 'band', bench: 'bench', pull_up_bar: 'pullup',
+  kettlebells: 'kettlebell', barbell: 'barbell', machines: 'machine', none: 'bodyweight',
+}
+const AREAS = ['Neck', 'Shoulder', 'Elbow', 'Wrist', 'Upper back', 'Lower back', 'Hip', 'Knee', 'Ankle']
+
+/** Setup, one screen at a time (Thib, 2026-11-29: the one-card setup still read as a wall
+ *  of text). Big tiles and plain choices, a progress bar, Back; a screen with a single
+ *  question moves on as soon as it is answered. The last screen hands back to the coach.
+ *  `start`: the screen to open on (a recap line reopens its question). */
+export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType }: {
+  questions: OnboardingQuestion[]; busy: boolean; start?: number
+  onDone: (a: SetupAnswers) => void; onClose?: () => void
+  /** "Tell the coach in my own words": back to the chat, to type it all instead. */
+  onType?: () => void
+}) {
+  const byStep = useMemo(() => Object.fromEntries(questions.map((q) => [q.step, q])), [questions])
+  const screens = useMemo(() => SCREENS.filter((s) => s.steps.some((k) => byStep[k])), [byStep])
+  const [at, setAt] = useState(Math.min(start, Math.max(0, screens.length - 1)))
+  const [picked, setPicked] = useState<Record<string, string[]>>(() =>
+    Object.fromEntries(questions.map((q) => [q.step, q.preselected ?? []])))
+  const [goalText, setGoalText] = useState('')
+  const [areas, setAreas] = useState<string[]>([])
+  const [careText, setCareText] = useState('')
+  const [imperial, setImperial] = useState(() => typeof navigator !== 'undefined' && /^en-(US|LR|MM)$/i.test(navigator.language))
+  const [cm, setCm] = useState('')
+  const [kg, setKg] = useState('')
+  const [ft, setFt] = useState('')
+  const [inch, setInch] = useState('')
+  const [lb, setLb] = useState('')
+  const [dbKg, setDbKg] = useState('')
+  const advance = useRef<number | null>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => () => { if (advance.current) window.clearTimeout(advance.current) }, [])
+  useEffect(() => {
+    bodyRef.current?.scrollTo?.({ top: 0 })
+    // Moved by hand (Back, Continue): a pending move-on is dropped.
+    return () => { if (advance.current) { window.clearTimeout(advance.current); advance.current = null } }
+  }, [at])
+
+  const get = (step: string) => picked[step] ?? []
+  const num = (v: string) => (v.trim() ? Number(v.replace(',', '.')) : null)
+  const r1 = (n: number) => Math.round(n * 10) / 10
+  const days = Number(get('days_per_week')[0] ?? 0)
+
+  const heightCm = imperial ? (num(ft) !== null ? ((num(ft) ?? 0) * 12 + (num(inch) ?? 0)) * 2.54 : null) : num(cm)
+  const weightKg = imperial ? (num(lb) !== null ? (num(lb) ?? 0) / LB_PER_KG : null) : num(kg)
+  const heightBad = heightCm !== null && !(heightCm >= HEIGHT_CM[0] && heightCm <= HEIGHT_CM[1])
+  const weightBad = weightKg !== null && !(weightKg >= WEIGHT_KG[0] && weightKg <= WEIGHT_KG[1])
+  const bodySaved = byStep.body?.preselected?.[0] === 'add'
+  const dumbbells = get('kit').includes('dumbbells')
+  const dbVal = num(dbKg)
+  const dbBad = dbVal !== null && !(dbVal >= DUMBBELL_KG[0] && dbVal <= DUMBBELL_KG[1])
+  const careYes = get('injuries')[0] === 'explain'
+
+  function screenReady(i: number): boolean {
+    const s = screens[i]
+    if (!s) return false
+    switch (s.id) {
+      case 'goal': return get('goal').length > 0 && (get('goal')[0] !== 'other' || goalText.trim().length > 0)
+      case 'experience': return get('experience').length > 0
+      case 'about': return get('age').length > 0 && (!byStep.sex || get('sex').length > 0) && !heightBad && !weightBad
+      case 'week': {
+        const td = get('training_days')
+        return days > 0 && get('session_minutes').length > 0 && (td.includes(ANY) || td.length === days)
+      }
+      case 'equipment': return get('kit').length > 0 && !dbBad
+      case 'care': return get('injuries').length > 0 && (!careYes || areas.length > 0 || careText.trim().length > 0
+        // Reopened after they told the coach about it: their words are already in.
+        || (byStep.injuries?.preselected?.[0] === 'explain'))
+      default: return true
+    }
+  }
+
+  function set(step: string, values: string[]) {
+    setPicked((p) => ({ ...p, [step]: values }))
+  }
+
+  /** One pick; on a one-question screen it also moves on (except a choice that opens a box). */
+  function pickOne(step: string, value: string, autoNext = false) {
+    const cur = get(step)
+    const next = cur[0] === value && !autoNext ? [] : [value]
+    if (step === 'days_per_week') {
+      const n = next.length ? Number(value) : 0
+      const td = get('training_days')
+      setPicked((p) => ({ ...p, days_per_week: next, training_days: td.includes(ANY) || td.length === n ? td : [] }))
+      return
+    }
+    set(step, next)
+    if (autoNext && value !== 'other' && at < screens.length - 1) {
+      if (advance.current) window.clearTimeout(advance.current)
+      const target = at + 1
+      advance.current = window.setTimeout(() => setAt(target), 260)
+    }
+  }
+
+  function toggle(step: string, value: string, exclusive: string[]) {
+    const cur = get(step)
+    if (exclusive.includes(value)) { set(step, cur.includes(value) ? [] : [value]); return }
+    const base = cur.filter((v) => !exclusive.includes(v))
+    set(step, base.includes(value) ? base.filter((v) => v !== value) : [...base, value])
+  }
+
+  function toggleDay(value: string) {
+    const cur = get('training_days').filter((v) => v !== ANY)
+    if (cur.includes(value)) { set('training_days', cur.filter((v) => v !== value)); return }
+    // Already as many days as they train: the oldest pick makes room.
+    set('training_days', days && cur.length >= days ? [...cur.slice(1), value] : [...cur, value])
+  }
+
+  function stepDumbbell(dir: 1 | -1) {
+    const v = dbVal ?? 0
+    const step = (dir > 0 ? v >= 10 : v > 10) ? 2.5 : 1
+    const next = v === 0 && dir > 0 ? 5 : Math.min(DUMBBELL_KG[1], Math.max(0, v + dir * step))
+    setDbKg(next ? String(next) : '')
+  }
+
+  function finish() {
+    if (busy || !screens.every((_, i) => screenReady(i))) return
+    const answers: Record<string, string[]> = {}
+    for (const q of questions) {
+      const v = get(q.step)
+      if (q.step === 'body') {
+        const parts = imperial
+          ? [heightCm !== null ? `${Math.trunc(num(ft) ?? 0)} ft ${Math.round(num(inch) ?? 0)} in` : '',
+             weightKg !== null ? `${r1(num(lb) ?? 0)} lb` : '']
+          : [heightCm !== null ? `${r1(heightCm)} cm` : '', weightKg !== null ? `${r1(weightKg)} kg` : '']
+        const text = parts.filter(Boolean).join(', ')
+        // Left empty: a skip, so it isn't asked again later (it was on screen, and optional).
+        if (text) answers.body = [text]
+        else if (!bodySaved) answers.body = ['skip']
+        continue
+      }
+      if (!v.length) continue
+      // Tapped body areas answer it by themselves; their words follow as a message.
+      if (q.step === 'injuries' && v[0] === 'explain' && areas.length) {
+        answers.injuries = areas.map((a) => a.toLowerCase())
+        continue
+      }
+      answers[q.step] = v
+    }
+    const notes: string[] = []
+    if (get('goal')[0] === 'other' && goalText.trim()) notes.push(`What I want from training: ${goalText.trim()}`)
+    if (careYes && (areas.length || careText.trim())) {
+      const where = areas.length ? `Something to work around: ${areas.map((a) => a.toLowerCase()).join(', ')}.` : ''
+      notes.push([where, careText.trim()].filter(Boolean).join(' '))
+    }
+    onDone({
+      answers,
+      dumbbell_max_kg: dumbbells && dbVal !== null && !dbBad ? dbVal : undefined,
+      note: notes.join('\n'),
+    })
+  }
+
+  const s = screens[at]
+  if (!s) return null
+  const last = at === screens.length - 1
+  const ready = screenReady(at)
+  const digits = (fn: (v: string) => void) => (e: ChangeEvent<HTMLInputElement>) => fn(e.target.value.replace(/[^\d.,]/g, ''))
+  const q = (step: string) => byStep[step] as OnboardingQuestion | undefined
+
+  return (
+    <div className="flow" data-testid="setup-flow" data-screen={s.id}>
+      <div className="flow-top">
+        {at > 0 ? (
+          <button className="flow-back" aria-label="Back" onClick={() => setAt(at - 1)}><Icon name="back" /></button>
+        ) : onClose ? (
+          <button className="flow-back" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
+        ) : <span className="flow-back placeholder" />}
+        <div className="flow-progress" role="progressbar" aria-valuemin={1} aria-valuemax={screens.length}
+          aria-valuenow={at + 1} aria-label={`Step ${at + 1} of ${screens.length}`}>
+          {screens.map((x, i) => <i key={x.id} className={i <= at ? 'on' : ''} />)}
+        </div>
+        <span className="flow-back placeholder" />
+      </div>
+
+      <div className="flow-body" ref={bodyRef} key={s.id}>
+        <p className="flow-eyebrow">{s.eyebrow}</p>
+        <h1 className="flow-title">{s.title}</h1>
+        <p className="flow-sub">{s.sub}</p>
+
+        {s.id === 'goal' && q('goal') && (
+          <>
+            <div className="flow-tiles" role="radiogroup" aria-label={s.title}>
+              {q('goal')!.choices.map((c) => (
+                <Tile key={c.value} icon={ICONS[c.value]} label={c.label} on={get('goal')[0] === c.value}
+                  wide={c.value === 'other'} role="radio" onClick={() => pickOne('goal', c.value, true)} />
+              ))}
+            </div>
+            {get('goal')[0] === 'other' && (
+              <textarea className="flow-text" rows={2} maxLength={500} autoFocus value={goalText}
+                aria-label="What you want from training" placeholder="Tell me what you want from training"
+                onChange={(e) => setGoalText(e.target.value)} />
+            )}
+          </>
+        )}
+
+        {s.id === 'experience' && q('experience') && (
+          <div className="flow-list" role="radiogroup" aria-label={s.title}>
+            {q('experience')!.choices.map((c) => (
+              <Option key={c.value} icon={ICONS[c.value]} label={c.label.split(', ')[0]}
+                sub={c.label.split(', ')[1]?.replace(/^\w/, (x) => x.toUpperCase())}
+                on={get('experience')[0] === c.value} onClick={() => pickOne('experience', c.value, true)} />
+            ))}
+          </div>
+        )}
+
+        {s.id === 'about' && (
+          <>
+            {(['age', 'activity', 'sex'] as const).map((k) => q(k) && (
+              <section key={k} className="flow-field">
+                <h2 className="flow-label">{{ age: 'Age', activity: 'Day to day', sex: 'Plan for' }[k]}
+                  {k === 'activity' && <span>Optional</span>}</h2>
+                <div className="flow-pills" role="radiogroup" aria-label={q(k)!.text}>
+                  {q(k)!.choices.map((c) => (
+                    <button key={c.value} role="radio" aria-checked={get(k)[0] === c.value}
+                      className={`flow-pill${get(k)[0] === c.value ? ' on' : ''}`}
+                      onClick={() => pickOne(k, c.value)}>{c.label}</button>
+                  ))}
+                </div>
+              </section>
+            ))}
+            {q('body') && (
+              <section className="flow-field">
+                <h2 className="flow-label">Height and weight <span>Optional</span></h2>
+                <div className="flow-body-row">
+                  {imperial ? (
+                    <>
+                      <label className="flow-num"><input inputMode="numeric" aria-label="Height, feet" placeholder="—"
+                        value={ft} onChange={digits(setFt)} /><span>ft</span></label>
+                      <label className="flow-num"><input inputMode="numeric" aria-label="Height, inches" placeholder="—"
+                        value={inch} onChange={digits(setInch)} /><span>in</span></label>
+                      <label className="flow-num"><input inputMode="decimal" aria-label="Weight in lb" placeholder="—"
+                        value={lb} onChange={digits(setLb)} /><span>lb</span></label>
+                    </>
+                  ) : (
+                    <>
+                      <label className="flow-num"><input inputMode="decimal" aria-label="Height in cm" placeholder="—"
+                        value={cm} onChange={digits(setCm)} /><span>cm</span></label>
+                      <label className="flow-num"><input inputMode="decimal" aria-label="Weight in kg" placeholder="—"
+                        value={kg} onChange={digits(setKg)} /><span>kg</span></label>
+                    </>
+                  )}
+                </div>
+                <div className="flow-row-end">
+                  {bodySaved && !cm && !kg && !ft && !lb && <span className="flow-hint">Saved. Type to change.</span>}
+                  <button className="flow-link small" onClick={() => setImperial(!imperial)}>
+                    {imperial ? 'Use cm / kg' : 'Use ft / lb'}
+                  </button>
+                </div>
+                {(heightBad || weightBad) && (
+                  <p className="error-text" role="alert">
+                    {heightBad ? 'That height looks off. ' : ''}{weightBad ? 'That weight looks off.' : ''}
+                  </p>
+                )}
+              </section>
+            )}
+          </>
+        )}
+
+        {s.id === 'week' && (
+          <>
+            {q('days_per_week') && (
+              <section className="flow-field">
+                <h2 className="flow-label">Days a week</h2>
+                <div className="flow-seg big" role="radiogroup" aria-label={q('days_per_week')!.text}>
+                  {q('days_per_week')!.choices.map((c) => (
+                    <button key={c.value} role="radio" aria-checked={get('days_per_week')[0] === c.value}
+                      className={get('days_per_week')[0] === c.value ? 'on' : ''}
+                      onClick={() => pickOne('days_per_week', c.value)}>{c.label}</button>
+                  ))}
+                </div>
+              </section>
+            )}
+            {q('training_days') && (
+              <section className="flow-field">
+                <h2 className="flow-label">Which days
+                  {days > 0 && !get('training_days').includes(ANY) && <span>{get('training_days').length} of {days} picked</span>}
+                </h2>
+                <div className="flow-days" role="group" aria-label={q('training_days')!.text}>
+                  {q('training_days')!.choices.filter((c) => c.value !== ANY).map((c) => {
+                    const on = get('training_days').includes(c.value)
+                    return (
+                      <button key={c.value} aria-pressed={on} aria-label={c.label} className={on ? 'on' : ''}
+                        onClick={() => toggleDay(c.value)}>{c.label.slice(0, 1)}</button>
+                    )
+                  })}
+                </div>
+                <button className={`flow-pill any${get('training_days').includes(ANY) ? ' on' : ''}`}
+                  aria-pressed={get('training_days').includes(ANY)}
+                  onClick={() => set('training_days', get('training_days').includes(ANY) ? [] : [ANY])}>
+                  Any days work
+                </button>
+              </section>
+            )}
+            {q('session_minutes') && (
+              <section className="flow-field">
+                <h2 className="flow-label">Each workout</h2>
+                <div className="flow-seg" role="radiogroup" aria-label={q('session_minutes')!.text}>
+                  {q('session_minutes')!.choices.map((c) => (
+                    <button key={c.value} role="radio" aria-checked={get('session_minutes')[0] === c.value}
+                      className={get('session_minutes')[0] === c.value ? 'on' : ''}
+                      onClick={() => pickOne('session_minutes', c.value)}>{c.label}</button>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        {s.id === 'equipment' && q('kit') && (
+          <>
+            <div className="flow-tiles three" role="group" aria-label={s.title}>
+              {q('kit')!.choices.map((c) => (
+                <Tile key={c.value} icon={ICONS[c.value]} label={c.label.replace(/^An? /, '').replace(/^\w/, (x) => x.toUpperCase())}
+                  on={get('kit').includes(c.value)} small onClick={() => toggle('kit', c.value, ['none'])} />
+              ))}
+            </div>
+            {dumbbells && (
+              <div className="flow-stepper">
+                <div><b>Heaviest dumbbell</b><small>If you know it</small></div>
+                <button aria-label="Lighter" onClick={() => stepDumbbell(-1)}><Icon name="minus" size={18} /></button>
+                <label className="flow-stepper-n">
+                  <input inputMode="decimal" aria-label="Heaviest dumbbell in kg" placeholder="—" value={dbKg}
+                    onChange={digits(setDbKg)} /><span>kg</span>
+                </label>
+                <button aria-label="Heavier" onClick={() => stepDumbbell(1)}><Icon name="plus" size={18} /></button>
+              </div>
+            )}
+            {dbBad && <p className="error-text" role="alert">That weight looks off.</p>}
+          </>
+        )}
+
+        {s.id === 'care' && q('injuries') && (
+          <>
+            <div className="flow-list" role="radiogroup" aria-label={s.title}>
+              <Option icon="okcircle" label="All good" sub="Nothing to note" on={get('injuries')[0] === 'none'}
+                onClick={() => pickOne('injuries', 'none')} />
+              <Option icon="bandage" label="Yes, something" on={careYes} onClick={() => pickOne('injuries', 'explain')} />
+            </div>
+            {careYes && (
+              <>
+                <section className="flow-field">
+                  <h2 className="flow-label">Where?</h2>
+                  <div className="flow-pills" role="group" aria-label="Where">
+                    {AREAS.map((a) => (
+                      <button key={a} aria-pressed={areas.includes(a)} className={`flow-pill${areas.includes(a) ? ' on' : ''}`}
+                        onClick={() => setAreas((x) => (x.includes(a) ? x.filter((y) => y !== a) : [...x, a]))}>{a}</button>
+                    ))}
+                  </div>
+                </section>
+                <section className="flow-field">
+                  <h2 className="flow-label">Tell me more <span>Optional</span></h2>
+                  <textarea className="flow-text" rows={3} maxLength={1000} value={careText}
+                    aria-label="Tell me more" placeholder="What happened, what hurts, what your doctor said…"
+                    onChange={(e) => setCareText(e.target.value)} />
+                </section>
+              </>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className="flow-foot">
+        <button className="btn primary block flow-next" disabled={!ready || busy}
+          onClick={() => (last ? finish() : setAt(at + 1))}>
+          {last ? 'Finish' : 'Continue'}
+        </button>
+        {at === 0 && onType && (
+          <button className="flow-link small center" onClick={onType}>Or tell the coach in your own words</button>
+        )}
+        {s.id === 'week' && !ready && days > 0 && get('session_minutes').length > 0 && (
+          <p className="flow-hint center">Pick {days} days, or Any days work.</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Tile({ icon, label, on, small, wide, role, onClick }: {
+  icon?: string; label: string; on: boolean; small?: boolean; wide?: boolean; role?: 'radio'; onClick: () => void
+}) {
+  return (
+    <button className={`flow-tile${on ? ' on' : ''}${small ? ' small' : ''}${wide ? ' wide' : ''}`} onClick={onClick}
+      role={role} aria-checked={role ? on : undefined} aria-pressed={role ? undefined : on}>
+      {on && <span className="flow-tick" aria-hidden="true"><Icon name="check" size={13} /></span>}
+      <span className="flow-ic"><Icon name={icon ?? 'check'} size={22} /></span>
+      <span className="flow-tile-label">{label}</span>
+    </button>
+  )
+}
+
+function Option({ icon, label, sub, on, onClick }: {
+  icon?: string; label: string; sub?: string; on: boolean; onClick: () => void
+}) {
+  return (
+    <button className={`flow-opt${on ? ' on' : ''}`} role="radio" aria-checked={on} onClick={onClick}>
+      <span className="flow-ic"><Icon name={icon ?? 'check'} size={20} /></span>
+      <span className="flow-opt-text"><b>{label}</b>{sub && <small>{sub}</small>}</span>
+      <span className="flow-radio" aria-hidden="true" />
+    </button>
+  )
+}

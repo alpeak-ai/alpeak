@@ -3,17 +3,19 @@ import { useStore } from '../store'
 import type { SyncJob, SyncStageStatus } from '../types'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 type Stage = SyncJob['stages'][number]
 
 function title(j: SyncJob): string {
   const one = j.kind === 'push' && !!j.session_id
-  const what = one ? 'Sending workout to your watch' : j.kind === 'push' ? 'Sending plan to your watch' : 'Syncing'
+  const what = one ? t`Sending workout to your watch` : j.kind === 'push' ? t`Sending plan to your watch` : t`Syncing`
   if (j.state === 'running') return what
-  if (j.state === 'failed') return j.kind === 'push' ? 'Send to watch failed' : 'Sync failed'
-  if (j.state === 'partial') return j.kind === 'push' ? 'Sent, with issues' : 'Synced, with issues'
-  if (one) return 'Workout on your watch'
-  return j.kind === 'push' ? 'Plan on your watch' : 'Synced'
+  if (j.state === 'failed') return j.kind === 'push' ? t`Send to watch failed` : t`Sync failed`
+  if (j.state === 'partial') return j.kind === 'push' ? t`Sent, with issues` : t`Synced, with issues`
+  if (one) return t`Workout on your watch`
+  return j.kind === 'push' ? t`Plan on your watch` : t`Synced`
 }
 
 /** 0..1 across the stages that run (skipped ones don't count). */
@@ -65,15 +67,15 @@ function SyncStrip({ job, onOpen }: { job: SyncJob; onOpen: () => void }) {
   const elapsed = useElapsed(job)
   const cur = current(job)
   const sub = job.state === 'running'
-    ? (cur ? stageLine(cur) : 'Starting…')
+    ? (cur ? stageLine(cur) : t`Starting…`)
     : job.state === 'failed'
-      ? job.error ?? 'Unknown error'
+      ? job.error ?? t`Unknown error`
       : job.state === 'partial'
-        ? `${job.warnings.length} issue${job.warnings.length === 1 ? '' : 's'} · ${job.summary}`
+        ? `${plural(job.warnings.length, { one: '# issue', other: '# issues' })} · ${job.summary}`
         : job.summary
   return (
     <div className={`syncbar ${job.state}`} role="status" aria-live="polite">
-      <button className="syncbar-main" onClick={onOpen} aria-label={`${title(job)}. Show details`}>
+      <button className="syncbar-main" onClick={onOpen} aria-label={t`${title(job)}. Show details`}>
         <span className="syncbar-icon">
           {job.state === 'running' ? <span className="spinner" /> : <Icon name={job.state === 'succeeded' ? 'check' : 'alert'} size={18} />}
         </span>
@@ -84,7 +86,7 @@ function SyncStrip({ job, onOpen }: { job: SyncJob; onOpen: () => void }) {
         <Icon name="chevron" size={18} className="dim" />
       </button>
       {job.state !== 'running' && (
-        <button className="icon-btn" onClick={dismissSync} aria-label="Dismiss"><Icon name="close" size={18} /></button>
+        <button className="icon-btn" onClick={dismissSync} aria-label={t`Dismiss`}><Icon name="close" size={18} /></button>
       )}
       {job.state === 'running' && (
         <span className="syncbar-progress" aria-hidden="true"><span style={{ width: `${Math.round(fraction(job) * 100)}%` }} /></span>
@@ -107,16 +109,16 @@ function SyncSheet({ job, onClose }: { job: SyncJob; onClose: () => void }) {
       onClose={onClose}
       footer={job.state === 'running' ? undefined : (
         <div className="row-end">
-          <button className="btn ghost" onClick={() => { dismissSync(); onClose() }}>Close</button>
+          <button className="btn ghost" onClick={() => { dismissSync(); onClose() }}><Trans>Close</Trans></button>
           {retry && job.state !== 'succeeded' && (
-            <button className="btn primary" onClick={() => { onClose(); void startSync(job.kind === 'push' ? 'push' : 'sync', plan?.id, job.session_id ?? undefined) }}>Try again</button>
+            <button className="btn primary" onClick={() => { onClose(); void startSync(job.kind === 'push' ? 'push' : 'sync', plan?.id, job.session_id ?? undefined) }}><Trans>Try again</Trans></button>
           )}
         </div>
       )}
     >
       <p className="sync-meta num">
-        {job.state === 'running' ? `Running · ${elapsed}` : `${job.state === 'failed' ? 'Stopped' : 'Finished'} after ${elapsed}`}
-        {job.trigger === 'scheduled' && ' · automatic'}
+        {job.state === 'running' ? t`Running · ${elapsed}` : job.state === 'failed' ? t`Stopped after ${elapsed}` : t`Finished after ${elapsed}`}
+        {job.trigger === 'scheduled' && ' · ' + t`automatic`}
       </p>
       <ol className="sync-steps">
         {job.stages.map((s) => (
@@ -140,7 +142,7 @@ function SyncSheet({ job, onClose }: { job: SyncJob; onClose: () => void }) {
       {job.error && !job.stages.some((s) => s.status === 'error' && s.detail === job.error) && <div className="sync-error"><Icon name="alert" size={16} /><span>{job.error}</span></div>}
       {job.warnings.length > 0 && (
         <div className="sync-warnings">
-          <h3>Issues</h3>
+          <h3><Trans>Issues</Trans></h3>
           <ul>{job.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
         </div>
       )}

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { parseDecimal } from '../i18n'
 import { Icon } from './ui/Icon'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 /** The editor shape a trait value gets: friendly controls instead of raw JSON. */
 type Shape = 'list' | 'number' | 'bool' | 'record' | 'text' | 'json'
@@ -61,7 +63,7 @@ function ListEditor({ initial, onChange }: { initial: string[]; onChange: (v: un
   }
   return (
     <div className="field">
-      <span>Values</span>
+      <span><Trans>Values</Trans></span>
       <div className="tag-list">
         {items.map((it) => (
           <span className="tag-chip" key={it}>
@@ -71,12 +73,12 @@ function ListEditor({ initial, onChange }: { initial: string[]; onChange: (v: un
             </button>
           </span>
         ))}
-        {items.length === 0 && <span className="dim">None</span>}
+        {items.length === 0 && <span className="dim"><Trans>None</Trans></span>}
       </div>
       <div className="add-row">
         <input
           value={draft}
-          placeholder="Add…"
+          placeholder={t`Add…`}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -85,7 +87,7 @@ function ListEditor({ initial, onChange }: { initial: string[]; onChange: (v: un
             }
           }}
         />
-        <button type="button" className="btn small" disabled={!draft.trim()} onClick={add}>Add</button>
+        <button type="button" className="btn small" disabled={!draft.trim()} onClick={add}><Trans>Add</Trans></button>
       </div>
     </div>
   )
@@ -95,7 +97,7 @@ function NumberEditor({ initial, onChange }: { initial: number; onChange: (v: un
   const [val, setVal] = useState(String(initial))
   return (
     <label className="field">
-      <span>Value</span>
+      <span><Trans>Value</Trans></span>
       <input
         type="number"
         inputMode="decimal"
@@ -114,11 +116,11 @@ function BoolEditor({ initial, onChange }: { initial: boolean; onChange: (v: unk
   const [val, setVal] = useState(initial)
   return (
     <div className="field">
-      <span>Value</span>
+      <span><Trans>Value</Trans></span>
       <div className="chips">
         {[true, false].map((b) => (
           <button type="button" key={String(b)} className={`chip wide ${val === b ? 'on' : ''}`} onClick={() => { setVal(b); onChange(b) }}>
-            {b ? 'Yes' : 'No'}
+            {b ? t`Yes` : t`No`}
           </button>
         ))}
       </div>
@@ -155,8 +157,8 @@ function RecordEditor({ initial, onChange }: { initial: Record<string, string | 
           <span>{words(k)}</span>
           {typeof initial[k] === 'boolean' ? (
             <select value={vals[k]} onChange={(e) => set(k, e.target.value)}>
-              <option value="true">Yes</option>
-              <option value="false">No</option>
+              <option value="true">{t`Yes`}</option>
+              <option value="false">{t`No`}</option>
             </select>
           ) : (
             <input
@@ -177,7 +179,7 @@ function TextEditor({ initial, onChange }: { initial: string; onChange: (v: unkn
   const long = initial.length > 40
   return (
     <label className="field">
-      <span>Value</span>
+      <span><Trans>Value</Trans></span>
       {long ? (
         <textarea rows={3} value={val} onChange={(e) => { setVal(e.target.value); onChange(e.target.value) }} />
       ) : (
@@ -191,7 +193,7 @@ function JsonEditor({ initial, onChange }: { initial: unknown; onChange: (v: unk
   const [val, setVal] = useState(JSON.stringify(initial, null, 2))
   return (
     <label className="field">
-      <span>Value (advanced)</span>
+      <span><Trans>Value (advanced)</Trans></span>
       <textarea
         rows={6}
         value={val}

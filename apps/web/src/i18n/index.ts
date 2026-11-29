@@ -87,3 +87,14 @@ export function parseDecimal(text: string): number {
 export function formatNumber(n: number, options?: Intl.NumberFormatOptions): string {
   return new Intl.NumberFormat(intlLocale(), options).format(n)
 }
+
+const WEEKDAY_INDEX: Record<string, number> = { monday: 0, tuesday: 1, wednesday: 2, thursday: 3, friday: 4, saturday: 5, sunday: 6 }
+
+/** A weekday stored in English ("Monday") in the current language: "lun." / "lundi". */
+export function weekdayName(day: string, width: 'short' | 'long' = 'long'): string {
+  const i = WEEKDAY_INDEX[day.trim().toLowerCase()]
+  if (i === undefined) return day
+  // 2024-01-01 was a Monday.
+  const name = new Date(2024, 0, 1 + i).toLocaleDateString(intlLocale() ?? 'en-GB', { weekday: width })
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}

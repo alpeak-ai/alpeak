@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { confirmProfileTrait, getForecast, rejectProfileTrait, saveReadiness } from '../api'
+import { getForecast, saveReadiness } from '../api'
 import { syncQueue } from '../offlineQueue'
 import { useStore } from '../store'
 import type { ForecastReport, Plan, PlannedEvent, Session } from '../types'
@@ -8,7 +8,7 @@ import {
   adherence, allSessions, addDays, currentWeek, focusLabel, fmtDay, isOpen, isoDay,
   actualScheme, lastActual, lastLoadFor, nextSession, relDay, scheme, todaySession, weekStart,
 } from '../lib/plan'
-import { confirmQuestion, numericValue, traitLabel } from '../lib/traits'
+import { numericValue } from '../lib/traits'
 import { errMsg } from '../lib/sessionOps'
 import { syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, WorkoutSheet, needsWeight } from './SessionSheets'
@@ -77,7 +77,7 @@ export function Today() {
         ) : (
           <SetupCard onOpen={() => goCoach()} />
         )}
-        <NeedsYou />
+        <Attention />
       </div>
     )
   }
@@ -121,6 +121,8 @@ export function Today() {
         {cw?.week.is_deload && <p className="sub">Lighter week: easier loads, fresher by next week.</p>}
       </header>
 
+      <Attention />
+
       {/* A new plan: the first workout comes first ("Your first workout: today"). */}
       {!started && upNext}
 
@@ -135,8 +137,6 @@ export function Today() {
       {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
 
       {last && <LastWorkout session={last} today={today} onOpen={() => setDetailFor(last)} />}
-
-      <NeedsYou />
 
       <div className="stats">
         <Stat label="Consistency" value={adh.pct != null ? `${adh.pct}%` : '—'} hint={adh.due ? `${adh.done} of ${adh.due} done` : 'Nothing due yet'} />
@@ -505,12 +505,16 @@ function WeekCard({ sessions, today, onDay }: { sessions: Session[]; today: stri
   )
 }
 
+/** The check-in, every line "more stars = better" (first outside tester, 2026-11-29: a
+ *  5 on Soreness and Stress read as a good day and was stored as their worst). The stored
+ *  scales are unchanged: soreness and stress are 1 = none, so those two are flipped. */
 const SCALES = [
-  { key: 'sleep', label: 'Sleep', lo: 'Poor', hi: 'Great' },
-  { key: 'energy', label: 'Energy', lo: 'Low', hi: 'High' },
-  { key: 'soreness', label: 'Soreness', lo: 'None', hi: 'Very' },
-  { key: 'stress', label: 'Stress', lo: 'Low', hi: 'High' },
+  { key: 'sleep', label: 'Sleep', flip: false },
+  { key: 'energy', label: 'Energy', flip: false },
+  { key: 'soreness', label: 'Muscles feel fresh', flip: true },
+  { key: 'stress', label: 'Calm', flip: true },
 ] as const
+const stars = (flip: boolean, stored: number | null | undefined) => (stored == null ? null : flip ? 6 - stored : stored)
 
 function Readiness() {
   const { readiness, setReadiness, offline, toast } = useStore()
@@ -527,7 +531,7 @@ function Readiness() {
         <div className="readiness-done">
           <span className="ok-dot"><Icon name="check" size={14} /></span>
           <span className="grow">
-            {SCALES.filter((s) => r[s.key] != null).map((s) => `${s.label} ${r[s.key]}`).join(' · ') || 'Readiness logged'}
+            {SCALES.filter((s) => r[s.key] != null).map((s) => `${s.label} ${stars(s.flip, r[s.key])}/5`).join(' · ') || 'Readiness logged'}
           </span>
           {!offline && <button className="link" onClick={() => { setVals({ ...r }); setEditing(true) }}>Edit</button>}
         </div>
@@ -570,19 +574,22 @@ function Readiness() {
         {SCALES.map((s) => (
           <div className="scale" key={s.key}>
             <span className="scale-label">{s.label}</span>
-            <div className="chips" role="radiogroup" aria-label={s.label}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  role="radio"
-                  aria-checked={vals[s.key] === n}
-                  className={`chip${vals[s.key] === n ? ' on' : ''}`}
-                  onClick={() => setVals((v) => ({ ...v, [s.key]: v[s.key] === n ? null : n }))}
-                  title={n === 1 ? s.lo : n === 5 ? s.hi : undefined}
-                >
-                  {n}
-                </button>
-              ))}
+            <div className="stars" role="radiogroup" aria-label={s.label}>
+              {[1, 2, 3, 4, 5].map((n) => {
+                const now = stars(s.flip, vals[s.key])
+                return (
+                  <button
+                    key={n}
+                    role="radio"
+                    aria-checked={now === n}
+                    aria-label={`${n} star${n > 1 ? 's' : ''}`}
+                    className={`star${now != null && n <= now ? ' on' : ''}`}
+                    onClick={() => setVals((v) => ({ ...v, [s.key]: now === n ? null : (s.flip ? 6 - n : n) }))}
+                  >
+                    ★
+                  </button>
+                )
+              })}
             </div>
           </div>
         ))}
@@ -595,63 +602,32 @@ function Readiness() {
   )
 }
 
-/** Only what needs the athlete's attention; renders nothing when all clear. */
-function NeedsYou() {
-  const { profile, pendingLogs, integrations, chatStatus, offline, reloadProfile, reloadPlan, refreshPending, toast, setTab, openSettings } = useStore()
-  const [busy, setBusy] = useState<string | null>(null)
-  const toConfirm = new Set(profile?.to_confirm ?? [])
-  const pendingTraits = (profile?.traits ?? []).filter((t) => toConfirm.has(t.key))
-  const candidates = pendingTraits.slice(0, 3)
-  const more = pendingTraits.length - candidates.length
+/** A one-line banner only when something is wrong: logs waiting to sync, a failed sync,
+ *  or a member's coaching running out. Questions live in Profile (first outside tester,
+ *  2026-11-29: a "Needs you" card asking about things they had just answered). */
+function Attention() {
+  const { pendingLogs, integrations, chatStatus, offline, reloadPlan, refreshPending, toast, openSettings } = useStore()
+  const [busy, setBusy] = useState(false)
   const failedSyncs = (integrations?.providers ?? []).filter((p) => p.state === 'needs_attention')
-  const budget = chatStatus?.budget
-  const budgetNear = budget && budget.monthly_budget_usd > 0 && budget.spent_usd / budget.monthly_budget_usd >= 0.8
-
+  const allow = chatStatus?.allowance
   const items: JSX.Element[] = []
 
   if (pendingLogs > 0) {
     items.push(
       <div className="need" key="pending">
         <Icon name="sync" />
-        <span className="grow">{pendingLogs} log{pendingLogs > 1 ? 's' : ''} waiting to sync</span>
+        <span className="grow">{pendingLogs} workout{pendingLogs > 1 ? 's' : ''} waiting to sync</span>
         {!offline && (
-          <button className="btn small" disabled={busy === 'sync'} onClick={async () => {
-            setBusy('sync')
+          <button className="btn small" disabled={busy} onClick={async () => {
+            setBusy(true)
             const r = await syncQueue().catch(() => null)
-            setBusy(null)
+            setBusy(false)
             if (r) toast(r.failed ? `Synced ${r.synced}, ${r.failed} failed` : `Synced ${r.synced}`, r.failed ? 'error' : 'ok')
             void refreshPending()
             void reloadPlan()
           }}>Sync</button>
         )}
       </div>,
-    )
-  }
-  for (const t of candidates) {
-    items.push(
-      <div className="need" key={t.key}>
-        <Icon name="you" />
-        <span className="grow">
-          <span className="need-title">{confirmQuestion(t, profile?.questions)}</span>
-        </span>
-        <button className="btn small ghost" disabled={!!busy || offline} aria-label={`Reject ${traitLabel(t.key)}`} onClick={async () => {
-          setBusy(t.key)
-          try { await rejectProfileTrait(t.key, 'rejected from Today'); toast('Removed') } catch (e) { toast(errMsg(e), 'error') }
-          setBusy(null); void reloadProfile()
-        }}>No</button>
-        <button className="btn small" disabled={!!busy || offline} aria-label={`Confirm ${traitLabel(t.key)}`} onClick={async () => {
-          setBusy(t.key)
-          try { await confirmProfileTrait(t.key); toast('Confirmed') } catch (e) { toast(errMsg(e), 'error') }
-          setBusy(null); void reloadProfile()
-        }}>Yes</button>
-      </div>,
-    )
-  }
-  if (more > 0) {
-    items.push(
-      <button className="need link-row" key="more" onClick={() => setTab('profile')}>
-        <span className="grow">{more} more to review</span><Icon name="chevron" />
-      </button>,
     )
   }
   for (const p of failedSyncs) {
@@ -663,9 +639,7 @@ function NeedsYou() {
       </button>,
     )
   }
-  const allow = chatStatus?.allowance
   if (allow && allow.tier !== 'owner' && (allow.state === 'low' || allow.state === 'reached')) {
-    // A member's allowance: plain words, never dollars.
     items.push(
       <button className="need link-row" key="allowance" onClick={openSettings}>
         <Icon name="alert" />
@@ -673,20 +647,7 @@ function NeedsYou() {
         <Icon name="chevron" />
       </button>,
     )
-  } else if (budgetNear && budget) {
-    items.push(
-      <div className="need" key="budget">
-        <Icon name="alert" />
-        <span className="grow">Coach budget {budget.reached ? 'reached' : 'at ' + Math.round((budget.spent_usd / budget.monthly_budget_usd) * 100) + '%'} (${budget.spent_usd.toFixed(2)} / ${budget.monthly_budget_usd.toFixed(0)})</span>
-      </div>,
-    )
   }
-
   if (items.length === 0) return null
-  return (
-    <section className="card">
-      <div className="card-head"><h3>Needs you</h3></div>
-      <div className="needs">{items}</div>
-    </section>
-  )
+  return <section className="card attention" data-testid="attention" aria-label="Needs attention"><div className="needs">{items}</div></section>
 }

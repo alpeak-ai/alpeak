@@ -40,20 +40,31 @@ test('the next workout opens its details with every exercise', async ({ page }) 
   await expect(sheet.getByText(/\d+ × \d+/).first()).toBeVisible()
 })
 
-test('a check-in is saved and shown on the card', async ({ page }) => {
+test('a check-in is stars where more is better, saved on the stored scales', async ({ page, request }) => {
+  // First outside tester (2026-11-29): 5 on Soreness and Stress read as a good day and was
+  // stored as their worst. Every line is now "more stars = better".
   await page.getByRole('button', { name: 'Check in' }).click()
   const save = page.getByRole('button', { name: 'Save', exact: true })
   await expect(save).toBeDisabled()
-  // Answer every scale on the card (sleep, energy, soreness, stress today).
-  const scales = page.getByRole('radiogroup')
-  await expect(scales.first()).toBeVisible()
-  for (const scale of await scales.all()) await scale.getByRole('radio', { name: '4' }).click()
+  for (const label of ['Sleep', 'Energy', 'Muscles feel fresh', 'Calm']) {
+    await page.getByRole('radiogroup', { name: label }).getByRole('radio', { name: label === 'Calm' ? '4 stars' : '5 stars' }).click()
+  }
   await save.click()
-  await expect(page.getByText(/Energy 4/)).toBeVisible()
+  await expect(page.getByText(/Energy 5\/5/)).toBeVisible()
+  await expect(page.getByText(/Muscles feel fresh 5\/5/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Check in' })).toHaveCount(0)
+  // Stored on the scales the coach reads: no soreness, low stress.
+  const [r] = await (await request.get(`${API_URL}/readiness/history?limit=1`)).json()
+  expect([r.soreness, r.stress, r.energy]).toEqual([1, 2, 5])
   // Stored, not just drawn: it survives a reload.
   await page.reload()
-  await expect(page.getByText(/Energy 4/)).toBeVisible()
+  await expect(page.getByText(/Calm 4\/5/)).toBeVisible()
+})
+
+test('Today asks nothing: no "Needs you" questions after setup', async ({ page }) => {
+  await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Needs you' })).toHaveCount(0)
+  await expect(page.getByTestId('attention')).toHaveCount(0)
 })
 
 test('a week with nothing left shows the next week instead of an empty one', async ({ page, request }) => {

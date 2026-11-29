@@ -405,6 +405,8 @@ function CoachingThisMonth() {
           <span style={{ width: `${a.percent_used}%` }} />
         </div>
       )}
+      {/* What spends it, in plain words (first outside tester, 2026-11-29: "5% used" after setup, with no idea by what). */}
+      {!free && <p className="allowance-note muted">Setting up your plan and chats use your monthly coaching.</p>}
       <p className="allowance-note muted">{note}</p>
     </div>
   )

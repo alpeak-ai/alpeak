@@ -249,11 +249,13 @@ export interface QuickReply {
 }
 
 /** One tap answer to an onboarding question. `keyboard`: opens the keyboard (typed
- *  answer); `opens`: opens that screen instead ("equipment": the Equipment screen in Profile). */
+ *  answer), with `prompt` as the message box's hint; `opens`: opens that input instead
+ *  ("equipment": the Equipment screen in Profile; "body": height and weight fields). */
 export interface OnboardingChoice {
   value: string
   label: string
   keyboard: boolean
+  prompt?: string | null
   opens: string | null
 }
 

@@ -9,6 +9,7 @@ import { Markdown } from './ui/Markdown'
 import { Icon } from './ui/Icon'
 import { OptionsCard, withOption } from './EventCards'
 import { RuleSheet } from './WhySheet'
+import { PastRecap, SetupCard, type SetupAnswers } from './SetupCard'
 
 export interface Msg {
   /** Server id; absent on a message sent from this tab until the next reload. */
@@ -70,6 +71,8 @@ export function dayLabel(at: string | undefined, today = isoDay()): string {
 /** The stored recap message starts its card text here: the card replaces it on screen. */
 const RECAP_MARK = '**Your plan**'
 const WELCOME = "Let's set up your training."
+/** Said above the setup card (the server stores the same line with the card's answers). */
+const FORM_INTRO = 'Answer what you can below. It takes about a minute.'
 
 const timeOf = (at?: string) => (at ? new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '')
 
@@ -180,6 +183,11 @@ export function Coach({ active = true }: { active?: boolean }) {
 
   const question = !plan ? ob?.question ?? null : null
   const recap = !plan ? ob?.recap ?? null : null
+  // Every question on one card, until the recap; a question about connected history (one
+  // confirm) is still asked on its own.
+  const formQs = !plan ? ob?.form ?? [] : []
+  const historyStep = !!question && /^(history|conflict_)/.test(question.step)
+  const showForm = onboarding && !recap && formQs.length > 0 && !!question && !historyStep
   // Multi-pick toggles start from the question's suggested spread.
   useEffect(() => {
     setPicked(question?.multi ? question.preselected : [])
@@ -258,7 +266,8 @@ export function Coach({ active = true }: { active?: boolean }) {
     setWaiting(input.kind === 'build' ? 'build' : 'tap')
     const at = new Date().toISOString()
     // The opening question was only drawn (the server stores it with this first answer).
-    const opening: Msg[] = messages.length || !question ? [] : [{ role: 'assistant', text: `${WELCOME} ${question.text}`, at }]
+    const intro = input.kind === 'form' ? FORM_INTRO : question?.text
+    const opening: Msg[] = messages.length || !question ? [] : [{ role: 'assistant', text: `${WELCOME} ${intro}`, at }]
     setMessages((m) => [...m, ...opening, { role: 'user', text: label, at }])
     try {
       const res = await chat(label, convo, input)
@@ -300,6 +309,13 @@ export function Coach({ active = true }: { active?: boolean }) {
     void tap({ kind: 'answer', step: q.step, values: [value] }, c.label)
   }
 
+  /** The setup card's Done: its answers in one go (no model), then anything they typed
+   *  as a message the coach reads. */
+  async function finishForm(a: SetupAnswers) {
+    await tap({ kind: 'form', answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg }, 'Here are my answers')
+    if (a.note) await send(a.note)
+  }
+
   function donePicking(q: OnboardingQuestion) {
     if (!picked.length) return
     const order = q.choices.map((c) => c.value)
@@ -334,14 +350,16 @@ export function Coach({ active = true }: { active?: boolean }) {
     ? next
       ? `Next up: **${focusLabel(next.focus)}**, ${relDay(next.date).toLowerCase()}. How are you feeling?`
       : 'How are you feeling?'
-    : question
-      ? `${WELCOME} ${question.text}`
-      : WELCOME
+    : showForm
+      ? `${WELCOME} ${FORM_INTRO}`
+      : question
+        ? `${WELCOME} ${question.text}`
+        : WELCOME
   const base: Msg[] = messages.length ? messages : messagesLoaded && (plan || ob || offline) ? [{ role: 'assistant', text: greeting }] : []
   // The question asked now, when the thread doesn't end with it (answered in Profile, or
   // after an offline note): shown, not stored.
   const lastMsg = base[base.length - 1]
-  const askNow = !!question && !!lastMsg && !(lastMsg.role === 'assistant' && lastMsg.text.trimEnd().endsWith(question.text))
+  const askNow = !showForm && !!question && !!lastMsg && !(lastMsg.role === 'assistant' && lastMsg.text.trimEnd().endsWith(question.text))
   const shown: Msg[] = askNow && question ? [...base, { role: 'assistant', text: question.text }] : base
   // The recap card goes under the last coach message that carries it.
   const recapAt = recap
@@ -391,8 +409,11 @@ export function Coach({ active = true }: { active?: boolean }) {
           )}
           <div className={`msg ${m.role}`} title={timeOf(m.at)}>
             {m.role === 'assistant'
-              ? i === recapAt && recap
-                ? m.text.split(RECAP_MARK)[0].trim() && <Markdown text={m.text.split(RECAP_MARK)[0].trim()} />
+              ? m.text.includes(RECAP_MARK)
+                ? <>
+                    {m.text.split(RECAP_MARK)[0].trim() && <Markdown text={m.text.split(RECAP_MARK)[0].trim()} />}
+                    {!(i === recapAt && recap) && <PastRecap text={m.text.split(RECAP_MARK)[1] ?? ''} />}
+                  </>
                 : <Markdown text={m.text} />
               : <p>{m.text}</p>}
             {i === recapAt && recap && (
@@ -474,6 +495,10 @@ export function Coach({ active = true }: { active?: boolean }) {
           </div>
           </Fragment>
         ))}
+        {showForm && !busy && (
+          <SetupCard key={formQs.map((q) => `${q.step}:${q.preselected.join('+')}`).join('|')}
+            questions={formQs} busy={busy || tapsPaused} onDone={(a) => void finishForm(a)} />
+        )}
         {busy && (
           <div className="msg assistant typing" aria-label="Coach is typing" data-testid="coach-typing">
             <span className="dots" aria-hidden="true"><span /><span /><span /></span>
@@ -489,14 +514,14 @@ export function Coach({ active = true }: { active?: boolean }) {
       </div>
       <div className="composer-wrap">
         {statusText && <div className="coach-status" data-testid="coach-offline">{statusText}</div>}
-        {question && !tapsPaused && !busy && bodyOpen && question.step === 'body' && (
+        {question && !showForm && !tapsPaused && !busy && bodyOpen && question.step === 'body' && (
           <BodyFields
             label={question.text}
             onSave={(text) => void tap({ kind: 'answer', step: 'body', values: [text] }, text)}
             onBack={() => setBodyOpen(false)}
           />
         )}
-        {question && !tapsPaused && !busy && !input && !(bodyOpen && question.step === 'body') && (
+        {question && !showForm && !tapsPaused && !busy && !input && !(bodyOpen && question.step === 'body') && (
           <OnboardingChips
             q={question}
             picked={picked}

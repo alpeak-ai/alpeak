@@ -301,13 +301,18 @@ export interface OnboardingState {
   welcome?: boolean
   /** Show the first-run tour of the tabs (a plan exists, not shown around yet). */
   tour?: boolean
+  /** Every setup question on one card, with what is answered so far (no plan yet). */
+  form?: OnboardingQuestion[]
 }
 
-/** A tap on an onboarding question (`answer`), a recap item (`ask`), or Build (`build`). */
+/** A tap on an onboarding question (`answer`), a recap item (`ask`), Build (`build`), or
+ *  the setup card's answers at once (`form`). */
 export interface OnboardingInput {
-  kind: 'answer' | 'ask' | 'build'
+  kind: 'answer' | 'ask' | 'build' | 'form'
   step?: string
   values?: string[]
+  answers?: Record<string, string[]>
+  dumbbell_max_kg?: number
 }
 
 export interface Citation {

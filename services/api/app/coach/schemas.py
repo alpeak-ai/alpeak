@@ -106,6 +106,8 @@ class OnboardingStateOut(BaseModel):
     welcome: bool = False
     # Show the first-run tour of the tabs (a plan exists, not shown around yet).
     tour: bool = False
+    # Every setup question on one card, with what is answered so far (no plan yet).
+    form: list[OnboardingQuestion] = Field(default_factory=list)
 
 
 class WelcomeIn(BaseModel):

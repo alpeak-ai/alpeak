@@ -47,7 +47,7 @@ test('reads wait out a restarting API and the screen fills in, no error', async 
 test('a message sent while the API restarts is not sent twice and says to try again', async ({ page }) => {
   await page.goto('/coach')
   await skipWelcome(page)
-  await expect(page.getByTestId('onboarding-chips')).toBeVisible()
+  await expect(page.getByTestId('setup-card')).toBeVisible()
   let posts = 0
   await page.route(`${API_URL}/chat`, async (route) => {
     if (route.request().method() !== 'POST') return route.continue()

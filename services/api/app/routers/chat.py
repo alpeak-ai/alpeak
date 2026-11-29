@@ -175,6 +175,7 @@ def _state_out(c, user_id: str, st) -> OnboardingStateOut:
         question=st.question, recap=st.recap,
         has_plan=bool(c.repo.list_plans(user_id)),
         answered=st.answered, total=st.total, welcome=st.welcome, tour=st.tour,
+        form=st.form,
     )
 
 

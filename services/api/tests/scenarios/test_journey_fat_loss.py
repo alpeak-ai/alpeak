@@ -125,7 +125,11 @@ def test_narration_after_building_talks_fat_loss(scenario):
     from app.coach.orchestrator import _plan_ready
 
     text = _plan_ready(plan, can_sync=False)
-    assert "fat" in text.lower() and not GROWTH_PITCH.search(text), text
+    assert not GROWTH_PITCH.search(text), text
+    # The fat-loss reason is on the recap card, said once: not repeated when it's built.
+    from app.coach import goal_copy
+
+    assert goal_copy.goal_reason(plan.blocks[0].goal) not in text
     assert "Calendar tab" not in text, "the app has no Calendar tab any more"
 
 

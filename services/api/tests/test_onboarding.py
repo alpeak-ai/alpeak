@@ -60,7 +60,7 @@ def test_equipment_tap_sets_the_gym_preset():
     repo, user = _fresh()
     onboarding.apply_answer(repo, user, "equipment", ["dumbbells"])
     assert user.equipment == ["body only", "dumbbell"]
-    assert onboarding.equipment_label(repo, user) == "Home with dumbbells"
+    assert onboarding.equipment_label(repo, user) == "Dumbbells"
 
 
 def test_typed_injury_words_never_answer_injuries_by_themselves():

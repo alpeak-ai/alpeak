@@ -49,8 +49,15 @@ export async function onboard(
   await skipWelcome(page)
   const build = page.getByRole('button', { name: 'Build my plan' })
   const chips = page.getByTestId('onboarding-chips')
+  const card = page.getByTestId('setup-card')
   for (let step = 0; step < 15; step++) {
-    await expect(build.or(chips).first()).toBeVisible()
+    await expect(build.or(chips).or(card).first()).toBeVisible()
+    if (await card.isVisible()) {
+      await fillSetupCard(page)
+      await card.getByRole('button', { name: 'Done' }).click()
+      await expect(card).toHaveCount(0)
+      continue
+    }
     if (await build.isVisible()) {
       await beforeBuild?.()
       await build.click()
@@ -84,9 +91,26 @@ export async function onboard(
   throw new Error('onboarding never reached the recap card')
 }
 
+/** Answer every question on the setup card that has nothing picked yet with its first
+ *  chip ("Any days" for the days), leaving the optional box empty. */
+export async function fillSetupCard(page: Page): Promise<void> {
+  const card = page.getByTestId('setup-card')
+  await expect(card).toBeVisible()
+  const steps = card.locator('fieldset[data-step]')
+  for (let i = 0; i < (await steps.count()); i++) {
+    const q = steps.nth(i)
+    const group = q.getByRole('group')
+    if (await group.locator('[aria-pressed="true"]').count()) continue
+    const step = await q.getAttribute('data-step')
+    if (step === 'training_days') await group.getByRole('button', { name: 'Any days' }).click()
+    else if (step === 'body') await group.getByRole('button', { name: 'Skip' }).click()
+    else await group.getByRole('button').first().click()
+  }
+}
+
 /** A new athlete first sees the welcome: "Connect …" + "Skip for now", or one "Get
  *  started" when nothing can be connected (as here). Pass it if it is showing; the app then
- *  opens on the Coach's first onboarding question. */
+ *  opens on the Coach's setup card. */
 export async function skipWelcome(page: Page): Promise<void> {
   const skip = page.getByRole('button', { name: /^(Skip for now|Get started)$/ })
   const nav = page.getByRole('navigation', { name: 'Main' })

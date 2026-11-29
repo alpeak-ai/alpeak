@@ -40,7 +40,6 @@ from app.coach import (
     card_words,
     coach_notes,
     explain,
-    goal_copy,
     heard,
     onboarding,
     output_guard,
@@ -713,7 +712,7 @@ class Orchestrator:
             # thread so the answer under it reads right after a reload.
             self.memory.append_episodic(ChatMessage(
                 conversation_id=conversation_id, role=ChatRole.assistant,
-                content=f"{_WELCOME} {asked.text}",
+                content=f"{_WELCOME} {_FORM_INTRO if tap.kind == 'form' else asked.text}",
             ))
         # A chip's label, so short (a client could send anything as the label).
         shown = (label.strip() or ", ".join(tap.values))[:TAP_LABEL_MAX_CHARS]
@@ -736,6 +735,12 @@ class Orchestrator:
         elif tap.kind == "ask":
             if tap.step and onboarding.ask_again(user, tap.step):
                 lead = "Sure."
+        elif tap.kind == "form":
+            # The setup card: every answer at once, applied like taps (no model).
+            applied = onboarding.apply_form(self.repo, user, tap.answers, tap.dumbbell_max_kg)
+            done = onboarding.complete(user, onboarding.prepare(self.repo, user))
+            lead = ("Thanks, that's everything I need." if applied and done
+                    else "Thanks." if applied else "")
         else:
             lead = onboarding.apply_answer(self.repo, user, tap.step or "", tap.values) or ""
         inputs = onboarding.prepare(self.repo, user)
@@ -1460,6 +1465,8 @@ class Orchestrator:
 
 
 _WELCOME = "Let's set up your training."
+# Above the setup card, every question on one card (apps/web SetupCard).
+_FORM_INTRO = "Answer what you can below. It takes about a minute."
 
 
 def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...] = ()) -> str:
@@ -1481,10 +1488,8 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
         lines.append(
             f"First workout: **{when}**, {len(first.prescriptions)} exercises{about}."
         )
-    if plan.blocks:
-        # What it is built for, against the athlete's goal (goal_copy): a fat-loss
-        # athlete is never told it is built for growth.
-        lines.append(goal_copy.goal_reason(plan.blocks[0].goal))
+    # What it is built for was on the recap card just before (goal_copy.goal_reason):
+    # said once, not again here (first outside tester, 2026-11-29: the reasons came twice).
     if can_sync:
         lines.append("Tap **Sync** to keep it in step with your connected app.")
     text = " ".join(lines[:1]) + ("\n\n" + " ".join(lines[1:]) if len(lines) > 1 else "")

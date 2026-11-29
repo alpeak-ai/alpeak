@@ -870,6 +870,23 @@ h1, h2, h3, p { margin: 0; }
 .recap-plan { margin-top: 10px; font-size: 14px; }
 .recap .btn.block { margin-top: 12px; }
 .recap .hint { margin-top: 8px; }
+/* The setup card: every question as a row of chips, then one box for anything else */
+.setup-card { display: flex; flex-direction: column; gap: 14px; margin: 4px 0 8px; }
+.setup-q { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.setup-q legend { font-size: 14.5px; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.setup-q legend .hint { font-weight: 400; }
+.setup-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.setup-chips.days .chip { min-width: 0; font-size: 13px; }
+.setup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.setup-row .error-text { margin: 0; font-size: 13.5px; width: 100%; }
+.setup-note {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); font: inherit; color: inherit; resize: vertical;
+}
+.setup-note:focus { outline: none; border-color: var(--accent-strong); }
+.setup-card .hint { margin: 0; }
+.recap.past { opacity: 0.7; }
+.msg.assistant:has(.recap.past) { width: 100%; max-width: 100%; }
 /* A question's answers all stay in view: they wrap instead of scrolling sideways. */
 .quick.ob-chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
 

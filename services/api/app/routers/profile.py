@@ -223,6 +223,18 @@ def _sync_user_equipment(c, user_id: str, key: str, value) -> None:
     preset or equipment list on the profile screen replaces it (manual wins, §2.6)."""
     if key == EQUIPMENT_PRESET_KEY and value in EQUIPMENT_PRESETS:
         kinds = list(EQUIPMENT_PRESETS[value])
+        if value != "bodyweight_only":
+            # A place never wipes small kit they own (first outside tester, 2026-11-29:
+            # picking "Home with resistance bands" lost her 3 kg dumbbells): bands, a
+            # bench, a pull-up bar, and dumbbells they gave a weight for, stay. "No
+            # equipment" means none.
+            user = c.repo.get_user_model(user_id)
+            owned = {"bands", "bench", "pull-up bar"} | (
+                {"dumbbell"} if user.dumbbell_max_kg else set())
+            extra = sorted(set(user.equipment) & owned - set(kinds))
+            if extra:
+                kinds = sorted({*kinds, *extra})
+                c.repo.save_trait(_declared(user_id, EQUIPMENT_PRESET_KEY, preset_for(kinds)))
     elif key == "equipment_access":
         kinds = equipment_kinds(value)
         if kinds:

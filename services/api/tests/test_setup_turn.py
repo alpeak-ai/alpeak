@@ -57,7 +57,7 @@ def test_3kg_dumbbells_typed_at_another_question_extend_the_kit():
     # The preset tapped earlier no longer says what they have: Profile shows the kinds.
     preset = next(t for t in repo.list_traits(SINGLE_USER_ID) if t.key == EQUIPMENT_PRESET_KEY)
     assert preset.value == "custom"
-    assert onboarding.equipment_label(repo, user) == "Bands, body weight and dumbbells up to 3 kg"
+    assert onboarding.equipment_label(repo, user) == "Bands and dumbbells up to 3 kg"
 
 
 # ------------------------------------------------------------------ activity in their words

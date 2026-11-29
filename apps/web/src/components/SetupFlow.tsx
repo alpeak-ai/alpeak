@@ -40,7 +40,7 @@ export function screenOf(step: string): number {
 
 const ICONS: Record<string, string> = {
   build_muscle: 'muscle', get_stronger: 'barbell', lose_fat: 'flame', get_fitter: 'run',
-  feel_healthier: 'heart', after_baby: 'stroller',
+  feel_healthier: 'heart', after_baby: 'stroller', get_back: 'sync', other: 'pencil',
   new: 'seed', some: 'bars', few_years: 'barbell', many_years: 'mountain', returning: 'sync',
   full_gym: 'gym', dumbbells: 'dumbbell', bands: 'band', bench: 'bench', pull_up_bar: 'pullup',
   kettlebells: 'kettlebell', barbell: 'barbell', machines: 'machine', none: 'bodyweight',
@@ -224,19 +224,15 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
         {s.id === 'goal' && q('goal') && (
           <>
             <div className="flow-tiles" role="radiogroup" aria-label={s.title}>
-              {q('goal')!.choices.filter((c) => c.value !== 'other').map((c) => (
+              {q('goal')!.choices.map((c) => (
                 <Tile key={c.value} icon={ICONS[c.value]} label={c.label} on={get('goal')[0] === c.value}
-                  role="radio" onClick={() => pickOne('goal', c.value, true)} />
+                  wide={c.value === 'other'} role="radio" onClick={() => pickOne('goal', c.value, true)} />
               ))}
             </div>
-            {q('goal')!.choices.some((c) => c.value === 'other') && (
-              get('goal')[0] === 'other' ? (
-                <textarea className="flow-text" rows={2} maxLength={500} autoFocus value={goalText}
-                  aria-label="What you want from training" placeholder="Tell me what you want from training"
-                  onChange={(e) => setGoalText(e.target.value)} />
-              ) : (
-                <button className="flow-link" onClick={() => pickOne('goal', 'other')}>Something else</button>
-              )
+            {get('goal')[0] === 'other' && (
+              <textarea className="flow-text" rows={2} maxLength={500} autoFocus value={goalText}
+                aria-label="What you want from training" placeholder="Tell me what you want from training"
+                onChange={(e) => setGoalText(e.target.value)} />
             )}
           </>
         )}
@@ -423,11 +419,11 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
   )
 }
 
-function Tile({ icon, label, on, small, role, onClick }: {
-  icon?: string; label: string; on: boolean; small?: boolean; role?: 'radio'; onClick: () => void
+function Tile({ icon, label, on, small, wide, role, onClick }: {
+  icon?: string; label: string; on: boolean; small?: boolean; wide?: boolean; role?: 'radio'; onClick: () => void
 }) {
   return (
-    <button className={`flow-tile${on ? ' on' : ''}${small ? ' small' : ''}`} onClick={onClick}
+    <button className={`flow-tile${on ? ' on' : ''}${small ? ' small' : ''}${wide ? ' wide' : ''}`} onClick={onClick}
       role={role} aria-checked={role ? on : undefined} aria-pressed={role ? undefined : on}>
       {on && <span className="flow-tick" aria-hidden="true"><Icon name="check" size={13} /></span>}
       <span className="flow-ic"><Icon name={icon ?? 'check'} size={22} /></span>

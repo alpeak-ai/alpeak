@@ -52,6 +52,9 @@ test('one screen at a time: a single question moves on by itself, Back keeps the
   await flow.getByRole('button', { name: 'Back' }).click()
   await expect(flow).toHaveAttribute('data-screen', 'goal')
   await expect(flow.getByRole('radio', { name: 'Lose fat' })).toHaveAttribute('aria-checked', 'true')
+  // "Get back in shape", not "… after a baby" (that is heard from their own words).
+  await expect(flow.getByRole('radio', { name: 'Get back in shape' })).toBeVisible()
+  await expect(flow.getByRole('radio', { name: /baby/ })).toHaveCount(0)
   // Nothing in the flow says how the app works inside.
   await expect(flow).not.toContainText(/trait|preset|kit\b|block/i)
 })
@@ -89,7 +92,7 @@ test('equipment takes several kinds and the dumbbells\' weight; "Prefer not to s
 
 test('days must add up, and "Something else" asks for a few words', async ({ page }) => {
   const flow = await open(page)
-  await flow.getByRole('button', { name: 'Something else' }).click()
+  await flow.getByRole('radio', { name: 'Something else' }).click()
   const next = flow.getByRole('button', { name: 'Continue' })
   await expect(next).toBeDisabled()
   await flow.getByLabel('What you want from training').fill('Climb a 6a by summer')

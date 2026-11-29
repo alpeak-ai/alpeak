@@ -154,6 +154,9 @@ GOALS: dict[str, tuple[str, str]] = {
     # after having a baby.
     "feel_healthier": (GOAL_TEXT[GoalKind.health], "Feel healthier, move better"),
     "after_baby": (GOAL_TEXT[GoalKind.after_birth], "Get back in shape after a baby"),
+    # The setup flow's tile in its place (Thib, 2026-11-29: "after a baby" was oddly
+    # specific): a general fitness start; a return after birth is heard from their words.
+    "get_back": (GOAL_TEXT[GoalKind.fitness], "Get back in shape"),
 }
 
 ACTIVITY: dict[str, tuple[ActivityLevel, str]] = {
@@ -213,7 +216,7 @@ STEPS: tuple[Step, ...] = (
         "goal",
         "What do you want from training right now?",
         (
-            *(Choice(value=v, label=label) for v, (_, label) in GOALS.items()),
+            *(Choice(value=v, label=label) for v, (_, label) in GOALS.items() if v != "get_back"),
             Choice(value="other", label="Something else", keyboard=True,
                    prompt="Tell me what you want from training"),
         ),
@@ -224,6 +227,7 @@ STEPS: tuple[Step, ...] = (
             "get_fitter": "Getting fitter overall, got it.",
             "feel_healthier": "Feeling healthier and moving better, got it.",
             "after_baby": "Congratulations! We'll start gently and build from there.",
+            "get_back": "Getting back in shape, got it.",
         },
     ),
     Step(
@@ -785,6 +789,11 @@ def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
                          preselected=kit_values(user))
         else:
             q = question(s, user, inputs)
+            # "Get back in shape" instead of "… after a baby", too specific for a tile
+            # (Thib, 2026-11-29): a return after birth is heard from their own words.
+            if s.key == "goal" and _current(user, inputs, "goal") != ["after_baby"]:
+                q.choices = [Choice(value="get_back", label=GOALS["get_back"][1])
+                             if c.value == "after_baby" else c for c in q.choices]
             if s.key == "injuries":
                 q.choices = [Choice(value="none", label="Nothing to note"),
                              Choice(value="explain", label="Yes, I'll say below")]

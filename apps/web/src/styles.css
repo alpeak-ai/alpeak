@@ -903,6 +903,8 @@ h1, h2, h3, p { margin: 0; }
 .flow-tile:active { transform: scale(0.97); }
 .flow-tile.small { min-height: 94px; padding: 12px 6px; align-items: center; text-align: center; gap: 8px; }
 .flow-tile-label { font-weight: 600; font-size: 15px; line-height: 1.25; }
+.flow-tile.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0; padding: 12px 14px; }
+.flow-tile.wide .flow-ic { width: 36px; height: 36px; border-radius: 11px; }
 .flow-tile.small .flow-tile-label { font-size: 13.5px; }
 .flow-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--surface-2); color: var(--accent-text); transition: background 0.15s, color 0.15s; }
 .flow-tile.on, .flow-opt.on { border-color: var(--accent); background: var(--flow-sel); }

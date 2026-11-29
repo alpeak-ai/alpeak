@@ -42,6 +42,11 @@ RUN groupadd --system --gid 10001 app \
     && mkdir -p /data && chown app:app /data
 
 EXPOSE 8080
+# Read by Coolify's rolling update when the API runs as its own app (docs/deploys.md): the
+# new copy takes traffic only once this passes, checked every second while it starts.
+# docker-compose.yml sets its own check for the compose stack.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --start-interval=1s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz', timeout=4)"]
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 # On stop (a deploy), answers already being written get 25 s to finish (a coach turn takes
 # up to ~30 s of model calls at worst); docker-compose.yml gives the container 30 s.

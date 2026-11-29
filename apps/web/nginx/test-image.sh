@@ -74,12 +74,14 @@ docker rm -f web-preview >/dev/null
 # 4. A deploy replaces the API container (zero-downtime deploys, PR 2): while none answers,
 #    the app gets a marked 503 it retries; a new container at a new address is found again
 #    within seconds (nginx looks the name up again instead of keeping the first address).
+#    The API is reached by a network alias set in API_UPSTREAM, as in production where the API
+#    is its own Coolify app (docs/deploys.md).
 NET=alpeak-web-test-net
 API_IMAGE=${API_IMAGE:-python:3.12-slim}
 docker network rm "$NET" >/dev/null 2>&1 || true
 docker network create "$NET" >/dev/null
 api_up() { # name: a stand-in API that answers every path with it
-  docker run -d --name "$1" --network "$NET" --network-alias api "$API_IMAGE" \
+  docker run -d --name "$1" --network "$NET" --network-alias alpeak-api "$API_IMAGE" \
     python -c "import http.server as h
 class H(h.BaseHTTPRequestHandler):
     def do_GET(s):
@@ -88,6 +90,7 @@ h.ThreadingHTTPServer(('',8080),H).serve_forever()" >/dev/null
 }
 docker rm -f web-deploy api-old api-new >/dev/null 2>&1 || true
 docker run -d --name web-deploy --network "$NET" -p 127.0.0.1::80 -e OIDC_ISSUER=https://auth.example.com \
+  -e API_UPSTREAM=alpeak-api:8080 \
   --cap-drop ALL --cap-add CHOWN --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE \
   --security-opt no-new-privileges:true "$IMAGE" >/dev/null
 p=$(docker port web-deploy 80/tcp | head -n1 | sed 's/.*://')
@@ -109,5 +112,11 @@ for _ in $(seq 1 50); do curl -s "http://127.0.0.1:$p/api/healthz" | grep -q '^a
 check "a new API container at a new address is found within 10 s" test "$ok" = 0
 docker rm -f web-deploy api-new api-pad >/dev/null
 docker network rm "$NET" >/dev/null
+
+# 5. API_UPSTREAM is written into the config: anything but host:port is refused.
+docker rm -f web-badup >/dev/null 2>&1 || true
+docker run --name web-badup -e 'API_UPSTREAM=api:8080; include /etc/passwd' "$IMAGE" >/dev/null 2>&1 || true
+check "a malformed API_UPSTREAM stops the container" sh -c "docker logs web-badup 2>&1 | grep -q 'refusing to start: API_UPSTREAM'"
+docker rm -f web-badup >/dev/null
 
 exit $fail

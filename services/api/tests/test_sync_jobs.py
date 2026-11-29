@@ -188,8 +188,8 @@ def test_missing_recovery_days_finish_as_partial_with_a_warning(client):  # noqa
     assert st["recovery"]["status"] == "warning"
     assert st["plan"]["status"] == "skipped" and st["plan"]["detail"] == "No plan yet"
     assert len(job["warnings"]) == 1
-    assert "missing for 2 of 6 day(s)" in job["warnings"][0]
-    assert "rate-limiting" in job["warnings"][0]  # explained, not a raw exception
+    assert "missing for 2 of 6 days" in job["warnings"][0]
+    assert "busy right now" in job["warnings"][0]  # explained, not a raw exception
 
 
 def test_sync_with_nothing_connected_says_so(client):  # noqa: F811

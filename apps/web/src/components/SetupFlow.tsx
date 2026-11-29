@@ -170,7 +170,9 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
              weightKg !== null ? `${r1(num(lb) ?? 0)} lb` : '']
           : [heightCm !== null ? `${r1(heightCm)} cm` : '', weightKg !== null ? `${r1(weightKg)} kg` : '']
         const text = parts.filter(Boolean).join(', ')
+        // Left empty: a skip, so it isn't asked again later (it was on screen, and optional).
         if (text) answers.body = [text]
+        else if (!bodySaved) answers.body = ['skip']
         continue
       }
       if (!v.length) continue

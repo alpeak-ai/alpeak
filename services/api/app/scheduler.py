@@ -31,6 +31,7 @@ from datetime import UTC, date, datetime, timedelta
 from app.coach import allowance, pull_sync
 from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_assistant_message
 from app.container import Container
+from app.i18n import _, ngettext, use
 from app.integrations.registry import Provider, integrations_of
 from app.models import Feature, SchedulerState
 from app.tenancy import OWNER_USER_ID, acting_as, is_owner
@@ -190,21 +191,23 @@ class BackgroundScheduler:
         # the ~12-month backfill, minutes long) like a manual sync.
         from app.coach.sync_jobs import SyncAlreadyRunning
 
-        try:
-            job = c.sync_jobs.start("import", user_id, trigger="scheduled")
-        except SyncAlreadyRunning:
-            logger.info("a sync is already running — skipping this daily pull")
-            return
-        try:
-            self._daily_pull(job, sources, user_id)
-        except Exception as exc:  # the job must end, whatever broke
-            logger.exception("daily pull crashed")
-            from app.coach.sync_runner import crash_text
+        # Written in the person's saved language: no request says which one.
+        with use(c.repo.get_user_model(user_id).locale):
+            try:
+                job = c.sync_jobs.start("import", user_id, trigger="scheduled")
+            except SyncAlreadyRunning:
+                logger.info("a sync is already running — skipping this daily pull")
+                return
+            try:
+                self._daily_pull(job, sources, user_id)
+            except Exception as exc:  # the job must end, whatever broke
+                logger.exception("daily pull crashed")
+                from app.coach.sync_runner import crash_text
 
-            job.fail(crash_text(user_id, exc))
-        finally:
-            if job.running:
-                job.complete(job.summary or "Daily sync done")
+                job.fail(crash_text(user_id, exc))
+            finally:
+                if job.running:
+                    job.complete(job.summary or _("Daily sync done"))
 
     def _daily_pull(self, job, sources: list[Provider], user_id: str) -> None:
         from app.coach.sync_runner import explain_sync_error, failure_text
@@ -227,7 +230,7 @@ class BackgroundScheduler:
                 if p.is_backfill_complete(user_id):
                     added.extend(p.pull_and_store_observations(user_id, start, end, progress=job))
                 else:
-                    job.begin("activities", "First sync: up to 12 months of history")
+                    job.begin("activities", _("First sync: up to 12 months of history"))
                     added.extend(p.sync_with_backfill(user_id, progress=job))
                     backfilled = True
                 ok_sources.append(p)
@@ -242,8 +245,10 @@ class BackgroundScheduler:
         for p, reason in failures:
             job.warn(f"{p.display_name}: {reason}", stage="activities")
         ingest_detail = f"{len(added)} observation(s) ingested" + (" (initial backfill)" if backfilled else "")
+        # What the person reads: no counts of data points (product rule: no internals).
+        shown = _("History brought in") if backfilled else _("Up to date")
         job.finish("activities")
-        job.finish("recovery", f"{len(added)} new data points")
+        job.finish("recovery", _("Updated") if added else _("Nothing new"))
 
         def _record_ok(detail: str) -> None:
             for p in ok_sources:
@@ -272,8 +277,8 @@ class BackgroundScheduler:
 
         if not plans:
             logger.info("no plans to sync")
-            job.skip("plan", "No plan yet")
-            job.complete(ingest_detail)
+            job.skip("plan", _("No plan yet"))
+            job.complete(shown)
             _record_ok("; ".join(detail_parts + ["no plans to fold into"]))
             return
 
@@ -288,7 +293,7 @@ class BackgroundScheduler:
             except Exception as exc:
                 logger.exception("%s pull_activities failed", p.name)
                 reason = explain_sync_error(exc, p)
-                job.warn(f"Couldn't match workouts to your plan: {reason}", stage="plan")
+                job.warn(_("Couldn't match workouts to your plan: {reason}", reason=reason), stage="plan")
                 p.record_last_sync(user_id, ok=False, detail=f"pull failed: {reason}")
 
         from app.data.dedupe import unique_activities
@@ -343,8 +348,9 @@ class BackgroundScheduler:
             except Exception:
                 logger.exception("forecast upkeep failed for plan %s", plan.id)
 
-        job.finish("plan", f"{matched_total} session(s) matched")
-        job.complete(f"{ingest_detail} · {matched_total} session(s) matched")
+        matched_line = ngettext("{n} workout matched", "{n} workouts matched", matched_total)
+        job.finish("plan", matched_line)
+        job.complete(f"{shown} · {matched_line}" if matched_total else shown)
         _record_ok("; ".join(detail_parts + [f"{len(plans)} plan(s) checked"]))
 
     def _run_push_top_up(self, user_id: str | None = None) -> None:
@@ -466,19 +472,16 @@ class BackgroundScheduler:
             detail = f"profile built from {n_obs} observation(s), {len(profile.traits)} trait(s)"
             if job is not None:
                 if svc.last_failed_extractors:
-                    job.warn(
-                        "Some profile insights were skipped after an internal error ("
-                        + ", ".join(svc.last_failed_extractors) + ").",
-                        stage="profile",
-                    )
-                job.finish("profile", f"{len(profile.traits)} trait(s)")
+                    logger.warning("profile extractors failed: %s", ", ".join(svc.last_failed_extractors))
+                    job.warn(_("Some of your profile couldn't be updated this time."), stage="profile")
+                job.finish("profile", _("Updated"))
                 coach_ok = allowance.allows(c.repo, user_id, c.settings, Feature.profile_suggestion)
                 if c.settings.llm_offline:
-                    job.skip("coach", "No coach model configured")
+                    job.skip("coach", _("The coach isn't available right now"))
                 elif not coach_ok:
-                    job.skip("coach", "Paused until next month")
+                    job.skip("coach", _("Paused until next month"))
                 elif not new_observations:
-                    job.skip("coach", "No new data")
+                    job.skip("coach", _("No new data"))
                 else:
                     job.begin("coach")
             errors: list[str] = []
@@ -489,15 +492,17 @@ class BackgroundScheduler:
             )
             if job is not None and coach_ok and new_observations:
                 if errors:
-                    job.warn(f"Coach review failed: {errors[0]}", stage="coach")
-                job.finish("coach", f"{len(applied)} suggestion(s) to confirm" if applied else "Nothing new")
+                    logger.warning("coach review failed: %s", errors[0])
+                    job.warn(_("The coach couldn't look over your new data this time."), stage="coach")
+                job.finish("coach", ngettext("{n} suggestion to confirm", "{n} suggestions to confirm", len(applied))
+                           if applied else _("Nothing new"))
             if applied:
                 detail += f"; {len(applied)} profile suggestion(s) proposed"
             return detail
-        except Exception as exc:
+        except Exception:
             logger.exception("profile build after ingest failed")
             if job is not None:
-                job.warn(f"Profile update failed: {type(exc).__name__}: {exc}", stage="profile")
+                job.warn(_("Your profile couldn't be updated this time."), stage="profile")
             return ""
 
     def _post_pull_review(self, plan, report: pull_sync.MatchReport) -> None:
@@ -513,26 +518,18 @@ class BackgroundScheduler:
                         latest = f"{p.display_name} — RPE {a.rpe}"
                         break
             if latest:
-                lines.append(
-                    f"Noticed you completed your **{session.focus.replace('_', ' ')}** "
-                    f"session. {latest}. How did it feel?"
-                )
+                lines.append(_("Noticed you completed your **{focus}** workout. {latest}. How did it feel?",
+                               focus=session.focus.replace("_", " "), latest=latest))
             else:
-                lines.append(
-                    f"Good work — your **{session.focus.replace('_', ' ')}** session is "
-                    "marked done!"
-                )
+                lines.append(_("Good work: your **{focus}** workout is marked done!",
+                               focus=session.focus.replace("_", " ")))
         elif report.matched_sessions > 1:
-            lines.append(
-                f"I've logged {report.matched_sessions} completed sessions from your "
-                "Garmin data. "
-            )
+            lines.append(_("I've logged {n} workouts you did from your watch.", n=report.matched_sessions))
             if report.rescheduled:
-                lines.append(
-                    f"({report.rescheduled} were done on a different day — I've "
-                    "adjusted your calendar accordingly.)"
-                )
-            lines.append("Nice work!")
+                lines.append(ngettext("({n} was done on a different day, so I moved it in your plan.)",
+                                      "({n} were done on a different day, so I moved them in your plan.)",
+                                      report.rescheduled))
+            lines.append(_("Nice work!"))
 
         if not lines:
             return

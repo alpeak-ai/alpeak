@@ -21,6 +21,9 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Literal
 
+from app import i18n
+from app.i18n import N_, _
+
 StageStatus = Literal["pending", "running", "done", "warning", "error", "skipped"]
 JobState = Literal["running", "succeeded", "partial", "failed"]
 # "sync" is the user's one Sync: pull every connected source, then bring the watch up to
@@ -28,19 +31,20 @@ JobState = Literal["running", "succeeded", "partial", "failed"]
 # and get the two-way sync). "push" only sends the plan.
 JobKind = Literal["sync", "import", "push"]
 
-# Stage keys + labels, in run order. Labels are the user-facing copy.
+# Stage keys + labels, in run order. Labels are the user-facing copy (English here,
+# written in the job's language when it starts).
 IMPORT_STAGES: list[tuple[str, str]] = [
-    ("activities", "Fetch activities"),
-    ("recovery", "Fetch sleep & recovery"),
-    ("plan", "Match workouts to plan"),
-    ("profile", "Update profile"),
-    ("coach", "Coach review"),
+    ("activities", N_("Fetch activities")),
+    ("recovery", N_("Fetch sleep & recovery")),
+    ("plan", N_("Match workouts to plan")),
+    ("profile", N_("Update profile")),
+    ("coach", N_("Coach review")),
 ]
 PUSH_STAGES: list[tuple[str, str]] = [
-    ("upload", "Send workouts to watch"),
+    ("upload", N_("Send workouts to watch")),
 ]
 # The last stage of a two-way sync, present only when a watch can receive workouts.
-SEND_STAGE: tuple[str, str] = ("send", "Update workouts on your watch")
+SEND_STAGE: tuple[str, str] = ("send", N_("Update workouts on your watch"))
 
 _MAX_WARNINGS = 20
 
@@ -69,6 +73,9 @@ class SyncJob:
     warnings: list[str] = field(default_factory=list)
     started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     finished_at: datetime | None = None
+    # The language its stages and messages are written in: the request's when someone
+    # taps Sync, the person's saved one for the scheduled pull.
+    locale: str = field(default_factory=i18n.current)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     @classmethod
@@ -81,7 +88,7 @@ class SyncJob:
         else:
             spec = IMPORT_STAGES + ([SEND_STAGE] if send and kind == "sync" else [])
         return cls(kind=kind, user_id=user_id, trigger=trigger, session_id=session_id,
-                   stages=[Stage(k, label) for k, label in spec])
+                   stages=[Stage(k, _(label)) for k, label in spec])
 
     # ------------------------------------------------------------------ reporting
     def _stage(self, key: str) -> Stage:

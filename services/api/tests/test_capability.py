@@ -39,6 +39,13 @@ def test_every_ladder_exercise_is_in_the_catalog_once():
                 seen[ex_id] = fam.key
 
 
+def test_every_ladder_has_an_everyday_title():
+    """The Level screen names each family in everyday words (TITLES), so a new family
+    can't reach the athlete as "vertical pull" or "hinge"."""
+    assert set(capability.TITLES) == {f.key for f in capability.FAMILIES}
+    assert capability.title("vertical_pull") == "Pull-ups"
+
+
 def test_vertical_pull_ladder_runs_from_scapular_pull_up_to_one_arm_chin_up():
     order = [capability.place(i).rung for i in (
         "scapular_pull_up", "band_assisted_pull_up", "chin_up", "pull_up",

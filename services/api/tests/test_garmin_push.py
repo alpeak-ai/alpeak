@@ -341,7 +341,7 @@ class TestRateLimits:
 
         assert len(lib.calls) == 4  # one call + 3 retries, then stop
         assert {r.status for r in results} == {"error"}
-        assert "rate-limiting" in results[0].detail
+        assert "busy right now" in results[0].detail
 
     def test_schedule_failure_keeps_the_workout_owned_and_retries_next_push(self):
         lib = GarminLibrary()
@@ -437,9 +437,9 @@ def test_a_failed_login_is_not_reported_as_rate_limiting():
     msg = _explain(RuntimeError(
         "Login failed: All login strategies exhausted: ProxyError: tunnel refused"
     ))
-    assert "rate-limiting" not in msg
+    assert "busy right now" not in msg
     assert "Couldn't log in to Garmin" in msg
-    assert "rate-limiting" in _explain(RuntimeError("API Error 429 - Too Many Requests"))
+    assert "busy right now" in _explain(RuntimeError("API Error 429 - Too Many Requests"))
 
 
 class TestSingleWorkoutPushStaysInTheCap:

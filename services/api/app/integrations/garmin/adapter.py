@@ -16,6 +16,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
+from app import i18n
 from app.config import Settings
 from app.data.exercise_db import ExerciseCatalog
 from app.data.observation import (
@@ -54,15 +55,15 @@ _INCREMENTAL_WINDOW_DAYS = 3
 
 PUSH_DISABLED_DETAIL = (
     # GARMIN_PUSH_ENABLED=false (e.g. a PR preview).
-    "Sending workouts is turned off on this server: nothing was sent to Garmin."
+    i18n.N_("Sending workouts is turned off on this server: nothing was sent to Garmin.")
 )
 
 
 def _push_disabled(session: Session) -> PushResult:
-    return PushResult(session.id, session.date, status="error", detail=PUSH_DISABLED_DETAIL)
+    return PushResult(session.id, session.date, status="error", detail=i18n._(PUSH_DISABLED_DETAIL))
 
 
-NOT_AVAILABLE_DETAIL = "Garmin isn't available on your account yet."
+NOT_AVAILABLE_DETAIL = i18n.N_("Garmin isn't available on your account yet.")
 
 
 class GarminNotAvailable(PermissionError):
@@ -134,17 +135,17 @@ class GarminAdapter:
         if not self._available_to(user_id):
             return ProviderStatus(
                 id=self.name, name=self.display_name, capabilities=list(self.capabilities),
-                state="coming_soon", connect_method="none", summary="Coming soon",
+                state="coming_soon", connect_method="none", summary=i18n._("Coming soon"),
             )
         connected = self.is_connected(user_id)
         last = self.last_sync_status(user_id) if connected else None
         failed = bool(last and last.get("ok") is False)
         if not connected:
-            state, summary = "not_connected", "Not connected"
+            state, summary = "not_connected", i18n._("Not connected")
         elif failed:
-            state, summary = "needs_attention", "Last sync failed"
+            state, summary = "needs_attention", i18n._("Last sync failed")
         else:
-            state, summary = "connected", "Connected"
+            state, summary = "connected", i18n._("Connected")
         return ProviderStatus(
             id=self.name, name=self.display_name, capabilities=list(self.capabilities),
             state=state, connect_method="sign_in", summary=summary,
@@ -159,7 +160,7 @@ class GarminAdapter:
         from .sign_in import SignInError, start
 
         if not self._available_to(user_id):
-            raise SignInError("Garmin isn't available on your account yet.")
+            raise SignInError(i18n._(NOT_AVAILABLE_DETAIL))
         outcome = start(user_id, email, password, self.settings.garmin_tokenstore)
         if outcome == "connected":
             self._switch_on(user_id)
@@ -169,7 +170,7 @@ class GarminAdapter:
         from .sign_in import SignInError, finish
 
         if not self._available_to(user_id):
-            raise SignInError("Garmin isn't available on your account yet.")
+            raise SignInError(i18n._(NOT_AVAILABLE_DETAIL))
         finish(user_id, code, self.settings.garmin_tokenstore)
         self._switch_on(user_id)
 
@@ -188,7 +189,7 @@ class GarminAdapter:
 
     def explain_error(self, exc: Exception) -> str:
         if isinstance(exc, ImportError):
-            return "Garmin sync isn't set up on this server yet."
+            return i18n._("Garmin sync isn't set up on this server yet.")
         return _explain(exc) or type(exc).__name__
 
     def _switch_on(self, user_id: str) -> None:
@@ -457,8 +458,8 @@ class GarminAdapter:
             current += timedelta(days=1)
         if failed and progress is not None:
             progress.warn(
-                f"Sleep & recovery missing for {failed} of {days} day(s): "
-                f"{_explain(first_error) if first_error else 'unknown error'}",
+                i18n._("Sleep & recovery missing for {failed} of {days} days: {reason}", failed=failed, days=days,
+                       reason=_explain(first_error) if first_error else i18n._("unknown error")),
                 stage="recovery",
             )
         return observations
@@ -767,26 +768,26 @@ def _explain(exc: Exception) -> str:
     msg = str(exc)
     low = msg.lower()
     if "social profile" in low or "user settings" in low:
-        return (
+        return i18n._(
             "Garmin answered but couldn't load your account, usually because of too many "
             "sign-ins. Wait a few minutes and retry; if it keeps failing, sign in to Garmin "
             "again in Settings → Integrations."
         )
     if "username and password are required" in low or "credentials" in low:
-        return "Garmin isn't connected. Connect it in Settings → Integrations."
+        return i18n._("Garmin isn't connected. Connect it in Settings → Integrations.")
     # Word-anchored: a bare "rate" also matched "strategies", so a failed login was
     # reported as rate limiting.
     if "429" in low or "too many" in low or re.search(r"\brate[- ]?limit", low):
-        return "Garmin is rate-limiting the requests. Wait a few minutes and retry."
+        return i18n._("Garmin is busy right now. Wait a few minutes and try again.")
     if "login strategies exhausted" in low or "login failed" in low:
-        return (
+        return i18n._(
             "Couldn't log in to Garmin. Sign in again in Settings → Integrations, or retry "
             "later if Garmin is down."
         )
     if "401" in low or "unauthorized" in low or "authentication" in low:
-        return "Garmin rejected the login. Sign in again in Settings → Integrations."
+        return i18n._("Garmin rejected the login. Sign in again in Settings → Integrations.")
     if "approval required" in low or "blocked by" in low or "network policy" in low:
-        return "The server can't reach Garmin right now (network blocked). Retry later."
+        return i18n._("Alpeak can't reach Garmin right now. Try again later.")
     return msg
 
 

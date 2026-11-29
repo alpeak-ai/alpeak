@@ -24,6 +24,7 @@ from app.models import (
     Observation,
     Plan,
     ProfileTrait,
+    SchedulerState,
     SyncCursor,
     UsageEvent,
     UserModel,
@@ -158,6 +159,21 @@ class Repository(Protocol):
 
     def save_join_config(self, config: JoinConfig) -> JoinConfig: ...
 
+    def get_scheduler_state(self) -> SchedulerState | None: ...
+
+    def save_scheduler_state(self, state: SchedulerState) -> SchedulerState: ...
+
+    def hold_scheduler_lease(self) -> bool:
+        """True while this process is the one that runs the background jobs. Two API
+        copies share the database during a rolling deploy; only the holder runs the
+        scheduler's work (Postgres: a session advisory lock, freed when its holder exits).
+        A store only one process opens (memory, SQLite) always holds it."""
+        ...
+
+    def release_scheduler_lease(self) -> None:
+        """Hand the background jobs to another copy (on shutdown)."""
+        ...
+
     def add_waitlist_entry(self, entry: WaitlistEntry) -> bool:
         """Store a landing-page sign-up; False (and nothing changes) if the address is
         already on the list."""
@@ -214,6 +230,7 @@ class InMemoryRepository:
         self._memberships: dict[str, Membership] = {}
         self._allowance_config: AllowanceConfig | None = None
         self._join_config: JoinConfig | None = None
+        self._scheduler_state: SchedulerState | None = None
         self._consents: dict[str, Consent] = {}
         self._waitlist: dict[str, WaitlistEntry] = {}
         self._admin_actions: list[AdminAction] = []
@@ -479,6 +496,19 @@ class InMemoryRepository:
     def save_join_config(self, config: JoinConfig) -> JoinConfig:
         self._join_config = config
         return config
+
+    def get_scheduler_state(self) -> SchedulerState | None:
+        return self._scheduler_state
+
+    def save_scheduler_state(self, state: SchedulerState) -> SchedulerState:
+        self._scheduler_state = state
+        return state
+
+    def hold_scheduler_lease(self) -> bool:
+        return True  # one process owns an in-memory store
+
+    def release_scheduler_lease(self) -> None:
+        return None
 
     def add_waitlist_entry(self, entry: WaitlistEntry) -> bool:
         if entry.email in self._waitlist:

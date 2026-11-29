@@ -44,3 +44,13 @@ the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/d
    edit the version files by hand; CI's `version` job only checks they agree. If a branch
    from before this rule still carries a bump, it's kept (main won't bump twice); on a
    conflict in a version file, take `main`'s.
+7. **Two releases run side by side (rolling deploys):** a deploy starts the new API before
+   the old one stops, and old phone apps keep calling for weeks, so every change must work
+   next to the previous release. Add, don't rename or remove: a new stored field is
+   optional with a default, a rename is two releases (write both, drop the old one once no
+   release reads it). Mind read-modify-write: the old release drops fields it doesn't know
+   when it re-saves a document. Tables and indexes only with `IF NOT EXISTS`; data
+   backfills run as scheduled work, never at start-up. Ship an endpoint one release before
+   the web app uses it. Nothing that must agree across copies lives in process memory (the
+   row order is a Postgres sequence; the scheduler runs only in the copy holding
+   `hold_scheduler_lease`).

@@ -15,6 +15,11 @@ Current tasks:
 
 This is designed to gracefully handle: no provider connected, network failures,
 no plan existing yet, etc.
+
+Several API copies can share one database (a rolling deploy runs the old and the new
+copy side by side for a few seconds): only the copy holding the store's scheduler lease
+does any of this, and the day each job last ran is stored, so a restart or a deploy
+never runs the day's work twice.
 """
 
 from __future__ import annotations
@@ -27,7 +32,7 @@ from app.coach import allowance, pull_sync
 from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_assistant_message
 from app.container import Container
 from app.integrations.registry import Provider, integrations_of
-from app.models import Feature
+from app.models import Feature, SchedulerState
 from app.tenancy import OWNER_USER_ID, acting_as, is_owner
 
 logger = logging.getLogger("ai-gym-coach.scheduler")
@@ -37,6 +42,10 @@ _CHECK_INTERVAL = 3600  # every hour
 
 # The hour of day (0-23) to trigger the daily pull
 _PULL_HOUR = 6  # 6am
+
+# A copy without the lease checks this often whether it can take the jobs over (the
+# copy holding it stopped), so a deploy never leaves the jobs unattended for long.
+_STANDBY_INTERVAL = 60
 
 
 class BackgroundScheduler:
@@ -48,8 +57,6 @@ class BackgroundScheduler:
     def __init__(self, container: Container) -> None:
         self.container = container
         self._task: asyncio.Task | None = None
-        self._last_pull_day: date | None = None
-        self._last_synthesis_check_day: date | None = None
 
     def start(self) -> None:
         """Start the background loop (called from lifespan startup)."""
@@ -68,43 +75,68 @@ class BackgroundScheduler:
         except asyncio.CancelledError:
             pass
         self._task = None
+        # Hand the jobs to the copy that replaces this one right away.
+        try:
+            self.container.repo.release_scheduler_lease()
+        except Exception:
+            logger.warning("releasing the scheduler lease failed", exc_info=True)
         logger.info("background scheduler stopped")
+
+    def _state(self) -> SchedulerState:
+        return self.container.repo.get_scheduler_state() or SchedulerState()
+
+    def _mark(self, **days: date) -> None:
+        """Store the day a job ran (read fresh, so the other field is never rolled back)."""
+        state = self._state().model_copy(update=days)
+        state.updated_at = datetime.now(UTC)
+        self.container.repo.save_scheduler_state(state)
 
     async def _loop(self) -> None:
         """Main loop: check every interval if it's time to pull."""
         while True:
+            interval = _CHECK_INTERVAL
             try:
-                now = datetime.now(UTC)
-                today = now.date()
-                # Pull once per day at the configured hour — or shortly after startup
-                # when this deployment has never synced, so a redeploy shows Garmin
-                # data immediately instead of waiting for 6am.
-                never_synced = any(
-                    not any(p.last_sync_status(uid) for p in integrations_of(self.container).sources(uid))
-                    and integrations_of(self.container).sources(uid)
-                    for uid in self._user_ids()
-                )
-                if self._last_pull_day != today and (now.hour >= _PULL_HOUR or never_synced):
-                    logger.info("daily pull starting (last: %s)", self._last_pull_day)
-                    # The pull does blocking network I/O (and up to a ~12-month backfill
-                    # on first sync) — run it in a worker thread so the event loop (and
-                    # uvicorn startup, which logs only once the loop is free) never blocks.
-                    await asyncio.to_thread(self._run_daily_pull)
-                    await asyncio.to_thread(self._run_push_top_up)
-                    self._last_pull_day = today
-                # At most one synthesis check a day (after the pull, so new observations
-                # are in); the cadence inside decides whether it actually runs. Marked
-                # before running so a failing provider is retried tomorrow, not hourly.
-                if self._last_synthesis_check_day != today and now.hour >= _PULL_HOUR:
-                    self._last_synthesis_check_day = today
-                    await asyncio.to_thread(self._run_identity_deletions)
-                    await asyncio.to_thread(self._run_join_upkeep)
-                    await asyncio.to_thread(self._run_periodic_synthesis)
+                if await asyncio.to_thread(self._tick):
+                    interval = _STANDBY_INTERVAL
             except asyncio.CancelledError:
                 raise
             except Exception:
                 logger.exception("scheduler loop error")
-            await asyncio.sleep(_CHECK_INTERVAL)
+            await asyncio.sleep(interval)
+
+    def _tick(self) -> bool:
+        """One check: run what is due. True when another copy holds the lease (this one
+        stands by and checks again soon). Runs in a worker thread: the providers' network
+        calls block, and the first sync's backfill can take minutes."""
+        if not self.container.repo.hold_scheduler_lease():
+            return True
+        self._run_due(datetime.now(UTC))
+        return False
+
+    def _run_due(self, now: datetime) -> None:
+        today = now.date()
+        state = self._state()
+        # Pull once per day at the configured hour — or shortly after startup when this
+        # deployment has never synced, so a fresh deployment shows Garmin data
+        # immediately instead of waiting for 6am.
+        never_synced = any(
+            not any(p.last_sync_status(uid) for p in integrations_of(self.container).sources(uid))
+            and integrations_of(self.container).sources(uid)
+            for uid in self._user_ids()
+        )
+        if state.last_pull_day != today and (now.hour >= _PULL_HOUR or never_synced):
+            logger.info("daily pull starting (last: %s)", state.last_pull_day)
+            self._run_daily_pull()
+            self._run_push_top_up()
+            self._mark(last_pull_day=today)
+        # At most one synthesis check a day (after the pull, so new observations are in);
+        # the cadence inside decides whether it actually runs. Marked before running so a
+        # failing provider is retried tomorrow, not hourly.
+        if state.last_synthesis_check_day != today and now.hour >= _PULL_HOUR:
+            self._mark(last_synthesis_check_day=today)
+            self._run_identity_deletions()
+            self._run_join_upkeep()
+            self._run_periodic_synthesis()
 
     def _user_ids(self) -> list[str]:
         """Everyone the daily work runs for: every user with stored state, and the owner."""

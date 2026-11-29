@@ -247,7 +247,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "dumbbell_bench_press",
@@ -269,7 +271,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "push_up",
@@ -461,7 +465,9 @@
 "garmin_category": "row",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "seated_machine_row",
@@ -1863,7 +1869,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "alternate_leg_diagonal_bound",
@@ -2521,7 +2529,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "barbell_curl",
@@ -2561,7 +2571,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "barbell_deadlift",
@@ -2657,7 +2669,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "barbell_hack_squat",
@@ -2702,7 +2716,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "barbell_incline_shoulder_raise",
@@ -2723,7 +2739,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "barbell_lunge",
@@ -2793,7 +2811,9 @@
 "garmin_category": "core",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "barbell_seated_calf_raise",
@@ -3134,7 +3154,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "bench_press_with_bands",
@@ -3156,7 +3178,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "bench_press_with_chains",
@@ -3179,7 +3203,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "bench_sprint",
@@ -3312,7 +3338,9 @@
 "garmin_category": "row",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "bent_over_low_pulley_side_lateral",
@@ -4029,7 +4057,9 @@
 "garmin_category": "triceps_extension",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "cable_internal_rotation",
@@ -4145,7 +4175,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "cable_rear_delt_fly",
@@ -4986,7 +5018,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "close_grip_dumbbell_press",
@@ -5447,7 +5481,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "decline_close_grip_bench_to_skull_crusher",
@@ -5469,7 +5505,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "decline_crunch",
@@ -5512,7 +5550,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "decline_dumbbell_flyes",
@@ -5531,7 +5571,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "decline_dumbbell_triceps_extension",
@@ -5550,7 +5592,9 @@
 "garmin_category": "triceps_extension",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "decline_ez_bar_triceps_extension",
@@ -5569,7 +5613,9 @@
 "garmin_category": "triceps_extension",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "decline_oblique_crunch",
@@ -5655,7 +5701,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "deficit_deadlift",
@@ -6054,7 +6102,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "dumbbell_bicep_curl",
@@ -6167,7 +6217,9 @@
 "garmin_category": "row",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "dumbbell_incline_shoulder_raise",
@@ -6188,7 +6240,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "dumbbell_lunges",
@@ -6370,7 +6424,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "dumbbell_raise",
@@ -6985,7 +7041,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "floor_glute_ham_raise",
@@ -7302,7 +7360,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "front_plate_raise",
@@ -7634,7 +7694,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "handstand_push_ups",
@@ -8020,7 +8082,10 @@
 "garmin_category": "hyperextension",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench",
+"training partner"
+]
 },
 {
 "id": "incline_barbell_triceps_extension",
@@ -8041,7 +8106,9 @@
 "garmin_category": "triceps_extension",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_bench_pull",
@@ -8063,7 +8130,9 @@
 "garmin_category": "row",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_cable_chest_press",
@@ -8085,7 +8154,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_cable_flye",
@@ -8106,7 +8177,9 @@
 "garmin_category": "flye",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_dumbbell_bench_with_palms_facing_in",
@@ -8128,7 +8201,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_dumbbell_curl",
@@ -8147,7 +8222,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_dumbbell_flyes",
@@ -8168,7 +8245,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_dumbbell_flyes_with_a_twist",
@@ -8189,7 +8268,9 @@
 "garmin_category": "chop",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_dumbbell_press",
@@ -8211,7 +8292,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_hammer_curls",
@@ -8230,7 +8313,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_inner_biceps_curl",
@@ -8249,7 +8334,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "incline_push_up",
@@ -9638,7 +9725,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "leverage_high_row",
@@ -9681,7 +9770,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "leverage_iso_row",
@@ -10162,7 +10253,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "lying_leg_curls",
@@ -10324,7 +10417,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "machine_bicep_curl",
@@ -10362,7 +10457,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "machine_shoulder_military_press",
@@ -10872,7 +10969,9 @@
 "garmin_category": "lateral_raise",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "one_arm_kettlebell_clean",
@@ -11350,7 +11449,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "one_arm_dumbbell_preacher_curl",
@@ -11369,7 +11470,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "one_arm_floor_press",
@@ -11632,7 +11735,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "palms_down_wrist_curl_over_a_bench",
@@ -11651,7 +11756,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "palms_up_barbell_wrist_curl_over_a_bench",
@@ -11670,7 +11777,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "palms_up_dumbbell_wrist_curl_over_a_bench",
@@ -11689,7 +11798,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "parallel_bar_dip",
@@ -12092,7 +12203,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "preacher_hammer_dumbbell_curl",
@@ -12113,7 +12226,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "press_sit_up",
@@ -12546,7 +12661,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "reverse_band_box_squat",
@@ -12696,7 +12813,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "reverse_cable_curl",
@@ -12883,7 +13002,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "rickshaw_carry",
@@ -14496,7 +14617,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "smith_machine_behind_the_back_shrug",
@@ -14539,7 +14662,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "smith_machine_bent_over_row",
@@ -14603,7 +14728,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "smith_machine_decline_press",
@@ -14625,7 +14752,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "smith_machine_hang_power_clean",
@@ -14691,7 +14820,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "smith_machine_leg_press",
@@ -16000,7 +16131,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "standing_one_arm_dumbbell_triceps_extension",
@@ -16342,7 +16475,9 @@
 "garmin_category": "row",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "straight_raises_on_incline_bench",
@@ -16363,7 +16498,9 @@
 "garmin_category": "shoulder_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "stride_jump_crossover",
@@ -16943,7 +17080,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "two_arm_kettlebell_clean",
@@ -17425,7 +17564,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "wide_grip_decline_barbell_bench_press",
@@ -17447,7 +17588,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "wide_grip_decline_barbell_pullover",
@@ -17469,7 +17612,9 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 },
 {
 "id": "wide_grip_lat_pulldown",
@@ -17761,6 +17906,8 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [],
-"needs": []
+"needs": [
+"bench"
+]
 }
 ]

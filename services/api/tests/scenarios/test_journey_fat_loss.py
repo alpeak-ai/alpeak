@@ -83,7 +83,7 @@ def test_proposal_names_the_shape_the_planner_builds(scenario):
     text = _recap(s)
     assert "upper-body and lower-body" in text and "whole-body" not in text, text
     plan = s.build_plan()
-    assert plan["title"].startswith("Upper/lower"), plan["title"]
+    assert plan["title"].endswith("upper and lower body"), plan["title"]
 
 
 def test_plan_carries_the_fat_loss_dose(scenario):

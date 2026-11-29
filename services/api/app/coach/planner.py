@@ -327,6 +327,21 @@ def _prescribe(
     return presc
 
 
+def _ramp_reserve(presc: Prescription, params: PlanParams, ex: Exercise) -> float | None:
+    """Reps in the tank the ramp-up week asks for on `presc`: its effort target (already
+    raised by the ramp), or for a body-weight set the dose's reps in the tank plus the
+    ramp's extra one. None for a timed hold, which has no reps to keep in the tank. Never
+    0: a body-weight set has no effort target of its own, and "0 reps in the tank" told
+    someone easing back in to train to failure (first-user feedback 2026-11-29)."""
+    if presc.intensity_type == IntensityType.rir and presc.intensity_value is not None:
+        return presc.intensity_value
+    if presc.work_seconds is not None or (presc.rep_low is None and presc.rep_high is None):
+        return None
+    dose = BOOK.pick("dose", goal_band=params.band,
+                     lift="isolation" if ex.mechanic == "isolation" else "compound")
+    return float(dose["rir"]) + float(_RAMP["extra_rir"])
+
+
 def dose_why(presc: Prescription, band: str, *, isolation: bool) -> list[Why]:
     """The dose rule behind a prescription's reps and effort (DESIGN.md §10)."""
     if presc.work_seconds is not None or (presc.rep_low is None and presc.rep_high is None):
@@ -423,6 +438,9 @@ class _Constraints:
     # a back-sparing machine exercise (safety.spares_lower_back) may still train them.
     back_only_muscles: frozenset[str] = frozenset()
     back_only_patterns: frozenset[MovementPattern] = frozenset()
+    # The same for a knee: knee-friendly leg work (safety.spares_knee) may still train them.
+    knee_only_muscles: frozenset[str] = frozenset()
+    knee_only_patterns: frozenset[MovementPattern] = frozenset()
     # The plan brief (app/coach/plan_brief.py): lifts that matter most to the athlete
     # (catalog ids: picked for their pattern, which leads the day), weekdays they're
     # tired on (one set fewer), and one exercise for a focus area at the end of each day.
@@ -435,12 +453,21 @@ class _Constraints:
         """Why a known injury keeps `ex` out, or None. Machine isolation work is still fine
         for a lower back (safety.spares_lower_back) when nothing else keeps it out."""
         spared = safety.spares_lower_back(ex)
+        knee = safety.spares_knee(ex)
         hit = self.excluded_muscles & set(ex.primary_muscles or [])
-        if hit and not (spared and hit <= self.back_only_muscles):
+        if hit and not (spared and hit <= self.back_only_muscles) \
+                and not (knee and hit <= self.knee_only_muscles):
             return "trains a muscle kept out for a known injury"
         if ex.movement_pattern in self.excluded_patterns and not (
-                spared and ex.movement_pattern in self.back_only_patterns):
+                spared and ex.movement_pattern in self.back_only_patterns) and not (
+                knee and ex.movement_pattern in self.knee_only_patterns):
             return "a movement pattern kept out for a known injury"
+        return None
+
+    def knee_note(self, ex: Exercise) -> str | None:
+        """The pain-free-depth note on knee-friendly leg work kept in for a sore knee."""
+        if safety.spares_knee(ex) and (self.knee_only_muscles or self.knee_only_patterns):
+            return safety.KNEE_FRIENDLY_NOTE
         return None
 
     @property
@@ -649,8 +676,12 @@ def _build_session(
 
     lower_main = None
     if day_type == "full":
+        # A sore knee keeps the hinge as every day's main leg lift; its knee-friendly
+        # squats (safety.spares_knee) come as extra leg work, not in the hinge's place.
+        knee_kept = constraints.knee_only_patterns
         order, lower_main = _with_lower_main(
-            order, slot, cap, lambda p: bool(candidates_for(p, set())))
+            order, slot, cap,
+            lambda p: p not in knee_kept and bool(candidates_for(p, set())))
     if muscles is None and not (
         constraints.excluded_muscles or constraints.excluded_patterns or constraints.avoid_names
         or constraints.never_equipment or constraints.never_names
@@ -790,9 +821,9 @@ def _build_session(
                 drop_why(presc.why, "dose")
                 presc.why[1:1] = dose_why(presc, params.band,
                                           isolation=ex.mechanic == "isolation")
-            presc.why.append(_RAMP.trace("exercise", kind="phase",
-                                         in_reserve=in_reserve(presc.intensity_value),
-                                         sets=presc.sets))
+            if (reserve := _ramp_reserve(presc, params, ex)) is not None:
+                presc.why.append(_RAMP.trace("exercise", kind="phase",
+                                             in_reserve=in_reserve(reserve), sets=presc.sets))
         if age_easy and not is_ramp and constraints.easy_rule \
                 and presc.intensity_type == IntensityType.rir:
             # The first weeks at this age, or new to training: an extra rep in reserve
@@ -804,6 +835,8 @@ def _build_session(
             presc.why.append(easy.trace(
                 "exercise", kind=easy.domain, in_reserve=in_reserve(presc.intensity_value),
                 age_band=_AGE_LABEL.get(constraints.age_group or "", "your age")))
+        if (note := constraints.knee_note(ex)) is not None:
+            presc.notes = f"{presc.notes} {note}" if presc.notes else note
         load = _starting_load(ex, presc, constraints)
         if load:
             set_start(presc, ex, load, constraints)
@@ -1024,6 +1057,7 @@ def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
     excluded = frozenset(m for r in regions for m in safety.REGION_MUSCLES.get(r, set()))
     patterns = frozenset(p for r in regions for p in safety.REGION_PATTERNS.get(r, set()))
     back_muscles, back_patterns = safety.lower_back_only(regions)
+    knee_muscles, knee_patterns = safety.region_only(regions, "knee")
     avoid = tuple(
         a.strip().lower() for a in [*user.dislikes, *(inputs.avoid if inputs else [])] if a.strip()
     )
@@ -1069,7 +1103,8 @@ def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
                         after_birth=after_birth(user), high_body_weight=high_body_weight(user),
                         start_low=start_low,
                         e1rm_from=dict(inputs.e1rm_sources) if inputs is not None else {},
-                        back_only_muscles=back_muscles, back_only_patterns=back_patterns)
+                        back_only_muscles=back_muscles, back_only_patterns=back_patterns,
+                        knee_only_muscles=knee_muscles, knee_only_patterns=knee_patterns)
     return replace(base, stretch_ids=_pick_stretches(base, implied_kit(user.equipment, inputs)))
 
 
@@ -1275,6 +1310,17 @@ def implied_kit(equipment: list[str], inputs: PlanningInputs | None) -> list[str
         if known and kit not in out:
             out.append(kit)
     return out
+
+
+def plan_goal_words(goal: str) -> str:
+    """A goal as the athlete reads it in the plan's title ("Lose fat"): a picked or
+    model-read kind ("fat_loss") in its own words, typed text as typed, never an internal
+    value (first-user feedback 2026-11-29: "Full-body fat_loss — 4-week block")."""
+    from app.models.goal import GOAL_TEXT, parse_goal_kind
+
+    kind = parse_goal_kind(goal)
+    text = GOAL_TEXT[kind] if kind is not None else goal.replace("_", " ").strip()
+    return text[:1].upper() + text[1:]
 
 
 def generate_plan(
@@ -1680,12 +1726,12 @@ def _assemble(
             session.why.insert(0, day_why(slot))
         built_weeks.insert(0, lead_in)
 
-    goal = (user.goals[0] if user.goals else "strength").capitalize()
-    shape = "Upper/lower" if split else "Full-body"
+    goal = plan_goal_words(user.goals[0] if user.goals else "strength")
+    shape = "upper and lower body" if split else "whole body"
     plan = Plan(
         user_id=user.user_id,
         lighter_weekdays=sorted(constraints.lighter_days),
-        title=f"{shape} {goal.lower()} — {weeks}-week block",
+        title=f"{goal}: {weeks} weeks, {shape}",
         discipline=Discipline.strength,
         blocks=[
             Block(

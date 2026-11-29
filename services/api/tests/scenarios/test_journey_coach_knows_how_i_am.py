@@ -56,7 +56,7 @@ def test_stretched_recovery_reaches_the_coach_and_eases_an_extra_session(scenari
     s: Scenario = scenario("overreaching")
     s.connect_garmin()
     s.declare_intake()
-    s.build_plan()
+    s.build_plan(starts_in_weeks=2)  # tomorrow stays free whatever weekday the test runs
 
     state = _state(s)
     assert state.recovery.status == "stretched", state.recovery
@@ -93,7 +93,7 @@ def test_todays_check_in_counts(scenario):
 def test_a_run_outside_the_plan_keeps_legs_out_of_the_next_day(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
-    s.build_plan(starts_in_weeks=1)  # nothing planned this week: tomorrow is free
+    s.build_plan(starts_in_weeks=2)  # tomorrow is free, even on a Sunday
     _add_run(s, date.today())
 
     state = _state(s)
@@ -113,7 +113,7 @@ def test_a_run_outside_the_plan_keeps_legs_out_of_the_next_day(scenario):
 def test_coach_picked_leg_work_after_a_run_carries_an_advisory(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
-    s.build_plan(starts_in_weeks=1)
+    s.build_plan(starts_in_weeks=2)
     _add_run(s, date.today())
     squat = s.coach_tool("find_exercises", {"pattern": "squat", "limit": 1})["exercises"][0]
     bench = s.coach_tool("find_exercises", {"pattern": "horizontal_push", "limit": 1})

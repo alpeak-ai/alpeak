@@ -15,6 +15,9 @@ from .harness import Scenario
 from .personas import PERSONAS
 
 LOWER_MAIN = {"squat", "hinge"}
+#: Training seated plans no lower-body work (population.trains_seated.v1,
+#: test_journey_trains_seated.py).
+LEGS = [n for n in PERSONAS if n != "trains_seated"]
 
 
 def _patterns(s: Scenario, session: dict) -> set[str]:
@@ -39,7 +42,7 @@ def _regular_weeks(s: Scenario, plan: dict) -> list[dict]:
     return [w for w in s.weeks(plan) if not w["is_deload"] and len(w["sessions"]) > 1]
 
 
-@pytest.mark.parametrize("name", list(PERSONAS))
+@pytest.mark.parametrize("name", LEGS)
 def test_every_full_body_workout_has_a_squat_or_a_hinge(scenario, name):
     s: Scenario = scenario(name)
     s.connect_garmin()
@@ -52,7 +55,7 @@ def test_every_full_body_workout_has_a_squat_or_a_hinge(scenario, name):
         assert got & LOWER_MAIN, f"{ses['date']} ({ses['focus']}): no squat or hinge in {got}"
 
 
-@pytest.mark.parametrize("name", [n for n in PERSONAS if n != "knee_injury"])
+@pytest.mark.parametrize("name", [n for n in LEGS if n != "knee_injury"])
 def test_every_week_covers_both_squat_and_hinge(scenario, name):
     s: Scenario = scenario(name)
     s.connect_garmin()

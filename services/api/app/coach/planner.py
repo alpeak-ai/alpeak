@@ -15,7 +15,7 @@ from datetime import date, timedelta
 
 from app import rulebook
 from app.coach import capability, novelty, rest, safety
-from app.coach.plan_brief import FOCUS_PICKS, PlanBrief
+from app.coach.plan_brief import FOCUS_PICKS, SEATED_NOTE, PlanBrief
 from app.data.exercise_db import ExerciseCatalog, fits
 from app.models import (
     Block,
@@ -206,6 +206,7 @@ PELVIC_FLOOR_FINISHER = "breathing_pelvic_floor"
 _AFTER_BIRTH_RULE = "population.after_birth.v1"
 _HIGH_BW = BOOK.rule("population.high_body_weight.v1")
 _CARDIO = BOOK.rule("cardio.weekly_minutes.v1")
+_SEATED = BOOK.rule("population.trains_seated.v1")
 
 
 def cardio_minutes(goal: str | None, session_minutes: int | None) -> int:
@@ -224,7 +225,8 @@ def pick_cardio(catalog: ExerciseCatalog, equipment: list[str] | None, slot: int
     from app.data.exercise_db import fits
 
     kit = implied_kit(equipment, None)
-    picks = [ex for i in _CARDIO["picks"]
+    ids = _SEATED["cardio_picks"] if constraints.seated else _CARDIO["picks"]
+    picks = [ex for i in ids
              if (ex := catalog.get(i)) is not None and fits(ex, kit)
              and constraints.option_ok(ex)]
     return picks[slot % len(picks)] if picks else None
@@ -449,6 +451,9 @@ class _Constraints:
     focus_ids: tuple[str, ...] = ()
     cardio_focus: bool = False  # they asked for cardio: a few minutes at the end of each day
     own_activity: tuple[str, ...] = ()  # other sport they do, counted in the weekly advice
+    # They train seated (a wheelchair, can't stand): only `Exercise.seated` work and seated
+    # cardio (population.trains_seated.v1).
+    seated: bool = False
 
     def region_reason(self, ex: Exercise) -> str | None:
         """Why a known injury keeps `ex` out, or None. Machine isolation work is still fine
@@ -551,6 +556,8 @@ class _Constraints:
         never-lists, injuries or age limits."""
         if self.never_reason(ex) is not None:
             return False
+        if self.seated and not ex.seated:
+            return False  # population.trains_seated.v1
         if self.older and (ex.category in _JOINT_UNFRIENDLY or is_expert_level(ex)):
             # From 60: no jumps or expert-level lifts in automatic picks (age.older_adults).
             return False
@@ -1105,8 +1112,16 @@ def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
                         start_low=start_low,
                         e1rm_from=dict(inputs.e1rm_sources) if inputs is not None else {},
                         back_only_muscles=back_muscles, back_only_patterns=back_patterns,
-                        knee_only_muscles=knee_muscles, knee_only_patterns=knee_patterns)
+                        knee_only_muscles=knee_muscles, knee_only_patterns=knee_patterns,
+                        # Every path (first plan, the coach's edits, an extra workout)
+                        # keeps a seated athlete's exercises seated.
+                        seated=plan_brief_seated(user))
     return replace(base, stretch_ids=_pick_stretches(base, implied_kit(user.equipment, inputs)))
+
+
+def plan_brief_seated(user: UserModel) -> bool:
+    """They train seated: the "Trains seated" coach note (population.trains_seated.v1)."""
+    return any(n.kind == "condition" and n.text == SEATED_NOTE for n in user.coach_notes)
 
 
 def _pick_stretches(constraints: _Constraints, equipment: list[str] | None) -> frozenset[str]:
@@ -1430,6 +1445,8 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
                               extra_rir=int(rule["extra_rir"])))
     if constraints.high_body_weight:
         why.append(_HIGH_BW.trace("block", kind="population"))
+    if constraints.seated:
+        why.append(_SEATED.trace("block", kind="population"))
     if constraints.start_low:
         why.append(_BELOW_ENTRY.trace(kind="selection"))
     if constraints.sex:
@@ -1584,6 +1601,7 @@ def _with_brief(constraints: _Constraints, brief: PlanBrief | None,
     """The plan brief (what the athlete told the coach) as planner constraints."""
     if not brief:
         return constraints
+    constraints = replace(constraints, seated=constraints.seated or brief.seated)
     focus_ids: list[str] = []
     for area in brief.focus:
         pick = next((ex.id for i in FOCUS_PICKS.get(area, ())
@@ -1635,6 +1653,8 @@ def _assemble(
     # week so every week of the block runs the same sessions.
     finisher = (catalog.get(BALANCE_FINISHER) if constraints.older
                 else catalog.get(PELVIC_FLOOR_FINISHER) if constraints.after_birth else None)
+    if finisher is not None and constraints.seated and not finisher.seated:
+        finisher = None  # a standing balance drill has no seated version here
     cardio_min = cardio_minutes(goal_text, minutes) or (
         cardio_minutes("fitness", minutes) if constraints.cardio_focus else 0)
     cardio = {slot: pick_cardio(catalog, user.equipment, slot, constraints) if cardio_min

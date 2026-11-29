@@ -473,7 +473,7 @@ class Orchestrator:
                                      filled=filled))  # usage: this request's intake call
         honest: list[str] = []
         if setup_turn.seated(message):
-            # The plan can't do seated training yet: kept, and said plainly.
+            # Kept for the plan (it keeps every workout seated), and said plainly.
             setup_turn.keep_seated(user)
             honest.append(setup_turn.SEATED_LINE)
         inputs = onboarding.prepare(self.repo, user)
@@ -1412,11 +1412,12 @@ class Orchestrator:
             "weekday they're tired on gets a lighter workout, posture, mobility, core or "
             "balance work goes at the end of each workout, an injury or pain keeps "
             "exercises that load it out of the plan, and another sport they do is noted "
-            "and counts toward their weekly activity. Anything else (an event ahead, life "
-            "around training, a medical condition, medicines, a wheelchair or training "
-            "seated): say you've noted it, and never promise the plan will be adapted, "
-            "accessible or safe for it; the app adds its own line about what it can't "
-            "do yet.\n\n"
+            "and counts toward their weekly activity, and training seated (a wheelchair, "
+            "can't stand) keeps every exercise seated, with seated cardio; the app says "
+            "that itself. Anything else (an event ahead, life around training, a medical "
+            "condition, medicines): say you've noted it, and never promise the plan will "
+            "be adapted, accessible or safe for it; the app adds its own line about what "
+            "it can't do yet.\n\n"
             "Also fill `heard`, as follows.\n"
             + HEARD_RULES
         )

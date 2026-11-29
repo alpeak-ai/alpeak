@@ -149,26 +149,28 @@ def test_the_intake_reading_carries_what_they_said():
 # ------------------------------------------------------------------ honest about what it can't do
 
 
-def test_training_seated_is_kept_and_answered_honestly():
+def test_training_seated_is_kept_and_planned_seated():
     assert setup_turn.seated("I use a wheelchair")
     assert setup_turn.seated("I can't stand for long, I train seated")
     assert not setup_turn.seated("I sit at a desk all day")
     user = UserModel(user_id=SINGLE_USER_ID)
     assert setup_turn.keep_seated(user) and not setup_turn.keep_seated(user)
     assert [n.text for n in user.coach_notes] == [setup_turn.SEATED_NOTE]
-    assert "can't" in setup_turn.SEATED_LINE
+    # The plan keeps every workout seated now (population.trains_seated.v1), and says so.
+    assert "seated" in setup_turn.SEATED_LINE and "can't" not in setup_turn.SEATED_LINE
 
 
 def test_a_promise_the_plan_cant_keep_is_caught():
     for reply in (
         "I'll make sure your workouts are accessible for your wheelchair.",
         "We'll adapt every exercise to your condition.",
-        "The plan will be tailored for training seated.",
+        "The plan will be fully accessible for your disability.",
         "I can design safe workouts around your medication.",
     ):
         assert reply_guard.promises_unsupported(reply), reply
     for reply in (
         "Thanks for telling me about your wheelchair, I've noted it.",
+        "I'll keep every workout seated.",
         "Great, we'll build from there.",
         "I'll keep your knee in mind.",
         "Strength training means working your muscles against resistance.",

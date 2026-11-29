@@ -159,6 +159,12 @@ export async function getChatStatus(): Promise<ChatStatus> {
   return json<ChatStatus>(await apiFetch(`${API_URL}/chat/status`))
 }
 
+/** GET /chat/progress — what the coach is doing on the message it is answering ("Reading
+ * your plan"), or null between turns. */
+export async function getChatProgress(): Promise<string | null> {
+  return (await json<{ status: string | null }>(await apiFetch(`${API_URL}/chat/progress`))).status
+}
+
 export async function getPlans(): Promise<Plan[]> {
   return json<Plan[]>(await apiFetch(`${API_URL}/plans`))
 }

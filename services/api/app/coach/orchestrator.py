@@ -37,6 +37,7 @@ from app import rulebook
 from app.coach import (
     adaptation,
     athlete_state,
+    card_words,
     coach_notes,
     explain,
     goal_copy,
@@ -50,8 +51,10 @@ from app.coach import (
     red_flags,
     reply_guard,
     safety,
+    session_edit,
     session_length,
     tailoring,
+    turn_status,
 )
 from app.coach.conversation_analyzer import ConversationAnalyzer
 from app.coach.feed import MAIN_CONVERSATION_ID
@@ -286,6 +289,7 @@ class Orchestrator:
                 ChatMessage(conversation_id=conversation_id, role=ChatRole.user, content=message)
             )
             return self._build_first_plan(self.repo.get_user_model(user_id), conversation_id)
+        turn_status.set_step(user_id, turn_status.READING)
         flags = safety.screen_message(message)
         if (red := red_flags.from_body_flags(flags)) is not None:
             # Pain in the chest is never "I'll work around it" (security review H2).
@@ -847,8 +851,8 @@ class Orchestrator:
             plan_id=plan.id,
             loop=loop,
             scope=result.diff.scope,
-            rationale=result.diff.rationale,
-            ops=[op.model_dump() for op in result.diff.ops],
+            rationale=card_words.reason(result.diff.rationale),
+            ops=[session_edit.card_op(op, plan) for op in result.diff.ops],
             applicable=result.applied,
             rejected_reason=result.rejected_reason,
             new_issues=result.new_issues or [],
@@ -912,7 +916,10 @@ class Orchestrator:
         nudged = False
         blank_nudged = False
         reply = ""
-        for _ in range(MAX_TOOL_ROUNDS):
+        for round_no in range(MAX_TOOL_ROUNDS):
+            # What the athlete sees under the typing dots (GET /chat/progress).
+            turn_status.set_step(user_id, turn_status.WRITING if trace or round_no
+                                 else turn_status.THINKING)
             # The message analysis that ran before this loop counts too (re-audit L16).
             if total.cost_usd + spent_usd >= self.settings.chat_turn_max_usd > 0:
                 # One message may cost only so much (security review 2026-11-27): stop
@@ -987,6 +994,7 @@ class Orchestrator:
                 break
             for call in res.tool_calls:
                 name = call.get("name", "")
+                turn_status.set_tool(user_id, name)
                 out = chat_tools.execute_tool(name, call.get("input") or {}, ctx)
                 trace.append(ToolCallOut(
                     name=name, ok=bool(out.get("ok", True)),

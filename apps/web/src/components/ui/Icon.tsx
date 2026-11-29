@@ -10,6 +10,7 @@ const PATHS: Record<string, string> = {
   chevron: 'M9 6l6 6-6 6',
   down: 'M6 9l6 6 6-6',
   send: 'M5 12h14M13 6l6 6-6 6',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
   close: 'M6 6l12 12M18 6L6 18',
   watch: 'M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3h2',
   plus: 'M12 5v14M5 12h14',

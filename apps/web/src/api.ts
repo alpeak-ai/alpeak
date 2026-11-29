@@ -37,17 +37,19 @@ import type {
 import type { HealthUpload } from './lib/healthUpload'
 import { accessToken, signedOut } from './auth'
 import { API_URL } from './apiUrl'
+import { retryingFetch } from './lib/updating'
 
 export { API_URL }
 
 /** Every API call: adds the signed-in account's token when there is one (in token mode
  *  the proxy adds the shared one), and a refused token ends the session so the app asks
- *  to sign in again. */
+ *  to sign in again. A restarting API (a deploy) is ridden out: reads wait for it, writes
+ *  fail with `UpdatingError` (lib/updating.ts). */
 async function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
   const token = accessToken()
   const headers = new Headers(init.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  const res = await fetch(input, { ...init, headers })
+  const res = await retryingFetch(input, { ...init, headers })
   if (res.status === 401 && token) signedOut()
   return res
 }

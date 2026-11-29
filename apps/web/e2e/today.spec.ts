@@ -70,6 +70,8 @@ test('a week with nothing left shows the next week instead of an empty one', asy
   await expect(week.getByRole('heading', { name: 'Next week' })).toBeVisible()
   await expect(week.getByText(/^\d+ workouts?$/)).toBeVisible()
   await expect(page.getByText('No workouts planned')).toHaveCount(0)
+  // The week's sets are next week's too.
+  await expect(page.getByRole('heading', { name: 'Sets next week' })).toBeVisible()
   // The first workout's day is in the strip, and it still leads the screen.
   const firstDay = new Date(`${dates[0]}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
   await expect(week.getByRole('button', { name: new RegExp(`^${firstDay}: .*planned`) })).toBeVisible()

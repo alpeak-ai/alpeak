@@ -1,0 +1,62 @@
+/** The first-run tour: once a plan is built, a card walks through each tab (Plan, Today,
+ *  Coach, Profile, Settings) with that tab open behind it. Skippable, shown once per
+ *  account, and replayed from Settings. */
+import { expect, onboard, tab, test } from './fixtures'
+
+const STOPS = [
+  { title: 'Your plan', url: /\/plan$/, tab: 'Plan' },
+  { title: 'Today', url: /\/$/, tab: 'Today' },
+  { title: 'Your coach', url: /\/coach$/, tab: 'Coach' },
+  { title: 'Profile', url: /\/profile$/, tab: 'Profile' },
+  { title: 'Settings', url: /\/settings$/, tab: 'Settings' },
+] as const
+
+test('after the plan is built, the tour opens each tab in turn and ends where it began', async ({ page }) => {
+  await onboard(page, { tour: 'keep' })
+  for (const [i, stop] of STOPS.entries()) {
+    const card = page.getByRole('dialog', { name: stop.title })
+    await expect(card).toBeVisible()
+    await expect(card.getByText(`${i + 1} of ${STOPS.length}`)).toBeVisible()
+    await expect(page).toHaveURL(stop.url)
+    await expect(tab(page, stop.tab)).toHaveAttribute('aria-current', 'page')
+    // Plain words only: nothing about how the app works inside.
+    await expect(card).not.toContainText(/trait|model|server|API|profile key|session/i)
+    await card.getByRole('button', { name: i === STOPS.length - 1 ? 'Done' : 'Next' }).click()
+  }
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/plan$/)
+
+  // Shown once: not again after a reload.
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('Back goes to the previous stop, and Skip ends the tour for good', async ({ page }) => {
+  await onboard(page, { tour: 'keep' })
+  await page.getByRole('dialog', { name: 'Your plan' }).getByRole('button', { name: 'Next' }).click()
+  const today = page.getByRole('dialog', { name: 'Today' })
+  await today.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByRole('dialog', { name: 'Your plan' })).toBeVisible()
+  await expect(page).toHaveURL(/\/plan$/)
+
+  await page.getByRole('dialog', { name: 'Your plan' }).getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('dialog', { name: 'Today' }).getByRole('button', { name: 'Skip' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/plan$/)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('Settings replays the tour', async ({ page }) => {
+  await onboard(page)
+  await tab(page, 'Settings').click()
+  await page.getByRole('button', { name: 'Show me around' }).click()
+  await expect(page.getByRole('dialog', { name: 'Your plan' })).toBeVisible()
+  await expect(page).toHaveURL(/\/plan$/)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Ends where it was started from.
+  await expect(page).toHaveURL(/\/settings$/)
+})

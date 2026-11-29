@@ -954,3 +954,37 @@ h1, h2, h3, p { margin: 0; }
 .section-row .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .section-title { font-size: 15.5px; font-weight: 600; }
 .section-sum { font-size: 13.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- First-run tour (Tour.tsx) ---------- */
+.tour-backdrop {
+  position: fixed; inset: 0; z-index: 30;
+  background: rgba(0, 0, 0, 0.45);
+  animation: fadein 0.15s ease-out;
+}
+/* The tab bar stays above the dim, with the tab being shown lit up; taps go to the card. */
+.app.touring .tabbar { z-index: 31; pointer-events: none; }
+.tabbar button.tour-spot { color: var(--fg); }
+.tabbar button.tour-spot .tab-icon {
+  color: var(--accent-text);
+  border-radius: 12px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 0 8px var(--accent);
+}
+.tour-card {
+  position: fixed; z-index: 32;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px);
+  width: calc(100% - 32px); max-width: 480px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  padding: 16px 18px 14px;
+  animation: fadein 0.18s ease-out;
+}
+.tour-count { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+.tour-card h2 { font-family: var(--font-display); font-size: 20px; margin: 4px 0 6px; }
+.tour-card p.muted { font-size: 14.5px; line-height: 1.45; }
+.tour-dots { display: flex; gap: 6px; margin: 12px 0 4px; }
+.tour-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.tour-dots span.on { background: var(--accent); width: 16px; border-radius: 3px; }
+.tour-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.tour-nav { display: flex; gap: 8px; }

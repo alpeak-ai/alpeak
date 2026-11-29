@@ -296,6 +296,8 @@ export interface OnboardingState {
   total?: number
   /** Show the first-open welcome (Connect a health app / Skip for now). */
   welcome?: boolean
+  /** Show the first-run tour of the tabs (a plan exists, not shown around yet). */
+  tour?: boolean
 }
 
 /** A tap on an onboarding question (`answer`), a recap item (`ask`), or Build (`build`). */

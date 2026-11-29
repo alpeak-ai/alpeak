@@ -131,7 +131,8 @@ def test_cold_start_by_taps_only_reaches_recap_then_plan_with_no_model(scenario)
         "What do you want from training right now?")
     assert msgs[1] == {**msgs[1], "role": "user", "content": "Lose fat"}
     assert s.onboarding() == {"question": None, "recap": None, "has_plan": True,
-                              "answered": 11, "total": 11, "welcome": False}
+                              "answered": 11, "total": 11, "welcome": False,
+                              "tour": True}  # a new plan: show the athlete around
 
 
 def test_typed_text_with_no_key_says_offline_and_taps_still_build(scenario):

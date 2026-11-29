@@ -1054,3 +1054,10 @@ h1, h2, h3, p { margin: 0; }
 .how-to-steps { margin: 14px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
 .how-to-cue { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); line-height: 1.4; }
 .ex-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+
+/* Level → What you can do: the movements check, and its card on the Profile overview. */
+.moves-intro { margin: 0 0 12px; font-size: 14.5px; }
+.rung-pick { color: var(--accent); font-weight: 620; white-space: nowrap; }
+.rung-label + .trait-value { flex: none; }
+.moves-nudge h3 { margin: 0 0 6px; }
+.moves-nudge p { margin: 0 0 12px; font-size: 14.5px; }

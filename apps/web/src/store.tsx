@@ -5,6 +5,7 @@ import {
   getChatStatus,
   getIntegrations,
   getOnboarding,
+  finishTour,
   getLatestSyncJob,
   getHealth,
   getPlanReport,
@@ -104,6 +105,12 @@ interface Store {
   onboarding: OnboardingState | null
   setOnboarding: (s: OnboardingState | null) => void
   reloadOnboarding: () => Promise<void>
+  /** The first-run tour of the tabs is showing: opened once a plan exists (until finished
+   *  or skipped, remembered on the server), or replayed from Settings. */
+  tourOpen: boolean
+  startTour: () => void
+  /** Finished or skipped: closes it and remembers it was seen. */
+  endTour: () => void
   /** Fetch the latest page of the conversation and append what's new. */
   reloadMessages: () => Promise<void>
   reloadStatus: () => Promise<void>
@@ -269,6 +276,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     else void reloadOnboarding()
   }, [planLoaded, plan?.id, reloadOnboarding]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // With a plan, ask once per open whether the athlete has been shown around yet.
+  const [tourOpen, setTourOpen] = useState(false)
+  const tourAsked = useRef(false)
+  const hasPlan = planLoaded && !!plan
+  useEffect(() => {
+    if (!hasPlan || tourAsked.current) return
+    tourAsked.current = true
+    getOnboarding()
+      .then((s) => { if (s.tour) setTourOpen(true) })
+      .catch(() => { tourAsked.current = false })
+  }, [hasPlan])
+  const startTour = useCallback(() => setTourOpen(true), [])
+  const endTour = useCallback(() => {
+    setTourOpen(false)
+    // Best effort: offline, it shows again on a later open.
+    finishTour().catch(() => {})
+  }, [])
+
   // Initial load: everything in parallel, plan renders from cache meanwhile.
   useEffect(() => {
     void reloadPlan()
@@ -403,7 +428,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft,
     reloadPlan, reloadProfile, reloadStatus, refreshPending, replacePlan, toast, toasts,
     syncJob, startSync, dismissSync, onboarding, setOnboarding, reloadOnboarding, reloadMessages,
-  }), [onboarding, reloadOnboarding, reloadMessages, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
+    tourOpen, startTour, endTour,
+  }), [tourOpen, startTour, endTour, onboarding, reloadOnboarding, reloadMessages, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
     messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, setTab, reloadPlan, reloadProfile, reloadStatus, refreshPending,
     replacePlan, toast, toasts])
 

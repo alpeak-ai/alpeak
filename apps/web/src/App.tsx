@@ -8,6 +8,7 @@ import { Icon } from './components/ui/Icon'
 import { Toasts } from './components/ui/Toasts'
 import { SyncBar } from './components/SyncBar'
 import { Welcome } from './components/Welcome'
+import { Tour } from './components/Tour'
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'today', label: 'Today', icon: 'today' },
@@ -26,7 +27,7 @@ export function App() {
 }
 
 function Shell() {
-  const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline } = useStore()
+  const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen } = useStore()
   // Until the plan and (without one) where onboarding stands are both known, show
   // nothing: neither Today's empty state nor the welcome flashes first.
   if (!plan && !offline && (!planLoaded || onboarding === null)) {
@@ -47,7 +48,7 @@ function Shell() {
     today: pendingLogs > 0,
   }
   return (
-    <div className={syncJob ? 'app has-sync' : 'app'}>
+    <div className={`app${syncJob ? ' has-sync' : ''}${tourOpen ? ' touring' : ''}`}>
       <main className={tab === 'coach' ? 'main coach-main' : 'main'}>
         {tab === 'today' && <Today />}
         {tab === 'plan' && <Plan />}
@@ -60,7 +61,8 @@ function Shell() {
         {TABS.map((t) => (
           <button
             key={t.id}
-            className={tab === t.id ? 'active' : ''}
+            className={`${tab === t.id ? 'active' : ''}${tourOpen && tab === t.id ? ' tour-spot' : ''}`}
+            tabIndex={tourOpen ? -1 : undefined}
             aria-current={tab === t.id ? 'page' : undefined}
             onClick={() => { setTab(t.id); window.scrollTo({ top: 0 }) }}
           >
@@ -72,6 +74,7 @@ function Shell() {
           </button>
         ))}
       </nav>
+      {tourOpen && plan && <Tour />}
       <SyncBar />
       <Toasts />
     </div>

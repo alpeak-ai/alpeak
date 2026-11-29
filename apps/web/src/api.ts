@@ -645,6 +645,11 @@ export async function chooseWelcome(choice: 'connect' | 'skip'): Promise<Onboard
   }))
 }
 
+/** POST /onboarding/tour — the first-run tour was finished or skipped; not shown again. */
+export async function finishTour(): Promise<OnboardingState> {
+  return json<OnboardingState>(await apiFetch(`${API_URL}/onboarding/tour`, { method: 'POST' }))
+}
+
 /** POST /onboarding/restart — Settings → Start over: plan and answers go, logged
  *  workouts and connected apps stay; the questions run again. */
 export async function restartOnboarding(): Promise<OnboardingState> {

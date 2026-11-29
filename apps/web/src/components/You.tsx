@@ -201,7 +201,7 @@ type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'admin' | 'restart' | 'd
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
-  const { usage, health } = useStore()
+  const { usage, health, plan, startTour } = useStore()
   const [sheet, setSheet] = useState<SettingsSheet | null>(null)
   const conn = useConn()
   const owner = useIsOwner()
@@ -223,6 +223,12 @@ export function Settings() {
           <span className="grow">Your data</span>
           <Icon name="chevron" size={16} />
         </button>
+        {plan && (
+          <button className="setting" onClick={startTour}>
+            <span className="grow">Show me around</span>
+            <Icon name="chevron" size={16} />
+          </button>
+        )}
         <button className="setting" onClick={() => setSheet('restart')}>
           <span className="grow">Start over</span>
           <Icon name="chevron" size={16} />

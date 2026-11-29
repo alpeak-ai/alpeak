@@ -523,6 +523,27 @@ def test_the_owner_with_a_plan_never_sees_the_welcome(app_client):
     assert state["welcome"] is False and state["has_plan"] is True
 
 
+def test_the_tour_shows_once_a_plan_exists_until_finished_per_account(app_client):
+    """The first-run tour of the tabs: not before a plan, then once per account (any
+    device) until finished or skipped; Start over doesn't bring it back."""
+    assert app_client.get("/onboarding", headers=AS_BOB).json()["tour"] is False, "no plan yet"
+    _seed_plan(SINGLE_USER_ID)
+    _seed_plan(BOB)
+    assert app_client.get("/onboarding", headers=AS_BOB).json()["tour"] is True
+
+    r = app_client.post("/onboarding/tour", headers=AS_BOB)
+    assert r.status_code == 200 and r.json()["tour"] is False
+    assert app_client.get("/onboarding", headers=AS_BOB).json()["tour"] is False
+    assert app_client.get("/onboarding", headers=OWNER).json()["tour"] is True, "per account"
+
+    from app.container import get_container
+
+    repo = get_container().repo
+    app_client.post("/onboarding/restart", headers=AS_BOB)
+    repo.save_plan(generate_plan(repo.get_user_model(BOB), get_catalog(), weeks=2))
+    assert app_client.get("/onboarding", headers=AS_BOB).json()["tour"] is False, "seen stays seen"
+
+
 def test_start_over_leaves_other_accounts_untouched(app_client):
     from app.container import get_container
 

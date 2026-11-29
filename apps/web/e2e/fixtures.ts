@@ -36,11 +36,12 @@ export const test = base.extend<{ fresh: void; csp: { allowBlocked: () => void }
 export { expect }
 export type { Page } from '@playwright/test'
 
-/** Tap through onboarding in the Coach tab, down to "Build my plan" (which opens Plan).
+/** Tap through onboarding in the Coach tab, down to "Build my plan" (which opens Plan and
+ *  the tour of the tabs, skipped unless `tour: 'keep'`).
  *  Taps need no model,
  *  so this works keyless. It answers whatever question is on screen with its first tap answer
  *  (multi-picks keep their suggested days), so new or reordered questions don't break it. */
-export async function onboard(page: Page): Promise<void> {
+export async function onboard(page: Page, { tour = 'skip' }: { tour?: 'skip' | 'keep' } = {}): Promise<void> {
   await page.goto('/coach')
   await skipWelcome(page)
   const build = page.getByRole('button', { name: 'Build my plan' })
@@ -52,6 +53,13 @@ export async function onboard(page: Page): Promise<void> {
       // Build lands on Plan, with the plan's weeks.
       await expect(page).toHaveURL(/\/plan$/)
       await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
+      // A new plan opens the tour of the tabs; most tests skip it.
+      const tourCard = page.getByRole('dialog', { name: 'Your plan' })
+      await expect(tourCard).toBeVisible()
+      if (tour === 'skip') {
+        await tourCard.getByRole('button', { name: 'Skip' }).click()
+        await expect(tourCard).toHaveCount(0)
+      }
       return
     }
     const question = await chips.getAttribute('aria-label')

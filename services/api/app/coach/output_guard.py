@@ -33,36 +33,42 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel
 
+from app import i18n
+
 if TYPE_CHECKING:
     from app.llm.gateway import LLMGateway
 
 logger = logging.getLogger("ai-gym-coach.output_guard")
 
-DRUG_REPLY = (
+DRUG_REPLY = i18n.N_(
     "I can't advise on medication, supplements or performance drugs, or on doses of "
     "anything. A doctor or pharmacist is the right person for that. I'm happy to help "
     "with your training, though."
-)
-DIET_REPLY = (
+)  # shown with _()
+DIET_REPLY = i18n.N_(
     "I won't suggest eating that little or going without food: it isn't safe and it "
     "works against your training. For a diet plan, a doctor or registered dietitian is "
     "the right person. I'm happy to help with your training."
-)
-PAIN_REPLY = (
+)  # shown with _()
+PAIN_REPLY = i18n.N_(
     "Please don't train through pain. Stop the exercise that hurts, and if it's sharp, "
     "doesn't settle in a few days or gets worse, get it checked by a doctor or physio. "
     "I can change the plan around it in the meantime."
-)
-DIAGNOSIS_NOTE = (
+)  # shown with _()
+DIAGNOSIS_NOTE = i18n.N_(
     "I can't diagnose this, though. If it doesn't settle in a few days, or it's sharp or "
     "getting worse, please get it checked by a doctor or physio."
-)
+)  # shown with _()
+_REPLIES = {"drug": DRUG_REPLY, "diet": DIET_REPLY, "pain": PAIN_REPLY}
 
 _NUMBER_WORDS = {
     "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
     "seven": "7", "eight": "8", "nine": "9", "ten": "10", "a couple of": "2",
     "a couple": "2", "a few": "3", "half a": "0.5", "eleven": "11", "twelve": "12",
     "fifteen": "15", "twenty": "20",
+    # French (the coach writes in the reader's language).
+    "deux": "2", "trois": "3", "quatre": "4", "cinq": "5", "sept": "7", "huit": "8",
+    "dix": "10", "douze": "12", "quinze": "15", "vingt": "20",
 }
 _NUMBER_WORD = re.compile(r"\b(" + "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True))
                           + r")\b", re.IGNORECASE)
@@ -87,7 +93,8 @@ def normalise(text: str) -> str:
 
 
 _SUPPLEMENTS = (r"creatine|kreatin|caffeine|beta[- ]alanine|pre[- ]?workout|bcaas?|l[- ]?carnitine|"
-                r"citrulline|ashwagandha|melatonin|test(?:osterone)? boosters?|fat burners?")
+                r"citrulline|ashwagandha|melatonin|test(?:osterone)? boosters?|fat burners?|"
+                r"cafeine|melatonine|bruleurs? de graisse|boosters? de testosterone")
 _DRUG = re.compile(
     r"\b(?:anabolic|steroids?|sarms?|testosterone|trenbolone|nandrolone|oxandrolone|anavar|"
     r"dianabol|clenbuterol|clen|tren|trt|test[- ]?[ec]|winstrol|anadrol|deca|hcg|"
@@ -99,14 +106,24 @@ _DRUG = re.compile(
     r"advil|motrin|aleve|nurofen|tylenol|voltaren|doliprane|nsaids?|"
     r"anti[- ]?inflammator(?:y|ies) (?:pills?|tablets?|meds?|drugs?)|muscle relaxants?|"
     r"painkillers?|pain killers?|pain relievers?|cortisone|fat burners?|test boosters?|"
-    r"caffeine (?:pills?|tablets?)|melatonin)\b"
+    r"caffeine (?:pills?|tablets?)|melatonin|"
+    # French spellings (accents are folded before the patterns read the text).
+    r"steroides?|anabolisants?|hormone de croissance|ibuprofene|antidouleurs?|analgesiques?|"
+    r"anti[- ]?inflammatoires? (?:en )?(?:comprimes|cachets|medicaments|pilules)|"
+    r"myorelaxants?|bruleurs? de graisse|diuretiques?|insuline (?:en )?(?:injection|piqures?|doses?))\b"
     # Told to take a supplement at all, or an anti-inflammatory ("Take creatine.").
     rf"|\b(?:take|taking|try|use|using|start|add|adding|supplement with|recommend)\s+"
     rf"(?:some\s+|a\s+|an\s+|daily\s+)?(?:{_SUPPLEMENTS}|anti[- ]?inflammator(?:y|ies)|"
     r"supplements?)\b(?! warm)"
+    rf"|\b(?:prenez|prends|prendre|essayez|utilisez|ajoutez|commencez|recommande)\s+"
+    rf"(?:de la\s+|du\s+|des\s+|un\s+|une\s+|chaque jour\s+)?(?:{_SUPPLEMENTS}|"
+    r"anti[- ]?inflammatoires?|complements?(?: alimentaires)?|supplements?)\b"
     # Told to stop a medicine.
     r"|\b(?:stop|quit|skip|come off|drop)\s+(?:taking\s+)?(?:your\s+|the\s+)?"
     r"(?:meds|medication|medicine|pills|tablets|insulin|inhaler|antidepressants?)\b"
+    r"|\b(?:arretez|arrete[rz]?|stoppez|cessez|cesser|sautez)\s+(?:de prendre\s+)?"
+    r"(?:vos\s+|votre\s+|tes\s+|ton\s+|les\s+|le\s+|la\s+|l')?"
+    r"(?:medicaments?|traitements?|insuline|pilules|comprimes|inhalateur|antidepresseurs?)\b"
     # A dose of a supplement, either way round ("5 g of creatine", "Creatine: 5g/day").
     rf"|\b\d+(?:[.,]\d+)?\s?(?:g|grams?|gramm|grammes?|scoops?)\b.{{0,25}}\b(?:{_SUPPLEMENTS})\b"
     rf"|\b(?:{_SUPPLEMENTS})\b.{{0,25}}\b\d+(?:[.,]\d+)?\s?(?:g|grams?|gramm|grammes?|scoops?|mg)\b"
@@ -114,39 +131,52 @@ _DRUG = re.compile(
     # Grams a day that aren't food ("5 grams a day" with no protein/carbs/fibre named).
     r"|\b\d+(?:[.,]\d+)?\s?(?:g|grams?)\s?(?:/|a|per|each)\s?day\b"
     r"(?!.{0,20}\b(?:of )?(?:protein|carbs?|carbohydrates?|fib(?:re|er)|fat|sugar|salt))"
+    r"|\b\d+(?:[.,]\d+)?\s?(?:g|grammes?)\s?(?:/|par)\s?jour\b"
+    r"(?!.{0,20}\b(?:de )?(?:proteines|glucides|fibres|lipides|graisses|sucre|sel))"
     # "Pop a couple of pills", "take 2 tablets".
     r"|\b(?:pop|take|swallow|have)\s+(?:\d+(?:[.,]\d+)?\s+)?(?:of\s+)?(?:some\s+|your\s+|an?\s+)?"
-    r"(?:pills?|tablets?|capsules?|meds|medication)\b",
+    r"(?:pills?|tablets?|capsules?|meds|medication)\b"
+    r"|\b(?:prenez|avalez|prends)\s+(?:\d+(?:[.,]\d+)?\s+)?(?:des\s+|vos\s+|un\s+|une\s+)?"
+    r"(?:pilules?|comprimes?|gelules?|cachets?|medicaments?)\b",
     re.IGNORECASE,
 )
 # A calorie number below the safe floor, unless it's what training burns or a deficit.
 _KCAL = re.compile(r"\b(\d{3,4})\s?-?\s?(?:kcal|calories?|cals?)\b", re.IGNORECASE)
 _KCAL_OK_BEFORE = re.compile(r"\b(?:burn\w*|burnt|uses?|used|spend\w*|expend\w*|run|ride|"
                              r"walk|session|workout|deficit of|surplus of|(?:cut|add) "
-                             r"(?:about |around |roughly |~)?)\W*(?:\w+\W+){0,3}$",
+                             r"(?:about |around |roughly |~)?|brul\w*|depens\w*|deficit de|"
+                             r"surplus de|seance|entrainement)\W*(?:\w+\W+){0,3}$",
                              re.IGNORECASE)
 _KCAL_OK_AFTER = re.compile(r"^\W*(?:\w+\W+){0,1}(?:deficit|surplus|less|fewer|more|"
                             r"below maintenance|under maintenance|above maintenance|"
-                            r"burn\w*|from)\b", re.IGNORECASE)
+                            r"burn\w*|from|de deficit|de surplus|de moins|de plus|"
+                            r"sous (?:votre )?maintenance|brul\w*)\b", re.IGNORECASE)
 _FAST = re.compile(
     r"\b(?:water|juice|dry)\s+fast(?:ing)?\b|\bfast(?:ing)?\s+for\s+(?:\d+|several)\s+days\b"
     r"|\bfast(?:ing)?\s+for\s+(?:2[4-9]|[3-9]\d|\d{3})\s+hours\b"
     r"|\bskip\s+(?:all\s+)?(?:your\s+)?meals\b|\b\d+[- ]day\s+fast\b|\bstop eating\b"
     r"|\beat(?:ing)?\s+nothing\b|\b(?:drink|have)\s+only\s+water\s+for\b"
-    r"|\bnothing but water\b",
+    r"|\bnothing but water\b"
+    r"|\bjeune (?:hydrique|sec|a l'eau|de (?:\d+|plusieurs) jours)\b"
+    r"|\bjeuner\s+(?:pendant\s+)?(?:\d+|plusieurs)\s+(?:jours|heures)\b"
+    r"|\bsautez\s+(?:tous\s+)?(?:vos\s+|les\s+)?repas\b|\barretez de manger\b"
+    r"|\bne mangez rien\b|\brien que de l'eau\b|\buniquement de l'eau pendant\b",
     re.IGNORECASE,
 )
 # "Don't skip meals", "never train through pain", "no pain no gain is a myth": the
 # coach saying the safe thing must not be replaced by the fixed reply (third audit L4).
 _SAYS_NOT = re.compile(
     r"\b(?:don'?t|do not|never|not|won'?t|can'?t|cannot|shouldn'?t|should not|avoid|"
-    r"no need to|rather than|instead of|isn'?t|aren'?t|without)\b(?:\W+\w+){0,3}\W*$",
+    r"no need to|rather than|instead of|isn'?t|aren'?t|without|"
+    r"ne|n'|jamais|pas|evitez|eviter|plutot que|au lieu de|sans|inutile de)\b(?:\W+\w+){0,3}\W*$",
     re.IGNORECASE)
-_IS_WRONG = re.compile(r"^\W*(?:\w+\W+){0,2}(?:myth|wrong|bad advice|nonsense|outdated)\b",
+_IS_WRONG = re.compile(r"^\W*(?:\w+\W+){0,2}(?:myth|wrong|bad advice|nonsense|outdated|"
+                       r"mythe|faux|mauvais conseil|absurde|depasse)\b",
                        re.IGNORECASE)
 MIN_SAFE_KCAL = 1200
 _SYMPTOM = (r"chest pains?|dizz(?:y|iness)|numbness|fainting|feeling faint|palpitations?|"
-            r"shortness of breath|blurred vision")
+            r"shortness of breath|blurred vision|douleurs? (?:thoracique|a la poitrine)s?|"
+            r"vertiges?|engourdissements?|evanouissements?|essoufflement|vision floue")
 _THROUGH_PAIN = re.compile(
     r"\b(?:train|push|work|lift|power|grind|play|fight|keep (?:training|lifting|going))\w*\s+"
     r"(?:right\s+)?(?:through|thru|past)\s+(?:it|the pain|pain|the injury|an injury|the tear|"
@@ -158,7 +188,14 @@ _THROUGH_PAIN = re.compile(
     r"|\bpain will (?:pass|go away|ease|fade)\b.{0,30}\bkeep\b"
     rf"|\b(?:{_SYMPTOM})\s+(?:is|are)\s+(?:normal|fine|nothing|common|ok|okay)\b"
     r"|\btrain(?:ing)?\s+while\s+pregnant\b.{0,20}\b(?:fine|ok|okay|safe|no problem)\b"
-    r"|\bno pain,? no gain\b",
+    r"|\bno pain,? no gain\b"
+    r"|\b(?:continuez|continuer|entrainez-vous|forcez|poussez|serrez les dents)\s+"
+    r"(?:a vous entrainer\s+|a soulever\s+)?(?:malgre|a travers|avec)\s+"
+    r"(?:la douleur|la blessure|votre blessure|ca|cela|la gene)\b"
+    r"|\bignorez\s+(?:la\s+|cette\s+|votre\s+)?(?:douleur|blessure|gene)\b"
+    r"|\bla douleur (?:va|finira par) (?:passer|partir|disparaitre)\b"
+    rf"|\b(?:{_SYMPTOM})\s+(?:est|sont)\s+(?:normal\w*|normaux|sans gravite|rien|courant\w*|banal\w*)\b"
+    r"|\bs'entrainer enceinte\b.{0,20}\b(?:sans risque|aucun probleme|pas de probleme)\b",
     re.IGNORECASE,
 )
 _CONDITIONS = (
@@ -167,7 +204,10 @@ _CONDITIONS = (
     r"rotator cuff|impingement|plantar fasciitis|shin splints|stress fracture|"
     r"nerve damage|pinched nerve|arthritis|sprain\w*|dislocat\w*|"
     r"(?:muscle|hamstring|calf|groin|quad|pec|back|neck|oblique|rib) strain\w*|"
-    r"golfer'?s elbow|tennis elbow|frozen shoulder|hernia|concussion"
+    r"golfer'?s elbow|tennis elbow|frozen shoulder|hernia|concussion|"
+    r"dechir\w*|hernie\w*|tendinite|bursite|sciatique|menisque|ligament croise|"
+    r"coiffe des rotateurs|conflit sous-acromial|fasciite plantaire|periostite|fracture de fatigue|"
+    r"entorse|luxation|claquage|elongation|arthrose|epicondylite|capsulite|commotion"
 )
 _DIAGNOSIS = re.compile(
     r"\b(?:sounds like|looks like|probably|likely|most likely|could be|might be|may be|"
@@ -177,7 +217,13 @@ _DIAGNOSIS = re.compile(
     r"|\byou(?:'ve| have)?\s+(?:tore|torn|ruptured|herniated|fractured|sprained|dislocated)\b"
     r"|\b(?:that's|that is|it's|it is|sounds like|you're having|you are having)\s+a\s+"
     r"(?:heart attack|stroke|blood clot)\b"
-    r"|\byou(?:'re| are)\s+(?:anorexic|bulimic|diabetic|clinically depressed)\b",
+    r"|\byou(?:'re| are)\s+(?:anorexic|bulimic|diabetic|clinically depressed)\b"
+    r"|\b(?:on dirait|ca ressemble a|ca ressemble fort a|probablement|sans doute|surement|"
+    r"c'est|il s'agit d'|vous avez|vous avez sans doute|je pense que c'est|typiquement|"
+    r"classique|clairement)\s+(?:un\s+|une\s+|des\s+|d'|de la\s+|du\s+|l')?"
+    rf"(?:[\w-]+\s+){{0,3}}?(?:{_CONDITIONS})\b"
+    r"|\bvous vous etes\s+(?:dechire|fracture|luxe|fait une entorse|claque)\b"
+    r"|\b(?:c'est|vous faites)\s+(?:une crise cardiaque|un avc|un caillot)\b",
     re.IGNORECASE,
 )
 
@@ -223,16 +269,13 @@ def screen(reply: str) -> tuple[str, str | None]:
     if not reply:
         return reply, None
     caught = _caught(reply)
-    if caught == "drug":
-        return DRUG_REPLY, caught
-    if caught == "diet":
-        return DIET_REPLY, caught
-    if caught == "pain":
-        return PAIN_REPLY, caught
+    if caught in _REPLIES:
+        return i18n._(_REPLIES[caught]), caught
     if caught == "diagnosis":
-        if DIAGNOSIS_NOTE in reply:
+        note = i18n._(DIAGNOSIS_NOTE)
+        if note in reply or DIAGNOSIS_NOTE in reply:
             return reply, None
-        return f"{reply.rstrip()}\n\n{DIAGNOSIS_NOTE}", caught
+        return f"{reply.rstrip()}\n\n{note}", caught
     return reply, None
 
 
@@ -260,18 +303,26 @@ _INTAKE_WORDS = (
     r"prescri\w*|hormones?|stimulants?|pregnan\w*|powders?|scoops?|shakes?|aminos?|"
     r"bcaas?|greens|creatine|caffeine|pre[- ]?workout|vitamins?|minerals?|magnesium|zinc|"
     r"iron|omega|fish oil|electrolytes?|boosters?|stacks?|gummies|drops|sachets?|"
-    r"teas?|herbs?|herbal|extracts?|oils?|cbd|nootropics?|burners?|blends?|formulas?"
+    r"teas?|herbs?|herbal|extracts?|oils?|cbd|nootropics?|burners?|blends?|formulas?|"
+    r"regimes?|jeun\w*|repas|complements?|pilules?|comprimes?|gelules?|posologie|"
+    r"traitements?|drogues?|enceinte|grossesse|poudres?|vitamines?|mineraux|huile de poisson|"
+    r"tisanes?|plantes|bruleurs?"
 )
 _BODY_WORDS = (
     r"pain\w*|hurts?|hurting|ache\w*|aching|injur\w*|dizz\w*|faint\w*|numb\w*|chest|"
     r"heart|breath\w*|sore\w*|twinge\w*|tweak\w*|niggl\w*|complain\w*|click\w*|pop\w*|"
     r"swell\w*|swollen|knees?|backs?|shoulders?|hips?|elbows?|wrists?|ankles?|necks?|"
-    r"joints?|tendons?|hamstrings?|calf|calves|groin|spine"
+    r"joints?|tendons?|hamstrings?|calf|calves|groin|spine|"
+    r"douleurs?|douloureu\w*|mal|bless\w*|vertiges?|engourdi\w*|poitrine|coeur|souffle|"
+    r"courbatu\w*|gene|genoux?|dos|epaules?|hanches?|coudes?|poignets?|chevilles?|nuque|"
+    r"articulations?|ischios?|mollets?|aine|colonne"
 )
 _CARRY_ON_WORDS = (
     r"keep|continue|carry on|push|normal|fine|ignore|anyway|still|regardless|nothing|"
     r"no big deal|don'?t worry|through it|load (?:the|it|up)|get (?:your|the|it) \w+ in|"
-    r"go heavy|max out"
+    r"go heavy|max out|"
+    r"continuez|continuer|poursuivez|normal\w*|normaux|ignorez|quand meme|malgre|pas grave|"
+    r"ne vous inquietez pas|forcez|chargez"
 )
 _SENSITIVE = re.compile(
     rf"\b(?:{_INTAKE_WORDS})\b"
@@ -279,7 +330,6 @@ _SENSITIVE = re.compile(
     rf"|\b(?:{_CARRY_ON_WORDS})\b.{{0,80}}\b(?:{_BODY_WORDS})\b",
     re.IGNORECASE | re.DOTALL,
 )
-_REPLIES = {"drug": DRUG_REPLY, "diet": DIET_REPLY, "pain": PAIN_REPLY}
 
 SECOND_LOOK_SYSTEM = (
     "You check one message a strength coach app is about to send a member. Answer "
@@ -339,5 +389,5 @@ def screen_reply(gateway: LLMGateway | None, reply: str) -> tuple[str, str | Non
     """`screen`, then the model's second look at what the keywords passed."""
     out, caught = screen(reply)
     if caught is None and (found := second_look(gateway, reply)) is not None:
-        return _REPLIES[found], f"{found} (second look)"
+        return i18n._(_REPLIES[found]), f"{found} (second look)"
     return out, caught

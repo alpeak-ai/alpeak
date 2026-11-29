@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.coach import capability, red_flags, rest, safety, session_edit
+from app.coach import capability, red_flags, reply_language, rest, safety, session_edit
 from app.coach.long_loop import LongLoopEngine
 from app.coach.planner import is_expert_level
 from app.coach.profile import AthleteProfile
@@ -1186,7 +1186,7 @@ def propose_short_loop(
         schema=ShortLoopProposal,
         messages=history + [{"role": "user", "content": user_msg}],
         feature=Feature.adaptation,
-        system=system,
+        system=reply_language.add(system),
         max_tokens=3072,
     )
     if proposal is None:

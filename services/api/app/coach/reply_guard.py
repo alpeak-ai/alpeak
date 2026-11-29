@@ -17,15 +17,26 @@ from __future__ import annotations
 
 import re
 
+from app import i18n
+
 # Mentions of the card's Apply button, or of a proposal, are only true with a card.
-_APPLY = re.compile(r"\btap(?:ping)?\s+\W*apply\b|\bapply\W*\s+button\b|\bhit\s+\W*apply\b", re.IGNORECASE)
+# Each pattern reads English and French (the coach writes in the reader's language).
+_APPLY = re.compile(
+    r"\btap(?:ping)?\s+\W*apply\b|\bapply\W*\s+button\b|\bhit\s+\W*apply\b"
+    r"|\b(?:appuy|touch|cliqu|tap)\w*\s+(?:sur\s+)?(?:le\s+bouton\s+)?\W*appliquer\b"
+    r"|\bbouton\s+\W*appliquer\b",
+    re.IGNORECASE)
 _PROPOSAL = re.compile(
     r"\b(?:updated|revised|new)\s+proposal\b"
     r"|\b(?:updated|revised|changed)\s+(?:the|your|my)\s+proposal\b"
     r"|\bproposal\s+(?:is|has been)\s+(?:updated|revised|ready)"
     r"|\b(?:proposal|card)\s+below\b"
     r"|\bproposed\s+(?:change|session|plan)"
-    r"|\bI(?:['’]ve|\s+have)?\s+(?:proposed|drafted)\b",
+    r"|\bI(?:['’]ve|\s+have)?\s+(?:proposed|drafted)\b"
+    r"|\b(?:nouvelle\s+proposition|proposition\s+(?:mise\s+à\s+jour|révisée|modifiée|prête))\b"
+    r"|\b(?:mis|revu|modifié|changé)\s+(?:à\s+jour\s+)?(?:la|votre|ma)\s+proposition\b"
+    r"|\b(?:proposition|carte)\s+ci-dessous\b"
+    r"|\bj['’]ai\s+(?:proposé|préparé)\b",
     re.IGNORECASE,
 )
 # "I've updated / swapped / added … session" — a change to the plan, said as done.
@@ -33,7 +44,11 @@ _DONE_CHANGE = re.compile(
     r"\bI(?:['’]ve|\s+have)\s+(?:now\s+|also\s+)?"
     r"(?:updated|changed|reshaped|swapped|replaced|added|moved|removed|adjusted|rebuilt|"
     r"revised|reworked|tweaked|modified|switched|scheduled|built)\b"
-    r"[^.\n]{0,100}?\b(?:plan|sessions?|workouts?|exercises?|routine|block|program(?:me)?)\b",
+    r"[^.\n]{0,100}?\b(?:plan|sessions?|workouts?|exercises?|routine|block|program(?:me)?)\b"
+    r"|\bj['’]ai\s+(?:maintenant\s+|aussi\s+|également\s+)?"
+    r"(?:mis\s+à\s+jour|modifié|changé|remplacé|ajouté|déplacé|retiré|supprimé|ajusté|reconstruit|"
+    r"révisé|retravaillé|adapté|programmé|construit|échangé|raccourci|allégé)\b"
+    r"[^.\n]{0,100}?\b(?:plan|séances?|entraînements?|exercices?|routine|bloc|programme)\b",
     re.IGNORECASE,
 )
 # "I'll swap the hinge work out of Monday's session": a change promised for now, which
@@ -41,7 +56,11 @@ _DONE_CHANGE = re.compile(
 _WILL_CHANGE = re.compile(
     r"\bI(?:['’]ll|\s+will)\s+(?:now\s+|also\s+)?"
     r"(?:swap|replace|remove|take|drop|add|move|switch|change|update|adjust|cut)\b"
-    r"[^.\n?]{0,100}?\b(?:sessions?|workouts?|exercises?|plan)\b(?![^.\n]*\?)",
+    r"[^.\n?]{0,100}?\b(?:sessions?|workouts?|exercises?|plan)\b(?![^.\n]*\?)"
+    r"|\bje\s+(?:vais\s+(?:maintenant\s+|aussi\s+)?(?:remplacer|retirer|enlever|ajouter|déplacer|"
+    r"changer|mettre\s+à\s+jour|ajuster|supprimer|réduire|échanger|modifier)"
+    r"|(?:remplacerai|retirerai|ajouterai|déplacerai|changerai|ajusterai|supprimerai|modifierai))\b"
+    r"[^.\n?]{0,100}?\b(?:séances?|entraînements?|exercices?|plan)\b(?![^.\n]*\?)",
     re.IGNORECASE,
 )
 
@@ -114,22 +133,23 @@ def blocked_reply(reason: str | None, issues: list[str]) -> str:
     """The honest reply when the coach still said "tap Apply" on a card that can't be applied."""
     why = "; ".join(athlete_reasons(list(issues))) or "; ".join(
         athlete_reasons([reason] if reason else []))
-    text = "Sorry, that change didn't pass the plan's safety checks, so it can't be applied"
-    text += f": {why}." if why else "."
-    return text + " Could you tell me again what you'd like, in a few words?"
+    text = (i18n._("Sorry, that change didn't pass the plan's safety checks, so it can't be applied: {why}.", why=why)
+            if why else i18n._("Sorry, that change didn't pass the plan's safety checks, so it can't be applied."))
+    return text + " " + i18n._("Could you tell me again what you'd like, in a few words?")
 
 
 def unbacked_reply(failures: list[dict], pending: bool) -> str:
     """The honest reply when the coach described a change it never proposed."""
-    text = "Sorry, I couldn't turn that into a proposal, so there's nothing to apply and your plan hasn't changed."
+    text = i18n._("Sorry, I couldn't turn that into a proposal, so there's nothing to apply and your plan "
+                  "hasn't changed.")
     why = failure_reason(failures)
     if why:
-        text += f" What went wrong: {why}."
+        text += " " + i18n._("What went wrong: {why}.", why=why)
     if pending:
-        text += " The earlier proposal is still there, unchanged, if you want to apply it."
-    text += " Could you tell me again what you'd like, in a few words?"
+        text += " " + i18n._("The earlier proposal is still there, unchanged, if you want to apply it.")
+    text += " " + i18n._("Could you tell me again what you'd like, in a few words?")
     # Parsed into the chips by quick_replies.split_trailer, like a model's own trailer.
-    return text + "\nQuick replies: Show me the plan | Never mind"
+    return text + "\nQuick replies: " + i18n._("Show me the plan") + " | " + i18n._("Never mind")
 
 
 #: A tool's reasons are written for the model: ids, tool names, op names and hints such as
@@ -180,9 +200,7 @@ BLANK_NUDGE = (
     "[app] Your last message had no text for the athlete (only quick replies or source "
     "tags, which the app strips). Answer the athlete now in plain words."
 )
-BLANK_REPLY = (
-    "Sorry, my answer got lost on the way. Could you ask me that again?"
-)
+BLANK_REPLY = i18n.N_("Sorry, my answer got lost on the way. Could you ask me that again?")  # shown with _()
 
 
 def is_blank(reply: str) -> bool:
@@ -201,7 +219,12 @@ _PLAN_BUILT = re.compile(
     r"created|good to go|all set)\b"
     r"|\bI(?:['’]ve|\s+have)\s+(?:now\s+)?(?:built|created|made|set\s+up|put together)\b"
     r"[^.\n]{0,40}?\bplan\b"
-    r"|\bbuilding\s+(?:your|the)\s+(?:\d+-week\s+)?plan\s+now\b",
+    r"|\bbuilding\s+(?:your|the)\s+(?:\d+-week\s+)?plan\s+now\b"
+    r"|^\W*(?:c['’]est\s+)?(?:fait|terminé)\b"
+    r"|\b(?:plan|il)\s+est\s+(?:maintenant\s+)?(?:prêt|construit|créé|en\s+place|fait)\b"
+    r"|\bj['’]ai\s+(?:maintenant\s+)?(?:construit|créé|préparé|mis\s+en\s+place|élaboré)\b"
+    r"[^.\n]{0,40}?\bplan\b"
+    r"|\bje\s+(?:construis|prépare|crée)\s+(?:votre|ton|le)\s+(?:plan|programme)\b",
     re.IGNORECASE,
 )
 
@@ -220,7 +243,12 @@ _PROMISE = re.compile(
     r"(?:it|they|workouts?|exercises?)\s+will\s+be|I\s+can|let\s+me|make\s+sure|ensure)\b"
     r"[^.\n?]{0,90}?"
     r"\b(?:tailor|adapt|adjust|modif|design|build|creat|focus|accessib|suitable|safe|"
-    r"seated|chair|account|work\s+around|plan\s+around|keep\s+(?:it|them|everything))",
+    r"seated|chair|account|work\s+around|plan\s+around|keep\s+(?:it|them|everything))"
+    r"|\b(?:je\s+vais|nous\s+allons|(?:le|votre)\s+plan\s+(?:va|sera)|(?:les\s+)?(?:séances|exercices)\s+"
+    r"seront|je\s+peux|je\s+veillerai|je\s+m['’]assurerai|laissez-moi)\b"
+    r"[^.\n?]{0,90}?"
+    r"\b(?:adapt|ajust|modifi|conç|concev|construi|cré|accessib|sûr|assis|chaise|tenir\s+compte|"
+    r"compos)",
     re.IGNORECASE,
 )
 _UNSUPPORTED = re.compile(
@@ -229,7 +257,10 @@ _UNSUPPORTED = re.compile(
     r"\b(?:accessib\w*|disabilit\w*|"
     r"paraplegi\w*|tetraplegi\w*|quadriplegi\w*|amput\w*|prosthe\w*|mobility\s+aid|"
     r"medication|medicines?|diabet\w*|asthma|arthritis|osteopor\w*|heart\s+condition|"
-    r"blood\s+pressure|epilep\w*|multiple\s+sclerosis|parkinson\w*|condition)\b",
+    r"blood\s+pressure|epilep\w*|multiple\s+sclerosis|parkinson\w*|condition|"
+    r"handicap\w*|paraplég\w*|tétraplég\w*|prothès\w*|fauteuil\s+roulant|médicament\w*|"
+    r"diabèt\w*|asthme|arthrite|arthrose|ostéopor\w*|cardiaque|tension\s+artérielle|épilep\w*|"
+    r"sclérose|maladie)\b",
     re.IGNORECASE,
 )
 

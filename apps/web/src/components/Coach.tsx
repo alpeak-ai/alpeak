@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
-import { adaptApply, BudgetReachedError, chat, CoachOfflineError, MESSAGE_MAX_CHARS, PlanConflictError } from '../api'
+import { adaptApply, BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, PlanConflictError } from '../api'
 import { useStore } from '../store'
 import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput, OnboardingQuestion, OnboardingRecap, QuickReply, Session } from '../types'
 import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme } from '../lib/plan'
@@ -92,6 +92,9 @@ export function Coach({ active = true }: { active?: boolean }) {
   const [bodyOpen, setBodyOpen] = useState(false)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
+  // What the wait is for: a typed message (the coach model works on it), a tap, a build.
+  const [waiting, setWaiting] = useState<Waiting>(null)
+  const status = useCoachStatus(waiting)
   const [budgetHit, setBudgetHit] = useState(false)
   const [budgetMsg, setBudgetMsg] = useState('')
   const [ruleOpen, setRuleOpen] = useState<ChatReason | null>(null)
@@ -200,6 +203,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     setInput('')
     if (taRef.current) taRef.current.style.height = ''
     setBusy(true)
+    setWaiting('message')
     setMessages((m) => [...m, { role: 'user', text, at: new Date().toISOString() }])
     try {
       const res = await chat(text, convo)
@@ -220,6 +224,7 @@ export function Coach({ active = true }: { active?: boolean }) {
       setInput(text)
     } finally {
       setBusy(false)
+      setWaiting(null)
     }
   }
 
@@ -252,6 +257,7 @@ export function Coach({ active = true }: { active?: boolean }) {
   async function tap(input: OnboardingInput, label: string) {
     if (busy || tapsPaused) return
     setBusy(true)
+    setWaiting(input.kind === 'build' ? 'build' : 'tap')
     const at = new Date().toISOString()
     // The opening question was only drawn (the server stores it with this first answer).
     const opening: Msg[] = messages.length || !question ? [] : [{ role: 'assistant', text: `${WELCOME} ${question.text}`, at }]
@@ -268,6 +274,7 @@ export function Coach({ active = true }: { active?: boolean }) {
       toast(offline ? "You're offline. Try again when connected." : errMsg(e), 'error')
     } finally {
       setBusy(false)
+      setWaiting(null)
     }
   }
 
@@ -469,7 +476,12 @@ export function Coach({ active = true }: { active?: boolean }) {
           </div>
           </Fragment>
         ))}
-        {busy && <div className="msg assistant typing" aria-label="Coach is typing"><span /><span /><span /></div>}
+        {busy && (
+          <div className="msg assistant typing" aria-label="Coach is typing" data-testid="coach-typing">
+            <span className="dots" aria-hidden="true"><span /><span /><span /></span>
+            {status && <span className="typing-status" role="status" key={status}>{status}…</span>}
+          </div>
+        )}
       </div>
       {showJump && (
         <button className="jump-latest" onClick={() => toBottom(true)} aria-label="Jump to latest message">
@@ -686,12 +698,69 @@ function RecapCard({ recap, busy, onItem, onBuild }: {
   )
 }
 
+type Waiting = 'message' | 'tap' | 'build' | null
+
+/** Staged lines for a wait the server says nothing about yet (and for taps, which never
+ *  call the model): each holds until the next one's time, in ms from the start. */
+const STAGED: Record<Exclude<Waiting, null>, [number, string][]> = {
+  message: [[0, 'Reading your message'], [2500, 'Thinking it over'], [7000, 'Putting your answer together']],
+  tap: [[1200, 'Noting that']],
+  build: [[0, 'Building your plan'], [3000, 'Picking exercises that fit you'], [7000, 'Setting up your first week']],
+}
+/** How often the chat screen asks what the coach is doing (GET /chat/progress). */
+const PROGRESS_POLL_MS = 900
+
+/** The line under the typing dots while the coach works: the step the server reports for
+ *  a typed message ("Reading your plan", "Drafting the change"), else a staged line by
+ *  how long the wait has run. Null when not waiting, or before a tap's first line. */
+export function useCoachStatus(waiting: Waiting): string | null {
+  const [server, setServer] = useState<string | null>(null)
+  const [elapsed, setElapsed] = useState(0)
+  useEffect(() => {
+    setServer(null)
+    setElapsed(0)
+    if (!waiting) return
+    const start = Date.now()
+    let stop = false
+    const tick = window.setInterval(() => setElapsed(Date.now() - start), 500)
+    const poll = async () => {
+      while (!stop && waiting === 'message') {
+        await new Promise((r) => window.setTimeout(r, PROGRESS_POLL_MS))
+        if (stop) break
+        try {
+          const line = await getChatProgress()
+          if (!stop && line) setServer(line)
+        } catch { /* the staged line stays */ }
+      }
+    }
+    void poll()
+    return () => { stop = true; window.clearInterval(tick) }
+  }, [waiting])
+  if (!waiting) return null
+  if (server) return server
+  const lines = STAGED[waiting].filter(([at]) => elapsed >= at)
+  return lines.length ? lines[lines.length - 1][1] : null
+}
+
+interface CardRow {
+  kind: 'swap' | 'dose' | 'add' | 'remove'
+  name?: string
+  from?: string
+  to?: string
+  dose?: string | null
+  from_dose?: string
+  to_dose?: string
+}
+
 interface DiffOpView {
   op?: string
   rationale?: string
   new_display_name?: string
   new_date?: string
   new_session?: Session
+  /** A reshaped session as the card shows it (session_edit.card_op): its day and one row
+   *  per exercise that changes. */
+  card?: { day: string; rows: CardRow[] }
 }
 
 /** One change on the proposal card. A new session is shown in full (day, focus, each
@@ -713,10 +782,59 @@ function DiffOpRow({ op }: { op: Record<string, unknown> }) {
       </li>
     )
   }
+  if (o.card) {
+    return (
+      <li className="op-session" data-testid="op-day">
+        <div className="op-title">{o.card.day}</div>
+        <ul className="op-rows">
+          {o.card.rows.map((r, k) => <CardRowView key={k} r={r} />)}
+        </ul>
+      </li>
+    )
+  }
   return (
     <li className="op-line">
       {String(o.rationale || o.op)}
       {o.op === 'swap_exercise' && o.new_display_name ? ` → ${o.new_display_name}` : ''}
+    </li>
+  )
+}
+
+/** One exercise on a change card: old → new, a dose only where it changes. Two lines:
+ *  what it was (small), then what it is now with its dose. */
+function CardRowView({ r }: { r: CardRow }) {
+  if (r.kind === 'swap') {
+    return (
+      <li className="op-row" data-kind="swap">
+        <span className="op-was">{r.from} <Icon name="arrow" size={12} className="op-arrow" /></span>
+        <span className="op-now">
+          <span className="op-to">{r.to}</span>
+          {r.dose && <span className="op-scheme">{r.dose}</span>}
+        </span>
+      </li>
+    )
+  }
+  if (r.kind === 'dose') {
+    return (
+      <li className="op-row" data-kind="dose">
+        <span className="op-now"><span className="op-to">{r.name}</span></span>
+        <span className="op-was"><s>{r.from_dose}</s> <Icon name="arrow" size={12} className="op-arrow" /> <span className="op-new-dose">{r.to_dose}</span></span>
+      </li>
+    )
+  }
+  if (r.kind === 'add') {
+    return (
+      <li className="op-row" data-kind="add">
+        <span className="op-now">
+          <span className="op-to"><span className="op-tag">Add</span> {r.name}</span>
+          {r.dose && <span className="op-scheme">{r.dose}</span>}
+        </span>
+      </li>
+    )
+  }
+  return (
+    <li className="op-row" data-kind="remove">
+      <span className="op-now"><span className="op-from"><span className="op-tag muted">Drop</span> <s>{r.name}</s></span></span>
     </li>
   )
 }

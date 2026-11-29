@@ -29,6 +29,8 @@ from pydantic import BaseModel, Field, model_validator
 from app.coach import capability, planner, rest, safety
 from app.data.exercise_db import ExerciseCatalog, fits
 from app.models import (
+    DiffOp,
+    DiffOpType,
     Exercise,
     IntensityType,
     MovementPattern,
@@ -439,6 +441,92 @@ def plain_numbers(p: Prescription) -> str:
     dose = dose.split(" @", 1)[0]
     parts = [dose, effort_words(p), tail.strip() or None]
     return ", ".join(x for x in parts if x)
+
+
+def short_dose(p: Prescription) -> str:
+    """The dose on its own, no effort or rest: '3×6-12', '3×45s/side', '3× hold'."""
+    return numbers(p).partition(",")[0].split(" @", 1)[0]
+
+
+def _dose_change(old: Prescription, new: Prescription) -> tuple[str, str] | None:
+    """(old, new) as the card shows them when the dose changed, else None. The effort is
+    named only when it is what changed, so '1 to 2 reps in the tank' isn't repeated on
+    every line."""
+    from app.models.effort import effort_words
+
+    a, b = short_dose(old), short_dose(new)
+    ea, eb = effort_words(old), effort_words(new)
+    if a == b and ea == eb:
+        return None
+    if ea != eb:
+        if a == b:
+            # Only the effort moved: "1 to 2 reps in the tank" → "2 to 3 reps in the tank".
+            tail = " reps in the tank"
+            if ea and eb and ea.endswith(tail) and eb.endswith(tail):
+                return ea.removesuffix(tail), eb  # "1 to 2" → "2 to 3 reps in the tank"
+            return ea or "no effort target", eb or "no effort target"
+        a = ", ".join(x for x in (a, ea) if x)
+        b = ", ".join(x for x in (b, eb) if x)
+    return a, b
+
+
+def change_rows(before: list[Prescription], after: list[Prescription]) -> list[dict]:
+    """A session's change as card rows, one per exercise, in the order of the new session:
+
+    * swap   {"from", "to", "dose"}  one exercise in place of another ("dose" is None
+      unless its sets × reps differ from the old one's);
+    * dose   {"name", "from_dose", "to_dose"}  same exercise, new numbers;
+    * add    {"name", "dose"};
+    * remove {"name"}  (last).
+
+    An exercise removed at the place a new one now stands is a swap (the coach writes the
+    session's whole list, so "Romanian deadlift out, stiff-legged in" is one row); so are
+    the leftovers when exactly as many came in as went out."""
+    old_by_id = {p.id: p for p in before}
+    new_ids = {p.id for p in after}
+    removed = {i: p for i, p in enumerate(before) if p.id not in new_ids}
+    added = [i for i, p in enumerate(after) if p.id not in old_by_id]
+    pair: dict[int, Prescription] = {}
+    for i in added:
+        if i in removed:
+            pair[i] = removed.pop(i)
+    rest = [i for i in added if i not in pair]
+    if rest and len(rest) == len(removed):
+        pair.update(zip(rest, removed.values(), strict=True))
+        removed = {}
+    rows: list[dict] = []
+    for i, p in enumerate(after):
+        o = old_by_id.get(p.id) or pair.get(i)
+        if o is None:
+            rows.append({"kind": "add", "name": p.display_name, "dose": short_dose(p)})
+        elif o.exercise_id != p.exercise_id or o.id != p.id:
+            # A new exercise's effort target is its own: only sets × reps count here.
+            rows.append({"kind": "swap", "from": o.display_name, "to": p.display_name,
+                         "dose": short_dose(p) if short_dose(p) != short_dose(o) else None})
+        elif (d := _dose_change(o, p)) is not None:
+            rows.append({"kind": "dose", "name": p.display_name,
+                         "from_dose": d[0], "to_dose": d[1]})
+    rows += [{"kind": "remove", "name": p.display_name} for p in removed.values()]
+    return rows
+
+
+def card_op(op: DiffOp, plan: Plan, base: Plan | None = None) -> dict:
+    """The op as JSON, plus what the change card shows for a reshaped session: its day and
+    one row per exercise that changes (`change_rows`), against the session as it is in
+    `plan` now (what Apply changes), else in `base` (a session only a pending proposal
+    has)."""
+    out = op.model_dump(mode="json")
+    if op.op != DiffOpType.set_exercises or op.new_prescriptions is None:
+        return out
+    session = next((s for p in (plan, base) if p is not None
+                    for s in p.all_sessions() if s.id == op.session_id), None)
+    if session is None:
+        return out
+    out["card"] = {
+        "day": day_label(session.date),
+        "rows": change_rows(session.prescriptions, op.new_prescriptions),
+    }
+    return out
 
 
 def summarize_change(before: list[Prescription], after: list[Prescription]) -> str:

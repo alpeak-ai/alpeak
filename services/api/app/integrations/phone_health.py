@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
 
+from app import i18n
 from app.data.observation import (
     ObservationQuery,
     activity_to_observations,
@@ -164,11 +165,11 @@ class PhoneHealthProvider:
         last = self.last_sync_status(user_id) if connected else None
         failed = bool(last and last.get("ok") is False)
         if not connected:
-            state, summary = "not_connected", "Not connected"
+            state, summary = "not_connected", i18n._("Not connected")
         elif failed:
-            state, summary = "needs_attention", "Last sync failed"
+            state, summary = "needs_attention", i18n._("Last sync failed")
         else:
-            state, summary = "connected", "Connected"
+            state, summary = "connected", i18n._("Connected")
         return ProviderStatus(
             id=self.name, name=self.display_name, capabilities=list(self.capabilities),
             state=state, connect_method="phone_app", summary=summary,

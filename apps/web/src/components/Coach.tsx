@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { adaptApply, BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, PlanConflictError } from '../api'
 import { useStore, withStored } from '../store'
@@ -75,7 +76,7 @@ const WELCOME = "Let's set up your training."
 /** The setup's opening line (the server stores the same line with the flow's answers). */
 const FORM_INTRO = 'A few quick questions first.'
 
-const timeOf = (at?: string) => (at ? new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '')
+const timeOf = (at?: string) => (at ? new Date(at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }) : '')
 
 /** Distance from the bottom (px) still counted as "reading the latest message". */
 const NEAR_BOTTOM = 120

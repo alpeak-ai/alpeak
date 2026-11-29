@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n'
 import type { Actual, Plan, Prescription, Session, Week } from '../types'
 
 /** Local-date ISO (YYYY-MM-DD) — avoids the UTC shift of toISOString(). */
@@ -21,7 +22,7 @@ export function addDays(s: string, n: number): string {
 }
 
 export function fmtDay(s: string, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }): string {
-  return parseDay(s).toLocaleDateString(undefined, opts)
+  return parseDay(s).toLocaleDateString(intlLocale(), opts)
 }
 
 /** "Today", "Tomorrow", "Thu 26 Nov". */

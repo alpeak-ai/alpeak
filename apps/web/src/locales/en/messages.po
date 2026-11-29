@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-11-29 21:10+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/App.tsx
+msgid "Coach"
+msgstr "Coach"
+
+#: src/components/You.tsx
+msgid "In progress"
+msgstr "In progress"
+
+#: src/components/You.tsx
+msgid "Integrations"
+msgstr "Integrations"
+
+#: src/components/You.tsx
+msgid "Language"
+msgstr "Language"
+
+#: src/App.tsx
+msgid "Plan"
+msgstr "Plan"
+
+#: src/App.tsx
+msgid "Profile"
+msgstr "Profile"
+
+#. placeholder {0}: health.version
+#: src/components/You.tsx
+msgid "server {0} (reload to update)"
+msgstr "server {0} (reload to update)"
+
+#: src/App.tsx
+#: src/components/You.tsx
+msgid "Settings"
+msgstr "Settings"
+
+#: src/components/You.tsx
+msgid "Show me around"
+msgstr "Show me around"
+
+#: src/components/You.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: src/components/You.tsx
+msgid "Start over"
+msgstr "Start over"
+
+#: src/App.tsx
+msgid "Today"
+msgstr "Today"
+
+#: src/components/You.tsx
+msgid "Version {__APP_VERSION__}"
+msgstr "Version {__APP_VERSION__}"
+
+#: src/components/You.tsx
+msgid "Your data"
+msgstr "Your data"

@@ -3,7 +3,7 @@
  *  in the test process: the phone's own reading needs a phone. */
 import { expect, test } from '@playwright/test'
 import { buildUpload, localIso, sleepByDay } from '../src/lib/healthUpload'
-import { forThisDevice } from '../src/lib/integrations'
+import { forThisDevice } from '../src/lib/devices'
 import type { Integration, Integrations } from '../src/types'
 
 // The phone's time zone decides the athlete's day: run these in Paris (UTC+1 in winter).

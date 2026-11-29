@@ -13,6 +13,8 @@ import { LoadPerHint } from './LoadPerHint'
 import { WhySheet, type WhySection } from './WhySheet'
 import { KnownWeightsSheet } from './KnownWeights'
 import { HowToSheet } from './HowToSheet'
+import { plural, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 /** `left`: reps left in the tank on the last set (stored as RPE = 10 − left). */
 type Row = { sets: string; reps: string; kg: string; left: string }
@@ -56,7 +58,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     try {
       const r = await saveLog(plan.id, session, entries, offline)
       replacePlan(patchSession(plan, session.id, { status: 'done' }))
-      toast(r === 'queued' ? 'Saved offline, will sync' : 'Workout logged')
+      toast(r === 'queued' ? t`Saved offline, will sync` : t`Workout logged`)
       onClose()
       void refreshPending()
       void reloadPlan()
@@ -71,15 +73,15 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     <Sheet
       title={`${focusLabel(session.focus)} · ${fmtDay(session.date)}`}
       onClose={onClose}
-      footer={<button className="btn primary block" onClick={() => void save()} disabled={busy}>{busy ? 'Saving…' : 'Save workout'}</button>}
+      footer={<button className="btn primary block" onClick={() => void save()} disabled={busy}>{busy ? t`Saving…` : t`Save workout`}</button>}
     >
       <div className="log-grid">
-        <div className="log-head"><span /><span>Sets</span><span>{session.prescriptions.some(isTimed) ? 'Reps/s' : 'Reps'}</span><span>kg</span><span>Left</span></div>
+        <div className="log-head"><span /><span><Trans>Sets</Trans></span><span>{session.prescriptions.some(isTimed) ? t`Reps/s` : t`Reps`}</span><span>kg</span><span><Trans>Left</Trans></span></div>
         {session.prescriptions.map((p) => (
           <div className="log-ex" key={p.id}>
             <div className="log-name">
-              <button className="ex-link" aria-label={`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>{p.display_name}</button>
-              <small>{scheme(p)}{p.rest_seconds ? ` · rest ${fmtRest(p.rest_seconds)}` : ''}</small>
+              <button className="ex-link" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>{p.display_name}</button>
+              <small>{scheme(p)}{p.rest_seconds ? ' · ' + t`rest ${fmtRest(p.rest_seconds)}` : ''}</small>
             </div>
             {p.load_per && <LoadPerHint per={p.load_per} />}
             <div className="log-inputs">
@@ -88,7 +90,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
                 <input
                   key={f}
                   inputMode="decimal"
-                  aria-label={`${p.display_name} ${f === 'reps' && isTimed(p) ? 'seconds' : f === 'left' ? 'reps left in the tank' : f}`}
+                  aria-label={`${p.display_name} ${f === 'reps' && isTimed(p) ? t`seconds` : f === 'left' ? t`reps left in the tank` : f === 'sets' ? t`sets` : f === 'reps' ? t`reps` : f}`}
                   value={rows[p.id][f]}
                   placeholder={f === 'reps' && isTimed(p) ? 's' : '–'}
                   onChange={(e) => set(p.id, f, e.target.value)}
@@ -98,7 +100,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
           </div>
         ))}
       </div>
-      <p className="log-hint">Left: how many more reps you could have done on the last set. Optional.</p>
+      <p className="log-hint"><Trans>Left: how many more reps you could have done on the last set. Optional.</Trans></p>
     </Sheet>
   )
 }
@@ -133,7 +135,7 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
   if (weights) return <KnownWeightsSheet onClose={() => setWeights(false)} />
   if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} />
   const whyWorkout = () => setWhy({
-    title: 'Why this workout',
+    title: t`Why this workout`,
     sections: [
       { why: session.why ?? [] },
       ...session.prescriptions.map((p) => ({ heading: p.display_name, why: (p.why ?? []).filter((w) => w.kind === 'selection' || w.kind === 'change') })),
@@ -146,20 +148,20 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
       footer={session.status !== 'skipped' ? (
         <div className="row-end" style={{ marginTop: 0 }}>
           <button className={`btn block ${session.status === 'done' ? 'secondary' : 'primary'}`} onClick={onLog}>
-            {session.status === 'done' ? 'Edit log' : 'Log workout'}
+            {session.status === 'done' ? t`Edit log` : t`Log workout`}
           </button>
         </div>
       ) : undefined}
     >
       <p className="wo-sum num">
-        {session.estimated_minutes != null && <><b>~{session.estimated_minutes} min</b><span className="sep">·</span></>}
-        {session.prescriptions.length} exercises<span className="sep">·</span>{sets} sets
+        {session.estimated_minutes != null && <><b><Trans>~{session.estimated_minutes} min</Trans></b><span className="sep">·</span></>}
+        {plural(session.prescriptions.length, { one: '# exercise', other: '# exercises' })}<span className="sep">·</span>{plural(sets, { one: '# set', other: '# sets' })}
       </p>
       {session.load_note && session.status !== 'done' && <p className="load-note">{session.load_note}</p>}
       {(hasWhy || askWeights) && (
         <div className="link-row">
-          {hasWhy && <button className="why-link" onClick={whyWorkout}>Why this workout?</button>}
-          {askWeights && <button className="why-link" onClick={() => setWeights(true)}>Set starting weights</button>}
+          {hasWhy && <button className="why-link" onClick={whyWorkout}><Trans>Why this workout?</Trans></button>}
+          {askWeights && <button className="why-link" onClick={() => setWeights(true)}><Trans>Set starting weights</Trans></button>}
         </div>
       )}
       <ol className="wo">
@@ -172,16 +174,16 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
           const rounds = Math.max(...block.map((p) => p.sets))
           return (
             <li key={last.id} className="wo-block">
-              {block.length > 2 && <p className="wo-meta num">Circuit · {rounds} rounds</p>}
+              {block.length > 2 && <p className="wo-meta num"><Trans>Circuit · {rounds} rounds</Trans></p>}
               {block.map((p, i) => {
                 const prev = plan ? lastLoadFor(plan, p.display_name, session.date) : null
-                const meta = [p.tempo ? `tempo ${p.tempo}` : null, prev != null && prev !== p.start_kg ? `last ${prev} kg` : null].filter(Boolean)
+                const meta = [p.tempo ? t`tempo ${p.tempo}` : null, prev != null && prev !== p.start_kg ? t`last ${prev} kg` : null].filter(Boolean)
                 return (
                   <div className="wo-ex" key={p.id}>
                     <div className="wo-line">
                       <span className="ex-name">
                         {superset && <span className="ss">{`${p.superset_group}${i + 1}`}</span>}
-                        <button className="ex-link" aria-label={`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>{p.display_name}</button>
+                        <button className="ex-link" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>{p.display_name}</button>
                       </span>
                       <span className="ex-scheme num">{scheme(p)}</span>
                     </div>
@@ -192,20 +194,20 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
                         {whyOf(p) && (
                           <>
                             {meta.length > 0 && <span className="sep"> · </span>}
-                            <button className="why-link small" aria-label={`Why ${p.display_name}?`} onClick={() => setWhy({ title: p.display_name, sections: [{ why: p.why ?? [] }] })}>
-                              Why?
+                            <button className="why-link small" aria-label={t`Why ${p.display_name}?`} onClick={() => setWhy({ title: p.display_name, sections: [{ why: p.why ?? [] }] })}>
+                              <Trans>Why?</Trans>
                             </button>
                           </>
                         )}
                       </p>
                     )}
                     {p.load_per && <LoadPerHint per={p.load_per} />}
-                    {p.planned_display_name && <p className="wo-meta">Done instead of {p.planned_display_name}</p>}
-                    {p.added_in_log && <p className="wo-meta">Added when logged</p>}
+                    {p.planned_display_name && <p className="wo-meta"><Trans>Done instead of {p.planned_display_name}</Trans></p>}
+                    {p.added_in_log && <p className="wo-meta"><Trans>Added when logged</Trans></p>}
                     {p.notes && <p className="wo-meta">{p.notes}</p>}
                     {session.status !== 'done' && (p.easier || p.harder) && (
                       <p className="wo-meta">
-                        {[p.easier && `Too hard? Try ${p.easier.display_name}`, p.harder && `Too easy? Try ${p.harder.display_name}`].filter(Boolean).join(' · ')}
+                        {[p.easier && t`Too hard? Try ${p.easier.display_name}`, p.harder && t`Too easy? Try ${p.harder.display_name}`].filter(Boolean).join(' · ')}
                       </p>
                     )}
                   </div>
@@ -214,21 +216,21 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
               {last.rest_seconds != null && (
                 <p className="wo-rest num">
                   <span>
-                    Rest {fmtRest(last.rest_seconds)}
+                    <Trans>Rest {fmtRest(last.rest_seconds)}</Trans>
                     <span className="dim">
                       {' '}
                       {!superset
-                        ? 'between sets'
+                        ? t`between sets`
                         : pause
-                          ? `per round · ${fmtRest(pause)} between exercises`
-                          : pause === 0 ? 'per round, none between' : 'per round'}
+                          ? t`per round · ${fmtRest(pause)} between exercises`
+                          : pause === 0 ? t`per round, none between` : t`per round`}
                     </span>
                   </span>
-                  {took != null && <span className="took">took {fmtRest(took)}</span>}
+                  {took != null && <span className="took"><Trans>took {fmtRest(took)}</Trans></span>}
                 </p>
               )}
               {bi < blocks.length - 1 && last.rest_after_seconds ? (
-                <p className="wo-next num"><span>Rest {fmtRest(last.rest_after_seconds)}</span><span className="dim">before next exercise</span></p>
+                <p className="wo-next num"><span><Trans>Rest {fmtRest(last.rest_after_seconds)}</Trans></span><span className="dim"><Trans>before next exercise</Trans></span></p>
               ) : null}
             </li>
           )
@@ -265,7 +267,7 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
     replacePlan(patchSession(plan, session.id, { status: 'done' }))
     try {
       const r = await saveLog(planId, session, asPrescribedEntries(session, loads), offline)
-      toast(r === 'queued' ? 'Saved offline, will sync' : 'Logged as prescribed')
+      toast(r === 'queued' ? t`Saved offline, will sync` : t`Logged as prescribed`)
       void refreshPending()
     } catch (e) {
       toast(errMsg(e), 'error')
@@ -276,20 +278,20 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
   if (moving) {
     return (
       <Sheet
-        title="Move workout"
+        title={t`Move workout`}
         onClose={onClose}
         footer={
           <button
             className="btn primary block"
             disabled={!date || date === session.date}
-            onClick={() => { onClose(); void run(() => moveSession(planId, session, date), `Moved to ${fmtDay(date)}`) }}
+            onClick={() => { onClose(); void run(() => moveSession(planId, session, date), t`Moved to ${fmtDay(date)}`) }}
           >
-            Move
+            <Trans>Move</Trans>
           </button>
         }
       >
         <label className="field">
-          <span>New date</span>
+          <span><Trans>New date</Trans></span>
           <input type="date" value={date} min={isoDay()} onChange={(e) => setDate(e.target.value)} />
         </label>
       </Sheet>
@@ -302,7 +304,7 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
       setBusy(true)
       try {
         await deleteLog(planId, session)
-        toast(removes ? 'Workout deleted' : 'Log deleted')
+        toast(removes ? t`Workout deleted` : t`Log deleted`)
         onClose()
         void reloadPlan()
         void reloadProfile()
@@ -313,22 +315,22 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
     }
     return (
       <Sheet
-        title={removes ? 'Delete workout?' : 'Delete log?'}
+        title={removes ? t`Delete workout?` : t`Delete log?`}
         onClose={onClose}
         footer={
           <div className="row-end" style={{ marginTop: 0 }}>
-            <button className="btn secondary" disabled={busy} onClick={onClose}>Cancel</button>
-            <button className="btn danger" disabled={busy} onClick={() => void del()}>{busy ? 'Deleting…' : 'Delete'}</button>
+            <button className="btn secondary" disabled={busy} onClick={onClose}><Trans>Cancel</Trans></button>
+            <button className="btn danger" disabled={busy} onClick={() => void del()}>{busy ? t`Deleting…` : t`Delete`}</button>
           </div>
         }
       >
         <p>
           {removes
-            ? `${focusLabel(session.focus)} on ${fmtDay(session.date)} leaves your plan and profile.`
+            ? t`${focusLabel(session.focus)} on ${fmtDay(session.date)} leaves your plan and profile.`
             : session.prescriptions.some((p) => p.actuals.some((a) => a.source === 'garmin'))
-              ? `The sets you entered for ${fmtDay(session.date)} are removed from your history and profile. What your watch recorded stays.`
-              : `The sets you logged for ${fmtDay(session.date)} are removed from your history and profile. The workout goes back to planned.`}
-          {' '}This can't be undone.
+              ? t`The sets you entered for ${fmtDay(session.date)} are removed from your history and profile. What your watch recorded stays.`
+              : t`The sets you logged for ${fmtDay(session.date)} are removed from your history and profile. The workout goes back to planned.`}
+          {' '}<Trans>This can't be undone.</Trans>
         </p>
       </Sheet>
     )
@@ -341,20 +343,20 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
       title={`${focusLabel(session.focus)} · ${fmtDay(session.date)}`}
       onClose={onClose}
       actions={[
-        ...(onDetails ? [{ label: 'Workout details', onClick: onDetails }] : []),
-        { label: done ? 'Edit log' : 'Log workout', onClick: onLog },
-        ...(!done ? [{ label: 'Done as prescribed', onClick: () => void asPrescribed() }] : []),
+        ...(onDetails ? [{ label: t`Workout details`, onClick: onDetails }] : []),
+        { label: done ? t`Edit log` : t`Log workout`, onClick: onLog },
+        ...(!done ? [{ label: t`Done as prescribed`, onClick: () => void asPrescribed() }] : []),
         ...(!offline ? [
-          { label: 'Move to another day', keepOpen: true, onClick: () => setMoving(true) },
+          { label: t`Move to another day`, keepOpen: true, onClick: () => setMoving(true) },
         ] : []),
         ...(session.status !== 'skipped' && !done && !offline
-          ? [{ label: 'Skip workout', danger: true, onClick: () => {
+          ? [{ label: t`Skip workout`, danger: true, onClick: () => {
               replacePlan(patchSession(plan, session.id, { status: 'skipped' }))
-              void run(() => skipSession(planId, session), 'Workout skipped')
+              void run(() => skipSession(planId, session), t`Workout skipped`)
             } }]
           : []),
         ...(manual && !offline
-          ? [{ label: deleteRemovesSession(session) ? 'Delete workout' : 'Delete log', danger: true, keepOpen: true, onClick: () => setDeleting(true) }]
+          ? [{ label: deleteRemovesSession(session) ? t`Delete workout` : t`Delete log`, danger: true, keepOpen: true, onClick: () => setDeleting(true) }]
           : []),
       ]}
     />

@@ -38,6 +38,16 @@ else
 fi
 unset APP_TOKEN
 
+# Where the API answers: the compose service by default, or the API app's network alias
+# where it runs as its own Coolify app with rolling updates (docs/deploys.md). Only a
+# plain host:port, since it is written into the nginx config.
+API_UPSTREAM=${API_UPSTREAM:-api:8080}
+if ! printf '%s' "$API_UPSTREAM" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9.-]*:[0-9]{1,5}$'; then
+  echo "refusing to start: API_UPSTREAM must be host:port (got '$API_UPSTREAM')" >&2
+  exit 1
+fi
+sed -i "s/__API_UPSTREAM__/$API_UPSTREAM/" "$CONF"
+
 # Security headers + the visitor's real address (nginx/security-headers.sh).
 /security-headers.sh
 

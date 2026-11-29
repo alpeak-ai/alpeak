@@ -30,5 +30,8 @@ ENV WEB_API_URL=$VITE_API_URL
 # Copy entrypoint script
 COPY apps/web/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh /security-headers.sh
+# Coolify's rolling update waits for this before the new web container takes traffic.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --start-interval=1s --retries=3 \
+  CMD ["curl", "-fs", "-o", "/dev/null", "http://localhost/"]
 ENTRYPOINT ["/docker-entrypoint.sh"]
 EXPOSE 80

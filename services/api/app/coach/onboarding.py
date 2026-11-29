@@ -41,7 +41,6 @@ from app.models.structured_profile import (
     BODY_MASS_KEY,
     EQUIPMENT_PRESET_KEY,
     EQUIPMENT_PRESETS,
-    equipment_preset,
     preset_for,
 )
 from app.models.user import AGE_BANDS, MIN_AGE
@@ -110,6 +109,8 @@ class State(BaseModel):
     # Show the first-run tour of the tabs: a plan exists and the athlete hasn't been shown
     # around yet.
     tour: bool = False
+    # Every setup question on one card (with what is answered so far), until a plan exists.
+    form: list[Question] = Field(default_factory=list)
 
 
 class Answer(BaseModel):
@@ -118,11 +119,15 @@ class Answer(BaseModel):
     * `answer`: a tap on `step`'s choice(s) — `values` are choice values.
     * `ask`: ask `step` again (a recap item was tapped).
     * `build`: the recap card's "Build my plan".
+    * `form`: the setup card's answers at once (`answers`: step -> choice values; the
+      kit step is `kit`, with `dumbbell_max_kg` when they gave their dumbbells' weight).
     """
 
-    kind: str = "answer"  # answer | ask | build
+    kind: str = "answer"  # answer | ask | build | form
     step: str | None = None
     values: list[str] = Field(default_factory=list)
+    answers: dict[str, list[str]] = Field(default_factory=dict)
+    dumbbell_max_kg: float | None = None
 
 
 # ---------------------------------------------------------------------------- the steps
@@ -326,6 +331,26 @@ STEP_KEYS: tuple[str, ...] = tuple(s.key for s in STEPS)
 SOFT_STEPS: frozenset[str] = frozenset({"activity", "body"})
 _BY_KEY = {s.key: s for s in STEPS}
 
+# The setup card's "What can you train with?": kinds, several at once (first outside
+# tester, 2026-11-29: "Home with resistance bands" was all they could say, and their 3 kg
+# dumbbells were lost). value -> (equipment kinds, label).
+KIT: dict[str, tuple[tuple[str, ...], str]] = {
+    "full_gym": (EQUIPMENT_PRESETS["full_gym"], "A full gym"),
+    "dumbbells": (("dumbbell",), "Dumbbells"),
+    "bands": (("bands",), "Resistance bands"),
+    "bench": (("bench",), "A bench"),
+    "pull_up_bar": (("pull-up bar",), "A pull-up bar"),
+    "kettlebells": (("kettlebell",), "Kettlebells"),
+    "barbell": (("barbell",), "A barbell"),
+    "machines": (("machine", "cable"), "Machines"),
+    "none": ((), "Nothing yet"),
+}
+KIT_STEP = Step(
+    "kit", "What can you train with? Pick everything you have.",
+    tuple(Choice(value=v, label=label) for v, (_, label) in KIT.items()),
+    multi=True,
+)
+
 
 def step(key: str) -> Step | None:
     return _BY_KEY.get(key)
@@ -463,11 +488,14 @@ def state(repo: Repository, user: UserModel, *, welcome: bool = False) -> State:
     inputs = prepare(repo, user)
     s = current_step(user, inputs)
     answered = len(known(user, inputs))
+    card = form(user, inputs)
     if s is not None:
-        return State(question=question(s, user, inputs), answered=answered, welcome=welcome)
+        return State(question=question(s, user, inputs), answered=answered, welcome=welcome,
+                     form=card)
     if user.intake_complete():
-        return State(recap=recap(user, inputs, repo), answered=answered, welcome=welcome)
-    return State(answered=answered, welcome=welcome)
+        return State(recap=recap(user, inputs, repo), answered=answered, welcome=welcome,
+                     form=card)
+    return State(answered=answered, welcome=welcome, form=card)
 
 
 def shows_welcome(repo: Repository, user: UserModel, conversation_id: str) -> bool:
@@ -492,20 +520,24 @@ def _days_text(user: UserModel, inputs: PlanningInputs) -> str:
     return f"{head}, any days"
 
 
+_KIT_WORDS_RECAP = {"dumbbell": "dumbbells", "bands": "bands", "bench": "a bench",
+                    "pull-up bar": "a pull-up bar", "kettlebell": "kettlebells",
+                    "barbell": "a barbell", "machine": "machines", "cable": "cables"}
+
+
 def equipment_label(repo: Repository, user: UserModel) -> str:
-    declared = next(
-        (t for t in repo.list_traits(user.user_id)
-         if t.key == EQUIPMENT_PRESET_KEY and t.source == TraitSource.declared), None,
-    )
-    preset = equipment_preset(declared.value) if declared is not None else None
-    preset = preset or preset_for(user.equipment)
+    """What they train with, in plain words ("Bands and dumbbells up to 3 kg", "Full
+    gym", "Body weight only"): the kit itself, not the place it was tapped as."""
+    # Everything a full gym has (and maybe more) reads as one, whatever preset was saved.
+    if set(EQUIPMENT_PRESETS["full_gym"]) <= set(user.equipment) | {"body only"}:
+        extra = [_KIT_WORDS_RECAP[k] for k in user.equipment
+                 if k in ("bands", "bench", "pull-up bar")]
+        return "Full gym" + (f", plus {_join(extra)}" if extra else "")
     weight = (f" up to {user.dumbbell_max_kg:g} kg"
               if user.dumbbell_max_kg and "dumbbell" in user.equipment else "")
-    if preset in PRESET_LABEL:
-        label = PRESET_LABEL[preset]
-        return label + weight if label.endswith("dumbbells") else label
-    names = {"body only": "body weight", "dumbbell": f"dumbbells{weight}"}
-    return _join([names.get(k, k) for k in user.equipment]).capitalize()
+    words = [_KIT_WORDS_RECAP[k] + (weight if k == "dumbbell" else "")
+             for k in user.equipment if k in _KIT_WORDS_RECAP]
+    return _join(words).capitalize() if words else "Body weight only"
 
 
 def age_label(user: UserModel) -> str:
@@ -544,16 +576,18 @@ def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = Non
                   value=ACTIVITY_LABEL[user.activity_level] if user.activity_level
                   else "Not said"),
         RecapItem(step="age", label="Age", value=age_label(user)),
-        RecapItem(step="sex", label="Plan for",
-                  value={"male": "Male", "female": "Female"}.get(user.sex or "", "Not said")),
+        RecapItem(step="sex", label="Sex",
+                  value={"male": "Male", "female": "Female"}.get(
+                      user.sex or "",
+                      "Prefer not to say" if "sex" in user.onboarding_answered else "Not said")),
         RecapItem(step="body", label="Height and weight", value=body_label(user)),
         RecapItem(step="days_per_week", label="Days", value=_days_text(user, inputs)),
         RecapItem(step="session_minutes", label="Workout length",
                   value=f"{user.session_minutes} min" if user.session_minutes else "Any"),
-        RecapItem(step="equipment", label="Where",
+        RecapItem(step="equipment", label="Equipment",
                   value=equipment_label(repo, user) if repo is not None
                   else PRESET_LABEL.get(preset_for(user.equipment), "Your equipment")),
-        RecapItem(step="injuries", label="Work around",
+        RecapItem(step="injuries", label="Take care of",
                   value=_join(user.injuries).capitalize() if user.injuries else "Nothing to note"),
     ]
     return Recap(
@@ -669,6 +703,114 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
     if user.onboarding_asking == key:
         user.onboarding_asking = None
     return ack
+
+
+def kit_values(user: UserModel) -> list[str]:
+    """The kit card's values for what they have now ("full_gym" for a full gym's kit)."""
+    have = set(user.equipment) - {"body only"}
+    if not user.equipment:
+        return []
+    if set(EQUIPMENT_PRESETS["full_gym"]) - {"body only"} <= have:
+        return ["full_gym", *(v for v in ("bands", "bench", "pull_up_bar")
+                              if set(KIT[v][0]) <= have)]
+    picked = [v for v, (kinds, _) in KIT.items()
+              if kinds and v != "full_gym" and set(kinds) <= have]
+    return picked or ["none"]
+
+
+def apply_kit(repo: Repository, user: UserModel, values: list[str],
+              dumbbell_max_kg: float | None = None) -> bool:
+    """Their kit from the kit card: every kind they picked (body weight always), the
+    weight of their dumbbells when given. False when nothing valid was picked."""
+    vals = [v for v in values if v in KIT]
+    if not vals:
+        return False
+    kinds = {"body only"}
+    for v in vals:
+        kinds.update(KIT[v][0])
+    user.equipment = sorted(kinds)
+    kg = dumbbell_max_kg
+    user.dumbbell_max_kg = (round(float(kg), 1) if kg is not None and 0 < kg <= 100
+                            and "dumbbell" in kinds else None)
+    repo.save_trait(_declared(user.user_id, EQUIPMENT_PRESET_KEY, preset_for(user.equipment)))
+    _mark(user, "equipment")
+    if user.onboarding_asking == "equipment":
+        user.onboarding_asking = None
+    return True
+
+
+def _current(user: UserModel, inputs: PlanningInputs, key: str) -> list[str]:
+    """What the athlete answered for `key` so far, as the step's choice values."""
+    if key == "goal":
+        return [v for v, (text, _) in GOALS.items() if user.goals and user.goals[0] == text][:1]
+    if key == "experience" and user.experience_level is not None:
+        if user.experience_level == ExperienceLevel.beginner:
+            return ["some"]
+        return [v for v, (lvl, _) in EXPERIENCE.items() if lvl == user.experience_level][:1]
+    if key == "activity" and user.activity_level is not None:
+        return [v for v, (lvl, _) in ACTIVITY.items() if lvl == user.activity_level]
+    if key == "age" and user.age_group():
+        return [user.age_group() or ""]
+    if key == "sex" and "sex" in known(user, inputs):
+        return [v for v, (sx, _) in SEX.items() if sx == user.sex][:1]
+    if key == "body":
+        if user.height_cm or user.body_mass_kg:
+            return ["add"]
+        return ["skip"] if "body" in user.onboarding_answered else []
+    if key == "days_per_week" and user.days_per_week:
+        return [str(user.days_per_week)]
+    if key == "training_days" and "training_days" in known(user, inputs):
+        # "Any days" stores no days: reopened, the card says so (not a spread of its own).
+        return [d.lower() for d in inputs.training_days or [] if d in WEEKDAYS] or ["any"]
+    if key == "session_minutes" and user.session_minutes:
+        return [str(user.session_minutes)]
+    if key == "injuries" and user.constraints_asked:
+        return ["explain"] if user.injuries else ["none"]
+    return []
+
+
+def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
+    """Every setup question for the one setup card, each with what is answered so far
+    (`preselected`). The kit is one multi-pick of kinds, not a place."""
+    out: list[Question] = []
+    for s in STEPS:
+        if s.key == "equipment":
+            q = Question(step=KIT_STEP.key, text=KIT_STEP.text,
+                         choices=list(KIT_STEP.choices), multi=True,
+                         preselected=kit_values(user))
+        else:
+            q = question(s, user, inputs)
+            if s.key == "injuries":
+                q.choices = [Choice(value="none", label="Nothing to note"),
+                             Choice(value="explain", label="Yes, I'll say below")]
+            # Only what they answered: no suggested days before they've picked any.
+            q.preselected = _current(user, inputs, s.key)
+        q.number, q.total = len(out) + 1, len(STEPS)
+        out.append(q)
+    return out
+
+
+def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
+               dumbbell_max_kg: float | None = None) -> list[str]:
+    """The setup card's answers, applied like taps, in the steps' order. Returns the
+    steps it applied. A step left blank, or "Yes, I'll say below" for injuries (their
+    words come next, as a typed message), is left for later."""
+    applied: list[str] = []
+    for s in STEPS:
+        key = "kit" if s.key == "equipment" else s.key
+        vals = [v for v in answers.get(key, []) if isinstance(v, str)][:8]
+        if not vals or (key == "injuries" and vals[0] == "explain"):
+            continue
+        if key == "body" and vals[0] == "add":
+            continue  # "Add them" with no numbers: not an answer
+        if key == "kit":
+            if apply_kit(repo, user, vals, dumbbell_max_kg):
+                applied.append("equipment")
+            continue
+        if apply_answer(repo, user, key, vals) is not None:
+            applied.append(key)
+    user.onboarding_asking = None
+    return applied
 
 
 # ---------------------------------------------------------------------------- connected history

@@ -116,7 +116,7 @@ def test_connected_history_collapses_the_questions_into_one_confirm(scenario):
     assert items["experience"] == "A few years"
     assert items["days_per_week"] == "3 a week (Mon, Wed and Fri)"
     assert items["session_minutes"] == "55 min"
-    assert items["equipment"] == "Barbell and body weight"
+    assert items["equipment"] == "A barbell"
     # Recorded as declared: exactly what the athlete confirmed.
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
     assert set(user.onboarding_answered) >= {

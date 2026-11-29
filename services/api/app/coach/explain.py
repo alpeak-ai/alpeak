@@ -27,20 +27,20 @@ KIND_LABELS: dict[str, str] = {
     "goal": "Goal",
     "frequency": "How often",
     "schedule": "Which days",
-    "block": "Block length",
+    "block": "Plan length",
     "effort": "Effort",
     "progression": "Progression",
-    "deload": "Deload",
+    "deload": "Lighter week",
     "ramp": "Easing back in",
     "phase": "This week",
-    "split": "Session type",
+    "split": "Workout type",
     "time": "Fitting your time",
     "selection": "Why this exercise",
     "dose": "Sets and reps",
-    "volume": "Volume",
+    "volume": "Weekly sets",
     "rest": "Rest",
     "load": "Starting weight",
-    "novelty": "New this block",
+    "novelty": "New in this plan",
     "change": "Changed since",
     "injury": "Injury",
     "pain": "Pain",
@@ -253,7 +253,7 @@ def answer(plan: Plan, *, session_id: str | None = None, prescription_id: str | 
         week = next((w for b in plan.blocks for w in b.weeks
                      if any(s.id == sid for s in w.sessions)), None)
         if week is not None and week.is_deload:
-            out["week"] = f"week {week.index} is a deload week"
+            out["week"] = f"week {week.index} is a lighter week"
     if target.about == "plan":
         # "Why so much rest on my first exercise?" names no exercise or day: the next
         # session's reasons let the coach answer it from the trace instead of guessing.

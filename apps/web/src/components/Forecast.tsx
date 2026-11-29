@@ -38,7 +38,7 @@ export function ForecastCard({ planId, version, week }: { planId: string; versio
       </div>
       {report.review && report.review.some((r) => r.verdict !== 'no_data') && (
         <div className="fc-review">
-          <p className="fc-review-title"><Trans>Block review</Trans></p>
+          <p className="fc-review-title"><Trans>How the last plan went</Trans></p>
           <ul>{report.review.filter((r) => r.verdict !== 'no_data').map((r) => <li key={r.exercise_id}>{r.text}</li>)}</ul>
         </div>
       )}

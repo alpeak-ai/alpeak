@@ -814,8 +814,8 @@ def _tool_get_forecast(args: dict, ctx: ToolContext) -> dict:
     out = forecast.report(plan, ctx.repo, ctx.catalog)
     if not out["forecasts"]:
         return {"ok": True, "forecasts": [], "detail": (
-            "No forecast on this block: none of its main lifts has logged weights yet. "
-            "Logging the weights makes one next block.")}
+            "No forecast on this plan: none of its main lifts has logged weights yet. "
+            "Logging the weights makes one next plan.")}
     # The model reads the band for this week and the block's last week, not every week.
     lifts = []
     status = {s["exercise_id"]: s for s in out["status"]}

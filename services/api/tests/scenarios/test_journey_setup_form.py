@@ -34,6 +34,9 @@ def test_one_card_reaches_the_recap_and_a_plan_with_no_model(scenario):
     first = s.onboarding()
     form = first["form"]
     assert [q["step"] for q in form][-2:] == ["kit", "injuries"]
+    # "Get back in shape", not "… after a baby": that is heard from their own words.
+    goals = [c["value"] for c in form[0]["choices"]]
+    assert "after_baby" not in goals and "get_back" in goals and "other" in goals
 
     body = _submit(s, ANSWERS, dumbbell_max_kg=3)
     assert body["question"] is None

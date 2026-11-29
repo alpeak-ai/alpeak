@@ -17,6 +17,8 @@ Chat is LLM-only — no model, no chat answer:
   reached" state and pauses the composer (§2.9, §8).
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.auth import get_user_id
@@ -35,9 +37,16 @@ from app.coach.schemas import (
 )
 from app.coach.turn_limits import TurnRefusedError
 from app.container import get_container
-from app.llm.gateway import AllowanceReachedError, LLMNotConfiguredError
-from app.models import ChatMessage, Feature
+from app.llm.gateway import (
+    AllowanceReachedError,
+    LLMNotConfiguredError,
+    LLMUnusableError,
+    is_timeout,
+)
+from app.models import ChatMessage, ChatRole, Feature
 from app.tenancy import SEPARATOR, conversation_key, is_owner, public_conversation_id
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -58,11 +67,31 @@ def chat_messages(
     means the start of the conversation."""
     repo = get_container().repo
     key = _conversation(user_id, conversation_id)
-    page = repo.get_messages_page(key, limit, before)
+    return [_for_client(m, user_id) for m in repo.get_messages_page(key, limit, before)]
+
+
+def _for_client(m: ChatMessage, user_id: str) -> ChatMessage:
+    """A stored message as its owner's client sees it: the public conversation id (a
+    member's stored key carries their user id, which the client must never send back:
+    `_conversation` refuses it), and no token counts for a member (third audit L12)."""
+    update: dict = {"conversation_id": public_conversation_id(user_id, m.conversation_id)}
     if not is_owner(user_id):
-        # Token counts are the owner's, like dollars and models (third audit L12).
-        page = [m.model_copy(update={"tokens_in": None, "tokens_out": None}) for m in page]
-    return page
+        update |= {"tokens_in": None, "tokens_out": None}
+    return m.model_copy(update=update)
+
+
+def _last_id(repo, key: str) -> str | None:
+    last = repo.get_messages_page(key, 1)
+    return last[0].id if last else None
+
+
+def _since(repo, key: str, last_id: str | None, user_id: str) -> list[ChatMessage]:
+    """The messages stored after `last_id` (this turn's), oldest first, as the client sees
+    them: the client swaps its own copies for these, so it shows the server's order."""
+    page = repo.get_messages_page(key, 20)
+    ids = [m.id for m in page]
+    new = page[ids.index(last_id) + 1:] if last_id in ids else page
+    return [_for_client(m, user_id) for m in new]
 
 
 def _conversation(user_id: str, conversation_id: str | None) -> str:
@@ -70,6 +99,9 @@ def _conversation(user_id: str, conversation_id: str | None) -> str:
     a scoped key: one with the separator is refused, so no id can reach another user's
     conversation."""
     conversation_id = conversation_id or MAIN_CONVERSATION_ID
+    # Their own stored key, as an older web build sent it back after reading history
+    # (first-user feedback F1): it can only name their own conversation, so it's taken.
+    conversation_id = conversation_id.removeprefix(f"{user_id}{SEPARATOR}")
     if SEPARATOR in conversation_id:
         raise HTTPException(status_code=400, detail="invalid conversation id")
     return conversation_key(user_id, conversation_id)
@@ -182,10 +214,17 @@ def chat(
     req: ChatRequest,
     user_id: str = Depends(get_user_id),
 ) -> ChatResponse:
+    c = get_container()
+    key = _conversation(user_id, req.conversation_id)
+    last_id = _last_id(c.repo, key)
     try:
-        return _chat(req, user_id)
+        resp = _chat(req, user_id)
     finally:
         turn_status.clear(user_id)
+    # What this turn stored (their message and the replies), with ids and server order,
+    # so the client never shows its own copies out of order (first-user feedback F2).
+    resp.messages = _since(c.repo, key, last_id, user_id)
+    return resp
 
 
 def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
@@ -272,3 +311,51 @@ def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
         ) from exc
     except LLMNotConfiguredError as exc:
         raise HTTPException(status_code=503, detail={"reason": "no_llm_key", "message": str(exc)}) from exc
+    except Exception as exc:  # noqa: BLE001 - every failure gets an answer in the thread
+        return _turn_failed(c, req, user_id, exc)
+
+
+# A typed message the coach couldn't answer (the model timed out, failed, or sent
+# something unusable): said in the thread, so no message is left without a reply and the
+# athlete knows their words were kept (first-user feedback F3).
+TURN_FAILED = ("Sorry, I couldn't answer that just now. Your message is saved: "
+               "send it again in a moment.")
+TURN_FAILED_ONBOARDING = ("Sorry, I couldn't read that just now. Your message is saved: "
+                          "send it again in a moment, or tap an answer below.")
+
+
+def _provider_failure(exc: BaseException) -> bool:
+    """The model side failed (timeout, connection, unusable output), not the app."""
+    if is_timeout(exc) or isinstance(exc, LLMUnusableError):
+        return True
+    seen: set[int] = set()
+    cur: BaseException | None = exc
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        module = type(cur).__module__.split(".")[0]
+        if isinstance(cur, ConnectionError) or module in (
+                "httpx", "httpcore", "mistralai", "anthropic", "google"):
+            return True
+        cur = cur.__cause__ or cur.__context__
+    return False
+
+
+def _turn_failed(c, req: ChatRequest, user_id: str, exc: Exception) -> ChatResponse:
+    if _provider_failure(exc):
+        logger.warning("chat turn failed at the model: %s", type(exc).__name__)
+    else:
+        logger.exception("chat turn failed")
+    key = _conversation(user_id, req.conversation_id)
+    recent = c.repo.get_messages_page(key, 1)
+    if not (recent and recent[0].role == ChatRole.user and recent[0].content == req.message):
+        c.memory.append_episodic(
+            ChatMessage(conversation_id=key, role=ChatRole.user, content=req.message))
+    state = c.orchestrator.onboarding_state(user_id)
+    setup = state.question is not None or state.recap is not None
+    reply = TURN_FAILED_ONBOARDING if setup else TURN_FAILED
+    c.memory.append_episodic(
+        ChatMessage(conversation_id=key, role=ChatRole.assistant, content=reply))
+    return ChatResponse(
+        conversation_id=public_conversation_id(user_id, key), reply=reply,
+        question=state.question, recap=state.recap, flags=["turn_failed"],
+    )

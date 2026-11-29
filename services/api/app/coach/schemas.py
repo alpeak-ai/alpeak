@@ -11,7 +11,7 @@ from app.coach.onboarding import Question as OnboardingQuestion
 from app.coach.onboarding import Recap as OnboardingRecap
 from app.coach.quick_replies import QuickReply
 from app.knowledge.chat_context import ChatCitation
-from app.models import Plan, PlannedEvent, PlanningInputs, ProfileTrait, Session
+from app.models import ChatMessage, Plan, PlannedEvent, PlanningInputs, ProfileTrait, Session
 from app.models.structured_profile import StructuredProfile
 
 #: The longest message the coach takes (about 1,000 tokens; security review 2026-11-27):
@@ -87,6 +87,9 @@ class ChatResponse(BaseModel):
     # card once everything is answered (app/coach/onboarding.py). None once a plan exists.
     question: OnboardingQuestion | None = None
     recap: OnboardingRecap | None = None
+    # What this turn stored, oldest first (the athlete's message, then the replies), with
+    # ids and the public conversation id: the client swaps its own copies for these.
+    messages: list[ChatMessage] = Field(default_factory=list)
 
 
 class OnboardingStateOut(BaseModel):

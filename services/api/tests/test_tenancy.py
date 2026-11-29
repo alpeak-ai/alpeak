@@ -63,10 +63,13 @@ def app_client() -> Iterator[TestClient]:
     yield from two_user_client()
 
 
-def two_user_client(database_url: str = "memory://") -> Iterator[TestClient]:
-    """The real app behind the two-token auth seam (also used by test_allowance)."""
-    saved = {k: os.environ.get(k) for k in ENV}
-    os.environ.update({**ENV, "DATABASE_URL": database_url})
+def two_user_client(database_url: str = "memory://",
+                    env: dict[str, str] | None = None) -> Iterator[TestClient]:
+    """The real app behind the two-token auth seam (also used by test_allowance). `env`:
+    extra settings on top of ENV (a model key, a timeout)."""
+    extra = env or {}
+    saved = {k: os.environ.get(k) for k in {**ENV, **extra}}
+    os.environ.update({**ENV, **extra, "DATABASE_URL": database_url})
     import app.auth as auth_mod
     from app.config import get_settings
     from app.container import get_container

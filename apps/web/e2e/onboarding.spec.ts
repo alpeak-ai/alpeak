@@ -155,3 +155,33 @@ async function onboardToRecap(page: import('@playwright/test').Page) {
   }
   await expect(build.last()).toBeVisible()
 }
+
+test('after a reload the thread keeps its order and the next answer still lands', async ({ page }) => {
+  // First-user feedback (2026-11-29): after a reload the app sent back the conversation id
+  // history carried, which a member's account can't use, and messages could show out of order.
+  await page.goto('/coach')
+  await skipWelcome(page)
+  const chips = page.getByTestId('onboarding-chips')
+  const answers: string[] = []
+  const tapFirst = async () => {
+    const q = await chips.getAttribute('aria-label')
+    const button = chips.locator('button:not([data-keyboard]):not([data-opens])').first()
+    answers.push((await button.textContent())!.trim())
+    await button.click()
+    await expect(page.getByTestId('onboarding-chips').and(page.getByLabel(q ?? '', { exact: true }))).toHaveCount(0)
+  }
+  await tapFirst()
+  await tapFirst()
+
+  await page.reload()
+  const mine = page.getByRole('log').locator('.msg.user')
+  await expect(mine).toHaveText(answers)
+
+  const sent = page.waitForRequest((r) => r.url().endsWith('/chat') && r.method() === 'POST')
+  const answered = page.waitForResponse((r) => r.url().endsWith('/chat') && r.request().method() === 'POST')
+  await tapFirst()
+  // Never a stored key (`<account>:main`): no id at all, or the public one.
+  expect([null, 'main']).toContain((await sent).postDataJSON().conversation_id)
+  expect((await answered).status()).toBe(200)
+  await expect(mine).toHaveText(answers)
+})

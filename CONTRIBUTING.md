@@ -35,7 +35,7 @@ project use it, including under other licenses later.
 See the Quickstart in the [README](README.md). The keyless test suites:
 
 ```bash
-cd services/api && uv run --extra llm --extra garmin --extra db pytest -q
+cd services/api && uv run --extra llm --extra garmin --extra db pytest -q -n auto  # parallel, as CI
 cd apps/web && npm ci && npm test && npm run e2e
 ```
 

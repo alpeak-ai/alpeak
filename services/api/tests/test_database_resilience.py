@@ -35,6 +35,9 @@ from tests.test_tenancy import AS_BOB, BOB, OWNER, two_user_client
 
 POSTGRES_URL = os.environ.get("TEST_POSTGRES_URL", "")
 needs_postgres = pytest.mark.skipif(not POSTGRES_URL, reason="TEST_POSTGRES_URL not set")
+# CI runs the suite in parallel (pytest-xdist, --dist loadgroup): the Postgres tests share
+# one database, so they stay together on one worker instead of racing on its schema.
+pytestmark = pytest.mark.xdist_group("postgres")
 
 
 @pytest.fixture

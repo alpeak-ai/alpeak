@@ -10,6 +10,8 @@ Chat is LLM-only — no model, no chat answer:
   and past the budget cap; GET /onboarding is the question to ask now (or the recap card).
 * The coaching allowance (app.coach.allowance) pauses chat for a non-owner who used
   this month's share, or is on Free: 429 with the athlete's own words in `message`.
+* GET /chat/progress — what the coach is doing on the message being answered, in plain
+  words, for the line under the typing dots (app/coach/turn_status.py).
 * GET /chat/status — is the coach available right now? Keyless or at the cap ⇒
   available=false with an explicit reason, so the UI shows the "coach offline" / "budget
   reached" state and pauses the composer (§2.9, §8).
@@ -18,11 +20,12 @@ Chat is LLM-only — no model, no chat answer:
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.auth import get_user_id
-from app.coach import allowance, budget
+from app.coach import allowance, budget, turn_status
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.coach.schemas import (
     AllowanceOut,
     BudgetOut,
+    ChatProgressOut,
     ChatRequest,
     ChatResponse,
     ChatStatusOut,
@@ -167,11 +170,25 @@ def onboarding_restart(user_id: str = Depends(get_user_id)) -> OnboardingStateOu
     return _state_out(c, user_id, c.orchestrator.start_over(user_id))
 
 
+@router.get("/chat/progress", response_model=ChatProgressOut)
+def chat_progress(user_id: str = Depends(get_user_id)) -> ChatProgressOut:
+    """What the coach is doing on this person's message right now ("Reading your plan"),
+    for the line under the typing dots; null between turns. No model, nothing metered."""
+    return ChatProgressOut(status=turn_status.current(user_id))
+
+
 @router.post("/chat", response_model=ChatResponse)
 def chat(
     req: ChatRequest,
     user_id: str = Depends(get_user_id),
 ) -> ChatResponse:
+    try:
+        return _chat(req, user_id)
+    finally:
+        turn_status.clear(user_id)
+
+
+def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
     c = get_container()
     # A short typed "yes" at the history confirm is its "Looks right" tap.
     tap = req.onboarding or c.orchestrator.typed_tap(user_id, req.message)

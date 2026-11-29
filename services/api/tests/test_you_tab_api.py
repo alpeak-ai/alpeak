@@ -150,3 +150,16 @@ def test_declared_injuries_update_the_planner(client):
     repo.save_user_model(user)
     _declare(client, "injuries", ["shoulder"])
     assert repo.get_user_model(SINGLE_USER_ID).injuries == ["shoulder"]
+
+
+def test_sex_is_male_female_or_prefer_not_to_say(client):
+    # First outside tester (2026-11-29): Profile took any words for sex.
+    assert _declare(client, "sex", "Female")["value"] == "female"
+    assert _repo().get_user_model(SINGLE_USER_ID).sex == "female"
+    assert _declare(client, "sex", "Prefer not to say")["value"] == "unsaid"
+    user = _repo().get_user_model(SINGLE_USER_ID)
+    assert user.sex is None and "sex" in user.onboarding_answered
+    body = client.get("/profile").json()["structured"]["body"]["sex"]
+    assert body["value"] == "unsaid" and body["source"] == "declared"
+    assert client.post("/profile/traits", json={"key": "sex", "value": "other"}).status_code == 422
+    assert client.post("/profile/traits/sex/correct", json={"value": "x"}).status_code == 422

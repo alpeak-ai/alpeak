@@ -289,7 +289,9 @@ def project(
     band = user.age_group()
     sp.body.age = pick.field("age", intake=user.age if user.age is not None
                              else (AGE_BANDS[band][0] if band else None))
-    sp.body.sex = pick.field("sex", intake=user.sex)
+    # "Prefer not to say" is an answer: shown as such, never a guess from chat in its place.
+    sp.body.sex = pick.field("sex", intake=user.sex or (
+        SEX_UNSAID if "sex" in user.onboarding_answered else None))
     sp.body.body_mass_kg = pick.field(BODY_MASS_KEY)
     if user.injuries:
         sp.body.injuries = ProfileField(value=list(user.injuries), source=FieldSource.declared,
@@ -333,8 +335,44 @@ def project(
     )
 
     known = dict(sp.fields())
-    sp.unknown = [path for path in ASKABLE_FIELDS if not known[path].known]
+    # Answered in setup, even as "Prefer not to say", "Skip" or "Any days": never asked again.
+    sp.unknown = [path for path in ASKABLE_FIELDS
+                  if not known[path].known and SETUP_STEP_OF_FIELD.get(path)
+                  not in user.onboarding_answered]
     return sp
+
+
+#: The stored answer for "Prefer not to say" (the planner plans for no particular sex).
+SEX_UNSAID = "unsaid"
+SEX_VALUES = ("male", "female", SEX_UNSAID)
+
+#: The setup question that answers each askable Profile field.
+SETUP_STEP_OF_FIELD: dict[str, str] = {
+    "goals.primary": "goal", "schedule.days_per_week": "days_per_week",
+    "schedule.training_days": "training_days", "schedule.session_minutes": "session_minutes",
+    "equipment.available": "equipment", "capabilities.experience_level": "experience",
+    "body.age": "age", "body.sex": "sex", "body.body_mass_kg": "body",
+}
+
+#: The setup question that answers a trait key (what chat or data guessed for the same thing).
+_SETUP_STEP_OF_KEY: dict[str, str] = {
+    **dict.fromkeys(("goal", "goals"), "goal"),
+    **dict.fromkeys(("session_length", "session_minutes", "session_duration"),
+                    "session_minutes"),
+    **dict.fromkeys(("days_per_week", "typical_frequency", "training_frequency",
+                     "avg_sessions_per_week", "sessions_per_week"), "days_per_week"),
+    **dict.fromkeys(("primary_training_days", "training_days", "available_days"),
+                    "training_days"),
+    **dict.fromkeys(("equipment", "equipment_access", "available_equipment"), "equipment"),
+    "experience_level": "experience",
+}
+
+
+def answered_in_setup(user: UserModel, key: str) -> bool:
+    """Whether the athlete already answered this trait's question in setup (a guess about
+    it from chat or data is then not worth a Quick question)."""
+    step = _SETUP_STEP_OF_KEY.get(key.strip().lower())
+    return step is not None and step in user.onboarding_answered
 
 
 def _capability_rungs(pick: _Picker) -> dict[str, dict[str, Any]]:
@@ -457,7 +495,7 @@ def render_for_prompt(sp: StructuredProfile) -> list[str]:
     b = sp.body
     add("Body and health",
         f"age {b.age.value}" if b.age.known else "",
-        f"sex {b.sex.value}" if b.sex.known else "",
+        f"sex {b.sex.value}" if b.sex.known and b.sex.value != SEX_UNSAID else "",
         f"{b.body_mass_kg.value} kg" if b.body_mass_kg.known else "",
         f"injuries {_fmt(b.injuries.value)}" if b.injuries.known else "",
         f"limitations {_fmt(b.limitations.value)}" if b.limitations.known else "")

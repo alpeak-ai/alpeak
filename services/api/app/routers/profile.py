@@ -25,6 +25,7 @@ kinds and presets, the coaching-style meanings, the capability ladders' rung nam
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -97,7 +98,8 @@ def get_profile(user_id: str = Depends(get_user_id)) -> ProfileOut:
         for t in traits
     ]
     user = c.repo.get_user_model(user_id)
-    asked = [t for t in traits if needs_confirmation(t)]
+    asked = [t for t in traits if needs_confirmation(t)
+             and not structured_profile.answered_in_setup(user, t.key)]
     return ProfileOut(
         user_id=user_id,
         updated_at=profile.updated_at.isoformat(),
@@ -178,6 +180,13 @@ def _checked_value(key: str, value):
         if not MIN_AGE <= age <= 100:
             raise HTTPException(422, f"age must be between {MIN_AGE} and 100")
         return age
+    if key == "sex":
+        # Male, Female or Prefer not to say: nothing else (first-user feedback, 2026-11-29).
+        v = str(value or "").strip().lower()
+        v = structured_profile.SEX_UNSAID if re.search(r"prefer not|rather not|unsaid", v) else v
+        if v not in structured_profile.SEX_VALUES:
+            raise HTTPException(422, "sex must be male, female or unsaid")
+        return v
     if key == EQUIPMENT_PRESET_KEY:
         preset = equipment_preset(value)
         if preset is None:
@@ -287,6 +296,17 @@ def _sync_user_injuries(c, user_id: str, old: Any, new: Any) -> None:
     c.repo.save_user_model(user)
 
 
+def _sync_user_sex(c, user_id: str, key: str, value) -> None:
+    """The sex the planner plans for follows the Profile (no particular one when unsaid)."""
+    if key != "sex":
+        return
+    user = c.repo.get_user_model(user_id)
+    user.sex = value if value in ("male", "female") else None
+    if "sex" not in user.onboarding_answered:
+        user.onboarding_answered.append("sex")
+    c.repo.save_user_model(user)
+
+
 @router.post("/profile/traits", response_model=ProfileTrait)
 def create_trait(
     req: TraitUpsertRequest,
@@ -306,6 +326,7 @@ def create_trait(
         raise HTTPException(422, "Your profile is full. Remove something before adding more.")
     saved = c.repo.save_trait(_declared(user_id, key, value))
     _sync_user_equipment(c, user_id, key, value)
+    _sync_user_sex(c, user_id, key, value)
     if key in athlete_state.INJURY_TRAIT_KEYS:
         old = existing.value if existing is not None else list(
             c.repo.get_user_model(user_id).injuries)
@@ -355,6 +376,7 @@ def correct_trait(
     )
     saved = c.repo.save_trait(corrected)
     _sync_user_equipment(c, user_id, key, value)
+    _sync_user_sex(c, user_id, key, value)
     if key in athlete_state.INJURY_TRAIT_KEYS:
         _sync_user_injuries(c, user_id, existing.value, req.value)
     return saved

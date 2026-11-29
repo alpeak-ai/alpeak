@@ -42,21 +42,27 @@ test('a section opens on its own screen and comes back', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Profile', level: 1 })).toBeVisible()
 })
 
-test('age and sex from onboarding show as told; a quick question is answered', async ({ page }) => {
-  const quick = page.getByRole('heading', { name: 'Quick questions', level: 3 }).locator('xpath=ancestor::section[1]')
-  const count = quick.locator('.pill')
-  const before = Number(await count.textContent())
-  await quick.getByRole('button', { name: /^Body weight/ }).click()
-  const sheet = page.getByRole('dialog')
-  await sheet.getByRole('textbox').or(sheet.getByRole('spinbutton')).first().fill('72')
-  await sheet.getByRole('button', { name: 'Save' }).click()
-  if (before > 1) await expect(count).toHaveText(String(before - 1))
-  else await expect(quick).toHaveCount(0)
+test('age and sex from onboarding show as told, and setup answers are never asked again', async ({ page }) => {
+  // First outside tester (2026-11-29): Quick questions asked again what setup had answered,
+  // "Skip" for height and weight included.
+  await expect(page.getByRole('heading', { name: 'Quick questions', level: 3 })).toHaveCount(0)
   // Onboarding asked both (the first answers: the youngest range, male).
   await open(page, 'Body and health')
   await expect(page.getByRole('button', { name: /^Age / })).toContainText('Under 30')
   await expect(page.getByRole('button', { name: /^Sex / })).toContainText(/male/i)
+  // Still editable where it lives.
+  await page.getByRole('button', { name: /^Body weight/ }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('textbox').or(sheet.getByRole('spinbutton')).first().fill('72')
+  await sheet.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('button', { name: /^Body weight / })).toContainText('72 kg')
+  // Sex: three choices only.
+  await page.getByRole('button', { name: /^Sex / }).click()
+  const sexSheet = page.getByRole('dialog')
+  await expect(sexSheet.getByRole('textbox')).toHaveCount(0)
+  await sexSheet.getByRole('button', { name: 'Prefer not to say' }).or(sexSheet.getByRole('radio', { name: 'Prefer not to say' })).first().click()
+  await sexSheet.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('button', { name: /^Sex / })).toContainText('Prefer not to say')
 })
 
 test('an equipment choice is saved', async ({ page }) => {

@@ -8,6 +8,9 @@
 #
 # APIDATA_VOLUME: the exact Docker volume name of the API app's /data storage (Garmin tokens,
 # knowledge curation state), mounted read-only so it is backed up with the database.
+# DBDATA_VOLUME: the Docker volume that holds Postgres's files. Moving from the one compose
+# stack, it is that stack's existing volume (no copy); the old stack must be stopped first,
+# since two Postgres servers must never open the same files.
 
 services:
   db:
@@ -76,6 +79,8 @@ services:
 
 volumes:
   dbdata:
+    external: true
+    name: ${DBDATA_VOLUME:?set DBDATA_VOLUME to the Postgres data volume name}
   backupstate:
   apidata:
     external: true

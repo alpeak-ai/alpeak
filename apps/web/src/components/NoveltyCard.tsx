@@ -3,6 +3,8 @@ import { answerNovelty } from '../api'
 import { useStore } from '../store'
 import type { Plan } from '../types'
 import { errMsg } from '../lib/sessionOps'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 /** The block-start card (DESIGN.md §10 novelty budget): each exercise new this block, why it
  * came in, and Keep / Swap back. Hidden once every one is answered. */
@@ -27,22 +29,22 @@ export function NoveltyCard({ plan }: { plan: Plan }) {
 
   return (
     <section className="card novelty-card">
-      <div className="card-head"><h3>New in this plan</h3></div>
+      <div className="card-head"><h3><Trans>New in this plan</Trans></h3></div>
       <ul className="novelty-list">
         {pending.map((e) => (
           <li key={e.exercise_id}>
             <div className="novelty-name">
               {e.display_name}
-              {e.replaces_name && !e.text.includes(e.replaces_name) && <span className="dim"> · in place of {e.replaces_name}</span>}
+              {e.replaces_name && !e.text.includes(e.replaces_name) && <span className="dim"> · <Trans>in place of {e.replaces_name}</Trans></span>}
             </div>
             <p className="novelty-why">{e.text}</p>
             {!offline && (
               <div className="row-end">
                 <button className="btn ghost small" disabled={!!busy} onClick={() => void answer(e.exercise_id, false)}>
-                  {busy === e.exercise_id + ':swap' ? <span className="spinner" /> : e.replaces_name ? 'Swap back' : 'Swap it'}
+                  {busy === e.exercise_id + ':swap' ? <span className="spinner" /> : e.replaces_name ? t`Swap back` : t`Swap it`}
                 </button>
                 <button className="btn primary small" disabled={!!busy} onClick={() => void answer(e.exercise_id, true)}>
-                  {busy === e.exercise_id + ':keep' ? <span className="spinner" /> : 'Keep'}
+                  {busy === e.exercise_id + ':keep' ? <span className="spinner" /> : t`Keep`}
                 </button>
               </div>
             )}

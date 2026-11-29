@@ -1,59 +1,77 @@
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { i18n } from '../i18n'
 import type { ProfileTrait } from '../types'
 
-const LABELS: Record<string, string> = {
-  goal: 'Goal',
-  goals: 'Goals',
-  age: 'Age',
-  sex: 'Sex',
-  experience_level: 'Experience',
-  injuries: 'Injuries',
-  safety_constraints: 'Safety constraints',
-  days_per_week: 'Days per week',
-  session_minutes: 'Workout length',
-  running_sessions_per_week: 'Runs per week',
-  weekly_running_minutes: 'Weekly running',
-  longest_recent_run_minutes: 'Longest recent run',
-  equipment_access: 'Equipment',
-  preferred_exercises: 'Usual lifts',
-  lifetime_history: 'Training background',
-  activity_mix: 'Activity mix',
-  race_history: 'Races',
-  avoided_exercises: 'Avoided exercises',
-  training_days: 'Training days',
-  dislikes: 'Dislikes',
-  hrv_baseline_ms: 'HRV baseline',
-  hrv_readiness: 'HRV readiness',
-  rhr_baseline_bpm: 'Resting HR',
-  sleep_baseline_hours: 'Sleep',
-  acwr: 'Acute:chronic load',
-  adherence: 'Adherence',
-  avg_sessions_per_week: 'Sessions per week',
-  avg_sets_per_session: 'Sets per session',
-  days_since_training: 'Days since training',
-  detraining_flag: 'Detraining',
-  monotony: 'Monotony',
-  strain: 'Strain',
-  primary_training_days: 'Training days',
-  training_consistency: 'Consistency',
-  weekly_sets_by_pattern: 'Weekly sets by movement',
-  undertrained_patterns: 'Barely trained',
-  volume_tolerance: 'How much training suits you',
-  stress_level: 'Stress',
-  motivation: 'Motivation',
+const LABELS: Record<string, MessageDescriptor> = {
+  goal: msg`Goal`,
+  goals: msg`Goals`,
+  age: msg`Age`,
+  sex: msg`Sex`,
+  experience_level: msg`Experience`,
+  injuries: msg`Injuries`,
+  safety_constraints: msg`Safety constraints`,
+  days_per_week: msg`Days per week`,
+  session_minutes: msg`Workout length`,
+  running_sessions_per_week: msg`Runs per week`,
+  weekly_running_minutes: msg`Weekly running`,
+  longest_recent_run_minutes: msg`Longest recent run`,
+  equipment_access: msg`Equipment`,
+  preferred_exercises: msg`Usual lifts`,
+  lifetime_history: msg`Training background`,
+  activity_mix: msg`Activity mix`,
+  race_history: msg`Races`,
+  avoided_exercises: msg`Avoided exercises`,
+  training_days: msg`Training days`,
+  dislikes: msg`Dislikes`,
+  hrv_baseline_ms: msg`HRV baseline`,
+  hrv_readiness: msg`HRV readiness`,
+  rhr_baseline_bpm: msg`Resting HR`,
+  sleep_baseline_hours: msg`Sleep`,
+  acwr: msg`Acute:chronic load`,
+  adherence: msg`Adherence`,
+  avg_sessions_per_week: msg`Sessions per week`,
+  avg_sets_per_session: msg`Sets per session`,
+  days_since_training: msg`Days since training`,
+  detraining_flag: msg`Detraining`,
+  monotony: msg`Monotony`,
+  strain: msg`Strain`,
+  primary_training_days: msg`Training days`,
+  training_consistency: msg`Consistency`,
+  weekly_sets_by_pattern: msg`Weekly sets by movement`,
+  undertrained_patterns: msg`Barely trained`,
+  volume_tolerance: msg`How much training suits you`,
+  stress_level: msg`Stress`,
+  motivation: msg`Motivation`,
 }
 
-const UNITS: Record<string, string> = {
-  hrv_baseline_ms: 'ms',
-  rhr_baseline_bpm: 'bpm',
-  sleep_baseline_hours: 'h',
-  session_minutes: 'min',
-  weekly_running_minutes: 'min',
-  longest_recent_run_minutes: 'min',
-  age: 'yrs',
+const UNITS: Record<string, MessageDescriptor> = {
+  hrv_baseline_ms: msg`ms`,
+  rhr_baseline_bpm: msg`bpm`,
+  sleep_baseline_hours: msg`h`,
+  session_minutes: msg`min`,
+  weekly_running_minutes: msg`min`,
+  longest_recent_run_minutes: msg`min`,
+  age: msg`yrs`,
 }
 
 export type TraitGroup = 'About you' | 'Preferences' | 'What you do' | 'Strength' | 'Training' | 'Recovery' | 'Other'
 export const GROUP_ORDER: TraitGroup[] = ['About you', 'Preferences', 'What you do', 'Strength', 'Training', 'Recovery', 'Other']
+
+const GROUP_LABEL: Record<TraitGroup, MessageDescriptor> = {
+  'About you': msg`About you`,
+  Preferences: msg`Preferences`,
+  'What you do': msg`What you do`,
+  Strength: msg`Strength`,
+  Training: msg`Training`,
+  Recovery: msg`Recovery`,
+  Other: msg`Other`,
+}
+
+/** A group's heading, in the app's language. */
+export function groupLabel(g: TraitGroup): string {
+  return i18n._(GROUP_LABEL[g])
+}
 
 /** Backend trait categories (GET /profile `categories`, app.models.trait_category). */
 const CATEGORY_GROUP: Record<string, TraitGroup> = {
@@ -79,33 +97,39 @@ export function traitGroup(key: string, category?: string): TraitGroup {
 }
 
 function titleCase(s: string): string {
-  const t = s.replace(/[_:]/g, ' ').trim()
-  return t.charAt(0).toUpperCase() + t.slice(1)
+  const w = s.replace(/[_:]/g, ' ').trim()
+  return w.charAt(0).toUpperCase() + w.slice(1)
 }
 
 export function traitLabel(key: string): string {
-  if (key.startsWith('e1rm:')) return `${titleCase(key.slice(5))}: heaviest single rep (estimate)`
-  if (key.startsWith('known_weight:')) return `${titleCase(key.slice(13))}: your usual weight`
-  return LABELS[key] ?? titleCase(key)
+  if (key.startsWith('e1rm:')) {
+    const lift = titleCase(key.slice(5))
+    return t`${lift}: heaviest single rep (estimate)`
+  }
+  if (key.startsWith('known_weight:')) {
+    const lift = titleCase(key.slice(13))
+    return t`${lift}: your usual weight`
+  }
+  return LABELS[key] ? i18n._(LABELS[key]) : titleCase(key)
 }
 
 function num(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(Math.abs(n) < 10 ? 2 : 1).replace(/\.?0+$/, '')
 }
 
-export function traitValue(t: Pick<ProfileTrait, 'key' | 'value'>): string {
-  const v = t.value
-  if (t.key.startsWith('e1rm:') && typeof v === 'number') return `${num(v)} kg`
-  if (t.key.startsWith('known_weight:') && v && typeof v === 'object') {
+export function traitValue(tr: Pick<ProfileTrait, 'key' | 'value'>): string {
+  const v = tr.value
+  if (tr.key.startsWith('e1rm:') && typeof v === 'number') return `${num(v)} kg`
+  if (tr.key.startsWith('known_weight:') && v && typeof v === 'object') {
     const w = v as { weight_kg?: number; reps?: number }
     if (w.weight_kg != null && w.reps != null) return `${num(w.weight_kg)} kg × ${w.reps}`
   }
   if (typeof v === 'number') {
-    if (t.key === 'adherence' || t.key === 'training_consistency') return v <= 1 ? `${Math.round(v * 100)}%` : num(v)
-    return UNITS[t.key] ? `${num(v)} ${UNITS[t.key]}` : num(v)
+    if (tr.key === 'adherence' || tr.key === 'training_consistency') return v <= 1 ? `${Math.round(v * 100)}%` : num(v)
+    return UNITS[tr.key] ? `${num(v)} ${i18n._(UNITS[tr.key])}` : num(v)
   }
-  if (typeof v === 'boolean') return v ? 'Yes' : 'No'
-  if (Array.isArray(v)) return v.length ? v.map((x) => (typeof x === 'object' ? JSON.stringify(x) : String(x))).join(', ') : 'None'
+  if (typeof v === 'boolean') return v ? t`Yes` : t`No`
+  if (Array.isArray(v)) return v.length ? v.map((x) => (typeof x === 'object' ? JSON.stringify(x) : String(x))).join(', ') : t`None`
   if (v && typeof v === 'object') {
     return Object.entries(v as Record<string, unknown>)
       .map(([k, x]) => `${titleCase(k)} ${typeof x === 'number' ? num(x) : String(x)}`)
@@ -115,39 +139,39 @@ export function traitValue(t: Pick<ProfileTrait, 'key' | 'value'>): string {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—'
 }
 
-export const SOURCE_TAG: Record<string, string> = {
-  declared: 'You',
-  inferred_activity: 'Activity',
-  inferred_health: 'Health',
-  inferred_chat: 'Chat',
-  inferred_llm: 'Coach',
-  derived: 'Derived',
+export const SOURCE_TAG: Record<string, MessageDescriptor> = {
+  declared: msg`You`,
+  inferred_activity: msg`Activity`,
+  inferred_health: msg`Health`,
+  inferred_chat: msg`Chat`,
+  inferred_llm: msg`Coach`,
+  derived: msg`Derived`,
 }
 
-const SOURCE_TEXT: Record<string, string> = {
-  declared: 'You told the coach this.',
-  inferred_activity: 'From your logged workouts and activities.',
-  inferred_health: 'From your health data.',
-  inferred_chat: 'From what you told the coach.',
-  inferred_llm: 'From your synced workouts and health data.',
-  derived: 'Worked out from the rest of your profile.',
+const SOURCE_TEXT: Record<string, MessageDescriptor> = {
+  declared: msg`You told the coach this.`,
+  inferred_activity: msg`From your logged workouts and activities.`,
+  inferred_health: msg`From your health data.`,
+  inferred_chat: msg`From what you told the coach.`,
+  inferred_llm: msg`From your synced workouts and health data.`,
+  derived: msg`Worked out from the rest of your profile.`,
 }
 
 /** One plain sentence on where a fact comes from. No confidence scores, counts or
  *  dates: the athlete cares about their training, not how the app keeps its notes. */
-export function provenance(t: ProfileTrait): string {
-  const parts = [SOURCE_TEXT[t.source] ?? '']
-  const rationale = typeof t.metadata?.rationale === 'string' ? t.metadata.rationale : ''
+export function provenance(tr: ProfileTrait): string {
+  const parts = [SOURCE_TEXT[tr.source] ? i18n._(SOURCE_TEXT[tr.source]) : '']
+  const rationale = typeof tr.metadata?.rationale === 'string' ? tr.metadata.rationale : ''
   if (rationale) parts.push(rationale)
   return parts.filter(Boolean).join(' ')
 }
 
 /** The Yes/No question for a fact the coach picked up ("Would you rather train with
  *  dumbbells?"); the API words it. Falls back to the fact itself. */
-export function confirmQuestion(t: ProfileTrait, questions?: Record<string, string>): string {
-  return questions?.[t.key] ?? `${traitLabel(t.key)}: ${traitValue(t)}?`
+export function confirmQuestion(tr: ProfileTrait, questions?: Record<string, string>): string {
+  return questions?.[tr.key] ?? `${traitLabel(tr.key)}: ${traitValue(tr)}?`
 }
 
-export function numericValue(t: ProfileTrait | undefined): number | null {
-  return t && typeof t.value === 'number' ? t.value : null
+export function numericValue(tr: ProfileTrait | undefined): number | null {
+  return tr && typeof tr.value === 'number' ? tr.value : null
 }

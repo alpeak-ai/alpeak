@@ -39,6 +39,10 @@ def two_copies():
     from app.data.repository_sql import PostgresRepository
 
     old, new = PostgresRepository(POSTGRES_URL), PostgresRepository(POSTGRES_URL)
+    # Other tests share this database from parallel workers, and an API under test there
+    # may hold the real scheduler lock: these two copies elect on a key of their own.
+    key = uuid.uuid4().int >> 65
+    old.scheduler_lock_key = new.scheduler_lock_key = key
     yield old, new
     for repo in (old, new):
         repo.release_scheduler_lease()

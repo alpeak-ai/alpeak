@@ -25,8 +25,14 @@ How it fits together:
   alias up again every 5 s, so during a deploy it finds whichever copy answers and retries a
   read on the other one (`apps/web/nginx.conf`).
 - `alpeak-api` reaches Postgres at the data stack's `db` container name (Coolify names it
-  `db-<resource uuid>`; "Connect To Predefined Network" is on for that stack), in
-  `DATABASE_URL`.
+  `db-<resource uuid>`; "Connect To Predefined Network" and "Consistent Container Names"
+  are on for that stack), in `DATABASE_URL`. Without consistent names Coolify adds a
+  timestamp to compose container names and the API can't find `db`. Only `alpeak-data` has
+  them: the two apps keep generated names, or rolling updates turn off.
+- `alpeak-data` has base directory `/deploy/prod` and compose file `/data.compose.yml`, so
+  the backup service's build context `../..` resolves to the repository root.
+- The API's variables are runtime only (not build arguments), so secrets never reach an
+  image layer.
 - Rolling updates stay on only while neither app has a host port, a fixed or custom
   container name, or a fixed IP ([Coolify: rolling updates](https://coolify.io/docs/applications/deployments/rolling-updates)).
   Coolify waits for the image's health check (`HEALTHCHECK` in each Dockerfile, checked
@@ -54,7 +60,8 @@ Each variable lives only on the resource that reads it:
 
 ## Moving production to this layout (once)
 
-The switch takes about a minute of downtime and is done before the first users.
+Done on 2026-11-29 (about 11 minutes of downtime, 20:57 to 21:08 UTC, most of it fixing the
+two Coolify settings above). The steps, for a rebuild:
 
 1. Create `alpeak-data` from `deploy/prod/data.compose.yml` with the current stack's data
    variables, "Connect To Predefined Network" on. Don't deploy it yet.
@@ -70,10 +77,13 @@ The switch takes about a minute of downtime and is done before the first users.
 6. Check the live site, sign-in and a chat turn. Leave the old stack stopped; delete it
    (without its volumes, which the new resources now use) once the first nightly backup
    from `alpeak-data` has gone through.
-7. Point the deploy job at the two apps (`COOLIFY_API_APP_UUID`, `COOLIFY_WEB_APP_UUID`).
+7. Point the deploy job at the two apps (`COOLIFY_API_APP_UUID`, `COOLIFY_WEB_APP_UUID`,
+   `PRODUCTION_URL` in the `production` environment) and delete `COOLIFY_APP_UUID`. The job
+   refuses to run without the two app ids and never deploys the old stack: started again,
+   it would open the same Postgres volume as `alpeak-data`.
 
 ## Checking a deploy
 
-Run a probe through the public address during a deploy (10 requests a second against
-`/api/healthz` and `/`); it must see no error and no other status than 200. The deploy job
-does this on every release (PR 4 of the plan).
+The deploy job checks the public address twice a second during every deploy
+(`scripts/deploy-probe.sh`, `/api/healthz` and `/`) and fails if any request answers
+anything but 200. At the switch, an API redeploy saw 214 requests, all 200.

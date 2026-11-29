@@ -5,42 +5,48 @@ import type { RuleEvidence, Why } from '../types'
 import { errMsg } from '../lib/sessionOps'
 import { webHref } from '../lib/links'
 import { Sheet } from './ui/Sheet'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+import { i18n } from '../i18n'
+
+const certaintyLabel = (c: string) => ({ high: t`high certainty`, moderate: t`moderate certainty`, low: t`low certainty`, very_low: t`very low certainty` } as Record<string, string>)[c] ?? `${c} certainty`
 
 /** What each kind of trace entry decided, as the athlete reads it (mirrors
  * app/coach/explain.py KIND_LABELS). */
-export const KIND_LABELS: Record<string, string> = {
-  goal: 'Goal',
-  frequency: 'How often',
-  schedule: 'Which days',
-  block: 'Plan length',
-  effort: 'Effort',
-  progression: 'Progression',
-  deload: 'Lighter week',
-  ramp: 'Easing back in',
-  phase: 'This week',
-  split: 'Workout type',
-  time: 'Fitting your time',
-  selection: 'Why this exercise',
-  dose: 'Sets and reps',
-  volume: 'Weekly sets',
-  rest: 'Rest',
-  load: 'Starting weight',
-  novelty: 'New in this plan',
-  change: 'Changed since',
-  injury: 'Injury',
-  pain: 'Pain',
-  soreness: 'Soreness',
+export const KIND_LABELS: Record<string, MessageDescriptor> = {
+  goal: msg`Goal`,
+  frequency: msg`How often`,
+  schedule: msg`Which days`,
+  block: msg`Plan length`,
+  effort: msg`Effort`,
+  progression: msg`Progression`,
+  deload: msg`Lighter week`,
+  ramp: msg`Easing back in`,
+  phase: msg`This week`,
+  split: msg`Workout type`,
+  time: msg`Fitting your time`,
+  selection: msg`Why this exercise`,
+  dose: msg`Sets and reps`,
+  volume: msg`Weekly sets`,
+  rest: msg`Rest`,
+  load: msg`Starting weight`,
+  novelty: msg`New in this plan`,
+  change: msg`Changed since`,
+  injury: msg`Injury`,
+  pain: msg`Pain`,
+  soreness: msg`Soreness`,
 }
 
-export const BASIS_LABELS: Record<string, string> = {
-  evidence: 'Backed by research',
-  consensus: 'Expert consensus',
-  convention: 'Coaching practice',
-  preference: 'Your preference',
-  safety: 'Safety limit',
+export const BASIS_LABELS: Record<string, MessageDescriptor> = {
+  evidence: msg`Backed by research`,
+  consensus: msg`Expert consensus`,
+  convention: msg`Coaching practice`,
+  preference: msg`Your preference`,
+  safety: msg`Safety limit`,
 }
 
-const kindLabel = (k: string) => KIND_LABELS[k] ?? k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
+const kindLabel = (k: string) => (KIND_LABELS[k] ? i18n._(KIND_LABELS[k]) : k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()))
 
 export interface WhySection {
   heading?: string
@@ -55,7 +61,7 @@ export function WhySheet({ title, sections, onClose }: { title: string; sections
   return (
     <Sheet title={title} onClose={onClose}>
       {shown.length === 0 ? (
-        <p className="why-empty">No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons.</p>
+        <p className="why-empty"><Trans>No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons.</Trans></p>
       ) : (
         <div className="why">
           {shown.map((s, i) => (
@@ -81,7 +87,7 @@ function WhyRow({ why, label }: { why: Why; label: boolean }) {
       <p className="why-text">{why.text}</p>
       {evidence && (
         <button className="why-more" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? 'Hide evidence' : 'Evidence'}
+          {open ? t`Hide evidence` : t`Evidence`}
         </button>
       )}
       {open && <Evidence ruleId={why.rule} />}
@@ -98,27 +104,27 @@ export function Evidence({ ruleId }: { ruleId: string }) {
     getRule(ruleId).then((d) => { if (live) setData(d) }, (e) => { if (live) setError(errMsg(e)) })
     return () => { live = false }
   }, [ruleId])
-  if (error) return <p className="why-evidence error-text">Couldn't load the evidence. {error}</p>
-  if (!data) return <p className="why-evidence dim" aria-busy="true">Loading…</p>
+  if (error) return <p className="why-evidence error-text"><Trans>Couldn't load the evidence.</Trans> {error}</p>
+  if (!data) return <p className="why-evidence dim" aria-busy="true"><Trans>Loading…</Trans></p>
   const { rule, claims, sources } = data
   const byId = new Map(sources.map((s) => [s.id, s]))
   return (
     <div className="why-evidence" data-testid="why-evidence">
-      <span className={`why-basis ${rule.basis}`}>{BASIS_LABELS[rule.basis] ?? rule.basis}</span>
+      <span className={`why-basis ${rule.basis}`}>{BASIS_LABELS[rule.basis] ? i18n._(BASIS_LABELS[rule.basis]) : rule.basis}</span>
       {claims.length === 0 ? (
         <p className="why-claim">
           {rule.basis === 'convention'
-            ? 'How coaches usually do it. No study tests this choice directly.'
+            ? t`How coaches usually do it. No study tests this choice directly.`
             : rule.basis === 'preference'
-              ? 'Set from what you told the coach.'
+              ? t`Set from what you told the coach.`
               : rule.basis === 'safety'
-                ? 'A hard limit the plan never crosses, whatever else changes.'
+                ? t`A hard limit the plan never crosses, whatever else changes.`
                 : rule.title}
         </p>
       ) : (
         claims.map((c) => (
           <div key={c.id} className="why-claim">
-            <p>{c.statement} <span className="dim">({c.certainty} certainty)</span></p>
+            <p>{c.statement} <span className="dim">({certaintyLabel(c.certainty)})</span></p>
             <ul className="why-sources">
               {c.sources.map((sid) => {
                 const s = byId.get(sid)

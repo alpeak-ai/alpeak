@@ -326,6 +326,32 @@ FAMILIES: tuple[Family, ...] = (
 
 _BY_KEY = {f.key: f for f in FAMILIES}
 
+#: What the athlete sees for each family on the Level screen: everyday words, never the
+#: movement-science name ("vertical pull", "hinge", "anti-extension core").
+TITLES: dict[str, str] = {
+    "vertical_pull": "Pull-ups",
+    "bodyweight_row": "Rows with your body weight",
+    "push_up": "Push-ups",
+    "dip": "Dips",
+    "overhead_press": "Pressing overhead",
+    "bench_press": "Bench press",
+    "squat": "Squats",
+    "single_leg": "Lunges and one-leg squats",
+    "hinge": "Deadlifts and hip lifts",
+    "olympic": "Swings, cleans and snatches",
+    "hamstring_curl": "Hamstring curls on the floor",
+    "anti_extension": "Planks and rollouts",
+    "leg_raise": "Leg raises",
+    "carry": "Carrying heavy weights",
+    "balance": "Balance",
+}
+
+
+def title(key: str) -> str:
+    """The family's everyday name (TITLES), else its label."""
+    fam = _BY_KEY.get(key)
+    return TITLES.get(key) or (fam.label if fam else key)
+
 
 def family(key: str) -> Family | None:
     return _BY_KEY.get(key)

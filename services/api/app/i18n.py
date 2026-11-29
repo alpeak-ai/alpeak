@@ -91,19 +91,33 @@ def _unquote(s: str) -> str:
     return ast.literal_eval(s) if s.startswith('"') else ""
 
 
-def parse_po(text: str) -> dict[tuple[str | None, str], str]:
-    """(context, English) -> translation, from a PO file's text. Untranslated and fuzzy
-    entries are left out, so they fall back to English."""
-    out: dict[tuple[str | None, str], str] = {}
+#: Which plural form (index into msgstr[n]) a count takes, per language.
+PLURAL_FORM = {
+    "en": lambda n: 0 if n == 1 else 1,
+    "fr": lambda n: 0 if n in (0, 1) else 1,  # "0 séance", "1 séance", "2 séances"
+}
+
+type Catalog = dict[tuple[str | None, str], str | list[str]]
+
+
+def parse_po(text: str) -> Catalog:
+    """(context, English) -> translation, from a PO file's text. A plural entry's
+    translation is the list of its forms. Untranslated and fuzzy entries are left out, so
+    they fall back to English."""
+    out: Catalog = {}
     entry: dict[str, str] = {}
     key: str | None = None
     fuzzy = False
 
     def flush() -> None:
         nonlocal entry, key, fuzzy
-        msgid, msgstr = entry.get("msgid"), entry.get("msgstr")
-        if msgid and msgstr and not fuzzy:
-            out[(entry.get("msgctxt"), msgid)] = msgstr
+        msgid = entry.get("msgid")
+        forms = [entry[k] for k in sorted(k for k in entry if k.startswith("msgstr["))]
+        if msgid and not fuzzy:
+            if forms and all(forms):
+                out[(entry.get("msgctxt"), msgid)] = forms
+            elif entry.get("msgstr"):
+                out[(entry.get("msgctxt"), msgid)] = entry["msgstr"]
         entry, key, fuzzy = {}, None, False
 
     for raw in text.splitlines():
@@ -115,9 +129,9 @@ def parse_po(text: str) -> dict[tuple[str | None, str], str]:
             if line.startswith("#,") and "fuzzy" in line:
                 fuzzy = True
             continue
-        if m := re.match(r"^(msgctxt|msgid|msgstr)\s+(\".*\")$", line):
+        if m := re.match(r"^(msgctxt|msgid_plural|msgid|msgstr(?:\[\d+\])?)\s+(\".*\")$", line):
             # A new entry starts with msgctxt or msgid; a blank line is optional.
-            if m.group(1) != "msgstr" and "msgid" in entry:
+            if m.group(1) in ("msgctxt", "msgid") and "msgid" in entry:
                 flush()
             key = m.group(1)
             entry[key] = _unquote(m.group(2))
@@ -128,7 +142,7 @@ def parse_po(text: str) -> dict[tuple[str | None, str], str]:
 
 
 @cache
-def catalog(locale: str) -> dict[tuple[str | None, str], str]:
+def catalog(locale: str) -> Catalog:
     path = LOCALES_DIR / locale / "messages.po"
     if locale == SOURCE or not path.exists():
         return {}
@@ -138,12 +152,61 @@ def catalog(locale: str) -> dict[tuple[str | None, str], str]:
 def pgettext(context: str | None, message: str, /, **values: object) -> str:
     """`message` in the current language. `{name}` fields are filled from `values` after
     translating, so a translation can move them around."""
-    text = catalog(current()).get((context, message), message) if current() != SOURCE else message
+    found = catalog(current()).get((context, message)) if current() != SOURCE else None
+    text = found if isinstance(found, str) else message
     return text.format(**values) if values else text
 
 
 def _(message: str, /, **values: object) -> str:
     return pgettext(None, message, **values)
+
+
+def ngettext(singular: str, plural: str, n: int, /, **values: object) -> str:
+    """The form for `n` ("1 workout" / "3 workouts"), in the current language. `{n}` and
+    the other `{name}` fields are filled after translating."""
+    lang = current()
+    found = catalog(lang).get((None, singular)) if lang != SOURCE else None
+    if isinstance(found, list):
+        text = found[min(PLURAL_FORM.get(lang, PLURAL_FORM["en"])(n), len(found) - 1)]
+    else:
+        text = singular if n == 1 else plural
+    return text.format(n=n, **values)
+
+
+def join_and(items: list[str]) -> str:
+    """"a, b and c" in the current language."""
+    items = [i for i in items if i]
+    if len(items) <= 1:
+        return "".join(items)
+    return pgettext("list", "{items} and {last}", items=", ".join(items[:-1]), last=items[-1])
+
+
+_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+def day_name(day: object, /) -> str:
+    """A weekday ("Monday", "monday", 0 or a date) in the current language; anything else
+    is returned as is."""
+    if hasattr(day, "weekday"):
+        day = _WEEKDAYS[day.weekday()]  # type: ignore[union-attr]
+    elif isinstance(day, int) and 0 <= day < 7:
+        day = _WEEKDAYS[day]
+    name = str(day).strip().capitalize()
+    if name not in _WEEKDAYS:
+        return str(day)
+    # Spelled out so the catalog lists all seven.
+    return {
+        "Monday": pgettext("weekday", "Monday"), "Tuesday": pgettext("weekday", "Tuesday"),
+        "Wednesday": pgettext("weekday", "Wednesday"), "Thursday": pgettext("weekday", "Thursday"),
+        "Friday": pgettext("weekday", "Friday"), "Saturday": pgettext("weekday", "Saturday"),
+        "Sunday": pgettext("weekday", "Sunday"),
+    }[name]
+
+
+def N_(message: str, /) -> str:
+    """Marks an English sentence kept in a constant, to translate where it is shown with
+    `_(constant)`. Returns it unchanged."""
+    return message
 
 
 # ---------------------------------------------------------------------------- middleware

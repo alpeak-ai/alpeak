@@ -8,7 +8,7 @@ import {
   adherence, allSessions, addDays, currentWeek, focusLabel, fmtDay, isOpen, isoDay,
   actualScheme, lastActual, lastLoadFor, nextSession, relDay, scheme, todaySession, weekStart,
 } from '../lib/plan'
-import { numericValue, traitLabel, traitValue } from '../lib/traits'
+import { confirmQuestion, numericValue, traitLabel } from '../lib/traits'
 import { errMsg } from '../lib/sessionOps'
 import { syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, WorkoutSheet, needsWeight } from './SessionSheets'
@@ -632,8 +632,7 @@ function NeedsYou() {
       <div className="need" key={t.key}>
         <Icon name="you" />
         <span className="grow">
-          <span className="need-title">{traitLabel(t.key)}: {traitValue(t)}</span>
-          <span className="need-sub">Is this right?</span>
+          <span className="need-title">{confirmQuestion(t, profile?.questions)}</span>
         </span>
         <button className="btn small ghost" disabled={!!busy || offline} aria-label={`Reject ${traitLabel(t.key)}`} onClick={async () => {
           setBusy(t.key)

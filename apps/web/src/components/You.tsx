@@ -18,7 +18,7 @@ import { signedOut, signInEnabled, signOut } from '../auth'
 import { forgetLocalData } from '../localData'
 import { useStore } from '../store'
 import type { HealthDetails, ProfileTrait, RungInfo } from '../types'
-import { GROUP_ORDER, provenance, traitGroup, traitLabel, traitValue } from '../lib/traits'
+import { confirmQuestion, GROUP_ORDER, provenance, traitGroup, traitLabel, traitValue } from '../lib/traits'
 import { ValueEditor, draftValid } from './ValueEditor'
 import { ProfileCards, sectionTitle } from './ProfileCards'
 import type { Save } from './ProfileCards'
@@ -100,13 +100,13 @@ export function Profile() {
       for (const [k, v] of pairs) await createProfileTrait(k, v)
     }, ok)
 
+  // One plain question per row ("Would you rather train with dumbbells?"): tap it to
+  // change the answer instead.
   const confirmRows = candidates.map((t) => (
     <div className="trait-row" key={t.id}>
       <button className="trait-main" onClick={() => setEditing(t)}>
-        <span className="trait-label">{traitLabel(t.key)}</span>
-        <span className="trait-value">{traitValue(t)}</span>
+        <span className="trait-question">{confirmQuestion(t, profile?.questions)}</span>
       </button>
-      <InfoButton trait={t} open={info === t.id} onToggle={() => setInfo(info === t.id ? null : t.id)} />
       <button
         className="btn small ghost"
         disabled={busy || offline}
@@ -117,7 +117,6 @@ export function Profile() {
       <button className="btn small" disabled={busy || offline} onClick={() => void run(() => confirmProfileTrait(t.key), 'Confirmed')}>
         Yes
       </button>
-      {info === t.id && <p className="provenance">{provenance(t)}</p>}
     </div>
   ))
 

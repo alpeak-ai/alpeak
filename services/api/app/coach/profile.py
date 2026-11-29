@@ -30,6 +30,7 @@ from app.models import (
     concrete_steerable_value,
     is_confirmable_key,
     is_inferred_unconfirmed,
+    is_named_gear_only,
     normalize_trait_value,
     preferred_equipment_kinds,
     utcnow,
@@ -601,6 +602,9 @@ class ProfileService:
         Declared, user-confirmed, rejected and superseded rows are left as they are."""
         kept: list[ProfileTrait] = []
         for t in traits:
+            if is_named_gear_only(t):  # gear named in chat isn't gear they have
+                self.repo.delete_trait(t.user_id, t.key)
+                continue
             if (
                 not is_confirmable_key(t.key)
                 or not is_inferred_unconfirmed(t)

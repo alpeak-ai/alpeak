@@ -535,6 +535,8 @@ export interface ProfileOut {
   /** Keys worth a Yes/No: unconfirmed, user-steerable preferences only (session length,
    *  frequency, equipment, goals…). Hard facts and data inferences are never asked. */
   to_confirm?: string[]
+  /** key → the plain Yes/No question for each `to_confirm` trait. */
+  questions?: Record<string, string>
   /** key → about | preferences | history | strength | training | recovery | other. */
   categories?: Record<string, string>
   /** The fixed categories the coach plans from (DESIGN.md §5 structured profile). */

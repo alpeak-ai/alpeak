@@ -5,6 +5,8 @@ import { useStore } from '../store'
 import type { KnownWeight } from '../types'
 import { errMsg } from '../lib/sessionOps'
 import { Sheet } from './ui/Sheet'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 type Row = { kg: string; reps: string }
 
@@ -47,7 +49,7 @@ export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
     setBusy(true)
     try {
       const r = await saveKnownWeights(filled.map(({ l, kg, reps }) => ({ exercise_id: l.exercise_id, weight_kg: kg, reps })))
-      toast(r.updated ? 'Starting weights set for your next workouts' : 'Saved')
+      toast(r.updated ? t`Starting weights set for your next workouts` : t`Saved`)
       onClose()
       void reloadPlan()
       void reloadProfile()
@@ -59,31 +61,31 @@ export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet
-      title="Starting weights"
+      title={t`Starting weights`}
       onClose={onClose}
       footer={
         <button className="btn primary block" disabled={busy || offline || filled.length === 0} onClick={() => void save()}>
-          {busy ? 'Saving…' : 'Set my starting weights'}
+          {busy ? t`Saving…` : t`Set my starting weights`}
         </button>
       }
     >
       <p className="muted">
-        Already know a weight you can manage for a few clean reps? Add it and how many. Leave out
-        anything you don't know: you'll start light and the next workouts adjust to how it went.
+        <Trans>Already know a weight you can manage for a few clean reps? Add it and how many. Leave out
+        anything you don't know: you'll start light and the next workouts adjust to how it went.</Trans>
       </p>
       {lifts === null ? (
         <div className="card skeleton" style={{ height: 120 }} />
       ) : lifts.length === 0 ? (
-        <p className="muted">None of your exercises use weights.</p>
+        <p className="muted"><Trans>None of your exercises use weights.</Trans></p>
       ) : (
         <div className="known-weights">
-          <div className="kw-head"><span /><span>kg</span><span>Reps</span></div>
+          <div className="kw-head"><span /><span>kg</span><span><Trans>Reps</Trans></span></div>
           {lifts.map((l) => (
             <div className="kw-row" key={l.exercise_id}>
               <div className="kw-name">
                 <span>{l.display_name}</span>
-                {l.load_per && <small>kg per {l.load_per}</small>}
-                {l.source === 'measured' && l.start_kg != null && <small>From your workouts: start at {l.start_kg} kg</small>}
+                {l.load_per && <small>{l.load_per === 'dumbbell' ? t`kg per dumbbell` : t`kg per kettlebell`}</small>}
+                {l.source === 'measured' && l.start_kg != null && <small><Trans>From your workouts: start at {l.start_kg} kg</Trans></small>}
               </div>
               <input
                 inputMode="decimal"
@@ -94,7 +96,7 @@ export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
               />
               <input
                 inputMode="numeric"
-                aria-label={`${l.display_name} reps`}
+                aria-label={t`${l.display_name} reps`}
                 placeholder="–"
                 value={rows[l.exercise_id]?.reps ?? ''}
                 onChange={(e) => set(l.exercise_id, 'reps', e.target.value)}

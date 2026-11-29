@@ -10,6 +10,7 @@ import { App } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 import type { INavigator, IWindow, NavigateParams, NavigateResponse } from 'oidc-client-ts'
 
+import { t } from '@lingui/core/macro'
 import { NATIVE_POST_LOGOUT_URI, NATIVE_REDIRECT_URI } from './native'
 
 // Android reports the sheet closed when the app comes back to the front, which can be a
@@ -49,7 +50,7 @@ class SystemBrowserWindow implements IWindow {
         void Browser.close().catch(() => { /* already closed (Android) */ })
       }
       Browser.open({ url, presentationStyle: 'popover' }).catch((err: unknown) =>
-        finish(() => reject(err instanceof Error ? err : new Error('Could not open sign-in'))),
+        finish(() => reject(err instanceof Error ? err : new Error(t`Couldn't open the sign-in page.`))),
       )
     })
   }

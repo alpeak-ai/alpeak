@@ -7,6 +7,8 @@ import type { Integration } from '../types'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { ConnectSheet, providerBadge } from './Integrations'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 /** First open (no plan, nothing answered yet): one screen before the tabs that offers to
  *  connect a health app, or to skip. The choice is remembered on the server, so it never
@@ -25,7 +27,7 @@ export function Welcome() {
       setOnboarding(await chooseWelcome(choice))
       setTab('coach')
     } catch (e) {
-      toast(offline ? "You're offline. Try again when connected." : errMsg(e), 'error')
+      toast(offline ? t`You're offline. Try again when connected.` : errMsg(e), 'error')
     } finally {
       setBusy(false)
     }
@@ -38,31 +40,32 @@ export function Welcome() {
   const canConnect = providers.some((p) => p.state !== 'coming_soon')
   // One provider to connect: say which ("Connect Garmin"); several: the generic words.
   const available = providers.filter((p) => p.state !== 'coming_soon')
-  const connectLabel = available.length === 1 ? `Connect ${available[0].name}` : 'Connect a health app'
+  const only = available[0]?.name
+  const connectLabel = available.length === 1 ? t`Connect ${only}` : t`Connect a health app`
 
   return (
     <div className="welcome" data-testid="welcome">
       {/* One centred card, like the sign-in screen before it, so the two read as one flow. */}
       <div className="welcome-card">
-        <h1 className="welcome-title">Training that fits <strong>you</strong></h1>
-        <p className="welcome-line">Answer a few quick questions and get your first workout today. It adjusts as you train.</p>
+        <h1 className="welcome-title"><Trans>Training that fits <strong>you</strong></Trans></h1>
+        <p className="welcome-line"><Trans>Answer a few quick questions and get your first workout today. It adjusts as you train.</Trans></p>
         <div className="welcome-actions">
           {canConnect ? (
             <>
               <button className="btn primary block" disabled={busy} onClick={() => setPicking(true)}>{connectLabel}</button>
-              <button className="btn ghost block" disabled={busy} onClick={() => void go('skip')}>Skip for now</button>
-              <p className="welcome-small">Optional. You can connect any time later in Settings.</p>
+              <button className="btn ghost block" disabled={busy} onClick={() => void go('skip')}><Trans>Skip for now</Trans></button>
+              <p className="welcome-small"><Trans>Optional. You can connect any time later in Settings.</Trans></p>
             </>
           ) : (
             // Nothing this account can connect yet: a plain intro, nothing to skip.
             // Connecting stays reachable in Settings.
-            <button className="btn primary block" disabled={busy || !integrations} onClick={() => void go('skip')}>Get started</button>
+            <button className="btn primary block" disabled={busy || !integrations} onClick={() => void go('skip')}><Trans>Get started</Trans></button>
           )}
         </div>
       </div>
       {picking && !signIn && (
-        <Sheet title="Connect a health app" onClose={() => setPicking(false)}>
-          <p className="hint integrations-lead">Your workouts and recovery come in on their own. The coach uses them to set up your training.</p>
+        <Sheet title={t`Connect a health app`} onClose={() => setPicking(false)}>
+          <p className="hint integrations-lead"><Trans>Your workouts and recovery come in on their own. The coach uses them to set up your training.</Trans></p>
           <div className="integration-list">
             {providers.map((p) => {
               const soon = p.state === 'coming_soon'
@@ -83,7 +86,7 @@ export function Welcome() {
                 </button>
               )
             })}
-            {!integrations && <p className="hint">Loading…</p>}
+            {!integrations && <p className="hint"><Trans>Loading…</Trans></p>}
           </div>
         </Sheet>
       )}

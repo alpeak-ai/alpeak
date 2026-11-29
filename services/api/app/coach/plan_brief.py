@@ -11,6 +11,8 @@ planner inputs, in code, at every build (first plan, start over, each new block)
   day, every week.
 - **Focus areas** ("I want to fix my posture"): one exercise for it at the end of each
   workout (upper back for posture, a mobility drill, core, balance), or cardio minutes.
+- **Other activity** ("I run twice a week", "yoga on Sundays"): named in the plan's
+  weekly activity advice as counting toward it.
 
 Nothing here reads free text: only the typed fields the model filled. Notes the brief
 can't use yet (an event date) stay notes the coach reads every turn.
@@ -43,9 +45,12 @@ class PlanBrief:
     lighter_days: frozenset[int] = frozenset()
     #: Focus areas from FOCUS_PICKS, or "cardio".
     focus: tuple[str, ...] = ()
+    #: Other sport or training they do ("Runs twice a week"): counted in the weekly
+    #: activity the cardio rule asks for (cardio.weekly_minutes.v1).
+    own_activity: tuple[str, ...] = ()
 
     def __bool__(self) -> bool:
-        return bool(self.priority or self.lighter_days or self.focus)
+        return bool(self.priority or self.lighter_days or self.focus or self.own_activity)
 
 
 def _norm(name: str) -> str:
@@ -57,7 +62,11 @@ def from_notes(notes: list[CoachNote]) -> PlanBrief:
     priority: list[str] = []
     lighter: set[int] = set()
     focus: list[str] = []
+    own: list[str] = []
     for n in notes:
+        if n.kind == "other_activity" and n.text and n.text not in own:
+            own.append(n.text)
+            continue
         if n.kind == "priority" and n.exercise:
             name = _norm(n.exercise)
             if len(name) > 2 and name not in priority:
@@ -71,7 +80,8 @@ def from_notes(notes: list[CoachNote]) -> PlanBrief:
         elif n.kind == "goal_detail" and n.focus and (
                 n.focus in FOCUS_PICKS or n.focus == "cardio") and n.focus not in focus:
             focus.append(n.focus)
-    return PlanBrief(tuple(priority[:3]), frozenset(lighter), tuple(focus[:2]))
+    return PlanBrief(tuple(priority[:3]), frozenset(lighter), tuple(focus[:2]),
+                     tuple(own[-3:]))
 
 
 def _add(seen: list[str], value: object) -> None:

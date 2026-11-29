@@ -17,6 +17,7 @@ from typing import Any
 from pydantic import BaseModel, Field, field_validator
 
 from app.coach.conversation_analyzer import MessageAnalysis
+from app.coach.heard import Heard, HeardReading
 from app.coach.profile_refiner import ConversationTraitMapper
 from app.models import ExperienceLevel, ProfileTrait, UserModel
 from app.models.body import valid_activity_level, valid_body_mass_kg, valid_height_cm
@@ -63,6 +64,72 @@ _EQUIPMENT_ALIASES: dict[str, tuple[str, ...]] = {
 }
 
 
+# A weight in what they typed about their kit ("3kg dumbbells", "a pair of 10 lb
+# dumbbells", "dumbbells up to 12.5 kg").
+_KIT_WEIGHT = re.compile(r"(\d{1,3}(?:[.,]\d{1,2})?)\s*(kg|kgs|kilos?|kilograms?|lbs?|pounds?)\b",
+                         re.IGNORECASE)
+_KIT_FILLER = re.compile(
+    r"\b(a|an|the|my|some|two|2|one|1|pair|pairs|set|sets|of|light|heavy|small|little|"
+    r"adjustable|old|basic|cheap|few|couple|up|to|with|and|only|just|at|home|weights?)\b",
+    re.IGNORECASE)
+_LB_PER_KG = 2.20462
+
+
+def _kit_kg(text: str) -> float | None:
+    """The heaviest weight named in `text`, in kg (1 decimal), or None."""
+    best: float | None = None
+    for m in _KIT_WEIGHT.finditer(text):
+        kg = float(m.group(1).replace(",", "."))
+        if m.group(2).lower().startswith(("lb", "pound")):
+            kg /= _LB_PER_KG
+        kg = round(kg, 1)
+        if 0 < kg <= 100 and (best is None or kg > best):
+            best = kg
+    return best
+
+
+def equipment_kinds(item: str) -> tuple[str, ...]:
+    """The app's equipment kinds in one thing the model or the athlete named, tolerating
+    sizes, weights and plurals: "3kg dumbbells", "a pair of light dumbbells" and
+    "Dumbbells" are all ("dumbbell",). Empty when it names no kind the app knows."""
+    v = " ".join(item.strip().lower().replace("-", " ").split())
+    if v in _EQUIPMENT_VOCAB:
+        return (v,)
+    if v in _EQUIPMENT_ALIASES:
+        return _EQUIPMENT_ALIASES[v]
+    bare = _KIT_WEIGHT.sub(" ", v)
+    bare = " ".join(_KIT_FILLER.sub(" ", bare).split())
+    for cand in (bare, bare.rstrip("s"), bare.replace("pullup", "pull up")):
+        if cand in _EQUIPMENT_VOCAB:
+            return (cand,)
+        if cand in _EQUIPMENT_ALIASES:
+            return _EQUIPMENT_ALIASES[cand]
+    return ()
+
+
+_W = r"(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:-\s*)?(kg|kgs|kilos?|kilograms?|lbs?|pounds?)"
+# "3kg dumbbells", "two 10 lb dumbbells", "dumbbells of 5 kg", "dumbbells up to 12.5kg",
+# "dumbbells (2 and 4 kg)": a weight tied to the word, not one elsewhere ("I weigh 80 kg").
+_DUMBBELL_WEIGHT = re.compile(
+    _W + r"\s+(?:\w+\s+)?dumb\s?-?bells?\b"
+    r"|dumb\s?-?bells?\s*(?:\(|,|:)?\s*(?:of|up to|to|at|from|around|about)?\s*"
+    r"(?:\d{1,3}(?:[.,]\d{1,2})?\s*(?:and|to|-|,)\s*)?" + _W,
+    re.IGNORECASE)
+
+
+def dumbbell_kg(*texts: str) -> float | None:
+    """The heaviest dumbbell weight said in `texts` ("3kg dumbbells", "dumbbells up to
+    10 kg"), in kg; None when no weight is tied to dumbbells. A weight elsewhere in the
+    message ("I weigh 80 kg") is not a dumbbell."""
+    best: float | None = None
+    for text in texts:
+        for m in _DUMBBELL_WEIGHT.finditer(text or ""):
+            kg = _kit_kg(m.group(0))
+            if kg is not None and (best is None or kg > best):
+                best = kg
+    return best
+
+
 class IntakeUpdates(BaseModel):
     """Slots the model inferred from the latest user turn. All optional — the model fills
     only what it's confident about. Everything is re-validated in `apply_updates`."""
@@ -89,6 +156,8 @@ class IntakeUpdates(BaseModel):
     # True only when they clearly said nothing hurts / nothing to work around: with
     # `injuries`, the one way the injuries question counts as answered from typed text.
     no_injuries: bool = False
+    # The heaviest dumbbells they have, in kg, only when they said it ("3kg dumbbells").
+    dumbbell_max_kg: float | None = None
 
     # Models phrase slots loosely ("3-4", "45 min", a single string for a list, null for an
     # empty list). One such field used to fail the whole turn, so the athlete got an error
@@ -107,7 +176,7 @@ class IntakeUpdates(BaseModel):
     def _as_list(cls, v: Any) -> Any:
         return _str_list(v)
 
-    @field_validator("height_cm", "body_mass_kg", mode="before")
+    @field_validator("height_cm", "body_mass_kg", "dumbbell_max_kg", mode="before")
     @classmethod
     def _as_float(cls, v: Any) -> Any:
         if isinstance(v, bool) or v is None:
@@ -148,6 +217,15 @@ class IntakeTurn(BaseModel):
     # own words that say it; code checks the words are in the message (security review H2).
     health_concern: str | None = None
     health_quote: str = ""
+    # What the athlete said about themselves, one item per statement (app/coach/heard.py):
+    # the same reading the conversation analyzer gives a chat message, so a setup message
+    # needs one model call, not two.
+    heard: list[Heard] = Field(default_factory=list)
+
+    @field_validator("heard", mode="before")
+    @classmethod
+    def _heard(cls, v: Any) -> Any:
+        return HeardReading._items(v)
 
     @field_validator("health_concern", mode="before")
     @classmethod
@@ -259,6 +337,8 @@ def apply_updates(user: UserModel, updates: IntakeUpdates, message: str | None =
     if sex in ("male", "female"):
         user.sex = sex
         filled.append("sex")
+    elif re.search(r"prefer not|rather not|unsaid|not say|private", sex):
+        filled.append("sex")  # "Prefer not to say" is an answer too
     if (level := valid_activity_level(updates.activity_level)) is not None:
         user.activity_level = level
         filled.append("activity")
@@ -272,14 +352,17 @@ def apply_updates(user: UserModel, updates: IntakeUpdates, message: str | None =
 
     eq = set(user.equipment)
     for item in updates.equipment:
-        v = item.strip().lower()
-        if v in _EQUIPMENT_VOCAB:
-            eq.add(v)
-        elif v in _EQUIPMENT_ALIASES:
-            eq.update(_EQUIPMENT_ALIASES[v])
+        eq.update(equipment_kinds(item))
     if eq != set(user.equipment):
         filled.append("equipment")
     user.equipment = sorted(eq)
+    # How heavy their dumbbells go, when they said it ("3kg dumbbells"): their own words
+    # first, the model's reading of them second.
+    kg = dumbbell_kg(message or "", *updates.equipment)
+    if kg is None and updates.dumbbell_max_kg is not None and 0 < updates.dumbbell_max_kg <= 100:
+        kg = round(float(updates.dumbbell_max_kg), 1)
+    if kg is not None and "dumbbell" in user.equipment:
+        user.dumbbell_max_kg = kg
 
     for inj in updates.injuries[:MAX_INJURIES]:
         if _NO_INJURY.search(inj.strip().lower()):
@@ -292,6 +375,23 @@ def apply_updates(user: UserModel, updates: IntakeUpdates, message: str | None =
         if v and v not in user.dislikes and len(user.dislikes) < MAX_DISLIKES:
             user.dislikes.append(v)
     return filled
+
+
+def unread_steps(updates: IntakeUpdates, filled: list[str]) -> list[str]:
+    """The onboarding steps the model gave a value for that the app couldn't use ("a bit
+    of everything" as an experience level, a kit it doesn't know): asked again with a
+    short choice, never acknowledged as if it had been kept."""
+    gave = {
+        "experience": bool(updates.experience_level),
+        "activity": bool(updates.activity_level),
+        "sex": bool(updates.sex),
+        "equipment": bool(updates.equipment),
+        "session_minutes": updates.session_minutes is not None,
+        "days_per_week": updates.days_per_week is not None,
+        "age": updates.age is not None,
+        "body": updates.height_cm is not None or updates.body_mass_kg is not None,
+    }
+    return [k for k, v in gave.items() if v and k not in filled]
 
 
 def answers_injuries(updates: IntakeUpdates) -> bool:

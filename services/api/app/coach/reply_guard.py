@@ -209,3 +209,34 @@ _PLAN_BUILT = re.compile(
 def claims_plan_built(reply: str) -> bool:
     """Whether a setup reply says the plan was built (or is being built right now)."""
     return bool(_PLAN_BUILT.search(reply or ""))
+
+
+# A promise to shape training around something the plan can't act on yet (2026-11-29, the
+# first outside tester: the setup reply promised "accessible workouts" for a wheelchair
+# user, and the plan then had standing exercises). The coach may say it noted it, never
+# that the plan will do it.
+_PROMISE = re.compile(
+    r"\b(?:I(?:['’]ll|\s+will)|we(?:['’]ll|\s+will)|(?:the|your)\s+plan\s+will|"
+    r"(?:it|they|workouts?|exercises?)\s+will\s+be|I\s+can|let\s+me|make\s+sure|ensure)\b"
+    r"[^.\n?]{0,90}?"
+    r"\b(?:tailor|adapt|adjust|modif|design|build|creat|focus|accessib|suitable|safe|"
+    r"seated|chair|account|work\s+around|plan\s+around|keep\s+(?:it|them|everything))",
+    re.IGNORECASE,
+)
+_UNSUPPORTED = re.compile(
+    r"\b(?:wheel\s?chair|seated|sitting\s+(?:down|position)|accessib\w*|disabilit\w*|"
+    r"paraplegi\w*|tetraplegi\w*|quadriplegi\w*|amput\w*|prosthe\w*|mobility\s+aid|"
+    r"medication|medicines?|diabet\w*|asthma|arthritis|osteopor\w*|heart\s+condition|"
+    r"blood\s+pressure|epilep\w*|multiple\s+sclerosis|parkinson\w*|condition)\b",
+    re.IGNORECASE,
+)
+
+
+def promises_unsupported(reply: str) -> bool:
+    """True when a setup reply promises to shape the plan around something the plan has
+    no rule for yet (a wheelchair, a medical condition, medicines): only what the code
+    does may be promised; the app says the honest line itself (app/coach/setup_turn.py)."""
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", reply or ""):
+        if _UNSUPPORTED.search(sentence) and _PROMISE.search(sentence):
+            return True
+    return False

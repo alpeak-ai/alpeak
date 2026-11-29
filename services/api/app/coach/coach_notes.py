@@ -29,7 +29,8 @@ from app.coach.heard import Heard
 from app.models import CoachNote, UserModel
 
 #: The heard kinds that become notes (the rest have a field, a flag or a tool).
-NOTE_KINDS = ("goal_detail", "priority", "schedule_note", "event", "life_context")
+NOTE_KINDS = ("goal_detail", "priority", "schedule_note", "event", "life_context",
+              "other_activity")
 MAX_NOTES = 20
 MAX_TEXT = 120
 
@@ -137,6 +138,8 @@ _LABEL = {
     "schedule_note": "schedule",
     "event": "coming up",
     "life_context": "life around training",
+    "other_activity": "other sport or training they do",
+    "condition": "about their body",
 }
 
 

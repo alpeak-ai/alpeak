@@ -64,8 +64,12 @@ KIT_RULES: list[tuple[str, str]] = [
      r"pulldowns", "pull-up bar"),
     (r"parallel bars?|\bdips? -|parallel bar dip|^dips", "dip bars"),
     (r"\bbox\b|depth jump|drop push", "box"),
-    (r"flat bench|bench jump|bench sprint|weighted bench|decline (crunch|oblique|reverse)",
-     "bench"),
+    # A weight bench: presses, rows and curls on one (flat, incline, decline, chest-
+    # supported, preacher). A chair does for dips, squats to a bench and push-ups with the
+    # hands up or the feet up (first-user feedback 2026-11-29: a dumbbell bench press went
+    # to someone with dumbbells and no bench).
+    (r"\bbench\b(?! dips?)(?<!squat to a bench)|\bincline\b(?! push| treadmill| walk)|"
+     r"\bdecline\b(?! push)|chest[- ]supported|preacher", "bench"),
     (r"\bplate\b|weighted (crunch|sit|squat)|otis|svend", "weight plate"),
     (r"\bropes?\b|london bridge", "rope"),
     (r"ab roller", "ab wheel"),
@@ -87,6 +91,9 @@ KIT_IDS: dict[str, tuple[str, ...]] = {
     "donkey_calf_raises": ("training partner",),
     "monster_walk": ("bands",),
     "prone_manual_hamstring": ("training partner",),
+    # Lying over the end of a flat bench with someone holding the legs down.
+    "hyperextensions_with_no_hyperextension_bench": ("training partner",),
+    "weighted_bench_dip": ("bench",),
 }
 EQUIPMENT_FIX = {
     "trap_bar_deadlift": "barbell", "axle_deadlift": "barbell",

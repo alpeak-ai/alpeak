@@ -39,6 +39,7 @@ import type { HealthUpload } from './lib/healthUpload'
 import { accessToken, signedOut } from './auth'
 import { API_URL } from './apiUrl'
 import { retryingFetch } from './lib/updating'
+import { currentLocale } from './i18n'
 
 export { API_URL }
 
@@ -50,6 +51,8 @@ async function apiFetch(input: string, init: RequestInit = {}): Promise<Response
   const token = accessToken()
   const headers = new Headers(init.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
+  // Text the server writes (questions, statuses, errors) comes back in the app's language.
+  if (!headers.has('Accept-Language')) headers.set('Accept-Language', currentLocale())
   const res = await retryingFetch(input, { ...init, headers })
   if (res.status === 401 && token) signedOut()
   return res
@@ -668,4 +671,19 @@ export async function finishTour(): Promise<OnboardingState> {
  *  workouts and connected apps stay; the questions run again. */
 export async function restartOnboarding(): Promise<OnboardingState> {
   return json<OnboardingState>(await apiFetch(`${API_URL}/onboarding/restart`, { method: 'POST' }))
+}
+
+/** The person's saved settings: the language they read the app in (null = not chosen). */
+export type AccountSettings = { locale: string | null; supported: string[] }
+
+/** GET /me/settings. */
+export async function getAccountSettings(): Promise<AccountSettings> {
+  return json<AccountSettings>(await apiFetch(`${API_URL}/me/settings`))
+}
+
+/** PUT /me/settings. */
+export async function saveAccountSettings(body: { locale: string | null }): Promise<AccountSettings> {
+  return json<AccountSettings>(await apiFetch(`${API_URL}/me/settings`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }))
 }

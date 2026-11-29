@@ -1,0 +1,6 @@
+{
+  "_comment": "Languages of the app (translation plan). source: the language the code is written in. shipped: offered to everyone; CI fails when one of these has a missing translation. preview: offered only to the owner while its translation is being finished.",
+  "source": "en",
+  "shipped": ["en"],
+  "preview": ["fr"]
+}

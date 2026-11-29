@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Trans, useLingui } from '@lingui/react/macro'
 import {
   confirmProfileTrait,
   correctProfileTrait,
@@ -15,6 +16,8 @@ import {
   withdrawConsent,
 } from '../api'
 import { signedOut, signInEnabled, signOut } from '../auth'
+import { currentLocale, intlLocale, LANGUAGE_NAMES, PREVIEW, SHIPPED } from '../i18n'
+import { chooseLocale } from '../i18n/account'
 import { forgetLocalData } from '../localData'
 import { useStore } from '../store'
 import type { HealthDetails, ProfileTrait, RungInfo } from '../types'
@@ -196,7 +199,7 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'admin' | 'restart' | 'data'
+type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'admin' | 'restart' | 'data' | 'language'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
@@ -205,36 +208,44 @@ export function Settings() {
   const conn = useConn()
   const owner = useIsOwner()
   const details = useHealthDetails(owner)
+  const languages = owner ? [...SHIPPED, ...PREVIEW] : SHIPPED
   return (
     <div className="screen">
       <header className="screen-head">
-        <h1>Settings</h1>
+        <h1><Trans>Settings</Trans></h1>
       </header>
 
       <section className="card settings-card">
         <CoachingThisMonth />
         <button className="setting" onClick={() => setSheet('integrations')}>
-          <span className="grow">Integrations</span>
+          <span className="grow"><Trans>Integrations</Trans></span>
           <span className={`badge ${conn.integrations[0]}`}>{conn.integrations[1]}</span>
           <Icon name="chevron" size={16} />
         </button>
         <button className="setting" onClick={() => setSheet('data')}>
-          <span className="grow">Your data</span>
+          <span className="grow"><Trans>Your data</Trans></span>
           <Icon name="chevron" size={16} />
         </button>
+        {languages.length > 1 && (
+          <button className="setting" onClick={() => setSheet('language')}>
+            <span className="grow"><Trans>Language</Trans></span>
+            <span className="muted">{LANGUAGE_NAMES[currentLocale()] ?? currentLocale()}</span>
+            <Icon name="chevron" size={16} />
+          </button>
+        )}
         {plan && (
           <button className="setting" onClick={startTour}>
-            <span className="grow">Show me around</span>
+            <span className="grow"><Trans>Show me around</Trans></span>
             <Icon name="chevron" size={16} />
           </button>
         )}
         <button className="setting" onClick={() => setSheet('restart')}>
-          <span className="grow">Start over</span>
+          <span className="grow"><Trans>Start over</Trans></span>
           <Icon name="chevron" size={16} />
         </button>
         {signInEnabled() && (
           <button className="setting" onClick={() => { void signOut() }}>
-            <span className="grow">Sign out</span>
+            <span className="grow"><Trans>Sign out</Trans></span>
           </button>
         )}
       </section>
@@ -265,9 +276,9 @@ export function Settings() {
       )}
 
       <p className="version">
-        Version {__APP_VERSION__}
+        <Trans>Version {__APP_VERSION__}</Trans>
         {health && health.version !== __APP_VERSION__ && (
-          <span className="version-skew"> · server {health.version} (reload to update)</span>
+          <span className="version-skew"> · <Trans>server {health.version} (reload to update)</Trans></span>
         )}
       </p>
 
@@ -277,7 +288,40 @@ export function Settings() {
       {sheet === 'admin' && <AdminSheet onClose={() => setSheet(null)} />}
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
+      {sheet === 'language' && <LanguageSheet languages={languages} onClose={() => setSheet(null)} />}
     </div>
+  )
+}
+
+/** Pick the language the app is in. A language still being translated (owner only)
+ *  is marked, since parts of the app stay in English. */
+function LanguageSheet({ languages, onClose }: { languages: string[]; onClose: () => void }) {
+  const { t } = useLingui()
+  const [busy, setBusy] = useState(false)
+  const current = currentLocale()
+  return (
+    <Sheet title={t`Language`} onClose={onClose}>
+      <div className="settings-card">
+        {languages.map((lang) => (
+          <button
+            key={lang}
+            className="setting"
+            aria-pressed={lang === current}
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              await chooseLocale(lang)
+              setBusy(false)
+              onClose()
+            }}
+          >
+            <span className="grow" lang={lang}>{LANGUAGE_NAMES[lang] ?? lang}</span>
+            {PREVIEW.includes(lang) && <span className="badge"><Trans>In progress</Trans></span>}
+            {lang === current && <Icon name="check" size={16} />}
+          </button>
+        ))}
+      </div>
+    </Sheet>
   )
 }
 
@@ -378,7 +422,7 @@ function useIsOwner(): boolean {
 }
 
 function shortDate(iso: string): string {
-  return new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+  return new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
 }
 
 /** A member's coaching this month: a share and plain words, never dollars. */

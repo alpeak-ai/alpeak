@@ -246,8 +246,23 @@ export function sectionTitle(id: string): string | null {
 
 const DAY_SHORT = (d: string) => cap(d).slice(0, 3)
 
+/** How many movements the athlete has a level for (from their workouts or their pick). */
+function movementCount(sp: StructuredProfile, options: ProfileOptions): { set: number; total: number } {
+  const rungs = (sp.capabilities.rungs?.value ?? {}) as Record<string, RungInfo>
+  return { set: options.ladders.filter((l) => rungs[l.key]).length, total: options.ladders.length }
+}
+
+/** "Not now" on the overview's movements card, remembered on this device only. */
+const NUDGE_KEY = 'alpeak.movesNudgeHidden'
+function readFlag(key: string): boolean {
+  try { return localStorage.getItem(key) === '1' } catch { return false }
+}
+function writeFlag(key: string): void {
+  try { localStorage.setItem(key, '1') } catch { /* private mode */ }
+}
+
 /** The overview's one line for a section: the values that matter, no field names. */
-function summary(id: SectionId, sp: StructuredProfile): string {
+function summary(id: SectionId, sp: StructuredProfile, options: ProfileOptions): string {
   const known = (f: ProfileField | undefined) => !!f && f.source !== 'unknown' && f.value !== null && f.value !== ''
   switch (id) {
     case 'training': {
@@ -289,7 +304,9 @@ function summary(id: SectionId, sp: StructuredProfile): string {
     }
     case 'level': {
       const lvl = sp.capabilities.experience_level
-      return known(lvl) ? fmt(lvl.value) : 'Not set yet'
+      const { set, total } = movementCount(sp, options)
+      const moves = !total ? '' : set ? `${set} of ${total} movements set` : 'Say what you can do'
+      return [known(lvl) ? fmt(lvl.value) : '', moves].filter(Boolean).join(' · ') || 'Not set yet'
     }
     case 'style': {
       const s = sp.coaching_style
@@ -310,7 +327,9 @@ export function ProfileCards(props: Props) {
   const [editing, setEditing] = useState<string | null>(null)
   const [exerciseTier, setExerciseTier] = useState<Tier | null>(null)
   const [ladder, setLadder] = useState<Ladder | null>(null)
-  const [showUnknownFamilies, setShowUnknownFamilies] = useState(false)
+  // Going through the movements one after another: the keys still to show, current first.
+  const [queue, setQueue] = useState<string[]>([])
+  const [hideNudge, setHideNudge] = useState(() => readFlag(NUDGE_KEY))
   const [weights, setWeights] = useState(false)
   const { plan } = useStore()
 
@@ -332,8 +351,22 @@ export function ProfileCards(props: Props) {
 
   // Level
   const rungs = (sp.capabilities.rungs?.value ?? {}) as Record<string, RungInfo>
-  const knownLadders = options.ladders.filter((l) => rungs[l.key])
   const unknownLadders = options.ladders.filter((l) => !rungs[l.key])
+  const setCount = options.ladders.length - unknownLadders.length
+  const startMovements = () => {
+    const keys = unknownLadders.map((l) => l.key)
+    if (!keys.length) return
+    setQueue(keys)
+    setLadder(unknownLadders[0])
+  }
+  // After a save or a skip: the next movement of a run, or the end of it.
+  const nextInQueue = (done: string) => {
+    const rest = queue.filter((k) => k !== done)
+    const next = options.ladders.find((l) => l.key === rest[0])
+    setQueue(rest)
+    setLadder(next ?? null)
+    if (!next && queue.length) notify('Thanks, your workouts will start at the right step')
+  }
   const strength = sp.capabilities.strength.value ?? {}
 
   const recoveryRows = (['hrv_baseline_ms', 'rhr_baseline_bpm', 'sleep_baseline_hours', 'readiness', 'life_load'] as const)
@@ -365,12 +398,22 @@ export function ProfileCards(props: Props) {
           </div>
         </Card>
       )}
+      {plan && setCount === 0 && options.ladders.length > 0 && !hideNudge && !offline && (
+        <section className="card moves-nudge" aria-labelledby="moves-nudge-title">
+          <h3 id="moves-nudge-title">What can you already do?</h3>
+          <p className="muted">Pick the hardest push-up, pull-up or squat you can do, and a few more. Your workouts then start at the right step: not too easy, not too hard. About two minutes.</p>
+          <div className="row-split">
+            <button className="btn ghost small" onClick={() => { writeFlag(NUDGE_KEY); setHideNudge(true) }}>Not now</button>
+            <button className="btn primary small" onClick={() => onOpen('level')}>Start</button>
+          </div>
+        </section>
+      )}
       <nav className="card section-list" aria-label="Profile">
         {SECTIONS.map((s) => (
           <button key={s.id} className="section-row" onClick={() => onOpen(s.id)}>
             <span className="grow">
               <span className="section-title">{s.title}</span>
-              <span className="section-sum">{summary(s.id, sp)}</span>
+              <span className="section-sum">{summary(s.id, sp, options)}</span>
             </span>
             <Icon name="chevron" size={16} />
           </button>
@@ -453,37 +496,33 @@ export function ProfileCards(props: Props) {
       break
     case 'level':
       body = (
+        <>
         <Card>
           <div className="trait-rows">
             {row('capabilities.experience_level')}
-            {knownLadders.map((l) => (
-              <RungRow key={l.key} ladder={l} info={rungs[l.key]} onTap={offline ? undefined : () => setLadder(l)} />
-            ))}
-            {unknownLadders.length > 0 && (
-              <div className="trait-row">
-                <button className="trait-main" onClick={() => setShowUnknownFamilies(!showUnknownFamilies)} aria-expanded={showUnknownFamilies}>
-                  <span className="trait-label">{knownLadders.length ? 'Other movements' : 'Movements'}</span>
-                  <span className="trait-value muted">
-                    {unknownLadders.length} to check
-                    <Icon name="down" size={16} className={showUnknownFamilies ? 'flip' : ''} />
-                  </span>
-                </button>
-                {showUnknownFamilies && (
-                  <div className="chip-wrap">
-                    {unknownLadders.map((l) => (
-                      <button key={l.key} className="chip wide" disabled={offline} onClick={() => setLadder(l)}>{cap(l.label)}</button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
           </div>
-          <p className="hint">The coach picks exercises at your level, and tells you when one is a step up.</p>
           {plan && (
             <button className="why-link" disabled={offline} onClick={() => setWeights(true)}>Set starting weights</button>
           )}
           {weights && <KnownWeightsSheet onClose={() => setWeights(false)} />}
         </Card>
+        <Card title="What you can do" extra={<span className="pill">{setCount} of {options.ladders.length}</span>}>
+          <p className="muted moves-intro">
+            For each movement, pick the hardest version you can do with good form, so your workouts start at the right
+            step. Skip any you never do: the coach goes by your experience and what you log until you pick.
+          </p>
+          {unknownLadders.length > 0 && !offline && (
+            <button className="btn primary block moves-start" onClick={startMovements}>
+              {setCount ? `Go through the ${unknownLadders.length} left` : 'Go through them, one at a time'}
+            </button>
+          )}
+          <div className="trait-rows">
+            {options.ladders.map((l) => (
+              <RungRow key={l.key} ladder={l} info={rungs[l.key]} onTap={offline ? undefined : () => { setQueue([]); setLadder(l) }} />
+            ))}
+          </div>
+        </Card>
+        </>
       )
       break
     case 'style':
@@ -604,20 +643,23 @@ export function ProfileCards(props: Props) {
       )}
       {ladder && (
         <RungSheet
+          key={ladder.key}
           ladder={ladder}
+          left={queue.length ? queue.length - 1 : undefined}
           info={rungs[ladder.key]}
           measured={props.measuredRungs[ladder.key]}
           declared={!!props.declaredRungs[ladder.key]}
           busy={busy}
-          onClose={() => setLadder(null)}
+          onClose={() => { setQueue([]); setLadder(null) }}
+          onSkip={queue.length ? () => nextInQueue(ladder.key) : undefined}
           onSave={async (rung, reps) => {
             const next = { ...props.declaredRungs, [ladder.key]: { rung, ...(reps ? { reps } : {}) } }
-            if (await save([['declared_capabilities', next]], 'Saved')) setLadder(null)
+            if (await save([['declared_capabilities', next]], 'Saved')) nextInQueue(ladder.key)
           }}
           onUseData={async () => {
             const next = { ...props.declaredRungs }
             delete next[ladder.key]
-            if (await save([['declared_capabilities', next]], 'Using your data')) setLadder(null)
+            if (await save([['declared_capabilities', next]], 'Going by your workouts')) setLadder(null)
           }}
         />
       )}
@@ -870,31 +912,41 @@ function ExerciseSheet({ tier, busy, onClose, onPick }: {
 
 // --------------------------------------------------------------------- capabilities
 
+const TREND_WORDS: Record<string, string> = { up: 'getting better', down: 'slipping lately', flat: 'holding steady' }
+
 function rungDetail(info: RungInfo): string {
   const parts: string[] = []
   if (info.best_reps) parts.push(`best ${info.best_reps} reps`)
   else if (info.reps) parts.push(`${info.reps} reps`)
-  if (info.best_e1rm_kg) parts.push(`max about ${num(info.best_e1rm_kg)} kg`)
-  if (info.trend && info.trend !== 'new') parts.push(`trend ${info.trend}`)
+  if (info.best_e1rm_kg) parts.push(`best about ${num(info.best_e1rm_kg)} kg`)
+  if (info.trend && TREND_WORDS[info.trend]) parts.push(TREND_WORDS[info.trend])
   if (info.source === 'measured' && info.recent === false) parts.push('not done lately')
-  if (info.source === 'measured' && info.sessions) parts.push(`${info.sessions} sessions`)
   return parts.join(' · ')
 }
 
-function RungRow({ ladder, info, onTap }: { ladder: Ladder; info: RungInfo; onTap?: () => void }) {
-  const name = ladder.rung_names[info.rung] ?? info.rung_name ?? ''
-  const detail = rungDetail(info)
+const ladderTitle = (l: Ladder) => l.title || cap(l.label)
+
+/** One movement on the Level screen: its everyday name, what it covers (easiest to
+ *  hardest version) until there is a level, and the athlete's level on it, or "Pick". */
+function RungRow({ ladder, info, onTap }: { ladder: Ladder; info?: RungInfo; onTap?: () => void }) {
+  const name = info ? ladder.rung_names[info.rung] ?? info.rung_name ?? '' : ''
+  const detail = info ? rungDetail(info) : `${cap(ladder.rung_names[0])} to ${ladder.rung_names[ladder.rung_names.length - 1]}`
   const body = (
     <>
       <span className="trait-label rung-label">
-        {cap(ladder.label)}
+        {ladderTitle(ladder)}
         {detail && <small>{detail}</small>}
       </span>
       <span className="trait-value">
-        <span className="rung-value">
-          {cap(name)}
-          <small className="muted num">{info.rung + 1} of {ladder.rung_names.length}</small>
-        </span>
+        {info ? (
+          <span className="rung-value">
+            {cap(name)}
+            <small className="muted num">step {info.rung + 1} of {ladder.rung_names.length}</small>
+          </span>
+        ) : (
+          <span className="rung-pick">Pick</span>
+        )}
+        {onTap && <Icon name="chevron" size={16} />}
       </span>
     </>
   )
@@ -905,22 +957,27 @@ function RungRow({ ladder, info, onTap }: { ladder: Ladder; info: RungInfo; onTa
   )
 }
 
-function RungSheet({ ladder, info, measured, declared, busy, onClose, onSave, onUseData }: {
+function RungSheet({ ladder, info, measured, declared, busy, left, onClose, onSave, onSkip, onUseData }: {
   ladder: Ladder; info?: RungInfo; measured?: RungInfo; declared: boolean; busy: boolean
-  onClose: () => void; onSave: (rung: number, reps: number | null) => void; onUseData: () => void
+  /** In a run through the movements: how many come after this one. */
+  left?: number
+  onClose: () => void; onSave: (rung: number, reps: number | null) => void; onSkip?: () => void; onUseData: () => void
 }) {
   const [rung, setRung] = useState<number | null>(info?.rung ?? null)
   const [reps, setReps] = useState(info?.reps ? String(info.reps) : '')
   const repsNum = reps.trim() ? Number(reps) : null
   const repsOk = repsNum === null || (Number.isInteger(repsNum) && repsNum > 0 && repsNum < 200)
+  const inRun = left !== undefined
   return (
     <Sheet
-      title={cap(ladder.label)}
+      title={ladderTitle(ladder)}
       onClose={onClose}
       footer={
         <div className="row-split">
-          {declared && measured ? (
-            <button className="btn ghost" disabled={busy} onClick={onUseData}>Use my data</button>
+          {onSkip ? (
+            <button className="btn ghost" disabled={busy} onClick={onSkip}>{left ? 'Skip' : 'Skip and finish'}</button>
+          ) : declared && measured ? (
+            <button className="btn ghost" disabled={busy} onClick={onUseData}>Go by my workouts</button>
           ) : declared ? (
             <button className="btn ghost" disabled={busy} onClick={onUseData}>Clear</button>
           ) : <span />}
@@ -929,13 +986,14 @@ function RungSheet({ ladder, info, measured, declared, busy, onClose, onSave, on
             disabled={busy || rung === null || !repsOk}
             onClick={() => rung !== null && onSave(rung, repsNum)}
           >
-            Save
+            {left ? 'Save and next' : 'Save'}
           </button>
         </div>
       }
     >
-      <p className="hint">The hardest one you can do with good form today. Easiest first.</p>
-      <div className="rung-list" role="radiogroup" aria-label={`${ladder.label} level`}>
+      {inRun && <p className="tour-count">{left ? `${left} more after this one` : 'Last one'}</p>}
+      <p className="hint">Pick the hardest one you can do with good form today. They go from easiest to hardest.{inRun ? ' Never do this one? Skip it.' : ''}</p>
+      <div className="rung-list" role="radiogroup" aria-label={`${ladderTitle(ladder)}: hardest you can do`}>
         {ladder.rung_names.map((name, i) => (
           <button
             key={name}
@@ -946,21 +1004,21 @@ function RungSheet({ ladder, info, measured, declared, busy, onClose, onSave, on
           >
             <span className="rung-n num">{i + 1}</span>
             <span className="grow">{cap(name)}</span>
-            {measured?.rung === i && <span className="tag src-measured">Data</span>}
-            {info?.rung === i && info.source === 'declared' && <span className="tag src-declared">You</span>}
+            {measured?.rung === i && <span className="tag src-measured">Your workouts</span>}
+            {info?.rung === i && info.source === 'declared' && <span className="tag src-declared">Your pick</span>}
           </button>
         ))}
       </div>
       {ladder.reps_based && (
         <label className="field rung-reps">
-          <span>Reps you can do on it (optional)</span>
+          <span>How many in a row can you do? (optional)</span>
           <input inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value.replace(/[^0-9]/g, ''))} placeholder="8" />
         </label>
       )}
       {measured && (
         <p className="provenance">
-          Your data says {ladder.rung_names[measured.rung] ?? measured.rung_name}
-          {rungDetail(measured) ? ` (${rungDetail(measured)})` : ''}. What you set here wins.
+          Your workouts show {ladder.rung_names[measured.rung] ?? measured.rung_name}
+          {rungDetail(measured) ? ` (${rungDetail(measured)})` : ''}. What you pick here comes first.
         </p>
       )}
     </Sheet>

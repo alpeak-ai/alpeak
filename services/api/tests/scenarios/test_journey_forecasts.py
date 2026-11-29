@@ -195,7 +195,7 @@ def test_a_finished_block_is_reviewed_once_in_the_coach_chat(scenario):
 
     s.daily_pull()
     s.daily_pull()
-    reviews = [m for m in s.coach_messages() if "Block review" in m["content"]]
+    reviews = [m for m in s.coach_messages() if "How your last plan went" in m["content"]]
     assert len(reviews) == 1, reviews
     assert s.plan(plan["id"])["blocks"][0]["forecast_reviewed"] is True
 

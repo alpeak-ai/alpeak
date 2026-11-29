@@ -126,7 +126,7 @@ msgid "{h}h ago"
 msgstr ""
 
 #: src/lib/traits.ts
-msgid "{lift}: best single (est.)"
+msgid "{lift}: heaviest single rep (estimate)"
 msgstr ""
 
 #: src/lib/traits.ts
@@ -489,14 +489,6 @@ msgstr ""
 
 #: src/components/SessionSheets.tsx
 msgid "between sets"
-msgstr ""
-
-#: src/components/WhySheet.tsx
-msgid "Block length"
-msgstr ""
-
-#: src/components/Forecast.tsx
-msgid "Block review"
 msgstr ""
 
 #. placeholder {0}: adapt.rejected_reason
@@ -940,7 +932,7 @@ msgid "Every week of training, by date. Tap a workout to see its exercises, or \
 msgstr ""
 
 #: src/components/EventCards.tsx
-msgid "Every week: the next block is built around it too"
+msgid "Every week: the next plan is built around it too"
 msgstr ""
 
 #: src/components/WhySheet.tsx
@@ -1193,8 +1185,16 @@ msgstr ""
 msgid "How much to explain"
 msgstr ""
 
+#: src/lib/traits.ts
+msgid "How much training suits you"
+msgstr ""
+
 #: src/components/WhySheet.tsx
 msgid "How often"
+msgstr ""
+
+#: src/components/Forecast.tsx
+msgid "How the last plan went"
 msgstr ""
 
 #. placeholder {0}: p.display_name
@@ -1587,7 +1587,7 @@ msgstr ""
 
 #: src/components/NoveltyCard.tsx
 #: src/components/WhySheet.tsx
-msgid "New this block"
+msgid "New in this plan"
 msgstr ""
 
 #: src/components/Tour.tsx
@@ -1867,6 +1867,10 @@ msgstr ""
 
 #: src/components/Plan.tsx
 msgid "Plan actions"
+msgstr ""
+
+#: src/components/WhySheet.tsx
+msgid "Plan length"
 msgstr ""
 
 #: src/components/SyncBar.tsx
@@ -2155,10 +2159,6 @@ msgstr "serveur {0} (rechargez pour mettre à jour)"
 
 #: src/components/Plan.tsx
 msgid "Session actions"
-msgstr ""
-
-#: src/components/WhySheet.tsx
-msgid "Session type"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
@@ -2664,14 +2664,6 @@ msgstr "Version {__APP_VERSION__}"
 msgid "very low certainty"
 msgstr ""
 
-#: src/components/WhySheet.tsx
-msgid "Volume"
-msgstr ""
-
-#: src/lib/traits.ts
-msgid "Volume tolerance"
-msgstr ""
-
 #: src/components/Integrations.tsx
 msgid "Waiting for code"
 msgstr ""
@@ -2707,6 +2699,10 @@ msgstr ""
 
 #: src/lib/traits.ts
 msgid "Weekly running"
+msgstr ""
+
+#: src/components/WhySheet.tsx
+msgid "Weekly sets"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
@@ -2854,6 +2850,10 @@ msgstr ""
 
 #: src/components/SessionSheets.tsx
 msgid "Workout skipped"
+msgstr ""
+
+#: src/components/WhySheet.tsx
+msgid "Workout type"
 msgstr ""
 
 #: src/components/Plan.tsx

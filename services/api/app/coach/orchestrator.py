@@ -1597,7 +1597,7 @@ def _event_reply(out: dict, model_reply: str) -> str:
     what = str(out.get("described") or "it")
     head = f"Noted: **{what}**."
     if out.get("weeks", 1) > 1:
-        head += f" I've put it on each of the {out['weeks']} weeks left in this block."
+        head += f" I've put it on each of the {out['weeks']} weeks left in this plan."
     options = out.get("options") or []
     if options:
         best = next((o for o in options if o.get("recommended")), options[0])

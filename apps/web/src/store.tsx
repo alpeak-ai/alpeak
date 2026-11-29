@@ -16,13 +16,14 @@ import {
   startSyncJob,
 } from './api'
 import { FIRST_SYNC_DAYS, LATER_SYNC_DAYS, phoneStore, readAndUpload } from './health'
-import { forThisDevice } from './lib/integrations'
+import { forThisDevice } from './lib/devices'
 import { nativePlatform } from './native'
 import { errMsg } from './lib/sessionOps'
 import { readCachedPlan, writeCachedPlan } from './localData'
 import { getPendingCount, syncQueue } from './offlineQueue'
 import type { ChatMessageOut, ChatStatus, Health, Integrations, OnboardingState, Plan, PlanReport, ProfileOut, SyncJob, UsageSummary } from './types'
 import type { Msg } from './components/Coach'
+import { plural, t } from '@lingui/core/macro'
 
 
 export type Tab = 'today' | 'plan' | 'coach' | 'profile' | 'settings'
@@ -315,7 +316,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const n = await getPendingCount().catch(() => 0)
       if (n > 0) {
         const r = await syncQueue().catch(() => null)
-        if (r?.synced) toast(`Synced ${r.synced} queued log${r.synced > 1 ? 's' : ''}`)
+        if (r?.synced) toast(plural(r.synced, { one: 'Synced # saved workout', other: 'Synced # saved workouts' }))
       }
       void refreshPending()
       void reloadPlan()
@@ -332,7 +333,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (n === 0) return
           const r = await syncQueue()
           if (r.synced) {
-            toast(`Synced ${r.synced} queued log${r.synced > 1 ? 's' : ''}`)
+            toast(plural(r.synced, { one: 'Synced # saved workout', other: 'Synced # saved workouts' }))
             void reloadPlan()
           }
           void refreshPending()
@@ -410,7 +411,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try {
         setIntegrations(await readAndUpload(store, mine.last_sync_at ? LATER_SYNC_DAYS : FIRST_SYNC_DAYS))
       } catch (e) {
-        toast(`Couldn't read ${mine.name}: ${errMsg(e)}`, 'error')
+        toast(t`Couldn't read ${mine.name}: ${errMsg(e)}`, 'error')
       }
     }
     try {

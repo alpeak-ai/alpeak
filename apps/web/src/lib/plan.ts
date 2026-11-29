@@ -1,5 +1,7 @@
-import { intlLocale } from '../i18n'
+import { i18n, intlLocale } from '../i18n'
 import type { Actual, Plan, Prescription, Session, Week } from '../types'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
 
 /** Local-date ISO (YYYY-MM-DD) — avoids the UTC shift of toISOString(). */
 export function isoDay(d = new Date()): string {
@@ -27,13 +29,30 @@ export function fmtDay(s: string, opts: Intl.DateTimeFormatOptions = { weekday: 
 
 /** "Today", "Tomorrow", "Thu 26 Nov". */
 export function relDay(s: string, today = isoDay()): string {
-  if (s === today) return 'Today'
-  if (s === addDays(today, 1)) return 'Tomorrow'
-  if (s === addDays(today, -1)) return 'Yesterday'
+  if (s === today) return t`Today`
+  if (s === addDays(today, 1)) return t`Tomorrow`
+  if (s === addDays(today, -1)) return t`Yesterday`
   return fmtDay(s)
 }
 
+/** A workout's kind, as the plan names it. */
+const FOCUS: Record<string, MessageDescriptor> = {
+  full_body: msg`Full body`,
+  upper_body: msg`Upper body`,
+  lower_body: msg`Lower body`,
+  upper: msg`Upper`,
+  lower: msg`Lower`,
+  push: msg`Push`,
+  pull: msg`Pull`,
+  legs: msg`Legs`,
+  cardio: msg`Cardio`,
+  mobility: msg`Mobility`,
+  logged_workout: msg`Logged workout`,
+}
+
 export function focusLabel(focus: string): string {
+  const known = FOCUS[focus]
+  if (known) return i18n._(known)
   const s = focus.replace(/_/g, ' ')
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
@@ -121,9 +140,10 @@ export function fmtWork(seconds: number): string {
 }
 
 export function scheme(p: Prescription): string {
-  if (p.work_seconds != null) return `${p.sets} × ${fmtWork(p.work_seconds)}${p.per_side ? ' /side' : ''}`
-  const reps = p.rep_low ? (p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`) : 'hold'
-  return `${p.sets} × ${reps}${p.per_side ? ' /side' : ''}`
+  const side = p.per_side ? ' ' + t`/side` : ''
+  if (p.work_seconds != null) return `${p.sets} × ${fmtWork(p.work_seconds)}${side}`
+  const reps = p.rep_low ? (p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`) : t`hold`
+  return `${p.sets} × ${reps}${side}`
 }
 
 /** What was done in one logged record: "3 × 10 @ 40 kg", "3 × 1 min". */
@@ -171,24 +191,31 @@ export function intensityLabel(p: Prescription): string | null {
   if (p.effort !== undefined) return p.effort ?? null
   if (p.intensity_value == null) return null
   if (p.intensity_type === 'rir') return inTheTank(p.intensity_value)
-  if (p.intensity_type === 'rpe') return `effort ${p.intensity_value} out of 10`
-  if (p.intensity_type === 'percent_1rm') return `${p.intensity_value}% of your best single`
+  const v = p.intensity_value
+  if (p.intensity_type === 'rpe') return t`effort ${v} out of 10`
+  if (p.intensity_type === 'percent_1rm') return t`${v}% of your best single`
   return null
 }
 
 export function inTheTank(rir: number): string {
   const n = Math.floor(rir)
-  return n <= 0 ? 'to your last clean rep' : `${n} to ${n + 1} reps in the tank`
+  const m = n + 1
+  return n <= 0 ? t`to your last clean rep` : t`${n} to ${m} reps in the tank`
 }
 
 /** What to lift, in plain words, for every exercise: the starting weight when one is known,
  * else a cue to choose one. The API sends it as `cue`. */
 export function liftCue(p: Prescription): string {
   if (p.cue) return p.cue
-  if (p.start_kg != null) return [`Start at ${p.start_kg} kg`, intensityLabel(p)].filter(Boolean).join(' · ')
-  if (isTimed(p)) return p.work_seconds != null ? `Hold steady for ${fmtWork(p.work_seconds)}` : 'Hold steady'
+  const kg = p.start_kg
+  if (kg != null) return [t`Start at ${kg} kg`, intensityLabel(p)].filter(Boolean).join(' · ')
+  if (isTimed(p)) {
+    if (p.work_seconds == null) return t`Hold steady`
+    const time = fmtWork(p.work_seconds)
+    return t`Hold steady for ${time}`
+  }
   const effort = intensityLabel(p)
-  return effort ?? 'Pick a weight that makes the last reps hard'
+  return effort ?? t`Pick a weight that makes the last reps hard`
 }
 
 /** Group a session's prescriptions into blocks: a single exercise, a superset pair, or a
@@ -207,11 +234,12 @@ export function exerciseBlocks(s: Session): Prescription[][] {
  *  "Last week", else "Week of 30 Nov". `monday` is the week's Monday. */
 export function weekLabel(monday: string, today = isoDay()): string {
   const cur = weekStart(today)
-  if (monday === cur) return 'This week'
-  if (monday === addDays(cur, 7)) return 'Next week'
-  if (monday === addDays(cur, -7)) return 'Last week'
+  if (monday === cur) return t`This week`
+  if (monday === addDays(cur, 7)) return t`Next week`
+  if (monday === addDays(cur, -7)) return t`Last week`
   const sameYear = monday.slice(0, 4) === today.slice(0, 4)
-  return `Week of ${fmtDay(monday, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })}`
+  const day = fmtDay(monday, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })
+  return t`Week of ${day}`
 }
 
 /** Monday of a plan week (from its first session), or null for an empty week. */

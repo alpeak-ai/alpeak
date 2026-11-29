@@ -3,6 +3,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import {
   initAuth, setSignedInHandler, setSignedOutHandler, signIn, signInOptions, type SignInOption,
 } from '../auth'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 
 type Gate = 'loading' | 'signed-in' | 'signed-out'
 
@@ -22,10 +24,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-const PROVIDER_LABEL: Record<SignInOption['kind'], string> = {
-  apple: 'Continue with Apple',
-  google: 'Continue with Google',
-}
+const PROVIDER_LABEL = (): Record<SignInOption['kind'], string> => ({
+  apple: t`Continue with Apple`,
+  google: t`Continue with Google`,
+})
 
 function SignInScreen() {
   // Which button is opening its page ('' = the general one), null = none.
@@ -43,8 +45,8 @@ function SignInScreen() {
   return (
     <main className="signin-screen">
       <div className="signin-card">
-        <h1 className="welcome-title">Training that fits <strong>you</strong></h1>
-        <p className="muted">Sign in to get started or pick up where you left off.</p>
+        <h1 className="welcome-title"><Trans>Training that fits <strong>you</strong></Trans></h1>
+        <p className="muted"><Trans>Sign in to get started or pick up where you left off.</Trans></p>
         {options.map((o) => (
           <button
             key={o.kind}
@@ -53,7 +55,7 @@ function SignInScreen() {
             disabled={busy !== null}
           >
             <ProviderMark kind={o.kind} />
-            {busy === o.idp_id ? 'Opening sign-in…' : PROVIDER_LABEL[o.kind]}
+            {busy === o.idp_id ? t`Opening sign-in…` : PROVIDER_LABEL()[o.kind]}
           </button>
         ))}
         <button
@@ -61,9 +63,9 @@ function SignInScreen() {
           onClick={() => go()}
           disabled={busy !== null}
         >
-          {busy === '' ? 'Opening sign-in…' : options.length ? 'Sign in with email' : 'Sign in'}
+          {busy === '' ? t`Opening sign-in…` : options.length ? t`Sign in with email` : t`Sign in`}
         </button>
-        {failed && <p className="signin-error">Couldn't reach the sign-in page. Check your connection and try again.</p>}
+        {failed && <p className="signin-error"><Trans>Couldn't reach the sign-in page. Check your connection and try again.</Trans></p>}
       </div>
     </main>
   )

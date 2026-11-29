@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING
 
 from app.coach import allowance, red_flags
 from app.data.dedupe import unique_activities
+from app.i18n import N_, _, ngettext, use
 from app.integrations.registry import integrations_of
 from app.models import ActivityKind, Feature, ObservationKind
 from app.tenancy import acting_as
@@ -46,9 +47,10 @@ _MAX_WINDOW_DAYS = 365
 # workout to its service a day or two late, and today's sleep/recovery fills in later.
 OVERLAP_DAYS = 3
 
-NOTHING_CONNECTED = "Nothing connected yet. Connect your watch or app in Settings → Integrations."
-NO_WORKOUT_TARGET = "Connect a watch in Settings → Integrations to send workouts to it."
-UP_TO_DATE = "Everything's up to date"
+# English, marked for the catalog: read them with `_(NOTHING_CONNECTED)` where shown.
+NOTHING_CONNECTED = N_("Nothing connected yet. Connect your watch or app in Settings → Integrations.")
+NO_WORKOUT_TARGET = N_("Connect a watch in Settings → Integrations to send workouts to it.")
+UP_TO_DATE = N_("Everything's up to date")
 
 
 def explain_sync_error(exc: BaseException, provider: Provider | None = None) -> str:
@@ -58,13 +60,6 @@ def explain_sync_error(exc: BaseException, provider: Provider | None = None) -> 
     if provider is not None:
         return provider.explain_error(exc)
     return str(exc) or type(exc).__name__
-
-
-def _plural(n: int, word: str) -> str:
-    if n == 1:
-        return f"{n} {word}"
-    consonant_y = word.endswith("y") and word[-2:-1] not in ("a", "e", "i", "o", "u")
-    return f"{n} {word[:-1]}ies" if consonant_y else f"{n} {word}s"
 
 
 def last_synced_day(c: Container, user_id: str, provider: Provider) -> date | None:
@@ -92,11 +87,13 @@ def run_sync(
 ) -> None:
     try:
         # Runs after the response (a background task): meter its LLM calls to this user.
-        with acting_as(user_id):
+        # Written in the language of whoever started it (or their saved one, scheduled).
+        with acting_as(user_id), use(job.locale):
             _run_sync(c, job, user_id=user_id, plan_id=plan_id, days=days)
     except Exception as exc:  # the job must end: an unexpected bug becomes a visible failure
         logger.exception("sync job crashed")
-        reason = crash_text(user_id, exc)
+        with use(job.locale):
+            reason = crash_text(user_id, exc)
         job.fail(reason)
         for p in integrations_of(c).sources(user_id):
             p.record_last_sync(user_id, ok=False, detail=f"sync failed: {reason}")
@@ -129,7 +126,7 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
     # 1. activities, from every connected provider
     sources = integrations_of(c).sources(user_id)
     if not sources:
-        job.fail(NOTHING_CONNECTED, stage="activities")
+        job.fail(_(NOTHING_CONNECTED), stage="activities")
         return
     job.begin("activities")
     activities: list = []
@@ -164,8 +161,9 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
     new_ids = {o.external_id for o in new_obs if o.kind == ObservationKind.activity}
     n_new = sum(1 for a in unique if a.external_id in new_ids)
     n_strength = sum(1 for a in unique if a.kind == ActivityKind.strength and a.external_id in new_ids)
-    job.finish("activities", (f"{_plural(n_new, 'new activity')} · {n_strength} strength"
-                              if n_new else "Nothing new"))
+    job.finish("activities", (ngettext("{n} new activity", "{n} new activities", n_new)
+                              + " · " + _("{n} strength", n=n_strength)
+                              if n_new else _("Nothing new")))
 
     # 2. recovery (per-day, since the last sync; a missing day is a warning, not a failure)
     recovery_days = 0
@@ -174,16 +172,16 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
             start = windows[p.name]
             recovery_days = max(recovery_days, (end - start).days + 1)
             new_obs.extend(p.pull_and_store_recovery(user_id, start, end, progress=job))
-    job.finish("recovery", f"{_plural(recovery_days, 'day')} checked")
+    job.finish("recovery", ngettext("{n} day checked", "{n} days checked", recovery_days))
 
     # 3. plan
     matched = 0
     rescheduled = 0
     folded = True
     if plan is None:
-        job.skip("plan", "No plan yet")
+        job.skip("plan", _("No plan yet"))
     elif not unique:
-        job.skip("plan", "No new workouts")
+        job.skip("plan", _("No new workouts"))
     else:
         job.begin("plan")
         report = pull_sync.MatchReport()
@@ -196,17 +194,20 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
             plan = plan_service.update_plan(c.repo, plan.id, _fold)
             matched = report.matched_sessions
             rescheduled = report.rescheduled
-            detail = (f"{_plural(matched, 'workout')} matched · {_plural(report.actuals_written, 'set')} logged"
-                      if matched else "No new workouts to match")
+            detail = (ngettext("{n} workout matched", "{n} workouts matched", matched) + " · "
+                      + ngettext("{n} set logged", "{n} sets logged", report.actuals_written)
+                      if matched else _("No new workouts to match"))
             if report.rescheduled:
-                detail += f" · {report.rescheduled} moved to the day you trained"
+                detail += " · " + ngettext("{n} moved to the day you trained",
+                                           "{n} moved to the day you trained", report.rescheduled)
             if report.repaired:
-                detail += f" · {_plural(report.repaired, 'workout')} wrongly marked done put back"
+                detail += " · " + ngettext("{n} workout wrongly marked done put back",
+                                           "{n} workouts wrongly marked done put back", report.repaired)
             job.finish("plan", detail)
         except PlanVersionConflict:
             folded = False
-            job.warn("The plan changed during the sync; sync again to match workouts.", stage="plan")
-            job.finish("plan", "Skipped: plan changed meanwhile")
+            job.warn(_("The plan changed during the sync; sync again to match workouts."), stage="plan")
+            job.finish("plan", _("Skipped: plan changed meanwhile"))
     if folded:
         # The next sync starts from here. Not when the workouts couldn't be matched: the
         # next one reads them again.
@@ -215,31 +216,28 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
 
     # 4. profile (only when something came in: nothing new leaves it as it is)
     if not new_obs and not matched:
-        job.skip("profile", "Nothing new")
+        job.skip("profile", _("Nothing new"))
     else:
         job.begin("profile")
         svc = ProfileService(c.repo)
         try:
             svc.build_profile(user_id)
-            job.finish("profile", "Updated")
-        except Exception as exc:
+            job.finish("profile", _("Updated"))
+        except Exception:
             logger.exception("profile rebuild after sync failed")
-            job.warn(f"Profile update failed: {type(exc).__name__}: {exc}", stage="profile")
-            job.finish("profile", "Failed", status="warning")
+            job.warn(_("Your profile couldn't be updated this time."), stage="profile")
+            job.finish("profile", _("Failed"), status="warning")
         if svc.last_failed_extractors:
-            job.warn(
-                "Some profile insights were skipped after an internal error ("
-                + ", ".join(svc.last_failed_extractors) + ").",
-                stage="profile",
-            )
+            logger.warning("profile extractors failed: %s", ", ".join(svc.last_failed_extractors))
+            job.warn(_("Some of your profile couldn't be updated this time."), stage="profile")
 
     # 5. coach review (LLM suggestions)
     if c.settings.llm_offline:
-        job.skip("coach", "No coach model configured")
+        job.skip("coach", _("The coach isn't available right now"))
     elif not allowance.allows(c.repo, user_id, c.settings, Feature.profile_suggestion):
-        job.skip("coach", "Paused until next month")
+        job.skip("coach", _("Paused until next month"))
     elif not new_obs:
-        job.skip("coach", "No new data")
+        job.skip("coach", _("No new data"))
     else:
         job.begin("coach")
         errors: list[str] = []
@@ -248,10 +246,12 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
             user_id=user_id, new_observations=new_obs, errors=errors,
         )
         if errors:
-            job.warn(f"Coach review failed: {errors[0]}", stage="coach")
-            job.finish("coach", "Failed", status="warning")
+            logger.warning("coach review failed: %s", errors[0])
+            job.warn(_("The coach couldn't look over your new data this time."), stage="coach")
+            job.finish("coach", _("Failed"), status="warning")
         else:
-            job.finish("coach", f"{_plural(len(applied), 'suggestion')} to confirm" if applied else "Nothing new")
+            job.finish("coach", ngettext("{n} suggestion to confirm", "{n} suggestions to confirm", len(applied))
+                       if applied else _("Nothing new"))
 
     # 6. the other way: bring the watch up to date with the plan (as matched just now)
     watch = ""
@@ -261,14 +261,14 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
 
     parts = []
     if n_new:
-        parts.append(_plural(n_new, "new activity"))
+        parts.append(ngettext("{n} new activity", "{n} new activities", n_new))
     if matched:
-        parts.append(f"{_plural(matched, 'workout')} matched to your plan")
+        parts.append(ngettext("{n} workout matched to your plan", "{n} workouts matched to your plan", matched))
     if rescheduled:
-        parts.append(f"{rescheduled} moved to the day you trained")
+        parts.append(ngettext("{n} moved to the day you trained", "{n} moved to the day you trained", rescheduled))
     if watch:
         parts.append(watch)
-    summary = " · ".join(parts) or UP_TO_DATE
+    summary = " · ".join(parts) or _(UP_TO_DATE)
     job.complete(summary)
     for p in synced:
         p.record_last_sync(
@@ -288,16 +288,17 @@ def _send(c: Container, job: SyncJob, *, plan: Plan | None, user_id: str, failed
     Returns the summary part ("" when nothing had to change)."""
     target = integrations_of(c).workout_target(user_id)
     if plan is None or target is None:
-        job.skip("send", "No watch to update")
+        job.skip("send", _("No watch to update"))
         return ""
     if red_flags.plan_pause(c.repo.get_user_model(user_id)) is not None:
         # "Your plan is on hold" must be true on the watch too (third audit M3).
-        job.skip("send", "Your plan is on hold")
+        job.skip("send", _("Your plan is on hold"))
         return ""
     if target.name in failed:
         # The pull from the same account just failed: sending would fail the same way.
-        job.warn(f"Workouts not sent to {target.display_name}: {failed[target.name]}", stage="send")
-        job.finish("send", "Not sent", status="warning")
+        job.warn(_("Workouts not sent to {watch}: {reason}", watch=target.display_name,
+                   reason=failed[target.name]), stage="send")
+        job.finish("send", _("Not sent"), status="warning")
         return ""
     job.begin("send")
     try:
@@ -306,26 +307,31 @@ def _send(c: Container, job: SyncJob, *, plan: Plan | None, user_id: str, failed
         )
     except Exception as exc:  # the pull went through: a failed send is a warning, not a failure
         logger.exception("%s send during sync failed", target.name)
-        job.warn(f"Workouts not sent to {target.display_name}: {explain_sync_error(exc, target)}", stage="send")
-        job.finish("send", "Not sent", status="warning")
+        job.warn(_("Workouts not sent to {watch}: {reason}", watch=target.display_name,
+                   reason=explain_sync_error(exc, target)), stage="send")
+        job.finish("send", _("Not sent"), status="warning")
         return ""
     sent, queued, failures = _tally(results)
     changed = [r for r in sent if r.changed]
     for reason, n in failures.most_common():
-        job.warn(f"{_plural(n, 'workout')} not sent: {reason}", stage="send")
+        job.warn(ngettext("{n} workout not sent: {reason}", "{n} workouts not sent: {reason}", n,
+                          reason=reason), stage="send")
     for reason, n in _unscheduled(results).most_common():
-        job.warn(f"{_plural(n, 'workout')} {reason}", stage="send")
+        job.warn(ngettext("{n} workout {reason}", "{n} workouts {reason}", n, reason=reason), stage="send")
     if not results:
-        job.finish("send", "No upcoming workouts")
+        job.finish("send", _("No upcoming workouts"))
         return ""
     if not changed and not failures:
-        job.finish("send", f"Already up to date · {_plural(len(sent), 'workout')} on your watch")
+        job.finish("send", _("Already up to date") + " · "
+                   + ngettext("{n} workout on your watch", "{n} workouts on your watch", len(sent)))
         return ""
-    detail = f"{_plural(len(changed), 'workout')} updated · {len(sent)} on your watch"
+    detail = (ngettext("{n} workout updated", "{n} workouts updated", len(changed)) + " · "
+              + _("{n} on your watch", n=len(sent)))
     if queued:
-        detail += f" · {len(queued)} more as earlier ones pass"
+        detail += " · " + _("{n} more as earlier ones pass", n=len(queued))
     job.finish("send", detail)
-    return f"{_plural(len(changed), 'workout')} updated on your watch" if changed else ""
+    return (ngettext("{n} workout updated on your watch", "{n} workouts updated on your watch", len(changed))
+            if changed else "")
 
 
 def _tally(results: list[PushResult]) -> tuple[list[PushResult], list[PushResult], Counter[str]]:
@@ -349,15 +355,16 @@ def crash_text(user_id: str, exc: Exception) -> str:
 
     if is_owner(user_id):
         return f"Unexpected error: {type(exc).__name__}: {exc}"
-    return "Something went wrong on our side. Please try again later."
+    return _("Something went wrong on our side. Please try again later.")
 
 
 def run_push(c: Container, job: SyncJob, *, plan: Plan, session_id: str | None = None) -> None:
-    try:
-        _run_push(c, job, plan=plan, session_id=session_id)
-    except Exception as exc:  # the job must end
-        logger.exception("push job crashed")
-        job.fail(crash_text(plan.user_id, exc))
+    with use(job.locale):
+        try:
+            _run_push(c, job, plan=plan, session_id=session_id)
+        except Exception as exc:  # the job must end
+            logger.exception("push job crashed")
+            job.fail(crash_text(plan.user_id, exc))
 
 
 def _run_push(c: Container, job: SyncJob, *, plan: Plan, session_id: str | None = None) -> None:
@@ -367,15 +374,15 @@ def _run_push(c: Container, job: SyncJob, *, plan: Plan, session_id: str | None 
     job.begin("upload")
     target = integrations_of(c).workout_target(plan.user_id)
     if target is None:
-        job.fail(NO_WORKOUT_TARGET, stage="upload")
+        job.fail(_(NO_WORKOUT_TARGET), stage="upload")
         return
     if red_flags.plan_pause(c.repo.get_user_model(plan.user_id)) is not None:
-        job.fail("Your plan is on hold, so nothing was sent", stage="upload")
+        job.fail(_("Your plan is on hold, so nothing was sent"), stage="upload")
         return
     if session_id is not None:
         session = next((s for s in plan.all_sessions() if s.id == session_id), None)
         if session is None:
-            job.fail("That workout is no longer in the plan", stage="upload")
+            job.fail(_("That workout is no longer in the plan"), stage="upload")
             return
         job.set_progress("upload", 0, 1)
         results = [target.push_session(
@@ -388,24 +395,25 @@ def _run_push(c: Container, job: SyncJob, *, plan: Plan, session_id: str | None 
         )
     sent, queued, failures = _tally(results)
     if not results:
-        job.skip("upload", "No upcoming sessions")
-        job.complete("Nothing to send")
+        job.skip("upload", _("No upcoming workouts"))
+        job.complete(_("Nothing to send"))
         return
     if not sent and failures:
-        reason, _ = failures.most_common(1)[0]
+        reason = failures.most_common(1)[0][0]
         job.fail(reason, stage="upload")
         return
     for reason, n in failures.most_common():
-        job.warn(f"{_plural(n, 'workout')} not sent: {reason}", stage="upload")
+        job.warn(ngettext("{n} workout not sent: {reason}", "{n} workouts not sent: {reason}", n,
+                          reason=reason), stage="upload")
     for reason, n in _unscheduled(results).most_common():
-        job.warn(f"{_plural(n, 'workout')} {reason}", stage="upload")
+        job.warn(ngettext("{n} workout {reason}", "{n} workouts {reason}", n, reason=reason), stage="upload")
     window = len(sent) + sum(failures.values())
-    detail = f"{len(sent)}/{window} sent"
+    detail = _("{sent}/{window} sent", sent=len(sent), window=window)
     if queued:
-        detail += f" · {len(queued)} queued for later"
+        detail += " · " + _("{n} queued for later", n=len(queued))
     job.finish("upload", detail)
-    job.complete(f"{_plural(len(sent), 'workout')} on your watch"
-                 + (f" · {len(queued)} more as earlier ones pass" if queued else ""))
+    job.complete(ngettext("{n} workout on your watch", "{n} workouts on your watch", len(sent))
+                 + (" · " + _("{n} more as earlier ones pass", n=len(queued)) if queued else ""))
 
 
 def failure_text(failures: list[tuple[Provider, str]]) -> str:

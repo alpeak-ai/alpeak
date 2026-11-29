@@ -48,16 +48,8 @@ msgstr ""
 msgid "{0} disconnected"
 msgstr ""
 
-#. placeholder {0}: ladder.label
-#: src/components/ProfileCards.tsx
-msgid "{0} level"
-msgstr ""
-
-#. placeholder {0}: info.rung + 1
 #. placeholder {0}: step + 1
 #. placeholder {1}: TOUR_STEPS.length
-#. placeholder {1}: ladder.rung_names.length
-#: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
 msgid "{0} of {1}"
 msgstr ""
@@ -84,16 +76,6 @@ msgstr ""
 #. placeholder {0}: provider.name
 #: src/components/Integrations.tsx
 msgid "{0} sent you a verification code. Enter it to finish."
-msgstr ""
-
-#. placeholder {0}: info.sessions
-#: src/components/ProfileCards.tsx
-msgid "{0} sessions"
-msgstr ""
-
-#. placeholder {0}: unknownLadders.length
-#: src/components/ProfileCards.tsx
-msgid "{0} to check"
 msgstr ""
 
 #. placeholder {0}: howTo.name
@@ -129,6 +111,10 @@ msgstr ""
 
 #: src/components/Today.tsx
 msgid "{done} of {planned} done"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "{first} to {last}"
 msgstr ""
 
 #: src/components/Today.tsx
@@ -183,13 +169,26 @@ msgstr ""
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr ""
 
+#: src/components/ProfileCards.tsx
+msgid "{set} of {total} movements set"
+msgstr ""
+
 #: src/components/Plan.tsx
 msgid "{setCount, plural, one {# set} other {# sets}}"
+msgstr ""
+
+#. placeholder {0}: options.ladders.length
+#: src/components/ProfileCards.tsx
+msgid "{setCount} of {0}"
 msgstr ""
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "{sets, plural, one {# set} other {# sets}}"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "{title}: hardest you can do"
 msgstr ""
 
 #: src/components/Today.tsx
@@ -478,6 +477,11 @@ msgstr ""
 msgid "best {0} reps"
 msgstr ""
 
+#. placeholder {0}: num(info.best_e1rm_kg)
+#: src/components/ProfileCards.tsx
+msgid "best about {0} kg"
+msgstr ""
+
 #. placeholder {0}: st.actual_set
 #: src/components/Forecast.tsx
 msgid "Best set: {0}."
@@ -742,10 +746,6 @@ msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "Custom"
-msgstr ""
-
-#: src/components/ProfileCards.tsx
-msgid "Data"
 msgstr ""
 
 #: src/components/EventCards.tsx
@@ -1061,6 +1061,14 @@ msgstr ""
 msgid "Get stronger"
 msgstr ""
 
+#: src/components/ProfileCards.tsx
+msgid "getting better"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "Go by my workouts"
+msgstr ""
+
 #: src/components/WhySheet.tsx
 #: src/lib/traits.ts
 msgid "Goal"
@@ -1076,6 +1084,10 @@ msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "goblet squat"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "Going by your workouts"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
@@ -1138,6 +1150,10 @@ msgid "Hold steady for {time}"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
+msgid "holding steady"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
 msgid "Home gym"
 msgstr ""
 
@@ -1167,6 +1183,10 @@ msgstr ""
 
 #: src/components/Consent.tsx
 msgid "How long"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "How many in a row can you do? (optional)"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
@@ -1469,11 +1489,6 @@ msgstr ""
 msgid "Male"
 msgstr ""
 
-#. placeholder {0}: num(info.best_e1rm_kg)
-#: src/components/ProfileCards.tsx
-msgid "max about {0} kg"
-msgstr ""
-
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "min"
@@ -1530,10 +1545,6 @@ msgstr ""
 #. placeholder {0}: fmtDay(date)
 #: src/components/SessionSheets.tsx
 msgid "Moved to {0}"
-msgstr ""
-
-#: src/components/ProfileCards.tsx
-msgid "Movements"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
@@ -1678,6 +1689,7 @@ msgid "Not known yet"
 msgstr ""
 
 #: src/components/Consent.tsx
+#: src/components/ProfileCards.tsx
 msgid "Not now"
 msgstr ""
 
@@ -1795,10 +1807,6 @@ msgstr ""
 msgid "Other goals"
 msgstr ""
 
-#: src/components/ProfileCards.tsx
-msgid "Other movements"
-msgstr ""
-
 #: src/components/WhySheet.tsx
 msgid "Pain"
 msgstr ""
@@ -1824,8 +1832,20 @@ msgstr ""
 msgid "per round, none between"
 msgstr ""
 
+#: src/components/ProfileCards.tsx
+msgid "Pick"
+msgstr ""
+
 #: src/lib/plan.ts
 msgid "Pick a weight that makes the last reps hard"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "Pick the hardest push-up, pull-up or squat you can do, so your workouts start at the right step."
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "Pick the hardest version you can do of each, so your workouts start at the right step."
 msgstr ""
 
 #: src/components/ProfileCards.tsx
@@ -1995,10 +2015,6 @@ msgstr ""
 msgid "reps left in the tank"
 msgstr ""
 
-#: src/components/ProfileCards.tsx
-msgid "Reps you can do on it (optional)"
-msgstr ""
-
 #: src/components/SessionSheets.tsx
 msgid "Reps/s"
 msgstr ""
@@ -2077,6 +2093,10 @@ msgstr ""
 msgid "Save and fit the week"
 msgstr ""
 
+#: src/components/ProfileCards.tsx
+msgid "Save and next"
+msgstr ""
+
 #: src/components/SessionSheets.tsx
 msgid "Save workout"
 msgstr ""
@@ -2097,6 +2117,10 @@ msgstr ""
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Saving…"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "Say what you can do"
 msgstr ""
 
 #: src/components/SessionSheets.tsx
@@ -2242,8 +2266,13 @@ msgstr ""
 msgid "Sign out"
 msgstr "Se déconnecter"
 
+#: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
 msgid "Skip"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "Skip and finish"
 msgstr ""
 
 #: src/components/Welcome.tsx
@@ -2274,6 +2303,10 @@ msgid "Sleep & recovery"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
+msgid "slipping lately"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
 msgid "Sore right now"
 msgstr ""
 
@@ -2283,6 +2316,10 @@ msgstr ""
 
 #: src/components/EventCards.tsx
 msgid "Sport or activity"
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "Start"
 msgstr ""
 
 #: src/lib/plan.ts
@@ -2331,6 +2368,12 @@ msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "Stays well inside what you can do."
+msgstr ""
+
+#. placeholder {0}: info.rung + 1
+#. placeholder {1}: ladder.rung_names.length
+#: src/components/ProfileCards.tsx
+msgid "step {0} of {1}"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
@@ -2455,10 +2498,6 @@ msgid "The coach is paused for now. Try again later."
 msgstr ""
 
 #: src/components/ProfileCards.tsx
-msgid "The coach picks exercises at your level, and tells you when one is a step up."
-msgstr ""
-
-#: src/components/ProfileCards.tsx
 msgid "The coach tells you when a pick is new to you."
 msgstr ""
 
@@ -2467,7 +2506,7 @@ msgid "The full reasoning, with the research when you ask for it."
 msgstr ""
 
 #: src/components/ProfileCards.tsx
-msgid "The hardest one you can do with good form today. Easiest first."
+msgid "The hardest one you can do with good form."
 msgstr ""
 
 #: src/components/EventCards.tsx
@@ -2563,11 +2602,6 @@ msgstr ""
 msgid "Travel, illness, a wedding…"
 msgstr ""
 
-#. placeholder {0}: info.trend
-#: src/components/ProfileCards.tsx
-msgid "trend {0}"
-msgstr ""
-
 #: src/components/Integrations.tsx
 #: src/components/SyncBar.tsx
 msgid "Try again"
@@ -2599,14 +2633,6 @@ msgstr ""
 
 #: src/lib/plan.ts
 msgid "Upper body"
-msgstr ""
-
-#: src/components/ProfileCards.tsx
-msgid "Use my data"
-msgstr ""
-
-#: src/components/ProfileCards.tsx
-msgid "Using your data"
 msgstr ""
 
 #: src/lib/traits.ts
@@ -2701,6 +2727,10 @@ msgstr ""
 msgid "What"
 msgstr ""
 
+#: src/components/ProfileCards.tsx
+msgid "What can you already do?"
+msgstr ""
+
 #: src/components/Consent.tsx
 msgid "What it's for"
 msgstr ""
@@ -2713,12 +2743,16 @@ msgstr ""
 msgid "What the coach has learned"
 msgstr ""
 
+#: src/components/ProfileCards.tsx
+msgid "What you can do"
+msgstr ""
+
 #: src/lib/traits.ts
 msgid "What you do"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
-msgid "What you set here wins."
+msgid "What you pick here comes first."
 msgstr ""
 
 #: src/components/Consent.tsx
@@ -2842,7 +2876,6 @@ msgstr ""
 msgid "Yesterday"
 msgstr ""
 
-#: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "You"
 msgstr ""
@@ -2889,11 +2922,6 @@ msgstr ""
 msgid "Your data"
 msgstr "Vos données"
 
-#. placeholder {0}: ladder.rung_names[measured.rung] ?? measured.rung_name
-#: src/components/ProfileCards.tsx
-msgid "Your data says {0}"
-msgstr ""
-
 #: src/components/ProfileCards.tsx
 msgid "Your estimated bests"
 msgstr ""
@@ -2907,7 +2935,7 @@ msgid "Your first workout: today"
 msgstr ""
 
 #: src/components/Tour.tsx
-msgid "Your goals, schedule, equipment and anything to look after. Change something here and your plan follows."
+msgid "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
 msgstr ""
 
 #: src/components/You.tsx
@@ -2916,6 +2944,10 @@ msgstr ""
 
 #: src/components/Tour.tsx
 msgid "Your next workout and your week at a glance. When you finish a workout, log it here and the next ones adjust."
+msgstr ""
+
+#: src/components/ProfileCards.tsx
+msgid "Your pick"
 msgstr ""
 
 #: src/components/Tour.tsx
@@ -2942,8 +2974,17 @@ msgstr ""
 msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan."
 msgstr ""
 
+#: src/components/ProfileCards.tsx
+msgid "Your workouts"
+msgstr ""
+
 #: src/components/Welcome.tsx
 msgid "Your workouts and recovery come in on their own. The coach uses them to set up your training."
+msgstr ""
+
+#. placeholder {0}: ladder.rung_names[measured.rung] ?? measured.rung_name
+#: src/components/ProfileCards.tsx
+msgid "Your workouts show {0}"
 msgstr ""
 
 #: src/components/ProfileCards.tsx

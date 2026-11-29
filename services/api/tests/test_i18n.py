@@ -7,7 +7,14 @@ Pinned:
    translating, and falls back to English when it has no translation (or a fuzzy one);
 4. `use()` sets the language for background work and puts the old one back;
 5. the saved language: GET/PUT /me/settings, refused for a language we don't offer;
-6. a request's server-written text follows its Accept-Language.
+6. a request's server-written text follows its Accept-Language;
+7. plurals follow each language's rule (French: 0 and 1 are singular), lists and weekdays
+   are written in the language;
+8. the catalogs list every sentence in the code (`python -m app.i18n_catalog --check`),
+   and no sentence is an f-string;
+9. a sync job writes its stages and outcome in the language of whoever started it, also
+   when it runs after the response; the scheduled pull uses the person's saved language;
+10. the coach's "what I'm doing" line is read in the reader's language.
 """
 
 from __future__ import annotations
@@ -120,3 +127,59 @@ def test_server_text_follows_the_request_language(client):
     r = client.put("/me/settings", json={"locale": "xx"}, headers={**OWNER, "Accept-Language": "fr-CH,fr;q=0.9"})
     assert r.status_code == 422 and r.json()["detail"] == "Cette langue n’est pas encore disponible."
 
+
+
+def test_plurals_lists_and_weekdays():
+    one, other = "{n} workout matched", "{n} workouts matched"
+    assert [i18n.ngettext(one, other, n) for n in (0, 1, 2)] == [
+        "0 workouts matched", "1 workout matched", "2 workouts matched"]
+    assert i18n.join_and(["Monday", "Thursday", "Friday"]) == "Monday, Thursday and Friday"
+    assert i18n.day_name("monday") == "Monday" and i18n.day_name("someday") == "someday"
+    with i18n.use("fr"):
+        assert [i18n.ngettext(one, other, n) for n in (0, 1, 2)] == [
+            "0 séance associée", "1 séance associée", "2 séances associées"]
+        days = [i18n.day_name(d) for d in ("Monday", "thursday", 4)]
+        assert i18n.join_and(days) == "lundi, jeudi et vendredi"
+        assert i18n.join_and(["un banc"]) == "un banc"
+
+
+def test_catalogs_match_the_code():
+    from app import i18n_catalog
+
+    assert i18n_catalog.main(["--check"]) == 0, "run `uv run python -m app.i18n_catalog`"
+    assert len(i18n_catalog.messages()) > 100
+
+
+def test_a_sentence_must_be_a_literal(tmp_path, monkeypatch):
+    from app import i18n_catalog
+
+    (tmp_path / "bad.py").write_text('from app.i18n import _\nx = 3\n_(f"{x} sets")\n')
+    monkeypatch.setattr(i18n_catalog, "APP_DIR", tmp_path)
+    with pytest.raises(i18n_catalog.NotALiteral):
+        i18n_catalog.messages()
+
+
+def test_a_sync_job_is_written_in_its_starters_language(client):
+    from app.container import get_container
+
+    fr = {**OWNER, "Accept-Language": "fr"}
+    r = client.post("/sync/jobs", headers=fr)
+    assert r.status_code == 409 and r.json()["detail"].startswith("Rien n’est encore connecté.")
+    # Created during a French request, run later (no request): still French.
+    with i18n.use("fr"):
+        job = get_container().sync_jobs.start("sync", "someone")
+    assert [s.label for s in job.stages][:2] == ["Récupérer les activités", "Récupérer le sommeil et la récupération"]
+    from app.coach.sync_runner import run_sync
+
+    run_sync(get_container(), job, user_id="someone")
+    assert job.state == "failed" and job.error.startswith("Rien n’est encore connecté.")
+
+
+def test_the_coachs_progress_line_follows_the_reader(client):
+    from app.coach import turn_status
+
+    turn_status.set_tool("owner-line", "get_plan")
+    assert turn_status.current("owner-line") == "Reading your plan"
+    with i18n.use("fr"):
+        assert turn_status.current("owner-line") == "Lecture de votre plan"
+    turn_status.clear("owner-line")

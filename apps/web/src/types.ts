@@ -567,6 +567,8 @@ export interface CoachNote {
 export interface Ladder {
   key: string
   label: string
+  /** Everyday name ("Pull-ups"); `label` is the movement-science one. */
+  title?: string
   rung_names: string[]
   reps_based: boolean
 }

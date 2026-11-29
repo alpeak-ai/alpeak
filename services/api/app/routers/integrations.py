@@ -10,6 +10,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app import i18n
 from app.auth import get_user_id
 from app.coach.schemas import IntegrationOut, IntegrationsOut, SignInCodeIn, SignInIn, SignInOut
 from app.container import get_container
@@ -77,7 +78,7 @@ def disconnect(provider_id: str, user_id: str = Depends(get_user_id)) -> Integra
         raise HTTPException(404, "integration not found")
     disconnect_fn = getattr(provider, "disconnect", None)
     if disconnect_fn is None:
-        raise HTTPException(409, "This one can't be disconnected from the app.")
+        raise HTTPException(409, i18n._("This one can't be disconnected from the app."))
     disconnect_fn(user_id)
     return _listing(user_id)
 

@@ -25,7 +25,15 @@ from .knowledge import (
     SynthesisResult,
     SynthesisStatus,
 )
-from .membership import AllowanceConfig, Consent, JoinConfig, JoinMode, Membership, Tier
+from .membership import (
+    AllowanceConfig,
+    Consent,
+    JoinConfig,
+    JoinMode,
+    Membership,
+    SchedulerState,
+    Tier,
+)
 from .observation import (
     BodyMeasurement,
     BodyMetric,
@@ -158,6 +166,7 @@ __all__ = [
     "RecoverySnapshot",
     "RetrievedChunk",
     "ReviewAction",
+    "SchedulerState",
     "Session",
     "SessionStatus",
     "SourceType",

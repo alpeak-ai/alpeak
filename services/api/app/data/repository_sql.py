@@ -42,6 +42,7 @@ from app.models import (
     Plan,
     ProfileTrait,
     ReadinessEntry,
+    SchedulerState,
     SyncCursor,
     UsageEvent,
     UserModel,
@@ -728,6 +729,31 @@ class _DocumentRepository:
             self._commit()
         return config
 
+    def get_scheduler_state(self) -> SchedulerState | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM app_config WHERE pk = ?"), ("scheduler",)
+            ).fetchone()
+        return SchedulerState.model_validate_json(_text(row[0])) if row else None
+
+    def save_scheduler_state(self, state: SchedulerState) -> SchedulerState:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO app_config (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                ("scheduler", _dump(state)),
+            )
+            self._commit()
+        return state
+
+    def hold_scheduler_lease(self) -> bool:
+        return True  # SQLite: one process opens the file (previews, local runs)
+
+    def release_scheduler_lease(self) -> None:
+        return None
+
     def add_waitlist_entry(self, entry: WaitlistEntry) -> bool:
         with self._lock:
             cur = self._execute(
@@ -858,9 +884,22 @@ class SqliteRepository(_DocumentRepository):
             self._conn.execute("SELECT 1").fetchone()
 
 
+# Postgres advisory-lock keys (any bigint, unique to this app's database).
+_SCHEMA_LOCK_KEY = 0x616C_7065_616B_0001  # creating the tables at start
+_SCHEDULER_LOCK_KEY = 0x616C_7065_616B_0002  # which API copy runs the background jobs
+# Orders chat messages and usage rows across every API copy sharing the database.
+_ROW_SEQUENCE = "row_seq"
+
+
 class PostgresRepository(_DocumentRepository):
     """Document store on Postgres via psycopg (deploy). JSONB `doc` column; pgvector
-    columns for embeddings can be added later alongside it without touching this logic."""
+    columns for embeddings can be added later alongside it without touching this logic.
+
+    Two copies of the API can run against one database at once (a rolling deploy starts
+    the new copy before the old one stops), so nothing here may count in process memory:
+    the order of chat messages and usage rows comes from a database sequence, schema
+    creation is serialized by an advisory lock, and only one copy runs the background
+    scheduler (`hold_scheduler_lease`)."""
 
     _ph = "%s"
     _doc_type = "JSONB"
@@ -874,12 +913,82 @@ class PostgresRepository(_DocumentRepository):
         # psycopg DSN doesn't understand SQLAlchemy's "+psycopg" driver suffix; strip it.
         self._dsn = dsn.replace("postgresql+psycopg://", "postgresql://")
         self._conn = self._connect()
+        # The scheduler lease lives on its own connection: a session advisory lock is
+        # held for as long as that connection is, and freed by Postgres when it closes or
+        # the process dies, so a crashed copy never keeps the jobs.
+        self._lease_lock = threading.Lock()
+        self._lease_conn: Any = None
         self._init_schema()
 
     def _connect(self) -> Any:
         import psycopg
 
         return psycopg.connect(self._dsn, autocommit=False)
+
+    def _schema(self) -> list[str]:
+        # The transaction-level lock first: two copies starting together create the
+        # tables one after the other (concurrent CREATE ... IF NOT EXISTS can collide).
+        return [
+            f"SELECT pg_advisory_xact_lock({_SCHEMA_LOCK_KEY})",
+            *super()._schema(),
+            f"CREATE SEQUENCE IF NOT EXISTS {_ROW_SEQUENCE} AS BIGINT",
+        ]
+
+    def _init_schema(self) -> None:
+        super()._init_schema()
+        # Rows written before the sequence existed (the in-process counter) keep their
+        # order: move the sequence past them. Only ever forward, so a copy starting while
+        # another one writes never hands out a number twice.
+        with self._lock:
+            self._execute(
+                f"SELECT setval('{_ROW_SEQUENCE}', %s) WHERE %s > ("
+                f"SELECT CASE WHEN is_called THEN last_value ELSE last_value - 1 END "
+                f"FROM {_ROW_SEQUENCE})",
+                (self._seq, self._seq),
+            )
+            self._commit()
+
+    def _next_seq(self) -> int:
+        # Called under `self._lock`, inside the insert's transaction. nextval is never
+        # rolled back, so a failed insert leaves a gap, never a repeat.
+        row = self._execute(f"SELECT nextval('{_ROW_SEQUENCE}')").fetchone()
+        return int(row[0])
+
+    def hold_scheduler_lease(self) -> bool:
+        import psycopg
+
+        with self._lease_lock:
+            conn = self._lease_conn
+            if conn is not None and not conn.closed and not conn.broken:
+                try:
+                    conn.execute("SELECT 1")
+                    return True
+                except psycopg.Error:
+                    logger.warning("scheduler lease connection lost", exc_info=True)
+                    conn.close()
+            self._lease_conn = None
+            try:
+                conn = psycopg.connect(self._dsn, autocommit=True)
+            except psycopg.Error:
+                logger.warning("scheduler lease: database unreachable", exc_info=True)
+                return False
+            row = conn.execute(
+                "SELECT pg_try_advisory_lock(%s)", (_SCHEDULER_LOCK_KEY,)
+            ).fetchone()
+            if row is not None and row[0]:
+                self._lease_conn = conn
+                return True
+            conn.close()  # another copy runs the jobs
+            return False
+
+    def release_scheduler_lease(self) -> None:
+        with self._lease_lock:
+            if self._lease_conn is not None:
+                try:
+                    self._lease_conn.close()
+                except Exception:
+                    logger.debug("closing the scheduler lease connection failed", exc_info=True)
+                self._lease_conn = None
 
     def _usable(self) -> Any:
         """The connection, replaced when the last one died (database restart, network)."""

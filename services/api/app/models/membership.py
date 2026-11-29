@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
 
 from pydantic import Field
@@ -55,6 +55,16 @@ class JoinConfig(Base):
 
     mode: JoinMode = JoinMode.invite_only
     daily_new_members: int = Field(default=5, ge=0, le=1000)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class SchedulerState(Base):
+    """When the background scheduler last did each daily job (app.scheduler). Stored, so
+    a restart or a deploy doesn't redo the day's work, and the copy that takes over
+    during a rolling deploy picks up where the old one stopped."""
+
+    last_pull_day: date | None = None
+    last_synthesis_check_day: date | None = None
     updated_at: datetime = Field(default_factory=utcnow)
 
 

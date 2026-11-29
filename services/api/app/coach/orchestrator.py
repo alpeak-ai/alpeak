@@ -56,7 +56,7 @@ from app.coach import (
     tailoring,
     turn_status,
 )
-from app.coach.conversation_analyzer import ConversationAnalyzer
+from app.coach.conversation_analyzer import HEARD_RULES, ConversationAnalyzer
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.coach.memory.store import TURN_MAX_CHARS, MemoryStore
 from app.coach.profile_refiner import ProfileRefiner
@@ -303,9 +303,16 @@ class Orchestrator:
         knowledge_msg = self.knowledge.context_message(
             self.knowledge.retrieve(message, user_id=user_id))
         
-        # The model reads the message once, for every message, plan or not: what the
-        # athlete said about themselves (app/coach/heard.py), and whether they want their
-        # plan changed or a new one. Code routes each statement.
+        existing_plan = _latest_plan(self.repo, user_id)
+        if existing_plan is None:
+            # Setup: one model call reads the message, its answers and what the athlete
+            # said about themselves (app/coach/setup_turn.py). The chat reader's guesses
+            # would only be asked about again later.
+            return self._setup_turn(user, conversation_id, message, knowledge_msg)
+
+        # Once a plan exists, the model reads the message once: what the athlete said
+        # about themselves (app/coach/heard.py), and whether they want their plan changed
+        # or a new one. Code routes each statement.
         analysis = self.conversation_analyzer.analyze(
             message, user_id, conversation_id
         )
@@ -338,34 +345,7 @@ class Orchestrator:
         # …and what they stated in so many words ("I prefer dumbbells or machines over
         # barbells"): a declared, lasting preference, whatever the analyzer made of it.
         self.profile_refiner.refine_from_turn(analysis, message, user_id)
-        # "I can't stand lunges", "no more burpees please": the never-lists, in any
-        # wording the model read (the exact phrasings above are parsed in code too).
-        self.profile_refiner.record_never_items(*heard.never_asks(said), message, user_id)
-        if avoid := heard.dislikes(said):
-            from app.coach import log_correction
-
-            log_correction.record_preference(self.repo, self.catalog, user_id, prefer=[],
-                                             avoid=avoid, reason=message[:200])
-            user = self.repo.get_user_model(user_id)  # it saved their dislikes
-        # What shapes their training but has no field ("deadlift matters most", "Fridays
-        # I'm wiped", "ski season in February"): kept as coach notes, shown on Profile.
-        notes_added = coach_notes.remember(user, said)
-
-        # A pain/injury mention — at any point, including after the plan exists — is a durable
-        # fact about the user. Record the affected region so it feeds crystallization
-        # (§8.4) and future planning, not just this turn's caution flag.
-        # Everyday soreness ("legs are sore", "stiff back") is not: it's remembered with
-        # today's date and protected for a few days (athlete_state.SORENESS_DAYS).
-        sore_changed = athlete_state.record_soreness(
-            user, [p for f in flags if f.kind == "soreness" for p in f.body_parts],
-            date.today(),
-        )
-        for f in flags:
-            if f.kind == "soreness":
-                continue
-            for part in f.body_parts:
-                if part not in user.injuries:
-                    user.injuries.append(part)
+        user, changed = self._keep_heard(user, said, flags, message)
 
         if not analysis.read_ok:
             # Backup only: the analyzer's injury entities when the reading above failed.
@@ -381,49 +361,122 @@ class Orchestrator:
                         user.injuries.append(part)
 
         # Save user with any new injuries / soreness
-        if user.injuries or sore_changed or notes_added:
+        if user.injuries or changed:
             self.repo.save_user_model(user)
-        
-        # What we last asked/offered (persisted on the user), before this turn updates it.
-        awaiting_confirmation = user.pending_stage == "proposed"
 
-        existing_plan = _latest_plan(self.repo, user_id)
-        confirmed = _matches(message, _CONFIRM)
-        if existing_plan is None:
-            wants_new_plan = _matches(message, _NEW_PLAN_REQUEST)
-            wants_plan = _matches(message, _PLAN_REQUEST)
-        else:
-            # Once a plan exists, only the model's reading starts a new one from scratch:
-            # "rebuild Thursday" or "I like having a plan" are edits or chat, and a
-            # rebuild throws away every change already applied. Unreadable means keep it.
-            wants_new_plan = analysis.read_ok and analysis.plan_request == "new_plan"
-            wants_plan = False
+        # Once a plan exists, only the model's reading starts a new one from scratch:
+        # "rebuild Thursday" or "I like having a plan" are edits or chat, and a rebuild
+        # throws away every change already applied. Unreadable means keep it.
+        wants_new_plan = analysis.read_ok and analysis.plan_request == "new_plan"
 
         # Once a plan exists, chat is no longer intake. Every message goes to the short loop
         # (DESIGN §7: chat → scoped plan diff on THAT plan); the LLM resolves intent and
         # decides whether anything should change (it may reply "nothing to do"). We never
-        # re-run intake or silently rebuild. An explicit "new plan / start over" or a direct
-        # "make me a plan" regenerates from scratch instead.
-        if existing_plan is not None and not wants_new_plan and not wants_plan:
+        # re-run intake or silently rebuild. An explicit "new plan / start over"
+        # regenerates from scratch instead.
+        if not wants_new_plan:
             return self._handle_plan_edit(
                 user, user_id, conversation_id, message, existing_plan, flags, knowledge_msg,
                 spent_usd=analysis._cost_usd,
             )
+        return self._setup_turn(user, conversation_id, message, knowledge_msg,
+                                new_plan=True, flags=flags)
 
-        # Typed onboarding answer: the model reads every answer it can from the message
-        # and writes a line or two (an acknowledgement, or the answer to their question);
-        # the app then asks the next missing question itself, one at a time
-        # (app/coach/onboarding.py). No usable model answer means no chat answer
-        # (LLMUnusableError → 502).
+    def _keep_heard(self, user: UserModel, said: list, flags, message: str
+                    ) -> tuple[UserModel, bool]:
+        """Keep what the athlete said about themselves (quote-checked `said`, body `flags`):
+        never-lists, dislikes, coach notes, soreness and injuries. Returns the user model
+        (reloaded when a tool saved it) and whether it changed; the caller saves it."""
+        user_id = user.user_id
+        # "I can't stand lunges", "no more burpees please": the never-lists, in any
+        # wording the model read (the exact phrasings are parsed in code too).
+        self.profile_refiner.record_never_items(*heard.never_asks(said), message, user_id)
+        if avoid := heard.dislikes(said):
+            from app.coach import log_correction
+
+            log_correction.record_preference(self.repo, self.catalog, user_id, prefer=[],
+                                             avoid=avoid, reason=message[:200])
+            user = self.repo.get_user_model(user_id)  # it saved their dislikes
+        # What shapes their training but has no field ("deadlift matters most", "Fridays
+        # I'm wiped", "I run twice a week"): kept as coach notes, shown on Profile.
+        notes_added = coach_notes.remember(user, said)
+        # A pain/injury mention, at any point, is a durable fact about the user: the
+        # region is recorded so it feeds crystallization (§8.4) and future planning.
+        # Everyday soreness ("legs are sore", "stiff back") is not: it's remembered with
+        # today's date and protected for a few days (athlete_state.SORENESS_DAYS).
+        sore_changed = athlete_state.record_soreness(
+            user, [p for f in flags if f.kind == "soreness" for p in f.body_parts],
+            date.today(),
+        )
+        injured = False
+        for f in flags:
+            if f.kind == "soreness":
+                continue
+            for part in f.body_parts:
+                if part not in user.injuries:
+                    user.injuries.append(part)
+                    injured = True
+        return user, bool(notes_added or sore_changed or injured)
+
+    def _setup_turn(self, user: UserModel, conversation_id: str, message: str,
+                    knowledge_msg: str | None, *, new_plan: bool = False, flags=None,
+                    ) -> ChatResponse:
+        """A typed message before there is a plan (or asking for a new one): one model
+        call reads its answers and what the athlete said about themselves; code checks
+        and keeps them, then the app says what is true and asks the next question
+        (app/coach/setup_turn.py). `flags`: the body flags when the chat reader already
+        read the message (a new plan asked for in chat). No usable model answer means no
+        chat answer (LLMUnusableError → 502)."""
+
+        user_id = user.user_id
+        # What we last asked/offered (persisted on the user), before this turn updates it.
+        awaiting_confirmation = user.pending_stage == "proposed"
         inputs = onboarding.prepare(self.repo, user)
         asking = onboarding.current_step(user, inputs)
-        llm_reply = self._llm_intake(user, conversation_id, message, knowledge_msg, asking)
+        turn = self._llm_intake(user, conversation_id, message, knowledge_msg, asking)
         if (kind := _intake_read().health) is not None:
             # The model read a red flag the keywords missed (another wording or language).
             return self._red_flag_reply(user_id, conversation_id, message,
                                         red_flags.for_kind(kind), stored=True)
-        if llm_reply is None:
+        if turn is None:
             raise LLMUnusableError("the coach model returned unusable intake output")
+        return self.setup_with_reading(user, conversation_id, message, turn, asking=asking,
+                                       awaiting=awaiting_confirmation, new_plan=new_plan,
+                                       flags=flags)
+
+    def setup_with_reading(self, user: UserModel, conversation_id: str, message: str,
+                           turn, *, asking: onboarding.Step | None, awaiting: bool,
+                           new_plan: bool = False, flags=None) -> ChatResponse:
+        """A typed setup message after the model read it (`turn`, an intake.IntakeTurn):
+        code checks and keeps what it read, then says what is true and asks the next
+        question. Keyless, so the scenario tests drive it with a reading."""
+        from app.coach import setup_turn
+
+        user_id = user.user_id
+        awaiting_confirmation = awaiting
+        changed = False
+        if flags is None:
+            said = heard.quoted(turn.heard, message)
+            # Pain, soreness and "nothing hurts" as the model read them; the keyword
+            # check is the backup when it heard nothing at all.
+            flags = heard.body_flags(said) if said else safety.screen_message(message)
+            if (red := red_flags.from_body_flags(flags, message)) is not None:
+                return self._red_flag_reply(user_id, conversation_id, message, red,
+                                            stored=True)
+            if heard.denies_pain(said):
+                flags = [f for f in flags if f.kind == "soreness"]
+            # What they said in so many words (preferred kit, "I can do 10 push-ups"),
+            # never the chat reader's guesses.
+            self.profile_refiner.record_stated_preferences(message, user_id)
+            user, changed = self._keep_heard(user, said, flags, message)
+        filled = setup_turn.apply_turn(self.repo, user, turn, message)
+        _INTAKE_READ.set(_IntakeRead(usage=_intake_read().usage, build_now=turn.build_now,
+                                     filled=filled))  # usage: this request's intake call
+        honest: list[str] = []
+        if setup_turn.seated(message):
+            # The plan can't do seated training yet: kept, and said plainly.
+            setup_turn.keep_seated(user)
+            honest.append(setup_turn.SEATED_LINE)
         inputs = onboarding.prepare(self.repo, user)
 
         # At the recap card, a go-ahead in any words builds (2026-11-27: "Looks great,
@@ -431,28 +484,40 @@ class Orchestrator:
         # with no plan built): a confirm or build phrase, or the model reading approval
         # in a message that changed no answer.
         approved = awaiting_confirmation and (
-            confirmed or _matches(message, _BUILD_NOW)
-            or (_intake_read().build_now and not _intake_read().filled)
+            _matches(message, _CONFIRM) or _matches(message, _BUILD_NOW)
+            or (turn.build_now and not filled)
         )
-        if onboarding.complete(user, inputs) and (wants_plan or wants_new_plan or approved):
+        wants = new_plan or _matches(message, _NEW_PLAN_REQUEST) \
+            or _matches(message, _PLAN_REQUEST)
+        if onboarding.complete(user, inputs) and (wants or approved):
             # Build only on an explicit request or confirmation of the recap — never
             # silently the moment the last answer lands, and never because the model
             # 'decided' to. The deterministic Planner owns all the numbers.
             self.repo.save_user_model(user)
             return self._build_first_plan(user, conversation_id, flags=flags)
 
-        llm_reply, caught = output_guard.screen_reply(self.gateway, llm_reply)
+        reply, _ = quick_replies.split_trailer(turn.reply.strip())
+        reply, caught = output_guard.screen_reply(self.gateway, reply.strip())
         if caught:
             logger.warning("intake reply screened: %s", caught)
-        if reply_guard.claims_plan_built(llm_reply):
-            # No plan was built this turn: the recap card or the next question follows,
-            # so a "Done, your plan is ready" would tell them something false.
-            llm_reply = ""
-        prefix = _setup_flag_lines(flags)
-        lead = f"{prefix}\n\n{llm_reply}".strip() if prefix else llm_reply
+        if reply_guard.claims_plan_built(reply) or reply_guard.promises_unsupported(reply):
+            # No plan was built this turn (the recap card or the next question follows),
+            # and the plan can't act on what it promised: either would tell them
+            # something false. The app's own lines say what is true.
+            reply = ""
+        now = onboarding.current_step(user, inputs)
+        still_open = asking is not None and now is not None and now.key == asking.key
+        lead = setup_turn.lead(
+            reply, asked=asking.key if asking else None, still_open=still_open,
+            unread=setup_turn.unread(turn, filled), filled=filled, honest=honest,
+        )
+        if prefix := _setup_flag_lines(flags):
+            lead = f"{prefix}\n\n{lead}".strip()
+        if changed or honest:
+            self.repo.save_user_model(user)
         return self._onboarding_reply(
             user, conversation_id, lead, inputs, flags=flags,
-            usage=self._free_usage(Feature.intake),
+            usage=self._free_usage(Feature.intake), again=still_open,
         )
 
     # ----------------------------------------------------------- onboarding
@@ -680,15 +745,24 @@ class Orchestrator:
 
     def _onboarding_reply(
         self, user: UserModel, conversation_id: str, lead: str, inputs, *,
-        usage: UsageOut, flags=(),
+        usage: UsageOut, flags=(), again: bool = False,
     ) -> ChatResponse:
         """`lead` (acknowledgement / the model's line), then the one next question with its
-        tap answers, or the recap card when every answer is in. Stored and returned."""
+        tap answers, or the recap card when every answer is in. Stored and returned.
+        `again`: the same question is still open after a typed answer, so it is asked in
+        other words (app/coach/setup_turn.py)."""
         step = onboarding.current_step(user, inputs)
         question = recap = None
         if step is not None:
             question = onboarding.question(step, user, inputs)
-            tail = step.text
+            if again:
+                from app.coach import setup_turn
+
+                last = next((m.content for m in reversed(self.repo.get_messages(
+                    conversation_id)) if m.role == ChatRole.assistant), "")
+                question.text = setup_turn.question_text(step.key, step.text, again=True,
+                                                         last_reply=last)
+            tail = question.text
             user.pending_stage = None
         elif user.intake_complete():
             recap = onboarding.recap(user, inputs, self.repo)
@@ -1216,10 +1290,11 @@ class Orchestrator:
         message: str,
         knowledge_msg: str | None = None,
         asking: onboarding.Step | None = None,
-    ) -> str | None:
-        """Run one model-read intake turn on a typed message: every answer the model can
-        read from it is validated and applied (side effect), and its one- or two-line reply
-        is returned (None for unusable output). The app asks the next question itself."""
+    ):
+        """Run one model-read intake turn on a typed message and return the model's
+        reading (an `intake.IntakeTurn`; None for unusable output). Nothing is applied
+        here: `setup_turn.apply_turn` checks it first. A red flag or an age under 18 it
+        read is set on the turn's read (`_intake_read().health`)."""
         from app.coach import intake
 
         system = self._intake_system_prompt(user, asking) + "\n\n" + _INTAKE_RED_FLAG
@@ -1233,7 +1308,9 @@ class Orchestrator:
             messages=history + [{"role": "user", "content": message}],
             feature=Feature.intake,
             system=system,
-            max_tokens=1536,
+            # The answers and the heard items in one reply (it used to be two calls of
+            # 1536 each, and a slow pair timed out: first outside tester, 2026-11-29).
+            max_tokens=2048,
         )
         _INTAKE_READ.set(_IntakeRead(usage=res))
         if turn is None:
@@ -1241,28 +1318,14 @@ class Orchestrator:
         if turn.health_concern and red_flags.quoted(message, turn.health_quote):
             # Nothing it read is applied: the app answers the red flag instead.
             _INTAKE_READ.set(_IntakeRead(usage=res, health=turn.health_concern))
-            return ""
+            return turn
         if (turn.updates.age is not None and 0 < turn.updates.age < MIN_AGE
                 and re.search(rf"\b{turn.updates.age}\b", message)):
             # An age under 18 the model read from their words: asked about, like one
             # the keywords read, never silently dropped (third audit L9).
             _INTAKE_READ.set(_IntakeRead(usage=res, health="minor"))
-            return ""
-        filled = intake.apply_updates(user, turn.updates, message)
-        if turn.updates.training_days:
-            onboarding.save_training_days(self.repo, user, turn.updates.training_days)
-        # Injuries count as answered only by an explicit answer: injuries they described,
-        # or the model reading that they said there is nothing to work around. Never by
-        # keywords in the message.
-        if intake.answers_injuries(turn.updates):
-            user.constraints_asked = True
-            filled.append("injuries")
-        if "body" in filled and user.body_mass_kg is not None:
-            onboarding.save_body_mass(self.repo, user)
-        onboarding.mark_typed(user, filled)
-        _INTAKE_READ.set(_IntakeRead(usage=res, build_now=turn.build_now, filled=filled))
-        reply, _ = quick_replies.split_trailer(turn.reply.strip())
-        return reply.strip() or None
+            return turn
+        return turn
 
     def _intake_system_prompt(
         self, user: UserModel, asking: onboarding.Step | None = None
@@ -1321,6 +1384,14 @@ class Orchestrator:
             "- \"barbell\" → barbell\n"
             "- \"kettlebell\" → kettlebell\n"
             "- \"machines\" → machine\n"
+            "- \"resistance bands\" → bands; \"pull-up bar\" → pull-up bar; \"bench\" → bench\n"
+            "- \"3kg dumbbells\" → equipment=dumbbell and dumbbell_max_kg=3 (the heaviest "
+            "dumbbells they named, in kg)\n"
+            "Kit they name at any question (\"I also have bands\" while asked about "
+            "injuries) goes in `equipment` too.\n"
+            "activity_level is one of inactive (mostly sitting), light (some walking), "
+            "active (active most days): pick the closest for what they describe (\"desk "
+            "job but I walk the dog\" → light).\n"
             "\n"
             f"Already known: {known}. Still missing: {missing}. {current}\n\n"
             "In `reply`, write one or two short, friendly lines: acknowledge what they "
@@ -1328,12 +1399,21 @@ class Orchestrator:
             "question and never list options: the app asks the next question, with its "
             "tap answers, right after your reply. Use plain words (workout, not session "
             "or block). Leave `quick_replies` empty. Never say the plan is built, set, "
-            "ready or done: only the app builds it, and it says so itself. Something "
-            "they tell you that no question covers is kept for their plan: a lift that "
-            "matters most leads the workouts it's in, a weekday they're tired on gets a "
-            "lighter workout, and posture, mobility, core or balance work goes at the end "
-            "of each workout, so you can say so. Anything else (an event ahead, life "
-            "around training): say you'll keep it in mind, without promising a change."
+            "ready or done: only the app builds it, and it says so itself. If their "
+            "message doesn't answer the question being asked, don't say \"noted\" about "
+            "it: acknowledge what they did tell you, or answer their question; the app "
+            "asks its question again. Only say the plan will do what it really does with "
+            "what they tell you: a lift that matters most leads the workouts it's in, a "
+            "weekday they're tired on gets a lighter workout, posture, mobility, core or "
+            "balance work goes at the end of each workout, an injury or pain keeps "
+            "exercises that load it out of the plan, and another sport they do is noted "
+            "and counts toward their weekly activity. Anything else (an event ahead, life "
+            "around training, a medical condition, medicines, a wheelchair or training "
+            "seated): say you've noted it, and never promise the plan will be adapted, "
+            "accessible or safe for it; the app adds its own line about what it can't "
+            "do yet.\n\n"
+            "Also fill `heard`, as follows.\n"
+            + HEARD_RULES
         )
         # The profile built from connected data (Garmin backfill/pulls) and past sessions:
         # propose those empirically-inferred facts for confirmation instead of re-asking

@@ -77,7 +77,8 @@ class CoachNote(Base):
     plain fact, read in every coach turn, removable by the athlete."""
 
     id: str = Field(default_factory=lambda: new_id()[:12])
-    #: heard kind: goal_detail | priority | schedule_note | event | life_context
+    #: heard kind: goal_detail | priority | schedule_note | event | life_context |
+    #: other_activity; or condition (written in code, app/coach/setup_turn.py)
     kind: str
     text: str  # the plain fact shown to the athlete ("Deadlift matters most")
     quote: str = ""  # their words it came from (checked against what they typed)
@@ -100,6 +101,9 @@ class UserModel(Base):
     session_minutes: int | None = None
     plan_weeks: int | None = None
     equipment: list[str] = Field(default_factory=list)
+    # The heaviest dumbbells they have, in kg, when they said it ("3kg dumbbells"): kept
+    # so the plan and the recap can say what their kit really is.
+    dumbbell_max_kg: float | None = None
     constraints_asked: bool = False  # True once we've asked about injuries/dislikes
     dislikes: list[str] = Field(default_factory=list)
     injuries: list[str] = Field(default_factory=list)

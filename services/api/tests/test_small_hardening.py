@@ -166,7 +166,7 @@ def test_api_answers_are_never_stored_and_the_token_is_checked_before_nginx_gets
 
 
 def test_documented_settings_reach_the_api_container():
-    compose = (REPO / "deploy/docker-compose.yml").read_text()
+    compose = (REPO / "docker-compose.yml").read_text()
     for name in ("SENTRY_DSN", "LOG_LEVEL", "LOG_FORMAT", *(n.upper() for n in PROTECTIVE_LIMITS)):
         assert f"{name}: ${{{name}:-" in compose, name
     defaults = Settings()

@@ -39,7 +39,7 @@
 #   HSTS_MAX_AGE, REAL_IP_FROM, REAL_IP_HEADER - web container, see deploy/.env.example.
 #
 # Access via Tailscale: The services are only accessible on your Tailscale network.
-# Locally: `docker compose -f deploy/docker-compose.yml up --build`
+# Locally: `docker compose up --build`
 #
 # NOTE: the API persists to Postgres via DATABASE_URL (the PostgresRepository).
 # Plan and chat state survive container restarts via the apidata volume.
@@ -72,7 +72,7 @@ services:
 
   api:
     build:
-      context: ..
+      context: .
       dockerfile: services/api/Dockerfile
     restart: unless-stopped
     # Capped (5 x 10 MB) so logs can never fill the disk.
@@ -178,7 +178,7 @@ services:
   web:
     build:
       # Repo root: the image needs the root VERSION file (see apps/web/Dockerfile).
-      context: ..
+      context: .
       dockerfile: apps/web/Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-/api}
@@ -227,7 +227,7 @@ services:
   # RESTIC_REPOSITORY and RESTIC_PASSWORD are set (leave them blank on PR previews).
   backup:
     build:
-      context: ..
+      context: .
       dockerfile: deploy/backup/Dockerfile
     restart: unless-stopped
     environment:

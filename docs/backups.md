@@ -1,6 +1,6 @@
 # Backups and restore
 
-The `backup` service in `deploy/docker-compose.yml` (image `deploy/backup/`) keeps
+The `backup` service in `docker-compose.yml` (image `deploy/backup/`) keeps
 encrypted off-site copies of everything the app can't rebuild:
 
 - the Postgres database (`pg_dump --format=custom` of `coach`: plans, logs, chat, profile,

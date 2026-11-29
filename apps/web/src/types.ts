@@ -238,6 +238,9 @@ export interface ChatResponse {
   question?: OnboardingQuestion | null
   /** Onboarding: the recap card once every answer is in. */
   recap?: OnboardingRecap | null
+  /** What this turn stored, oldest first (their message, then the replies), with ids:
+   *  the client swaps its own copies for these so the thread keeps the server's order. */
+  messages?: ChatMessageOut[]
 }
 
 /** A suggested-reply chip: `send` posts the label; `apply` / `dismiss` act on the

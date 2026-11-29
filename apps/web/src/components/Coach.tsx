@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { adaptApply, BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, PlanConflictError } from '../api'
-import { useStore } from '../store'
+import { useStore, withStored } from '../store'
 import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput, OnboardingQuestion, OnboardingRecap, QuickReply, Session } from '../types'
 import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme } from '../lib/plan'
 import { errMsg } from '../lib/sessionOps'
@@ -231,18 +231,16 @@ export function Coach({ active = true }: { active?: boolean }) {
   /** Show a coach reply, and follow where onboarding stands after it. */
   function landed(res: ChatResponse) {
     setConvo(res.conversation_id)
-    setMessages((m) => [
-      ...m,
-      {
-        role: 'assistant',
-        at: new Date().toISOString(),
-        text: res.reply,
-        planDiff: res.plan_diff ?? undefined,
-        citations: res.citations?.length ? res.citations : undefined,
-        quickReplies: res.quick_replies?.length ? res.quick_replies : undefined,
-        reasons: res.reasons?.length ? res.reasons : undefined,
-      },
-    ])
+    const reply: Msg = {
+      role: 'assistant',
+      at: new Date().toISOString(),
+      text: res.reply,
+      planDiff: res.plan_diff ?? undefined,
+      citations: res.citations?.length ? res.citations : undefined,
+      quickReplies: res.quick_replies?.length ? res.quick_replies : undefined,
+      reasons: res.reasons?.length ? res.reasons : undefined,
+    }
+    setMessages((m) => withStored(m, reply, res.messages))
     if (res.created_plan) {
       setOb(null)
       void reloadPlan()

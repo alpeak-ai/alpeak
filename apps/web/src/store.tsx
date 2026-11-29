@@ -246,7 +246,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const history = await getChatMessages(CHAT_PAGE)
       setMessages((cur) => mergeLatest(cur, toMsgs(history)))
-      if (history.length) setConvo(history[0].conversation_id)
     } catch { /* keep last */ }
   }, [])
 
@@ -304,7 +303,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then((history) => {
         setMessages(toMsgs(history))
         setHasOlder(history.length >= CHAT_PAGE)
-        if (history.length) setConvo(history[0].conversation_id)
       })
       .catch(() => {})
       .finally(() => setMessagesLoaded(true))
@@ -436,17 +434,50 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
-/** Fold the server's latest page into what's shown: append messages not seen yet. A
- *  message sent from this tab has no id until reload, so a server copy with the same role
- *  and text as one of those is the same message, not a new one. */
+/** Fold the server's latest page into what's shown. A message this tab sent and still
+ *  waits on has no id, so a server copy with the same role and text is the same message,
+ *  not a new one. */
 export function mergeLatest(cur: Msg[], latest: Msg[]): Msg[] {
-  const ids = new Set(cur.map((m) => m.id).filter(Boolean))
-  const local = cur.filter((m) => !m.id).map((m) => `${m.role}:${m.text}`)
-  const fresh = latest.filter((m) => {
-    if (m.id && ids.has(m.id)) return false
-    const k = local.indexOf(`${m.role}:${m.text}`)
-    if (k >= 0) { local.splice(k, 1); return false }
+  // The server's latest page is the truth for order: its messages show in its order,
+  // each keeping what this tab added to it (a proposal card's state, chips). Older
+  // history loaded before stays in front; this tab's own copies of messages the page
+  // holds are dropped; copies still waiting for the server stay at the end. A message
+  // the server stored that this tab never showed (a reply that came back late) lands
+  // where it was written, not after newer replies (first-user feedback F2).
+  const byId = new Map(cur.filter((m) => m.id).map((m) => [m.id as string, m]))
+  const pageIds = new Set(latest.map((m) => m.id).filter(Boolean))
+  const firstOnPage = cur.findIndex((m) => m.id && pageIds.has(m.id))
+  const older = cur.filter((m, i) => m.id && !pageIds.has(m.id) && (firstOnPage < 0 || i < firstOnPage))
+  const page = latest.map((m) => (m.id && byId.get(m.id)) || m)
+  // Only server messages this tab hasn't shown yet can be its own id-less copies.
+  const onPage = latest.filter((m) => !(m.id && byId.has(m.id))).map((m) => `${m.role}:${m.text}`)
+  const pending = cur.filter((m) => {
+    if (m.id) return false
+    const k = onPage.indexOf(`${m.role}:${m.text}`)
+    if (k >= 0) { onPage.splice(k, 1); return false }
     return true
   })
-  return fresh.length ? [...cur, ...fresh] : cur
+  const merged = [...older, ...page, ...pending]
+  const same = merged.length === cur.length && merged.every((m, i) => m === cur[i])
+  return same ? cur : merged
+}
+
+/** Show a turn's reply: the server's stored copies of the turn (the athlete's message, the
+ *  replies, with ids and in its order) take the place of this tab's own copies, and the
+ *  reply keeps what only the response carries (proposal card, sources, chips). Without
+ *  stored copies (an older API), the reply is appended as before. */
+export function withStored(cur: Msg[], reply: Msg, stored?: ChatMessageOut[]): Msg[] {
+  const fresh = toMsgs(stored ?? [])
+  const at = fresh.map((m) => m.role === 'assistant' && m.text === reply.text).lastIndexOf(true)
+  if (at < 0) return [...cur, reply]
+  fresh[at] = { ...reply, ...fresh[at] }
+  const ids = new Set(fresh.map((m) => m.id))
+  const keys = fresh.map((m) => `${m.role}:${m.text}`)
+  const kept = cur.filter((m) => {
+    if (m.id) return !ids.has(m.id)
+    const k = keys.indexOf(`${m.role}:${m.text}`)
+    if (k >= 0) { keys.splice(k, 1); return false }
+    return true
+  })
+  return [...kept, ...fresh]
 }

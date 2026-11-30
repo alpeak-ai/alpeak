@@ -12,6 +12,7 @@ import {
   getMe,
   rejectProfileTrait,
   restartOnboarding,
+  startAsNewMember,
   wipeUserData,
   withdrawConsent,
 } from '../api'
@@ -20,6 +21,7 @@ import { currentLocale, intlLocale, LANGUAGE_NAMES, PREVIEW, SHIPPED } from '../
 import { chooseLocale } from '../i18n/account'
 import { forgetLocalData } from '../localData'
 import { useStore } from '../store'
+import { testMemberId } from '../testMember'
 import type { HealthDetails, ProfileTrait, RungInfo } from '../types'
 import { confirmQuestion, GROUP_ORDER, groupLabel, provenance, traitGroup, traitLabel, traitValue } from '../lib/traits'
 import { ValueEditor, draftValid } from './ValueEditor'
@@ -204,7 +206,7 @@ type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'admin' | 'restart' | 'd
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
-  const { usage, health, plan, startTour } = useStore()
+  const { usage, health, plan, startTour, offline, toast } = useStore()
   const [sheet, setSheet] = useState<SettingsSheet | null>(null)
   const conn = useConn()
   const owner = useIsOwner()
@@ -244,6 +246,14 @@ export function Settings() {
           <span className="grow"><Trans>Start over</Trans></span>
           <Icon name="chevron" size={16} />
         </button>
+        {testMemberId() && (
+          // PR previews only (testMember.ts): erase everything and open as someone new.
+          <button className="setting" disabled={offline} onClick={() => {
+            startAsNewMember().catch((e) => toast(errMsg(e), 'error'))
+          }}>
+            <span className="grow"><Trans>Wipe all data</Trans></span>
+          </button>
+        )}
         {signInEnabled() && (
           <button className="setting" onClick={() => { void signOut() }}>
             <span className="grow"><Trans>Sign out</Trans></span>
@@ -413,9 +423,9 @@ function useHealthDetails(owner: boolean): HealthDetails | null {
 
 function useIsOwner(): boolean {
   // Token mode has one user, the owner. Signed in: ask the server.
-  const [owner, setOwner] = useState(!signInEnabled())
+  const [owner, setOwner] = useState(!signInEnabled() && !testMemberId())
   useEffect(() => {
-    if (!signInEnabled()) return
+    if (!signInEnabled() && !testMemberId()) return
     getMe().then((me) => setOwner(me.owner)).catch(() => setOwner(false))
   }, [])
   return owner

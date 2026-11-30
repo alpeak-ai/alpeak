@@ -6,7 +6,7 @@ Real app, real OIDC provider against a local issuer (tests/test_auth_oidc.py). P
    member: not the owner, consent first, an empty plan list, a fresh trial;
 2. it can never act as a real member: the header is refused for anyone but the owner, for
    a real member's id, and once the test member ended;
-3. stopping it, starting another, or its day running out (the scheduler's sweep) erases it
+3. stopping it, starting more than MAX_LIVE (the oldest goes), or its day running out (the scheduler's sweep) erases it
    and what it made; a real member can't be erased through it;
 4. it stays out of Admin's member list and takes no place in the day's cap on new members;
 5. never on a production server: the routes are not there and the header is refused;
@@ -133,13 +133,20 @@ def test_stopping_erases_it_and_what_it_made(client, issuer):
     assert actions[:2] == ["test_member_ended", "test_member_started"]
 
 
-def test_starting_another_ends_the_first(client, issuer):
+def test_another_tab_starting_one_leaves_the_first_alone(client, issuer):
+    from app.coach import test_member
+
     owner = _h(issuer, OWNER_SUB)
     first, as_first = _start(client, owner)
     second, as_second = _start(client, owner)
     assert first != second
-    assert _ended(client.get("/plans", headers=as_first))
+    assert not _ended(client.get("/plans", headers=as_first))
     assert client.get("/auth/me", headers=as_second).json()["owner"] is False
+    # Past MAX_LIVE, only the oldest goes.
+    for _ in range(test_member.MAX_LIVE - 1):
+        _start(client, owner)
+    assert _ended(client.get("/plans", headers=as_first))
+    assert not _ended(client.get("/plans", headers=as_second))
 
 
 def test_it_is_erased_after_a_day(client, issuer):

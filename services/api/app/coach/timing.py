@@ -47,7 +47,6 @@ class Turn:
     kind: str = "chat"
     started: float = field(default_factory=time.perf_counter)
     entries: list[Entry] = field(default_factory=list)
-    open_steps: list[str] = field(default_factory=list)
     total_ms: int = 0
 
     def model_ms(self) -> int:
@@ -55,6 +54,9 @@ class Turn:
 
 
 _TURN: ContextVar[Turn | None] = ContextVar("coach_turn_timing", default=None)
+#: The steps open around the current code. A context variable, not a field of the turn,
+#: so work running beside the reply (in a copy of the context) names its own steps.
+_STEPS: ContextVar[tuple[str, ...]] = ContextVar("coach_turn_steps", default=())
 
 
 def current() -> Turn | None:
@@ -86,12 +88,12 @@ def step(name: str) -> Iterator[None]:
     if t is None:
         yield
         return
-    t.open_steps.append(name)
+    token = _STEPS.set((*_STEPS.get(), name))
     started = time.perf_counter()
     try:
         yield
     finally:
-        t.open_steps.pop()
+        _STEPS.reset(token)
         t.entries.append(Entry(name=name, ms=_ms_since(started)))
 
 
@@ -103,7 +105,8 @@ def model_call(feature: str, model: str, started: float, *, tokens_in: int = 0,
     t = _TURN.get()
     if t is None:
         return
-    where = t.open_steps[-1] if t.open_steps else ""
+    steps = _STEPS.get()
+    where = steps[-1] if steps else ""
     t.entries.append(Entry(
         name=f"{where}/{feature}" if where else feature, ms=_ms_since(started),
         kind="model", model=model, tokens_in=tokens_in, tokens_out=tokens_out, ok=ok,

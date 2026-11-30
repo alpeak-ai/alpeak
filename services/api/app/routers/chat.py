@@ -207,8 +207,10 @@ def onboarding_restart(user_id: str = Depends(get_user_id)) -> OnboardingStateOu
 @router.get("/chat/progress", response_model=ChatProgressOut)
 def chat_progress(user_id: str = Depends(get_user_id)) -> ChatProgressOut:
     """What the coach is doing on this person's message right now ("Reading your plan"),
-    for the line under the typing dots; null between turns. No model, nothing metered."""
-    return ChatProgressOut(status=turn_status.current(user_id))
+    for the line under the typing dots, and its reply as far as it is written; null
+    between turns. No model, nothing metered."""
+    return ChatProgressOut(status=turn_status.current(user_id),
+                           draft=turn_status.current_draft(user_id))
 
 
 @router.post("/chat", response_model=ChatResponse)

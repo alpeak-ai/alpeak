@@ -267,6 +267,91 @@ class MessageAnalysis(Base):
         )
 
 
+class _ReadEntity(Base):
+    value: str
+    type: EntityTypeType
+    unit: str | None = None
+
+
+class _ReadTrait(Base):
+    key: str
+    value: Any
+    confidence: float = Field(default=0.7, ge=0.0, le=1.0)
+
+
+# What the model writes for one message: only what the app uses (the full
+# `MessageAnalysis` is built from it in code). The old schema had the model copy the
+# message back, give positions, contexts, sentiment and suggested actions: hundreds of
+# words per message that nothing read, written before the coach could answer
+# (2026-11-30: 400-900 tokens, 5-50 s on Mistral Large). No docstring: a class docstring
+# goes into the JSON schema the model is shown.
+class MessageReading(Base):
+
+    heard: list[Heard] = Field(default_factory=list)
+    plan_request: PlanRequest = "none"
+    health_concern: str = "none"
+    health_quote: str = ""
+    intent: IntentType = "unclear"
+    traits: list[_ReadTrait] = Field(default_factory=list)
+    entities: list[_ReadEntity] = Field(default_factory=list)
+
+    @field_validator("heard", mode="before")
+    @classmethod
+    def _heard(cls, v: Any) -> Any:
+        from app.coach.heard import HeardReading
+
+        return HeardReading._items(v)
+
+    @field_validator("plan_request", mode="before")
+    @classmethod
+    def _plan_request(cls, v: Any) -> Any:
+        from app.coach.heard import HeardReading
+
+        return HeardReading._request(v)
+
+    @field_validator("intent", mode="before")
+    @classmethod
+    def _intent(cls, v: Any) -> Any:
+        return v if v in IntentType.__args__ else "unclear"
+
+    @field_validator("entities", mode="before")
+    @classmethod
+    def _entities(cls, v: Any) -> Any:
+        # One entity of an unknown type drops that entity, not the whole reading.
+        allowed = EntityTypeType.__args__
+        return [e for e in (v or []) if isinstance(e, dict) and e.get("type") in allowed
+                and isinstance(e.get("value"), str)]
+
+    @field_validator("traits", mode="before")
+    @classmethod
+    def _traits(cls, v: Any) -> Any:
+        out = []
+        for t in v or []:
+            if not isinstance(t, dict) or not isinstance(t.get("key"), str):
+                continue
+            c = t.get("confidence")
+            if not isinstance(c, (int, float)) or not 0 <= c <= 1:
+                t = {**t, "confidence": 0.7}
+            out.append(t)
+        return out
+
+    def analysis(self, message: str) -> MessageAnalysis:
+        """The full analysis the rest of the app reads."""
+        evidence = [message[:200]]
+        return MessageAnalysis(
+            raw_text=message,
+            intent=self.intent,
+            entities=[Entity(value=e.value, type=e.type, unit=e.unit) for e in self.entities],
+            potential_traits=[PotentialTrait(key=t.key, value=t.value,
+                                             confidence=t.confidence, evidence=evidence)
+                              for t in self.traits],
+            heard=[h.model_dump() for h in self.heard],
+            plan_request=self.plan_request,
+            health_concern=self.health_concern,
+            health_quote=self.health_quote,
+        )
+
+
 # ---------------------------------------------------------------------------
 # LLM Prompt Templates
 # ---------------------------------------------------------------------------
@@ -317,16 +402,15 @@ Only what the user says about themselves or asks; a pasted program, article or q
 someone else is not about them.
 """
 
-ANALYSIS_SYSTEM_PROMPT = """You are a fitness conversation analyzer. Your task is to analyze user messages and extract:
-1. The primary intent (from the allowed Intent enum values)
-2. All entities mentioned (exercises, equipment, weights, reps, sets, durations, etc.)
-3. Potential profile traits (preferences, goals, experience level, constraints, etc.)
-4. Context about the message
-5. Suggested actions
-6. Questions the user is asking
-7. Sentiment
+ANALYSIS_SYSTEM_PROMPT = """You are a fitness conversation analyzer. Read the user's message and fill:
+1. "heard": what they say about themselves (most important, rules below)
+2. "plan_request" and "health_concern" (rules below)
+3. "intent": the primary intent
+4. "entities": exercises, equipment, weights, reps, sets, durations and the like they mention
+5. "traits": profile facts they state (keys below)
 
-Be precise and thorough. Extract ALL relevant information from the message.
+Be brief: leave out anything the message doesn't say (empty lists are fine), and never
+repeat the message back.
 
 Intent values you can use:
 - Declare intents: declare, declare_goal, declare_experience, declare_preference, declare_constraint, declare_history
@@ -347,7 +431,7 @@ For exercises and equipment, use standard fitness terminology.
 over", "give me a completely new plan"); "change_plan" when they want something in their
 plan changed, even if they say "rebuild Thursday" or mention "a plan"; else "none".
 
-Extract traits that help build a fitness profile:
+Traits ("traits": key, value, confidence) that help build a fitness profile:
 - preferred_exercises: list of exercises the user mentions
 - equipment_access: equipment the user has access to
 - preferred_equipment: equipment kinds the user says they prefer to train with, as a list \
@@ -404,8 +488,8 @@ class ConversationAnalyzer:
         # Runs on every typed message, before the chat turn: no paid retry when the reply
         # is unusable (the turn goes on without it), and its cost counts in the turn's cap
         # (security re-audit L16).
-        result, usage = self.gateway.complete_json(
-            schema=MessageAnalysis,
+        reading, usage = self.gateway.complete_json(
+            schema=MessageReading,
             messages=[{"role": "user", "content": message}],
             system=ANALYSIS_SYSTEM_PROMPT,
             feature=Feature.conversation_analysis,
@@ -417,7 +501,7 @@ class ConversationAnalyzer:
         cost = float(getattr(usage, "cost_usd", 0.0) or 0.0)
 
         # If the model output is unusable, return a minimal analysis
-        if result is None:
+        if reading is None:
             empty = MessageAnalysis(
                 raw_text=message,
                 user_id=user_id,
@@ -429,6 +513,7 @@ class ConversationAnalyzer:
             return empty
 
         # Ensure required fields are set
+        result = reading.analysis(message)
         result.read_ok = True
         result.raw_text = message
         result.user_id = user_id

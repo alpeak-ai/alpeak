@@ -90,15 +90,21 @@ def test_an_effort_only_change_names_just_the_effort():
 def test_the_chat_screen_can_read_what_the_coach_is_doing(scenario):
     s: Scenario = scenario("upper_body_gym_goer")
     # Between turns there is nothing to show.
-    assert s.client.get("/chat/progress").json() == {"status": None}
+    assert s.client.get("/chat/progress").json() == {"status": None, "draft": None}
     # While a turn runs, the step in plain words (the tool loop sets it per tool).
     turn_status.set_tool(SINGLE_USER_ID, "get_plan")
-    assert s.client.get("/chat/progress").json() == {"status": "Reading your plan"}
+    assert s.client.get("/chat/progress").json()["status"] == "Reading your plan"
     turn_status.set_tool(SINGLE_USER_ID, "report_health_concern")
-    assert s.client.get("/chat/progress").json() == {"status": turn_status.THINKING}
+    assert s.client.get("/chat/progress").json()["status"] == turn_status.THINKING
+    # The reply as far as it is written (app/coach/draft.py), once it says something.
+    sink = turn_status.drafter(SINGLE_USER_ID)
+    sink("Step")
+    assert s.client.get("/chat/progress").json()["draft"] is None
+    sink("Step-ups are in for today. Quick rep")
+    assert s.client.get("/chat/progress").json()["draft"] == "Step-ups are in for today."
     # A finished turn (answered or refused) leaves nothing behind.
     s.client.post("/chat", json={"message": "hello"})
-    assert s.client.get("/chat/progress").json() == {"status": None}
+    assert s.client.get("/chat/progress").json() == {"status": None, "draft": None}
     # No line names a tool or anything inside the app.
     for line in turn_status.TOOL_STEPS.values():
         assert "_" not in line and "tool" not in line.lower() and "model" not in line.lower()

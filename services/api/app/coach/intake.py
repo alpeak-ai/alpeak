@@ -205,18 +205,21 @@ class IntakeTurn(BaseModel):
     """The model's structured response for one intake turn: what it learned, what to say
     next, and whether it believes intake is complete enough to propose a plan."""
 
-    updates: IntakeUpdates = Field(default_factory=IntakeUpdates)
+    # The order is the order the model writes in: a red flag first (so no reply is written
+    # before it), then the reply (shown while it is written, app/coach/draft.py), then
+    # what it read.
+    # A health red flag the model read (app/coach/red_flags.py KINDS) and the athlete's
+    # own words that say it; code checks the words are in the message (security review H2).
+    health_concern: str | None = None
+    health_quote: str = ""
     reply: str = ""
+    updates: IntakeUpdates = Field(default_factory=IntakeUpdates)
     ready_to_propose: bool = False
     # At the recap card: the athlete approves it and wants the plan now ("looks great,
     # let's get started"). The app builds it; the model never says it did.
     build_now: bool = False
     # 2-3 short answers the user is likely to send next (chat quick-reply chips).
     quick_replies: list[str] = Field(default_factory=list)
-    # A health red flag the model read (app/coach/red_flags.py KINDS) and the athlete's
-    # own words that say it; code checks the words are in the message (security review H2).
-    health_concern: str | None = None
-    health_quote: str = ""
     # What the athlete said about themselves, one item per statement (app/coach/heard.py):
     # the same reading the conversation analyzer gives a chat message, so a setup message
     # needs one model call, not two.

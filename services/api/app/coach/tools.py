@@ -637,6 +637,38 @@ def take_open_questions(repo: Repository, user_id: str) -> frozenset[str]:
     return keys
 
 
+# Words a bare "change my plan" is made of, in English and French. A message made only of
+# these asks for a change without saying which one; any other word (a day, an exercise,
+# "shorter", "more arms", "variety") says what they want.
+_BARE_WORDS = """
+can could would will you please pls plz i i'd id i'm im want wanna like to need change changes
+changed modify update adjust switch tweak redo rework rethink mix shake up my the a an
+this that it its plan plans program programme routine workouts workout training schedule
+something things stuff bit little some different new else hey hi hello coach let's lets
+us me give make do just again around now maybe kind of for so ok okay
+changer change changez modifie modifier modifiez mets ajuste ajuster refais revois mon ma
+mes le la les plan programme entraînement entraînements entrainement entrainements séance
+séances seance seances peux pouvez pourrais pourriez tu vous s'il te plaît plait stp svp
+je j'aimerais j'voudrais voudrais veux aimerais un une peu quelque chose autre différent
+différente nouveau nouvelle bonjour salut coach
+"""
+_BARE_CHANGE = frozenset(_BARE_WORDS.split())
+_CHANGE_LIST = """
+change changes changed modify update adjust switch tweak redo rework rethink
+different changer modifie modifier modifiez ajuste ajuster refais revois différent différente
+"""
+_CHANGE_WORDS = frozenset(_CHANGE_LIST.split())
+
+
+def says_nothing_to_change(message: str | None) -> bool:
+    """The message asks for a plan change and says nothing about what ("Change my plan",
+    "can you update my workouts?", "change mon programme stp")."""
+    words = re.findall(r"[\w'’]+", (message or "").lower().replace("’", "'"))
+    if not words or len(words) > 12:
+        return False
+    return any(w in _CHANGE_WORDS for w in words) and all(w in _BARE_CHANGE for w in words)
+
+
 def _ask_first(ctx: ToolContext, key: str) -> None:
     """Remember that the athlete is being asked to confirm `key`. Only this, written by
     the server, makes their next "yes" count: the coach's own words can't (third audit
@@ -978,6 +1010,14 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": "no active plan yet"}
     from app.coach import session_edit
 
+    if says_nothing_to_change(ctx.message):
+        # "Change my plan" names no change: a card built from it is a guess at what they
+        # want (coach eval change_my_plan: a full rework, with exercises they never do).
+        return {"ok": False, "needs_detail": True, "detail": (
+            "not proposed: the athlete asked for a change without saying what. Ask them in "
+            "one short line what they'd like different (for example the exercises, the "
+            "days, how long or how hard the workouts are) and propose nothing until they "
+            "say. Don't guess and don't list a new plan.")}
     parsed = ProposePlanChangeArgs.model_validate(args)
     user = ctx.repo.get_user_model(ctx.user_id)
     injuries = tuple(_protected(user))

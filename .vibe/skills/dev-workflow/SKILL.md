@@ -190,4 +190,4 @@ the next build step's task.
 | What is enforced mechanically? | `.vibe/hooks.toml` + CI |
 | How do I kick off a standard session? | `.vibe/prompts/` (e.g. `/build-scaffold`) |
 | How do I regenerate the exercise catalog? | `exercise-db` skill (`.vibe/skills/`) |
-| Where does the code live / PRs flow? | GitHub, private repo; PR monitoring in Vibe (`/pr`) |
+| Where does the code live / PRs flow? | GitHub (alpeak-ai/alpeak, public; evals and live tests in the private alpeak-ops); PR monitoring in Vibe (`/pr`) |

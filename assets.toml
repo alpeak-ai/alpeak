@@ -1,0 +1,33 @@
+# Every image, font, audio or video file in this repository, and where it comes from.
+#
+# scripts/check_assets.py (run by services/api/tests/test_third_party_assets.py) fails when a
+# media file matches no entry here. AGENTS.md rule 10: nothing made by someone else goes in
+# without Thib's explicit approval, with its licence checked at the true origin (not a
+# README label) and recorded here and in THIRD_PARTY.md.
+#
+# origin = "own"         made for this project (screenshots of the app, our brand art).
+# origin = "third-party" needs source, licence, licence_file and approved (who and when).
+
+[[asset]]
+paths = ["apps/web/public/icon.svg", "apps/web/public/icon-*.png", "apps/web/public/apple-touch-icon.png"]
+origin = "own"
+what = "Alpeak app icon (peak-A mark, PR #109). Trademark, see TRADEMARKS.md."
+
+[[asset]]
+paths = ["apps/web/android/app/src/main/res/**/*.png", "apps/web/ios/App/App/Assets.xcassets/**/*.png"]
+origin = "own"
+what = "Phone app icons and splash screens made from the Alpeak icon."
+
+[[asset]]
+paths = ["docs/screenshots/**"]
+origin = "own"
+what = "Screenshots of this app."
+
+[[asset]]
+paths = ["apps/web/public/welcome/bricolage-grotesque.woff2"]
+origin = "third-party"
+what = "Bricolage Grotesque font (headings), landing page copy; the app bundles the same font from @fontsource-variable/bricolage-grotesque."
+source = "https://github.com/ateliertriay/bricolage"
+licence = "OFL-1.1"
+licence_file = "LICENSES/OFL-1.1.txt"
+approved = "Thib, Snowfield look with Bricolage headings, PR #109 (2026-11-27)"

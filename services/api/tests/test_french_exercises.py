@@ -1,8 +1,8 @@
-"""The planner's usual exercises in French (translation plan, French next steps).
+"""Every catalog exercise in French (translation plan, French next steps).
 
 Pinned:
-1. every curated exercise (the planner's most common picks) has a French name, as many
-   French how-to steps as the English, and a French cue when the English has one;
+1. every catalog exercise has a French name, as many French how-to steps as the English,
+   and a French cue when the English has one (all written for this project, not copied);
 2. the how-to answers in French for a French reader, in English otherwise.
 """
 
@@ -22,15 +22,18 @@ from tests.test_tenancy import OWNER, two_user_client
 CURATED = Path(__file__).resolve().parents[3] / "packages" / "exercise-db" / "curated_exercises.json"
 
 
-def test_every_curated_exercise_is_in_french():
+def test_every_catalog_exercise_is_in_french():
     fr = json.loads((i18n.LOCALES_DIR / "fr" / "exercises.json").read_text(encoding="utf-8"))
     catalog = get_catalog()
-    for entry in json.loads(CURATED.read_text(encoding="utf-8")):
-        ex = catalog.get(entry["id"])
-        own = fr.get(entry["id"], {})
-        assert own.get("name"), entry["id"]
-        assert len(own.get("steps", [])) == len(ex.instructions[:3]), entry["id"]
-        assert bool(own.get("cue")) == bool(ex.cue), entry["id"]
+    curated = {entry["id"] for entry in json.loads(CURATED.read_text(encoding="utf-8"))}
+    ids = {ex.id for ex in catalog.all()}
+    assert curated <= ids
+    assert set(fr) <= ids, "French entry for an exercise the catalog doesn't have"
+    for ex in catalog.all():
+        own = fr.get(ex.id, {})
+        assert own.get("name"), ex.id
+        assert len(own.get("steps", [])) == len(ex.instructions[:3]), ex.id
+        assert bool(own.get("cue")) == bool(ex.cue), ex.id
 
 
 @pytest.fixture

@@ -326,7 +326,6 @@ function LanguageSheet({ languages, onClose }: { languages: string[]; onClose: (
             }}
           >
             <span className="grow" lang={lang}>{LANGUAGE_NAMES[lang] ?? lang}</span>
-            {PREVIEW.includes(lang) && <span className="badge"><Trans>In progress</Trans></span>}
             {lang === current && <Icon name="check" size={16} />}
           </button>
         ))}

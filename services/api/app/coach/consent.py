@@ -25,7 +25,7 @@ from app.tenancy import is_owner
 # 2026-11-27.2: how AI uses your data, Garmin, taking your OK back.
 # 2026-11-27.3: for adults only (MIN_AGE), confirmed on the consent screen.
 # 2026-11-28.1: the first plan's automatic AI adjustments; hosting, network protection
-# and backup storage named as helpers (fourth audit M2).
+# and backup storage named as helpers.
 CURRENT_VERSION = "2026-11-28.1"
 WITHDRAWN = "withdrawn"
 

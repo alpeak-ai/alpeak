@@ -20,7 +20,7 @@ from collections.abc import Iterator
 
 import pytest
 
-# A server without APP_ENV is production (app.config, re-audit L6); the suite is a test run.
+# A server without APP_ENV is production (app.config); the suite is a test run.
 os.environ.setdefault("APP_ENV", "test")
 
 

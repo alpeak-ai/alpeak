@@ -1,4 +1,4 @@
-"""Tests for the auth seam (DESIGN.md §14, §16 step 1).
+"""Tests for the auth seam (DESIGN.md §14).
 
 Unit tests drive `AppTokenAuthProvider.verify` with REAL Starlette `Request` objects
 built from ASGI scopes — no mock request classes. HTTP-level tests go through the real
@@ -122,7 +122,7 @@ class TestAppTokenAuthProvider:
     )
     def test_without_token_spoofed_localhost_denied(self, headers, netloc):
         """Only the socket's peer address counts: X-Forwarded-For and Host are whatever
-        the client says (security review H2)."""
+        the client says."""
         provider = AppTokenAuthProvider(Settings(app_token=""))
         req = make_request("10.0.0.5", headers=headers, netloc=netloc)
         with pytest.raises(HTTPException) as exc_info:
@@ -253,7 +253,7 @@ class TestUserIdOnRows:
         assert event.user_id == "test_user"
 
 
-# --- security review 2026-11-27: fail closed, origins, what's exposed ------------------
+# --- fail closed, origins, what's exposed ------------------
 
 from app.auth import AuthConfigError, check_auth_settings
 
@@ -298,9 +298,9 @@ def test_safe_auth_settings_start(settings, mode):
         {"app_env": "dev", "auth_mode": "oidc"},
         {"app_env": "dev", "auth_mode": "open"},
         {"app_env": "production", **OIDC, "ops_token": "short"},
-        # Re-audit L4: production deletes the sign-in with the account.
+        # Production deletes the sign-in with the account.
         {"app_env": "production", **OIDC, "oidc_admin_token": ""},
-        # Re-audit L6: anything not on the dev list is production; tokens are long.
+        # Anything not on the dev list is production; tokens are long.
         {"app_env": "prod", "app_token": TOK},
         {"app_env": "Live", "app_token": TOK},
         {"app_env": "preview", "app_token": "short"},
@@ -333,7 +333,7 @@ def test_a_server_without_app_env_is_production():
 
 
 def test_production_needs_its_keys_to_start():
-    """Re-audit L7: no plain-text Garmin tokens, no unkeyed email fingerprints."""
+    """No plain-text Garmin tokens, no unkeyed email fingerprints."""
     from app.auth import check_server_settings
 
     assert check_server_settings(Settings(app_env="production", **OIDC, **PROD_KEYS)) == "oidc"
@@ -391,7 +391,7 @@ TOKEN = {"Authorization": f"Bearer {TOK}"}
 
 def test_token_mode_refuses_requests_from_other_websites(env_app):
     """The proxy adds the shared token to every call: a page on another site must not
-    drive the API through the owner's browser (security review H1)."""
+    drive the API through the owner's browser."""
     client = TestClient(env_app(APP_ENV="preview", APP_TOKEN=TOK))
     host = {"Host": "7.preview.gym.example"}
     assert client.get("/plans", headers={**TOKEN, **host}).status_code == 200
@@ -401,7 +401,7 @@ def test_token_mode_refuses_requests_from_other_websites(env_app):
         res = client.get("/me/export", headers={**TOKEN, **host, "Origin": origin})
         assert res.status_code == 403, origin
     # A phone web view's origin is no pass here: any app's web view can claim it, and the
-    # proxy would hand it the shared token (third audit L4).
+    # proxy would hand it the shared token.
     assert client.get("/plans", headers={**TOKEN, **host, "Origin": "capacitor://localhost"}
                       ).status_code == 403
 
@@ -445,7 +445,7 @@ def test_api_docs_and_debug_routes_stay_off_production_and_previews(env_app):
     assert client.post("/debug/wipe", headers=TOKEN).status_code == 404
     assert client.get("/healthz/details", headers=TOKEN).json()["debug_routes"] is False
     # Previews run on real keys at an address others may reach: no docs, no debug routes
-    # (re-audit M2). Dev has both.
+    #. Dev has both.
     client = TestClient(env_app(APP_ENV="preview", APP_TOKEN=TOK))
     assert client.get("/openapi.json").status_code == 404
     assert client.post("/debug/wipe", headers=TOKEN).status_code == 404
@@ -457,7 +457,7 @@ def test_api_docs_and_debug_routes_stay_off_production_and_previews(env_app):
 
 def test_auth_runs_off_the_event_loop(env_app):
     """Token checks can wait on the network and the database: never on the event loop,
-    where one slow check would stall every request (security review M1)."""
+    where one slow check would stall every request."""
     import asyncio
 
     import app.auth as auth_mod

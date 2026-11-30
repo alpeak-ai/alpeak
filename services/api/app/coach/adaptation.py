@@ -1228,7 +1228,7 @@ def propose_short_loop(
     # Carry the model's conversational reply even when it decided nothing needed changing.
     if not diff.ops and proposal.reply:
         diff.rationale = proposal.reply
-    # Add loop type for evidence trails (DESIGN.md §16 step 6)
+    # Add loop type for evidence trails (DESIGN.md)
     diff.loop_type = LoopType.short
     return diff
 
@@ -1446,7 +1446,7 @@ def propose_long_loop(
     historical_plans: list[Plan] | None = None,
     as_of: date | None = None,
 ) -> PlanDiff | None:
-    """Propose long loop adjustments (DESIGN.md §9, §16 step 6).
+    """Propose long loop adjustments (DESIGN.md §9).
     
     The long loop performs:
     - Profile re-estimation

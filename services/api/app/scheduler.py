@@ -11,7 +11,7 @@ Current tasks:
 - Crystallization (after each pull)
 - Periodic knowledge synthesis (checked daily after the pull, runs on its weekly cadence):
   bounded synthesis over new observations, queued in the curation gate for manual review
-  (DESIGN.md §9 long loop, §16 step 7; `app/knowledge/periodic.py`)
+  (DESIGN.md §9 long loop; `app/knowledge/periodic.py`)
 
 This is designed to gracefully handle: no provider connected, network failures,
 no plan existing yet, etc.
@@ -329,7 +329,7 @@ class BackgroundScheduler:
         for plan in plans:
             # Version-checked write (compare-and-set): a concurrent chat/log write that
             # landed between our read and this save is not clobbered — update_plan
-            # reloads and retries on the fresh plan (DESIGN.md §4, §16 step 4).
+            # reloads and retries on the fresh plan (DESIGN.md §4).
             from app.coach import plan_service
             from app.data.repository import PlanVersionConflict
 
@@ -462,7 +462,7 @@ class BackgroundScheduler:
         if not is_owner(user_id):
             # Insights wait for the owner's review, so a member's would show the owner
             # their health data: synthesis runs on the owner's own data only, until a
-            # member can review their own (security review M10).
+            # member can review their own.
             return
         if not allowance.allows(c.repo, user_id, c.settings, Feature.synthesis):
             logger.debug("knowledge synthesis skipped: no LLM key or allowance")

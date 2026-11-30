@@ -1,5 +1,4 @@
-"""Live tests: health text the keywords don't know is still read (marker `llm`; third
-security audit M4, M5).
+"""Live tests: health text the keywords don't know is still read.
 
 The reading every message gets must answer the health question, in any wording or
 language, and the small model's second look must catch an unsafe reply the keywords

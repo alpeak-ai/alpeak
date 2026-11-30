@@ -75,7 +75,7 @@ class Repository(Protocol):
     def save_plan_versioned(self, plan_id: str, expected_version: int, plan: Plan) -> Plan:
         """Persist `plan` only if the stored plan's version is still `expected_version`
         (compare-and-set). Raises PlanNotFoundError / PlanVersionConflict otherwise, so
-        concurrent writers can't clobber each other (DESIGN.md §4, §16 step 4)."""
+        concurrent writers can't clobber each other (DESIGN.md §4)."""
         ...
     def list_plans(self, user_id: str) -> list[Plan]: ...
     def delete_plans(self, user_id: str) -> int:
@@ -104,7 +104,7 @@ class Repository(Protocol):
     def record_usage(self, event: UsageEvent) -> UsageEvent: ...
     def list_usage(self, user_id: str) -> list[UsageEvent]: ...
 
-    # --- observation store (DESIGN.md §6, §16 step 2) ---
+    # --- observation store (DESIGN.md §6) ---
     def add_observation(self, observation: Observation) -> Observation | None: ...
     def add_observations(self, observations: list[Observation]) -> list[Observation]: ...
     def get_observation(
@@ -236,7 +236,7 @@ class InMemoryRepository:
         self._admin_actions: list[AdminAction] = []
 
     def get_user_model(self, user_id: str) -> UserModel:
-        # Not stored until saved (third audit L6), like the SQL store.
+        # Not stored until saved, like the SQL store.
         return self._users.get(user_id) or UserModel(user_id=user_id)
 
     def save_user_model(self, model: UserModel) -> UserModel:

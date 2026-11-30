@@ -1,4 +1,4 @@
-"""Bounded periodic synthesis → curation gate → chat (DESIGN.md §9 long loop, §16 step 7).
+"""Bounded periodic synthesis → curation gate → chat (DESIGN.md §9 long loop).
 
 Real objects only: the in-memory app repository, the real knowledge repository with the
 bundled packs, the deterministic synthesizer (a real deterministic component, not a model
@@ -321,7 +321,7 @@ class TestKnowledgeApi:
 
 
 class TestPerAthletePacks:
-    """Security review M10: insights made from one athlete's data stay theirs."""
+    """Insights made from one athlete's data stay theirs."""
 
     MEMBER = "member-b"
 

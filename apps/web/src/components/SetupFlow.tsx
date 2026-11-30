@@ -55,7 +55,7 @@ const AREAS: [string, MessageDescriptor][] = [
   ['Ankle', msg`Ankle`],
 ]
 
-/** Setup, one screen at a time (Thib, 2026-11-29: the one-card setup still read as a wall
+/** Setup, one screen at a time (the one-card setup still read as a wall
  *  of text). Big tiles and plain choices, a progress bar, Back; a screen with a single
  *  question moves on as soon as it is answered. The last screen hands back to the coach.
  *  `start`: the screen to open on (a recap line reopens its question). */

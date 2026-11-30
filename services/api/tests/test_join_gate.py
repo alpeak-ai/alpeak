@@ -1,4 +1,4 @@
-"""The join gate and the account Lows of the security re-audit (M1, L1, L3, L5).
+"""The join gate and the account rules around it.
 
 Real app, real OIDC provider against a local issuer (tests/test_auth_oidc.py). Pinned:
 

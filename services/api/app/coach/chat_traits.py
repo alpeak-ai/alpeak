@@ -1,4 +1,4 @@
-"""What the conversation analyzer may write into the profile (security review M7).
+"""What the conversation analyzer may write into the profile.
 
 The analyzer model reads the athlete's raw message and proposes profile traits. Those
 traits are rendered into the coach's system prompt on every later turn, so anything the
@@ -46,7 +46,7 @@ CHAT_TRAIT_KEYS: frozenset[str] = frozenset({
 })
 
 # What the data suggestion pass (app/coach/profile_suggester.py) may write from a
-# connected source (security re-audit M5). Its input is device text anyone can type
+# connected source. Its input is device text anyone can type
 # (activity and exercise names), so it gets the same value checks as chat and a smaller
 # key list: history, schedule and preferences read from the data, never the keys that set
 # loads or hard limits (e1rm:*, known_weight:*, capability rungs, never-lists, style dials,

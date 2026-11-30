@@ -1,7 +1,6 @@
 """Integrations page API: which providers exist, which are connected, and connecting /
 disconnecting them (DESIGN.md §9, §13). Garmin is one provider among several; the phone
-health stores (Apple Health, Health Connect) are connected and fed by the phone app
-(§16 step 8)."""
+health stores (Apple Health, Health Connect) are connected and fed by the phone app."""
 
 from __future__ import annotations
 

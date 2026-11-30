@@ -402,7 +402,7 @@ def usable_equipment(available: list[str] | None, never: list[str]) -> list[str]
 # ------------------------------------------------------------------- prompt rendering
 
 def _fmt(value: Any) -> str:
-    """A bounded one-line rendering (values partly come from chat: security review M7)."""
+    """A bounded one-line rendering (values partly come from chat)."""
     from app.coach.chat_traits import clean_text
 
     if isinstance(value, list):

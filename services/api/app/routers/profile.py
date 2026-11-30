@@ -191,7 +191,7 @@ def _checked_value(key: str, value):
             raise HTTPException(422, f"{key} must be one of low, moderate, high")
         return level.value
     if key == "age":
-        # Adults only, and a number (third audit L9).
+        # Adults only, and a number.
         from app.models.user import MIN_AGE
 
         try:

@@ -1,4 +1,4 @@
-"""Per-user limits on the routes that call the model (security review 2026-11-27, H3).
+"""Per-user limits on the routes that call the model.
 
 Two guards, in front of the coaching allowance (app.coach.allowance), which bounds money
 but not how fast it goes:
@@ -64,7 +64,7 @@ class TurnLimiter:
         self._failed: dict[str, deque[float]] = {}
 
     def failed(self, user_id: str) -> None:
-        """One model call for `user_id` failed at the provider (third audit M8)."""
+        """One model call for `user_id` failed at the provider."""
         with self._lock:
             self._failed.setdefault(user_id, deque()).append(time.monotonic())
 
@@ -143,7 +143,7 @@ HEAVY_READ_PATHS = ("/profile", "/me/export")
 
 
 class ReadLimiter:
-    """Per-member cap on reading requests (third audit M2: reads had no limit at all, and
+    """Per-member cap on reading requests (reads had no limit at all, and
     opening the profile rebuilds it from every stored record). `heavy` paths have their
     own, lower cap. Far above what using the app does. Process local; the owner is
     exempt."""
@@ -174,7 +174,7 @@ class ReadLimiter:
 class RowBudget:
     """Per-member cap on records stored per day by bulk uploads (the phone's health
     data): the write limiter counts requests, and one request can carry 1,400 records
-    (third audit M1). Process local; the owner is exempt."""
+. Process local; the owner is exempt."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings

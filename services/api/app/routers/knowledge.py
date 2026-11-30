@@ -1,4 +1,4 @@
-"""Knowledge curation surface (DESIGN.md §8 Knowledge, §9 long loop, §16 step 7).
+"""Knowledge curation surface (DESIGN.md §8 Knowledge, §9 long loop).
 
 The periodic synthesis (scheduler, weekly) stages insights in the curation gate; these
 endpoints are the manual review half: list the queue, approve / reject / request changes,

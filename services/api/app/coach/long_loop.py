@@ -1,4 +1,4 @@
-"""Long Loop Engine (DESIGN.md \u00a79, \u00a716 step 6).
+"""Long Loop Engine (DESIGN.md \u00a79).
 
 The long loop runs on a monthly/quarterly cadence and performs:
 - Profile re-estimation (keeps the model honest)
@@ -53,7 +53,7 @@ class LongLoopResult:
 
 
 class LongLoopEngine:
-    """Engine for long-term adaptation (DESIGN.md \u00a79, \u00a716 step 6).
+    """Engine for long-term adaptation (DESIGN.md \u00a79).
     
     The long loop keeps the profile honest by:
     1. Re-estimating profile traits from scratch periodically

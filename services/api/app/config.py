@@ -4,7 +4,7 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Everything else counts as production (security re-audit L6): a typo ("prod", "live")
+# Everything else counts as production: a typo ("prod", "live")
 # gets production's checks, never the shortcuts meant for these.
 NON_PRODUCTION_ENVS = ("dev", "test", "e2e", "preview")
 
@@ -65,7 +65,7 @@ class Settings(BaseSettings):
     # (OPS_TOKEN is for scripts) and the web proxy stops injecting it.
     oidc_issuer: str = ""
     oidc_client_id: str = ""
-    # The provider's client for the store app (DESIGN.md §16 step 8): a native app whose
+    # The provider's client for the store app (DESIGN.md): a native app whose
     # redirect is the app's private scheme. Its tokens are accepted alongside the web ones.
     oidc_native_client_id: str = ""
     oidc_owner_subject: str = ""
@@ -135,7 +135,7 @@ class Settings(BaseSettings):
     # non-chat features are unaffected.
     llm_monthly_budget_usd: float = 0.0
 
-    # Coaching allowance for everyone but the owner (DESIGN.md §16 step 9, cost control):
+    # Coaching allowance for everyone but the owner (DESIGN.md, cost control):
     # the DEFAULTS until the owner sets them in the app (admin API, stored in the
     # database). Monthly LLM spend per tier, in USD. Free has none. Background work (profile
     # learning, knowledge synthesis, summaries) pauses at `allowance_background_share` of
@@ -150,7 +150,7 @@ class Settings(BaseSettings):
     # trials can't pause the coach for members on Coach (1 = no separate trial limit).
     trial_ceiling_share: float = 0.5
 
-    # Abuse guards on the routes that call the model (security review 2026-11-27, H3).
+    # Abuse guards on the routes that call the model.
     # Each member may start this many model turns (chat, message-driven adapt) per
     # window; the owner is exempt. Everyone runs one model turn at a time.
     llm_rate_limit_turns: int = 20
@@ -197,7 +197,7 @@ class Settings(BaseSettings):
     # 0 = never send a second copy.
     llm_hedge_after_seconds: float = 4.0
 
-    # Knowledge curation state (DESIGN.md §16 step 7): the curation queue, audit log and
+    # Knowledge curation state (DESIGN.md): the curation queue, audit log and
     # synthesized packs, as one JSON file. Empty = in memory only (lost on restart).
     knowledge_state_path: str = ""
 

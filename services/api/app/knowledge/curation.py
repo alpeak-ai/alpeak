@@ -1,4 +1,4 @@
-"""Curation gate for synthesized knowledge (DESIGN.md §16 step 7).
+"""Curation gate for synthesized knowledge (DESIGN.md).
 
 The curation gate provides a manual review mechanism for insights generated
 by the LLM synthesizer. It ensures that only high-quality, validated knowledge
@@ -278,7 +278,7 @@ class CurationGate:
             The updated knowledge pack, or None if failed
         """
         # Made from one athlete's data: their own pack, seen only in their chat, whatever
-        # scope the model chose (security review M10).
+        # scope the model chose.
         if athlete_id:
             pack_id = f"athlete-{athlete_id}"
         elif insight.scope == "athlete" or (insight.scope_value and ":" in insight.scope_value):

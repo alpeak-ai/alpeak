@@ -15,7 +15,7 @@ def usage(user_id: str = Depends(get_user_id)) -> UsageSummaryOut:
     are metered — keyless there is no chat at all (503), so nothing is recorded.
 
     The owner's view: a member gets an empty summary (they read their allowance in plain
-    words, never dollars; security review 2026-11-27)."""
+    words, never dollars)."""
     c = get_container()
     if not is_owner(user_id):
         return UsageSummaryOut(month=budget.month_key())

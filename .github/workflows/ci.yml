@@ -1,4 +1,4 @@
-# CI — runs on pushes to main and on PRs (.vibe/skills/dev-workflow §5).
+# CI — runs on pushes to main and on PRs.
 # GitHub-hosted runners, all jobs in parallel. No secrets anywhere here, so a pull request
 # from a fork can run it safely: unit, scenario, browser and image tests need no keys.
 # Live tests with real AI and Garmin keys are run by the maintainers, outside this repo.
@@ -94,7 +94,7 @@ jobs:
 
   # Secrets must never land in the repo (it may go public). Scans the full history on
   # main and the PR's commits on a PR. gitleaks also runs in the local agent hook
-  # (.vibe/skills/security-baseline), this is the backstop that can't be skipped.
+  # this is the backstop that can't be skipped.
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest

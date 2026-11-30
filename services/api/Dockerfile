@@ -1,7 +1,7 @@
 # Backend image. Build context is the REPO ROOT (needs packages/exercise-db too); what it
 # may read is listed in Dockerfile.dockerignore next to this file.
 #
-# Supply chain (security review M13): base images pinned by digest (Dependabot bumps them),
+# Supply chain: base images pinned by digest (Dependabot bumps them),
 # and dependencies installed from services/api/uv.lock with --frozen, so production runs
 # exactly the set CI tested and pip-audit checked, not whatever PyPI serves at build time.
 ARG PYTHON_IMAGE=python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
@@ -42,7 +42,7 @@ RUN groupadd --system --gid 10001 app \
     && mkdir -p /data && chown app:app /data
 
 EXPOSE 8080
-# Read by Coolify's rolling update when the API runs as its own app (docs/deploys.md): the
+# Read by Coolify's rolling update when the API runs as its own app: the
 # new copy takes traffic only once this passes, checked every second while it starts.
 # docker-compose.yml sets its own check for the compose stack.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --start-interval=1s --retries=3 \

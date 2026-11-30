@@ -1,4 +1,4 @@
-/** The store app (DESIGN.md §16 step 8): the web build running inside the Capacitor
+/** The store app (DESIGN.md): the web build running inside the Capacitor
  *  iOS/Android shell. Everything native-only branches on `isNative`, so the web app and
  *  PWA behave exactly as before. */
 import { Capacitor } from '@capacitor/core'

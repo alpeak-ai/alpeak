@@ -1,4 +1,4 @@
-"""Observation store implementation (DESIGN.md §6, §16 step 2).
+"""Observation store implementation (DESIGN.md §6).
 
 The observation store holds normalized, append-only facts. It provides:
 - Append-only storage of observations

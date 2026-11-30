@@ -1,5 +1,4 @@
-"""Third security audit, PR 6 (privacy matches the wording): M10, L5, L10, L23 (site
-tests), L24, L27, L34.
+"""What the app does with personal data matches what the privacy wording says.
 
 Real app and repository; the landing page's list and the sign-in provider are small real
 HTTP servers (tests/test_waitlist_import.py, tests/test_auth_oidc.py).

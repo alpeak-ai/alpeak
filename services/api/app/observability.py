@@ -198,7 +198,7 @@ class RequestLogMiddleware:
                 route = scope.get("route")
                 template = getattr(route, "path", None)
                 # A path that carries someone's email address is logged as its route
-                # template, and so is anything that looks like one (third audit L5).
+                # template, and so is anything that looks like one.
                 if (template and "{email" in template) or "@" in path or "%40" in path:
                     path = template or _EMAIL_IN_PATH.sub("[email]", path)
                 level = logging.ERROR if status >= 500 else logging.INFO

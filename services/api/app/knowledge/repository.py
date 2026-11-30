@@ -1,4 +1,4 @@
-"""Knowledge pack repository (DESIGN.md §16 step 7).
+"""Knowledge pack repository (DESIGN.md).
 
 The repository is the storage seam for knowledge packs. It provides a consistent
 interface regardless of the underlying storage (in-memory, SQLite, Postgres).

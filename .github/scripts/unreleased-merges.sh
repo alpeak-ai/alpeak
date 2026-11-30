@@ -12,7 +12,7 @@ version_files='^(VERSION|services/api/pyproject\.toml|services/api/uv\.lock|apps
 
 # The lines a release changes, and nothing else: the version itself, in each file's own
 # spelling. A commit named "Release X.Y.Z" that touches only the lock files but changes a
-# dependency in them is not a release (third audit L30): every line it adds must carry
+# dependency in them is not a release: every line it adds must carry
 # exactly X.Y.Z (or the build number), every line it removes must be a version line, and
 # VERSION itself must be among the files.
 is_release() {

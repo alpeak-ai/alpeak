@@ -1,7 +1,7 @@
 # Third-party content
 
 Everything in this repository was made for this project, except what is listed here.
-Nothing made by someone else goes in without Thib's explicit approval, with its licence
+Nothing made by someone else goes in without the project owner's explicit approval, with its licence
 checked at the true origin, not just a README label (AGENTS.md rule 10). Media files are
 also recorded in `assets.toml`, which CI checks.
 

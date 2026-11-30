@@ -73,7 +73,7 @@ class TestSplitTrailer:
 
 class TestBuild:
     def test_a_card_gets_one_chip_about_it_never_its_own_buttons(self):
-        """Thib, 2026-11-30: the card has Apply and Dismiss; chips repeating them are noise.
+        """The card has Apply and Dismiss; chips repeating them are noise.
         Every chip on a card turn is about the card, so the app hides it once the card is
         applied or dismissed ("Pick another day" after Apply made no sense)."""
         out = qr.build(plan_diff=_preview("move_session"))

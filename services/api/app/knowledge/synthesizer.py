@@ -1,4 +1,4 @@
-"""LLM synthesis engine (DESIGN.md §16 step 7).
+"""LLM synthesis engine (DESIGN.md).
 
 The synthesizer generates insights from athlete observations using the LLM
 and knowledge packs. It implements bounded periodic synthesis with curation

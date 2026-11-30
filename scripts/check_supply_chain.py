@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Supply-chain guards that are easy to undo by accident (security review M13/M14).
+"""Supply-chain guards that are easy to undo by accident.
 
     python3 scripts/check_supply_chain.py      # exit 1 and list every problem
 

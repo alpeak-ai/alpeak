@@ -654,7 +654,7 @@ class GarminAdapter:
     def sync_with_backfill(
         self, user_id: str, *, days: int = 365, progress: SyncJob | None = None
     ) -> list[Observation]:
-        """Sync with bounded backfill for onboarding (DESIGN.md §6/§7 Phase A, §16 step 2).
+        """Sync with bounded backfill for onboarding (DESIGN.md §6/§7 Phase A).
 
         If the initial backfill has not run yet, pulls up to `days` (capped at ~12 months)
         of history in bounded ~90-day chunks, then marks the sync cursors backfill-complete.

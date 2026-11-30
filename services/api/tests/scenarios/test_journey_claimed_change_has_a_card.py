@@ -33,7 +33,7 @@ from app.models.user import SINGLE_USER_ID
 
 from .harness import Scenario
 
-THIB_MESSAGE = (
+STATED_MESSAGE = (
     "I prefer dumbells or machines over barbells. And I also prefer a time-based core "
     "routine at the end of the workout with a few different exercises for like 8-10 mins"
 )
@@ -82,7 +82,7 @@ def test_a_claimed_change_without_a_card_is_nudged_then_replaced():
 def test_a_card_that_cant_be_applied_gets_one_more_round_then_plain_words():
     """Live run 2026-11-28: the card failed a safety check, and the coach still wrote
     "The core finisher is ready to add to Wednesday's session. Tap **Apply** on the card".
-    Since 2026-11-30 (Thib) a card that can't be applied is never shown: the coach always
+    A card that can't be applied is never shown: the coach always
     gets one more round to find a version that works, and a reply that still points at the
     card or quotes the checks is replaced by plain words."""
     from app import i18n
@@ -224,12 +224,12 @@ def test_dumbbells_or_machines_over_barbells_is_a_lasting_preference(scenario):
     s: Scenario = scenario("upper_body_gym_goer")
     s.declare_intake(equipment=["barbell", "dumbbell", "machine", "cable"])
     # The barbell isn't what they prefer, it's what they prefer it *over*.
-    assert stated_equipment_preference(THIB_MESSAGE) == ["dumbbell", "machine"]
+    assert stated_equipment_preference(STATED_MESSAGE) == ["dumbbell", "machine"]
     assert stated_equipment_preference("I'd prefer not to use machines") == []
     assert stated_equipment_preference("I prefer a time-based core routine") == []
 
     refiner = ProfileRefiner(ProfileService(s.container.repo))
-    refiner.record_stated_preferences(THIB_MESSAGE, SINGLE_USER_ID)
+    refiner.record_stated_preferences(STATED_MESSAGE, SINGLE_USER_ID)
 
     trait = s.trait("preferred_equipment")
     assert trait is not None and trait["value"] == ["dumbbell", "machine"]

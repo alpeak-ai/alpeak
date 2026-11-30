@@ -108,12 +108,11 @@ apps/web/              the web app, plus ios/ and android/ phone shells (Capacit
 packages/exercise-db/  the exercise catalog and its build scripts
 site/                  the public website
 deploy/                Compose files, backups
-docs/                  how parts of the system work (auth, backups, deploys, security, ...)
+docs/                  sign-in, backups, cost limits, security, the rule book
 ```
 
 [`DESIGN.md`](DESIGN.md) is the product contract: what the app is and why. Coding agents
-working in this repository follow [`AGENTS.md`](AGENTS.md) and the skills in
-[`.vibe/`](.vibe).
+working in this repository follow [`AGENTS.md`](AGENTS.md).
 
 Versions follow [semantic versioning](https://semver.org) from the root `VERSION` file.
 Pull requests don't edit it: label one `minor` or `major` when it is more than a fix, and

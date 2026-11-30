@@ -1,4 +1,4 @@
-"""RAG (Retrieval Augmented Generation) engine (DESIGN.md §16 step 7).
+"""RAG (Retrieval Augmented Generation) engine (DESIGN.md).
 
 The RAG engine combines retrieval and generation to produce grounded,
 cited responses. It ensures that all generated content is traceable to

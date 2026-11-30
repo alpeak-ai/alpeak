@@ -93,7 +93,7 @@ class ConversationTraitMapper:
         message_id: str | None = None,
     ) -> ProfileTrait | None:
         """Map a PotentialTrait from conversation analysis to a ProfileTrait, or None when
-        it may not be stored (app/coach/chat_traits.py, security review M7): only
+        it may not be stored (app/coach/chat_traits.py): only
         allowlisted keys, values checked per key, always `inferred_chat` and a candidate
         whatever source, confirmation flag or confidence the model claimed.
 

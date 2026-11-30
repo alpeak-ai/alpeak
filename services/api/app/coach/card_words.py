@@ -1,4 +1,4 @@
-"""The reason line on a change card, as the athlete reads it (Thib's product rule: copy
+"""The reason line on a change card, as the athlete reads it (product rule: copy
 speaks to the person and never shows how the app works inside).
 
 The model writes the card's reason for itself as much as for the athlete, so it slips

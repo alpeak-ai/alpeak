@@ -1,4 +1,4 @@
-"""A person's own data: download all of it, or delete the account (DESIGN.md §14, §16
+"""A person's own data: download all of it, or delete the account (DESIGN.md §14
 step 9; GDPR access, portability and erasure).
 
 * `export_user_data` gathers everything stored about one user into one JSON-ready dict:
@@ -18,7 +18,7 @@ step 9; GDPR access, portability and erasure).
 * Work already running when the account is deleted (a chat turn, a sync in the background,
   the scheduler's daily work) could write rows back after the wipe. Each of those ends
   through `sweep_after_work`, which wipes again when the account was deleted meanwhile
-  (re-audit L3); `DeletedAccountSweep` does it for every API request and its background
+; `DeletedAccountSweep` does it for every API request and its background
   tasks.
 """
 
@@ -216,7 +216,7 @@ def delete_account(c, user_id: str) -> bool:
 
 def replay_deletions(c, *, apply: bool = False) -> list[str]:
     """After a restore from a backup: the accounts that are back although their owner
-    deleted them since the backup was taken (third audit M10).
+    deleted them since the backup was taken.
 
     Deleting an account deletes the sign-in at the provider too, and that is not undone
     by restoring our database. So an account here that is not marked deleted, while its

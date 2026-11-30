@@ -1,4 +1,4 @@
-"""Chat spine endpoints (DESIGN.md §8, §16 step 4).
+"""Chat spine endpoints (DESIGN.md §8).
 
 Chat is LLM-only — no model, no chat answer:
 
@@ -74,7 +74,7 @@ def chat_messages(
 def _for_client(m: ChatMessage, user_id: str) -> ChatMessage:
     """A stored message as its owner's client sees it: the public conversation id (a
     member's stored key carries their user id, which the client must never send back:
-    `_conversation` refuses it), and no token counts for a member (third audit L12)."""
+    `_conversation` refuses it), and no token counts for a member."""
     update: dict = {"conversation_id": public_conversation_id(user_id, m.conversation_id)}
     if not is_owner(user_id):
         update |= {"tokens_in": None, "tokens_out": None}
@@ -149,7 +149,7 @@ def allowance_out(a: allowance.AllowanceStatus) -> AllowanceOut:
 
 def for_client(resp: ChatResponse, user_id: str) -> ChatResponse:
     """What a member's client gets: no dollars, models or tool trace (those are for the
-    owner and the eval suite; security review 2026-11-27)."""
+    owner and the eval suite)."""
     if is_owner(user_id):
         return resp
     resp.usage = UsageOut(feature=resp.usage.feature, offline=resp.usage.offline,
@@ -232,7 +232,7 @@ def chat(
         if is_owner(user_id) or not c.settings.is_production:
             # The breakdown names the models and their token counts: the owner's, like
             # the usage numbers (`for_client`). A member of a production server gets
-            # none (fifth audit L1); previews and tests keep it for the latency probe.
+            # none; previews and tests keep it for the latency probe.
             response.headers["Server-Timing"] = timing.server_timing(t)
     # What this turn stored (their message and the replies), with ids and server order,
     # so the client never shows its own copies out of order (first-user feedback F2).
@@ -257,7 +257,7 @@ def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
         else:
             # "Build my plan" may ask the model once (the tailoring pass,
             # app/coach/tailoring.py), so it runs under the same guard as a typed
-            # message: one at a time per person, and the rolling limit (fourth audit M1).
+            # message: one at a time per person, and the rolling limit.
             try:
                 with c.turns.turn(user_id):
                     resp = c.orchestrator.handle_message(user_id, req.message, key, tap=tap)

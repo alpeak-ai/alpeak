@@ -138,7 +138,7 @@ def tailor(
         logger.info("tailoring pass skipped: %s", exc)
         return Tailored(plan)
     except Exception as exc:  # noqa: BLE001 - any provider failure
-        # A timeout or an error at the provider (fourth audit M1): the plan is already
+        # A timeout or an error at the provider: the plan is already
         # saved, so the build goes on with the planner's plan instead of failing.
         logger.warning("tailoring pass failed, plan kept as built: %s", type(exc).__name__)
         return Tailored(plan)

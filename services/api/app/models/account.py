@@ -9,7 +9,7 @@ from .common import Base, new_id, utcnow
 
 
 class Access(str, Enum):
-    """Whether a sign-in may use the app (security re-audit M1, docs/invites-plan.md).
+    """Whether a sign-in may use the app (docs/invites-plan.md).
 
     active: a member. waiting: signed in, but not let in yet (the join mode, or the day's
       cap on new members): the app shows "you're on the list", stores nothing else and
@@ -48,7 +48,7 @@ class Account(Base):
     blocked_at: datetime | None = None
     # The day this person said they are under 18 (app/coach/red_flags.py). Kept here as
     # well as on their data, so deleting the account and signing in again doesn't lift
-    # the adults-only hold (third audit M3); only the owner lifts it.
+    # the adults-only hold; only the owner lifts it.
     adults_only_since: str | None = None
     access: Access = Access.active
     # When the person was let in (their trial starts then). None: waiting, or an account
@@ -57,7 +57,7 @@ class Account(Base):
 
 
 class AdminAction(Base):
-    """One change the owner made in Admin (third audit L5): who, what, to whom, when.
+    """One change the owner made in Admin: who, what, to whom, when.
     `target` is a user id or a count, never an email address or a name."""
 
     id: str = Field(default_factory=new_id)

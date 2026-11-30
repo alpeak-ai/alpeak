@@ -1,4 +1,4 @@
-"""The LLM synthesizer's code around the model call, keyless (DESIGN.md §16 step 7).
+"""The LLM synthesizer's code around the model call, keyless (DESIGN.md).
 
 There is no stub LLM, so the keyless suite used to skip `Synthesizer` entirely and ran
 only `DeterministicSynthesizer`. That hid the 2026-11-24 production crash: the weekly job

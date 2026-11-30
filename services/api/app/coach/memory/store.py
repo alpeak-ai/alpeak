@@ -381,7 +381,7 @@ def summary_prompt(prior: str, new: list[ChatMessage], token_cap: int) -> str:
 def summary_for_prompt(summary: str) -> str:
     """The rolling summary as the coach's prompt carries it (a system-role message): a
     model's notes on what the athlete said, quoted as data in tags the text can't close,
-    control characters removed (security re-audit L15). Empty stays empty."""
+    control characters removed. Empty stays empty."""
     body = "".join(
         ch for ch in summary
         if ch in "\n\t" or unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cs")
@@ -456,7 +456,7 @@ def _semantic_snapshot(
     # The structured profile first (the fixed categories the coach plans from), then the
     # learnings and any trait it doesn't already show.
     # Marked as data: trait values come partly from chat and connected sources, and must
-    # never read as instructions to the coach (security review M7).
+    # never read as instructions to the coach.
     lines = ["What I know about you:",
              PROFILE_DATA_NOTE,
              "<athlete_profile>",

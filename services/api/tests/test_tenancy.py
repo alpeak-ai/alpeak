@@ -1,5 +1,5 @@
 """Two users on one server never see or spend each other's things (DESIGN.md §14 tenancy
-path, §16 step 9 groundwork).
+path).
 
 Two real principals go through the real app: the server owner (the self-hosted
 `APP_TOKEN` user) and a second athlete, "bob". The auth seam is swapped for a two-token

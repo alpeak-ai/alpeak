@@ -1,6 +1,6 @@
 """Journey — "the coach knows how I am right now" (DESIGN.md §5, §8, §9).
 
-Audit 2026-11-25: when the coach proposed or edited a workout it saw the profile and the
+When the coach proposed or edited a workout it saw the profile and the
 upcoming plan, but not the athlete's state. Garmin sleep, body battery and readiness were
 stored and never read; the Today check-in was saved and never read; HRV only reached the
 weekly review; training outside the plan (a run, a sport, a watch workout that matched no

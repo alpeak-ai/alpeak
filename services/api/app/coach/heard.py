@@ -10,7 +10,7 @@ Rules, whatever the model returns:
 
 - **The quote must be the athlete's own words.** An item counts only when its `quote` is in
   the message they typed, so text the model invents, or wording from a coach reply, can't
-  plant a fact (security review M7). Pasted text is still the athlete's message: never-list
+  plant a fact. Pasted text is still the athlete's message: never-list
   items need an exercise or equipment name too, and pain only ever makes the plan more
   careful.
 - **Pain, soreness and denials come from here**, not from keyword lists, whenever the model

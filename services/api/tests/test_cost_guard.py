@@ -290,14 +290,15 @@ def test_the_mistral_client_times_out():
     assert client.sdk_configuration.timeout_ms == 12_000
 
 
-def test_a_stalled_mistral_request_is_tried_once_more_within_a_bound():
-    """Live runs (2026-11-28) lost tests to one stalled Mistral request. A timeout is
-    retried, but only inside one timeout plus 2 s, so a second stall ends the call."""
+def test_a_stalled_mistral_request_is_replaced_not_retried_after_a_timeout():
+    """Live runs (2026-11-28, 2026-11-30) lost up to a minute to one stalled Mistral
+    request: the SDK retried only after a whole timeout. Now the SDK doesn't retry; a
+    silent request gets a second copy after `llm_hedge_after_seconds` (app/llm/streaming)."""
     gw = LLMGateway(SETTINGS.model_copy(update={"mistral_api_key": "set-but-never-called",
                                                 "llm_timeout_seconds": 12.0}))
     retry = gw._mistral_client().sdk_configuration.retry_config
-    assert retry.retry_connection_errors is True
-    assert retry.backoff.max_elapsed_time == 14_000
+    assert not getattr(retry, "strategy", None)
+    assert 0 < gw.settings.llm_hedge_after_seconds < gw.settings.llm_timeout_seconds
 
 
 # --- 7. what clients and the model see ------------------------------------------------------

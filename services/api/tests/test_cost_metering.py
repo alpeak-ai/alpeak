@@ -47,8 +47,8 @@ def test_a_timed_out_call_is_counted_as_prompt_and_full_reply_for_each_try():
     (event,) = repo.list_usage(BOB)
     model = model_for(Feature.chat, "mistral", None)
     assert event.model == model and event.feature is Feature.chat
-    assert event.tokens_out == 2 * 2048  # Mistral tries a stalled request once more
-    assert event.tokens_in >= 2 * estimate_tokens(MSGS[0]["content"])
+    assert event.tokens_out == 3 * 2048  # up to three copies of a silent Mistral request
+    assert event.tokens_in >= 3 * estimate_tokens(MSGS[0]["content"])
     assert event.cost_usd == pytest.approx(
         pricing.cost_usd(model, event.tokens_in, event.tokens_out))
     assert event.cost_usd > 0 and failed == [BOB]

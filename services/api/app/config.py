@@ -191,6 +191,11 @@ class Settings(BaseSettings):
     # Per-request LLM timeout (seconds). Bounds any single provider call so a slow/blocked
     # network fails fast instead of hanging the request (or a test run) indefinitely.
     llm_timeout_seconds: float = 30.0
+    # A streamed call that hasn't sent its first piece after this many seconds gets a
+    # second copy beside it; the first to speak is used (app/llm/streaming.py). Most
+    # calls start in about a second; a stalled one sat silent 20-50 s (2026-11-30).
+    # 0 = never send a second copy.
+    llm_hedge_after_seconds: float = 4.0
 
     # Knowledge curation state (DESIGN.md §16 step 7): the curation queue, audit log and
     # synthesized packs, as one JSON file. Empty = in memory only (lost on restart).

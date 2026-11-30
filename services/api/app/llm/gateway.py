@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.config import Settings
 from app.llm import messages as wire
-from app.llm import pricing
+from app.llm import pricing, streaming
 from app.llm.routing import ModelTier, model_for
 from app.models import Feature, UsageEvent
 from app.tenancy import current_user_id, has_current_user
@@ -53,7 +53,8 @@ def _timed(feature: Feature, provider: str, tier: ModelTier | None, started: flo
     name = getattr(feature, "value", str(feature))
     if result is not None:
         timing.model_call(name, result.model, started, tokens_in=result.tokens_in,
-                          tokens_out=result.tokens_out)
+                          tokens_out=result.tokens_out, first_ms=result.first_chunk_ms,
+                          attempts=result.attempts)
     else:
         try:
             model = model_for(feature, provider, tier) if provider in (
@@ -92,6 +93,9 @@ class LLMResult:
     tool_calls: list[dict] = field(default_factory=list)
     offline: bool = False
     truncated: bool = False  # provider hit max_tokens → `text` is a partial reply
+    first_chunk_ms: int = 0  # streamed calls: when the first piece came
+    attempts: int = 1  # streamed calls: copies started (a stalled one is replaced)
+    thinking_chars: int = 0  # a reasoning model's thinking, before its answer
 
 
 class LLMGateway:
@@ -184,8 +188,9 @@ class LLMGateway:
             if tools:
                 prompt += json.dumps(tools, default=str)
             timed_out = is_timeout(exc)
-            # Mistral tries a stalled request once more (_mistral_client).
-            tries = 2 if timed_out and provider == "mistral" else 1
+            # A silent Mistral request gets up to two more copies beside it
+            # (streaming.race), each of which may have read the prompt.
+            tries = 3 if timed_out and provider == "mistral" else 1
             tokens_in = reserve_tokens(prompt) * tries
             tokens_out = max_tokens * tries if timed_out else 0
             self._record_usage(UsageEvent(
@@ -421,53 +426,63 @@ class LLMGateway:
     def _mistral_client(self):
         """A Mistral client bounded like the Anthropic one: each request times out after
         `llm_timeout_seconds` (without a bound a slow provider held API worker threads for
-        the SDK default).
-
-        A timed-out or dropped request is tried again: Mistral occasionally stalls one
-        request (live runs, 2026-11-28) and the next try usually answers. Retries only start
-        within one timeout plus 2 s of the first try, so after a stall there is one more
-        try and the call ends by about twice the timeout."""
+        the SDK default). No SDK retries: a stalled or failed request is replaced by
+        `streaming.race` as soon as it shows (no first chunk after
+        `llm_hedge_after_seconds`), instead of after a whole timeout."""
         from mistralai.client import Mistral  # lazy
-        from mistralai.client.utils.retries import BackoffStrategy, RetryConfig
 
-        timeout_ms = int(self.settings.llm_timeout_seconds * 1000)
-        return Mistral(
-            api_key=self.settings.mistral_api_key,
-            timeout_ms=timeout_ms,
-            retry_config=RetryConfig(
-                "backoff",
-                BackoffStrategy(500, 2000, 1.5, max_elapsed_time=timeout_ms + 2000),
-                True,  # also retry timeouts and dropped connections, within that window
-            ),
-        )
+        return Mistral(api_key=self.settings.mistral_api_key,
+                       timeout_ms=int(self.settings.llm_timeout_seconds * 1000))
 
     def _mistral(self, messages, feature, system, max_tokens, tier) -> LLMResult:
         model = model_for(feature, "mistral", tier)
+        return self._mistral_streamed(model, wire.to_mistral(messages, system), feature,
+                                      max_tokens)
+
+    def _mistral_streamed(self, model: str, msgs: list, feature: Feature, max_tokens: int,
+                          tools: list[dict] | None = None) -> LLMResult:
+        """One Mistral call, streamed and raced (app/llm/streaming.py): a copy that says
+        nothing for `llm_hedge_after_seconds` gets a second one beside it, and the first
+        to speak is used. Thinking (Large) counts as speaking but isn't kept."""
         client = self._mistral_client()
-        msgs = wire.to_mistral(messages, system)
-        resp = client.chat.complete(
-            model=model,
-            max_tokens=max_tokens,
-            messages=msgs,
-            **_mistral_reasoning(model),
+        thinking = [0]
+        kwargs: dict = {"model": model, "max_tokens": max_tokens, "messages": msgs,
+                        **_mistral_reasoning(model)}
+        if tools:
+            kwargs["tools"] = tools
+
+        def attempt():
+            events = client.chat.stream(**kwargs)
+            return _mistral_chunks(events, thinking)
+
+        out = streaming.race(
+            attempt, hedge_after=self.settings.llm_hedge_after_seconds,
+            stall_after=self.settings.llm_timeout_seconds,
+            on_text=streaming.current_draft(),
         )
-        choice = resp.choices[0] if resp.choices else None
-        text = (choice.message.content if choice and choice.message else None) or ""
-        if isinstance(text, list):  # content blocks (a reasoning model's thinking + text)
-            text = "".join(getattr(b, "text", "") for b in text if getattr(b, "type", "") == "text")
-        u = resp.usage
-        tin = u.prompt_tokens if u else 0
-        tout = u.completion_tokens if u else 0
-        fr = (choice.finish_reason or "").lower() if choice else ""
-        truncated = fr == "length"
+        tool_calls: list[dict] = []
+        for tc in out.tool_calls:
+            try:
+                inp = json.loads(tc["arguments"]) if tc["arguments"] else {}
+            except json.JSONDecodeError:
+                inp = {}
+            tool_calls.append({"id": tc["id"], "name": tc["name"],
+                               "input": inp if isinstance(inp, dict) else {}})
+        tin, tout = out.tokens_in, out.tokens_out
+        # A dropped copy may have been billed for reading the prompt: counted, not hidden.
+        billed_in = tin * (1 + out.dropped)
         return LLMResult(
-            text=text,
+            text=out.text,
             model=model,
             feature=feature,
-            tokens_in=tin,
+            tokens_in=billed_in,
             tokens_out=tout,
-            cost_usd=pricing.cost_usd(model, tin, tout),
-            truncated=truncated,
+            cost_usd=pricing.cost_usd(model, billed_in, tout),
+            tool_calls=tool_calls,
+            truncated=out.finish_reason.lower() == "length",
+            first_chunk_ms=out.first_chunk_ms,
+            attempts=out.attempts,
+            thinking_chars=thinking[0],
         )
 
     def _google(self, messages, feature, system, max_tokens, tier) -> LLMResult:
@@ -559,53 +574,19 @@ class LLMGateway:
 
     def _mistral_tools(self, messages, system, tools, feature, max_tokens, tier) -> LLMResult:
         model = model_for(feature, "mistral", tier)
-        client = self._mistral_client()
-        msgs = wire.to_mistral(messages, system)
-        resp = client.chat.complete(
-            model=model,
-            max_tokens=max_tokens,
-            messages=msgs,
-            **_mistral_reasoning(model),
-            tools=[
-                {
-                    "type": "function",
-                    "function": {
-                        "name": t["name"],
-                        "description": t.get("description", ""),
-                        "parameters": t.get("input_schema")
-                        or {"type": "object", "properties": {}},
-                    },
-                }
-                for t in tools
-            ],
-        )
-        choice = resp.choices[0] if resp.choices else None
-        msg = choice.message if choice else None
-        text = msg.content or "" if msg else ""
-        if isinstance(text, list):  # content blocks
-            text = "".join(getattr(b, "text", "") for b in text if getattr(b, "type", "") == "text")
-        tool_calls: list[dict] = []
-        for tc in getattr(msg, "tool_calls", None) or []:
-            raw = getattr(tc.function, "arguments", "{}")
-            try:
-                inp = json.loads(raw) if isinstance(raw, str) else (raw or {})
-            except json.JSONDecodeError:
-                inp = {}
-            tool_calls.append({"id": tc.id, "name": tc.function.name, "input": inp})
-        u = resp.usage
-        tin = u.prompt_tokens if u else 0
-        tout = u.completion_tokens if u else 0
-        fr = (choice.finish_reason or "").lower() if choice else ""
-        return LLMResult(
-            text=text,
-            model=model,
-            feature=feature,
-            tokens_in=tin,
-            tokens_out=tout,
-            cost_usd=pricing.cost_usd(model, tin, tout),
-            tool_calls=tool_calls,
-            truncated=fr == "length",
-        )
+        specs = [
+            {
+                "type": "function",
+                "function": {
+                    "name": t["name"],
+                    "description": t.get("description", ""),
+                    "parameters": t.get("input_schema") or {"type": "object", "properties": {}},
+                },
+            }
+            for t in tools
+        ]
+        return self._mistral_streamed(model, wire.to_mistral(messages, system), feature,
+                                      max_tokens, tools=specs)
 
     def _envelope_tools(self, messages, system, tools, feature, max_tokens, tier) -> LLMResult:
         """Structured-output fallback for providers without a native tool path wired here:
@@ -721,6 +702,51 @@ def _parse_json(text: str) -> dict | None:
         except json.JSONDecodeError:
             return None
     return None
+
+
+def _mistral_chunks(events, thinking: list[int]):
+    """Mistral stream events as provider-neutral chunks (app/llm/streaming.py). Thinking
+    blocks become empty chunks (they show the call is alive) and are counted in
+    `thinking[0]` (characters)."""
+    try:
+        for ev in events:
+            data = getattr(ev, "data", None)
+            if data is None:
+                continue
+            chunk = streaming.Chunk()
+            if u := getattr(data, "usage", None):
+                chunk.tokens_in = u.prompt_tokens or 0
+                chunk.tokens_out = u.completion_tokens or 0
+            for choice in data.choices or []:
+                delta = choice.delta
+                content = getattr(delta, "content", None)
+                if isinstance(content, str):
+                    chunk.text += content
+                elif isinstance(content, list):
+                    for block in content:
+                        kind = getattr(block, "type", "")
+                        if kind == "text":
+                            chunk.text += getattr(block, "text", "") or ""
+                        elif kind == "thinking":
+                            chunk.thinking = True
+                            for part in getattr(block, "thinking", None) or []:
+                                thinking[0] += len(getattr(part, "text", "") or "")
+                for tc in getattr(delta, "tool_calls", None) or []:
+                    args = tc.function.arguments
+                    chunk.tool_calls.append(streaming.ToolCallDelta(
+                        index=tc.index if tc.index is not None else 0,
+                        id=tc.id if isinstance(tc.id, str) and tc.id != "null" else "",
+                        name=tc.function.name or "",
+                        arguments=args if isinstance(args, str) else json.dumps(args or {}),
+                    ))
+                if choice.finish_reason:
+                    chunk.finish_reason = str(getattr(choice.finish_reason, "value",
+                                                      choice.finish_reason))
+            yield chunk
+    finally:
+        close = getattr(events, "close", None)
+        if callable(close):
+            close()
 
 
 def _mistral_reasoning(model: str) -> dict:

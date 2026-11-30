@@ -29,7 +29,9 @@ from __future__ import annotations
 import json
 import logging
 import re
-from contextvars import ContextVar
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -57,7 +59,7 @@ from app.coach import (
     timing,
     turn_status,
 )
-from app.coach.conversation_analyzer import HEARD_RULES, ConversationAnalyzer
+from app.coach.conversation_analyzer import HEARD_RULES, ConversationAnalyzer, MessageAnalysis
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.coach.memory.store import TURN_MAX_CHARS, MemoryStore
 from app.coach.profile_refiner import ProfileRefiner
@@ -66,7 +68,8 @@ from app.config import Settings
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
 from app.knowledge.chat_context import ChatCitation, ChatKnowledge, load_bundled_knowledge
-from app.llm.gateway import LLMGateway, LLMResult, LLMUnusableError
+from app.llm import streaming
+from app.llm.gateway import LLMGateway, LLMNotConfiguredError, LLMResult, LLMUnusableError
 from app.models import (
     ChatMessage,
     ChatRole,
@@ -241,6 +244,101 @@ def _under_age(v: str) -> bool:
     return v.isascii() and v.isdigit() and int(v) < MIN_AGE
 
 
+#: Runs the model's reading of a chat message beside the coach's answer (`_Reading`).
+_BESIDE = ThreadPoolExecutor(max_workers=8, thread_name_prefix="chat-reading")
+
+
+class _Reading:
+    """The model's reading of one chat message (ConversationAnalyzer.analyze), started
+    now in the background, in a copy of this request's context (the acting user, the
+    language, the turn's timing). `analysis()` waits for it. A provider failure reads as
+    unreadable (the keyword backup takes over), except a used-up allowance or no model,
+    which end the turn as before."""
+
+    def __init__(self, analyzer: ConversationAnalyzer, message: str, user_id: str,
+                 conversation_id: str) -> None:
+        self._message = message
+        self._user_id = user_id
+        self._conversation_id = conversation_id
+        ctx = copy_context()
+        self._future = _BESIDE.submit(ctx.run, self._run, analyzer)
+
+    def _run(self, analyzer: ConversationAnalyzer) -> MessageAnalysis:
+        with timing.step("analysis"):
+            return analyzer.analyze(self._message, self._user_id, self._conversation_id)
+
+    def analysis(self) -> MessageAnalysis:
+        try:
+            return self._future.result()
+        except LLMNotConfiguredError:
+            raise
+        except Exception:
+            logger.warning("reading the message failed; using the keyword backup",
+                           exc_info=True)
+            return MessageAnalysis(raw_text=self._message, user_id=self._user_id,
+                                   conversation_id=self._conversation_id)
+
+    def quiet(self, keyword_flags) -> bool:
+        """The reading is in and won't decide the turn (no red flag, no new plan, the same
+        body flags as the keywords): the answer being written may show."""
+        if not self._future.done() or self._future.exception() is not None:
+            return False
+        a = self._future.result()
+        if not a.read_ok:
+            return True
+        if red_flags.parse_kind(a.health_concern) and red_flags.quoted(self._message,
+                                                                       a.health_quote):
+            return False
+        flags = heard.body_flags(heard.quoted(a.heard, self._message))
+        return (a.plan_request != "new_plan"
+                and red_flags.from_body_flags(flags, self._message) is None
+                and _hurts(flags) == _hurts(keyword_flags))
+
+    def cost(self) -> float:
+        """What the reading cost, once it is in (0 before): counts in the turn's cap."""
+        if not self._future.done() or self._future.exception() is not None:
+            return 0.0
+        return self._future.result()._cost_usd
+
+
+class _Decided(Exception):
+    """The model's reading of the message decides this turn instead of the answer being
+    written: a red-flag reply (`response`), a whole new plan, or answering again on the
+    body flags it read (`flags`)."""
+
+    def __init__(self, response: ChatResponse | None = None, flags=None,
+                 new_plan: bool = False) -> None:
+        super().__init__("the reading decides this turn")
+        self.response = response
+        self.flags = list(flags or [])
+        self.new_plan = new_plan
+
+
+class _Gate:
+    """Where the coach's answer waits for the reading of the message: before anything is
+    written, and before the reply is kept. Settles once; raises `_Decided` when the
+    reading decides the turn."""
+
+    def __init__(self, settle: Callable[[], None],
+                 ready: Callable[[], bool] = lambda: True) -> None:
+        self._settle = settle
+        self._settled = False
+        #: Whether the answer being written may show yet (the reading is in and quiet).
+        self.ready = ready
+
+    def settle(self) -> None:
+        if not self._settled:
+            self._settled = True
+            self._settle()
+
+
+def _hurts(flags) -> frozenset[tuple[str, str]]:
+    """The body parts the flags protect, and how ("sore" or "hurt"): what the answer
+    works around. A keyword "pain" and a read "injury" on the knee protect the same."""
+    return frozenset(("sore" if f.kind == "soreness" else "hurt", part)
+                     for f in flags for part in f.body_parts)
+
+
 def _intake_read() -> _IntakeRead:
     return _INTAKE_READ.get() or _IntakeRead()
 
@@ -321,13 +419,61 @@ class Orchestrator:
             # would only be asked about again later.
             return self._setup_turn(user, conversation_id, message, knowledge_msg)
 
-        # Once a plan exists, the model reads the message once: what the athlete said
-        # about themselves (app/coach/heard.py), and whether they want their plan changed
-        # or a new one. Code routes each statement.
-        with timing.step("analysis"):
-            analysis = self.conversation_analyzer.analyze(
-                message, user_id, conversation_id
+        # Once a plan exists, the model reads the message: what the athlete said about
+        # themselves (app/coach/heard.py), a red flag in words no keyword knows, and
+        # whether they want their plan changed or a new one. Code routes each statement.
+        # The reading runs beside the coach's answer, not before it (2026-11-30: on
+        # Mistral Large it took 5-50 s, the larger part of every chat turn). The answer
+        # starts on the keyword reading (`flags`); anything that writes waits for the
+        # model's reading, and the reading has the last word before the reply is kept
+        # (`_Gate`): a red flag or a new plan replaces the answer, and different body
+        # flags answer again on the model's flags.
+        reading = _Reading(self.conversation_analyzer, message, user_id, conversation_id)
+        keyword_flags = flags
+
+        def settle() -> None:
+            with timing.step("analysis-wait"):
+                analysis = reading.analysis()
+            read = self._read_turn(user_id, conversation_id, message, analysis)
+            if isinstance(read, ChatResponse):
+                raise _Decided(response=read)
+            model_flags, wants_new_plan = read
+            if wants_new_plan:
+                raise _Decided(flags=model_flags, new_plan=True)
+            if _hurts(model_flags) != _hurts(keyword_flags):
+                logger.info("the reading's body flags differ from the keywords; answering again")
+                raise _Decided(flags=model_flags)
+
+        # Once a plan exists, chat is no longer intake. Every message goes to the short loop
+        # (DESIGN §7: chat → scoped plan diff on THAT plan); the LLM resolves intent and
+        # decides whether anything should change (it may reply "nothing to do"). We never
+        # re-run intake or silently rebuild. An explicit "new plan / start over"
+        # regenerates from scratch instead.
+        try:
+            return self._handle_plan_edit(
+                user, user_id, conversation_id, message, existing_plan, flags, knowledge_msg,
+                spent_usd=reading.cost,
+                gate=_Gate(settle, ready=lambda: reading.quiet(keyword_flags)),
             )
+        except _Decided as decided:
+            if decided.response is not None:
+                return decided.response
+            user = self.repo.get_user_model(user_id)
+            if decided.new_plan:
+                # Once a plan exists, only the model's reading starts a new one from
+                # scratch: "rebuild Thursday" or "I like having a plan" are edits or chat.
+                return self._setup_turn(user, conversation_id, message, knowledge_msg,
+                                        new_plan=True, flags=decided.flags)
+            return self._handle_plan_edit(
+                user, user_id, conversation_id, message, existing_plan, decided.flags,
+                knowledge_msg, spent_usd=reading.cost,
+            )
+
+    def _read_turn(self, user_id: str, conversation_id: str, message: str,
+                   analysis: MessageAnalysis) -> ChatResponse | tuple[list, bool]:
+        """Act on the model's reading of a chat message: the red-flag reply when it found
+        one, else keep what the athlete said (profile, notes, soreness, injuries) and
+        return the body flags as read, and whether a whole new plan is asked for."""
         if analysis.read_ok and (kind := red_flags.parse_kind(analysis.health_concern)) \
                 and red_flags.quoted(message, analysis.health_quote):
             # A red flag in words no keyword knows (another language, a typo, slang), as
@@ -357,6 +503,8 @@ class Orchestrator:
         # …and what they stated in so many words ("I prefer dumbbells or machines over
         # barbells"): a declared, lasting preference, whatever the analyzer made of it.
         with timing.step("keep"):
+            # Fresh: the answer beside it may have saved the user model meanwhile.
+            user = self.repo.get_user_model(user_id)
             self.profile_refiner.refine_from_turn(analysis, message, user_id)
             user, changed = self._keep_heard(user, said, flags, message)
 
@@ -376,24 +524,8 @@ class Orchestrator:
         # Save user with any new injuries / soreness
         if user.injuries or changed:
             self.repo.save_user_model(user)
-
-        # Once a plan exists, only the model's reading starts a new one from scratch:
-        # "rebuild Thursday" or "I like having a plan" are edits or chat, and a rebuild
-        # throws away every change already applied. Unreadable means keep it.
-        wants_new_plan = analysis.read_ok and analysis.plan_request == "new_plan"
-
-        # Once a plan exists, chat is no longer intake. Every message goes to the short loop
-        # (DESIGN §7: chat → scoped plan diff on THAT plan); the LLM resolves intent and
-        # decides whether anything should change (it may reply "nothing to do"). We never
-        # re-run intake or silently rebuild. An explicit "new plan / start over"
-        # regenerates from scratch instead.
-        if not wants_new_plan:
-            return self._handle_plan_edit(
-                user, user_id, conversation_id, message, existing_plan, flags, knowledge_msg,
-                spent_usd=analysis._cost_usd,
-            )
-        return self._setup_turn(user, conversation_id, message, knowledge_msg,
-                                new_plan=True, flags=flags)
+        # Unreadable means keep the plan (a rebuild throws away every change applied).
+        return flags, analysis.read_ok and analysis.plan_request == "new_plan"
 
     def _keep_heard(self, user: UserModel, said: list, flags, message: str
                     ) -> tuple[UserModel, bool]:
@@ -874,7 +1006,7 @@ class Orchestrator:
     # -------------------------------------------------- short-loop plan edits
     def _handle_plan_edit(
         self, user, user_id, conversation_id, message, plan, flags, knowledge_msg=None,
-        spent_usd: float = 0.0,
+        spent_usd: Callable[[], float] | float = 0.0, gate: _Gate | None = None,
     ):
         """Chat message once a plan exists → the short loop on the chat spine (DESIGN §8).
 
@@ -903,8 +1035,11 @@ class Orchestrator:
         with timing.step("tools"):
             final, preview, usage, trace, reasons = self._tool_loop(
                 user, user_id, conversation_id, message, plan, flags, body_parts,
-                knowledge_msg, spent_usd=spent_usd,
+                knowledge_msg, spent_usd=spent_usd, gate=gate,
             )
+        if gate is not None:
+            # The model's reading of the message has the last word (raises _Decided).
+            gate.settle()
         final, model_labels = quick_replies.split_trailer(final)
         if preview is not None and preview.rationale and not final.strip():
             final = preview.rationale
@@ -967,7 +1102,8 @@ class Orchestrator:
     # ------------------------------------------------------------ tool loop
     def _tool_loop(
         self, user, user_id, conversation_id, message, plan, flags, body_parts,
-        knowledge_msg=None, spent_usd: float = 0.0,
+        knowledge_msg=None, spent_usd: Callable[[], float] | float = 0.0,
+        gate: _Gate | None = None,
     ):
         """Tool-driven chat turn (DESIGN.md §8): the model calls tools; we execute them
         server-side, feed back (truncated) results, and repeat until it replies in prose.
@@ -1027,23 +1163,32 @@ class Orchestrator:
             turn_status.set_step(user_id, turn_status.WRITING if trace or round_no
                                  else turn_status.THINKING)
             # The message analysis that ran before this loop counts too (re-audit L16).
-            if total.cost_usd + spent_usd >= self.settings.chat_turn_max_usd > 0:
+            spent = spent_usd() if callable(spent_usd) else spent_usd
+            if total.cost_usd + spent >= self.settings.chat_turn_max_usd > 0:
                 # One message may cost only so much (security review 2026-11-27): stop
                 # calling the model and answer with what this turn produced.
                 logger.warning(
                     "chat turn stopped at its cost cap (%.4f >= %.4f USD); failed tools=%s",
-                    total.cost_usd + spent_usd, self.settings.chat_turn_max_usd,
+                    total.cost_usd + spent, self.settings.chat_turn_max_usd,
                     _failed_tools(failures),
                 )
                 reply = _out_of_rounds_reply(preview, failures)
                 break
-            res = self.gateway.complete_with_tools(
-                messages=msgs,
-                system=system,
-                tools=chat_tools.tool_dicts(),
-                feature=Feature.chat,
-                max_tokens=2048,
-            )
+            # The reply shows while it is written (app/coach/draft.py), unless it claims
+            # a change no card backs yet (reply_guard may still replace it).
+            hold = (lambda text, _acted=frozenset(acted), _card=preview is not None:
+                    not _card and reply_guard.claims_change(text, _acted))
+            with streaming.drafting(turn_status.drafter(
+                    user_id, hold=hold, ready=gate.ready if gate is not None else None)):
+                res = self.gateway.complete_with_tools(
+                    messages=msgs,
+                    system=system,
+                    tools=chat_tools.tool_dicts(),
+                    feature=Feature.chat,
+                    max_tokens=2048,
+                )
+            if res.tool_calls:
+                turn_status.clear_draft(user_id)  # words before a tool call aren't the reply
             total.model = res.model or total.model
             total.tokens_in += res.tokens_in
             total.tokens_out += res.tokens_out
@@ -1060,6 +1205,7 @@ class Orchestrator:
                         logger.warning("chat reply has no visible text; nudging")
                         blank_nudged = True
                         msgs.append({"role": "user", "content": reply_guard.BLANK_NUDGE})
+                        turn_status.clear_draft(user_id)
                         continue
                     reply = i18n._(reply_guard.BLANK_REPLY)
                 # A change exists only as a card: a reply that claims one without it gets
@@ -1074,11 +1220,13 @@ class Orchestrator:
                     nudged = True
                     msgs.append({"role": "user",
                                  "content": reply_guard.left_out_nudge(left_out)})
+                    turn_status.clear_draft(user_id)
                     continue
                 if step == "blocked_nudge":
                     logger.warning("chat reply says apply on a card that can't be applied")
                     nudged = True
                     msgs.append({"role": "user", "content": reply_guard.BLOCKED_NUDGE})
+                    turn_status.clear_draft(user_id)
                     continue
                 if step == "blocked_replace" and preview is not None:
                     reply = reply_guard.blocked_reply(preview.rejected_reason, preview.new_issues)
@@ -1086,6 +1234,7 @@ class Orchestrator:
                     logger.warning("chat reply claims a plan change with no proposal; nudging")
                     nudged = True
                     msgs.append({"role": "user", "content": reply_guard.NUDGE})
+                    turn_status.clear_draft(user_id)
                     continue
                 if step == "replace":
                     logger.warning(
@@ -1101,6 +1250,10 @@ class Orchestrator:
             for call in res.tool_calls:
                 name = call.get("name", "")
                 turn_status.set_tool(user_id, name)
+                if gate is not None and name in reply_guard.ACTION_TOOLS:
+                    # Nothing is written before the model's reading of the message is in
+                    # (a red flag or a new plan replaces this answer: raises _Decided).
+                    gate.settle()
                 with timing.step(f"tool:{name}"):
                     out = chat_tools.execute_tool(name, call.get("input") or {}, ctx)
                 trace.append(ToolCallOut(
@@ -1339,15 +1492,20 @@ class Orchestrator:
         if knowledge_msg:
             system += "\n\n" + knowledge_msg
         history = self._recent_dialogue(conversation_id)
-        turn, res = self.gateway.complete_json(
-            schema=intake.IntakeTurn,
-            messages=history + [{"role": "user", "content": message}],
-            feature=Feature.intake,
-            system=system,
-            # The answers and the heard items in one reply (it used to be two calls of
-            # 1536 each, and a slow pair timed out: first outside tester, 2026-11-29).
-            max_tokens=2048,
-        )
+        # The reply shows while it is written (app/coach/draft.py), unless it says the
+        # plan is built or promises what the plan can't do (both are dropped below).
+        hold = (lambda text: reply_guard.claims_plan_built(text)
+                or reply_guard.promises_unsupported(text))
+        with streaming.drafting(turn_status.drafter(user.user_id, json_reply=True, hold=hold)):
+            turn, res = self.gateway.complete_json(
+                schema=intake.IntakeTurn,
+                messages=history + [{"role": "user", "content": message}],
+                feature=Feature.intake,
+                system=system,
+                # The answers and the heard items in one reply (it used to be two calls of
+                # 1536 each, and a slow pair timed out: first outside tester, 2026-11-29).
+                max_tokens=2048,
+            )
         _INTAKE_READ.set(_IntakeRead(usage=res))
         if turn is None:
             return None

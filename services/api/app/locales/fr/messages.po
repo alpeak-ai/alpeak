@@ -2060,8 +2060,8 @@ msgstr "{rep_low}-{rep_high} répétitions lourdes avec {in_reserve} en réserve
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} reps on this accessory: moderate loads grow muscle just as well, which saves the heavy work for the main lifts."
-msgstr "{rep_low}-{rep_high} répétitions sur cet exercice complémentaire : des charges modérées font grandir le muscle tout aussi bien, ce qui garde le travail lourd pour les mouvements principaux."
+msgid "{rep_low}-{rep_high} reps on this smaller exercise: moderate loads grow muscle just as well, which saves the heavy work for the main lifts."
+msgstr "{rep_low}-{rep_high} répétitions sur cet exercice plus petit : des charges modérées font grandir le muscle tout aussi bien, ce qui garde le travail lourd pour les mouvements principaux."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2070,18 +2070,18 @@ msgstr "{rep_low}-{rep_high} répétitions, à {in_reserve} de l’échec : le m
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} reps on this accessory: lighter loads grow muscle just as well when sets end close to failure."
-msgstr "{rep_low}-{rep_high} répétitions sur cet exercice complémentaire : des charges plus légères font grandir le muscle tout aussi bien quand les séries finissent près de l’échec."
+msgid "{rep_low}-{rep_high} reps on this smaller exercise: lighter loads grow muscle just as well when sets end close to failure."
+msgstr "{rep_low}-{rep_high} répétitions sur cet exercice plus petit : des charges plus légères font grandir le muscle tout aussi bien quand les séries finissent près de l’échec."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} reps with {in_reserve} in the tank: lighter, higher-rep sets build work capacity and still grow muscle."
-msgstr "{rep_low}-{rep_high} répétitions avec {in_reserve} en réserve : des séries plus légères et plus longues développent la capacité de travail et font quand même grandir le muscle."
+msgid "{rep_low}-{rep_high} reps with {in_reserve} in the tank: lighter, higher-rep sets build fitness and still grow muscle."
+msgstr "{rep_low}-{rep_high} répétitions avec {in_reserve} en réserve : des séries plus légères et plus longues développent la forme et font quand même grandir le muscle."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} reps with {in_reserve} in the tank: light accessory work for muscular endurance."
-msgstr "{rep_low}-{rep_high} répétitions avec {in_reserve} en réserve : un travail complémentaire léger pour l’endurance musculaire."
+msgid "{rep_low}-{rep_high} reps with {in_reserve} in the tank: light work on smaller muscles for endurance."
+msgstr "{rep_low}-{rep_high} répétitions avec {in_reserve} en réserve : un travail léger sur les petits muscles, pour l’endurance."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2090,8 +2090,8 @@ msgstr "Un maintien de {work_seconds} s : les maintiens se dosent au temps, pas 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Bodyweight: no load to pick, so add reps across the range, then move up a rung."
-msgstr "Poids du corps : pas de charge à choisir, ajoutez des répétitions dans la plage, puis passez au niveau suivant."
+msgid "Bodyweight: no load to pick, so add reps across the range, then move to a harder version."
+msgstr "Poids du corps : pas de charge à choisir, alors ajoutez des répétitions sur toute la plage, puis passez à une version plus difficile."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2210,8 +2210,8 @@ msgstr "Pas de séance le {days} : vous ne pouvez pas vous entraîner ce jour-l�
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Covers {pattern} so the week trains every main movement pattern."
-msgstr "Couvre {pattern} pour que la semaine travaille chaque grand schéma de mouvement."
+msgid "Covers {pattern} so the week trains every main movement."
+msgstr "Couvre {pattern} pour que la semaine travaille chaque mouvement principal."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2220,8 +2220,8 @@ msgstr "En premier dans la séance, quand vous êtes frais : le mouvement fait e
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a hinge, alternating, so the week covers both."
-msgstr "{pattern} fait travailler vos jambes dans cette séance corps entier : chaque séance corps entier comprend un squat ou une charnière de hanche, en alternance, pour que la semaine couvre les deux."
+msgid "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a deadlift-style lift, alternating, so the week covers both."
+msgstr "{pattern} garde vos jambes dans cette séance corps entier : chaque jour corps entier travaille un squat ou un mouvement de type soulevé de terre, en alternance, pour que la semaine couvre les deux."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2230,8 +2230,8 @@ msgstr "{pattern} ouvre cette séance : vous en avez fait {weekly_sets} séries 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{pattern} leads this workout: it's the pattern you've trained least lately."
-msgstr "{pattern} ouvre cette séance : c’est le schéma que vous avez le moins travaillé ces derniers temps."
+msgid "{pattern} leads this workout: it's what you've trained least lately."
+msgstr "{pattern} ouvre cette séance : c’est ce que vous avez le moins travaillé ces derniers temps."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2245,8 +2245,8 @@ msgstr "Utilise {equipment}, que vous préférez."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "A stretch, one rung up from your {current}: stop the set when form slips, and drop back a rung if you can't reach the bottom of the range."
-msgstr "Un défi, un niveau au-dessus de votre {current} : arrêtez la série quand la technique se dégrade, et redescendez d’un niveau si vous n’atteignez pas le bas de la plage."
+msgid "A step up from your {current}: stop the set when form slips, and go back to the easier version if you can't reach the bottom of the range."
+msgstr "Un cran au-dessus de votre {current} : arrêtez la série quand la technique se dégrade, et revenez à la version plus facile si vous n’atteignez pas le bas de la plage."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2260,8 +2260,8 @@ msgstr "{count} exercices, environ {estimated} minutes avec les repos, pour teni
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "The last two exercises are a superset, done back to back, to save time."
-msgstr "Les deux derniers exercices forment une superset, enchaînés, pour gagner du temps."
+msgid "The last two exercises are done back to back, to save time."
+msgstr "Les deux derniers exercices s’enchaînent sans pause, pour gagner du temps."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2270,13 +2270,13 @@ msgstr "{rest} entre les séries : le travail de force lourd demande de longs re
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rest} between sets: enough to keep the load up on compound work."
-msgstr "{rest} entre les séries : assez pour garder la charge sur les mouvements polyarticulaires."
+msgid "{rest} between sets: enough to keep the load up on the big lifts."
+msgstr "{rest} entre les séries : assez pour garder la charge sur les gros mouvements."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rest} between sets: accessories recover faster than the main lifts."
-msgstr "{rest} entre les séries : les exercices complémentaires récupèrent plus vite que les mouvements principaux."
+msgid "{rest} between sets: smaller exercises recover faster than the main lifts."
+msgstr "{rest} entre les séries : les petits exercices récupèrent plus vite que les mouvements principaux."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2305,8 +2305,8 @@ msgstr "{rest} entre les séries : un peu plus court pour la forme générale, a
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rest} between sets: short rests keep the workout moving and build work capacity."
-msgstr "{rest} entre les séries : des repos courts gardent le rythme de la séance et développent la capacité de travail."
+msgid "{rest} between sets: short rests keep the workout moving and build fitness."
+msgstr "{rest} entre les séries : des repos courts gardent le rythme de la séance et développent la forme."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2325,8 +2325,8 @@ msgstr "{rest} de repos, comme prévu pour cet exercice."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Double progression: add reps until every set reaches the top of the range, then add a little weight and start again at the bottom."
-msgstr "Double progression : ajoutez des répétitions jusqu’à ce que chaque série atteigne le haut de la plage, puis ajoutez un peu de poids et repartez du bas."
+msgid "Add reps until every set reaches the top of the range, then add a little weight and start again at the bottom."
+msgstr "Ajoutez des répétitions jusqu’à ce que chaque série atteigne le haut de la plage, puis ajoutez un peu de charge et repartez du bas."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2475,8 +2475,8 @@ msgstr "Un sommeil régulier et préservé aide la récupération ; les besoins 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "HRV is read as a several-day trend, not a single morning."
-msgstr "La VFC se lit comme une tendance sur plusieurs jours, pas sur un seul matin."
+msgid "Heart-rate variability is read as a several-day trend, not a single morning."
+msgstr "La variabilité de la fréquence cardiaque se lit comme une tendance sur plusieurs jours, pas sur un seul matin."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2495,18 +2495,18 @@ msgstr "Vous l’avez fait au plan précédent, donc il reste : garder un mouvem
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "New: replaces {old}, which hasn't beaten its best in your last {exposures} workouts. Same pattern, a different stimulus."
-msgstr "Nouveau : remplace {old}, qui n’a pas battu son record lors de vos {exposures} dernières séances. Même schéma, un stimulus différent."
+msgid "New: replaces {old}, which hasn't beaten its best in your last {exposures} workouts. Same kind of movement, a fresh challenge."
+msgstr "Nouveau : remplace {old}, qui n’a pas battu son record lors de vos {exposures} dernières séances. Même type de mouvement, un nouveau défi."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "New: replaces {old} after {blocks} plans on it. Same pattern, a fresh angle; main lifts stay put."
-msgstr "Nouveau : remplace {old} après {blocks} plans dessus. Même schéma, un angle nouveau ; les mouvements principaux ne bougent pas."
+msgid "New: replaces {old} after {blocks} plans on it. Same kind of movement, a fresh angle; main lifts stay put."
+msgstr "Nouveau : remplace {old} après {blocks} plans avec. Même type de mouvement, un nouvel angle ; les mouvements principaux restent."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "New: replaces {old} after a plan on it. Same pattern, a fresh angle; main lifts stay put."
-msgstr "Nouveau : remplace {old} après un plan dessus. Même schéma, un angle nouveau ; les mouvements principaux ne bougent pas."
+msgid "New: replaces {old} after a plan on it. Same kind of movement, a fresh angle; main lifts stay put."
+msgstr "Nouveau : remplace {old} après un plan avec. Même type de mouvement, un nouvel angle ; les mouvements principaux restent."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -2520,8 +2520,8 @@ msgstr "Nouveau pour vous : il apporte du travail de {pattern}, que vous avez pe
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "New to you: this plan's stretch, one rung up."
-msgstr "Nouveau pour vous : le défi de ce plan, un niveau au-dessus."
+msgid "New to you: this plan's step up, a harder version."
+msgstr "Nouveau pour vous : le cran de plus de ce plan, une version plus difficile."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

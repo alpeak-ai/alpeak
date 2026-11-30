@@ -181,7 +181,7 @@ class TestTrace:
         plan = _plan(inputs=PlanningInputs(capabilities=caps), days=4)
         hits = [p for s in plan.all_sessions() for p in s.prescriptions
                 if any(w.rule == "selection.stretch.v1" for w in p.why)]
-        assert hits and "one rung up" in hits[0].why[0].text
+        assert hits and "A step up from your" in hits[0].why[0].text
 
     def test_a_swap_replaces_the_planners_reasons_with_the_change(self):
         plan = _plan()

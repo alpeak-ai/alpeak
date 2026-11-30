@@ -509,9 +509,9 @@ def check(plan: Plan, forecasts: list[LiftForecast], observations: list[Observat
             out.append(LiftStatus(
                 f.exercise_id, f.display_name,
                 "not_started" if start is None or start > as_of else "no_data",
-                text=(f"No logged weights on {f.display_name} in this block yet."
+                text=(f"No logged weights on {f.display_name} in this plan yet."
                       if start is not None and start <= as_of else
-                      f"{f.display_name}: the block hasn't started yet."),
+                      f"{f.display_name}: the plan hasn't started yet."),
             ))
             continue
         latest = tested[-1]
@@ -660,22 +660,22 @@ def review(plan: Plan, forecasts: list[LiftForecast], observations: list[Observa
         }
         if best is None:
             item |= {"verdict": "no_data",
-                     "text": f"{f.display_name}: no logged weights this block, so nothing to "
-                             "compare. Log the sets next block and the forecast tightens."}
+                     "text": f"{f.display_name}: no logged weights this plan, so nothing to "
+                             "compare. Log the sets next plan and the forecast tightens."}
             out.append(item)
             continue
         value, top_set = best
         verdict = "ahead" if value > last.high else "below" if value < last.low else "inside"
         st = statuses.get(f.exercise_id)
         if verdict == "ahead":
-            nxt = "Next block starts from there with a faster weekly rate."
+            nxt = "Your next plan starts from there and climbs a bit faster."
         elif verdict == "inside":
-            nxt = "On forecast: next block carries on from there."
+            nxt = "On track: your next plan carries on from there."
         elif st is not None and st.causes:
             nxt = ("Below forecast, likely because " + "; ".join(st.causes)
-                   + ". Next block starts from where you are, and that is the thing to fix.")
+                   + ". Your next plan starts from where you are, and that is the thing to fix.")
         else:
-            nxt = ("Below forecast with no visible cause: next block starts from where you "
+            nxt = ("Below forecast with no visible cause: your next plan starts from where you "
                    "are, with one less set on it while the load settles.")
         item |= {
             "verdict": verdict, "actual": round(value, 1), "actual_set": top_set,
@@ -691,7 +691,7 @@ def review_message(items: list[dict[str, Any]]) -> str | None:
     lines = [i["text"] for i in items if i.get("verdict") != "no_data"]
     if not lines:
         return None
-    return "**Block review: forecast vs what you lifted**\n\n" + "\n".join(
+    return "**How your last plan went: what we expected and what you lifted**\n\n" + "\n".join(
         f"- {ln}" for ln in lines)
 
 

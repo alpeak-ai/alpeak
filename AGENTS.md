@@ -63,3 +63,13 @@ the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/d
    f-string sentence, then `uv run python -m app.i18n_catalog` (a test checks it). Add the
    French (`msgstr`) for new sentences when you can; a missing one falls back to English.
    Work after the response writes in the person's language (`with use(locale)`).
+9. **Plain words in everything the athlete reads (Thib's product rule):** app screens,
+   coach replies written in code, rule-book titles and `why` lines (Why sheets), card and
+   check text. Athletes care about their workouts and goals, not how the app works or
+   training-science shorthand. Never show internals (traits, presets, confidence, data
+   points, ids, "rung") or jargon: say "equipment" not "kit", "plan" not "block",
+   "lighter week" not "deload", "weekly sets" not "volume", "reps left in the tank" not
+   "RIR"/"RPE", "heaviest single rep" not "1RM"/"e1RM", "smaller exercises" not
+   "accessories"/"isolation", "done back to back" not "superset", "harder version" not
+   "progression/regression". Code names can stay; only the words shown change. New copy
+   is checked against this before a PR opens.

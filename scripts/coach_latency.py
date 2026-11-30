@@ -20,6 +20,7 @@ import argparse
 import json
 import statistics
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -83,20 +84,50 @@ def parse_server_timing(header: str | None) -> list[tuple[str, int, str]]:
     return out
 
 
+class Watcher(threading.Thread):
+    """Polls GET /chat/progress while a turn runs, like the chat screen: when the reply
+    first shows as it is written (`draft`), the perceived wait."""
+
+    def __init__(self, c: Client) -> None:
+        super().__init__(daemon=True)
+        self.c = c
+        self.started = time.perf_counter()
+        self.first_words_ms: int | None = None
+        self.stop = threading.Event()
+
+    def run(self) -> None:
+        while not self.stop.wait(0.25):
+            try:
+                status, p, _, _ = self.c.call("GET", "/chat/progress", timeout=5)
+            except OSError:
+                continue
+            if status == 200 and p.get("draft") and self.first_words_ms is None:
+                self.first_words_ms = round((time.perf_counter() - self.started) * 1000)
+
+
 def turn(c: Client, label: str, body: dict) -> dict:
-    status, payload, headers, ms = c.call("POST", "/chat", body)
+    watch = Watcher(c)
+    watch.start()
+    try:
+        status, payload, headers, ms = c.call("POST", "/chat", body)
+    finally:
+        watch.stop.set()
     timing = parse_server_timing(headers.get("Server-Timing") or headers.get("server-timing"))
     reply = (payload.get("reply") or "")[:90].replace("\n", " ")
     total = next((d for n, d, _ in timing if n == "total"), None)
     print(f"\n{label}: {ms / 1000:.1f}s wall"
           + (f", {total / 1000:.1f}s on the server" if total is not None else "")
+          + (f", first words at {watch.first_words_ms / 1000:.1f}s"
+             if watch.first_words_ms is not None else "")
           + f" (HTTP {status})")
     for name, dur, desc in timing:
         if name != "total":
             print(f"   {dur / 1000:6.2f}s  {name}" + (f"  [{desc}]" if desc else ""))
     if reply:
         print(f"   reply: {reply}…")
+    first = watch.first_words_ms if watch.first_words_ms is not None else round(ms)
     return {"label": label, "status": status, "wall_ms": round(ms), "server_ms": total,
+            "first_words_ms": first,
             "steps": [{"name": n, "ms": d, "desc": s} for n, d, s in timing]}
 
 
@@ -124,24 +155,58 @@ def run_once(base: str) -> list[dict]:
     return results
 
 
+#: The most a turn may take, median over the runs (seconds): wall time until the checked
+#: reply lands, and until its first words show. --check exits 1 when one is over. Set
+#: from the 2026-11-30 work (before: 13 s setup message, 9-43 s chat turns).
+BUDGETS = {
+    "recap message": {"wall": 8.0, "first_words": 4.0},
+    "Build my plan": {"wall": 6.0},
+    "chat": {"wall": 10.0, "first_words": 6.0},
+}
+
+
+def over_budget(runs: list[list[dict]]) -> list[str]:
+    out = []
+    for idx, first in enumerate(runs[0]):
+        budget = next((b for k, b in BUDGETS.items() if first["label"].startswith(k)), None)
+        if budget is None:
+            continue
+        for key, field in (("wall", "wall_ms"), ("first_words", "first_words_ms")):
+            if key not in budget:
+                continue
+            med = statistics.median(r[idx][field] for r in runs if idx < len(r)) / 1000
+            if med > budget[key]:
+                out.append(f"{first['label']}: {key} {med:.1f}s > {budget[key]:.0f}s")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("base", help="the preview's web address, e.g. http://42.preview.alpeak.ai")
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--out", help="write every run's numbers to this JSON file")
+    ap.add_argument("--check", action="store_true",
+                    help="exit 1 when a turn's median is over its budget (BUDGETS)")
     args = ap.parse_args()
     runs = []
     for i in range(args.runs):
         print(f"\n=== run {i + 1}/{args.runs} ===")
         runs.append(run_once(args.base))
-    print("\n=== median wall time per turn ===")
+    print("\n=== median per turn: reply landed / first words shown ===")
     for idx, first in enumerate(runs[0]):
         walls = [r[idx]["wall_ms"] for r in runs if idx < len(r)]
-        print(f"{statistics.median(walls) / 1000:6.1f}s  {first['label']}")
+        words = [r[idx]["first_words_ms"] for r in runs if idx < len(r)]
+        print(f"{statistics.median(walls) / 1000:6.1f}s / {statistics.median(words) / 1000:5.1f}s"
+              f"  {first['label']}")
     if args.out:
         with open(args.out, "w") as f:
             json.dump({"base": args.base, "runs": runs}, f, indent=2)
         print(f"\nwrote {args.out}")
+    if args.check:
+        if over := over_budget(runs):
+            print("\nOVER BUDGET:\n  " + "\n  ".join(over))
+            sys.exit(1)
+        print("\nevery turn within its budget")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,5 @@
 # Alpeak Individual Contributor License Agreement
 
-> Draft for the project owner's review before the repository goes public. Based on the
-> structure of the Apache Software Foundation's Individual CLA.
-
 By signing this agreement (through the CLA bot on your pull request), you ("You") agree to
 the following terms for every contribution You submit to the Alpeak project, owned and run
 by Thibault Jeandet ("the Project Owner").

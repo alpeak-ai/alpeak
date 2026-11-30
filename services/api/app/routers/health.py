@@ -1,4 +1,6 @@
 import logging
+import threading
+import time
 
 from fastapi import APIRouter, Depends, Response
 
@@ -11,15 +13,36 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
-def _database_check() -> str | None:
+# /healthz needs no sign-in, and its check takes the store's one lock: anyone could keep
+# that lock busy for the members by asking in a loop (fifth audit L2). So the public
+# answer is at most this old; the container check and the deploy probe ask every second
+# or two and lose nothing.
+PUBLIC_CHECK_SECONDS = 2.0
+_checked_lock = threading.Lock()
+# Which store was asked, when (monotonic), and what it found.
+_checked: tuple[object, float, str | None] | None = None
+
+
+def _database_check(max_age: float = 0.0) -> str | None:
     """None when the store answers a query, else what went wrong (for the owner's eyes
-    only). Asked through the repository, so it shares its lock and its recovery."""
+    only). Asked through the repository, so it shares its lock and its recovery.
+    `max_age`: an answer this fresh (seconds) is reused instead of asking again."""
+    global _checked
+    repo = get_container().repo
+    if max_age > 0:
+        with _checked_lock:
+            if (_checked is not None and _checked[0] is repo
+                    and time.monotonic() - _checked[1] < max_age):
+                return _checked[2]
+    error: str | None = None
     try:
-        get_container().repo.ping()
+        repo.ping()
     except Exception as e:
         logger.warning("database health check failed", exc_info=True)
-        return str(e) or type(e).__name__
-    return None
+        error = str(e) or type(e).__name__
+    with _checked_lock:
+        _checked = (repo, time.monotonic(), error)
+    return error
 
 
 @router.get("/healthz")
@@ -28,7 +51,7 @@ def healthz(response: Response) -> dict:
     Nothing about how the server is set up. 503 when the store doesn't answer, so the
     container's health check (and any monitor) sees it: a 200 with `ok: false` reads as
     healthy to everything that only looks at the status."""
-    ok = _database_check() is None
+    ok = _database_check(PUBLIC_CHECK_SECONDS) is None
     if not ok:
         response.status_code = 503
     return {"ok": ok, "version": app_version(), "database": "ok" if ok else "unhealthy"}

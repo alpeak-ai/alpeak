@@ -229,7 +229,11 @@ def chat(
             resp = _chat(req, user_id)
         finally:
             turn_status.clear(user_id)
-        response.headers["Server-Timing"] = timing.server_timing(t)
+        if is_owner(user_id) or not c.settings.is_production:
+            # The breakdown names the models and their token counts: the owner's, like
+            # the usage numbers (`for_client`). A member of a production server gets
+            # none (fifth audit L1); previews and tests keep it for the latency probe.
+            response.headers["Server-Timing"] = timing.server_timing(t)
     # What this turn stored (their message and the replies), with ids and server order,
     # so the client never shows its own copies out of order (first-user feedback F2).
     resp.messages = _since(c.repo, key, last_id, user_id)

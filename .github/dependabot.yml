@@ -13,8 +13,10 @@ updates:
     schedule: { interval: weekly, day: monday }
     groups:
       images: { patterns: ["*"] }
+  # The compose files that pin the database image: the stack at the repo root (previews,
+  # self-hosting) and production's data stack.
   - package-ecosystem: docker-compose
-    directory: /deploy
+    directories: [/, /deploy/prod]
     schedule: { interval: weekly, day: monday }
   - package-ecosystem: uv
     directory: /services/api

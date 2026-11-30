@@ -1,0 +1,223 @@
+"""Payments, off by default (payments plan, PR 2).
+
+Payments decide one thing: whether a person's tier is Coach. Everything downstream (the
+allowance, the coach, the Free fallback) is unchanged. Our server is the source of truth:
+a payment provider's adapter verifies the provider's webhooks and turns each one into a
+`BillingUpdate`, and `apply()` stores it (`Subscription`, `CoachPass`), once per event id.
+
+* **The switch.** `BILLING_PROVIDER` unset or "none": no payments at all (`enabled()` is
+  False), nothing is ever stored here, and the owner grants Coach by hand as before.
+  Self-hosted servers stay this way unless their owner wants to charge with their own
+  provider account. Provider adapters plug in by name (`PROVIDERS`); none ships yet.
+* **The tier rule** (`pays()`, read by app.coach.allowance): Coach while a subscription
+  is active or past due (the provider is retrying a failed renewal), while a cancelled
+  one's paid month lasts, or while a one-month pass runs. A paused subscription (a month
+  without use) is not Coach: the person is on Free until they come back. The owner's hand
+  grant (`Membership.tier = coach`) still works on its own.
+* **Deleting the account** (`forget()`): the provider is asked to cancel first, so nobody
+  is charged for an account that no longer exists; then our rows go.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from enum import Enum
+from typing import Protocol
+
+from app.config import Settings
+from app.data.repository import Repository
+from app.models import BillingEvent, CoachPass, Subscription, SubscriptionState
+
+logger = logging.getLogger("ai-gym-coach.billing")
+
+OFF = ("", "none")
+PASS_DAYS = 30
+
+
+class BillingConfigError(ValueError):
+    """`BILLING_PROVIDER` names no known provider."""
+
+
+class BillingProvider(Protocol):
+    """What a payment provider's adapter does for us. Webhook parsing lives in the adapter's
+    own route; these are the calls our side makes."""
+
+    name: str
+
+    def cancel(self, sub: Subscription) -> None:
+        """Stop the subscription at the provider (no further charges)."""
+        ...
+
+
+# Adapters by `BILLING_PROVIDER` name: a factory taking the settings.
+PROVIDERS: dict[str, Callable[[Settings], BillingProvider]] = {}
+
+
+def provider_name(settings: Settings) -> str:
+    """The configured provider's name, "" when payments are off. Raises on a name no
+    adapter answers to, so a typo fails at start-up instead of silently charging nobody."""
+    name = (settings.billing_provider or "").strip().lower()
+    if name in OFF:
+        return ""
+    if name not in PROVIDERS:
+        raise BillingConfigError(
+            f"BILLING_PROVIDER={name!r} is not a payment provider this server knows "
+            f"(known: none{''.join(', ' + p for p in sorted(PROVIDERS))})")
+    return name
+
+
+def enabled(settings: Settings) -> bool:
+    return provider_name(settings) != ""
+
+
+def provider(settings: Settings) -> BillingProvider | None:
+    name = provider_name(settings)
+    return PROVIDERS[name](settings) if name else None
+
+
+# --- what the provider told us --------------------------------------------------------
+
+
+class UpdateKind(str, Enum):
+    subscription = "subscription"  # created or changed: state, period end
+    pass_bought = "pass_bought"  # a one-month pass was paid
+
+
+@dataclass(frozen=True)
+class BillingUpdate:
+    """One provider webhook, in our words. `user_id` comes from the checkout's own data
+    (we pass it when opening checkout); later events about the same subscription may lack
+    it and are matched by `subscription_id`."""
+
+    provider: str
+    event_id: str
+    kind: UpdateKind
+    user_id: str | None = None
+    customer_id: str = ""
+    subscription_id: str = ""
+    state: SubscriptionState | None = None
+    current_period_end: datetime | None = None
+    order_id: str = ""
+    occurred_at: datetime | None = None
+
+
+def _owner_of(repo: Repository, update: BillingUpdate) -> str | None:
+    if update.user_id:
+        return update.user_id
+    if update.subscription_id:
+        for s in repo.list_subscriptions():
+            if s.provider == update.provider and s.subscription_id == update.subscription_id:
+                return s.user_id
+    return None
+
+
+def apply(repo: Repository, update: BillingUpdate, now: datetime | None = None) -> bool:
+    """Store what `update` says. False when it was already applied, or names nobody we
+    know (logged; the provider's retry won't help, so it isn't an error to them)."""
+    now = now or datetime.now(UTC)
+    if repo.get_billing_event(update.provider, update.event_id) is not None:
+        return False
+    user_id = _owner_of(repo, update)
+    if user_id is None:
+        logger.warning("a %s billing event names no known person", update.provider)
+        return False
+    accounts = repo.accounts_for_user(user_id)
+    if accounts and all(a.deleted_at is not None for a in accounts):
+        # The account is gone (its subscription was cancelled then): a late event about
+        # it must not bring rows back.
+        logger.info("a %s billing event for a deleted account was dropped", update.provider)
+        return False
+    if update.kind is UpdateKind.subscription:
+        _apply_subscription(repo, user_id, update, now)
+    elif update.kind is UpdateKind.pass_bought:
+        _apply_pass(repo, user_id, update, now)
+    repo.save_billing_event(BillingEvent(
+        provider=update.provider, event_id=update.event_id, kind=update.kind.value,
+        user_id=user_id, received_at=now))
+    return True
+
+
+def _apply_subscription(repo: Repository, user_id: str, u: BillingUpdate, now: datetime) -> None:
+    sub = repo.get_subscription(user_id)
+    if sub is None or sub.subscription_id != u.subscription_id:
+        sub = Subscription(user_id=user_id, provider=u.provider, customer_id=u.customer_id,
+                           subscription_id=u.subscription_id, created_at=now)
+    state = u.state or sub.state
+    if state is SubscriptionState.paused and sub.state is not SubscriptionState.paused:
+        sub.paused_at = now
+    if state is not SubscriptionState.paused:
+        sub.paused_at = None
+    if state is SubscriptionState.cancelled and sub.cancelled_at is None:
+        sub.cancelled_at = now
+    sub.state = state
+    sub.customer_id = u.customer_id or sub.customer_id
+    sub.current_period_end = u.current_period_end or sub.current_period_end
+    sub.updated_at = now
+    repo.save_subscription(sub)
+
+
+def _apply_pass(repo: Repository, user_id: str, u: BillingUpdate, now: datetime) -> None:
+    """A pass starts now, or when the running one ends (buying another extends it)."""
+    if any(p.order_id == u.order_id and p.provider == u.provider
+           for p in repo.list_passes(user_id)):
+        return
+    start = max([now, *(_aware(p.ends_at) for p in repo.list_passes(user_id))])
+    repo.save_pass(CoachPass(user_id=user_id, provider=u.provider, order_id=u.order_id,
+                             starts_at=start, ends_at=start + timedelta(days=PASS_DAYS),
+                             created_at=now))
+
+
+# --- the tier rule ----------------------------------------------------------------------
+
+
+def subscription_pays(sub: Subscription | None, now: datetime) -> bool:
+    if sub is None:
+        return False
+    if sub.state in (SubscriptionState.active, SubscriptionState.past_due):
+        return True
+    if sub.state is SubscriptionState.cancelled and sub.current_period_end is not None:
+        return _aware(sub.current_period_end) > now
+    return False
+
+
+def pass_ends_at(repo: Repository, user_id: str, now: datetime) -> datetime | None:
+    """When the running pass (or the last of passes bought back to back) ends; None when
+    no pass runs now."""
+    running = [p for p in repo.list_passes(user_id)
+               if _aware(p.starts_at) <= now < _aware(p.ends_at)]
+    if not running:
+        return None
+    return max(_aware(p.ends_at) for p in repo.list_passes(user_id))
+
+
+def pays(repo: Repository, user_id: str, now: datetime | None = None) -> bool:
+    """Is `user_id` on Coach because they paid (subscription or pass)?"""
+    now = now or datetime.now(UTC)
+    return (subscription_pays(repo.get_subscription(user_id), now)
+            or pass_ends_at(repo, user_id, now) is not None)
+
+
+# --- account deletion -------------------------------------------------------------------
+
+
+def forget(repo: Repository, settings: Settings, user_id: str) -> None:
+    """The account is being deleted: cancel at the provider, then drop our rows. Event
+    ids stay (no personal data; they keep a late repeat of a webhook from re-creating a
+    subscription)."""
+    sub = repo.get_subscription(user_id)
+    if sub is not None and sub.state is not SubscriptionState.cancelled:
+        p = provider(settings) if enabled(settings) else None
+        if p is not None and p.name == sub.provider:
+            p.cancel(sub)
+        else:
+            logger.warning("a deleted account's %s subscription could not be cancelled here",
+                           sub.provider)
+    repo.delete_subscription(user_id)
+    repo.delete_passes(user_id)
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)

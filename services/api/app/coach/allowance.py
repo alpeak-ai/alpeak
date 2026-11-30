@@ -119,8 +119,22 @@ def monthly_allowance_usd(tier: Tier, cfg: AllowanceConfig) -> float | None:
 def _on_trial(repo: Repository, user_id: str, now: datetime) -> bool:
     """Does `user_id`'s spend count toward the trials' share of the ceiling? A user with
     no membership yet is one about to start a trial."""
+    from app import billing
+
     m = repo.get_membership(user_id)
-    return m is None or effective_tier(m, now) is Tier.trial
+    return m is None or (effective_tier(m, now) is Tier.trial
+                         and not billing.pays(repo, user_id, now))
+
+
+def paid_tier(repo: Repository, user_id: str, m: Membership, now: datetime) -> Tier:
+    """`effective_tier`, lifted to Coach while the person pays for it (app.billing): a
+    subscription that is on, or a one-month pass that runs."""
+    from app import billing
+
+    tier = effective_tier(m, now)
+    if tier in (Tier.trial, Tier.free) and billing.pays(repo, user_id, now):
+        return Tier.coach
+    return tier
 
 
 class _CeilingCache:
@@ -332,7 +346,7 @@ def status(repo: Repository, user_id: str, settings: Settings,
     now = now or datetime.now(UTC)
     month = month_key(now)
     m = membership_for(repo, user_id, settings, now)
-    tier = effective_tier(m, now)
+    tier = paid_tier(repo, user_id, m, now)
     cfg = config(repo, settings)
     cap = monthly_allowance_usd(tier, cfg)
     trial_ends_on = (_aware(m.trial_ends_at).date()

@@ -6,6 +6,8 @@
 * DELETE /me/consent — take that OK back: the app stops using the person's data (it
   stays until they delete it) and asks again next time. Not for the owner (400).
 * GET /me/settings, PUT /me/settings — the language they read the app in.
+* GET /me/plan — what their coaching includes now (trial, Coach, Free) and what they
+  pay for (subscription state, one-month pass), and whether this server takes payments.
 * DELETE /me — delete the account and its data (see app.coach.my_data for what stays and
   why). The owner's data can't be deleted here (400).
 """
@@ -114,3 +116,41 @@ def save_settings(body: SettingsIn, user_id: str = Depends(get_user_id)) -> Sett
     user.locale = locale
     repo.save_user_model(user)
     return SettingsOut(locale=locale, supported=list(i18n.SUPPORTED))
+
+
+class SubscriptionOut(BaseModel):
+    state: str  # active | past_due | paused | cancelled
+    current_period_end: str | None = None
+
+
+class PlanOut(BaseModel):
+    """What the person's coaching includes and why, for the Plan screen in Settings."""
+
+    payments: bool  # False: this server takes no payments (self-hosted, or not set up)
+    tier: str  # owner | trial | coach | free (what applies now)
+    trial_ends_on: str | None = None
+    subscription: SubscriptionOut | None = None
+    pass_ends_on: str | None = None
+
+
+@router.get("/me/plan", response_model=PlanOut)
+def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
+    from datetime import UTC, datetime
+
+    from app import billing
+    from app.coach import allowance
+
+    c = get_container()
+    now = datetime.now(UTC)
+    st = allowance.status(c.repo, user_id, c.settings, now)
+    sub = c.repo.get_subscription(user_id)
+    pass_end = billing.pass_ends_at(c.repo, user_id, now)
+    return PlanOut(
+        payments=billing.enabled(c.settings), tier=st.tier.value,
+        trial_ends_on=st.trial_ends_on.isoformat() if st.trial_ends_on else None,
+        subscription=None if sub is None else SubscriptionOut(
+            state=sub.state.value,
+            current_period_end=(sub.current_period_end.isoformat()
+                                if sub.current_period_end else None)),
+        pass_ends_on=pass_end.date().isoformat() if pass_end else None,
+    )

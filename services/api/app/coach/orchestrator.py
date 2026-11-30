@@ -244,6 +244,13 @@ def _under_age(v: str) -> bool:
     return v.isascii() and v.isdigit() and int(v) < MIN_AGE
 
 
+#: Tools that wait for the model's reading of the message (`_Gate.settle`): every write,
+#: and the change card, which is screened against the profile as it stands when it is
+#: built. "I can't stand goblet squats, change Monday" must save the never-list before
+#: the card is checked against it (live eval change_my_plan, 2026-11-30: the card kept
+#: the squats when it was built beside the reading).
+WAITS_FOR_READING = reply_guard.ACTION_TOOLS | {"propose_plan_change"}
+
 #: Runs the model's reading of a chat message beside the coach's answer (`_Reading`).
 _BESIDE = ThreadPoolExecutor(max_workers=8, thread_name_prefix="chat-reading")
 
@@ -1250,9 +1257,10 @@ class Orchestrator:
             for call in res.tool_calls:
                 name = call.get("name", "")
                 turn_status.set_tool(user_id, name)
-                if gate is not None and name in reply_guard.ACTION_TOOLS:
+                if gate is not None and name in WAITS_FOR_READING:
                     # Nothing is written before the model's reading of the message is in
-                    # (a red flag or a new plan replaces this answer: raises _Decided).
+                    # (a red flag or a new plan replaces this answer: raises _Decided),
+                    # and no card is built before what the message said is saved.
                     gate.settle()
                 with timing.step(f"tool:{name}"):
                     out = chat_tools.execute_tool(name, call.get("input") or {}, ctx)

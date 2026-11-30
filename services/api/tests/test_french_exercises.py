@@ -1,0 +1,47 @@
+"""The planner's usual exercises in French (translation plan, French next steps).
+
+Pinned:
+1. every curated exercise (the planner's most common picks) has a French name, as many
+   French how-to steps as the English, and a French cue when the English has one;
+2. the how-to answers in French for a French reader, in English otherwise.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import i18n
+from app.data.exercise_db import get_catalog
+from tests.test_tenancy import OWNER, two_user_client
+
+CURATED = Path(__file__).resolve().parents[3] / "packages" / "exercise-db" / "curated_exercises.json"
+
+
+def test_every_curated_exercise_is_in_french():
+    fr = json.loads((i18n.LOCALES_DIR / "fr" / "exercises.json").read_text(encoding="utf-8"))
+    catalog = get_catalog()
+    for entry in json.loads(CURATED.read_text(encoding="utf-8")):
+        ex = catalog.get(entry["id"])
+        own = fr.get(entry["id"], {})
+        assert own.get("name"), entry["id"]
+        assert len(own.get("steps", [])) == len(ex.instructions[:3]), entry["id"]
+        assert bool(own.get("cue")) == bool(ex.cue), entry["id"]
+
+
+@pytest.fixture
+def client() -> Iterator[TestClient]:
+    yield from two_user_client()
+
+
+def test_the_how_to_is_in_french(client):
+    fr = client.get("/exercises/sit_to_stand", headers={**OWNER, "Accept-Language": "fr"}).json()
+    assert fr["name"] == "Assis-debout" and fr["steps"][0].startswith("Asseyez-vous")
+    en = client.get("/exercises/sit_to_stand", headers=OWNER).json()
+    assert en["steps"][0].startswith("Sit near the front")
+    cue = client.get("/exercises/goblet_squat", headers={**OWNER, "Accept-Language": "fr"}).json()["cue"]
+    assert cue == "Gardez la charge près de la poitrine."

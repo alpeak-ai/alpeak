@@ -1,25 +1,681 @@
 {
-  "barbell_back_squat": {"name": "Squat arrière à la barre"},
-  "goblet_squat": {"name": "Squat goblet"},
-  "leg_press": {"name": "Presse à cuisses"},
-  "bulgarian_split_squat": {"name": "Squat bulgare"},
-  "romanian_deadlift": {"name": "Soulevé de terre roumain"},
-  "kettlebell_swing": {"name": "Swing au kettlebell"},
-  "barbell_bench_press": {"name": "Développé couché à la barre"},
-  "dumbbell_bench_press": {"name": "Développé couché aux haltères"},
-  "push_up": {"name": "Pompes"},
-  "incline_push_up": {"name": "Pompes inclinées"},
-  "seated_cable_row": {"name": "Tirage horizontal à la poulie"},
-  "seated_machine_row": {"name": "Rowing assis à la machine"},
-  "pull_up": {"name": "Tractions pronation"},
-  "chin_up": {"name": "Tractions supination"},
-  "lat_pulldown": {"name": "Tirage vertical"},
-  "walking_lunge": {"name": "Fentes marchées"},
-  "plank": {"name": "Gainage"},
-  "side_plank": {"name": "Gainage latéral"},
-  "dead_bug": {"name": "Dead bug"},
-  "bird_dog": {"name": "Bird dog"},
-  "standing_calf_raise": {"name": "Extensions des mollets debout"},
-  "barbell_deadlift": {"name": "Soulevé de terre à la barre"},
-  "dumbbell_bicep_curl": {"name": "Curl biceps aux haltères"}
+  "barbell_back_squat": {
+    "name": "Squat arrière à la barre",
+    "steps": [
+      "Placez la barre sur le haut du dos, mains juste à l’extérieur des épaules, pieds à peu près à largeur d’épaules.",
+      "Descendez entre vos talons, genoux dans l’axe des pieds, jusqu’à ce que les cuisses soient au moins à l’horizontale.",
+      "Poussez sur tout le pied pour remonter."
+    ],
+    "cue": "Gardez la poitrine haute et le dos plat tout du long."
+  },
+  "goblet_squat": {
+    "name": "Squat goblet",
+    "steps": [
+      "Tenez un haltère ou un kettlebell vertical contre la poitrine, pieds un peu plus écartés que les hanches.",
+      "Descendez entre vos talons, coudes à l’intérieur des genoux, aussi bas que possible avec le dos plat.",
+      "Poussez sur tout le pied pour vous redresser."
+    ],
+    "cue": "Gardez la charge près de la poitrine."
+  },
+  "leg_press": {
+    "name": "Presse à cuisses",
+    "steps": [
+      "Asseyez-vous le dos plaqué contre le dossier, pieds à largeur de hanches au milieu de la plateforme.",
+      "Retirez la sécurité et pliez les genoux vers la poitrine jusqu’à ce que les hanches commencent à se soulever.",
+      "Repoussez la plateforme sans verrouiller les genoux."
+    ],
+    "cue": "Gardez le bas du dos contre le dossier."
+  },
+  "bulgarian_split_squat": {
+    "name": "Squat bulgare",
+    "steps": [
+      "Un haltère dans chaque main, posez le dessus du pied arrière sur un banc derrière vous.",
+      "Descendez jusqu’à ce que la cuisse avant soit à peu près à l’horizontale, genou avant au-dessus du pied.",
+      "Poussez sur le pied avant pour remonter. Faites toutes les répétitions, puis changez de jambe."
+    ],
+    "cue": "L’essentiel du poids reste sur le pied avant."
+  },
+  "romanian_deadlift": {
+    "name": "Soulevé de terre roumain",
+    "steps": [
+      "Tenez-vous droit, la charge devant les cuisses, genoux légèrement fléchis.",
+      "Poussez les hanches en arrière et faites glisser la charge le long des jambes jusqu’à sentir un étirement derrière les cuisses.",
+      "Serrez les fessiers pour ramener les hanches vers l’avant et vous redresser."
+    ],
+    "cue": "Gardez le dos plat ; le mouvement se fait aux hanches, pas aux genoux."
+  },
+  "kettlebell_swing": {
+    "name": "Swing au kettlebell",
+    "steps": [
+      "Pieds un peu plus écartés que les hanches, kettlebell au sol devant vous.",
+      "Lancez-le en arrière entre les jambes, hanches en arrière et dos plat.",
+      "Projetez les hanches vers l’avant pour le balancer à hauteur de poitrine, puis laissez-le redescendre et recommencez."
+    ],
+    "cue": "La force vient des hanches, pas des bras."
+  },
+  "barbell_bench_press": {
+    "name": "Développé couché à la barre",
+    "steps": [
+      "Allongez-vous sur le banc, les yeux sous la barre, pieds à plat, mains un peu plus écartées que les épaules.",
+      "Descendez la barre en contrôlant jusqu’au milieu de la poitrine.",
+      "Repoussez-la jusqu’à ce que les bras soient tendus."
+    ],
+    "cue": "Gardez les omoplates serrées contre le banc."
+  },
+  "dumbbell_bench_press": {
+    "name": "Développé couché aux haltères",
+    "steps": [
+      "Allongez-vous sur un banc, un haltère dans chaque main au niveau de la poitrine, pieds à plat au sol.",
+      "Poussez les haltères jusqu’à ce que les bras soient tendus au-dessus de la poitrine.",
+      "Redescendez-les lentement jusqu’à ce que les coudes soient un peu sous le banc."
+    ],
+    "cue": "Coudes à environ 45 degrés du corps, pas écartés."
+  },
+  "push_up": {
+    "name": "Pompes",
+    "steps": [
+      "Mains au sol un peu plus écartées que les épaules, corps droit de la tête aux talons.",
+      "Pliez les coudes pour descendre la poitrine juste au-dessus du sol.",
+      "Repoussez jusqu’à avoir les bras tendus."
+    ],
+    "cue": "Gardez les hanches alignées ; ne les laissez pas s’affaisser."
+  },
+  "incline_push_up": {
+    "name": "Pompes inclinées"
+  },
+  "seated_cable_row": {
+    "name": "Tirage horizontal à la poulie",
+    "steps": [
+      "Asseyez-vous, pieds sur la plateforme, genoux légèrement fléchis, et tenez la poignée bras tendus.",
+      "Tirez la poignée vers le ventre en serrant les omoplates.",
+      "Laissez les bras se tendre lentement."
+    ],
+    "cue": "Restez grand ; ne basculez pas en arrière pour tirer."
+  },
+  "seated_machine_row": {
+    "name": "Rowing assis à la machine",
+    "steps": [
+      "Réglez le siège pour que les poignées soient à hauteur de poitrine et appuyez la poitrine contre le coussin.",
+      "Tirez les poignées vers vous en serrant les omoplates.",
+      "Laissez les bras se tendre lentement."
+    ],
+    "cue": "Gardez la poitrine contre le coussin ; ne vous penchez pas en arrière."
+  },
+  "pull_up": {
+    "name": "Tractions pronation",
+    "steps": [
+      "Suspendez-vous à la barre, mains un peu plus écartées que les épaules.",
+      "Tirez-vous jusqu’à ce que le menton passe au-dessus de la barre.",
+      "Redescendez lentement jusqu’à avoir les bras tendus."
+    ],
+    "cue": "Commencez chaque répétition en abaissant les épaules, loin des oreilles."
+  },
+  "chin_up": {
+    "name": "Tractions supination"
+  },
+  "lat_pulldown": {
+    "name": "Tirage vertical",
+    "steps": [
+      "Asseyez-vous, cuisses sous le coussin, et saisissez la barre un peu plus large que les épaules.",
+      "Tirez la barre vers le haut de la poitrine en vous penchant légèrement en arrière.",
+      "Laissez-la remonter lentement jusqu’à avoir les bras tendus."
+    ],
+    "cue": "Pensez à tirer les coudes vers vos flancs."
+  },
+  "walking_lunge": {
+    "name": "Fentes marchées",
+    "steps": [
+      "Tenez-vous droit, avec des haltères le long du corps si vous en utilisez.",
+      "Faites un grand pas en avant et descendez le genou arrière vers le sol.",
+      "Poussez sur le pied avant et enchaînez directement la fente suivante avec l’autre jambe."
+    ],
+    "cue": "Gardez le genou avant au-dessus du pied."
+  },
+  "plank": {
+    "name": "Gainage",
+    "steps": [
+      "Appuyez-vous sur les avant-bras et les orteils, coudes sous les épaules.",
+      "Formez une ligne droite de la tête aux talons.",
+      "Tenez en respirant calmement."
+    ],
+    "cue": "Serrez les fessiers et ne laissez pas les hanches s’affaisser."
+  },
+  "side_plank": {
+    "name": "Gainage latéral",
+    "steps": [
+      "Allongé sur le côté, coude sous l’épaule, jambes tendues.",
+      "Soulevez les hanches pour que le corps forme une ligne droite.",
+      "Tenez, puis changez de côté."
+    ],
+    "cue": "Plus facile : pliez les genoux et appuyez-vous dessus."
+  },
+  "dead_bug": {
+    "name": "Dead bug",
+    "steps": [
+      "Allongé sur le dos, bras levés, genoux pliés au-dessus des hanches.",
+      "Tendez lentement une jambe et allongez le bras opposé au-dessus de la tête.",
+      "Ramenez-les et changez de côté."
+    ],
+    "cue": "Gardez le bas du dos plaqué au sol."
+  },
+  "bird_dog": {
+    "name": "Bird dog",
+    "steps": [
+      "À quatre pattes, dos plat.",
+      "Allongez un bras vers l’avant et la jambe opposée vers l’arrière, hanches à niveau. Tenez le temps d’une respiration, revenez.",
+      "Changez de côté."
+    ]
+  },
+  "standing_calf_raise": {
+    "name": "Extensions des mollets debout",
+    "steps": [
+      "Tenez-vous au bord d’une marche ou de la machine, talons dans le vide.",
+      "Montez sur la pointe des pieds aussi haut que possible.",
+      "Redescendez lentement les talons sous la marche."
+    ],
+    "cue": "Marquez une pause en haut et en bas de chaque répétition."
+  },
+  "barbell_deadlift": {
+    "name": "Soulevé de terre à la barre"
+  },
+  "dumbbell_bicep_curl": {
+    "name": "Curl biceps aux haltères"
+  },
+  "bodyweight_bulgarian_split_squat": {
+    "name": "Squat bulgare au poids du corps",
+    "steps": [
+      "Placez-vous à une grande enjambée devant une chaise ou un canapé et posez-y le dessus du pied arrière.",
+      "Descendez jusqu’à ce que la cuisse avant soit à peu près à l’horizontale, genou avant au-dessus du pied.",
+      "Poussez sur le pied avant pour remonter. Faites toutes les répétitions, puis changez de jambe."
+    ]
+  },
+  "conventional_deadlift": {
+    "name": "Soulevé de terre",
+    "steps": [
+      "Placez-vous avec la barre au-dessus du milieu des pieds, saisissez-la juste à l’extérieur des jambes.",
+      "Pliez les genoux jusqu’à ce que les tibias touchent la barre, poitrine haute, dos plat.",
+      "Repoussez le sol et redressez-vous, barre près des jambes, puis redescendez-la de la même façon."
+    ],
+    "cue": "Gardez la barre au contact des jambes tout du long."
+  },
+  "hip_thrust": {
+    "name": "Hip thrust à la barre",
+    "steps": [
+      "Asseyez-vous, le haut du dos contre un banc, la charge sur les hanches, pieds à plat.",
+      "Poussez sur les talons pour monter les hanches jusqu’à ce que le corps soit droit des épaules aux genoux.",
+      "Serrez les fessiers en haut, puis redescendez en contrôlant."
+    ],
+    "cue": "Rentrez le menton et gardez les côtes basses en haut."
+  },
+  "back_extension": {
+    "name": "Extension du dos à 45 degrés",
+    "steps": [
+      "Réglez le coussin juste sous les hanches et calez les talons sous le repose-pieds.",
+      "Penchez le buste vers l’avant, dos plat, jusqu’à sentir un étirement.",
+      "Remontez jusqu’à ce que le corps forme une seule ligne droite."
+    ],
+    "cue": "Arrêtez-vous à l’alignement ; ne cambrez pas au-delà."
+  },
+  "machine_chest_press": {
+    "name": "Développé pectoraux à la machine",
+    "steps": [
+      "Réglez le siège pour que les poignées soient à hauteur de poitrine et asseyez-vous le dos contre le dossier.",
+      "Poussez les poignées vers l’avant jusqu’à ce que les bras soient presque tendus.",
+      "Laissez-les revenir lentement jusqu’à sentir un étirement dans la poitrine."
+    ],
+    "cue": "Gardez les épaules basses et en arrière contre le dossier."
+  },
+  "cable_fly": {
+    "name": "Écarté à la poulie",
+    "steps": [
+      "Réglez les deux poulies à hauteur d’épaules, prenez une poignée dans chaque main et avancez d’un pas.",
+      "Coudes légèrement fléchis, rapprochez les mains devant la poitrine.",
+      "Ouvrez lentement les bras jusqu’à sentir un étirement, puis recommencez."
+    ],
+    "cue": "Gardez la même flexion des coudes tout du long."
+  },
+  "overhead_press": {
+    "name": "Développé militaire debout",
+    "steps": [
+      "Debout, la barre sur l’avant des épaules, mains juste à l’extérieur de la largeur d’épaules.",
+      "Poussez la barre droit vers le haut, en reculant un peu la tête pour la laisser passer.",
+      "Tendez les bras au-dessus de la tête, puis redescendez-la sur les épaules."
+    ],
+    "cue": "Serrez les fessiers pour ne pas cambrer le bas du dos."
+  },
+  "dumbbell_shoulder_press": {
+    "name": "Développé épaules aux haltères assis",
+    "steps": [
+      "Assis ou debout, un haltère dans chaque main à hauteur d’épaules, paumes vers l’avant.",
+      "Poussez les haltères jusqu’à ce que les bras soient tendus au-dessus de la tête.",
+      "Redescendez-les lentement à hauteur d’épaules."
+    ],
+    "cue": "Gardez les côtes basses et le dos contre le dossier si vous êtes assis."
+  },
+  "lateral_raise": {
+    "name": "Élévations latérales aux haltères",
+    "steps": [
+      "Debout, un haltère léger dans chaque main le long du corps.",
+      "Coudes légèrement fléchis, montez les bras sur les côtés jusqu’à hauteur d’épaules.",
+      "Redescendez-les lentement."
+    ],
+    "cue": "Menez avec les coudes et gardez les épaules loin des oreilles."
+  },
+  "barbell_row": {
+    "name": "Rowing buste penché à la barre",
+    "steps": [
+      "Tenez la barre, mains juste à l’extérieur des genoux, et penchez-vous jusqu’à avoir la poitrine au-dessus de la barre.",
+      "Tirez la barre vers le bas des côtes en serrant les omoplates.",
+      "Redescendez-la en contrôlant jusqu’à avoir les bras tendus."
+    ],
+    "cue": "Gardez le dos plat et immobile ; seuls les bras bougent."
+  },
+  "chest_supported_db_row": {
+    "name": "Rowing aux haltères poitrine en appui",
+    "steps": [
+      "Allongez-vous sur le ventre sur un banc incliné, un haltère dans chaque main, bras pendants.",
+      "Tirez les haltères vers les hanches, coudes près du corps.",
+      "Redescendez-les lentement jusqu’à avoir les bras tendus."
+    ],
+    "cue": "Gardez la poitrine sur le banc tout du long."
+  },
+  "inverted_row": {
+    "name": "Tirage inversé",
+    "steps": [
+      "Allongez-vous sous une barre réglée à hauteur de taille et saisissez-la un peu plus large que les épaules.",
+      "Corps droit et talons au sol, tirez la poitrine jusqu’à la barre.",
+      "Redescendez lentement jusqu’à avoir les bras tendus."
+    ],
+    "cue": "Plus facile : pliez les genoux. Plus difficile : avancez les pieds."
+  },
+  "reverse_lunge": {
+    "name": "Fente arrière",
+    "steps": [
+      "Tenez-vous droit, pieds à largeur de hanches.",
+      "Reculez un pied et descendez le genou arrière vers le sol.",
+      "Poussez sur le pied avant pour revenir debout. Alternez les jambes."
+    ],
+    "cue": "Gardez la poitrine haute et l’essentiel du poids sur le pied avant."
+  },
+  "step_up": {
+    "name": "Montée sur banc aux haltères",
+    "steps": [
+      "Face à une box ou un banc, un haltère dans chaque main.",
+      "Posez un pied entier dessus et poussez sur ce pied pour monter.",
+      "Redescendez en contrôlant. Faites toutes les répétitions, puis changez de jambe."
+    ],
+    "cue": "Poussez avec la jambe du haut ; ne vous propulsez pas avec celle du bas."
+  },
+  "farmers_carry": {
+    "name": "Marche du fermier",
+    "steps": [
+      "Prenez une charge lourde dans chaque main et tenez-vous droit.",
+      "Marchez à petits pas réguliers pendant le temps ou la distance prévus.",
+      "Reposez les charges en gardant le dos plat."
+    ],
+    "cue": "Épaules en arrière et basses ; ne laissez pas les charges vous tirer sur le côté."
+  },
+  "hanging_leg_raise": {
+    "name": "Relevé de jambes suspendu",
+    "steps": [
+      "Suspendez-vous à une barre, bras tendus.",
+      "Montez les jambes devant vous jusqu’à ce que les cuisses soient au moins à l’horizontale.",
+      "Redescendez-les lentement sans vous balancer."
+    ],
+    "cue": "Plus facile : pliez les genoux."
+  },
+  "cable_crunch": {
+    "name": "Crunch à la poulie",
+    "steps": [
+      "À genoux face à une poulie haute, tenez la corde de chaque côté de la tête.",
+      "Enroulez la poitrine vers les genoux en arrondissant le dos.",
+      "Déroulez lentement pour revenir droit."
+    ],
+    "cue": "Gardez les hanches immobiles ; la flexion se fait dans la colonne."
+  },
+  "pallof_press": {
+    "name": "Pallof press",
+    "steps": [
+      "De profil par rapport à une poulie ou un élastique à hauteur de poitrine, tenez la poignée contre la poitrine.",
+      "Poussez-la droit devant vous et tenez un instant.",
+      "Ramenez-la à la poitrine. Faites toutes les répétitions, puis tournez-vous de l’autre côté."
+    ],
+    "cue": "Ne laissez pas le câble vous faire pivoter ; restez de face."
+  },
+  "dumbbell_curl": {
+    "name": "Curl biceps aux haltères",
+    "steps": [
+      "Debout, un haltère dans chaque main, paumes vers l’avant.",
+      "Montez les charges vers les épaules, coudes le long du corps.",
+      "Redescendez-les lentement jusqu’à avoir les bras tendus."
+    ],
+    "cue": "Ne vous balancez pas ; gardez les coudes immobiles."
+  },
+  "triceps_pushdown": {
+    "name": "Extension des triceps à la poulie",
+    "steps": [
+      "Face à une poulie haute, tenez la barre ou la corde, coudes le long du corps.",
+      "Poussez vers le bas jusqu’à avoir les bras tendus.",
+      "Laissez les mains remonter lentement à hauteur de poitrine."
+    ],
+    "cue": "Seuls les avant-bras bougent ; gardez les coudes collés."
+  },
+  "face_pull": {
+    "name": "Face pull à la poulie",
+    "steps": [
+      "Réglez une corde à hauteur du visage et tenez une extrémité dans chaque main, paumes face à face.",
+      "Tirez la corde vers le visage, mains qui s’écartent de chaque côté des oreilles.",
+      "Laissez les bras se tendre lentement."
+    ],
+    "cue": "Finissez coudes hauts et omoplates serrées."
+  },
+  "russian_twist": {
+    "name": "Rotations russes",
+    "steps": [
+      "Assis, genoux pliés, penchez-vous un peu en arrière, pieds au sol ou juste au-dessus.",
+      "Tournez la poitrine et les mains d’un côté.",
+      "Tournez de l’autre côté. Cela fait deux répétitions."
+    ],
+    "cue": "Gardez le dos long ; tournez depuis les côtes, pas seulement les bras."
+  },
+  "reverse_crunch": {
+    "name": "Crunch inversé",
+    "steps": [
+      "Allongé sur le dos, genoux pliés, pieds décollés du sol.",
+      "Enroulez les hanches pour les décoller du sol, genoux vers la poitrine.",
+      "Redescendez lentement les hanches."
+    ],
+    "cue": "Bougez lentement ; n’utilisez pas l’élan."
+  },
+  "mountain_climbers": {
+    "name": "Mountain climbers",
+    "steps": [
+      "Placez-vous en position de pompe, mains sous les épaules.",
+      "Ramenez un genou vers la poitrine.",
+      "Changez de jambe rapidement, comme si vous couriez sur place."
+    ],
+    "cue": "Gardez les hanches basses et à niveau."
+  },
+  "flutter_kicks": {
+    "name": "Battements de jambes",
+    "steps": [
+      "Allongé sur le dos, jambes tendues, mains sous les hanches.",
+      "Décollez un peu les pieds du sol.",
+      "Battez des jambes de haut en bas par petits mouvements rapides."
+    ],
+    "cue": "Gardez le bas du dos au sol."
+  },
+  "lying_leg_raise": {
+    "name": "Relevé de jambes allongé",
+    "steps": [
+      "Allongé sur le dos, jambes tendues, mains le long du corps.",
+      "Montez les jambes jusqu’à ce qu’elles pointent vers le plafond.",
+      "Redescendez-les lentement en vous arrêtant juste au-dessus du sol."
+    ],
+    "cue": "Plus facile : pliez les genoux. Gardez le bas du dos au sol."
+  },
+  "hollow_body_hold": {
+    "name": "Hollow body",
+    "steps": [
+      "Allongé sur le dos, bras au-dessus de la tête, jambes tendues.",
+      "Plaquez le bas du dos au sol et décollez les épaules et les jambes.",
+      "Tenez en respirant calmement."
+    ],
+    "cue": "Plus facile : pliez les genoux ou ramenez les bras le long du corps."
+  },
+  "bicycle_crunch": {
+    "name": "Crunch vélo",
+    "steps": [
+      "Allongé sur le dos, mains posées légèrement derrière la tête, genoux levés.",
+      "Amenez un coude vers le genou opposé pendant que l’autre jambe se tend.",
+      "Changez de côté comme si vous pédaliez."
+    ],
+    "cue": "Tournez depuis les côtes ; ne tirez pas sur la nuque."
+  },
+  "v_up": {
+    "name": "V-up",
+    "steps": [
+      "Allongé sur le dos, bras au-dessus de la tête, jambes tendues.",
+      "Montez bras et jambes en même temps pour toucher vos pieds.",
+      "Redescendez lentement."
+    ],
+    "cue": "Plus facile : pliez les genoux en montant."
+  },
+  "single_leg_balance": {
+    "name": "Équilibre sur une jambe",
+    "steps": [
+      "Tenez-vous droit près d’un mur ou d’une chaise solide que vous pouvez toucher si besoin.",
+      "Décollez un pied un peu du sol et tenez, regard droit devant.",
+      "Changez de côté. Plus difficile : tenez sans toucher l’appui."
+    ]
+  },
+  "wall_push_up": {
+    "name": "Pompes contre un mur",
+    "steps": [
+      "Placez-vous à une longueur de bras d’un mur, mains à plat dessus à hauteur d’épaules.",
+      "Pliez les coudes pour approcher la poitrine du mur, corps bien aligné.",
+      "Repoussez jusqu’à avoir les bras tendus. Plus difficile : reculez les pieds."
+    ]
+  },
+  "kneeling_push_up": {
+    "name": "Pompes sur les genoux",
+    "steps": [
+      "Mains au sol sous les épaules, genoux au sol, corps droit des genoux à la tête.",
+      "Descendez la poitrine juste au-dessus du sol, puis repoussez."
+    ]
+  },
+  "sit_to_stand": {
+    "name": "Assis-debout",
+    "steps": [
+      "Asseyez-vous vers l’avant d’une chaise solide, pieds à plat à largeur de hanches.",
+      "Penchez-vous un peu en avant et levez-vous, en vous aidant des mains sur les cuisses seulement si besoin.",
+      "Rasseyez-vous lentement. Plus difficile : bras croisés, puis un siège plus bas."
+    ]
+  },
+  "supported_squat": {
+    "name": "Squat avec appui (en tenant une chaise)",
+    "steps": [
+      "Placez-vous derrière une chaise solide ou face à un plan de travail, mains posées dessus.",
+      "Poussez les hanches en arrière et vers le bas aussi loin que c’est confortable, poitrine haute.",
+      "Remontez en poussant sur tout le pied."
+    ]
+  },
+  "wall_sit": {
+    "name": "Chaise contre un mur",
+    "steps": [
+      "Appuyez le dos contre un mur et avancez les pieds.",
+      "Glissez vers le bas jusqu’à ce que les genoux soient pliés autant que c’est confortable (pas plus bas qu’une assise de chaise).",
+      "Tenez en respirant normalement, puis remontez en reculant les pieds."
+    ]
+  },
+  "low_step_up": {
+    "name": "Montée sur une marche basse (première marche)",
+    "steps": [
+      "Face à la première marche, tenez la rampe.",
+      "Montez un pied, poussez dessus et amenez l’autre pied.",
+      "Redescendez en contrôlant. Commencez par l’autre jambe à la série suivante."
+    ]
+  },
+  "doorway_row": {
+    "name": "Tirage à l’encadrement de porte",
+    "steps": [
+      "Placez-vous dans l’encadrement d’une porte et tenez les deux montants à hauteur de poitrine.",
+      "Avancez les pieds et penchez-vous en arrière, bras tendus.",
+      "Tirez la poitrine vers l’encadrement en serrant les omoplates, puis repartez en arrière. Plus difficile : pieds plus avancés."
+    ]
+  },
+  "band_row": {
+    "name": "Tirage à l’élastique",
+    "steps": [
+      "Passez un élastique autour d’un poteau solide ou de vos pieds (assis, jambes tendues).",
+      "Tirez les poignées vers les côtes, coudes près du corps, omoplates serrées.",
+      "Revenez lentement."
+    ]
+  },
+  "supported_calf_raise": {
+    "name": "Extensions des mollets en tenant une chaise",
+    "steps": [
+      "Placez-vous derrière une chaise, mains posées dessus.",
+      "Montez sur la pointe des pieds, marquez une pause et redescendez lentement."
+    ]
+  },
+  "standing_hip_abduction": {
+    "name": "Élévation latérale de la jambe debout (en tenant une chaise)",
+    "steps": [
+      "Tenez-vous droit à côté d’une chaise, une main dessus.",
+      "Montez la jambe extérieure sur le côté sans vous pencher, puis redescendez lentement.",
+      "Changez de côté."
+    ]
+  },
+  "side_lying_clam": {
+    "name": "Clamshell allongé sur le côté",
+    "steps": [
+      "Allongé sur le côté, genoux pliés, talons joints.",
+      "Pieds joints, levez le genou du dessus, puis redescendez-le lentement.",
+      "Changez de côté."
+    ]
+  },
+  "tandem_stance": {
+    "name": "Position en tandem (talon contre orteils)",
+    "steps": [
+      "Placez-vous près d’un mur ou d’un plan de travail que vous pouvez toucher.",
+      "Mettez un pied juste devant l’autre, talon contre orteils, et tenez.",
+      "Changez le pied qui est devant."
+    ]
+  },
+  "heel_to_toe_walk": {
+    "name": "Marche talon-pointe",
+    "steps": [
+      "Marchez en ligne droite le long d’un plan de travail ou d’un mur, en posant le talon de chaque pas contre les orteils de l’autre pied.",
+      "Regardez devant vous, pas vers le bas. Touchez l’appui dès que vous en avez besoin."
+    ]
+  },
+  "single_leg_balance_reach": {
+    "name": "Équilibre sur une jambe avec atteinte",
+    "steps": [
+      "Tenez-vous sur une jambe près d’un appui.",
+      "Allongez lentement l’autre pied vers l’avant, sur le côté et en arrière, en touchant légèrement le sol.",
+      "Changez de côté."
+    ]
+  },
+  "breathing_pelvic_floor": {
+    "name": "Respiration avec contraction du périnée",
+    "steps": [
+      "Allongé sur le dos, genoux pliés, une main sur le ventre.",
+      "Inspirez en laissant le ventre et le périnée se relâcher.",
+      "Expirez en contractant doucement le périnée (comme pour retenir une envie d’uriner) et en rentrant le bas du ventre. Relâchez complètement avant la respiration suivante."
+    ]
+  },
+  "pelvic_floor_squeezes": {
+    "name": "Contractions du périnée",
+    "steps": [
+      "Asseyez-vous ou allongez-vous confortablement.",
+      "Contractez et remontez le périnée, et tenez quelques secondes en respirant normalement.",
+      "Relâchez complètement et reposez-vous aussi longtemps que vous avez tenu. Puis quelques contractions rapides."
+    ]
+  },
+  "pelvic_tilt": {
+    "name": "Bascule du bassin",
+    "steps": [
+      "Allongé sur le dos, genoux pliés, pieds à plat.",
+      "Expirez et plaquez doucement le bas du dos au sol en basculant le bassin.",
+      "Inspirez et revenez en position neutre."
+    ]
+  },
+  "heel_slide": {
+    "name": "Glissé de talon",
+    "steps": [
+      "Allongé sur le dos, genoux pliés.",
+      "Expirez, rentrez le bas du ventre et faites glisser lentement un talon jusqu’à ce que la jambe soit tendue, sans bouger le dos.",
+      "Ramenez-le. Changez de jambe."
+    ]
+  },
+  "cat_cow": {
+    "name": "Chat-vache",
+    "steps": [
+      "À quatre pattes.",
+      "Arrondissez le dos en expirant, puis laissez-le se creuser doucement en inspirant.",
+      "Bougez lentement, dans ce qui reste facile."
+    ]
+  },
+  "brisk_walk": {
+    "name": "Marche rapide",
+    "steps": [
+      "Marchez à un rythme où vous pouvez parler mais pas chanter.",
+      "Dehors, sur un tapis ou dans la maison : toute marche compte."
+    ]
+  },
+  "marching_in_place": {
+    "name": "Marche sur place",
+    "steps": [
+      "Marchez sur place en levant les genoux confortablement et en balançant les bras.",
+      "Tenez-vous à un plan de travail si vous voulez un appui. La marche assise fonctionne aussi."
+    ]
+  },
+  "stationary_bike": {
+    "name": "Vélo d’appartement",
+    "steps": [
+      "Réglez la selle pour que le genou soit légèrement plié en bas.",
+      "Pédalez à un rythme où vous pouvez encore parler."
+    ]
+  },
+  "rowing_machine": {
+    "name": "Rameur",
+    "steps": [
+      "Poussez d’abord avec les jambes, puis penchez-vous légèrement en arrière et tirez la poignée vers les côtes.",
+      "Restez assez tranquille pour pouvoir parler."
+    ]
+  },
+  "elliptical": {
+    "name": "Vélo elliptique",
+    "steps": [
+      "Tenez-vous droit, tenez légèrement les poignées et bougez à un rythme où vous pouvez parler."
+    ]
+  },
+  "incline_treadmill_walk": {
+    "name": "Marche inclinée sur tapis",
+    "steps": [
+      "Réglez une pente douce et un rythme où vous pouvez parler.",
+      "Lâchez les rampes si vous le pouvez."
+    ]
+  },
+  "easy_swim": {
+    "name": "Nage tranquille",
+    "steps": [
+      "Nagez à un rythme tranquille, en vous reposant au mur quand vous voulez."
+    ]
+  },
+  "bodyweight_good_morning": {
+    "name": "Good morning au poids du corps",
+    "steps": [
+      "Tenez-vous droit, pieds à largeur de hanches, mains sur les hanches.",
+      "Poussez les hanches en arrière, dos long et plat, genoux souples, jusqu’à sentir l’étirement des ischios.",
+      "Serrez les fessiers pour vous redresser."
+    ]
+  },
+  "arm_ergometer": {
+    "name": "Vélo à bras",
+    "steps": [
+      "Asseyez-vous face au vélo à bras, poignées à hauteur d’épaules.",
+      "Faites tourner les poignées en cercles réguliers à un rythme où vous pouvez encore parler.",
+      "Changez de sens de temps en temps."
+    ]
+  },
+  "seated_punches": {
+    "name": "Coups de poing assis",
+    "steps": [
+      "Asseyez-vous droit vers l’avant de la chaise, poings levés près du menton.",
+      "Frappez droit devant, un bras puis l’autre, à un rythme régulier.",
+      "Respirez plus fort mais restez assez tranquille pour pouvoir parler."
+    ]
+  },
+  "seated_band_chest_press": {
+    "name": "Développé pectoraux assis à l’élastique",
+    "steps": [
+      "Asseyez-vous droit et passez un élastique dans votre dos, sous les bras, une extrémité dans chaque main à hauteur de poitrine.",
+      "Poussez les deux mains droit devant jusqu’à ce que les bras soient presque tendus.",
+      "Laissez-les revenir lentement à la poitrine."
+    ],
+    "cue": "Gardez les épaules basses et le dos contre la chaise."
+  }
 }

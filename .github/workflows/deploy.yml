@@ -66,8 +66,10 @@ jobs:
           set -euo pipefail
           git fetch --quiet --tags --force origin main
           if [ "$EVENT" = workflow_run ]; then
-            # The commit Release just tagged.
-            tag=$(git tag --points-at "$RELEASE_SHA" --list 'v*' | sort -V | tail -1)
+            # Release ran on the merged commit and tagged the "Release X.Y.Z" commit it put on
+            # top (or the merged commit itself when it already bumped VERSION): the first
+            # release tag that contains the merged commit.
+            tag=$(git tag --contains "$RELEASE_SHA" --list 'v*' | sort -V | head -1)
           elif [ -n "$INPUT_TAG" ]; then
             tag=$INPUT_TAG
           else

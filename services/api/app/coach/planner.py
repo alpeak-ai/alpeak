@@ -602,9 +602,9 @@ _LOWER_PATTERNS: list[MovementPattern] = [MP(p) for p in _ORDER["lower"]]
 
 #: How a movement pattern reads in the decision trace.
 PATTERN_WORDS = {
-    MP.squat: "Squat", MP.hinge: "Hinge", MP.lunge: "Single-leg", MP.horizontal_push: "Push",
+    MP.squat: "Squat", MP.hinge: "Deadlift-style", MP.lunge: "Single-leg", MP.horizontal_push: "Push",
     MP.vertical_push: "Overhead push", MP.horizontal_pull: "Row", MP.vertical_pull: "Pull-down",
-    MP.core: "Core", MP.isolation: "Accessory", MP.carry: "Carry",
+    MP.core: "Core", MP.isolation: "Smaller muscles", MP.carry: "Carry",
 }
 #: The profile's pattern names (weekly_sets_by_pattern keys) per movement pattern.
 _PROFILE_PATTERN = {MP.squat: "squat", MP.hinge: "hinge", MP.horizontal_push: "push",

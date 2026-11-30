@@ -2889,6 +2889,10 @@ msgstr "Why this workout?"
 msgid "Why?"
 msgstr "Why?"
 
+#: src/components/You.tsx
+msgid "Wipe all data"
+msgstr "Wipe all data"
+
 #. placeholder {0}: f.rir
 #: src/components/Forecast.tsx
 msgid "with {0} in the tank"

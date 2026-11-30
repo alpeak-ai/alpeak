@@ -41,6 +41,7 @@ import { API_URL } from './apiUrl'
 import { retryingFetch } from './lib/updating'
 import { currentLocale } from './i18n'
 import { t } from '@lingui/core/macro'
+import { setTestMember, TEST_MEMBER_ENDED, TEST_MEMBER_HEADER, testMemberId } from './testMember'
 
 export { API_URL }
 
@@ -54,9 +55,37 @@ async function apiFetch(input: string, init: RequestInit = {}): Promise<Response
   if (token) headers.set('Authorization', `Bearer ${token}`)
   // Text the server writes (questions, statuses, errors) comes back in the app's language.
   if (!headers.has('Accept-Language')) headers.set('Accept-Language', currentLocale())
+  // A preview's fresh new member (testMember.ts).
+  const testMember = testMemberId()
+  if (testMember) headers.set(TEST_MEMBER_HEADER, testMember)
   const res = await retryingFetch(input, { ...init, headers })
   if (res.status === 401 && token) signedOut()
+  if (res.status === 403 && testMember && (await testMemberEnded(res))) {
+    // It ended (Start over in another tab, or its time ran out): open as a new one.
+    setTestMember(null)
+    window.location.reload()
+  }
   return res
+}
+
+async function testMemberEnded(res: Response): Promise<boolean> {
+  try {
+    return (await res.clone().json())?.detail?.reason === TEST_MEMBER_ENDED
+  } catch {
+    return false
+  }
+}
+
+/** A preview's Start over: the test member and all it made are erased, and the app
+ *  opens again as a brand-new one. */
+export async function startAsNewMember(): Promise<void> {
+  const id = testMemberId()
+  if (!id) return
+  // As the preview's owner (no X-Test-Member): only the owner ends a test member.
+  const res = await retryingFetch(`${API_URL}/admin/test-member/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  if (!res.ok && res.status !== 404) throw new HttpError(res.status, `HTTP ${res.status}`)
+  setTestMember(null)
+  window.location.reload()
 }
 
 /** Who this session is signed in as: the server owner sees the operator settings. */

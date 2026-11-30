@@ -280,6 +280,12 @@ def _authenticate(request: Request, authorization: str | None) -> str:
     """Token check, account lookup and consent: blocking work (network, database), so
     it runs on a worker thread, never on the event loop."""
     user_id = get_auth_provider().verify(request, authorization)
+    if request is not None and request.headers.get("x-test-member"):
+        # The owner trying the app as a throwaway new member (app.coach.test_member).
+        from app.coach import test_member
+        from app.container import get_container
+
+        user_id = test_member.acting_user(get_container().repo, request, user_id)
     if not is_owner(user_id):
         from app.coach import access, consent
         from app.container import get_container

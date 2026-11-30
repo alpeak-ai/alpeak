@@ -2889,6 +2889,10 @@ msgstr ""
 msgid "Why?"
 msgstr ""
 
+#: src/components/You.tsx
+msgid "Wipe all data"
+msgstr "Tout effacer"
+
 #. placeholder {0}: f.rir
 #: src/components/Forecast.tsx
 msgid "with {0} in the tank"

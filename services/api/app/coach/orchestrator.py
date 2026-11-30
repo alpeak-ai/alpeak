@@ -966,11 +966,11 @@ class Orchestrator:
                 usage=UsageOut(feature=Feature.chat.value),
                 quick_replies=[quick_replies.QuickReply(label=c)
                                for c in red_flags.chips(user)])
-        weeks = user.plan_weeks or 4
         # The first workout is on the next chosen day from today, not next Monday
-        # (schedule.start_this_week.v1).
+        # (schedule.start_this_week.v1). How many weeks: the plan-length rules (the athlete's
+        # ask, a big day ahead, how their last plan went; app/coach/plan_length.py).
         with timing.step("plan"):
-            plan = plan_service.create_plan(self.repo, self.catalog, user, weeks=weeks,
+            plan = plan_service.create_plan(self.repo, self.catalog, user,
                                             from_day=date.today())
         # "Did we build what this person asked for?": one model call checks the plan
         # against their setup words and notes; changes that pass the checks are applied

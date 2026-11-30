@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
 from app import i18n, rulebook
-from app.coach import capability, novelty, rest, safety
+from app.coach import capability, novelty, plan_length, rest, safety
 from app.coach.plan_brief import FOCUS_PICKS, SEATED_NOTE, PlanBrief
 from app.data.exercise_db import ExerciseCatalog, fits
 from app.models import (
@@ -193,8 +193,29 @@ def _next_monday(today: date) -> date:
     return today + timedelta(days=(0 - today.weekday()) % 7)
 
 
+def needs_ramp(user: UserModel, inputs: PlanningInputs | None) -> bool:
+    """Coming back after a break (said, or seen in their history): the plan opens with a
+    ramp-up week (ramp.return.v1)."""
+    return user.experience_level == "returning" or bool(
+        inputs is not None and (inputs.detraining_flag or (inputs.ramp or 1.0) < 1.0)
+    )
+
+
+def plan_weeks(length: plan_length.Length, user: UserModel,
+               inputs: PlanningInputs | None) -> int:
+    """How many weeks a plan of `length` has, a ramp-up week included."""
+    ramped = length.can_ramp and needs_ramp(user, inputs)
+    return length.weeks + (int(_RAMP_WEEKS["extra_weeks"]) if ramped else 0)
+
+
+def block_start_for(start: date | None, from_day: date | None) -> date:
+    """The Monday a plan's first full week starts on (a lead-in week may come before)."""
+    return _next_monday(start or from_day or date.today())
+
+
 _DELOAD = BOOK.rule("deload.last_week.v1")
 _RAMP = BOOK.rule("ramp.return.v1")
+_RAMP_WEEKS = BOOK.rule("block.length.ramp.v1")
 _OLDER_BANDS = frozenset({"60_69", "70_plus"})
 _JOINT_UNFRIENDLY = frozenset({"plyometrics", "olympic weightlifting", "strongman"})
 #: The balance finisher from 60 (catalog id; movement pattern "other", so never an
@@ -1074,9 +1095,7 @@ def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
         for key, value in inputs.e1rm_estimates.items():
             if value and value > 0:
                 e1rm[_norm(key.split(":", 1)[-1])] = float(value)
-    ramp = user.experience_level == "returning" or bool(
-        inputs is not None and (inputs.detraining_flag or (inputs.ramp or 1.0) < 1.0)
-    )
+    ramp = needs_ramp(user, inputs)
     allow_expert = user.experience_level == "advanced" and user.age_group() not in _OLDER_BANDS
     preferred = tuple(dict.fromkeys(
         _norm(n) for n in [*user.preferred_exercises, *(inputs.exercise_prior if inputs else [])]
@@ -1345,12 +1364,13 @@ def generate_plan(
     user: UserModel,
     catalog: ExerciseCatalog,
     *,
-    weeks: int = BLOCK_WEEKS,
+    weeks: int | None = None,
     start: date | None = None,
     inputs: PlanningInputs | None = None,
     history: novelty.History | None = None,
     from_day: date | None = None,
     brief: PlanBrief | None = None,
+    length: plan_length.Length | None = None,
 ) -> Plan:
     """Assemble a validated block. `inputs` (the profile's calibration bridge, DESIGN.md §9)
     is optional: when present it supplies the layoff ramp, starting loads, avoided exercises
@@ -1358,11 +1378,21 @@ def generate_plan(
     blocks, logged lifts, vetoes) turns on the novelty budget: last block's lifts stay and
     new exercises come in only for a reason (DESIGN.md §10). `from_day` (the first plan:
     today) starts training this week: the chosen days still ahead this week become a short
-    lead-in week before the block's first Monday (schedule.start_this_week.v1)."""
+    lead-in week before the block's first Monday (schedule.start_this_week.v1). `length`
+    (app/coach/plan_length.py) says how many weeks; a bare `weeks` is taken as is, and
+    neither means the first-plan length."""
+    if length is None:
+        length = (plan_length.default(user) if weeks is None else plan_length.Length(
+            weeks, BOOK.rule("block.length.v1").trace(kind="block", weeks=weeks),
+            can_ramp=False))
     kit = implied_kit(user.equipment, inputs)
     if kit != list(user.equipment):
         user = user.model_copy(update={"equipment": kit})
     constraints = _with_brief(_constraints_for(user, inputs, history), brief, catalog, user)
+    # A ramp-up week after a break comes on top of the plan's weeks (block.length.ramp.v1).
+    ramped = constraints.ramp and length.can_ramp
+    weeks = length.weeks + (int(_RAMP_WEEKS["extra_weeks"]) if ramped else 0)
+    peak_day = length.peak_day
     said = user.days_per_week or (inputs.days_per_week if inputs else None)
     days = said or int(_DAYS["days"])
     days = max(int(_DAYS["min_days"]), min(int(_DAYS["max_days"]), days))
@@ -1380,12 +1410,12 @@ def generate_plan(
                                          minutes, start):
             try:
                 plan = _assemble(user, catalog, weeks, start, days, schedule, constraints,
-                                 minutes, from_day)
+                                 minutes, from_day, peak_day)
             except ValueError:
                 continue
             rule = ("schedule.athlete_days.v1" if preferred and schedule == preferred
                     else "schedule.spread.v1")
-            plan = _block_why(plan, frequency, rule, schedule, constraints, weeks)
+            plan = _block_why(plan, frequency, rule, schedule, constraints, length, ramped)
             plan.blocks[0].why.extend(_recurring_why(recurring))
             return plan
     if preferred and preferred != default:
@@ -1393,19 +1423,22 @@ def generate_plan(
         # body on back-to-back days): then the standard spread.
         try:
             plan = _assemble(user, catalog, weeks, start, days, preferred, constraints, minutes,
-                             from_day)
+                             from_day, peak_day)
             return _block_why(plan, frequency, "schedule.athlete_days.v1", preferred,
-                              constraints, weeks)
+                              constraints, length, ramped)
         except ValueError:
             logger.info("Training days %s fail validation; using the standard spread", preferred)
-    plan = _assemble(user, catalog, weeks, start, days, default, constraints, minutes, from_day)
-    return _block_why(plan, frequency, "schedule.spread.v1", default, constraints, weeks)
+    plan = _assemble(user, catalog, weeks, start, days, default, constraints, minutes, from_day,
+                     peak_day)
+    return _block_why(plan, frequency, "schedule.spread.v1", default, constraints, length,
+                      ramped)
 
 
 def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[int],
-               constraints: _Constraints, weeks: int) -> Plan:
+               constraints: _Constraints, length: plan_length.Length, ramped: bool) -> Plan:
     """The block-level decisions on the plan's decision trace (DESIGN.md §10)."""
     block = plan.blocks[0]
+    block.base_weeks = length.weeks
     band = rest.goal_band(block.goal)
     names = [WEEKDAYS[d].capitalize() for d in schedule]
     weekdays = ", ".join(names[:-1]) + f" and {names[-1]}" if len(names) > 1 else names[0]
@@ -1414,7 +1447,7 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
                                          goal_band=band),
         frequency,
         BOOK.rule(schedule_rule).trace(kind="schedule", weekdays=weekdays),
-        BOOK.rule("block.length.v1").trace(kind="block", weeks=weeks),
+        length.why,
         BOOK.rule("effort.rir.v1").trace(kind="effort"),
         BOOK.rule("progression.double.v1").trace(kind="progression"),
     ]
@@ -1423,6 +1456,8 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
         why.append(_DELOAD.trace("block", kind="deload", week=deload.index))
     if constraints.ramp:
         why.append(_RAMP.trace("block", kind="ramp"))
+    if ramped:
+        why.append(_RAMP_WEEKS.trace(kind="block"))
     if constraints.age_rule:
         age = BOOK.rule(constraints.age_rule)
         why.append(age.trace("block", kind="age",
@@ -1634,10 +1669,11 @@ def _assemble(
     constraints: _Constraints,
     minutes: int | None = None,
     from_day: date | None = None,
+    peak_day: date | None = None,
 ) -> Plan:
     goal_text = user.goals[0] if user.goals else None
     params = params_for(goal_text, minutes)
-    block_start = _next_monday(start or from_day or date.today())
+    block_start = block_start_for(start, from_day)
 
     split = days >= int(BOOK.rule("split.upper_lower.v1")["from_days"])
 
@@ -1705,7 +1741,9 @@ def _assemble(
     easy_weeks = int(BOOK.rule(constraints.easy_rule)["easy_weeks"]) if constraints.easy_rule else 0
     built_weeks: list[Week] = []
     for w in range(weeks):
-        is_deload = w == weeks - 1 and weeks >= int(_DELOAD["min_block_weeks"])
+        # The last week is lighter; always when the plan builds up to a big day (taper).
+        is_deload = w == weeks - 1 and (weeks >= int(_DELOAD["min_block_weeks"])
+                                        or peak_day is not None)
         is_ramp = constraints.ramp and w == 0 and not is_deload
         age_easy = w < easy_weeks and not is_deload
         sessions = [
@@ -1727,7 +1765,15 @@ def _assemble(
             )
             for slot, wd in enumerate(schedule)
         ]
-        for slot, session in enumerate(sessions):
+        if is_deload and peak_day is not None:
+            # Fresh for the big day: nothing on it or the rest days before it.
+            rest_from = peak_day - timedelta(days=plan_length.rest_days_before())
+            kept = [(slot, s) for slot, s in enumerate(sessions)
+                    if not rest_from <= s.date <= peak_day]
+        else:
+            kept = list(enumerate(sessions))
+        sessions = [s for _, s in kept]
+        for slot, session in kept:
             session.why.insert(0, day_why(slot))
             if not is_deload and session.date.weekday() in constraints.lighter_days:
                 _lighten(session, catalog)

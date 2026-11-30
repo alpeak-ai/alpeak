@@ -596,7 +596,9 @@ def goal_label(user: UserModel) -> str:
 
 
 def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = None) -> Recap:
-    weeks = user.plan_weeks or 4
+    from app.coach import plan_length
+
+    weeks = planner.plan_weeks(plan_length.default(user), user, inputs)
     days = user.days_per_week or 3
     split = planner.splits_upper_lower(days)
     plan = (i18n._("{weeks} weeks, upper-body and lower-body workouts, the last week lighter",

@@ -128,6 +128,7 @@ def make_event(
     unavailable: bool = False,
     muscles: list[str] | None = None,
     note: str | None = None,
+    peak: bool = False,
     today: date,
 ) -> PlannedEvent:
     """An event from what the athlete said: the day as they said it ('wednesday', 'next
@@ -155,7 +156,7 @@ def make_event(
         minutes=None if unavailable else minutes,
         intensity=intensity_of(intensity),
         muscles=[] if unavailable else muscles_for(activity, minutes, muscles),
-        unavailable=unavailable, note=note,
+        unavailable=unavailable, note=note, peak=peak and not unavailable,
     )
 
 

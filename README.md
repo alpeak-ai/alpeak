@@ -38,7 +38,7 @@ services/api/          FastAPI backend (Python 3.12, uv)
                        store, exercise-catalog loader
   app/routers/         REST endpoints (chat, plans, log, sync, adapt, readiness, usage, debug)
   app/tools/           export_session CLI (full session dump for debugging)
-packages/exercise-db/  vendored public-domain exercise catalog (761 exercises) with Garmin enum
+packages/exercise-db/  exercise catalog (facts from free-exercise-db only) with Garmin enum
                        mapping + offline regen scripts (see the exercise-db skill in .vibe/)
 deploy/                docker-compose (Coolify-friendly): db + api + web
 .vibe/                 agent workflow: skills/, agents/, hooks.toml, prompts/

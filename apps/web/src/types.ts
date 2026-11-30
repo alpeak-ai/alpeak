@@ -605,13 +605,12 @@ export interface ExerciseSuggestion {
   equipment: string | null
 }
 
-/** GET /exercises/{id}: how to do it (a few steps, one cue, the app's own picture). */
+/** GET /exercises/{id}: how to do it (a few steps, one cue). */
 export interface ExerciseHowTo {
   id: string
   name: string
   steps: string[]
   cue: string | null
-  image: string | null
 }
 
 export type FieldSource = 'declared' | 'measured' | 'inferred' | 'default' | 'unknown'

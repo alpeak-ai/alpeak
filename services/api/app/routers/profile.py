@@ -177,7 +177,6 @@ def exercise_how_to(exercise_id: str, _: str = Depends(get_user_id)) -> Exercise
     return ExerciseHowTo(
         id=ex.id, name=own.get("name") or ex.name, steps=(own.get("steps") or ex.instructions)[:3],
         cue=own.get("cue") or ex.cue,
-        image=f"/exercises/{ex.id}.webp" if ex.image_source else None,
     )
 
 

@@ -1,4 +1,4 @@
-# Rule book v1.1.0
+# Rule book v1.1.1
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 
@@ -8,87 +8,87 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `goal.bands.v1` | **Read the goal as strength, muscle, fat loss, fitness, everyday strength or a return after birth.** strength …; conditioning …; fat_loss …; after_birth …; health …; order …; fallback hypertrophy. The goal kinds (app/models/goal.py GoalKind) are read in `order`, first match wins: a return after birth, then everyday strength and independence ("stay strong and independent" is not a heavy-strength goal), then strength, fat loss and fitness; anything else is muscle. fat_loss, health and after_birth are focuses inside the conditioning band: same dose and rests, but the coach explains the plan in the athlete's terms, never as built for growth or maximal strength. | convention | Heavy loads for maximal strength (moderate); Rep ranges and loads for muscle growth (moderate) |
+| `goal.bands.v1` | **Your goal sets the shape of the plan.** strength …; conditioning …; fat_loss …; after_birth …; health …; order …; fallback hypertrophy. The goal kinds (app/models/goal.py GoalKind) are read in `order`, first match wins: a return after birth, then everyday strength and independence ("stay strong and independent" is not a heavy-strength goal), then strength, fat loss and fitness; anything else is muscle. fat_loss, health and after_birth are focuses inside the conditioning band: same dose and rests, but the coach explains the plan in the athlete's terms, never as built for growth or maximal strength. | convention | Heavy loads for maximal strength (moderate); Rep ranges and loads for muscle growth (moderate) |
 
 ## Dose
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `dose.strength.compound.v1` | **Strength dose, main and compound lifts.** rep_low 4 (range 3-6); rep_high 6 (range 5-8); rir 2 (range 1-3); sets 3 (range 2-5). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Heavy loads for maximal strength (moderate); How close to failure for strength (low) |
-| `dose.strength.isolation.v1` | **Strength dose, single-joint accessories.** rep_low 8 (range 6-15); rep_high 12 (range 8-20); rir 2 (range 1-3); sets 3 (range 2-4). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate) |
-| `dose.hypertrophy.compound.v1` | **Muscle dose, main and compound lifts.** rep_low 6 (range 5-15); rep_high 12 (range 8-30); rir 1 (range 0-3); sets 3 (range 2-5). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate); How close to failure for muscle growth (moderate) |
-| `dose.hypertrophy.isolation.v1` | **Muscle dose, single-joint accessories.** rep_low 10 (range 8-20); rep_high 15 (range 10-30); rir 1 (range 0-3); sets 3 (range 2-5). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate); How close to failure for muscle growth (moderate) |
-| `dose.conditioning.compound.v1` | **Fitness dose, main and compound lifts.** rep_low 10 (range 8-15); rep_high 15 (range 12-20); rir 2 (range 1-3); sets 3 (range 2-4). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate); Minimum strength training for health (moderate) |
-| `dose.conditioning.isolation.v1` | **Fitness dose, single-joint accessories.** rep_low 12 (range 10-20); rep_high 20 (range 15-30); rir 1 (range 0-3); sets 3 (range 2-4). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate); Rest for muscular endurance work (low) |
-| `dose.hold.v1` | **Core holds are dosed by time.** work_seconds 40 | convention | — |
-| `dose.bodyweight.v1` | **Bodyweight lifts progress by reps, then by rung.** — | convention | — |
-| `dose.guessed_level.v1` | **A bodyweight exercise at a guessed level asks for reps anyone at that level can reach.** rep_low 5 (range 3-8); rep_high 10 (range 8-12). Coaching practice, not a study: a target someone can't reach on the first set teaches them the plan isn't for them. Applies until a logged set or the athlete's own word sets the level. | convention | — |
+| `dose.strength.compound.v1` | **Sets and reps for strength, big lifts.** rep_low 4 (range 3-6); rep_high 6 (range 5-8); rir 2 (range 1-3); sets 3 (range 2-5). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Heavy loads for maximal strength (moderate); How close to failure for strength (low) |
+| `dose.strength.isolation.v1` | **Sets and reps for strength, smaller exercises.** rep_low 8 (range 6-15); rep_high 12 (range 8-20); rir 2 (range 1-3); sets 3 (range 2-4). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate) |
+| `dose.hypertrophy.compound.v1` | **Sets and reps for muscle, big lifts.** rep_low 6 (range 5-15); rep_high 12 (range 8-30); rir 1 (range 0-3); sets 3 (range 2-5). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate); How close to failure for muscle growth (moderate) |
+| `dose.hypertrophy.isolation.v1` | **Sets and reps for muscle, smaller exercises.** rep_low 10 (range 8-20); rep_high 15 (range 10-30); rir 1 (range 0-3); sets 3 (range 2-5). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate); How close to failure for muscle growth (moderate) |
+| `dose.conditioning.compound.v1` | **Sets and reps for fitness, big lifts.** rep_low 10 (range 8-15); rep_high 15 (range 12-20); rir 2 (range 1-3); sets 3 (range 2-4). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate); Minimum strength training for health (moderate) |
+| `dose.conditioning.isolation.v1` | **Sets and reps for fitness, smaller exercises.** rep_low 12 (range 10-20); rep_high 20 (range 15-30); rir 1 (range 0-3); sets 3 (range 2-4). Ranges, not exact numbers: inside the range the planner picks what fits the athlete. | evidence | Rep ranges and loads for muscle growth (moderate); Rest for muscular endurance work (low) |
+| `dose.hold.v1` | **Core holds are timed.** work_seconds 40 | convention | — |
+| `dose.bodyweight.v1` | **Bodyweight exercises: more reps, then a harder version.** — | convention | — |
+| `dose.guessed_level.v1` | **A rep target you can reach while we learn your level.** rep_low 5 (range 3-8); rep_high 10 (range 8-12). Coaching practice, not a study: a target someone can't reach on the first set teaches them the plan isn't for them. Applies until a logged set or the athlete's own word sets the level. | convention | — |
 
 ## Effort
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `effort.rir.v1` | **Effort is set as reps in reserve.** — | evidence | Reps in reserve (RIR) and RPE (low) |
-| `effort.beginner_start.v1` | **New to training: the first weeks stay further from failure.** extra_rir 1 (range 0-2); easy_weeks 2 (range 1-3). Coaching practice, not a study: new lifters misjudge how close they are to failure, and form comes first. | convention | — |
+| `effort.rir.v1` | **Effort: reps left in the tank.** — | evidence | Reps in reserve (RIR) and RPE (low) |
+| `effort.beginner_start.v1` | **New to training: easier first weeks.** extra_rir 1 (range 0-2); easy_weeks 2 (range 1-3). Coaching practice, not a study: new lifters misjudge how close they are to failure, and form comes first. | convention | — |
 
 ## Volume
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `volume.strength.main_lift.v1` | **Extra sets on the strength main lift.** main_sets 4 (range 3-5) | evidence | Weekly sets for strength (moderate) |
-| `volume.weekly_floor.v1` | **Weekly sets below which a muscle is likely under-trained.** min_sets_per_muscle 6 (range 4-10). An advisory, not a hard limit: the coach is told, nothing is blocked. | evidence | Weekly sets for muscle growth (low) |
+| `volume.strength.main_lift.v1` | **Extra sets on your main lift.** main_sets 4 (range 3-5) | evidence | Weekly sets for strength (moderate) |
+| `volume.weekly_floor.v1` | **Enough weekly sets for each muscle.** min_sets_per_muscle 6 (range 4-10). An advisory, not a hard limit: the coach is told, nothing is blocked. | evidence | Weekly sets for muscle growth (low) |
 | `volume.lighter_day.v1` | **A lighter workout on the day you're tired.** sets_minus 1; min_sets 2. A weekday the athlete reports low energy keeps the same exercises with one set fewer (never below two), every week of the block. | preference | — |
 
 ## Frequency
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `frequency.default_days.v1` | **Sessions per week when the athlete hasn't said.** days 3 (range 2-4); min_days 1; max_days 6 | evidence | Minimum strength training for health (moderate); Training frequency for muscle growth (moderate) |
-| `frequency.athlete.v1` | **The athlete's own sessions per week.** —. At equal weekly volume frequency matters little, so the athlete's schedule wins. | preference | Training frequency for strength (moderate) |
+| `frequency.default_days.v1` | **How many days a week, if you haven't said.** days 3 (range 2-4); min_days 1; max_days 6 | evidence | Minimum strength training for health (moderate); Training frequency for muscle growth (moderate) |
+| `frequency.athlete.v1` | **The days a week you asked for.** —. At equal weekly volume frequency matters little, so the athlete's schedule wins. | preference | Training frequency for strength (moderate) |
 
 ## Split
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `split.full_body.v1` | **Full body up to 3 days a week.** max_days 3 | evidence | Split vs full-body routines (moderate); Training frequency for muscle growth (moderate) |
-| `split.upper_lower.v1` | **Upper/lower from 4 days a week.** from_days 4 | evidence | Split vs full-body routines (moderate); Recovery between sessions for the same muscle (low) |
+| `split.full_body.v1` | **Whole-body workouts up to 3 days a week.** max_days 3 | evidence | Split vs full-body routines (moderate); Training frequency for muscle growth (moderate) |
+| `split.upper_lower.v1` | **Upper-body and lower-body days from 4 days a week.** from_days 4 | evidence | Split vs full-body routines (moderate); Recovery between sessions for the same muscle (low) |
 
 ## Schedule
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `schedule.spread.v1` | **Default weekday spread.** 1 …; 2 …; 3 …; 4 …; 5 …; 6 … | evidence | Recovery between sessions for the same muscle (low) |
+| `schedule.spread.v1` | **Workouts spread across the week.** 1 …; 2 …; 3 …; 4 …; 5 …; 6 … | evidence | Recovery between sessions for the same muscle (low) |
 | `schedule.start_this_week.v1` | **Start this week, on your days.** —. Starting now, on a day the athlete chose, beats waiting for a Monday; the short week sits outside the block's week-to-week progression. | preference | — |
-| `schedule.athlete_days.v1` | **The athlete's training days.** —. Used unless the days break a recovery rule (full body on back-to-back days); then the default spread. | preference | — |
+| `schedule.athlete_days.v1` | **Your training days.** —. Used unless the days break a recovery rule (full body on back-to-back days); then the default spread. | preference | — |
 
 ## Planned events
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `events.spacing.v1` | **Keep lifting 48 h away from a sport that loads the same muscles.** min_hours 48; intensity_weight …. The same 48 h same-muscle rule the validator enforces between sessions, applied to a planned sport. How much a sport loads a muscle (the intensity weights) is coaching convention. | evidence | Recovery between sessions for the same muscle (low) |
-| `events.option_score.v1` | **Rank the ways to fit a week around an event.** weights …; eased_factor 0.5; max_options 3. Score = 100 x share of the week's sets kept, minus 3 per set for the event's muscles within 48 h (weighted by intensity), 5 per lifting session on a hard event's day, 3 per session moved, 1 per day it moves and 1 per eased lift. Eased lifts (one set fewer, one more rep in reserve) count half. | convention | — |
-| `events.recurring.v1` | **Build the week around a weekly sport.** —. Weekdays are chosen to keep the sport's muscles 48 h from lifting for them, staying as close as possible to the athlete's own training days. | preference | — |
-| `events.unavailable.v1` | **No session on days the athlete can't train.** — | preference | — |
+| `events.spacing.v1` | **Space lifting and sport that work the same muscles.** min_hours 48; intensity_weight …. The same 48 h same-muscle rule the validator enforces between sessions, applied to a planned sport. How much a sport loads a muscle (the intensity weights) is coaching convention. | evidence | Recovery between sessions for the same muscle (low) |
+| `events.option_score.v1` | **The best ways to fit your week around an event.** weights …; eased_factor 0.5; max_options 3. Score = 100 x share of the week's sets kept, minus 3 per set for the event's muscles within 48 h (weighted by intensity), 5 per lifting session on a hard event's day, 3 per session moved, 1 per day it moves and 1 per eased lift. Eased lifts (one set fewer, one more rep in reserve) count half. | convention | — |
+| `events.recurring.v1` | **Your week built around a weekly sport.** —. Weekdays are chosen to keep the sport's muscles 48 h from lifting for them, staying as close as possible to the athlete's own training days. | preference | — |
+| `events.unavailable.v1` | **No workout on days you can't train.** — | preference | — |
 
 ## Exercise selection and order
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `selection.pattern_order.v1` | **Movement pattern order per day type.** full …; upper …; lower …. Multi-joint patterns before single-joint ones; full-body days rotate the order so each pattern leads some day. | convention | Exercise order (moderate) |
-| `selection.main_lift_first.v1` | **The main lift goes first.** — | evidence | Exercise order (moderate) |
-| `selection.lower_main_every_full_day.v1` | **Every full-body day has a squat or a hinge.** odd_day …; even_day …; position 1. The rotating pattern order alone left the third of three full-body days with no squat or hinge. The first workable pattern of the day's list is placed second (after the day's lead), so a short session keeps it. | convention | Training frequency for muscle growth (moderate); Exercise order (moderate) |
-| `selection.undertrained_lead.v1` | **Undertrained patterns lead.** — | evidence | Exercise order (moderate); Weekly sets for muscle growth (low) |
-| `selection.preferred_lift.v1` | **Lifts the athlete already does come first.** — | preference | — |
-| `selection.preferred_equipment.v1` | **Preferred equipment first.** — | preference | — |
-| `selection.staples_first.v1` | **Standard strength lifts before novelties.** rank …; default_rank 2 | convention | — |
-| `selection.capability.v1` | **Automatic picks stay at the athlete's rung.** —. Capability ladders (DESIGN.md §5): within the current rung is fine, one rung up only as the block's stretch. | convention | — |
-| `selection.stretch.v1` | **One deliberate stretch per block.** budget … | convention | — |
-| `selection.never.v1` | **Never-lists are hard exclusions.** — | preference | — |
-| `selection.dislikes.v1` | **Disliked exercises stay out of automatic picks.** — | preference | — |
-| `selection.injury.v1` | **Protected regions stay out of selection.** — | safety | — |
-| `selection.equipment.v1` | **Only the athlete's equipment.** — | preference | — |
-| `selection.beginner_basics.v1` | **New to training: beginner-level picks, no jumps, Olympic or strongman lifts.** —. Coaching practice, not a study: landing, fast lifts and intermediate-level movements need a base of strength and technique first. Exercises the athlete already does stay; the athlete or the coach can still add others by name, and the block's one stretch may be a step harder. | convention | — |
-| `selection.start_below_entry.v1` | **New to training and starting low: one step easier on every ladder, with full reps.** rungs_below 1 (range 0-2). Applies to beginners who are 60 or over, back after having a baby, starting from a high body weight or mostly sitting day to day, until a logged set or their own word sets the level. The step down keeps the dose's reps (10-15 at an easy effort) instead of the guessed-level 5-10 (dose.guessed_level.v1): the NSCA statement starts older beginners at 10-15 reps at low loads, as summarised by Kravitz (UNM). | convention | — |
+| `selection.pattern_order.v1` | **Exercise order in each workout.** full …; upper …; lower …. Multi-joint patterns before single-joint ones; full-body days rotate the order so each pattern leads some day. | convention | Exercise order (moderate) |
+| `selection.main_lift_first.v1` | **Your main lift comes first.** — | evidence | Exercise order (moderate) |
+| `selection.lower_main_every_full_day.v1` | **Legs in every whole-body workout.** odd_day …; even_day …; position 1. The rotating pattern order alone left the third of three full-body days with no squat or hinge. The first workable pattern of the day's list is placed second (after the day's lead), so a short session keeps it. | convention | Training frequency for muscle growth (moderate); Exercise order (moderate) |
+| `selection.undertrained_lead.v1` | **What you've trained least comes first.** — | evidence | Exercise order (moderate); Weekly sets for muscle growth (low) |
+| `selection.preferred_lift.v1` | **Lifts you already do come first.** — | preference | — |
+| `selection.preferred_equipment.v1` | **Your preferred equipment first.** — | preference | — |
+| `selection.staples_first.v1` | **Proven lifts before new ones.** rank …; default_rank 2 | convention | — |
+| `selection.capability.v1` | **Exercises at your level.** —. Capability ladders (DESIGN.md §5): within the current rung is fine, one rung up only as the block's stretch. | convention | — |
+| `selection.stretch.v1` | **One harder exercise to aim for each plan.** budget … | convention | — |
+| `selection.never.v1` | **Never anything you ruled out.** — | preference | — |
+| `selection.dislikes.v1` | **Exercises you dislike stay out.** — | preference | — |
+| `selection.injury.v1` | **Nothing that loads an injury.** — | safety | — |
+| `selection.equipment.v1` | **Only the equipment you have.** — | preference | — |
+| `selection.beginner_basics.v1` | **New to training: the basics, nothing advanced.** —. Coaching practice, not a study: landing, fast lifts and intermediate-level movements need a base of strength and technique first. Exercises the athlete already does stay; the athlete or the coach can still add others by name, and the block's one stretch may be a step harder. | convention | — |
+| `selection.start_below_entry.v1` | **New to training and starting low: the easiest version of each exercise, with full reps.** rungs_below 1 (range 0-2). Applies to beginners who are 60 or over, back after having a baby, starting from a high body weight or mostly sitting day to day, until a logged set or their own word sets the level. The step down keeps the dose's reps (10-15 at an easy effort) instead of the guessed-level 5-10 (dose.guessed_level.v1): the NSCA statement starts older beginners at 10-15 reps at low loads, as summarised by Kravitz (UNM). | convention | — |
 | `selection.priority_lift.v1` | **The lift that matters most to you leads its day.** —. An athlete's stated priority lift gets the first slot of the day it is trained, where effort and technique are best. | preference | — |
 | `selection.focus_area.v1` | **What you asked to work on, every workout.** —. A focus area the athlete named (posture, mobility, core, balance) gets one exercise at the end of each workout. | preference | — |
 
@@ -96,20 +96,20 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `novelty.budget.v1` | **New exercises come in at block boundaries, on a budget.** budget …; stale_blocks …. Coaching practice. Reviews on exercise variation are not checked into the rule book yet; the evidence engine (roadmap PR 10) may back or move this. | convention | — |
-| `novelty.continuity.v1` | **Last block's lifts stay.** —. Coaching practice. Reviews on exercise variation are not checked into the rule book yet; the evidence engine (roadmap PR 10) may back or move this. | convention | — |
-| `novelty.stalled.v1` | **A stalled lift gets a variation.** exposures 3 (range 2-6). Coaching practice. Reviews on exercise variation are not checked into the rule book yet; the evidence engine (roadmap PR 10) may back or move this. | convention | — |
-| `novelty.stale.v1` | **Accessories rotate after a run of blocks.** — | preference | — |
-| `novelty.new.v1` | **Say when an exercise is new to the athlete.** — | convention | — |
-| `novelty.veto.v1` | **A turned-down new exercise is not offered again.** dislike_after 3 | preference | — |
+| `novelty.budget.v1` | **New exercises come in with a new plan, a few at a time.** budget …; stale_blocks …. Coaching practice. Reviews on exercise variation are not checked into the rule book yet; the evidence engine (roadmap PR 10) may back or move this. | convention | — |
+| `novelty.continuity.v1` | **Last plan's lifts stay.** —. Coaching practice. Reviews on exercise variation are not checked into the rule book yet; the evidence engine (roadmap PR 10) may back or move this. | convention | — |
+| `novelty.stalled.v1` | **A stuck lift gets a variation.** exposures 3 (range 2-6). Coaching practice. Reviews on exercise variation are not checked into the rule book yet; the evidence engine (roadmap PR 10) may back or move this. | convention | — |
+| `novelty.stale.v1` | **Smaller exercises change after a few plans.** — | preference | — |
+| `novelty.new.v1` | **Say when an exercise is new to you.** — | convention | — |
+| `novelty.veto.v1` | **A new exercise you turned down isn't offered again.** dislike_after 3 | preference | — |
 
 ## Session time
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `time.exercise_count.v1` | **Exercises per session by session length.** default 5; medium_minutes 45; medium 7; long_minutes 60; long 8; min 3; fill …. An upright count the session is then trimmed to fit (time.session_window.v1); a day with fewer patterns than the count fills with accessories on muscles it hasn't trained. Was 6 at 60 and 7 at 75 minutes until 2026-11-27: a 60-minute window got 35-41 minutes of training. | convention | — |
-| `time.session_window.v1` | **Trim the session to the athlete's window.** —. Main lifts come first, so the tail goes first when time is short. | preference | Training frequency for strength (moderate) |
-| `time.superset_accessories.v1` | **The last two accessories are a superset.** trailing 2 | evidence | Time-efficient training and supersets (low) |
+| `time.exercise_count.v1` | **How many exercises fit your workout length.** default 5; medium_minutes 45; medium 7; long_minutes 60; long 8; min 3; fill …. An upright count the session is then trimmed to fit (time.session_window.v1); a day with fewer patterns than the count fills with accessories on muscles it hasn't trained. Was 6 at 60 and 7 at 75 minutes until 2026-11-27: a 60-minute window got 35-41 minutes of training. | convention | — |
+| `time.session_window.v1` | **Workouts fit the time you have.** —. Main lifts come first, so the tail goes first when time is short. | preference | Training frequency for strength (moderate) |
+| `time.superset_accessories.v1` | **The last two exercises are done back to back.** trailing 2 | evidence | Time-efficient training and supersets (low) |
 
 ## Rest
 
@@ -118,44 +118,44 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 | `rest.strength.v1` | **Rest between sets, strength goal.** heavy 180 (range 120-240); compound 150 (range 90-210); isolation 90 (range 30-150); core 60 (range 30-120) | evidence | Rest between sets for strength (moderate) |
 | `rest.hypertrophy.v1` | **Rest between sets, muscle goal.** heavy 150 (range 90-210); compound 120 (range 60-180); isolation 75 (range 30-135); core 60 (range 30-120) | evidence | Rest between sets for muscle growth (low); Rest between sets for strength (moderate) |
 | `rest.conditioning.v1` | **Rest between sets, fitness goal.** heavy 120 (range 60-180); compound 90 (range 30-150); isolation 60 (range 30-120); core 45 (range 30-105) | evidence | Rest for muscular endurance work (low); Rest between sets for muscle growth (low) |
-| `rest.lift_class.v1` | **Which sets count as heavy.** heavy_max_reps 5. Main lift, heavy barbell squat or hinge, or 5 reps or fewer: heavy. | convention | — |
+| `rest.lift_class.v1` | **Which sets get the longest rest.** heavy_max_reps 5. Main lift, heavy barbell squat or hinge, or 5 reps or fewer: heavy. | convention | — |
 | `rest.easy_sets.v1` | **Easier sets rest a little less.** rir_at_least 3; minus_seconds 15 | convention | — |
-| `rest.superset_round.v1` | **Rest after each superset or circuit round.** strength 120; hypertrophy 90; conditioning 60 | evidence | Time-efficient training and supersets (low) |
+| `rest.superset_round.v1` | **Rest after each round.** strength 120; hypertrophy 90; conditioning 60 | evidence | Time-efficient training and supersets (low) |
 | `rest.transition.v1` | **Rest between exercises.** floor 90; cap 180. The longer of the two exercises' rests, floored for setup, capped so sessions don't drag. | convention | — |
-| `rest.stated.v1` | **A rest the coach stated wins.** — | preference | — |
+| `rest.stated.v1` | **A rest your coach set stays.** — | preference | — |
 
 ## Progression
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `progression.first_log_rung.v1` | **The first logged sets on a bodyweight exercise move its rung.** easy_rpe 7. Coaching practice: missing the bottom of the range means the rung is too hard; clearing the top with plenty left means it's too easy. One workout is enough to move a guess. | convention | — |
-| `progression.double.v1` | **Double progression.** load_step_pct … | evidence | Progressive overload and double progression (moderate) |
-| `progression.medium_loop.v1` | **Weekly adjustments need two sessions of evidence.** min_sessions 2; max_sets_change 1; min_sets 2 | convention | — |
+| `progression.first_log_rung.v1` | **Your first logged sets set the right version of the exercise.** easy_rpe 7. Coaching practice: missing the bottom of the range means the rung is too hard; clearing the top with plenty left means it's too easy. One workout is enough to move a guess. | convention | — |
+| `progression.double.v1` | **More reps first, then more weight.** load_step_pct … | evidence | Progressive overload and double progression (moderate) |
+| `progression.medium_loop.v1` | **Changes wait for two workouts of evidence.** min_sessions 2; max_sets_change 1; min_sets 2 | convention | — |
 
 ## Block
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `block.length.v1` | **Block length.** weeks 4 | convention | Deloads (low) |
+| `block.length.v1` | **How long a plan lasts.** weeks 4 | convention | Deloads (low) |
 
 ## Deload
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `deload.last_week.v1` | **The last week of a 4+ week block is a deload.** min_block_weeks 4; sets_minus 1; min_sets 2 | consensus | Deloads (low) |
+| `deload.last_week.v1` | **The last week of a plan is lighter.** min_block_weeks 4; sets_minus 1; min_sets 2 | consensus | Deloads (low) |
 
 ## Ramp after a break
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
 | `ramp.return.v1` | **Ease back in after a break.** main_sets_minus 1; extra_rir 1; min_sets 2 | evidence | Returning after a break from training (low) |
-| `ramp.detraining.v1` | **A break long enough to need a ramp.** days_off 14 | evidence | Returning after a break from training (low) |
+| `ramp.detraining.v1` | **When a break is long enough to ease back in.** days_off 14 | evidence | Returning after a break from training (low) |
 
 ## Age
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `age.older_adults.v1` | **Older adults: a gentler start and balance work.** from_age 60; extra_rir 1 (range 0-2); easy_weeks 2 (range 1-3); balance_min_days 3 | evidence | Strength training for older adults (moderate) |
+| `age.older_adults.v1` | **From 60: a gentler start and balance work.** from_age 60; extra_rir 1 (range 0-2); easy_weeks 2 (range 1-3); balance_min_days 3 | evidence | Strength training for older adults (moderate) |
 | `age.midlife.v1` | **From 45: a slightly gentler first week.** from_age 45; extra_rir 1 (range 0-1); easy_weeks 1 (range 1-2). Coaching practice, not a study: an easier first week costs little at any age. | convention | — |
 
 ## Sex
@@ -180,28 +180,28 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `forecast.lifts.v1` | **Forecast the block's key lifts.** max_lifts 5 (range 3-5); max_reps 12. Main lifts first (the first exercise of a session), then other loaded compounds, by how often the block trains them. Lifts with no logged weight, timed work and bodyweight sets get no forecast. | convention | — |
-| `forecast.rate.v1` | **Weekly rate of gain.** history_weeks 52; min_points 4; full_weight_points 12; max_pct 2.0 (range 1-3); prior_pct …. A straight line through the weekly best e1RM over the last year. Your own rate takes full weight from 12 weekly points; fewer points blend it with the prior by training age. A falling line counts as holding (0 %): a plan aims to at least keep what you have. Prior rates are coaching rules of thumb (beginners gain fastest), not a study figure. | convention | — |
-| `forecast.adjust.v1` | **Adjust for attendance and volume.** default_adherence 0.85; adherence_floor 0.5; volume_weight 0.25 (range 0-0.5); volume_min 0.85; volume_max 1.15. The rate scales with the share of planned sessions you usually do, and by a quarter of the block's change in weekly sets for the lift's pattern (capped at ±15 %). Deload weeks hold. | convention | — |
-| `forecast.band.v1` | **Forecast band.** min_half_width_pct 2.5 (range 1.5-5); prior_widen 1.5; stale_days 28; stale_widen 1.5; widen_per_week 0.1; round_kg …; break_loss_pct_per_week 1.0; break_loss_max_pct 15. Half-width = the scatter of your weekly bests around the trend line, at least 2.5 %; ×1.5 on a prior rate or when the last log is over 4 weeks old; +10 % per week ahead. After a break of over 4 weeks the baseline drops 1 % per week off beyond the first two (at most 15 %): strength falls during a break, more the longer it lasts; the exact figure is a rule of thumb. | convention | Returning after a break from training (low) |
-| `forecast.check.v1` | **Expected vs actual.** ahead_sessions 2; below_weeks 2 (range 2-3); missed_share 0.25; short_sleep_hours 6.5; sleep_drop_hours 0.5; hrv_drop_sd 1.0; off_plan_minutes 90. Ahead: above the band in the latest week with logs, acted on once 2 sessions beat it (one good day never moves the plan). Below: under it 2 weeks running, then look for a visible cause first (missed sessions, short or worse sleep, HRV down, sport outside the plan loading the same muscles) and name it before easing. | convention | — |
+| `forecast.lifts.v1` | **Where your key lifts are heading this plan.** max_lifts 5 (range 3-5); max_reps 12. Main lifts first (the first exercise of a session), then other loaded compounds, by how often the block trains them. Lifts with no logged weight, timed work and bodyweight sets get no forecast. | convention | — |
+| `forecast.rate.v1` | **How fast your lifts go up each week.** history_weeks 52; min_points 4; full_weight_points 12; max_pct 2.0 (range 1-3); prior_pct …. A straight line through the weekly best e1RM over the last year. Your own rate takes full weight from 12 weekly points; fewer points blend it with the prior by training age. A falling line counts as holding (0 %): a plan aims to at least keep what you have. Prior rates are coaching rules of thumb (beginners gain fastest), not a study figure. | convention | — |
+| `forecast.adjust.v1` | **Adjusted for how often you train and how much.** default_adherence 0.85; adherence_floor 0.5; volume_weight 0.25 (range 0-0.5); volume_min 0.85; volume_max 1.15. The rate scales with the share of planned sessions you usually do, and by a quarter of the block's change in weekly sets for the lift's pattern (capped at ±15 %). Deload weeks hold. | convention | — |
+| `forecast.band.v1` | **The likely range.** min_half_width_pct 2.5 (range 1.5-5); prior_widen 1.5; stale_days 28; stale_widen 1.5; widen_per_week 0.1; round_kg …; break_loss_pct_per_week 1.0; break_loss_max_pct 15. Half-width = the scatter of your weekly bests around the trend line, at least 2.5 %; ×1.5 on a prior rate or when the last log is over 4 weeks old; +10 % per week ahead. After a break of over 4 weeks the baseline drops 1 % per week off beyond the first two (at most 15 %): strength falls during a break, more the longer it lasts; the exact figure is a rule of thumb. | convention | Returning after a break from training (low) |
+| `forecast.check.v1` | **Expected against what you lifted.** ahead_sessions 2; below_weeks 2 (range 2-3); missed_share 0.25; short_sleep_hours 6.5; sleep_drop_hours 0.5; hrv_drop_sd 1.0; off_plan_minutes 90. Ahead: above the band in the latest week with logs, acted on once 2 sessions beat it (one good day never moves the plan). Below: under it 2 weeks running, then look for a visible cause first (missed sessions, short or worse sleep, HRV down, sport outside the plan loading the same muscles) and name it before easing. | convention | — |
 
 ## Edits
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `change.coach.v1` | **A change the athlete asked for.** —. Edits the athlete asks for win over the plan's defaults, inside the safety limits. | preference | — |
+| `change.coach.v1` | **A change you asked for.** —. Edits the athlete asks for win over the plan's defaults, inside the safety limits. | preference | — |
 
 ## Safety (locked)
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `safety.volume_ceiling.v1` | **Weekly sets per muscle ceiling.** max_sets_per_muscle 22. The studies don't establish an upper limit; this ceiling is a conservative guard. | safety | Weekly sets for muscle growth (low) |
-| `safety.sets_per_exercise.v1` | **Sets per exercise per session cap.** max_sets 10 | safety | — |
-| `safety.weekly_increase.v1` | **Week-over-week set increase cap.** max_increase 4 | safety | — |
-| `safety.same_muscle_recovery.v1` | **No same muscle on back-to-back days.** min_hours 48 | safety | Recovery between sessions for the same muscle (low) |
-| `safety.rest_bounds.v1` | **Rest between sets stays within sane bounds.** min_seconds 30; max_seconds 300; min_timed_seconds 10 | safety | — |
-| `safety.pain.v1` | **Pain and injury protection.** —. Pain screening, protected regions and swaps are code, outside the rule book's reach. | safety | — |
+| `safety.volume_ceiling.v1` | **Not too many weekly sets for each muscle.** max_sets_per_muscle 22. The studies don't establish an upper limit; this ceiling is a conservative guard. | safety | Weekly sets for muscle growth (low) |
+| `safety.sets_per_exercise.v1` | **Not too many sets of one exercise.** max_sets 10 | safety | — |
+| `safety.weekly_increase.v1` | **Training goes up gradually week to week.** max_increase 4 | safety | — |
+| `safety.same_muscle_recovery.v1` | **No same muscle two days in a row.** min_hours 48 | safety | Recovery between sessions for the same muscle (low) |
+| `safety.rest_bounds.v1` | **Rests stay sensible.** min_seconds 30; max_seconds 300; min_timed_seconds 10 | safety | — |
+| `safety.pain.v1` | **Working around pain and injuries.** —. Pain screening, protected regions and swaps are code, outside the rule book's reach. | safety | — |
 
 ## Reference
 
@@ -209,20 +209,20 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 |---|---|---|---|
 | `concurrent.endurance.v1` | **Endurance training alongside lifting.** — | evidence · reference | Combining running or cardio with lifting (moderate) |
 
-| `maintenance.busy_weeks.v1` | **Minimum dose to keep strength in a busy stretch.** sessions_per_week 1; sets_per_exercise 1 | evidence · reference | Keeping strength in a busy stretch (moderate) |
+| `maintenance.busy_weeks.v1` | **Keeping your strength in a busy stretch.** sessions_per_week 1; sets_per_exercise 1 | evidence · reference | Keeping strength in a busy stretch (moderate) |
 
 ## Who the plan is for
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
 | `population.after_birth.v1` | **Back after having a baby: a gentle start, core and pelvic floor work, no jumping.** easy_weeks 2 (range 1-4); extra_rir 1 (range 0-2). A gradual return after an uncomplicated birth (ACOG 804). The pelvic floor finisher is a low-risk gentle start: offered to everyone after birth it did not clearly prevent leaking (Woodley 2020), so it never replaces a pelvic health physio. Pregnancy itself is not coached (red_flags). | consensus | Returning to exercise after having a baby (low) |
-| `population.high_body_weight.v1` | **Starting from a high body weight: nothing that lifts the whole body, no jumping.** from_bmi 35 (range 30-40); from_kg_without_height 120; whole_body_families …; whole_body_ids …; impact_words …. The evidence (EASO 2021) asks for resistance training at moderate-to-high intensity and a prescription fitted to each person's body size; which moves count as lifting the whole body is coaching practice. A level the athlete shows or tells ("I can do 5 pull-ups") still wins. | convention | Exercise when starting from a high body weight (moderate) |
+| `population.high_body_weight.v1` | **Starting from a high body weight: no jumping, nothing that lifts your whole body.** from_bmi 35 (range 30-40); from_kg_without_height 120; whole_body_families …; whole_body_ids …; impact_words …. The evidence (EASO 2021) asks for resistance training at moderate-to-high intensity and a prescription fitted to each person's body size; which moves count as lifting the whole body is coaching practice. A level the athlete shows or tells ("I can do 5 pull-ups") still wins. | convention | Exercise when starting from a high body weight (moderate) |
 | `population.trains_seated.v1` | **Training seated: every exercise done from a chair, seated cardio.** cardio_picks …. Which exercises can be done from a chair or wheelchair is coaching practice (the catalog's `seated` tag). Lower-body work is left out: it can't be planned safely seated without knowing more, and the athlete can tell the coach what they can do. | convention | — |
-| `population.older_adults.v1` | **Older adults.** — | evidence · reference | Strength training for older adults (moderate) |
+| `population.older_adults.v1` | **Training at 60 and over.** — | evidence · reference | Strength training for older adults (moderate) |
 
 | `recovery.protein.v1` | **Daily protein for lifting.** g_per_kg … | evidence · reference | Protein intake for muscle growth (moderate) |
 | `recovery.sleep.v1` | **Sleep.** — | consensus · reference | Sleep and recovery (low) |
-| `recovery.hrv_trend.v1` | **Read HRV as a trend.** — | evidence · reference | Reading heart rate variability (HRV) (low) |
+| `recovery.hrv_trend.v1` | **Read your heart-rate variability as a trend.** — | evidence · reference | Reading heart rate variability (HRV) (low) |
 
 ## Claims
 

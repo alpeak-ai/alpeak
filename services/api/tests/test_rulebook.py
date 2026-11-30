@@ -8,6 +8,7 @@ evidence behind each rule (claims, checked sources) stays behind `GET /rulebook/
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 
 import pytest
@@ -36,9 +37,18 @@ class TestBook:
     def test_size_and_links(self):
         assert 40 <= len(BOOK.rules) <= 120
         cited = {c for r in BOOK.rules for c in r.claims}
-        assert {c.id for c in BOOK.claims} == cited, "every claim backs a rule"
+        # A claim may wait for its rule: a topic the evidence run opened reaches the coach's
+        # chat through its knowledge pack before a rule is built on it.
+        assert cited <= {c.id for c in BOOK.claims}, "every rule's claims exist"
         sourced = {s for c in BOOK.claims for s in c.sources}
         assert {s.id for s in BOOK.sources} == sourced, "every source backs a claim"
+
+    def test_claim_searches_look_only_at_titles_and_abstracts(self):
+        # A bare term matches Europe PMC's full text: the most cited reviews that merely
+        # mention it somewhere crowd out the ones about the claim (evidence run, 2026-11-30).
+        for c in BOOK.claims:
+            bare = re.sub(r'TITLE_ABS:("[^"]+"|[\w-]+)|\b(AND|OR|NOT)\b|[()\s]', "", c.search)
+            assert bare == "", f"{c.id}: unscoped search terms {bare!r}"
 
     def test_every_source_was_opened_and_is_secondary_evidence(self):
         for s in BOOK.sources:

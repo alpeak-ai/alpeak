@@ -13,7 +13,7 @@
         "muscle growth",
         "how many sets"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"training volume\" OR \"number of sets\" OR \"weekly sets\") AND (hypertrophy OR \"muscle growth\" OR \"muscle size\" OR \"muscle thickness\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"training volume\" OR TITLE_ABS:\"number of sets\" OR TITLE_ABS:\"weekly sets\") AND (TITLE_ABS:hypertrophy OR TITLE_ABS:\"muscle growth\" OR TITLE_ABS:\"muscle size\" OR TITLE_ABS:\"muscle thickness\")",
       "variable": "weekly hard sets per muscle",
       "effect": "more growth as sets rise, with smaller gains per set at high volumes",
       "population": "Adults in the studies, mostly untrained, with some resistance-trained men; results are not broken out by training status",
@@ -36,7 +36,7 @@
         "1rm",
         "minimum dose"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"training volume\" OR \"number of sets\" OR \"weekly sets\") AND (strength OR 1RM)",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"training volume\" OR TITLE_ABS:\"number of sets\" OR TITLE_ABS:\"weekly sets\") AND (TITLE_ABS:strength OR TITLE_ABS:1RM)",
       "variable": "weekly sets per exercise",
       "effect": "small extra strength gain with more sets",
       "population": "adults, trained and untrained",
@@ -60,7 +60,7 @@
         "heavy weights",
         "hypertrophy"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (load OR \"low-load\" OR \"high-load\" OR \"repetition range\") AND (hypertrophy OR \"muscle growth\" OR \"muscle size\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:load OR TITLE_ABS:\"low-load\" OR TITLE_ABS:\"high-load\" OR TITLE_ABS:\"repetition range\") AND (TITLE_ABS:hypertrophy OR TITLE_ABS:\"muscle growth\" OR TITLE_ABS:\"muscle size\")",
       "variable": "load / rep range",
       "effect": "similar growth from about 6 to 30+ reps when sets are hard",
       "population": "Healthy young adults, mostly untrained or recreationally trained (mean age about 23); not strength athletes",
@@ -83,7 +83,7 @@
         "strength",
         "low reps"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"low-load\" OR \"high-load\" OR \"heavy load\" OR intensity) AND (\"maximal strength\" OR 1RM)",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"low-load\" OR TITLE_ABS:\"high-load\" OR TITLE_ABS:\"heavy load\" OR TITLE_ABS:intensity) AND (TITLE_ABS:\"maximal strength\" OR TITLE_ABS:1RM)",
       "variable": "load",
       "effect": "heavier loads build more maximal strength",
       "population": "Healthy, mostly young, untrained or recreationally trained adults (mostly men); not strength athletes",
@@ -106,7 +106,7 @@
         "effort",
         "hypertrophy"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"muscle failure\" OR \"momentary failure\" OR \"repetitions in reserve\" OR \"proximity to failure\") AND hypertrophy",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"muscle failure\" OR TITLE_ABS:\"momentary failure\" OR TITLE_ABS:\"repetitions in reserve\" OR TITLE_ABS:\"proximity to failure\") AND TITLE_ABS:hypertrophy",
       "variable": "reps in reserve",
       "effect": "more growth as sets end closer to failure; failure itself adds little",
       "population": "healthy adults",
@@ -129,7 +129,7 @@
         "rir",
         "strength"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"muscle failure\" OR \"momentary failure\" OR \"repetitions in reserve\" OR \"proximity to failure\") AND strength",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"muscle failure\" OR TITLE_ABS:\"momentary failure\" OR TITLE_ABS:\"repetitions in reserve\" OR TITLE_ABS:\"proximity to failure\") AND TITLE_ABS:strength",
       "variable": "reps in reserve",
       "effect": "strength gains similar across a wide range of reps in reserve",
       "population": "young adults (mostly untrained; evidence in trained lifters is limited to two studies)",
@@ -152,7 +152,7 @@
         "reps in reserve",
         "autoregulation"
       ],
-      "search": "(\"repetitions in reserve\" OR \"reps in reserve\" OR \"rating of perceived exertion\" OR RPE) AND (\"resistance training\" OR \"resistance exercise\")",
+      "search": "(TITLE_ABS:\"repetitions in reserve\" OR TITLE_ABS:\"reps in reserve\" OR TITLE_ABS:\"rating of perceived exertion\" OR TITLE_ABS:RPE) AND (TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"resistance exercise\")",
       "variable": "effort prescription",
       "effect": "reps in reserve is a usable way to set and adjust effort",
       "population": "experienced lifters, mainly squat data; novices should track reps in reserve only",
@@ -173,7 +173,7 @@
         "sessions per week",
         "hypertrophy"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"training frequency\" OR \"sessions per week\") AND (hypertrophy OR \"muscle growth\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"training frequency\" OR TITLE_ABS:\"sessions per week\") AND (TITLE_ABS:hypertrophy OR TITLE_ABS:\"muscle growth\")",
       "variable": "sessions per muscle per week",
       "effect": "twice a week beats once; more than twice unclear",
       "population": "adults, volume-equated studies",
@@ -194,7 +194,7 @@
         "sessions per week",
         "strength"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"training frequency\" OR \"sessions per week\") AND (strength OR 1RM)",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"training frequency\" OR TITLE_ABS:\"sessions per week\") AND (TITLE_ABS:strength OR TITLE_ABS:1RM)",
       "variable": "sessions per week",
       "effect": "more sessions help strength mostly by adding volume",
       "population": "adults, mostly untrained",
@@ -217,7 +217,7 @@
         "bro split",
         "routine"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"split routine\" OR \"split training\" OR \"full-body\" OR \"whole-body\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"split routine\" OR TITLE_ABS:\"split training\" OR TITLE_ABS:\"full-body\" OR TITLE_ABS:\"whole-body\")",
       "variable": "split vs full body",
       "effect": "no difference at equal volume",
       "population": "healthy adults",
@@ -239,7 +239,7 @@
         "consecutive days",
         "same muscle"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (recovery OR \"rest days\" OR \"inter-session\") AND (\"muscle damage\" OR \"same muscle\" OR \"48 h\" OR \"recovery time\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:recovery OR TITLE_ABS:\"rest days\" OR TITLE_ABS:\"inter-session\") AND (TITLE_ABS:\"muscle damage\" OR TITLE_ABS:\"same muscle\" OR TITLE_ABS:\"48 h\" OR TITLE_ABS:\"recovery time\")",
       "variable": "time between sessions for one muscle",
       "effect": "about 48 h between sessions for the same muscle group",
       "population": "apparently healthy adults",
@@ -262,7 +262,7 @@
         "minimum",
         "twice a week"
       ],
-      "search": "(\"muscle-strengthening\" OR \"resistance training\" OR \"strength training\") AND (mortality OR \"health outcomes\" OR \"physical activity guidelines\")",
+      "search": "(TITLE_ABS:\"muscle-strengthening\" OR TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\") AND (TITLE_ABS:mortality OR TITLE_ABS:\"health outcomes\" OR TITLE_ABS:\"physical activity guidelines\")",
       "variable": "muscle-strengthening days per week",
       "effect": "health benefits from 2+ days a week",
       "population": "Adults aged 18-64 (ACSM: apparently healthy adults of any age); adults 65+ have a separate 3+ day multicomponent recommendation",
@@ -284,7 +284,7 @@
         "compound first",
         "sequence"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"exercise order\" OR \"exercise sequence\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"exercise order\" OR TITLE_ABS:\"exercise sequence\")",
       "variable": "exercise order",
       "effect": "the lift done first gains the most strength; growth similar",
       "population": "adults",
@@ -307,7 +307,7 @@
         "strength",
         "minutes"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"rest interval\" OR \"inter-set rest\" OR \"rest period\") AND (strength OR 1RM)",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"rest interval\" OR TITLE_ABS:\"inter-set rest\" OR TITLE_ABS:\"rest period\") AND (TITLE_ABS:strength OR TITLE_ABS:1RM)",
       "variable": "rest between sets",
       "effect": "longer rests (2+ min) favour maximal strength in trained lifters",
       "population": "healthy adults",
@@ -329,7 +329,7 @@
         "hypertrophy",
         "seconds"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"rest interval\" OR \"inter-set rest\" OR \"rest period\") AND (hypertrophy OR \"muscle growth\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"rest interval\" OR TITLE_ABS:\"inter-set rest\" OR TITLE_ABS:\"rest period\") AND (TITLE_ABS:hypertrophy OR TITLE_ABS:\"muscle growth\")",
       "variable": "rest between sets",
       "effect": "small growth benefit above 60 s; flat beyond 90 s",
       "population": "healthy adults, mostly untrained and younger, in 5-10 week studies; trained lifters could not be analyzed",
@@ -351,7 +351,7 @@
         "quick workout",
         "circuits"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (superset OR \"paired sets\" OR \"circuit training\" OR \"time-efficient\" OR \"drop sets\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:superset OR TITLE_ABS:\"paired sets\" OR TITLE_ABS:\"circuit training\" OR TITLE_ABS:\"time-efficient\" OR TITLE_ABS:\"drop sets\")",
       "variable": "supersets, set structure",
       "effect": "similar outcomes in about half the time",
       "population": "time-limited lifters; the only longitudinal trial used 15 trained men, and no superset data in untrained or recreational people",
@@ -374,7 +374,7 @@
         "stalled",
         "periodize"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"progressive overload\" OR progression OR \"load progression\" OR autoregulation)",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"progressive overload\" OR TITLE_ABS:progression OR TITLE_ABS:\"load progression\" OR TITLE_ABS:autoregulation)",
       "variable": "load progression",
       "effect": "add 2-10% load once reps pass the target",
       "population": "healthy adults",
@@ -399,7 +399,7 @@
         "recovery week",
         "reduce volume"
       ],
-      "search": "(deload OR \"deloading\" OR tapering) AND (\"resistance training\" OR \"strength training\" OR powerlifting OR bodybuilding)",
+      "search": "(TITLE_ABS:deload OR TITLE_ABS:\"deloading\" OR TITLE_ABS:tapering) AND (TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:powerlifting OR TITLE_ABS:bodybuilding)",
       "variable": "planned deload",
       "effect": "a period of reduced training stress to shed fatigue",
       "population": "strength and physique sport coaches and experts (Delphi consensus, 34 coaches); not tested in trainees",
@@ -422,7 +422,7 @@
         "race",
         "event"
       ],
-      "search": "(taper OR tapering OR peaking) AND (\"maximal strength\" OR \"resistance training\" OR \"strength training\" OR powerlifting OR weightlifting)",
+      "search": "(TITLE_ABS:taper OR TITLE_ABS:tapering OR TITLE_ABS:peaking) AND (TITLE_ABS:\"maximal strength\" OR TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:powerlifting OR TITLE_ABS:weightlifting)",
       "variable": "lighter training in the 1-2 weeks before an event",
       "effect": "sheds fatigue so strength peaks on the day, without losing fitness",
       "population": "strength athletes (powerlifters, weightlifters) and trained adults; small studies plus coach consensus",
@@ -448,7 +448,7 @@
         "vacation",
         "layoff"
       ],
-      "search": "(detraining OR \"training cessation\" OR \"training break\") AND (strength OR \"muscle mass\")",
+      "search": "(TITLE_ABS:detraining OR TITLE_ABS:\"training cessation\" OR TITLE_ABS:\"training break\") AND (TITLE_ABS:strength OR TITLE_ABS:\"muscle mass\")",
       "variable": "time off training",
       "effect": "strength drops with the length of a break",
       "population": "Resistance-trained and other adults across training statuses; losses larger in inactive people and apparently in those over 65",
@@ -470,7 +470,7 @@
         "minimum",
         "keep gains"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"minimal dose\" OR \"maintenance\" OR \"reduced training\") AND (strength OR \"muscle mass\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"minimal dose\" OR TITLE_ABS:\"maintenance\" OR TITLE_ABS:\"reduced training\") AND (TITLE_ABS:strength OR TITLE_ABS:\"muscle mass\")",
       "variable": "reduced training dose",
       "effect": "strength and size kept with about 1 session a week if load stays high",
       "population": "younger adults; older adults need more",
@@ -494,7 +494,7 @@
         "interference",
         "endurance"
       ],
-      "search": "(\"concurrent training\" OR \"interference effect\") AND (strength OR hypertrophy OR power)",
+      "search": "(TITLE_ABS:\"concurrent training\" OR TITLE_ABS:\"interference effect\") AND (TITLE_ABS:strength OR TITLE_ABS:hypertrophy OR TITLE_ABS:power)",
       "variable": "adding endurance training",
       "effect": "no loss of growth or maximal strength; explosive strength blunted, running more than cycling",
       "population": "Adults, untrained and recreationally active, under and over 40; health status not stated in the sources",
@@ -517,7 +517,7 @@
         "seniors",
         "balance"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"older adults\" OR elderly OR sarcopenia) AND (strength OR \"muscle mass\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"older adults\" OR TITLE_ABS:elderly OR TITLE_ABS:sarcopenia) AND (TITLE_ABS:strength OR TITLE_ABS:\"muscle mass\")",
       "variable": "resistance training in older adults",
       "effect": "individualised progressive training counters age-related strength loss",
       "population": "Older adults aged 65+, including those with chronic conditions or disability",
@@ -540,7 +540,7 @@
         "diet",
         "muscle growth"
       ],
-      "search": "(\"protein intake\" OR \"protein supplementation\") AND (\"resistance training\" OR \"resistance exercise\") AND (\"lean mass\" OR \"fat-free mass\" OR \"muscle mass\")",
+      "search": "(TITLE_ABS:\"protein intake\" OR TITLE_ABS:\"protein supplementation\") AND (TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"resistance exercise\") AND (TITLE_ABS:\"lean mass\" OR TITLE_ABS:\"fat-free mass\" OR TITLE_ABS:\"muscle mass\")",
       "variable": "daily protein intake",
       "effect": "lean-mass gains plateau near 1.6 g/kg/day",
       "population": "healthy adults lifting",
@@ -561,7 +561,7 @@
         "recovery",
         "rest"
       ],
-      "search": "(sleep) AND (athletes OR \"athletic performance\" OR recovery)",
+      "search": "(TITLE_ABS:sleep) AND (TITLE_ABS:athletes OR TITLE_ABS:\"athletic performance\" OR TITLE_ABS:recovery)",
       "variable": "sleep",
       "effect": "individual sleep needs; protect habitual sleep",
       "population": "Mostly elite athletes; female athletes under-represented",
@@ -583,7 +583,7 @@
         "recovery",
         "morning"
       ],
-      "search": "(\"heart rate variability\" OR HRV) AND (training OR athletes) AND (monitoring OR \"training load\" OR readiness)",
+      "search": "(TITLE_ABS:\"heart rate variability\" OR TITLE_ABS:HRV) AND (TITLE_ABS:training OR TITLE_ABS:athletes) AND (TITLE_ABS:monitoring OR TITLE_ABS:\"training load\" OR TITLE_ABS:readiness)",
       "variable": "heart rate variability",
       "effect": "trends over several days, not single readings",
       "population": "elite endurance athletes",
@@ -604,7 +604,7 @@
         "high reps",
         "conditioning"
       ],
-      "search": "(\"resistance training\" OR \"strength training\" OR \"weight training\") AND (\"rest interval\" OR \"inter-set rest\" OR \"rest period\") AND (\"muscular endurance\" OR \"local muscular endurance\")",
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:\"weight training\") AND (TITLE_ABS:\"rest interval\" OR TITLE_ABS:\"inter-set rest\" OR TITLE_ABS:\"rest period\") AND (TITLE_ABS:\"muscular endurance\" OR TITLE_ABS:\"local muscular endurance\")",
       "variable": "rest between sets",
       "effect": "shorter rests for muscular endurance work",
       "population": "Lifters training for muscular endurance; the source gives no novice vs experienced breakdown for this work",
@@ -628,7 +628,7 @@
         "pelvic floor",
         "baby"
       ],
-      "search": "(postpartum OR postnatal) AND (exercise OR \"physical activity\" OR \"pelvic floor muscle training\") AND (return OR recovery OR incontinence)",
+      "search": "(TITLE_ABS:postpartum OR TITLE_ABS:postnatal) AND (TITLE_ABS:exercise OR TITLE_ABS:\"physical activity\" OR TITLE_ABS:\"pelvic floor muscle training\") AND (TITLE_ABS:return OR TITLE_ABS:recovery OR TITLE_ABS:incontinence)",
       "variable": "return to exercise after birth",
       "effect": "a gradual return is safe and desirable; pelvic floor training is low-risk, its benefit after birth is modest",
       "population": "Women after an uncomplicated birth",
@@ -652,7 +652,7 @@
         "weight loss",
         "lean mass"
       ],
-      "search": "(obesity OR overweight) AND (\"exercise training\" OR \"resistance training\" OR \"aerobic exercise\") AND (\"weight loss\" OR \"fat mass\" OR \"lean mass\")",
+      "search": "(TITLE_ABS:obesity OR TITLE_ABS:overweight) AND (TITLE_ABS:\"exercise training\" OR TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"aerobic exercise\") AND (TITLE_ABS:\"weight loss\" OR TITLE_ABS:\"fat mass\" OR TITLE_ABS:\"lean mass\")",
       "variable": "exercise training in adults with obesity",
       "effect": "aerobic exercise drives fat loss; resistance training limits lean-mass loss",
       "population": "Adults with overweight or obesity",
@@ -675,7 +675,7 @@
         "activity",
         "steps"
       ],
-      "search": "(\"aerobic exercise\" OR \"physical activity\" OR walking) AND (\"minutes per week\" OR dose OR guideline) AND (adults OR obesity OR postpartum)",
+      "search": "(TITLE_ABS:\"aerobic exercise\" OR TITLE_ABS:\"physical activity\" OR TITLE_ABS:walking) AND (TITLE_ABS:\"minutes per week\" OR TITLE_ABS:dose OR TITLE_ABS:guideline) AND (TITLE_ABS:adults OR TITLE_ABS:obesity OR TITLE_ABS:postpartum)",
       "variable": "weekly minutes of moderate aerobic activity",
       "effect": "health benefits from 150 min a week, more for weight and fat loss",
       "population": "Adults, including after birth and with obesity",

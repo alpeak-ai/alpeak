@@ -1,6 +1,7 @@
 """Domain models (canonical Pydantic schemas). Persistence layers map to these."""
 
 from .account import Access, Account, AdminAction
+from .billing import BillingEvent, CoachPass, Subscription, SubscriptionState
 from .chat import ChatMessage, ChatRole, ConversationSummary
 from .common import SINGLE_USER_ID, Base, Discipline, new_id, utcnow
 from .diff import DiffOp, DiffOpType, LoopType, PlanDiff
@@ -114,6 +115,7 @@ __all__ = [
     "AdminAction",
     "AllowanceConfig",
     "Base",
+    "BillingEvent",
     "Block",
     "BodyMeasurement",
     "BodyMetric",
@@ -122,6 +124,7 @@ __all__ = [
     "CheckIn",
     "Citation",
     "CoachNote",
+    "CoachPass",
     "Consent",
     "ConversationSummary",
     "CurationItem",
@@ -174,6 +177,8 @@ __all__ = [
     "Session",
     "SessionStatus",
     "SourceType",
+    "Subscription",
+    "SubscriptionState",
     "SyncCursor",
     "SynthesisInsight",
     "SynthesisResult",

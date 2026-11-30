@@ -33,7 +33,9 @@ from app.models import (
     Account,
     AdminAction,
     AllowanceConfig,
+    BillingEvent,
     ChatMessage,
+    CoachPass,
     Consent,
     ConversationSummary,
     JoinConfig,
@@ -45,6 +47,7 @@ from app.models import (
     ProfileTrait,
     ReadinessEntry,
     SchedulerState,
+    Subscription,
     SyncCursor,
     UsageEvent,
     UserModel,
@@ -140,11 +143,18 @@ class _DocumentRepository:
             ),
             f"CREATE TABLE IF NOT EXISTS memberships (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS last_use (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS subscriptions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            (
+                "CREATE TABLE IF NOT EXISTS coach_passes "
+                f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, doc {d} NOT NULL)"
+            ),
+            f"CREATE TABLE IF NOT EXISTS billing_events (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS app_config (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS consents (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS waitlist (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS admin_actions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             "CREATE INDEX IF NOT EXISTS ix_accounts_user ON accounts(user_id)",
+            "CREATE INDEX IF NOT EXISTS ix_coach_passes_user ON coach_passes(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_learnings_user ON learnings(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_traits_user ON traits(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_plans_user ON plans(user_id)",
@@ -694,6 +704,76 @@ class _DocumentRepository:
             )
             self._commit()
         return use
+
+    def _upsert(self, table: str, pk: str, doc: str) -> None:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    f"INSERT INTO {table} (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (pk, doc),
+            )
+            self._commit()
+
+    def get_subscription(self, user_id: str) -> Subscription | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM subscriptions WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        return Subscription.model_validate_json(_text(row[0])) if row else None
+
+    def save_subscription(self, sub: Subscription) -> Subscription:
+        self._upsert("subscriptions", sub.user_id, _dump(sub))
+        return sub
+
+    def delete_subscription(self, user_id: str) -> None:
+        with self._lock:
+            self._execute(self._sql("DELETE FROM subscriptions WHERE pk = ?"), (user_id,))
+            self._commit()
+
+    def list_subscriptions(self) -> list[Subscription]:
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM subscriptions")).fetchall()
+        subs = [Subscription.model_validate_json(_text(r[0])) for r in rows]
+        return sorted(subs, key=lambda s: s.created_at)
+
+    def list_passes(self, user_id: str) -> list[CoachPass]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT doc FROM coach_passes WHERE user_id = ?"), (user_id,)
+            ).fetchall()
+        passes = [CoachPass.model_validate_json(_text(r[0])) for r in rows]
+        return sorted(passes, key=lambda p: p.created_at)
+
+    def save_pass(self, coach_pass: CoachPass) -> CoachPass:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO coach_passes (pk, user_id, doc) VALUES (?, ?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (coach_pass.id, coach_pass.user_id, _dump(coach_pass)),
+            )
+            self._commit()
+        return coach_pass
+
+    def delete_passes(self, user_id: str) -> None:
+        with self._lock:
+            self._execute(self._sql("DELETE FROM coach_passes WHERE user_id = ?"), (user_id,))
+            self._commit()
+
+    def get_billing_event(self, provider: str, event_id: str) -> BillingEvent | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM billing_events WHERE pk = ?"),
+                (f"{provider}:{event_id}",),
+            ).fetchone()
+        return BillingEvent.model_validate_json(_text(row[0])) if row else None
+
+    def save_billing_event(self, event: BillingEvent) -> BillingEvent:
+        self._upsert("billing_events", f"{event.provider}:{event.event_id}", _dump(event))
+        return event
 
     def get_consent(self, user_id: str) -> Consent | None:
         with self._lock:

@@ -15,7 +15,9 @@ from app.models import (
     Account,
     AdminAction,
     AllowanceConfig,
+    BillingEvent,
     ChatMessage,
+    CoachPass,
     Consent,
     ConversationSummary,
     JoinConfig,
@@ -26,6 +28,7 @@ from app.models import (
     Plan,
     ProfileTrait,
     SchedulerState,
+    Subscription,
     SyncCursor,
     UsageEvent,
     UserModel,
@@ -150,6 +153,26 @@ class Repository(Protocol):
 
     def get_last_use(self, user_id: str) -> LastUse | None: ...
 
+    def get_subscription(self, user_id: str) -> Subscription | None: ...
+
+    def save_subscription(self, sub: Subscription) -> Subscription: ...
+
+    def delete_subscription(self, user_id: str) -> None: ...
+
+    def list_subscriptions(self) -> list[Subscription]: ...
+
+    def list_passes(self, user_id: str) -> list[CoachPass]:
+        """A person's one-month passes, oldest first."""
+        ...
+
+    def save_pass(self, coach_pass: CoachPass) -> CoachPass: ...
+
+    def delete_passes(self, user_id: str) -> None: ...
+
+    def get_billing_event(self, provider: str, event_id: str) -> BillingEvent | None: ...
+
+    def save_billing_event(self, event: BillingEvent) -> BillingEvent: ...
+
     def save_last_use(self, use: LastUse) -> LastUse: ...
 
     def get_consent(self, user_id: str) -> Consent | None: ...
@@ -234,6 +257,9 @@ class InMemoryRepository:
         self._accounts: dict[str, Account] = {}
         self._memberships: dict[str, Membership] = {}
         self._last_use: dict[str, LastUse] = {}
+        self._subscriptions: dict[str, Subscription] = {}
+        self._passes: dict[str, CoachPass] = {}
+        self._billing_events: dict[tuple[str, str], BillingEvent] = {}
         self._allowance_config: AllowanceConfig | None = None
         self._join_config: JoinConfig | None = None
         self._scheduler_state: SchedulerState | None = None
@@ -488,6 +514,37 @@ class InMemoryRepository:
     def save_last_use(self, use: LastUse) -> LastUse:
         self._last_use[use.user_id] = use
         return use
+
+    def get_subscription(self, user_id: str) -> Subscription | None:
+        return self._subscriptions.get(user_id)
+
+    def save_subscription(self, sub: Subscription) -> Subscription:
+        self._subscriptions[sub.user_id] = sub
+        return sub
+
+    def delete_subscription(self, user_id: str) -> None:
+        self._subscriptions.pop(user_id, None)
+
+    def list_subscriptions(self) -> list[Subscription]:
+        return sorted(self._subscriptions.values(), key=lambda s: s.created_at)
+
+    def list_passes(self, user_id: str) -> list[CoachPass]:
+        return sorted((p for p in self._passes.values() if p.user_id == user_id),
+                      key=lambda p: p.created_at)
+
+    def save_pass(self, coach_pass: CoachPass) -> CoachPass:
+        self._passes[coach_pass.id] = coach_pass
+        return coach_pass
+
+    def delete_passes(self, user_id: str) -> None:
+        self._passes = {k: p for k, p in self._passes.items() if p.user_id != user_id}
+
+    def get_billing_event(self, provider: str, event_id: str) -> BillingEvent | None:
+        return self._billing_events.get((provider, event_id))
+
+    def save_billing_event(self, event: BillingEvent) -> BillingEvent:
+        self._billing_events[(event.provider, event.event_id)] = event
+        return event
 
     def get_consent(self, user_id: str) -> Consent | None:
         return self._consents.get(user_id)

@@ -133,6 +133,10 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
             mode="json", exclude={"user_id"}),
         "membership": None if membership is None else membership.model_dump(
             mode="json", exclude={"user_id"}),
+        "subscription": None if (s := repo.get_subscription(user_id)) is None else s.model_dump(
+            mode="json", exclude={"user_id"}),
+        "passes": [p.model_dump(mode="json", exclude={"user_id"})
+                   for p in repo.list_passes(user_id)],
         "last_used_at": None if (lu := repo.get_last_use(user_id)) is None else lu.at.isoformat(),
         "profile": repo.get_user_model(user_id).model_dump(mode="json"),
         "profile_facts": _dump(repo.list_traits(user_id)),
@@ -189,6 +193,10 @@ def delete_account(c, user_id: str) -> bool:
     if is_owner(user_id):
         raise OwnerDeletionError("The server owner's account can't be deleted from the app.")
     _mark_deleted(user_id)
+    # Nobody is charged for an account that no longer exists (app.billing).
+    from app import billing
+
+    billing.forget(c.repo, c.settings, user_id)
     # The adults-only hold outlives the data (kept on the account row).
     minor_since = c.repo.get_user_model(user_id).safety_flags.get("minor")
     c.repo.wipe_user_data(user_id)

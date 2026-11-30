@@ -144,6 +144,10 @@ class Settings(BaseSettings):
     allowance_coach_usd: float = 1.5
     allowance_background_share: float = 0.8
     trial_days: int = 30
+    # Payments (app.billing): who takes the money for a Coach subscription or pass. Empty
+    # or "none" (the default, and every self-hosted server unless its owner wants to
+    # charge): no payments, the owner sets tiers by hand in Admin.
+    billing_provider: str = ""
     # All non-owner users together, per month: past it, their coach pauses (0 = no ceiling).
     members_monthly_ceiling_usd: float = 10.0
     # Trial accounts together may use only this share of that ceiling, so a few throwaway

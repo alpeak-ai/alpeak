@@ -108,7 +108,7 @@ export function Coach({ active = true }: { active?: boolean }) {
   const [busy, setBusy] = useState(false)
   // What the wait is for: a typed message (the coach model works on it), a tap, a build.
   const [waiting, setWaiting] = useState<Waiting>(null)
-  const status = useCoachStatus(waiting)
+  const { line: status, draft } = useCoachStatus(waiting)
   const [budgetHit, setBudgetHit] = useState(false)
   const [budgetMsg, setBudgetMsg] = useState('')
   const [ruleOpen, setRuleOpen] = useState<ChatReason | null>(null)
@@ -155,6 +155,11 @@ export function Coach({ active = true }: { active?: boolean }) {
     if (atBottom.current || last?.role === 'user') toBottom(true)
     else if (!busy) setShowJump(true)
   }, [messages, busy, messagesLoaded, toBottom])
+
+  // The reply being written grows: keep it in view for a reader at the bottom.
+  useEffect(() => {
+    if (draft && atBottom.current) toBottom()
+  }, [draft, toBottom])
 
   async function onScroll() {
     const el = threadRef.current
@@ -534,7 +539,12 @@ export function Coach({ active = true }: { active?: boolean }) {
           </div>
           </Fragment>
         ))}
-        {busy && (
+        {busy && draft && (
+          <div className="msg assistant drafting" aria-busy="true" data-testid="coach-draft">
+            <Markdown text={draft} />
+          </div>
+        )}
+        {busy && !draft && (
           <div className="msg assistant typing" aria-label={t`Coach is typing`} data-testid="coach-typing">
             <span className="dots" aria-hidden="true"><span /><span /><span /></span>
             {status && <span className="typing-status" role="status" key={status}>{status}…</span>}
@@ -799,39 +809,50 @@ const STAGED: Record<Exclude<Waiting, null>, [number, MessageDescriptor][]> = {
   tap: [[1200, msg`Noting that`]],
   build: [[0, msg`Building your plan`], [3000, msg`Picking exercises that fit you`], [7000, msg`Setting up your first week`]],
 }
-/** How often the chat screen asks what the coach is doing (GET /chat/progress). */
+/** How often the chat screen asks what the coach is doing (GET /chat/progress), and how
+ *  often once the reply is being written (it grows a few words at a time). */
 const PROGRESS_POLL_MS = 900
+const DRAFT_POLL_MS = 350
 
-/** The line under the typing dots while the coach works: the step the server reports for
- *  a typed message ("Reading your plan", "Drafting the change"), else a staged line by
- *  how long the wait has run. Null when not waiting, or before a tap's first line. */
-export function useCoachStatus(waiting: Waiting): string | null {
+/** While the coach works: the line under the typing dots (the step the server reports for
+ *  a typed message, "Reading your plan", "Drafting the change", else a staged line by how
+ *  long the wait has run), and the reply as far as the server says it is written (shown in
+ *  place of the dots until the checked reply lands). Nulls when not waiting. */
+export function useCoachStatus(waiting: Waiting): { line: string | null; draft: string | null } {
   const [server, setServer] = useState<string | null>(null)
+  const [draft, setDraft] = useState<string | null>(null)
   const [elapsed, setElapsed] = useState(0)
   useEffect(() => {
     setServer(null)
+    setDraft(null)
     setElapsed(0)
     if (!waiting) return
     const start = Date.now()
     let stop = false
+    let drafting = false
     const tick = window.setInterval(() => setElapsed(Date.now() - start), 500)
     const poll = async () => {
       while (!stop && waiting === 'message') {
-        await new Promise((r) => window.setTimeout(r, PROGRESS_POLL_MS))
+        await new Promise((r) => window.setTimeout(r, drafting ? DRAFT_POLL_MS : PROGRESS_POLL_MS))
         if (stop) break
         try {
-          const line = await getChatProgress()
-          if (!stop && line) setServer(line)
+          const p = await getChatProgress()
+          if (stop) break
+          if (p.status) setServer(p.status)
+          drafting = Boolean(p.draft)
+          // When the server stops showing it (the text must wait for its safety check),
+          // the dots come back.
+          setDraft(p.draft ?? null)
         } catch { /* the staged line stays */ }
       }
     }
     void poll()
     return () => { stop = true; window.clearInterval(tick) }
   }, [waiting])
-  if (!waiting) return null
-  if (server) return server
+  if (!waiting) return { line: null, draft: null }
+  if (server) return { line: server, draft }
   const lines = STAGED[waiting].filter(([at]) => elapsed >= at)
-  return lines.length ? i18n._(lines[lines.length - 1][1]) : null
+  return { line: lines.length ? i18n._(lines[lines.length - 1][1]) : null, draft }
 }
 
 interface CardRow {

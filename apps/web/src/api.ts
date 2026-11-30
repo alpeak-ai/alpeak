@@ -197,8 +197,12 @@ export async function getChatStatus(): Promise<ChatStatus> {
 
 /** GET /chat/progress — what the coach is doing on the message it is answering ("Reading
  * your plan"), or null between turns. */
-export async function getChatProgress(): Promise<string | null> {
-  return (await json<{ status: string | null }>(await apiFetch(`${API_URL}/chat/progress`))).status
+/** What the coach is doing on the message being answered, and its reply as far as it is
+ *  written (both null between turns; `draft` is absent from an older server). */
+export interface ChatProgress { status: string | null; draft?: string | null }
+
+export async function getChatProgress(): Promise<ChatProgress> {
+  return json<ChatProgress>(await apiFetch(`${API_URL}/chat/progress`))
 }
 
 export async function getPlans(): Promise<Plan[]> {

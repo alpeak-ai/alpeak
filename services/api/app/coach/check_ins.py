@@ -228,7 +228,8 @@ _KIND_WORDS = {
 }
 
 
-def context_note(plan: Plan | None, today: date) -> str:
+def context_note(plan: Plan | None, today: date,
+                 catalog: ExerciseCatalog | None = None) -> str:
     """For the coach's context: the check-in it asked lately and what the athlete said,
     and how to use it."""
     c = latest(plan)
@@ -241,6 +242,12 @@ def context_note(plan: Plan | None, today: date) -> str:
         lines.append(f"Their answer so far: {said}.")
     else:
         lines.append("Not answered yet: this message may be the answer.")
+    offer = to_offer(plan, catalog, today) if catalog is not None else None
+    if offer is not None:
+        lines.append(
+            "The app puts this change on a card under your reply: \"" + offer[2] + "\" Say "
+            "it in a line and that they can apply it below; don't propose the same change "
+            "with your tools.")
     lines.append(
         "Use it: in a line, say what you take from it and what you'll change; act on it with "
         "your tools when a change to the plan follows (lighter or harder, shorter workouts, "
@@ -414,3 +421,103 @@ def ask(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
     plan_service.update_plan(repo, plan.id, _put)
     logger.info("check-in %s asked for plan %s", kind, plan.id)
     return check_in
+
+
+# ------------------------------------------------------------------ acting on the answer
+
+_FINISHERS = frozenset({"cardio", "mobility", "balance"})
+#: Days the short-term answers (worn out, run down, poor sleep) change.
+EASE_DAYS = 7
+
+
+def _ahead(plan: Plan, today: date, *, days: int | None = None):
+    """Sessions still to do (planned, today on), outside the lighter week; within `days`."""
+    block = _block(plan)
+    if block is None:
+        return []
+    return [s for w in block.weeks if not w.is_deload for s in w.sessions
+            if s.status == SessionStatus.planned and not s.ad_hoc and s.date >= today
+            and (days is None or (s.date - today).days < days)]
+
+
+def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: date
+          ) -> tuple[list, str]:
+    """The change to the rest of the plan an answer calls for, right away: (ops, why in
+    plain words). Nothing ([], "") when the answer asks for no change in code (a schedule
+    the coach works out with them, likes and dislikes for the next plan)."""
+    from app.models import DiffOp, DiffOpType, IntensityType
+
+    def lifts(session, *, first: bool = True):
+        out = []
+        for i, p in enumerate(session.prescriptions):
+            ex = catalog.get(p.exercise_id)
+            if (ex is not None and ex.category in _FINISHERS) or (not first and i == 0):
+                continue
+            out.append(p)
+        return out
+
+    def fewer_sets(sessions, *, first: bool = True) -> list:
+        return [DiffOp(op=DiffOpType.adjust_sets, session_id=s.id, prescription_id=p.id,
+                       sets_delta=-1)
+                for s in sessions for p in lifts(s, first=first) if p.sets > 2]
+
+    def effort(sessions, delta: float) -> list:
+        return [DiffOp(op=DiffOpType.adjust_intensity, session_id=s.id, prescription_id=p.id,
+                       intensity_delta=delta)
+                for s in sessions for p in lifts(s)
+                if p.intensity_type == IntensityType.rir and p.intensity_value is not None
+                and (delta > 0 or p.intensity_value >= 2)]
+
+    rest = _ahead(plan, today)
+    soon = _ahead(plan, today, days=EASE_DAYS)
+    if answer.get("feeling") == "worn_out":
+        ops = fewer_sets(soon) + effort(soon, 1)
+        return ops, i18n._("A lighter week to recover: one set fewer and an extra rep in the "
+                           "tank on each exercise for the next 7 days.") if ops else ""
+    if answer.get("feeling") == "run_down" or answer.get("cause") in ("sleep", "stress",
+                                                                       "illness"):
+        ops = [op for s in soon for op in fewer_sets([s])[:1]]
+        return ops, i18n._("Easing off while you recover: one set fewer on the first "
+                           "exercise of each workout for the next 7 days.") if ops else ""
+    if answer.get("difficulty") == "too_hard":
+        ops = fewer_sets(rest)
+        return ops, i18n._("One set fewer on each exercise for the rest of this plan, since "
+                           "it felt too hard.") if ops else ""
+    if answer.get("difficulty") == "too_easy":
+        ops = effort(rest, -1)
+        if ops:
+            return ops, i18n._("One rep fewer left in the tank on each exercise for the rest "
+                               "of this plan, since it felt too easy.")
+        ops = [DiffOp(op=DiffOpType.adjust_sets, session_id=s.id,
+                      prescription_id=s.prescriptions[0].id, sets_delta=1)
+               for s in rest if s.prescriptions and s.prescriptions[0].sets < 5]
+        return ops, i18n._("One more set on the first exercise of each workout for the rest "
+                           "of this plan, since it felt too easy.") if ops else ""
+    if answer.get("time_fit") == "too_long" or answer.get("schedule") == "shorter":
+        ops = fewer_sets(rest, first=False)
+        return ops, i18n._("One set fewer on the smaller exercises for the rest of this plan, "
+                           "so the workouts are shorter.") if ops else ""
+    return [], ""
+
+
+def to_offer(plan: Plan | None, catalog: ExerciseCatalog, today: date
+             ) -> tuple[CheckIn, list, str] | None:
+    """The latest check-in's answer, given today, whose change hasn't been offered yet:
+    (check-in, ops, why). None when there is nothing to offer."""
+    c = latest(plan)
+    if plan is None or c is None or c.offered or c.answered_on != today or not c.answer:
+        return None
+    ops, why = adapt(plan, catalog, c.answer, today)
+    return (c, ops, why) if ops else None
+
+
+def mark_offered(repo: Repository, plan: Plan, check_in_id: str) -> Plan:
+    from app.coach import plan_service
+
+    def _put(p: Plan) -> None:
+        block = _block(p)
+        for c in block.check_ins if block is not None else []:
+            if c.id == check_in_id:
+                c.offered = True
+
+    return plan_service.update_plan(repo, plan.id, _put)

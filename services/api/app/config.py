@@ -98,10 +98,6 @@ class Settings(BaseSettings):
     # Model tier for the chat coach: "" keeps the routing default (cheap), or "mid" /
     # "premium". Lets an eval run compare tiers without a code change (tests/evals).
     llm_chat_tier: str = ""
-    # Model tier for reading the athlete's words (the setup turn and the reading of each
-    # chat message): "cheap" or "mid". The reply waits on these, and Mistral Large's
-    # thinking made them 5-22 s (2026-11-30 latency work); Small answers in 1-3 s.
-    llm_reading_tier: str = "cheap"
 
     # Garmin — two auth methods:
     # 1. Personal API (official, read-only): set GARMIN_PERSONAL_API_KEY

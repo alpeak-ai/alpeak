@@ -24,7 +24,7 @@ in [`.vibe/`](./.vibe) — the skills, agents, and hooks loaded by Vibe sessions
 
 ```
 apps/web/              TypeScript web app (React 18 + Vite 6 + vite-plugin-pwa): self-hosted PWA
-                       (Capacitor store wrapper planned — DESIGN.md §16 step 8)
+                       (Capacitor iOS/Android shell in apps/web/ios and apps/web/android)
 services/api/          FastAPI backend (Python 3.12, uv)
   app/coach/           orchestrator, intake/onboarding, planner, safety validator,
                        adaptation loops (short/medium/long), profile + memory

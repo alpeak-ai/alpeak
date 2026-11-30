@@ -223,3 +223,14 @@ test('after a reload the thread keeps its order and the next answer still lands'
   expect((await answered).status()).toBe(200)
   await expect(mine).toHaveText(['Here are my answers', 'Here are my answers'])
 })
+
+test('after setup, "Make the coach yours" starts a sentence for the coach', async ({ page }) => {
+  await open(page)
+  await fillSetupFlow(page)
+  const yours = page.getByTestId('make-it-yours')
+  await expect(yours.getByRole('heading', { name: 'Make the coach yours' })).toBeVisible()
+  await yours.getByRole('button', { name: 'Other sports I do' }).click()
+  const box = page.getByLabel('Message')
+  await expect(box).toHaveValue('Other sports I do: ')
+  await expect(box).toBeFocused()
+})

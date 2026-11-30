@@ -451,6 +451,13 @@ export function Coach({ active = true }: { active?: boolean }) {
                 onItem={(step) => setEditing(screenOf(step))}
                 onEdit={() => setEditing(0)}
                 onBuild={() => void tap({ kind: 'build' }, recap.build_label)}
+                onStarter={(text) => {
+                  setInput(text)
+                  requestAnimationFrame(() => {
+                    const ta = taRef.current
+                    if (ta) { ta.focus(); ta.setSelectionRange(text.length, text.length) }
+                  })
+                }}
               />
             )}
             {m.citations && (
@@ -728,8 +735,19 @@ function BodyFields({ label, onSave, onBack }: {
 }
 
 /** Every answer on one card: each line reopens its question; one button builds the plan. */
-function RecapCard({ recap, busy, onItem, onEdit, onBuild }: {
+/** What the athlete can tell the coach beyond the setup answers: each one starts a
+ *  sentence in the message box for them to finish (Thib, 2026-11-30: shaping the coach
+ *  is what sets the app apart, so it can't hide in a line above the summary). */
+const STARTERS: { icon: string; label: string; text: string }[] = [
+  { icon: 'run', label: 'Other sports I do', text: 'Other sports I do: ' },
+  { icon: 'heart', label: 'Exercises I like', text: 'Exercises I like: ' },
+  { icon: 'close', label: 'Exercises I avoid', text: "Exercises I'd rather avoid: " },
+  { icon: 'coach', label: 'How I like to be coached', text: 'How I like to be coached: ' },
+]
+
+function RecapCard({ recap, busy, onItem, onEdit, onBuild, onStarter }: {
   recap: OnboardingRecap; busy: boolean; onItem: (step: string, label: string) => void; onEdit: () => void; onBuild: () => void
+  onStarter: (text: string) => void
 }) {
   return (
     <div className="diff recap" data-testid="recap-card">
@@ -747,6 +765,17 @@ function RecapCard({ recap, busy, onItem, onEdit, onBuild }: {
       </ul>
       <p className="recap-plan">{recap.plan}</p>
       <p className="diff-why"><em>Why:</em> {recap.why}</p>
+      <section className="yours" data-testid="make-it-yours" aria-labelledby="yours-title">
+        <h2 id="yours-title" className="yours-title">Make the coach yours</h2>
+        <p className="yours-sub">Anything you tell the coach shapes your plan, now and every week after.</p>
+        <div className="yours-starters">
+          {STARTERS.map((st) => (
+            <button key={st.label} className="yours-starter" disabled={busy} onClick={() => onStarter(st.text)}>
+              <Icon name={st.icon} size={16} /> {st.label}
+            </button>
+          ))}
+        </div>
+      </section>
       <button className="btn primary block" disabled={busy} onClick={onBuild}>{recap.build_label}</button>
       <button className="btn ghost block recap-edit" disabled={busy} onClick={onEdit}>Change answers</button>
     </div>

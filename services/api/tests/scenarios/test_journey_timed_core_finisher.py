@@ -151,6 +151,48 @@ def test_a_full_session_list_with_the_old_plank_and_the_finisher_plank(scenario)
     assert s.report(plan["id"])["issues"] == []
 
 
+def test_a_finisher_written_as_the_whole_session_is_added_at_the_end(scenario):
+    """Live run 2026-11-30: the coach sent the finisher as set_exercises with only the
+    three timed exercises. That list replaces the session, so the workout lost all its
+    loaded work, the week after looked like a jump, the card couldn't be applied and the
+    reply made up a reason. A list of only new timed work goes at the end instead."""
+    s: Scenario = scenario("steady_intermediate")
+    s.connect_garmin()
+    s.declare_intake(session_minutes=75)
+    plan = s.build_plan()
+    today = date.today().isoformat()
+    session = next(x for x in s.sessions(plan) if x["date"] >= today)
+    loaded = [p["id"] for p in session["prescriptions"] if not p["work_seconds"]]
+    assert loaded
+
+    out = s.coach_tool("propose_plan_change", {"ops": [_finisher(session) | {
+        "action": "set_exercises"}]})
+    assert out["ok"] and out["applicable"], out
+    (op,) = out["ops"]
+    new = op["new_prescriptions"]
+    assert [p["id"] for p in new if not p["work_seconds"]] == loaded, "the workout stays"
+    core = new[-3:]
+    assert [p["display_name"] for p in core] == [n for n, _ in CIRCUIT]
+    assert all(p["work_seconds"] == 60 and p["sets"] == 3 for p in core)
+    assert s.apply(plan["id"], out).status_code == 200
+    assert s.report(plan["id"])["issues"] == []
+
+
+def test_a_real_rewrite_with_set_exercises_still_replaces_the_list(scenario):
+    """Keeping one exercise, or one untimed entry, is a real rewrite: not an add."""
+    s: Scenario = scenario("steady_intermediate")
+    _, session = _setup(s)
+    first = session["prescriptions"][0]
+    out = s.coach_tool("propose_plan_change", {"ops": [{
+        "action": "set_exercises", "session_id": session["id"],
+        "exercises": [{"prescription_id": first["id"]},
+                      {"exercise": "Plank", "work_seconds": 60, "sets": 3}],
+    }]})
+    assert out["ok"], out
+    names = [p["display_name"] for p in out["ops"][0]["new_prescriptions"]]
+    assert names == [first["display_name"], "Plank"], names
+
+
 def test_the_watch_gets_timed_steps_and_rounds(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan, session = _setup(s)

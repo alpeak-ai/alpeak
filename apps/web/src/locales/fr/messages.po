@@ -245,8 +245,16 @@ msgstr ""
 msgid "A line or two of why, in plain words."
 msgstr ""
 
+#: src/lib/muscles.ts
+msgid "abductors"
+msgstr ""
+
 #: src/lib/traits.ts
 msgid "About you"
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "abs"
 msgstr ""
 
 #: src/lib/traits.ts
@@ -308,6 +316,10 @@ msgstr ""
 
 #: src/components/SessionSheets.tsx
 msgid "Added when logged"
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "adductors"
 msgstr ""
 
 #: src/lib/traits.ts
@@ -491,6 +503,10 @@ msgstr ""
 msgid "between sets"
 msgstr ""
 
+#: src/lib/muscles.ts
+msgid "biceps"
+msgstr ""
+
 #. placeholder {0}: adapt.rejected_reason
 #: src/components/Plan.tsx
 msgid "Blocked: {0}"
@@ -550,6 +566,10 @@ msgstr ""
 msgid "Calm"
 msgstr ""
 
+#: src/lib/muscles.ts
+msgid "calves"
+msgstr ""
+
 #: src/components/Today.tsx
 msgid "Can you add a workout on {long}?"
 msgstr ""
@@ -598,6 +618,10 @@ msgstr ""
 
 #: src/components/Today.tsx
 msgid "Check-in saved"
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "chest"
 msgstr ""
 
 #: src/components/Integrations.tsx
@@ -1000,6 +1024,10 @@ msgstr ""
 msgid "Fitting your time"
 msgstr ""
 
+#: src/lib/muscles.ts
+msgid "forearms"
+msgstr ""
+
 #: src/components/EventCards.tsx
 msgid "From"
 msgstr ""
@@ -1057,6 +1085,10 @@ msgstr ""
 msgid "getting better"
 msgstr ""
 
+#: src/lib/muscles.ts
+msgid "glutes"
+msgstr ""
+
 #: src/components/ProfileCards.tsx
 msgid "Go by my workouts"
 msgstr ""
@@ -1089,6 +1121,10 @@ msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "Half marathon in May"
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "hamstrings"
 msgstr ""
 
 #: src/components/EventCards.tsx
@@ -1127,6 +1163,10 @@ msgstr ""
 
 #: src/components/WhySheet.tsx
 msgid "high certainty"
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "hip flexors"
 msgstr ""
 
 #: src/lib/plan.ts
@@ -1336,6 +1376,10 @@ msgstr ""
 msgid "Last workout"
 msgstr ""
 
+#: src/lib/muscles.ts
+msgid "lats"
+msgstr ""
+
 #: src/components/SessionSheets.tsx
 msgid "Left"
 msgstr ""
@@ -1469,6 +1513,10 @@ msgstr ""
 msgid "Lower"
 msgstr ""
 
+#: src/lib/muscles.ts
+msgid "lower back"
+msgstr ""
+
 #: src/lib/plan.ts
 msgid "Lower body"
 msgstr ""
@@ -1487,6 +1535,10 @@ msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "Male"
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "middle back"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
@@ -1554,6 +1606,10 @@ msgstr ""
 
 #: src/components/Today.tsx
 msgid "Muscles feel fresh"
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "neck"
 msgstr ""
 
 #: src/components/Today.tsx
@@ -1735,6 +1791,10 @@ msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "Now and then, one exercise a step harder, and the coach says why."
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "obliques"
 msgstr ""
 
 #: src/components/You.tsx
@@ -1952,6 +2012,10 @@ msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "Pushes the edge of what you can do, always within safe limits."
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "quads"
 msgstr ""
 
 #: src/components/ProfileCards.tsx
@@ -2229,6 +2293,10 @@ msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "Short explanations"
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "shoulders"
 msgstr ""
 
 #: src/components/Today.tsx
@@ -2594,12 +2662,20 @@ msgstr ""
 msgid "Training that fits <0>you</0>"
 msgstr ""
 
+#: src/lib/muscles.ts
+msgid "traps"
+msgstr ""
+
 #: src/components/ProfileCards.tsx
 msgid "Travel"
 msgstr ""
 
 #: src/components/EventCards.tsx
 msgid "Travel, illness, a wedding…"
+msgstr ""
+
+#: src/lib/muscles.ts
+msgid "triceps"
 msgstr ""
 
 #: src/components/Integrations.tsx

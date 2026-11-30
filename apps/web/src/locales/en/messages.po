@@ -245,9 +245,17 @@ msgstr "A hard limit the plan never crosses, whatever else changes."
 msgid "A line or two of why, in plain words."
 msgstr "A line or two of why, in plain words."
 
+#: src/lib/muscles.ts
+msgid "abductors"
+msgstr "abductors"
+
 #: src/lib/traits.ts
 msgid "About you"
 msgstr "About you"
+
+#: src/lib/muscles.ts
+msgid "abs"
+msgstr "abs"
 
 #: src/lib/traits.ts
 msgid "Activity"
@@ -309,6 +317,10 @@ msgstr "Added"
 #: src/components/SessionSheets.tsx
 msgid "Added when logged"
 msgstr "Added when logged"
+
+#: src/lib/muscles.ts
+msgid "adductors"
+msgstr "adductors"
 
 #: src/lib/traits.ts
 msgid "Adherence"
@@ -491,6 +503,10 @@ msgstr "Best set: {0}."
 msgid "between sets"
 msgstr "between sets"
 
+#: src/lib/muscles.ts
+msgid "biceps"
+msgstr "biceps"
+
 #. placeholder {0}: adapt.rejected_reason
 #: src/components/Plan.tsx
 msgid "Blocked: {0}"
@@ -550,6 +566,10 @@ msgstr "Cables"
 msgid "Calm"
 msgstr "Calm"
 
+#: src/lib/muscles.ts
+msgid "calves"
+msgstr "calves"
+
 #: src/components/Today.tsx
 msgid "Can you add a workout on {long}?"
 msgstr "Can you add a workout on {long}?"
@@ -599,6 +619,10 @@ msgstr "Check in"
 #: src/components/Today.tsx
 msgid "Check-in saved"
 msgstr "Check-in saved"
+
+#: src/lib/muscles.ts
+msgid "chest"
+msgstr "chest"
 
 #: src/components/Integrations.tsx
 msgid "Choose what's shared"
@@ -1000,6 +1024,10 @@ msgstr "Fit the week around it"
 msgid "Fitting your time"
 msgstr "Fitting your time"
 
+#: src/lib/muscles.ts
+msgid "forearms"
+msgstr "forearms"
+
 #: src/components/EventCards.tsx
 msgid "From"
 msgstr "From"
@@ -1057,6 +1085,10 @@ msgstr "Get stronger"
 msgid "getting better"
 msgstr "getting better"
 
+#: src/lib/muscles.ts
+msgid "glutes"
+msgstr "glutes"
+
 #: src/components/ProfileCards.tsx
 msgid "Go by my workouts"
 msgstr "Go by my workouts"
@@ -1090,6 +1122,10 @@ msgstr "h"
 #: src/components/ProfileCards.tsx
 msgid "Half marathon in May"
 msgstr "Half marathon in May"
+
+#: src/lib/muscles.ts
+msgid "hamstrings"
+msgstr "hamstrings"
 
 #: src/components/EventCards.tsx
 msgid "hard"
@@ -1128,6 +1164,10 @@ msgstr "High"
 #: src/components/WhySheet.tsx
 msgid "high certainty"
 msgstr "high certainty"
+
+#: src/lib/muscles.ts
+msgid "hip flexors"
+msgstr "hip flexors"
 
 #: src/lib/plan.ts
 msgid "hold"
@@ -1336,6 +1376,10 @@ msgstr "Last week"
 msgid "Last workout"
 msgstr "Last workout"
 
+#: src/lib/muscles.ts
+msgid "lats"
+msgstr "lats"
+
 #: src/components/SessionSheets.tsx
 msgid "Left"
 msgstr "Left"
@@ -1469,6 +1513,10 @@ msgstr "low certainty"
 msgid "Lower"
 msgstr "Lower"
 
+#: src/lib/muscles.ts
+msgid "lower back"
+msgstr "lower back"
+
 #: src/lib/plan.ts
 msgid "Lower body"
 msgstr "Lower body"
@@ -1488,6 +1536,10 @@ msgstr "Main goal"
 #: src/components/ProfileCards.tsx
 msgid "Male"
 msgstr "Male"
+
+#: src/lib/muscles.ts
+msgid "middle back"
+msgstr "middle back"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -1555,6 +1607,10 @@ msgstr "ms"
 #: src/components/Today.tsx
 msgid "Muscles feel fresh"
 msgstr "Muscles feel fresh"
+
+#: src/lib/muscles.ts
+msgid "neck"
+msgstr "neck"
 
 #: src/components/Today.tsx
 msgid "Needs attention"
@@ -1736,6 +1792,10 @@ msgstr "Now"
 #: src/components/ProfileCards.tsx
 msgid "Now and then, one exercise a step harder, and the coach says why."
 msgstr "Now and then, one exercise a step harder, and the coach says why."
+
+#: src/lib/muscles.ts
+msgid "obliques"
+msgstr "obliques"
 
 #: src/components/You.tsx
 msgid "Offline"
@@ -1953,6 +2013,10 @@ msgstr "Pushes hard"
 #: src/components/ProfileCards.tsx
 msgid "Pushes the edge of what you can do, always within safe limits."
 msgstr "Pushes the edge of what you can do, always within safe limits."
+
+#: src/lib/muscles.ts
+msgid "quads"
+msgstr "quads"
 
 #: src/components/ProfileCards.tsx
 msgid "Quick questions"
@@ -2230,6 +2294,10 @@ msgstr "Shift schedule"
 #: src/components/ProfileCards.tsx
 msgid "Short explanations"
 msgstr "Short explanations"
+
+#: src/lib/muscles.ts
+msgid "shoulders"
+msgstr "shoulders"
 
 #: src/components/Today.tsx
 msgid "Show less"
@@ -2594,6 +2662,10 @@ msgstr "Training history"
 msgid "Training that fits <0>you</0>"
 msgstr "Training that fits <0>you</0>"
 
+#: src/lib/muscles.ts
+msgid "traps"
+msgstr "traps"
+
 #: src/components/ProfileCards.tsx
 msgid "Travel"
 msgstr "Travel"
@@ -2601,6 +2673,10 @@ msgstr "Travel"
 #: src/components/EventCards.tsx
 msgid "Travel, illness, a wedding…"
 msgstr "Travel, illness, a wedding…"
+
+#: src/lib/muscles.ts
+msgid "triceps"
+msgstr "triceps"
 
 #: src/components/Integrations.tsx
 #: src/components/SyncBar.tsx

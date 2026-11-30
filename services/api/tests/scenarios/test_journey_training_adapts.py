@@ -28,7 +28,7 @@ def test_watch_workout_on_a_planned_day_marks_the_session_done(scenario):
     today = date.today()
     recent = [
         ses for ses in s.sessions(plan)
-        if today - timedelta(days=3) <= date.fromisoformat(ses["date"]) <= today
+        if today - timedelta(days=3) <= date.fromisoformat(ses["date"]) < today
     ]
     assert recent, "a Mon/Wed/Fri plan always has a session in the last 3 days"
     assert any(a.day.isoformat() == recent[-1]["date"] for a in s.history.activities)

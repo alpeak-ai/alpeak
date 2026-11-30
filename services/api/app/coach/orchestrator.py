@@ -33,7 +33,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import date
 
-from app import rulebook
+from app import i18n, rulebook
 from app.coach import (
     adaptation,
     athlete_state,
@@ -49,6 +49,7 @@ from app.coach import (
     quick_replies,
     red_flags,
     reply_guard,
+    reply_language,
     safety,
     session_edit,
     session_length,
@@ -1037,7 +1038,7 @@ class Orchestrator:
                         blank_nudged = True
                         msgs.append({"role": "user", "content": reply_guard.BLANK_NUDGE})
                         continue
-                    reply = reply_guard.BLANK_REPLY
+                    reply = i18n._(reply_guard.BLANK_REPLY)
                 # A change exists only as a card: a reply that claims one without it gets
                 # one more round to propose it, then is replaced (reply_guard).
                 step = reply_guard.next_step(
@@ -1152,6 +1153,7 @@ class Orchestrator:
             parts.append(note)
         parts.append(bundle.prefix or bundle.semantic_snapshot)
         parts.append(_today_line())
+        parts.append(reply_language.prompt_line())  # "" in English
         parts.append(
             "You coach through tools: get_plan, get_profile, get_training_history, get_forecast, "
             "find_exercises, propose_plan_change, explain, log_session, log_extra_workout, "
@@ -1306,7 +1308,8 @@ class Orchestrator:
         read is set on the turn's read (`_intake_read().health`)."""
         from app.coach import intake
 
-        system = self._intake_system_prompt(user, asking) + "\n\n" + _INTAKE_RED_FLAG
+        system = "\n\n".join(p for p in (self._intake_system_prompt(user, asking), _INTAKE_RED_FLAG,
+                                           reply_language.prompt_line()) if p)
         if note := red_flags.prompt_note(user):
             system += "\n\n" + note
         if knowledge_msg:

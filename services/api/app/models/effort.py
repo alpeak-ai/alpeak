@@ -16,6 +16,8 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
+from app.i18n import _
+
 if TYPE_CHECKING:
     from app.models.plan import Prescription
 
@@ -34,7 +36,7 @@ def in_the_tank(rir: float | None) -> str | None:
     if rir is None:
         return None
     r = tank(rir)
-    return "to your last clean rep" if r is None else f"{r[0]} to {r[1]} reps in the tank"
+    return _("to your last clean rep") if r is None else _("{low} to {high} reps in the tank", low=r[0], high=r[1])
 
 
 def effort_words(p: Prescription) -> str | None:
@@ -46,9 +48,9 @@ def effort_words(p: Prescription) -> str | None:
     if p.intensity_type == IntensityType.rir:
         return in_the_tank(p.intensity_value)
     if p.intensity_type == IntensityType.rpe:
-        return f"effort {p.intensity_value:g} out of 10"
+        return _("effort {value} out of 10", value=f"{p.intensity_value:g}")
     if p.intensity_type == IntensityType.percent_1rm:
-        return f"{p.intensity_value:g}% of your best single"
+        return _("{value}% of your best single", value=f"{p.intensity_value:g}")
     return None
 
 
@@ -73,10 +75,10 @@ def is_bodyweight(p: Prescription) -> bool:
 
 def _secs(n: int) -> str:
     if n < 60:
-        return f"{n} s"
+        return _("{n} s", n=n)
     if n % 60 == 0:
-        return f"{n // 60} min"
-    return f"{n // 60}:{n % 60:02d} min"
+        return _("{n} min", n=n // 60)
+    return _("{time} min", time=f"{n // 60}:{n % 60:02d}")
 
 
 def needs_weight(p: Prescription) -> bool:
@@ -93,9 +95,10 @@ def pick_a_weight(p: Prescription) -> str:
     if p.intensity_type == IntensityType.rir and p.intensity_value is not None:
         r = tank(p.intensity_value)
         if r is None:
-            return "Pick a weight you can lift for the reps shown, and no more"
-        return f"Pick a weight you could lift {r[0]} to {r[1]} more times than the reps shown"
-    return "Pick a weight that makes the last reps hard but clean"
+            return _("Pick a weight you can lift for the reps shown, and no more")
+        return _("Pick a weight you could lift {low} to {high} more times than the reps shown",
+                 low=r[0], high=r[1])
+    return _("Pick a weight that makes the last reps hard but clean")
 
 
 def cue(p: Prescription) -> str:
@@ -107,18 +110,24 @@ def cue(p: Prescription) -> str:
     effort = effort_words(p)
     if is_timed(p) and is_cardio(p):
         # Moving more (cardio.weekly_minutes.v1): an easy pace, not a load or a hold.
-        return f"Easy pace for {_secs(p.work_seconds or HOLD_SECONDS)}: you can still talk"
+        return _("Easy pace for {time}: you can still talk", time=_secs(p.work_seconds or HOLD_SECONDS))
     if is_timed(p):
-        seconds = p.work_seconds or HOLD_SECONDS
-        side = " each side" if p.per_side else ""
+        time = _secs(p.work_seconds or HOLD_SECONDS)
         if is_bodyweight(p) or p.start_kg is None:
             if is_bodyweight(p):
-                return f"Hold steady for {_secs(seconds)}{side}"
-            return f"Pick a weight you can keep moving for {_secs(seconds)}{side}"
-        return f"Start at {p.start_kg:g} kg for {_secs(seconds)}{side}"
+                return (_("Hold steady for {time} each side", time=time) if p.per_side
+                        else _("Hold steady for {time}", time=time))
+            return (_("Pick a weight you can keep moving for {time} each side", time=time) if p.per_side
+                    else _("Pick a weight you can keep moving for {time}", time=time))
+        kg = f"{p.start_kg:g}"
+        return (_("Start at {kg} kg for {time} each side", kg=kg, time=time) if p.per_side
+                else _("Start at {kg} kg for {time}", kg=kg, time=time))
     if p.start_kg is not None:
-        each = f" per {p.load_per}" if p.load_per else ""
-        return " · ".join(x for x in (f"Start at {p.start_kg:g} kg{each}", effort) if x)
+        kg = f"{p.start_kg:g}"
+        start = (_("Start at {kg} kg per dumbbell", kg=kg) if p.load_per == "dumbbell"
+                 else _("Start at {kg} kg per kettlebell", kg=kg) if p.load_per == "kettlebell"
+                 else _("Start at {kg} kg", kg=kg))
+        return " · ".join(x for x in (start, effort) if x)
     if is_bodyweight(p):
-        return " · ".join(x for x in ("Bodyweight", effort) if x)
+        return " · ".join(x for x in (_("Bodyweight"), effort) if x)
     return pick_a_weight(p)

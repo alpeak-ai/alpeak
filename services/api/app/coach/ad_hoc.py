@@ -20,6 +20,7 @@ that is a new block, not an edit.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import replace
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
@@ -154,7 +155,13 @@ def resolve_day(text: str | None, today: date, *, past: bool = False) -> date:
         return date.fromisoformat(raw[:10])
     except ValueError:
         pass
+    # Accents folded, so "après-demain" reads as one phrase, not "apr", "s", "demain".
+    raw = "".join(ch for ch in unicodedata.normalize("NFKD", raw) if not unicodedata.combining(ch))
     words = re.findall(r"[a-z]+", raw)
+    if re.search(r"\bapres[- ]demain\b|\bday after tomorrow\b", raw):
+        return today + timedelta(days=2)
+    if re.search(r"\bavant[- ]hier\b|\bday before yesterday\b", raw):
+        return today - timedelta(days=2)
     if "today" in words or "aujourd" in raw:
         return today
     if "tomorrow" in words or "demain" in words:

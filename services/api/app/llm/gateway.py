@@ -54,7 +54,7 @@ def _timed(feature: Feature, provider: str, tier: ModelTier | None, started: flo
     if result is not None:
         timing.model_call(name, result.model, started, tokens_in=result.tokens_in,
                           tokens_out=result.tokens_out, first_ms=result.first_chunk_ms,
-                          attempts=result.attempts)
+                          attempts=result.attempts, thinking_chars=result.thinking_chars)
     else:
         try:
             model = model_for(feature, provider, tier) if provider in (

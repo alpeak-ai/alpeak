@@ -1164,12 +1164,17 @@ class Orchestrator:
 
     def _preview_out(self, plan: Plan, loop: str, result) -> AdaptPreviewOut:
         """Shape a validated (not persisted) proposal as the preview the client applies."""
+        from app.coach import card_summary
+
+        ops = [session_edit.card_op(op, plan) for op in result.diff.ops]
         return AdaptPreviewOut(
             plan_id=plan.id,
             loop=loop,
             scope=result.diff.scope,
             rationale=card_words.reason(result.diff.rationale),
-            ops=[session_edit.card_op(op, plan) for op in result.diff.ops],
+            ops=ops,
+            summary=card_summary.lines(
+                ops, [], card_summary.upcoming_workouts(plan, date.today())),
             applicable=result.applied,
             rejected_reason=result.rejected_reason,
             new_issues=result.new_issues or [],

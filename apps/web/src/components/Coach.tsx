@@ -509,10 +509,14 @@ export function Coach({ active = true }: { active?: boolean }) {
               <div className="diff" data-testid="plan-diff-card">
                 <div className="diff-head"><Icon name="bolt" size={16} /> {t`Proposed change`}</div>
                 {m.planDiff.rationale && <p className="diff-why">{m.planDiff.rationale}</p>}
-                <ul className="ops">
-                  {m.planDiff.ops.map((op, j) => <DiffOpRow key={j} op={op} />)}
-                </ul>
-                {(m.planDiff.over_time ?? []).map((o) => (
+                {m.planDiff.summary?.length ? (
+                  <ChangeSummary preview={m.planDiff} />
+                ) : (
+                  <ul className="ops">
+                    {m.planDiff.ops.map((op, j) => <DiffOpRow key={j} op={op} />)}
+                  </ul>
+                )}
+                {!m.planDiff.summary?.length && (m.planDiff.over_time ?? []).map((o) => (
                   <p key={o.session_id} className="diff-time" data-testid="over-time">
                     <Icon name="clock" size={14} /> {t`${o.day.split(' ')[0]}: about ${o.minutes} min, over your usual ${o.window_minutes}`}
                   </p>
@@ -874,6 +878,47 @@ interface DiffOpView {
   card?: { day: string; rows: CardRow[] }
 }
 
+/** A change to several workouts: a few lines (what, where, time), then each workout's
+ *  rows behind one tap. Workouts that change the same way share one heading. */
+function ChangeSummary({ preview }: { preview: AdaptPreview }) {
+  const [open, setOpen] = useState(false)
+  const groups: { days: string[]; op: Record<string, unknown> }[] = []
+  const others: Record<string, unknown>[] = []
+  for (const op of preview.ops) {
+    const card = (op as DiffOpView).card
+    if (!card) { others.push(op); continue }
+    if (!card.rows.length) continue
+    const key = JSON.stringify(card.rows)
+    const same = groups.find((g) => JSON.stringify((g.op as DiffOpView).card!.rows) === key)
+    if (same) same.days.push(card.day)
+    else groups.push({ days: [card.day], op })
+  }
+  return (
+    <>
+      <ul className="diff-summary" data-testid="change-summary">
+        {(preview.summary ?? []).map((line, k) => <li key={k}>{line}</li>)}
+      </ul>
+      <button type="button" className="diff-more" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {open ? t`Hide the workouts` : t`See each workout`}
+        <Icon name="down" size={14} className={open ? 'flip' : undefined} />
+      </button>
+      {open && (
+        <ul className="ops" data-testid="change-details">
+          {groups.map((g, j) => (
+            <li key={j} className="op-session" data-testid="op-day">
+              <div className="op-title">{g.days.join(', ')}</div>
+              <ul className="op-rows">
+                {(g.op as DiffOpView).card!.rows.map((r, k) => <CardRowView key={k} r={r} />)}
+              </ul>
+            </li>
+          ))}
+          {others.map((op, j) => <DiffOpRow key={`o${j}`} op={op} />)}
+        </ul>
+      )}
+    </>
+  )
+}
+
 /** One change on the proposal card. A new session is shown in full (day, focus, each
  * exercise with its sets and reps) since the card is the only place that lists it. */
 function DiffOpRow({ op }: { op: Record<string, unknown> }) {
@@ -894,6 +939,7 @@ function DiffOpRow({ op }: { op: Record<string, unknown> }) {
     )
   }
   if (o.card) {
+    if (!o.card.rows.length) return null
     return (
       <li className="op-session" data-testid="op-day">
         <div className="op-title">{o.card.day}</div>

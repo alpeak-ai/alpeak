@@ -304,6 +304,10 @@ def _another_day(plan: Plan, diff: PlanDiff, move: DiffOp, catalog: ExerciseCata
     return None
 
 
+#: More exercises trimmed than this and the sentence names none: the card lists them.
+MAX_NAMED_TRIMS = 3
+
+
 def _fewer_sets(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog,
                 issues: list) -> Fix | None:
     """The same change with fewer sets on what it adds, one set at a time, the biggest
@@ -338,9 +342,14 @@ def _fewer_sets(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog,
         result = _valid(plan, candidate, catalog)
         if result is None:
             continue
+        # One line per exercise, and none when the card lists many (live 2026-11-30: a
+        # change to 12 workouts listed "Barbell Bench Press: 3 sets" over and over).
+        named = list(dict.fromkeys(trimmed.values()))
+        if len(named) > MAX_NAMED_TRIMS:
+            named = []
         changes = i18n.join_and([i18n.ngettext("{exercise}: {count} set", "{exercise}: {count} sets",
                                                n, exercise=name, count=n)
-                                 for name, n in trimmed.values()])
+                                 for name, n in named])
         words = (i18n._("The full version would mean {why}, so I've used fewer sets: {changes}.",
                         why=why(issues), changes=changes) if changes else
                  i18n._("The full version would mean {why}, so I've used fewer sets.",

@@ -1116,6 +1116,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         "advisories": advisories,
         "session_length": lengths,
         "over_time": over_time,
+        "summary": [],
         "revised": revised,
         "note": (
             "preview only — nothing changed yet. The user sees it with an Apply button; "
@@ -1124,6 +1125,10 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             if diff.ops else "no valid change — see `dropped` for why"
         ),
     }
+    from app.coach import card_summary
+
+    out["summary"] = card_summary.lines(
+        out["ops"], lengths, card_summary.upcoming_workouts(plan, date.today()))
     if fix is not None:
         # What is different from the ask, in the athlete's language (`adjusted`), and for
         # the model: the reply says it in a sentence, the checks' own words never.
@@ -1363,7 +1368,8 @@ def for_model(name: str, out: dict) -> dict:
     from app.coach import session_length
 
     slim = {k: v for k, v in out.items()
-            if k not in ("ops", "plan_id", "version", "loop", "session_length", "over_time")}
+            if k not in ("ops", "plan_id", "version", "loop", "session_length", "over_time",
+                         "summary")}
     slim.update(session_length.for_model(out.get("session_length") or [],
                                          out.get("over_time") or []))
     lines = []

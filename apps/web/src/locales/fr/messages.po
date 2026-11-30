@@ -1462,6 +1462,10 @@ msgstr "Voici mes réponses"
 msgid "Hide evidence"
 msgstr "Masquer les preuves"
 
+#: src/components/Coach.tsx
+msgid "Hide the workouts"
+msgstr "Masquer les séances"
+
 #: src/components/ProfileCards.tsx
 msgid "High"
 msgstr "Élevé"
@@ -2759,6 +2763,10 @@ msgstr "Dites ce que vous savez faire"
 #: src/components/SessionSheets.tsx
 msgid "seconds"
 msgstr "secondes"
+
+#: src/components/Coach.tsx
+msgid "See each workout"
+msgstr "Voir chaque séance"
 
 #: src/components/Coach.tsx
 msgid "See my first workout"

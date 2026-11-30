@@ -30,6 +30,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app import i18n
 from app.coach import goal_copy, planner
 from app.coach.profile import ProfileService
 from app.data.repository import Repository
@@ -74,7 +75,7 @@ class Question(BaseModel):
     choices: list[Choice]
     multi: bool = False
     preselected: list[str] = Field(default_factory=list)
-    done_label: str = "Done"
+    done_label: str = i18n.N_("Done")  # shown with _()
     number: int = 1  # this question's place in the onboarding (1-based)
     total: int = 1
 
@@ -88,7 +89,7 @@ class RecapItem(BaseModel):
 
 
 class Recap(BaseModel):
-    title: str = "Your plan"
+    title: str = "Your plan"  # the card's title, set in the reader's language by `recap`
     items: list[RecapItem]
     plan: str
     why: str
@@ -146,88 +147,105 @@ class Step:
 GOALS: dict[str, tuple[str, str]] = {
     # choice value -> (stored goal text the planner reads, label). The texts are the goal
     # kinds' own (app/models/goal.py), so each reads back as its kind.
-    "build_muscle": (GOAL_TEXT[GoalKind.muscle], "Build muscle"),
-    "get_stronger": (GOAL_TEXT[GoalKind.strength], "Get stronger"),
-    "lose_fat": (GOAL_TEXT[GoalKind.fat_loss], "Lose fat"),
-    "get_fitter": (GOAL_TEXT[GoalKind.fitness], "Get fitter overall"),
+    "build_muscle": (GOAL_TEXT[GoalKind.muscle], i18n.N_("Build muscle")),
+    "get_stronger": (GOAL_TEXT[GoalKind.strength], i18n.N_("Get stronger")),
+    "lose_fat": (GOAL_TEXT[GoalKind.fat_loss], i18n.N_("Lose fat")),
+    "get_fitter": (GOAL_TEXT[GoalKind.fitness], i18n.N_("Get fitter overall")),
     # Not only lifters (product decision, 2026-11-28): everyday strength at any age, and a return
     # after having a baby.
-    "feel_healthier": (GOAL_TEXT[GoalKind.health], "Feel healthier, move better"),
-    "after_baby": (GOAL_TEXT[GoalKind.after_birth], "Get back in shape after a baby"),
+    "feel_healthier": (GOAL_TEXT[GoalKind.health], i18n.N_("Feel healthier, move better")),
+    "after_baby": (GOAL_TEXT[GoalKind.after_birth], i18n.N_("Get back in shape after a baby")),
     # The setup flow's tile in its place (Thib, 2026-11-29: "after a baby" was oddly
     # specific): a general fitness start; a return after birth is heard from their words.
-    "get_back": (GOAL_TEXT[GoalKind.fitness], "Get back in shape"),
+    "get_back": (GOAL_TEXT[GoalKind.fitness], i18n.N_("Get back in shape")),
 }
 
 ACTIVITY: dict[str, tuple[ActivityLevel, str]] = {
     # choice value -> (stored level, label)
-    "inactive": (ActivityLevel.inactive, "Mostly sitting"),
-    "light": (ActivityLevel.light, "Some walking"),
-    "active": (ActivityLevel.active, "Active most days"),
+    "inactive": (ActivityLevel.inactive, i18n.N_("Mostly sitting")),
+    "light": (ActivityLevel.light, i18n.N_("Some walking")),
+    "active": (ActivityLevel.active, i18n.N_("Active most days")),
 }
 ACTIVITY_LABEL: dict[ActivityLevel, str] = {level: label for level, label in ACTIVITY.values()}
 
 EXPERIENCE: dict[str, tuple[ExperienceLevel, str]] = {
-    "new": (ExperienceLevel.beginner, "Not yet"),
-    "some": (ExperienceLevel.beginner, "Some, under a year"),
-    "few_years": (ExperienceLevel.intermediate, "A few years"),
+    "new": (ExperienceLevel.beginner, i18n.N_("Not yet")),
+    "some": (ExperienceLevel.beginner, i18n.N_("Some, under a year")),
+    "few_years": (ExperienceLevel.intermediate, i18n.N_("A few years")),
     # Without it, someone with ten years of training could only say "A few years" and was
     # planned as an intermediate (2026-11-27).
-    "many_years": (ExperienceLevel.advanced, "Many years"),
-    "returning": (ExperienceLevel.returning, "Coming back after a break"),
+    "many_years": (ExperienceLevel.advanced, i18n.N_("Many years")),
+    "returning": (ExperienceLevel.returning, i18n.N_("Coming back after a break")),
 }
 
 # The recap's words for a level: "Not yet" and "Some, under a year" both read as
 # beginner, so the card says what is true of both (coach eval onboarding_home, 2026-11-27).
 EXPERIENCE_LABEL: dict[ExperienceLevel, str] = {
-    ExperienceLevel.beginner: "Under a year",
-    ExperienceLevel.intermediate: "A few years",
-    ExperienceLevel.returning: "Coming back after a break",
-    ExperienceLevel.advanced: "Many years",
+    ExperienceLevel.beginner: i18n.N_("Under a year"),
+    ExperienceLevel.intermediate: i18n.N_("A few years"),
+    ExperienceLevel.returning: i18n.N_("Coming back after a break"),
+    ExperienceLevel.advanced: i18n.N_("Many years"),
 }
 
 MINUTES: dict[str, int] = {"30": 30, "45": 45, "60": 60, "75": 75}
 
 SEX: dict[str, tuple[str | None, str]] = {
     # choice value -> (stored sex, label)
-    "male": ("male", "Male"),
-    "female": ("female", "Female"),
-    "unsaid": (None, "Prefer not to say"),
+    "male": ("male", i18n.N_("Male")),
+    "female": ("female", i18n.N_("Female")),
+    "unsaid": (None, i18n.N_("Prefer not to say")),
 }
 
 EQUIPMENT: dict[str, tuple[str, str]] = {
     # choice value -> (gym preset, label)
-    "full_gym": ("full_gym", "Full gym"),
-    "dumbbells": ("dumbbells_only", "Home with dumbbells"),
-    "barbell": ("home_gym", "Home with a barbell"),
+    "full_gym": ("full_gym", i18n.N_("Full gym")),
+    "dumbbells": ("dumbbells_only", i18n.N_("Home with dumbbells")),
+    "barbell": ("home_gym", i18n.N_("Home with a barbell")),
     # Bands are where many people start at home (beyond lifting, 2026-11-28).
-    "bands": ("bands_home", "Home with resistance bands"),
-    "none": ("bodyweight_only", "No equipment"),
+    "bands": ("bands_home", i18n.N_("Home with resistance bands")),
+    "none": ("bodyweight_only", i18n.N_("No equipment")),
 }
 PRESET_LABEL: dict[str, str] = {
     **{preset: label for preset, label in EQUIPMENT.values()},
-    "travel": "Travel kit",
+    "travel": i18n.N_("Travel kit"),
 }
 
 _SHORT_DAY = {d: d[:3] for d in WEEKDAYS}
 
+
+def _short_day(day: str) -> str:
+    """"Mon" for "Monday", in the reader's language."""
+    return i18n.pgettext("weekday short", _SHORT_DAY.get(day, day[:3]))
+
+
+def _localized(q: Question) -> Question:
+    """`q` as the reader reads it: its words and its choices' labels and hints in their
+    language (the values stay as they are: they are what code reads)."""
+    def choice(c: Choice) -> Choice:
+        label = (_short_day(c.value.capitalize()) if q.step == "training_days" and c.value != "any"
+                 else i18n._(c.label))
+        return c.model_copy(update={"label": label,
+                                    "prompt": i18n._(c.prompt) if c.prompt else c.prompt})
+    return q.model_copy(update={"text": i18n._(q.text), "choices": [choice(c) for c in q.choices],
+                                "done_label": i18n._(q.done_label)})
+
 STEPS: tuple[Step, ...] = (
     Step(
         "goal",
-        "What do you want from training right now?",
+        i18n.N_("What do you want from training right now?"),
         (
             *(Choice(value=v, label=label) for v, (_, label) in GOALS.items() if v != "get_back"),
-            Choice(value="other", label="Something else", keyboard=True,
-                   prompt="Tell me what you want from training"),
+            Choice(value="other", label=i18n.N_("Something else"), keyboard=True,
+                   prompt=i18n.N_("Tell me what you want from training")),
         ),
         acks={
-            "build_muscle": "Building muscle, got it.",
-            "get_stronger": "Getting stronger, got it.",
-            "lose_fat": "Losing fat, got it.",
-            "get_fitter": "Getting fitter overall, got it.",
-            "feel_healthier": "Feeling healthier and moving better, got it.",
-            "after_baby": "Congratulations! We'll start gently and build from there.",
-            "get_back": "Getting back in shape, got it.",
+            "build_muscle": i18n.N_("Building muscle, got it."),
+            "get_stronger": i18n.N_("Getting stronger, got it."),
+            "lose_fat": i18n.N_("Losing fat, got it."),
+            "get_fitter": i18n.N_("Getting fitter overall, got it."),
+            "feel_healthier": i18n.N_("Feeling healthier and moving better, got it."),
+            "after_baby": i18n.N_("Congratulations! We'll start gently and build from there."),
+            "get_back": i18n.N_("Getting back in shape, got it."),
         },
     ),
     Step(
@@ -235,95 +253,95 @@ STEPS: tuple[Step, ...] = (
         # Neutral for every goal: "How much lifting have you done?" put off people who came
         # to lose fat or get fitter, who mostly don't think of themselves as lifters
         # (product decision, 2026-11-27; coach eval onboarding_goal_lose_fat).
-        "Have you done any strength training before?",
+        i18n.N_("Have you done any strength training before?"),
         tuple(Choice(value=v, label=label) for v, (_, label) in EXPERIENCE.items()),
         acks={
-            "new": "No problem, we'll start with the basics.",
-            "some": "Good, you have a base to build on.",
-            "few_years": "Nice, you know your way around.",
-            "many_years": "Great, we'll make it worth your while.",
-            "returning": "Welcome back. We'll ease you in.",
+            "new": i18n.N_("No problem, we'll start with the basics."),
+            "some": i18n.N_("Good, you have a base to build on."),
+            "few_years": i18n.N_("Nice, you know your way around."),
+            "many_years": i18n.N_("Great, we'll make it worth your while."),
+            "returning": i18n.N_("Welcome back. We'll ease you in."),
         },
     ),
     Step(
         "activity",
         # Where they start from, beyond lifting: someone who sits most of the day starts
         # lower than someone who walks or plays sport (product decision, 2026-11-28).
-        "Outside of workouts, how active are you most weeks?",
+        i18n.N_("Outside of workouts, how active are you most weeks?"),
         tuple(Choice(value=v, label=label) for v, (_, label) in ACTIVITY.items()),
         acks={
-            "inactive": "Thanks, we'll start easy and build up.",
-            "light": "Good, that's a base to build on.",
-            "active": "Great, you already move a lot.",
+            "inactive": i18n.N_("Thanks, we'll start easy and build up."),
+            "light": i18n.N_("Good, that's a base to build on."),
+            "active": i18n.N_("Great, you already move a lot."),
         },
     ),
     Step(
         "age",
         # Asked because it changes the plan (rule book age.*): the first weeks' pace and,
         # from 60, joint-friendly picks and balance work.
-        "To pace your first weeks, how old are you?",
+        i18n.N_("To pace your first weeks, how old are you?"),
         tuple(Choice(value=k, label=label) for k, (label, _, _) in AGE_BANDS.items()),
     ),
     Step(
         "sex",
-        "Which sex should I plan for?",
+        i18n.N_("Which sex should I plan for?"),
         tuple(Choice(value=v, label=label) for v, (_, label) in SEX.items()),
     ),
     Step(
         "body",
         # Optional (product decision, 2026-11-28): asked because it changes where the plan starts,
         # with a plain reason and a skip.
-        "Your height and weight help me pick a good starting point. It's optional: want "
-        "to add them?",
+        i18n.N_("Your height and weight help me pick a good starting point. It's optional: "
+                "want to add them?"),
         (
             # Fields under the question, not the keyboard: a tap that only focused the
             # message box looked dead (seen in prod, 2026-11-29).
-            Choice(value="add", label="Add them", opens="body"),
-            Choice(value="skip", label="Skip"),
+            Choice(value="add", label=i18n.N_("Add them"), opens="body"),
+            Choice(value="skip", label=i18n.N_("Skip")),
         ),
         acks={"skip": "No problem."},
     ),
     Step(
         "days_per_week",
-        "How many days a week can you train?",
+        i18n.N_("How many days a week can you train?"),
         tuple(Choice(value=str(n), label=str(n)) for n in (2, 3, 4, 5)),
     ),
     Step(
         "training_days",
-        "Which days suit you best?",
+        i18n.N_("Which days suit you best?"),
         (
             *(Choice(value=d.lower(), label=_SHORT_DAY[d]) for d in WEEKDAYS),
-            Choice(value="any", label="Any days"),
+            Choice(value="any", label=i18n.N_("Any days")),
         ),
         multi=True,
     ),
     Step(
         "session_minutes",
-        "How long can a workout be?",
+        i18n.N_("How long can a workout be?"),
         tuple(Choice(value=v, label=f"{v}+ min" if v == "75" else f"{v} min") for v in MINUTES),
     ),
     Step(
         "equipment",
-        "Where do you train?",
+        i18n.N_("Where do you train?"),
         (
             *(Choice(value=v, label=label) for v, (_, label) in EQUIPMENT.items()),
-            Choice(value="pick", label="Let me pick", opens="equipment"),
+            Choice(value="pick", label=i18n.N_("Let me pick"), opens="equipment"),
         ),
         acks={
-            "full_gym": "Full gym, noted.",
-            "dumbbells": "Dumbbells at home, noted.",
-            "barbell": "A barbell at home, noted.",
-            "bands": "Resistance bands at home, noted.",
-            "none": "No equipment, no problem.",
+            "full_gym": i18n.N_("Full gym, noted."),
+            "dumbbells": i18n.N_("Dumbbells at home, noted."),
+            "barbell": i18n.N_("A barbell at home, noted."),
+            "bands": i18n.N_("Resistance bands at home, noted."),
+            "none": i18n.N_("No equipment, no problem."),
         },
     ),
     Step(
         "injuries",
-        "Anything that hurts or that I should work around?",
+        i18n.N_("Anything that hurts or that I should work around?"),
         (
-            Choice(value="none", label="Nothing to note"),
-            Choice(value="explain", label="Yes, let me explain", keyboard=True,
-                   prompt="What hurts, or what should I work around?"),
+            Choice(value="none", label=i18n.N_("Nothing to note")),
+            Choice(value="explain", label=i18n.N_("Yes, let me explain"), keyboard=True,
+                   prompt=i18n.N_("What hurts, or what should I work around?")),
         ),
         acks={"none": "Good to hear."},
     ),
@@ -339,15 +357,15 @@ _BY_KEY = {s.key: s for s in STEPS}
 # tester, 2026-11-29: "Home with resistance bands" was all they could say, and their 3 kg
 # dumbbells were lost). value -> (equipment kinds, label).
 KIT: dict[str, tuple[tuple[str, ...], str]] = {
-    "full_gym": (EQUIPMENT_PRESETS["full_gym"], "A full gym"),
-    "dumbbells": (("dumbbell",), "Dumbbells"),
-    "bands": (("bands",), "Resistance bands"),
-    "bench": (("bench",), "A bench"),
-    "pull_up_bar": (("pull-up bar",), "A pull-up bar"),
-    "kettlebells": (("kettlebell",), "Kettlebells"),
-    "barbell": (("barbell",), "A barbell"),
-    "machines": (("machine", "cable"), "Machines"),
-    "none": ((), "Nothing yet"),
+    "full_gym": (EQUIPMENT_PRESETS["full_gym"], i18n.N_("A full gym")),
+    "dumbbells": (("dumbbell",), i18n.N_("Dumbbells")),
+    "bands": (("bands",), i18n.N_("Resistance bands")),
+    "bench": (("bench",), i18n.N_("A bench")),
+    "pull_up_bar": (("pull-up bar",), i18n.N_("A pull-up bar")),
+    "kettlebells": (("kettlebell",), i18n.N_("Kettlebells")),
+    "barbell": (("barbell",), i18n.N_("A barbell")),
+    "machines": (("machine", "cable"), i18n.N_("Machines")),
+    "none": ((), i18n.N_("Nothing yet")),
 }
 # Where it hurts, tapped in the setup flow (stored as the athlete's injuries, in their words).
 INJURY_AREAS: tuple[str, ...] = (
@@ -355,7 +373,7 @@ INJURY_AREAS: tuple[str, ...] = (
 )
 
 KIT_STEP = Step(
-    "kit", "What can you train with? Pick everything you have.",
+    "kit", i18n.N_("What can you train with? Pick everything you have."),
     tuple(Choice(value=v, label=label) for v, (_, label) in KIT.items()),
     multi=True,
 )
@@ -486,10 +504,10 @@ def question(s: Step, user: UserModel, inputs: PlanningInputs) -> Question:
         preselected = [d.lower() for d in days if d in WEEKDAYS]
     number = (STEP_KEYS.index(s.key) + 1 if s.key in _BY_KEY
               else min(len(known(user, inputs)) + 1, len(STEPS)))
-    return Question(
+    return _localized(Question(
         step=s.key, text=s.text, choices=list(s.choices), multi=s.multi,
         preselected=preselected, number=number, total=len(STEPS),
-    )
+    ))
 
 
 def state(repo: Repository, user: UserModel, *, welcome: bool = False) -> State:
@@ -523,15 +541,16 @@ def shows_welcome(repo: Repository, user: UserModel, conversation_id: str) -> bo
 
 def _days_text(user: UserModel, inputs: PlanningInputs) -> str:
     n = user.days_per_week or 3
-    head = f"{n} a week"
     if inputs.training_days:
-        return f"{head} ({_join([_SHORT_DAY[d] for d in inputs.training_days if d in WEEKDAYS])})"
-    return f"{head}, any days"
+        return i18n._("{n} a week ({days})", n=n,
+                      days=_join([_short_day(d) for d in inputs.training_days if d in WEEKDAYS]))
+    return i18n._("{n} a week, any days", n=n)
 
 
-_KIT_WORDS_RECAP = {"dumbbell": "dumbbells", "bands": "bands", "bench": "a bench",
-                    "pull-up bar": "a pull-up bar", "kettlebell": "kettlebells",
-                    "barbell": "a barbell", "machine": "machines", "cable": "cables"}
+_KIT_WORDS_RECAP = {"dumbbell": i18n.N_("dumbbells"), "bands": i18n.N_("bands"),
+                    "bench": i18n.N_("a bench"), "pull-up bar": i18n.N_("a pull-up bar"),
+                    "kettlebell": i18n.N_("kettlebells"), "barbell": i18n.N_("a barbell"),
+                    "machine": i18n.N_("machines"), "cable": i18n.N_("cables")}
 
 
 def equipment_label(repo: Repository, user: UserModel) -> str:
@@ -539,34 +558,40 @@ def equipment_label(repo: Repository, user: UserModel) -> str:
     gym", "Body weight only"): the kit itself, not the place it was tapped as."""
     # Everything a full gym has (and maybe more) reads as one, whatever preset was saved.
     if set(EQUIPMENT_PRESETS["full_gym"]) <= set(user.equipment) | {"body only"}:
-        extra = [_KIT_WORDS_RECAP[k] for k in user.equipment
+        extra = [i18n._(_KIT_WORDS_RECAP[k]) for k in user.equipment
                  if k in ("bands", "bench", "pull-up bar")]
-        return "Full gym" + (f", plus {_join(extra)}" if extra else "")
-    weight = (f" up to {user.dumbbell_max_kg:g} kg"
-              if user.dumbbell_max_kg and "dumbbell" in user.equipment else "")
-    words = [_KIT_WORDS_RECAP[k] + (weight if k == "dumbbell" else "")
+        return (i18n._("Full gym, plus {extra}", extra=_join(extra)) if extra
+                else i18n._("Full gym"))
+    words = [i18n._("dumbbells up to {kg} kg", kg=f"{user.dumbbell_max_kg:g}")
+             if k == "dumbbell" and user.dumbbell_max_kg else i18n._(_KIT_WORDS_RECAP[k])
              for k in user.equipment if k in _KIT_WORDS_RECAP]
-    return _join(words).capitalize() if words else "Body weight only"
+    text = _join(words)
+    return text[:1].upper() + text[1:] if words else i18n._("Body weight only")
+
+
+def _preset_label(preset: str | None) -> str:
+    label = PRESET_LABEL.get(preset or "")
+    return i18n._(label) if label else i18n._("Your equipment")
 
 
 def age_label(user: UserModel) -> str:
     if user.age is not None:
         return str(user.age)
     band = user.age_group()
-    return AGE_BANDS[band][0] if band else "Not said"
+    return i18n._(AGE_BANDS[band][0]) if band else i18n._("Not said")
 
 
 def body_label(user: UserModel) -> str:
     parts = [f"{user.height_cm:g} cm" if user.height_cm else "",
              f"{user.body_mass_kg:g} kg" if user.body_mass_kg else ""]
-    return ", ".join(p for p in parts if p) or "Not said"
+    return ", ".join(p for p in parts if p) or i18n._("Not said")
 
 
 def goal_label(user: UserModel) -> str:
     goal = (user.goals[0] if user.goals else "").replace("_", " ").strip()
     for text, label in GOALS.values():
         if goal == text:
-            return label
+            return i18n._(label)
     return goal[:1].upper() + goal[1:]
 
 
@@ -574,42 +599,56 @@ def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = Non
     weeks = user.plan_weeks or 4
     days = user.days_per_week or 3
     split = planner.splits_upper_lower(days)
-    kind = "upper-body and lower-body workouts" if split else "whole-body workouts"
-    lead = (f"Upper-body and lower-body days on your {days} days mean" if split
-            else f"Whole-body workouts on your {days} days mean")
+    plan = (i18n._("{weeks} weeks, upper-body and lower-body workouts, the last week lighter",
+                   weeks=weeks) if split
+            else i18n._("{weeks} weeks, whole-body workouts, the last week lighter", weeks=weeks))
+    lead = (i18n._("Upper-body and lower-body days on your {days} days mean", days=days) if split
+            else i18n._("Whole-body workouts on your {days} days mean", days=days))
     exp = EXPERIENCE_LABEL.get(user.experience_level) if user.experience_level else None
+    sex = {"male": i18n._("Male"), "female": i18n._("Female")}.get(user.sex or "")
+    injuries = _join(user.injuries)
     items = [
-        RecapItem(step="goal", label="Goal", value=goal_label(user)),
-        RecapItem(step="experience", label="Experience", value=exp or "Not sure"),
-        RecapItem(step="activity", label="Day to day",
-                  value=ACTIVITY_LABEL[user.activity_level] if user.activity_level
-                  else "Not said"),
-        RecapItem(step="age", label="Age", value=age_label(user)),
-        RecapItem(step="sex", label="Sex",
-                  value={"male": "Male", "female": "Female"}.get(
-                      user.sex or "",
-                      "Prefer not to say" if "sex" in user.onboarding_answered else "Not said")),
-        RecapItem(step="body", label="Height and weight", value=body_label(user)),
-        RecapItem(step="days_per_week", label="Days", value=_days_text(user, inputs)),
-        RecapItem(step="session_minutes", label="Workout length",
-                  value=f"{user.session_minutes} min" if user.session_minutes else "Any"),
-        RecapItem(step="equipment", label="Equipment",
+        RecapItem(step="goal", label=i18n._("Goal"), value=goal_label(user)),
+        RecapItem(step="experience", label=i18n._("Experience"),
+                  value=i18n._(exp) if exp else i18n._("Not sure")),
+        RecapItem(step="activity", label=i18n._("Day to day"),
+                  value=i18n._(ACTIVITY_LABEL[user.activity_level]) if user.activity_level
+                  else i18n._("Not said")),
+        RecapItem(step="age", label=i18n._("Age"), value=age_label(user)),
+        RecapItem(step="sex", label=i18n._("Sex"),
+                  value=sex or (i18n._("Prefer not to say") if "sex" in user.onboarding_answered
+                                else i18n._("Not said"))),
+        RecapItem(step="body", label=i18n._("Height and weight"), value=body_label(user)),
+        RecapItem(step="days_per_week", label=i18n._("Days"), value=_days_text(user, inputs)),
+        RecapItem(step="session_minutes", label=i18n._("Workout length"),
+                  value=i18n._("{n} min", n=user.session_minutes) if user.session_minutes
+                  else i18n._("Any")),
+        RecapItem(step="equipment", label=i18n._("Equipment"),
                   value=equipment_label(repo, user) if repo is not None
-                  else PRESET_LABEL.get(preset_for(user.equipment), "Your equipment")),
-        RecapItem(step="injuries", label="Take care of",
-                  value=_join(user.injuries).capitalize() if user.injuries else "Nothing to note"),
+                  else _preset_label(preset_for(user.equipment))),
+        RecapItem(step="injuries", label=i18n._("Take care of"),
+                  value=injuries[:1].upper() + injuries[1:] if user.injuries
+                  else i18n._("Nothing to note")),
     ]
     return Recap(
+        title=i18n._("Your plan"),
         items=items,
-        plan=f"{weeks} weeks, {kind}, the last week lighter",
+        plan=plan,
         why=f"{lead} {goal_copy.twice_a_week(user.goals[0] if user.goals else None)}. "
             f"{goal_copy.goal_reason(user.goals[0] if user.goals else None)}",
+        note=i18n._("You can change any of this later."),
+        build_label=i18n._("Build my plan"),
     )
+
+
+#: Where the stored recap message starts (the web draws the card in its place): a marker,
+#: the same in every language.
+RECAP_MARK = "**Your plan**"
 
 
 def recap_text(r: Recap) -> str:
     """The recap as plain text, for the transcript (the card is drawn from `Recap`)."""
-    lines = [f"**{r.title}**"] + [f"- {i.label}: {i.value}" for i in r.items]
+    lines = [RECAP_MARK] + [f"- {i.label}: {i.value}" for i in r.items]
     lines += ["", r.plan + ".", r.why, "", f"_{r.note}_"]
     return "\n".join(lines)
 
@@ -652,7 +691,7 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
         else:  # the typed numbers ("170 cm, 80 kg"), from `typed_tap`
             if not set_measurements(repo, user, " ".join(vals)):
                 return None
-            ack = "Thanks, that helps."
+            ack = i18n.N_("Thanks, that helps.")
     elif key == "age":
         if v.isdigit() and MIN_AGE <= int(v) <= 100:  # an age typed instead of a range
             user.age, user.age_band = int(v), None
@@ -660,12 +699,12 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
             user.age, user.age_band = None, v
         else:
             return None
-        ack = "Thanks."
+        ack = i18n.N_("Thanks.")
     elif key == "sex":
         if v not in SEX:
             return None
         user.sex = SEX[v][0]
-        ack = "Thanks."
+        ack = i18n.N_("Thanks.")
     elif key == "days_per_week":
         if not v.isdigit() or not 1 <= int(v) <= 7:
             return None
@@ -677,23 +716,24 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
         if changed and inputs.training_days and len(inputs.training_days) != n:
             user.onboarding_asking = "training_days"
             _mark(user, key)
-            return f"{n} days a week works."
-        ack = f"{n} days a week works."
+            return i18n._("{n} days a week works.", n=n)
+        ack = i18n._("{n} days a week works.", n=n)
     elif key == "training_days":
         if "any" in vals:
             repo.delete_trait(user.user_id, TRAINING_DAYS_KEY)
-            ack = "Any days, fine. I'll spread them out."
+            ack = i18n.N_("Any days, fine. I'll spread them out.")
         else:
             days = concrete_steerable_value(TRAINING_DAYS_KEY, [x.capitalize() for x in vals])
             if not isinstance(days, list) or not days:
                 return None
             save_training_days(repo, user, [str(d) for d in days])
-            ack = f"{_join([str(d) for d in days])} it is."
+            ack = i18n._("{days} it is.", days=_join([i18n.day_name(str(d)) for d in days]))
     elif key == "session_minutes":
         if v.rstrip("+") not in MINUTES:
             return None
         user.session_minutes = MINUTES[v.rstrip("+")]
-        ack = f"{user.session_minutes} minutes{' or more' if v.startswith('75') else ''} it is."
+        ack = (i18n._("{n} minutes or more it is.", n=user.session_minutes) if v.startswith("75")
+               else i18n._("{n} minutes it is.", n=user.session_minutes))
     elif key == "equipment":
         if v not in EQUIPMENT:
             return None
@@ -711,7 +751,7 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
     _mark(user, key)
     if user.onboarding_asking == key:
         user.onboarding_asking = None
-    return ack
+    return i18n._(ack)
 
 
 def kit_values(user: UserModel) -> list[str]:
@@ -784,19 +824,19 @@ def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
     out: list[Question] = []
     for s in STEPS:
         if s.key == "equipment":
-            q = Question(step=KIT_STEP.key, text=KIT_STEP.text,
-                         choices=list(KIT_STEP.choices), multi=True,
-                         preselected=kit_values(user))
+            q = _localized(Question(step=KIT_STEP.key, text=KIT_STEP.text,
+                                    choices=list(KIT_STEP.choices), multi=True,
+                                    preselected=kit_values(user)))
         else:
             q = question(s, user, inputs)
             # "Get back in shape" instead of "… after a baby", too specific for a tile
             # (Thib, 2026-11-29): a return after birth is heard from their own words.
             if s.key == "goal" and _current(user, inputs, "goal") != ["after_baby"]:
-                q.choices = [Choice(value="get_back", label=GOALS["get_back"][1])
+                q.choices = [Choice(value="get_back", label=i18n._(GOALS["get_back"][1]))
                              if c.value == "after_baby" else c for c in q.choices]
             if s.key == "injuries":
-                q.choices = [Choice(value="none", label="Nothing to note"),
-                             Choice(value="explain", label="Yes, I'll say below")]
+                q.choices = [Choice(value="none", label=i18n._("Nothing to note")),
+                             Choice(value="explain", label=i18n._("Yes, I'll say below"))]
             # Only what they answered: no suggested days before they've picked any.
             q.preselected = _current(user, inputs, s.key)
         q.number, q.total = len(out) + 1, len(STEPS)
@@ -859,11 +899,11 @@ HISTORY_STEPS: tuple[str, ...] = (
     "experience", "days_per_week", "training_days", "session_minutes", "equipment",
 )
 CHANGE_LABEL: dict[str, str] = {
-    "experience": "Experience",
-    "days_per_week": "Days a week",
-    "training_days": "Which days",
-    "session_minutes": "Workout length",
-    "equipment": "Where you train",
+    "experience": i18n.N_("Experience"),
+    "days_per_week": i18n.N_("Days a week"),
+    "training_days": i18n.N_("Which days"),
+    "session_minutes": i18n.N_("Workout length"),
+    "equipment": i18n.N_("Where you train"),
 }
 # How far a declared answer and the data must differ to be a real conflict worth a question.
 CONFLICT_GAP: dict[str, int] = {"days_per_week": 2, "session_minutes": 20}
@@ -872,11 +912,13 @@ CONFLICT_GAP: dict[str, int] = {"days_per_week": 2, "session_minutes": 20}
 _MIN_SPAN_WEEKS_FOR_EXPERIENCE = 16
 # The data's equipment words (extractors.SessionHabitsExtractor) as the catalog's kinds.
 _KIT_KIND = {"kettlebells": "kettlebell"}
-_KIT_WORDS = (("barbell", "barbell"), ("dumbbell", "dumbbell"), ("machine", "machine"),
-              ("cable", "cable"), ("kettlebell", "kettlebell"))
+_KIT_WORDS = (("barbell", i18n.N_("barbell")), ("dumbbell", i18n.N_("dumbbell")),
+              ("machine", i18n.N_("machine")), ("cable", i18n.N_("cable")),
+              ("kettlebell", i18n.N_("kettlebell")))
 
-NO_HISTORY = "Garmin is connected. I'll learn from your workouts as they come in."
-GOT_HISTORY = "Got your Garmin history. I'll use your recent workouts to set starting weights."
+NO_HISTORY = i18n.N_("Garmin is connected. I'll learn from your workouts as they come in.")
+GOT_HISTORY = i18n.N_("Got your Garmin history. I'll use your recent workouts to set starting "
+                      "weights.")
 
 
 def history_read(repo: Repository, user_id: str) -> dict[str, Any]:
@@ -957,11 +999,11 @@ def _history_step(user: UserModel, done: set[str]) -> Step | None:
         pending = _pending(user, done)
         if pending and user.onboarding_history == "offered":
             return Step(HISTORY, history_text(pending), (
-                Choice(value="yes", label="Looks right"),
-                Choice(value="change", label="Change something"),
+                Choice(value="yes", label=i18n.N_("Looks right")),
+                Choice(value="change", label=i18n.N_("Change something")),
             ))
         if pending:
-            return Step(HISTORY_CHANGE, "What should I change? Pick any, then Done.", tuple(
+            return Step(HISTORY_CHANGE, i18n.N_("What should I change? Pick any, then Done."), tuple(
                 Choice(value=k, label=CHANGE_LABEL[k]) for k in HISTORY_STEPS if k in pending
             ), multi=True)
     for key, value in user.onboarding_conflicts.items():
@@ -969,16 +1011,16 @@ def _history_step(user: UserModel, done: set[str]) -> Step | None:
         if not said:
             continue
         if key == "days_per_week":
-            text = (f"You said {said} days a week, but your Garmin history shows about "
-                    f"{value}. Which should I plan for?")
-            unit = "days"
+            text = i18n._("You said {said} days a week, but your Garmin history shows about "
+                          "{value}. Which should I plan for?", said=said, value=value)
+            options = (i18n._("{n} days", n=said), i18n._("{n} days", n=value))
         else:
-            text = (f"You said {said} minutes a workout, but yours in Garmin run about "
-                    f"{value}. Which should I plan for?")
-            unit = "min"
+            text = i18n._("You said {said} minutes a workout, but yours in Garmin run about "
+                          "{value}. Which should I plan for?", said=said, value=value)
+            options = (i18n._("{n} min", n=said), i18n._("{n} min", n=value))
         return Step(f"{CONFLICT}{key}", text, (
-            Choice(value=str(said), label=f"{said} {unit}"),
-            Choice(value=str(value), label=f"{value} {unit}"),
+            Choice(value=str(said), label=options[0]),
+            Choice(value=str(value), label=options[1]),
         ))
     return None
 
@@ -988,11 +1030,11 @@ def is_history_step(key: str | None) -> bool:
 
 
 _EXPERIENCE_LINE = {
-    "beginner": "I'd call that under a year of strength training.",
-    "intermediate": "I'd call that a few years of strength training.",
-    "advanced": "I'd call that many years of strength training.",
-    "returning": "It's been a while since your last workout, so I'd treat this as coming "
-                 "back after a break.",
+    "beginner": i18n.N_("I'd call that under a year of strength training."),
+    "intermediate": i18n.N_("I'd call that a few years of strength training."),
+    "advanced": i18n.N_("I'd call that many years of strength training."),
+    "returning": i18n.N_("It's been a while since your last workout, so I'd treat this as "
+                         "coming back after a break."),
 }
 
 
@@ -1001,22 +1043,24 @@ def history_text(offer: dict[str, Any]) -> str:
     parts: list[str] = []
     if "days_per_week" in offer:
         n = offer["days_per_week"]
-        parts.append(f"about {n} workout{'s' if n != 1 else ''} a week")
+        parts.append(i18n.ngettext("about {n} workout a week", "about {n} workouts a week", n))
     if "training_days" in offer:
-        parts.append("usually " + _join([_SHORT_DAY[d] for d in offer["training_days"]]))
+        parts.append(i18n._("usually {days}",
+                            days=_join([_short_day(d) for d in offer["training_days"]])))
     if "session_minutes" in offer:
-        parts.append(f"around {offer['session_minutes']} minutes")
+        parts.append(i18n._("around {n} minutes", n=offer["session_minutes"]))
     if "equipment" in offer:
-        words = [w for k, w in _KIT_WORDS if k in offer["equipment"]][:3]
-        parts.append(f"mostly {_join(words)} work")
-    exp = _EXPERIENCE_LINE.get(str(offer.get("experience") or ""), "")
+        words = [i18n._(w) for k, w in _KIT_WORDS if k in offer["equipment"]][:3]
+        parts.append(i18n._("mostly {kit} work", kit=_join(words)))
+    line = _EXPERIENCE_LINE.get(str(offer.get("experience") or ""))
+    exp = i18n._(line) if line else ""
     if parts:
-        text = "From your Garmin history: " + ", ".join(parts) + "."
+        text = i18n._("From your Garmin history: {facts}.", facts=", ".join(parts))
         if exp:
             text += " " + exp
     else:
-        text = "From your Garmin history: " + exp[:1].lower() + exp[1:]
-    return text + " Right?"
+        text = i18n._("From your Garmin history: {facts}", facts=exp[:1].lower() + exp[1:])
+    return text + " " + i18n._("Right?")
 
 
 def _accept(repo: Repository, user: UserModel, items: dict[str, Any]) -> None:
@@ -1049,10 +1093,10 @@ def _apply_history(repo: Repository, user: UserModel, key: str, vals: list[str])
         if vals[0] == "yes":
             _accept(repo, user, pending)
             user.onboarding_history = "done"
-            return "Great, I'll plan around that."
+            return i18n._("Great, I'll plan around that.")
         if vals[0] == "change":
             user.onboarding_history = "changing"
-            return "Sure."
+            return i18n._("Sure.")
         return None
     if key == HISTORY_CHANGE:
         picks = {v for v in vals if v in pending}
@@ -1063,7 +1107,8 @@ def _apply_history(repo: Repository, user: UserModel, key: str, vals: list[str])
             picks.add("training_days")
         _accept(repo, user, {k: v for k, v in pending.items() if k not in picks})
         user.onboarding_history = "done"
-        return "OK, let's go through " + ("that." if len(picks) == 1 else "those.")
+        return (i18n._("OK, let's go through that.") if len(picks) == 1
+                else i18n._("OK, let's go through those."))
     step_key = key[len(CONFLICT):]
     if step_key not in user.onboarding_conflicts:
         return None
@@ -1083,7 +1128,7 @@ def history_arrived(repo: Repository, user: UserModel, strength_sessions: int) -
     if user.onboarding_history is not None:
         return None  # already taken in
     if not strength_sessions:
-        return NO_HISTORY
+        return i18n._(NO_HISTORY)
     inputs = prepare(repo, user)
     if user.onboarding_history is None or (
         user.onboarding_history == "done" and not user.onboarding_conflicts
@@ -1093,12 +1138,12 @@ def history_arrived(repo: Repository, user: UserModel, strength_sessions: int) -
         # Said once.
         user.onboarding_history = "done"
         repo.save_user_model(user)
-        return GOT_HISTORY
+        return i18n._(GOT_HISTORY)
     now = current_step(user, inputs)
     if now is not None and is_history_step(now.key):
         user.pending_stage = None
         repo.save_user_model(user)
-        return now.text
+        return i18n._(now.text)
     repo.save_user_model(user)
     return None
 
@@ -1205,7 +1250,4 @@ def _declared(user_id: str, key: str, value) -> ProfileTrait:
 
 
 def _join(parts: list[str]) -> str:
-    parts = [p for p in parts if p]
-    if len(parts) <= 1:
-        return "".join(parts)
-    return ", ".join(parts[:-1]) + " and " + parts[-1]
+    return i18n.join_and(parts)

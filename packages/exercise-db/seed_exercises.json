@@ -26,7 +26,6 @@
 ],
 "needs": [],
 "cue": "Keep your chest up and your back flat the whole way.",
-"image_source": "Barbell_Full_Squat/0.jpg",
 "seated": false
 },
 {
@@ -54,7 +53,6 @@
 ],
 "needs": [],
 "cue": "Keep the weight close to your chest.",
-"image_source": "Goblet_Squat/0.jpg",
 "seated": false
 },
 {
@@ -83,7 +81,6 @@
 ],
 "needs": [],
 "cue": "Keep your lower back on the pad.",
-"image_source": "Leg_Press/0.jpg",
 "seated": false
 },
 {
@@ -112,7 +109,6 @@
 ],
 "needs": [],
 "cue": "Most of your weight stays on the front foot.",
-"image_source": "Split_Squat_with_Dumbbells/0.jpg",
 "seated": false
 },
 {
@@ -141,7 +137,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -170,7 +165,6 @@
 ],
 "needs": [],
 "cue": "Keep your back flat; the movement is at the hips, not the knees.",
-"image_source": "Romanian_Deadlift/0.jpg",
 "seated": false
 },
 {
@@ -201,7 +195,6 @@
 ],
 "needs": [],
 "cue": "Keep the bar touching your legs all the way.",
-"image_source": "Barbell_Deadlift/0.jpg",
 "seated": false
 },
 {
@@ -229,7 +222,6 @@
 ],
 "needs": [],
 "cue": "Tuck your chin and keep your ribs down at the top.",
-"image_source": "Barbell_Hip_Thrust/0.jpg",
 "seated": false
 },
 {
@@ -260,7 +252,6 @@
 "hyperextension bench"
 ],
 "cue": "Stop at straight; don't arch back past it.",
-"image_source": "Hyperextensions_Back_Extensions/0.jpg",
 "seated": false
 },
 {
@@ -290,7 +281,6 @@
 ],
 "needs": [],
 "cue": "The power comes from your hips, not your arms.",
-"image_source": "One-Arm_Kettlebell_Swings/0.jpg",
 "seated": false
 },
 {
@@ -321,7 +311,6 @@
 "bench"
 ],
 "cue": "Keep your shoulder blades squeezed together on the bench.",
-"image_source": "Barbell_Bench_Press_-_Medium_Grip/0.jpg",
 "seated": false
 },
 {
@@ -352,7 +341,6 @@
 "bench"
 ],
 "cue": "Elbows about 45 degrees from your body, not flared out.",
-"image_source": "Dumbbell_Bench_Press/0.jpg",
 "seated": false
 },
 {
@@ -382,7 +370,6 @@
 ],
 "needs": [],
 "cue": "Keep your hips in line; don't let them sag.",
-"image_source": "Pushups/0.jpg",
 "seated": false
 },
 {
@@ -411,7 +398,6 @@
 ],
 "needs": [],
 "cue": "Keep your shoulders down and back against the pad.",
-"image_source": "Machine_Bench_Press/0.jpg",
 "seated": true
 },
 {
@@ -437,7 +423,6 @@
 ],
 "needs": [],
 "cue": "Keep the same bend in your elbows the whole time.",
-"image_source": "Cable_Crossover/0.jpg",
 "seated": false
 },
 {
@@ -465,7 +450,6 @@
 ],
 "needs": [],
 "cue": "Squeeze your glutes so your lower back doesn't arch.",
-"image_source": "Standing_Military_Press/0.jpg",
 "seated": false
 },
 {
@@ -493,7 +477,6 @@
 ],
 "needs": [],
 "cue": "Keep your ribs down and your back against the pad if seated.",
-"image_source": "Dumbbell_Shoulder_Press/0.jpg",
 "seated": true
 },
 {
@@ -519,7 +502,6 @@
 ],
 "needs": [],
 "cue": "Lead with your elbows and keep your shoulders away from your ears.",
-"image_source": "Side_Lateral_Raise/0.jpg",
 "seated": true
 },
 {
@@ -549,7 +531,6 @@
 ],
 "needs": [],
 "cue": "Keep your back flat and still; only your arms move.",
-"image_source": "Bent_Over_Barbell_Row/0.jpg",
 "seated": false
 },
 {
@@ -578,7 +559,6 @@
 ],
 "needs": [],
 "cue": "Sit tall; don't rock back to pull.",
-"image_source": "Seated_Cable_Rows/0.jpg",
 "seated": true
 },
 {
@@ -609,7 +589,6 @@
 "bench"
 ],
 "cue": "Keep your chest on the pad the whole time.",
-"image_source": "Dumbbell_Incline_Row/0.jpg",
 "seated": false
 },
 {
@@ -638,7 +617,6 @@
 ],
 "needs": [],
 "cue": "Keep your chest on the pad; don't lean back.",
-"image_source": "Seated_Cable_Rows/0.jpg",
 "seated": true
 },
 {
@@ -669,7 +647,6 @@
 "low bar"
 ],
 "cue": "Easier: bend your knees. Harder: walk your feet further forward.",
-"image_source": "Inverted_Row/0.jpg",
 "seated": false
 },
 {
@@ -700,7 +677,6 @@
 "pull-up bar"
 ],
 "cue": "Start each rep by pulling your shoulders down, away from your ears.",
-"image_source": "Pullups/0.jpg",
 "seated": false
 },
 {
@@ -729,7 +705,6 @@
 ],
 "needs": [],
 "cue": "Think of pulling your elbows down to your sides.",
-"image_source": "Wide-Grip_Lat_Pulldown/0.jpg",
 "seated": true
 },
 {
@@ -758,7 +733,6 @@
 ],
 "needs": [],
 "cue": "Keep your front knee over your foot.",
-"image_source": "Bodyweight_Walking_Lunge/0.jpg",
 "seated": false
 },
 {
@@ -787,7 +761,6 @@
 ],
 "needs": [],
 "cue": "Keep your chest up and most of your weight on the front foot.",
-"image_source": "Dumbbell_Rear_Lunge/0.jpg",
 "seated": false
 },
 {
@@ -816,7 +789,6 @@
 ],
 "needs": [],
 "cue": "Push with the top leg; don't spring off the bottom one.",
-"image_source": "Dumbbell_Step_Ups/0.jpg",
 "seated": false
 },
 {
@@ -846,7 +818,6 @@
 ],
 "needs": [],
 "cue": "Shoulders back and down; don't let the weights pull you sideways.",
-"image_source": "Farmers_Walk/0.jpg",
 "seated": false
 },
 {
@@ -874,7 +845,6 @@
 ],
 "needs": [],
 "cue": "Squeeze your glutes and don't let your hips sag.",
-"image_source": "Plank/0.jpg",
 "seated": false
 },
 {
@@ -904,7 +874,6 @@
 "pull-up bar"
 ],
 "cue": "Easier: bend your knees.",
-"image_source": "Hanging_Leg_Raise/0.jpg",
 "seated": false
 },
 {
@@ -930,7 +899,6 @@
 ],
 "needs": [],
 "cue": "Keep your hips still; the bend is in your spine.",
-"image_source": "Cable_Crunch/0.jpg",
 "seated": false
 },
 {
@@ -958,7 +926,6 @@
 ],
 "needs": [],
 "cue": "Don't let the cable twist you; stay square.",
-"image_source": "Pallof_Press/0.jpg",
 "seated": true
 },
 {
@@ -986,7 +953,6 @@
 ],
 "needs": [],
 "cue": "Don't swing; keep your elbows still.",
-"image_source": "Dumbbell_Bicep_Curl/0.jpg",
 "seated": true
 },
 {
@@ -1012,7 +978,6 @@
 ],
 "needs": [],
 "cue": "Only your forearms move; keep your elbows pinned.",
-"image_source": "Triceps_Pushdown/0.jpg",
 "seated": true
 },
 {
@@ -1041,7 +1006,6 @@
 ],
 "needs": [],
 "cue": "Finish with your elbows high and shoulder blades squeezed.",
-"image_source": "Face_Pull/0.jpg",
 "seated": true
 },
 {
@@ -1067,7 +1031,6 @@
 ],
 "needs": [],
 "cue": "Pause at the top and at the bottom of each rep.",
-"image_source": "Standing_Calf_Raises/0.jpg",
 "seated": false
 },
 {
@@ -1095,7 +1058,6 @@
 ],
 "needs": [],
 "cue": "Keep your back long; turn from your ribs, not just your arms.",
-"image_source": "Russian_Twist/0.jpg",
 "seated": false
 },
 {
@@ -1121,7 +1083,6 @@
 ],
 "needs": [],
 "cue": "Keep your lower back pressed into the floor.",
-"image_source": "Dead_Bug/0.jpg",
 "seated": false
 },
 {
@@ -1147,7 +1108,6 @@
 ],
 "needs": [],
 "cue": "Move slowly; don't use momentum.",
-"image_source": "Reverse_Crunch/0.jpg",
 "seated": false
 },
 {
@@ -1176,7 +1136,6 @@
 ],
 "needs": [],
 "cue": "Keep your hips low and level.",
-"image_source": "Mountain_Climbers/0.jpg",
 "seated": false
 },
 {
@@ -1204,7 +1163,6 @@
 ],
 "needs": [],
 "cue": "Keep your lower back on the floor.",
-"image_source": "Flutter_Kicks/0.jpg",
 "seated": false
 },
 {
@@ -1232,7 +1190,6 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees. Keep your lower back down.",
-"image_source": "Flat_Bench_Lying_Leg_Raise/0.jpg",
 "seated": false
 },
 {
@@ -1260,7 +1217,6 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees and rest on them.",
-"image_source": "Side_Bridge/0.jpg",
 "seated": false
 },
 {
@@ -1286,7 +1242,6 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees or bring your arms to your sides.",
-"image_source": null,
 "seated": false
 },
 {
@@ -1312,7 +1267,6 @@
 ],
 "needs": [],
 "cue": "Turn from your ribs; don't pull on your neck.",
-"image_source": "Air_Bike/0.jpg",
 "seated": false
 },
 {
@@ -1338,7 +1292,6 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees as you come up.",
-"image_source": null,
 "seated": false
 },
 {
@@ -1367,7 +1320,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1396,7 +1348,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1424,7 +1375,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1453,7 +1403,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1481,7 +1430,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1509,7 +1457,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1538,7 +1485,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1567,7 +1513,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1598,7 +1543,6 @@
 "bands"
 ],
 "cue": null,
-"image_source": null,
 "seated": true
 },
 {
@@ -1623,7 +1567,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1651,7 +1594,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1679,7 +1621,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1708,7 +1649,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1736,7 +1676,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1763,7 +1702,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1792,7 +1730,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1818,7 +1755,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": true
 },
 {
@@ -1844,7 +1780,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": true
 },
 {
@@ -1872,7 +1807,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1898,7 +1832,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1926,7 +1859,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1949,7 +1881,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1972,7 +1903,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -1995,7 +1925,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -2018,7 +1947,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -2040,7 +1968,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -2063,7 +1990,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -2087,7 +2013,6 @@
 "pool"
 ],
 "cue": null,
-"image_source": null,
 "seated": false
 },
 {
@@ -2116,7 +2041,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": "Good_Morning/0.jpg",
 "seated": false
 },
 {
@@ -2140,7 +2064,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": true
 },
 {
@@ -2164,7 +2087,6 @@
 ],
 "needs": [],
 "cue": null,
-"image_source": null,
 "seated": true
 },
 {
@@ -2195,7 +2117,6 @@
 "needs": [
 "bands"
 ],
-"image_source": null,
 "seated": true
 },
 {
@@ -2216,7 +2137,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "3_4_Sit-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2238,7 +2158,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Ab_Crunch_Machine/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2262,7 +2181,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Go slowly and keep your abs tight at all times.",
-"image_source": "Ab_Roller/0.jpg",
 "needs": [
 "ab wheel"
 ],
@@ -2290,7 +2208,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Advanced_Kettlebell_Windmill/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2312,7 +2229,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Air_Bike/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2336,7 +2252,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternate_Hammer_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -2358,7 +2273,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternate_Heel_Touchers/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2382,7 +2296,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the elbows close to the torso.",
-"image_source": "Alternate_Incline_Dumbbell_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -2412,7 +2325,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternate_Leg_Diagonal_Bound/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2436,7 +2348,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternating_Cable_Shoulder_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2458,7 +2369,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternating_Deltoid_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2484,7 +2394,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternating_Floor_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2513,7 +2422,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternating_Hang_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2537,7 +2445,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternating_Kettlebell_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2562,7 +2469,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternating_Kettlebell_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2590,7 +2496,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Alternating_Renegade_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2616,7 +2521,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Anti-Gravity_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2640,7 +2544,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Arnold_Dumbbell_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2664,7 +2567,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Around_The_Worlds/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2692,7 +2594,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Atlas_Stone_Trainer/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -2727,7 +2628,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Atlas_Stones/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -2758,7 +2658,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Axle_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -2783,7 +2682,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Back_Flyes_-_With_Bands/0.jpg",
 "needs": [
 "bands"
 ],
@@ -2813,7 +2711,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Backward_Drag/0.jpg",
 "needs": [
 "sled"
 ],
@@ -2837,7 +2734,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Backward_Medicine_Ball_Throw/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -2864,7 +2760,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Balance_Board/0.jpg",
 "needs": [
 "balance board"
 ],
@@ -2891,7 +2786,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Ball_Leg_Curl/0.jpg",
 "needs": [
 "exercise ball"
 ],
@@ -2919,7 +2813,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Band_Assisted_Pull-Up/0.jpg",
 "needs": [
 "bands",
 "pull-up bar"
@@ -2947,7 +2840,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Band_Good_Morning/0.jpg",
 "needs": [
 "bands"
 ],
@@ -2974,7 +2866,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Band_Good_Morning_Pull_Through/0.jpg",
 "needs": [
 "bands"
 ],
@@ -2998,7 +2889,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Band_Hip_Adductions/0.jpg",
 "needs": [
 "bands"
 ],
@@ -3025,7 +2915,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Band_Pull_Apart/0.jpg",
 "needs": [
 "bands"
 ],
@@ -3049,7 +2938,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Band_Skull_Crusher/0.jpg",
 "needs": [
 "bands"
 ],
@@ -3076,7 +2964,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Ab_Rollout/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3101,7 +2988,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Go slowly and keep your abs tight at all times.",
-"image_source": "Barbell_Ab_Rollout_-_On_Knees/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3126,7 +3012,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Bench_Press_-_Medium_Grip/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3152,7 +3037,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3174,7 +3058,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Do not swing the arms.",
-"image_source": "Barbell_Curls_Lying_Against_An_Incline/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3207,7 +3090,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3234,7 +3116,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Full_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3259,7 +3140,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Glute_Bridge/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3284,7 +3164,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Guillotine_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3312,7 +3191,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Hack_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3337,7 +3215,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3363,7 +3240,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Incline_Shoulder_Raise/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3391,7 +3267,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Do not allow your knee to go forward beyond your toes as you come down, as this will put undue stress on the knee joint.",
-"image_source": "Barbell_Lunge/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3417,7 +3292,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Rear_Delt_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3444,7 +3318,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Rollout_from_Bench/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3468,7 +3341,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Seated_Calf_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3493,7 +3365,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Shoulder_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3515,7 +3386,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Shrug/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3540,7 +3410,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Shrug_Behind_The_Back/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3564,7 +3433,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the rest of the body stationary.",
-"image_source": "Barbell_Side_Bend/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3590,7 +3458,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Side_Split_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3617,7 +3484,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3644,7 +3510,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Squat_To_A_Bench/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3671,7 +3536,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Step_Ups/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3697,7 +3561,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Barbell_Walking_Lunge/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3722,7 +3585,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Battling_Ropes/0.jpg",
 "needs": [
 "rope"
 ],
@@ -3750,7 +3612,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bear_Crawl_Sled_Drags/0.jpg",
 "needs": [
 "sled"
 ],
@@ -3777,7 +3638,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the elbows as close as possible throughout the movement.",
-"image_source": "Bench_Dips/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3803,7 +3663,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bench_Jump/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3832,7 +3691,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bench_Press_-_Powerlifting/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3859,7 +3717,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bench_Press_-_With_Bands/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3887,7 +3744,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bench_Press_with_Chains/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3915,7 +3771,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bench_Sprint/0.jpg",
 "needs": [
 "bench"
 ],
@@ -3944,7 +3799,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bent-Arm_Barbell_Pullover/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3970,7 +3824,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bent-Arm_Dumbbell_Pullover/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -3992,7 +3845,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Maintain a controlled motion at all times.",
-"image_source": "Bent-Knee_Hip_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4018,7 +3870,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
-"image_source": "Bent_Over_Barbell_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4040,7 +3891,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Avoid swinging the torso or bringing the arms back as opposed to the side.",
-"image_source": "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench/0.jpg",
 "needs": [
 "bench"
 ],
@@ -4068,7 +3918,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bent_Over_Low-Pulley_Side_Lateral/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4095,7 +3944,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Do not allow for any swinging of the torso.",
-"image_source": "Bent_Over_One-Arm_Long_Bar_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4120,7 +3968,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Do not let the plates touch the floor.",
-"image_source": "Bent_Over_Two-Arm_Long_Bar_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4146,7 +3993,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
-"image_source": "Bent_Over_Two-Dumbbell_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4171,7 +4017,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
-"image_source": "Bent_Over_Two-Dumbbell_Row_With_Palms_In/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4200,7 +4045,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bent_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4227,7 +4071,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Board_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4252,7 +4095,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Body-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4274,7 +4116,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Body_Tricep_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4300,7 +4141,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bodyweight_Flyes/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4325,7 +4165,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bodyweight_Mid_Row/0.jpg",
 "needs": [
 "low bar"
 ],
@@ -4352,7 +4191,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bodyweight_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4378,7 +4216,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bodyweight_Walking_Lunge/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4400,7 +4237,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bosu_Ball_Cable_Crunch_With_Side_Bends/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4425,7 +4261,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bottoms-Up_Clean_From_The_Hang_Position/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4447,7 +4282,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bottoms_Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4475,7 +4309,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Box_Jump_Multiple_Response/0.jpg",
 "needs": [
 "box"
 ],
@@ -4505,7 +4338,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Box_Skip/0.jpg",
 "needs": [
 "box"
 ],
@@ -4535,7 +4367,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head facing forward.",
-"image_source": "Box_Squat/0.jpg",
 "needs": [
 "box"
 ],
@@ -4566,7 +4397,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Box_Squat_with_Bands/0.jpg",
 "needs": [
 "box"
 ],
@@ -4597,7 +4427,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head facing forward.",
-"image_source": "Box_Squat_with_Chains/0.jpg",
 "needs": [
 "box"
 ],
@@ -4623,7 +4452,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Bradford_Rocky_Presses/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4645,7 +4473,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Don't let your back sag downwards.",
-"image_source": "Butt-Ups/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4669,7 +4496,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Butt_Lift_Bridge/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4691,7 +4517,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Butterfly/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -4716,7 +4541,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Chest_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4740,7 +4564,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Crossover/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4767,7 +4590,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Deadlifts/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4789,7 +4611,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Remember to keep the elbows in and your upper arms stationary.",
-"image_source": "Cable_Hammer_Curls_-_Rope_Attachment/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -4811,7 +4632,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Hip_Adduction/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4833,7 +4653,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Incline_Pushdown/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4855,7 +4674,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Incline_Triceps_Extension/0.jpg",
 "needs": [
 "bench"
 ],
@@ -4879,7 +4697,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Internal_Rotation/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4901,7 +4718,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Iron_Cross/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4923,7 +4739,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Judo_Flip/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4945,7 +4760,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Lying_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4967,7 +4781,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_One_Arm_Tricep_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -4991,7 +4804,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Preacher_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -5015,7 +4827,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Rear_Delt_Fly/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5037,7 +4848,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Reverse_Crunch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5059,7 +4869,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Rope_Overhead_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5084,7 +4893,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your upper arms horizontal, perpendicular to the torso and parallel to the floor throughout the motion.",
-"image_source": "Cable_Rope_Rear-Delt_Rows/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5106,7 +4914,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your hips elevated and abs engaged.",
-"image_source": "Cable_Russian_Twists/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5128,7 +4935,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Seated_Crunch/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -5153,7 +4959,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Maintain upper arms perpendicular to torso and a fixed elbow position (10 degree to 30 degree angle) throughout exercise.",
-"image_source": "Cable_Seated_Lateral_Raise/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -5177,7 +4982,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Shoulder_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5199,7 +5003,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cable_Shrugs/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5221,7 +5024,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the contraction for a second.",
-"image_source": "Cable_Wrist_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5243,7 +5045,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Calf-Machine_Shoulder_Shrug/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5265,7 +5066,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Calf_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5287,7 +5087,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Calf_Press_On_The_Leg_Press_Machine/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5309,7 +5108,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Calf_Raise_On_A_Dumbbell/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5331,7 +5129,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Calf_Raises_-_With_Bands/0.jpg",
 "needs": [
 "bands"
 ],
@@ -5361,7 +5158,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Car_Deadlift/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -5387,7 +5183,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Car_Drivers/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5416,7 +5211,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Carioca_Quick_Step/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5442,7 +5236,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Catch_and_Overhead_Throw/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -5466,7 +5259,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Chain_Handle_Extension/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -5493,7 +5285,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Chain_Press/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -5521,7 +5312,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Chair_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5547,7 +5337,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Chest_Push_from_3_point_stance/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -5575,7 +5364,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Chest_Push_multiple_response/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -5603,7 +5391,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Chest_Push_single_response/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -5631,7 +5418,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Chest_Push_with_Run_Release/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -5659,7 +5445,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Chin-Up/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -5690,7 +5475,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Circus_Bell/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -5722,7 +5506,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5751,7 +5534,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Clean_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5779,7 +5561,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Clean_Pull/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5804,7 +5585,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Clean_Shrug/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5834,7 +5614,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Clean_and_Jerk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5867,7 +5646,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Clean_and_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5895,7 +5673,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Clean_from_Blocks/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5920,7 +5697,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Clock_Push-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5945,7 +5721,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Close-Grip_Barbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -5972,7 +5747,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Close-Grip_Dumbbell_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -5996,7 +5770,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Close-Grip_EZ-Bar_Curl_with_Band/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6021,7 +5794,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Close-Grip_EZ-Bar_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6045,7 +5817,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Close-Grip_EZ_Bar_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6071,7 +5842,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Close-Grip_Front_Lat_Pulldown/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -6097,7 +5867,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Close-Grip_Push-Up_off_of_a_Dumbbell/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6121,7 +5890,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "You will keep your upper arms and elbows stationary throughout the movement.",
-"image_source": "Close-Grip_Standing_Barbell_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6143,7 +5911,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cocoons/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6173,7 +5940,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Conans_Wheel/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -6199,7 +5965,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "At the top of the movement make sure that the little finger of your arm is higher than your thumb.",
-"image_source": "Concentration_Curls/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6221,7 +5986,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cross-Body_Crunch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6245,7 +6009,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cross_Body_Hammer_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6270,7 +6033,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cross_Over_-_With_Bands/0.jpg",
 "needs": [
 "bands"
 ],
@@ -6296,7 +6058,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Crucifix/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6318,7 +6079,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Crunch_-_Hands_Overhead/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6340,7 +6100,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Don't lock your fingers behind your head.",
-"image_source": "Crunch_-_Legs_On_Exercise_Ball/0.jpg",
 "needs": [
 "exercise ball"
 ],
@@ -6364,7 +6123,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Don't lock your fingers behind your head.",
-"image_source": "Crunches/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6388,7 +6146,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Cuban_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6417,7 +6174,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Deadlift_with_Bands/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6446,7 +6202,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Deadlift_with_Chains/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6471,7 +6226,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_Barbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6498,7 +6252,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_Close-Grip_Bench_To_Skull_Crusher/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6522,7 +6275,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Don't lock your fingers behind your head.",
-"image_source": "Decline_Crunch/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6549,7 +6301,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_Dumbbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6573,7 +6324,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_Dumbbell_Flyes/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6597,7 +6347,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6621,7 +6370,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_EZ_Bar_Triceps_Extension/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6645,7 +6393,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_Oblique_Crunch/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6672,7 +6419,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_Push-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6694,7 +6440,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_Reverse_Crunch/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6721,7 +6466,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Decline_Smith_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -6752,7 +6496,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Deficit_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6780,7 +6523,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Depth_Jump_Leap/0.jpg",
 "needs": [
 "box"
 ],
@@ -6807,7 +6549,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "At the bottom of the movement, focus on keeping a little bend in your arms to keep tension on the triceps muscle.",
-"image_source": "Dip_Machine/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6832,7 +6573,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dips_-_Chest_Version/0.jpg",
 "needs": [
 "dip bars"
 ],
@@ -6859,7 +6599,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dips_-_Triceps_Version/0.jpg",
 "needs": [
 "dip bars"
 ],
@@ -6883,7 +6622,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Donkey_Calf_Raises/0.jpg",
 "needs": [
 "training partner"
 ],
@@ -6915,7 +6653,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Double_Kettlebell_Alternating_Hang_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6941,7 +6678,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Double_Kettlebell_Jerk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6967,7 +6703,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Double_Kettlebell_Push_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -6993,7 +6728,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Double_Kettlebell_Snatch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7020,7 +6754,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Double_Kettlebell_Windmill/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7048,7 +6781,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Double_Leg_Butt_Kick/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7073,7 +6805,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Downward_Facing_Balance/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7097,7 +6828,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Also, do not lift your shoulders.",
-"image_source": "Drag_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7122,7 +6852,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Drop_Push/0.jpg",
 "needs": [
 "box"
 ],
@@ -7148,7 +6877,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Alternate_Bicep_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7173,7 +6901,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Bench_Press_with_Neutral_Grip/0.jpg",
 "needs": [
 "bench"
 ],
@@ -7199,7 +6926,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Bicep_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7229,7 +6955,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7254,7 +6979,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Floor_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7276,7 +7000,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Flyes/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7303,7 +7026,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Incline_Row/0.jpg",
 "needs": [
 "bench"
 ],
@@ -7329,7 +7051,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Incline_Shoulder_Raise/0.jpg",
 "needs": [
 "bench"
 ],
@@ -7357,7 +7078,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Lunges/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7381,7 +7101,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Maintain your arm perpendicular to the torso while keeping your arm extended throughout the movement.",
-"image_source": "Dumbbell_Lying_One-Arm_Rear_Lateral_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7403,7 +7122,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Lying_Pronation/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7425,7 +7143,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Maintain your arms perpendicular to the torso while keeping them extended throughout the movement.",
-"image_source": "Dumbbell_Lying_Rear_Lateral_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7447,7 +7164,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Lying_Supination/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7471,7 +7187,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_One-Arm_Shoulder_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7493,7 +7208,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_One-Arm_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -7518,7 +7232,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_One-Arm_Upright_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7540,7 +7253,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your elbows in by your side and face the palms forward.",
-"image_source": "Dumbbell_Prone_Incline_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -7566,7 +7278,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7592,7 +7303,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Rear_Lunge/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7616,7 +7326,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Scaption/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7642,7 +7351,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Seated_Box_Jump/0.jpg",
 "needs": [
 "box"
 ],
@@ -7666,7 +7374,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Seated_One-Leg_Calf_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7688,7 +7395,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Shrug/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7710,7 +7416,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the rest of the body stationary.",
-"image_source": "Dumbbell_Side_Bend/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7737,7 +7442,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7764,7 +7468,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Squat_To_A_Bench/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7790,7 +7493,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Step_Ups/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7812,7 +7514,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Dumbbell_Tricep_Extension_-Pronated_Grip/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7834,7 +7535,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your elbows close to your torso.",
-"image_source": "EZ-Bar_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7858,7 +7558,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "EZ-Bar_Skullcrusher/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7880,7 +7579,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Elbow_to_Knee/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7905,7 +7603,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Elevated_Back_Lunge/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7930,7 +7627,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Elevated_Cable_Rows/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -7952,7 +7648,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Exercise_Ball_Crunch/0.jpg",
 "needs": [
 "exercise ball"
 ],
@@ -7976,7 +7671,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Exercise_Ball_Pull-In/0.jpg",
 "needs": [
 "exercise ball"
 ],
@@ -8003,7 +7697,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Extended_Range_One-Arm_Kettlebell_Floor_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8025,7 +7718,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the arm parallel to your torso.",
-"image_source": "External_Rotation/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8047,7 +7739,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "External_Rotation_with_Band/0.jpg",
 "needs": [
 "bands"
 ],
@@ -8071,7 +7762,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "External_Rotation_with_Cable/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8100,7 +7790,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Farmers_Walk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8128,7 +7817,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Fast_Skipping/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8150,7 +7838,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Finger_Curls/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8172,7 +7859,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "You will keep this bend constant through the whole movement.",
-"image_source": "Flat_Bench_Cable_Flyes/0.jpg",
 "needs": [
 "bench"
 ],
@@ -8196,7 +7882,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Flat_Bench_Leg_Pull-In/0.jpg",
 "needs": [
 "bench"
 ],
@@ -8220,7 +7905,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Flat_Bench_Lying_Leg_Raise/0.jpg",
 "needs": [
 "bench"
 ],
@@ -8244,7 +7928,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "You will keep this hand position throughout the movement as there should not be any twisting of the hands as they come up.",
-"image_source": "Flexor_Incline_Dumbbell_Curls/0.jpg",
 "needs": [
 "bench"
 ],
@@ -8271,7 +7954,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Floor_Glute-Ham_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8296,7 +7978,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Floor_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8321,7 +8002,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Floor_Press_with_Chains/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8350,7 +8030,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Forward_Drag_with_Press/0.jpg",
 "needs": [
 "sled"
 ],
@@ -8379,7 +8058,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Frankenstein_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8405,7 +8083,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Freehand_Jump_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8427,7 +8104,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Frog_Sit-Ups/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8453,7 +8129,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Barbell_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8479,7 +8154,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Barbell_Squat_To_A_Bench/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8507,7 +8181,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Box_Jump/0.jpg",
 "needs": [
 "box"
 ],
@@ -8531,7 +8204,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Cable_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8559,7 +8231,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Cone_Hops_or_hurdle_hops/0.jpg",
 "needs": [
 "cones or hurdles"
 ],
@@ -8583,7 +8254,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Dumbbell_Raise/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -8605,7 +8275,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head resting down against the bench and your legs on the floor at all times.",
-"image_source": "Front_Incline_Dumbbell_Raise/0.jpg",
 "needs": [
 "bench"
 ],
@@ -8629,7 +8298,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you do not swing the weight or bend at the elbows.",
-"image_source": "Front_Plate_Raise/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -8657,7 +8325,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Raise_And_Pullover/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8683,7 +8350,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Squat_Clean_Grip/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8708,7 +8374,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Squats_With_Two_Kettlebells/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8730,7 +8395,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Front_Two-Dumbbell_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8756,7 +8420,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Full_Range-Of-Motion_Lat_Pulldown/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8781,7 +8444,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Gironda_Sternum_Chins/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -8808,7 +8470,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Glute_Ham_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8832,7 +8493,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Glute_Kickback/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8858,7 +8518,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Good_Morning/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8884,7 +8543,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Good_Morning_off_Pins/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8909,7 +8567,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Gorilla_Chin_Crunch/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -8937,7 +8594,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head up at all times and also maintain the back on the pad at all times.",
-"image_source": "Hack_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -8959,7 +8615,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hammer_Curls/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -8984,7 +8639,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hammer_Grip_Incline_DB_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9010,7 +8664,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Handstand_Push-Ups/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9040,7 +8693,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hang_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9070,7 +8722,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hang_Clean_-_Below_the_Knees/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9101,7 +8752,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hang_Snatch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9132,7 +8782,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hang_Snatch_-_Below_Knees/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9158,7 +8807,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hanging_Bar_Good_Morning/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9180,7 +8828,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Avoid swinging and using momentum at all times.",
-"image_source": "Hanging_Pike/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -9211,7 +8858,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Heaving_Snatch_Balance/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9237,7 +8883,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Heavy_Bag_Thrust/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -9261,7 +8906,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "High_Cable_Curls/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9285,7 +8929,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hip_Extension_with_Bands/0.jpg",
 "needs": [
 "bands"
 ],
@@ -9309,7 +8952,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hip_Flexion_with_Band/0.jpg",
 "needs": [
 "bands"
 ],
@@ -9336,7 +8978,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hip_Lift_with_Band/0.jpg",
 "needs": [
 "bands"
 ],
@@ -9366,7 +9007,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Hurdle_Hops/0.jpg",
 "needs": [
 "cones or hurdles"
 ],
@@ -9393,7 +9033,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Never round the back as you perform this exercise.",
-"image_source": "Hyperextensions_Back_Extensions/0.jpg",
 "needs": [
 "hyperextension bench"
 ],
@@ -9420,7 +9059,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Never round the back as you perform this exercise.",
-"image_source": "Hyperextensions_With_No_Hyperextension_Bench/0.jpg",
 "needs": [
 "bench",
 "training partner"
@@ -9447,7 +9085,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your upper arms stationary and close to your head at all times.",
-"image_source": "Incline_Barbell_Triceps_Extension/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9474,7 +9111,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Bench_Pull/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9501,7 +9137,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Cable_Chest_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9527,7 +9162,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep in mind that throughout the movement, the arms should remain stationary.",
-"image_source": "Incline_Cable_Flye/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9554,7 +9188,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Dumbbell_Bench_With_Palms_Facing_In/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9578,7 +9211,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Dumbbell_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9604,7 +9236,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep in mind that the movement will only happen at the shoulder joint and at the wrist.",
-"image_source": "Incline_Dumbbell_Flyes/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9630,7 +9261,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep in mind that the movement will only happen at the shoulder joint and at the wrist.",
-"image_source": "Incline_Dumbbell_Flyes_-_With_A_Twist/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9657,7 +9287,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Dumbbell_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9681,7 +9310,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Hammer_Curls/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9705,7 +9333,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Inner_Biceps_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -9732,7 +9359,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Push-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9757,7 +9383,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Push-Up_Close-Grip/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9782,7 +9407,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Push-Up_Depth_Jump/0.jpg",
 "needs": [
 "box"
 ],
@@ -9810,7 +9434,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Push-Up_Medium/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9836,7 +9459,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Push-Up_Reverse_Grip/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9862,7 +9484,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Incline_Push-Up_Wide/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9884,7 +9505,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Internal_Rotation_with_Band/0.jpg",
 "needs": [
 "bands"
 ],
@@ -9911,7 +9531,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Inverted_Row_with_Straps/0.jpg",
 "needs": [
 "rings or straps"
 ],
@@ -9946,7 +9565,6 @@
 "Lower them slowly to your sides."
 ],
 "cue": "Use light weights and keep a slight bend in your elbows.",
-"image_source": "Iron_Cross/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9971,7 +9589,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Isometric_Chest_Squeezes/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -9993,7 +9610,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Isometric_Neck_Exercise_-_Front_And_Back/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10015,7 +9631,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Isometric_Neck_Exercise_-_Sides/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10041,7 +9656,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Isometric_Wipers/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10066,7 +9680,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the bend at the elbows constant as you bring the upper arms forward.",
-"image_source": "JM_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10088,7 +9701,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Jackknife_Sit-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10110,7 +9722,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Janda_Sit-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10138,7 +9749,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your back as vertical as possible with the floor and your head up.",
-"image_source": "Jefferson_Squats/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10165,7 +9775,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Jerk_Balance/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10190,7 +9799,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Jerk_Dip_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10223,7 +9831,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Be sure to keep a firm hold on the keg.",
-"image_source": "Keg_Load/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -10249,7 +9856,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Arnold_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10277,7 +9883,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Dead_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10302,7 +9907,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Figure_8/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10329,7 +9933,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": null,
 "needs": [],
 "seated": false
 },
@@ -10356,7 +9959,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": null,
 "needs": [],
 "seated": false
 },
@@ -10384,7 +9986,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head up at all times.",
-"image_source": "Kettlebell_Hang_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10409,7 +10010,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_One-Legged_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10434,7 +10034,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": null,
 "needs": [],
 "seated": false
 },
@@ -10460,7 +10059,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Pass_Between_The_Legs/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10484,7 +10082,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Pirate_Ships/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10511,7 +10108,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Pistol_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10535,7 +10131,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Seated_Press/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -10559,7 +10154,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Seesaw_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10587,7 +10181,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your chest and head up.",
-"image_source": "Kettlebell_Sumo_High_Pull/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10612,7 +10205,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Thruster/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10639,7 +10231,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Turkish_Get-Up_Lunge_style/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10667,7 +10258,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Turkish_Get-Up_Squat_style/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10694,7 +10284,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kettlebell_Windmill/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10724,7 +10313,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kipping_Muscle_Up/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -10748,7 +10336,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Do not use any momentum or swinging as you perform this exercise.",
-"image_source": "Knee_Hip_Raise_On_Parallel_Bars/0.jpg",
 "needs": [
 "dip bars"
 ],
@@ -10778,7 +10365,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Knee_Tuck_Jump/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10802,7 +10388,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kneeling_Arm_Drill/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10824,7 +10409,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10846,7 +10430,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kneeling_Cable_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10871,7 +10454,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kneeling_High_Pulley_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10897,7 +10479,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kneeling_Jump_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10922,7 +10503,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kneeling_Single-Arm_High_Pulley_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10948,7 +10528,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Kneeling_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -10974,7 +10553,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Landmine_180s/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11003,7 +10581,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Landmine_Linear_Jammer/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11031,7 +10608,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lateral_Bound/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11059,7 +10635,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lateral_Box_Jump/0.jpg",
 "needs": [
 "box"
 ],
@@ -11089,7 +10664,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lateral_Cone_Hops/0.jpg",
 "needs": [
 "cones or hurdles"
 ],
@@ -11113,7 +10687,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "As you lift the handles, slightly tilt the hand as if you were pouring water and keep your arms extended.",
-"image_source": "Lateral_Raise_-_With_Bands/0.jpg",
 "needs": [
 "bands"
 ],
@@ -11140,7 +10713,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leg-Over_Floor_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11162,7 +10734,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leg_Extensions/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11186,7 +10757,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leg_Lift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11208,7 +10778,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leg_Pull-In/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11233,7 +10802,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leverage_Chest_Press/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -11258,7 +10826,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leverage_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11283,7 +10850,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leverage_Decline_Chest_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -11309,7 +10875,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leverage_High_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11334,7 +10899,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leverage_Incline_Chest_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -11361,7 +10925,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leverage_Iso_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11385,7 +10948,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leverage_Shoulder_Press/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -11409,7 +10971,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Leverage_Shrug/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11434,7 +10995,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Linear_3-Part_Start_Technique/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11460,7 +11020,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Linear_Acceleration_Wall_Drill/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11486,7 +11045,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Linear_Depth_Jump/0.jpg",
 "needs": [
 "box"
 ],
@@ -11520,7 +11078,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Log_Lift/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -11548,7 +11105,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "London_Bridges/0.jpg",
 "needs": [
 "rope"
 ],
@@ -11574,7 +11130,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Low_Cable_Crossover/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11596,7 +11151,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the elbows in and make sure that the upper arms point to the ceiling while your forearms point towards the pulley above your head.",
-"image_source": "Low_Cable_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11622,7 +11176,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your back almost completely vertical and your arms fully extended in front of you.",
-"image_source": "Low_Pulley_Row_To_Neck/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11648,7 +11201,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lunge_Pass_Through/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11674,7 +11226,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lunge_Sprint/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11696,7 +11247,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Cable_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11722,7 +11272,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Cambered_Barbell_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11744,7 +11293,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Close-Grip_Bar_Curl_On_High_Pulley/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11766,7 +11314,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your elbows in at all times.",
-"image_source": "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11788,7 +11335,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Close-Grip_Barbell_Triceps_Press_To_Chin/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11813,7 +11359,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Dumbbell_Tricep_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11835,7 +11380,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Face_Down_Plate_Neck_Resistance/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -11859,7 +11403,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Face_Up_Plate_Neck_Resistance/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -11883,7 +11426,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Maintain full control of the weight at all times and avoid any swinging.",
-"image_source": "Lying_High_Bench_Barbell_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -11907,7 +11449,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Leg_Curls/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11933,7 +11474,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Machine_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11955,7 +11495,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Maintain your arm perpendicular to the torso while keeping your arm extended throughout the movement.",
-"image_source": "Lying_One-Arm_Lateral_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11977,7 +11516,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Maintain your arms perpendicular to the torso while keeping them extended throughout the movement.",
-"image_source": "Lying_Rear_Delt_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -11999,7 +11537,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Supine_Dumbbell_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12024,7 +11561,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the upper arms as close to the torso as possible throughout the movement in order to better engage the back muscles.",
-"image_source": "Lying_T-Bar_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12046,7 +11582,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Lying_Triceps_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12071,7 +11606,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Machine_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -12095,7 +11629,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Machine_Bicep_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -12117,7 +11650,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that when you place the arms on the pad you keep the elbows in.",
-"image_source": "Machine_Preacher_Curls/0.jpg",
 "needs": [
 "bench"
 ],
@@ -12143,7 +11675,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Machine_Shoulder_Military_Press/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -12165,7 +11696,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Machine_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12190,7 +11720,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Medicine_Ball_Chest_Pass/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -12216,7 +11745,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Medicine_Ball_Full_Twist/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -12244,7 +11772,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Medicine_Ball_Scoop_Throw/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -12268,7 +11795,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Middle_Back_Shrug/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12293,7 +11819,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Mixed_Grip_Chin/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -12317,7 +11842,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Monster_Walk/0.jpg",
 "needs": [
 "bands"
 ],
@@ -12344,7 +11868,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Moving_Claw_Series/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12372,7 +11895,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Muscle_Snatch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12402,7 +11924,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Muscle_Up/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -12430,7 +11951,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head up at all times and also maintain the back on the pad at all times.",
-"image_source": "Narrow_Stance_Hack_Squats/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12456,7 +11976,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head up at all times and also maintain the back on the pad at all times.",
-"image_source": "Narrow_Stance_Leg_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12483,7 +12002,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Narrow_Stance_Squats/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12509,7 +12027,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Natural_Glute_Ham_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12534,7 +12051,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Neck_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12556,7 +12072,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Oblique_Crunches/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12578,7 +12093,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Oblique_Crunches_-_On_The_Floor/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12604,7 +12118,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Olympic_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12630,7 +12143,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Dumbbell_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12652,7 +12164,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Flat_Bench_Dumbbell_Flye/0.jpg",
 "needs": [
 "bench"
 ],
@@ -12676,7 +12187,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_High-Pulley_Cable_Side_Bends/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12698,7 +12208,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Incline_Lateral_Raise/0.jpg",
 "needs": [
 "bench"
 ],
@@ -12727,7 +12236,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12749,7 +12257,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Clean_and_Jerk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12773,7 +12280,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Floor_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12799,7 +12305,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Jerk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12823,7 +12328,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Military_Press_To_The_Side/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12847,7 +12351,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Para_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12873,7 +12376,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Push_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12900,7 +12402,6 @@
 "Place a kettlebell in front of your feet."
 ],
 "cue": "Keep your back straight.",
-"image_source": "One-Arm_Kettlebell_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12929,7 +12430,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Snatch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12956,7 +12456,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Split_Jerk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -12981,7 +12480,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Kettlebell_Split_Snatch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13012,7 +12510,6 @@
 "Snap your hips forward to swing it to chest height. Do all reps, then switch hands."
 ],
 "cue": "The power comes from your hips, not your arm.",
-"image_source": "One-Arm_Kettlebell_Swings/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13037,7 +12534,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Long_Bar_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13062,7 +12558,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Medicine_Ball_Slam/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -13092,7 +12587,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure to work both arms.",
-"image_source": "One-Arm_Open_Palm_Kettlebell_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13119,7 +12613,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Overhead_Kettlebell_Squats/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13148,7 +12641,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure to bend your knees while lowering the weight to avoid any injury from occurring.",
-"image_source": "One-Arm_Side_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13170,7 +12662,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Arm_Side_Laterals/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13194,7 +12685,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One-Legged_Cable_Kickback/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13220,7 +12710,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One_Arm_Chin-Up/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -13247,7 +12736,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Use the hand that you are not lifting with to help keep the dumbbell balance as you may struggle a bit at first.",
-"image_source": "One_Arm_Dumbbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -13271,7 +12759,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One_Arm_Dumbbell_Preacher_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -13298,7 +12785,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure your knees are bent.",
-"image_source": "One_Arm_Floor_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13323,7 +12809,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One_Arm_Lat_Pulldown/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -13345,7 +12830,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One_Arm_Pronated_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13367,7 +12851,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "One_Arm_Supinated_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13393,7 +12876,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure your back is straight and chest is out while performing this exercise.",
-"image_source": "One_Leg_Barbell_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13420,7 +12902,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Open_Palm_Kettlebell_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13446,7 +12927,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Otis-Up/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -13470,7 +12950,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that the amount of weight selected is the same on each side.",
-"image_source": "Overhead_Cable_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13492,7 +12971,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Overhead_Slam/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -13524,7 +13002,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Overhead_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13550,7 +13027,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Pallof_Press_With_Rotation/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13572,7 +13048,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench/0.jpg",
 "needs": [
 "bench"
 ],
@@ -13596,7 +13071,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Palms-Down_Wrist_Curl_Over_A_Bench/0.jpg",
 "needs": [
 "bench"
 ],
@@ -13620,7 +13094,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench/0.jpg",
 "needs": [
 "bench"
 ],
@@ -13644,7 +13117,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench/0.jpg",
 "needs": [
 "bench"
 ],
@@ -13671,7 +13143,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Parallel_Bar_Dip/0.jpg",
 "needs": [
 "dip bars"
 ],
@@ -13697,7 +13168,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Physioball_Hip_Bridge/0.jpg",
 "needs": [
 "exercise ball"
 ],
@@ -13727,7 +13197,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Pin_Presses/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13749,7 +13218,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Plate_Pinch/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -13773,7 +13241,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Move your upper body back slightly to help keep you balanced turning this exercise.",
-"image_source": "Plate_Twist/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -13799,7 +13266,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Platform_Hamstring_Slides/0.jpg",
 "needs": [
 "sliders"
 ],
@@ -13828,7 +13294,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Plie_Dumbbell_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13853,7 +13318,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Plyo_Kettlebell_Pushups/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13878,7 +13342,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Plyo_Push-up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13910,7 +13373,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "The upper torso should maintain the same angle.",
-"image_source": "Power_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13934,7 +13396,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Power_Clean_from_Blocks/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13963,7 +13424,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Power_Jerk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -13985,7 +13445,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Power_Partials/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14015,7 +13474,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Power_Snatch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14046,7 +13504,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Power_Snatch_from_Blocks/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14076,7 +13533,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Power_Stairs/0.jpg",
 "needs": [
 "box"
 ],
@@ -14100,7 +13556,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Preacher_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -14126,7 +13581,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Preacher_Hammer_Dumbbell_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -14154,7 +13608,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Press_Sit-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14176,7 +13629,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Prone_Manual_Hamstring/0.jpg",
 "needs": [
 "training partner"
 ],
@@ -14203,7 +13655,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Pull_Through/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14228,7 +13679,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Pullups/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -14256,7 +13706,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Do not allow your hips to sag.",
-"image_source": "Push-Up_Wide/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14281,7 +13730,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Push-Ups_-_Close_Triceps_Position/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14306,7 +13754,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Push-Ups_With_Feet_Elevated/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14331,7 +13778,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Push-Ups_With_Feet_On_An_Exercise_Ball/0.jpg",
 "needs": [
 "exercise ball"
 ],
@@ -14362,7 +13808,6 @@
 "Use that drive to press the bar overhead, then lower it to your shoulders."
 ],
 "cue": "Dip straight down; keep your chest up.",
-"image_source": "Push_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14388,7 +13833,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Push_Press_-_Behind_the_Neck/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14414,7 +13858,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Push_Up_to_Side_Plank/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14439,7 +13882,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Pushups/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14464,7 +13906,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Pushups_Close_and_Wide_Hand_Positions/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14489,7 +13930,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Quick_Leap/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14514,7 +13954,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rack_Delivery/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14542,7 +13981,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rack_Pull_with_Bands/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14569,7 +14007,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rack_Pulls/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14594,7 +14031,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Return_Push_from_Stance/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14622,7 +14058,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Band_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -14654,7 +14089,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head facing forward.",
-"image_source": "Reverse_Band_Box_Squat/0.jpg",
 "needs": [
 "box"
 ],
@@ -14685,7 +14119,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Band_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14713,7 +14146,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Band_Power_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14744,7 +14176,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Band_Sumo_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14768,7 +14199,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Barbell_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14792,7 +14222,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Barbell_Preacher_Curls/0.jpg",
 "needs": [
 "bench"
 ],
@@ -14818,7 +14247,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Cable_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14840,7 +14268,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Flyes/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14862,7 +14289,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Flyes_With_External_Rotation/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14888,7 +14314,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
-"image_source": "Reverse_Grip_Bent-Over_Rows/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14910,7 +14335,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Grip_Triceps_Pushdown/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14935,7 +14359,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Hyperextension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -14957,7 +14380,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Machine_Flyes/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -14981,7 +14403,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Plate_Curls/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -15008,7 +14429,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Reverse_Triceps_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -15040,7 +14460,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rickshaw_Carry/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -15070,7 +14489,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rickshaw_Deadlift/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -15097,7 +14515,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Ring_Dips/0.jpg",
 "needs": [
 "rings or straps"
 ],
@@ -15124,7 +14541,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rocket_Jump/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15146,7 +14562,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rocking_Standing_Calf_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15172,7 +14587,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rocky_Pull-Ups_Pulldowns/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -15201,7 +14615,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Romanian_Deadlift_from_Deficit/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15228,7 +14641,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rope_Climb/0.jpg",
 "needs": [
 "rope"
 ],
@@ -15252,7 +14664,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rope_Crunch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15274,7 +14685,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Rope_Straight-Arm_Pulldown/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15307,7 +14717,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sandbag_Load/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -15334,7 +14743,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Scapular_Pull-Up/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -15361,7 +14769,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Scissors_Jump/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15383,7 +14790,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Band_Hamstring_Curl/0.jpg",
 "needs": [
 "bands"
 ],
@@ -15409,7 +14815,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Barbell_Military_Press/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15431,7 +14836,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Barbell_Twist/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15453,7 +14857,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
-"image_source": "Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15475,7 +14878,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Avoid swinging the torso or bringing the arms back as opposed to the side.).",
-"image_source": "Seated_Bent-Over_Rear_Delt_Raise/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15497,7 +14899,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
-"image_source": "Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15523,7 +14924,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Cable_Rows/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15547,7 +14947,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Cable_Shoulder_Press/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15569,7 +14968,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Calf_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15591,7 +14989,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Avoid swinging motions at any time.",
-"image_source": "Seated_Close-Grip_Concentration_Barbell_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15613,7 +15010,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Dumbbell_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15635,7 +15031,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Dumbbell_Inner_Biceps_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15657,7 +15052,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure to keep your feet on the floor.",
-"image_source": "Seated_Dumbbell_Palms-Down_Wrist_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15679,7 +15073,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure to keep your feet on the floor.",
-"image_source": "Seated_Dumbbell_Palms-Up_Wrist_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15703,7 +15096,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Dumbbell_Press/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15725,7 +15117,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Flat_Bench_Leg_Pull-In/0.jpg",
 "needs": [
 "bench"
 ],
@@ -15751,7 +15142,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head facing forward.",
-"image_source": "Seated_Good_Mornings/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15773,7 +15163,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure the weights are still lying on the floor to prevent any strain on the neck.",
-"image_source": "Seated_Head_Harness_Neck_Resistance/0.jpg",
 "needs": [
 "neck harness"
 ],
@@ -15797,7 +15186,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Leg_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15819,7 +15207,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Leg_Tucks/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -15841,7 +15228,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that the back of the wrist lies on top of your knees.",
-"image_source": "Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15863,7 +15249,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that the front of the wrist lies on top of your knees.",
-"image_source": "Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15889,7 +15274,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_One-arm_Cable_Pulley_Rows/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15911,7 +15295,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that the front of the wrists lay on top of your knees.",
-"image_source": "Seated_Palm-Up_Barbell_Wrist_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15933,7 +15316,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that the back of the wrists lay on top of your knees.",
-"image_source": "Seated_Palms-Down_Barbell_Wrist_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15955,7 +15337,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Side_Lateral_Raise/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15977,7 +15358,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Triceps_Press/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -15999,7 +15379,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -16024,7 +15403,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "See-Saw_Press_Alternating_Side_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16049,7 +15427,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Shotgun_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16073,7 +15450,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Shoulder_Press_-_With_Bands/0.jpg",
 "needs": [
 "bands"
 ],
@@ -16103,7 +15479,6 @@
 "Hold, then switch sides."
 ],
 "cue": "Easier: bend your knees and rest on them.",
-"image_source": "Side_Bridge/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16130,7 +15505,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Side_Hop-Sprint/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16156,7 +15530,6 @@
 "Lower slowly. Do all reps, then switch sides."
 ],
 "cue": "Move slowly and squeeze at the top.",
-"image_source": "Side_Jackknife/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16178,7 +15551,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Side_Lateral_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16202,7 +15574,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Side_Laterals_to_Front_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16228,7 +15599,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Side_Standing_Long_Jump/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16255,7 +15625,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Side_To_Side_Chins/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -16284,7 +15653,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Side_to_Side_Box_Shuffle/0.jpg",
 "needs": [
 "box"
 ],
@@ -16308,7 +15676,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single-Arm_Cable_Crossover/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16333,7 +15700,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single-Arm_Linear_Jammer/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16358,7 +15724,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single-Arm_Push-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16384,7 +15749,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single-Cone_Sprint_Drill/0.jpg",
 "needs": [
 "cones or hurdles"
 ],
@@ -16411,7 +15775,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single-Leg_High_Box_Squat/0.jpg",
 "needs": [
 "box"
 ],
@@ -16440,7 +15803,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single-Leg_Hop_Progression/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16467,7 +15829,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single-Leg_Lateral_Hop/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16489,7 +15850,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single-Leg_Leg_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16516,7 +15876,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single-Leg_Stride_Jump/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16541,7 +15900,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single_Dumbbell_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16566,7 +15924,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single_Leg_Butt_Kick/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16590,7 +15947,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single_Leg_Glute_Bridge/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16615,7 +15971,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Single_Leg_Push-off/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16637,7 +15992,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sit-Up/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16663,7 +16017,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sled_Drag_-_Harness/0.jpg",
 "needs": [
 "sled",
 "neck harness"
@@ -16692,7 +16045,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sled_Overhead_Backward_Walk/0.jpg",
 "needs": [
 "sled"
 ],
@@ -16716,7 +16068,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sled_Overhead_Triceps_Extension/0.jpg",
 "needs": [
 "sled"
 ],
@@ -16746,7 +16097,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sled_Push/0.jpg",
 "needs": [
 "sled"
 ],
@@ -16770,7 +16120,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sled_Reverse_Flye/0.jpg",
 "needs": [
 "sled"
 ],
@@ -16797,7 +16146,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sled_Row/0.jpg",
 "needs": [
 "sled"
 ],
@@ -16827,7 +16175,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sledgehammer_Swings/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -16853,7 +16200,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Incline_Shoulder_Raise/0.jpg",
 "needs": [
 "bench"
 ],
@@ -16879,7 +16225,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Behind_the_Back_Shrug/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16904,7 +16249,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -16932,7 +16276,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
-"image_source": "Smith_Machine_Bent_Over_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16954,7 +16297,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Calf_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -16979,7 +16321,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Close-Grip_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -17006,7 +16347,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Decline_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -17036,7 +16376,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Hang_Power_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17058,7 +16397,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Hip_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17083,7 +16421,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Incline_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -17111,7 +16448,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Leg_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17136,7 +16472,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_One-Arm_Upright_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17160,7 +16495,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Overhead_Shoulder_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17186,7 +16520,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Pistol_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17208,7 +16541,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Reverse_Calf_Raises/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17235,7 +16567,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17260,7 +16591,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Stiff-Legged_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17286,7 +16616,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Machine_Upright_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17312,7 +16641,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Smith_Single-Leg_Split_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17342,7 +16670,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Snatch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17370,7 +16697,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Snatch_Balance/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17399,7 +16725,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Snatch_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17427,7 +16752,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Snatch_Pull/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17452,7 +16776,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Snatch_Shrug/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17483,7 +16806,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Snatch_from_Blocks/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17505,7 +16827,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Speed_Band_Overhead_Triceps/0.jpg",
 "needs": [
 "bands"
 ],
@@ -17533,7 +16854,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Speed_Box_Squat/0.jpg",
 "needs": [
 "box"
 ],
@@ -17562,7 +16882,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Speed_Squats/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17587,7 +16906,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Spell_Caster/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17613,7 +16931,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Spider_Crawl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17635,7 +16952,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Spider_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17665,7 +16981,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Split_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17692,7 +17007,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Split_Jerk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17718,7 +17032,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Split_Jump/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17750,7 +17063,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Split_Snatch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17775,7 +17087,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Split_Squat_with_Dumbbells/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17803,7 +17114,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Squat_Jerk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17831,7 +17141,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head facing forward.",
-"image_source": "Squat_with_Bands/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17859,7 +17168,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head facing forward.",
-"image_source": "Squat_with_Chains/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17887,7 +17195,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your head up at all times.",
-"image_source": "Squat_with_Plate_Movers/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17914,7 +17221,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Squats_-_With_Bands/0.jpg",
 "needs": [
 "bands"
 ],
@@ -17940,7 +17246,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Alternating_Dumbbell_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17962,7 +17267,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Barbell_Calf_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -17986,7 +17290,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Barbell_Press_Behind_Neck/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18010,7 +17313,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
-"image_source": "Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18032,7 +17334,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure that you keep the head up.",
-"image_source": "Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18054,7 +17355,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Biceps_Cable_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18078,7 +17378,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Bradford_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18103,7 +17402,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Cable_Chest_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18127,7 +17425,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Cable_Lift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18151,7 +17448,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Cable_Wood_Chop/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18173,7 +17469,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Calf_Raises/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18197,7 +17492,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Concentration_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18219,7 +17513,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Dumbbell_Calf_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18243,7 +17536,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Dumbbell_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18267,7 +17559,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Dumbbell_Reverse_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18289,7 +17580,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18311,7 +17601,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -18336,7 +17625,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Dumbbell_Upright_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18358,7 +17646,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Front_Barbell_Raise_Over_Head/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18380,7 +17667,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the forearms aligned with your outer deltoids.",
-"image_source": "Standing_Inner-Biceps_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18402,7 +17688,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Leg_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18428,7 +17713,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Long_Jump/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18452,7 +17736,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Low-Pulley_Deltoid_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18477,7 +17760,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Low-Pulley_One-Arm_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18501,7 +17783,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Military_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18525,7 +17806,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Olympic_Plate_Hand_Squeeze/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -18549,7 +17829,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_One-Arm_Cable_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18571,7 +17850,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench/0.jpg",
 "needs": [
 "bench"
 ],
@@ -18598,7 +17876,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_One-Arm_Dumbbell_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18622,7 +17899,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your elbows in.",
-"image_source": "Standing_Overhead_Barbell_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18646,7 +17922,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Palm-In_One-Arm_Dumbbell_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18670,7 +17945,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Palms-In_Dumbbell_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18692,7 +17966,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18714,7 +17987,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Rope_Crunch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18736,7 +18008,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Towel_Triceps_Extension/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18761,7 +18032,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Standing_Two-Arm_Overhead_Throw/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -18790,7 +18060,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Star_Jump/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18815,7 +18084,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Step-up_with_Knee_Raise/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18840,7 +18108,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Stiff-Legged_Barbell_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18865,7 +18132,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Stiff-Legged_Dumbbell_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18890,7 +18156,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Stiff_Leg_Barbell_Good_Morning/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18916,7 +18181,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Straight-Arm_Dumbbell_Pullover/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18938,7 +18202,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Straight-Arm_Pulldown/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -18963,7 +18226,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Straight_Bar_Bench_Mid_Rows/0.jpg",
 "needs": [
 "bench"
 ],
@@ -18989,7 +18251,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Straight_Raises_on_Incline_Bench/0.jpg",
 "needs": [
 "bench"
 ],
@@ -19018,7 +18279,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Stride_Jump_Crossover/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19048,7 +18308,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sumo_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19078,7 +18337,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sumo_Deadlift_with_Bands/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19109,7 +18367,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Sumo_Deadlift_with_Chains/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19134,7 +18391,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Supine_Chest_Throw/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -19162,7 +18418,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Supine_One-Arm_Overhead_Throw/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -19190,7 +18445,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Supine_Two-Arm_Overhead_Throw/0.jpg",
 "needs": [
 "medicine ball"
 ],
@@ -19218,7 +18472,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Suspended_Fallout/0.jpg",
 "needs": [
 "rings or straps"
 ],
@@ -19245,7 +18498,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Suspended_Push-Up/0.jpg",
 "needs": [
 "rings or straps"
 ],
@@ -19269,7 +18521,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Suspended_Reverse_Crunch/0.jpg",
 "needs": [
 "rings or straps"
 ],
@@ -19296,7 +18547,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Suspended_Row/0.jpg",
 "needs": [
 "rings or straps"
 ],
@@ -19326,7 +18576,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Suspended_Split_Squat/0.jpg",
 "needs": [
 "rings or straps"
 ],
@@ -19354,7 +18603,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Svend_Press/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -19381,7 +18629,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "T-Bar_Row_with_Handle/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19406,7 +18653,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Tate_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19430,7 +18676,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Remember to keep your upper body stationary to prevent any injuries from occurring.",
-"image_source": "Thigh_Abductor/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19455,7 +18700,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Remember to keep your upper body stationary and avoid fast jerking motions in order to prevent any injuries from occurring.",
-"image_source": "Thigh_Adductor/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19487,7 +18731,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Tire_Flip/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -19514,7 +18757,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Avoid rounding your back at all times.",
-"image_source": "Trap_Bar_Deadlift/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19536,7 +18778,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Tricep_Dumbbell_Kickback/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19558,7 +18799,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Triceps_Overhead_Extension_with_Rope/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19580,7 +18820,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Triceps_Pushdown_-_Rope_Attachment/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19602,7 +18841,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Triceps_Pushdown_-_V-Bar_Attachment/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19624,7 +18862,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Tuck_Crunch/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19646,7 +18883,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Two-Arm_Dumbbell_Preacher_Curl/0.jpg",
 "needs": [
 "bench"
 ],
@@ -19676,7 +18912,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Two-Arm_Kettlebell_Clean/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19704,7 +18939,6 @@
 "Clean two kettlebells to your shoulders."
 ],
 "cue": null,
-"image_source": "Two-Arm_Kettlebell_Jerk/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19728,7 +18962,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Two-Arm_Kettlebell_Military_Press/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19753,7 +18986,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Two-Arm_Kettlebell_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19779,7 +19011,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Concentrate on squeezing the back muscles once you reach the fully contracted position and keep the elbows close to your body.",
-"image_source": "Underhand_Cable_Pulldowns/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19803,7 +19034,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Upright_Barbell_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19827,7 +19057,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Upright_Cable_Row/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19851,7 +19080,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Upright_Row_-_With_Bands/0.jpg",
 "needs": [
 "bands"
 ],
@@ -19879,7 +19107,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the torso stationary throughout the movement.",
-"image_source": "V-Bar_Pulldown/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19905,7 +19132,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "V-Bar_Pullup/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -19933,7 +19159,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep your back straight and your head up.",
-"image_source": "Vertical_Swing/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -19959,7 +19184,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Weighted_Ball_Hyperextension/0.jpg",
 "needs": [
 "exercise ball",
 "hyperextension bench"
@@ -19984,7 +19208,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure the smooth side of the plate is resting against your head.",
-"image_source": "Weighted_Ball_Side_Bend/0.jpg",
 "needs": [
 "exercise ball"
 ],
@@ -20011,7 +19234,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the elbows as close as possible throughout the movement.",
-"image_source": "Weighted_Bench_Dip/0.jpg",
 "needs": [
 "bench"
 ],
@@ -20035,7 +19257,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Weighted_Crunches/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -20064,7 +19285,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Weighted_Jump_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20089,7 +19309,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Weighted_Pull_Ups/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -20117,7 +19336,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Weighted_Sissy_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20139,7 +19357,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Weighted_Sit-Ups_-_With_Bands/0.jpg",
 "needs": [
 "bands",
 "weight plate"
@@ -20168,7 +19385,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure your toes are facing out.",
-"image_source": "Weighted_Squat/0.jpg",
 "needs": [
 "weight plate"
 ],
@@ -20195,7 +19411,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wide-Grip_Barbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -20222,7 +19437,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wide-Grip_Decline_Barbell_Bench_Press/0.jpg",
 "needs": [
 "bench"
 ],
@@ -20249,7 +19463,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Keep the arms fully extended at all times.",
-"image_source": "Wide-Grip_Decline_Barbell_Pullover/0.jpg",
 "needs": [
 "bench"
 ],
@@ -20277,7 +19490,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wide-Grip_Lat_Pulldown/0.jpg",
 "needs": [],
 "seated": true
 },
@@ -20303,7 +19515,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wide-Grip_Pulldown_Behind_The_Neck/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20329,7 +19540,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wide-Grip_Rear_Pull-Up/0.jpg",
 "needs": [
 "pull-up bar"
 ],
@@ -20353,7 +19563,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wide-Grip_Standing_Barbell_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20380,7 +19589,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wide_Stance_Barbell_Squat/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20406,7 +19614,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wide_Stance_Stiff_Legs/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20428,7 +19635,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wind_Sprints/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20452,7 +19658,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": "Make sure the rope is not wrapped around the roller.",
-"image_source": "Wrist_Roller/0.jpg",
 "needs": [
 "wrist roller"
 ],
@@ -20476,7 +19681,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Wrist_Rotations_with_Straight_Bar/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20506,7 +19710,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Yoke_Walk/0.jpg",
 "needs": [
 "strongman kit"
 ],
@@ -20534,7 +19737,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Zercher_Squats/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20558,7 +19760,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Zottman_Curl/0.jpg",
 "needs": [],
 "seated": false
 },
@@ -20582,7 +19783,6 @@
 "garmin_exercise_name": null,
 "instructions": [],
 "cue": null,
-"image_source": "Zottman_Preacher_Curl/0.jpg",
 "needs": [
 "bench"
 ],

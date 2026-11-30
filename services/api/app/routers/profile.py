@@ -135,8 +135,10 @@ def _options() -> ProfileOptions:
         equipment_presets={k: list(v) for k, v in EQUIPMENT_PRESETS.items()},
         style_meaning=COACHING_STYLE_MEANING,
         ladders=[
-            LadderOut(key=f.key, label=f.label, title=capability.title(f.key), rung_names=list(f.rung_names),
-                      reps_based=f.reps_based)
+            # Titles and rung names in the reader's language; the stored rung keeps its
+            # English name (code matches on it), the web shows rung_names[rung].
+            LadderOut(key=f.key, label=f.label, title=i18n._(capability.title(f.key)),
+                      rung_names=[i18n._(n) for n in f.rung_names], reps_based=f.reps_based)
             for f in capability.FAMILIES
         ],
     )
@@ -177,7 +179,6 @@ def exercise_how_to(exercise_id: str, _: str = Depends(get_user_id)) -> Exercise
     return ExerciseHowTo(
         id=ex.id, name=own.get("name") or ex.name, steps=(own.get("steps") or ex.instructions)[:3],
         cue=own.get("cue") or ex.cue,
-        image=f"/exercises/{ex.id}.webp" if ex.image_source else None,
     )
 
 

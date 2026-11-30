@@ -42,13 +42,11 @@ def test_names_read_plainly():
     assert names["hyperextensions_with_no_hyperextension_bench"] == "Partner-Held Back Extension"
 
 
-def test_every_picture_is_served_by_the_app():
-    with_picture = [ex for ex in get_catalog().all() if ex.image_source]
-    assert len(with_picture) > 700
-    missing = [ex.id for ex in with_picture if not (PICTURES / f"{ex.id}.webp").is_file()]
-    assert missing == []
-    extra = {p.stem for p in PICTURES.glob("*.webp")} - {ex.id for ex in with_picture}
-    assert extra == set()
+def test_no_exercise_pictures():
+    """free-exercise-db's pictures were copied from elsewhere and are not free to use
+    (packages/exercise-db/README.md), so the app ships none."""
+    assert not PICTURES.exists()
+    assert "image_source" not in get_catalog().all()[0].model_dump()
 
 
 @pytest.fixture
@@ -77,5 +75,5 @@ def client():
 def test_how_to_endpoint(client):
     body = client.get("/exercises/goblet_squat").json()
     assert body["name"] == "Goblet Squat" and len(body["steps"]) == 3 and body["cue"]
-    assert body["image"] == "/exercises/goblet_squat.webp"
+    assert "image" not in body
     assert client.get("/exercises/not_an_exercise").status_code == 404

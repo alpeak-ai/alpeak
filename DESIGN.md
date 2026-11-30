@@ -950,8 +950,9 @@ a redesign:
 
 ## 12. Exercise database
 
-`free-exercise-db` (yuhonas/free-exercise-db — Unlicense/public domain) is vendored and
-enriched into `packages/exercise-db/seed_exercises.json`: **761 exercises** spanning every
+`free-exercise-db` (yuhonas/free-exercise-db, Unlicense) is the base list. Its pictures
+and instruction text were copied from elsewhere and are not free to use, so only its facts
+are kept (packages/exercise-db/README.md). It is enriched into `packages/exercise-db/seed_exercises.json`: **761 exercises** spanning every
 movement pattern and all selectable equipment, each tagged with `movement_pattern`
 (squat | hinge | horizontal_push | vertical_push | horizontal_pull | vertical_pull | lunge |
 carry | rotation | core | isolation), `unilateral`, normalized equipment buckets, and a

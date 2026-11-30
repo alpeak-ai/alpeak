@@ -36,7 +36,7 @@ See the Quickstart in the [README](README.md). The keyless test suites:
 
 ```bash
 cd services/api && uv run --extra llm --extra garmin --extra db pytest -q -n auto  # parallel, as CI
-cd apps/web && npm ci && npm test && npm run e2e
+cd apps/web && npm ci && npm run typecheck && npm run e2e
 ```
 
 ## Code of conduct

@@ -3,6 +3,8 @@
     uv run python -m app.i18n_catalog          # add new sentences, drop removed ones
     uv run python -m app.i18n_catalog --check  # fail when a catalog is out of date (CI)
 
+The rule book's `why` texts (rules.json) are listed too, with the context "rulebook".
+
 Every sentence passed to `_()`, `N_()`, `pgettext()` or `ngettext()` in app/ must be a
 plain string literal (no f-string, no +): that is what lets this read them, and what a
 translator sees. `_(CONSTANT)` translates a sentence marked with `N_()` where the constant
@@ -13,6 +15,7 @@ is dropped.
 from __future__ import annotations
 
 import ast
+import json
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,6 +23,7 @@ from pathlib import Path
 from app.i18n import LOCALES_DIR, SOURCE, SUPPORTED, parse_po
 
 APP_DIR = Path(__file__).parent
+RULES = Path(__file__).parent / "rulebook" / "rules.json"
 MARKERS = {"_": 1, "N_": 1, "pgettext": 2, "ngettext": 2}
 
 
@@ -84,6 +88,14 @@ def messages() -> list[Message]:
             m = found.setdefault((context, msgid), Message(context, msgid, plural))
             if rel not in m.where:  # files only: a line number would change on every edit
                 m.where.append(rel)
+    # The rule book's plain texts (the decision trace, `app.i18n_content.why_text`).
+    rules = json.loads(RULES.read_text(encoding="utf-8"))["rules"]
+    for r in rules:
+        why = r.get("why")
+        for template in ([why] if isinstance(why, str) else list((why or {}).values())):
+            m = found.setdefault(("rulebook", template), Message("rulebook", template))
+            if "app/rulebook/rules.json" not in m.where:
+                m.where.append("app/rulebook/rules.json")
     return list(found.values())
 
 

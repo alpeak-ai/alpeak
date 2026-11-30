@@ -89,7 +89,7 @@ function LiftRow({ f, st, week, open, onToggle }: {
           </div>
           <p className="hint">
             kg × {f.reps}{f.rir ? ' ' + t`with ${f.rir} in the tank` : ''}.{' '}
-            {f.why.filter((y) => y.rule === 'forecast.rate.v1' || y.text.includes('old level')).map((y) => y.text).join(' ')}
+            {f.why.filter((y) => y.rule === 'forecast.rate.v1' || (y.rule === 'forecast.band.v1' && (y as { facts?: Record<string, unknown> }).facts?.weeks_off != null)).map((y) => y.text).join(' ')}
           </p>
         </div>
       )}

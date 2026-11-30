@@ -13,6 +13,7 @@ runs the tools the coach calls, the validator, apply, and the Garmin payloads, a
 
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 
 from app.coach.memory.store import _plan_summary
@@ -183,7 +184,7 @@ def test_coach_names_days_and_the_dates_come_out_right(scenario):
     for d in (tomorrow, later):
         assert f"**{d.strftime('%A')} {d.day} {d.strftime('%b')}**" in reply, reply
     wrong = tomorrow + timedelta(days=1)
-    assert f"{tomorrow.strftime('%A')} {wrong.day}" not in reply
+    assert not re.search(rf"{tomorrow.strftime('%A')} {wrong.day}\b", reply), reply
     assert "tap **Apply**" in reply and "apply it" not in reply.lower()
     assert "Logged your workout" in reply
     # The card lists the sessions' exercises; the reply doesn't repeat them.

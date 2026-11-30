@@ -30,7 +30,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app import i18n
+from app import i18n, i18n_content
 from app.auth import get_user_id
 from app.coach import athlete_state, capability, coach_notes, confirm_questions, structured_profile
 from app.coach.profile import ProfileService
@@ -155,10 +155,14 @@ def search_exercises(
         return []
     hits: list[tuple[int, int, str, ExerciseSuggestion]] = []
     for ex in get_container().catalog.all():
-        name = structured_profile.exercise_phrase(ex.name)
-        if all(w in name for w in words):
-            hits.append((0 if name.startswith(words[0]) else 1, len(ex.name), ex.name,
-                         ExerciseSuggestion(id=ex.id, name=ex.name, equipment=ex.equipment)))
+        # Found by its name in the reader's language or in English; shown in theirs.
+        shown = i18n_content.exercise_name(ex.id, ex.name)
+        for candidate in dict.fromkeys((shown, ex.name)):
+            name = structured_profile.exercise_phrase(candidate)
+            if all(w in name for w in words):
+                hits.append((0 if name.startswith(words[0]) else 1, len(shown), shown,
+                             ExerciseSuggestion(id=ex.id, name=shown, equipment=ex.equipment)))
+                break
     hits.sort(key=lambda h: h[:3])
     return [h[3] for h in hits[: max(1, min(limit, 50))]]
 
@@ -169,8 +173,10 @@ def exercise_how_to(exercise_id: str, _: str = Depends(get_user_id)) -> Exercise
     ex = get_container().catalog.get(exercise_id)
     if ex is None:
         raise HTTPException(404, "no such exercise")
+    own = i18n_content.exercise(ex.id)  # the reader's language, where translated
     return ExerciseHowTo(
-        id=ex.id, name=ex.name, steps=ex.instructions[:3], cue=ex.cue,
+        id=ex.id, name=own.get("name") or ex.name, steps=(own.get("steps") or ex.instructions)[:3],
+        cue=own.get("cue") or ex.cue,
         image=f"/exercises/{ex.id}.webp" if ex.image_source else None,
     )
 

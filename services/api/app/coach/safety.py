@@ -20,9 +20,10 @@ safe?" for both generation and adaptation.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 
-from app import rulebook
+from app import i18n, rulebook
 from app.data.exercise_db import ExerciseCatalog
 from app.models import MovementPattern, Plan, Prescription, SessionStatus
 
@@ -49,6 +50,36 @@ _BODY_PARTS = (
     "lower back", "back", "shoulder", "knee", "hip", "elbow", "wrist", "ankle", "neck",
     "hamstring", "quad", "glute", "chest", "bicep", "tricep", "calf", "legs",
 )
+
+# French, read on the message with accents folded ("genou", "epaule"): the athlete may
+# write in the language they read the app in.
+_PAIN_FR = re.compile(
+    r"\b(?:douleurs?|douloureu\w*|mal (?:au|aux|a la|a l'|dans)|fait mal|font mal|j'ai mal|"
+    r"gene|elancements?|pincements?|tiraillements?)\b")
+_SORENESS_FR = re.compile(r"\b(?:courbatu\w*|raides?|raideurs?|tendus?|tendues?)\b")
+_INJURY_FR = re.compile(
+    r"\b(?:blessures?|blesse\w*|entorses?|dechir\w*|fractur\w*|hernies?|claquages?|luxation\w*)\b")
+_NEGATED_FR = re.compile(
+    r"\b(?:pas|plus|aucune?|jamais|sans|rien)\b(?:\s+\S+){0,3}?\s+"
+    r"(?:mal|douleurs?|douloureu\w*|courbatu\w*|raides?|gene)\b")
+_NEGATED_INJURY_FR = re.compile(
+    r"\b(?:pas|aucune?|jamais|sans)\b(?:\s+\S+){0,3}?\s+"
+    r"(?:bless\w*|entorses?|dechir\w*|fractur\w*|hernies?|claquages?)\b")
+# French body words -> the region keys above (checked as whole words, accents folded).
+_BODY_PARTS_FR = (
+    (r"bas du dos|lombaires?|lombalgie", "lower back"), (r"dos", "back"),
+    (r"epaules?", "shoulder"), (r"genoux?", "knee"), (r"hanches?", "hip"),
+    (r"coudes?", "elbow"), (r"poignets?", "wrist"), (r"chevilles?", "ankle"),
+    (r"cou|nuque", "neck"), (r"ischios?(?:-jambiers)?", "hamstring"),
+    (r"quadri\w*", "quad"), (r"fessiers?", "glute"), (r"poitrine|pectoraux|pecs", "chest"),
+    (r"mollets?", "calf"), (r"jambes?", "legs"),
+)
+
+
+def _fold(text: str) -> str:
+    """Lower case, accents dropped, curly apostrophes straight ("Épaule" -> "epaule")."""
+    t = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
+    return "".join(ch for ch in t if not unicodedata.combining(ch))
 
 # --- volume landmarks (DESIGN §6.3), tunable. "hard sets per muscle per week". ---
 MIN_WEEKLY_SETS_PER_MUSCLE = int(  # below this a trained muscle is likely under-stimulated
@@ -164,6 +195,11 @@ class VolumeReport:
 
 def _body_parts_in(text: str) -> tuple[str, ...]:
     found: list[str] = []
+    for words, part in _BODY_PARTS_FR:
+        if part not in found and re.search(rf"\b(?:{words})\b", text):
+            if part == "back" and "lower back" in found:
+                continue
+            found.append(part)
     for part in _BODY_PARTS:
         if part in text and part not in found:
             # "lower back" subsumes "back": if we matched the specific one, skip the generic.
@@ -175,7 +211,7 @@ def _body_parts_in(text: str) -> tuple[str, ...]:
 
 def body_regions(text: str) -> tuple[str, ...]:
     """The body regions we know that `text` names ("left knee tendon" -> ("knee",))."""
-    return _body_parts_in(f" {text.lower()} ")
+    return _body_parts_in(f" {_fold(text)} ")
 
 
 def injury_regions(injuries) -> list[str]:
@@ -197,17 +233,17 @@ def _has_word(text: str, word: str) -> bool:
 
 
 _FLAG_LEVEL = {"injury": "caution", "pain": "caution", "soreness": "info"}
-_FLAG_MESSAGE = {
-    "injury": (
+_FLAG_MESSAGE = {  # shown with _()
+    "injury": i18n.N_(
         "That sounds like a possible injury. I'll keep things conservative and "
         "avoid loading it — but if it's sharp, persistent, or worsening, please "
         "see a professional."
     ),
-    "pain": (
+    "pain": i18n.N_(
         "Noted some discomfort — I'll work around it and swap aggravating "
         "movements for gentler options today."
     ),
-    "soreness": (
+    "soreness": i18n.N_(
         "Noted the soreness — I'll keep that area out of the next few days' "
         "changes."
     ),
@@ -218,7 +254,7 @@ def flag_for(kind: str, body_parts: tuple[str, ...]) -> Flag:
     """The flag (and its fixed line) for an injury, pain or soreness report, whoever read
     it: the model's reading (app/coach/heard.py) or the keyword backup below."""
     return Flag(level=_FLAG_LEVEL[kind], kind=kind, body_parts=body_parts,
-                message=_FLAG_MESSAGE[kind])
+                message=i18n._(_FLAG_MESSAGE[kind]))
 
 
 def screen_message(text: str) -> list[Flag]:
@@ -226,18 +262,18 @@ def screen_message(text: str) -> list[Flag]:
     message is unusable (the model reads it otherwise, app/coach/heard.py), and by the
     callers that have no reading. Injury keywords win over generic pain; both carry the
     affected body region(s) so the caller can route around them."""
-    t = f" {text.lower()} "
+    t = f" {_fold(text)} "
     parts = _body_parts_in(t)
     # "No injuries, never torn anything": checked before the injury words, so a denial
     # isn't stored as an injury (security review M9).
-    denied = _NEGATED_INJURY.sub(" ", t)
-    if any(_has_word(denied, w) for w in _INJURY_WORDS):
+    denied = _NEGATED_INJURY_FR.sub(" ", _NEGATED_INJURY.sub(" ", t))
+    if any(_has_word(denied, w) for w in _INJURY_WORDS) or _INJURY_FR.search(denied):
         return [flag_for("injury", parts)]
-    if _NEGATED.search(t):
+    if _NEGATED.search(t) or _NEGATED_FR.search(t):
         return []
-    if any(_has_word(t, w) for w in _PAIN_WORDS):
+    if any(_has_word(t, w) for w in _PAIN_WORDS) or _PAIN_FR.search(t):
         return [flag_for("pain", parts)]
-    if parts and any(_has_word(t, w) for w in _SORENESS_WORDS):
+    if parts and (any(_has_word(t, w) for w in _SORENESS_WORDS) or _SORENESS_FR.search(t)):
         return [flag_for("soreness", parts)]
     return []
 

@@ -100,8 +100,11 @@ class History:
                     if day > end:
                         break
                     out.recovery[day] = self._recovery(phase, week, day, rng)
+                    # Workouts stop yesterday: today's session is the scenario's to do, so
+                    # a history workout on a training-day "today" can't double up with it.
                     if (
                         not phase.is_layoff
+                        and day < end
                         and day.weekday() in phase.weekdays
                         and rng.random() < phase.attendance
                     ):

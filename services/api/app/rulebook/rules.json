@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -1537,6 +1537,74 @@
       "claims": ["detraining_strength_loss"],
       "used_by": ["planner.generate_plan"],
       "note": "The ramp-up week (ramp.return.v1) is added to the plan rather than taking the place of a normal training week."
+    },
+    {
+      "id": "feedback.too_hard.v1",
+      "domain": "feedback",
+      "title": "Easier after a plan that felt too hard",
+      "basis": "preference",
+      "status": "active",
+      "then": {
+        "sets_minus": 1,
+        "min_sets": 2
+      },
+      "why": "One set fewer on each exercise: you found your last plan too hard.",
+      "claims": [],
+      "used_by": ["next_plan.adjust_plan"],
+      "note": "From the athlete's answer at the end of the last plan (or after its first week): weekly sets drop by one per exercise, never under min_sets; the lighter week stays as built."
+    },
+    {
+      "id": "feedback.too_easy.v1",
+      "domain": "feedback",
+      "title": "Harder after a plan that felt too easy",
+      "basis": "preference",
+      "status": "active",
+      "then": {
+        "rir_minus": 1,
+        "min_rir": 1,
+        "sets_plus": 1,
+        "max_sets": 5
+      },
+      "why": "A step harder: you found your last plan too easy.",
+      "claims": [],
+      "used_by": ["next_plan.adjust_plan"],
+      "note": "One rep fewer left in the tank where there are 2 or more (never under min_rir), else one more set on the first exercise of each workout (up to max_sets)."
+    },
+    {
+      "id": "feedback.variety.v1",
+      "domain": "feedback",
+      "title": "New exercises, or the same ones, as you asked",
+      "basis": "preference",
+      "status": "active",
+      "then": {
+        "more": "high",
+        "fewer": "low"
+      },
+      "why": {
+        "more": "More new exercises this time: you wanted something new.",
+        "fewer": "The same exercises as last time, as you asked."
+      },
+      "claims": [],
+      "used_by": ["next_plan.adjust_inputs"],
+      "note": "Sets the novelty budget for this plan only (novelty.*): high when they asked for new exercises or didn't enjoy the plan, low when they asked to keep the same ones."
+    },
+    {
+      "id": "feedback.shorter.v1",
+      "domain": "feedback",
+      "title": "Shorter workouts after ones that took too long",
+      "basis": "preference",
+      "status": "active",
+      "then": {
+        "minutes_minus": 10,
+        "min_minutes": 20
+      },
+      "range": {
+        "minutes_minus": [5, 20]
+      },
+      "why": "Shorter workouts, about {minutes} min: your last ones took too long.",
+      "claims": [],
+      "used_by": ["next_plan.adjust_inputs"],
+      "note": "The athlete's workout length goes down by minutes_minus (from what they set, or what the last plan's workouts took), and stays as their setting."
     },
     {
       "id": "deload.last_week.v1",

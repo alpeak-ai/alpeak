@@ -46,6 +46,7 @@ from .observation import (
 from .plan import (
     Actual,
     Block,
+    CheckIn,
     EventIntensity,
     ExerciseOption,
     IntensityType,
@@ -117,6 +118,7 @@ __all__ = [
     "BodyMetric",
     "ChatMessage",
     "ChatRole",
+    "CheckIn",
     "Citation",
     "CoachNote",
     "Consent",

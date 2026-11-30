@@ -61,7 +61,11 @@ export const CHAT_PAGE = 40
 function toMsgs(history: ChatMessageOut[]): Msg[] {
   return history
     .filter((m) => m.role === 'user' || m.role === 'assistant')
-    .map((m) => ({ id: m.id, at: m.created_at, role: m.role as 'user' | 'assistant', text: m.content }))
+    .map((m) => ({
+      id: m.id, at: m.created_at, role: m.role as 'user' | 'assistant', text: m.content,
+      // A check-in the coach posted on its own keeps its taps after a reload.
+      ...(m.quick_replies?.length ? { quickReplies: m.quick_replies } : {}),
+    }))
 }
 export interface Toast { id: number; text: string; kind: 'ok' | 'error' | 'info' }
 

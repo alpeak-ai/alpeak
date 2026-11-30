@@ -26,6 +26,9 @@ class ChatMessage(Base):
     created_at: datetime = Field(default_factory=utcnow)
     tokens_in: int | None = None
     tokens_out: int | None = None
+    # Answers to tap under a message the coach posted on its own (a check-in): each
+    # {"label": ..., "action": "send"}. The client shows them while it is the last message.
+    quick_replies: list[dict[str, str]] | None = None
 
 
 class ConversationSummary(Base):

@@ -651,13 +651,6 @@ msgstr "between sets"
 msgid "biceps"
 msgstr "biceps"
 
-#. placeholder {0}: adapt.rejected_reason
-#. placeholder {0}: m.planDiff.rejected_reason ?? ''
-#: src/components/Coach.tsx
-#: src/components/Plan.tsx
-msgid "Blocked: {0}"
-msgstr "Blocked: {0}"
-
 #: src/components/ProfileCards.tsx
 msgid "Body and health"
 msgstr "Body and health"

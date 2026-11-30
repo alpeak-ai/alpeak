@@ -643,6 +643,38 @@ def take_open_questions(repo: Repository, user_id: str) -> frozenset[str]:
     return keys
 
 
+# Words a bare "change my plan" is made of, in English and French. A message made only of
+# these asks for a change without saying which one; any other word (a day, an exercise,
+# "shorter", "more arms", "variety") says what they want.
+_BARE_WORDS = """
+can could would will you please pls plz i i'd id i'm im want wanna like to need change changes
+changed modify update adjust switch tweak redo rework rethink mix shake up my the a an
+this that it its plan plans program programme routine workouts workout training schedule
+something things stuff bit little some different new else hey hi hello coach let's lets
+us me give make do just again around now maybe kind of for so ok okay
+changer change changez modifie modifier modifiez mets ajuste ajuster refais revois mon ma
+mes le la les plan programme entraînement entraînements entrainement entrainements séance
+séances seance seances peux pouvez pourrais pourriez tu vous s'il te plaît plait stp svp
+je j'aimerais j'voudrais voudrais veux aimerais un une peu quelque chose autre différent
+différente nouveau nouvelle bonjour salut coach
+"""
+_BARE_CHANGE = frozenset(_BARE_WORDS.split())
+_CHANGE_LIST = """
+change changes changed modify update adjust switch tweak redo rework rethink
+different changer modifie modifier modifiez ajuste ajuster refais revois différent différente
+"""
+_CHANGE_WORDS = frozenset(_CHANGE_LIST.split())
+
+
+def says_nothing_to_change(message: str | None) -> bool:
+    """The message asks for a plan change and says nothing about what ("Change my plan",
+    "can you update my workouts?", "change mon programme stp")."""
+    words = re.findall(r"[\w'’]+", (message or "").lower().replace("’", "'"))
+    if not words or len(words) > 12:
+        return False
+    return any(w in _CHANGE_WORDS for w in words) and all(w in _BARE_CHANGE for w in words)
+
+
 def _ask_first(ctx: ToolContext, key: str) -> None:
     """Remember that the athlete is being asked to confirm `key`. Only this, written by
     the server, makes their next "yes" count: the coach's own words can't (third audit
@@ -984,6 +1016,14 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": "no active plan yet"}
     from app.coach import session_edit
 
+    if says_nothing_to_change(ctx.message):
+        # "Change my plan" names no change: a card built from it is a guess at what they
+        # want (coach eval change_my_plan: a full rework, with exercises they never do).
+        return {"ok": False, "needs_detail": True, "detail": (
+            "not proposed: the athlete asked for a change without saying what. Ask them in "
+            "one short line what they'd like different (for example the exercises, the "
+            "days, how long or how hard the workouts are) and propose nothing until they "
+            "say. Don't guess and don't list a new plan.")}
     parsed = ProposePlanChangeArgs.model_validate(args)
     user = ctx.repo.get_user_model(ctx.user_id)
     injuries = tuple(_protected(user))
@@ -1038,6 +1078,16 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
                            user.goals[0] if user.goals else None)
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
     result = adaptation.validate_and_apply(plan, diff, ctx.catalog)
+    # Refused as asked: the closest version that passes, never the checks' words (Thib,
+    # 2026-11-30: "move today's workout to tomorrow" came back as a blocked card).
+    fix = None
+    if diff.ops and not result.applied and not result.conflict:
+        from app.coach import plan_fix
+
+        fix = plan_fix.find(plan, diff, result, ctx.catalog, today=date.today())
+        if fix is not None:
+            refused_issues = list(result.new_issues or [])
+            diff, result = fix.diff, fix.result
     from app.coach import session_length
 
     # Read from the plan with the change applied: the same estimate the workout shows.
@@ -1073,6 +1123,27 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             if diff.ops else "no valid change — see `dropped` for why"
         ),
     }
+    if fix is not None:
+        # What is different from the ask, in the athlete's language (`adjusted`), and for
+        # the model: the reply says it in a sentence, the checks' own words never.
+        out["adjusted"] = fix.words
+        out["refused_as_asked"] = refused_issues
+        out["note"] += (f" {fix.note} Tell the athlete in one or two plain sentences what is "
+                        "different from what they asked and why (`adjusted` says it in their "
+                        "language); never quote the plan checks, their numbers or ISO dates.")
+    elif diff.ops and not result.applied and not result.conflict:
+        from app.coach import plan_fix
+
+        # Nothing passes: the model looks for another way; the athlete never sees this card.
+        out["blocked_why"] = plan_fix.blocked_words(result.new_issues or [])
+        out["note"] = (
+            "This change fails the plan checks as asked (new_issues), and the app found no "
+            "version that passes, so the athlete will NOT see this card. Find another way "
+            "that still gives them what they want (another day, also moving the next "
+            "workout, fewer sets, a different exercise) and call propose_plan_change again. "
+            "If nothing fits, say plainly why (`blocked_why` says it in their language) and "
+            "offer two concrete options. Never quote the checks, their numbers or ISO dates."
+        )
     if diff.ops and (left := _named_but_untouched(base, diff, ctx.message)):
         # The athlete named it in this message, and the change leaves it as it was
         # (live 2026-11-28: "…1 min plank" came back without the plank, because the

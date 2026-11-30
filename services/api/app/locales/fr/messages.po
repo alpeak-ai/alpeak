@@ -87,6 +87,17 @@ msgid "{exercise} behind forecast, easing a set"
 msgstr "{exercise} en retard sur la prévision, une série de moins"
 
 #: app/coach/adaptation.py
+#: app/coach/pending_proposal.py
+msgid "Add a {focus} session on {day}"
+msgstr "Ajouter une séance {focus} le {day}"
+
+#: app/coach/adaptation.py
+#: app/coach/plan_fix.py
+#: app/coach/rescheduler.py
+msgid "Move {focus} from {day} to {new_day}"
+msgstr "Déplacer la séance {focus} du {day} au {new_day}"
+
+#: app/coach/adaptation.py
 msgid "{exercise} has been an all-out effort {times} times, so I'm taking off a set to protect your recovery."
 msgstr "{exercise} a demandé un effort maximal {times} fois, j’enlève donc une série pour protéger votre récupération."
 
@@ -1514,6 +1525,7 @@ msgid "Not changed: {note}"
 msgstr "Non modifié : {note}"
 
 #: app/coach/orchestrator.py
+#: app/coach/reply_guard.py
 msgid "Nothing changes until you tap **Apply**. Then I can send it to your Garmin."
 msgstr "Rien ne change tant que vous n’appuyez pas sur **Appliquer**. Ensuite, je peux l’envoyer sur votre Garmin."
 
@@ -1534,10 +1546,6 @@ msgstr "aujourd’hui"
 #: app/coach/orchestrator.py
 msgid "Tap **Sync** to keep it in step with your connected app."
 msgstr "Touchez **Synchroniser** pour le garder en phase avec votre application connectée."
-
-#: app/coach/orchestrator.py
-msgid "it breaks a safety check"
-msgstr "cela ne respecte pas un contrôle de sécurité"
 
 #: app/coach/orchestrator.py
 msgid "I've updated the proposal: {changes}."
@@ -1585,12 +1593,12 @@ msgid "I couldn't match {names} to an exercise, so I left it out."
 msgstr "Je n’ai pas pu associer {names} à un exercice, je l’ai donc laissé de côté."
 
 #: app/coach/orchestrator.py
-msgid "I can't make that change as it stands: {why} ({issues})."
-msgstr "Je ne peux pas faire cette modification en l’état : {why} ({issues})."
+msgid "Tell me which day suits you better, or whether to skip it this week, and I'll fit the rest of the week around it."
+msgstr "Dites-moi quel jour vous conviendrait mieux, ou s’il faut la sauter cette semaine, et j’organise le reste de la semaine autour."
 
 #: app/coach/orchestrator.py
-msgid "I can't make that change as it stands: {why}."
-msgstr "Je ne peux pas faire cette modification en l’état : {why}."
+msgid "Tell me which other day suits you and I'll fit it in."
+msgstr "Dites-moi quel autre jour vous conviendrait, et je l’y place."
 
 #: app/coach/orchestrator.py
 msgid "an extra {focus} session on {day}"
@@ -1681,6 +1689,68 @@ msgstr "Séance en plus du {day} retirée"
 msgid "Moved the extra workout from {day} to {new_day}"
 msgstr "Séance en plus déplacée du {day} au {new_day}"
 
+#: app/coach/plan_fix.py
+msgid "I can't make that change as it is: it would mean {why}."
+msgstr "Je ne peux pas faire ce changement tel quel : cela reviendrait à {why}."
+
+#: app/coach/plan_fix.py
+msgid "asking more of your body than is safe this week"
+msgstr "en demander plus à votre corps que ce qui est prudent cette semaine"
+
+#: app/coach/plan_fix.py
+msgid "Moving it to {day} alone would mean {why}, so I've also moved {moves}."
+msgstr "La décaler seule au {day} reviendrait à {why} ; j’ai donc aussi décalé {moves}."
+
+#: app/coach/plan_fix.py
+msgid "more work in one week for your {muscles} than they can recover from"
+msgstr "donner à vos muscles ({muscles}) plus de travail dans la semaine qu’ils ne peuvent en récupérer"
+
+#: app/coach/plan_fix.py
+msgid "adding work for your {muscles} faster than is safe from one week to the next"
+msgstr "augmenter le travail de vos muscles ({muscles}) trop vite d’une semaine à l’autre"
+
+#: app/coach/plan_fix.py
+msgid "too many sets of {exercise} in one workout"
+msgstr "faire trop de séries de {exercise} en une seule séance"
+
+#: app/coach/plan_fix.py
+msgid "leaving a workout with no exercises"
+msgstr "laisser une séance sans aucun exercice"
+
+#: app/coach/plan_fix.py
+msgid "the {day} workout to {new_day}"
+msgstr "la séance du {day} au {new_day}"
+
+#: app/coach/plan_fix.py
+msgid "Moving it to {day} would mean {why}, so I've put it on {new_day} instead."
+msgstr "La décaler au {day} reviendrait à {why} ; je l’ai donc mise au {new_day} à la place."
+
+#: app/coach/plan_fix.py
+msgid "Moving it to {day} would mean {why}, so I've put it on {new_day} and also moved {moves}."
+msgstr "La décaler au {day} reviendrait à {why} ; je l’ai donc mise au {new_day} et j’ai aussi décalé {moves}."
+
+#: app/coach/plan_fix.py
+msgid "The full version would mean {why}, so I've used fewer sets: {changes}."
+msgstr "La version complète reviendrait à {why} ; j’ai donc mis moins de séries : {changes}."
+
+#: app/coach/plan_fix.py
+msgid "The full version would mean {why}, so I've used fewer sets."
+msgstr "La version complète reviendrait à {why} ; j’ai donc mis moins de séries."
+
+#: app/coach/plan_fix.py
+msgid "training the same muscles two days in a row ({muscles})"
+msgstr "travailler les mêmes muscles deux jours de suite ({muscles})"
+
+#: app/coach/plan_fix.py
+msgid "training the same muscles two days in a row"
+msgstr "travailler les mêmes muscles deux jours de suite"
+
+#: app/coach/plan_fix.py
+msgid "{exercise}: {count} set"
+msgid_plural "{exercise}: {count} sets"
+msgstr[0] "{exercise} : {count} série"
+msgstr[1] "{exercise} : {count} séries"
+
 #: app/coach/planner.py
 msgid "upper and lower body"
 msgstr "haut et bas du corps"
@@ -1718,8 +1788,8 @@ msgid "Drop {exercise}"
 msgstr "Retirer {exercise}"
 
 #: app/coach/quick_replies.py
-msgid "Pick another day"
-msgstr "Choisir un autre jour"
+msgid "Another day instead"
+msgstr "Un autre jour plutôt"
 
 #: app/coach/quick_replies.py
 msgid "Show other options"
@@ -1732,22 +1802,6 @@ msgstr "Pourquoi ce changement ?"
 #: app/coach/quick_replies.py
 msgid "Drop an exercise"
 msgstr "Retirer un exercice"
-
-#: app/coach/quick_replies.py
-msgid "Apply it"
-msgstr "Appliquer"
-
-#: app/coach/quick_replies.py
-msgid "Keep the plan"
-msgstr "Garder le plan"
-
-#: app/coach/quick_replies.py
-msgid "Why not?"
-msgstr "Pourquoi pas ?"
-
-#: app/coach/quick_replies.py
-msgid "Try something else"
-msgstr "Essayer autre chose"
 
 #: app/coach/quick_replies.py
 msgid "Explain the plan"
@@ -1902,12 +1956,12 @@ msgid "your legs"
 msgstr "les jambes"
 
 #: app/coach/reply_guard.py
-msgid "Sorry, that change didn't pass the plan's safety checks, so it can't be applied: {why}."
-msgstr "Désolé, ce changement n’a pas passé les contrôles de sécurité du plan et ne peut pas être appliqué : {why}."
+msgid "Here's what I'd change. Nothing changes until you tap **Apply**."
+msgstr "Voici ce que je changerais. Rien ne change tant que vous n’appuyez pas sur **Appliquer**."
 
 #: app/coach/reply_guard.py
-msgid "Sorry, that change didn't pass the plan's safety checks, so it can't be applied."
-msgstr "Désolé, ce changement n’a pas passé les contrôles de sécurité du plan et ne peut pas être appliqué."
+msgid "Tell me what matters most to you here and I'll find another way."
+msgstr "Dites-moi ce qui compte le plus pour vous ici, et je trouverai une autre solution."
 
 #: app/coach/reply_guard.py
 msgid "needs {equipment}, which isn't in your equipment"
@@ -1932,6 +1986,22 @@ msgstr "ne se fait pas assis, et vous vous entraînez assis"
 #: app/coach/reply_guard.py
 msgid "an expert-level skill (only for advanced lifters)"
 msgstr "une technique de niveau expert (réservée aux pratiquants avancés)"
+
+#: app/coach/reply_guard.py
+msgid "{exercise} is already in that workout"
+msgstr "{exercise} est déjà dans cette séance"
+
+#: app/coach/reply_guard.py
+msgid "{exercise}: {asked} sets is too many, so I used {used}"
+msgstr "{exercise} : {asked} séries, c’est trop ; j’en ai mis {used}"
+
+#: app/coach/reply_guard.py
+msgid "nothing fits in place of {exercise}"
+msgstr "rien ne convient à la place de {exercise}"
+
+#: app/coach/reply_guard.py
+msgid "{exercise} isn't an exercise I know"
+msgstr "{exercise} ne fait pas partie des exercices que je connais"
 
 #: app/coach/reply_guard.py
 msgid "left out {exercise} ({day}): {why}"
@@ -2056,10 +2126,6 @@ msgstr "travail de {muscles} plus léger le {weekday}"
 #: app/coach/rescheduler.py
 msgid "Skip {focus} on {day} ({event})"
 msgstr "Sauter {focus} le {day} ({event})"
-
-#: app/coach/rescheduler.py
-msgid "Move {focus} from {day} to {new_day}"
-msgstr "Déplacer {focus} du {day} au {new_day}"
 
 #: app/coach/rescheduler.py
 msgid "{exercise}: one set fewer ({event} close by)"

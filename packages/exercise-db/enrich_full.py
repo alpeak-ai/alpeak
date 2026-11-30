@@ -16,10 +16,11 @@ display name to a real sub-exercise enum on push, and falls back to the category
 
 Deterministic + offline (needs only the downloaded JSON). Re-run after `fetch_full.py`:
 
-    python3 fetch_full.py && python3 enrich_full.py && python3 fetch_images.py
+    python3 fetch_full.py && python3 enrich_full.py
 
 Each entry also gets a how-to (three short steps and a key cue; hand-written ones in
-`curated_how_to.py`), a plain name, and the free-exercise-db picture it shows.
+`curated_how_to.py`) and a plain name. No pictures: free-exercise-db's images are not
+free to use (copied from elsewhere, see packages/exercise-db/README.md).
 
 `python3 enrich_full.py --kit` re-applies only the kit fields (`needs`, equipment fixes)
 to the committed seed, without the download.
@@ -31,7 +32,7 @@ import json
 import re
 from pathlib import Path
 
-from curated_how_to import HOW_TO, IMAGE_FROM
+from curated_how_to import HOW_TO
 
 HERE = Path(__file__).parent
 FULL = HERE / "full_exercises.json"
@@ -305,7 +306,6 @@ def _transform(raw: dict) -> dict | None:
         "garmin_exercise_name": None,
         "instructions": [],
         **how_to(raw.get("instructions") or []),
-        "image_source": (raw.get("images") or [None])[0],
     }
 
 
@@ -453,18 +453,13 @@ def is_seated(rec: dict) -> bool:
         and rec.get("category") != "cardio"
 
 
-def finish(rec: dict, full_by_id: dict[str, dict]) -> dict:
-    """`rec` with its plain name, how-to and picture source (curated ones from
-    curated_how_to.py)."""
+def finish(rec: dict) -> dict:
+    """`rec` with its plain name and how-to (curated ones from curated_how_to.py)."""
     rec = dict(rec)
     steps, cue = HOW_TO.get(rec["id"], (None, None))
     if steps and not rec.get("instructions"):
         rec["instructions"], rec["cue"] = steps, cue
     rec.setdefault("cue", None)
-    src = full_by_id.get(IMAGE_FROM.get(rec["id"], ""))
-    if src is not None and src.get("images"):
-        rec["image_source"] = src["images"][0]
-    rec.setdefault("image_source", None)
     rec["seated"] = is_seated(rec)
     rec["name"] = RENAMES.get(rec["id"]) or plain_name(rec["name"])
     return rec
@@ -498,8 +493,7 @@ def main() -> None:
         out.append(rec)
         kept += 1
 
-    full_by_id = {r["id"]: r for r in full}
-    out = [finish(with_kit(r), full_by_id) for r in out]
+    out = [finish(with_kit(r)) for r in out]
     OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
     print(
         f"Wrote {OUT.name}: {len(out)} exercises "

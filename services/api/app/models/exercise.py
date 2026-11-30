@@ -39,9 +39,6 @@ class Exercise(Base):
     instructions: list[str] = Field(default_factory=list)
     # One key cue for the how-to ("Keep your back flat"), when there is one.
     cue: str | None = None
-    # The free-exercise-db picture this one's served copy came from (apps/web/public/
-    # exercises/<id>.webp); None = no picture.
-    image_source: str | None = None
 
     # ---- enrichment (added by us) ----
     movement_pattern: MovementPattern | None = None

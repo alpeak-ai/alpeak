@@ -135,7 +135,6 @@ services:
       # Error reports (docs/monitoring.md). Empty = off, and the API says so at start.
       SENTRY_DSN: ${SENTRY_DSN:-}
       LLM_CHAT_TIER: ${LLM_CHAT_TIER:-}
-      LLM_READING_TIER: ${LLM_READING_TIER:-cheap}
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
       ALLOWANCE_TRIAL_USD: ${ALLOWANCE_TRIAL_USD:-1.5}
       ALLOWANCE_COACH_USD: ${ALLOWANCE_COACH_USD:-1.5}

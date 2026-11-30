@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -1451,18 +1451,92 @@
       "id": "block.length.v1",
       "domain": "block",
       "title": "How long a plan lasts",
-      "basis": "convention",
+      "basis": "consensus",
       "status": "active",
       "then": {
         "weeks": 4
       },
+      "range": {
+        "weeks": [4, 8]
+      },
       "why": "A {weeks}-week plan; the next one is built from how this one went.",
-      "claims": [
-        "deload_reduces_volume"
-      ],
-      "used_by": [
-        "planner.generate_plan"
-      ]
+      "claims": ["deload_reduces_volume"],
+      "used_by": ["plan_length.choose"],
+      "note": "The first plan, or nothing yet to go on: 4 weeks with the last one lighter, the short end of the every-4-to-8-weeks lighter week coaches use. How often a lighter week is needed depends on how the athlete responds, so later plans adjust (block.length.response.v1)."
+    },
+    {
+      "id": "block.length.response.v1",
+      "domain": "block",
+      "title": "Plan length follows how your last plan went",
+      "basis": "consensus",
+      "status": "active",
+      "then": {
+        "step_weeks": 1,
+        "min_weeks": 4,
+        "max_weeks": 6,
+        "min_adherence": 0.75
+      },
+      "range": {
+        "max_weeks": [4, 8],
+        "min_weeks": [4, 8]
+      },
+      "why": {
+        "longer": "{weeks} weeks this time: your last plan went well, so the lighter week can come a little later.",
+        "same": "{weeks} weeks again, like your last plan.",
+        "sooner_lifts": "{weeks} weeks this time: some lifts slipped last plan, so the lighter week comes sooner.",
+        "sooner_tired": "{weeks} weeks this time: you've been feeling worn out, so the lighter week comes sooner."
+      },
+      "claims": ["deload_reduces_volume"],
+      "used_by": ["plan_length.choose"],
+      "note": "Went well = at least min_adherence of the planned workouts done and no forecast lift below its band: one week longer, up to max_weeks (coaches stay cautious, so 6 of the 4-8 range). Lifts below their band, or feeling worn out, bring it back to min_weeks. Otherwise the same length as last time."
+    },
+    {
+      "id": "block.length.event.v1",
+      "domain": "block",
+      "title": "A plan that ends on your big day",
+      "basis": "consensus",
+      "status": "active",
+      "then": {
+        "min_weeks": 3,
+        "max_weeks": 8,
+        "rest_days_before": 1
+      },
+      "range": {
+        "max_weeks": [4, 8],
+        "rest_days_before": [0, 6]
+      },
+      "why": "{weeks} weeks, ending with your {activity} on {day}: the last week is lighter so you're fresh for it.",
+      "claims": ["taper_before_event", "deload_reduces_volume"],
+      "used_by": ["plan_length.choose", "planner._assemble"],
+      "note": "Something the athlete wants to be at their best for (a race, a competition, a test) min_weeks to max_weeks after the plan starts: the plan ends the week of it, that week is lighter, and there is no workout on the day or the rest_days_before before it."
+    },
+    {
+      "id": "block.length.asked.v1",
+      "domain": "block",
+      "title": "The plan length you asked for",
+      "basis": "preference",
+      "status": "active",
+      "then": {
+        "min_weeks": 2,
+        "max_weeks": 16
+      },
+      "why": "{weeks} weeks, as you asked.",
+      "claims": [],
+      "used_by": ["plan_length.choose"]
+    },
+    {
+      "id": "block.length.ramp.v1",
+      "domain": "block",
+      "title": "A ramp-up week on top after a break",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "extra_weeks": 1
+      },
+      "why": "One ramp-up week after your break comes first, on top of the usual weeks.",
+      "claims": ["detraining_strength_loss"],
+      "used_by": ["planner.generate_plan"],
+      "note": "The ramp-up week (ramp.return.v1) is added to the plan rather than taking the place of a normal training week."
     },
     {
       "id": "deload.last_week.v1",

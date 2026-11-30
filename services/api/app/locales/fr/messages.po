@@ -3466,6 +3466,41 @@ msgstr "Un plan de {weeks} semaines ; le suivant se construit à partir de la fa
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "{weeks} weeks this time: your last plan went well, so the lighter week can come a little later."
+msgstr "{weeks} semaines cette fois : votre dernier plan s’est bien passé, la semaine plus légère peut donc arriver un peu plus tard."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks again, like your last plan."
+msgstr "À nouveau {weeks} semaines, comme votre dernier plan."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks this time: some lifts slipped last plan, so the lighter week comes sooner."
+msgstr "{weeks} semaines cette fois : certains exercices ont reculé pendant le dernier plan, la semaine plus légère arrive donc plus tôt."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks this time: you've been feeling worn out, so the lighter week comes sooner."
+msgstr "{weeks} semaines cette fois : vous vous sentez épuisé ces derniers temps, la semaine plus légère arrive donc plus tôt."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks, ending with your {activity} on {day}: the last week is lighter so you're fresh for it."
+msgstr "{weeks} semaines, jusqu’à votre {activity} le {day} : la dernière semaine est plus légère pour que vous soyez en forme ce jour-là."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks, as you asked."
+msgstr "{weeks} semaines, comme vous l’avez demandé."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "One ramp-up week after your break comes first, on top of the usual weeks."
+msgstr "Une semaine de reprise après votre pause vient d’abord, en plus des semaines habituelles."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "Week {week} is a lighter week: one set fewer per exercise to shed fatigue before the next plan."
 msgstr "La semaine {week} est plus légère : une série de moins par exercice pour évacuer la fatigue avant le plan suivant."
 

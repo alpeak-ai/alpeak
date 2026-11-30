@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
-from app import rulebook
+from app import i18n, rulebook
 from app.coach import capability, novelty, rest, safety
 from app.coach.plan_brief import FOCUS_PICKS, SEATED_NOTE, PlanBrief
 from app.data.exercise_db import ExerciseCatalog, fits
@@ -473,7 +473,7 @@ class _Constraints:
     def knee_note(self, ex: Exercise) -> str | None:
         """The pain-free-depth note on knee-friendly leg work kept in for a sore knee."""
         if safety.spares_knee(ex) and (self.knee_only_muscles or self.knee_only_patterns):
-            return safety.KNEE_FRIENDLY_NOTE
+            return i18n._(safety.KNEE_FRIENDLY_NOTE)
         return None
 
     @property
@@ -811,9 +811,9 @@ def _build_session(
             presc.why.append(fresh)
         if stretch:
             v = constraints.verdict(ex)
-            presc.notes = (f"Stretch: one rung up from your {v.current_name}. Stop the set "
-                           "when form slips; drop back a rung if you can't get the bottom "
-                           "of the rep range")
+            presc.notes = i18n._("Stretch: one rung up from your {rung}. Stop the set when "
+                                 "form slips; drop back a rung if you can't get the bottom "
+                                 "of the rep range", rung=i18n._(v.current_name))
         if not prescriptions and params.main_sets and not is_deload:
             presc.sets = params.main_sets
             presc.why.append(BOOK.pick("volume", goal_band=params.band).trace(
@@ -1328,7 +1328,7 @@ def implied_kit(equipment: list[str], inputs: PlanningInputs | None) -> list[str
     return out
 
 
-def plan_goal_words(goal: str) -> str:
+def plan_goal_words(goal: str, *, shown: bool = False) -> str:
     """A goal as the athlete reads it in the plan's title ("Lose fat"): a picked or
     model-read kind ("fat_loss") in its own words, typed text as typed, never an internal
     value (first-user feedback 2026-11-29: "Full-body fat_loss — 4-week block")."""
@@ -1336,6 +1336,8 @@ def plan_goal_words(goal: str) -> str:
 
     kind = parse_goal_kind(goal)
     text = GOAL_TEXT[kind] if kind is not None else goal.replace("_", " ").strip()
+    if shown and text.lower() in GOAL_TEXT.values():  # a picked goal, as stored
+        text = i18n._(text.lower())
     return text[:1].upper() + text[1:]
 
 
@@ -1557,7 +1559,7 @@ def _lead_in_week(schedule: list[int], block_start: date, from_day: date | None,
     if not sessions:
         return None
     return Week(index=0, sessions=sessions,
-                note="Short first week: your first full week starts Monday")
+                note=i18n._("Short first week: your first full week starts Monday"))
 
 
 def _preferred_schedule(days: int, training_days: list[str]) -> list[int] | None:
@@ -1735,11 +1737,11 @@ def _assemble(
                     estimated=session.estimated_minutes, minutes=minutes))
         note = None
         if is_deload:
-            note = "Lighter week — fewer sets, keep technique crisp"
+            note = i18n._("Lighter week: fewer sets, keep your technique sharp")
         elif is_ramp:
-            note = "Ramp-up week — lighter main lifts and an extra rep in the tank after your break"
+            note = i18n._("Ramp-up week: lighter main lifts and an extra rep in the tank after your break")
         elif age_easy:
-            note = "Easy start — an extra rep in the tank while you settle in"
+            note = i18n._("Easy start: an extra rep in the tank while you settle in")
         built_weeks.append(Week(index=w + 1, is_deload=is_deload, sessions=sessions, note=note))
 
     lead_in = _lead_in_week(schedule, block_start, from_day, lambda slot, day: _build_session(
@@ -1754,11 +1756,14 @@ def _assemble(
         built_weeks.insert(0, lead_in)
 
     goal = plan_goal_words(user.goals[0] if user.goals else "strength")
-    shape = "upper and lower body" if split else "whole body"
+    shape = i18n._("upper and lower body") if split else i18n._("whole body")
     plan = Plan(
         user_id=user.user_id,
         lighter_weekdays=sorted(constraints.lighter_days),
-        title=f"{goal}: {weeks} weeks, {shape}",
+        # The title is read, in the reader's language; block.goal stays English (code
+        # reads its band from it).
+        title=i18n._("{goal}: {weeks} weeks, {shape}", goal=plan_goal_words(
+            user.goals[0] if user.goals else "strength", shown=True), weeks=weeks, shape=shape),
         discipline=Discipline.strength,
         blocks=[
             Block(

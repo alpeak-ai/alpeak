@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
+from app import i18n
 from app.data.exercise_db import ExerciseCatalog
 from app.models import DiffOpType, MovementPattern, Plan, PlanDiff, Session
 from app.models.plan import estimate_session_seconds
@@ -165,14 +166,14 @@ def flag_line(over: list[dict]) -> str:
     """The server's own sentence for an over-time proposal the reply didn't mention."""
     first = over[0]
     day = first["day"].split(" ")[0]
-    text = (
-        f"Heads-up: with this change your {day} workout runs about {first['minutes']} min, "
-        f"over your usual {first['window_minutes']}. Are you OK with that?"
-    )
+    text = i18n._("Heads-up: with this change your {day} workout runs about {minutes} min, over "
+                  "your usual {usual}. Are you OK with that?", day=day, minutes=first["minutes"],
+                  usual=first["window_minutes"])
     drops = first.get("drop_options") or []
     if drops:
-        text += (f" If not, I can drop the {drops[0]['exercise'].lower()} "
-                 f"(saves about {drops[0]['saves_minutes']} min).")
+        text += " " + i18n._("If not, I can drop the {exercise} (saves about {minutes} min).",
+                             exercise=drops[0]["exercise"].lower(),
+                             minutes=drops[0]["saves_minutes"])
     return text
 
 

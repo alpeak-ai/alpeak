@@ -16,6 +16,7 @@ Changing the privacy notice in a way people must agree to again = bump `CURRENT_
 
 from __future__ import annotations
 
+from app import i18n
 from app.data.repository import Repository
 from app.models import Consent, utcnow
 from app.models.user import MIN_AGE
@@ -49,9 +50,9 @@ class UnderageError(ValueError):
 
 def accept(repo: Repository, user_id: str, version: str, *, adult: bool = False) -> Consent:
     if version != CURRENT_VERSION:
-        raise ValueError("That privacy notice has changed. Please read the current one.")
+        raise ValueError(i18n._("That privacy notice has changed. Please read the current one."))
     if not adult:
-        raise UnderageError(f"Alpeak is for adults ({MIN_AGE} and over).")
+        raise UnderageError(i18n._("Alpeak is for adults ({min_age} and over).", min_age=MIN_AGE))
     return repo.save_consent(Consent(user_id=user_id, version=version, accepted_at=utcnow()))
 
 

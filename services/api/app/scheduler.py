@@ -28,6 +28,7 @@ import asyncio
 import logging
 from datetime import UTC, date, datetime, timedelta
 
+from app import i18n_content
 from app.coach import allowance, pull_sync
 from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_assistant_message
 from app.container import Container
@@ -525,14 +526,14 @@ class BackgroundScheduler:
                 if p.actuals:
                     a = p.actuals[-1]
                     if a.rpe:
-                        latest = f"{p.display_name} — RPE {a.rpe}"
+                        latest = _("{exercise}: effort {rpe} out of 10", exercise=p.display_name, rpe=a.rpe)
                         break
             if latest:
                 lines.append(_("Noticed you completed your **{focus}** workout. {latest}. How did it feel?",
-                               focus=session.focus.replace("_", " "), latest=latest))
+                               focus=i18n_content.focus_name(session.focus), latest=latest))
             else:
                 lines.append(_("Good work: your **{focus}** workout is marked done!",
-                               focus=session.focus.replace("_", " ")))
+                               focus=i18n_content.focus_name(session.focus)))
         elif report.matched_sessions > 1:
             lines.append(_("I've logged {n} workouts you did from your watch.", n=report.matched_sessions))
             if report.rescheduled:

@@ -164,13 +164,90 @@ _OP_PREFIX = re.compile(r"^\s*[a-z_]+:\s+")
 _TOOL_HINT = re.compile(r"\s*\([^)]*\b[a-z]+_[a-z_]+\b[^)]*\)")
 
 
+_VERBS = {"needs": "need", "has": "have", "is": "are", "hasn't": "haven't", "trains": "train",
+          "doesn't": "don't", "said they'd": "said you'd"}
+
+
 def _for_athlete(reason: str) -> str:
     text = _TOOL_HINT.sub("", _OP_PREFIX.sub("", reason.strip()))
-    text = re.sub(r"\bthe athlete (needs|has|is)\b",
-                  lambda m: "you " + {"needs": "need", "has": "have", "is": "are"}[m[1]], text)
+    text = re.sub(r"\bthe athlete (needs|has|is|hasn't|trains|doesn't|said they'd)(?!\w)",
+                  lambda m: "you " + _VERBS[m[1]], text)
     text = re.sub(r"\bthe athlete's\b", "your", text)
     text = re.sub(r"\bthe athlete\b", "you", text)
-    return text.strip(" ;.")
+    return _translated(text.strip(" ;."))
+
+
+# The plan checks' reasons as the athlete reads them (`_for_athlete`), in their language:
+# the checks write English for the coach; the athlete gets these sentences translated.
+# A reason none of these reads stays as written.
+_WHY = (
+    (re.compile(r"^needs (?P<equipment>.+), which isn't in your equipment$"),
+     i18n.N_("needs {equipment}, which isn't in your equipment")),
+    (re.compile(r"^needs (?P<equipment>.+), which you haven't said you have$"),
+     i18n.N_("needs {equipment}, which you haven't said you have")),
+    (re.compile(r"^loads the (?P<regions>.+) you need to protect$"),
+     i18n.N_("loads the {regions} you need to protect")),
+    (re.compile(r"^you said you'd rather avoid (?P<avoid>.+)$"),
+     i18n.N_("you said you'd rather avoid {avoid}")),
+    (re.compile(r"^isn't done seated, and you train seated$"),
+     i18n.N_("isn't done seated, and you train seated")),
+    (re.compile(r"^an expert-level skill \(only for advanced lifters\)$"),
+     i18n.N_("an expert-level skill (only for advanced lifters)")),
+)
+_LEFT_OUT = re.compile(r"^left out (?P<exercise>.+?)(?: \((?P<day>[^()]+)\))?: (?P<why>.+?)"
+                       r"(?:; these pass instead: (?P<alts>.+))?$")
+
+
+_ISSUE = re.compile(r"^(?P<exercise>[^:]+): (?P<why>.+)$")
+
+
+def shown_issue(issue: str) -> str:
+    """A plan check's issue ("Barbell Back Squat: needs barbell, which isn't in the
+    athlete's equipment") in the reader's language; English stays as written."""
+    if i18n.current() == i18n.SOURCE:
+        return issue
+    m = _ISSUE.match(issue)
+    if m is None:
+        return _for_athlete(issue)
+    return f"{m['exercise']}: {_for_athlete(m['why'])}"
+
+
+#: Body regions the checks protect (app.coach.safety.REGION_MUSCLES), as the reader reads them.
+_REGIONS = {
+    "lower back": i18n.N_("your lower back"), "back": i18n.N_("your back"),
+    "knee": i18n.N_("your knee"), "hip": i18n.N_("your hip"),
+    "shoulder": i18n.N_("your shoulder"), "elbow": i18n.N_("your elbow"),
+    "wrist": i18n.N_("your wrist"), "hamstring": i18n.N_("your hamstring"),
+    "quad": i18n.N_("your thigh"), "glute": i18n.N_("your glutes"),
+    "calf": i18n.N_("your calf"), "chest": i18n.N_("your chest"),
+    "bicep": i18n.N_("your biceps"), "tricep": i18n.N_("your triceps"),
+    "legs": i18n.N_("your legs"),
+}
+
+
+def _why(text: str) -> str:
+    for pattern, template in _WHY:
+        if m := pattern.match(text):
+            values = m.groupdict()
+            if "regions" in values:
+                values["regions"] = i18n.join_and([
+                    i18n._(_REGIONS[r]) if r in _REGIONS else r for r in values["regions"].split(", ")])
+            return i18n._(template, **values)
+    return text
+
+
+def _translated(text: str) -> str:
+    if i18n.current() == i18n.SOURCE:
+        return text
+    m = _LEFT_OUT.match(text)
+    if m is None:
+        return _why(text)
+    out = (i18n._("left out {exercise} ({day}): {why}", exercise=m["exercise"], day=m["day"],
+                  why=_why(m["why"])) if m["day"] else
+           i18n._("left out {exercise}: {why}", exercise=m["exercise"], why=_why(m["why"])))
+    if m["alts"]:
+        out += "; " + i18n._("these fit instead: {exercises}", exercises=m["alts"])
+    return out
 
 
 def failure_reason(failures: list[dict]) -> str:

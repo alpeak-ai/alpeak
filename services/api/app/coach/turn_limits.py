@@ -23,14 +23,15 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 
+from app import i18n
 from app.config import Settings
 from app.tenancy import is_owner
 
-BUSY_MESSAGE = "Your coach is still answering your last message. Send this one when it's done."
-TROUBLE_MESSAGE = ("Your coach is having trouble answering right now. Give it a few "
-                   "minutes, then try again.")
-SLOW_DOWN_MESSAGE = ("That's a lot of messages in a short time. Give your coach a few "
-                     "minutes, then try again.")
+BUSY_MESSAGE = i18n.N_("Your coach is still answering your last message. Send this one when it's done.")
+TROUBLE_MESSAGE = (i18n.N_("Your coach is having trouble answering right now. Give it a few "
+                   "minutes, then try again."))
+SLOW_DOWN_MESSAGE = (i18n.N_("That's a lot of messages in a short time. Give your coach a few "
+                     "minutes, then try again."))
 
 
 @dataclass
@@ -46,7 +47,7 @@ class TurnRefusedError(Exception):
         return 409 if self.reason == "busy" else 429
 
     def detail(self) -> dict:
-        return {"reason": self.reason, "message": self.message}
+        return {"reason": self.reason, "message": i18n._(self.message)}
 
     def headers(self) -> dict[str, str] | None:
         if self.retry_after_seconds <= 0:
@@ -103,7 +104,7 @@ class TurnLimiter:
             self._running.add(user_id)
 
 
-TOO_MANY_WRITES_MESSAGE = "That's a lot of changes in a short time. Please try again in a few minutes."
+TOO_MANY_WRITES_MESSAGE = i18n.N_("That's a lot of changes in a short time. Please try again in a few minutes.")
 
 
 class WriteLimiter:
@@ -134,8 +135,8 @@ class WriteLimiter:
             started.append(now)
 
 
-TOO_MANY_READS_MESSAGE = "That's a lot of requests in a short time. Please try again in a few minutes."
-TOO_MUCH_DATA_MESSAGE = "That's a lot of health data for one day. Please try again tomorrow."
+TOO_MANY_READS_MESSAGE = i18n.N_("That's a lot of requests in a short time. Please try again in a few minutes.")
+TOO_MUCH_DATA_MESSAGE = i18n.N_("That's a lot of health data for one day. Please try again tomorrow.")
 
 # Reads that rebuild or dump everything a member has: far fewer are ever needed.
 HEAVY_READ_PATHS = ("/profile", "/me/export")

@@ -28,7 +28,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 
-from app import rulebook
+from app import i18n, i18n_content, rulebook
 from app.coach import capability
 from app.coach.extractors import E1RMExtractor
 from app.data.exercise_db import ExerciseCatalog
@@ -68,9 +68,11 @@ def family_of(ex: Exercise) -> str:
 
 
 def family_words(family: str) -> str:
-    return {"lunge": "single-leg", "horizontal_push": "pressing", "horizontal_pull": "rowing",
-            "vertical_pull": "pull-up", "vertical_push": "overhead pressing",
-            "isolation": "smaller-muscle"}.get(family, family.replace("_", " "))
+    words = {"lunge": i18n.N_("single-leg"), "horizontal_push": i18n.N_("pressing"),
+             "horizontal_pull": i18n.N_("rowing"), "vertical_pull": i18n.N_("pull-up"),
+             "vertical_push": i18n.N_("overhead pressing"),
+             "isolation": i18n.N_("smaller-muscle")}.get(family)
+    return i18n._(words) if words else family.replace("_", " ")
 
 
 @dataclass(frozen=True)
@@ -266,14 +268,17 @@ def decide(repo: Repository, catalog: ExerciseCatalog, plan_id: str, exercise_id
         inputs = ProfileService(repo).get_planning_inputs(plan.user_id)
         back = planner.alternative_for(ex, catalog, user, inputs, history, taken=taken,
                                        focuses={s.focus for s, _ in targets})
-    words = [_VETO.text(kept=back.name if back else "the plan as it was",
-                        vetoed=ex.name)]
+    words = [_VETO.said(kept=i18n_content.exercise_name(back.id, back.name) if back
+                        else i18n._("the plan as it was"),
+                        vetoed=i18n_content.exercise_name(ex.id, ex.name))]
     if disliked:
         n = sum(1 for v in user.novelty_vetoes if v.get("family") == disliked)
-        words.append(_VETO.text("dislike", count=n, family=family_words(disliked)))
+        words.append(_VETO.said("dislike", count=n, family=family_words(disliked)))
     added = None
     if back is not None and targets:
-        rationale = f"Swapped back to {back.name}: you'd rather not take on {ex.name} now."
+        rationale = i18n._("Swapped back to {kept}: you'd rather not take on {vetoed} now.",
+                           kept=i18n_content.exercise_name(back.id, back.name),
+                           vetoed=i18n_content.exercise_name(ex.id, ex.name))
         ops = [DiffOp(op=DiffOpType.swap_exercise, session_id=s.id, prescription_id=p.id,
                       new_exercise_id=back.id, new_display_name=back.name, rationale=rationale)
                for s, p in targets]
@@ -289,6 +294,6 @@ def decide(repo: Repository, catalog: ExerciseCatalog, plan_id: str, exercise_id
                 text=BOOK.rule("novelty.new.v1").text("swap", old=ex.name),
                 replaces_id=None, replaces_name=ex.name)
     elif back is None:
-        words = [(f"Nothing else fits {ex.name}'s slot, so it stays for now; it won't be "
-                  "offered as new again.")]
+        words = [i18n._("Nothing else fits in place of {exercise}, so it stays for now; it won't "
+                        "be offered as new again.", exercise=i18n_content.exercise_name(ex.id, ex.name))]
     return Decision(mark(NoveltyStatus.vetoed, added), " ".join(words), disliked)

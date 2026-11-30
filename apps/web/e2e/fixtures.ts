@@ -92,7 +92,8 @@ export async function onboard(
 
 /** Walk the setup flow to its end: on each screen, every question with nothing picked
  *  gets its first answer ("Any days work" for the days, "All good" for the body), then
- *  Continue, and Finish on the last screen. `on` runs on a screen before that, by its id
+ *  Continue (goal and experience move on by a tap, with no Continue), and Finish on the
+ *  last screen. `on` runs on a screen before that, by its id
  *  (goal, experience, about, week, equipment, care). */
 export async function fillSetupFlow(
   page: Page, on: Record<string, (flow: Locator) => Promise<void>> = {},
@@ -108,7 +109,16 @@ export async function fillSetupFlow(
     for (let g = 0; g < (await groups.count()); g++) {
       const group = groups.nth(g)
       const label = (await group.getAttribute('aria-label')) ?? ''
-      if (await group.locator('[aria-checked="true"], [aria-pressed="true"]').count()) continue
+      const chosen = group.locator('[aria-checked="true"], [aria-pressed="true"]')
+      if (await chosen.count()) {
+        // No Continue where a tap moves on: tapping the answer already chosen does.
+        if (screen === 'experience' || (screen === 'goal' && !(await flow.getByLabel('What you want from training').count()))) {
+          await chosen.first().click()
+          await expect(flow).not.toHaveAttribute('data-screen', screen)
+          break
+        }
+        continue
+      }
       if (/Outside of workouts|^Where$/.test(label)) continue // optional
       if (/Which days/.test(label)) {
         if (!(await flow.getByRole('button', { name: 'Any days work' }).getAttribute('aria-pressed') === 'true')) {

@@ -159,8 +159,8 @@ def for_client(resp: ChatResponse, user_id: str) -> ChatResponse:
 
 
 # Typed text during onboarding with no model key: the athlete can still tap the answers.
-OFFLINE_ONBOARDING = "The coach is offline right now. Tap an answer instead."
-OFFLINE = "The coach is offline right now. You can still log workouts."
+OFFLINE_ONBOARDING = i18n.N_("The coach is offline right now. Tap an answer instead.")
+OFFLINE = i18n.N_("The coach is offline right now. You can still log workouts.")
 
 
 @router.get("/onboarding", response_model=OnboardingStateOut)
@@ -298,7 +298,7 @@ def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
             status_code=503,
             detail={
                 "reason": "no_llm_key",
-                "message": OFFLINE_ONBOARDING if onboarding else OFFLINE,
+                "message": i18n._(OFFLINE_ONBOARDING if onboarding else OFFLINE),
             },
         )
     try:
@@ -320,10 +320,10 @@ def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
 # A typed message the coach couldn't answer (the model timed out, failed, or sent
 # something unusable): said in the thread, so no message is left without a reply and the
 # athlete knows their words were kept (first-user feedback F3).
-TURN_FAILED = ("Sorry, I couldn't answer that just now. Your message is saved: "
-               "send it again in a moment.")
-TURN_FAILED_ONBOARDING = ("Sorry, I couldn't read that just now. Your message is saved: "
-                          "send it again in a moment, or tap an answer below.")
+TURN_FAILED = (i18n.N_("Sorry, I couldn't answer that just now. Your message is saved: "
+               "send it again in a moment."))
+TURN_FAILED_ONBOARDING = (i18n.N_("Sorry, I couldn't read that just now. Your message is saved: "
+                          "send it again in a moment, or tap an answer below."))
 
 
 def _provider_failure(exc: BaseException) -> bool:
@@ -354,7 +354,7 @@ def _turn_failed(c, req: ChatRequest, user_id: str, exc: Exception) -> ChatRespo
             ChatMessage(conversation_id=key, role=ChatRole.user, content=req.message))
     state = c.orchestrator.onboarding_state(user_id)
     setup = state.question is not None or state.recap is not None
-    reply = TURN_FAILED_ONBOARDING if setup else TURN_FAILED
+    reply = i18n._(TURN_FAILED_ONBOARDING if setup else TURN_FAILED)
     c.memory.append_episodic(
         ChatMessage(conversation_id=key, role=ChatRole.assistant, content=reply))
     return ChatResponse(

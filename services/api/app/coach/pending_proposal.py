@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 
+from app import i18n
 from app.coach import ad_hoc, rest
 from app.coach.session_edit import numbers
 from app.data.exercise_db import ExerciseCatalog
@@ -125,7 +126,9 @@ def overlay(plan: Plan, extras: list[DiffOp], reshaped: list[DiffOp] | None = No
 
 
 def _day(d: date) -> str:
-    return f"{d.strftime('%A')} {d.day} {d.strftime('%b')}"
+    from app.coach.session_edit import day_label
+
+    return day_label(d)
 
 
 def fold(
@@ -166,26 +169,26 @@ def fold(
                 presc.intensity_value = max(0.0, presc.intensity_value + op.intensity_delta)
             easier = op.intensity_delta > 0
             revisions.append(
-                f"Made {presc.display_name} {'easier' if easier else 'harder'} on "
-                f"{_day(session.date)}"
+                i18n._("Made {exercise} easier on {day}", exercise=presc.display_name, day=_day(session.date))
+                if easier else
+                i18n._("Made {exercise} harder on {day}", exercise=presc.display_name, day=_day(session.date))
             )
         elif op.op == DiffOpType.set_exercises and op.new_prescriptions:
             # Built with rests on the overlaid session, so it drops straight in.
             session.prescriptions = [p.model_copy(deep=True) for p in op.new_prescriptions]
-            revisions.append(op.rationale or f"Changed the exercises on {_day(session.date)}")
+            revisions.append(op.rationale or i18n._("Changed the exercises on {day}", day=_day(session.date)))
         elif op.op == DiffOpType.set_session_status:
             del by_id[session.id]
-            revisions.append(f"Dropped the extra session on {_day(session.date)}")
+            revisions.append(i18n._("Dropped the extra workout on {day}", day=_day(session.date)))
         elif op.op == DiffOpType.move_session and op.new_date is not None:
-            revisions.append(
-                f"Moved the extra session from {_day(session.date)} to {_day(op.new_date)}"
-            )
+            revisions.append(i18n._("Moved the extra workout from {day} to {new_day}",
+                                    day=_day(session.date), new_day=_day(op.new_date)))
             session.date = op.new_date
             pending.new_date = op.new_date
     for sid in replaced:
         gone = by_id.pop(sid, None)
         if gone is not None and gone.new_session is not None:
-            revisions.append(f"Replaced the extra session on {_day(gone.new_session.date)}")
+            revisions.append(i18n._("Replaced the extra workout on {day}", day=_day(gone.new_session.date)))
     if not revisions:
         return ops, []
     revised: list[DiffOp] = []
@@ -271,6 +274,6 @@ def fold_reshapes(
             new_prescriptions=[p.model_copy(deep=True) for p in session.prescriptions],
             rationale=f"{label}: {change}",
         ))
-        revisions.append(f"Revised {label}: {change}")
+        revisions.append(i18n._("Revised {day}: {change}", day=label, change=change))
     out += [op for op in ops if op.session_id not in touched]
     return out, revisions

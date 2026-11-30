@@ -584,7 +584,7 @@ class Orchestrator:
         (red_flags.answer; third audit H1, H2)."""
         user = self.repo.get_user_model(user_id)
         if red_flags.is_minor(user):
-            return self._fixed_reply(conversation_id, message, red_flags.MINOR_REPLY,
+            return self._fixed_reply(conversation_id, message, red_flags.say(red_flags.MINOR_REPLY),
                                      kind="minor")
         asked_age = red_flags.AGE_CHECK in user.safety_flags
         red = red_flags.screen(message, known_adult=_known_adult(user))
@@ -720,7 +720,7 @@ class Orchestrator:
             # thread so the answer under it reads right after a reload.
             self.memory.append_episodic(ChatMessage(
                 conversation_id=conversation_id, role=ChatRole.assistant,
-                content=f"{i18n._(_WELCOME)} {i18n._(_FORM_INTRO) if tap.kind == 'form' else asked.text}",
+                content=f"{i18n._(_WELCOME)} {i18n._(_FORM_INTRO) if tap.kind == 'form' else i18n._(asked.text)}",
             ))
         # A chip's label, so short (a client could send anything as the label).
         shown = (label.strip() or ", ".join(tap.values))[:TAP_LABEL_MAX_CHARS]

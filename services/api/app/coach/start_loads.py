@@ -23,6 +23,8 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
+from app import i18n
+from app.i18n import N_
 from app.models import IntensityType, Plan, Prescription, SessionStatus, TraitSource
 from app.models.effort import is_bodyweight
 from app.models.plan import is_timed
@@ -30,7 +32,7 @@ from app.models.plan import is_timed
 #: A declared usual weight × reps on one lift: {"weight_kg", "reps", "exercise_id", "name"}.
 KNOWN_PREFIX = "known_weight:"
 #: Said once, on the next workout, after the first logged workout set its weights.
-FROM_LAST_WORKOUT = "Weights set from your last workout"
+FROM_LAST_WORKOUT = N_("Weights set from your last workout")
 #: Main lifts offered on "I know my weights".
 MAX_LIFTS = 6
 #: Reps a usual-weight entry may have (the e1RM estimate is poor past this).
@@ -123,7 +125,7 @@ def refresh(plan: Plan, e1rm: dict[str, float], sources: dict[str, str], *, toda
         if nxt is not None:
             for s in plan.all_sessions():
                 s.load_note = None
-            nxt.load_note = FROM_LAST_WORKOUT
+            nxt.load_note = i18n._(FROM_LAST_WORKOUT)
             plan.load_note_told = True
     return len(changed)
 

@@ -8,12 +8,12 @@ Rests are re-derived with their rule by `rest.assign_rests`.
 
 from __future__ import annotations
 
-from app import rulebook
+from app import i18n, rulebook
 from app.coach import output_guard
 from app.models import Prescription
 from app.models.plan import drop_why, set_why
 
-_DEFAULT_REASON = "Changed since the plan was built."
+_DEFAULT_REASON = i18n.N_("Changed since the plan was built.")
 
 
 def note_change(presc: Prescription, reason: str | None, *, exercise_changed: bool) -> None:
@@ -24,7 +24,7 @@ def note_change(presc: Prescription, reason: str | None, *, exercise_changed: bo
     rule = rulebook.get().rule("change.coach.v1")
     # The reason can be the model's words: screened before it lands in the plan's "why"
     # (security review M4).
-    text = output_guard.clean((reason or "").strip()) or _DEFAULT_REASON
+    text = output_guard.clean((reason or "").strip()) or i18n._(_DEFAULT_REASON)
     set_why(presc.why, rule.trace(kind="change", text=text, reason=text))
 
 

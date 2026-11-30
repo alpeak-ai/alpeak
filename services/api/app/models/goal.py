@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from enum import Enum
 
+from app.i18n import N_
+
 
 class GoalKind(str, Enum):
     muscle = "muscle"            # build muscle
@@ -49,10 +51,10 @@ def parse_goal_kind(value: object) -> GoalKind | None:
 #: choices; a reader that picked a kind). `app.coach.rest.goal_kind` reads each back as
 #: its kind.
 GOAL_TEXT: dict[GoalKind, str] = {
-    GoalKind.muscle: "build muscle",
-    GoalKind.strength: "get stronger",
-    GoalKind.fat_loss: "lose fat",
-    GoalKind.fitness: "general fitness",
-    GoalKind.health: "feel healthier and stay independent",
-    GoalKind.after_birth: "get back in shape after having a baby",
+    GoalKind.muscle: N_("build muscle"),
+    GoalKind.strength: N_("get stronger"),
+    GoalKind.fat_loss: N_("lose fat"),
+    GoalKind.fitness: N_("general fitness"),
+    GoalKind.health: N_("feel healthier and stay independent"),
+    GoalKind.after_birth: N_("get back in shape after having a baby"),
 }

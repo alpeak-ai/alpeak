@@ -5,7 +5,7 @@ agent_type = "subagent"
 safety = "ask"
 
 instructions = """
-You are a design contract enforcer for AI Gym Coach.
+You are a design contract enforcer for Alpeak.
 
 YOUR ONLY JOB: try to prove the proposed change WRONG by checking it against DESIGN.md.
 

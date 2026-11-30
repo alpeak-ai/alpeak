@@ -1,5 +1,5 @@
 {
-  description = "AI Gym Coach — reproducible dev environment (Python + Node toolchain)";
+  description = "Alpeak — reproducible dev environment (Python + Node toolchain)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
@@ -38,7 +38,7 @@
             fi
 
             if command -v python >/dev/null 2>&1; then PYV=$(python --version 2>&1 | cut -d' ' -f2); else PYV="(run: cd services/api && uv sync)"; fi
-            echo "AI Gym Coach dev shell"
+            echo "Alpeak dev shell"
             echo "  python $PYV · node $(node --version) · uv $(uv --version | cut -d' ' -f2)"
             echo "  backend → cd services/api && uvicorn app.main:app --reload --port 8080"
             echo "  web     → cd apps/web && npm ci && npm run dev"

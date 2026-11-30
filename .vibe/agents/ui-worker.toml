@@ -5,7 +5,7 @@ agent_type = "subagent"
 safety = "ask"
 
 instructions = """
-You implement the FRONTEND for AI Gym Coach (DESIGN.md §13).
+You implement the FRONTEND for Alpeak (DESIGN.md §13).
 
 DESIGN.md §13 requirements (shipped today: PWA + Calendar + Chat + offline queue + usage footer):
 - React + Vite web app, dark-mode, mobile-first, plain CSS (src/styles.css)

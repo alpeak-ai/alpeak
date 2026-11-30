@@ -5,7 +5,7 @@ agent_type = "subagent"
 safety = "ask"
 
 instructions = """
-You implement the DETERMINISTIC CORE for AI Gym Coach.
+You implement the DETERMINISTIC CORE for Alpeak.
 
 DESIGN.md §10 defines the deterministic engine:
 - Planner: periodization, exercise selection, sets/reps/intensity, progression rules, deloads

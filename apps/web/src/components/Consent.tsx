@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 import { deleteMyAccount, giveConsent, getConsent } from '../api'
 import { signInEnabled, signOut } from '../auth'
+import { testMemberId } from '../testMember'
 import { Sheet } from './ui/Sheet'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -23,18 +24,21 @@ export function gateFor(error: unknown): Gate {
  *  refuses everything else until then). The owner and a self-hosted single user are never
  *  asked. */
 export function ConsentGate({ children }: { children: ReactNode }) {
-  const [gate, setGate] = useState<Gate>(signInEnabled() ? 'loading' : 'ok')
+  // A preview's throwaway test member is a newcomer too (testMember.ts): asked like one,
+  // though the preview itself runs on the shared token.
+  const asked = signInEnabled() || testMemberId() !== null
+  const [gate, setGate] = useState<Gate>(asked ? 'loading' : 'ok')
   const [version, setVersion] = useState('')
   const [check, setCheck] = useState(0)
   useEffect(() => {
-    if (!signInEnabled()) return
+    if (!asked) return
     getConsent()
       .then((c) => {
         setVersion(c.version)
         setGate(c.required ? 'ask' : 'ok')
       })
       .catch((e: unknown) => setGate(gateFor(e)))
-  }, [check])
+  }, [asked, check])
   if (gate === 'loading') return <div className="signin-screen" aria-busy="true" />
   if (gate === 'blocked') return <BlockedScreen />
   if (gate === 'waiting') return <WaitingScreen onCheck={() => setCheck((n) => n + 1)} />

@@ -6,6 +6,7 @@ The marketing landing page, the privacy policy and the waitlist live on Cloudfla
 ```
 visitor ──> alpeak.ai (Cloudflare Pages)
               ├─ /                    landing page   (apps/web/public/welcome/index.html)
+              ├─ /how-it-works.html, /pricing.html, /open-source.html   sub-pages (same folder, shared site.css)
               ├─ /privacypolicy.html  privacy policy (apps/web/public/privacypolicy.html)
               └─ /api/waitlist        Pages Function (site/functions/api/waitlist.js) ──> D1 "alpeak-waitlist"
 app server     ── outbound, when the owner opens Admin ──> GET/DELETE alpeak.ai/api/waitlist

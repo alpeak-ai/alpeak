@@ -1,0 +1,53 @@
+# Starts PR previews right away. The previews themselves are built by the "PR preview"
+# workflow in alpeak-ai/alpeak-ops (it joins the tailnet and talks to Coolify); this repo
+# only asks it to run, the moment something happens:
+#   - a PR is opened, reopened or gets a push: deploy that PR's preview
+#   - a PR is closed or merged: delete its preview
+#   - main moves: redeploy the main preview (http://preview.alpeak.ai)
+#
+# Holds no Coolify or Tailscale access. Its one secret, PREVIEW_DISPATCH_TOKEN, can only
+# start workflows in alpeak-ops (fine-grained token, that repo only, Actions read/write).
+# Fork PRs and Dependabot never see the secret, so they never trigger a preview, which
+# matches alpeak-ops refusing previews for code from outside the repo.
+name: Preview trigger
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions: {}
+
+concurrency:
+  group: preview-trigger-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  dispatch:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask alpeak-ops to update the preview
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_DISPATCH_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          CLOSED: ${{ github.event.action == 'closed' }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::PREVIEW_DISPATCH_TOKEN is not set, so no preview is started."
+            exit 0
+          fi
+          if [ "$EVENT" = push ]; then
+            args=(-f 'inputs[action]=main')
+          elif [ "$CLOSED" = true ]; then
+            args=(-f 'inputs[action]=delete' -f "inputs[pr]=$PR")
+          else
+            args=(-f 'inputs[action]=deploy' -f "inputs[pr]=$PR")
+          fi
+          gh api -X POST repos/alpeak-ai/alpeak-ops/actions/workflows/preview.yml/dispatches \
+            -f ref=main "${args[@]}"
+          echo "Started: ${args[*]}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Progress: https://github.com/alpeak-ai/alpeak-ops/actions/workflows/preview.yml" >> "$GITHUB_STEP_SUMMARY"

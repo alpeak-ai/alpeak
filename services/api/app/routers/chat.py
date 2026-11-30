@@ -19,11 +19,11 @@ Chat is LLM-only — no model, no chat answer:
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app import i18n
 from app.auth import get_user_id
-from app.coach import allowance, budget, turn_status
+from app.coach import allowance, budget, timing, turn_status
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.coach.schemas import (
     AllowanceOut,
@@ -214,15 +214,20 @@ def chat_progress(user_id: str = Depends(get_user_id)) -> ChatProgressOut:
 @router.post("/chat", response_model=ChatResponse)
 def chat(
     req: ChatRequest,
+    response: Response,
     user_id: str = Depends(get_user_id),
 ) -> ChatResponse:
     c = get_container()
     key = _conversation(user_id, req.conversation_id)
     last_id = _last_id(c.repo, key)
-    try:
-        resp = _chat(req, user_id)
-    finally:
-        turn_status.clear(user_id)
+    # Where the time goes (app.coach.timing): logged once per turn, and sent back as
+    # Server-Timing for the latency probe (scripts/coach_latency.py).
+    with timing.turn("tap" if req.onboarding else "message") as t:
+        try:
+            resp = _chat(req, user_id)
+        finally:
+            turn_status.clear(user_id)
+        response.headers["Server-Timing"] = timing.server_timing(t)
     # What this turn stored (their message and the replies), with ids and server order,
     # so the client never shows its own copies out of order (first-user feedback F2).
     resp.messages = _since(c.repo, key, last_id, user_id)

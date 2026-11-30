@@ -54,6 +54,7 @@ from app.coach import (
     session_edit,
     session_length,
     tailoring,
+    timing,
     turn_status,
 )
 from app.coach.conversation_analyzer import HEARD_RULES, ConversationAnalyzer
@@ -282,7 +283,9 @@ class Orchestrator:
         # to (post-pull review, Garmin analysis-done), so chat and feed are one thread.
         # Scoped to this user (idempotent: the chat router already passes the key).
         conversation_id = conversation_key(user_id, conversation_id or MAIN_CONVERSATION_ID)
-        if (early := self._safety_turn(user_id, conversation_id, message, tap)) is not None:
+        with timing.step("safety"):
+            early = self._safety_turn(user_id, conversation_id, message, tap)
+        if early is not None:
             # A red flag (typed, or in a tap's answer), a minor, or a pause lifted: fixed
             # words, in code, before taps and any model call (security review M3).
             return early
@@ -307,9 +310,10 @@ class Orchestrator:
 
         user = self.repo.get_user_model(user_id)
         # Retrieved once per turn; empty when the message doesn't touch the packs.
-        knowledge_msg = self.knowledge.context_message(
-            self.knowledge.retrieve(message, user_id=user_id))
-        
+        with timing.step("knowledge"):
+            knowledge_msg = self.knowledge.context_message(
+                self.knowledge.retrieve(message, user_id=user_id))
+
         existing_plan = _latest_plan(self.repo, user_id)
         if existing_plan is None:
             # Setup: one model call reads the message, its answers and what the athlete
@@ -320,9 +324,10 @@ class Orchestrator:
         # Once a plan exists, the model reads the message once: what the athlete said
         # about themselves (app/coach/heard.py), and whether they want their plan changed
         # or a new one. Code routes each statement.
-        analysis = self.conversation_analyzer.analyze(
-            message, user_id, conversation_id
-        )
+        with timing.step("analysis"):
+            analysis = self.conversation_analyzer.analyze(
+                message, user_id, conversation_id
+            )
         if analysis.read_ok and (kind := red_flags.parse_kind(analysis.health_concern)) \
                 and red_flags.quoted(message, analysis.health_quote):
             # A red flag in words no keyword knows (another language, a typo, slang), as
@@ -351,8 +356,9 @@ class Orchestrator:
         # Refine the profile from the analyzer's reading of the turn…
         # …and what they stated in so many words ("I prefer dumbbells or machines over
         # barbells"): a declared, lasting preference, whatever the analyzer made of it.
-        self.profile_refiner.refine_from_turn(analysis, message, user_id)
-        user, changed = self._keep_heard(user, said, flags, message)
+        with timing.step("keep"):
+            self.profile_refiner.refine_from_turn(analysis, message, user_id)
+            user, changed = self._keep_heard(user, said, flags, message)
 
         if not analysis.read_ok:
             # Backup only: the analyzer's injury entities when the reading above failed.
@@ -440,16 +446,18 @@ class Orchestrator:
         awaiting_confirmation = user.pending_stage == "proposed"
         inputs = onboarding.prepare(self.repo, user)
         asking = onboarding.current_step(user, inputs)
-        turn = self._llm_intake(user, conversation_id, message, knowledge_msg, asking)
+        with timing.step("intake"):
+            turn = self._llm_intake(user, conversation_id, message, knowledge_msg, asking)
         if (kind := _intake_read().health) is not None:
             # The model read a red flag the keywords missed (another wording or language).
             return self._red_flag_reply(user_id, conversation_id, message,
                                         red_flags.for_kind(kind), stored=True)
         if turn is None:
             raise LLMUnusableError("the coach model returned unusable intake output")
-        return self.setup_with_reading(user, conversation_id, message, turn, asking=asking,
-                                       awaiting=awaiting_confirmation, new_plan=new_plan,
-                                       flags=flags)
+        with timing.step("setup"):
+            return self.setup_with_reading(user, conversation_id, message, turn,
+                                           asking=asking, awaiting=awaiting_confirmation,
+                                           new_plan=new_plan, flags=flags)
 
     def setup_with_reading(self, user: UserModel, conversation_id: str, message: str,
                            turn, *, asking: onboarding.Step | None, awaiting: bool,
@@ -504,7 +512,8 @@ class Orchestrator:
             return self._build_first_plan(user, conversation_id, flags=flags)
 
         reply, _ = quick_replies.split_trailer(turn.reply.strip())
-        reply, caught = output_guard.screen_reply(self.gateway, reply.strip())
+        with timing.step("guard"):
+            reply, caught = output_guard.screen_reply(self.gateway, reply.strip())
         if caught:
             logger.warning("intake reply screened: %s", caught)
         if reply_guard.claims_plan_built(reply) or reply_guard.promises_unsupported(reply):
@@ -821,15 +830,18 @@ class Orchestrator:
         weeks = user.plan_weeks or 4
         # The first workout is on the next chosen day from today, not next Monday
         # (schedule.start_this_week.v1).
-        plan = plan_service.create_plan(self.repo, self.catalog, user, weeks=weeks,
-                                        from_day=date.today())
+        with timing.step("plan"):
+            plan = plan_service.create_plan(self.repo, self.catalog, user, weeks=weeks,
+                                            from_day=date.today())
         # "Did we build what this person asked for?": one model call checks the plan
         # against their setup words and notes; changes that pass the checks are applied
         # and listed below (app/coach/tailoring.py). No model: the planner's plan.
-        tailored = tailoring.tailor(
-            gateway=self.gateway, repo=self.repo, catalog=self.catalog, memory=self.memory,
-            garmin=self.garmin, user=user, conversation_id=conversation_id, plan=plan,
-        )
+        with timing.step("tailoring"):
+            tailored = tailoring.tailor(
+                gateway=self.gateway, repo=self.repo, catalog=self.catalog,
+                memory=self.memory, garmin=self.garmin, user=user,
+                conversation_id=conversation_id, plan=plan,
+            )
         plan = tailored.plan
         # Cleared explicitly: the recap has been consummated, so a later "ok" / edit won't
         # be misread as re-confirming it (the bug that rebuilt the plan).
@@ -888,15 +900,17 @@ class Orchestrator:
 
         plan_id = plan.id
         _HOLD_CHIPS.set(())
-        final, preview, usage, trace, reasons = self._tool_loop(
-            user, user_id, conversation_id, message, plan, flags, body_parts, knowledge_msg,
-            spent_usd=spent_usd,
-        )
+        with timing.step("tools"):
+            final, preview, usage, trace, reasons = self._tool_loop(
+                user, user_id, conversation_id, message, plan, flags, body_parts,
+                knowledge_msg, spent_usd=spent_usd,
+            )
         final, model_labels = quick_replies.split_trailer(final)
         if preview is not None and preview.rationale and not final.strip():
             final = preview.rationale
         # Every model-written string the athlete sees is screened (security review M4).
-        final, caught = output_guard.screen_reply(self.gateway, final)
+        with timing.step("guard"):
+            final, caught = output_guard.screen_reply(self.gateway, final)
         if caught:
             logger.warning("coach reply screened: %s", caught)
         model_labels = output_guard.clean_labels(model_labels)
@@ -916,8 +930,9 @@ class Orchestrator:
                 tokens_out=usage.tokens_out,
             )
         )
-        self.memory.maybe_compact(conversation_id)
-        self.memory.prune(conversation_id)
+        with timing.step("compact"):
+            self.memory.maybe_compact(conversation_id)
+            self.memory.prune(conversation_id)
         return ChatResponse(
             conversation_id=conversation_id,
             reply=final,
@@ -970,7 +985,8 @@ class Orchestrator:
             plan_provider=lambda: _latest_plan(self.repo, user_id),
             knowledge=self.knowledge,
         )
-        bundle = self.memory.assemble_context(conversation_id, user_id, plan)
+        with timing.step("context"):
+            bundle = self.memory.assemble_context(conversation_id, user_id, plan)
         health_note = red_flags.prompt_note(user)
         # What the athlete asked for in their own words lately (this message and their last
         # few): an exercise two capability rungs up passes only when they named it.
@@ -1085,7 +1101,8 @@ class Orchestrator:
             for call in res.tool_calls:
                 name = call.get("name", "")
                 turn_status.set_tool(user_id, name)
-                out = chat_tools.execute_tool(name, call.get("input") or {}, ctx)
+                with timing.step(f"tool:{name}"):
+                    out = chat_tools.execute_tool(name, call.get("input") or {}, ctx)
                 trace.append(ToolCallOut(
                     name=name, ok=bool(out.get("ok", True)),
                     error=None if out.get("ok", True)

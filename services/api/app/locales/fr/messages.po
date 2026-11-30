@@ -10,6 +10,318 @@ msgstr ""
 msgid "Sign-in is busy. Try again in a moment."
 msgstr "La connexion est occupée. Réessayez dans un instant."
 
+#: app/coach/capability.py
+msgid "Pull-ups"
+msgstr "Tractions"
+
+#: app/coach/capability.py
+msgid "Rows with your body weight"
+msgstr "Tirages au poids du corps"
+
+#: app/coach/capability.py
+msgid "Push-ups"
+msgstr "Pompes"
+
+#: app/coach/capability.py
+msgid "Dips"
+msgstr "Dips"
+
+#: app/coach/capability.py
+msgid "Pressing overhead"
+msgstr "Développé au-dessus de la tête"
+
+#: app/coach/capability.py
+msgid "Bench press"
+msgstr "Développé couché"
+
+#: app/coach/capability.py
+msgid "Squats"
+msgstr "Squats"
+
+#: app/coach/capability.py
+msgid "Lunges and one-leg squats"
+msgstr "Fentes et squats sur une jambe"
+
+#: app/coach/capability.py
+msgid "Deadlifts and hip lifts"
+msgstr "Soulevés de terre et élévations de hanches"
+
+#: app/coach/capability.py
+msgid "Swings, cleans and snatches"
+msgstr "Swings, épaulés et arrachés"
+
+#: app/coach/capability.py
+msgid "Hamstring curls on the floor"
+msgstr "Flexions des ischios au sol"
+
+#: app/coach/capability.py
+msgid "Planks and rollouts"
+msgstr "Gainages et roulettes"
+
+#: app/coach/capability.py
+msgid "Leg raises"
+msgstr "Relevés de jambes"
+
+#: app/coach/capability.py
+msgid "Carrying heavy weights"
+msgstr "Porter des charges lourdes"
+
+#: app/coach/capability.py
+msgid "Balance"
+msgstr "Équilibre"
+
+#: app/coach/capability.py
+msgid "scapular pull-up"
+msgstr "traction scapulaire"
+
+#: app/coach/capability.py
+msgid "band-assisted pull-up"
+msgstr "traction assistée avec élastique"
+
+#: app/coach/capability.py
+msgid "chin-up"
+msgstr "traction en supination"
+
+#: app/coach/capability.py
+msgid "pull-up"
+msgstr "traction"
+
+#: app/coach/capability.py
+msgid "weighted pull-up or rope climb"
+msgstr "traction lestée ou montée de corde"
+
+#: app/coach/capability.py
+msgid "archer pull-up or muscle-up"
+msgstr "traction archer ou muscle-up"
+
+#: app/coach/capability.py
+msgid "one-arm chin-up"
+msgstr "traction à un bras"
+
+#: app/coach/capability.py
+msgid "door-frame or band row"
+msgstr "tirage à l’encadrement de porte ou à l’élastique"
+
+#: app/coach/capability.py
+msgid "ring or strap row"
+msgstr "tirage aux anneaux ou aux sangles"
+
+#: app/coach/capability.py
+msgid "inverted row"
+msgstr "tirage horizontal inversé"
+
+#: app/coach/capability.py
+msgid "feet-elevated row"
+msgstr "tirage inversé pieds surélevés"
+
+#: app/coach/capability.py
+msgid "wall push-up"
+msgstr "pompe contre un mur"
+
+#: app/coach/capability.py
+msgid "incline or kneeling push-up"
+msgstr "pompe inclinée ou sur les genoux"
+
+#: app/coach/capability.py
+msgid "push-up"
+msgstr "pompe"
+
+#: app/coach/capability.py
+msgid "feet-elevated or close-grip push-up"
+msgstr "pompe pieds surélevés ou mains serrées"
+
+#: app/coach/capability.py
+msgid "plyometric push-up"
+msgstr "pompe pliométrique"
+
+#: app/coach/capability.py
+msgid "one-arm push-up"
+msgstr "pompe à un bras"
+
+#: app/coach/capability.py
+msgid "bench dip"
+msgstr "dip sur banc"
+
+#: app/coach/capability.py
+msgid "weighted bench dip"
+msgstr "dip sur banc lesté"
+
+#: app/coach/capability.py
+msgid "parallel-bar dip"
+msgstr "dip aux barres parallèles"
+
+#: app/coach/capability.py
+msgid "ring dip"
+msgstr "dip aux anneaux"
+
+#: app/coach/capability.py
+msgid "dumbbell or machine press"
+msgstr "développé aux haltères ou à la machine"
+
+#: app/coach/capability.py
+msgid "barbell overhead press"
+msgstr "développé militaire à la barre"
+
+#: app/coach/capability.py
+msgid "push press"
+msgstr "push press"
+
+#: app/coach/capability.py
+msgid "jerk"
+msgstr "jeté"
+
+#: app/coach/capability.py
+msgid "barbell bench press"
+msgstr "développé couché à la barre"
+
+#: app/coach/capability.py
+msgid "specialty bench press"
+msgstr "développé couché spécifique"
+
+#: app/coach/capability.py
+msgid "sit-to-stand or supported squat"
+msgstr "assis-debout ou squat avec appui"
+
+#: app/coach/capability.py
+msgid "bodyweight squat"
+msgstr "squat au poids du corps"
+
+#: app/coach/capability.py
+msgid "goblet or dumbbell squat"
+msgstr "squat goblet ou aux haltères"
+
+#: app/coach/capability.py
+msgid "barbell back squat"
+msgstr "squat arrière à la barre"
+
+#: app/coach/capability.py
+msgid "front squat or specialty squat"
+msgstr "squat avant ou squat spécifique"
+
+#: app/coach/capability.py
+msgid "overhead squat"
+msgstr "squat bras tendus au-dessus de la tête"
+
+#: app/coach/capability.py
+msgid "split squat or lunge"
+msgstr "squat fendu ou fente"
+
+#: app/coach/capability.py
+msgid "Bulgarian split squat or step-up"
+msgstr "squat bulgare ou montée sur banc"
+
+#: app/coach/capability.py
+msgid "assisted single-leg squat"
+msgstr "squat sur une jambe assisté"
+
+#: app/coach/capability.py
+msgid "pistol squat"
+msgstr "pistol squat"
+
+#: app/coach/capability.py
+msgid "glute bridge or back extension"
+msgstr "pont fessier ou extension du dos"
+
+#: app/coach/capability.py
+msgid "hip thrust or Romanian deadlift"
+msgstr "hip thrust ou soulevé de terre roumain"
+
+#: app/coach/capability.py
+msgid "deadlift"
+msgstr "soulevé de terre"
+
+#: app/coach/capability.py
+msgid "deficit or banded deadlift"
+msgstr "soulevé de terre en déficit ou avec élastiques"
+
+#: app/coach/capability.py
+msgid "kettlebell swing"
+msgstr "swing à la kettlebell"
+
+#: app/coach/capability.py
+msgid "pull or kettlebell clean"
+msgstr "tirage ou épaulé à la kettlebell"
+
+#: app/coach/capability.py
+msgid "hang or power clean"
+msgstr "épaulé depuis les cuisses ou épaulé en puissance"
+
+#: app/coach/capability.py
+msgid "full clean or power snatch"
+msgstr "épaulé complet ou arraché en puissance"
+
+#: app/coach/capability.py
+msgid "clean and jerk or full snatch"
+msgstr "épaulé-jeté ou arraché complet"
+
+#: app/coach/capability.py
+msgid "hamstring slide"
+msgstr "glissé des ischios"
+
+#: app/coach/capability.py
+msgid "glute-ham raise (machine)"
+msgstr "glute-ham raise (machine)"
+
+#: app/coach/capability.py
+msgid "Nordic curl"
+msgstr "Nordic curl"
+
+#: app/coach/capability.py
+msgid "plank or dead bug"
+msgstr "planche ou dead bug"
+
+#: app/coach/capability.py
+msgid "hollow hold or kneeling rollout"
+msgstr "hollow hold ou roulette à genoux"
+
+#: app/coach/capability.py
+msgid "rollout from a bench"
+msgstr "roulette depuis un banc"
+
+#: app/coach/capability.py
+msgid "standing rollout"
+msgstr "roulette debout"
+
+#: app/coach/capability.py
+msgid "lying leg raise"
+msgstr "relevé de jambes allongé"
+
+#: app/coach/capability.py
+msgid "V-up or jackknife"
+msgstr "V-up ou jackknife"
+
+#: app/coach/capability.py
+msgid "hanging leg raise"
+msgstr "relevé de jambes suspendu"
+
+#: app/coach/capability.py
+msgid "toes-to-bar or hanging pike"
+msgstr "toes-to-bar ou relevé en pike suspendu"
+
+#: app/coach/capability.py
+msgid "dumbbell farmer's carry"
+msgstr "marche du fermier aux haltères"
+
+#: app/coach/capability.py
+msgid "farmer's walk handles"
+msgstr "marche du fermier avec poignées"
+
+#: app/coach/capability.py
+msgid "yoke or rickshaw"
+msgstr "yoke ou rickshaw"
+
+#: app/coach/capability.py
+msgid "tandem stance or heel-to-toe walk"
+msgstr "position en tandem ou marche talon-pointe"
+
+#: app/coach/capability.py
+msgid "single-leg balance"
+msgstr "équilibre sur une jambe"
+
+#: app/coach/capability.py
+msgid "single-leg balance with reach"
+msgstr "équilibre sur une jambe avec atteinte"
+
 #: app/coach/confirm_questions.py
 #: app/coach/onboarding.py
 msgid "dumbbells"
@@ -783,8 +1095,54 @@ msgid "A few quick questions first."
 msgstr "Quelques questions rapides d’abord."
 
 #: app/coach/orchestrator.py
+msgid "two"
+msgstr "deux"
+
+#: app/coach/orchestrator.py
+msgid "three"
+msgstr "trois"
+
+#: app/coach/orchestrator.py
+msgid "four"
+msgstr "quatre"
+
+#: app/coach/orchestrator.py
+msgid "Noted: **{what}**."
+msgstr "C’est noté : **{what}**."
+
+#: app/coach/orchestrator.py
+msgid "Sorry, I couldn't turn that into a change to your plan, so nothing has changed."
+msgstr "Désolé, je n’ai pas réussi à en faire une modification de votre plan, donc rien n’a changé."
+
+#: app/coach/orchestrator.py
+msgid "Starting over. Your logged workouts and connected apps stay."
+msgstr "On recommence. Vos séances enregistrées et vos applis connectées sont conservées."
+
+#: app/coach/orchestrator.py
 msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
 msgstr "Votre plan est prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
+
+#: app/coach/orchestrator.py
+msgid "Logged your workout from **{day}**: {names}."
+msgstr "Séance du **{day}** enregistrée : {names}."
+
+#: app/coach/orchestrator.py
+msgid "Not changed: {note}"
+msgstr "Non modifié : {note}"
+
+#: app/coach/orchestrator.py
+msgid "Nothing changes until you tap **Apply**. Then I can send it to your Garmin."
+msgstr "Rien ne change tant que vous n’appuyez pas sur **Appliquer**. Ensuite, je peux l’envoyer sur votre Garmin."
+
+#: app/coach/orchestrator.py
+#: app/coach/reply_guard.py
+msgid "Could you tell me again what you'd like, in a few words?"
+msgstr "Pouvez-vous me redire ce que vous souhaitez, en quelques mots ?"
+
+#: app/coach/orchestrator.py
+#: app/coach/reply_guard.py
+msgid "Never mind"
+msgstr "Laisser tomber"
 
 #: app/coach/orchestrator.py
 msgid "today"
@@ -793,6 +1151,39 @@ msgstr "aujourd’hui"
 #: app/coach/orchestrator.py
 msgid "Tap **Sync** to keep it in step with your connected app."
 msgstr "Touchez **Synchroniser** pour le garder en phase avec votre application connectée."
+
+#: app/coach/orchestrator.py
+msgid "it breaks a safety check"
+msgstr "cela ne respecte pas un contrôle de sécurité"
+
+#: app/coach/orchestrator.py
+msgid "I've updated the proposal: {changes}."
+msgstr "J’ai mis à jour la proposition : {changes}."
+
+#: app/coach/orchestrator.py
+msgid "it"
+msgstr "cela"
+
+#: app/coach/orchestrator.py
+msgid "I've put it on each of the {weeks} weeks left in this plan."
+msgstr "Je l’ai ajouté à chacune des {weeks} semaines restantes de ce plan."
+
+#: app/coach/orchestrator.py
+msgid "Here is one way to fit the week around it."
+msgstr "Voici une façon d’organiser la semaine autour."
+
+#: app/coach/orchestrator.py
+msgid "Here are {count} ways to fit the week around it."
+msgstr "Voici {count} façons d’organiser la semaine autour."
+
+#: app/coach/orchestrator.py
+msgid "Here's what I can propose: see the card below."
+msgstr "Voici ce que je peux proposer : voir la carte ci-dessous."
+
+#: app/coach/orchestrator.py
+#: app/coach/reply_guard.py
+msgid "What went wrong: {why}."
+msgstr "Ce qui n’a pas marché : {why}."
 
 #: app/coach/orchestrator.py
 msgid "Tell me a bit more about your training."
@@ -805,6 +1196,47 @@ msgstr "Première séance : **{when}**, {n} exercices, environ {minutes} minutes
 #: app/coach/orchestrator.py
 msgid "First workout: **{when}**, {n} exercises."
 msgstr "Première séance : **{when}**, {n} exercices."
+
+#: app/coach/orchestrator.py
+msgid "I couldn't match {names} to an exercise, so I left it out."
+msgstr "Je n’ai pas pu associer {names} à un exercice, je l’ai donc laissé de côté."
+
+#: app/coach/orchestrator.py
+msgid "I can't make that change as it stands: {why} ({issues})."
+msgstr "Je ne peux pas faire cette modification en l’état : {why} ({issues})."
+
+#: app/coach/orchestrator.py
+msgid "I can't make that change as it stands: {why}."
+msgstr "Je ne peux pas faire cette modification en l’état : {why}."
+
+#: app/coach/orchestrator.py
+msgid "an extra {focus} session on {day}"
+msgstr "une séance {focus} en plus le {day}"
+
+#: app/coach/orchestrator.py
+msgid "{count} extra {focus} sessions, on {days}"
+msgstr "{count} séances {focus} en plus, le {days}"
+
+#: app/coach/orchestrator.py
+msgid "Here's what I'd change: {changes}."
+msgstr "Voici ce que je changerais : {changes}."
+
+#: app/coach/orchestrator.py
+msgid "I'd go with: {option}."
+msgstr "Je choisirais : {option}."
+
+#: app/coach/orchestrator.py
+msgid "Nothing changes until you tap **Apply** on the one you want."
+msgstr "Rien ne change tant que vous n’appuyez pas sur **Appliquer** sur celle que vous voulez."
+
+#: app/coach/orchestrator.py
+msgid "Nothing in the plan needs to change."
+msgstr "Rien dans le plan n’a besoin de changer."
+
+#: app/coach/orchestrator.py
+#: app/coach/reply_guard.py
+msgid "Show me the plan"
+msgstr "Montrez-moi le plan"
 
 #: app/coach/orchestrator.py
 msgid "Your plan is already built. You can change any of this any time."
@@ -903,24 +1335,8 @@ msgid "Sorry, that change didn't pass the plan's safety checks, so it can't be a
 msgstr "Désolé, ce changement n’a pas passé les contrôles de sécurité du plan et ne peut pas être appliqué."
 
 #: app/coach/reply_guard.py
-msgid "Could you tell me again what you'd like, in a few words?"
-msgstr "Pouvez-vous me redire ce que vous souhaitez, en quelques mots ?"
-
-#: app/coach/reply_guard.py
-msgid "Never mind"
-msgstr "Laisser tomber"
-
-#: app/coach/reply_guard.py
-msgid "What went wrong: {why}."
-msgstr "Ce qui n’a pas marché : {why}."
-
-#: app/coach/reply_guard.py
 msgid "The earlier proposal is still there, unchanged, if you want to apply it."
 msgstr "La proposition précédente est toujours là, inchangée, si vous voulez l’appliquer."
-
-#: app/coach/reply_guard.py
-msgid "Show me the plan"
-msgstr "Montrez-moi le plan"
 
 #: app/coach/rescheduler.py
 msgid "{event}. Ranked on the week's volume kept, recovery around it and how little the week changes."

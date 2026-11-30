@@ -37,6 +37,7 @@ from functools import lru_cache
 from typing import Any
 
 from app import rulebook
+from app.i18n import N_
 from app.models import Exercise
 
 #: Highest rung that counts as "current" comes from this window (DESIGN.md §5).
@@ -84,8 +85,8 @@ class Family:
 FAMILIES: tuple[Family, ...] = (
     Family(
         "vertical_pull", "vertical pull",
-        ("scapular pull-up", "band-assisted pull-up", "chin-up", "pull-up",
-         "weighted pull-up or rope climb", "archer pull-up or muscle-up", "one-arm chin-up"),
+        (N_("scapular pull-up"), N_("band-assisted pull-up"), N_("chin-up"), N_("pull-up"),
+         N_("weighted pull-up or rope climb"), N_("archer pull-up or muscle-up"), N_("one-arm chin-up")),
         (
             ("scapular_pull_up",),
             ("band_assisted_pull_up",),
@@ -105,7 +106,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "bodyweight_row", "bodyweight row",
-        ("door-frame or band row", "ring or strap row", "inverted row", "feet-elevated row"),
+        (N_("door-frame or band row"), N_("ring or strap row"), N_("inverted row"), N_("feet-elevated row")),
         (
             ("doorway_row", "band_row"),
             ("inverted_row_with_straps", "suspended_row"),
@@ -119,8 +120,8 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "push_up", "push-up",
-        ("wall push-up", "incline or kneeling push-up", "push-up", "feet-elevated or close-grip push-up",
-         "plyometric push-up", "one-arm push-up"),
+        (N_("wall push-up"), N_("incline or kneeling push-up"), N_("push-up"), N_("feet-elevated or close-grip push-up"),
+         N_("plyometric push-up"), N_("one-arm push-up")),
         (
             ("wall_push_up",),
             ("incline_push_up", "kneeling_push_up", "incline_push_up_medium", "incline_push_up_wide",
@@ -144,7 +145,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "dip", "dip",
-        ("bench dip", "weighted bench dip", "parallel-bar dip", "ring dip"),
+        (N_("bench dip"), N_("weighted bench dip"), N_("parallel-bar dip"), N_("ring dip")),
         (
             ("bench_dips",),
             ("weighted_bench_dip",),
@@ -156,7 +157,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "overhead_press", "overhead press",
-        ("dumbbell or machine press", "barbell overhead press", "push press", "jerk"),
+        (N_("dumbbell or machine press"), N_("barbell overhead press"), N_("push press"), N_("jerk")),
         (
             ("dumbbell_shoulder_press", "machine_shoulder_military_press",
              "leverage_shoulder_press", "cable_shoulder_press", "arnold_dumbbell_press",
@@ -174,7 +175,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "bench_press", "bench press",
-        ("dumbbell or machine press", "barbell bench press", "specialty bench press"),
+        (N_("dumbbell or machine press"), N_("barbell bench press"), N_("specialty bench press")),
         (
             ("dumbbell_bench_press", "machine_chest_press", "leverage_chest_press",
              "cable_chest_press", "incline_dumbbell_press"),
@@ -187,8 +188,8 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "squat", "squat",
-        ("sit-to-stand or supported squat", "bodyweight squat", "goblet or dumbbell squat", "barbell back squat",
-         "front squat or specialty squat", "overhead squat"),
+        (N_("sit-to-stand or supported squat"), N_("bodyweight squat"), N_("goblet or dumbbell squat"), N_("barbell back squat"),
+         N_("front squat or specialty squat"), N_("overhead squat")),
         (
             ("sit_to_stand", "supported_squat"),
             ("bodyweight_squat",),
@@ -209,8 +210,8 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "single_leg", "single-leg squat",
-        ("split squat or lunge", "Bulgarian split squat or step-up", "assisted single-leg squat",
-         "pistol squat"),
+        (N_("split squat or lunge"), N_("Bulgarian split squat or step-up"), N_("assisted single-leg squat"),
+         N_("pistol squat")),
         (
             ("low_step_up", "split_squat_with_dumbbells", "reverse_lunge", "walking_lunge",
              "bodyweight_walking_lunge", "dumbbell_lunges", "step_up",
@@ -227,8 +228,8 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "hinge", "hinge",
-        ("glute bridge or back extension", "hip thrust or Romanian deadlift", "deadlift",
-         "deficit or banded deadlift"),
+        (N_("glute bridge or back extension"), N_("hip thrust or Romanian deadlift"), N_("deadlift"),
+         N_("deficit or banded deadlift")),
         (
             ("butt_lift_bridge", "single_leg_glute_bridge", "physioball_hip_bridge",
              "back_extension", "hyperextensions_back_extensions", "stiff_legged_dumbbell_deadlift"),
@@ -244,8 +245,8 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "olympic", "Olympic lift",
-        ("kettlebell swing", "pull or kettlebell clean", "hang or power clean",
-         "full clean or power snatch", "clean and jerk or full snatch"),
+        (N_("kettlebell swing"), N_("pull or kettlebell clean"), N_("hang or power clean"),
+         N_("full clean or power snatch"), N_("clean and jerk or full snatch")),
         (
             ("kettlebell_swing", "one_arm_kettlebell_swings", "vertical_swing",
              "kettlebell_dead_clean"),
@@ -265,7 +266,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "hamstring_curl", "bodyweight hamstring curl",
-        ("hamstring slide", "glute-ham raise (machine)", "Nordic curl"),
+        (N_("hamstring slide"), N_("glute-ham raise (machine)"), N_("Nordic curl")),
         (
             ("platform_hamstring_slides",),
             ("glute_ham_raise",),
@@ -276,8 +277,8 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "anti_extension", "anti-extension core",
-        ("plank or dead bug", "hollow hold or kneeling rollout", "rollout from a bench",
-         "standing rollout"),
+        (N_("plank or dead bug"), N_("hollow hold or kneeling rollout"), N_("rollout from a bench"),
+         N_("standing rollout")),
         (
             ("plank", "dead_bug", "bird_dog"),
             ("hollow_body_hold", "ab_roller", "barbell_ab_rollout_on_knees", "suspended_fallout"),
@@ -290,7 +291,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "leg_raise", "leg raise",
-        ("lying leg raise", "V-up or jackknife", "hanging leg raise", "toes-to-bar or hanging pike"),
+        (N_("lying leg raise"), N_("V-up or jackknife"), N_("hanging leg raise"), N_("toes-to-bar or hanging pike")),
         (
             ("lying_leg_raise", "flat_bench_lying_leg_raise", "reverse_crunch", "seated_leg_tucks"),
             ("v_up", "jackknife_sit_up"),
@@ -302,7 +303,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "carry", "loaded carry",
-        ("dumbbell farmer's carry", "farmer's walk handles", "yoke or rickshaw"),
+        (N_("dumbbell farmer's carry"), N_("farmer's walk handles"), N_("yoke or rickshaw")),
         (
             ("farmers_carry",),
             ("farmer_s_walk",),
@@ -312,8 +313,8 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "balance", "balance",
-        ("tandem stance or heel-to-toe walk", "single-leg balance",
-         "single-leg balance with reach"),
+        (N_("tandem stance or heel-to-toe walk"), N_("single-leg balance"),
+         N_("single-leg balance with reach")),
         (
             ("tandem_stance", "heel_to_toe_walk"),
             ("single_leg_balance",),
@@ -329,21 +330,21 @@ _BY_KEY = {f.key: f for f in FAMILIES}
 #: What the athlete sees for each family on the Level screen: everyday words, never the
 #: movement-science name ("vertical pull", "hinge", "anti-extension core").
 TITLES: dict[str, str] = {
-    "vertical_pull": "Pull-ups",
-    "bodyweight_row": "Rows with your body weight",
-    "push_up": "Push-ups",
-    "dip": "Dips",
-    "overhead_press": "Pressing overhead",
-    "bench_press": "Bench press",
-    "squat": "Squats",
-    "single_leg": "Lunges and one-leg squats",
-    "hinge": "Deadlifts and hip lifts",
-    "olympic": "Swings, cleans and snatches",
-    "hamstring_curl": "Hamstring curls on the floor",
-    "anti_extension": "Planks and rollouts",
-    "leg_raise": "Leg raises",
-    "carry": "Carrying heavy weights",
-    "balance": "Balance",
+    "vertical_pull": N_("Pull-ups"),
+    "bodyweight_row": N_("Rows with your body weight"),
+    "push_up": N_("Push-ups"),
+    "dip": N_("Dips"),
+    "overhead_press": N_("Pressing overhead"),
+    "bench_press": N_("Bench press"),
+    "squat": N_("Squats"),
+    "single_leg": N_("Lunges and one-leg squats"),
+    "hinge": N_("Deadlifts and hip lifts"),
+    "olympic": N_("Swings, cleans and snatches"),
+    "hamstring_curl": N_("Hamstring curls on the floor"),
+    "anti_extension": N_("Planks and rollouts"),
+    "leg_raise": N_("Leg raises"),
+    "carry": N_("Carrying heavy weights"),
+    "balance": N_("Balance"),
 }
 
 

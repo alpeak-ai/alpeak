@@ -1,5 +1,6 @@
-# What decides where code runs and with which secrets needs the owner's review once branch
-# protection requires code-owner approval (docs/security.md).
+# What decides where code runs and with which secrets. GitHub asks the owner for a review
+# on these paths; main's ruleset will require that approval once there is a second
+# maintainer (docs/security.md).
 /.github/                      @Horneth
 /deploy/                       @Horneth
 /services/api/Dockerfile*      @Horneth

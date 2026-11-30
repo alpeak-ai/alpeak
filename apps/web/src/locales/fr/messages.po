@@ -1573,8 +1573,8 @@ msgid "HRV readiness"
 msgstr "Disponibilité selon la VFC"
 
 #: src/components/Consent.tsx
-msgid "I agree that my training and health data, including from apps I connect like Garmin, is used by AI to coach me."
-msgstr "J’accepte que mes données d’entraînement et de santé, y compris celles des applications que je connecte comme Garmin, soient utilisées par l’IA pour me coacher."
+msgid "I agree that my training and health data, including from apps I connect, is used by AI to coach me."
+msgstr "J’accepte que mes données d’entraînement et de santé, y compris celles des applications que je connecte, soient utilisées par l’IA pour me coacher."
 
 #: src/components/Today.tsx
 msgid "I trained on {long} but it isn't logged. Can you help me log it?"
@@ -1834,12 +1834,12 @@ msgid "Log deleted"
 msgstr "Enregistrement supprimé"
 
 #: src/components/LoadPerHint.tsx
-msgid "Log one dumbbell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch."
-msgstr "Notez le poids d’un seul haltère, pas de la paire : 2 × 20 kg → 20. Saisissez la même chose sur la montre."
+msgid "Log one dumbbell's weight, not the pair: 2 × 20 kg → 20."
+msgstr "Notez le poids d’un seul haltère, pas de la paire : 2 × 20 kg → 20."
 
 #: src/components/LoadPerHint.tsx
-msgid "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch."
-msgstr "Notez le poids d’une seule kettlebell, pas de la paire : 2 × 20 kg → 20. Saisissez la même chose sur la montre."
+msgid "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
+msgstr "Notez le poids d’une seule kettlebell, pas de la paire : 2 × 20 kg → 20."
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
@@ -3605,8 +3605,8 @@ msgid "When can you train?"
 msgstr "Quand pouvez-vous vous entraîner ?"
 
 #: src/components/Consent.tsx
-msgid "When you connect Garmin, it shares your workouts, sleep and heart rate with the app, and the app puts your planned workouts on your Garmin calendar so they reach your watch. Garmin handles your data under <0>its own privacy policy</0>. Your phone's health app works the same way, and you choose there what the app may read. Disconnect any app in Settings → Integrations."
-msgstr "Quand vous connectez Garmin, il partage vos séances, votre sommeil et votre fréquence cardiaque avec l’application, et l’application place vos séances prévues dans votre calendrier Garmin pour qu’elles arrivent sur votre montre. Garmin traite vos données selon <0>sa propre politique de confidentialité</0>. L’app santé de votre téléphone fonctionne de la même façon, et c’est là que vous choisissez ce que l’application peut lire. Déconnectez n’importe quelle app dans Réglages → Intégrations."
+msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
+msgstr "Quand vous connectez l’app santé de votre téléphone, elle partage vos séances, votre sommeil et votre fréquence cardiaque avec l’application. C’est là que vous choisissez ce que l’application peut lire. Déconnectez n’importe quelle app dans Réglages → Intégrations."
 
 #: src/components/SetupFlow.tsx
 msgid "Where"

@@ -105,11 +105,11 @@ class Settings(BaseSettings):
     # 2. python-garminconnect (unofficial, push+pull): set GARMIN_EMAIL + GARMIN_PASSWORD
     #    Used for push (create+scheduler workouts) and as fallback for pull
     garmin_personal_api_key: str = ""
-    # Off on a deployment open to other people before the official Garmin program is in
-    # place (production): nobody, the owner included, can sign in, read or push through the
-    # server's own Garmin login; everyone sees Garmin as coming soon. Keep it on for a
-    # personal box (the home sandbox) where the owner uses their own login.
-    garmin_unofficial_enabled: bool = True
+    # Off by default until the official Garmin program is in place: nobody, the owner
+    # included, can sign in, read or push through the server's own Garmin login, and the
+    # app doesn't mention Garmin anywhere (not listed, not offered by the coach). Turn it on
+    # only for a personal box where the owner uses their own login.
+    garmin_unofficial_enabled: bool = False
     garmin_email: str = ""
     garmin_password: str = ""
     garmin_tokenstore: str = "./data/garminconnect"

@@ -1208,7 +1208,10 @@ class Orchestrator:
         # or not at all.
         ctx.awaited = chat_tools.take_open_questions(self.repo, user_id)
         user.awaiting_confirmation = {}
-        system = self._stable_prefix(user, bundle)
+        # Sending workouts to a watch is offered only to an athlete who has one connected:
+        # the coach never brings up a service this account can't use.
+        can_send = self._can_sync(user_id)
+        system = self._stable_prefix(user, bundle, can_send=can_send)
         state = athlete_state.build(self.repo, self.catalog, user, plan)
         msgs = self._working_messages(
             bundle, message, flags, knowledge_msg,
@@ -1262,7 +1265,7 @@ class Orchestrator:
                 res = self.gateway.complete_with_tools(
                     messages=msgs,
                     system=system,
-                    tools=chat_tools.tool_dicts(),
+                    tools=chat_tools.tool_dicts(can_send=can_send),
                     feature=Feature.chat,
                     max_tokens=2048,
                 )
@@ -1417,7 +1420,7 @@ class Orchestrator:
             preview = None
         return reply, preview, total, trace, _reasons(explained)
 
-    def _stable_prefix(self, user: UserModel, bundle) -> str:
+    def _stable_prefix(self, user: UserModel, bundle, *, can_send: bool = False) -> str:
         """The prompt-cached stable prefix (DESIGN §8): system prompt + profile
         narrative. Kept stable across turns so provider prompt caching hits."""
 
@@ -1431,7 +1434,8 @@ class Orchestrator:
             "You coach through tools: get_plan, get_profile, get_training_history, get_forecast, "
             "find_exercises, propose_plan_change, explain, log_session, log_extra_workout, "
             "correct_logged_workout, record_exercise_preference, "
-            "clear_limitation, sync_to_garmin, search_knowledge, report_health_concern. "
+            "clear_limitation, " + ("sync_to_garmin, " if can_send else "")
+            + "search_knowledge, report_health_concern. "
             + _CHAT_RED_FLAG + " The profile holds aggregates (sessions/week, "
             "weekly sets per movement pattern, e1RMs); for a specific lift or what they "
             "actually did, call get_training_history; for progress against the plan (\"am I "
@@ -1498,14 +1502,15 @@ class Orchestrator:
             "they report pain there: then keep it protected and propose a change). When they "
             "say they trained outside the app, record it with log_extra_workout (the day "
             "as they said it, e.g. 'yesterday', and the exercises as they named them) before anything else. "
-            "When they correct a workout already done or matched from Garmin (another "
+            "When they correct a workout already done or matched from a connected app (another "
             "exercise than planned, other weights/reps/sets, one skipped or added), fix it "
             "with correct_logged_workout, one call per exercise; never say you can't edit a "
             "log. When they say they like one exercise better than another, record it "
-            "(prefers_it on the correction, or record_exercise_preference). After "
-            "an extra session is applied, offer to send it to Garmin (sync_to_garmin with "
-            "its session_id, dry_run=false). "
-            "When the athlete asks why the plan, a session or an exercise is the way it is "
+            "(prefers_it on the correction, or record_exercise_preference). "
+            + ("After an extra session is applied, offer to send it to Garmin (sync_to_garmin "
+               "with its session_id, dry_run=false). " if can_send else
+               "No watch or calendar is connected: never offer to send anything to one. ")
+            + "When the athlete asks why the plan, a session or an exercise is the way it is "
             "(why this exercise, these sets, this rest, these days, this block), call explain "
             "with the exercise and/or day as they said them and answer from its `reasons`: "
             "they are how the plan was actually built, so never make up a different reason. "
@@ -1863,7 +1868,7 @@ def _schedule_reply(out: dict, logged: list[dict]) -> str:
         # The change as asked failed the checks: what the card does instead, and why.
         paragraphs.append(out["adjusted"])
         paragraphs.append(
-            i18n._("Nothing changes until you tap **Apply**. Then I can send it to your Garmin.")
+            i18n._("Nothing changes until you tap **Apply**.")
         )
         return "\n\n".join(paragraphs)
     # The card under this reply lists every session and exercise; the reply only says
@@ -1894,7 +1899,7 @@ def _schedule_reply(out: dict, logged: list[dict]) -> str:
     paragraphs += [i18n._("Not changed: {note}", note=note)
                    for note in reply_guard.athlete_reasons(out.get("dropped") or [])]
     paragraphs.append(
-        i18n._("Nothing changes until you tap **Apply**. Then I can send it to your Garmin.")
+        i18n._("Nothing changes until you tap **Apply**.")
     )
     return "\n\n".join(paragraphs)
 

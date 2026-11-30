@@ -142,7 +142,7 @@ def checks_reply(out: dict | None) -> str:
     """What replaces a reply that still quotes the checks after one more round."""
     if out and out.get("applicable") and out.get("adjusted"):
         return out["adjusted"] + "\n\n" + i18n._(
-            "Nothing changes until you tap **Apply**. Then I can send it to your Garmin.")
+            "Nothing changes until you tap **Apply**.")
     if out and not out.get("applicable"):
         return blocked_reply(out)
     return i18n._("Here's what I'd change. Nothing changes until you tap **Apply**.") if out \

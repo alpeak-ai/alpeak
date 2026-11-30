@@ -19,8 +19,8 @@
 #   LOG_LEVEL (default: INFO), LOG_FORMAT (json|text; default json on production/preview)
 #   SENTRY_DSN - error tracking (Sentry EU or a self-hosted Bugsink/GlitchTip). Empty = off.
 #   GARMIN_PUSH_ENABLED (default: true; set false for PR previews)
-#   GARMIN_UNOFFICIAL_ENABLED (default: true; false on the hosted production app until the
-#     official Garmin program: no Garmin sign-in, reads or pushes for anyone)
+#   GARMIN_UNOFFICIAL_ENABLED (default: false until the official Garmin program; true only on
+#     a personal box where the owner uses their own Garmin login)
 #   DATABASE_URL (default: the db service; PR previews: sqlite:////data/coach.db)
 #   APP_ENV (default: production; PR previews: preview)
 #   OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_OWNER_SUBJECT, OIDC_NATIVE_CLIENT_ID - account sign-in (ZITADEL); see
@@ -123,8 +123,8 @@ services:
       GARMIN_MAX_APP_WORKOUTS: ${GARMIN_MAX_APP_WORKOUTS:-7}
       # false on PR previews: reads from Garmin still work, nothing is ever pushed.
       GARMIN_PUSH_ENABLED: ${GARMIN_PUSH_ENABLED:-true}
-      # false on production until the official Garmin program: no Garmin at all, owner included.
-      GARMIN_UNOFFICIAL_ENABLED: ${GARMIN_UNOFFICIAL_ENABLED:-true}
+      # Off until the official Garmin program: no Garmin at all, owner included.
+      GARMIN_UNOFFICIAL_ENABLED: ${GARMIN_UNOFFICIAL_ENABLED:-false}
       TZ: ${TZ:-Europe/Paris}
       LLM_MONTHLY_BUDGET_USD: ${LLM_MONTHLY_BUDGET_USD:-0}
       # Documented settings that never reached the container before.

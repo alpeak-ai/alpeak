@@ -460,9 +460,9 @@ def test_coach_cannot_send_bobs_workouts_to_the_owners_garmin(app_client, tmp_pa
 
 
 def test_integrations_page_offers_bob_no_garmin_sign_in(app_client):
+    # Not even listed as "coming soon": the app doesn't promise what isn't built.
     body = app_client.get("/integrations", headers=AS_BOB).json()
-    garmin = next(p for p in body["providers"] if p["id"] == "garmin")
-    assert garmin["state"] == "coming_soon"
+    assert all(p["id"] != "garmin" for p in body["providers"])
     r = app_client.post(
         "/integrations/garmin/sign-in", json={"email": "b@example.com", "password": "pw"},
         headers=AS_BOB,
@@ -608,3 +608,24 @@ def test_llm_provider_defaults_to_the_european_service(monkeypatch):
 
     monkeypatch.delenv("LLM_PROVIDER", raising=False)
     assert Settings(_env_file=None).llm_provider == "mistral"  # type: ignore[call-arg]
+
+
+def test_without_garmin_nobody_sees_it_and_the_coach_never_offers_it(tmp_path):
+    """Before the official Garmin program (the default), Garmin is nowhere in the app:
+    not on the Integrations page, not among the coach's tools, not in its instructions."""
+    from app.coach import tools as chat_tools
+    from app.config import Settings
+    from app.integrations.garmin.adapter import GarminAdapter
+    from app.integrations.registry import IntegrationRegistry
+
+    assert Settings.model_fields["garmin_unofficial_enabled"].default is False
+    adapter = GarminAdapter(
+        Settings(garmin_tokenstore=str(tmp_path / "tok"), garmin_unofficial_enabled=False),
+        get_catalog(), repo=InMemoryRepository(),
+    )
+    reg = IntegrationRegistry()
+    reg.register(adapter)
+    assert all(s.id != "garmin" for s in reg.statuses(SINGLE_USER_ID))
+    names = [t["name"] for t in chat_tools.tool_dicts(can_send=False)]
+    assert "sync_to_garmin" not in names
+    assert "Garmin" not in " ".join(str(t) for t in chat_tools.tool_dicts(can_send=False))

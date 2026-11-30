@@ -188,7 +188,7 @@ LoggedSeconds = Annotated[int | None, Field(ge=0, le=MAX_LOG_SECONDS)]
 
 
 class ActualIn(BaseModel):
-    """One performed-set record the user (or Garmin pull) reports for a prescription."""
+    """One performed-set record the user (or a connected watch) reports for a prescription."""
 
     prescription_id: str = Field(max_length=200)
     sets: LoggedSets = None

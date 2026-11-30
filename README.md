@@ -20,8 +20,6 @@ code, not the AI, enforces it.
   dislikes, how you recover, what you can do. You can see and edit all of it.
 - **Science you can check.** The rule book and knowledge packs cite their studies
   (DOIs), and deterministic checks keep every plan inside them, whatever the AI suggests.
-- **Your watch.** Pulls your activities, sleep and recovery from Garmin, and can send
-  workouts to the watch (see [Garmin](#garmin)).
 - **On your phone.** Installs as a web app, or builds as an iOS and Android app (neither
   is in the app stores yet). The Android app reads your workouts, sleep, resting heart rate
   and heart rate variability from Health Connect each time you tap Sync; it never writes
@@ -30,9 +28,8 @@ code, not the AI, enforces it.
 
 ## Hosted or self-hosted
 
-- **Hosted** at [alpeak.ai](https://alpeak.ai): accounts, the official Garmin connection,
-  phone apps from the stores, and the research kept up to date. This is how the project is
-  paid for.
+- **Hosted** at [alpeak.ai](https://alpeak.ai): accounts, phone apps once they're in the
+  stores, and the research kept up to date. This is how the project is paid for.
 - **Self-hosted**: everything in this repository runs on your own machine with Docker
   Compose, for you or your household. You bring your own AI key.
 
@@ -55,18 +52,6 @@ with their own accounts, see [docs/auth.md](docs/auth.md).
 Nightly encrypted backups are built in and off until you configure them:
 [docs/backups.md](docs/backups.md). Every setting is listed in
 [`deploy/.env.example`](deploy/.env.example).
-
-### Garmin
-
-- **Reading** activities, sleep, HRV and recovery uses Garmin's official Personal API: set
-  `GARMIN_PERSONAL_API_KEY`
-  ([get one here](https://connect.garmin.com/app/settings/personalApiToken)). The app pulls
-  the last 3 days every morning.
-- **Sending workouts to the watch** uses the unofficial
-  [`python-garminconnect`](https://github.com/cyberjunky/python-garminconnect) library,
-  which signs in with your Garmin password. **Garmin's terms don't allow it**, so use it at
-  your own risk; turn it off with `GARMIN_UNOFFICIAL_ENABLED=false`. The hosted app keeps
-  it off.
 
 ## Develop
 
@@ -93,8 +78,8 @@ cd apps/web && npm run typecheck                 # types
 cd apps/web && npx playwright install chromium && npm run e2e   # browser tests, real API
 ```
 
-Tests against the live AI and Garmin services (`tests/integration`, markers `llm` and
-`garmin`) skip without keys; the maintainers run them separately. CI on every pull
+Tests against live outside services (`tests/integration`) skip without keys; the
+maintainers run them separately. CI on every pull
 request runs everything that needs no secret: lint and types, unit, scenario and browser
 tests, dependency audits, a secret scan and the Docker builds.
 
@@ -106,7 +91,7 @@ services/api/          the API (FastAPI)
   app/rulebook/        the research rules every plan must pass, with their sources
   app/knowledge/       knowledge packs the coach reads from
   app/llm/             one gateway for the AI services, with cost metering and budgets
-  app/integrations/    Garmin
+  app/integrations/    connected apps (phone health apps)
   app/data/            storage (memory, SQLite, Postgres)
 apps/web/              the web app, plus ios/ and android/ phone shells (Capacitor)
 packages/exercise-db/  the exercise catalog and its build scripts

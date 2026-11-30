@@ -127,7 +127,7 @@ function ConsentScreen({ version, onDone }: { version: string; onDone: () => voi
         <button className="link-btn" onClick={() => setNotice(true)}><Trans>Read the privacy notice</Trans></button>
         <label className="consent-check">
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          <span><Trans>I agree that my training and health data, including from apps I connect like Garmin, is used by AI to coach me.</Trans></span>
+          <span><Trans>I agree that my training and health data, including from apps I connect, is used by AI to coach me.</Trans></span>
         </label>
         <label className="consent-check">
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
@@ -168,7 +168,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
         <h3><Trans>Who it's for</Trans></h3>
         <p><Trans>Adults, 18 and over. The coach plans training; it isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor.</Trans></p>
         <h3><Trans>Apps you connect</Trans></h3>
-        <p><Trans>When you connect Garmin, it shares your workouts, sleep and heart rate with the app, and the app puts your planned workouts on your Garmin calendar so they reach your watch. Garmin handles your data under <a href="https://www.garmin.com/privacy/connect" target="_blank" rel="noreferrer">its own privacy policy</a>. Your phone's health app works the same way, and you choose there what the app may read. Disconnect any app in Settings → Integrations.</Trans></p>
+        <p><Trans>When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations.</Trans></p>
         <h3><Trans>Who helps us run it</Trans></h3>
         <p><Trans>A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose.</Trans></p>
         <h3><Trans>How long</Trans></h3>

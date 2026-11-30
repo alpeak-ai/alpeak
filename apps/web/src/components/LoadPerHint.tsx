@@ -20,8 +20,8 @@ export function LoadPerHint({ per }: { per: 'dumbbell' | 'kettlebell' }) {
       {open && (
         <span className="load-per-text">
           {per === 'dumbbell'
-            ? t`Log one dumbbell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch.`
-            : t`Log one kettlebell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch.`}
+            ? t`Log one dumbbell's weight, not the pair: 2 × 20 kg → 20.`
+            : t`Log one kettlebell's weight, not the pair: 2 × 20 kg → 20.`}
         </span>
       )}
     </p>

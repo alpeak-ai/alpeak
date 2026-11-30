@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 
-from app import rulebook
+from app import i18n, rulebook
 from app.data.dedupe import effective_observations
 from app.data.exercise_db import ExerciseCatalog
 from app.data.observation import ObservationQuery
@@ -509,9 +509,9 @@ def check(plan: Plan, forecasts: list[LiftForecast], observations: list[Observat
             out.append(LiftStatus(
                 f.exercise_id, f.display_name,
                 "not_started" if start is None or start > as_of else "no_data",
-                text=(f"No logged weights on {f.display_name} in this plan yet."
+                text=(i18n._("No logged weights on {lift} in this plan yet.", lift=f.display_name)
                       if start is not None and start <= as_of else
-                      f"{f.display_name}: the plan hasn't started yet."),
+                      i18n._("{lift}: the plan hasn't started yet.", lift=f.display_name)),
             ))
             continue
         latest = tested[-1]
@@ -537,15 +537,16 @@ def check(plan: Plan, forecasts: list[LiftForecast], observations: list[Observat
             st.causes = causes(plan, observations, set(ex.primary_muscles if ex else []),
                                min(s[0] for s in spans), min(as_of, max(s[1] for s in spans)),
                                as_of=as_of)
-            cause = (("Likely why: " + "; ".join(st.causes) + ".") if st.causes
-                     else "No visible cause in your sessions, sleep, HRV or other sport.")
-            st.text = _CHECK.text("below", weeks=st.weeks_below, cause=cause, **facts)
+            cause = (i18n._("Likely why: {causes}.", causes="; ".join(st.causes)) if st.causes
+                     else i18n._("No visible cause in your workouts, sleep, recovery or other sport."))
+            st.text = _CHECK.said("below", weeks=st.weeks_below, cause=cause, **facts)
         else:
-            st.text = _CHECK.text("ahead" if status == "ahead" else "inside", **facts)
+            st.text = _CHECK.said("ahead" if status == "ahead" else "inside", **facts)
             if status == "below":
-                st.text = (f"{f.display_name} dipped under its forecast this week (about "
-                           f"{facts['actual']} kg × {f.reps} against {facts['low']}-"
-                           f"{facts['high']}); one week is not a trend yet.")
+                st.text = i18n._("{lift} dipped under its forecast this week (about {actual} kg × "
+                                 "{reps} against {low}-{high}); one week is not a trend yet.",
+                                 lift=f.display_name, actual=facts["actual"], reps=f.reps,
+                                 low=facts["low"], high=facts["high"])
         out.append(st)
     return out
 
@@ -575,6 +576,14 @@ def _values(observations: list[Observation], metric: str, start: date, end: date
     return out
 
 
+_MISSED = i18n.N_("you missed {missed} of {due} workouts in those weeks")
+
+
+def is_missed_cause(cause: str) -> bool:
+    """The cause `causes` gives for missed workouts, in the reader's language."""
+    return cause.startswith(i18n._(_MISSED).split("{", 1)[0])
+
+
 def causes(plan: Plan, observations: list[Observation], muscles: set[str], start: date,
            end: date, *, as_of: date) -> list[str]:
     """Visible reasons a lift fell behind between `start` and `end`, in plain words."""
@@ -585,7 +594,7 @@ def causes(plan: Plan, observations: list[Observation], muscles: set[str], start
            if not s.ad_hoc and start <= s.date <= end and s.date < as_of]
     missed = [s for s in due if s.status != SessionStatus.done]
     if due and len(missed) / len(due) >= float(_CHECK["missed_share"]):
-        found.append(f"you missed {len(missed)} of {len(due)} sessions in those weeks")
+        found.append(i18n._(_MISSED, missed=len(missed), due=len(due)))
 
     before = (start - timedelta(days=28), start - timedelta(days=1))
     sleep = _values(observations, "sleep_hours", start, end)
@@ -594,9 +603,10 @@ def causes(plan: Plan, observations: list[Observation], muscles: set[str], start
         mean = sum(sleep) / len(sleep)
         usual = sum(usual_sleep) / len(usual_sleep) if usual_sleep else None
         if mean < float(_CHECK["short_sleep_hours"]):
-            found.append(f"sleep averaged {mean:.1f} h a night")
+            found.append(i18n._("sleep averaged {hours} h a night", hours=f"{mean:.1f}"))
         elif usual is not None and usual - mean >= float(_CHECK["sleep_drop_hours"]):
-            found.append(f"sleep dropped from {usual:.1f} to {mean:.1f} h a night")
+            found.append(i18n._("sleep dropped from {usual} to {hours} h a night",
+                                usual=f"{usual:.1f}", hours=f"{mean:.1f}"))
 
     hrv = _values(observations, "hrv", start, end)
     usual_hrv = _values(observations, "hrv", *before)
@@ -605,7 +615,7 @@ def causes(plan: Plan, observations: list[Observation], muscles: set[str], start
         if sd > 0:
             z = (sum(hrv) / len(hrv) - statistics.fmean(usual_hrv)) / sd
             if z <= -float(_CHECK["hrv_drop_sd"]):
-                found.append(f"HRV ran {abs(z):.1f} SD under its usual level")
+                found.append(i18n._("your recovery readings ran well under their usual level"))
 
     minutes: dict[str, float] = defaultdict(float)
     loaded: set[str] = set()
@@ -625,8 +635,11 @@ def causes(plan: Plan, observations: list[Observation], muscles: set[str], start
     per_week = sum(minutes.values()) / weeks
     if per_week >= float(_CHECK["off_plan_minutes"]):
         sports = ", ".join(sorted(minutes, key=lambda k: -minutes[k])[:2])
-        found.append(f"about {per_week / 60:.1f} h a week of {sports} outside the plan, "
-                     f"loading your {', '.join(sorted(loaded))}")
+        from app.i18n_content import muscle_name
+
+        found.append(i18n._("about {hours} h a week of {sports} outside the plan, loading your "
+                            "{muscles}", hours=f"{per_week / 60:.1f}", sports=sports,
+                            muscles=i18n.join_and([muscle_name(m) for m in sorted(loaded)])))
     return found
 
 
@@ -660,26 +673,27 @@ def review(plan: Plan, forecasts: list[LiftForecast], observations: list[Observa
         }
         if best is None:
             item |= {"verdict": "no_data",
-                     "text": f"{f.display_name}: no logged weights this plan, so nothing to "
-                             "compare. Log the sets next plan and the forecast tightens."}
+                     "text": i18n._("{lift}: no logged weights this plan, so nothing to compare. "
+                                    "Log the sets next plan and the forecast tightens.",
+                                    lift=f.display_name)}
             out.append(item)
             continue
         value, top_set = best
         verdict = "ahead" if value > last.high else "below" if value < last.low else "inside"
         st = statuses.get(f.exercise_id)
         if verdict == "ahead":
-            nxt = "Your next plan starts from there and climbs a bit faster."
+            nxt = i18n._("Your next plan starts from there and climbs a bit faster.")
         elif verdict == "inside":
-            nxt = "On track: your next plan carries on from there."
+            nxt = i18n._("On track: your next plan carries on from there.")
         elif st is not None and st.causes:
-            nxt = ("Below forecast, likely because " + "; ".join(st.causes)
-                   + ". Your next plan starts from where you are, and that is the thing to fix.")
+            nxt = i18n._("Below forecast, likely because {causes}. Your next plan starts from where "
+                         "you are, and that is the thing to fix.", causes="; ".join(st.causes))
         else:
-            nxt = ("Below forecast with no visible cause: your next plan starts from where you "
-                   "are, with one less set on it while the load settles.")
+            nxt = i18n._("Below forecast with no visible cause: your next plan starts from where you "
+                         "are, with one less set on it while the load settles.")
         item |= {
             "verdict": verdict, "actual": round(value, 1), "actual_set": top_set,
-            "text": _CHECK.text("review", week=last.index, mid=f"{last.weight_mid:g}",
+            "text": _CHECK.said("review", week=last.index, mid=f"{last.weight_mid:g}",
                                 next=nxt, **_in_weights(f, value, last)),
         }
         out.append(item)
@@ -691,7 +705,7 @@ def review_message(items: list[dict[str, Any]]) -> str | None:
     lines = [i["text"] for i in items if i.get("verdict") != "no_data"]
     if not lines:
         return None
-    return "**How your last plan went: what we expected and what you lifted**\n\n" + "\n".join(
+    return i18n._("**How your last plan went: what we expected and what you lifted**") + "\n\n" + "\n".join(
         f"- {ln}" for ln in lines)
 
 

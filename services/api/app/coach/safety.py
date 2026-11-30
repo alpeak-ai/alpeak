@@ -134,7 +134,7 @@ def spares_lower_back(ex) -> bool:
 #: when running had no leg work but hinges (first-user feedback 2026-11-29). The planner
 #: adds KNEE_FRIENDLY_NOTE to each.
 KNEE_FRIENDLY_IDS: frozenset[str] = frozenset({"sit_to_stand", "supported_squat", "low_step_up"})
-KNEE_FRIENDLY_NOTE = "Go only as deep as feels fine for your knee, and skip it if it hurts."
+KNEE_FRIENDLY_NOTE = i18n.N_("Go only as deep as feels fine for your knee, and skip it if it hurts.")
 
 
 def spares_knee(ex) -> bool:

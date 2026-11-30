@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING
 
+from app import i18n
 from app.models import (
     DiffOp,
     LoopType,
@@ -325,7 +326,7 @@ class LongLoopEngine:
         
         # If detraining detected, consider reducing intensity
         if detraining:
-            rationale_parts.append("Detraining detected after extended break")
+            rationale_parts.append(i18n._("After a long break, we ease back in"))
             # Add evidence for detraining
             evidence.append(f"detraining:{DETRAINING_THRESHOLD_DAYS}+days")
             
@@ -335,11 +336,11 @@ class LongLoopEngine:
         
         # Check for significant trend changes
         if trends.get("e1rm_progression", {}).get("trend") == "declining":
-            rationale_parts.append("Your lifts are going down: a lighter week or a new plan may help")
+            rationale_parts.append(i18n._("Your lifts are going down: a lighter week or a new plan may help"))
             evidence.append("trend:e1rm_declining")
         
         if trends.get("volume_tolerance", {}).get("trend") == "declining":
-            rationale_parts.append("You handle less training than before: less weight for now")
+            rationale_parts.append(i18n._("You handle less training than before: less weight for now"))
             evidence.append("trend:volume_declining")
         
         # If no adjustments needed, return None

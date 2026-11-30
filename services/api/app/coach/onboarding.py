@@ -299,7 +299,7 @@ STEPS: tuple[Step, ...] = (
             Choice(value="add", label=i18n.N_("Add them"), opens="body"),
             Choice(value="skip", label=i18n.N_("Skip")),
         ),
-        acks={"skip": "No problem."},
+        acks={"skip": i18n.N_("No problem.")},
     ),
     Step(
         "days_per_week",
@@ -343,7 +343,7 @@ STEPS: tuple[Step, ...] = (
             Choice(value="explain", label=i18n.N_("Yes, let me explain"), keyboard=True,
                    prompt=i18n.N_("What hurts, or what should I work around?")),
         ),
-        acks={"none": "Good to hear."},
+        acks={"none": i18n.N_("Good to hear.")},
     ),
 )
 STEP_KEYS: tuple[str, ...] = tuple(s.key for s in STEPS)

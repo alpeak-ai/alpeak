@@ -313,7 +313,7 @@ def _authenticate(request: Request, authorization: str | None) -> str:
                     repo.get_user_model(user_id)):
                 raise HTTPException(
                     status_code=HTTP_403_FORBIDDEN,
-                    detail={"reason": "adults_only", "message": red_flags.MINOR_REPLY})
+                    detail={"reason": "adults_only", "message": red_flags.say(red_flags.MINOR_REPLY)})
 
             try:
                 get_container().writes.check(user_id)

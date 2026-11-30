@@ -26,6 +26,7 @@ from datetime import date
 
 from pydantic import BaseModel, Field, model_validator
 
+from app import i18n
 from app.coach import capability, planner, rest, safety
 from app.data.exercise_db import ExerciseCatalog, fits
 from app.models import (
@@ -432,6 +433,11 @@ def numbers(p: Prescription) -> str:
 
 
 def day_label(d: date) -> str:
+    """'Thursday 3 Dec'; in another language its short date ('jeu. 3 déc.')."""
+    if i18n.current() != i18n.SOURCE:
+        from app.i18n_content import short_date
+
+        return short_date(d)
     return f"{d.strftime('%A')} {d.day} {d.strftime('%b')}"
 
 
@@ -467,7 +473,7 @@ def _dose_change(old: Prescription, new: Prescription) -> tuple[str, str] | None
             tail = " reps in the tank"
             if ea and eb and ea.endswith(tail) and eb.endswith(tail):
                 return ea.removesuffix(tail), eb  # "1 to 2" → "2 to 3 reps in the tank"
-            return ea or "no effort target", eb or "no effort target"
+            return ea or i18n._("no effort target"), eb or i18n._("no effort target")
         a = ", ".join(x for x in (a, ea) if x)
         b = ", ".join(x for x in (b, eb) if x)
     return a, b
@@ -540,11 +546,11 @@ def summarize_change(before: list[Prescription], after: list[Prescription]) -> s
     added = [p for p in after if p.id not in old_by_id]
     removed = [p for p in before if p.id not in new_ids]
     if added:
-        parts.append(
-            "added " + ", ".join(f"{p.display_name} ({plain_numbers(p)})" for p in added)
-        )
+        parts.append(i18n._("added {exercises}", exercises=", ".join(
+            f"{p.display_name} ({plain_numbers(p)})" for p in added)))
     if removed:
-        parts.append("removed " + ", ".join(p.display_name for p in removed))
+        parts.append(i18n._("removed {exercises}", exercises=", ".join(
+            p.display_name for p in removed)))
     for p in after:
         o = old_by_id.get(p.id)
         if o is None:
@@ -555,8 +561,12 @@ def summarize_change(before: list[Prescription], after: list[Prescription]) -> s
             parts.append(f"{p.display_name} {plain_numbers(o)} → {plain_numbers(p)}")
     kept_order = [p.id for p in after if p.id in old_by_id]
     if not parts and kept_order != [p.id for p in before if p.id in new_ids]:
-        parts.append("reordered")
-    return "; ".join(parts) if parts else "no change"
+        parts.append(i18n._("reordered"))
+    return "; ".join(parts) if parts else NO_CHANGE
+
+
+#: What `summarize_change` says when nothing changed (English: code compares it).
+NO_CHANGE = "no change"
 
 
 # ------------------------------------------------------------------------- building

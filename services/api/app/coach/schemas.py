@@ -4,7 +4,7 @@ import json
 from datetime import date as date_
 from typing import Annotated, Any, Literal
 
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field, field_serializer
 
 from app.coach.onboarding import Answer as OnboardingAnswer
 from app.coach.onboarding import Question as OnboardingQuestion
@@ -257,6 +257,14 @@ class AdaptPreviewOut(BaseModel):
     applicable: bool = True  # False when it would introduce a safety issue
     rejected_reason: str | None = None
     new_issues: list[str] = Field(default_factory=list)
+
+    @field_serializer("new_issues")
+    def _issues_shown(self, issues: list[str]) -> list[str]:
+        """The plan checks' issues in the reader's language (English as written)."""
+        from app.coach.reply_guard import shown_issue
+
+        return [shown_issue(i) for i in issues]
+
     # Version the preview was computed against; the client passes it back on apply so the
     # server can refuse (409) if a concurrent writer moved the plan in between.
     expected_version: int | None = None

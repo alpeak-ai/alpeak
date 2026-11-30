@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from app import i18n
 from app.coach import adaptation, athlete_state, pending_proposal, session_edit
 from app.data.exercise_db import ExerciseCatalog
 from app.models import Plan, PlanDiff, UserModel
@@ -70,7 +71,7 @@ def refusals(
     for ex_id in new:
         ex = catalog.get(ex_id)
         if ex is None:
-            out.append("An exercise in this change isn't one the app knows.")
+            out.append(i18n._("An exercise in this change isn't one the app knows."))
             continue
         if ex_id in shown:
             continue

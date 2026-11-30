@@ -213,7 +213,7 @@ def adapt_apply(
     if refused:
         raise HTTPException(422, {
             "reason": "not_for_this_athlete",
-            "message": "That change can't be applied. Ask your coach for another option.",
+            "message": i18n._("That change can't be applied. Ask your coach for another option."),
             "new_issues": refused,
         })
     try:

@@ -257,8 +257,14 @@ class AdaptPreviewOut(BaseModel):
     rationale: str
     ops: list[dict] = Field(default_factory=list)
     applicable: bool = True  # False when it would introduce a safety issue
-    rejected_reason: str | None = None
-    new_issues: list[str] = Field(default_factory=list)
+    rejected_reason: str | None = None  # for the coach model and logs, never shown
+    new_issues: list[str] = Field(default_factory=list)  # likewise
+    #: The change as asked failed the checks and this is the closest version that passes:
+    #: what is different and why, in the reader's language (app/coach/plan_fix.py).
+    adjusted: str = ""
+    #: Not applicable: why, in plain words and the reader's language. The only words of a
+    #: refusal the athlete ever sees (Thib, 2026-11-30).
+    blocked_why: str = ""
 
     @field_serializer("new_issues")
     def _issues_shown(self, issues: list[str]) -> list[str]:

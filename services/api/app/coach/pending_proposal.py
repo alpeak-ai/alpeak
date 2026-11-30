@@ -198,8 +198,12 @@ def fold(
         if session.id in reassign:
             rest.assign_rests(session, catalog, goal)
         pending.new_display_name = ", ".join(p.display_name for p in session.prescriptions)
-        focus = session.focus.replace("_", " ")
-        pending.rationale = f"Add a {focus} session on {session.date.strftime('%A %d %b')}"
+        from app import i18n_content
+        from app.coach.session_edit import day_label
+
+        pending.rationale = i18n._("Add a {focus} session on {day}",
+                                   focus=i18n_content.focus_name(session.focus),
+                                   day=day_label(session.date))
         revised.append(pending)
     return revised + rest_ops, revisions
 

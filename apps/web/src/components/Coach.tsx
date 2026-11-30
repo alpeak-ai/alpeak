@@ -502,7 +502,9 @@ export function Coach({ active = true }: { active?: boolean }) {
                 onDismiss={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, dismissed: true } : x)))}
               />
             )}
-            {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && (
+            {/* A change that can't be applied is never shown: the reply says why and what
+                else works (the plan checks' own words are for the coach, not the athlete). */}
+            {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && m.planDiff.applicable && (
               <div className="diff" data-testid="plan-diff-card">
                 <div className="diff-head"><Icon name="bolt" size={16} /> {t`Proposed change`}</div>
                 {m.planDiff.rationale && <p className="diff-why">{m.planDiff.rationale}</p>}
@@ -514,12 +516,7 @@ export function Coach({ active = true }: { active?: boolean }) {
                     <Icon name="clock" size={14} /> {t`${o.day.split(' ')[0]}: about ${o.minutes} min, over your usual ${o.window_minutes}`}
                   </p>
                 ))}
-                {!m.planDiff.applicable ? (
-                  <p className="error-text">
-                    {t`Blocked: ${m.planDiff.rejected_reason ?? ''}`}
-                    {m.planDiff.new_issues.length ? ` (${m.planDiff.new_issues.join('; ')})` : ''}
-                  </p>
-                ) : m.appliedVersion ? (
+                {m.appliedVersion ? (
                   <p className="ok-text"><Icon name="check" size={14} /> {t`Applied`}</p>
                 ) : m.conflict ? (
                   <p className="error-text">{t`The plan changed since this proposal. Ask again.`}</p>

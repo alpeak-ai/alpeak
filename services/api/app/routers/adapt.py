@@ -37,7 +37,10 @@ from app.models import Plan, PlanDiff
 router = APIRouter()
 
 
-def _preview_out(plan_id: str, loop: str, result: adaptation.DiffResult, stored_version: int) -> AdaptPreviewOut:
+def _preview_out(plan_id: str, loop: str, result: adaptation.DiffResult, stored_version: int,
+                 *, adjusted: str = "") -> AdaptPreviewOut:
+    from app.coach import plan_fix
+
     # The short loop's reply and reasons are the model's words: screened like a chat
     # reply (security review M4).
     rationale, _ = output_guard.screen(result.diff.rationale)
@@ -52,6 +55,9 @@ def _preview_out(plan_id: str, loop: str, result: adaptation.DiffResult, stored_
         applicable=result.applied,
         rejected_reason=result.rejected_reason,
         new_issues=result.new_issues or [],
+        adjusted=adjusted,
+        blocked_why=(plan_fix.blocked_words(result.new_issues or [])
+                     if result.diff.ops and not result.applied else ""),
         # The preview is computed against the STORED version; the client passes it back
         # on apply so the persist is a compare-and-set.
         expected_version=stored_version,
@@ -171,7 +177,16 @@ def adapt_preview(
         )
 
     result = adaptation.validate_and_apply(plan, diff, c.catalog)
-    return _preview_out(plan_id, loop, result, plan.version)
+    adjusted = ""
+    if diff.ops and not result.applied and not result.conflict:
+        # Refused as asked: the closest version that passes (app/coach/plan_fix.py).
+        from datetime import date
+
+        from app.coach import plan_fix
+
+        if fix := plan_fix.find(plan, diff, result, c.catalog, today=date.today()):
+            result, adjusted = fix.result, fix.words
+    return _preview_out(plan_id, loop, result, plan.version, adjusted=adjusted)
 
 
 @router.post("/plans/{plan_id}/adapt/apply", response_model=Plan)
@@ -228,9 +243,13 @@ def adapt_apply(
             {"reason": "version_conflict", "current_version": result.version},
         )
     if not result.applied:
+        from app.coach import plan_fix
+
         raise HTTPException(
             422,
-            {"reason": result.rejected_reason, "new_issues": result.new_issues},
+            {"reason": result.rejected_reason, "new_issues": result.new_issues,
+             # What the athlete reads (the web shows `message`): plain words only.
+             "message": plan_fix.blocked_words(result.new_issues or [])},
         )
     user = c.repo.get_user_model(user_id)
     if pending_proposal.clear(user, plan_id):

@@ -421,8 +421,13 @@ export interface AdaptPreview {
   rationale: string
   ops: Record<string, unknown>[]
   applicable: boolean
+  /** For the coach and logs only: never shown (plain words are in `blocked_why`). */
   rejected_reason: string | null
   new_issues: string[]
+  /** The change as asked didn't fit; what this version does instead, and why. */
+  adjusted?: string
+  /** Not applicable: why, in plain words. */
+  blocked_why?: string
   /** Plan version the preview was computed against; sent back on apply (compare-and-set). */
   expected_version: number | null
   /** A planned-event card: the event and the ways to fit the plan around it, best first

@@ -171,10 +171,10 @@ def test_the_gateway_refuses_a_call_that_cannot_fit_before_any_provider_call():
     _spend(repo, BOB, 1.495)
     msgs = [{"role": "user", "content": "plan my week"}]
     # Mid tier (Mistral Large), up to 4,096 tokens out: about 0.9 cents, more than is left.
-    assert gw.max_cost_usd(Feature.intake, messages=msgs, system=None,
+    assert gw.max_cost_usd(Feature.plan_generation, messages=msgs, system=None,
                            max_tokens=4096) > 0.005
     with acting_as(BOB), pytest.raises(AllowanceReachedError):
-        gw.complete(messages=msgs, feature=Feature.intake, max_tokens=4096)
+        gw.complete(messages=msgs, feature=Feature.plan_generation, max_tokens=4096)
     assert len(repo.list_usage(BOB)) == 1  # nothing new was metered
     assert allowance.RESERVED.of(BOB) == 0
 

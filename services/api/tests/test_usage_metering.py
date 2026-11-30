@@ -127,16 +127,37 @@ def test_chat_tier_can_be_configured(monkeypatch):
     assert model_for(Feature.chat, "mistral") == "mistral-small-latest"
 
 
+def test_reading_the_athletes_words_runs_on_the_fast_model_unless_configured(monkeypatch):
+    """The reply waits on the setup turn and the reading of each message; on Large its
+    thinking made them 5-22 s (2026-11-30). They run on Small; LLM_READING_TIER=mid moves
+    them back without a code change, and nothing else moves with them."""
+    from app.config import get_settings
+    from app.llm.routing import model_for
+    from app.models import Feature
+
+    assert model_for(Feature.intake, "mistral") == "mistral-small-latest"
+    assert model_for(Feature.conversation_analysis, "mistral") == "mistral-small-latest"
+    assert model_for(Feature.plan_generation, "mistral") == "mistral-large-latest"
+    monkeypatch.setenv("LLM_READING_TIER", "mid")
+    get_settings.cache_clear()
+    try:
+        assert model_for(Feature.intake, "mistral") == "mistral-large-latest"
+        assert model_for(Feature.conversation_analysis, "mistral") == "mistral-large-latest"
+        assert model_for(Feature.chat, "mistral") == "mistral-small-latest"
+    finally:
+        monkeypatch.delenv("LLM_READING_TIER")
+        get_settings.cache_clear()
+
+
 def test_mistral_mid_tier_is_large_with_low_reasoning():
-    """Medium 3.5 is deprecated and pricier than Large 4 (2026-11-27): intake, message
-    analysis and plan work run on Large, with its reasoning at the lowest effort it accepts."""
+    """Medium 3.5 is deprecated and pricier than Large 4 (2026-11-27): plan work runs on
+    Large, with its reasoning at the lowest effort it accepts."""
     from app.llm.gateway import _mistral_reasoning
     from app.llm.pricing import PRICING
     from app.llm.routing import model_for
     from app.models import Feature
 
-    assert model_for(Feature.intake, "mistral") == "mistral-large-latest"
-    assert model_for(Feature.conversation_analysis, "mistral") == "mistral-large-latest"
+    assert model_for(Feature.plan_generation, "mistral") == "mistral-large-latest"
     assert _mistral_reasoning("mistral-large-latest") == {"reasoning_effort": "low"}
     assert _mistral_reasoning("mistral-small-latest") == {}
     large, small = PRICING["mistral-large-latest"], PRICING["mistral-small-latest"]

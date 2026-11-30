@@ -165,9 +165,13 @@ def test_healthz_asks_the_store_at_most_every_few_seconds(tmp_path, monkeypatch)
 
     for client in two_user_client(f"sqlite:///{tmp_path / 'coach.db'}"):
         repo = get_container().repo
-        asked = []
-        real = repo.ping
-        monkeypatch.setattr(repo, "ping", lambda: (asked.append(1), real())[1])
+        asked: list[int] = []
+
+        def ping(asked=asked, real=repo.ping) -> None:
+            asked.append(1)
+            real()
+
+        monkeypatch.setattr(repo, "ping", ping)
         monkeypatch.setattr(health, "_checked", None)
         for _ in range(20):
             assert client.get("/healthz").status_code == 200

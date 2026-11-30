@@ -1,4 +1,4 @@
-"""Per-user monthly LLM budget cap (DESIGN.md §2.10, §8; .vibe/skills/llm-eval + dev-workflow).
+"""Per-user monthly LLM budget cap (DESIGN.md §2.10, §8).
 
 `LLM_MONTHLY_BUDGET_USD` is a hard cap on chat spend for the calendar month (UTC).
 0 (the default) means no cap. At the cap, POST /chat returns a budget-reached

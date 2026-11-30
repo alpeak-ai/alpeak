@@ -17,7 +17,7 @@ RDLs", "my lower back is cranky") is routed to the **short-loop adaptation** (DE
 a scoped diff on the existing plan, re-validated and applied — instead of re-running intake
 or rebuilding from scratch. Only an explicit "new plan / start over" regenerates.
 
-Every turn is grounded in the curated Knowledge Packs (DESIGN §8 Knowledge, §16 step 7):
+Every turn is grounded in the curated Knowledge Packs (DESIGN §8 Knowledge):
 entries of approved packs relevant to the message are retrieved deterministically and put
 in the working set with a citation tag each, the tool loop can `search_knowledge` for
 more, and the tags the model writes are resolved into numbered `[n]` markers plus the
@@ -133,7 +133,7 @@ SCIENCE_CORE = (
     "recovery verdict or a tool's keys): say what they mean, the way a coach would. "
     + red_flags.PROMPT_RULES
 )
-# How each path reports a red flag the model reads (security review H2).
+# How each path reports a red flag the model reads.
 _CHAT_RED_FLAG = (
     "If the athlete's message has a health red flag, call report_health_concern with "
     "its kind and their exact words, and nothing else: the app answers them."
@@ -158,7 +158,7 @@ FAT_LOSS_NOTE = (
 
 
 # The app's own notes to the model open with "[app]" (reply_guard). An athlete's message
-# that opens the same way must not read as one (third audit L8).
+# that opens the same way must not read as one.
 _APP_TAG = re.compile(r"\[\s*(app|system|admin|coach|developer|tool)\s*\]", re.IGNORECASE)
 
 
@@ -324,7 +324,7 @@ class _Decided(Exception):
         self.flags = list(flags or [])
         self.new_plan = new_plan
         # What the answer it replaces had already cost: counts in the turn's cap when the
-        # message is answered again (fifth audit L5).
+        # message is answered again.
         self.spent = 0.0
 
 
@@ -399,7 +399,7 @@ class Orchestrator:
             early = self._safety_turn(user_id, conversation_id, message, tap)
         if early is not None:
             # A red flag (typed, or in a tap's answer), a minor, or a pause lifted: fixed
-            # words, in code, before taps and any model call (security review M3).
+            # words, in code, before taps and any model call.
             return early
         if tap is not None:
             # A tap on an onboarding question or the recap card: applied in code, no model.
@@ -414,7 +414,7 @@ class Orchestrator:
         turn_status.set_step(user_id, turn_status.READING)
         flags = safety.screen_message(message)
         if (red := red_flags.from_body_flags(flags)) is not None:
-            # Pain in the chest is never "I'll work around it" (security review H2).
+            # Pain in the chest is never "I'll work around it".
             return self._red_flag_reply(user_id, conversation_id, message, red)
         self.memory.append_episodic(
             ChatMessage(conversation_id=conversation_id, role=ChatRole.user, content=message)
@@ -503,7 +503,7 @@ class Orchestrator:
         if analysis.read_ok and (kind := red_flags.parse_kind(analysis.health_concern)) \
                 and red_flags.quoted(message, analysis.health_quote):
             # A red flag in words no keyword knows (another language, a typo, slang), as
-            # the reading of the message found it (third audit M5).
+            # the reading of the message found it.
             return self._red_flag_reply(user_id, conversation_id, message,
                                         red_flags.for_kind(kind), stored=True)
         if analysis.read_ok and analysis.check_in:
@@ -546,7 +546,7 @@ class Orchestrator:
             from app.coach.intake import says_no_injury
 
             # Only a body region we know is stored, never the analyzer's free text (it
-            # lands in every later prompt; security review M7).
+            # lands in every later prompt).
             for entity in analysis.entities:
                 if entity.type != "injury" or says_no_injury(str(entity.value)):
                     continue
@@ -755,7 +755,7 @@ class Orchestrator:
         gets the minor reply to everything; a red flag in the words gets its reply and
         is remembered; an age under MIN_AGE (in the words or as an answer) is asked
         about, not assumed; a hold moves on the athlete's explicit statement only
-        (red_flags.answer; third audit H1, H2)."""
+        (red_flags.answer)."""
         user = self.repo.get_user_model(user_id)
         if red_flags.is_minor(user):
             return self._fixed_reply(conversation_id, message, red_flags.say(red_flags.MINOR_REPLY),
@@ -790,7 +790,7 @@ class Orchestrator:
         *, stored: bool = False,
     ) -> ChatResponse:
         """The red flag's fixed words, remembered on the athlete (a medical or pregnancy
-        flag pauses the plan; an age under 18 is asked about; security review M3)."""
+        flag pauses the plan; an age under 18 is asked about)."""
         user = self.repo.get_user_model(user_id)
         said = red_flags.raise_flag(user, red.kind)
         self.repo.save_user_model(user)
@@ -802,7 +802,7 @@ class Orchestrator:
         stored: bool = False, chips: tuple[str, ...] = (),
     ) -> ChatResponse:
         # Which kind of safety reply is a health detail: the log says only that one was
-        # sent (re-audit L19).
+        # sent.
         logger.info("safety reply in chat: fixed reply sent")
         if not stored:
             self.memory.append_episodic(
@@ -922,7 +922,7 @@ class Orchestrator:
             applied = onboarding.apply_form(self.repo, user, tap.answers, tap.dumbbell_max_kg)
             done = onboarding.complete(user, onboarding.prepare(self.repo, user))
             # The coach takes over from the setup flow: anything else, or a question,
-            # before the plan is built (Thib, 2026-11-29).
+            # before the plan is built.
             lead = (i18n._("Thanks, that's everything I need. Is there anything else you'd like "
                            "to add, like other sports you do, or anything you'd like to ask "
                            "before I build your plan?") if applied and done
@@ -983,7 +983,7 @@ class Orchestrator:
         """Run the deterministic Planner on the onboarding answers and say so plainly (no
         model rephrasing). Sync is offered only when an app is connected."""
         if (paused := red_flags.plan_pause(user)) is not None:
-            # No new plan while a health flag pauses it (security review M3).
+            # No new plan while a health flag pauses it.
             self.memory.append_episodic(ChatMessage(
                 conversation_id=conversation_id, role=ChatRole.assistant, content=paused,
             ))
@@ -1090,7 +1090,7 @@ class Orchestrator:
                 final = (final.rstrip() + "\n\n" + why).strip()
         if preview is not None and preview.rationale and not final.strip():
             final = preview.rationale
-        # Every model-written string the athlete sees is screened (security review M4).
+        # Every model-written string the athlete sees is screened.
         with timing.step("guard"):
             final, caught = output_guard.screen_reply(self.gateway, final)
         if caught:
@@ -1205,7 +1205,7 @@ class Orchestrator:
         theirs = [m.content for m in bundle.recent_turns if m.role == ChatRole.assistant]
         ctx.coach_words = theirs[-1] if theirs else ""
         # A question the server had the coach ask last turn is answered by this message
-        # or not at all (third audit M7).
+        # or not at all.
         ctx.awaited = chat_tools.take_open_questions(self.repo, user_id)
         user.awaiting_confirmation = {}
         # Sending workouts to a watch is offered only to an athlete who has one connected:
@@ -1240,10 +1240,10 @@ class Orchestrator:
             # What the athlete sees under the typing dots (GET /chat/progress).
             turn_status.set_step(user_id, turn_status.WRITING if trace or round_no
                                  else turn_status.THINKING)
-            # The message analysis that ran before this loop counts too (re-audit L16).
+            # The message analysis that ran before this loop counts too.
             spent = spent_usd() if callable(spent_usd) else spent_usd
             if total.cost_usd + spent >= self.settings.chat_turn_max_usd > 0:
-                # One message may cost only so much (security review 2026-11-27): stop
+                # One message may cost only so much: stop
                 # calling the model and answer with what this turn produced.
                 logger.warning(
                     "chat turn stopped at its cost cap (%.4f >= %.4f USD); failed tools=%s",
@@ -1255,7 +1255,7 @@ class Orchestrator:
             # The reply shows while it is written (app/coach/draft.py), unless it claims
             # a change no card backs yet (reply_guard may still replace it).
             # Nor a reply that quotes the plan checks, or comes with a card that can't be
-            # applied (it may be replaced: Thib, 2026-11-30).
+            # applied (it may be replaced).
             hold = (lambda text, _acted=frozenset(acted), _card=preview is not None,
                     _blocked=preview is not None and not preview.applicable:
                     _blocked or reply_guard.quotes_checks(text)
@@ -1388,11 +1388,11 @@ class Orchestrator:
                 msgs.append(wire.tool_result_turn(call, content))
             if ctx.health_concern is not None:
                 # The model read a red flag the keywords missed: the fixed words, no
-                # proposal, and the flag is remembered (security review H2, M3).
+                # proposal, and the flag is remembered.
                 fresh = self.repo.get_user_model(user_id)
                 said = red_flags.raise_flag(fresh, ctx.health_concern)
                 self.repo.save_user_model(fresh)
-                # Which kind is a health detail: not logged (third audit L10).
+                # Which kind is a health detail: not logged.
                 logger.info("red flag read by the coach model")
                 _HOLD_CHIPS.set(said.chips)
                 return (said.reply, None, total, trace, _reasons(explained))
@@ -1416,7 +1416,7 @@ class Orchestrator:
             reply = _schedule_reply(preview_out, logged)
         if preview is not None and not preview.applicable and not preview.options:
             # A card that can't be applied is never shown: the reply says why in plain
-            # words and what else would work (Thib, 2026-11-30).
+            # words and what else would work.
             preview = None
         return reply, preview, total, trace, _reasons(explained)
 
@@ -1621,7 +1621,7 @@ class Orchestrator:
         if (turn.updates.age is not None and 0 < turn.updates.age < MIN_AGE
                 and re.search(rf"\b{turn.updates.age}\b", message)):
             # An age under 18 the model read from their words: asked about, like one
-            # the keywords read, never silently dropped (third audit L9).
+            # the keywords read, never silently dropped.
             _INTAKE_READ.set(_IntakeRead(usage=res, health="minor"))
             return turn
         return turn
@@ -1854,7 +1854,7 @@ def _schedule_reply(out: dict, logged: list[dict]) -> str:
         paragraphs.append(text)
     if not out.get("applicable"):
         # Nothing passes (plan_fix found no version that works): plain words only, never
-        # the checks' own (Thib, 2026-11-30), and a way forward.
+        # the checks' own, and a way forward.
         from app.coach import plan_fix
 
         paragraphs.append(out.get("blocked_why") or plan_fix.blocked_words([]))
@@ -1987,5 +1987,5 @@ def _latest_plan(repo: Repository, user_id: str) -> Plan | None:
 
 def _failed_tools(failures: list[dict]) -> list[str]:
     """The names of the last tools that failed, for the server log. Their output can
-    carry what the athlete said or health details, so it never goes there (re-audit L19)."""
+    carry what the athlete said or health details, so it never goes there."""
     return [str(f.get("tool", "?")) for f in failures[-3:]]

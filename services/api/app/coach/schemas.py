@@ -14,7 +14,7 @@ from app.knowledge.chat_context import ChatCitation
 from app.models import ChatMessage, Plan, PlannedEvent, PlanningInputs, ProfileTrait, Session
 from app.models.structured_profile import StructuredProfile
 
-#: The longest message the coach takes (about 1,000 tokens; security review 2026-11-27):
+#: The longest message the coach takes (about 1,000 tokens):
 #: an unbounded message was paid for on every model call of the turn.
 MESSAGE_MAX_CHARS = 4000
 CONVERSATION_ID_MAX_CHARS = 64
@@ -72,7 +72,7 @@ class ChatResponse(BaseModel):
     # (version-checked). None when the turn proposed no plan change.
     plan_diff: AdaptPreviewOut | None = None
     # Curated Knowledge Pack entries the reply cites, numbered as the [n] markers in
-    # `reply` (DESIGN.md §8 Knowledge, §16 step 7). Empty when nothing was cited.
+    # `reply` (DESIGN.md §8 Knowledge). Empty when nothing was cited.
     citations: list[ChatCitation] = Field(default_factory=list)
     # Suggested replies to this message (app/coach/quick_replies.py): card actions for a
     # proposal plus the model's own suggestions. Empty ⇒ the client shows its static
@@ -175,7 +175,7 @@ WEIGHT_KG_HELP = (
 
 # What one logged exercise can be, wherever it is entered (the log screen, the coach's
 # tools). Numbers outside these are typos or made up, and they would feed start loads,
-# forecasts and the profile (security re-audit M6).
+# forecasts and the profile.
 MAX_LOG_SETS = 100
 MAX_LOG_REPS = 1000
 MAX_LOG_WEIGHT_KG = 1000.0
@@ -263,7 +263,7 @@ class AdaptPreviewOut(BaseModel):
     #: what is different and why, in the reader's language (app/coach/plan_fix.py).
     adjusted: str = ""
     #: Not applicable: why, in plain words and the reader's language. The only words of a
-    #: refusal the athlete ever sees (Thib, 2026-11-30).
+    #: refusal the athlete ever sees.
     blocked_why: str = ""
 
     @field_serializer("new_issues")
@@ -304,7 +304,7 @@ class AdaptApplyRequest(BaseModel):
     pure function of the client-approved change (no hidden server state between calls).
     `expected_version` (from the preview) makes the persist a compare-and-set."""
 
-    # Bounded like everything a member can send (third audit M1): a card never holds
+    # Bounded like everything a member can send: a card never holds
     # more than a block's worth of changes.
     loop: str = Field(default="short", max_length=20)
     scope: str = Field(default="session", max_length=20)
@@ -512,7 +512,7 @@ class PlannedEventIn(BaseModel):
     """A commitment ahead (DESIGN.md §9 planned events): a sport the plan works around,
     or days the athlete can't train (`unavailable`)."""
 
-    # Sizes are bounded (third audit M1: a 900 KB note was stored inside the plan).
+    # Sizes are bounded (a 900 KB note was stored inside the plan).
     activity: str = Field(default="", max_length=80)
     date: date_
     end_date: date_ | None = None

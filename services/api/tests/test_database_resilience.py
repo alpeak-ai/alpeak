@@ -1,5 +1,4 @@
-"""One bad request must never take the store down for everyone (security re-audit
-2026-11-28: H1, L2, I3).
+"""One bad request must never take the store down for everyone.
 
 Pinned:
 
@@ -159,7 +158,7 @@ def test_healthz_is_503_when_the_store_does_not_answer(tmp_path, monkeypatch):
 
 def test_healthz_asks_the_store_at_most_every_few_seconds(tmp_path, monkeypatch):
     """/healthz needs no sign-in and its check takes the store's lock: a stranger asking
-    in a loop must not keep that lock busy (fifth audit L2). The owner's detailed view
+    in a loop must not keep that lock busy. The owner's detailed view
     always asks."""
     from app.routers import health
 

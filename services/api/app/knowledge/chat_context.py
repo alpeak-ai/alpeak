@@ -1,4 +1,4 @@
-"""Knowledge in the chat spine (DESIGN.md §8 "Knowledge (RAG)", §16 step 7).
+"""Knowledge in the chat spine (DESIGN.md §8 "Knowledge (RAG)").
 
 The chat orchestrator uses this module to ground coach answers in the curated Knowledge
 Packs and to cite them:

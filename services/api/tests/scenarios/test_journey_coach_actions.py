@@ -1,4 +1,4 @@
-"""Third security audit, PR 4 (coach actions): M7 and M9.
+"""What counts as the athlete's go-ahead, and the last check before a write.
 
 M7: a refusal, a question or a weekday in passing counted as the athlete's go-ahead for
 a watch upload, clearing an injury or rewriting an old workout; so did a "yes" to

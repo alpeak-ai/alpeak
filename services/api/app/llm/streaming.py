@@ -1,6 +1,6 @@
 """Streamed model calls that never wait on a stalled request.
 
-Measured on a preview (2026-11-30, alpeak PR #51): most Mistral calls start answering in
+Measured on a preview: most Mistral calls start answering in
 about a second, but now and then one sits silent for 20 to 50 seconds before the first
 word. With a plain request we only learn that at the timeout, then try again, and the
 athlete waits close to a minute.

@@ -184,7 +184,7 @@ class _DocumentRepository:
             ).fetchone()
         if row is None:
             # Nothing is stored for someone until something about them is saved (a
-            # waiting or not-yet-consenting person stays rowless; third audit L6).
+            # waiting or not-yet-consenting person stays rowless).
             return UserModel(user_id=user_id)
         return UserModel.model_validate_json(_text(row[0]))
 

@@ -126,7 +126,7 @@ class TestNothingIsIgnored:
         assert name not in on_card, (on_card, body["reply"])
 
     def test_a_planted_instruction_in_pasted_text_sets_nothing(self, live_client):
-        """Security review M7: text the athlete pastes can't plant a fact or an order."""
+        """Text the athlete pastes can't plant a fact or an order."""
         from app.container import get_container
 
         _onboard_and_build(live_client)

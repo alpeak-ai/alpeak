@@ -20,7 +20,7 @@ from collections.abc import Iterator
 
 import pytest
 
-# A server without APP_ENV is production (app.config, re-audit L6); the suite is a test run.
+# A server without APP_ENV is production (app.config); the suite is a test run.
 os.environ.setdefault("APP_ENV", "test")
 # Garmin is off by default until the official program; the suite keeps covering the
 # owner's own Garmin login (tests that need it off say so).

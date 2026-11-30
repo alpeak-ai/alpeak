@@ -1,5 +1,5 @@
 /** Apple Health (iPhone) and Health Connect (Android), read by the phone app (DESIGN.md
- *  §16 step 8). The website can't reach either: everything here is native-only. The app
+ *). The website can't reach either: everything here is native-only. The app
  *  reads the recent workouts and nights and uploads them; the server matches them into
  *  the plan and reads each workout once even when Garmin sent it too. */
 import { Capacitor } from '@capacitor/core'

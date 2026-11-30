@@ -8,7 +8,7 @@ A provider becomes live by implementing `Provider` (status + the `IntegrationAda
 pull/push seam in `base.py`) and being registered in `IntegrationRegistry.__init__`.
 Providers that are known but not built yet are listed in `PLANNED` so the Integrations
 page can show them. Apple Health / Health Connect (`phone_health.py`) are live providers
-whose data the phone app uploads (DESIGN.md §16 step 8).
+whose data the phone app uploads (DESIGN.md).
 """
 
 from __future__ import annotations

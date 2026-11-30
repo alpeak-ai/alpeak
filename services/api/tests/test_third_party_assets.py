@@ -34,7 +34,7 @@ def test_unrecorded_and_unapproved_files_are_caught(tmp_path):
         {"paths": ["fonts/*.woff2"], "origin": "third-party", "source": "https://example.org",
          "licence": "OFL-1.1", "licence_file": "LICENSES/OFL.txt"},  # no approval
         {"paths": ["art/*.png"], "origin": "third-party", "source": "https://example.org",
-         "licence": "CC0", "licence_file": "LICENSES/missing.txt", "approved": "Thib"},
+         "licence": "CC0", "licence_file": "LICENSES/missing.txt", "approved": "owner"},
     ]
     files = ["docs/screenshots/a/b.png", "fonts/x.woff2", "art/y.png", "apps/web/public/exercises/z.webp"]
     problems = ca.check(entries, files, root=tmp_path)

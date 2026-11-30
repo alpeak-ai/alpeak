@@ -373,7 +373,7 @@ def put_today_with(s: Scenario, exercise_id: str, *, trained: bool = False) -> t
 
 
 def today_then_day_after(s: Scenario) -> tuple[str, str, str]:
-    """Thib's week on 2026-11-30: a workout today, nothing tomorrow, and a workout the day
+    """A week with a workout today, nothing tomorrow, and a workout the day
     after that trains the same muscles, so moving today's workout to tomorrow alone would
     train them two days in a row. Builds the plan (from last week, so today's week is in
     it) and returns (plan id, today's session id, the day-after session id)."""

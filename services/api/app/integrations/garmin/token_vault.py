@@ -1,4 +1,4 @@
-"""Garmin OAuth tokens encrypted at rest (security review M15).
+"""Garmin OAuth tokens encrypted at rest.
 
 garminconnect keeps its tokens (including the long-lived refresh token, which grants
 lasting access to the athlete's Garmin account) in a plain JSON file on the API volume.

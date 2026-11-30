@@ -1,4 +1,4 @@
-"""Unit tests for the Plan model hierarchy (DESIGN.md §4, §16 step 3).
+"""Unit tests for the Plan model hierarchy (DESIGN.md §4).
 
 Tests pin the invariants:
 1. Plan hierarchy is correctly structured: Plan → Blocks → Weeks → Sessions → Prescriptions → Actuals

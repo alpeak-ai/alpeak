@@ -14,7 +14,7 @@
 #      once per merge.
 # Runs are serialized. Only a commit whose own CI went green is released and deployed: if
 # another merge landed on top meanwhile, this run steps aside and the newer merge's release
-# ships both (security review M14, 2026-11-27).
+# ships both.
 name: Release
 
 on:
@@ -44,7 +44,7 @@ jobs:
   release:
     # A green CI run of a push to this repository's main: not a pull request's run that
     # merely targets main, and not a run of a fork's branch that happens to be called main
-    # (`branches: [main]` above matches on the name alone; fifth audit).
+    # (`branches: [main]` above matches on the name alone).
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&

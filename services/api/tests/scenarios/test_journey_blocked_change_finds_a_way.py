@@ -1,6 +1,6 @@
 """Journey — "move today's workout to tomorrow" gets a solution, never an error.
 
-Thib, 2026-11-30, in French: "Decale la seance d'aujourd'hui a demain". Tomorrow would
+An athlete, in French: "Decale la seance d'aujourd'hui a demain". Tomorrow would
 train the same muscles as the workout the day after, two days in a row, so the plan checks
 refused the change, and the athlete got the checks' own English words and ISO dates, in
 the reply ("would introduce a safety/coherence issue (chest is trained on back-to-back
@@ -29,9 +29,9 @@ from app.models import Plan
 
 from .harness import Scenario, today_then_day_after
 
-THIB = "Decale la seance d'aujourd'hui a demain"
+ASKED = "Decale la seance d'aujourd'hui a demain"
 ISO = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-#: The checks' English, as it reached Thib.
+#: The checks' English, as it reached the athlete.
 CHECK_WORDS = ("safety/coherence", "back-to-back", "48h", "Bloqué", "Blocked", "Move ")
 
 
@@ -43,7 +43,7 @@ def _move_tomorrow(s: Scenario, session_id: str, *, locale: str = "fr") -> dict:
     with i18n.use(locale):
         return s.coach_tool("propose_plan_change", {"ops": [
             {"action": "move", "session_id": session_id, "day": "tomorrow"}]},
-            message=THIB, athlete_words=THIB)
+            message=ASKED, athlete_words=ASKED)
 
 
 def _athlete_sees(out: dict, locale: str = "fr") -> str:
@@ -54,7 +54,7 @@ def _athlete_sees(out: dict, locale: str = "fr") -> str:
     return f"{reply}\n{card}\n{out.get('adjusted', '')}\n{out.get('blocked_why', '')}"
 
 
-def test_thibs_move_keeps_tomorrow_and_moves_the_next_workouts(scenario):
+def test_the_move_keeps_tomorrow_and_moves_the_next_workouts(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     plan_id, today_id, after_id = today_then_day_after(s)
@@ -77,7 +77,7 @@ def test_thibs_move_keeps_tomorrow_and_moves_the_next_workouts(scenario):
     assert out["refused_as_asked"], "the coach still reads what the checks refused"
     moves = {op["session_id"]: date.fromisoformat(op["new_date"]) for op in out["ops"]
              if op["op"] == "move_session"}
-    assert moves[today_id] == tomorrow, "the day Thib asked for is kept"
+    assert moves[today_id] == tomorrow, "the day asked for is kept"
     assert after_id in moves and moves[after_id] > tomorrow + timedelta(days=1)
     assert len(moves) <= 3
 
@@ -256,7 +256,7 @@ def test_what_a_change_left_out_never_reaches_a_french_athlete_in_english():
 
 
 def test_after_apply_the_coach_knows_the_change_is_in_the_plan(scenario):
-    """Thib on the preview, 2026-11-30: he tapped Apply, then the "Pick another day" chip,
+    """An athlete tapped Apply, then the "Pick another day" chip,
     and the coach answered "I'll keep today's workout where it is": it had no idea the
     card was applied. Now the next turn's context says so, and the card's chips (never its
     own Apply / Dismiss again) are marked to go once the card is applied."""

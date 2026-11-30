@@ -1,4 +1,4 @@
-/** Sign-in inside the store app (DESIGN.md §14, §16 step 8).
+/** Sign-in inside the store app (DESIGN.md §14).
  *
  *  The provider's page opens in the system browser sheet (SFSafariViewController on iOS,
  *  Custom Tabs on Android), never in the app's own web view: passkeys and social sign-in

@@ -1,4 +1,4 @@
-"""Tests for AthleteProfile implementation (DESIGN.md §5, §16 step 5).
+"""Tests for AthleteProfile implementation (DESIGN.md §5).
 
 Deterministic unit tests over real model objects; property tests pin numeric invariants.
 """

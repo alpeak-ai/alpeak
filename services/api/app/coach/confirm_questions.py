@@ -6,7 +6,7 @@ dumbbells?". Never a field name next to a raw value ("Equipment: dumbbells, barb
 which reads like a form, can mean several things, and hides what the coach will do with it.
 
 Only the steerable keys that `needs_confirmation` lets through get here; every one of them
-has a question. Wording rule (Thib, 2026-11-27): nothing about how the app works.
+has a question. Wording rule: nothing about how the app works.
 """
 
 from __future__ import annotations

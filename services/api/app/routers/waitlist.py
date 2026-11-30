@@ -1,4 +1,4 @@
-"""The landing page's waiting list (DESIGN.md §16 step 9, ahead of invites).
+"""The landing page's waiting list (DESIGN.md, ahead of invites).
 
 * POST /waitlist — public: leave an email to hear when an invite is ready. Always answers
   the same way (whether or not the address was already there), so it can't be used to
@@ -271,13 +271,13 @@ def remove(email: str, admin: str = Depends(require_admin)) -> None:
     record(c, admin, "waitlist_removed", "1")
 
 
-#: A sign-up nobody acted on is not kept for ever (third audit L24).
+#: A sign-up nobody acted on is not kept for ever.
 MAX_AGE = timedelta(days=365)
 
 
 def forget_remote(email: str) -> bool:
     """Remove `email` from the landing page's own list on Cloudflare, where a sign-up
-    waits until it is brought in here (third audit L24: deleting an account left it
+    waits until it is brought in here (deleting an account left it
     there). True when it is gone or there is no such list; False when the call failed."""
     settings = get_settings()
     url, token = settings.waitlist_remote_url, settings.waitlist_sync_token

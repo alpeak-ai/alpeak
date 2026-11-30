@@ -1,4 +1,4 @@
-"""AuthProvider seam (DESIGN.md §14, §16 step 1).
+"""AuthProvider seam (DESIGN.md §14).
 
 Three modes (`auth_mode`, from AUTH_MODE or inferred from the settings):
 
@@ -11,7 +11,7 @@ Three modes (`auth_mode`, from AUTH_MODE or inferred from the settings):
 `check_auth_settings` refuses to start a production server in anything but a complete
 account sign-in setup (unless token mode is allowed there on purpose), and refuses the
 no-token mode outside dev and tests. `check_server_settings` adds the keys production
-can't run without (security re-audit L4, L6, L7). Production is any APP_ENV but dev, test,
+can't run without. Production is any APP_ENV but dev, test,
 e2e and preview (`Settings.is_production`).
 """
 
@@ -137,7 +137,7 @@ def check_server_settings(settings: Settings) -> str:
     if missing:
         raise AuthConfigError(f"production needs {', '.join(missing)}")
     # A limit set to zero or less is a protection switched off without anyone noticing
-    # (third audit L35). Production refuses to start that way.
+    #. Production refuses to start that way.
     off = [name.upper() for name in PROTECTIVE_LIMITS if getattr(settings, name) <= 0]
     if off:
         raise AuthConfigError(
@@ -150,7 +150,7 @@ def check_server_settings(settings: Settings) -> str:
 
 def production_warnings(settings: Settings) -> list[str]:
     """Settings a production server may run with, but that the operator should have
-    chosen on purpose (fourth audit L3): said at every start."""
+    chosen on purpose: said at every start."""
     out = []
     if settings.garmin_unofficial_enabled:
         out.append(
@@ -215,7 +215,7 @@ class AppTokenAuthProvider:
         self.app_token = settings.app_token
         # Only the origins the operator listed. The phone app's own origins are not
         # among them here: any app's web view can claim "https://localhost", and in
-        # token mode the proxy would hand it the shared token (third audit L4).
+        # token mode the proxy would hand it the shared token.
         self.allowed_origins = {o for o in cors_origins(settings) if o not in NATIVE_ORIGINS}
 
     def _check_origin(self, request: Request) -> None:
@@ -308,7 +308,7 @@ def _authenticate(request: Request, authorization: str | None) -> str:
             from app.coach import red_flags
             from app.coach.turn_limits import TurnRefusedError
 
-            # Adults only (third audit M3): someone who said they are under 18 changes
+            # Adults only: someone who said they are under 18 changes
             # nothing through any route. Chat still answers them with the fixed words,
             # and their account, download and delete stay reachable.
             if not (consent.is_open(path) or path == "/chat") and red_flags.is_minor(
@@ -337,7 +337,7 @@ def _authenticate(request: Request, authorization: str | None) -> str:
 
 def plan_not_on_hold(request: Request) -> None:
     """Route dependency for everything that changes a plan or sends it to a watch: 423
-    while a health flag pauses the plan (app.coach.red_flags; third audit M3). Listed
+    while a health flag pauses the plan (app.coach.red_flags). Listed
     after `get_user_id` on the route, which has signed the user in."""
     from app.coach import red_flags
     from app.container import get_container

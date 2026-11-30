@@ -1,4 +1,4 @@
-"""Observation store domain types (DESIGN.md §6, §16 step 2).
+"""Observation store domain types (DESIGN.md §6).
 
 The observation store holds normalized, append-only facts keyed for idempotency.
 No observation is stored server-side without a named feature/consumer.

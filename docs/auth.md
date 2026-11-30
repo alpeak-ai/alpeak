@@ -163,7 +163,7 @@ signs up again with the same email continues their old (empty) account instead o
 starting a new trial.
 
 The phone app signs in with its own **Native** client at ZITADEL
-(`OIDC_NATIVE_CLIENT_ID`); setup in docs/native.md.
+(`OIDC_NATIVE_CLIENT_ID`).
 
 Leave PR previews without `OIDC_*` (their redirect URLs are not registered at ZITADEL).
 
@@ -177,7 +177,7 @@ the routes answer 404 and the header is refused.
 ## Who can join
 
 ZITADEL decides who has a sign-in; the app decides who is a member
-(`services/api/app/coach/access.py`, security re-audit M1, docs/invites-plan.md).
+(`services/api/app/coach/access.py`).
 
 - A first sign-in needs an email ZITADEL calls verified (403 `email_unverified` and
   nothing stored otherwise; the app asks them to confirm their email). Only verified

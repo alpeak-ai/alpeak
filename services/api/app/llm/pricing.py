@@ -38,7 +38,7 @@ PRICING: dict[str, ModelPricing] = {
 
 class UnpricedModelError(KeyError):
     """A model with no row in PRICING. Metering it as free would let every call through
-    the allowance and the members ceiling (security review 2026-11-27), so it's an error:
+    the allowance and the members ceiling, so it's an error:
     add the model's price to PRICING."""
 
 

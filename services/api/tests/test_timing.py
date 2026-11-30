@@ -53,7 +53,7 @@ def test_nothing_is_recorded_outside_a_turn():
 
 def test_a_member_of_a_production_server_gets_no_timing_header():
     """The breakdown names the models and their token counts: the owner's, like the usage
-    numbers. On a production server a member's POST /chat carries none (fifth audit L1);
+    numbers. On a production server a member's POST /chat carries none;
     the owner's does, and so does anyone's outside production (the latency probe runs as
     a test member on a preview)."""
     from app.container import get_container

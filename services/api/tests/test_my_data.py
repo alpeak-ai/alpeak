@@ -155,7 +155,7 @@ def test_coming_back_after_deleting_is_an_empty_account_without_a_new_trial(
     assert signed_in_app.get("/me/consent", headers=carol).status_code == 401
     assert repo.list_accounts()[0].deleted_at is not None
     # Nor does a token refreshed after the delete: a session still open on another
-    # device would silently bring it back (re-audit L4). Only a real sign-in does.
+    # device would silently bring it back. Only a real sign-in does.
     later = int(time.time()) + 2
     refreshed = {"Authorization": f"Bearer {issuer.token('carol', iat_in=2, auth_time=later - 60)}"}
     assert signed_in_app.get("/me/consent", headers=refreshed).status_code == 401
@@ -301,7 +301,7 @@ def test_back_with_the_same_email_continues_the_old_user_without_a_trial(deletin
 
 def test_the_export_holds_every_conversation_and_the_sync_state(app_client):
     """Not only the main chat: any other conversation the person started, and where
-    each sync stands (security review, export gaps)."""
+    each sync stands (export gaps)."""
     from app.container import get_container
     from app.models import ChatMessage, ChatRole
     from app.tenancy import conversation_key
@@ -332,7 +332,7 @@ def test_an_unverified_email_never_continues_someone_elses_account(deleting_app,
     (old,) = repo.list_accounts()
     deleting_app.delete("/me", headers=ivy)
     issuer.email_verified = False
-    # No account at all without a verified email (re-audit L5).
+    # No account at all without a verified email.
     mallory = {"Authorization": f"Bearer {issuer.token('mallory')}"}
     for path in ("/auth/me", "/me/consent", "/plans"):
         res = deleting_app.get(path, headers=mallory)

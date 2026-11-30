@@ -1,4 +1,4 @@
-# Keeps the pinned supply chain fresh (security review M13): actions pinned to commit SHAs,
+# Keeps the pinned supply chain fresh: actions pinned to commit SHAs,
 # base images pinned by digest, and the three lockfiles. Weekly, grouped, so it's one PR
 # per ecosystem rather than a stream. Security updates come as soon as an advisory lands.
 version: 2

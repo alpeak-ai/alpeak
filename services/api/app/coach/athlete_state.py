@@ -522,7 +522,7 @@ def _off_plan_entries(observations: list[Observation], plan_days: set[date],
             continue
         minutes = round((p.get("duration_seconds") or 0) / 60)
         kind = _kind(p)
-        # Device text anyone can type: one short plain line in the prompt (re-audit L15).
+        # Device text anyone can type: one short plain line in the prompt.
         name = _device_text(p.get("name") or p.get("sport") or kind or "activity")
         if kind == ActivityKind.strength.value:
             if o.day in plan_days:
@@ -635,7 +635,7 @@ def _event_line(e: PlannedEvent) -> str:
 
 def _device_text(value: object, limit: int = 60) -> str:
     """A name typed on a device or in chat, as it may appear in the coach's prompt: one
-    short line with no markup or control characters (security re-audit L15)."""
+    short line with no markup or control characters."""
     return clean_text(value, limit) or "activity"
 
 

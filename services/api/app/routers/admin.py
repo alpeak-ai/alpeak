@@ -1,4 +1,4 @@
-"""The owner's admin API (DESIGN.md §16 step 9, cost control): the allowance numbers, and
+"""The owner's admin API (DESIGN.md, cost control): the allowance numbers, and
 each member's tier and spend. Owner only (`require_admin`).
 
 * GET/PUT /admin/allowance — the numbers every non-owner's coaching allowance uses; PUT
@@ -55,7 +55,7 @@ class AllowanceConfigOut(AllowanceConfigIn):
 
 
 def record(c, actor: str, action: str, target: str = "", detail: str = "") -> None:
-    """Keep a line on a change the owner made (third audit L5). `target` is a user id or
+    """Keep a line on a change the owner made. `target` is a user id or
     a count; never an email address."""
     c.repo.add_admin_action(AdminAction(actor=actor, action=action, target=target,
                                         detail=detail[:120]))
@@ -241,7 +241,7 @@ def put_join(body: JoinConfigIn, admin: str = Depends(require_admin)) -> JoinCon
 @router.delete("/admin/members/{user_id}/safety-hold", response_model=MemberOut)
 def clear_safety_hold(user_id: str, admin: str = Depends(require_admin)) -> MemberOut:
     """Lift a member's health holds after the owner has checked (a minor flag that was a
-    mistake, or a pause the member can't lift in words). Security review M3."""
+    mistake, or a pause the member can't lift in words)."""
     c = get_container()
     if not any(a.user_id == user_id and a.deleted_at is None for a in c.repo.list_accounts()):
         raise HTTPException(status_code=404, detail="no such member")

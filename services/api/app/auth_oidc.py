@@ -1,4 +1,4 @@
-"""Account sign-in behind the `AuthProvider` seam (DESIGN.md §14, §16 step 9).
+"""Account sign-in behind the `AuthProvider` seam (DESIGN.md §14).
 
 The web app signs in at the OpenID Connect provider (ZITADEL Cloud, Swiss region) with
 PKCE and sends the provider's access token (a JWT) as `Authorization: Bearer`. This
@@ -10,7 +10,7 @@ audience = our web or store-app client id, expiry) and maps the identity to our 
   only with an email the provider says is verified. Whether that account may use the app
   is the join gate's call (app.coach.access): it starts active or waiting.
 
-Hardening (security review 2026-11-27):
+Hardening:
 
 - `APP_TOKEN` is ignored here; `OPS_TOKEN` (32+ characters, every use logged) is the one
   static owner credential, for operator scripts.
@@ -111,7 +111,7 @@ def _verified(info: dict[str, Any]) -> bool:
 
 
 def verified_email(info: dict[str, Any]) -> str | None:
-    """The email, only when the provider says it is verified (re-audit L1)."""
+    """The email, only when the provider says it is verified."""
     email = info.get("email")
     return str(email) if email and _verified(info) else None
 
@@ -321,7 +321,7 @@ class OidcAuthProvider:
         except (jwt.InvalidTokenError, TypeError, ValueError) as exc:
             # TypeError / ValueError: a header naming one key type with another key's id
             # (ES256 over the RSA key) fails while the key is prepared, not as an
-            # invalid token; it was an unauthenticated 500 (third audit L1).
+            # invalid token; it was an unauthenticated 500.
             logger.info("rejected access token: %s", exc)
             raise _unauthorized() from None
         typ = jwt.get_unverified_header(token).get("typ")
@@ -341,7 +341,7 @@ class OidcAuthProvider:
         return at > moment.timestamp()
 
     def _new_account(self, subject: str, claims: dict[str, Any], token: str) -> Account:
-        """A first sign-in: needs a verified email (re-audit L5), else nothing is stored.
+        """A first sign-in: needs a verified email, else nothing is stored.
         The join gate decides whether it starts active or waiting."""
         from app.coach import access
         from app.config import get_settings
@@ -361,7 +361,7 @@ class OidcAuthProvider:
         state = access.initial_access(self.repo, now)
         if self._paused_before(email):
             # Paused by the owner under another sign-in with the same address: this one
-            # waits for the owner too, whatever the join mode (third audit L26).
+            # waits for the owner too, whatever the join mode.
             state = access.Access.waiting
         account = self.repo.add_account(Account(
             subject=subject, user_id=old.user_id if old else new_id(),
@@ -373,7 +373,7 @@ class OidcAuthProvider:
             self.repo.save_account(old)
             # The same user continues, so no new trial. A plan the owner granted does
             # not come back with them: they return on what is left of their trial
-            # (third audit L25).
+            #.
             from app.models import Tier
 
             m = self.repo.get_membership(old.user_id)

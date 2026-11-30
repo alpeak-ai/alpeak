@@ -49,7 +49,7 @@ def clear(user: UserModel, plan_id: str | None = None) -> bool:
 
 def applied(user: UserModel, plan_id: str, changes: list[str]) -> None:
     """The athlete tapped Apply: the card is in the plan now. Kept (in place of the pending
-    proposal) so the coach's next turn knows it (Thib, 2026-11-30: after Apply, "Pick
+    proposal) so the coach's next turn knows it (after Apply, "Pick
     another day" got "I'll keep today's workout where it is", as if nothing had changed)."""
     user.pending_proposal = {
         "plan_id": plan_id,

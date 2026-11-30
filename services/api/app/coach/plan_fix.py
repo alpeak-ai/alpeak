@@ -1,4 +1,4 @@
-"""A change that fails the plan's checks becomes a version that works (Thib, 2026-11-30).
+"""A change that fails the plan's checks becomes a version that works.
 
 The athlete comes with a problem ("move today's workout to tomorrow"); the plan's checks
 (app/coach/safety.py) may refuse the change as asked: tomorrow would train the same muscles

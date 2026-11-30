@@ -97,7 +97,7 @@ jobs:
         env:
           SITE_URL: ${{ vars.PRODUCTION_URL }}
         run: |
-          # Every request during the deploy must answer 200 (docs/deploys.md). Over the
+          # Every request during the deploy must answer 200. Over the
           # public address, as a visitor sees it.
           [ -n "$SITE_URL" ] || { echo "::warning::PRODUCTION_URL not set: no probe"; exit 0; }
           nohup scripts/deploy-probe.sh "$SITE_URL" "$RUNNER_TEMP/probe.log" > /dev/null 2>&1 &
@@ -107,7 +107,7 @@ jobs:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
           COOLIFY_API_URL: ${{ vars.COOLIFY_API_URL }}
           # The API and the web app are their own Coolify apps with rolling updates
-          # (docs/deploys.md). The old one-stack COOLIFY_APP_UUID is never read: that stack
+          # The old one-stack COOLIFY_APP_UUID is never read: that stack
           # is stopped, and starting it would open the data stack's Postgres volume twice.
           API_APP: ${{ vars.COOLIFY_API_APP_UUID }}
           WEB_APP: ${{ vars.COOLIFY_WEB_APP_UUID }}

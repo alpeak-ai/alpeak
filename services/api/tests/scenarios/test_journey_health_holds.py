@@ -1,5 +1,4 @@
-"""Health holds move on an explicit statement only, and they hold everywhere (third
-security audit H1, H2, M3, M6, L9).
+"""Health holds move on an explicit statement only, and they hold everywhere.
 
 H1: "is it all clear?" and "I was checked into a hotel" lifted a medical hold, while
 "Doctor says I can train again" did not. A hold now lifts on the statement its reply

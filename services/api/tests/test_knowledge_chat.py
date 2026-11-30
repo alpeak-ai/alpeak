@@ -1,4 +1,4 @@
-"""Knowledge Packs wired into the chat spine (DESIGN.md §8 Knowledge, §16 step 7).
+"""Knowledge Packs wired into the chat spine (DESIGN.md §8 Knowledge).
 
 Unit tests over the REAL bundled packs (`app/knowledge/packs/`), the real in-memory
 knowledge repository, the real tool executor and a real (keyless) Orchestrator. No mocks

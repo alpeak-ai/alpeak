@@ -1,10 +1,10 @@
-"""Unit tests for the Knowledge layer (DESIGN.md §16 step 7).
+"""Unit tests for the Knowledge layer (DESIGN.md).
 
 All numeric computation is deterministic (deterministic-core).
 Tests quote DESIGN.md sections and pin invariants (design-contract).
 
 DESIGN.md Compliance:
-- §16 step 7: LLM synthesis + Knowledge Packs
+-: LLM synthesis + Knowledge Packs
 - §9: Adaptation loops (knowledge layer supports loops)
 - Bounded periodic synthesis
 - Curation gate
@@ -1087,7 +1087,7 @@ class TestEdgeCases:
 # =============================================================================
 
 class TestDeterministicConstraints:
-    """Tests for deterministic constraints (DESIGN.md §9, §16 step 7).
+    """Tests for deterministic constraints (DESIGN.md §9).
     
     All numeric computation must be deterministic (deterministic-core).
     No I/O in pure functions.

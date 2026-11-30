@@ -236,7 +236,7 @@ def test_a_swap_the_coach_names_is_never_silently_replaced(scenario):
 def test_an_unsafe_reshape_comes_back_as_a_version_that_works(scenario):
     """30 sets of curls in one go is over the weekly limit for biceps: the card is the same
     change with fewer sets (app/coach/plan_fix.py), says so in plain words, and the coach
-    still reads what the checks refused (Thib, 2026-11-30: never a blocked card)."""
+    still reads what the checks refused (never a blocked card)."""
     s: Scenario = scenario("steady_intermediate")
     plan = _setup(s, weeks=4)
     target = next(x for x in s.sessions(plan) if x["date"] >= date.today().isoformat())

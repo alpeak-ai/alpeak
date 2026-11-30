@@ -1,4 +1,4 @@
-"""The coaching allowance per user (DESIGN.md §16 step 9, cost control).
+"""The coaching allowance per user (DESIGN.md, cost control).
 
 Real principals through the real app (the two-token auth seam from test_tenancy), real
 usage rows, the real gateway. Pinned:
@@ -283,7 +283,7 @@ def test_numbers_survive_in_sql(tmp_path):
 
 def test_the_owner_lifts_a_members_health_hold(app_client):
     """A minor flag set by mistake (or a pause the member can't lift in words) is lifted
-    by the owner (security re-audit M3); a member can't call it."""
+    by the owner; a member can't call it."""
     from app.coach import red_flags
     from app.container import get_container
 

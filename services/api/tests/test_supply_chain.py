@@ -1,5 +1,4 @@
-"""The repo's own supply-chain guards hold (scripts/check_supply_chain.py, security review
-M13/M14): pinned actions, explicit token permissions, verified TLS, secrets via env:,
+"""The repo's own supply-chain guards hold (scripts/check_supply_chain.py): pinned actions, explicit token permissions, verified TLS, secrets via env:,
 digest-pinned base images and lockfile installs."""
 
 from __future__ import annotations

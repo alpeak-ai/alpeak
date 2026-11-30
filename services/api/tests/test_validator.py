@@ -1,4 +1,4 @@
-"""Unit tests for the SafetyValidator (DESIGN.md §10, §16 step 3).
+"""Unit tests for the SafetyValidator (DESIGN.md §10).
 
 Tests pin the invariants:
 1. Safety validator rejects invalid plans with hard invariants

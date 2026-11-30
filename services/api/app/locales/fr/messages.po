@@ -506,6 +506,94 @@ msgstr "équilibre sur une jambe"
 msgid "single-leg balance with reach"
 msgstr "équilibre sur une jambe avec atteinte"
 
+#: app/coach/card_summary.py
+msgid "Across all {count} workouts"
+msgstr "Sur l’ensemble de vos {count} séances"
+
+#: app/coach/card_summary.py
+msgid "Across {n} of your {total} workouts"
+msgstr "Sur {n} de vos {total} séances"
+
+#: app/coach/card_summary.py
+msgid "In each of your {count} workouts"
+msgstr "Dans chacune de vos {count} séances"
+
+#: app/coach/card_summary.py
+msgid "In {n} of your {total} workouts"
+msgstr "Dans {n} de vos {total} séances"
+
+#: app/coach/card_summary.py
+msgid "About {minutes} min longer each"
+msgstr "Environ {minutes} min de plus chacune"
+
+#: app/coach/card_summary.py
+msgid "{low} to {high} min longer each"
+msgstr "De {low} à {high} min de plus chacune"
+
+#: app/coach/card_summary.py
+msgid "{text}, up to {minutes} min (your usual is {usual})"
+msgstr "{text}, jusqu’à {minutes} min (d’habitude {usual})"
+
+#: app/coach/card_summary.py
+msgid "About {minutes} min shorter each"
+msgstr "Environ {minutes} min de moins chacune"
+
+#: app/coach/card_summary.py
+msgid "{low} to {high} min shorter each"
+msgstr "De {low} à {high} min de moins chacune"
+
+#: app/coach/card_summary.py
+msgid "Swaps {count} exercises"
+msgstr "Remplace {count} exercices"
+
+#: app/coach/card_summary.py
+msgid "One more set on {target}"
+msgid_plural "{n} more sets on {target}"
+msgstr[0] "Une série de plus sur {target}"
+msgstr[1] "{n} séries de plus sur {target}"
+
+#: app/coach/card_summary.py
+msgid "One set fewer on {target}"
+msgid_plural "{n} fewer sets on {target}"
+msgstr[0] "Une série de moins sur {target}"
+msgstr[1] "{n} séries de moins sur {target}"
+
+#: app/coach/card_summary.py
+msgid "One more set on {count} exercises"
+msgid_plural "{n} more sets on {count} exercises"
+msgstr[0] "Une série de plus sur {count} exercices"
+msgstr[1] "{n} séries de plus sur {count} exercices"
+
+#: app/coach/card_summary.py
+msgid "One set fewer on {count} exercises"
+msgid_plural "{n} fewer sets on {count} exercises"
+msgstr[0] "Une série de moins sur {count} exercices"
+msgstr[1] "{n} séries de moins sur {count} exercices"
+
+#: app/coach/card_summary.py
+msgid "Adds {names}"
+msgstr "Ajoute {names}"
+
+#: app/coach/card_summary.py
+msgid "Adds {count} exercises"
+msgstr "Ajoute {count} exercices"
+
+#: app/coach/card_summary.py
+msgid "Drops {names}"
+msgstr "Retire {names}"
+
+#: app/coach/card_summary.py
+msgid "Drops {count} exercises"
+msgstr "Retire {count} exercices"
+
+#: app/coach/card_summary.py
+msgid "New sets and reps for {names}"
+msgstr "Nouvelles séries et répétitions pour {names}"
+
+#: app/coach/card_summary.py
+msgid "New sets and reps for {count} exercises"
+msgstr "Nouvelles séries et répétitions pour {count} exercices"
+
 #: app/coach/check_ins.py
 msgid "This is the last week of your plan, and it's a lighter one. How did the plan go? Anything you liked, didn't like, or want different next time?"
 msgstr "C’est la dernière semaine de votre plan, et elle est plus légère. Comment s’est passé ce plan ? Quelque chose que vous avez aimé, pas aimé, ou que vous voulez différent la prochaine fois ?"

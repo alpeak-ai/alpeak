@@ -285,6 +285,9 @@ class AdaptPreviewOut(BaseModel):
     # Sessions the change makes run past the athlete's usual workout length, with the
     # estimate the workout shows and what to drop to fit (app/coach/session_length.py).
     over_time: list[dict] = Field(default_factory=list)
+    # A change to several workouts: the few lines the card leads with (what, where, time),
+    # each workout's rows one tap away (app/coach/card_summary.py). Empty for one workout.
+    summary: list[str] = Field(default_factory=list)
 
 
 class RescheduleOptionOut(BaseModel):

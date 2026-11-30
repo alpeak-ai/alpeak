@@ -474,6 +474,11 @@ h1, h2, h3, p { margin: 0; }
 .diff-why { margin-top: 6px; font-size: 14px; }
 .diff-time { margin-top: 8px; font-size: 13px; color: var(--warn); display: flex; align-items: center; gap: 6px; }
 .diff .row-end { margin-top: 10px; }
+.diff-summary { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
+.diff-summary li { padding-left: 14px; position: relative; }
+.diff-summary li::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-text); }
+.diff-more { margin-top: 10px; padding: 4px 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.diff-more .flip { transform: rotate(180deg); }
 .composer-wrap { padding: 8px 12px 10px; border-top: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
 .coach-status { font-size: 13px; color: var(--warn); padding: 0 6px; }
 .quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }

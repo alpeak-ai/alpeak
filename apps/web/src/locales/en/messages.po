@@ -1462,6 +1462,10 @@ msgstr "Here are my answers"
 msgid "Hide evidence"
 msgstr "Hide evidence"
 
+#: src/components/Coach.tsx
+msgid "Hide the workouts"
+msgstr "Hide the workouts"
+
 #: src/components/ProfileCards.tsx
 msgid "High"
 msgstr "High"
@@ -2759,6 +2763,10 @@ msgstr "Say what you can do"
 #: src/components/SessionSheets.tsx
 msgid "seconds"
 msgstr "seconds"
+
+#: src/components/Coach.tsx
+msgid "See each workout"
+msgstr "See each workout"
 
 #: src/components/Coach.tsx
 msgid "See my first workout"

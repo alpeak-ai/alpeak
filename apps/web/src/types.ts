@@ -439,6 +439,9 @@ export interface AdaptPreview {
   note?: string | null
   /** Sessions the change makes run past the athlete's usual workout length. */
   over_time?: OverTime[]
+  /** A change to several workouts: the few lines the card leads with (what, where, time);
+   *  each workout's rows open on demand. Empty for one workout. */
+  summary?: string[]
 }
 
 export interface OverTime {

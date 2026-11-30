@@ -1116,6 +1116,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         "advisories": advisories,
         "session_length": lengths,
         "over_time": over_time,
+        "summary": [],
         "revised": revised,
         "note": (
             "preview only — nothing changed yet. The user sees it with an Apply button; "
@@ -1124,6 +1125,10 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             if diff.ops else "no valid change — see `dropped` for why"
         ),
     }
+    from app.coach import card_summary
+
+    out["summary"] = card_summary.lines(
+        out["ops"], lengths, card_summary.upcoming_workouts(plan, date.today()))
     if fix is not None:
         # What is different from the ask, in the athlete's language (`adjusted`), and for
         # the model: the reply says it in a sentence, the checks' own words never.
@@ -1363,7 +1368,8 @@ def for_model(name: str, out: dict) -> dict:
     from app.coach import session_length
 
     slim = {k: v for k, v in out.items()
-            if k not in ("ops", "plan_id", "version", "loop", "session_length", "over_time")}
+            if k not in ("ops", "plan_id", "version", "loop", "session_length", "over_time",
+                         "summary")}
     slim.update(session_length.for_model(out.get("session_length") or [],
                                          out.get("over_time") or []))
     lines = []
@@ -1376,6 +1382,23 @@ def for_model(name: str, out: dict) -> dict:
             )
         lines.append(text)
     slim["changes"] = lines
+    if summary := out.get("summary"):
+        # A change to several workouts: the card leads with these lines and lists each
+        # workout, so the reply doesn't repeat them (live 2026-11-30: reply, card reason and
+        # card all said the same thing, then listed the minutes day by day).
+        slim["card_shows"] = summary
+        slim["reply_length"] = (
+            "The card shows what changes, in which workouts and the time, and lists every "
+            "workout. Reply in one or two short sentences: why, then, if it runs over, ask "
+            "if the longer workouts are OK. Don't list days, exercises or minutes per workout."
+        )
+        if over := out.get("over_time"):
+            longest = max(over, key=lambda e: e["minutes"])
+            slim["over_time"] = (
+                f"RUNS OVER TIME: up to about {longest['minutes']} min, over the athlete's usual "
+                f"{longest['window_minutes']}. Say so in one sentence with that number (never say "
+                "it fits) and ask if they're OK with the longer workouts."
+            )
     return slim
 
 

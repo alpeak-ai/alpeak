@@ -484,7 +484,8 @@ def change_rows(before: list[Prescription], after: list[Prescription]) -> list[d
 
     * swap   {"from", "to", "dose"}  one exercise in place of another ("dose" is None
       unless its sets × reps differ from the old one's);
-    * dose   {"name", "from_dose", "to_dose"}  same exercise, new numbers;
+    * dose   {"name", "from_dose", "to_dose"}  same exercise, new numbers ("sets_more":
+      the sets added, or taken off when negative, when only the set count changed);
     * add    {"name", "dose"};
     * remove {"name"}  (last).
 
@@ -513,8 +514,14 @@ def change_rows(before: list[Prescription], after: list[Prescription]) -> list[d
             rows.append({"kind": "swap", "from": o.display_name, "to": p.display_name,
                          "dose": short_dose(p) if short_dose(p) != short_dose(o) else None})
         elif (d := _dose_change(o, p)) is not None:
-            rows.append({"kind": "dose", "name": p.display_name,
-                         "from_dose": d[0], "to_dose": d[1]})
+            row = {"kind": "dose", "name": p.display_name, "from_dose": d[0], "to_dose": d[1]}
+            if (p.sets != o.sets and (p.rep_low, p.rep_high, p.work_seconds)
+                    == (o.rep_low, o.rep_high, o.work_seconds)
+                    and (p.intensity_type, p.intensity_value)
+                    == (o.intensity_type, o.intensity_value)):
+                # Only the number of sets moved: the card's summary says "one more set".
+                row["sets_more"] = p.sets - o.sets
+            rows.append(row)
     rows += [{"kind": "remove", "name": p.display_name} for p in removed.values()]
     return rows
 

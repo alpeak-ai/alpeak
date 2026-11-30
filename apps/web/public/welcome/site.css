@@ -1,4 +1,4 @@
-/* Shared by the landing page and its sub-pages (how it works, pricing, open source).
+/* Shared by the landing page and its sub-pages (how it works, pricing, self-hosting).
    Self-contained on purpose: no fonts, scripts or images from anywhere else (the heading
    font sits next to this file), so the pages load fast and tell no third party who visited. Colours, font and mark follow the app. */
 @font-face {
@@ -355,18 +355,10 @@ footer a:hover { color: var(--fg); }
 .page-hero .lead { max-width: 640px; }
 .page-hero .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .page-hero + section { padding-top: 56px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.option { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; }
-.option.main { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.option h3 { font-family: var(--font-display); font-size: 24px; letter-spacing: -0.02em; margin: 0 0 6px; }
-.option > p { color: var(--muted); margin: 0 0 18px; }
-.option ul { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 10px; }
-.option li { padding-left: 26px; position: relative; }
-.option li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 12px; height: 7px; border-left: 2px solid var(--accent-text); border-bottom: 2px solid var(--accent-text); transform: rotate(-45deg); }
-.option li.minus::before { width: 12px; height: 0; top: 12px; border-left: 0; transform: none; border-bottom-color: var(--dim); }
 .dev { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: start; }
+.dev > * { min-width: 0; }
 .dev p { color: var(--muted); }
-.dev p a, .prose a { color: var(--accent-text); }
+.dev p a { color: var(--accent-text); }
 .dev h3 { font-size: 18px; margin: 28px 0 6px; letter-spacing: -0.015em; }
 pre.code {
   margin: 0; padding: 22px 24px; border-radius: var(--radius); overflow-x: auto;
@@ -377,9 +369,18 @@ pre.code .c { color: #7f909b; }
 .links-row { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 20px; font-weight: 600; }
 .links-row a { color: var(--accent-text); text-decoration: none; }
 .links-row a:hover { text-decoration: underline; }
-.prose { max-width: 680px; color: var(--muted); font-size: 17px; }
-.prose p { margin: 0 0 16px; }
-.prose b { color: var(--fg); }
+.facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.facts li { color: var(--muted); }
+.facts b { display: block; color: var(--fg); }
+.facts a, .compare a { color: var(--accent-text); }
+code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 6px; }
+.sec-sub { color: var(--muted); font-size: 18px; margin: 0 0 28px; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.compare { width: 100%; border-collapse: collapse; font-size: 15px; }
+.compare th, .compare td { text-align: left; padding: 14px 20px; border-top: 1px solid var(--line); vertical-align: top; }
+.compare thead th { border-top: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.compare tbody th { font-weight: 650; width: 30%; }
+.compare td { color: var(--muted); }
 .faq.solo { grid-template-columns: 1fr; max-width: 760px; }
 footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32px; }
 .foot-brand { display: grid; gap: 4px; }
@@ -388,7 +389,6 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
 .foot-cols h4 { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 @media (max-width: 960px) {
   .pledges.four { grid-template-columns: 1fr 1fr; }
-  .two, .dev { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .pledges.four { grid-template-columns: 1fr; }

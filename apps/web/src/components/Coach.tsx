@@ -56,8 +56,9 @@ export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean): QuickR
   }
   if (last?.role === 'assistant' && last.quickReplies?.length) {
     const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.appliedVersion && !last.conflict
-    // Card actions (apply / dismiss) only while the card is open; the rest always.
-    const chips = last.quickReplies.filter((q) => (q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
+    // Chips about the card (and card actions from older replies) only while it is open:
+    // "Pick another day" after Apply made no sense (Thib, 2026-11-30).
+    const chips = last.quickReplies.filter((q) => (!q.card && q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
     if (chips.length) return chips
   }
   return hasPlan ? QUICK.map((m) => ({ label: i18n._(m), action: 'send' })) : []
@@ -502,7 +503,9 @@ export function Coach({ active = true }: { active?: boolean }) {
                 onDismiss={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, dismissed: true } : x)))}
               />
             )}
-            {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && (
+            {/* A change that can't be applied is never shown: the reply says why and what
+                else works (the plan checks' own words are for the coach, not the athlete). */}
+            {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && m.planDiff.applicable && (
               <div className="diff" data-testid="plan-diff-card">
                 <div className="diff-head"><Icon name="bolt" size={16} /> {t`Proposed change`}</div>
                 {m.planDiff.rationale && <p className="diff-why">{m.planDiff.rationale}</p>}
@@ -514,12 +517,7 @@ export function Coach({ active = true }: { active?: boolean }) {
                     <Icon name="clock" size={14} /> {t`${o.day.split(' ')[0]}: about ${o.minutes} min, over your usual ${o.window_minutes}`}
                   </p>
                 ))}
-                {!m.planDiff.applicable ? (
-                  <p className="error-text">
-                    {t`Blocked: ${m.planDiff.rejected_reason ?? ''}`}
-                    {m.planDiff.new_issues.length ? ` (${m.planDiff.new_issues.join('; ')})` : ''}
-                  </p>
-                ) : m.appliedVersion ? (
+                {m.appliedVersion ? (
                   <p className="ok-text"><Icon name="check" size={14} /> {t`Applied`}</p>
                 ) : m.conflict ? (
                   <p className="error-text">{t`The plan changed since this proposal. Ask again.`}</p>

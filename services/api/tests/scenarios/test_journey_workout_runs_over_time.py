@@ -78,10 +78,10 @@ def test_an_added_exercise_that_runs_over_is_flagged_with_the_workout_number(sce
     own = f"That takes it to about {over['minutes']} min, over your 30. OK with that?"
     assert session_length.ensure_flagged(own, preview.over_time) == own
 
-    # The chips offer the drop between Apply and Keep the plan.
+    # The chips offer the drop first (the card itself carries Apply and Dismiss).
     chips = quick_replies.build(model_labels=["Sounds good"], plan_diff=preview)
-    assert [c.label for c in chips][:2] == ["Apply it", f"Drop {drops[0]}"]
-    assert chips[-1].action == "dismiss"
+    assert [c.label for c in chips] == [f"Drop {drops[0]}", "Sounds good"]
+    assert all(c.card and c.action == "send" for c in chips)
 
     # The number is the workout's own: applied, the session shows the same estimate.
     assert s.apply(plan["id"], out).status_code == 200

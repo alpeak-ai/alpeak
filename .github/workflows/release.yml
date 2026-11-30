@@ -41,11 +41,15 @@ permissions:
 
 jobs:
   release:
-    # A green CI run of a push to main (not a PR run that merely targets main).
+    # A green CI run of a push to this repository's main: not a pull request's run that
+    # merely targets main, and not a run of a fork's branch that happens to be called main
+    # (`branches: [main]` above matches on the name alone; fifth audit).
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push')
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

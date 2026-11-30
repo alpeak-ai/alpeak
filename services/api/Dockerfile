@@ -1,7 +1,7 @@
 # Backend image. Build context is the REPO ROOT (needs packages/exercise-db too); what it
 # may read is listed in Dockerfile.dockerignore next to this file.
 #
-# Supply chain (security review M13): base images pinned by digest (Dependabot bumps them),
+# Supply chain: base images pinned by digest (Dependabot bumps them),
 # and dependencies installed from services/api/uv.lock with --frozen, so production runs
 # exactly the set CI tested and pip-audit checked, not whatever PyPI serves at build time.
 ARG PYTHON_IMAGE=python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b

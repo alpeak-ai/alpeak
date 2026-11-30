@@ -1,4 +1,4 @@
-"""Bounded periodic synthesis into the curation gate (DESIGN.md §9 long loop, §16 step 7).
+"""Bounded periodic synthesis into the curation gate (DESIGN.md §9 long loop).
 
 The background scheduler calls `run_periodic_synthesis` once a day; it only does work when
 the cadence (`SynthesisConfig.cadence_days`, weekly by default) has elapsed since the last
@@ -106,7 +106,7 @@ class PersistentCurationGate(CurationGate):
 
     def forget_athlete(self, athlete_id: str) -> None:
         """Drop everything synthesized from this athlete's data: their queue items and
-        their own synthesized pack. Other athletes' packs stay (security review M10)."""
+        their own synthesized pack. Other athletes' packs stay."""
         from .chat_context import pack_owner
 
         self._pending = {k: v for k, v in self._pending.items() if v.athlete_id != athlete_id}
@@ -275,7 +275,7 @@ def run_periodic_synthesis(
         cost_usd=result.cost_usd,
     )
     # Counts only: what was read or written about someone's health stays out of the log
-    # (third audit L10).
+    #.
     logger.info(
         "periodic synthesis for %s: %d observation(s), %d insight(s), %d queued",
         user_id, report.observations, report.insights, report.queued,

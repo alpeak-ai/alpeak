@@ -266,7 +266,7 @@ def screen_message(text: str) -> list[Flag]:
     t = f" {_fold(text)} "
     parts = _body_parts_in(t)
     # "No injuries, never torn anything": checked before the injury words, so a denial
-    # isn't stored as an injury (security review M9).
+    # isn't stored as an injury.
     denied = _NEGATED_INJURY_FR.sub(" ", _NEGATED_INJURY.sub(" ", t))
     if any(_has_word(denied, w) for w in _INJURY_WORDS) or _INJURY_FR.search(denied):
         return [flag_for("injury", parts)]

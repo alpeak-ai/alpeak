@@ -1,4 +1,4 @@
-"""Third security audit, PR 5 (cost metering): M8, L12, L13.
+"""Cost metering: failed calls, token counts shown to members, token estimates.
 
 M8: a model call that failed (above all one that timed out) was never counted, so a turn
 built to time out could be repeated for free. L12: members could read token counts.

@@ -1,4 +1,4 @@
-"""Medium Loop Engine (DESIGN.md \u00a79, \u00a716 step 6).
+"""Medium Loop Engine (DESIGN.md \u00a79).
 
 The medium loop runs on a scheduled weekly cadence (plus post-pull) and performs:
 - Adherence tracking
@@ -75,7 +75,7 @@ class MediumLoopResult:
 
 
 class MediumLoopEngine:
-    """Engine for medium-term adaptation (DESIGN.md \u00a79, \u00a716 step 6).
+    """Engine for medium-term adaptation (DESIGN.md \u00a79).
     
     The medium loop runs on a schedule (never starved) and generates
     block-level diffs based on accumulated evidence.

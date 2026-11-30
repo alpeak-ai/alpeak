@@ -2,7 +2,7 @@
 #
 # scripts/check_assets.py (run by services/api/tests/test_third_party_assets.py) fails when a
 # media file matches no entry here. AGENTS.md rule 10: nothing made by someone else goes in
-# without Thib's explicit approval, with its licence checked at the true origin (not a
+# without the project owner's explicit approval, with its licence checked at the true origin (not a
 # README label) and recorded here and in THIRD_PARTY.md.
 #
 # origin = "own"         made for this project (screenshots of the app, our brand art).
@@ -11,7 +11,7 @@
 [[asset]]
 paths = ["apps/web/public/icon.svg", "apps/web/public/icon-*.png", "apps/web/public/apple-touch-icon.png"]
 origin = "own"
-what = "Alpeak app icon (peak-A mark, PR #109). Trademark, see TRADEMARKS.md."
+what = "Alpeak app icon (peak-A mark). Trademark, see TRADEMARKS.md."
 
 [[asset]]
 paths = ["apps/web/android/app/src/main/res/**/*.png", "apps/web/ios/App/App/Assets.xcassets/**/*.png"]

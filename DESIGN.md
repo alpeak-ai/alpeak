@@ -6,9 +6,6 @@
 > addenda — so this file stays one coherent design, not a list of discussed topics.
 > The build/dev workflow (process, testing, CI, agent rules) is **not** here: see
 > `AGENTS.md` and `CONTRIBUTING.md`.
->
-> **Note:** This is a PoC, not a released product. There is no migration to plan; the design
-> evolves as we build.
 
 ---
 
@@ -73,7 +70,7 @@ its output better.
 
 ```
 ┌────────────────────────────────────────────────────────────────┐
-│  APP (web PWA; Capacitor store wrapper planned — §16 step 8)   │
+│  APP (web PWA; Capacitor store wrapper planned)                │
 │   Chat · Calendar/plan view · session logging · readiness entry │
 │   "What the coach knows about me" (planned) · offline shell     │
 │   Device store: raw on-device health data, queued logs, plan    │
@@ -331,7 +328,7 @@ suite holds it as a hard check (`cards_respect_capability`).
 Raw data is generated on the user's devices and provider accounts. The default is that it
 **stays there**; the server is a brain, not a surveillance target. Concretely: phone-native
 health data is read on-device by the Capacitor-wrapped app (HealthKit / Health Connect —
-planned, §16 step 8) and never leaves the phone raw; provider data (e.g. Garmin FIT files)
+planned) and never leaves the phone raw; provider data (e.g. Garmin FIT files)
 stays in the provider's cloud — the server pulls and stores only the normalized subset below.
 
 | Data | Lives |
@@ -1009,7 +1006,7 @@ Regenerating the catalog (fetch upstream → re-enrich seed) is a dev workflow �
 - React + Vite web app (`apps/web`: React 18, Vite 6, `vite-plugin-pwa`), dark-mode,
   mobile-first, shipped today as a **self-hosted PWA** (service worker via Workbox,
   `navigateFallback`); the **Capacitor-wrapped store app** (App Store / Google Play) over
-  the same build is §16 step 8. Native capabilities will phase behind the device adapter
+  the same build is planned. Native capabilities will phase behind the device adapter
   seam (§6): push notifications for nudges first, then on-device health reads (HealthKit /
   Health Connect). Plain CSS (`styles.css`), TypeScript strict.
 - **Navigation** — bottom tab bar: **Today · Plan · Coach · You**. Terse copy, numbers before
@@ -1062,7 +1059,7 @@ Regenerating the catalog (fetch upstream → re-enrich seed) is a dev workflow �
 
 | Concern | Choice |
 |---|---|
-| Frontend | TypeScript (strict), React 18, Vite 6, PWA (`vite-plugin-pwa`); Capacitor store wrapper planned (step 8) |
+| Frontend | TypeScript (strict), React 18, Vite 6, PWA (`vite-plugin-pwa`); Capacitor store wrapper planned |
 | Backend | Python 3.12 (`.python-version`, `uv.lock`), FastAPI, uv; `package = false` |
 | LLM | `LLMGateway` over Anthropic / Google / Mistral, task-routed by tier (`app/llm/routing.py`); Mistral keys/billing/EU endpoint managed in Mistral Studio — ops console only, never the agent runtime (§8) |
 | Data | Postgres (deploy, `pgvector/pgvector:pg16` image; pgvector columns for RAG embeddings slot in later) · SQLite (dev) · in-memory (tests) |
@@ -1107,7 +1104,7 @@ dev — default `http://localhost:8080`).
   per-user scoped). `.env`, `data/`, and Garmin tokenstores are git-ignored.
 - LLM-level moderation/guardrailing (Studio governance) is enabled on the production key at
   SaaS time — a complement to the deterministic pain screen, never a replacement for it.
-- **Store compliance** (Capacitor store app, step 8): Apple HealthKit rules — health data
+- **Store compliance** (Capacitor store app): Apple HealthKit rules — health data
   is never used for advertising and never sold, strict purpose strings + HealthKit
   entitlement; Google Play health-data / data-safety declarations and restricted
   permissions; privacy "nutrition labels" on both stores.
@@ -1115,92 +1112,3 @@ dev — default `http://localhost:8080`).
   explicit consent flow, 18+ gate, cascade delete + export (§6). Sign in with Apple if
   any other social login is ever offered on iOS.
 - IP: emulate methodology and voice, cite sources, never reproduce proprietary programs.
-
-## 16. Build order
-
-Status: **steps 1–6 are in the code** (merged via PRs #1–#4 plus follow-ups on `main`),
-with a green unit test suite (`services/api/tests/`) and live LLM/Garmin integration tests
-(`services/api/tests/integration/`, run with real keys by the maintainers). Step 7's
-knowledge layer is complete: cited answers over approved packs in the chat spine, and
-weekly bounded synthesis into the curation gate with a review/promote API. Steps 8–9
-remain.
-
-1. **Tenant/auth seam + repository + `APP_TOKEN`** — the app runs protected; every row
-   keyed by `user_id`; the seam that later becomes SaaS accounts. *(done)*
-2. **Garmin both directions + the timeline** — read (Personal API) and push (unofficial,
-   self-host only) behind `IntegrationAdapter`; observation store, sync cursors, unmatched
-   activities stored not dropped; health samples; bounded backfill; daily scheduled pull.
-   *(done)*
-3. **Plan + validator + planner + calendar + logging** — versioned plan, typed diffs,
-   safety validator as single verdict, planner, calendar UI, session logging with the
-   offline queue. *(done)*
-4. **Chat spine + `LLMGateway` seam** — one chat surface, tool-driven (`get_plan`,
-   `propose_plan_change`, …), every proposal validated by the safety validator; keyless
-   chat is refused (503) and the UI shows an explicit unavailable state.
-   *(done)*
-5. **Profile v1 — the core** — deterministic feature extraction (physical + mental-state
-   inputs), trait governance with the confidence ladder and decay, read-only "what I
-   see" view; `PlanningInputs` calibration bridge into the planner; data-first onboarding
-   with confirm/correct and conflict surfacing. *(done — engine + profile screen with
-   confirm/correct/delete; chat reads it via the `get_profile` tool)*
-6. **Loops on the profile — the core** — readiness/mental-state-aware short loop;
-   medium loop (post-pull scheduled + manual trigger); long loop; evidence trails on every
-   diff. *(done)*
-7. **LLM synthesis + Knowledge Packs wired into chat** — bounded periodic synthesis,
-   curation gate, RAG over cited sources in the chat spine. *(modules + packs + tests done;
-   chat spine grounded in approved packs with numbered citations; weekly bounded
-   synthesis scheduled into the persisted curation gate, reviewed and promoted via
-   `/knowledge/*` — done; a review screen in the app is a follow-up)*
-8. **Capacitor shell + store compliance** — wrapped store app over the same web build,
-   native push, HealthKit/Health Connect on-device reads behind the device adapter seam,
-   purpose strings, privacy labels, consent UI.
-   *(shell done: Capacitor 8 iOS/Android projects in `apps/web/ios|android` over the same
-   bundle (`npm run build:native`), sign-in through the system browser with a
-   private-scheme return and the provider's native client, Android build check + debug APK
-   in `native.yml`)*
-9. **SaaS-ization** — account auth swapped into the seam, per-user encrypted secrets and
-   budget caps, EU hosting, `export_session` + import migration, delete/consent surface.
-   *(groundwork done: `app/tenancy.py` carries the acting user so every LLM call is
-   metered to them; conversations are stored per user (`conversation_key`, the owner keeps
-   bare ids); the scheduler runs its daily work per user; the server's Garmin login is the
-   owner's only (other athletes get Garmin through the official developer program);
-   knowledge review and debug dumps are owner-only; `tests/test_tenancy.py` pins
-   two-user isolation. Account sign-in: `app/auth_oidc.py` (`OIDC_ISSUER` set → ZITADEL
-   JWTs checked offline, identities mapped to users via `accounts`; the owner's identity
-   opens the existing data), web sign-in screen + sign out, `docs/auth.md`. Coaching
-   allowance: `app/coach/allowance.py` (tiers owner/trial/coach/free per `Membership`,
-   a monthly share of LLM spend per tier, background work pauses first, a ceiling for all
-   members together; the gateway refuses past it), owner admin API `/admin/*`, a
-   "Coaching this month" row for members, `docs/cost-control.md`. Your data: `GET
-   /me/export` (everything as one JSON file) and `DELETE /me` (erase; a tombstone keeps
-   the sign-in mapping and tier so the trial isn't restarted), Settings → Your data;
-   consent: `app/coach/consent.py` (members agree to the current privacy notice after
-   sign-in; until then every route but sign-in, consent and their own data is 403
-   `consent_required`), consent screen + privacy notice in the web app. The OK can be
-   taken back any time (`DELETE /me/consent`, "Stop using my data"): routes are 403 again
-   and the scheduler skips the person, data kept. Notice + public `privacypolicy.html` carry
-   the AI transparency statement Garmin's developer agreement §15.10 asks for; public
-   landing page `/welcome/` (waitlist sign-ups listed in Admin; `about.html` forwards to it); the Garmin application is in `docs/garmin-program.md`. Plan: the
-   "Multi-user accounts and cost control plan" doc.)*
-
-Each step ships green and leaves the app usable; tests are defined alongside each step
-(no mocks: unit tests for deterministic components + real LLM/Garmin integration tests in
-`services/api/tests/integration/`).
-
-## 17. Risks
-
-- **Garmin unofficial path breaking** (rate limits, session expiry, ToS drift) — the
-  capability seam makes a later replacement (Terra/aggregator when the official program
-  reopens) an adapter swap.
-- **Over-claiming from thin data** — confidence ladder; one observation never moves a plan.
-- **Circular inference** (measuring the plan against itself) — source-aware confidence
-  discounting; prefer out-of-plan evidence (§5).
-- **e1RM garbage in** — qualifying-set rules, N-set minimum, confidence, never auto-load
-  off low-confidence estimates.
-- **Summary drift** — episodic store is ground truth; the profile is derived and rebuildable.
-- **Stale knowledge** — curation gate with dated, versioned sources.
-- **SaaS credential custody** — per-user Garmin logins on the operator's server are a
-  liability; push stays out of the hosted version until a compliant path exists (adapter
-  swap, §11).
-- **Store review** — health-data apps get rejected without proper purpose strings,
-  entitlements, and labels; HealthKit approval is not guaranteed (§15).

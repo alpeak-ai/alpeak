@@ -55,7 +55,7 @@ class Learning(Base):
 
 
 #: Onboarding's age ranges: key -> (label, lowest age, highest age).
-# Alpeak coaches adults only (security review M9): consent asks for it, intake never stores
+# Alpeak coaches adults only: consent asks for it, intake never stores
 # a younger age, and a message saying so gets a fixed reply (app/coach/red_flags.py).
 MIN_AGE = 18
 

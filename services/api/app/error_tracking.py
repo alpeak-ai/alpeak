@@ -99,7 +99,7 @@ def scrub_event(
         if isinstance(exc.get("value"), str):
             # An error raised by a library that talks to the outside (the model, Garmin,
             # the sign-in provider, the database driver) can quote what it was sent or
-            # got back: only its type is reported (third audit L34).
+            # got back: only its type is reported.
             exc["value"] = (_clean(exc["value"]) if _is_ours(exc.get("module"))
                             else OUTSIDE_ERROR_TEXT)
         for frame in (exc.get("stacktrace") or {}).get("frames") or []:

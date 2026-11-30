@@ -16,7 +16,7 @@ extractor-owned numeric trait.
 The observations carry text anyone can type (Garmin activity and exercise names, phone
 health ids), so whatever the model answers, only keys on `chat_traits.DATA_TRAIT_KEYS`
 are stored, every value passes the chat path's per-key checks, and names are cleaned and
-quoted as data before they reach the prompt (security re-audit M5).
+quoted as data before they reach the prompt.
 """
 
 from __future__ import annotations

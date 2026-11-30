@@ -1,4 +1,4 @@
-"""Who the current work is for (DESIGN.md §14 tenancy path, §16 step 9).
+"""Who the current work is for (DESIGN.md §14 tenancy path).
 
 Every row is keyed by `user_id`; this module carries that id through code that has no
 request in hand, and keeps per-user keys (conversations) from colliding.

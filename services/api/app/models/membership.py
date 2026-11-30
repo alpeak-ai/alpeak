@@ -9,7 +9,7 @@ from .common import Base, utcnow
 
 
 class Tier(str, Enum):
-    """What a person's coaching includes (DESIGN.md §16 step 9, cost control).
+    """What a person's coaching includes (DESIGN.md, cost control).
 
     owner: the server's operator, never capped by the allowance (LLM_MONTHLY_BUDGET_USD
       still applies). trial: every new account, the full coach for the first weeks.

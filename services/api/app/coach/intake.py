@@ -248,7 +248,7 @@ class IntakeTurn(BaseModel):
     # before it), then the reply (shown while it is written, app/coach/draft.py), then
     # what it read.
     # A health red flag the model read (app/coach/red_flags.py KINDS) and the athlete's
-    # own words that say it; code checks the words are in the message (security review H2).
+    # own words that say it; code checks the words are in the message.
     health_concern: str | None = None
     health_quote: str = ""
     reply: str = ""

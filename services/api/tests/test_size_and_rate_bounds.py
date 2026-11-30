@@ -1,4 +1,4 @@
-"""Size and rate bounds for members (third security audit M1, M2, L1, L3, L6).
+"""Size and rate bounds for members.
 
 M1: the write limiter counted requests, not size: five event posts with a 900 KB note
 grew one plan to 4.5 MB, and one health upload carries 1,400 records.

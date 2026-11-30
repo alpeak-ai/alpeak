@@ -127,7 +127,7 @@ services:
       GARMIN_UNOFFICIAL_ENABLED: ${GARMIN_UNOFFICIAL_ENABLED:-true}
       TZ: ${TZ:-Europe/Paris}
       LLM_MONTHLY_BUDGET_USD: ${LLM_MONTHLY_BUDGET_USD:-0}
-      # Documented settings that never reached the container before (third audit L29).
+      # Documented settings that never reached the container before.
       # Defaults are the app's own (services/api/app/config.py); set them in Coolify to
       # change them. Production refuses to start with a limit at zero or less.
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
@@ -155,7 +155,7 @@ services:
       KNOWLEDGE_STATE_PATH: /data/knowledge/curation.json
     volumes:
       - apidata:/data
-    # Least privilege (security review): the app runs as an unprivileged user (the image's
+    # Least privilege: the app runs as an unprivileged user (the image's
     # entrypoint only fixes /data ownership as root, then drops to it), with no extra
     # capabilities beyond that handover and no way to regain privileges.
     cap_drop: ["ALL"]

@@ -229,7 +229,7 @@ overdue() {  # no backup went through in the last 26 hours (or ever)
 schedule() {
   if ! require_repo; then
     # A production server with no backups must say so where the operator looks, again
-    # every day: one line at start scrolls away (fourth audit M3).
+    # every day: one line at start scrolls away.
     if production; then
       while :; do
         log "WARNING this is a production server with NO BACKUPS: set RESTIC_REPOSITORY and RESTIC_PASSWORD (docs/backups.md)"

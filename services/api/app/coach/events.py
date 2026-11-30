@@ -52,7 +52,7 @@ class EventError(ValueError):
     """An event the server can't place (no day, past day, outside the plan)."""
 
 
-# A plan holds at most this many events (a weekly sport for a year is 52; third audit M1).
+# A plan holds at most this many events (a weekly sport for a year is 52).
 MAX_EVENTS_PER_PLAN = 200
 
 

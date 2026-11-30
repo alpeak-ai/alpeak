@@ -51,7 +51,7 @@ class ConsentOut(BaseModel):
 
 class ConsentIn(BaseModel):
     version: str
-    # "I'm 18 or older" ticked on the consent screen (security review M9).
+    # "I'm 18 or older" ticked on the consent screen.
     adult: bool = False
 
 

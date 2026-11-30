@@ -1,4 +1,4 @@
-"""Who may use the app: the join gate (security re-audit M1, docs/invites-plan.md).
+"""Who may use the app: the join gate (docs/invites-plan.md).
 
 Every sign-in maps to an account (app.auth_oidc), but only an **active** account is a
 member. A new sign-in is active straight away only when the owner's join mode is "anyone"
@@ -61,7 +61,7 @@ def is_active(repo: Repository, user_id: str) -> bool:
 
 def is_paused(repo: Repository, user_id: str) -> bool:
     """The owner paused this person in Admin: nothing runs for them, in the foreground
-    or the background (third audit L2)."""
+    or the background."""
     if is_owner(user_id):
         return False
     return any(a.blocked_at is not None for a in _live(repo, user_id))

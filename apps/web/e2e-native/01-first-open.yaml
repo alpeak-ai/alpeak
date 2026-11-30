@@ -1,4 +1,4 @@
-# First open (DESIGN.md §16 step 8): a clean install of the store app reaches the server,
+# First open (DESIGN.md): a clean install of the store app reaches the server,
 # shows the welcome, gets past it to the tabs, and Settings shows the version. Then a
 # restart keeps the athlete where they were (no welcome again). Text is what the athlete
 # sees, as in the browser tests (apps/web/e2e).

@@ -1,4 +1,4 @@
-"""Third security audit, PR 7 (small hardening): L2, L4, L11, L15, L20, L25, L26, L29, L35.
+"""Small hardening checks.
 
 Real app, repository and sign-in provider (tests/test_auth_oidc.py); no model.
 """

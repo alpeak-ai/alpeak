@@ -1,5 +1,5 @@
-"""Garmin OAuth tokens are encrypted at rest when GARMIN_TOKEN_KEY is set (security review
-M15): what lands on the API volume can't be used to reach the athlete's Garmin account."""
+"""Garmin OAuth tokens are encrypted at rest when GARMIN_TOKEN_KEY is set:
+what lands on the API volume can't be used to reach the athlete's Garmin account."""
 
 from __future__ import annotations
 

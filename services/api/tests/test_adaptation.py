@@ -1,4 +1,4 @@
-"""Unit tests for the Adaptation loops (DESIGN.md \u00a79, \u00a716 step 6).
+"""Unit tests for the Adaptation loops (DESIGN.md \u00a79).
 
 All numeric computation is deterministic (deterministic-core).
 Tests quote DESIGN.md sections and pin invariants (design-contract).
@@ -296,7 +296,7 @@ class TestApplyDiff:
 
 
 # ============================================================================
-# Medium Loop Tests (DESIGN.md \u00a79, \u00a716 step 6)
+# Medium Loop Tests (DESIGN.md \u00a79)
 # ============================================================================
 
 class TestMediumLoopEngine:
@@ -363,7 +363,7 @@ class TestProposeMediumLoop:
 
 
 # ============================================================================
-# Long Loop Tests (DESIGN.md \u00a79, \u00a716 step 6)
+# Long Loop Tests (DESIGN.md \u00a79)
 # ============================================================================
 
 class TestLongLoopEngine:
@@ -469,11 +469,11 @@ class TestProposeShortLoop:
 
 
 # ============================================================================
-# Evidence Trail Tests (DESIGN.md \u00a716 step 6)
+# Evidence Trail Tests (DESIGN.md)
 # ============================================================================
 
 class TestEvidenceTrails:
-    """Tests for evidence trails on diffs (DESIGN.md \u00a716 step 6).
+    """Tests for evidence trails on diffs (DESIGN.md).
     
     Invariants:
     - Every diff carries evidence links

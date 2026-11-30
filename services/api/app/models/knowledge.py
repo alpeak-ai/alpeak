@@ -1,4 +1,4 @@
-"""Knowledge pack domain models (DESIGN.md §16 step 7).
+"""Knowledge pack domain models (DESIGN.md).
 
 Knowledge packs are versioned, curated collections of domain knowledge that power
 the coach's reasoning. All synthesized insights must be grounded in knowledge packs

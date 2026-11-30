@@ -1,4 +1,4 @@
-"""Unit tests for the Calendar data model (DESIGN.md §13, §16 step 3).
+"""Unit tests for the Calendar data model (DESIGN.md §13).
 
 Tests pin the invariants:
 1. Calendar renders from the Plan correctly

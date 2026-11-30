@@ -105,7 +105,7 @@ def drop_reply(diff) -> QuickReply | None:
 def _diff_replies(diff) -> list[QuickReply]:
     """Chips for an open proposal card. `diff` is an `AdaptPreviewOut` (duck-typed:
     `applicable` and `ops`, a list of op dicts). The card has its own Apply and Dismiss
-    buttons, so no chip repeats them (Thib, 2026-11-30: "there's both a button on the
+    buttons, so no chip repeats them ("there's both a button on the
     message itself for apply, and a quick reply apply"). Every chip is about this card
     (`card`): the app hides them once the card is applied or dismissed."""
     if not diff.applicable:

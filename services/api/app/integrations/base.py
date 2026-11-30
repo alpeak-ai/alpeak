@@ -38,7 +38,7 @@ class IntegrationAdapter(Protocol):
     def pull_activities(self, start: date, end: date) -> list[ActivitySummary]: ...
     def pull_recovery(self, day: date) -> RecoverySnapshot: ...
 
-    # Observation store integration (DESIGN.md \u00a76, \u00a716 step 2)
+    # Observation store integration (DESIGN.md \u00a76)
     # Adapters can convert provider data to observations and store them directly.
     def pull_and_store_observations(
         self, user_id: str, start: date, end: date, *, backfill: bool = False

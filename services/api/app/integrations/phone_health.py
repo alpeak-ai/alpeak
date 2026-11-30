@@ -1,4 +1,4 @@
-"""Apple Health and Health Connect: the phone's own health stores (DESIGN.md §9, §13, §16
+"""Apple Health and Health Connect: the phone's own health stores (DESIGN.md §9, §13
 step 8).
 
 Neither has a web API: the data lives on the phone, and only the store app (Capacitor) can

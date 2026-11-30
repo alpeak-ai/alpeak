@@ -1,4 +1,4 @@
-"""Coaching allowance per user (DESIGN.md §16 step 9, cost control).
+"""Coaching allowance per user (DESIGN.md, cost control).
 
 Every model call is metered per user (`UsageEvent.user_id`, the gateway's `_meter`). This
 module turns that meter into a monthly allowance:
@@ -20,7 +20,7 @@ module turns that meter into a monthly allowance:
   can cost (its input plus `max_tokens` of output at the model's price). The check and the
   hold happen under one lock, and every check counts the calls still in flight, so parallel
   requests can't all pass on the same balance and overshoot the allowance or the ceiling
-  (security review 2026-11-27, H3). The hold is released once the call is metered.
+. The hold is released once the call is metered.
 
 `reserve()` raises `AllowanceReachedError`, a kind of `LLMNotConfiguredError`, so every
 caller's "no model" path already handles it, and background jobs ask `allows()` first so

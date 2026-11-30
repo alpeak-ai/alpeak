@@ -1,4 +1,4 @@
-"""Thib's product rule (AGENTS.md rule 9): what the athlete reads is in plain words, never
+"""Product rule (AGENTS.md rule 9): what the athlete reads is in plain words, never
 the app's internals or training-science shorthand. This guards the words the server owns:
 the rule book (titles and `why` lines, shown in the Why sheets), the trace labels, and the
 setup questions with their answers."""

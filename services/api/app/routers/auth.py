@@ -1,4 +1,4 @@
-"""Sign-in configuration for the web app (DESIGN.md §14, §16 step 9).
+"""Sign-in configuration for the web app (DESIGN.md §14).
 
 * GET /auth/config — public: whether the app signs in with an account, and where. The
   web app reads it at start, so one build works with or without sign-in.

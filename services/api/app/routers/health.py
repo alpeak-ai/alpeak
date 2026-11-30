@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 # /healthz needs no sign-in, and its check takes the store's one lock: anyone could keep
-# that lock busy for the members by asking in a loop (fifth audit L2). So the public
+# that lock busy for the members by asking in a loop. So the public
 # answer is at most this old; the container check and the deploy probe ask every second
 # or two and lose nothing.
 PUBLIC_CHECK_SECONDS = 2.0

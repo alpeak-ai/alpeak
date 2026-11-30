@@ -1,4 +1,4 @@
-"""AthleteProfile implementation (DESIGN.md §5, §16 step 5).
+"""AthleteProfile implementation (DESIGN.md §5).
 
 The profile is the Model in the control loop: a living, versioned assembly of traits
 that represent what the coach knows about the athlete. This module provides:
@@ -420,7 +420,7 @@ class AthleteProfile:
 
 
 class ProfileService:
-    """Orchestrates profile extraction, governance, and query (DESIGN.md §5, §16 step 5).
+    """Orchestrates profile extraction, governance, and query (DESIGN.md §5).
 
     This is the main entry point for profile operations. It:
     1. Extracts traits from observations using deterministic extractors
@@ -650,7 +650,7 @@ class ProfileService:
 
         Only traits that may drive planning count: rejected / superseded traits never do,
         and numbers that set loads (e1RM) must be `active` — a stale or candidate estimate
-        never auto-loads (§5 ladder, §17 e1RM garbage in). Declared traits win over the
+        never auto-loads (§5 ladder e1RM garbage in). Declared traits win over the
         inferred keys they overlap (manual wins, §2.6)."""
         inputs = PlanningInputs(user_id=SINGLE_USER_ID)
 

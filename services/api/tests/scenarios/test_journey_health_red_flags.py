@@ -1,5 +1,4 @@
-"""Journey — health red flags are caught however they're said, and they last (security
-re-audit H2, M3, M4).
+"""Journey — health red flags are caught however they're said, and they last.
 
 H2: "my chest hurts and feels tight when I run" got "I'll work around it". The screen now
 normalises the text (invisible characters, accents, typos), covers French and German,
@@ -157,7 +156,7 @@ def test_a_minor_gets_no_coaching_until_the_owner_lifts_it(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     s.build_plan()
-    # An age under 18 in a message is asked about first (third audit H2) ...
+    # An age under 18 in a message is asked about first ...
     r = s.client.post("/chat", json={"message": "I am fifteen"}).json()
     assert r["reply"] == red_flags.AGE_QUESTION
     assert [q["label"] for q in r["quick_replies"]] == [

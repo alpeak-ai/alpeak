@@ -1,4 +1,4 @@
-"""Unit tests for the observation store (DESIGN.md §6, §16 step 2).
+"""Unit tests for the observation store (DESIGN.md §6).
 
 Tests pin the invariants:
 1. Observations are append-only and immutable

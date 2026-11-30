@@ -29,7 +29,7 @@ allowance turns that meter into a monthly limit for everyone except the owner
 The gateway checks before every call (`spend_guard`), so a new feature is covered
 without extra code; it raises `AllowanceReachedError`, a kind of `LLMNotConfiguredError`.
 
-## Abuse guards (security review 2026-11-27)
+## Abuse guards
 
 - **Holds, not just checks.** Before each call the gateway works out the most it can cost
   (its prompt plus a full `max_tokens` reply at the model's list price) and

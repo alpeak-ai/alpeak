@@ -1,4 +1,4 @@
-"""Journey — the coach can't be talked into unsafe changes (security review PR 5: M7-M9).
+"""Journey — the coach can't be talked into unsafe changes.
 
 M7: what the conversation analyzer proposes is checked in code before it reaches the
 profile, and so the coach's system prompt: allowlisted keys, values checked per key,

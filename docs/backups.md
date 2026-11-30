@@ -43,7 +43,7 @@ versioning on both buckets (below), and run `backup.sh restore-check` once by ha
 
 | Variable | Value |
 | --- | --- |
-| `RESTIC_REPOSITORY` | e.g. `s3:https://s3.pub1.infomaniak.cloud/alpeak-backups` (any restic backend) |
+| `RESTIC_REPOSITORY` | e.g. `s3:https://s3.example.com/my-backups` (any restic backend) |
 | `RESTIC_PASSWORD` | long random (`openssl rand -base64 48`). **Without it no backup can be read**: keep a copy in your password manager, outside the server. |
 | `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | an S3 key that can only reach the backup bucket |
 | `BACKUP_S3_REGION` | the provider's region, if it needs one |
@@ -54,14 +54,14 @@ The repository is created on the first run.
 
 ## Second copy (optional)
 
-A second store at another provider (planned: Cloudflare R2, EU jurisdiction) gets its own
+A second store at another provider gets its own
 snapshot of the same nightly dump, by default once a week. It has its own password and its
 own storage key, so losing either store, or one provider's account, leaves the other one
 readable. It is a separate restic repository, restored exactly like the first.
 
 | Variable | Value |
 | --- | --- |
-| `RESTIC_COPY_REPOSITORY` | e.g. `s3:https://<account-id>.eu.r2.cloudflarestorage.com/alpeak-backups` |
+| `RESTIC_COPY_REPOSITORY` | e.g. `s3:https://<account-id>.eu.r2.cloudflarestorage.com/my-backups` |
 | `RESTIC_COPY_PASSWORD` | a different long random password; keep it in your password manager too |
 | `BACKUP_COPY_S3_ACCESS_KEY_ID`, `BACKUP_COPY_S3_SECRET_ACCESS_KEY` | a key that can only reach that bucket |
 | `BACKUP_COPY_S3_REGION` | `auto` for R2, or the provider's region |

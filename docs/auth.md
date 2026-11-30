@@ -176,7 +176,7 @@ the routes answer 404 and the header is refused.
 ## Who can join
 
 ZITADEL decides who has a sign-in; the app decides who is a member
-(`services/api/app/coach/access.py`, security re-audit M1, docs/invites-plan.md).
+(`services/api/app/coach/access.py`).
 
 - A first sign-in needs an email ZITADEL calls verified (403 `email_unverified` and
   nothing stored otherwise; the app asks them to confirm their email). Only verified

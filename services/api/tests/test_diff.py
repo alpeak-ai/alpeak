@@ -1,4 +1,4 @@
-"""Unit tests for PlanDiff operations (DESIGN.md §4, §16 step 3).
+"""Unit tests for PlanDiff operations (DESIGN.md §4).
 
 Tests pin the invariants:
 1. PlanDiff operations are typed and validated

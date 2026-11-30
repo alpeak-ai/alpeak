@@ -1,4 +1,4 @@
-"""AthleteProfile domain types (DESIGN.md §5, §16 step 5).
+"""AthleteProfile domain types (DESIGN.md §5).
 
 The profile is the Model in the control loop: a living, versioned assembly of traits
 that represent what the coach knows about the athlete. Traits have governance:

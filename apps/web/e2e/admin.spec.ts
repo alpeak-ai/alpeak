@@ -1,4 +1,4 @@
-/** The owner's Admin sheet: who can join (re-audit M1). In token mode the browser is the
+/** The owner's Admin sheet: who can join. In token mode the browser is the
  *  owner, and nobody else has signed in, so the members list is empty. */
 import { expect, skipWelcome, test } from './fixtures'
 

@@ -1,4 +1,4 @@
-"""Source links shown in the app are plain web addresses only (security review, client
+"""Source links shown in the app are plain web addresses only (client
 finding 9): a `javascript:` or `data:` link rendered as `<a href>` would run in the app's
 page when tapped."""
 

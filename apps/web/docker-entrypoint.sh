@@ -23,7 +23,7 @@ elif [ -n "$APP_TOKEN" ]; then
     exit 1
   fi
   # The token is written into the nginx config: only characters that can't end the
-  # header value or start a directive there (third audit L20).
+  # header value or start a directive there.
   case "$APP_TOKEN" in
     *[!A-Za-z0-9._~+/=-]*)
       echo "refusing to start: APP_TOKEN may only hold letters, digits and . _ ~ + / = -" >&2

@@ -1,6 +1,6 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
-// The store app (DESIGN.md §16 step 8): the same web build, bundled into native iOS and
+// The store app (DESIGN.md): the same web build, bundled into native iOS and
 // Android shells. Build the bundle with `npm run build:native` (it needs VITE_API_URL,
 // the server's absolute /api address), then `npx cap sync`.
 //

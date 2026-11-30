@@ -1,4 +1,4 @@
-"""Unit tests for the Planner (DESIGN.md §10, §16 step 3).
+"""Unit tests for the Planner (DESIGN.md §10).
 
 Tests pin the invariants:
 1. Planner produces valid plans (passes safety validation)

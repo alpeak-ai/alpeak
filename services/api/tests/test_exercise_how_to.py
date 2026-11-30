@@ -15,7 +15,9 @@ from fastapi.testclient import TestClient
 
 from app.data.exercise_db import get_catalog
 
-PICTURES = Path(__file__).resolve().parents[3] / "apps" / "web" / "public" / "exercises"
+REPO = Path(__file__).resolve().parents[3]
+PICTURES = REPO / "apps" / "web" / "public" / "exercises"
+EXERCISE_DB = REPO / "packages" / "exercise-db"
 
 
 def test_every_exercise_has_a_short_how_to():
@@ -26,6 +28,35 @@ def test_every_exercise_has_a_short_how_to():
             assert not re.search(r"(recommended|prescribed) amount|is your starting position",
                                  step, re.IGNORECASE), (ex.id, step)
         assert ex.cue is None or 5 < len(ex.cue) <= 140, ex.id
+
+
+def _written_how_tos() -> dict[str, tuple[list[str], str | None]]:
+    import importlib.util
+
+    out: dict[str, tuple[list[str], str | None]] = {}
+    for name, attr in (("how_to_more", "HOW_TO_MORE"), ("curated_how_to", "HOW_TO")):
+        spec = importlib.util.spec_from_file_location(name, EXERCISE_DB / f"{name}.py")
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        out.update(getattr(mod, attr))
+    return out
+
+
+def test_every_how_to_is_our_own_writing():
+    """free-exercise-db's instruction text was copied from Bodybuilding.com and is not free
+    to use (packages/exercise-db/README.md, AGENTS.md rule 10). Every exercise's steps come
+    from text written for this project: curated_how_to.py, how_to_more.py, or the curated
+    entries' own steps in curated_exercises.json."""
+    import json
+
+    written = _written_how_tos()
+    curated = {e["id"]: e for e in json.loads((EXERCISE_DB / "curated_exercises.json").read_text())}
+    for ex in get_catalog().all():
+        if ex.id in written:
+            assert ex.instructions == written[ex.id][0], ex.id
+        else:
+            assert ex.id in curated and ex.instructions == curated[ex.id]["instructions"], ex.id
 
 
 def test_the_planners_usual_picks_have_a_written_cue():

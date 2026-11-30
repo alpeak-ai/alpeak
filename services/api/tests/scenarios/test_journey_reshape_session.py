@@ -233,7 +233,10 @@ def test_a_swap_the_coach_names_is_never_silently_replaced(scenario):
     assert "Cable Crossover" in out["dropped"][0] and "equipment" in out["dropped"][0]
 
 
-def test_an_unsafe_reshape_comes_back_with_reasons_the_coach_can_read(scenario):
+def test_an_unsafe_reshape_comes_back_as_a_version_that_works(scenario):
+    """30 sets of curls in one go is over the weekly limit for biceps: the card is the same
+    change with fewer sets (app/coach/plan_fix.py), says so in plain words, and the coach
+    still reads what the checks refused (Thib, 2026-11-30: never a blocked card)."""
     s: Scenario = scenario("steady_intermediate")
     plan = _setup(s, weeks=4)
     target = next(x for x in s.sessions(plan) if x["date"] >= date.today().isoformat())
@@ -242,14 +245,21 @@ def test_an_unsafe_reshape_comes_back_with_reasons_the_coach_can_read(scenario):
         "action": "add_exercise", "session_id": target["id"],
         "exercises": [{"exercise": n, "sets": 10} for n in curls],
     }]})
-    assert out["ok"] and not out["applicable"]
-    assert any("biceps" in i for i in out["new_issues"]), out["new_issues"]
+    assert out["ok"] and out["applicable"], out.get("new_issues")
+    assert any("biceps" in i for i in out["refused_as_asked"]), out["refused_as_asked"]
+    assert out["adjusted"].startswith("The full version would mean more work in one week "
+                                      "for your biceps than they can recover from, so I've "
+                                      "used fewer sets: ")
+    (op,) = out["ops"]
+    added = [p for p in op["new_prescriptions"] if p["display_name"] in curls]
+    assert len(added) == 3 and sum(p["sets"] for p in added) < 30
+    assert all(p["sets"] >= 2 for p in added)
 
     # What goes back to the model: the verdict and the change in lines, within budget.
     fed = json.dumps(tools.for_model("propose_plan_change", out), default=str)
     assert len(fed) < TOOL_RESULT_MAX_CHARS
     back = json.loads(fed)
-    assert back["new_issues"] and back["changes"] and "ops" not in back
+    assert back["refused_as_asked"] and back["adjusted"] and back["changes"] and "ops" not in back
     assert s.plan(plan["id"])["version"] == plan["version"]
 
 
@@ -283,5 +293,5 @@ def test_the_coach_can_build_the_extra_session_it_wants(scenario):
     assert all(p["sets"] and p["rest_seconds"] for p in session["prescriptions"])
     assert s.apply(plan["id"], out).status_code == 200
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
-    assert user.pending_proposal is None
+    assert (user.pending_proposal or {}).get("applied_at"), "only the applied note is left"
     assert Plan.model_validate(s.plan(plan["id"])).version == plan["version"] + 1

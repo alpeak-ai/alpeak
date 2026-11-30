@@ -72,36 +72,37 @@ class TestSplitTrailer:
 
 
 class TestBuild:
-    def test_plan_change_proposal_gets_card_actions_not_checkin_chips(self):
+    def test_a_card_gets_one_chip_about_it_never_its_own_buttons(self):
+        """Thib, 2026-11-30: the card has Apply and Dismiss; chips repeating them are noise.
+        Every chip on a card turn is about the card, so the app hides it once the card is
+        applied or dismissed ("Pick another day" after Apply made no sense)."""
         out = qr.build(plan_diff=_preview("move_session"))
-        assert _labels(out) == [
-            ("Apply it", "apply"),
-            ("Pick another day", "send"),
-            ("Keep the plan", "dismiss"),
-        ]
+        assert _labels(out) == [("Another day instead", "send")]
+        assert all(r.card for r in out)
 
-    def test_middle_chip_follows_the_op(self):
-        assert qr.build(plan_diff=_preview("swap_exercise"))[1].label == "Show other options"
-        assert qr.build(plan_diff=_preview("adjust_sets"))[1].label == "Why this change?"
-        assert qr.build(plan_diff=_preview("add_session"))[1].label == "Pick another day"
+    def test_the_chip_follows_the_op(self):
+        assert qr.build(plan_diff=_preview("swap_exercise"))[0].label == "Show other options"
+        assert qr.build(plan_diff=_preview("adjust_sets"))[0].label == "Why this change?"
+        assert qr.build(plan_diff=_preview("add_session"))[0].label == "Another day instead"
 
-    def test_model_labels_replace_the_generic_middle_chip(self):
+    def test_model_labels_replace_the_generic_chip_and_never_repeat_the_buttons(self):
         out = qr.build(
             plan_diff=_preview("add_session"),
-            model_labels=["Make it Saturday", "Apply it", "Keep it as is", "Shorter please", "x"],
+            model_labels=["Make it Saturday", "Apply it", "Keep the plan", "Shorter please",
+                          "Dismiss", "x"],
         )
-        # "Apply it" / "Keep …" are the card's job; at most 4 chips, card actions bracket.
-        assert _labels(out) == [
-            ("Apply it", "apply"),
-            ("Make it Saturday", "send"),
-            ("Shorter please", "send"),
-            ("Keep the plan", "dismiss"),
-        ]
+        assert _labels(out) == [("Make it Saturday", "send"), ("Shorter please", "send"),
+                                ("x", "send")]
+        assert all(r.card for r in out)
+        assert not any(r.action in ("apply", "dismiss") for r in out)
 
-    def test_blocked_proposal_has_no_apply(self):
-        out = qr.build(plan_diff=_preview("add_session", applicable=False))
-        assert all(r.action == "send" for r in out)
-        assert [r.label for r in out] == ["Why not?", "Try something else"]
+    def test_a_card_that_cant_be_applied_has_no_chips(self):
+        # It isn't shown at all (the reply says why and what else works).
+        assert qr.build(plan_diff=_preview("add_session", applicable=False)) == []
+
+    def test_chips_without_a_card_are_not_card_chips(self):
+        out = qr.build(model_labels=["Thursday", "Saturday"])
+        assert not any(r.card for r in out)
 
     def test_recap_card_carries_the_build_button_not_a_chip(self):
         # "Build my plan" is the recap card's own action (app/coach/onboarding.py).
@@ -132,7 +133,7 @@ class TestWiring:
             quick_replies=qr.build(created_plan=True, can_sync=True),
         )
         dumped = r.model_dump()
-        assert dumped["quick_replies"][1] == {"label": "Sync", "action": "sync"}
+        assert dumped["quick_replies"][1] == {"label": "Sync", "action": "sync", "card": False}
         assert ChatResponse(conversation_id="c", reply="hi").quick_replies == []
 
     def test_intake_schema_accepts_quick_replies(self):

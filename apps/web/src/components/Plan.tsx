@@ -107,13 +107,14 @@ export function Plan() {
         <section className="card proposal">
           <div className="card-head"><h3><Trans>Progress review</Trans></h3></div>
           <p>{adapt.rationale}</p>
+          {adapt.adjusted && <p className="sub" data-testid="adapt-adjusted">{adapt.adjusted}</p>}
           {adapt.ops.length > 0 && (
             <ul className="ops">
               {adapt.ops.map((op, i) => <li key={i}>{String((op as { rationale?: string }).rationale ?? op.op)}</li>)}
             </ul>
           )}
-          {adapt.ops.length > 0 && !adapt.applicable && (
-            <p className="error-text"><Trans>Blocked: {adapt.rejected_reason}</Trans>{adapt.new_issues.length ? ` (${adapt.new_issues.join('; ')})` : ''}</p>
+          {adapt.ops.length > 0 && !adapt.applicable && adapt.blocked_why && (
+            <p className="sub" data-testid="adapt-blocked">{adapt.blocked_why}</p>
           )}
           <div className="row-end">
             <button className="btn ghost" onClick={() => setAdapt(null)}>{adapt.ops.length && adapt.applicable ? t`Dismiss` : t`Close`}</button>

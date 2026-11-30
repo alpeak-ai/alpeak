@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field, field_validator
 
-from app import i18n
+from app import i18n, i18n_content
 from app.coach import capability, red_flags, reply_language, rest, safety, session_edit
 from app.coach.long_loop import LongLoopEngine
 from app.coach.planner import is_expert_level
@@ -443,7 +443,8 @@ class ShortLoopOp(BaseModel):
         default=None,
         description="set_exercises: the session's complete new exercise list, in order "
         "(keep an exercise by its prescription_id, add one by catalog name; anything not "
-        "listed is removed). add_exercise: the exercises to add. Put in every exercise "
+        "listed is removed). add_exercise: the exercises to add (a finisher or a circuit at "
+        "the end is add_exercise, never set_exercises). Put in every exercise "
         "the athlete names for a new circuit or finisher, with their dose, even one already "
         "in the session: it moves there and keeps its id. add_session: optional, the "
         "exercises you want in it (the server picks them when omitted).",
@@ -802,8 +803,9 @@ def _resolve_short_loop(
                         new_session=new,
                         new_display_name=names,
                         # Always the server's words: the model's own dates can be wrong.
-                        rationale=f"Add a {new.focus.replace('_', ' ')} session on "
-                        f"{day.strftime('%A %d %b')}",
+                        rationale=i18n._("Add a {focus} session on {day}",
+                                         focus=i18n_content.focus_name(new.focus),
+                                         day=session_edit.day_label(day)),
                     )
                 )
             else:
@@ -820,8 +822,10 @@ def _resolve_short_loop(
                         op=DiffOpType.move_session,
                         session_id=sid,
                         new_date=day,
-                        rationale=f"Move {old_day.strftime('%A %d %b')} to "
-                        f"{day.strftime('%A %d %b')}",
+                        rationale=i18n._("Move {focus} from {day} to {new_day}",
+                                         focus=i18n_content.focus_name(moved.focus),
+                                         day=session_edit.day_label(old_day),
+                                         new_day=session_edit.day_label(day)),
                     )
                 )
             continue
@@ -854,6 +858,11 @@ def _resolve_short_loop(
                 notes.append(f"{action}: give the exercises")
                 continue
             specs = op.exercises
+            if action in _SET_EXERCISES and _finisher_only(scratch, sid, specs):
+                # A finisher written as the session's whole list would wipe the workout
+                # (live test 2026-11-30: a 3-round core circuit came back as the session's
+                # only exercises, so the week lost its loaded work): it goes at the end.
+                action = "add_exercise"
 
             if action in _SET_EXERCISES:
                 def rewrite(session, week, specs=specs):
@@ -1070,6 +1079,22 @@ def resolve_session_ref(context: dict, ref: str, today: date) -> str | None:
             if date.fromisoformat(s["date"]).weekday() == wd
             and date.fromisoformat(s["date"]) >= today]
     return hits[0]["session_id"] if hits else None
+
+
+def _finisher_only(plan: Plan, sid: str, specs: list[ExerciseSpec]) -> bool:
+    """A set_exercises list that is only new timed work (a core circuit, a plank) for a
+    session with loaded exercises: the coach meant to add a finisher, not to replace the
+    whole workout with it. Keeping any exercise of the session, or one untimed entry,
+    means a real rewrite."""
+    session, _ = _locate(plan, sid)
+    if session is None or not specs:
+        return False
+    if not any(not p.work_seconds for p in session.prescriptions):
+        return False
+    have = {p.id for p in session.prescriptions}
+    # A new "1 min plank" when the session has a 40 s plank is still a finisher: the add
+    # path moves the plank there.
+    return all(spec.work_seconds and spec.prescription_id not in have for spec in specs)
 
 
 def _sessions_hint(context: dict, limit: int = 6) -> str:

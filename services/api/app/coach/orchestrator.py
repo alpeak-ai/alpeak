@@ -81,24 +81,31 @@ _CONFIRM = (
     "yes", "yep", "yeah", "sure", "ok", "okay", "perfect", "sounds good", "go ahead",
     "let's do it", "lets do it", "let's go", "lets go", "do it", "build it", "create it",
     "make it", "please do",
+    # French (the athlete may write in the language they read the app in).
+    "oui", "ouais", "d'accord", "parfait", "ça me va", "ca me va", "c'est bon", "allez-y",
+    "allons-y", "vas-y", "c'est parti", "on y va", "construisez-le", "construis-le", "créez-le",
 )
 _PLAN_REQUEST = (
     "come up with a plan", "make a plan", "create a plan", "build a plan", "give me a plan",
     "help me plan", "design a plan", "a plan", "build my plan", "make my plan",
+    "un plan", "mon plan", "un programme", "mon programme",
 )
 # "Build it" at the recap card, said in a few words (typed instead of the button).
-_BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan", "make the plan")
+_BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan", "make the plan",
+              "construire mon plan", "construisez mon plan", "construis mon plan",
+              "créer mon plan", "créez mon plan", "crée mon plan", "construire le plan")
 _SHORT_GO_AHEAD_WORDS = 6
 # A typed height and weight can run longer ("I'm 1m65 and weigh about 135 kg").
 _LONGEST_TYPED_TAP_WORDS = 16
 # "Looks right" at the history confirm, typed instead of tapped.
 _LOOKS_RIGHT = ("looks right", "right", "correct", "that's right", "thats right", "spot on",
-                "exactly", "accurate")
+                "exactly", "accurate", "c'est juste", "c'est ça", "exact", "c'est correct")
 # A request for a brand-new plan (as opposed to editing the one we already built). These win
 # over the generic edit detection so "start over" / "new plan" still regenerates.
 _NEW_PLAN_REQUEST = (
     "new plan", "start over", "start again", "from scratch", "rebuild", "regenerate",
     "different plan", "another plan",
+    "nouveau plan", "recommencer", "repartir de zéro", "de zéro", "autre plan",
 )
 
 # The always-on science-based system prompt (non-negotiable coaching principles that
@@ -476,7 +483,7 @@ class Orchestrator:
         if setup_turn.seated(message):
             # Kept for the plan (it keeps every workout seated), and said plainly.
             setup_turn.keep_seated(user)
-            honest.append(setup_turn.SEATED_LINE)
+            honest.append(i18n._(setup_turn.SEATED_LINE))
         inputs = onboarding.prepare(self.repo, user)
 
         # At the recap card, a go-ahead in any words builds (2026-11-27: "Looks great,
@@ -703,7 +710,7 @@ class Orchestrator:
         if _latest_plan(self.repo, user_id) is not None and tap.kind != "build":
             return ChatResponse(
                 conversation_id=conversation_id,
-                reply="Your plan is already built. You can change any of this any time.",
+                reply=i18n._("Your plan is already built. You can change any of this any time."),
                 usage=UsageOut(feature=Feature.intake.value),
             )
         inputs = onboarding.prepare(self.repo, user)
@@ -713,7 +720,7 @@ class Orchestrator:
             # thread so the answer under it reads right after a reload.
             self.memory.append_episodic(ChatMessage(
                 conversation_id=conversation_id, role=ChatRole.assistant,
-                content=f"{_WELCOME} {_FORM_INTRO if tap.kind == 'form' else asked.text}",
+                content=f"{i18n._(_WELCOME)} {i18n._(_FORM_INTRO) if tap.kind == 'form' else asked.text}",
             ))
         # A chip's label, so short (a client could send anything as the label).
         shown = (label.strip() or ", ".join(tap.values))[:TAP_LABEL_MAX_CHARS]
@@ -727,7 +734,7 @@ class Orchestrator:
             if _latest_plan(self.repo, user_id) is not None:
                 return ChatResponse(
                     conversation_id=conversation_id,
-                    reply="Your plan is already built.",
+                    reply=i18n._("Your plan is already built."),
                     usage=UsageOut(feature=Feature.plan_generation.value),
                 )
             if onboarding.complete(user, inputs):
@@ -735,17 +742,17 @@ class Orchestrator:
                 return self._build_first_plan(user, conversation_id)
         elif tap.kind == "ask":
             if tap.step and onboarding.ask_again(user, tap.step):
-                lead = "Sure."
+                lead = i18n._("Sure.")
         elif tap.kind == "form":
             # The setup card: every answer at once, applied like taps (no model).
             applied = onboarding.apply_form(self.repo, user, tap.answers, tap.dumbbell_max_kg)
             done = onboarding.complete(user, onboarding.prepare(self.repo, user))
             # The coach takes over from the setup flow: anything else, or a question,
             # before the plan is built (Thib, 2026-11-29).
-            lead = ("Thanks, that's everything I need. Is there anything else you'd like to "
-                    "add, like other sports you do, or anything you'd like to ask before I "
-                    "build your plan?" if applied and done
-                    else "Thanks." if applied else "")
+            lead = (i18n._("Thanks, that's everything I need. Is there anything else you'd like "
+                           "to add, like other sports you do, or anything you'd like to ask "
+                           "before I build your plan?") if applied and done
+                    else i18n._("Thanks.") if applied else "")
         else:
             lead = onboarding.apply_answer(self.repo, user, tap.step or "", tap.values) or ""
         inputs = onboarding.prepare(self.repo, user)
@@ -779,7 +786,7 @@ class Orchestrator:
             tail = onboarding.recap_text(recap)
             user.pending_stage = "proposed"
         else:  # pragma: no cover - every slot the recap needs has a step
-            tail = "Tell me a bit more about your training."
+            tail = i18n._("Tell me a bit more about your training.")
         self.repo.save_user_model(user)
         final = "\n\n".join(p for p in (lead.strip(), tail) if p)
         final, citations = self.knowledge.resolve_citations(final, user.user_id)
@@ -1472,9 +1479,10 @@ class Orchestrator:
     # -------------------------------------------------------------- extraction
 
 
-_WELCOME = "Let's set up your training."
-# Above the setup card, every question on one card (apps/web SetupCard).
-_FORM_INTRO = "A few quick questions first."
+_WELCOME = i18n.N_("Let's set up your training.")  # shown with _()
+# Above the setup card, every question on one card (apps/web SetupFlow); the web says the
+# same line, in the same language.
+_FORM_INTRO = i18n.N_("A few quick questions first.")
 
 
 def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...] = ()) -> str:
@@ -1486,23 +1494,28 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
     block = [w for w in plan.blocks[0].weeks if w.index > 0] if plan.blocks else []
     weeks = len(block)
     per_week = len(block[0].sessions) if block else len(sessions)
-    lines = [f"Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."]
+    # It starts "Your plan is ready" in English (or its translation): the web looks for it.
+    lines = [i18n._("Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last "
+                    "week lighter.", weeks=weeks, per_week=per_week)]
     if sessions:
         first = sessions[0]
         when = _day_label(first.date.isoformat())
         if first.date == date.today():
-            when = "today"
-        about = f", about {first.estimated_minutes} minutes" if first.estimated_minutes else ""
+            when = i18n._("today")
+        n = len(first.prescriptions)
         lines.append(
-            f"First workout: **{when}**, {len(first.prescriptions)} exercises{about}."
+            i18n._("First workout: **{when}**, {n} exercises, about {minutes} minutes.",
+                   when=when, n=n, minutes=first.estimated_minutes)
+            if first.estimated_minutes else
+            i18n._("First workout: **{when}**, {n} exercises.", when=when, n=n)
         )
     # What it is built for was on the recap card just before (goal_copy.goal_reason):
     # said once, not again here (first outside tester, 2026-11-29: the reasons came twice).
     if can_sync:
-        lines.append("Tap **Sync** to keep it in step with your connected app.")
+        lines.append(i18n._("Tap **Sync** to keep it in step with your connected app."))
     text = " ".join(lines[:1]) + ("\n\n" + " ".join(lines[1:]) if len(lines) > 1 else "")
     if tailored:
-        text += "\n\nI also shaped it to what you asked for:\n" + "\n".join(
+        text += "\n\n" + i18n._("I also shaped it to what you asked for:") + "\n" + "\n".join(
             f"- {line}" for line in tailored)
     return text
 
@@ -1529,6 +1542,10 @@ def _day_label(iso: str) -> str:
     from datetime import date
 
     d = date.fromisoformat(iso)
+    if i18n.current() != i18n.SOURCE:
+        from app.i18n_content import short_date
+
+        return short_date(d)
     return f"{d.strftime('%A')} {d.day} {d.strftime('%b')}"
 
 
@@ -1648,7 +1665,7 @@ def _bare(text: str) -> str:
 
 
 def _matches(text: str, phrases: tuple[str, ...]) -> bool:
-    t = f" {text.lower()} "
+    t = f" {text.lower().replace('’', chr(39))} "
     return any(p in t for p in phrases)
 
 

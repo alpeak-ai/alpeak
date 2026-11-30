@@ -252,6 +252,12 @@ class PlanEventArgs(BaseModel):
         description="only if they said what it loads ('legs', 'back', 'grip'); else empty "
         "and the server uses its sport map",
     )
+    peak: bool = Field(
+        default=False,
+        description="true when it's something they want to be at their best for: a race, a "
+        "competition, a fitness test, a big hike. Their next plan then ends on that day "
+        "with a lighter last week. Not for an ordinary game or session.",
+    )
 
 
 class CancelEventArgs(BaseModel):
@@ -1689,7 +1695,8 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
         event = events.make_event(
             activity=parsed.activity, day=parsed.day, iso=parsed.date,
             end_day=parsed.end_day, minutes=parsed.minutes, intensity=parsed.intensity,
-            unavailable=parsed.unavailable, muscles=parsed.muscles, today=today,
+            unavailable=parsed.unavailable, muscles=parsed.muscles, peak=parsed.peak,
+            today=today,
         )
     except events.EventError as exc:
         return {"ok": False, "detail": str(exc)}

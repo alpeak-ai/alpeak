@@ -303,11 +303,29 @@
       "pmid": "37730925",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/",
       "population": "expert strength and physique coaches (Delphi panel)",
-      "finding": "A deload is a period of reduced training stress, can sit in each mesocycle, and cuts volume by fewer sets, reps or days; ~7 days every 4-6 weeks is common practice.",
+      "finding": "A deload is a period of reduced training stress to shed physical and mental fatigue, cutting sets, reps or days; it can be planned into each training cycle (every 4-8 weeks, as a precaution) or taken when the athlete feels worn out, and how often depends partly on how the athlete responds. Background: ~7 days every 4-6 weeks is common practice; a taper before competition lasts ~7 days with the last session 4 ± 2 days before.",
       "checked": {
-        "on": "2026-11-26",
+        "on": "2026-11-30",
         "read": "full_text",
-        "note": "the 4-6 week interval is the paper's background, not a consensus item"
+        "note": "the 4-6 week interval and the taper timing are the paper's background; 'every 4-8 weeks' and 'depends on how the athlete responds' are from its results and discussion"
+      }
+    },
+    {
+      "id": "travis2020_taper",
+      "kind": "systematic-review",
+      "authors": "Travis SK, Mujika I, Gentles JA, Stone MH, Bazyler CD",
+      "year": 2020,
+      "title": "Tapering and Peaking Maximal Strength for Powerlifting Performance: A Review",
+      "journal": "Sports 8(9):125",
+      "doi": "10.3390/sports8090125",
+      "pmid": "32917000",
+      "url": "https://www.mdpi.com/2075-4663/8/9/125",
+      "population": "strength athletes (powerlifters, weightlifters) and trained adults; studies of tapers before maximal strength tests",
+      "finding": "Tapers in the studies lasted 7, 14 or 28 days and cut volume by 31.6-71.9%; small-to-moderate cuts (~30 to 50%) did best, particularly over 2 weeks, while weights stayed heavy or changed little. Stopping training for up to 7 days kept strength; more than 14 days off risked detraining.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "systematic review (PRISMA); introduction, methods, results and discussion read, the conclusions only in summary"
       }
     },
     {

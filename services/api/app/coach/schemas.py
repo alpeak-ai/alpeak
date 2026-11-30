@@ -524,6 +524,8 @@ class PlannedEventIn(BaseModel):
         default_factory=list, max_length=12)
     every_week: bool = False
     note: str | None = Field(default=None, max_length=500)
+    # Something to be at their best for (a race, a competition): the next plan ends on it.
+    peak: bool = False
 
 
 class PlannedEventOut(BaseModel):

@@ -393,8 +393,11 @@
         "deload",
         "deload week",
         "fatigue",
-        "reduce volume",
-        "recovery week"
+        "how often to deload",
+        "mesocycle length",
+        "plan length",
+        "recovery week",
+        "reduce volume"
       ],
       "search": "(deload OR \"deloading\" OR tapering) AND (\"resistance training\" OR \"strength training\" OR powerlifting OR bodybuilding)",
       "variable": "planned deload",
@@ -402,8 +405,32 @@
       "population": "strength and physique sport coaches and experts (Delphi consensus, 34 coaches); not tested in trainees",
       "evidence_level": "consensus",
       "certainty": "low",
-      "statement": "A deload is a short period of reduced training stress meant to shed fatigue, usually by cutting sets or reps, sometimes frequency, intensity or exercise choice. Coaches commonly use about 7 days (one session to 2 weeks), often at the end of a mesocycle every 4-8 weeks, but also earlier or when fatigued. Expert consensus only; no effect sizes.",
+      "statement": "A deload is a short period of reduced training stress meant to shed physical and mental fatigue, usually by cutting sets or reps, sometimes days, intensity or exercise choice. Coaches commonly use about 7 days (one session to 2 weeks), planned every 4-8 weeks as a precaution or taken earlier when the athlete feels worn out. How often one is needed depends partly on how the athlete responds to training, and coaches are more cautious with athletes than with themselves. Expert consensus only; no effect sizes.",
       "sources": [
+        "bell2023_deload"
+      ]
+    },
+    {
+      "id": "taper_before_event",
+      "title": "Tapering before an event",
+      "topic": "periodization",
+      "tags": [
+        "taper",
+        "tapering",
+        "peaking",
+        "competition",
+        "race",
+        "event"
+      ],
+      "search": "(taper OR tapering OR peaking) AND (\"maximal strength\" OR \"resistance training\" OR \"strength training\" OR powerlifting OR weightlifting)",
+      "variable": "lighter training in the 1-2 weeks before an event",
+      "effect": "sheds fatigue so strength peaks on the day, without losing fitness",
+      "population": "strength athletes (powerlifters, weightlifters) and trained adults; small studies plus coach consensus",
+      "evidence_level": "systematic-review",
+      "certainty": "low",
+      "statement": "Before a competition, strength athletes usually taper for about a week (studies used 7-28 days; up to about 2 weeks looked best): weekly sets cut by roughly 30-50% while weights stay heavy, with the last training session a few days (4 ± 2) before. Up to a week without training keeps strength; more than 2 weeks off starts to lose it. Evidence comes from small studies and coach consensus.",
+      "sources": [
+        "travis2020_taper",
         "bell2023_deload"
       ]
     },

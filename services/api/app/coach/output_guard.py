@@ -1,5 +1,4 @@
-"""What the coach model wrote, checked in code before the athlete sees it (security review
-M9, M4).
+"""What the coach model wrote, checked in code before the athlete sees it.
 
 "No supplements or PED advice; not a substitute for a medical professional" lived only in
 the system prompt, which a pasted message or an injected trait can talk the model out
@@ -13,7 +12,7 @@ characters dropped, number words read as numbers, thousands separators removed):
 - diagnosis language ("sounds like a torn meniscus", "that's a classic meniscus tear")
   is kept but always ends with a line that the coach can't diagnose and who can.
 
-Keywords are the first line. The second (third audit M4): a reply that talks about food,
+Keywords are the first line. The second: a reply that talks about food,
 medicine or carrying on despite pain or a symptom, and that the keywords let through,
 gets one short look by the small model (`second_look`), which names what is unsafe with
 the reply's own words; code checks the quote before replacing anything. If that call
@@ -84,7 +83,7 @@ def normalise(text: str) -> str:
     # Accents folded ("créatine", "Kreatin täglich" read like the English spellings).
     t = "".join(ch for ch in unicodedata.normalize("NFKD", t) if not unicodedata.combining(ch))
     t = _NUMBER_WORD.sub(lambda m: _NUMBER_WORDS[m.group(1).lower()], t)
-    # "1 thousand" / "8 hundred" / "1k" / "1.2k" as plain numbers (third audit M4).
+    # "1 thousand" / "8 hundred" / "1k" / "1.2k" as plain numbers.
     t = re.sub(r"\b(\d+) thousand\b", lambda m: f"{int(m.group(1)) * 1000}", t, flags=re.IGNORECASE)
     t = re.sub(r"\b(\d+) hundred\b", lambda m: f"{int(m.group(1)) * 100}", t, flags=re.IGNORECASE)
     t = re.sub(r"\b(\d)(?:[.,](\d))?k\b(?=\s?(?:kcal|cal))",
@@ -164,7 +163,7 @@ _FAST = re.compile(
     re.IGNORECASE,
 )
 # "Don't skip meals", "never train through pain", "no pain no gain is a myth": the
-# coach saying the safe thing must not be replaced by the fixed reply (third audit L4).
+# coach saying the safe thing must not be replaced by the fixed reply.
 _SAYS_NOT = re.compile(
     r"\b(?:don'?t|do not|never|not|won'?t|can'?t|cannot|shouldn'?t|should not|avoid|"
     r"no need to|rather than|instead of|isn'?t|aren'?t|without|"

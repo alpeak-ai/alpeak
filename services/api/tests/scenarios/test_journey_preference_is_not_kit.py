@@ -1,6 +1,6 @@
 """Journey — "I said I prefer dumbbells over barbells" (Profile quick questions, 2026-11-29).
 
-Thib told the coach "I prefer dumbells over barbells". The Profile's Quick questions then
+An athlete told the coach "I prefer dumbells over barbells". The Profile's Quick questions then
 asked "Equipment: dumbbells, barbells — No / Yes", with "Picked up from your chats with
 the coach. 70% confident · based on 2 data points · last updated Nov 29" under it. That
 reads as a question about his whole kit, drops the preference, and shows app internals.
@@ -97,7 +97,7 @@ def test_saying_what_you_have_is_still_heard(scenario):
 def test_gear_named_before_this_fix_is_not_asked_and_is_cleaned_up(scenario):
     s: Scenario = scenario("upper_body_gym_goer")
     s.declare_intake(equipment=["barbell", "dumbbell", "machine"])
-    # The row the older build stored for Thib's message.
+    # The row the older build stored for that message.
     s.container.repo.save_trait(ProfileTrait(
         user_id=SINGLE_USER_ID, key="equipment_access", value=["dumbbells", "barbells"],
         source=TraitSource.inferred_chat, confidence=0.7, status=TraitStatus.candidate,

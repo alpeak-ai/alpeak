@@ -68,7 +68,7 @@ def create_app() -> FastAPI:
     # The web app calls the API on its own origin (/api). Other origins: the phone app's
     # web views, any listed in CORS_ORIGINS, and a localhost dev server in local mode.
     # Work still running when its account was deleted (a chat turn, a sync in the
-    # background) is swept up when it ends (app.coach.my_data, re-audit L3).
+    # background) is swept up when it ends (app.coach.my_data).
     app.add_middleware(DeletedAccountSweep)
     app.add_middleware(
         CORSMiddleware,

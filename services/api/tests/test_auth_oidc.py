@@ -1,4 +1,4 @@
-"""Account sign-in through the auth seam (DESIGN.md §14, §16 step 9).
+"""Account sign-in through the auth seam (DESIGN.md §14).
 
 A real local OpenID Connect issuer (discovery + JWKS over HTTP on 127.0.0.1) signs real
 JWTs with a real RSA key; `OidcAuthProvider` verifies them exactly as it would ZITADEL's.
@@ -260,7 +260,7 @@ def test_an_id_token_is_not_an_access_token(issuer):
 
 def test_unknown_key_ids_dont_make_the_server_refetch_keys_each_time(issuer):
     """Random key ids on valid-looking tokens used to refetch the key set per request
-    on the event loop (security review M1): now at most once a minute."""
+    on the event loop: now at most once a minute."""
     p = _provider(issuer)
     assert _verify(p, issuer.token(OWNER_SUB)) == SINGLE_USER_ID
     fetched = issuer.hits.count("/oauth/v2/keys")

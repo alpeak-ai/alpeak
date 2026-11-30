@@ -117,7 +117,7 @@ test('where a fact comes from is one plain sentence, with no scores, counts or d
 })
 
 test('the overview asks what you can already do, and Level goes through the movements one at a time', async ({ page }) => {
-  // Thib (2026-11-29): "Movements, 15 to check" was buried and said nothing about what to do.
+  // "Movements, 15 to check" was buried and said nothing about what to do.
   const nudge = page.getByRole('region', { name: 'What can you already do?' })
   await expect(nudge).toContainText('start at the right step')
   const level = page.getByRole('navigation', { name: 'Profile' }).getByRole('button', { name: /^Level/ })

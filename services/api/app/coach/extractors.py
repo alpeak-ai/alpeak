@@ -1,4 +1,4 @@
-"""Deterministic feature extractors (DESIGN.md §5, §10, §16 step 5).
+"""Deterministic feature extractors (DESIGN.md §5, §10).
 
 All numeric feature extraction is owned by deterministic code. The LLM proposes;
 the extractor disposes. These are pure functions with no I/O, no LLM, no clock,
@@ -1231,7 +1231,7 @@ class EnduranceExtractor:
 
 
 class ProfileExtractor:
-    """Main orchestrator for profile feature extraction (DESIGN.md §5, §16 step 5).
+    """Main orchestrator for profile feature extraction (DESIGN.md §5).
 
     Runs all deterministic extractors and returns a unified set of traits.
     Pure function: no I/O, no LLM, no side effects.

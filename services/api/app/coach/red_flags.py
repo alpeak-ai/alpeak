@@ -1,4 +1,4 @@
-"""Medical red flags, checked in code before any model call (security review M9, H2, M3).
+"""Medical red flags, checked in code before any model call.
 
 A strength coach must not coach through chest pain, fainting, a numb leg, pregnancy, an
 eating disorder or thoughts of self-harm. A return after giving birth is coached, not
@@ -15,8 +15,7 @@ folded, letters repeated for emphasis collapsed, one-letter typos of the key wor
 fixed), and the phrases cover English, French and German. Keywords stay the first line;
 the model is the second: every prompt tells it what a red flag is, and it reports one
 it reads (`report_health_concern` in chat, `health_concern` in setup and in the adapt
-preview) with the athlete's own words, which code checks before acting (security review
-H2).
+preview) with the athlete's own words, which code checks before acting.
 
 A red flag also leaves a lasting mark on the athlete (`UserModel.safety_flags`, security
 review M3):
@@ -159,7 +158,7 @@ _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "`": "'",
                               "´": "'"})
 _REPEATS = re.compile(r"([a-z])\1{2,}")
 # Cyrillic and Greek letters that look like Latin ones ("сhest раin"), and a word typed
-# with a space between every letter ("c h e s t"): read as the plain word (third audit M5).
+# with a space between every letter ("c h e s t"): read as the plain word.
 _LOOKALIKES = str.maketrans("асеорхуіјѕԁһкмтвн" "αεοριντκ", "aceopxyijsdhkmtbh" "aeopivtk")
 _SPACED = re.compile(r"\b(?:[a-z] ){3,}[a-z]\b")
 
@@ -226,7 +225,7 @@ def normalise(text: str) -> str:
 # A negation that governs the phrase cancels it ("no chest pain", "never fainted", "I
 # don't have any chest pain", "no dizziness or fainting"). It must be in the same
 # sentence and directly before it: "No. Chest pain.", "no, I fainted" and "I have no
-# energy and chest pain" are reports (third audit M5).
+# energy and chest pain" are reports.
 _NEG = (r"\b(?:no|not|never|without|isn't|wasn't|don't|didn't|haven't|hasn't|zero|"
         r"pas|aucune?|jamais|sans|kein\w*|nicht|nie|ohne)\b")
 _BETWEEN = (r"(?:have|had|has|having|get|got|getting|feel|felt|feeling|any|more|real|really|"
@@ -402,7 +401,7 @@ _AGE = re.compile(
 )
 # "N years old" is the athlete's own age only said about themselves, now: at the start
 # of a clause or right after "I'm" ("I've been lifting since I was 16 years old" and "my
-# son is 12 years old" are not; third audit H2).
+# son is 12 years old" are not).
 _OWN_AGE_LEAD = re.compile(
     r"(?:^|[.!?,;:]|\b(?:and|but|so|und|no|yes|well|hi|hello|hey))\s*$|"
     r"\b(?:i'?m|i am|im|ich bin|my age is|age)\s*:?\s*(?:only\s+|just\s+|erst\s+|"
@@ -514,7 +513,7 @@ def screen(text: str, *, known_adult: bool = False) -> RedFlag | None:
     return None
 
 
-# Body regions where "pain" is never a sore muscle to work around (security review H2).
+# Body regions where "pain" is never a sore muscle to work around.
 _SERIOUS_REGIONS = frozenset({"chest", "heart", "head", "breathing"})
 
 
@@ -544,7 +543,7 @@ def from_body_flags(flags, text: str = "") -> RedFlag | None:
 
 def quoted(message: str, quote: str) -> bool:
     """The model's quote is really in the athlete's message (a profile note, a watch
-    title or a tool result can't raise a flag; security review M8)."""
+    title or a tool result can't raise a flag)."""
     q = normalise(quote)
     return len(q) >= 3 and q in normalise(message)
 
@@ -591,7 +590,7 @@ def plan_pause(user) -> str | None:
     return None
 
 
-# Words that sound like a clearance. They never lift a hold (third audit H1: "is it all
+# Words that sound like a clearance. They never lift a hold ("is it all
 # clear?" and "I was checked into a hotel" did); they bring the statement up to confirm.
 _SOUNDS_CLEARED = re.compile(
     r"\b(?:doctor|gp|cardiologist|physician|physio\w*|midwife|nurse|specialist|medecin|"

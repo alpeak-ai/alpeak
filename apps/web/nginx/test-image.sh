@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks the web image's nginx from the outside (security review, client findings 1 and 5):
+# Checks the web image's nginx from the outside:
 # security headers on every kind of response, no version in the Server header, the sign-in
 # provider allowed in the policy (and a malformed one refused), and the visitor's address
 # taken from the hosting proxy's X-Forwarded-For. Runs with the same few capabilities as
@@ -75,7 +75,7 @@ docker rm -f web-preview >/dev/null
 #    the app gets a marked 503 it retries; a new container at a new address is found again
 #    within seconds (nginx looks the name up again instead of keeping the first address).
 #    The API is reached by a network alias set in API_UPSTREAM, as in production where the API
-#    is its own Coolify app (docs/deploys.md).
+#    is its own Coolify app.
 NET=alpeak-web-test-net
 API_IMAGE=${API_IMAGE:-python:3.12-slim}
 docker network rm "$NET" >/dev/null 2>&1 || true

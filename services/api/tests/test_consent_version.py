@@ -1,7 +1,7 @@
 """The privacy notice shows the version people actually agree to.
 
 The in-app notice (Consent.tsx), the public policy page and the server's consent record
-(app.coach.consent.CURRENT_VERSION) must name the same version (re-audit L14).
+(app.coach.consent.CURRENT_VERSION) must name the same version.
 """
 
 from __future__ import annotations

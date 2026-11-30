@@ -1,4 +1,4 @@
-"""Health text is read the way people write it (third security audit M4, M5).
+"""Health text is read the way people write it.
 
 M5: the red-flag keywords missed common wording ("my chest is killing me", "I keep
 passing out", "I'm 12 weeks along"), and any "no" within two words cancelled a real

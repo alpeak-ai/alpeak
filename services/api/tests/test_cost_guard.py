@@ -1,4 +1,4 @@
-"""Guards on what the coach can cost (security review 2026-11-27: H3 and the metering Lows).
+"""Guards on what the coach can cost (H3 and the metering Lows).
 
 Real app, real repository, real gateway; no model is ever reached. Pinned:
 

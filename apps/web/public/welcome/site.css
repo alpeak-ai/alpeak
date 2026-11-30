@@ -1,6 +1,6 @@
 /* Shared by the landing page and its sub-pages (how it works, pricing, open source).
    Self-contained on purpose: no fonts, scripts or images from anywhere else (the heading
-   font sits next to this file), so the pages load fast and tell no third party who visited. Colours, font and mark follow the app (docs/brand.md). */
+   font sits next to this file), so the pages load fast and tell no third party who visited. Colours, font and mark follow the app. */
 @font-face {
   font-family: 'Bricolage Grotesque'; src: url('bricolage-grotesque.woff2') format('woff2');
   font-weight: 200 800; font-display: swap;

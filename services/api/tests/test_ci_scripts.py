@@ -1,4 +1,4 @@
-"""The shell guard the release workflow leans on (security re-audit 2026-11-28: L21).
+"""The shell guard the release workflow leans on.
 
 Real git, real scripts, a throwaway repository:
 
@@ -63,7 +63,7 @@ def test_only_a_real_release_commit_is_skipped(repo):
 
 
 def test_a_release_named_commit_that_changes_a_dependency_is_not_a_release(repo):
-    """Third audit L30: only the lock files, subject "Release X.Y.Z": it shipped without
+    """Only the lock files, subject "Release X.Y.Z": it shipped without
     its own green run."""
     lock = repo / "services/api/uv.lock"
     lock.write_text('name = "app"\nversion = "1.0.0"\n\nname = "dep"\nversion = "2.0.0"\n'

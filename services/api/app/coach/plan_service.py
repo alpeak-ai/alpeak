@@ -1,5 +1,5 @@
 """Plan mutation service — the single write path for the versioned Plan
-(DESIGN.md §2.1, §4, §16 step 4).
+(DESIGN.md §2.1, §4).
 
 Every plan mutation (chat proposal, adaptation apply, manual session log, scheduler
 pull, calendar slide) goes through here so two invariants hold mechanically:

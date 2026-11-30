@@ -32,7 +32,7 @@ FORM = {
     "session_minutes": ["60"], "kit": ["bench", "dumbbells", "pull_up_bar"],
     "injuries": ["none"],
 }
-#: Typed at the recap card, before the plan exists (Thib's slow message, 2026-11-30).
+#: Typed at the recap card, before the plan exists.
 SETUP_MESSAGES = ["Other sports I do: bouldering, running"]
 #: Typed once the plan exists: a question, a change, a log, how they feel.
 CHAT_MESSAGES = [

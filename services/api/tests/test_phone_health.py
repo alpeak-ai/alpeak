@@ -1,5 +1,5 @@
 """Apple Health / Health Connect: the phone app uploads, the server reads each workout and
-night once (DESIGN.md §9, §13, §16 step 8; app/integrations/phone_health.py,
+night once (DESIGN.md §9, §13; app/integrations/phone_health.py,
 app/data/dedupe.py).
 
 No mocks: the real app over HTTP, the real registry, sync runner, matcher and repository.

@@ -1,4 +1,4 @@
-"""The last check before a change is written to a plan (third audit M9).
+"""The last check before a change is written to a plan.
 
 `POST /plans/{id}/adapt/apply` takes the change from the client. The cards the app shows
 were built and screened on the server, but nothing tied the body of Apply to a card: a

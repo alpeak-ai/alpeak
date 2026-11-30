@@ -109,7 +109,7 @@ def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
     if has_card and not card_applicable:
         # The card can't be applied, so the athlete won't see it: one more round to find a
         # version that works; then a reply that still points at the card, or quotes the
-        # checks, is replaced (Thib, 2026-11-30: users never see the checks' words).
+        # checks, is replaced (users never see the checks' words).
         if not nudged:
             return "blocked_nudge"
         return "blocked_replace" if _APPLY.search(reply) or quotes_checks(reply) else "accept"
@@ -150,7 +150,7 @@ def checks_reply(out: dict | None) -> str:
 
 
 #: The plan checks' own words (app/coach/safety.py) and ISO dates: for the coach model,
-#: never for the athlete (Thib, 2026-11-30: a French reply pasted "chest is trained on
+#: never for the athlete (a French reply pasted "chest is trained on
 #: back-to-back days (2026-12-01 and 2026-12-02); allow ~48h recovery").
 _CHECK_WORDS = re.compile(
     r"safety/coherence|back-to-back days|allow ~?48 ?h|hard sets \(>|/wk ceiling|"
@@ -327,8 +327,8 @@ def _known(reason: str) -> bool:
 def athlete_reasons(reasons: list) -> list[str]:
     """The tool's reasons the athlete can act on, in their words (see `_INTERNAL_REASON`).
     A reason with an ISO date is left out, and so, in another language, is one with no
-    translated sentence: the athlete never reads the tool's English (Thib, 2026-11-30;
-    the coach model still reads every reason and answers for it)."""
+    translated sentence: the athlete never reads the tool's English (the coach
+    model still reads every reason and answers for it)."""
     kept = []
     for r in reasons:
         text = str(r) if r else ""

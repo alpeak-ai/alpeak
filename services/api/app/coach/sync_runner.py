@@ -291,7 +291,7 @@ def _send(c: Container, job: SyncJob, *, plan: Plan | None, user_id: str, failed
         job.skip("send", _("No watch to update"))
         return ""
     if red_flags.plan_pause(c.repo.get_user_model(user_id)) is not None:
-        # "Your plan is on hold" must be true on the watch too (third audit M3).
+        # "Your plan is on hold" must be true on the watch too.
         job.skip("send", _("Your plan is on hold"))
         return ""
     if target.name in failed:
@@ -350,7 +350,7 @@ def _unscheduled(results: list[PushResult]) -> Counter[str]:
 
 def crash_text(user_id: str, exc: Exception) -> str:
     """What a crashed job tells its user: the owner gets the error itself, a member a
-    plain line (the detail is in the server log with the request; third audit L3)."""
+    plain line (the detail is in the server log with the request)."""
     from app.tenancy import is_owner
 
     if is_owner(user_id):

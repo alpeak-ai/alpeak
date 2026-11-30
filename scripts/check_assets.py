@@ -79,7 +79,7 @@ def check(entries: list[dict], files: list[str], root: Path = REPO) -> list[str]
         if not any(_matches(f, p) for p in patterns):
             problems.append(
                 f"{f}: not in assets.toml. Record where it comes from; anything not made for "
-                "this project needs Thib's explicit approval first (AGENTS.md rule 10)."
+                "this project needs the project owner's explicit approval first (AGENTS.md rule 10)."
             )
     return problems
 

@@ -1,4 +1,4 @@
-"""Knowledge client for coach components (DESIGN.md §16 step 7).
+"""Knowledge client for coach components (DESIGN.md).
 
 The knowledge client provides a simple interface for coach components
 to access the knowledge layer. It abstracts away the complexity of

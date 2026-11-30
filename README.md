@@ -22,7 +22,11 @@ code, not the AI, enforces it.
   (DOIs), and deterministic checks keep every plan inside them, whatever the AI suggests.
 - **Your watch.** Pulls your activities, sleep and recovery from Garmin, and can send
   workouts to the watch (see [Garmin](#garmin)).
-- **On your phone.** Installs as a web app, or builds as an iOS and Android app.
+- **On your phone.** Installs as a web app, or builds as an iOS and Android app (neither
+  is in the app stores yet). The Android app reads your workouts, sleep, resting heart rate
+  and heart rate variability from Health Connect each time you tap Sync; it never writes
+  there. Reading Apple Health on iPhone is written the same way but not yet tried on a real
+  iPhone. See [the phone app](docs/native.md#apple-health-and-health-connect).
 
 ## Hosted or self-hosted
 
@@ -108,12 +112,11 @@ apps/web/              the web app, plus ios/ and android/ phone shells (Capacit
 packages/exercise-db/  the exercise catalog and its build scripts
 site/                  the public website
 deploy/                Compose files, backups
-docs/                  how parts of the system work (auth, backups, deploys, security, ...)
+docs/                  sign-in, backups, cost limits, security, the rule book
 ```
 
 [`DESIGN.md`](DESIGN.md) is the product contract: what the app is and why. Coding agents
-working in this repository follow [`AGENTS.md`](AGENTS.md) and the skills in
-[`.vibe/`](.vibe).
+working in this repository follow [`AGENTS.md`](AGENTS.md).
 
 Versions follow [semantic versioning](https://semver.org) from the root `VERSION` file.
 Pull requests don't edit it: label one `minor` or `major` when it is more than a fix, and

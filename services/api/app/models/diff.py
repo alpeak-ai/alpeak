@@ -11,7 +11,7 @@ can nudge a block without rewriting it. `set_exercises` is the coach's free-form
 whole ordered exercise list of one session, so a chat ask like "more arms" can add, remove
 and re-dose exercises; it is screened and built server-side and the validator still runs.
 
-Evidence trails (DESIGN.md \u00a716 step 6): Every diff carries evidence links to the
+Evidence trails (DESIGN.md): Every diff carries evidence links to the
 observations, traits, or sessions that motivated it, enabling auditability and reversal.
 """
 
@@ -27,7 +27,7 @@ from .plan import Prescription, Session
 
 
 class LoopType(str, Enum):
-    """The adaptation loop that generated this diff (DESIGN.md \u00a79, \u00a716 step 6)."""
+    """The adaptation loop that generated this diff (DESIGN.md \u00a79)."""
     short = "short"  # in-the-moment, per message
     medium = "medium"  # scheduled weekly + post-pull
     long = "long"  # monthly/quarterly
@@ -87,7 +87,7 @@ class PlanDiff(Base):
     """A coherent set of operations proposed together, with an overall rationale and a
     scope tag (so the UI can label a change as 'today only' vs 'this block').
     
-    Evidence trails (DESIGN.md \u00a716 step 6): Every diff carries evidence links and loop type.
+    Evidence trails (DESIGN.md): Every diff carries evidence links and loop type.
     """
 
     ops: list[DiffOp] = Field(default_factory=list)

@@ -82,7 +82,7 @@ def test_one_good_session_never_moves_the_plan(scenario):
 
     preview = s.review_progress(plan["id"])
 
-    assert preview["ops"] == [], "one observation never moves a plan (§17 over-claiming)"
+    assert preview["ops"] == [], "one observation never moves a plan ( over-claiming)"
 
 
 def test_a_stale_preview_is_refused_instead_of_clobbering(scenario):

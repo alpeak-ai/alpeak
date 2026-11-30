@@ -42,7 +42,7 @@ def _preview_out(plan_id: str, loop: str, result: adaptation.DiffResult, stored_
     from app.coach import plan_fix
 
     # The short loop's reply and reasons are the model's words: screened like a chat
-    # reply (security review M4).
+    # reply.
     rationale, _ = output_guard.screen(result.diff.rationale)
     for op in result.diff.ops:
         op.rationale = output_guard.clean(op.rationale)
@@ -98,7 +98,7 @@ def adapt_preview(
     user = c.repo.get_user_model(user_id)
     red = red_flags.screen(req.message) if req.message else None
     if red is not None:
-        # The same red-flag screen as chat, before any model call (security review M3).
+        # The same red-flag screen as chat, before any model call.
         said = red_flags.raise_flag(user, red.kind)
         c.repo.save_user_model(user)
         return _held(plan_id, plan.version, said.reply)
@@ -123,7 +123,7 @@ def adapt_preview(
             c.repo.save_user_model(user)
             return _held(plan_id, plan.version, said.reply)
         # Injuries are stored as the athlete said them: read for the regions they name,
-        # like the planner and the other screens (fourth audit L1).
+        # like the planner and the other screens.
         injuries = known_injury_regions(user.injuries)
         body_parts: tuple[str, ...] = tuple(
             dict.fromkeys([bp for f in flags for bp in f.body_parts] + injuries)
@@ -140,7 +140,7 @@ def adapt_preview(
         try:
             with c.turns.turn(user_id):
                 # The athlete's never-list, level and dislikes screen the picks here as
-                # they do in chat (third audit M9).
+                # they do in chat.
                 diff = adaptation.propose_short_loop(
                     plan, c.catalog, c.gateway, req.message, body_parts, equipment=equipment,
                     user=user, inputs=ProfileService(c.repo).get_planning_inputs(user_id),
@@ -198,7 +198,7 @@ def adapt_apply(
     """Commit a previewed diff (its `ops`). The diff is re-validated on a copy of the
     *current* plan (no new hard violation) and persisted via a compare-and-set on the
     plan version: a stale `expected_version` (a concurrent chat/scheduler/log writer
-    moved the plan) is refused with 409, an unsafe diff with 422 (DESIGN.md §4, §16
+    moved the plan) is refused with 409, an unsafe diff with 422 (DESIGN.md §4
     step 4)."""
     c = get_container()
     plan = c.repo.get_plan(plan_id)
@@ -206,20 +206,20 @@ def adapt_apply(
         raise HTTPException(404, "plan not found")
 
     if (paused := red_flags.plan_pause(c.repo.get_user_model(user_id))) is not None:
-        # Nothing applies while a health flag pauses the plan (security review M3).
+        # Nothing applies while a health flag pauses the plan.
         raise HTTPException(423, {"reason": "health_hold", "message": paused})
     try:
         diff = PlanDiff.model_validate(
             {"ops": req.ops, "scope": req.scope, "rationale": req.rationale}
         )
     except ValidationError as exc:
-        # A malformed change is the caller's error, not a server fault (third audit L3).
+        # A malformed change is the caller's error, not a server fault.
         raise HTTPException(422, i18n._("That change can't be read.")) from exc
     if not diff.ops:
         raise HTTPException(422, "no operations to apply")
 
     # The body comes from the client: every exercise it brings in is screened for this
-    # athlete before anything is written (third audit M9).
+    # athlete before anything is written.
     from app.coach.profile import ProfileService
 
     user = c.repo.get_user_model(user_id)

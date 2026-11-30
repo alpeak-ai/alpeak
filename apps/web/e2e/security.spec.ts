@@ -1,4 +1,4 @@
-/** Security headers and local data (security review, client findings 1, 4, 9). */
+/** Security headers and local data. */
 import { API_URL } from './env'
 import { expect, onboard, tab, test } from './fixtures'
 

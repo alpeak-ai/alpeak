@@ -410,7 +410,7 @@ class TestLiveChatSpine:
         assert finisher[0].rest_after_seconds == 30, seen
 
     def test_science_question_is_answered_with_cited_curated_sources(self, live_client):
-        """§16 step 7: a training-science question in chat is grounded in the curated
+        """A training-science question in chat is grounded in the curated
         Knowledge Packs and the reply cites them — numbered [n] markers in the text, each
         resolving to an approved pack entry in `citations`; no raw tags leak through."""
         from app.coach.planner import generate_plan
@@ -562,7 +562,7 @@ class TestLiveProfileSuggester:
 
 
 class TestLivePeriodicSynthesis:
-    """§16 step 7: one bounded synthesis pass with the real model lands in the curation
+    """One bounded synthesis pass with the real model lands in the curation
     gate for manual review (nothing auto-approved, nothing citable in chat yet), metered
     under Feature.synthesis. Mechanics pinned, not prose."""
 

@@ -1,4 +1,4 @@
-"""Journey — what the coach and the data pass may write (security re-audit M5, M6, L15,
+"""Journey — what the coach and the data pass may write (L15,
 L16, L19).
 
 M5: the data suggestion pass reads device text anyone can type (activity and exercise
@@ -142,7 +142,7 @@ def test_earlier_messages_never_confirm(scenario):
     ctx = _ctx(s, "what's next?")
     assert not tools.athlete_confirmed(ctx, tools._WATCH_WORDS, "watch", phrases=True)
     assert not tools.says_region_is_fine(ctx, "back")
-    # The coach's own words asking about it confirm nothing (third audit M7) ...
+    # The coach's own words asking about it confirm nothing ...
     ctx = _ctx(s, "yes", coach_words="Is your back fine now?")
     assert not tools.says_region_is_fine(ctx, "back")
     # ... a yes to the question the server had it ask does.

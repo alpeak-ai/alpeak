@@ -86,7 +86,7 @@ def note_from(item: Heard) -> CoachNote | None:
         return None
     # The note is the model's wording; it is kept only when it says what the athlete
     # said (its words come from their quote). Otherwise their own words are the note
-    # (third audit L8).
+    #.
     raw = item.note if _from_quote(item.note, item.quote) else item.quote
     text = safe_text(raw, MAX_TEXT) if raw else None
     if not text or len(_key(text)) < 3:

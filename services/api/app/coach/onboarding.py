@@ -155,7 +155,7 @@ GOALS: dict[str, tuple[str, str]] = {
     # after having a baby.
     "feel_healthier": (GOAL_TEXT[GoalKind.health], i18n.N_("Feel healthier, move better")),
     "after_baby": (GOAL_TEXT[GoalKind.after_birth], i18n.N_("Get back in shape after a baby")),
-    # The setup flow's tile in its place (Thib, 2026-11-29: "after a baby" was oddly
+    # The setup flow's tile in its place ("after a baby" was oddly
     # specific): a general fitness start; a return after birth is heard from their words.
     "get_back": (GOAL_TEXT[GoalKind.fitness], i18n.N_("Get back in shape")),
 }
@@ -831,8 +831,8 @@ def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
                                     preselected=kit_values(user)))
         else:
             q = question(s, user, inputs)
-            # "Get back in shape" instead of "… after a baby", too specific for a tile
-            # (Thib, 2026-11-29): a return after birth is heard from their own words.
+            # "Get back in shape" instead of "… after a baby", too specific for a tile:
+            # a return after birth is heard from their own words.
             if s.key == "goal" and _current(user, inputs, "goal") != ["after_baby"]:
                 q.choices = [Choice(value="get_back", label=i18n._(GOALS["get_back"][1]))
                              if c.value == "after_baby" else c for c in q.choices]

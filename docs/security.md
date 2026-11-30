@@ -60,7 +60,7 @@ maintainer approves it (see "Outside pull requests" below).
   `no-new-privileges` on every service.
 - **Secret scan** (gitleaks) on every PR and main push.
 - **Test builds for the phone** are signed with a private key from Actions secrets, never
-  the committed debug key (docs/native.md).
+  the committed debug key.
 
 ## Data at rest
 

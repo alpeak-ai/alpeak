@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Watches the public site while a deploy runs (docs/deploys.md, "Checking a deploy").
+# Watches the public site while a deploy runs.
 #
 #   scripts/deploy-probe.sh https://app.alpeak.ai probe.log   # runs until probe.log.stop exists
 #   scripts/deploy-probe.sh --report probe.log                 # prints a summary, fails on any error

@@ -57,7 +57,7 @@ export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean): QuickR
   if (last?.role === 'assistant' && last.quickReplies?.length) {
     const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.appliedVersion && !last.conflict
     // Chips about the card (and card actions from older replies) only while it is open:
-    // "Pick another day" after Apply made no sense (Thib, 2026-11-30).
+    // "Pick another day" after Apply made no sense.
     const chips = last.quickReplies.filter((q) => (!q.card && q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
     if (chips.length) return chips
   }
@@ -747,7 +747,7 @@ function BodyFields({ label, onSave, onBack }: {
 
 /** Every answer on one card: each line reopens its question; one button builds the plan. */
 /** What the athlete can tell the coach beyond the setup answers: each one starts a
- *  sentence in the message box for them to finish (Thib, 2026-11-30: shaping the coach
+ *  sentence in the message box for them to finish (shaping the coach
  *  is what sets the app apart, so it can't hide in a line above the summary). */
 const STARTERS: { icon: string; label: MessageDescriptor }[] = [
   { icon: 'run', label: msg`Other sports I do` },

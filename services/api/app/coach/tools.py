@@ -1,4 +1,4 @@
-"""Chat tools — the tool-driven chat spine (DESIGN.md §8, §16 step 4).
+"""Chat tools — the tool-driven chat spine (DESIGN.md §8).
 
 The model drives the conversation through these five tools; every side effect is
 executed **server-side** by `execute_tool` and the result is fed back to the model:
@@ -27,7 +27,7 @@ executed **server-side** by `execute_tool` and the result is fed back to the mod
 * `record_exercise_preference` — declared exercise likes/dislikes for future picks
 * `sync_to_garmin`      — push the plan/sessions to Garmin (dry-run by default)
 * `search_knowledge`    — search the curated, cited Knowledge Packs (approved packs only)
-                          and get entries with the citation tag to quote (§16 step 7)
+                          and get entries with the citation tag to quote
 
 "The LLM proposes; the validator disposes" — the model chooses exercises and doses, the
 server screens and validates them, and the model never writes the plan directly.
@@ -505,7 +505,7 @@ class ToolContext:
     health_concern: str | None = None
 
 
-# Tools that change something at once, with no Apply card (security review M8). One turn
+# Tools that change something at once, with no Apply card. One turn
 # may run at most MAX_WRITES_PER_TURN of them; injected or runaway turns can't rewrite a
 # whole history.
 SIDE_EFFECT_TOOLS = frozenset({
@@ -513,7 +513,7 @@ SIDE_EFFECT_TOOLS = frozenset({
     "clear_limitation", "sync_to_garmin", "plan_event", "cancel_event",
 })
 MAX_WRITES_PER_TURN = 4
-# Tools that change the plan: refused while a health flag pauses it (security review M3).
+# Tools that change the plan: refused while a health flag pauses it.
 PLAN_CHANGE_TOOLS = frozenset({"propose_plan_change", "plan_event"})
 
 _AFFIRM = re.compile(
@@ -524,7 +524,7 @@ _AFFIRM = re.compile(
 _STOP_WORDS = frozenset({"the", "and", "with", "on", "of", "a", "an", "to", "my", "your"})
 # Words that name a kind of workout, a body area or a time on their own, never one
 # exercise: "push day" is not "push press", "back from holiday" is not "back squat"
-# (security re-audit M6).
+#.
 _GENERIC_WORDS = frozenset({
     "push", "pull", "back", "front", "upper", "lower", "body", "full", "legs", "arms",
     "core", "chest", "workout", "session", "training", "today", "yesterday", "morning",
@@ -677,8 +677,7 @@ def says_nothing_to_change(message: str | None) -> bool:
 
 def _ask_first(ctx: ToolContext, key: str) -> None:
     """Remember that the athlete is being asked to confirm `key`. Only this, written by
-    the server, makes their next "yes" count: the coach's own words can't (third audit
-    M7)."""
+    the server, makes their next "yes" count: the coach's own words can't."""
     user = ctx.repo.get_user_model(ctx.user_id)
     user.awaiting_confirmation[key] = datetime.now(UTC).isoformat()
     ctx.repo.save_user_model(user)
@@ -689,7 +688,7 @@ def athlete_confirmed(ctx: ToolContext, names: list[str], key: str, *,
     """The athlete asked for this in their own words in THIS message, or said a plain
     yes to the question the server had the coach ask on its last turn (`key`). Earlier
     messages, the profile, a watch, a tool result or the coach's own reply never count
-    (security review M8, re-audit M6, third audit M7). With `phrases`, each name must
+. With `phrases`, each name must
     appear whole (no single-word fallback)."""
     match = _says_any if phrases else _names_any
     if _asks_for(ctx.message or "", names, match, negation=negation):
@@ -783,7 +782,7 @@ def execute_tool(name: str, args: dict, ctx: ToolContext) -> dict:
     except Exception:
         # A tool failure is a tool result, not a 500. The exception goes to the server
         # log only: its text can carry internals the model would repeat to the athlete
-        # (security review 2026-11-27).
+        #.
         logger.exception("chat tool %s failed", name)
         return {"ok": False, "detail": TOOL_FAILED}
 
@@ -1069,7 +1068,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         # lists it, so the card carries no rationale line of its own.
         diff.rationale = ""
     elif parsed.rationale:
-        # Model-written words on the card are screened like the reply (security review M4).
+        # Model-written words on the card are screened like the reply.
         # …and read as the athlete's line: "you", no app internals (card_words).
         diff.rationale = card_words.reason(output_guard.clean(parsed.rationale))
     for op in diff.ops:
@@ -1078,8 +1077,8 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
                            user.goals[0] if user.goals else None)
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
     result = adaptation.validate_and_apply(plan, diff, ctx.catalog)
-    # Refused as asked: the closest version that passes, never the checks' words (Thib,
-    # 2026-11-30: "move today's workout to tomorrow" came back as a blocked card).
+    # Refused as asked: the closest version that passes, never the checks' words
+    # ("move today's workout to tomorrow" came back as a blocked card).
     fix = None
     if diff.ops and not result.applied and not result.conflict:
         from app.coach import plan_fix
@@ -1439,7 +1438,7 @@ def _tool_log_session(args: dict, ctx: ToolContext) -> dict:
     if target is not None and _needs_confirmed_correction(target, date.today()):
         # A workout older than yesterday, or one the watch recorded, is history that
         # start loads, forecasts and the profile are built on: logged only when the
-        # athlete asked for it in this message (re-audit M6, like correct_logged_workout).
+        # athlete asked for it in this message (like correct_logged_workout).
         day = athlete_state.session_day(target)
         days = [day.strftime("%A"), day.isoformat(), day.strftime("%d %b").lstrip("0")]
         named = [p.display_name for p in target.prescriptions
@@ -1611,7 +1610,7 @@ def _tool_clear_limitation(args: dict, ctx: ToolContext) -> dict:
     return {"ok": True, "cleared": cleared, "known_injuries": user.injuries}
 
 
-# Whole phrases only: "push day" or "watch a video" never send anything (re-audit M6).
+# Whole phrases only: "push day" or "watch a video" never send anything.
 _WATCH_WORDS = [
     "garmin", "my watch", "the watch", "to watch", "on watch", "sync", "send it",
     "send them", "send to", "send my", "send the", "push it", "push them", "push to",
@@ -1647,7 +1646,7 @@ def _tool_sync_to_garmin(args: dict, ctx: ToolContext) -> dict:
             results = ctx.garmin.push_plan(plan, dry_run=parsed.dry_run)
     except Exception as exc:  # noqa: BLE001 — provider failure becomes a tool result
         # The provider's own text can carry account details: the model and the log see
-        # the error class only (re-audit L19).
+        # the error class only.
         logger.warning("garmin push from chat failed: %s", type(exc).__name__)
         return {"ok": False, "detail": f"garmin push failed ({type(exc).__name__})"}
     ok = sum(1 for r in results if r.status in ("uploaded", "scheduled", "dry_run"))

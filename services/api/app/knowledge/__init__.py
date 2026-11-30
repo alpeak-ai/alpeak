@@ -1,4 +1,4 @@
-"""Knowledge layer for the AI Gym Coach (DESIGN.md §16 step 7).
+"""Knowledge layer for the AI Gym Coach (DESIGN.md).
 
 This module provides:
 - Knowledge Packs: Versioned, curated collections of domain knowledge

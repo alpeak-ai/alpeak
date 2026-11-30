@@ -1,4 +1,4 @@
-/** Account sign-in (DESIGN.md §14, §16 step 9).
+/** Account sign-in (DESIGN.md §14).
  *
  *  The server says at `GET /auth/config` whether this deployment signs in with an account
  *  (OpenID Connect, ZITADEL) or runs on the shared token its proxy adds. With an account,

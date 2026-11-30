@@ -1,4 +1,4 @@
-"""Knowledge retriever for RAG (DESIGN.md §16 step 7).
+"""Knowledge retriever for RAG (DESIGN.md).
 
 The retriever provides vector search and chunking capabilities for the knowledge
 base. It enables semantic search and retrieval of relevant knowledge chunks for

@@ -173,7 +173,7 @@ class LLMGateway:
         self, exc: Exception, feature: Feature, *, messages: list[dict], system: str | None,
         max_tokens: int, tier: ModelTier | None, tools: list[dict] | None = None,
     ) -> None:
-        """A provider call that failed still counts (third audit M8): before, a call that
+        """A provider call that failed still counts: before, a call that
         timed out cost the member nothing, so a turn built to time out could be repeated
         for free while the provider billed for it. A timeout is counted as the prompt
         plus a full reply for each try; any other failure as the prompt alone."""
@@ -648,7 +648,7 @@ def estimate_tokens(text: str) -> int:
 def reserve_tokens(text: str) -> int:
     """How many tokens to hold or charge for a prompt whose real count isn't known: 3
     bytes a token plus a margin. Other scripts, JSON and numbers run well under 4
-    characters a token, so the 4-character rule held too little (third audit L13)."""
+    characters a token, so the 4-character rule held too little."""
     return int(len(text.encode("utf-8", "ignore")) / 3 * 1.1) + 16
 
 

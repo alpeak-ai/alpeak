@@ -186,7 +186,7 @@ class MessageAnalysis(Base):
     """
 
     # What the analysis call cost (not part of the schema the model sees): the chat turn
-    # counts it against its cost cap (security re-audit L16).
+    # counts it against its cost cap.
     _cost_usd: float = PrivateAttr(default=0.0)
     
     raw_text: str = Field(..., description="The original user message text")
@@ -208,7 +208,7 @@ class MessageAnalysis(Base):
     # Once a plan exists: change it, start a whole new one, or neither.
     plan_request: PlanRequest = Field(default="none", description="none | change_plan | new_plan")
     # A health red flag in the message (app/coach/red_flags.py KINDS) and the user's own
-    # words for it; code checks the quote before acting (third audit M5: the reading
+    # words for it; code checks the quote before acting (the reading
     # every message already gets answers this, rather than a tool the model may not call).
     health_concern: str = Field(
         default="none",
@@ -510,7 +510,7 @@ class ConversationAnalyzer:
         """
         # Runs on every typed message, before the chat turn: no paid retry when the reply
         # is unusable (the turn goes on without it), and its cost counts in the turn's cap
-        # (security re-audit L16).
+        #.
         schema: type[MessageReading] = MessageReading
         system = ANALYSIS_SYSTEM_PROMPT
         if check_in_question:
@@ -522,7 +522,7 @@ class ConversationAnalyzer:
             system=system,
             feature=Feature.conversation_analysis,
             # A reading of one message (at most 4000 characters) is short; the cap is
-            # what a failed call is charged at (third audit M8).
+            # what a failed call is charged at.
             max_tokens=1536,
             retry_unusable=False,
         )

@@ -1,4 +1,4 @@
-"""Journey — the first plan is built whatever the model does (fourth audit M1, L1, L2).
+"""Journey — the first plan is built whatever the model does.
 
 The tailoring pass asks the model once when the first plan is built. A provider that
 never answers used to fail the whole build after the plan was saved: the athlete's first

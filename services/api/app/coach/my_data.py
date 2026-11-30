@@ -133,6 +133,7 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
             mode="json", exclude={"user_id"}),
         "membership": None if membership is None else membership.model_dump(
             mode="json", exclude={"user_id"}),
+        "last_used_at": None if (lu := repo.get_last_use(user_id)) is None else lu.at.isoformat(),
         "profile": repo.get_user_model(user_id).model_dump(mode="json"),
         "profile_facts": _dump(repo.list_traits(user_id)),
         "coach_notes": _dump(repo.list_learnings(user_id)),

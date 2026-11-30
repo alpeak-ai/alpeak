@@ -24,7 +24,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth import require_admin
-from app.coach import access, allowance, red_flags, test_member
+from app.coach import access, allowance, red_flags, test_member, use_clock
 from app.container import get_container
 from app.models import (
     Access,
@@ -116,6 +116,8 @@ class MemberOut(BaseModel):
     allowance_usd: float | None
     created_at: datetime
     last_seen_at: datetime
+    # Last time they used the app themselves (app.coach.use_clock); syncs don't count.
+    last_used_at: datetime | None = None
     blocked: bool = False
     # Health red flags on the member (app/coach/red_flags.py): "minor" stops coaching,
     # "medical" / "pregnancy" pause the plan.
@@ -144,6 +146,7 @@ def _members(c) -> list[MemberOut]:
             trial_ends_on=m.trial_ends_at.date().isoformat() if m.trial_ends_at else None,
             month_spent_usd=spend.get(acct.user_id, 0.0), allowance_usd=st.allowance_usd,
             created_at=acct.created_at, last_seen_at=acct.last_seen_at,
+            last_used_at=use_clock.last_used(c.repo, acct.user_id),
             blocked=acct.blocked_at is not None,
             safety_flags=sorted(k for k in c.repo.get_user_model(acct.user_id).safety_flags
                                 if k in red_flags.HOLDS),

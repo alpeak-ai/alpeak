@@ -447,14 +447,12 @@ class ExerciseSuggestion(BaseModel):
 
 
 class ExerciseHowTo(BaseModel):
-    """How to do one exercise: a few short steps, one key cue, and its picture's path in
-    the app (served by the app itself), when it has one."""
+    """How to do one exercise: a few short steps and one key cue."""
 
     id: str
     name: str
     steps: list[str] = Field(default_factory=list)
     cue: str | None = None
-    image: str | None = None
 
 
 # What a person can store by hand is small by nature (a goal, a list of days, a few

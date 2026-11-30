@@ -1,8 +1,7 @@
 """Hand-written how-tos for the curated exercises (the planner's most common picks).
 
 Three short steps and one key cue each, in plain words (first outside tester,
-2026-11-29: "I didn't know how to do half of these"). `IMAGE_FROM` names the
-free-exercise-db (public domain) entry whose picture shows the same movement.
+2026-11-29: "I didn't know how to do half of these"). Written for this project.
 """
 
 from __future__ import annotations
@@ -265,53 +264,4 @@ HOW_TO: dict[str, tuple[list[str], str]] = {
         "Lift your legs and bring your top elbow towards your hip at the same time.",
         "Lower slowly. Do all reps, then switch sides.",
     ], "Move slowly and squeeze at the top."),
-}
-
-# Curated id -> free-exercise-db id whose picture shows the same movement.
-IMAGE_FROM: dict[str, str] = {
-    "barbell_back_squat": "Barbell_Full_Squat",
-    "goblet_squat": "Goblet_Squat",
-    "leg_press": "Leg_Press",
-    "bulgarian_split_squat": "Split_Squat_with_Dumbbells",
-    "romanian_deadlift": "Romanian_Deadlift",
-    "conventional_deadlift": "Barbell_Deadlift",
-    "hip_thrust": "Barbell_Hip_Thrust",
-    "back_extension": "Hyperextensions_Back_Extensions",
-    "kettlebell_swing": "One-Arm_Kettlebell_Swings",
-    "barbell_bench_press": "Barbell_Bench_Press_-_Medium_Grip",
-    "dumbbell_bench_press": "Dumbbell_Bench_Press",
-    "push_up": "Pushups",
-    "machine_chest_press": "Machine_Bench_Press",
-    "cable_fly": "Cable_Crossover",
-    "overhead_press": "Standing_Military_Press",
-    "dumbbell_shoulder_press": "Dumbbell_Shoulder_Press",
-    "lateral_raise": "Side_Lateral_Raise",
-    "barbell_row": "Bent_Over_Barbell_Row",
-    "seated_cable_row": "Seated_Cable_Rows",
-    "chest_supported_db_row": "Dumbbell_Incline_Row",
-    "seated_machine_row": "Seated_Cable_Rows",
-    "inverted_row": "Inverted_Row",
-    "pull_up": "Pullups",
-    "lat_pulldown": "Wide-Grip_Lat_Pulldown",
-    "walking_lunge": "Bodyweight_Walking_Lunge",
-    "reverse_lunge": "Dumbbell_Rear_Lunge",
-    "step_up": "Dumbbell_Step_Ups",
-    "farmers_carry": "Farmers_Walk",
-    "plank": "Plank",
-    "hanging_leg_raise": "Hanging_Leg_Raise",
-    "cable_crunch": "Cable_Crunch",
-    "pallof_press": "Pallof_Press",
-    "dumbbell_curl": "Dumbbell_Bicep_Curl",
-    "triceps_pushdown": "Triceps_Pushdown",
-    "face_pull": "Face_Pull",
-    "standing_calf_raise": "Standing_Calf_Raises",
-    "russian_twist": "Russian_Twist",
-    "dead_bug": "Dead_Bug",
-    "reverse_crunch": "Reverse_Crunch",
-    "mountain_climbers": "Mountain_Climbers",
-    "flutter_kicks": "Flutter_Kicks",
-    "lying_leg_raise": "Flat_Bench_Lying_Leg_Raise",
-    "side_plank": "Side_Bridge",
-    "bicycle_crunch": "Air_Bike",
-    "bodyweight_good_morning": "Good_Morning",
 }

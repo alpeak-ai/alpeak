@@ -17,8 +17,10 @@ Exceptions:
     docs/rulebook.md
   The research papers themselves are not part of this repository.
 
-- packages/exercise-db/ includes a public-domain exercise catalog; see its own README for
-  its origin and terms.
+- packages/exercise-db/ builds on the exercise list of free-exercise-db (Unlicense). Only
+  facts (names, muscles, equipment) and text written for this project are used; that
+  dataset's pictures and instruction text are not free to use and are not included. See
+  packages/exercise-db/README.md.
 
 - The Alpeak name, logo and app icons are not licensed under either license: see
   TRADEMARKS.md.

@@ -83,11 +83,6 @@ msgstr "{0} répétitions"
 msgid "{0} sent you a verification code. Enter it to finish."
 msgstr "{0} vous a envoyé un code de vérification. Saisissez-le pour terminer."
 
-#. placeholder {0}: howTo.name
-#: src/components/HowToSheet.tsx
-msgid "{0}, start position"
-msgstr "{0}, position de départ"
-
 #. placeholder {0}: o.day.split(' ')[0]
 #. placeholder {1}: o.minutes
 #. placeholder {2}: o.window_minutes

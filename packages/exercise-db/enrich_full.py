@@ -18,9 +18,9 @@ Deterministic + offline (needs only the downloaded JSON). Re-run after `fetch_fu
 
     python3 fetch_full.py && python3 enrich_full.py
 
-Each entry also gets a how-to (three short steps and a key cue; hand-written ones in
-`curated_how_to.py`) and a plain name. No pictures: free-exercise-db's images are not
-free to use (copied from elsewhere, see packages/exercise-db/README.md).
+Each entry also gets a how-to written for this project (three short steps and a key cue,
+in `curated_how_to.py` or `how_to_more.py`) and a plain name. No pictures: free-exercise-db's
+images are not free to use (copied from elsewhere, see packages/exercise-db/README.md).
 
 `python3 enrich_full.py --kit` re-applies only the kit fields (`needs`, equipment fixes)
 to the committed seed, without the download.
@@ -33,6 +33,7 @@ import re
 from pathlib import Path
 
 from curated_how_to import HOW_TO
+from how_to_more import HOW_TO_MORE
 
 HERE = Path(__file__).parent
 FULL = HERE / "full_exercises.json"
@@ -305,103 +306,14 @@ def _transform(raw: dict) -> dict | None:
         "garmin_category": _garmin_category(name, pattern),
         "garmin_exercise_name": None,
         "instructions": [],
-        **how_to(raw.get("instructions") or []),
+        "cue": None,
     }
 
 
 # ---- how-to (first outside tester, 2026-11-29: "I didn't know how to do half of these") ----
-# free-exercise-db's instructions run to six long steps; the app shows three short ones and
-# one key cue. Setup steps (up to "your starting position") make the first step, the next
-# movement the second, the rest the third; "Tip:" sentences and the boilerplate go.
-_FILLER = re.compile(
-    r"(this (will be|is) your starting position\.?|repeat (for|as needed|to complete|until)[^.]*\.?"
-    r"|(and )?repeat (for )?the recommended[^.]*\.?|switch (arms|legs|sides) and repeat[^.]*\.?)",
-    re.I,
-)
-_REPS = re.compile(
-    r"(,|\band)?\s*(now\s+)?(repeat|continue)[^.]*?(recommended|prescribed|desired)[^.]*",
-    re.I,
-)
-_REPS_ONLY = re.compile(
-    r"(repeat\b|(perform|alternate|continue|complete)\b.*(recommended|prescribed|desired)"
-    r"|this (exercise|movement) (is|can be) (best )?(performed|done)|.*\bfor safety\b)", re.I)
-_TIP = re.compile(r"\b(tip|note|caution|variations?)\s*:\s*", re.I)
-_LEAD = re.compile(r"^(now|then|next|finally|after that|afterwards|once you are ready)[, ]+", re.I)
-_CUE = re.compile(r"\b(keep|make sure|avoid|do not|don't|never|maintain)\b", re.I)
-_STEP_MAX = 220
-
-
-def _sentences(text: str) -> list[str]:
-    return [t.strip() for t in re.split(r"(?<=[.!?])\s+", text.strip()) if t.strip()]
-
-
-_REPS_CLAUSE = re.compile(
-    r"(after|once) (performing|completing|you have completed|you complete|all of)[^,.]*?"
-    r"(recommended|prescribed|desired)[^,.]*,\s*"
-    r"|\s*(for|until you (complete|reach)) the (recommended|prescribed|desired) (amount|number)"
-    r" of [a-z]+( [a-z]+)?"
-    r"|,?\s*rest for the (recommended|prescribed) amount of time( and repeat)?",
-    re.I,
-)
-
-
-def _clean(sentence: str) -> str:
-    s = _REPS_CLAUSE.sub(lambda m: "" if not m.group(1) else "Then ", sentence)
-    s = _LEAD.sub("", _FILLER.sub("", _REPS.sub("", s))).strip(" ,;")
-    if re.fullmatch(r"(after|once)[^,]*\.?", s, re.I):
-        return ""  # "After a second pause at the contracted position." alone says nothing
-    s = re.sub(r"\s+([.,])", r"\1", s)
-    if s and not s.endswith((".", "!", "?")):
-        s += "."
-    return (s[:1].upper() + s[1:]) if s else ""
-
-
-def _short(sents: list[str], limit: int = _STEP_MAX) -> str:
-    out = ""
-    for t in sents:
-        nxt = f"{out} {t}".strip()
-        if out and len(nxt) > limit:
-            break
-        out = nxt
-    if len(out) > 280:
-        # One very long sentence: cut at a clause near the limit ("(just a few inches...").
-        out = re.sub(r"\s*\([^)]*\)", "", out)
-        if len(out) > 280:
-            cut = max(out.rfind(", ", 0, limit), out.rfind(" and ", 0, limit))
-            out = out[:cut].rstrip(" ,") + "." if cut > 80 else out
-    return out
-
-
-def how_to(raw_steps: list[str]) -> dict:
-    """{instructions: up to 3 short steps, cue: one key cue or None} from free-exercise-db's."""
-    tips: list[str] = []
-    groups: list[list[str]] = []
-    start = None
-    for i, step in enumerate(raw_steps):
-        main, *rest = _TIP.split(step, maxsplit=1)
-        if rest:
-            tips += _sentences(rest[-1])
-        if start is None and re.search(r"(starting|start) position", step, re.I):
-            start = i
-        sents = [c for c in (_clean(t) for t in _sentences(main)
-                             if not _REPS_ONLY.match(t)) if len(c) > 3]
-        if sents:
-            groups.append(sents)
-    if not groups:
-        return {"instructions": [], "cue": None}
-    split = min(start + 1, len(groups) - 1) if start is not None else 1
-    split = max(split, 1)
-    setup = [g[0] for g in groups[:split]]
-    moves = groups[split:]
-    steps = [_short(setup)]
-    if moves:
-        steps.append(_short(moves[0]))
-    if len(moves) > 1:
-        steps.append(_short([g[0] for g in moves[1:]]))
-    steps = [s for s in steps if s]
-    pool = tips + [t for g in groups for t in g if not any(t in s for s in steps)]
-    cue = next((_clean(t) for t in pool if _CUE.search(t) and len(t) <= 140), None)
-    return {"instructions": steps[:3], "cue": cue}
+# Every how-to is written for this project (curated_how_to.py, how_to_more.py, or the
+# curated entries' own steps). free-exercise-db's instruction text is never used: it was
+# copied from Bodybuilding.com (packages/exercise-db/README.md, AGENTS.md rule 10).
 
 
 #: Names from free-exercise-db that read oddly in a workout (first outside tester,
@@ -454,9 +366,9 @@ def is_seated(rec: dict) -> bool:
 
 
 def finish(rec: dict) -> dict:
-    """`rec` with its plain name and how-to (curated ones from curated_how_to.py)."""
+    """`rec` with its plain name and how-to (curated_how_to.py, then how_to_more.py)."""
     rec = dict(rec)
-    steps, cue = HOW_TO.get(rec["id"], (None, None))
+    steps, cue = HOW_TO.get(rec["id"]) or HOW_TO_MORE.get(rec["id"]) or (None, None)
     if steps and not rec.get("instructions"):
         rec["instructions"], rec["cue"] = steps, cue
     rec.setdefault("cue", None)

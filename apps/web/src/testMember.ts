@@ -29,17 +29,30 @@ function write(key: string, value: string | null): void {
   } catch { /* private mode: lasts this page only */ }
 }
 
-let memo: string | null | undefined
+// Without storage (private mode) the id lasts this page only.
+let memo: string | null = null
+let stored = true
 
-/** The test member this browser acts as, or null. */
+/** The test member this browser acts as, or null. Read fresh each time, so every tab
+ *  follows the one another tab just started. */
 export function testMemberId(): string | null {
-  if (memo === undefined) memo = read(KEY)
-  return memo
+  if (!stored) return memo
+  try {
+    return localStorage.getItem(KEY)
+  } catch {
+    return memo
+  }
 }
 
 export function setTestMember(id: string | null): void {
   memo = id
-  write(KEY, id)
+  try {
+    if (id === null) localStorage.removeItem(KEY)
+    else localStorage.setItem(KEY, id)
+    stored = true
+  } catch {
+    stored = false
+  }
 }
 
 /** `?as=owner` / `?as=member` in the address: remembered, then taken out of it. */

@@ -13,8 +13,8 @@ Elsewhere:
 * only a request the owner signed (`is_owner` after the normal sign-in check) may act as
   a test member, and only as an account `start` made: never as a real member;
 * a test member lasts `LIFETIME` (a preview: `PREVIEW_LIFETIME`, the preview itself is
-  deleted with its PR). Stopping, starting another, deleting it from its own
-  Settings, or the scheduler's sweep (`sweep`) erase it like an account delete
+  deleted with its PR). Stopping, deleting it from its own Settings, starting
+  more than `MAX_LIVE` (the oldest goes), or the scheduler's sweep (`sweep`) erase it like an account delete
   (app.coach.my_data.delete_account);
 * it takes no place in the day's cap on new members, and Admin's member list leaves it
   out. What it spent on the coach stays in the month's spend: that money was spent.
@@ -40,6 +40,10 @@ HEADER = "X-Test-Member"
 SUBJECT_PREFIX = "test|"
 LIFETIME = timedelta(hours=24)
 PREVIEW_LIFETIME = timedelta(days=30)
+# Live test members kept at once: each tab, device or tester has its own, and starting
+# one more erases only the oldest beyond this (one at a time made two tabs erase each
+# other's member in turn, so every call was refused).
+MAX_LIVE = 5
 ENDED = "test_member_ended"
 
 
@@ -87,11 +91,13 @@ def is_test_member(repo, user_id: str) -> bool:
 
 
 def start(c, now: datetime | None = None) -> Account:
-    """A new, empty test member (any earlier one is erased first: one at a time)."""
+    """A new, empty test member. Others stay (another tab or tester may be using one);
+    only the oldest beyond `MAX_LIVE` are erased."""
     from app.coach import access
 
     now = now or datetime.now(UTC)
-    for old in [a for a in c.repo.list_accounts() if is_test_account(a) and a.deleted_at is None]:
+    others = [a for a in c.repo.list_accounts() if is_test_account(a) and a.deleted_at is None]
+    for old in others[:max(0, len(others) - (MAX_LIVE - 1))]:
         end(c, old.user_id)
     account = c.repo.add_account(Account(
         subject=f"{SUBJECT_PREFIX}{new_id()}", user_id=new_id(), created_at=now,

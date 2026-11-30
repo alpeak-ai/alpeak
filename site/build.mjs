@@ -33,7 +33,10 @@ if (turnstileKey) {
 }
 writeFileSync(join(out, 'index.html'), landing);
 cpSync(join(pub, 'welcome', 'bricolage-grotesque.woff2'), join(out, 'bricolage-grotesque.woff2'));
-for (const f of ['signup.js', 'demo.js', 'nav.js']) cpSync(join(pub, 'welcome', f), join(out, f));
+// The sub-pages the landing page links to (shared stylesheet, no forms of their own).
+for (const f of ['site.css', 'how-it-works.html', 'pricing.html', 'open-source.html', 'signup.js', 'demo.js', 'nav.js']) {
+  cpSync(join(pub, 'welcome', f), join(out, f));
+}
 
 // Privacy policy: linked from the page and given to Garmin's developer program.
 let privacy = readFileSync(join(pub, 'privacypolicy.html'), 'utf8');

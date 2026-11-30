@@ -44,6 +44,7 @@ _CHECK_INTERVAL = 3600  # every hour
 
 # The hour of day (0-23) to trigger the daily pull
 _PULL_HOUR = 6  # 6am
+_CHECK_IN_HOUR = 9  # check-ins go out mid-morning, not at dawn
 
 # A copy without the lease checks this often whether it can take the jobs over (the
 # copy holding it stopped), so a deploy never leaves the jobs unattended for long.
@@ -140,6 +141,25 @@ class BackgroundScheduler:
             self._run_identity_deletions()
             self._run_join_upkeep()
             self._run_periodic_synthesis()
+        # Check-ins (app/coach/check_ins.py): once a day, mid-morning, after the pull so
+        # the day's recovery numbers and workouts are in.
+        if state.last_check_in_day != today and now.hour >= _CHECK_IN_HOUR:
+            self._mark(last_check_in_day=today)
+            self._run_check_ins(today=today)
+
+    def _run_check_ins(self, user_id: str | None = None, *, today: date | None = None) -> None:
+        day = today or date.today()
+        self._for_each_user(lambda uid: self._check_in_for(uid, day), user_id)
+
+    def _check_in_for(self, user_id: str, today: date) -> None:
+        """Ask the coach's check-in that's due for `user_id`'s current plan, if any."""
+        from app.coach import check_ins
+
+        c = self.container
+        plans = c.repo.list_plans(user_id)
+        if not plans:
+            return
+        check_ins.ask(c.repo, c.catalog, c.repo.get_user_model(user_id), plans[-1], today)
 
     def _user_ids(self) -> list[str]:
         """Everyone the daily work runs for: every user with stored state, and the owner."""

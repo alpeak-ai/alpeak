@@ -75,10 +75,11 @@ def post_assistant_message(
     conversation_id: str = MAIN_CONVERSATION_ID,
     *,
     user_id: str = SINGLE_USER_ID,
+    quick_replies: list[dict[str, str]] | None = None,
 ) -> ChatMessage | None:
     """Append an assistant message to `user_id`'s feed. Returns None (and posts nothing)
     when the last message in the conversation is already this exact text (dedupe on
-    re-runs)."""
+    re-runs). `quick_replies`: the answers to tap under it (a check-in)."""
     conversation_id = conversation_key(user_id, conversation_id)
     text = text.strip()
     if not text:
@@ -87,7 +88,8 @@ def post_assistant_message(
     if recent and recent[-1].content.strip() == text:
         return None
     return repo.append_message(
-        ChatMessage(conversation_id=conversation_id, role=ChatRole.assistant, content=text)
+        ChatMessage(conversation_id=conversation_id, role=ChatRole.assistant, content=text,
+                    quick_replies=quick_replies or None)
     )
 
 

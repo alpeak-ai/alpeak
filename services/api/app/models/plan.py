@@ -383,6 +383,24 @@ class LiftForecast(Base):
         return i18n_content.exercise_name(self.exercise_id, name) if i18n_content.for_reader(info) else name
 
 
+class CheckIn(Base):
+    """A question the coach asked on its own at a checkpoint of the plan (app/coach/
+    check_ins.py): after the first week, when workouts are missed, when recovery or a lift
+    drifts, and when the lighter last week starts. `answer` is what the athlete said, as
+    typed values the plan can act on (check_ins.ANSWER_VALUES)."""
+
+    id: str = Field(default_factory=new_id)
+    kind: str  # first_week | missed | recovery | behind | end_of_plan
+    asked_on: date_
+    question: str
+    #: What the question was about: the lift, how many workouts were missed.
+    facts: dict[str, str | int] = Field(default_factory=dict)
+    answer: dict[str, str] = Field(default_factory=dict)
+    #: The athlete's own words (start of them), when they typed rather than tapped.
+    said: str | None = None
+    answered_on: date_ | None = None
+
+
 class Block(Base):
     """A mesocycle: a goal-coherent span of weeks with a progression model."""
 
@@ -399,6 +417,8 @@ class Block(Base):
     forecasts: list[LiftForecast] = Field(default_factory=list)
     # The block-end review (predicted vs happened) has been posted to the coach chat.
     forecast_reviewed: bool = False
+    # The questions the coach asked at checkpoints of this plan, oldest first.
+    check_ins: list[CheckIn] = Field(default_factory=list)
     # The length the plan-length rules chose, without a lead-in or ramp-up week
     # (app/coach/plan_length.py); the next plan's length starts from it. None: built before.
     base_weeks: int | None = None

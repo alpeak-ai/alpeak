@@ -8,7 +8,7 @@ security (sign-in, cost limits, coach safety, web headers) lives with those feat
 | Runs | Where | Holds |
 | --- | --- | --- |
 | CI (`ci.yml`): lint, tests, audits, secret scan, image builds, backup round trip | GitHub-hosted, read-only token | nothing |
-| Release (`release.yml`) | GitHub-hosted | the built-in token that pushes the release commit + tag |
+| Release (`release.yml`) | GitHub-hosted | the built-in token, and `RELEASE_KEY` (environment `release`, `main` only): the deploy key that pushes the release commit + tag past `main`'s pull-request rule |
 | Production deploy | GitHub-hosted, in the protected `production` environment: `main` only, a maintainer approves each run | a deploy-only server token; the job joins the private network with no stored key (GitHub proves the repo and environment) and can reach only the server's deploy port |
 | Live tests, evals, previews, site | the maintainers' private tooling, outside this repository | provider keys |
 

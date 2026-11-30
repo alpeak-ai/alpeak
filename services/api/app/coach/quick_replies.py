@@ -2,7 +2,8 @@
 
 The chips above the composer answer the coach's *last* message, so they must follow the
 conversation: when the coach proposes a plan change, "Tired" / "Sore" make no sense, while
-"Apply it" / "Pick another day" / "Keep the plan" do.
+"Another day instead" does. The card's own Apply and Dismiss buttons are never repeated as
+chips, and chips about a card go once it is applied or dismissed.
 
 Two sources, no extra model call (cheap and fast):
 
@@ -51,13 +52,19 @@ _STRIP_CHARS = " \t\"'`*_[]()<>-•"
 
 
 class QuickReply(BaseModel):
-    """One chip. `send` posts `label` as the user's message; `apply` / `dismiss` act on
-    the proposal card of the same reply instead, `sync` runs the app's Sync (pull and
+    """One chip. `send` posts `label` as the user's message; `apply` / `dismiss` (no longer
+    offered: the card has those buttons) act on the proposal card of the same reply, `sync` runs the app's Sync (pull and
     push with the connected apps), and `open_today` opens Today (the first workout on top)
     — no chat turn, no model call."""
 
     label: str
     action: Literal["send", "apply", "dismiss", "sync", "open_today"] = "send"
+    #: About the proposal card of the same reply: shown only while that card is open.
+    card: bool = False
+
+
+#: Chips that would repeat the card's own buttons (Apply / Dismiss): never offered.
+_CARD_BUTTON = re.compile(r"\bapply|\bappliquer|^keep (?:the |my )?plan|^dismiss|^garder le plan")
 
 
 def split_trailer(reply: str) -> tuple[str, list[str]]:
@@ -96,26 +103,24 @@ def drop_reply(diff) -> QuickReply | None:
 
 
 def _diff_replies(diff) -> list[QuickReply]:
-    """Chips for a proposal card. `diff` is an `AdaptPreviewOut` (duck-typed: `applicable`
-    and `ops`, a list of op dicts)."""
+    """Chips for an open proposal card. `diff` is an `AdaptPreviewOut` (duck-typed:
+    `applicable` and `ops`, a list of op dicts). The card has its own Apply and Dismiss
+    buttons, so no chip repeats them (Thib, 2026-11-30: "there's both a button on the
+    message itself for apply, and a quick reply apply"). Every chip is about this card
+    (`card`): the app hides them once the card is applied or dismissed."""
     if not diff.applicable:
-        return [QuickReply(label=i18n._("Why not?")), QuickReply(label=i18n._("Try something else"))]
-    ops = {str(op.get("op", "")) for op in diff.ops if isinstance(op, dict)}
-    if ops & {DiffOpType.add_session.value, DiffOpType.move_session.value}:
-        middle = i18n._("Pick another day")
-    elif DiffOpType.swap_exercise.value in ops:
-        middle = i18n._("Show other options")
-    else:
-        middle = i18n._("Why this change?")
+        return []
     drop = drop_reply(diff)
     if drop is not None:
-        return [QuickReply(label=i18n._("Apply it"), action="apply"), drop,
-                QuickReply(label=i18n._("Keep the plan"), action="dismiss")]
-    return [
-        QuickReply(label=i18n._("Apply it"), action="apply"),
-        QuickReply(label=middle),
-        QuickReply(label=i18n._("Keep the plan"), action="dismiss"),
-    ]
+        return [drop.model_copy(update={"card": True})]
+    ops = {str(op.get("op", "")) for op in diff.ops if isinstance(op, dict)}
+    if ops & {DiffOpType.add_session.value, DiffOpType.move_session.value}:
+        label = i18n._("Another day instead")
+    elif DiffOpType.swap_exercise.value in ops:
+        label = i18n._("Show other options")
+    else:
+        label = i18n._("Why this change?")
+    return [QuickReply(label=label, card=True)]
 
 
 def build(
@@ -143,23 +148,20 @@ def build(
         base = []
 
     seen = {r.label.lower() for r in base}
-    has_card_actions = any(r.action != "send" for r in base)
+    on_card = plan_diff is not None and bool(plan_diff.ops) and bool(plan_diff.applicable)
     extra: list[QuickReply] = []
     for label in clean_labels(model_labels or [], limit=MAX_REPLIES * 2):
         key = label.lower()
-        # The card's buttons already cover applying/keeping, and the coach can't apply
-        # for the athlete, so a typed "apply it" is never offered.
-        if key in seen or "apply" in key or (has_card_actions and key.startswith("keep")):
+        # The card's buttons cover applying and keeping the plan, and the coach can't apply
+        # for the athlete, so neither is ever offered as a chip.
+        if key in seen or _CARD_BUTTON.search(key):
             continue
         seen.add(key)
-        extra.append(QuickReply(label=label))
-    if has_card_actions and extra:
-        # Card actions bracket the model's context-specific labels, which replace the
-        # generic middle chip: Apply it | <model labels> | Keep the plan.
-        apply, keep = base[0], base[-1]
+        # On a card turn the model's suggestions answer the card too: they go when it does.
+        extra.append(QuickReply(label=label, card=on_card))
+    if on_card and extra:
+        # The model's context-specific labels replace the generic chip; a drop chip stays.
         drop = drop_reply(plan_diff)
-        if drop is not None:
-            extra = [r for r in extra if r.label.lower() != drop.label.lower()]
-            return [apply, drop, *extra[: MAX_REPLIES - 3], keep]
-        return [apply, *extra[: MAX_REPLIES - 2], keep]
+        keep = base if drop is not None else []
+        return [*keep, *[r for r in extra if drop is None or r.label != drop.label]][:MAX_REPLIES]
     return [*base, *extra][:MAX_REPLIES]

@@ -25,4 +25,8 @@ Exceptions:
 - The Alpeak name, logo and app icons are not licensed under either license: see
   TRADEMARKS.md.
 
-Third-party dependencies keep their own licenses.
+- The Bricolage Grotesque font is licensed under the SIL Open Font License 1.1: see
+  LICENSES/OFL-1.1.txt.
+
+Third-party content is listed in THIRD_PARTY.md. Third-party dependencies keep their own
+licenses.

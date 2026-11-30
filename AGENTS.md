@@ -73,3 +73,14 @@ the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/d
    "accessories"/"isolation", "done back to back" not "superset", "harder version" not
    "progression/regression". Code names can stay; only the words shown change. New copy
    is checked against this before a PR opens.
+10. **No third-party content without Thib's explicit approval (Thib's rule, 2026-11-30):**
+    images, icons, fonts, audio, video, text (how-tos, descriptions, translations), datasets
+    and copied code snippets made by someone else need Thib's yes *before* they go in, with
+    the evidence: the true origin and its licence, checked upstream, not a README or
+    "public domain" label (free-exercise-db said public domain; its pictures and text were
+    copied from Bodybuilding.com). Shortening, rewording or translating someone's text is
+    still their text. Record what is approved in `THIRD_PARTY.md` (source, licence,
+    obligations, who approved), add its licence under `LICENSES/`, and list media files in
+    `assets.toml`; `scripts/check_assets.py` fails CI on any image, font, audio or video
+    file not recorded there. Packages installed through npm/uv are dependencies, not
+    content, but anything copied out of one into the repo counts.

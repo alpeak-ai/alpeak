@@ -33,7 +33,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import date
 
-from app import i18n, rulebook
+from app import i18n, i18n_content, rulebook
 from app.coach import (
     adaptation,
     athlete_state,
@@ -564,7 +564,7 @@ class Orchestrator:
         inputs = onboarding.prepare(self.repo, user)
         self.repo.save_user_model(user)
         first = onboarding.current_step(user, inputs)
-        text = "Starting over. Your logged workouts and connected apps stay."
+        text = i18n._("Starting over. Your logged workouts and connected apps stay.")
         if first is not None:
             text += f"\n\n{first.text}"
         conversation_id = conversation_key(user_id, MAIN_CONVERSATION_ID)
@@ -1555,16 +1555,19 @@ def _schedule_reply(out: dict, logged: list[dict]) -> str:
     paragraphs: list[str] = []
     for log in logged:
         names = ", ".join(e["exercise"] for e in log.get("logged", []))
-        text = f"Logged your workout from **{_day_label(log['date'])}**: {names}."
+        text = i18n._("Logged your workout from **{day}**: {names}.",
+                      day=_day_label(log["date"]), names=names)
         missing = [u["name"] for u in log.get("unrecognised", [])]
         if missing:
-            text += f" I couldn't match {', '.join(missing)} to an exercise, so I left it out."
+            text += " " + i18n._("I couldn't match {names} to an exercise, so I left it out.",
+                                 names=", ".join(missing))
         paragraphs.append(text)
     if not out.get("applicable"):
-        why = out.get("rejected_reason") or "it breaks a safety check"
+        why = out.get("rejected_reason") or i18n._("it breaks a safety check")
         issues = "; ".join(out.get("new_issues") or [])
         paragraphs.append(
-            f"I can't make that change as it stands: {why}" + (f" ({issues})." if issues else ".")
+            i18n._("I can't make that change as it stands: {why} ({issues}).", why=why, issues=issues)
+            if issues else i18n._("I can't make that change as it stands: {why}.", why=why)
         )
         return "\n\n".join(paragraphs)
     # The card under this reply lists every session and exercise; the reply only says
@@ -1574,33 +1577,39 @@ def _schedule_reply(out: dict, logged: list[dict]) -> str:
     for op in out["ops"]:
         if op.get("op") == "add_session":
             session = op.get("new_session") or {}
-            focus = str(session.get("focus", "full_body")).replace("_", " ")
+            focus = i18n_content.focus_name(str(session.get("focus", "full_body")))
             days_by_focus.setdefault(focus, []).append(f"**{_day_label(op['new_date'])}**")
         elif op.get("rationale"):
             others.append(_lower_first(str(op["rationale"])))
     parts = [
-        (f"an extra {focus} session on {days[0]}" if len(days) == 1 else
-         f"{_COUNT.get(len(days), str(len(days)))} extra {focus} sessions, on {_join_and(days)}")
+        (i18n._("an extra {focus} session on {day}", focus=focus, day=days[0]) if len(days) == 1 else
+         i18n._("{count} extra {focus} sessions, on {days}", count=_count(len(days)), focus=focus,
+                days=i18n.join_and(days)))
         for focus, days in days_by_focus.items()
     ] + others
     revised = out.get("revised") or []
     if revised:
-        paragraphs.append(
-            "I've updated the proposal: " + "; ".join(_lower_first(r) for r in revised) + "."
-        )
+        paragraphs.append(i18n._("I've updated the proposal: {changes}.",
+                                 changes="; ".join(_lower_first(r) for r in revised)))
     elif parts:
-        paragraphs.append("Here's what I'd change: " + _join_and(parts) + ".")
+        paragraphs.append(i18n._("Here's what I'd change: {changes}.", changes=i18n.join_and(parts)))
     # The tool's reasons are written for the model (tool names, ids): reword them, or
     # leave them out (coach evals forearms_fried / change_my_plan, 2026-11-26).
-    paragraphs += [f"Not changed: {note}"
+    paragraphs += [i18n._("Not changed: {note}", note=note)
                    for note in reply_guard.athlete_reasons(out.get("dropped") or [])]
     paragraphs.append(
-        "Nothing changes until you tap **Apply**. Then I can send it to your Garmin."
+        i18n._("Nothing changes until you tap **Apply**. Then I can send it to your Garmin.")
     )
     return "\n\n".join(paragraphs)
 
 
-_COUNT = {2: "two", 3: "three", 4: "four"}
+_COUNT = {2: i18n.N_("two"), 3: i18n.N_("three"), 4: i18n.N_("four")}
+
+
+def _count(n: int) -> str:
+    """"two" for 2 (up to four), in the reader's language; digits above that."""
+    word = _COUNT.get(n)
+    return i18n._(word) if word else str(n)
 
 # A model sentence that names a day or a date may contradict the tool's dates: left out.
 _NAMES_A_DAY = re.compile(
@@ -1614,19 +1623,24 @@ def _event_reply(out: dict, model_reply: str) -> str:
     """The coach's reply for a turn that planned an event, built from the tool result: what
     was noted, and the options card (or that nothing needs to move). The model's own
     sentences follow when they name no day (a coaching tip, a question)."""
-    what = str(out.get("described") or "it")
-    head = f"Noted: **{what}**."
+    what = str(out.get("described") or i18n._("it"))
+    head = i18n._("Noted: **{what}**.", what=what)
     if out.get("weeks", 1) > 1:
-        head += f" I've put it on each of the {out['weeks']} weeks left in this plan."
+        head += " " + i18n._("I've put it on each of the {weeks} weeks left in this plan.",
+                             weeks=out["weeks"])
     options = out.get("options") or []
     if options:
         best = next((o for o in options if o.get("recommended")), options[0])
         n = len(options)
-        body = (f"Here {'is one way' if n == 1 else f'are {_COUNT.get(n, str(n))} ways'} to "
-                f"fit the week around it. I'd go with: {_lower_first(best['label'])}. "
-                "Nothing changes until you tap **Apply** on the one you want.")
+        lead = (i18n._("Here is one way to fit the week around it.") if n == 1 else
+                i18n._("Here are {count} ways to fit the week around it.", count=_count(n)))
+        body = " ".join((
+            lead,
+            i18n._("I'd go with: {option}.", option=_lower_first(best["label"])),
+            i18n._("Nothing changes until you tap **Apply** on the one you want."),
+        ))
     else:
-        body = str(out.get("note") or "Nothing in the plan needs to change.")
+        body = str(out.get("note") or i18n._("Nothing in the plan needs to change."))
     extra = [s for s in re.split(r"(?<=[.!?])\s+", model_reply or "")
              if s.strip() and not _NAMES_A_DAY.search(s) and "option" not in s.lower()]
     tail = " ".join(extra[:2]).strip()
@@ -1642,21 +1656,17 @@ def _lower_first(text: str) -> str:
     return text[:1].lower() + text[1:]
 
 
-def _join_and(parts: list[str]) -> str:
-    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
-
-
 def _out_of_rounds_reply(preview: AdaptPreviewOut | None, failures: list[dict]) -> str:
     """The reply when the tool loop ran out of rounds without the model answering."""
     if preview is not None and preview.ops:
-        return preview.rationale or "Here's what I can propose: see the card below."
+        return preview.rationale or i18n._("Here's what I can propose: see the card below.")
     why = reply_guard.failure_reason(failures)
-    text = "Sorry, I couldn't turn that into a change to your plan, so nothing has changed."
+    text = i18n._("Sorry, I couldn't turn that into a change to your plan, so nothing has changed.")
     if why:
-        text += f" What went wrong: {why}."
-    text += " Could you tell me again what you'd like, in a few words?"
+        text += " " + i18n._("What went wrong: {why}.", why=why)
+    text += " " + i18n._("Could you tell me again what you'd like, in a few words?")
     # Parsed into the chips by quick_replies.split_trailer, like a model's own trailer.
-    return text + "\nQuick replies: Show me the plan | Never mind"
+    return text + "\nQuick replies: " + i18n._("Show me the plan") + " | " + i18n._("Never mind")
 
 
 def _bare(text: str) -> str:

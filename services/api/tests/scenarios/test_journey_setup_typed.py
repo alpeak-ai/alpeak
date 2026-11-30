@@ -124,3 +124,47 @@ def test_training_seated_gets_an_honest_line_not_a_promise(scenario):
     assert body["question"]["text"] == setup_turn.REASK["injuries"]
     notes = s.profile()["coach_notes"]
     assert [n["text"] for n in notes] == [setup_turn.SEATED_NOTE]
+
+
+EVERYTHING = ("I want to build muscle. I've lifted for a few years. I'm 34 and male. 3 days a "
+              "week, Monday, Wednesday and Friday, 60 minutes, full gym, and nothing hurts, "
+              "no injuries.")
+
+
+def test_everything_in_one_message_is_not_asked_again(scenario):
+    """Live test 2026-11-30: the model read "I've lifted for a few years" as "a few years"
+    (not one of the app's level names), so right after "with a few years under your belt"
+    the app asked "Have you done any strength training before?". The level is read from
+    the model's wording, so the message goes straight to the recap, and a long go-ahead
+    there builds the plan."""
+    s: Scenario = scenario("home_light_kit")
+    body = _typed(s, EVERYTHING, {
+        "updates": {"goals": ["build muscle"], "experience_level": "a few years", "age": 34,
+                    "sex": "male", "days_per_week": 3,
+                    "training_days": ["Monday", "Wednesday", "Friday"],
+                    "session_minutes": 60, "equipment": ["full gym"], "no_injuries": True},
+        "heard": [{"kind": "all_clear", "quote": "nothing hurts, no injuries"}],
+        "reply": "Great, a few years of lifting gives us a solid base.",
+    })
+    assert body["question"] is None, body["question"]
+    items = {i["step"]: i["value"] for i in body["recap"]["items"]}
+    assert items["experience"] == "A few years"
+    assert items["days_per_week"] == "3 a week (Mon, Wed and Fri)"
+
+    body = _typed(s, "That all looks great to me, so let's get started with it!", {
+        "updates": {}, "build_now": True, "reply": "Let's go!",
+    })
+    assert body["created_plan"] is True, body["reply"]
+
+
+def test_the_models_words_for_a_level_map_to_the_apps_levels():
+    from app.coach.intake import experience_level
+    from app.models import ExperienceLevel as L
+
+    assert experience_level("few_years") is L.intermediate
+    assert experience_level("A few years") is L.intermediate
+    assert experience_level("many years") is L.advanced
+    assert experience_level("Coming back after a break") is L.returning
+    assert experience_level("Not yet") is L.beginner
+    assert experience_level("advanced") is L.advanced
+    assert experience_level("a bit of everything") is None

@@ -323,6 +323,9 @@ class _Decided(Exception):
         self.response = response
         self.flags = list(flags or [])
         self.new_plan = new_plan
+        # What the answer it replaces had already cost: counts in the turn's cap when the
+        # message is answered again (fifth audit L5).
+        self.spent = 0.0
 
 
 class _Gate:
@@ -486,9 +489,10 @@ class Orchestrator:
                 # scratch: "rebuild Thursday" or "I like having a plan" are edits or chat.
                 return self._setup_turn(user, conversation_id, message, knowledge_msg,
                                         new_plan=True, flags=decided.flags)
+            first = decided.spent  # the answer just dropped: one cap for the whole turn
             return self._handle_plan_edit(
                 user, user_id, conversation_id, message, existing_plan, decided.flags,
-                knowledge_msg, spent_usd=reading.cost,
+                knowledge_msg, spent_usd=lambda: reading.cost() + first,
             )
 
     def _read_turn(self, user_id: str, conversation_id: str, message: str,
@@ -1069,7 +1073,11 @@ class Orchestrator:
             )
         if gate is not None:
             # The model's reading of the message has the last word (raises _Decided).
-            gate.settle()
+            try:
+                gate.settle()
+            except _Decided as decided:
+                decided.spent = usage.cost_usd
+                raise
         final, model_labels = quick_replies.split_trailer(final)
         if preview is not None:
             # The model proposed a change itself: the check-in's answer has its card.
@@ -1333,7 +1341,11 @@ class Orchestrator:
                     # Nothing is written before the model's reading of the message is in
                     # (a red flag or a new plan replaces this answer: raises _Decided),
                     # and no card is built before what the message said is saved.
-                    gate.settle()
+                    try:
+                        gate.settle()
+                    except _Decided as decided:
+                        decided.spent = total.cost_usd
+                        raise
                 with timing.step(f"tool:{name}"):
                     out = chat_tools.execute_tool(name, call.get("input") or {}, ctx)
                 trace.append(ToolCallOut(

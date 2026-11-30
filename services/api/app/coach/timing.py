@@ -39,6 +39,7 @@ class Entry:
     ok: bool = True
     first_ms: int = 0  # streamed: when its first words came
     attempts: int = 1  # streamed: copies started (2+ = a silent one was replaced)
+    thinking_chars: int = 0  # a reasoning model's thinking before its answer
 
 
 @dataclass
@@ -96,7 +97,7 @@ def step(name: str) -> Iterator[None]:
 
 def model_call(feature: str, model: str, started: float, *, tokens_in: int = 0,
                tokens_out: int = 0, ok: bool = True, first_ms: int = 0,
-               attempts: int = 1) -> None:
+               attempts: int = 1, thinking_chars: int = 0) -> None:
     """One model call, as the gateway saw it. Named after the step it ran in (when there
     is one) and its feature: "analysis/conversation_analysis", "tools/chat"."""
     t = _TURN.get()
@@ -106,7 +107,7 @@ def model_call(feature: str, model: str, started: float, *, tokens_in: int = 0,
     t.entries.append(Entry(
         name=f"{where}/{feature}" if where else feature, ms=_ms_since(started),
         kind="model", model=model, tokens_in=tokens_in, tokens_out=tokens_out, ok=ok,
-        first_ms=first_ms, attempts=attempts,
+        first_ms=first_ms, attempts=attempts, thinking_chars=thinking_chars,
     ))
 
 
@@ -147,6 +148,8 @@ def _desc(e: Entry) -> str:
         out += f" first={e.first_ms}ms"
     if e.attempts > 1:
         out += f" tries={e.attempts}"
+    if e.thinking_chars:
+        out += f" thinking={e.thinking_chars}ch"
     return out
 
 

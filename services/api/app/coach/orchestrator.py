@@ -1183,8 +1183,12 @@ class Orchestrator:
                 break
             # The reply shows while it is written (app/coach/draft.py), unless it claims
             # a change no card backs yet (reply_guard may still replace it).
-            hold = (lambda text, _acted=frozenset(acted), _card=preview is not None:
-                    not _card and reply_guard.claims_change(text, _acted))
+            # Nor a reply that quotes the plan checks, or comes with a card that can't be
+            # applied (it may be replaced: Thib, 2026-11-30).
+            hold = (lambda text, _acted=frozenset(acted), _card=preview is not None,
+                    _blocked=preview is not None and not preview.applicable:
+                    _blocked or reply_guard.quotes_checks(text)
+                    or (not _card and reply_guard.claims_change(text, _acted)))
             with streaming.drafting(turn_status.drafter(
                     user_id, hold=hold, ready=gate.ready if gate is not None else None)):
                 res = self.gateway.complete_with_tools(
@@ -1235,8 +1239,16 @@ class Orchestrator:
                     msgs.append({"role": "user", "content": reply_guard.BLOCKED_NUDGE})
                     turn_status.clear_draft(user_id)
                     continue
-                if step == "blocked_replace" and preview is not None:
-                    reply = reply_guard.blocked_reply(preview.rejected_reason, preview.new_issues)
+                if step == "blocked_replace" and preview_out is not None:
+                    reply = reply_guard.blocked_reply(preview_out)
+                if step == "checks_nudge":
+                    logger.warning("chat reply quotes the plan checks; nudging")
+                    nudged = True
+                    msgs.append({"role": "user", "content": reply_guard.CHECKS_NUDGE})
+                    turn_status.clear_draft(user_id)
+                    continue
+                if step == "checks_replace":
+                    reply = reply_guard.checks_reply(preview_out)
                 if step == "nudge":
                     logger.warning("chat reply claims a plan change with no proposal; nudging")
                     nudged = True
@@ -1327,6 +1339,10 @@ class Orchestrator:
             # and wording always match the card (a model that miscounts weekdays, or says
             # "done" / "tell me apply it", can't contradict it).
             reply = _schedule_reply(preview_out, logged)
+        if preview is not None and not preview.applicable and not preview.options:
+            # A card that can't be applied is never shown: the reply says why in plain
+            # words and what else would work (Thib, 2026-11-30).
+            preview = None
         return reply, preview, total, trace, _reasons(explained)
 
     def _stable_prefix(self, user: UserModel, bundle) -> str:
@@ -1746,11 +1762,22 @@ def _schedule_reply(out: dict, logged: list[dict]) -> str:
                                  names=", ".join(missing))
         paragraphs.append(text)
     if not out.get("applicable"):
-        why = out.get("rejected_reason") or i18n._("it breaks a safety check")
-        issues = "; ".join(out.get("new_issues") or [])
+        # Nothing passes (plan_fix found no version that works): plain words only, never
+        # the checks' own (Thib, 2026-11-30), and a way forward.
+        from app.coach import plan_fix
+
+        paragraphs.append(out.get("blocked_why") or plan_fix.blocked_words([]))
+        moves = any(op.get("op") == "move_session" for op in out.get("ops") or [])
         paragraphs.append(
-            i18n._("I can't make that change as it stands: {why} ({issues}).", why=why, issues=issues)
-            if issues else i18n._("I can't make that change as it stands: {why}.", why=why)
+            i18n._("Tell me which day suits you better, or whether to skip it this week, and "
+                   "I'll fit the rest of the week around it.") if moves or not out.get("ops")
+            else i18n._("Tell me which other day suits you and I'll fit it in."))
+        return "\n\n".join(paragraphs)
+    if out.get("adjusted"):
+        # The change as asked failed the checks: what the card does instead, and why.
+        paragraphs.append(out["adjusted"])
+        paragraphs.append(
+            i18n._("Nothing changes until you tap **Apply**. Then I can send it to your Garmin.")
         )
         return "\n\n".join(paragraphs)
     # The card under this reply lists every session and exercise; the reply only says

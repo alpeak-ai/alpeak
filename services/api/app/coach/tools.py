@@ -1032,6 +1032,16 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
                            user.goals[0] if user.goals else None)
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
     result = adaptation.validate_and_apply(plan, diff, ctx.catalog)
+    # Refused as asked: the closest version that passes, never the checks' words (Thib,
+    # 2026-11-30: "move today's workout to tomorrow" came back as a blocked card).
+    fix = None
+    if diff.ops and not result.applied and not result.conflict:
+        from app.coach import plan_fix
+
+        fix = plan_fix.find(plan, diff, result, ctx.catalog, today=date.today())
+        if fix is not None:
+            refused_issues = list(result.new_issues or [])
+            diff, result = fix.diff, fix.result
     from app.coach import session_length
 
     # Read from the plan with the change applied: the same estimate the workout shows.
@@ -1067,6 +1077,27 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             if diff.ops else "no valid change — see `dropped` for why"
         ),
     }
+    if fix is not None:
+        # What is different from the ask, in the athlete's language (`adjusted`), and for
+        # the model: the reply says it in a sentence, the checks' own words never.
+        out["adjusted"] = fix.words
+        out["refused_as_asked"] = refused_issues
+        out["note"] += (f" {fix.note} Tell the athlete in one or two plain sentences what is "
+                        "different from what they asked and why (`adjusted` says it in their "
+                        "language); never quote the plan checks, their numbers or ISO dates.")
+    elif diff.ops and not result.applied and not result.conflict:
+        from app.coach import plan_fix
+
+        # Nothing passes: the model looks for another way; the athlete never sees this card.
+        out["blocked_why"] = plan_fix.blocked_words(result.new_issues or [])
+        out["note"] = (
+            "This change fails the plan checks as asked (new_issues), and the app found no "
+            "version that passes, so the athlete will NOT see this card. Find another way "
+            "that still gives them what they want (another day, also moving the next "
+            "workout, fewer sets, a different exercise) and call propose_plan_change again. "
+            "If nothing fits, say plainly why (`blocked_why` says it in their language) and "
+            "offer two concrete options. Never quote the checks, their numbers or ISO dates."
+        )
     if diff.ops and (left := _named_but_untouched(base, diff, ctx.message)):
         # The athlete named it in this message, and the change leaves it as it was
         # (live 2026-11-28: "…1 min plank" came back without the plank, because the

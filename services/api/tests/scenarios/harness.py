@@ -370,3 +370,33 @@ def put_today_with(s: Scenario, exercise_id: str, *, trained: bool = False) -> t
         s.train_on_watch(session, s.garmin_preview(plan.id, session))
         s.import_from_garmin(plan.id, date.today(), date.today())
     return plan.id, slot["id"]
+
+
+def today_then_day_after(s: Scenario) -> tuple[str, str, str]:
+    """Thib's week on 2026-11-30: a workout today, nothing tomorrow, and a workout the day
+    after that trains the same muscles, so moving today's workout to tomorrow alone would
+    train them two days in a row. Builds the plan (from last week, so today's week is in
+    it) and returns (plan id, today's session id, the day-after session id)."""
+    from app.coach import ad_hoc, plan_service
+    from app.models import SessionStatus
+
+    plan = s.build_plan(started_weeks_ago=1)
+    today = date.today()
+    days = [today + timedelta(days=k) for k in range(3)]
+    ids: dict[str, str] = {}
+
+    def _mut(p) -> None:
+        upcoming = sorted((x for x in p.all_sessions()
+                           if x.status == SessionStatus.planned and x.date >= today),
+                          key=lambda x: x.date)
+        first, second = upcoming[0], upcoming[1]
+        # Clear the three days, then put the two workouts on today and the day after.
+        for x in [*[y for y in p.all_sessions() if y.date in days], first, second]:
+            ad_hoc.remove_session(p, x.id)
+        first.date, second.date = days[0], days[2]
+        ad_hoc.place_session(p, first)
+        ad_hoc.place_session(p, second)
+        ids["today"], ids["after"] = first.id, second.id
+
+    plan_service.update_plan(s.container.repo, plan["id"], _mut)
+    return plan["id"], ids["today"], ids["after"]

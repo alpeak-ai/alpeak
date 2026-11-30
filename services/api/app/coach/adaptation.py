@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field, field_validator
 
-from app import i18n
+from app import i18n, i18n_content
 from app.coach import capability, red_flags, reply_language, rest, safety, session_edit
 from app.coach.long_loop import LongLoopEngine
 from app.coach.planner import is_expert_level
@@ -802,8 +802,9 @@ def _resolve_short_loop(
                         new_session=new,
                         new_display_name=names,
                         # Always the server's words: the model's own dates can be wrong.
-                        rationale=f"Add a {new.focus.replace('_', ' ')} session on "
-                        f"{day.strftime('%A %d %b')}",
+                        rationale=i18n._("Add a {focus} session on {day}",
+                                         focus=i18n_content.focus_name(new.focus),
+                                         day=session_edit.day_label(day)),
                     )
                 )
             else:
@@ -820,8 +821,10 @@ def _resolve_short_loop(
                         op=DiffOpType.move_session,
                         session_id=sid,
                         new_date=day,
-                        rationale=f"Move {old_day.strftime('%A %d %b')} to "
-                        f"{day.strftime('%A %d %b')}",
+                        rationale=i18n._("Move {focus} from {day} to {new_day}",
+                                         focus=i18n_content.focus_name(moved.focus),
+                                         day=session_edit.day_label(old_day),
+                                         new_day=session_edit.day_label(day)),
                     )
                 )
             continue

@@ -37,6 +37,7 @@ from app.models import (
     Consent,
     ConversationSummary,
     JoinConfig,
+    LastUse,
     Learning,
     Membership,
     Observation,
@@ -138,6 +139,7 @@ class _DocumentRepository:
                 f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, doc {d} NOT NULL)"
             ),
             f"CREATE TABLE IF NOT EXISTS memberships (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS last_use (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS app_config (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS consents (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS waitlist (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
@@ -674,6 +676,25 @@ class _DocumentRepository:
             self._commit()
         return membership
 
+    def get_last_use(self, user_id: str) -> LastUse | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM last_use WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        return LastUse.model_validate_json(_text(row[0])) if row else None
+
+    def save_last_use(self, use: LastUse) -> LastUse:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO last_use (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (use.user_id, _dump(use)),
+            )
+            self._commit()
+        return use
+
     def get_consent(self, user_id: str) -> Consent | None:
         with self._lock:
             row = self._execute(
@@ -836,6 +857,7 @@ class _DocumentRepository:
                     (len(prefix), prefix),
                 )
             self._execute(self._sql("DELETE FROM readiness WHERE user_id = ?"), (user_id,))
+            self._execute(self._sql("DELETE FROM last_use WHERE pk = ?"), (user_id,))
             # Usage rows stay: this month's spend counts against the allowance, and starting
             # over must not reset it.
             self._execute(self._sql("DELETE FROM observations WHERE user_id = ?"), (user_id,))

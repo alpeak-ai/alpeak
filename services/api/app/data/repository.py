@@ -19,6 +19,7 @@ from app.models import (
     Consent,
     ConversationSummary,
     JoinConfig,
+    LastUse,
     Learning,
     Membership,
     Observation,
@@ -147,6 +148,10 @@ class Repository(Protocol):
 
     def save_membership(self, membership: Membership) -> Membership: ...
 
+    def get_last_use(self, user_id: str) -> LastUse | None: ...
+
+    def save_last_use(self, use: LastUse) -> LastUse: ...
+
     def get_consent(self, user_id: str) -> Consent | None: ...
 
     def save_consent(self, consent: Consent) -> Consent: ...
@@ -228,6 +233,7 @@ class InMemoryRepository:
         self._sync_cursors: dict[tuple[str, str, str], SyncCursor] = {}
         self._accounts: dict[str, Account] = {}
         self._memberships: dict[str, Membership] = {}
+        self._last_use: dict[str, LastUse] = {}
         self._allowance_config: AllowanceConfig | None = None
         self._join_config: JoinConfig | None = None
         self._scheduler_state: SchedulerState | None = None
@@ -476,6 +482,13 @@ class InMemoryRepository:
         self._memberships[membership.user_id] = membership
         return membership
 
+    def get_last_use(self, user_id: str) -> LastUse | None:
+        return self._last_use.get(user_id)
+
+    def save_last_use(self, use: LastUse) -> LastUse:
+        self._last_use[use.user_id] = use
+        return use
+
     def get_consent(self, user_id: str) -> Consent | None:
         return self._consents.get(user_id)
 
@@ -542,6 +555,7 @@ class InMemoryRepository:
         self._learnings.pop(user_id, None)
         self._traits = {k: t for k, t in self._traits.items() if k[0] != user_id}
         self._readiness = [r for r in self._readiness if r.user_id != user_id]
+        self._last_use.pop(user_id, None)
         # Usage rows stay: they are this month's spend against the allowance, and starting
         # over must not reset it.
         plan_ids_to_remove = [p.id for p in self._plans.values() if p.user_id == user_id]

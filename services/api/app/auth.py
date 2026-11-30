@@ -332,6 +332,10 @@ def _authenticate(request: Request, authorization: str | None) -> str:
                 raise HTTPException(
                     status_code=exc.status_code, detail=exc.detail(), headers=exc.headers(),
                 ) from exc
+        # The person used the app (fair pricing: a month away pauses syncing).
+        from app.coach import use_clock
+
+        use_clock.touch(repo, user_id, path)
     return user_id
 
 

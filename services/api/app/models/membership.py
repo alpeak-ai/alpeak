@@ -32,6 +32,16 @@ class Membership(Base):
     updated_at: datetime = Field(default_factory=utcnow)
 
 
+class LastUse(Base):
+    """When the person last used the app themselves: opened it, logged, chatted
+    (app.coach.use_clock). Background work (syncs, uploads the phone makes on its own, the
+    coach's own jobs) never moves it. Fair pricing reads it: a month without use pauses
+    syncing, and later a paid plan."""
+
+    user_id: str
+    at: datetime = Field(default_factory=utcnow)
+
+
 class AllowanceConfig(Base):
     """The allowance numbers, as the owner set them (admin API); unset = env defaults."""
 

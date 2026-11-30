@@ -196,6 +196,15 @@ class BackgroundScheduler:
                 finally:
                     my_data.sweep_after_work(self.container, uid)
 
+    def _away(self, user_id: str) -> bool:
+        """A month or more since the person last used the app (app.coach.use_clock)."""
+        from app.coach import use_clock
+
+        if use_clock.is_idle(self.container.repo, user_id):
+            logger.info("skipping sync for a person away a month or more")
+            return True
+        return False
+
     def _run_daily_pull(self, user_id: str | None = None) -> None:
         self._for_each_user(self._daily_pull_for, user_id)
 
@@ -205,8 +214,13 @@ class BackgroundScheduler:
         recent activities into plans.
 
         Synchronous on purpose: the providers' network calls are blocking, so the caller
-        must run this via `asyncio.to_thread` (see `_loop`) to keep the event loop free."""
+        must run this via `asyncio.to_thread` (see `_loop`) to keep the event loop free.
+
+        Skipped for someone who hasn't used the app for a month (app.coach.use_clock):
+        syncing stops while they're away and picks up when they come back."""
         c = self.container
+        if self._away(user_id):
+            return
         sources = integrations_of(c).sources(user_id)
         if not sources:
             # Nothing connected is not a failure: the Integrations page says so.
@@ -389,8 +403,11 @@ class BackgroundScheduler:
         the provider's workout cap.
 
         Runs only once the user has sent a plan (the app owns workouts there) and that
-        provider can still receive workouts. Blocking — run via `asyncio.to_thread`."""
+        provider can still receive workouts. Blocking — run via `asyncio.to_thread`.
+        Skipped like the daily pull while the person is away a month."""
         c = self.container
+        if self._away(user_id):
+            return
         target = integrations_of(c).workout_target(user_id)
         if target is None:
             return

@@ -92,13 +92,23 @@ test('equipment takes several kinds and the dumbbells\' weight; "Prefer not to s
 
 test('days must add up, and "Something else" asks for a few words', async ({ page }) => {
   const flow = await open(page)
-  await flow.getByRole('radio', { name: 'Something else' }).click()
   const next = flow.getByRole('button', { name: 'Continue' })
+  // A tap moves on from goal and experience, so they have no Continue.
+  await expect(next).toHaveCount(0)
+  await flow.getByRole('radio', { name: 'Something else' }).click()
   await expect(next).toBeDisabled()
   await flow.getByLabel('What you want from training').fill('Climb a 6a by summer')
   await expect(next).toBeEnabled()
   await next.click()
-  await flow.getByRole('radio').first().click() // experience
+  await expect(flow).toHaveAttribute('data-screen', 'experience')
+  await expect(next).toHaveCount(0)
+  await flow.getByRole('radio').first().click()
+  await expect(flow).toHaveAttribute('data-screen', 'about')
+  // Back, then the answer already chosen moves on again.
+  await flow.getByRole('button', { name: 'Back' }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'experience')
+  await expect(next).toHaveCount(0)
+  await flow.locator('[aria-checked="true"]').click()
   await expect(flow).toHaveAttribute('data-screen', 'about')
   await flow.getByRole('radio', { name: 'Under 30' }).click()
   await expect(next).toBeDisabled() // who to plan for is still open
@@ -212,4 +222,15 @@ test('after a reload the thread keeps its order and the next answer still lands'
   expect([null, 'main']).toContain((await sent).postDataJSON().conversation_id)
   expect((await answered).status()).toBe(200)
   await expect(mine).toHaveText(['Here are my answers', 'Here are my answers'])
+})
+
+test('after setup, "Make the coach yours" starts a sentence for the coach', async ({ page }) => {
+  await open(page)
+  await fillSetupFlow(page)
+  const yours = page.getByTestId('make-it-yours')
+  await expect(yours.getByRole('heading', { name: 'Make the coach yours' })).toBeVisible()
+  await yours.getByRole('button', { name: 'Other sports I do' }).click()
+  const box = page.getByLabel('Message')
+  await expect(box).toHaveValue('Other sports I do: ')
+  await expect(box).toBeFocused()
 })

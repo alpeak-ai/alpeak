@@ -316,7 +316,8 @@ footer a:hover { color: var(--fg); }
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
   .nav nav { display: none; }
-  .nav .btn { margin-left: auto; }
+  .nav .gh { margin-left: auto; }
+  .nav .btn { margin-left: -16px; }
   section { padding: 72px 0; }
   .steps, .features, .pledges, .timeline { grid-template-columns: 1fr; }
   .tl { border-left: 0; }
@@ -338,10 +339,9 @@ footer a:hover { color: var(--fg); }
   .cta-box { padding: 48px 20px; border-radius: 24px; }
 }
 /* ---------- Open source, sub-pages, footer ---------- */
-.pills { display: flex; flex-wrap: wrap; gap: 8px; }
-.pill.link { text-decoration: none; color: var(--fg); padding-left: 10px; transition: border-color .2s, background .2s; }
-.pill.link:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); background: var(--accent-soft); }
-.pill svg.code { width: 15px; height: 15px; stroke: var(--accent-text); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.gh { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--fg); margin-left: -8px; transition: background .2s; }
+.gh:hover { background: var(--surface-2); }
+.gh svg { width: 22px; height: 22px; fill: currentColor; }
 .pledges.four { grid-template-columns: repeat(4, 1fr); }
 .pledge p a { color: var(--accent-text); }
 .page-hero { position: relative; padding: 88px 0 24px; overflow: hidden; }

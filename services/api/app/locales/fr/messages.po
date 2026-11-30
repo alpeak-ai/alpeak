@@ -1661,8 +1661,8 @@ msgstr "Non modifié : {note}"
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
-msgid "Nothing changes until you tap **Apply**. Then I can send it to your Garmin."
-msgstr "Rien ne change tant que vous n’appuyez pas sur **Appliquer**. Ensuite, je peux l’envoyer sur votre Garmin."
+msgid "Nothing changes until you tap **Apply**."
+msgstr "Rien ne change tant que vous n’appuyez pas sur **Appliquer**."
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py

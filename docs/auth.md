@@ -14,7 +14,8 @@ and an unset `APP_ENV` is production too, so a typo such as `prod` gets every pr
 check. In production the API and the web container refuse to start
 unless accounts mode is complete (`OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_OWNER_SUBJECT`,
 and `OIDC_ADMIN_TOKEN` so deleting an account deletes its sign-in), and the API also
-needs `GARMIN_TOKEN_KEY` (a valid Fernet key) and `ACCOUNT_HASH_KEY` (32+ characters),
+needs `ACCOUNT_HASH_KEY` (32+ characters), and `GARMIN_TOKEN_KEY` (a valid Fernet key) when
+`GARMIN_UNOFFICIAL_ENABLED` is on,
 so a dropped or mistyped variable can't quietly make every visitor the owner. To run a
 production server in token mode on purpose, set `ALLOW_TOKEN_AUTH_IN_PRODUCTION=true` on
 both. Accounts mode always needs `OIDC_CLIENT_ID` (without it any token the instance issues

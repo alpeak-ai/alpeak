@@ -314,7 +314,7 @@ TOOLS: list[ToolSpec] = [
         "confidence, status, evidence, recency), the declared intake fields, and the "
         "derived planning inputs. Call this whenever the user asks what you know about "
         "them (\"what's my profile?\", \"what do you know about me?\", \"what have you "
-        "learned from my Garmin data?\") and summarize it in plain language.",
+        "learned from my workouts?\") and summarize it in plain language.",
         GetProfileArgs,
     ),
     ToolSpec(
@@ -398,14 +398,14 @@ TOOLS: list[ToolSpec] = [
     ),
     ToolSpec(
         "correct_logged_workout",
-        "Correct what a workout already done records, including one matched from Garmin: "
+        "Correct what a workout already done records, including one matched from a connected app: "
         "they did another exercise in a slot (\"I did the row machine instead of the "
         "chest-supported row\": exercise + done_instead), other numbers (\"it was 4x10 at "
         "30 kg\", \"35 kg not 30\": sets/reps/weight_kg, only what they said; the rest "
         "stays as recorded), skipped one (not_done), or did one on top (add + "
         "done_instead). Give the day as they said it (default today); the server finds "
         "the session and the exercise. Saved at once, no card; one call per exercise. If "
-        "they said they like the exercise they did better, set prefers_it. Garmin data "
+        "they said they like the exercise they did better, set prefers_it. Watch data "
         "stays consistent: the watch's sets count once, under what was really done.",
         CorrectLogArgs,
     ),
@@ -470,8 +470,10 @@ TOOLS: list[ToolSpec] = [
 ]
 
 
-def tool_dicts() -> list[dict]:
-    return [t.to_dict() for t in TOOLS]
+def tool_dicts(*, can_send: bool = True) -> list[dict]:
+    """The tools the model sees. Without a connected watch, the send tool is left out so
+    the coach never offers it."""
+    return [t.to_dict() for t in TOOLS if can_send or t.name != "sync_to_garmin"]
 
 
 @dataclass

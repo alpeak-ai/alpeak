@@ -1573,8 +1573,8 @@ msgid "HRV readiness"
 msgstr "HRV readiness"
 
 #: src/components/Consent.tsx
-msgid "I agree that my training and health data, including from apps I connect like Garmin, is used by AI to coach me."
-msgstr "I agree that my training and health data, including from apps I connect like Garmin, is used by AI to coach me."
+msgid "I agree that my training and health data, including from apps I connect, is used by AI to coach me."
+msgstr "I agree that my training and health data, including from apps I connect, is used by AI to coach me."
 
 #: src/components/Today.tsx
 msgid "I trained on {long} but it isn't logged. Can you help me log it?"
@@ -1834,12 +1834,12 @@ msgid "Log deleted"
 msgstr "Log deleted"
 
 #: src/components/LoadPerHint.tsx
-msgid "Log one dumbbell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch."
-msgstr "Log one dumbbell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch."
+msgid "Log one dumbbell's weight, not the pair: 2 × 20 kg → 20."
+msgstr "Log one dumbbell's weight, not the pair: 2 × 20 kg → 20."
 
 #: src/components/LoadPerHint.tsx
-msgid "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch."
-msgstr "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20. Enter the same on the watch."
+msgid "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
+msgstr "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
@@ -3605,8 +3605,8 @@ msgid "When can you train?"
 msgstr "When can you train?"
 
 #: src/components/Consent.tsx
-msgid "When you connect Garmin, it shares your workouts, sleep and heart rate with the app, and the app puts your planned workouts on your Garmin calendar so they reach your watch. Garmin handles your data under <0>its own privacy policy</0>. Your phone's health app works the same way, and you choose there what the app may read. Disconnect any app in Settings → Integrations."
-msgstr "When you connect Garmin, it shares your workouts, sleep and heart rate with the app, and the app puts your planned workouts on your Garmin calendar so they reach your watch. Garmin handles your data under <0>its own privacy policy</0>. Your phone's health app works the same way, and you choose there what the app may read. Disconnect any app in Settings → Integrations."
+msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
+msgstr "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
 
 #: src/components/SetupFlow.tsx
 msgid "Where"

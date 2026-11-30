@@ -130,7 +130,10 @@ class IntegrationRegistry:
         return self.providers.get(provider_id)
 
     def statuses(self, user_id: str) -> list[ProviderStatus]:
-        live = [p.status(user_id) for p in self.providers.values()]
+        # A provider this account can't use at all (Garmin before the official program)
+        # isn't listed: showing it as "coming soon" would promise something not built.
+        live = [p.status(user_id) for p in self.providers.values()
+                if getattr(p, "available_to", lambda _u: True)(user_id)]
         live_ids = {s.id for s in live}
         return live + [p.status() for p in self.planned if p.id not in live_ids]
 

@@ -115,14 +115,16 @@ def check_auth_settings(settings: Settings) -> str:
 
 def check_server_settings(settings: Settings) -> str:
     """`check_auth_settings`, plus the keys a production server must have: the Garmin
-    token key (else sign-in tokens sit on disk in plain text) and the email-fingerprint
-    key (else the fingerprint is a bare hash anyone can test guesses against)."""
+    token key when Garmin is on (else sign-in tokens sit on disk in plain text; with it
+    off no Garmin sign-in is ever stored) and the email-fingerprint key (else the
+    fingerprint is a bare hash anyone can test guesses against)."""
     mode = check_auth_settings(settings)
     if not settings.is_production:
         return mode
     missing = []
     if not settings.garmin_token_key:
-        missing.append("GARMIN_TOKEN_KEY")
+        if settings.garmin_unofficial_enabled:
+            missing.append("GARMIN_TOKEN_KEY")
     else:
         from cryptography.fernet import Fernet
 

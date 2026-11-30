@@ -235,6 +235,37 @@ class TestLiveChatSpine:
         assert answer.count("?") == 0, f"the model asked its own question: {answer}"
         assert len(answer) < 600, "a line or two, not an essay"
 
+    def test_a_chat_turn_reads_the_message_beside_the_answer(self, live_client):
+        """Latency guard (2026-11-30): the reading of the message (Mistral Large, 5-50 s)
+        runs beside the coach's answer, not before it, and a plain question stays within
+        a generous budget. Server-Timing (app/coach/timing.py) carries the steps."""
+        from app.coach.planner import generate_plan
+        from app.container import get_container
+        from app.data.exercise_db import get_catalog
+        from app.models import UserModel
+        from app.models.user import ExperienceLevel
+
+        cont = get_container()
+        user = UserModel(
+            user_id="00000000-0000-0000-0000-000000000001", goals=["build muscle"],
+            experience_level=ExperienceLevel.intermediate, days_per_week=3,
+            session_minutes=45, equipment=["dumbbell", "bench", "pull-up bar"],
+            constraints_asked=True,
+        )
+        cont.repo.save_user_model(user)
+        cont.repo.save_plan(generate_plan(user, get_catalog(), weeks=4))
+
+        r = live_client.post("/chat", json={"message": "Why do I have so many pulling exercises?"})
+        assert r.status_code == 200, r.text
+        steps = {}
+        for metric in r.headers["Server-Timing"].split(", "):
+            name, _, rest = metric.partition(";dur=")
+            steps.setdefault(name, int(rest.split(";")[0]))
+        assert {"analysis", "tools", "total"} <= steps.keys(), steps
+        # Beside, not before: the turn takes less than the two one after the other.
+        assert steps["total"] < steps["analysis"] + steps["tools"], steps
+        assert steps["total"] < 25_000, f"a plain question took {steps['total']} ms: {steps}"
+
     def test_pain_report_yields_applicable_diff_and_apply_bumps_version(self, live_client):
         from app.coach.planner import generate_plan
         from app.container import get_container

@@ -142,15 +142,46 @@ def test_other_numeric_query_bounds(app_client, path):
 # --- 5: the health check tells the truth --------------------------------------------
 
 
-def test_healthz_is_503_when_the_store_does_not_answer(tmp_path):
+def test_healthz_is_503_when_the_store_does_not_answer(tmp_path, monkeypatch):
+    from app.routers import health
+
     for client in two_user_client(f"sqlite:///{tmp_path / 'coach.db'}"):
         assert client.get("/healthz").status_code == 200
         get_container().repo._conn.close()
+        # The public answer may be a moment old (below); past that it tells the truth.
+        monkeypatch.setattr(health, "_checked", None)
         down = client.get("/healthz")
         assert down.status_code == 503
         assert down.json()["ok"] is False and down.json()["database"] == "unhealthy"
         # Still nothing about the setup or the error for strangers.
         assert set(down.json()) == {"ok", "version", "database"}
+
+
+def test_healthz_asks_the_store_at_most_every_few_seconds(tmp_path, monkeypatch):
+    """/healthz needs no sign-in and its check takes the store's lock: a stranger asking
+    in a loop must not keep that lock busy (fifth audit L2). The owner's detailed view
+    always asks."""
+    from app.routers import health
+
+    for client in two_user_client(f"sqlite:///{tmp_path / 'coach.db'}"):
+        repo = get_container().repo
+        asked: list[int] = []
+
+        def ping(asked=asked, real=repo.ping) -> None:
+            asked.append(1)
+            real()
+
+        monkeypatch.setattr(repo, "ping", ping)
+        monkeypatch.setattr(health, "_checked", None)
+        for _ in range(20):
+            assert client.get("/healthz").status_code == 200
+        assert len(asked) == 1
+        assert client.get("/healthz/details", headers=OWNER).json()["ok"] is True
+        assert len(asked) == 2
+        # Once the answer is older than the limit, the store is asked again.
+        monkeypatch.setattr(health, "PUBLIC_CHECK_SECONDS", 0.0)
+        assert client.get("/healthz").status_code == 200
+        assert len(asked) == 3
 
 
 # --- 6: what one member can store is bounded ----------------------------------------

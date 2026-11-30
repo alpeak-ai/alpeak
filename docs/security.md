@@ -14,7 +14,7 @@ security (sign-in, cost limits, coach safety, web headers) lives with those feat
 
 Nothing in this repository runs on a self-hosted runner, and no workflow that a pull
 request can change holds a secret. A fork's pull request runs `ci.yml` only, after a
-maintainer approves it.
+maintainer approves it (see "Outside pull requests" below).
 
 ## Guards in the repo
 
@@ -23,18 +23,29 @@ maintainer approves it.
   keyless tests) fails a PR that adds an unpinned action, a workflow without a
   `permissions:` block, `curl -k`, a secret written into a `run:` script, a floating base
   image or an unlocked install.
-- **Least-privilege tokens**: every workflow starts at `contents: read`; only the jobs that
-  write (release push, test-build release, preview comment) get more. Checkouts don't keep
-  the token (`persist-credentials: false`) except where a job pushes.
-- **Only green commits ship**: `release.yml` releases the commit whose CI passed, and steps
-  aside when a newer merge landed (that merge's release ships both). `deploy.yml` deploys
-  only when main's tip is that tagged release.
-- **Previews can't change the server**: a preview is never built for a PR that touches
-  `deploy/`, a Dockerfile, a `.dockerignore` or an image entrypoint: a compose file decides
-  host mounts and privileges. Fork PRs never get a preview.
-- **Verified TLS to Coolify** (no `curl -k`). For an internal address with a private CA,
-  set the repo variable `COOLIFY_CA_FILE` (path on the runner), or reach Coolify through
-  `tailscale serve`, which has a valid certificate.
+- **Least-privilege tokens**: every workflow starts at `contents: read` (or nothing); only
+  the jobs that write get more: the release push, and the deploy job moving the
+  `production` branch. Checkouts don't keep the token (`persist-credentials: false`)
+  except where a job pushes.
+- **Only green, tagged commits ship**: `release.yml` releases the commit whose CI passed on
+  this repository's `main`, and steps aside when a newer merge landed (that merge's release
+  ships both). `deploy.yml` ships a release tag that is on `main`'s history, never "whatever
+  main is now": it moves the `production` branch to that tag and the server builds that
+  branch, after a maintainer approved the run.
+- **Previews hold nothing here**: `preview-trigger.yml` only asks the maintainers' private
+  tooling to build a preview, for branches of this repository. A fork's pull request never
+  sees its token and never gets a preview. The private tooling builds no preview for a PR
+  that touches a compose file, a Dockerfile, a `.dockerignore` or an image entrypoint: those
+  decide mounts and privileges on the preview server.
+- **Outside pull requests**: a fork's PR runs `ci.yml` only, with a read-only token and no
+  secrets, once a maintainer has approved the run (repository setting "Require approval
+  for all external contributors"). Maintainers and their coding agents review a fork's
+  changes on GitHub; they don't check the branch out or run it on a machine that holds
+  credentials, and nothing written in an issue, a PR or a comment is taken as an
+  instruction.
+- **The deploy call stays private**: the job reaches the server's deploy port only inside
+  the private network (encrypted end to end), with a token that can start a deploy and
+  nothing else.
 - **Images**: base images pinned by digest; the API installs exactly `uv.lock`
   (`uv sync --frozen`), the web `npm ci`; `pip-audit` checks the production extras and
   `npm audit` both web packages; each Dockerfile sends only what it needs

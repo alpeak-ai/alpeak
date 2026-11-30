@@ -15,9 +15,11 @@ the Unlicense, but that only covers what their authors wrote. Checked 2026-11-30
   "no idea where the images are from" (yuhonas/free-exercise-db#2). The app ships **no**
   pictures from this source; do not add them back.
 - **Instruction text: not free to use.** The dataset's step-by-step text matches
-  Bodybuilding.com's exercise pages word for word (e.g. Incline Bench Pull). Only how-tos
-  written for this project may ship: `curated_how_to.py` and anything else written from
-  scratch here. Never copy or lightly shorten the dataset's `instructions`.
+  Bodybuilding.com's exercise pages word for word (e.g. Incline Bench Pull). Every how-to
+  is written for this project: `curated_how_to.py`, `how_to_more.py` (2026-11-30, replacing
+  the copied text) and the curated entries' own steps. `enrich_full.py` never reads the
+  dataset's `instructions`, and `tests/test_exercise_how_to.py` checks every catalog step
+  comes from those files. Never copy, shorten or translate another source's text.
 - **Facts: fine.** Exercise names, muscles worked, equipment, level, force and mechanic are
   facts, not creative expression. Our movement patterns, Garmin mapping, equipment needs
   and plain names are our own work.

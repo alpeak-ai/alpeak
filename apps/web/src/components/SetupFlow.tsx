@@ -208,6 +208,7 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
   const s = screens[at]
   if (!s) return null
   const last = at === screens.length - 1
+  const tapMovesOn = !last && (s.id === 'experience' || (s.id === 'goal' && get('goal')[0] !== 'other'))
   const ready = screenReady(at)
   const digits = (fn: (v: string) => void) => (e: ChangeEvent<HTMLInputElement>) => fn(e.target.value.replace(/[^\d.,]/g, ''))
   const q = (step: string) => byStep[step] as OnboardingQuestion | undefined
@@ -416,10 +417,13 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
       </div>
 
       <div className="flow-foot">
-        <button className="btn primary block flow-next" disabled={!ready || busy}
-          onClick={() => (last ? finish() : setAt(at + 1))}>
-          {last ? t`Finish` : t`Continue`}
-        </button>
+        {/* A tap already moves on here (tapping the chosen answer again does too). */}
+        {!tapMovesOn && (
+          <button className="btn primary block flow-next" disabled={!ready || busy}
+            onClick={() => (last ? finish() : setAt(at + 1))}>
+            {last ? t`Finish` : t`Continue`}
+          </button>
+        )}
         {at === 0 && onType && (
           <button className="flow-link small center" onClick={onType}>{t`Or tell the coach in your own words`}</button>
         )}

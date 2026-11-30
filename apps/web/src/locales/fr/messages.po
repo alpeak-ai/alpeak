@@ -431,6 +431,10 @@ msgid "Anything to work around?"
 msgstr "Quelque chose à ménager ?"
 
 #: src/components/Coach.tsx
+msgid "Anything you tell the coach shapes your plan, now and every week after."
+msgstr "Tout ce que vous dites au coach façonne votre plan, dès maintenant et chaque semaine ensuite."
+
+#: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 msgid "Applied"
 msgstr "Appliqué"
@@ -1073,6 +1077,14 @@ msgstr "Exercice ou mouvement"
 msgid "Exercises"
 msgstr "Exercices"
 
+#: src/components/Coach.tsx
+msgid "Exercises I avoid"
+msgstr "Les exercices que j’évite"
+
+#: src/components/Coach.tsx
+msgid "Exercises I like"
+msgstr "Les exercices que j’aime"
+
 #: src/components/ProfileCards.tsx
 msgid "Exercises you know well"
 msgstr "Exercices que vous connaissez bien"
@@ -1369,6 +1381,10 @@ msgstr "Intensité"
 #: src/components/ProfileCards.tsx
 msgid "How hard to push"
 msgstr "Jusqu’où pousser"
+
+#: src/components/Coach.tsx
+msgid "How I like to be coached"
+msgstr "Comment j’aime être coaché"
 
 #: src/components/Consent.tsx
 msgid "How long"
@@ -1717,6 +1733,10 @@ msgstr "Exercices principaux"
 #: src/components/ProfileCards.tsx
 msgid "Main goal"
 msgstr "Objectif principal"
+
+#: src/components/Coach.tsx
+msgid "Make the coach yours"
+msgstr "Un coach à votre image"
 
 #: src/components/ProfileCards.tsx
 msgid "Male"
@@ -2104,6 +2124,10 @@ msgstr "Autres détails"
 #: src/components/ProfileCards.tsx
 msgid "Other goals"
 msgstr "Autres objectifs"
+
+#: src/components/Coach.tsx
+msgid "Other sports I do"
+msgstr "Mes autres sports"
 
 #: src/components/WhySheet.tsx
 msgid "Pain"

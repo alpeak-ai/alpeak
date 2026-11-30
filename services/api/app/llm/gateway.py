@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TypeVar
@@ -41,6 +42,25 @@ SpendGuard = Callable[[str, Feature, float], Callable[[], None] | None]
 
 def _no_release() -> None:
     return None
+
+
+def _timed(feature: Feature, provider: str, tier: ModelTier | None, started: float,
+           result: LLMResult | None) -> None:
+    """Report one model call to the turn's timing (app.coach.timing); a failed call
+    (no result) is reported too, with the time it took to fail."""
+    from app.coach import timing
+
+    name = getattr(feature, "value", str(feature))
+    if result is not None:
+        timing.model_call(name, result.model, started, tokens_in=result.tokens_in,
+                          tokens_out=result.tokens_out)
+    else:
+        try:
+            model = model_for(feature, provider, tier) if provider in (
+                "anthropic", "google", "mistral") else provider
+        except Exception:  # noqa: BLE001 - only a label
+            model = provider
+        timing.model_call(name, model, started, ok=False)
 
 logger = logging.getLogger(__name__)
 
@@ -189,6 +209,8 @@ class LLMGateway:
             feature, messages=messages, system=system, max_tokens=max_tokens, tier=tier,
         )
         provider = self.settings.llm_provider
+        started = time.perf_counter()
+        result = None
         try:
             if provider == "anthropic":
                 result = self._anthropic(messages, feature, system, max_tokens, tier)
@@ -212,6 +234,7 @@ class LLMGateway:
             raise
         finally:
             release()
+            _timed(feature, provider, tier, started, result)
         return result
 
     def complete_json(
@@ -330,6 +353,8 @@ class LLMGateway:
             feature, messages=messages, system=system, max_tokens=max_tokens, tier=tier,
             tools=tools,
         )
+        started = time.perf_counter()
+        result = None
         try:
             if provider == "anthropic":
                 result = self._anthropic_tools(messages, system, tools, feature, max_tokens, tier)
@@ -347,6 +372,7 @@ class LLMGateway:
             raise
         finally:
             release()
+            _timed(feature, provider, tier, started, result)
         return result
 
     # ---------------------------------------------------------------- providers

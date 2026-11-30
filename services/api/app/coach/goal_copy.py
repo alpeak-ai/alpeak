@@ -9,25 +9,25 @@ fat off.
 
 from __future__ import annotations
 
-from app import rulebook
+from app import i18n, rulebook
 from app.coach import rest
 
 _SPLIT_FROM = int(rulebook.get().rule("split.upper_lower.v1")["from_days"])
 
 #: Why ~2 sessions per muscle per week suits this goal (the frequency both shapes give).
 _TWICE_A_WEEK: dict[str, str] = {
-    rest.STRENGTH: "you practise every main lift about twice a week, plenty to keep "
-                   "getting stronger on limited time",
-    rest.HYPERTROPHY: "each muscle gets trained about twice a week, the sweet spot for "
-                      "building muscle on limited time",
-    rest.FAT_LOSS: "every muscle gets worked about twice a week, so what comes off is fat, "
-                   "not muscle",
-    rest.CONDITIONING: "every muscle gets trained about twice a week, which builds "
-                       "all-round fitness without eating your whole week",
-    rest.HEALTH: "every muscle gets worked about twice a week, enough to keep everyday "
-                 "things easy without wearing you out",
-    rest.AFTER_BIRTH: "every muscle gets worked about twice a week at a comfortable effort, "
-                      "so you rebuild steadily around life with a baby",
+    rest.STRENGTH: i18n.N_("you practise every main lift about twice a week, plenty to keep "
+                   "getting stronger on limited time"),
+    rest.HYPERTROPHY: i18n.N_("each muscle gets trained about twice a week, the sweet spot for "
+                      "building muscle on limited time"),
+    rest.FAT_LOSS: i18n.N_("every muscle gets worked about twice a week, so what comes off is fat, "
+                   "not muscle"),
+    rest.CONDITIONING: i18n.N_("every muscle gets trained about twice a week, which builds "
+                       "all-round fitness without eating your whole week"),
+    rest.HEALTH: i18n.N_("every muscle gets worked about twice a week, enough to keep everyday "
+                 "things easy without wearing you out"),
+    rest.AFTER_BIRTH: i18n.N_("every muscle gets worked about twice a week at a comfortable effort, "
+                      "so you rebuild steadily around life with a baby"),
 }
 
 
@@ -44,17 +44,20 @@ def frequency_reason(goal: str | None, days: int | None) -> str:
     """One clause on why this week's shape fits the goal."""
     focus = rest.goal_focus(goal)
     lead = (
-        "an upper/lower split means" if is_split(days)
-        else f"with {days or 3} days a week, full-body sessions mean"
+        i18n._("an upper/lower split means") if is_split(days)
+        else i18n._("with {days} days a week, full-body sessions mean", days=days or 3)
     )
-    return f"{lead} {_TWICE_A_WEEK[focus]}"
+    return f"{lead} {i18n._(_TWICE_A_WEEK[focus])}"
 
 
 def twice_a_week(goal: str | None) -> str:
     """Why working each muscle about twice a week suits the goal (one clause)."""
-    return _TWICE_A_WEEK[rest.goal_focus(goal)]
+    return i18n._(_TWICE_A_WEEK[rest.goal_focus(goal)])
 
 
 def goal_reason(goal: str | None) -> str:
     """What the plan is built for, in the athlete's terms (goal.bands.v1)."""
-    return rulebook.get().rule("goal.bands.v1").text(rest.goal_focus(goal))
+    rule = rulebook.get().rule("goal.bands.v1")
+    english = rule.text(rest.goal_focus(goal))
+    # In the reader's language: the rule's own text has no facts to fill in.
+    return i18n.pgettext("rulebook", english)

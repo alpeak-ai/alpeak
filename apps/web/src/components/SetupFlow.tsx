@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import type { OnboardingQuestion } from '../types'
 import { Icon } from './ui/Icon'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { i18n } from '../i18n'
 
 /** What the setup flow sends: each question's picked values, the dumbbells' weight, and
  *  anything they wrote in their own words (read by the coach as a message). */
@@ -17,19 +20,19 @@ const DUMBBELL_KG = [0.5, 100]
 const LB_PER_KG = 2.20462
 
 /** The screens, in order, and the questions each one holds. */
-export const SCREENS: { id: string; eyebrow: string; title: string; sub: string; steps: string[] }[] = [
-  { id: 'goal', eyebrow: 'Your goal', title: 'What do you want from training?',
-    sub: 'Pick the one that matters most right now.', steps: ['goal'] },
-  { id: 'experience', eyebrow: 'Where you start', title: 'Done any strength training before?',
-    sub: 'So the first weeks feel right, not too easy or too hard.', steps: ['experience'] },
-  { id: 'about', eyebrow: 'About you', title: 'A little about you',
-    sub: 'This sets a safe pace for your first weeks.', steps: ['age', 'activity', 'sex', 'body'] },
-  { id: 'week', eyebrow: 'Your week', title: 'When can you train?',
-    sub: "We'll build the week around you.", steps: ['days_per_week', 'training_days', 'session_minutes'] },
-  { id: 'equipment', eyebrow: 'Equipment', title: 'What can you train with?',
-    sub: 'Pick everything you have.', steps: ['kit'] },
-  { id: 'care', eyebrow: 'Your body', title: 'Anything to work around?',
-    sub: 'An injury, a sore spot, a health condition.', steps: ['injuries'] },
+export const SCREENS: { id: string; eyebrow: MessageDescriptor; title: MessageDescriptor; sub: MessageDescriptor; steps: string[] }[] = [
+  { id: 'goal', eyebrow: msg`Your goal`, title: msg`What do you want from training?`,
+    sub: msg`Pick the one that matters most right now.`, steps: ['goal'] },
+  { id: 'experience', eyebrow: msg`Where you start`, title: msg`Done any strength training before?`,
+    sub: msg`So the first weeks feel right, not too easy or too hard.`, steps: ['experience'] },
+  { id: 'about', eyebrow: msg`About you`, title: msg`A little about you`,
+    sub: msg`This sets a safe pace for your first weeks.`, steps: ['age', 'activity', 'sex', 'body'] },
+  { id: 'week', eyebrow: msg`Your week`, title: msg`When can you train?`,
+    sub: msg`We'll build the week around you.`, steps: ['days_per_week', 'training_days', 'session_minutes'] },
+  { id: 'equipment', eyebrow: msg`Equipment`, title: msg`What can you train with?`,
+    sub: msg`Pick everything you have.`, steps: ['kit'] },
+  { id: 'care', eyebrow: msg`Your body`, title: msg`Anything to work around?`,
+    sub: msg`An injury, a sore spot, a health condition.`, steps: ['injuries'] },
 ]
 
 /** The screen that asks a recap line's question (recap steps use "equipment"). */
@@ -45,7 +48,12 @@ const ICONS: Record<string, string> = {
   full_gym: 'gym', dumbbells: 'dumbbell', bands: 'band', bench: 'bench', pull_up_bar: 'pullup',
   kettlebells: 'kettlebell', barbell: 'barbell', machines: 'machine', none: 'bodyweight',
 }
-const AREAS = ['Neck', 'Shoulder', 'Elbow', 'Wrist', 'Upper back', 'Lower back', 'Hip', 'Knee', 'Ankle']
+/** Body areas: the value sent is the English word (read in code), the label is shown. */
+const AREAS: [string, MessageDescriptor][] = [
+  ['Neck', msg`Neck`], ['Shoulder', msg`Shoulder`], ['Elbow', msg`Elbow`], ['Wrist', msg`Wrist`],
+  ['Upper back', msg`Upper back`], ['Lower back', msg`Lower back`], ['Hip', msg`Hip`], ['Knee', msg`Knee`],
+  ['Ankle', msg`Ankle`],
+]
 
 /** Setup, one screen at a time (Thib, 2026-11-29: the one-card setup still read as a wall
  *  of text). Big tiles and plain choices, a progress bar, Back; a screen with a single
@@ -184,9 +192,10 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
       answers[q.step] = v
     }
     const notes: string[] = []
-    if (get('goal')[0] === 'other' && goalText.trim()) notes.push(`What I want from training: ${goalText.trim()}`)
+    if (get('goal')[0] === 'other' && goalText.trim()) notes.push(t`What I want from training: ${goalText.trim()}`)
     if (careYes && (areas.length || careText.trim())) {
-      const where = areas.length ? `Something to work around: ${areas.map((a) => a.toLowerCase()).join(', ')}.` : ''
+      const named = areas.map((a) => { const m = AREAS.find(([v]) => v === a)?.[1]; return (m ? i18n._(m) : a).toLowerCase() }).join(', ')
+      const where = areas.length ? t`Something to work around: ${named}.` : ''
       notes.push([where, careText.trim()].filter(Boolean).join(' '))
     }
     onDone({
@@ -202,30 +211,31 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
   const ready = screenReady(at)
   const digits = (fn: (v: string) => void) => (e: ChangeEvent<HTMLInputElement>) => fn(e.target.value.replace(/[^\d.,]/g, ''))
   const q = (step: string) => byStep[step] as OnboardingQuestion | undefined
+  const title = i18n._(s.title)
 
   return (
     <div className="flow" data-testid="setup-flow" data-screen={s.id}>
       <div className="flow-top">
         {at > 0 ? (
-          <button className="flow-back" aria-label="Back" onClick={() => setAt(at - 1)}><Icon name="back" /></button>
+          <button className="flow-back" aria-label={t`Back`} onClick={() => setAt(at - 1)}><Icon name="back" /></button>
         ) : onClose ? (
-          <button className="flow-back" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
+          <button className="flow-back" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
         ) : <span className="flow-back placeholder" />}
         <div className="flow-progress" role="progressbar" aria-valuemin={1} aria-valuemax={screens.length}
-          aria-valuenow={at + 1} aria-label={`Step ${at + 1} of ${screens.length}`}>
+          aria-valuenow={at + 1} aria-label={t`Step ${at + 1} of ${screens.length}`}>
           {screens.map((x, i) => <i key={x.id} className={i <= at ? 'on' : ''} />)}
         </div>
         <span className="flow-back placeholder" />
       </div>
 
       <div className="flow-body" ref={bodyRef} key={s.id}>
-        <p className="flow-eyebrow">{s.eyebrow}</p>
-        <h1 className="flow-title">{s.title}</h1>
-        <p className="flow-sub">{s.sub}</p>
+        <p className="flow-eyebrow">{i18n._(s.eyebrow)}</p>
+        <h1 className="flow-title">{title}</h1>
+        <p className="flow-sub">{i18n._(s.sub)}</p>
 
         {s.id === 'goal' && q('goal') && (
           <>
-            <div className="flow-tiles" role="radiogroup" aria-label={s.title}>
+            <div className="flow-tiles" role="radiogroup" aria-label={title}>
               {q('goal')!.choices.map((c) => (
                 <Tile key={c.value} icon={ICONS[c.value]} label={c.label} on={get('goal')[0] === c.value}
                   wide={c.value === 'other'} role="radio" onClick={() => pickOne('goal', c.value, true)} />
@@ -233,14 +243,14 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
             </div>
             {get('goal')[0] === 'other' && (
               <textarea className="flow-text" rows={2} maxLength={500} autoFocus value={goalText}
-                aria-label="What you want from training" placeholder="Tell me what you want from training"
+                aria-label={t`What you want from training`} placeholder={t`Tell me what you want from training`}
                 onChange={(e) => setGoalText(e.target.value)} />
             )}
           </>
         )}
 
         {s.id === 'experience' && q('experience') && (
-          <div className="flow-list" role="radiogroup" aria-label={s.title}>
+          <div className="flow-list" role="radiogroup" aria-label={title}>
             {q('experience')!.choices.map((c) => (
               <Option key={c.value} icon={ICONS[c.value]} label={c.label.split(', ')[0]}
                 sub={c.label.split(', ')[1]?.replace(/^\w/, (x) => x.toUpperCase())}
@@ -253,8 +263,8 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
           <>
             {(['age', 'activity', 'sex'] as const).map((k) => q(k) && (
               <section key={k} className="flow-field">
-                <h2 className="flow-label">{{ age: 'Age', activity: 'Day to day', sex: 'Plan for' }[k]}
-                  {k === 'activity' && <span>Optional</span>}</h2>
+                <h2 className="flow-label">{{ age: t`Age`, activity: t`Day to day`, sex: t`Plan for` }[k]}
+                  {k === 'activity' && <span>{t`Optional`}</span>}</h2>
                 <div className="flow-pills" role="radiogroup" aria-label={q(k)!.text}>
                   {q(k)!.choices.map((c) => (
                     <button key={c.value} role="radio" aria-checked={get(k)[0] === c.value}
@@ -266,35 +276,35 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
             ))}
             {q('body') && (
               <section className="flow-field">
-                <h2 className="flow-label">Height and weight <span>Optional</span></h2>
+                <h2 className="flow-label">{t`Height and weight`} <span>{t`Optional`}</span></h2>
                 <div className="flow-body-row">
                   {imperial ? (
                     <>
-                      <label className="flow-num"><input inputMode="numeric" aria-label="Height, feet" placeholder="—"
+                      <label className="flow-num"><input inputMode="numeric" aria-label={t`Height, feet`} placeholder="—"
                         value={ft} onChange={digits(setFt)} /><span>ft</span></label>
-                      <label className="flow-num"><input inputMode="numeric" aria-label="Height, inches" placeholder="—"
+                      <label className="flow-num"><input inputMode="numeric" aria-label={t`Height, inches`} placeholder="—"
                         value={inch} onChange={digits(setInch)} /><span>in</span></label>
-                      <label className="flow-num"><input inputMode="decimal" aria-label="Weight in lb" placeholder="—"
+                      <label className="flow-num"><input inputMode="decimal" aria-label={t`Weight in lb`} placeholder="—"
                         value={lb} onChange={digits(setLb)} /><span>lb</span></label>
                     </>
                   ) : (
                     <>
-                      <label className="flow-num"><input inputMode="decimal" aria-label="Height in cm" placeholder="—"
+                      <label className="flow-num"><input inputMode="decimal" aria-label={t`Height in cm`} placeholder="—"
                         value={cm} onChange={digits(setCm)} /><span>cm</span></label>
-                      <label className="flow-num"><input inputMode="decimal" aria-label="Weight in kg" placeholder="—"
+                      <label className="flow-num"><input inputMode="decimal" aria-label={t`Weight in kg`} placeholder="—"
                         value={kg} onChange={digits(setKg)} /><span>kg</span></label>
                     </>
                   )}
                 </div>
                 <div className="flow-row-end">
-                  {bodySaved && !cm && !kg && !ft && !lb && <span className="flow-hint">Saved. Type to change.</span>}
+                  {bodySaved && !cm && !kg && !ft && !lb && <span className="flow-hint">{t`Saved. Type to change.`}</span>}
                   <button className="flow-link small" onClick={() => setImperial(!imperial)}>
-                    {imperial ? 'Use cm / kg' : 'Use ft / lb'}
+                    {imperial ? t`Use cm / kg` : t`Use ft / lb`}
                   </button>
                 </div>
                 {(heightBad || weightBad) && (
                   <p className="error-text" role="alert">
-                    {heightBad ? 'That height looks off. ' : ''}{weightBad ? 'That weight looks off.' : ''}
+                    {[heightBad ? t`That height looks off.` : '', weightBad ? t`That weight looks off.` : ''].filter(Boolean).join(' ')}
                   </p>
                 )}
               </section>
@@ -306,7 +316,7 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
           <>
             {q('days_per_week') && (
               <section className="flow-field">
-                <h2 className="flow-label">Days a week</h2>
+                <h2 className="flow-label">{t`Days a week`}</h2>
                 <div className="flow-seg big" role="radiogroup" aria-label={q('days_per_week')!.text}>
                   {q('days_per_week')!.choices.map((c) => (
                     <button key={c.value} role="radio" aria-checked={get('days_per_week')[0] === c.value}
@@ -318,8 +328,8 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
             )}
             {q('training_days') && (
               <section className="flow-field">
-                <h2 className="flow-label">Which days
-                  {days > 0 && !get('training_days').includes(ANY) && <span>{get('training_days').length} of {days} picked</span>}
+                <h2 className="flow-label">{t`Which days`}
+                  {days > 0 && !get('training_days').includes(ANY) && <span>{t`${get('training_days').length} of ${days} picked`}</span>}
                 </h2>
                 <div className="flow-days" role="group" aria-label={q('training_days')!.text}>
                   {q('training_days')!.choices.filter((c) => c.value !== ANY).map((c) => {
@@ -333,13 +343,13 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
                 <button className={`flow-pill any${get('training_days').includes(ANY) ? ' on' : ''}`}
                   aria-pressed={get('training_days').includes(ANY)}
                   onClick={() => set('training_days', get('training_days').includes(ANY) ? [] : [ANY])}>
-                  Any days work
+                  {t`Any days work`}
                 </button>
               </section>
             )}
             {q('session_minutes') && (
               <section className="flow-field">
-                <h2 className="flow-label">Each workout</h2>
+                <h2 className="flow-label">{t`Each workout`}</h2>
                 <div className="flow-seg" role="radiogroup" aria-label={q('session_minutes')!.text}>
                   {q('session_minutes')!.choices.map((c) => (
                     <button key={c.value} role="radio" aria-checked={get('session_minutes')[0] === c.value}
@@ -354,7 +364,7 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
 
         {s.id === 'equipment' && q('kit') && (
           <>
-            <div className="flow-tiles three" role="group" aria-label={s.title}>
+            <div className="flow-tiles three" role="group" aria-label={title}>
               {q('kit')!.choices.map((c) => (
                 <Tile key={c.value} icon={ICONS[c.value]} label={c.label.replace(/^An? /, '').replace(/^\w/, (x) => x.toUpperCase())}
                   on={get('kit').includes(c.value)} small onClick={() => toggle('kit', c.value, ['none'])} />
@@ -362,41 +372,41 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
             </div>
             {dumbbells && (
               <div className="flow-stepper">
-                <div><b>Heaviest dumbbell</b><small>If you know it</small></div>
-                <button aria-label="Lighter" onClick={() => stepDumbbell(-1)}><Icon name="minus" size={18} /></button>
+                <div><b>{t`Heaviest dumbbell`}</b><small>{t`If you know it`}</small></div>
+                <button aria-label={t`Lighter`} onClick={() => stepDumbbell(-1)}><Icon name="minus" size={18} /></button>
                 <label className="flow-stepper-n">
-                  <input inputMode="decimal" aria-label="Heaviest dumbbell in kg" placeholder="—" value={dbKg}
+                  <input inputMode="decimal" aria-label={t`Heaviest dumbbell in kg`} placeholder="—" value={dbKg}
                     onChange={digits(setDbKg)} /><span>kg</span>
                 </label>
-                <button aria-label="Heavier" onClick={() => stepDumbbell(1)}><Icon name="plus" size={18} /></button>
+                <button aria-label={t`Heavier`} onClick={() => stepDumbbell(1)}><Icon name="plus" size={18} /></button>
               </div>
             )}
-            {dbBad && <p className="error-text" role="alert">That weight looks off.</p>}
+            {dbBad && <p className="error-text" role="alert">{t`That weight looks off.`}</p>}
           </>
         )}
 
         {s.id === 'care' && q('injuries') && (
           <>
-            <div className="flow-list" role="radiogroup" aria-label={s.title}>
-              <Option icon="okcircle" label="All good" sub="Nothing to note" on={get('injuries')[0] === 'none'}
+            <div className="flow-list" role="radiogroup" aria-label={title}>
+              <Option icon="okcircle" label={t`All good`} sub={t`Nothing to note`} on={get('injuries')[0] === 'none'}
                 onClick={() => pickOne('injuries', 'none')} />
-              <Option icon="bandage" label="Yes, something" on={careYes} onClick={() => pickOne('injuries', 'explain')} />
+              <Option icon="bandage" label={t`Yes, something`} on={careYes} onClick={() => pickOne('injuries', 'explain')} />
             </div>
             {careYes && (
               <>
                 <section className="flow-field">
-                  <h2 className="flow-label">Where?</h2>
-                  <div className="flow-pills" role="group" aria-label="Where">
-                    {AREAS.map((a) => (
+                  <h2 className="flow-label">{t`Where?`}</h2>
+                  <div className="flow-pills" role="group" aria-label={t`Where`}>
+                    {AREAS.map(([a, label]) => (
                       <button key={a} aria-pressed={areas.includes(a)} className={`flow-pill${areas.includes(a) ? ' on' : ''}`}
-                        onClick={() => setAreas((x) => (x.includes(a) ? x.filter((y) => y !== a) : [...x, a]))}>{a}</button>
+                        onClick={() => setAreas((x) => (x.includes(a) ? x.filter((y) => y !== a) : [...x, a]))}>{i18n._(label)}</button>
                     ))}
                   </div>
                 </section>
                 <section className="flow-field">
-                  <h2 className="flow-label">Tell me more <span>Optional</span></h2>
+                  <h2 className="flow-label">{t`Tell me more`} <span>{t`Optional`}</span></h2>
                   <textarea className="flow-text" rows={3} maxLength={1000} value={careText}
-                    aria-label="Tell me more" placeholder="What happened, what hurts, what your doctor said…"
+                    aria-label={t`Tell me more`} placeholder={t`What happened, what hurts, what your doctor said…`}
                     onChange={(e) => setCareText(e.target.value)} />
                 </section>
               </>
@@ -408,13 +418,13 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
       <div className="flow-foot">
         <button className="btn primary block flow-next" disabled={!ready || busy}
           onClick={() => (last ? finish() : setAt(at + 1))}>
-          {last ? 'Finish' : 'Continue'}
+          {last ? t`Finish` : t`Continue`}
         </button>
         {at === 0 && onType && (
-          <button className="flow-link small center" onClick={onType}>Or tell the coach in your own words</button>
+          <button className="flow-link small center" onClick={onType}>{t`Or tell the coach in your own words`}</button>
         )}
         {s.id === 'week' && !ready && days > 0 && get('session_minutes').length > 0 && (
-          <p className="flow-hint center">Pick {days} days, or Any days work.</p>
+          <p className="flow-hint center">{t`Pick ${days} days, or Any days work.`}</p>
         )}
       </div>
     </div>

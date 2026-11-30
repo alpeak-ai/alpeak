@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 
+from app import i18n
 from app.coach import onboarding, plan_brief
 from app.coach.intake import IntakeTurn, answers_injuries, apply_updates, unread_steps
 from app.data.repository import Repository
@@ -30,29 +31,29 @@ from app.models.structured_profile import EQUIPMENT_PRESET_KEY, preset_for
 #: The open question again, in other words: a question asked twice in a row word for word
 #: reads as if the app didn't hear the answer.
 REASK: dict[str, str] = {
-    "goal": "What would you most like training to do for you?",
-    "experience": "Have you done any strength work before, even a little?",
-    "activity": "On a normal week, how much do you move outside of workouts?",
-    "age": "Which age range are you in?",
-    "sex": "Should I plan for male or female? You can skip this one.",
-    "body": "Want to add your height and weight? You can skip this.",
-    "days_per_week": "How many workouts a week would fit your life?",
-    "training_days": "Which days of the week work for you?",
-    "session_minutes": "How much time do you have for each workout?",
-    "equipment": "What can you train with?",
-    "injuries": "Is there anything that hurts, or an injury I should plan around?",
+    "goal": i18n.N_("What would you most like training to do for you?"),
+    "experience": i18n.N_("Have you done any strength work before, even a little?"),
+    "activity": i18n.N_("On a normal week, how much do you move outside of workouts?"),
+    "age": i18n.N_("Which age range are you in?"),
+    "sex": i18n.N_("Should I plan for male or female? You can skip this one."),
+    "body": i18n.N_("Want to add your height and weight? You can skip this."),
+    "days_per_week": i18n.N_("How many workouts a week would fit your life?"),
+    "training_days": i18n.N_("Which days of the week work for you?"),
+    "session_minutes": i18n.N_("How much time do you have for each workout?"),
+    "equipment": i18n.N_("What can you train with?"),
+    "injuries": i18n.N_("Is there anything that hurts, or an injury I should plan around?"),
 }
 
 #: Said when the athlete's answer to the open question couldn't be matched to its taps.
-CLARIFY = "I couldn't match that to one of the answers, so pick the closest one."
+CLARIFY = i18n.N_("I couldn't match that to one of the answers, so pick the closest one.")
 
 #: Short, plain words for what a typed message filled, for an acknowledgement in code.
 _KEPT: dict[str, str] = {
-    "goal": "your goal", "experience": "your experience", "activity": "how active you are",
-    "age": "your age", "sex": "who to plan for", "body": "your height and weight",
-    "days_per_week": "how many days", "training_days": "your days",
-    "session_minutes": "your workout length", "equipment": "your equipment",
-    "injuries": "what to work around",
+    "goal": i18n.N_("your goal"), "experience": i18n.N_("your experience"), "activity": i18n.N_("how active you are"),
+    "age": i18n.N_("your age"), "sex": i18n.N_("who to plan for"), "body": i18n.N_("your height and weight"),
+    "days_per_week": i18n.N_("how many days"), "training_days": i18n.N_("your days"),
+    "session_minutes": i18n.N_("your workout length"), "equipment": i18n.N_("your equipment"),
+    "injuries": i18n.N_("what to work around"),
 }
 
 # Training seated: the plan keeps every workout seated (population.trains_seated.v1),
@@ -60,14 +61,15 @@ _KEPT: dict[str, str] = {
 _SEATED = re.compile(
     r"\b(?:wheel\s?chair|wheelchair\s+user|paraplegi\w*|tetraplegi\w*|quadriplegi\w*|"
     r"can(?:no|['’])t\s+stand|unable\s+to\s+stand|(?:train|exercise|work\s?out)\w*\s+seated|"
-    r"seated\s+only)\b",
+    r"seated\s+only|fauteuil\s+roulant|en\s+fauteuil|paraplég\w*|tétraplég\w*|"
+    r"(?:ne\s+peux|n['’]arrive)\s+pas\s+(?:à\s+)?(?:me\s+)?(?:tenir\s+)?debout|assise?\s+uniquement)\b",
     re.IGNORECASE,
 )
-SEATED_LINE = (
+SEATED_LINE = i18n.N_(
     "Thanks for telling me. I'll keep every workout seated: upper-body and core work from "
     "your chair, and seated cardio. Tell me any exercise that doesn't work for you and "
     "I'll find you another."
-)
+)  # shown with _()
 SEATED_NOTE = plan_brief.SEATED_NOTE
 
 
@@ -111,10 +113,10 @@ def keep_seated(user: UserModel) -> bool:
 def kept_line(filled: list[str], asked: str | None) -> str:
     """"Got it, I've noted your equipment." for answers to questions other than the one
     asked (said in code when the model's own line was dropped)."""
-    other = [_KEPT[k] for k in filled if k != asked and k in _KEPT]
+    other = [i18n._(_KEPT[k]) for k in filled if k != asked and k in _KEPT]
     if not other:
         return ""
-    return f"Got it, I've noted {onboarding._join(list(dict.fromkeys(other)))}."
+    return i18n._("Got it, I've noted {what}.", what=onboarding._join(list(dict.fromkeys(other))))
 
 
 def lead(model_reply: str, *, asked: str | None, still_open: bool, unread: list[str],
@@ -125,7 +127,7 @@ def lead(model_reply: str, *, asked: str | None, still_open: bool, unread: list[
     acknowledgement of what was kept."""
     parts = list(honest)
     if still_open and asked in unread:
-        parts.append(CLARIFY)
+        parts.append(i18n._(CLARIFY))
     elif model_reply.strip():
         parts.append(model_reply.strip())
     elif line := kept_line(filled, asked):
@@ -136,7 +138,8 @@ def lead(model_reply: str, *, asked: str | None, still_open: bool, unread: list[
 def question_text(step_key: str, default: str, *, again: bool, last_reply: str) -> str:
     """The open question's words: its own, or, asked again right after a typed answer,
     other words (switching back if the other words were the last ones used)."""
-    other = REASK.get(step_key)
+    other = i18n._(REASK[step_key]) if step_key in REASK else None
+    default = i18n._(default)
     if not again or not other:
         return default
     return default if last_reply.rstrip().endswith(other) else other

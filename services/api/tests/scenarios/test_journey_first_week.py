@@ -174,7 +174,8 @@ def test_building_from_the_recap_starts_today_on_a_chosen_day_and_offers_today(s
     built = s.build_from_recap()
     assert built["created_plan"] is True
     assert "First workout: **today**" in built["reply"]
-    assert built["quick_replies"][0] == {"label": "See my first workout", "action": "open_today"}
+    assert built["quick_replies"][0] == {"label": "See my first workout", "action": "open_today",
+                                         "card": False}
     plan = s.plan(built["plan_id"])
     first = min(date.fromisoformat(x["date"]) for b in plan["blocks"] for w in b["weeks"]
                 for x in w["sessions"])

@@ -249,6 +249,8 @@ export interface ChatResponse {
 export interface QuickReply {
   label: string
   action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today'
+  /** About the proposal card of the same reply: shown only while that card is open. */
+  card?: boolean
 }
 
 /** One tap answer to an onboarding question. `keyboard`: opens the keyboard (typed

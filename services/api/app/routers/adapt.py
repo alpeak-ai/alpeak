@@ -252,8 +252,9 @@ def adapt_apply(
              "message": plan_fix.blocked_words(result.new_issues or [])},
         )
     user = c.repo.get_user_model(user_id)
-    if pending_proposal.clear(user, plan_id):
-        c.repo.save_user_model(user)  # the proposal is in the plan now
+    # The proposal is in the plan now, and the coach's next turn knows it was applied.
+    pending_proposal.applied(user, plan_id, [op.rationale for op in diff.ops])
+    c.repo.save_user_model(user)
     return result.plan
 
 

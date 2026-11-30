@@ -293,5 +293,5 @@ def test_the_coach_can_build_the_extra_session_it_wants(scenario):
     assert all(p["sets"] and p["rest_seconds"] for p in session["prescriptions"])
     assert s.apply(plan["id"], out).status_code == 200
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
-    assert user.pending_proposal is None
+    assert (user.pending_proposal or {}).get("applied_at"), "only the applied note is left"
     assert Plan.model_validate(s.plan(plan["id"])).version == plan["version"] + 1

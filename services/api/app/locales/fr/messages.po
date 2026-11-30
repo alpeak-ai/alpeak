@@ -1788,8 +1788,8 @@ msgid "Drop {exercise}"
 msgstr "Retirer {exercise}"
 
 #: app/coach/quick_replies.py
-msgid "Pick another day"
-msgstr "Choisir un autre jour"
+msgid "Another day instead"
+msgstr "Un autre jour plutôt"
 
 #: app/coach/quick_replies.py
 msgid "Show other options"
@@ -1802,22 +1802,6 @@ msgstr "Pourquoi ce changement ?"
 #: app/coach/quick_replies.py
 msgid "Drop an exercise"
 msgstr "Retirer un exercice"
-
-#: app/coach/quick_replies.py
-msgid "Apply it"
-msgstr "Appliquer"
-
-#: app/coach/quick_replies.py
-msgid "Keep the plan"
-msgstr "Garder le plan"
-
-#: app/coach/quick_replies.py
-msgid "Why not?"
-msgstr "Pourquoi pas ?"
-
-#: app/coach/quick_replies.py
-msgid "Try something else"
-msgstr "Essayer autre chose"
 
 #: app/coach/quick_replies.py
 msgid "Explain the plan"

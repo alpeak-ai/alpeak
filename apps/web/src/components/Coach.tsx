@@ -56,8 +56,9 @@ export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean): QuickR
   }
   if (last?.role === 'assistant' && last.quickReplies?.length) {
     const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.appliedVersion && !last.conflict
-    // Card actions (apply / dismiss) only while the card is open; the rest always.
-    const chips = last.quickReplies.filter((q) => (q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
+    // Chips about the card (and card actions from older replies) only while it is open:
+    // "Pick another day" after Apply made no sense (Thib, 2026-11-30).
+    const chips = last.quickReplies.filter((q) => (!q.card && q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
     if (chips.length) return chips
   }
   return hasPlan ? QUICK.map((m) => ({ label: i18n._(m), action: 'send' })) : []

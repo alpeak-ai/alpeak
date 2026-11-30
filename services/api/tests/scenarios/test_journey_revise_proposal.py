@@ -80,7 +80,7 @@ def test_swapping_an_exercise_in_a_proposed_session_revises_the_card(scenario):
     assert "tap **Apply**" in reply
     card = AdaptPreviewOut(**{k: v for k, v in revised.items() if k in AdaptPreviewOut.model_fields})
     chips = quick_replies.build(model_labels=[], plan_diff=card)
-    assert [c.action for c in chips] == ["apply", "send", "dismiss"]
+    assert [(c.action, c.card) for c in chips] == [("send", True)]
 
     # Apply the revised card: the plan gets both sessions with the swap made, and the
     # pending proposal is gone.
@@ -88,7 +88,7 @@ def test_swapping_an_exercise_in_a_proposed_session_revises_the_card(scenario):
     after = s.plan(plan["id"])
     (applied,) = [x for x in s.sessions(after) if x["id"] == thursday["id"]]
     assert [p["display_name"] for p in applied["prescriptions"]] == names
-    assert _user(s).pending_proposal is None
+    assert (_user(s).pending_proposal or {}).get("applied_at"), "only the applied note is left"
     assert s.report(plan["id"])["issues"] == []
 
 
@@ -122,10 +122,13 @@ def test_a_proposal_goes_stale_once_the_plan_changes(scenario):
     plan, first = _propose_two_extras(s)
     assert s.apply(plan["id"], first).status_code == 200
 
-    # Applied: its sessions are real now, and nothing is "pending" any more.
+    # Applied: its sessions are real now, and nothing is "pending" any more; the coach
+    # is only told it was applied.
     seen = s.coach_tool("get_plan", {})
     assert not any("pending" in x for x in seen["upcoming"]["sessions"])
-    assert context_note(_user(s), Plan.model_validate(s.plan(plan["id"]))) is None
+    note = context_note(_user(s), Plan.model_validate(s.plan(plan["id"])))
+    assert note is not None and note.startswith("The athlete tapped Apply")
+    assert "NOT applied" not in note
 
 
 def test_extra_sessions_never_prescribe_expert_skills_to_an_intermediate(scenario):

@@ -253,3 +253,49 @@ def test_what_a_change_left_out_never_reaches_a_french_athlete_in_english():
         "rien ne convient à la place de Barbell Back Squat",
         "Zorblax Wiggle ne fait pas partie des exercices que je connais",
     ]
+
+
+def test_after_apply_the_coach_knows_the_change_is_in_the_plan(scenario):
+    """Thib on the preview, 2026-11-30: he tapped Apply, then the "Pick another day" chip,
+    and the coach answered "I'll keep today's workout where it is": it had no idea the
+    card was applied. Now the next turn's context says so, and the card's chips (never its
+    own Apply / Dismiss again) are marked to go once the card is applied."""
+    from app.coach import pending_proposal, quick_replies
+    from app.coach.schemas import AdaptPreviewOut
+    from app.models.user import SINGLE_USER_ID
+
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    plan_id, today_id, _ = today_then_day_after(s)
+    out = _move_tomorrow(s, today_id, locale="en")
+    card = AdaptPreviewOut(**{k: v for k, v in out.items() if k in AdaptPreviewOut.model_fields})
+    chips = quick_replies.build(model_labels=["Apply it", "Keep the plan", "Not Saturday"],
+                                plan_diff=card)
+    assert [(c.label, c.action, c.card) for c in chips] == [("Not Saturday", "send", True)]
+
+    user = s.container.repo.get_user_model(SINGLE_USER_ID)
+    before = pending_proposal.context_note(user, _plan(s, plan_id))
+    assert before is None or "tapped Apply" not in before
+    assert s.apply(plan_id, out).status_code == 200
+    user = s.container.repo.get_user_model(SINGLE_USER_ID)
+    note = pending_proposal.context_note(user, _plan(s, plan_id))
+    assert note is not None and note.startswith("The athlete tapped Apply on your last proposal")
+    assert "Move full body from Monday 30 Nov to Tuesday 1 Dec" in note or "Move full body from" in note
+    assert pending_proposal.extra_sessions(user, _plan(s, plan_id)) == []
+
+
+def test_while_the_card_is_open_the_coach_reads_follow_ups_against_it(scenario):
+    """"Another day instead" with the move card still open is about that card: the coach's
+    context names what it does and says to ask which day, not to keep the plan."""
+    from app.coach import pending_proposal
+    from app.models.user import SINGLE_USER_ID
+
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    plan_id, today_id, _ = today_then_day_after(s)
+    _move_tomorrow(s, today_id, locale="en")
+    user = s.container.repo.get_user_model(SINGLE_USER_ID)
+    note = pending_proposal.context_note(user, _plan(s, plan_id))
+    assert note is not None and note.startswith("Proposal card on the athlete's screen, NOT applied")
+    assert "Move full body from Monday" in note or "Move full body from" in note
+    assert "ask which day suits them" in note

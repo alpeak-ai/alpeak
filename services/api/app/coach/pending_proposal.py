@@ -47,10 +47,53 @@ def clear(user: UserModel, plan_id: str | None = None) -> bool:
     return True
 
 
-def _live_ops(user: UserModel, plan: Plan) -> list[dict]:
-    """The pending proposal's raw ops, if it is on `plan` and recent."""
+def applied(user: UserModel, plan_id: str, changes: list[str]) -> None:
+    """The athlete tapped Apply: the card is in the plan now. Kept (in place of the pending
+    proposal) so the coach's next turn knows it (Thib, 2026-11-30: after Apply, "Pick
+    another day" got "I'll keep today's workout where it is", as if nothing had changed)."""
+    user.pending_proposal = {
+        "plan_id": plan_id,
+        "applied_at": datetime.now(UTC).isoformat(),
+        "changes": [c for c in changes if c][:8],
+    }
+
+
+def applied_note(user: UserModel, plan: Plan) -> str | None:
+    """The context line for a card the athlete applied in the last day, or None."""
     p = user.pending_proposal
-    if not p or p.get("plan_id") != plan.id:
+    if not p or not p.get("applied_at") or p.get("plan_id") != plan.id:
+        return None
+    try:
+        at = datetime.fromisoformat(p["applied_at"])
+    except (TypeError, ValueError):
+        return None
+    if datetime.now(UTC) - at > TTL:
+        return None
+    changes = "; ".join(p.get("changes") or []) or "the last proposal"
+    return ("The athlete tapped Apply on your last proposal card, so it is in the plan now: "
+            f"{changes}. Don't offer it again or speak as if it were still pending; a "
+            "follow-up about it (another day, undo, something else) is a new change on the "
+            "plan as it is now.")
+
+
+def _open_card_note(user: UserModel, plan: Plan) -> str | None:
+    """A card still on screen whose changes are moves or tweaks (no extra or reshaped
+    session to address): what it does, so a follow-up such as "another day instead"
+    is read against it rather than as a new, unrelated ask."""
+    changes = [str(op.get("rationale") or "") for op in _live_ops(user, plan)]
+    changes = [c for c in changes if c]
+    if not changes:
+        return None
+    return ("Proposal card on the athlete's screen, NOT applied yet: " + "; ".join(changes[:8])
+            + ". A follow-up about it revises it with propose_plan_change (a new card). If "
+            "they want another day without naming one, ask which day suits them and offer "
+            "two that work; never answer as if the plan stays as it was.")
+
+
+def _live_ops(user: UserModel, plan: Plan) -> list[dict]:
+    """The pending proposal's raw ops, if it is on `plan` and recent (not yet applied)."""
+    p = user.pending_proposal
+    if not p or p.get("plan_id") != plan.id or p.get("applied_at"):
         return []
     try:
         created = datetime.fromisoformat(p["created_at"])
@@ -215,7 +258,7 @@ def context_note(user: UserModel, plan: Plan) -> str | None:
     extras = extra_sessions(user, plan)
     reshaped = reshapes(user, plan)
     if not extras and not reshaped:
-        return None
+        return applied_note(user, plan) or _open_card_note(user, plan)
     lines = [
         (
             "Proposal already on the athlete's screen, NOT applied yet (its extra sessions "

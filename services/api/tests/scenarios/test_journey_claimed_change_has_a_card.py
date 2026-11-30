@@ -217,7 +217,7 @@ def test_the_proposal_on_screen_survives_a_background_write_to_the_plan(scenario
     assert revised["ok"] and revised["applicable"] and revised["revised"], revised
     assert revised["expected_version"] == moved["version"]
     assert s.apply(plan["id"], revised).status_code == 200
-    assert _user(s).pending_proposal is None
+    assert (_user(s).pending_proposal or {}).get("applied_at"), "only the applied note is left"
 
 
 def test_dumbbells_or_machines_over_barbells_is_a_lasting_preference(scenario):

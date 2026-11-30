@@ -138,8 +138,8 @@ msgid "{h}h ago"
 msgstr "il y a {h} h"
 
 #: src/lib/traits.ts
-msgid "{lift}: best single (est.)"
-msgstr "{lift} : meilleure répétition unique (estim.)"
+msgid "{lift}: heaviest single rep (estimate)"
+msgstr "{lift} : répétition unique la plus lourde (estimation)"
 
 #: src/lib/traits.ts
 msgid "{lift}: your usual weight"
@@ -561,14 +561,6 @@ msgstr "entre les séries"
 #: src/lib/muscles.ts
 msgid "biceps"
 msgstr "biceps"
-
-#: src/components/WhySheet.tsx
-msgid "Block length"
-msgstr "Durée du bloc"
-
-#: src/components/Forecast.tsx
-msgid "Block review"
-msgstr "Bilan du bloc"
 
 #. placeholder {0}: adapt.rejected_reason
 #. placeholder {0}: m.planDiff.rejected_reason ?? ''
@@ -1071,8 +1063,8 @@ msgid "Every week of training, by date. Tap a workout to see its exercises, or \
 msgstr "Chaque semaine d’entraînement, par date. Touchez une séance pour voir ses exercices, ou « Pourquoi ce plan ? » pour comprendre sa forme."
 
 #: src/components/EventCards.tsx
-msgid "Every week: the next block is built around it too"
-msgstr "Chaque semaine : le bloc suivant en tient compte aussi"
+msgid "Every week: the next plan is built around it too"
+msgstr "Chaque semaine : le plan suivant en tient compte aussi"
 
 #: src/components/WhySheet.tsx
 msgid "Evidence"
@@ -1395,9 +1387,17 @@ msgstr "Combien d’affilée pouvez-vous en faire ? (facultatif)"
 msgid "How much to explain"
 msgstr "Niveau d’explication"
 
+#: src/lib/traits.ts
+msgid "How much training suits you"
+msgstr "La quantité d’entraînement qui vous convient"
+
 #: src/components/WhySheet.tsx
 msgid "How often"
 msgstr "Fréquence"
+
+#: src/components/Forecast.tsx
+msgid "How the last plan went"
+msgstr "Bilan du dernier plan"
 
 #. placeholder {0}: p.display_name
 #: src/components/SessionSheets.tsx
@@ -1852,8 +1852,8 @@ msgstr "Nouveaux exercices"
 
 #: src/components/NoveltyCard.tsx
 #: src/components/WhySheet.tsx
-msgid "New this block"
-msgstr "Nouveau dans ce bloc"
+msgid "New in this plan"
+msgstr "Nouveau dans ce plan"
 
 #: src/components/Tour.tsx
 msgid "Next"
@@ -2192,6 +2192,10 @@ msgstr "Actions sur le plan"
 msgid "Plan for"
 msgstr "Planifier pour"
 
+#: src/components/WhySheet.tsx
+msgid "Plan length"
+msgstr "Durée du plan"
+
 #: src/components/SyncBar.tsx
 msgid "Plan on your watch"
 msgstr "Plan sur votre montre"
@@ -2509,10 +2513,6 @@ msgstr "serveur {0} (rechargez pour mettre à jour)"
 #: src/components/Plan.tsx
 msgid "Session actions"
 msgstr "Actions sur la séance"
-
-#: src/components/WhySheet.tsx
-msgid "Session type"
-msgstr "Type de séance"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -3130,14 +3130,6 @@ msgstr "Version {__APP_VERSION__}"
 msgid "very low certainty"
 msgstr "certitude très faible"
 
-#: src/components/WhySheet.tsx
-msgid "Volume"
-msgstr "Volume"
-
-#: src/lib/traits.ts
-msgid "Volume tolerance"
-msgstr "Tolérance au volume"
-
 #: src/components/Integrations.tsx
 msgid "Waiting for code"
 msgstr "En attente du code"
@@ -3178,6 +3170,10 @@ msgstr "Événement hebdomadaire supprimé"
 #: src/lib/traits.ts
 msgid "Weekly running"
 msgstr "Course hebdomadaire"
+
+#: src/components/WhySheet.tsx
+msgid "Weekly sets"
+msgstr "Séries par semaine"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -3386,6 +3382,10 @@ msgstr "Séance sur votre montre"
 #: src/components/SessionSheets.tsx
 msgid "Workout skipped"
 msgstr "Séance sautée"
+
+#: src/components/WhySheet.tsx
+msgid "Workout type"
+msgstr "Type de séance"
 
 #: src/components/Plan.tsx
 msgid "workouts"

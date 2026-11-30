@@ -1,4 +1,4 @@
-# AI Gym Coach — docker-compose (Coolify-friendly for Tailscale).
+# Alpeak — docker-compose (Coolify-friendly; for self-hosting add deploy/selfhost.compose.yml).
 #
 # Coolify: point a new "Docker Compose" resource at this file.
 # Set ALL secrets in Coolify's Environment Variables (no defaults in this file).

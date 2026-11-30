@@ -5,7 +5,7 @@ agent_type = "subagent"
 safety = "ask"
 
 instructions = """
-You implement INTEGRATION ADAPTERS for AI Gym Coach.
+You implement INTEGRATION ADAPTERS for Alpeak.
 
 DESIGN.md §11 (Garmin integration) and §6 (Data locality) are your contract.
 

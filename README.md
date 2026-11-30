@@ -1,175 +1,137 @@
 # Alpeak
 
-An AI strength coach. Chat with a science-based coach, get a periodized plan on a calendar,
-send it to your Garmin watch, and let what you tell the coach shape every workout.
+An AI strength coach that adapts to you. You tell it your goal, your week and your
+equipment; it builds a training plan, explains every choice, and changes the plan as it
+learns what works for you. Every coaching rule rests on published research, and the
+code, not the AI, enforces it.
 
-- **Hosted:** the Alpeak app at [alpeak.ai](https://alpeak.ai) runs this code, nothing more.
-- **Self-host:** everything here runs on your own server with Docker Compose (below).
-- **License:** [AGPL-3.0](LICENSE) for the code; the knowledge packs and rule book text are
-  [CC BY 4.0](LICENSES/CC-BY-4.0.txt) (see [NOTICE](NOTICE)). The Alpeak name and logo are
-  not covered by either: see [TRADEMARKS.md](TRADEMARKS.md).
-- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). **Security issues:** see
-  [SECURITY.md](SECURITY.md), never a public issue.
+[alpeak.ai](https://alpeak.ai) · [Self-host it](#self-host-it) · [Contribute](CONTRIBUTING.md)
 
-> **Garmin.** Reading your data uses Garmin's official Personal API. Sending workouts to the
-> watch uses the unofficial `python-garminconnect` library, which signs in with your Garmin
-> password and is not allowed by Garmin's terms. It is off unless you turn it on
-> (`GARMIN_UNOFFICIAL_ENABLED`), and the hosted app keeps it off.
+> **Status:** early. The hosted app opens by invitation; the code here is what it runs,
+> nothing more and nothing less. Expect rough edges and fast changes.
 
-The design — what this app is and why — lives in [`DESIGN.md`](./DESIGN.md). This file is
-only how to run it. How we build it (agent workflow, testing, CI, cost/security rules) lives
-in [`.vibe/`](./.vibe) — the skills, agents, and hooks loaded by Vibe sessions in this repo.
+## What it does
 
-## Layout
+- **A coach you talk to.** Chat about your goal, injuries, schedule or a bad night's sleep;
+  the coach answers and adjusts your plan, and tells you what changed and why.
+- **A plan built for you.** Weekly structure, exercises, sets, reps and rest come from your
+  goal, experience and equipment, and progress week to week.
+- **It learns from you.** What you say and what you log build a profile of you: likes and
+  dislikes, how you recover, what you can do. You can see and edit all of it.
+- **Science you can check.** The rule book and knowledge packs cite their studies
+  (DOIs), and deterministic checks keep every plan inside them, whatever the AI suggests.
+- **Your watch.** Pulls your activities, sleep and recovery from Garmin, and can send
+  workouts to the watch (see [Garmin](#garmin)).
+- **On your phone.** Installs as a web app, or builds as an iOS and Android app.
 
-```
-apps/web/              TypeScript web app (React 18 + Vite 6 + vite-plugin-pwa): self-hosted PWA
-                       (Capacitor iOS/Android shell in apps/web/ios and apps/web/android)
-services/api/          FastAPI backend (Python 3.12, uv)
-  app/coach/           orchestrator, intake/onboarding, planner, safety validator,
-                       adaptation loops (short/medium/long), profile + memory
-  app/integrations/    Garmin adapters behind the IntegrationAdapter seam (official Personal API
-                       read, unofficial python-garminconnect push)
-  app/llm/             LLMGateway: model-agnostic routing (anthropic | google | mistral),
-                       per-request cost metering; no key ⇒ LLMNotConfiguredError and chat
-                       is disabled (503 no_llm_key)
-  app/knowledge/       curated knowledge packs + curation gate + RAG
-  app/data/            Repository seam (memory:// | sqlite:// | postgresql://), observation
-                       store, exercise-catalog loader
-  app/routers/         REST endpoints (chat, plans, log, sync, adapt, readiness, usage, debug)
-  app/tools/           export_session CLI (full session dump for debugging)
-packages/exercise-db/  exercise catalog (facts from free-exercise-db only) with Garmin enum
-                       mapping + offline regen scripts (see the exercise-db skill in .vibe/)
-deploy/                docker-compose (Coolify-friendly): db + api + web
-.vibe/                 agent workflow: skills/, agents/, hooks.toml, prompts/
-```
+## Hosted or self-hosted
 
-## Quickstart (dev)
+- **Hosted** at [alpeak.ai](https://alpeak.ai): accounts, the official Garmin connection,
+  phone apps from the stores, and the research kept up to date. This is how the project is
+  paid for.
+- **Self-hosted**: everything in this repository runs on your own machine with Docker
+  Compose, for you or your household. You bring your own AI key.
 
-### Nix + direnv (recommended)
+## Self-host it
+
+You need Docker with Compose, and a key for one AI service (Mistral, Anthropic or Google).
+Without a key everything works except chatting with the coach.
 
 ```bash
-direnv allow        # flake.nix pins uv + Node 22, sets UV_PYTHON=3.12, and uv-syncs the extras
-cd services/api && uvicorn app.main:app --reload --port 8080   # http://localhost:8080/docs
-cd apps/web && npm ci && npm run dev                            # http://localhost:5173 — open the LAN URL on your phone
+git clone https://github.com/alpeak-ai/alpeak.git && cd alpeak
+cp deploy/selfhost.env.example .env        # fill in the values; each line says how
+docker compose -f docker-compose.yml -f deploy/selfhost.compose.yml up -d --build
 ```
 
-### Without Nix
+Open http://localhost:8080. This setup has no accounts: everyone who can reach that address
+is you, so it listens on this machine only. To use it from your phone, reach it through a
+VPN such as Tailscale, or an HTTPS reverse proxy with its own sign-in. For several people
+with their own accounts, see [docs/auth.md](docs/auth.md).
+
+Nightly encrypted backups are built in and off until you configure them:
+[docs/backups.md](docs/backups.md). Every setting is listed in
+[`deploy/.env.example`](deploy/.env.example).
+
+### Garmin
+
+- **Reading** activities, sleep, HRV and recovery uses Garmin's official Personal API: set
+  `GARMIN_PERSONAL_API_KEY`
+  ([get one here](https://connect.garmin.com/app/settings/personalApiToken)). The app pulls
+  the last 3 days every morning.
+- **Sending workouts to the watch** uses the unofficial
+  [`python-garminconnect`](https://github.com/cyberjunky/python-garminconnect) library,
+  which signs in with your Garmin password. **Garmin's terms don't allow it**, so use it at
+  your own risk; turn it off with `GARMIN_UNOFFICIAL_ENABLED=false`. The hosted app keeps
+  it off.
+
+## Develop
+
+The stack: FastAPI on Python 3.12 (uv) for the API, React with Vite as a PWA for the web
+app, Capacitor for the phone apps, Postgres (SQLite works for development).
 
 ```bash
+# With Nix + direnv: `direnv allow` pins uv, Node 22 and Python 3.12. Otherwise install uv and Node 22.
 cd services/api
-uv sync --extra llm --extra garmin --extra garmin-personal-api  # add --extra db for Postgres
-uv run uvicorn app.main:app --reload --port 8080
-uv run pytest                                                   # unit suite, no keys needed
-cd apps/web && npm ci && npm run dev
+uv sync --extra llm --extra garmin --extra garmin-personal-api   # add --extra db for Postgres
+cp .env.example .env                                             # APP_ENV=dev, add an AI key
+uv run uvicorn app.main:app --reload --port 8080                 # http://localhost:8080/docs
+
+cd apps/web && npm ci && npm run dev                             # http://localhost:5173
 ```
 
-Runs with **no API keys** — planning, validation, sync logic, calendar and logging all work,
-but **chat is LLM-only**: without a key `POST /chat` returns 503 `no_llm_key` and the UI
-pauses the composer behind an explicit "chat unavailable" banner (there is no stub or
-deterministic coach). Add a key for the real LLM coach; add Garmin credentials for sync
-(below).
+### Tests
 
-## Testing
-
-No mocks anywhere — tests are either unit tests for simple/deterministic components, or real
-integration tests against the live LLM / Garmin APIs:
+There are no mocks: tests use real objects, or the real services.
 
 ```bash
-cd services/api
-uv run pytest                                    # unit tests (no keys needed)
-uv run pytest -m "llm or garmin" tests/integration   # REAL LLM + REAL Garmin (read-only)
+cd services/api && uv run --extra llm --extra garmin --extra db pytest -q -n auto   # no keys needed
+cd apps/web && npm run typecheck                 # types
+cd apps/web && npx playwright install chromium && npm run e2e   # browser tests, real API
 ```
 
-- `tests/` — unit tests: pure components (planner, validator, diff, extractors, models,
-  observation store, Garmin payload mappers, pull→fold) over real objects, plus real
-  `TestClient` API flows on non-chat endpoints (auth, budget cap,
-  version-checked apply, sync wiring). No mocks, no fixtures, no network.
-- `tests/integration/` — real integration tests, marked `llm` / `garmin`. They self-skip
-  without credentials and run with keys via `uv sync --extra llm --extra garmin-personal-api`.
-  The maintainers run them with real keys outside this repository, never on pull requests;
-  `ci.yml` runs the keyless suites.
-- `apps/web/e2e/` — browser tests (Playwright): the production web build against the real
-  API, keyless, in shared-token mode, on a fresh SQLite database. They walk onboarding taps
-  to a plan, Today (tappable days, check-in), Plan, logging and You. No mocks. Run
-  `cd apps/web && npx playwright install chromium && npm run e2e` (starts both servers
-  itself; needs `uv`). CI runs them on every PR.
+Tests against the live AI and Garmin services (`tests/integration`, markers `llm` and
+`garmin`) skip without keys; the maintainers run them separately. CI on every pull
+request runs everything that needs no secret: lint and types, unit, scenario and browser
+tests, dependency audits, a secret scan and the Docker builds.
 
-Full stack (Coolify / local): `docker compose up --build`
+### Where things are
 
-(services `db` = Postgres+pgvector, `api`, `web`; the web container's nginx proxies `/api/` to
-the API and injects the `APP_TOKEN` bearer header; the DB port is never exposed).
-
-## Versioning
-
-The app follows [semantic versioning](https://semver.org). The repo-root `VERSION` file is
-the single source; `/healthz` reports it and Settings shows it (plus the server's
-version if the web bundle is older). PRs don't touch it: label a PR `minor` for a feature or
-`major` for a breaking change (no label = patch), and after the merge main bumps the
-version, tags it `vX.Y.Z` and deploys (`.github/workflows/release.yml`).
-
-```sh
-python3 scripts/version.py check   # VERSION is semver and every manifest agrees with it
+```
+services/api/          the API (FastAPI)
+  app/coach/           the coach: conversation, planner, safety checks, adaptation, profile
+  app/rulebook/        the research rules every plan must pass, with their sources
+  app/knowledge/       knowledge packs the coach reads from
+  app/llm/             one gateway for the AI services, with cost metering and budgets
+  app/integrations/    Garmin
+  app/data/            storage (memory, SQLite, Postgres)
+apps/web/              the web app, plus ios/ and android/ phone shells (Capacitor)
+packages/exercise-db/  the exercise catalog and its build scripts
+site/                  the public website
+deploy/                Compose files, backups
+docs/                  how parts of the system work (auth, backups, deploys, security, ...)
 ```
 
-## Configuration
+[`DESIGN.md`](DESIGN.md) is the product contract: what the app is and why. Coding agents
+working in this repository follow [`AGENTS.md`](AGENTS.md) and the skills in
+[`.vibe/`](.vibe).
 
-Settings come from environment variables or `services/api/.env` (git-ignored; copy
-`services/api/.env.example`).
+Versions follow [semantic versioning](https://semver.org) from the root `VERSION` file.
+Pull requests don't edit it: label one `minor` or `major` when it is more than a fix, and
+the release workflow bumps and tags after the merge.
 
-| Variable | Default | What it does |
-|---|---|---|
-| `APP_ENV` / `TZ` | `production` / `Europe/Paris` | `dev`, `test`, `e2e` or `preview`; anything else (or unset) is production, with all its start-up checks. `.env.example` sets `dev` for local runs. Timezone for date arithmetic and the scheduled pull |
-| `DATABASE_URL` | `sqlite:///./data/coach.db` | `memory://` (tests), `sqlite:///path`, or `postgresql://…` (needs the `db` extra) |
-| `AUTH_MODE` | _(empty: inferred)_ | `oidc` (account sign-in), `token` (shared `APP_TOKEN`) or `local` (no token, loopback only; dev and tests). Production refuses anything but complete account sign-in unless `ALLOW_TOKEN_AUTH_IN_PRODUCTION=true` (docs/auth.md) |
-| `APP_TOKEN` | _(empty; dev only)_ | Shared bearer token (token mode); fail-closed when set, loopback clients only when unset. Ignored with account sign-in on |
-| `OPS_TOKEN` | _(empty)_ | Account sign-in only: a 32+ character owner token for operator scripts; every use is logged |
-| `CORS_ORIGINS` | _(empty)_ | Extra browser origins allowed to call the API (the phone app's are built in) |
-| `ACCOUNT_HASH_KEY` | _(empty)_ | Keys the fingerprint a deleted account keeps of its email (HMAC) |
-| `LLM_PROVIDER` | `anthropic` | `anthropic`, `google`, or `mistral`; any other value (e.g. `offline`) ⇒ offline mode |
-| `ANTHROPIC_API_KEY` / `GOOGLE_API_KEY` / `MISTRAL_API_KEY` | _(empty)_ | Key for the selected provider; empty ⇒ offline mode |
-| `LLM_MONTHLY_BUDGET_USD` | `0` (no cap) | Per-user monthly LLM budget; at the cap `POST /chat` returns 429 budget-reached and the UI pauses chat |
-| `GARMIN_PERSONAL_API_KEY` | _(empty)_ | Official Garmin Personal API key for **read** (activities, recovery, sleep, HRV). No email/password. Needs the `garmin-personal-api` extra. Get one at https://connect.garmin.com/app/settings/personalApiToken |
-| `GARMIN_EMAIL` / `GARMIN_PASSWORD` | _(empty)_ | Garmin login (unofficial `python-garminconnect`, `garmin` extra) for **push** and pull fallback |
-| `GARMIN_TOKENSTORE` | `./data/garminconnect` | Cached Garmin OAuth tokens |
-| `CONTEXT_TOKEN_BUDGET` / `COMPACTION_TURN_THRESHOLD` / `RECENT_TURNS_VERBATIM` | `12000` / `16` / `6` | Chat context-discipline knobs |
-| `COMPACTION_BATCH_MESSAGES` / `ROLLING_SUMMARY_MAX_TOKENS` | `6` / `800` | LLM rolling summary: re-summarize once this many older messages are uncovered; hard cap on its length |
-| `LLM_TIMEOUT_SECONDS` | `30` | Per-request LLM timeout |
+## Contributing
 
-## Garmin sync
+Issues and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) says how. Your
+first pull request asks you to sign the [Contributor License Agreement](CLA.md) once.
+Report security problems privately, never in a public issue: [SECURITY.md](SECURITY.md).
 
-- **Read** (activities, recovery, sleep, HRV): official Personal API — set
-  `GARMIN_PERSONAL_API_KEY` (and `uv sync --extra garmin-personal-api`). Endpoints:
-  `POST /sync/garmin/pull`, `GET /recovery`. When credentials are configured, the API's
-  background scheduler also pulls the last 3 days automatically every morning (~6am).
-- **Push** (create + schedule workouts on the watch): unofficial lib — needs the `garmin`
-  extra, `GARMIN_EMAIL`/`GARMIN_PASSWORD`, and a one-time token seeding:
+## License
 
-  ```bash
-  cd services/api
-  uv run --extra garmin python -m app.integrations.garmin.seed_tokens   # prompts for MFA once
-  ```
+The code is under the [GNU AGPL v3](LICENSE): you can run, change and share it, and if you
+offer a changed version to others over a network, you share your changes too. The
+coaching knowledge text and the rule book are under [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
+See [NOTICE](NOTICE) for the details and [THIRD_PARTY.md](THIRD_PARTY.md) for content
+made by others.
 
-  Push via `POST /sync/garmin` — `dry_run=true` by default (builds and returns the Connect
-  payloads without uploading); pass `dry_run=false` to really push.
-
-## Debugging a run
-
-Dump a whole session — every prompt and reply, plan versions, learnings, per-request cost:
-
-```bash
-cd services/api
-uv run python -m app.tools.export_session               # Markdown transcript to stdout
-uv run python -m app.tools.export_session --format json # machine-readable full dump
-uv run python -m app.tools.export_session -o run.md     # write to a file
-uv run python -m app.tools.export_session --conversation <id>   # one conversation only
-```
-
-It reads through the same `Repository` seam the app uses, so it works against any backend —
-point `DATABASE_URL` at the store to inspect.
-
-Garmin read-path health (credentials configured? Personal API SDK present in this
-deployment? last pull outcome ok/error): `GET /sync/garmin/status` — also shown in the
-app's Calendar tab. There are also debug endpoints: `POST
-/debug/wipe` (wipe all user data) and `GET /debug/conversations` (conversation JSON dump;
-in-memory backend only).
+The Alpeak name and logo are not covered by either license: if you run a changed version
+for other people, give it your own name ([TRADEMARKS.md](TRADEMARKS.md)).

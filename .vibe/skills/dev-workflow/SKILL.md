@@ -162,8 +162,8 @@ the next build step's task.
 
 ## 11. GitHub, remote agents & CI secrets
 
-- **The repo lives on GitHub, private:** `gh repo create ai_gym_coach --private --source . --remote origin --push`
-  (or create it on the web, then `git remote add origin …`). `gh auth login` needs the `repo`
+- **The repo lives on GitHub** at `alpeak-ai/alpeak` (public); evals and live tests live in
+  the private `alpeak-ai/alpeak-ops`. `gh auth login` needs the `repo`
   scope; once set, Vibe's `/pr` footer monitoring and the GitHub connector work in every
   session.
 - **Cloud remote agents** (Vibe Code Web / Le Chat, from phone or browser) pin a GitHub

@@ -1,4 +1,4 @@
-# AI Gym Coach — Design
+# Alpeak — Design
 
 > Single design document. Describes what the app **is** — the end state, not its history.
 > Implementation notes live in code; decisions live here as facts, not meeting minutes.

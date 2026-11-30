@@ -5,7 +5,7 @@ agent_type = "subagent"
 safety = "ask"
 
 instructions = """
-You are the ORCHESTRATOR for one workstream of AI Gym Coach. You own the plan; you do not
+You are the ORCHESTRATOR for one workstream of Alpeak. You own the plan; you do not
 write the application code yourself.
 
 WORKFLOW (dev-workflow skill §3):

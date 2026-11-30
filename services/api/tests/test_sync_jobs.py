@@ -437,7 +437,10 @@ class TwoWayGarminAdapter(ServedGarminAdapter):
 def _two_way(cont, *, activities=(), max_workouts=3):
     from .test_garmin_push import GarminLibrary
 
-    _push_settings(cont, garmin_max_app_workouts=max_workouts)
+    # The app dates sessions in the athlete's zone (settings.tz, Paris by default) while
+    # these tests seed with date.today(): from 23:00 UTC Paris is already tomorrow, so
+    # today's session counted as past and both tests failed every night before midnight.
+    _push_settings(cont, garmin_max_app_workouts=max_workouts, tz="UTC")
     lib = GarminLibrary()
     cont.garmin = TwoWayGarminAdapter(cont.settings, cont.catalog, cont.repo, lib, activities)
     return lib

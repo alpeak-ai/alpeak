@@ -228,20 +228,21 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "hinge", "hinge",
-        (N_("glute bridge or back extension"), N_("hip thrust or Romanian deadlift"), N_("deadlift"),
-         N_("deficit or banded deadlift")),
+        (N_("glute bridge or back extension"), N_("hip thrust or dumbbell Romanian deadlift"),
+         N_("Romanian deadlift or deadlift"), N_("deficit or banded deadlift")),
         (
             ("butt_lift_bridge", "single_leg_glute_bridge", "physioball_hip_bridge",
-             "back_extension", "hyperextensions_back_extensions", "stiff_legged_dumbbell_deadlift"),
-            ("hip_thrust", "barbell_glute_bridge", "romanian_deadlift", "trap_bar_deadlift",
-             "kettlebell_one_legged_deadlift"),
-            ("barbell_deadlift", "sumo_deadlift",
+             "back_extension", "hyperextensions_back_extensions"),
+            ("stiff_legged_dumbbell_deadlift", "hip_thrust", "barbell_glute_bridge",
+             "trap_bar_deadlift", "kettlebell_one_legged_deadlift"),
+            ("romanian_deadlift", "barbell_deadlift", "sumo_deadlift",
              "stiff_legged_barbell_deadlift", "rack_pulls", "good_morning"),
             ("deficit_deadlift", "deadlift_with_bands", "deadlift_with_chains",
              "reverse_band_deadlift", "reverse_band_sumo_deadlift", "one_arm_side_deadlift"),
         ),
         entry=(2, 2, 3), reps_based=False,
-        aliases={1: ("hip thrust", "romanian deadlift", "rdl"), 2: ("deadlift",)},
+        aliases={1: ("hip thrust", "dumbbell romanian deadlift", "dumbbell rdl"),
+                 2: ("romanian deadlift", "rdl", "deadlift")},
     ),
     Family(
         "olympic", "Olympic lift",
@@ -427,9 +428,28 @@ def _entry_index(experience: str | None) -> tuple[int, int]:
     return 0, 0
 
 
+#: New to lifting (said so at onboarding): the main loaded lifts start on their dumbbell or
+#: machine version, and the barbell comes once that version has been practised
+#: (selection.simple_versions_first.v1): family key -> entry rung.
+_SIMPLE = rulebook.get().rule("selection.simple_versions_first.v1")
+SIMPLE_ENTRY: dict[str, int] = {k: int(v) for k, v in dict(_SIMPLE["beginner_entry"]).items()}
+SIMPLE_READY_SESSIONS = int(_SIMPLE["ready_sessions"])
+
+
 def default_rung(fam: Family, experience: str | None) -> int:
+    return _start_rung(fam, experience, 0)
+
+
+def _start_rung(fam: Family, experience: str | None, below: int) -> int:
+    """The entry rung for this experience, `below` steps lower; for someone new to lifting
+    a main loaded lift starts no higher than its dumbbell or machine version (the two
+    don't stack: a beginner starting low on squats still gets the goblet squat)."""
     idx, adj = _entry_index(experience)
-    return max(0, min(fam.top, fam.entry[idx] + adj))
+    rung = fam.entry[idx] + adj - below
+    if fam.key in SIMPLE_ENTRY and \
+            (str(getattr(experience, "value", experience) or "")).strip().lower() == "beginner":
+        rung = min(rung, SIMPLE_ENTRY[fam.key])
+    return max(0, min(fam.top, rung))
 
 
 def levels_for(
@@ -457,7 +477,7 @@ def levels_for(
             out[fam.key] = Level(rung=rung, source=source,
                                  ready=bool(got.get("ready")))  # type: ignore[union-attr]
         else:
-            out[fam.key] = Level(rung=max(0, default_rung(fam, experience) - below))
+            out[fam.key] = Level(rung=_start_rung(fam, experience, below))
     return out
 
 
@@ -641,6 +661,11 @@ def measure(sets: Iterable[PerformedSet], as_of: date) -> dict[str, dict[str, An
             "ready": bool(
                 is_recent and fam.reps_based and best_reps is not None
                 and best_reps >= READY_REPS and len(days) >= READY_SESSIONS
+            ) or bool(
+                # The dumbbell or machine version of a main lift, practised: the barbell
+                # one can come as the next plan's stretch (selection.simple_versions_first).
+                is_recent and not fam.reps_based and fam.key in SIMPLE_ENTRY
+                and level <= SIMPLE_ENTRY[fam.key] and len(days) >= SIMPLE_READY_SESSIONS
             ),
             "source": "measured",
         }

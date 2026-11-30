@@ -770,7 +770,11 @@ absent. The safety validator stays the single verdict in both cases.
   (`cardio.weekly_minutes.v1` `full_finisher_goals`); for people new to lifting or coming
   back, the picks are quick-to-set-up staples (dumbbells, machines, cables, bodyweight;
   `selection.easy_to_pair.v1`), while an experienced lifter on a cut keeps barbell lifts.
-  Other goals superset only the last two exercises. `undertrained_patterns` lead every session that
+  Other goals superset only the last two exercises. Someone who said they're new to lifting
+  starts each main loaded lift on its dumbbell or machine version (goblet squat, dumbbell
+  Romanian deadlift, dumbbell or machine press; `selection.simple_versions_first.v1`); after
+  six workouts on it the family is ready, so the next plan's stretch is the barbell lift.
+  `undertrained_patterns` lead every session that
   can take them, and the lifts the athlete already does (`preferred_exercises` →
   `exercise_prior`, plus declared preferences) are picked first within a pattern.
   **Rest** (`app/coach/rest.py`) is prescribed per exercise: between sets by lift type (main

@@ -407,12 +407,12 @@ msgid "glute bridge or back extension"
 msgstr "pont fessier ou extension du dos"
 
 #: app/coach/capability.py
-msgid "hip thrust or Romanian deadlift"
-msgstr "hip thrust ou soulevé de terre roumain"
+msgid "hip thrust or dumbbell Romanian deadlift"
+msgstr "hip thrust ou soulevé de terre roumain aux haltères"
 
 #: app/coach/capability.py
-msgid "deadlift"
-msgstr "soulevé de terre"
+msgid "Romanian deadlift or deadlift"
+msgstr "soulevé de terre roumain ou soulevé de terre"
 
 #: app/coach/capability.py
 msgid "deficit or banded deadlift"
@@ -3850,6 +3850,11 @@ msgstr "Pour commencer, rien dans votre plan ne vous demande de soulever tout vo
 msgctxt "rulebook"
 msgid "Every workout is done seated: upper-body and core work from your chair, and seated cardio. Nothing asks you to stand or get down to the floor. Tell your coach about any exercise that doesn't work for you and it gets swapped."
 msgstr "Chaque séance se fait assis : haut du corps et sangle abdominale depuis votre chaise, et cardio assis. Rien ne vous demande de vous lever ni de descendre au sol. Dites à votre coach si un exercice ne vous convient pas, et il sera remplacé."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New to lifting: the dumbbell or machine version first, to learn the movement; the barbell version comes once you've practised it."
+msgstr "Vous débutez en musculation : d'abord la version aux haltères ou à la machine, pour apprendre le mouvement ; la version à la barre viendra une fois celle-ci bien pratiquée."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

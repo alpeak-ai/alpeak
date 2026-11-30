@@ -2,7 +2,7 @@
   "id": "evidence-periodization-v1",
   "name": "Progression, deloads, breaks and concurrent training",
   "description": "How to progress, deload, come back from a break and combine lifting with endurance work, from the rule book's checked sources.",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "domain": "periodization",
   "status": "approved",
   "curator": "rulebook",
@@ -41,11 +41,32 @@
         "kind": "consensus",
         "journal": "Sports Med Open 9:87",
         "pmid": "37730925",
-        "finding": "A deload is a period of reduced training stress, can sit in each mesocycle, and cuts volume by fewer sets, reps or days; ~7 days every 4-6 weeks is common practice.",
+        "finding": "A deload is a period of reduced training stress to shed physical and mental fatigue, cutting sets, reps or days; it can be planned into each training cycle (every 4-8 weeks, as a precaution) or taken when the athlete feels worn out, and how often depends partly on how the athlete responds. Background: ~7 days every 4-6 weeks is common practice; a taper before competition lasts ~7 days with the last session 4 ± 2 days before.",
         "checked": {
-          "on": "2026-11-26",
+          "on": "2026-11-30",
           "read": "full_text",
-          "note": "the 4-6 week interval is the paper's background, not a consensus item"
+          "note": "the 4-6 week interval and the taper timing are the paper's background; 'every 4-8 weeks' and 'depends on how the athlete responds' are from its results and discussion"
+        }
+      }
+    },
+    {
+      "id": "travis2020_taper",
+      "title": "Tapering and Peaking Maximal Strength for Powerlifting Performance: A Review",
+      "author": "Travis SK, Mujika I, Gentles JA, Stone MH, Bazyler CD",
+      "url": "https://www.mdpi.com/2075-4663/8/9/125",
+      "publication_date": "2020-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.3390/sports8090125",
+      "metadata": {
+        "kind": "systematic-review",
+        "journal": "Sports 8(9):125",
+        "pmid": "32917000",
+        "finding": "Tapers in the studies lasted 7, 14 or 28 days and cut volume by 31.6-71.9%; small-to-moderate cuts (~30 to 50%) did best, particularly over 2 weeks, while weights stayed heavy or changed little. Stopping training for up to 7 days kept strength; more than 14 days off risked detraining.",
+        "checked": {
+          "on": "2026-11-30",
+          "read": "full_text",
+          "note": "systematic review (PRISMA); introduction, methods, results and discussion read, the conclusions only in summary"
         }
       }
     },
@@ -269,13 +290,16 @@
     {
       "id": "deload-reduces-volume",
       "title": "Deloads",
-      "content": "A deload is a short period of reduced training stress meant to shed fatigue, usually by cutting sets or reps, sometimes frequency, intensity or exercise choice. Coaches commonly use about 7 days (one session to 2 weeks), often at the end of a mesocycle every 4-8 weeks, but also earlier or when fatigued. Expert consensus only; no effect sizes. Evidence (consensus, low certainty, strength and physique sport coaches and experts (Delphi consensus, 34 coaches); not tested in trainees): A deload is a period of reduced training stress, can sit in each mesocycle, and cuts volume by fewer sets, reps or days; ~7 days every 4-6 weeks is common practice.",
+      "content": "A deload is a short period of reduced training stress meant to shed physical and mental fatigue, usually by cutting sets or reps, sometimes days, intensity or exercise choice. Coaches commonly use about 7 days (one session to 2 weeks), planned every 4-8 weeks as a precaution or taken earlier when the athlete feels worn out. How often one is needed depends partly on how the athlete responds to training, and coaches are more cautious with athletes than with themselves. Expert consensus only; no effect sizes. Evidence (consensus, low certainty, strength and physique sport coaches and experts (Delphi consensus, 34 coaches); not tested in trainees): A deload is a period of reduced training stress to shed physical and mental fatigue, cutting sets, reps or days; it can be planned into each training cycle (every 4-8 weeks, as a precaution) or taken when the athlete feels worn out, and how often depends partly on how the athlete responds. Background: ~7 days every 4-6 weeks is common practice; a taper before competition lasts ~7 days with the last session 4 ± 2 days before.",
       "tags": [
         "deload",
         "deload week",
         "fatigue",
-        "reduce volume",
-        "recovery week"
+        "how often to deload",
+        "mesocycle length",
+        "plan length",
+        "recovery week",
+        "reduce volume"
       ],
       "citations": [
         "bell2023_deload"
@@ -288,7 +312,36 @@
         "effect": "a period of reduced training stress to shed fatigue",
         "rules": [
           "block.length.v1",
+          "block.length.response.v1",
+          "block.length.event.v1",
           "deload.last_week.v1"
+        ]
+      }
+    },
+    {
+      "id": "taper-before-event",
+      "title": "Tapering before an event",
+      "content": "Before a competition, strength athletes usually taper for about a week (studies used 7-28 days; up to about 2 weeks looked best): weekly sets cut by roughly 30-50% while weights stay heavy, with the last training session a few days (4 ± 2) before. Up to a week without training keeps strength; more than 2 weeks off starts to lose it. Evidence comes from small studies and coach consensus. Evidence (systematic-review, low certainty, strength athletes (powerlifters, weightlifters) and trained adults; small studies plus coach consensus): Tapers in the studies lasted 7, 14 or 28 days and cut volume by 31.6-71.9%; small-to-moderate cuts (~30 to 50%) did best, particularly over 2 weeks, while weights stayed heavy or changed little. Stopping training for up to 7 days kept strength; more than 14 days off risked detraining. A deload is a period of reduced training stress to shed physical and mental fatigue, cutting sets, reps or days; it can be planned into each training cycle (every 4-8 weeks, as a precaution) or taken when the athlete feels worn out, and how often depends partly on how the athlete responds. Background: ~7 days every 4-6 weeks is common practice; a taper before competition lasts ~7 days with the last session 4 ± 2 days before.",
+      "tags": [
+        "taper",
+        "tapering",
+        "peaking",
+        "competition",
+        "race",
+        "event"
+      ],
+      "citations": [
+        "travis2020_taper",
+        "bell2023_deload"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "taper_before_event",
+        "variable": "lighter training in the 1-2 weeks before an event",
+        "effect": "sheds fatigue so strength peaks on the day, without losing fitness",
+        "rules": [
+          "block.length.event.v1"
         ]
       }
     },
@@ -316,6 +369,7 @@
         "variable": "time off training",
         "effect": "strength drops with the length of a break",
         "rules": [
+          "block.length.ramp.v1",
           "ramp.return.v1",
           "ramp.detraining.v1",
           "forecast.band.v1"
@@ -488,7 +542,7 @@
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.1.1",
+    "generated_from": "rulebook 1.2.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

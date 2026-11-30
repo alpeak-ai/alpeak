@@ -399,6 +399,9 @@ class Block(Base):
     forecasts: list[LiftForecast] = Field(default_factory=list)
     # The block-end review (predicted vs happened) has been posted to the coach chat.
     forecast_reviewed: bool = False
+    # The length the plan-length rules chose, without a lead-in or ramp-up week
+    # (app/coach/plan_length.py); the next plan's length starts from it. None: built before.
+    base_weeks: int | None = None
 
 
 class EventIntensity(str, Enum):
@@ -427,6 +430,9 @@ class PlannedEvent(Base):
     unavailable: bool = False
     series: str | None = None
     note: str | None = None
+    # Something the athlete wants to be at their best for (a race, a competition, a test):
+    # the next plan ends on it, with a lighter last week (block.length.event.v1).
+    peak: bool = False
     created_at: datetime = Field(default_factory=utcnow)
 
     def days(self) -> list[date_]:

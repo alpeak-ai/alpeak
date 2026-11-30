@@ -2,7 +2,7 @@
   "id": "evidence-recovery-v1",
   "name": "Recovery: spacing, sleep, protein, HRV",
   "description": "Recovery between sessions, sleep, protein and reading HRV, from the rule book's checked sources.",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "domain": "recovery",
   "status": "approved",
   "curator": "rulebook",
@@ -221,7 +221,7 @@
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.1.1",
+    "generated_from": "rulebook 1.2.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

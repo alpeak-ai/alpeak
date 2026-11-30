@@ -849,6 +849,17 @@ absent. The safety validator stays the single verdict in both cases.
   rolls it back. The audit fixes what it flags the same way (`app/evidence/fix.py`: the
   claim is corrected to its own sources, no new source, same limits and challenger, same
   gates and PR).
+- **Plan length** (`app/coach/plan_length.py`, rules `block.length.*`). Coaches put a
+  lighter week every 4-8 weeks, and how often depends on how the athlete responds (claim
+  `deload_reduces_volume`), so the length is chosen per plan, the last week lighter: the
+  athlete's own number wins (2-16 weeks); else a **big day** they want to be at their
+  best for (`PlannedEvent.peak`: a race, a competition) 3-8 weeks out ends the plan, its
+  week lighter and nothing on the day or the day before (claim `taper_before_event`);
+  else **how the last plan went**: at least 75 % of the workouts done and no forecast lift
+  below its band → a week longer, up to 6; a lift below its band or worn-out readiness
+  check-ins → back to 4; otherwise the same length; with no plan before, 4. A ramp-up week
+  after a break comes on top (`block.length.ramp.v1`). `Block.base_weeks` keeps the chosen
+  length for the next plan.
 - **Novelty budget** (`app/coach/novelty.py`, rules `novelty.*`). A new block keeps what
   the athlete did last block, slot for slot (a lift held for a block is what lets progress
   show), and brings in a new exercise only for a reason. Chosen changes, capped by the

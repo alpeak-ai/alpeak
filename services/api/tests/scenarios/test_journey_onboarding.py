@@ -96,7 +96,7 @@ def test_cold_start_by_taps_only_reaches_recap_then_plan_with_no_model(scenario)
     assert items["session_minutes"] == "45 min"
     assert items["equipment"] == "Full gym"
     assert items["injuries"] == "Nothing to note"
-    assert recap["plan"] == "4 weeks, whole-body workouts, the last week lighter"
+    assert recap["plan"] == "5 weeks, whole-body workouts, the last week lighter"  # ramp-up week on top
     # Goal-aware (goal_copy): a fat-loss athlete is told why it suits fat loss, never
     # that it is built for growth.
     assert "fat" in recap["why"].lower()
@@ -185,7 +185,7 @@ def test_recap_item_reopens_only_that_question(scenario):
     body = s.tap("training_days", "monday", "tuesday", "thursday", "friday")
     items = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert items["days_per_week"] == "4 a week (Mon, Tue, Thu and Fri)"
-    assert body["recap"]["plan"] == "4 weeks, upper-body and lower-body workouts, the last week lighter"
+    assert body["recap"]["plan"] == "5 weeks, upper-body and lower-body workouts, the last week lighter"
 
 
 def test_training_days_preselect_a_spread_and_any_days_works(scenario):

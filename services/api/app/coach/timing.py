@@ -37,6 +37,8 @@ class Entry:
     tokens_in: int = 0
     tokens_out: int = 0
     ok: bool = True
+    first_ms: int = 0  # streamed: when its first words came
+    attempts: int = 1  # streamed: copies started (2+ = a silent one was replaced)
 
 
 @dataclass
@@ -93,7 +95,8 @@ def step(name: str) -> Iterator[None]:
 
 
 def model_call(feature: str, model: str, started: float, *, tokens_in: int = 0,
-               tokens_out: int = 0, ok: bool = True) -> None:
+               tokens_out: int = 0, ok: bool = True, first_ms: int = 0,
+               attempts: int = 1) -> None:
     """One model call, as the gateway saw it. Named after the step it ran in (when there
     is one) and its feature: "analysis/conversation_analysis", "tools/chat"."""
     t = _TURN.get()
@@ -103,6 +106,7 @@ def model_call(feature: str, model: str, started: float, *, tokens_in: int = 0,
     t.entries.append(Entry(
         name=f"{where}/{feature}" if where else feature, ms=_ms_since(started),
         kind="model", model=model, tokens_in=tokens_in, tokens_out=tokens_out, ok=ok,
+        first_ms=first_ms, attempts=attempts,
     ))
 
 
@@ -111,8 +115,8 @@ def summary(t: Turn) -> str:
     parts = []
     for e in t.entries:
         if e.kind == "model":
-            parts.append(f"llm:{e.name}={e.ms}ms[{e.model} in={e.tokens_in} "
-                         f"out={e.tokens_out}{'' if e.ok else ' failed'}]")
+            parts.append(f"llm:{e.name}={e.ms}ms[{_desc(e)} in={e.tokens_in}"
+                         f"{'' if e.ok else ' failed'}]")
         else:
             parts.append(f"{e.name}={e.ms}ms")
     return " ".join(parts)
@@ -130,11 +134,20 @@ def server_timing(t: Turn) -> str:
         base = _TOKEN.sub("-", ("llm-" if e.kind == "model" else "") + e.name).strip("-")
         seen[base] = seen.get(base, 0) + 1
         name = base if seen[base] == 1 else f"{base}-{seen[base]}"
-        desc = f';desc="{e.model} out={e.tokens_out}"' if e.kind == "model" else ""
+        desc = f';desc="{_desc(e)}"' if e.kind == "model" else ""
         metrics.append(f"{name};dur={e.ms}{desc}")
     total = t.total_ms or _ms_since(t.started)
     metrics.append(f"total;dur={total}")
     return ", ".join(metrics)
+
+
+def _desc(e: Entry) -> str:
+    out = f"{e.model} out={e.tokens_out}"
+    if e.first_ms:
+        out += f" first={e.first_ms}ms"
+    if e.attempts > 1:
+        out += f" tries={e.attempts}"
+    return out
 
 
 def _ms_since(started: float) -> int:

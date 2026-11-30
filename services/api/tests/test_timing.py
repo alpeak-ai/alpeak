@@ -49,3 +49,37 @@ def test_nothing_is_recorded_outside_a_turn():
     with timing.step("analysis"):
         timing.model_call("chat", "m", time.perf_counter())
     assert timing.current() is None
+
+
+def test_a_member_of_a_production_server_gets_no_timing_header():
+    """The breakdown names the models and their token counts: the owner's, like the usage
+    numbers. On a production server a member's POST /chat carries none (fifth audit L1);
+    the owner's does, and so does anyone's outside production (the latency probe runs as
+    a test member on a preview)."""
+    from app.container import get_container
+    from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
+
+    issuer = Issuer()
+    gen = signed_in_client(issuer)
+    client = next(gen)
+    try:
+        owner = {"Authorization": f"Bearer {issuer.token(OWNER_SUB)}"}
+        member = {"Authorization": f"Bearer {issuer.token('member-1')}"}
+        version = client.get("/me/consent", headers=member).json()["version"]
+        assert client.post("/me/consent", json={"version": version, "adult": True},
+                           headers=member).status_code == 200
+        tap = {"message": "Here are my answers", "onboarding": {"kind": "form", "answers": {
+            "goal": ["lose_fat"], "experience": ["returning"]}}}
+
+        def header(who: dict[str, str]) -> str | None:
+            r = client.post("/chat", json=tap, headers=who)
+            assert r.status_code == 200, r.text
+            return r.headers.get("Server-Timing")
+
+        assert header(member) is not None  # dev: everyone
+        get_container().settings.app_env = "production"
+        assert header(member) is None
+        assert header(owner) is not None
+    finally:
+        next(gen, None)
+        issuer.close()

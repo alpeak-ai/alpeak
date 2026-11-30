@@ -10,7 +10,7 @@ test('picking French switches the app, survives a reload and asks the server in 
   await page.getByRole('button', { name: /^Language/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Language' })
   await expect(sheet.getByRole('button', { name: /English/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(sheet.getByRole('button', { name: /Français/ })).toContainText('In progress')
+  await expect(sheet.getByRole('button', { name: /Français/ })).toHaveText('Français')
 
   const asked = page.waitForRequest((r) => r.url().includes('/me/settings') && r.method() === 'PUT')
   await sheet.getByRole('button', { name: /Français/ }).click()

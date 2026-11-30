@@ -1,6 +1,6 @@
 [project]
 name = "ai-gym-coach-api"
-version = "1.35.0"
+version = "1.36.0"
 description = "AI Gym Coach — backend API, AI engine, and integrations"
 requires-python = ">=3.12"
 dependencies = [

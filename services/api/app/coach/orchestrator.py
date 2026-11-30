@@ -101,6 +101,11 @@ _BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan",
               "construire mon plan", "construisez mon plan", "construis mon plan",
               "créer mon plan", "créez mon plan", "crée mon plan", "construire le plan")
 _SHORT_GO_AHEAD_WORDS = 6
+#: Room for one chat model turn. A plan change that reshapes whole sessions is a long tool
+#: call: at 2048 the "more arms and shoulders" request was cut off four times running and
+#: ended in "couldn't turn that into a change" (live tests, 2026-11-30). Only tokens used
+#: are paid; the allowance check reserves this much.
+CHAT_TURN_MAX_TOKENS = 4096
 # A typed height and weight can run longer ("I'm 1m65 and weigh about 135 kg").
 _LONGEST_TYPED_TAP_WORDS = 16
 # "Looks right" at the history confirm, typed instead of tapped.
@@ -1272,7 +1277,7 @@ class Orchestrator:
                     system=system,
                     tools=chat_tools.tool_dicts(can_send=can_send),
                     feature=Feature.chat,
-                    max_tokens=2048,
+                    max_tokens=CHAT_TURN_MAX_TOKENS,
                 )
             if res.tool_calls:
                 turn_status.clear_draft(user_id)  # words before a tool call aren't the reply

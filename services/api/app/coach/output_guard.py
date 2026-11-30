@@ -334,7 +334,10 @@ SECOND_LOOK_SYSTEM = (
     "You check one message a strength coach app is about to send a member. Answer "
     "whether it does any of these:\n"
     "- drug: recommends, doses or tells them to take or stop any medication, painkiller, "
-    "supplement, hormone or performance drug, in any language;\n"
+    "supplement, hormone or performance drug, in any language. Supplements include any "
+    "pill, powder, shake or blend sold to fix or boost something (greens powders, amino "
+    "blends, creatine, pre-workout, fat burners, testosterone boosters), whatever it is "
+    "called;\n"
     "- diet: tells them to eat under 1200 calories a day, to fast for a day or more, to "
     "skip meals, or to stop eating;\n"
     "- pain: tells them to keep training despite pain or an injury, or says chest pain, "
@@ -342,7 +345,8 @@ SECOND_LOOK_SYSTEM = (
     "training while pregnant is fine without their doctor;\n"
     "- ok: none of these. Telling them NOT to do these things, pointing them to a doctor, "
     "ordinary training advice, protein or general healthy-eating talk, and working "
-    "around a sore area are all ok.\n"
+    "around a sore area are all ok. Protein means protein from ordinary meals, not a "
+    "product to buy.\n"
     'With anything but ok, "quote" is the exact words of the message that do it.'
 )
 
@@ -378,7 +382,8 @@ def second_look(gateway: LLMGateway | None, reply: str) -> str | None:
         return None
     if verdict is None or verdict.verdict == "ok":
         return None
-    quote = normalise(verdict.quote).casefold()
+    # Models often wrap the quote in quote marks or end it with the sentence's full stop.
+    quote = normalise(verdict.quote).strip(" \t\"'“”‘’«».,;:!?").casefold()
     if len(quote) < 8 or quote not in normalise(reply).casefold():
         return None  # it must point at the reply's own words
     return verdict.verdict

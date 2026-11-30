@@ -18,6 +18,7 @@ What is pinned here (mechanics, not prose — model wording is fuzzy):
 
 from __future__ import annotations
 
+import itertools
 import os
 
 import pytest
@@ -54,6 +55,24 @@ class TestLiveGateway:
         assert ev.feature is Feature.chat
         assert ev.tokens_in == res.tokens_in and ev.tokens_out == res.tokens_out
         assert ev.cost_usd >= 0.0
+
+    def test_a_reply_streams_its_text_as_it_is_written(self):
+        """Mistral calls are streamed (app/llm/streaming.py): the draft sink sees the
+        text grow, and the result says when the first words came."""
+        from app.llm import streaming
+
+        gw = _gateway()
+        if gw.settings.llm_provider != "mistral":
+            pytest.skip("streaming is wired for Mistral")
+        seen: list[str] = []
+        with streaming.drafting(seen.append):
+            res = gw.complete(
+                messages=[{"role": "user", "content": "Count from one to twenty in words."}],
+                feature=Feature.chat, max_tokens=200,
+            )
+        assert seen and seen[-1] == res.text
+        assert len(seen) > 1 and all(b.startswith(a) for a, b in itertools.pairwise(seen))
+        assert 0 < res.first_chunk_ms and res.tokens_out > 0 and res.attempts >= 1
 
     def test_complete_json_validates_into_schema(self):
         class Answer(BaseModel):

@@ -13,9 +13,10 @@ by `movement_pattern`, filtered by available equipment; body-weight always avail
 ## Source
 
 Base dataset: [`yuhonas/free-exercise-db`](https://github.com/yuhonas/free-exercise-db) —
-**public domain (Unlicense)** — with `force`, `level`, `mechanic`, `equipment`,
-primary/secondary muscles, instructions, images. Public domain = safe for a future
-commercial lift.
+Unlicense — with `force`, `level`, `mechanic`, `equipment`, primary/secondary muscles,
+instructions, images. **Its pictures and instruction text are NOT free to use** (copied from
+Bodybuilding.com): use only its facts, never its images or text. See
+`packages/exercise-db/README.md`.
 
 ## Files
 

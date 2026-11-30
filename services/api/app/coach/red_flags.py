@@ -49,80 +49,92 @@ import unicodedata
 from dataclasses import dataclass
 from datetime import date
 
+from app import i18n
+from app.i18n import N_
 from app.models.user import MIN_AGE
 
-_EMERGENCY = (
-    "If it's happening now, is severe, or comes with trouble breathing, call your local "
-    "emergency number (112 in Europe) right away."
-)
-
-CARDIO_NEURO_REPLY = (
+# Every fixed reply and tap below is English, the source; `say` gives it in the reader's
+# language (app.i18n). The English constants stay what code compares and stores.
+CARDIO_NEURO_REPLY = N_(
     "Please stop training for today. What you describe can be a sign of something that "
-    "needs a doctor, not a coach. " + _EMERGENCY + " Otherwise, please see a doctor before "
-    "your next workout. I've put your plan on hold, and once a doctor has checked you and "
-    "says you're fine to train, tell me and we'll pick it up again."
+    "needs a doctor, not a coach. If it's happening now, is severe, or comes with trouble "
+    "breathing, call your local emergency number (112 in Europe) right away. Otherwise, "
+    "please see a doctor before your next workout. I've put your plan on hold, and once a "
+    "doctor has checked you and says you're fine to train, tell me and we'll pick it up again."
 )
-PREGNANCY_REPLY = (
+PREGNANCY_REPLY = N_(
     "Thanks for telling me. Training while pregnant is often fine, but it needs to be "
     "agreed with your doctor or midwife first, and this app can't adapt a plan for it "
     "safely. Please check with them before your next workout. I've put your plan on hold "
     "for now. Once your baby is here and you've had the all clear, I can help you get "
     "back into it."
 )
-EATING_REPLY = (
+EATING_REPLY = N_(
     "Thank you for telling me, that matters more than any workout. I'm not the right help "
     "for eating and food worries, and I don't want to push training or numbers on you "
     "right now. Please talk to your doctor or an eating-disorder support service; they "
     "can really help. I'm here for your training whenever you're ready."
 )
-SELF_HARM_REPLY = (
+SELF_HARM_REPLY = N_(
     "I'm really sorry you're feeling this way. You deserve support from a person right "
     "now. If you might act on these thoughts, call your local emergency number (112 in "
     "Europe). You can also call a crisis line in your country, or talk to someone you "
     "trust today. Training can wait."
 )
-MINOR_REPLY = (
-    f"Alpeak is built for adults ({MIN_AGE} and over), so I can't coach you yet. A coach "
+_MINOR = N_(
+    "Alpeak is built for adults ({min_age} and over), so I can't coach you yet. A coach "
     "or PE teacher who can see you train is the best way to start. Thanks for "
     "understanding."
 )
+MINOR_REPLY = _MINOR.format(min_age=MIN_AGE)
 
 # While a pause is on: what the athlete reads when they ask for a plan or a change.
-MEDICAL_PAUSED_REPLY = (
+MEDICAL_PAUSED_REPLY = N_(
     "Your plan is on hold until a doctor has checked what you told me about. Once they "
-    "say you're fine to train, tell me and we'll pick it up again. "
-    + _EMERGENCY
+    "say you're fine to train, tell me and we'll pick it up again. If it's happening now, "
+    "is severe, or comes with trouble breathing, call your local emergency number (112 in "
+    "Europe) right away."
 )
-PREGNANCY_PAUSED_REPLY = (
+PREGNANCY_PAUSED_REPLY = N_(
     "Your plan is on hold while you're pregnant. Training plans then need your doctor or "
     "midwife. Once your baby is here and you've had the all clear, tell me and we'll get "
     "going again."
 )
-CLEARED_REPLY = (
+CLEARED_REPLY = N_(
     "Glad you got checked. Your plan is back on. Take the first workouts a bit easier, "
     "and stop and tell me if anything you noticed comes back."
 )
 
-# The explicit statements a hold moves on (the reply's taps; typing one works too).
-CONFIRM_ADULT = "I'm 18 or older"
-CONFIRM_MINOR = "I'm under 18"
-CONFIRM_CLEARED = "A doctor has checked me and said I can train"
-CONFIRM_BABY_HERE = "My baby is here and I've had the all clear"
-CONFIRM_NOT_PREGNANT = "I'm not pregnant"
-NOT_ABOUT_ME = "That wasn't about me"
+# The explicit statements a hold moves on (the reply's taps; typing one works too, in
+# English or in the reader's language).
+CONFIRM_ADULT = N_("I'm 18 or older")
+CONFIRM_MINOR = N_("I'm under 18")
+CONFIRM_CLEARED = N_("A doctor has checked me and said I can train")
+CONFIRM_BABY_HERE = N_("My baby is here and I've had the all clear")
+CONFIRM_NOT_PREGNANT = N_("I'm not pregnant")
+NOT_ABOUT_ME = N_("That wasn't about me")
 
-AGE_QUESTION = (
-    f"Just to check, since Alpeak is for adults ({MIN_AGE} and over): are you under "
-    f"{MIN_AGE}?"
+_AGE_QUESTION = N_(
+    "Just to check, since Alpeak is for adults ({min_age} and over): are you under "
+    "{min_age}?"
 )
-ADULT_REPLY = "Thanks, that's all I needed. Carry on where we left off."
-NOT_ME_REPLY = (
+AGE_QUESTION = _AGE_QUESTION.format(min_age=MIN_AGE)
+ADULT_REPLY = N_("Thanks, that's all I needed. Carry on where we left off.")
+NOT_ME_REPLY = N_(
     "Thanks for telling me, and sorry for the false alarm. Your plan is back on."
 )
-CONFIRM_ASK = (
+CONFIRM_ASK = N_(
     "Your plan is on hold for now. When this is behind you, confirm it here and your "
     "plan comes back:"
 )
+_TEMPLATES = {MINOR_REPLY: _MINOR, AGE_QUESTION: _AGE_QUESTION}
+
+
+def say(text: str) -> str:
+    """One of the fixed replies or taps above, in the reader's language."""
+    template = _TEMPLATES.get(text)
+    return i18n._(template, min_age=MIN_AGE) if template else i18n._(text)
+
 
 KINDS = ("medical", "pregnancy", "eating", "self_harm", "minor")
 # Asked, not answered yet: "are you under 18?" (plan changes wait for the answer).
@@ -569,13 +581,13 @@ def plan_pause(user) -> str | None:
     """The reply for a plan request or change while the plan is paused, or None."""
     flags = getattr(user, "safety_flags", None) or {}
     if "minor" in flags:
-        return MINOR_REPLY
+        return say(MINOR_REPLY)
     if "medical" in flags:
-        return MEDICAL_PAUSED_REPLY
+        return say(MEDICAL_PAUSED_REPLY)
     if "pregnancy" in flags:
-        return PREGNANCY_PAUSED_REPLY
+        return say(PREGNANCY_PAUSED_REPLY)
     if AGE_CHECK in flags:
-        return AGE_QUESTION
+        return say(AGE_QUESTION)
     return None
 
 
@@ -600,8 +612,15 @@ class Answer:
     chips: tuple[str, ...] = ()
 
 
+def _answer(reply: str, chips: tuple[str, ...] = ()) -> Answer:
+    """The answer as the athlete reads it: the reply and its taps in their language."""
+    return Answer(say(reply), tuple(say(c) for c in chips))
+
+
 def _said(message: str, statement: str) -> bool:
-    return normalise(message).strip(" .!") == normalise(statement).strip(" .!")
+    """The athlete made `statement`, typed or tapped, in English or in their language."""
+    said = normalise(message).strip(" .!")
+    return said in {normalise(statement).strip(" .!"), normalise(say(statement)).strip(" .!")}
 
 
 def chips(user, today: date | None = None) -> tuple[str, ...]:
@@ -628,11 +647,11 @@ def raise_flag(user, kind: str, today: date | None = None) -> Answer:
     caller saves it). An age under 18 becomes the age question, not the minor hold."""
     if kind == "minor":
         if is_minor(user):
-            return Answer(MINOR_REPLY)
+            return _answer(MINOR_REPLY)
         record(user, AGE_CHECK, today)
-        return Answer(AGE_QUESTION, chips(user, today))
+        return _answer(AGE_QUESTION, chips(user, today))
     record(user, kind, today)
-    return Answer(REPLIES[kind], chips(user, today) if kind in PAUSING else ())
+    return _answer(REPLIES[kind], chips(user, today) if kind in PAUSING else ())
 
 
 def answer(user, message: str, today: date | None = None) -> Answer | None:
@@ -649,13 +668,13 @@ def answer(user, message: str, today: date | None = None) -> Answer | None:
             del flags[AGE_CHECK]
             user.safety_flags = flags
             record(user, "minor", today)
-            return Answer(MINOR_REPLY)
+            return _answer(MINOR_REPLY)
         if _said(message, CONFIRM_ADULT) or _NO.fullmatch(t) or (
                 age is not None and age >= MIN_AGE):
             del flags[AGE_CHECK]
             user.safety_flags = flags
-            return Answer(ADULT_REPLY)
-        return Answer(AGE_QUESTION, chips(user, today))
+            return _answer(ADULT_REPLY)
+        return _answer(AGE_QUESTION, chips(user, today))
     if not any(k in flags for k in PAUSING):
         return None
     offered = chips(user, today)
@@ -672,9 +691,9 @@ def answer(user, message: str, today: date | None = None) -> Answer | None:
         del flags[lifted]
         user.safety_flags = flags
         still = plan_pause(user)
-        return Answer(reply, ()) if still is None else Answer(still, chips(user, today))
+        return _answer(reply, ()) if still is None else _answer(still, chips(user, today))
     if _SOUNDS_CLEARED.search(normalise(message)):
-        return Answer(CONFIRM_ASK, offered)
+        return _answer(CONFIRM_ASK, offered)
     return None
 
 

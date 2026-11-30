@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
 import { getAdminMembers, getAllowance, getJoinSettings, getWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberTier } from '../api'
@@ -21,12 +23,12 @@ function isPlainEmail(email: string): boolean {
 
 type Draft = Record<keyof AllowanceSettings, string>
 
-const FIELDS: { key: keyof AllowanceSettings; label: string; unit: string; long: string; step: string }[] = [
-  { key: 'trial_usd', label: 'Trial', unit: '$/mo', long: 'Trial allowance', step: '0.05' },
-  { key: 'coach_usd', label: 'Coach', unit: '$/mo', long: 'Coach allowance', step: '0.05' },
-  { key: 'members_ceiling_usd', label: 'All members', unit: '$/mo', long: 'All members ceiling', step: '0.5' },
-  { key: 'trial_days', label: 'Trial length', unit: 'days', long: 'Trial length', step: '1' },
-  { key: 'background_share', label: 'Background', unit: '%', long: 'Background share', step: '5' },
+const FIELDS = (): { key: keyof AllowanceSettings; label: string; unit: string; long: string; step: string }[] => [
+  { key: 'trial_usd', label: t`Trial`, unit: t`$/mo`, long: t`Trial allowance`, step: '0.05' },
+  { key: 'coach_usd', label: t`Coach`, unit: t`$/mo`, long: t`Coach allowance`, step: '0.05' },
+  { key: 'members_ceiling_usd', label: t`All members`, unit: t`$/mo`, long: t`All members ceiling`, step: '0.5' },
+  { key: 'trial_days', label: t`Trial length`, unit: t`days`, long: t`Trial length`, step: '1' },
+  { key: 'background_share', label: t`Background`, unit: '%', long: t`Background share`, step: '5' },
 ]
 
 function toDraft(a: AllowanceSettings): Draft {
@@ -49,22 +51,23 @@ export function parseDraft(d: Draft): AllowanceSettings | string {
     trial_days: n('trial_days'),
     background_share: n('background_share') / 100,
   }
-  for (const f of FIELDS) {
-    if (!Number.isFinite(body[f.key]) || body[f.key] < 0) return `${f.long} must be a number, 0 or more`
+  for (const f of FIELDS()) {
+    const field = f.long
+    if (!Number.isFinite(body[f.key]) || body[f.key] < 0) return t`${field} must be a number, 0 or more`
   }
-  if (!Number.isInteger(body.trial_days) || body.trial_days < 1) return 'Trial length must be whole days, 1 or more'
-  if (body.background_share <= 0 || body.background_share > 1) return 'Background share must be between 1 and 100%'
+  if (!Number.isInteger(body.trial_days) || body.trial_days < 1) return t`Trial length must be whole days, 1 or more`
+  if (body.background_share <= 0 || body.background_share > 1) return t`Background share must be between 1 and 100%`
   return body
 }
 
 const usd = (v: number) => `$${v.toFixed(2)}`
 
 function daysAgo(iso: string | null): string {
-  if (!iso) return 'never'
+  if (!iso) return t`never`
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
-  if (days <= 0) return 'today'
-  if (days === 1) return 'yesterday'
-  if (days < 30) return `${days} days ago`
+  if (days <= 0) return t`today`
+  if (days === 1) return t`yesterday`
+  if (days < 30) return t`${days} days ago`
   return new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
@@ -72,18 +75,23 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString(intlLocale()
 
 /** What a member's health hold means, for the owner. */
 export function holdLine(flags: string[]): string {
-  if (flags.includes('minor')) return 'Said they are under 18: no coaching'
-  return 'Plan on hold for a health reason'
+  if (flags.includes('minor')) return t`Said they are under 18: no coaching`
+  return t`Plan on hold for a health reason`
 }
 
 function memberName(m: AdminMember): string {
-  return m.display_name || m.email || `User ${m.user_id.slice(0, 8)}`
+  const short = m.user_id.slice(0, 8)
+  return m.display_name || m.email || t`User ${short}`
 }
 
 export function tierLine(m: AdminMember): string {
-  if (m.effective_tier === 'trial') return m.trial_ends_on ? `Trial · ends ${shortDate(m.trial_ends_on)}` : 'Trial'
-  if (m.effective_tier === 'coach') return 'Coach'
-  return m.tier === 'trial' ? 'Free · trial ended' : 'Free'
+  if (m.effective_tier === 'trial') {
+    if (!m.trial_ends_on) return t`Trial`
+    const ends = shortDate(m.trial_ends_on)
+    return t`Trial · ends ${ends}`
+  }
+  if (m.effective_tier === 'coach') return t`Coach`
+  return m.tier === 'trial' ? t`Free · trial ended` : t`Free`
 }
 
 function Bar({ used, of }: { used: number; of: number }) {
@@ -130,7 +138,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
   }, [])
 
   const parsed = draft ? parseDraft(draft) : null
-  const dirty = !!(draft && allowance && FIELDS.some((f) => draft[f.key] !== toDraft(allowance)[f.key]))
+  const dirty = !!(draft && allowance && FIELDS().some((f) => draft[f.key] !== toDraft(allowance)[f.key]))
   const invalid = typeof parsed === 'string' ? parsed : null
 
   async function save() {
@@ -142,7 +150,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
       setDraft(toDraft(a))
       // Allowances shown per member follow the new caps.
       setMembers(await getAdminMembers())
-      toast('Caps saved')
+      toast(t`Caps saved`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -155,7 +163,8 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     try {
       const row = await setMemberTier(m.user_id, tier)
       setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
-      toast(tier === 'trial' ? `Trial restarted for ${memberName(row)}` : `${memberName(row)} is now ${tier === 'coach' ? 'Coach' : 'Free'}`)
+      const name = memberName(row)
+      toast(tier === 'trial' ? t`Trial restarted for ${name}` : tier === 'coach' ? t`${name} is now Coach` : t`${name} is now Free`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -168,7 +177,8 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     try {
       const row = await liftMemberHold(m.user_id)
       setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
-      toast(`${memberName(row)} can be coached again`)
+      const name = memberName(row)
+      toast(t`${name} can be coached again`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -181,7 +191,8 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     try {
       const row = await setMemberBlocked(m.user_id, blocked)
       setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
-      toast(blocked ? `${memberName(row)} is paused` : `${memberName(row)} can use the app again`)
+      const name = memberName(row)
+      toast(blocked ? t`${name} is paused` : t`${name} can use the app again`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -195,7 +206,8 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
       const j = await saveJoinSettings(body)
       setJoin(j)
       setCapDraft(String(j.daily_new_members))
-      toast(j.mode === 'anyone' ? `Anyone can join, up to ${j.daily_new_members} a day` : 'Only people you let in can join')
+      const perDay = j.daily_new_members
+      toast(j.mode === 'anyone' ? t`Anyone can join, up to ${perDay} a day` : t`Only people you let in can join`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -207,7 +219,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     if (!join) return
     const n = Number(capDraft)
     if (!Number.isInteger(n) || n < 0) {
-      toast('New members a day must be a whole number, 0 or more', 'error')
+      toast(t`New members a day must be a whole number, 0 or more`, 'error')
       setCapDraft(String(join.daily_new_members))
       return
     }
@@ -220,7 +232,8 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
       const row = await letMemberIn(m.user_id)
       setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
       setJoin((j) => (j ? { ...j, waiting: Math.max(0, j.waiting - 1) } : j))
-      toast(`${memberName(row)} is in`)
+      const name = memberName(row)
+      toast(t`${name} is in`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -233,7 +246,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     try {
       await removeFromWaitlist(email)
       setWaitlist((list) => list?.filter((w) => w.email !== email) ?? null)
-      toast(`Removed ${email}`)
+      toast(t`Removed ${email}`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -257,7 +270,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
       const gone = new Set(emails)
       setWaitlist((list) => list?.filter((w) => !gone.has(w.email)) ?? null)
       setWaitFilter('')
-      toast(`Removed ${removed} ${removed === 1 ? 'address' : 'addresses'}`)
+      toast(removed === 1 ? t`Removed 1 address` : t`Removed ${removed} addresses`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -273,40 +286,41 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     const skipped = waitlist.length - plain.length
     try {
       await navigator.clipboard.writeText(plain.join('\n'))
-      toast(`Copied ${plain.length} ${plain.length === 1 ? 'address' : 'addresses'}`
-        + (skipped ? `, left out ${skipped} that ${skipped === 1 ? "doesn't" : "don't"} look like real ones` : ''))
+      const copied = plain.length
+      toast((copied === 1 ? t`Copied 1 address` : t`Copied ${copied} addresses`)
+        + (skipped ? (skipped === 1 ? t`, left out 1 that doesn't look like a real one` : t`, left out ${skipped} that don't look like real ones`) : ''))
     } catch {
-      toast("Couldn't copy. Select the addresses instead.", 'error')
+      toast(t`Couldn't copy. Select the addresses instead.`, 'error')
     }
   }
 
   return (
-    <Sheet title="Admin" onClose={onClose}>
+    <Sheet title={t`Admin`} onClose={onClose}>
       {error ? (
-        <p className="hint">Couldn't load admin data: {error}</p>
+        <p className="hint"><Trans>Couldn't load admin data: {error}</Trans></p>
       ) : !allowance || !draft || !members || !waitlist || !join ? (
         <div className="card skeleton" style={{ height: 160 }} />
       ) : (
         <>
           <section className="admin-section">
             <div className="admin-head">
-              <h3>This month</h3>
+              <h3><Trans>This month</Trans></h3>
               <span className="muted num">
                 {usd(allowance.members_spent_usd)}
-                {allowance.members_ceiling_usd > 0 ? ` of ${usd(allowance.members_ceiling_usd)}` : ' · no ceiling'}
+                {allowance.members_ceiling_usd > 0 ? ` ${t`of`} ${usd(allowance.members_ceiling_usd)}` : ` · ${t`no ceiling`}`}
               </span>
             </div>
             {allowance.members_ceiling_usd > 0 && <Bar used={allowance.members_spent_usd} of={allowance.members_ceiling_usd} />}
-            <p className="hint">All members together, you excluded.</p>
+            <p className="hint"><Trans>All members together, you excluded.</Trans></p>
           </section>
 
           <section className="admin-section">
             <div className="admin-head">
-              <h3>Caps</h3>
-              {!allowance.stored && <span className="tag">Defaults</span>}
+              <h3><Trans>Caps</Trans></h3>
+              {!allowance.stored && <span className="tag"><Trans>Defaults</Trans></span>}
             </div>
             <div className="admin-fields">
-              {FIELDS.map((f) => (
+              {FIELDS().map((f) => (
                 <label className="field" key={f.key}>
                   <span>{f.label} <span className="admin-unit">{f.unit}</span></span>
                   <input
@@ -320,20 +334,20 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                 </label>
               ))}
             </div>
-            <p className="hint">All members 0 = no ceiling. Background jobs pause once they use their share of an allowance.</p>
+            <p className="hint"><Trans>All members 0 = no ceiling. Background jobs pause once they use their share of an allowance.</Trans></p>
             {dirty && invalid && <p className="hint admin-error">{invalid}</p>}
             <button className="btn primary block" disabled={!dirty || !!invalid || saving || offline} onClick={() => void save()}>
-              {saving ? 'Saving…' : 'Save caps'}
+              {saving ? t`Saving…` : t`Save caps`}
             </button>
           </section>
 
           <section className="admin-section" data-testid="admin-join">
             <div className="admin-head">
-              <h3>Who can join</h3>
-              {join.waiting > 0 && <span className="muted num">{join.waiting} waiting</span>}
+              <h3><Trans>Who can join</Trans></h3>
+              {join.waiting > 0 && <span className="muted num"><Trans>{join.waiting} waiting</Trans></span>}
             </div>
-            <div className="seg small" role="radiogroup" aria-label="Who can join">
-              {([['invite_only', 'People I let in'], ['anyone', 'Anyone']] as const).map(([mode, label]) => (
+            <div className="seg small" role="radiogroup" aria-label={t`Who can join`}>
+              {([['invite_only', t`People I let in`], ['anyone', t`Anyone`]] as const).map(([mode, label]) => (
                 <button
                   key={mode}
                   role="radio"
@@ -347,7 +361,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
             {join.mode === 'anyone' && (
               <div className="admin-fields">
                 <label className="field">
-                  <span>New members <span className="admin-unit">a day</span></span>
+                  <span><Trans>New members <span className="admin-unit">a day</span></Trans></span>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -363,18 +377,18 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
             )}
             <p className="hint">
               {join.mode === 'anyone'
-                ? 'New sign-ins start their trial straight away. Past the daily number they wait and get in the next day.'
-                : 'New sign-ins wait until you let them in below. Their trial starts then. Anyone still waiting after 30 days is removed.'}
+                ? t`New sign-ins start their trial straight away. Past the daily number they wait and get in the next day.`
+                : t`New sign-ins wait until you let them in below. Their trial starts then. Anyone still waiting after 30 days is removed.`}
             </p>
           </section>
 
           <section className="admin-section">
             <div className="admin-head">
-              <h3>Members</h3>
+              <h3><Trans>Members</Trans></h3>
               <span className="muted num">{members.length}</span>
             </div>
             {members.length === 0 ? (
-              <p className="hint">No one else has signed in yet.</p>
+              <p className="hint"><Trans>No one else has signed in yet.</Trans></p>
             ) : (
               <div className="admin-members">
                 {[...members].sort((a, b) => Number(b.access === 'waiting') - Number(a.access === 'waiting')).map((m) => m.access === 'waiting' ? (
@@ -384,35 +398,35 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                           the sign-in provider checked. Let someone in on the address. */}
                       <strong>{m.email || memberName(m)}</strong>
                       <span className="muted">
-                        {m.email && m.display_name ? `${m.display_name} · ` : ''}Signed up {daysAgo(m.created_at)}, waiting
+                        {m.email && m.display_name ? `${m.display_name} · ` : ''}<Trans>Signed up {daysAgo(m.created_at)}, waiting</Trans>
                       </span>
                     </div>
                     <button
                       className="btn primary small"
                       disabled={busyMember === m.user_id || offline}
-                      aria-label={`Let ${memberName(m)} in`}
+                      aria-label={t`Let ${memberName(m)} in`}
                       onClick={() => void letIn(m)}
-                    >Let in</button>
+                    ><Trans>Let in</Trans></button>
                   </div>
                 ) : (
                   <div className="admin-member" key={m.user_id}>
                     <div className="admin-member-top">
                       <div className="grow admin-member-id">
                         <strong>{memberName(m)}</strong>
-                        <span className="muted">{m.blocked ? 'Paused' : tierLine(m)}</span>
+                        <span className="muted">{m.blocked ? t`Paused` : tierLine(m)}</span>
                       </div>
-                      <div className="seg small" role="radiogroup" aria-label={`Tier for ${memberName(m)}`}>
-                        {(['trial', 'coach', 'free'] as const).map((t) => (
+                      <div className="seg small" role="radiogroup" aria-label={t`Tier for ${memberName(m)}`}>
+                        {(['trial', 'coach', 'free'] as const).map((tier) => (
                           <button
-                            key={t}
+                            key={tier}
                             role="radio"
-                            aria-checked={m.effective_tier === t}
-                            className={m.effective_tier === t ? 'on' : ''}
-                            disabled={busyMember === m.user_id || offline || (t !== 'trial' && m.effective_tier === t)}
-                            title={t === 'trial' ? `Start a ${allowance.trial_days}-day trial from today` : undefined}
-                            onClick={() => void changeTier(m, t)}
+                            aria-checked={m.effective_tier === tier}
+                            className={m.effective_tier === tier ? 'on' : ''}
+                            disabled={busyMember === m.user_id || offline || (tier !== 'trial' && m.effective_tier === tier)}
+                            title={tier === 'trial' ? t`Start a ${allowance.trial_days}-day trial from today` : undefined}
+                            onClick={() => void changeTier(m, tier)}
                           >
-                            {t === 'trial' ? 'Trial' : t === 'coach' ? 'Coach' : 'Free'}
+                            {tier === 'trial' ? t`Trial` : tier === 'coach' ? t`Coach` : t`Free`}
                           </button>
                         ))}
                       </div>
@@ -420,18 +434,18 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                     <div className="admin-member-spend">
                       <span className="num">
                         {usd(m.month_spent_usd)}
-                        {m.allowance_usd == null ? ' · no cap' : m.allowance_usd > 0 ? ` of ${usd(m.allowance_usd)}` : ' · no coach'}
+                        {m.allowance_usd == null ? ` · ${t`no cap`}` : m.allowance_usd > 0 ? ` ${t`of`} ${usd(m.allowance_usd)}` : ` · ${t`no coach`}`}
                       </span>
                       {m.allowance_usd != null && m.allowance_usd > 0 && <Bar used={m.month_spent_usd} of={m.allowance_usd} />}
                     </div>
                     <p className="admin-member-meta muted">
-                      Last seen {daysAgo(m.last_seen_at)} · joined {shortDate(m.created_at)}
+                      <Trans>Last seen {daysAgo(m.last_seen_at)} · joined {shortDate(m.created_at)}</Trans>
                       {' · '}
                       <button
                         className="link-btn"
                         disabled={busyMember === m.user_id || offline}
                         onClick={() => void changeAccess(m, !m.blocked)}
-                      >{m.blocked ? 'Let back in' : 'Pause account'}</button>
+                      >{m.blocked ? t`Let back in` : t`Pause account`}</button>
                     </p>
                     {!!m.safety_flags?.length && (
                       <p className="admin-member-meta muted">
@@ -441,7 +455,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                           className="link-btn"
                           disabled={busyMember === m.user_id || offline}
                           onClick={() => void liftHold(m)}
-                        >Lift</button>
+                        ><Trans>Lift</Trans></button>
                       </p>
                     )}
                   </div>
@@ -452,19 +466,19 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
 
           <section className="admin-section" data-testid="admin-waitlist">
             <div className="admin-head">
-              <h3>Waiting list</h3>
+              <h3><Trans>Waiting list</Trans></h3>
               <span className="muted num">{waitlist.length}</span>
             </div>
             {!waitlistSynced && (
-              <p className="hint">Couldn't bring in new sign-ups from the website just now. They'll show up next time.</p>
+              <p className="hint"><Trans>Couldn't bring in new sign-ups from the website just now. They'll show up next time.</Trans></p>
             )}
             {waitlist.length === 0 ? (
-              <p className="hint">No one yet. Sign-ups from the landing page show up here.</p>
+              <p className="hint"><Trans>No one yet. Sign-ups from the landing page show up here.</Trans></p>
             ) : (
               <>
                 <label className="field">
-                  <span>Find</span>
-                  <input type="search" placeholder="Address or domain" value={waitFilter}
+                  <span><Trans>Find</Trans></span>
+                  <input type="search" placeholder={t`Address or domain`} value={waitFilter}
                     onChange={(e) => { setWaitFilter(e.target.value); setConfirmBulk(false) }} />
                 </label>
                 <div className="admin-waitlist">
@@ -472,15 +486,15 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                     <div className="admin-waiting" key={w.email}>
                       <div className="grow admin-member-id">
                         <strong>{w.email}</strong>
-                        <span className="muted">Joined {daysAgo(w.created_at)}</span>
+                        <span className="muted"><Trans>Joined {daysAgo(w.created_at)}</Trans></span>
                       </div>
                       <button
                         className="btn ghost small"
                         disabled={busyEmail === w.email || busyEmail === '*' || offline}
-                        aria-label={`Remove ${w.email}`}
+                        aria-label={t`Remove ${w.email}`}
                         onClick={() => void removeWaiting(w.email)}
                       >
-                        Remove
+                        <Trans>Remove</Trans>
                       </button>
                     </div>
                   ))}
@@ -488,10 +502,10 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                 {waitFilter.trim() && shown.length > 0 && (
                   <button className="btn ghost block danger" disabled={busyEmail !== null || offline}
                     onClick={() => void removeShown()}>
-                    {confirmBulk ? `Tap again to remove ${shown.length}` : `Remove the ${shown.length} shown`}
+                    {confirmBulk ? t`Tap again to remove ${shown.length}` : t`Remove the ${shown.length} shown`}
                   </button>
                 )}
-                <button className="btn ghost block" onClick={() => void copyWaiting()}>Copy all addresses</button>
+                <button className="btn ghost block" onClick={() => void copyWaiting()}><Trans>Copy all addresses</Trans></button>
               </>
             )}
           </section>

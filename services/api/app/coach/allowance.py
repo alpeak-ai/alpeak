@@ -37,6 +37,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
+from app import i18n
 from app.config import Settings
 from app.data.repository import Repository
 from app.llm.gateway import AllowanceReachedError
@@ -316,13 +317,13 @@ class AllowanceStatus:
         """What the athlete reads when the coach is paused or nearly so. No dollars."""
         resets = _day(self.resets_on)
         if self.state == "not_included":
-            return ("Chatting with your coach isn't part of the Free plan. Your plan, "
-                    "workout logging and sync keep working.")
+            return i18n._("Chatting with your coach isn't part of the Free plan. Your plan, "
+                          "workout logging and sync keep working.")
         if self.state == "reached":
-            return (f"You've used this month's coaching. Your coach is back on {resets}. "
-                    "Your plan, workout logging and sync keep working.")
+            return i18n._(_USED_UP, resets=resets)
         if self.state == "low":
-            return f"You've used most of this month's coaching. It renews on {resets}."
+            return i18n._("You've used most of this month's coaching. It renews on {resets}.",
+                          resets=resets)
         return ""
 
 
@@ -400,8 +401,7 @@ def _refusal(st: AllowanceStatus) -> str:
     if st.message() and st.state != "low":
         return st.message()
     resets = _day(st.resets_on)
-    return (f"You've used this month's coaching. Your coach is back on {resets}. "
-            "Your plan, workout logging and sync keep working.")
+    return i18n._(_USED_UP, resets=resets)
 
 
 def _nothing() -> None:
@@ -412,5 +412,13 @@ def _aware(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
+_USED_UP = i18n.N_("You've used this month's coaching. Your coach is back on {resets}. Your "
+                   "plan, workout logging and sync keep working.")
+_MONTHS = (i18n.N_("January"), i18n.N_("February"), i18n.N_("March"), i18n.N_("April"),
+           i18n.N_("May"), i18n.N_("June"), i18n.N_("July"), i18n.N_("August"),
+           i18n.N_("September"), i18n.N_("October"), i18n.N_("November"), i18n.N_("December"))
+
+
 def _day(d: date) -> str:
-    return f"{d.day} {d.strftime('%B')}"
+    """'3 December', in the reader's language."""
+    return f"{d.day} {i18n._(_MONTHS[d.month - 1])}"

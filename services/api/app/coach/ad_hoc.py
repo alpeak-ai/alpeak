@@ -25,6 +25,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
+from app import i18n
 from app.coach import planner, rest
 from app.data.exercise_db import ExerciseCatalog
 from app.models import (
@@ -103,7 +104,7 @@ def place_session(plan: Plan, session: Session) -> None:
     index = 1 - (monday(start) - target).days // 7
     block = plan.blocks[0]
     block.weeks.append(
-        Week(index=index, note="Extra sessions before the plan starts", sessions=[session])
+        Week(index=index, note=i18n._("Extra sessions before the plan starts"), sessions=[session])
     )
     block.weeks.sort(key=lambda w: w.index)
 
@@ -489,7 +490,7 @@ def logged_session(
             intensity_type=IntensityType.none,
             progression=ProgressionRule.none,
             per_side=ex.unilateral,
-            notes=None if sets else f"Logged without a set count (counted as {ASSUMED_SETS})",
+            notes=None if sets else i18n._("Logged without a set count (counted as {sets})", sets=ASSUMED_SETS),
         )
         prescriptions.append(presc)
         actuals[presc.id] = Actual(

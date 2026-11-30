@@ -11,6 +11,14 @@ msgstr ""
 msgid " · offline, logs will sync"
 msgstr " · hors ligne, les séances se synchroniseront"
 
+#: src/components/Admin.tsx
+msgid ", left out {skipped} that don't look like real ones"
+msgstr ", {skipped} laissées de côté car elles ne semblent pas réelles"
+
+#: src/components/Admin.tsx
+msgid ", left out 1 that doesn't look like a real one"
+msgstr ", 1 laissée de côté car elle ne semble pas réelle"
+
 #. placeholder {0}: s.prescriptions.length
 #. placeholder {0}: session.prescriptions.length
 #: src/components/Plan.tsx
@@ -83,6 +91,11 @@ msgstr "{0} répétitions"
 msgid "{0} sent you a verification code. Enter it to finish."
 msgstr "{0} vous a envoyé un code de vérification. Saisissez-le pour terminer."
 
+#. placeholder {0}: join.waiting
+#: src/components/Admin.tsx
+msgid "{0} waiting"
+msgstr "{0} en attente"
+
 #. placeholder {0}: o.day.split(' ')[0]
 #. placeholder {1}: o.minutes
 #. placeholder {2}: o.window_minutes
@@ -116,9 +129,17 @@ msgstr "il y a {d} j"
 msgid "{days, plural, one {Schedule moved # day later} other {Schedule moved # days later}}"
 msgstr "{days, plural, one {Programme décalé de # jour} other {Programme décalé de # jours}}"
 
+#: src/components/Admin.tsx
+msgid "{days} days ago"
+msgstr "il y a {days} jours"
+
 #: src/components/Today.tsx
 msgid "{done} of {planned} done"
 msgstr "{done} sur {planned} faites"
+
+#: src/components/Admin.tsx
+msgid "{field} must be a number, 0 or more"
+msgstr "{field} doit être un nombre, 0 ou plus"
 
 #: src/components/ProfileCards.tsx
 msgid "{first} to {last}"
@@ -167,6 +188,30 @@ msgstr "{n} min"
 #: src/lib/plan.ts
 msgid "{n} to {m} reps in the tank"
 msgstr "{n} à {m} répétitions en réserve"
+
+#: src/components/Admin.tsx
+msgid "{name} can be coached again"
+msgstr "{name} peut de nouveau être coaché"
+
+#: src/components/Admin.tsx
+msgid "{name} can use the app again"
+msgstr "{name} peut de nouveau utiliser l’appli"
+
+#: src/components/Admin.tsx
+msgid "{name} is in"
+msgstr "{name} est inscrit"
+
+#: src/components/Admin.tsx
+msgid "{name} is now Coach"
+msgstr "{name} est maintenant en Coach"
+
+#: src/components/Admin.tsx
+msgid "{name} is now Free"
+msgstr "{name} est maintenant en Gratuit"
+
+#: src/components/Admin.tsx
+msgid "{name} is paused"
+msgstr "{name} est en pause"
 
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
@@ -223,6 +268,10 @@ msgstr "~{0} min"
 #: src/components/Today.tsx
 msgid "~{minutes} min"
 msgstr "~{minutes} min"
+
+#: src/components/Admin.tsx
+msgid "$/mo"
+msgstr "$/mois"
 
 #: src/components/Plan.tsx
 msgid "1 wk"
@@ -339,6 +388,10 @@ msgstr "Ajouté"
 msgid "Added when logged"
 msgstr "Ajouté lors de l’enregistrement"
 
+#: src/components/Admin.tsx
+msgid "Address or domain"
+msgstr "Adresse ou domaine"
+
 #: src/lib/muscles.ts
 msgid "adductors"
 msgstr "adducteurs"
@@ -346,6 +399,10 @@ msgstr "adducteurs"
 #: src/lib/traits.ts
 msgid "Adherence"
 msgstr "Assiduité"
+
+#: src/components/Admin.tsx
+msgid "Admin"
+msgstr "Admin"
 
 #: src/components/Consent.tsx
 msgid "Adults, 18 and over. The coach plans training; it isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor."
@@ -377,6 +434,22 @@ msgstr "Tout est répondu. Vérifiez puis construisez votre plan."
 #: src/components/SetupFlow.tsx
 msgid "All good"
 msgstr "Tout va bien"
+
+#: src/components/Admin.tsx
+msgid "All members"
+msgstr "Tous les membres"
+
+#: src/components/Admin.tsx
+msgid "All members 0 = no ceiling. Background jobs pause once they use their share of an allowance."
+msgstr "Tous les membres à 0 = pas de plafond. Les tâches en arrière-plan s’arrêtent une fois leur part d’un budget utilisée."
+
+#: src/components/Admin.tsx
+msgid "All members ceiling"
+msgstr "Plafond de tous les membres"
+
+#: src/components/Admin.tsx
+msgid "All members together, you excluded."
+msgstr "Tous les membres ensemble, vous exclu."
 
 #: src/components/UpdatingNotice.tsx
 msgid "Alpeak is updating. Back in a moment."
@@ -421,6 +494,14 @@ msgstr "Répondre plutôt en touchant"
 #: src/components/SetupFlow.tsx
 msgid "Any days work"
 msgstr "N’importe quels jours"
+
+#: src/components/Admin.tsx
+msgid "Anyone"
+msgstr "Tout le monde"
+
+#: src/components/Admin.tsx
+msgid "Anyone can join, up to {perDay} a day"
+msgstr "Tout le monde peut s’inscrire, jusqu’à {perDay} par jour"
 
 #: src/components/You.tsx
 msgid "Anything else the coach picks up shows here."
@@ -497,9 +578,18 @@ msgstr "Retour au profil"
 msgid "Backed by research"
 msgstr "Appuyé par la recherche"
 
+#: src/components/Admin.tsx
 #: src/components/ProfileCards.tsx
 msgid "Background"
 msgstr "Contexte"
+
+#: src/components/Admin.tsx
+msgid "Background share"
+msgstr "Part en arrière-plan"
+
+#: src/components/Admin.tsx
+msgid "Background share must be between 1 and 100%"
+msgstr "La part en arrière-plan doit être entre 1 et 100 %"
 
 #: src/components/ProfileCards.tsx
 msgid "Balanced"
@@ -652,6 +742,14 @@ msgstr "Pas possible de s’entraîner"
 msgid "Cancel"
 msgstr "Annuler"
 
+#: src/components/Admin.tsx
+msgid "Caps"
+msgstr "Plafonds"
+
+#: src/components/Admin.tsx
+msgid "Caps saved"
+msgstr "Plafonds enregistrés"
+
 #: src/lib/plan.ts
 msgid "Cardio"
 msgstr "Cardio"
@@ -718,10 +816,15 @@ msgid "Close"
 msgstr "Fermer"
 
 #: src/App.tsx
+#: src/components/Admin.tsx
 #: src/components/Coach.tsx
 #: src/lib/traits.ts
 msgid "Coach"
 msgstr "Coach"
+
+#: src/components/Admin.tsx
+msgid "Coach allowance"
+msgstr "Budget Coach"
 
 #: src/components/Coach.tsx
 msgid "Coach is typing"
@@ -818,6 +921,30 @@ msgstr "Continuer avec Apple"
 msgid "Continue with Google"
 msgstr "Continuer avec Google"
 
+#: src/components/Admin.tsx
+msgid "Copied {copied} addresses"
+msgstr "{copied} adresses copiées"
+
+#: src/components/Admin.tsx
+msgid "Copied 1 address"
+msgstr "1 adresse copiée"
+
+#: src/components/Admin.tsx
+msgid "Copy all addresses"
+msgstr "Copier toutes les adresses"
+
+#: src/components/Admin.tsx
+msgid "Couldn't bring in new sign-ups from the website just now. They'll show up next time."
+msgstr "Impossible de récupérer les nouvelles inscriptions du site pour l’instant. Elles apparaîtront la prochaine fois."
+
+#: src/components/Admin.tsx
+msgid "Couldn't copy. Select the addresses instead."
+msgstr "Copie impossible. Sélectionnez plutôt les adresses."
+
+#: src/components/Admin.tsx
+msgid "Couldn't load admin data: {error}"
+msgstr "Impossible de charger les données d’administration : {error}"
+
 #: src/components/WhySheet.tsx
 msgid "Couldn't load the evidence."
 msgstr "Impossible de charger les preuves."
@@ -852,6 +979,10 @@ msgstr "Jour"
 msgid "Day to day"
 msgstr "Au quotidien"
 
+#: src/components/Admin.tsx
+msgid "days"
+msgstr "jours"
+
 #: src/components/SetupFlow.tsx
 msgid "Days a week"
 msgstr "Jours par semaine"
@@ -864,6 +995,10 @@ msgstr "Jours par semaine"
 #: src/lib/traits.ts
 msgid "Days since training"
 msgstr "Jours sans entraînement"
+
+#: src/components/Admin.tsx
+msgid "Defaults"
+msgstr "Valeurs par défaut"
 
 #: src/components/SessionSheets.tsx
 #: src/components/You.tsx
@@ -988,6 +1123,10 @@ msgstr "Haltères uniquement"
 #: src/components/SetupFlow.tsx
 msgid "Each workout"
 msgstr "Chaque séance"
+
+#: src/components/PastRecap.tsx
+msgid "Earlier summary"
+msgstr "Récapitulatif précédent"
 
 #: src/components/WhySheet.tsx
 msgid "Easing back in"
@@ -1118,6 +1257,10 @@ msgstr "Femme"
 msgid "Fills in as you log workouts"
 msgstr "Se remplit au fil de vos séances"
 
+#: src/components/Admin.tsx
+msgid "Find"
+msgstr "Rechercher"
+
 #: src/components/ProfileCards.tsx
 msgid "Fine-tune"
 msgstr "Ajuster"
@@ -1149,6 +1292,14 @@ msgstr "Adapté à votre temps"
 #: src/lib/muscles.ts
 msgid "forearms"
 msgstr "avant-bras"
+
+#: src/components/Admin.tsx
+msgid "Free"
+msgstr "Gratuit"
+
+#: src/components/Admin.tsx
+msgid "Free · trial ended"
+msgstr "Gratuit · essai terminé"
 
 #: src/components/EventCards.tsx
 msgid "From"
@@ -1495,6 +1646,11 @@ msgstr "Problèmes"
 msgid "It's used only to coach you, never sold or used for ads."
 msgstr "Elles servent uniquement à vous coacher, jamais vendues ni utilisées pour de la publicité."
 
+#. placeholder {0}: daysAgo(w.created_at)
+#: src/components/Admin.tsx
+msgid "Joined {0}"
+msgstr "Inscrit {0}"
+
 #: src/components/Coach.tsx
 msgid "Jump to latest message"
 msgstr "Aller au dernier message"
@@ -1549,6 +1705,12 @@ msgstr "Langue"
 msgid "last {prev} kg"
 msgstr "dernière fois {prev} kg"
 
+#. placeholder {0}: daysAgo(m.last_seen_at)
+#. placeholder {1}: shortDate(m.created_at)
+#: src/components/Admin.tsx
+msgid "Last seen {0} · joined {1}"
+msgstr "Vu {0} · inscrit le {1}"
+
 #: src/components/Integrations.tsx
 msgid "Last sync"
 msgstr "Dernière synchro"
@@ -1589,6 +1751,19 @@ msgstr "Restantes : combien de répétitions vous auriez encore pu faire à la d
 msgid "Legs"
 msgstr "Jambes"
 
+#. placeholder {0}: memberName(m)
+#: src/components/Admin.tsx
+msgid "Let {0} in"
+msgstr "Faire entrer {0}"
+
+#: src/components/Admin.tsx
+msgid "Let back in"
+msgstr "Réautoriser"
+
+#: src/components/Admin.tsx
+msgid "Let in"
+msgstr "Faire entrer"
+
 #: src/components/Today.tsx
 msgid "Let's set up your training"
 msgstr "Configurons votre entraînement"
@@ -1604,6 +1779,10 @@ msgstr "Niveau"
 #: src/components/ProfileCards.tsx
 msgid "Life load"
 msgstr "Charge du quotidien"
+
+#: src/components/Admin.tsx
+msgid "Lift"
+msgstr "Lever"
 
 #: src/components/Forecast.tsx
 msgid "lighter"
@@ -1742,6 +1921,10 @@ msgstr "Un coach à votre image"
 msgid "Male"
 msgstr "Homme"
 
+#: src/components/Admin.tsx
+msgid "Members"
+msgstr "Membres"
+
 #: src/components/Coach.tsx
 msgid "Message"
 msgstr "Message"
@@ -1839,6 +2022,10 @@ msgstr "Cou"
 msgid "Needs attention"
 msgstr "À surveiller"
 
+#: src/components/Admin.tsx
+msgid "never"
+msgstr "jamais"
+
 #: src/components/ProfileCards.tsx
 msgid "Never"
 msgstr "Jamais"
@@ -1869,6 +2056,22 @@ msgstr "Nouveaux exercices"
 #: src/components/WhySheet.tsx
 msgid "New in this plan"
 msgstr "Nouveau dans ce plan"
+
+#: src/components/Admin.tsx
+msgid "New members <0>a day</0>"
+msgstr "Nouveaux membres <0>par jour</0>"
+
+#: src/components/Admin.tsx
+msgid "New members a day must be a whole number, 0 or more"
+msgstr "Le nombre de nouveaux membres par jour doit être un nombre entier, 0 ou plus"
+
+#: src/components/Admin.tsx
+msgid "New sign-ins start their trial straight away. Past the daily number they wait and get in the next day."
+msgstr "Les nouvelles inscriptions commencent leur essai tout de suite. Au-delà du nombre quotidien, elles attendent et entrent le lendemain."
+
+#: src/components/Admin.tsx
+msgid "New sign-ins wait until you let them in below. Their trial starts then. Anyone still waiting after 30 days is removed."
+msgstr "Les nouvelles inscriptions attendent que vous les fassiez entrer ci-dessous. Leur essai commence alors. Toute personne encore en attente après 30 jours est retirée."
 
 #: src/components/Tour.tsx
 msgid "Next"
@@ -1908,6 +2111,18 @@ msgstr "Non"
 msgid "No API key"
 msgstr "Pas de clé API"
 
+#: src/components/Admin.tsx
+msgid "no cap"
+msgstr "pas de plafond"
+
+#: src/components/Admin.tsx
+msgid "no ceiling"
+msgstr "pas de plafond"
+
+#: src/components/Admin.tsx
+msgid "no coach"
+msgstr "pas de coach"
+
 #: src/components/ProfileCards.tsx
 msgid "No favourites yet"
 msgstr "Pas encore de favoris"
@@ -1923,6 +2138,14 @@ msgstr "Aucune blessure notée"
 #: src/components/Forecast.tsx
 msgid "No logs yet"
 msgstr "Pas encore d’enregistrement"
+
+#: src/components/Admin.tsx
+msgid "No one else has signed in yet."
+msgstr "Personne d’autre ne s’est encore connecté."
+
+#: src/components/Admin.tsx
+msgid "No one yet. Sign-ups from the landing page show up here."
+msgstr "Personne pour l’instant. Les inscriptions de la page d’accueil apparaissent ici."
 
 #: src/components/ProfileCards.tsx
 msgid "no overhead pressing"
@@ -2035,6 +2258,10 @@ msgstr "De temps en temps, un exercice un cran plus difficile, et le coach expli
 msgid "obliques"
 msgstr "obliques"
 
+#: src/components/Admin.tsx
+msgid "of"
+msgstr "sur"
+
 #: src/components/You.tsx
 msgid "Offline"
 msgstr "Hors ligne"
@@ -2067,6 +2294,10 @@ msgstr "Une ligne d’explication simple, seulement quand c’est utile."
 #: src/components/Coach.tsx
 msgid "Online"
 msgstr "En ligne"
+
+#: src/components/Admin.tsx
+msgid "Only people you let in can join"
+msgstr "Seules les personnes que vous faites entrer peuvent s’inscrire"
 
 #: src/components/Consent.tsx
 msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with."
@@ -2137,9 +2368,18 @@ msgstr "Douleur"
 msgid "Password"
 msgstr "Mot de passe"
 
+#: src/components/Admin.tsx
+msgid "Pause account"
+msgstr "Mettre le compte en pause"
+
+#: src/components/Admin.tsx
 #: src/components/You.tsx
 msgid "Paused"
 msgstr "En pause"
+
+#: src/components/Admin.tsx
+msgid "People I let in"
+msgstr "Les personnes que je fais entrer"
 
 #: src/components/SessionSheets.tsx
 msgid "per round"
@@ -2214,6 +2454,10 @@ msgstr "Planifier pour"
 #: src/components/WhySheet.tsx
 msgid "Plan length"
 msgstr "Durée du plan"
+
+#: src/components/Admin.tsx
+msgid "Plan on hold for a health reason"
+msgstr "Plan en pause pour une raison de santé"
 
 #: src/components/SyncBar.tsx
 msgid "Plan on your watch"
@@ -2339,10 +2583,16 @@ msgstr "Lecture de votre message"
 msgid "Recovery"
 msgstr "Récupération"
 
+#: src/components/Admin.tsx
 #: src/components/Plan.tsx
 #: src/components/ProfileCards.tsx
 msgid "Remove"
 msgstr "Retirer"
+
+#. placeholder {0}: w.email
+#: src/components/Admin.tsx
+msgid "Remove {0}"
+msgstr "Retirer {0}"
 
 #: src/components/ProfileCards.tsx
 msgid "Remove {n}"
@@ -2352,6 +2602,11 @@ msgstr "Retirer {n}"
 msgid "Remove every week"
 msgstr "Retirer chaque semaine"
 
+#. placeholder {0}: shown.length
+#: src/components/Admin.tsx
+msgid "Remove the {0} shown"
+msgstr "Retirer les {0} affichées"
+
 #: src/components/Plan.tsx
 msgid "Remove this week only"
 msgstr "Retirer cette semaine seulement"
@@ -2360,6 +2615,18 @@ msgstr "Retirer cette semaine seulement"
 #: src/components/You.tsx
 msgid "Removed"
 msgstr "Retiré"
+
+#: src/components/Admin.tsx
+msgid "Removed {email}"
+msgstr "{email} retiré"
+
+#: src/components/Admin.tsx
+msgid "Removed {removed} addresses"
+msgstr "{removed} adresses retirées"
+
+#: src/components/Admin.tsx
+msgid "Removed 1 address"
+msgstr "1 adresse retirée"
 
 #: src/components/You.tsx
 msgid "Renews {renews}."
@@ -2446,6 +2713,10 @@ msgstr "Contraintes de sécurité"
 msgid "Safety limit"
 msgstr "Limite de sécurité"
 
+#: src/components/Admin.tsx
+msgid "Said they are under 18: no coaching"
+msgstr "A dit avoir moins de 18 ans : pas de coaching"
+
 #: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Today.tsx
@@ -2460,6 +2731,10 @@ msgstr "Enregistrer et adapter la semaine"
 #: src/components/ProfileCards.tsx
 msgid "Save and next"
 msgstr "Enregistrer et continuer"
+
+#: src/components/Admin.tsx
+msgid "Save caps"
+msgstr "Enregistrer les plafonds"
 
 #: src/components/SessionSheets.tsx
 msgid "Save workout"
@@ -2479,6 +2754,7 @@ msgstr "Enregistré hors ligne, se synchronisera"
 msgid "Saved. Type to change."
 msgstr "Enregistré. Tapez pour modifier."
 
+#: src/components/Admin.tsx
 #: src/components/Consent.tsx
 #: src/components/EventCards.tsx
 #: src/components/KnownWeights.tsx
@@ -2654,6 +2930,11 @@ msgstr "Connectez-vous avec votre compte {0}. Nous transmettons une seule fois v
 msgid "Sign out"
 msgstr "Se déconnecter"
 
+#. placeholder {0}: daysAgo(m.created_at)
+#: src/components/Admin.tsx
+msgid "Signed up {0}, waiting"
+msgstr "Inscrit {0}, en attente"
+
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
 msgid "Skip"
@@ -2725,6 +3006,11 @@ msgstr "Sport ou activité"
 #: src/components/ProfileCards.tsx
 msgid "Start"
 msgstr "Démarrer"
+
+#. placeholder {0}: allowance.trial_days
+#: src/components/Admin.tsx
+msgid "Start a {0}-day trial from today"
+msgstr "Commencer un essai de {0} jours à partir d’aujourd’hui"
 
 #: src/lib/plan.ts
 msgid "Start at {kg} kg"
@@ -2878,6 +3164,11 @@ msgstr "Synchronisation…"
 msgid "Tap again to delete for good"
 msgstr "Touchez à nouveau pour supprimer définitivement"
 
+#. placeholder {0}: shown.length
+#: src/components/Admin.tsx
+msgid "Tap again to remove {0}"
+msgstr "Touchez à nouveau pour retirer {0}"
+
 #: src/components/You.tsx
 msgid "Tap again to stop"
 msgstr "Touchez à nouveau pour arrêter"
@@ -2979,6 +3270,10 @@ msgstr "C’est irréversible."
 msgid "This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
 msgstr "Uniquement avec votre accord. Vous pouvez le retirer à tout moment dans Réglages → Vos données : l’application cesse alors d’utiliser vos données, IA comprise, jusqu’à ce que vous acceptiez de nouveau."
 
+#: src/components/Admin.tsx
+msgid "This month"
+msgstr "Ce mois-ci"
+
 #: src/components/Consent.tsx
 msgid "This removes your sign-in and anything we stored about you. You can sign up again any time."
 msgstr "Cela supprime votre identifiant de connexion et tout ce que nous avons gardé sur vous. Vous pouvez vous réinscrire à tout moment."
@@ -2993,6 +3288,11 @@ msgstr "Cela fixe un rythme sûr pour vos premières semaines."
 msgid "This week"
 msgstr "Cette semaine"
 
+#. placeholder {0}: memberName(m)
+#: src/components/Admin.tsx
+msgid "Tier for {0}"
+msgstr "Offre de {0}"
+
 #: src/components/Coach.tsx
 msgid "Tired"
 msgstr "Fatigué"
@@ -3000,6 +3300,10 @@ msgstr "Fatigué"
 #: src/lib/plan.ts
 msgid "to your last clean rep"
 msgstr "jusqu’à votre dernière répétition propre"
+
+#: src/components/Admin.tsx
+msgid "today"
+msgstr "aujourd’hui"
 
 #: src/App.tsx
 #: src/components/Coach.tsx
@@ -3063,6 +3367,30 @@ msgstr "Voyage"
 msgid "Travel, illness, a wedding…"
 msgstr "Voyage, maladie, un mariage…"
 
+#: src/components/Admin.tsx
+msgid "Trial"
+msgstr "Essai"
+
+#: src/components/Admin.tsx
+msgid "Trial · ends {ends}"
+msgstr "Essai · se termine le {ends}"
+
+#: src/components/Admin.tsx
+msgid "Trial allowance"
+msgstr "Budget d’essai"
+
+#: src/components/Admin.tsx
+msgid "Trial length"
+msgstr "Durée de l’essai"
+
+#: src/components/Admin.tsx
+msgid "Trial length must be whole days, 1 or more"
+msgstr "La durée de l’essai doit être un nombre entier de jours, 1 ou plus"
+
+#: src/components/Admin.tsx
+msgid "Trial restarted for {name}"
+msgstr "Essai relancé pour {name}"
+
 #: src/lib/muscles.ts
 msgid "triceps"
 msgstr "triceps"
@@ -3120,6 +3448,10 @@ msgstr "Utiliser cm / kg"
 msgid "Use ft / lb"
 msgstr "Utiliser ft / lb"
 
+#: src/components/Admin.tsx
+msgid "User {short}"
+msgstr "Utilisateur {short}"
+
 #: src/lib/traits.ts
 msgid "Usual lifts"
 msgstr "Mouvements habituels"
@@ -3152,6 +3484,10 @@ msgstr "certitude très faible"
 #: src/components/Integrations.tsx
 msgid "Waiting for code"
 msgstr "En attente du code"
+
+#: src/components/Admin.tsx
+msgid "Waiting list"
+msgstr "Liste d’attente"
 
 #: src/components/EventCards.tsx
 msgid "Ways to fit the week"
@@ -3313,6 +3649,10 @@ msgstr "Où ?"
 msgid "Which days"
 msgstr "Quels jours"
 
+#: src/components/Admin.tsx
+msgid "Who can join"
+msgstr "Qui peut s’inscrire"
+
 #: src/components/Consent.tsx
 msgid "Who helps us run it"
 msgstr "Qui nous aide à le faire tourner"
@@ -3433,6 +3773,10 @@ msgstr "Oui"
 #: src/components/SetupFlow.tsx
 msgid "Yes, something"
 msgstr "Oui, quelque chose"
+
+#: src/components/Admin.tsx
+msgid "yesterday"
+msgstr "hier"
 
 #: src/components/Coach.tsx
 #: src/lib/plan.ts

@@ -138,6 +138,18 @@ class Rule(BaseModel):
             raise KeyError(f"rule {self.id} has no why text for variant {variant!r}")
         return template.format(**{k: _show(v) for k, v in facts.items()})
 
+    def said(self, variant: str | None = None, **facts: FactValue) -> str:
+        """`text`, in the reader's language (the template's translation, context
+        "rulebook"): for words shown once and not kept, like the forecast check."""
+        from app import i18n
+
+        template = self.why
+        if isinstance(template, dict):
+            template = template.get(variant or "default") or template.get("default")
+        if not template:
+            raise KeyError(f"rule {self.id} has no why text for variant {variant!r}")
+        return i18n.pgettext("rulebook", template).format(**{k: _show(v) for k, v in facts.items()})
+
     def trace(self, variant: str | None = None, *, kind: str | None = None,
               text: str | None = None, **facts: FactValue) -> Why:
         """A decision-trace entry: this rule fired, with these facts."""

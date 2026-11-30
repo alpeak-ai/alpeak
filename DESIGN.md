@@ -860,6 +860,31 @@ absent. The safety validator stays the single verdict in both cases.
   check-ins → back to 4; otherwise the same length; with no plan before, 4. A ramp-up week
   after a break comes on top (`block.length.ramp.v1`). `Block.base_weeks` keeps the chosen
   length for the next plan.
+- **Check-ins** (`app/coach/check_ins.py`). The coach asks on its own at checkpoints of the
+  plan, one short question with taps, at most one a week (the end-of-plan one may come 2
+  days after another), nothing new while one is open (3 days) or the plan is on hold:
+  **first_week** (first week done: too easy / about right / too hard / too long),
+  **missed** (the last two planned workouts didn't happen: do the days still work?),
+  **recovery** (device recovery numbers low 3 of the last 4 days, or worn-out readiness
+  ratings), **behind** (a lift under its forecast band 2 weeks with no cause in sight) and
+  **end_of_plan** (the lighter last week starts: how it went, likes, dislikes, what to
+  change; the coach then asks what's coming up). The daily job posts it (9 am) with its
+  taps stored on the message (`ChatMessage.quick_replies`); a tap is read in code, typed
+  words by the message reading, which is given the question (`check_in` answer fields,
+  `check_ins.ANSWER_VALUES`). The answer is kept on `Block.check_ins` and shown to the
+  coach in its context, which acts on it. An answer that calls for a change gets it on a
+  card the same turn, worked out in code (`check_ins.adapt`: too hard → a set fewer per
+  exercise for the rest of the plan, too easy → a rep fewer in the tank or a set more,
+  too long → a set fewer on the smaller exercises, worn out / run down → a lighter 7 days),
+  offered once (`CheckIn.offered`).
+- **Next plan** (`app/coach/next_plan.py`, rules `feedback.*`). The day after a plan's last
+  workout the daily job builds the next one when the athlete was still training (a
+  workout in its last 3 weeks, or an end-of-plan answer) and posts it with what changed;
+  otherwise it asks once ("Build my next plan" builds it). Every new plan reads the last
+  one's check-in answers (the end-of-plan one last): too hard → a set fewer per exercise,
+  too easy → a step harder, too long → their workout length down 10 min (kept as their
+  setting), something new / the same → the novelty budget, worn out → the lighter week
+  sooner; each lands on the plan's trace and in its ready message.
 - **Novelty budget** (`app/coach/novelty.py`, rules `novelty.*`). A new block keeps what
   the athlete did last block, slot for slot (a lift held for a block is what lets progress
   show), and brings in a new exercise only for a reason. Chosen changes, capped by the

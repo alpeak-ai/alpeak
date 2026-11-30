@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from pydantic import Field, PrivateAttr, field_validator
 
 from app.coach import red_flags
+from app.coach.check_ins import CheckInAnswer
 from app.coach.heard import Heard, PlanRequest
 from app.models.common import Base, utcnow
 from app.models.profile import TraitSource
@@ -213,6 +214,8 @@ class MessageAnalysis(Base):
         default="none",
         description="none | medical | pregnancy | eating | self_harm | minor")
     health_quote: str = Field(default="", description="The user's exact words for it")
+    # The answer to the coach's open check-in (app/coach/check_ins.py), when there is one.
+    check_in: dict[str, str] = Field(default_factory=dict, description="Check-in answer")
     # Set in code: True when the model's output parsed (else callers use the keyword backup).
     read_ok: bool = Field(default=False, description="Set by the app, not the model")
 
@@ -338,7 +341,9 @@ class MessageReading(Base):
     def analysis(self, message: str) -> MessageAnalysis:
         """The full analysis the rest of the app reads."""
         evidence = [message[:200]]
+        check_in = getattr(self, "check_in", None)
         return MessageAnalysis(
+            check_in=check_in.values() if check_in is not None else {},
             raw_text=message,
             intent=self.intent,
             entities=[Entity(value=e.value, type=e.type, unit=e.unit) for e in self.entities],
@@ -350,6 +355,12 @@ class MessageReading(Base):
             health_concern=self.health_concern,
             health_quote=self.health_quote,
         )
+
+
+class MessageReadingWithCheckIn(MessageReading):
+    """The reading when the coach's last message was a check-in: its answer too."""
+
+    check_in: CheckInAnswer = Field(default_factory=CheckInAnswer)
 
 
 # ---------------------------------------------------------------------------
@@ -454,6 +465,15 @@ ALWAYS respond with a valid JSON object matching the schema. NEVER add prose or 
 # Conversation Analyzer (LLM-only)
 # ---------------------------------------------------------------------------
 
+def system_with_check_in(question: str) -> str:
+    """The reading's instructions with the open check-in's question and how to read its
+    answer."""
+    from app.coach.check_ins import READING_RULES
+
+    q = " ".join(question.split())[:300].replace('"', "'")
+    return ANALYSIS_SYSTEM_PROMPT + "\n\n" + READING_RULES.format(question=q)
+
+
 class ConversationAnalyzer:
     """Analyzes user messages to extract profile insights naturally using LLM.
     
@@ -474,8 +494,11 @@ class ConversationAnalyzer:
         message: str,
         user_id: str | None = None,
         conversation_id: str | None = None,
+        *,
+        check_in_question: str | None = None,
     ) -> MessageAnalysis:
-        """Analyze a user message and extract insights using LLM.
+        """Analyze a user message and extract insights using LLM. `check_in_question`:
+        the coach's open check-in, whose answer the reading fills too (check_ins.py).
         
         Args:
             message: The user's message text
@@ -488,10 +511,15 @@ class ConversationAnalyzer:
         # Runs on every typed message, before the chat turn: no paid retry when the reply
         # is unusable (the turn goes on without it), and its cost counts in the turn's cap
         # (security re-audit L16).
+        schema: type[MessageReading] = MessageReading
+        system = ANALYSIS_SYSTEM_PROMPT
+        if check_in_question:
+            schema = MessageReadingWithCheckIn
+            system = system_with_check_in(check_in_question)
         reading, usage = self.gateway.complete_json(
-            schema=MessageReading,
+            schema=schema,
             messages=[{"role": "user", "content": message}],
-            system=ANALYSIS_SYSTEM_PROMPT,
+            system=system,
             feature=Feature.conversation_analysis,
             # A reading of one message (at most 4000 characters) is short; the cap is
             # what a failed call is charged at (third audit M8).

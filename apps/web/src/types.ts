@@ -682,6 +682,8 @@ export interface ChatMessageOut {
   created_at: string
   tokens_in: number | null
   tokens_out: number | null
+  /** Answers to tap under a message the coach posted on its own (a check-in). */
+  quick_replies?: QuickReply[] | null
 }
 
 /** GET /plans/{id}/report — per-week per-muscle hard sets (planned + performed), validator

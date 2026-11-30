@@ -426,6 +426,12 @@ def _recovery(repo: Repository, user: UserModel, health: list[Observation], toda
     return rec
 
 
+def recovery_on(repo: Repository, user: UserModel, health: list[Observation], day: date
+                ) -> Recovery:
+    """Recovery as it read on `day` (device numbers, that day's readiness ratings)."""
+    return _recovery(repo, user, health, day)
+
+
 _DONE_ON = re.compile(r"\(done (\d{4}-\d{2}-\d{2})\)")
 
 

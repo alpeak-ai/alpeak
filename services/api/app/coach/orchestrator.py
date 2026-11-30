@@ -40,9 +40,11 @@ from app.coach import (
     adaptation,
     athlete_state,
     card_words,
+    check_ins,
     coach_notes,
     explain,
     heard,
+    next_plan,
     onboarding,
     output_guard,
     pending_proposal,
@@ -263,16 +265,18 @@ class _Reading:
     which end the turn as before."""
 
     def __init__(self, analyzer: ConversationAnalyzer, message: str, user_id: str,
-                 conversation_id: str) -> None:
+                 conversation_id: str, check_in_question: str | None = None) -> None:
         self._message = message
         self._user_id = user_id
         self._conversation_id = conversation_id
+        self._check_in_question = check_in_question
         ctx = copy_context()
         self._future = _BESIDE.submit(ctx.run, self._run, analyzer)
 
     def _run(self, analyzer: ConversationAnalyzer) -> MessageAnalysis:
         with timing.step("analysis"):
-            return analyzer.analyze(self._message, self._user_id, self._conversation_id)
+            return analyzer.analyze(self._message, self._user_id, self._conversation_id,
+                                    check_in_question=self._check_in_question)
 
     def analysis(self) -> MessageAnalysis:
         try:
@@ -435,7 +439,18 @@ class Orchestrator:
         # model's reading, and the reading has the last word before the reply is kept
         # (`_Gate`): a red flag or a new plan replaces the answer, and different body
         # flags answer again on the model's flags.
-        reading = _Reading(self.conversation_analyzer, message, user_id, conversation_id)
+        if next_plan.asks_for_next(message, existing_plan, date.today()):
+            # "Build my next plan" under an ended plan: built from it, no model needed.
+            return self._build_first_plan(user, conversation_id)
+        # A check-in the coach asked lately (app/coach/check_ins.py): a tap answers it here,
+        # typed words through the reading, which is told the question.
+        asked = check_ins.open_check_in(existing_plan, date.today())
+        if asked is not None and (tapped := check_ins.answer_from_tap(asked, message)):
+            existing_plan = check_ins.record(self.repo, existing_plan, asked.id, tapped,
+                                             message, date.today())
+            asked = None
+        reading = _Reading(self.conversation_analyzer, message, user_id, conversation_id,
+                           check_in_question=asked.question if asked is not None else None)
         keyword_flags = flags
 
         def settle() -> None:
@@ -487,6 +502,13 @@ class Orchestrator:
             # the reading of the message found it (third audit M5).
             return self._red_flag_reply(user_id, conversation_id, message,
                                         red_flags.for_kind(kind), stored=True)
+        if analysis.read_ok and analysis.check_in:
+            # The answer to the coach's open check-in, as the reading found it.
+            plan = _latest_plan(self.repo, user_id)
+            asked = check_ins.open_check_in(plan, date.today())
+            if plan is not None and asked is not None:
+                check_ins.record(self.repo, plan, asked.id, analysis.check_in, message,
+                                 date.today())
         said = heard.quoted(analysis.heard, message)
         # Pain, soreness and "nothing hurts" as the model read them; the keyword check is
         # only the backup for a turn the model couldn't read (plan doc: no more keyword
@@ -989,7 +1011,8 @@ class Orchestrator:
         self.repo.save_user_model(user)
         can_sync = self._can_sync(user.user_id)
         prefix = _setup_flag_lines(flags)
-        reply = _plan_ready(plan, can_sync, [*plan_brief.ready_lines(plan), *tailored.lines])
+        reply = _plan_ready(plan, can_sync, [*next_plan.ready_lines(plan),
+                                             *plan_brief.ready_lines(plan), *tailored.lines])
         reply = f"{prefix}\n\n{reply}".strip() if prefix else reply
         self.memory.append_episodic(ChatMessage(
             conversation_id=conversation_id, role=ChatRole.assistant, content=reply,
@@ -1048,6 +1071,15 @@ class Orchestrator:
             # The model's reading of the message has the last word (raises _Decided).
             gate.settle()
         final, model_labels = quick_replies.split_trailer(final)
+        if preview is not None:
+            # The model proposed a change itself: the check-in's answer has its card.
+            self._check_in_card(user_id, offer=False)
+        elif (card := self._check_in_card(user_id)) is not None:
+            # The answer to a check-in changes the plan right away: the card the code
+            # works out from it (check_ins.adapt), whatever the model wrote.
+            preview, why = card
+            if why not in final:
+                final = (final.rstrip() + "\n\n" + why).strip()
         if preview is not None and preview.rationale and not final.strip():
             final = preview.rationale
         # Every model-written string the athlete sees is screened (security review M4).
@@ -1091,6 +1123,31 @@ class Orchestrator:
             tool_calls=trace,
             reasons=reasons,
         )
+
+    def _check_in_card(self, user_id: str, *, offer: bool = True
+                       ) -> tuple[AdaptPreviewOut, str] | None:
+        """The change the athlete's answer to a check-in calls for, as a card (once per
+        answer), with its plain words. None when there is nothing to offer."""
+        from app.models import PlanDiff
+
+        plan = _latest_plan(self.repo, user_id)
+        due = check_ins.to_offer(plan, self.catalog, date.today())
+        if plan is None or due is None:
+            return None
+        check_in, ops, why = due
+        plan = check_ins.mark_offered(self.repo, plan, check_in.id)
+        if not offer:
+            return None
+        diff = PlanDiff(ops=ops, scope="block", rationale=why)
+        result = adaptation.validate_and_apply(plan, diff, self.catalog)
+        if not result.applied:
+            logger.info("check-in change failed the plan checks: %s", result.rejected_reason)
+            return None
+        preview = self._preview_out(plan, "short", result)
+        user = self.repo.get_user_model(user_id)
+        pending_proposal.remember(user, preview.model_dump(mode="json"))
+        self.repo.save_user_model(user)
+        return preview, why
 
     def _preview_out(self, plan: Plan, loop: str, result) -> AdaptPreviewOut:
         """Shape a validated (not persisted) proposal as the preview the client applies."""
@@ -1148,7 +1205,10 @@ class Orchestrator:
         msgs = self._working_messages(
             bundle, message, flags, knowledge_msg,
             pending_note=pending_proposal.context_note(user, plan),
-            state_note="\n\n".join(x for x in (health_note, state.prompt_block()) if x),
+            state_note="\n\n".join(x for x in (health_note, state.prompt_block(),
+                                                check_ins.context_note(plan, date.today(),
+                                                                       self.catalog))
+                                     if x),
         )
 
         total = UsageOut(feature=Feature.chat.value)
@@ -1690,6 +1750,12 @@ _WELCOME = i18n.N_("Let's set up your training.")  # shown with _()
 # Above the setup card, every question on one card (apps/web SetupFlow); the web says the
 # same line, in the same language.
 _FORM_INTRO = i18n.N_("A few quick questions first.")
+
+
+def plan_ready_message(plan: Plan, *, can_sync: bool,
+                       tailored: list[str] | tuple[str, ...] = ()) -> str:
+    """The plan-built message (`_plan_ready`), for a plan built outside a chat turn."""
+    return _plan_ready(plan, can_sync, tailored)
 
 
 def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...] = ()) -> str:

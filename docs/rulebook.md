@@ -1,8 +1,8 @@
-# Rule book v1.2.0
+# Rule book v1.3.0
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 
-97 rules, 30 mechanism claims, 30 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
+101 rules, 30 mechanism claims, 30 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
 
 ## Goal
 
@@ -141,6 +141,15 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 | `block.length.event.v1` | **A plan that ends on your big day.** min_weeks 3; max_weeks 8 (range 4-8); rest_days_before 1 (range 0-6). Something the athlete wants to be at their best for (a race, a competition, a test) min_weeks to max_weeks after the plan starts: the plan ends the week of it, that week is lighter, and there is no workout on the day or the rest_days_before before it. | consensus | Tapering before an event (low); Deloads (low) |
 | `block.length.asked.v1` | **The plan length you asked for.** min_weeks 2; max_weeks 16 | preference | — |
 | `block.length.ramp.v1` | **A ramp-up week on top after a break.** extra_weeks 1. The ramp-up week (ramp.return.v1) is added to the plan rather than taking the place of a normal training week. | evidence | Returning after a break from training (low) |
+
+## What you told the coach
+
+| Rule | What it does | Basis | Evidence |
+|---|---|---|---|
+| `feedback.too_hard.v1` | **Easier after a plan that felt too hard.** sets_minus 1; min_sets 2. From the athlete's answer at the end of the last plan (or after its first week): weekly sets drop by one per exercise, never under min_sets; the lighter week stays as built. | preference | — |
+| `feedback.too_easy.v1` | **Harder after a plan that felt too easy.** rir_minus 1; min_rir 1; sets_plus 1; max_sets 5. One rep fewer left in the tank where there are 2 or more (never under min_rir), else one more set on the first exercise of each workout (up to max_sets). | preference | — |
+| `feedback.variety.v1` | **New exercises, or the same ones, as you asked.** more high; fewer low. Sets the novelty budget for this plan only (novelty.*): high when they asked for new exercises or didn't enjoy the plan, low when they asked to keep the same ones. | preference | — |
+| `feedback.shorter.v1` | **Shorter workouts after ones that took too long.** minutes_minus 10 (range 5-20); min_minutes 20. The athlete's workout length goes down by minutes_minus (from what they set, or what the last plan's workouts took), and stays as their setting. | preference | — |
 
 ## Deload
 

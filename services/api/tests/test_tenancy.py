@@ -308,6 +308,7 @@ def test_scheduler_runs_each_users_work_on_their_behalf(app_client):
     sched._run_daily_pull()
     sched._run_push_top_up()
     sched._run_periodic_synthesis()
+    sched._run_check_ins()
 
 
 @pytest.mark.logged_errors_expected

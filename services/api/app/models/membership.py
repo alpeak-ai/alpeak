@@ -65,6 +65,7 @@ class SchedulerState(Base):
 
     last_pull_day: date | None = None
     last_synthesis_check_day: date | None = None
+    last_check_in_day: date | None = None
     updated_at: datetime = Field(default_factory=utcnow)
 
 

@@ -22,6 +22,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from typing import Self
 
 from app import i18n, rulebook
 from app.data.exercise_db import ExerciseCatalog
@@ -278,6 +279,35 @@ def screen_message(text: str) -> list[Flag]:
     return []
 
 
+class Issue(str):
+    """One hard issue: its English sentence (what the coach model and the logs read, and
+    what plans compare: an Issue equals its text) plus what it is about, so the athlete can
+    be told in plain words and in their language (app/coach/plan_fix.py `why`).
+
+    kind: "recovery" (a muscle on back-to-back days), "weekly" (a muscle over the weekly
+    ceiling), "jump" (a week-over-week volume jump), "session_sets" (too many sets of one
+    exercise in a workout) or "empty" (a workout with no exercises)."""
+
+    kind: str
+    muscle: str
+    exercise: str  # exercise id (its name in the reader's language comes from it)
+    name: str  # the exercise's saved name
+    days: tuple
+
+    def __new__(cls, text: str, kind: str, *, muscle: str = "", exercise: str = "",
+                name: str = "", days: tuple = ()) -> Self:
+        out = super().__new__(cls, text)
+        out.kind, out.muscle, out.exercise, out.name, out.days = kind, muscle, exercise, name, days
+        return out
+
+    def __reduce__(self):  # copies and pickles keep what the issue is about
+        return (_issue, (str(self), self.kind, self.muscle, self.exercise, self.name, self.days))
+
+
+def _issue(text: str, kind: str, muscle: str, exercise: str, name: str, days: tuple) -> Issue:
+    return Issue(text, kind, muscle=muscle, exercise=exercise, name=name, days=days)
+
+
 def _muscles_for(presc: Prescription, catalog: ExerciseCatalog) -> list[str]:
     ex = catalog.get(presc.exercise_id)
     return list(ex.primary_muscles) if ex and ex.primary_muscles else []
@@ -324,9 +354,9 @@ def completed_volume(plan: Plan, catalog: ExerciseCatalog) -> dict[int, dict[str
     return by_week
 
 
-def _recovery_issues(plan: Plan, catalog: ExerciseCatalog) -> list[str]:
+def _recovery_issues(plan: Plan, catalog: ExerciseCatalog) -> list[Issue]:
     """Flag a muscle trained on back-to-back calendar days (violates ~48h recovery)."""
-    issues: list[str] = []
+    issues: list[Issue] = []
     seen: set[tuple[str, str]] = set()  # dedupe (muscle, date-pair) across weeks
     # Build a date → muscles-trained map, then look for adjacent-day overlaps.
     by_date: dict[object, set[str]] = {}
@@ -345,48 +375,51 @@ def _recovery_issues(plan: Plan, catalog: ExerciseCatalog) -> list[str]:
             if key in seen:
                 continue
             seen.add(key)
-            issues.append(
+            issues.append(Issue(
                 f"{muscle} is trained on back-to-back days ({prev} and {cur}); "
-                "allow ~48h recovery."
-            )
+                "allow ~48h recovery.", "recovery", muscle=muscle, days=(prev, cur),
+            ))
     return issues
 
 
-def _progression_issues(by_week: dict[int, dict[str, int]]) -> list[str]:
+def _progression_issues(by_week: dict[int, dict[str, int]]) -> list[Issue]:
     """Flag a week-over-week volume jump above the progression cap (overload too fast).
     Lead-in weeks (index <= 0: ad hoc sessions before the block) aren't programmed
     progression, so neither they nor the step into week 1 are checked."""
-    issues: list[str] = []
+    issues: list[Issue] = []
     weeks = sorted(w for w in by_week if w > 0)
     for i in range(1, len(weeks)):
         prev, cur = by_week[weeks[i - 1]], by_week[weeks[i]]
         for muscle, sets in cur.items():
             jump = sets - prev.get(muscle, 0)
             if jump > MAX_WEEKLY_SET_INCREASE_PER_MUSCLE:
-                issues.append(
+                issues.append(Issue(
                     f"{muscle} jumps {prev.get(muscle, 0)}→{sets} sets from week "
                     f"{weeks[i - 1]} to {weeks[i]} (> {MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} "
-                    "set increase); progress more gradually."
-                )
+                    "set increase); progress more gradually.", "jump", muscle=muscle,
+                ))
     return issues
 
 
-def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None) -> list[str]:
+def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None) -> list[Issue]:
     """Return **hard** coherence/safety issues (empty = OK) — the invariants a plan must not
     violate, so a non-empty list blocks generation/adaptation. Structural checks always
     run; the muscle-aware ceiling / recovery / progression checks run when a catalog is
     supplied. Soft, non-blocking suggestions live in `advisories()`."""
-    issues: list[str] = []
+    issues: list[Issue] = []
 
     for session in plan.all_sessions():
         if not session.prescriptions:
-            issues.append(f"Session {session.date} has no exercises.")
+            issues.append(Issue(f"Session {session.date} has no exercises.", "empty",
+                                days=(session.date,)))
         for p in session.prescriptions:
             if p.sets > MAX_SETS_PER_SESSION:
-                issues.append(
+                issues.append(Issue(
                     f"{p.display_name}: {p.sets} sets in one session is excessive "
-                    f"(> {MAX_SETS_PER_SESSION})."
-                )
+                    f"(> {MAX_SETS_PER_SESSION}).", "session_sets", exercise=p.exercise_id,
+                    name=p.display_name,
+                    days=(session.date,),
+                ))
 
     if catalog is not None:
         by_week = weekly_volume(plan, catalog)
@@ -394,10 +427,11 @@ def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None) -> list[st
             for muscle, sets in sorted(counts.items()):
                 if sets > MAX_WEEKLY_SETS_PER_MUSCLE:
                     label = f"Week {week_index}" if week_index > 0 else "Extra week"
-                    issues.append(
+                    issues.append(Issue(
                         f"{label}: {muscle} has {sets} hard sets "
-                        f"(> {MAX_WEEKLY_SETS_PER_MUSCLE}/wk ceiling)."
-                    )
+                        f"(> {MAX_WEEKLY_SETS_PER_MUSCLE}/wk ceiling).", "weekly",
+                        muscle=muscle,
+                    ))
         issues.extend(_recovery_issues(plan, catalog))
         # Timed work (a plank, a core finisher the athlete asked for) isn't the loaded
         # overload the progression cap guards, so a finisher on one workout isn't a

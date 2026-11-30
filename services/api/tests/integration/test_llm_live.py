@@ -297,10 +297,10 @@ class TestLiveChatSpine:
         assert pd["ops"], "proposal should carry typed ops"
         assert pd["applicable"] is True
         assert pd["expected_version"] == v0
-        # contextual chips: the card's Apply action, not the static check-in, and the
-        # model's "Quick replies:" line never leaks into the shown reply
+        # contextual chips about the card (never its own Apply/Dismiss buttons), not the
+        # static check-in, and the model's "Quick replies:" line never leaks into the reply
         qr = r.json()["quick_replies"]
-        assert qr and qr[0] == {"label": "Apply it", "action": "apply"}
+        assert qr and all(q["card"] and q["action"] == "send" for q in qr)
         assert "quick replies" not in r.json()["reply"].lower()
         # preview only — nothing persisted yet
         assert cont.repo.get_plan(plan.id).version == v0

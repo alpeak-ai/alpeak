@@ -104,22 +104,65 @@ def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
     - "blocked_nudge" / "blocked_replace": the same for a reply that says "tap Apply" on a
       card that can't be applied (live run 2026-11-28, timed core finisher);
     - "left_out_nudge": the card leaves out a step the athlete named in this message
-      (`named_but_unchanged`): one more round to include it, then the card stands."""
-    if has_card and not card_applicable and _APPLY.search(reply):
-        return "blocked_replace" if nudged else "blocked_nudge"
+      (`named_but_unchanged`): one more round to include it, then the card stands;
+    - "checks_nudge" / "checks_replace": the reply quotes the plan checks or an ISO date."""
+    if has_card and not card_applicable:
+        # The card can't be applied, so the athlete won't see it: one more round to find a
+        # version that works; then a reply that still points at the card, or quotes the
+        # checks, is replaced (Thib, 2026-11-30: users never see the checks' words).
+        if not nudged:
+            return "blocked_nudge"
+        return "blocked_replace" if _APPLY.search(reply) or quotes_checks(reply) else "accept"
     if has_card and card_applicable and left_out and not nudged:
         return "left_out_nudge"
+    if quotes_checks(reply):
+        return "checks_replace" if nudged else "checks_nudge"
     if has_card or not claims_change(reply, acted):
         return "accept"
     return "replace" if nudged else "nudge"
 
 
 BLOCKED_NUDGE = (
-    "[app] Your reply tells the athlete to apply the card, but the change failed the plan's "
-    "safety checks, so the card can't be applied (see rejected_reason and new_issues in "
-    "the propose_plan_change result). Propose a version that passes, or tell the athlete "
-    "plainly why it can't be done as asked and what you suggest instead."
+    "[app] The change failed the plan's checks, so the athlete will not see that card (see "
+    "new_issues in the propose_plan_change result). They came with a problem: solve it. "
+    "Propose a version that passes and still gives them what they want (another day, also "
+    "moving the next workout, fewer sets, a different exercise). If nothing fits, tell them "
+    "in one plain sentence why (blocked_why) and offer two concrete options. Never quote the "
+    "checks, their numbers or ISO dates, and don't mention a card or Apply."
 )
+
+CHECKS_NUDGE = (
+    "[app] Your reply repeats the plan checks' own words or an ISO date. The athlete must "
+    "never see those. Rewrite it in plain words, in their language: what you propose and, "
+    "in one short sentence, why."
+)
+
+
+def checks_reply(out: dict | None) -> str:
+    """What replaces a reply that still quotes the checks after one more round."""
+    if out and out.get("applicable") and out.get("adjusted"):
+        return out["adjusted"] + "\n\n" + i18n._(
+            "Nothing changes until you tap **Apply**. Then I can send it to your Garmin.")
+    if out and not out.get("applicable"):
+        return blocked_reply(out)
+    return i18n._("Here's what I'd change. Nothing changes until you tap **Apply**.") if out \
+        else i18n._("Sorry, my answer got lost on the way. Could you ask me that again?")
+
+
+#: The plan checks' own words (app/coach/safety.py) and ISO dates: for the coach model,
+#: never for the athlete (Thib, 2026-11-30: a French reply pasted "chest is trained on
+#: back-to-back days (2026-12-01 and 2026-12-02); allow ~48h recovery").
+_CHECK_WORDS = re.compile(
+    r"safety/coherence|back-to-back days|allow ~?48 ?h|hard sets \(>|/wk ceiling|"
+    r"set increase\)|progress more gradually|in one session is excessive|has no exercises\.|"
+    r"\b\d{4}-\d{2}-\d{2}\b",
+    re.IGNORECASE,
+)
+
+
+def quotes_checks(reply: str) -> bool:
+    """Whether a reply repeats the plan checks' words or an ISO date."""
+    return bool(_CHECK_WORDS.search(reply))
 
 
 def left_out_nudge(lines: list[str]) -> str:
@@ -129,13 +172,14 @@ def left_out_nudge(lines: list[str]) -> str:
             "the whole change they described, then answer.")
 
 
-def blocked_reply(reason: str | None, issues: list[str]) -> str:
-    """The honest reply when the coach still said "tap Apply" on a card that can't be applied."""
-    why = "; ".join(athlete_reasons(list(issues))) or "; ".join(
-        athlete_reasons([reason] if reason else []))
-    text = (i18n._("Sorry, that change didn't pass the plan's safety checks, so it can't be applied: {why}.", why=why)
-            if why else i18n._("Sorry, that change didn't pass the plan's safety checks, so it can't be applied."))
-    return text + " " + i18n._("Could you tell me again what you'd like, in a few words?")
+def blocked_reply(out: dict) -> str:
+    """The reply when, after one more round, the coach still points at a card that can't
+    be applied or quotes the checks: why in plain words, in the athlete's language, and
+    what they can say next (the card itself isn't shown)."""
+    from app.coach import plan_fix
+
+    why = out.get("blocked_why") or plan_fix.blocked_words(out.get("new_issues") or [])
+    return why + " " + i18n._("Tell me what matters most to you here and I'll find another way.")
 
 
 def unbacked_reply(failures: list[dict], pending: bool) -> str:
@@ -193,6 +237,14 @@ _WHY = (
      i18n.N_("isn't done seated, and you train seated")),
     (re.compile(r"^an expert-level skill \(only for advanced lifters\)$"),
      i18n.N_("an expert-level skill (only for advanced lifters)")),
+    (re.compile(r"^(?P<exercise>.+) is already in that session$"),
+     i18n.N_("{exercise} is already in that workout")),
+    (re.compile(r"^(?P<exercise>[^:]+): (?P<asked>\d+) sets is out of range, used (?P<used>\d+)$"),
+     i18n.N_("{exercise}: {asked} sets is too many, so I used {used}")),
+    (re.compile(r"^no suitable substitute for (?P<exercise>.+)$"),
+     i18n.N_("nothing fits in place of {exercise}")),
+    (re.compile(r"^'?(?P<exercise>.+?)'? isn't in the exercise catalog(?: \([^)]*\))?(?:; closest: .*)?$"),
+     i18n.N_("{exercise} isn't an exercise I know")),
 )
 _LEFT_OUT = re.compile(r"^left out (?P<exercise>.+?)(?: \((?P<day>[^()]+)\))?: (?P<why>.+?)"
                        r"(?:; these pass instead: (?P<alts>.+))?$")
@@ -261,10 +313,34 @@ def failure_reason(failures: list[dict]) -> str:
     return "; ".join(athlete_reasons(raw))
 
 
+def _known(reason: str) -> bool:
+    """Whether a reason (as `_for_athlete` reads it before translating) has its sentence
+    in the catalog (`_WHY`, `_LEFT_OUT`)."""
+    text = _TOOL_HINT.sub("", _OP_PREFIX.sub("", reason.strip()))
+    text = re.sub(r"\bthe athlete(?:'s)?\b", "you", text).strip(" ;.")
+    m = _LEFT_OUT.match(text)
+    if m is not None:
+        text = m["why"]
+    return any(p.match(text) for p, _ in _WHY)
+
+
 def athlete_reasons(reasons: list) -> list[str]:
-    """The tool's reasons the athlete can act on, in their words (see `_INTERNAL_REASON`)."""
-    kept = [_for_athlete(str(r)) for r in reasons if r and not _INTERNAL_REASON.search(str(r))]
+    """The tool's reasons the athlete can act on, in their words (see `_INTERNAL_REASON`).
+    A reason with an ISO date is left out, and so, in another language, is one with no
+    translated sentence: the athlete never reads the tool's English (Thib, 2026-11-30;
+    the coach model still reads every reason and answers for it)."""
+    kept = []
+    for r in reasons:
+        text = str(r) if r else ""
+        if not text or _INTERNAL_REASON.search(text) or _ISO_DATE.search(text):
+            continue
+        if i18n.current() != i18n.SOURCE and not _known(text):
+            continue
+        kept.append(_for_athlete(text))
     return [k for k in kept if k]
+
+
+_ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 
 
 # ---------------------------------------------------------------- blank replies

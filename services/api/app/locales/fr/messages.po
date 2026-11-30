@@ -993,6 +993,23 @@ msgstr "Vos charges baissent : une semaine plus légère ou un nouveau plan peut
 msgid "You handle less training than before: less weight for now"
 msgstr "Vous supportez moins d’entraînement qu’avant : moins de charge pour l’instant"
 
+#: app/coach/next_plan.py
+msgid "Build my next plan"
+msgstr "Créer mon prochain plan"
+
+#: app/coach/next_plan.py
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#: app/coach/next_plan.py
+msgid "Your plan has ended. Want the next one?"
+msgstr "Votre plan est terminé. Vous voulez le suivant ?"
+
+#: app/coach/next_plan.py
+#: app/coach/quick_replies.py
+msgid "See my first workout"
+msgstr "Voir ma première séance"
+
 #: app/coach/novelty.py
 msgid "Swapped back to {kept}: you'd rather not take on {vetoed} now."
 msgstr "Retour à {kept} : vous préférez ne pas commencer {vetoed} maintenant."
@@ -1924,10 +1941,6 @@ msgstr "Retirer un exercice"
 #: app/coach/quick_replies.py
 msgid "Explain the plan"
 msgstr "Expliquer le plan"
-
-#: app/coach/quick_replies.py
-msgid "See my first workout"
-msgstr "Voir ma première séance"
 
 #: app/coach/quick_replies.py
 msgid "Sync"
@@ -3682,6 +3695,31 @@ msgstr "{weeks} semaines, comme vous l’avez demandé."
 msgctxt "rulebook"
 msgid "One ramp-up week after your break comes first, on top of the usual weeks."
 msgstr "Une semaine de reprise après votre pause vient d’abord, en plus des semaines habituelles."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "One set fewer on each exercise: you found your last plan too hard."
+msgstr "Une série de moins sur chaque exercice : vous avez trouvé votre dernier plan trop dur."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A step harder: you found your last plan too easy."
+msgstr "Un cran plus dur : vous avez trouvé votre dernier plan trop facile."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "More new exercises this time: you wanted something new."
+msgstr "Plus de nouveaux exercices cette fois : vous vouliez de la nouveauté."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "The same exercises as last time, as you asked."
+msgstr "Les mêmes exercices que la dernière fois, comme vous l’avez demandé."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Shorter workouts, about {minutes} min: your last ones took too long."
+msgstr "Des séances plus courtes, environ {minutes} min : les dernières prenaient trop de temps."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

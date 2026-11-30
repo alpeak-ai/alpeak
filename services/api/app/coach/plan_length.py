@@ -174,9 +174,10 @@ def last_plan(plan: Plan, today: date, *, lifts: dict[str, int] | None = None) -
 
 
 def for_build(repo: Repository, catalog: ExerciseCatalog, user: UserModel, *,
-              previous: Plan | None, block_start: date, today: date) -> Length:
+              previous: Plan | None, block_start: date, today: date,
+              said_worn_out: bool = False) -> Length:
     """`choose`, with the last plan's numbers, the readiness check-ins and the big days
-    still ahead gathered from the store."""
+    still ahead gathered from the store. `said_worn_out`: they said so at a check-in."""
     if user.plan_weeks:
         return _asked(user.plan_weeks)
     from app.coach import forecast
@@ -193,5 +194,5 @@ def for_build(repo: Repository, catalog: ExerciseCatalog, user: UserModel, *,
                 if s.status in ("ahead", "inside", "below"):
                     lifts[s.status] = lifts.get(s.status, 0) + 1
         last = last_plan(previous, today, lifts=lifts)
-    tired = worn_out(repo.list_readiness(user.user_id, limit=14), today)
+    tired = said_worn_out or worn_out(repo.list_readiness(user.user_id, limit=14), today)
     return choose(user, block_start=block_start, last=last, tired=tired, events=events)

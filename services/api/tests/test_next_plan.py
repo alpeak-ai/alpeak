@@ -1,0 +1,137 @@
+"""The next plan (app/coach/next_plan.py): built when a plan ends, from what the athlete said
+at its check-ins and what they did."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+import pytest
+
+from app.coach import next_plan, plan_service
+from app.data.exercise_db import get_catalog
+from app.data.repository import InMemoryRepository
+from app.models import CheckIn, SessionStatus, UserModel
+from app.tenancy import conversation_key
+
+GEAR = ["barbell", "dumbbell", "cable", "machine", "body only"]
+TODAY = date.today()
+
+
+@pytest.fixture(scope="module")
+def catalog():
+    return get_catalog()
+
+
+def _setup(catalog, *, answer: dict | None = None, done: bool = True, **user_kw):
+    repo = InMemoryRepository()
+    user = UserModel(days_per_week=3, goals=["hypertrophy"], equipment=GEAR, **user_kw)
+    repo.save_user_model(user)
+    plan = plan_service.create_plan(repo, catalog, user, start=TODAY - timedelta(weeks=5))
+    if done:
+        for s in plan.all_sessions():
+            s.status = SessionStatus.done
+    if answer is not None:
+        last = min(s.date for s in plan.blocks[0].weeks[-1].sessions)
+        plan.blocks[0].check_ins.append(CheckIn(kind="end_of_plan", asked_on=last,
+                                                question="How did it go?", answer=answer,
+                                                answered_on=last))
+    repo.save_plan(plan)
+    return repo, user, plan
+
+
+def _sets(plan) -> list[int]:
+    return [p.sets for w in plan.blocks[0].weeks if not w.is_deload and w.index >= 1
+            for s in w.sessions for p in s.prescriptions]
+
+
+def _rules(plan) -> set[str]:
+    return {w.rule for w in plan.blocks[0].why}
+
+
+def test_the_end_of_plan_answer_wins_over_earlier_ones(catalog):
+    _, _, plan = _setup(catalog, answer={"difficulty": "too_hard"})
+    plan.blocks[0].check_ins.insert(0, CheckIn(kind="first_week", asked_on=TODAY - timedelta(
+        weeks=4), question="?", answer={"difficulty": "too_easy", "time_fit": "too_long"}))
+    assert next_plan.feedback(plan) == {"difficulty": "too_hard", "time_fit": "too_long"}
+
+
+def test_too_hard_makes_the_next_plan_a_set_lighter(catalog):
+    repo, user, _ = _setup(catalog)
+    baseline = plan_service.create_plan(InMemoryRepository(), catalog, user, start=TODAY)
+    repo, user, _ = _setup(catalog, answer={"difficulty": "too_hard"})
+    nxt = plan_service.create_plan(repo, catalog, user, start=TODAY)
+    assert "feedback.too_hard.v1" in _rules(nxt)
+    assert sum(_sets(nxt)) < sum(_sets(baseline))
+    assert min(_sets(nxt)) >= 2
+    assert "you found your last plan too hard" in " ".join(next_plan.ready_lines(nxt))
+
+
+def test_too_easy_makes_the_next_plan_a_step_harder(catalog):
+    repo, user, _ = _setup(catalog)
+    baseline = plan_service.create_plan(InMemoryRepository(), catalog, user, start=TODAY)
+    repo, user, _ = _setup(catalog, answer={"difficulty": "too_easy"})
+    nxt = plan_service.create_plan(repo, catalog, user, start=TODAY)
+    assert "feedback.too_easy.v1" in _rules(nxt)
+    rir = [p.intensity_value for s in nxt.all_sessions() for p in s.prescriptions
+           if p.intensity_value is not None]
+    assert sum(_sets(nxt)) > sum(_sets(baseline)) or min(rir) >= 1
+
+
+def test_workouts_that_took_too_long_come_back_shorter_and_stay_so(catalog):
+    repo, user, _ = _setup(catalog, answer={"time_fit": "too_long"}, session_minutes=60)
+    nxt = plan_service.create_plan(repo, catalog, user, start=TODAY)
+    assert repo.get_user_model(user.user_id).session_minutes == 50
+    assert "feedback.shorter.v1" in _rules(nxt)
+    assert "about 50 min" in " ".join(next_plan.ready_lines(nxt))
+
+
+def test_asking_for_something_new_raises_the_novelty_budget(catalog):
+    repo, user, _ = _setup(catalog, answer={"variety": "new_exercises"})
+    nxt = plan_service.create_plan(repo, catalog, user, start=TODAY)
+    why = next(w for w in nxt.blocks[0].why if w.rule == "feedback.variety.v1")
+    assert why.variant == "more"
+
+
+def test_feeling_worn_out_brings_the_lighter_week_sooner(catalog):
+    repo, user, _ = _setup(catalog, answer={"feeling": "worn_out"})
+    nxt = plan_service.create_plan(repo, catalog, user, start=TODAY)
+    length = next(w for w in nxt.blocks[0].why if w.rule == "block.length.response.v1")
+    assert length.variant == "sooner_tired" and nxt.blocks[0].base_weeks == 4
+
+
+def test_a_plan_that_ended_while_training_is_followed_by_the_next_one(catalog):
+    repo, user, plan = _setup(catalog, answer={"difficulty": "too_hard"})
+    built = next_plan.maybe_build(repo, catalog, user, plan, TODAY)
+    assert built is not None and built.id != plan.id
+    assert repo.get_plan(plan.id).blocks[0].ended_noted
+    [msg] = repo.get_messages(conversation_key(user.user_id, "main"))
+    assert msg.content.startswith("Your plan is ready")
+    assert "too hard" in msg.content
+    assert msg.quick_replies == [{"label": "See my first workout", "action": "open_today"}]
+    # Once.
+    assert next_plan.maybe_build(repo, catalog, user, repo.get_plan(plan.id), TODAY) is None
+
+
+def test_a_plan_still_running_is_left_alone(catalog):
+    repo = InMemoryRepository()
+    user = UserModel(days_per_week=3, goals=["hypertrophy"], equipment=GEAR)
+    plan = plan_service.create_plan(repo, catalog, user, start=TODAY - timedelta(weeks=1))
+    assert next_plan.maybe_build(repo, catalog, user, plan, TODAY) is None
+
+
+def test_after_a_quiet_plan_the_coach_asks_before_building(catalog):
+    repo, user, plan = _setup(catalog, done=False)
+    assert next_plan.maybe_build(repo, catalog, user, plan, TODAY) is None
+    [msg] = repo.get_messages(conversation_key(user.user_id, "main"))
+    assert msg.content == "Your plan has ended. Want the next one?"
+    assert [q["label"] for q in msg.quick_replies] == ["Build my next plan", "Not now"]
+    assert next_plan.asks_for_next("Build my next plan", plan, TODAY)
+    assert not next_plan.asks_for_next("Not now", plan, TODAY)
+    assert len(repo.list_plans(user.user_id)) == 1
+
+
+def test_no_next_plan_while_the_plan_is_on_hold(catalog):
+    repo, user, plan = _setup(catalog)
+    user.safety_flags = {"medical": TODAY.isoformat()}
+    assert next_plan.maybe_build(repo, catalog, user, plan, TODAY) is None
+    assert not repo.get_plan(plan.id).blocks[0].ended_noted

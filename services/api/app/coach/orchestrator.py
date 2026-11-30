@@ -44,6 +44,7 @@ from app.coach import (
     coach_notes,
     explain,
     heard,
+    next_plan,
     onboarding,
     output_guard,
     pending_proposal,
@@ -438,6 +439,9 @@ class Orchestrator:
         # model's reading, and the reading has the last word before the reply is kept
         # (`_Gate`): a red flag or a new plan replaces the answer, and different body
         # flags answer again on the model's flags.
+        if next_plan.asks_for_next(message, existing_plan, date.today()):
+            # "Build my next plan" under an ended plan: built from it, no model needed.
+            return self._build_first_plan(user, conversation_id)
         # A check-in the coach asked lately (app/coach/check_ins.py): a tap answers it here,
         # typed words through the reading, which is told the question.
         asked = check_ins.open_check_in(existing_plan, date.today())
@@ -1007,7 +1011,8 @@ class Orchestrator:
         self.repo.save_user_model(user)
         can_sync = self._can_sync(user.user_id)
         prefix = _setup_flag_lines(flags)
-        reply = _plan_ready(plan, can_sync, [*plan_brief.ready_lines(plan), *tailored.lines])
+        reply = _plan_ready(plan, can_sync, [*next_plan.ready_lines(plan),
+                                             *plan_brief.ready_lines(plan), *tailored.lines])
         reply = f"{prefix}\n\n{reply}".strip() if prefix else reply
         self.memory.append_episodic(ChatMessage(
             conversation_id=conversation_id, role=ChatRole.assistant, content=reply,
@@ -1745,6 +1750,12 @@ _WELCOME = i18n.N_("Let's set up your training.")  # shown with _()
 # Above the setup card, every question on one card (apps/web SetupFlow); the web says the
 # same line, in the same language.
 _FORM_INTRO = i18n.N_("A few quick questions first.")
+
+
+def plan_ready_message(plan: Plan, *, can_sync: bool,
+                       tailored: list[str] | tuple[str, ...] = ()) -> str:
+    """The plan-built message (`_plan_ready`), for a plan built outside a chat turn."""
+    return _plan_ready(plan, can_sync, tailored)
 
 
 def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...] = ()) -> str:

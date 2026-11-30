@@ -421,6 +421,9 @@ class Block(Base):
     forecast_reviewed: bool = False
     # The questions the coach asked at checkpoints of this plan, oldest first.
     check_ins: list[CheckIn] = Field(default_factory=list)
+    # The plan's end was acted on: the next plan built, or the athlete asked if they want
+    # it (app/coach/next_plan.py). Once.
+    ended_noted: bool = False
     # The length the plan-length rules chose, without a lead-in or ramp-up week
     # (app/coach/plan_length.py); the next plan's length starts from it. None: built before.
     base_weeks: int | None = None

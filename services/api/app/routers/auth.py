@@ -30,6 +30,9 @@ class AuthConfigOut(BaseModel):
     native_client_id: str = ""
     # Apple first (Apple asks for it to be at least as prominent as other providers).
     sign_in_options: list[SignInOption] = []
+    # PR previews: each browser is served as a fresh new member (app.coach.test_member),
+    # so a preview shows what someone new meets.
+    new_member: bool = False
 
 
 class MeOut(BaseModel):
@@ -41,7 +44,7 @@ class MeOut(BaseModel):
 def auth_config() -> AuthConfigOut:
     s = get_settings()
     if not s.oidc_issuer:
-        return AuthConfigOut(mode="token")
+        return AuthConfigOut(mode="token", new_member=s.env == "preview")
     return AuthConfigOut(
         mode="oidc", issuer=s.oidc_issuer.rstrip("/"), client_id=s.oidc_client_id,
         native_client_id=s.oidc_native_client_id,

@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -1133,6 +1133,36 @@
       ]
     },
     {
+      "id": "selection.easy_to_pair.v1",
+      "domain": "selection",
+      "title": "Losing fat: exercises that are quick to set up and pair well",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "goals": [
+          "fat_loss"
+        ],
+        "later": [
+          "barbell"
+        ],
+        "picks": {
+          "squat": ["goblet_squat", "leg_press", "dumbbell_squat"],
+          "hinge": ["stiff_legged_dumbbell_deadlift", "pull_through", "leverage_deadlift"],
+          "lunge": ["reverse_lunge", "step_up", "walking_lunge"],
+          "horizontal_push": ["dumbbell_bench_press", "machine_chest_press", "push_up"],
+          "horizontal_pull": ["seated_cable_row", "chest_supported_db_row", "seated_machine_row"],
+          "vertical_pull": ["lat_pulldown", "close_grip_front_lat_pulldown", "band_assisted_pull_up"],
+          "vertical_push": ["dumbbell_shoulder_press", "cable_shoulder_press", "alternating_cable_shoulder_press"]
+        }
+      },
+      "why": "Uses {equipment}: quick to set up, so you can go straight into the exercise it is paired with.",
+      "note": "Coaching practice: in paired sets the athlete moves between two exercises every round, so dumbbells, machines, cables, kettlebells and bodyweight come before barbell lifts that need a rack or a loaded bar (the superset review behind time.paired_sets.v1 advises against pairing heavy free-weight lifts). The picks are the plain, beginner-level staples for each movement that set up in seconds; outside them, other non-barbell lifts come first. Only for people new to lifting, coming back, or whose experience isn't known: an experienced lifter on a cut keeps the barbell lifts that hold their strength, and a barbell squat or hinge leading the day is done on its own rather than paired. Barbell lifts also still come when nothing else fits, when the athlete prefers a barbell, or when they already do the lift.",
+      "claims": [],
+      "used_by": [
+        "planner._build_session"
+      ]
+    },
+    {
       "id": "time.exercise_count.v1",
       "domain": "time",
       "title": "How many exercises fit your workout length",
@@ -1182,6 +1212,27 @@
       "why": "The last two exercises are done back to back, to save time.",
       "claims": [
         "time_efficient_supersets"
+      ],
+      "used_by": [
+        "planner._finish"
+      ]
+    },
+    {
+      "id": "time.paired_sets.v1",
+      "domain": "time",
+      "title": "Losing fat on limited time: every exercise paired with one for another body part",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "goals": [
+          "fat_loss"
+        ]
+      },
+      "why": "Done back to back with an exercise for another body part, then a short rest: more work fits in your time, which leaves minutes for the cardio at the end.",
+      "note": "Pairs a legs exercise with an upper-body one (or core), so one muscle group rests while the other works; the main lift still comes first, on its own when it is a barbell squat or hinge. For fat loss, the lifting keeps muscle while the weight comes off, and the time it saves goes to the cardio at the end. The review behind it advises against pairing heavy free-weight lifts, so a fat-loss plan picks exercises that are quick to set up (selection.easy_to_pair.v1). Other goals pair only the last two exercises (time.superset_accessories.v1).",
+      "claims": [
+        "time_efficient_supersets",
+        "obesity_exercise_training"
       ],
       "used_by": [
         "planner._finish"
@@ -1828,6 +1879,9 @@
         "finisher_minutes": 10,
         "short_finisher_minutes": 5,
         "short_below_minutes": 45,
+        "full_finisher_goals": [
+          "fat_loss"
+        ],
         "goals": [
           "fat_loss",
           "health",
@@ -1862,7 +1916,7 @@
         "block_own": "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of easy cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}.",
         "exercise": "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and fat loss."
       },
-      "note": "WHO 2020: 150-300 min a week of moderate activity for adults, after birth too; EASO 2021: 150-200 min for weight and fat loss. Most of it is walking outside the workouts; the in-workout minutes are a start, kept short in a short session so the strength work still fits. Low-impact machines come first (bike, elliptical) for every body; at home, a brisk walk or marching on the spot. Goals that are only muscle or strength get none added (the athlete can still ask).",
+      "note": "WHO 2020: 150-300 min a week of moderate activity for adults, after birth too; EASO 2021: 150-200 min for weight and fat loss. Most of it is walking outside the workouts; the in-workout minutes are a start, kept short in a short session so the strength work still fits. Except for fat loss (full_finisher_goals): moving more counts most for that goal, and its paired sets (time.paired_sets.v1) free the minutes, so the finisher keeps its full length in a short workout. Low-impact machines come first (bike, elliptical) for every body; at home, a brisk walk or marching on the spot. Goals that are only muscle or strength get none added (the athlete can still ask).",
       "claims": [
         "aerobic_weekly_minutes"
       ],

@@ -50,7 +50,10 @@ def test_heavy_lifts_rest_longer_than_accessories(scenario, name):
     s: Scenario = scenario(name)
     plan = _plan_for(s)
     for session in s.sessions(plan):
-        ps = session["prescriptions"]
+        # Straight sets only: the exercises of a superset share one rest after each round
+        # (a fat-loss plan pairs every lift, time.paired_sets.v1).
+        opens_alone = not session["prescriptions"][0]["superset_group"]
+        ps = [p for p in session["prescriptions"] if not p["superset_group"]]
         kind = {p["id"]: s.exercise(p["exercise_id"]).mechanic for p in ps}
         compound = [p["rest_seconds"] for p in ps if kind[p["id"]] == "compound"]
         if not compound:
@@ -59,7 +62,7 @@ def test_heavy_lifts_rest_longer_than_accessories(scenario, name):
             if kind[p["id"]] == "isolation":
                 assert p["rest_seconds"] < max(compound), (session["date"], p)
         # the session opens with its longest rest when it opens with a compound
-        if kind[ps[0]["id"]] == "compound":
+        if opens_alone and kind[ps[0]["id"]] == "compound":
             assert ps[0]["rest_seconds"] == max(compound), session["date"]
 
 

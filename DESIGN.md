@@ -763,7 +763,14 @@ absent. The safety validator stays the single verdict in both cases.
   10-15 @RIR2, each with its own isolation range. The session window
   (`session_minutes`, declared or measured) sets how much fits: up to 7 exercises for a long
   window, trimmed from the tail until work + rests fit (never below 3), decided once per
-  slot so every week runs the same sessions. `undertrained_patterns` lead every session that
+  slot so every week runs the same sessions. Fat loss shapes the session, not only the dose
+  (`time.paired_sets.v1`): every lift is paired with one for another body part (legs with
+  push or pull, push with pull; a barbell squat or hinge leading the day stays on its own),
+  so a 30-minute window holds four lifts and the full 10-minute cardio finisher
+  (`cardio.weekly_minutes.v1` `full_finisher_goals`); for people new to lifting or coming
+  back, the picks are quick-to-set-up staples (dumbbells, machines, cables, bodyweight;
+  `selection.easy_to_pair.v1`), while an experienced lifter on a cut keeps barbell lifts.
+  Other goals superset only the last two exercises. `undertrained_patterns` lead every session that
   can take them, and the lifts the athlete already does (`preferred_exercises` →
   `exercise_prior`, plus declared preferences) are picked first within a pattern.
   **Rest** (`app/coach/rest.py`) is prescribed per exercise: between sets by lift type (main

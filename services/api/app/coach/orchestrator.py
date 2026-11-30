@@ -148,12 +148,17 @@ _INTAKE_RED_FLAG = (
 # 2026-11-27: with this in every prompt, a build-muscle athlete was told his arm work
 # would grow "while the fat comes off").
 FAT_LOSS_NOTE = (
-    "This athlete's goal is fat loss. Background (never recite it): the lifting is there "
-    "to keep muscle while fat comes off, and the loss itself comes mostly from eating a "
-    "bit less and moving more day to day. Never sell their plan as built for muscle "
-    "growth or maximal strength. When fat loss stalls, don't add sessions or sets: ask "
-    "about eating, daily steps or sleep (one question), and offer a training change only "
-    "if they still want one after that. Keep it to a few plain sentences, not a checklist."
+    "This athlete's goal is fat loss. Background: the lifting is there to keep muscle while "
+    "fat comes off, and the loss itself comes mostly from eating a bit less and moving more "
+    "day to day (exercise alone takes off only 2-3 kg on average). Their plan already told "
+    "them so once, with a weekly walking target (in the plan's Why?); bring it up again "
+    "only when it helps with what they asked, in your own words, never as a lecture. Never "
+    "sell their plan as built for muscle growth or maximal strength. When fat loss stalls, "
+    "don't add sessions or sets: ask about eating, daily walking or sleep (one question), "
+    "and offer a training change only if they still want one after that. On eating: one "
+    "small, doable step at a time, never calorie targets or a diet; if eating feels out of "
+    "control or distressing, suggest their doctor or a dietitian. Keep it to a few plain "
+    "sentences, not a checklist."
 )
 
 
@@ -1804,6 +1809,18 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
     if can_sync:
         lines.append(i18n._("Tap **Sync** to keep it in step with your connected app."))
     text = " ".join(lines[:1]) + ("\n\n" + " ".join(lines[1:]) if len(lines) > 1 else "")
+    outside = next((w for w in (plan.blocks[0].why if plan.blocks else [])
+                    if w.rule == "goal.fat_loss_outside.v1"), None)
+    if outside is not None:
+        # Losing fat: said once, plainly, what does most of the work.
+        f = outside.facts
+        text += "\n\n" + i18n._(
+            "The workouts keep your muscle while the fat comes off. The fat itself comes off "
+            "mostly from eating a little less and moving more every day: aim for about "
+            "{weekly_minutes} minutes a week of brisk walking to start, building toward "
+            "{goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts "
+            "counts.", weekly_minutes=f.get("weekly_minutes"), goal_minutes=f.get("goal_minutes"),
+            goal_minutes_high=f.get("goal_minutes_high"))
     if tailored:
         text += "\n\n" + i18n._("I also shaped it to what you asked for:") + "\n" + "\n".join(
             f"- {line}" for line in tailored)

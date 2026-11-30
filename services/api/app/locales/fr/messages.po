@@ -529,6 +529,10 @@ msgid "Your {lift} hasn't moved for two weeks. Is anything getting in the way?"
 msgstr "Votre {lift} n’a pas progressé depuis deux semaines. Quelque chose vous freine ?"
 
 #: app/coach/check_ins.py
+msgid "Two weeks in. Outside your workouts, how are the walking and eating going? That's where most of the fat loss happens."
+msgstr "Deux semaines déjà. En dehors de vos séances, comment se passent la marche et l'alimentation ? C'est là que se joue l'essentiel de la perte de graisse."
+
+#: app/coach/check_ins.py
 msgid "Too easy"
 msgstr "Trop facile"
 
@@ -587,6 +591,22 @@ msgstr "J’ai mal quelque part"
 #: app/coach/check_ins.py
 msgid "All good"
 msgstr "Tout va bien"
+
+#: app/coach/check_ins.py
+msgid "Walking most days"
+msgstr "Je marche presque tous les jours"
+
+#: app/coach/check_ins.py
+msgid "A few walks"
+msgstr "Quelques marches"
+
+#: app/coach/check_ins.py
+msgid "Hardly at all"
+msgstr "Presque pas"
+
+#: app/coach/check_ins.py
+msgid "Eating is the hard part"
+msgstr "C'est l'alimentation qui coince"
 
 #: app/coach/check_ins.py
 msgid "Loved it"
@@ -1681,6 +1701,10 @@ msgstr "aujourd’hui"
 #: app/coach/orchestrator.py
 msgid "Tap **Sync** to keep it in step with your connected app."
 msgstr "Touchez **Synchroniser** pour le garder en phase avec votre application connectée."
+
+#: app/coach/orchestrator.py
+msgid "The workouts keep your muscle while the fat comes off. The fat itself comes off mostly from eating a little less and moving more every day: aim for about {weekly_minutes} minutes a week of brisk walking to start, building toward {goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts counts."
+msgstr "Les séances préservent vos muscles pendant que la graisse part. La graisse, elle, part surtout en mangeant un peu moins et en bougeant plus chaque jour : visez environ {weekly_minutes} minutes de marche rapide par semaine pour commencer, puis montez vers {goal_minutes} à {goal_minutes_high}. Le cardio en fin de séance compte."
 
 #: app/coach/orchestrator.py
 msgid "I've updated the proposal: {changes}."
@@ -3810,6 +3834,11 @@ msgstr "Courir ou rouler en plus de la musculation ne coûte ni muscle ni force 
 msgctxt "rulebook"
 msgid "In a busy stretch, one heavy workout a week keeps your strength and muscle."
 msgstr "Dans une période chargée, une séance lourde par semaine garde votre force et votre muscle."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "The workouts keep your muscle while the fat comes off. The fat itself comes off mostly from eating a little less and moving more every day: aim for about {weekly_minutes} minutes a week of brisk walking or anything that gets you a little out of breath, building toward {goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts counts."
+msgstr "Les séances préservent vos muscles pendant que la graisse part. La graisse, elle, part surtout en mangeant un peu moins et en bougeant plus chaque jour : visez environ {weekly_minutes} minutes par semaine de marche rapide ou de toute activité qui vous essouffle un peu, puis montez vers {goal_minutes} à {goal_minutes_high}. Le cardio en fin de séance compte."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

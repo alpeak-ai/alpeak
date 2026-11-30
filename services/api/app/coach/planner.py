@@ -455,6 +455,9 @@ class _Constraints:
     # Intermediate or advanced: trained for years (keeps barbell lifts on a fat-loss plan,
     # selection.easy_to_pair.v1).
     experienced: bool = False
+    # How much they move outside lifting (ActivityLevel value), for the weekly walking
+    # target on a fat-loss plan (goal.fat_loss_outside.v1).
+    activity: str | None = None
     # Who the plan is for, beyond lifting (population.* rules): back after having a baby,
     # starting from a high body weight, and a beginner starting a step below the ladders'
     # entry rungs (selection.start_below_entry.v1).
@@ -716,6 +719,11 @@ def _build_session(
         order, lower_main = _with_lower_main(
             order, slot, cap,
             lambda p: p not in knee_kept and bool(candidates_for(p, set())))
+        if pairs:
+            # Losing fat, few lifts in a short window: legs, a push and a pull come first,
+            # so the day trains all three even when only three lifts fit
+            # (time.paired_sets.v1).
+            order = _legs_push_pull_first(order, lambda p: bool(candidates_for(p, set())))
     if muscles is None and not (
         constraints.excluded_muscles or constraints.excluded_patterns or constraints.avoid_names
         or constraints.never_equipment or constraints.never_names
@@ -1074,6 +1082,23 @@ _TRUNK_REGION = frozenset({MP.core, MP.rotation, MP.carry})
 _HEAVY_MAIN = frozenset({MP.squat, MP.hinge})
 
 
+def _legs_push_pull_first(order: list[MovementPattern],
+                          workable: Callable[[MovementPattern], bool]) -> list[MovementPattern]:
+    """The day's first legs, push and pull patterns (that have something to pick) moved to
+    the front, in their own order; the rest after them."""
+    groups = (_LOWER_REGION, {MP.horizontal_push, MP.vertical_push},
+              {MP.horizontal_pull, MP.vertical_pull})
+    front = [p for p in order
+             if workable(p) and any(p in g for g in groups)]
+    picked: list[MovementPattern] = []
+    for g in groups:
+        first = next((p for p in front if p in g), None)
+        if first is not None:
+            picked.append(first)
+    picked = [p for p in order if p in picked]
+    return picked + [p for p in order if p not in picked]
+
+
 def pairs_every_lift(goal: str | None) -> bool:
     """A goal whose workouts pair every lift with one for another body part
     (time.paired_sets.v1): fat loss."""
@@ -1096,9 +1121,9 @@ def _region(ex: Exercise | None) -> str:
 
 
 def _pair_by_region(lifts: list[Prescription], catalog: ExerciseCatalog) -> list[Prescription]:
-    """The lifts in pairs (A, B, C...), each with a lift for another body part; the first
-    lift stays first (on its own when it is a barbell squat or hinge), and a lift with no
-    partner left stays on its own."""
+    """The lifts in pairs (A, B, C...), each with a lift for another body part or, failing
+    that, other muscles; the first lift stays first (on its own when it is a barbell squat
+    or hinge), and a lift with no partner left stays on its own."""
     remaining = list(lifts)
     out: list[Prescription] = []
     letters = iter("ABCDEFGH")
@@ -1112,13 +1137,19 @@ def _pair_by_region(lifts: list[Prescription], catalog: ExerciseCatalog) -> list
             out.append(first)
             continue
         region = _region(ex)
-        regions = [_region(catalog.get(p.exercise_id)) for p in remaining]
-        # The partner from the body part most of the rest share, so the lifts left over
-        # can still be paired (legs, push, pull, pull: legs with a pull, push with a pull).
-        # Lifts with the same number of sets first: a round is one set of each.
-        options = [(remaining[i].sets == first.sets, regions.count(r), -i)
-                   for i, r in enumerate(regions) if r != region]
-        partner = remaining[-max(options)[2]] if options else None
+        muscles = set(ex.primary_muscles) if ex is not None else set()
+        others = [catalog.get(p.exercise_id) for p in remaining]
+        regions = [_region(o) for o in others]
+        # Another body part first (legs with a push or a pull, a push with a pull); on an
+        # upper or lower day, where most lifts share one, a lift for other muscles (squat
+        # with a hamstring curl, a fly with a lateral raise). Then the partner from the body
+        # part most of the rest share, so the lifts left over can still be paired; lifts
+        # with the same number of sets first: a round is one set of each.
+        options = [(remaining[i].sets == first.sets, r != region, regions.count(r), -i)
+                   for i, (r, o) in enumerate(zip(regions, others, strict=True))
+                   if r != region or (muscles and o is not None and o.primary_muscles
+                                      and not muscles & set(o.primary_muscles))]
+        partner = remaining[-max(options)[3]] if options else None
         if partner is None:
             out.append(first)
             continue
@@ -1229,6 +1260,7 @@ def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
                         age_group=user.age_group(), sex=user.sex,
                         beginner=experience == "beginner",
                         experienced=experience in ("intermediate", "advanced"),
+                        activity=user.activity_level.value if user.activity_level else None,
                         after_birth=after_birth(user), high_body_weight=high_body_weight(user),
                         start_low=start_low,
                         e1rm_from=dict(inputs.e1rm_sources) if inputs is not None else {},
@@ -1536,6 +1568,19 @@ def generate_plan(
                       ramped)
 
 
+_OUTSIDE = BOOK.rule("goal.fat_loss_outside.v1")
+
+
+def fat_loss_outside_why(activity: str | None) -> Why:
+    """A fat-loss plan's word on what happens outside the workouts, with the weekly walking
+    target from how much they move now (goal.fat_loss_outside.v1)."""
+    start = dict(_OUTSIDE["start_minutes"]).get(activity or "",
+                                                _OUTSIDE["default_start_minutes"])
+    return _OUTSIDE.trace(kind="goal", weekly_minutes=int(start),
+                          goal_minutes=int(_OUTSIDE["goal_minutes"]),
+                          goal_minutes_high=int(_OUTSIDE["goal_minutes_high"]))
+
+
 def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[int],
                constraints: _Constraints, length: plan_length.Length, ramped: bool) -> Plan:
     """The block-level decisions on the plan's decision trace (DESIGN.md §10)."""
@@ -1578,6 +1623,8 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
         else:
             why.append(_CARDIO.trace("block", kind="cardio",
                                      weekly_minutes=int(_CARDIO["weekly_minutes"])))
+    if rest.goal_focus(block.goal) == rest.FAT_LOSS:
+        why.append(fat_loss_outside_why(constraints.activity))
     if constraints.after_birth:
         rule = BOOK.rule(_AFTER_BIRTH_RULE)
         why.append(rule.trace("block", kind="population", easy_weeks=int(rule["easy_weeks"]),

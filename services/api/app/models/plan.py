@@ -390,7 +390,7 @@ class CheckIn(Base):
     typed values the plan can act on (check_ins.ANSWER_VALUES)."""
 
     id: str = Field(default_factory=new_id)
-    kind: str  # first_week | missed | recovery | behind | end_of_plan
+    kind: str  # first_week | missed | recovery | behind | moving | end_of_plan
     asked_on: date_
     question: str
     #: What the question was about: the lift, how many workouts were missed.

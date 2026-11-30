@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -1866,6 +1866,45 @@
         "maintenance_minimal_dose"
       ],
       "used_by": []
+    },
+    {
+      "id": "goal.fat_loss_outside.v1",
+      "domain": "goal",
+      "title": "Losing fat: what happens outside the workouts does most of the work",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "start_minutes": {
+          "inactive": 60,
+          "light": 100,
+          "active": 150
+        },
+        "default_start_minutes": 100,
+        "goal_minutes": 150,
+        "goal_minutes_high": 200,
+        "check_in_after_week": 2
+      },
+      "range": {
+        "goal_minutes": [
+          150,
+          200
+        ],
+        "goal_minutes_high": [
+          150,
+          300
+        ]
+      },
+      "why": "The workouts keep your muscle while the fat comes off. The fat itself comes off mostly from eating a little less and moving more every day: aim for about {weekly_minutes} minutes a week of brisk walking or anything that gets you a little out of breath, building toward {goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts counts.",
+      "note": "EASO 2021: exercise training on its own brings on average no more than 2-3 kg of weight loss; 150-200 min a week of at least moderate aerobic exercise helps weight and fat loss, and resistance training limits the muscle lost (obesity_exercise_training, aerobic_weekly_minutes). So a fat-loss plan says so once, in plain words, when it is built (the plan-ready message and its Why?), sets a weekly walking target from how much the athlete moves now (convention: inactive people start lower and build up, as the WHO advises starting small), and asks how it's going after week check_in_after_week (check_ins 'moving'). The coach gives one small step at a time, never calorie targets or a diet; eating that feels out of control goes to a doctor or dietitian.",
+      "claims": [
+        "obesity_exercise_training",
+        "aerobic_weekly_minutes"
+      ],
+      "used_by": [
+        "planner._block_why",
+        "orchestrator._plan_ready",
+        "check_ins.due"
+      ]
     },
     {
       "id": "cardio.weekly_minutes.v1",

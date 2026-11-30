@@ -11,6 +11,8 @@ is a reason to ask:
   several days: how are they feeling?
 - **behind**: a lift has sat under its forecast for two weeks with no cause in sight:
   is something in the way (sleep, stress, pain)?
+- **moving**: losing fat, after week 2: how is the walking and eating going outside the
+  workouts (goal.fat_loss_outside.v1)? What happens there does most of the work.
 - **end_of_plan**: the lighter last week starts: how did the plan go, what to keep or
   change? Its answers shape the next plan.
 
@@ -41,7 +43,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-Kind = Literal["first_week", "missed", "recovery", "behind", "end_of_plan"]
+Kind = Literal["first_week", "missed", "recovery", "behind", "moving", "end_of_plan"]
 
 #: Days between two check-ins (the end-of-plan one may come sooner: END_GAP_DAYS).
 GAP_DAYS = 6
@@ -66,6 +68,8 @@ ANSWER_VALUES: dict[str, tuple[str, ...]] = {
     "variety": ("new_exercises", "same_exercises"),
     "schedule": ("works", "move_days", "fewer_days", "shorter", "busy_spell"),
     "cause": ("sleep", "stress", "pain", "illness", "busy", "none"),
+    "moving": ("most_days", "some_days", "hardly"),
+    "eating": ("going_well", "hard"),
 }
 
 
@@ -83,6 +87,8 @@ class CheckInAnswer(Base):
     variety: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["variety"]))
     schedule: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["schedule"]))
     cause: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["cause"]))
+    moving: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["moving"]))
+    eating: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["eating"]))
 
     @field_validator("*", mode="before")
     @classmethod
@@ -108,6 +114,8 @@ each from its own list (anything else: leave it out):
 - variety: new_exercises | same_exercises (what they want next)
 - schedule: works | move_days | fewer_days | shorter | busy_spell (their training days)
 - cause: sleep | stress | pain | illness | busy | none (what's in the way)
+- moving: most_days | some_days | hardly (walking and moving outside the workouts)
+- eating: going_well | hard (eating a little less)
 Likes, dislikes, pain, events and life changes still go in "heard" as usual.
 """
 
@@ -135,6 +143,10 @@ TAPS: dict[str, tuple[Tap, ...]] = {
                Tap(i18n.N_("Stressed"), "cause", "stress"),
                Tap(i18n.N_("Something hurts"), "cause", "pain"),
                Tap(i18n.N_("All good"), "cause", "none")),
+    "moving": (Tap(i18n.N_("Walking most days"), "moving", "most_days"),
+               Tap(i18n.N_("A few walks"), "moving", "some_days"),
+               Tap(i18n.N_("Hardly at all"), "moving", "hardly"),
+               Tap(i18n.N_("Eating is the hard part"), "eating", "hard")),
     "end_of_plan": (Tap(i18n.N_("Loved it"), "enjoyment", "enjoying"),
                     Tap(i18n.N_("Too hard"), "difficulty", "too_hard"),
                     Tap(i18n.N_("Too easy"), "difficulty", "too_easy"),
@@ -160,6 +172,9 @@ def question_for(kind: str, facts: dict[str, str | int]) -> str:
     if kind == "behind":
         return i18n._("Your {lift} hasn't moved for two weeks. Is anything getting in the way?",
                       lift=str(facts.get("lift", "")))
+    if kind == "moving":
+        return i18n._("Two weeks in. Outside your workouts, how are the walking and eating "
+                      "going? That's where most of the fat loss happens.")
     return i18n._("This is the last week of your plan, and it's a lighter one. How did the "
                   "plan go? Anything you liked, didn't like, or want different next time?")
 
@@ -224,6 +239,7 @@ _KIND_WORDS = {
     "missed": "missed workouts: whether their training days still work",
     "recovery": "low recovery: how they're feeling",
     "behind": "a lift stuck under its forecast: what's in the way",
+    "moving": "how the walking and eating are going outside the workouts (fat loss)",
     "end_of_plan": "how the plan went, now that its lighter last week has started",
 }
 
@@ -252,6 +268,15 @@ def context_note(plan: Plan | None, today: date,
         "Use it: in a line, say what you take from it and what you'll change; act on it with "
         "your tools when a change to the plan follows (lighter or harder, shorter workouts, "
         "other days, a swap). Don't ask the same question again.")
+    if c.kind == "moving":
+        lines.append(
+            "Losing fat: what happens outside the workouts does most of the work, so no plan "
+            "change follows from this. Walking most days: say that's what moves the needle. "
+            "A few walks or hardly any: one small next step that fits their days (a 10-minute "
+            "walk after a meal, getting off a stop early). Eating is hard: one simple idea at a time "
+            "(protein and vegetables at each meal, a smaller plate, fewer sugary drinks), never "
+            "calorie targets or a diet; if eating feels out of control or distressing, suggest "
+            "their doctor or a dietitian.")
     if c.kind == "end_of_plan":
         lines.append(
             "Then, if they haven't said, ask once what's coming up in the next weeks (a trip, "
@@ -293,6 +318,25 @@ def _end_of_plan(plan: Plan, today: date) -> dict | None:
     last = next((w for w in reversed(weeks) if w.is_deload), weeks[-1])
     span = _week_span(last)
     if span is None or not span[0] <= today <= span[1]:
+        return None
+    return {}
+
+
+def _moving(plan: Plan, today: date) -> dict | None:
+    """Losing fat: after week N (goal.fat_loss_outside.v1), how the walking and eating go."""
+    from app import rulebook
+    from app.coach import rest
+
+    block = _block(plan)
+    if block is None or rest.goal_focus(block.goal) != rest.FAT_LOSS \
+            or _asked(plan, "moving", today=today):
+        return None
+    after = int(rulebook.get().rule("goal.fat_loss_outside.v1")["check_in_after_week"])
+    weeks = _training_weeks(plan)
+    if len(weeks) <= after:
+        return None
+    span = _week_span(weeks[after - 1])
+    if span is None or not span[1] < today <= span[1] + timedelta(days=4):
         return None
     return {}
 
@@ -389,6 +433,8 @@ def due(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
         return "behind", facts
     if (facts := _first_week(plan, today)) is not None:
         return "first_week", facts
+    if (facts := _moving(plan, today)) is not None:
+        return "moving", facts
     return None
 
 

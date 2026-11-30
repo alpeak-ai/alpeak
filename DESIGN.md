@@ -774,6 +774,10 @@ absent. The safety validator stays the single verdict in both cases.
   starts each main loaded lift on its dumbbell or machine version (goblet squat, dumbbell
   Romanian deadlift, dumbbell or machine press; `selection.simple_versions_first.v1`); after
   six workouts on it the family is ready, so the next plan's stretch is the barbell lift.
+  A fat-loss plan also says, once and plainly (plan-ready message and its Why?), that eating
+  a little less and moving more every day do most of the work, with a weekly walking
+  target from how much they move now (`goal.fat_loss_outside.v1`), and a check-in after
+  week 2 asks how the walking and eating are going (`check_ins` kind `moving`).
   `undertrained_patterns` lead every session that
   can take them, and the lifts the athlete already does (`preferred_exercises` →
   `exercise_prior`, plus declared preferences) are picked first within a pattern.

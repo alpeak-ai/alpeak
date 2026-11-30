@@ -288,3 +288,49 @@ def test_the_answer_comes_back_as_a_card_once(setup, catalog):
                                      {"difficulty": "too_hard"}, today)[0]),
         expected_version=preview.expected_version)
     assert applied.applied
+
+
+# ------------------------------------------------- losing fat: what happens outside
+# Thib (2026-11-30): what does most of the fat-loss work (eating a little less, moving
+# more every day) was only ever mentioned when progress stalled
+# (goal.fat_loss_outside.v1).
+
+
+@pytest.fixture
+def fat_loss(catalog):
+    repo = InMemoryRepository()
+    user = UserModel(days_per_week=3, goals=["lose fat"], equipment=GEAR,
+                     experience_level="beginner")
+    repo.save_user_model(user)
+    plan = plan_service.create_plan(repo, catalog, user, start=MONDAY)
+    return repo, user, plan
+
+
+def test_after_week_two_a_fat_loss_plan_asks_about_walking_and_eating(fat_loss, catalog):
+    repo, user, plan = fat_loss
+    plan = _done_until(repo, plan, MONDAY + timedelta(days=7))
+    assert check_ins.ask(repo, catalog, user, plan, MONDAY + timedelta(days=8)).kind \
+        == "first_week"
+    plan = _done_until(repo, repo.get_plan(plan.id), MONDAY + timedelta(days=14))
+    asked = check_ins.ask(repo, catalog, user, plan, MONDAY + timedelta(days=15))
+    assert asked is not None and asked.kind == "moving"
+    msg = _messages(repo, user)[-1]
+    assert "walking and eating" in msg.content
+    assert [q["label"] for q in msg.quick_replies] == [
+        "Walking most days", "A few walks", "Hardly at all", "Eating is the hard part"]
+    # The answer is kept and changes nothing in the plan: the coach answers it.
+    c = repo.get_plan(plan.id).blocks[0].check_ins[-1]
+    assert check_ins.answer_from_tap(c, "Hardly at all") == {"moving": "hardly"}
+    assert check_ins.adapt(plan, catalog, {"moving": "hardly"}, MONDAY + timedelta(days=15)) \
+        == ([], "")
+    note = check_ins.context_note(repo.get_plan(plan.id), MONDAY + timedelta(days=15))
+    assert "never calorie targets" in note
+
+
+def test_other_goals_are_not_asked_about_walking(setup, catalog):
+    repo, user, plan = setup
+    plan = _done_until(repo, plan, MONDAY + timedelta(days=7))
+    check_ins.ask(repo, catalog, user, plan, MONDAY + timedelta(days=8))
+    plan = _done_until(repo, repo.get_plan(plan.id), MONDAY + timedelta(days=14))
+    picked = check_ins.due(repo, catalog, user, plan, MONDAY + timedelta(days=15))
+    assert picked is None or picked[0] != "moving"

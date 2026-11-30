@@ -199,14 +199,15 @@ def test_fat_loss_fills_its_30_minutes_with_lifting_and_cardio(scenario):
         assert cardio and cardio[0]["work_seconds"] >= 10 * 60, cardio
 
 
-def test_every_fat_loss_workout_trains_legs_pushing_and_pulling(scenario):
+@pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])
+def test_every_fat_loss_workout_trains_legs_pushing_and_pulling(scenario, experience):
     s: Scenario = scenario("new_to_training_fat_loss")
     from app.models import MovementPattern as MP
 
     legs = {MP.squat, MP.hinge, MP.lunge}
     push = {MP.horizontal_push, MP.vertical_push}
     pull = {MP.horizontal_pull, MP.vertical_pull}
-    for session in _fat_loss_30(s):
+    for session in _fat_loss_30(s, experience):
         patterns = {s.exercise(p["exercise_id"]).movement_pattern for p in _lifts(s, session)}
         assert patterns & legs and patterns & push and patterns & pull, (
             session["date"], patterns)
@@ -237,3 +238,43 @@ def test_fat_loss_and_get_fitter_are_no_longer_the_same_workout(scenario):
         return [p["exercise_id"] for p in s.sessions(s.build_plan())[0]["prescriptions"]]
 
     assert first("lose fat") != first("get fitter")
+
+
+# ------------------------------------------------- what does most of the work
+@pytest.mark.parametrize("activity,start", [("inactive", 60), ("light", 100), ("active", 150),
+                                            (None, 100)])
+def test_a_fat_loss_plan_says_what_happens_outside_the_workouts(scenario, activity, start):
+    from app.coach.orchestrator import plan_ready_message
+    from app.models.body import ActivityLevel
+
+    s: Scenario = scenario("new_to_training_fat_loss")
+    s.declare_intake(activity_level=ActivityLevel(activity) if activity else None)
+    plan = s.build_plan()
+    why = next(w for w in plan["blocks"][0]["why"] if w["rule"] == "goal.fat_loss_outside.v1")
+    assert why["facts"]["weekly_minutes"] == start
+    assert "eating a little less" in why["text"]
+    stored = s.container.repo.get_plan(plan["id"])
+    msg = plan_ready_message(stored, can_sync=False)
+    assert "eating a little less and moving more every day" in msg
+    assert f"about {start} minutes a week" in msg
+
+
+def test_other_goals_get_no_walking_target(scenario):
+    from app.coach.orchestrator import plan_ready_message
+
+    s: Scenario = scenario("new_to_training_muscle")
+    plan = s.build_plan()
+    assert not any(w["rule"] == "goal.fat_loss_outside.v1" for w in plan["blocks"][0]["why"])
+    assert "eating a little less" not in plan_ready_message(
+        s.container.repo.get_plan(plan["id"]), can_sync=False)
+
+
+def test_upper_and_lower_days_pair_lifts_for_different_muscles(scenario):
+    """Four days a week (upper / lower): most lifts share a body part, so they pair with a
+    lift for other muscles (a squat with a hamstring curl, a fly with a lateral raise)."""
+    s: Scenario = scenario("wedding_cut")
+    s.declare_intake()
+    for session in s.weeks(s.build_plan())[1]["sessions"]:
+        lifts = _lifts(s, session)
+        alone = [p["display_name"] for p in lifts if not p["superset_group"]]
+        assert len(alone) <= 1, (session["focus"], alone)

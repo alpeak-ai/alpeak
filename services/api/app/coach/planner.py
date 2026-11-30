@@ -235,7 +235,8 @@ def cardio_minutes(goal: str | None, session_minutes: int | None) -> int:
     in a short session (cardio.weekly_minutes.v1)."""
     if rest.goal_kind(goal).value not in _CARDIO["goals"]:
         return 0
-    if session_minutes and session_minutes < int(_CARDIO["short_below_minutes"]):
+    full = rest.goal_kind(goal).value in _CARDIO.then.get("full_finisher_goals", [])
+    if session_minutes and session_minutes < int(_CARDIO["short_below_minutes"]) and not full:
         return int(_CARDIO["short_finisher_minutes"])
     return int(_CARDIO["finisher_minutes"])
 
@@ -451,6 +452,9 @@ class _Constraints:
     # New to training (onboarding answer, not raised by the record): the first weeks stay
     # further from failure (effort.beginner_start.v1).
     beginner: bool = False
+    # Intermediate or advanced: trained for years (keeps barbell lifts on a fat-loss plan,
+    # selection.easy_to_pair.v1).
+    experienced: bool = False
     # Who the plan is for, beyond lifting (population.* rules): back after having a baby,
     # starting from a high body weight, and a beginner starting a step below the ladders'
     # entry rungs (selection.start_below_entry.v1).
@@ -694,6 +698,7 @@ def _build_session(
         lead = [p for p in constraints.lead_patterns if p in order]
         order = lead + [p for p in order if p not in lead]
     cap = min(params.exercises_per_session, params.max_exercises or 99)
+    pairs = pairs_every_lift(goal)
 
     def candidates_for(pattern: MovementPattern, used: set[str]) -> list[Exercise]:
         return [
@@ -772,6 +777,15 @@ def _build_session(
             # Only multi-joint lifts when there are any: rotating through the pool would
             # otherwise hand day 2 a glute bridge when a compound hinge exists.
             candidates = [c for c in candidates if c.mechanic == "compound"] or candidates
+        if pairs and not constraints.experienced and not (
+                set(_EASY_PAIR["later"]) & set(constraints.preferred_equipment)):
+            # Losing fat: paired sets go better with kit that is quick to set up
+            # (selection.easy_to_pair.v1); a barbell lift when nothing else fits.
+            candidates = [c for c in candidates
+                          if c.equipment not in _EASY_PAIR["later"]] or candidates
+            picks = list(_EASY_PAIR["picks"].get(pattern.value, []))
+            candidates = sorted((c for c in candidates if c.id in picks),
+                                key=lambda c: picks.index(c.id)) or candidates
         # Their preferred equipment first ("dumbbells or machines over barbells"), when
         # the pattern has any: a ranking, so a pattern without it still gets filled.
         gear = [c for c in candidates if c.equipment in constraints.preferred_equipment]
@@ -827,6 +841,9 @@ def _build_session(
             liked=ex in liked, gear=ex in gear, kept=ex in kept and swap is None,
             lower=pattern == lower_main,
         )
+        if pairs and ex.id in _EASY_PAIR["picks"].get(pattern.value, []):
+            presc.why.append(_EASY_PAIR.trace(kind="selection",
+                                              equipment=_gear_words(ex.equipment)))
         fresh = _novelty_why(ex, pattern, constraints, swap, stretch=bool(stretch))
         if fresh is not None:
             presc.why.append(fresh)
@@ -1018,7 +1035,13 @@ def _finish(session_date: date, focus: str, prescriptions: list[Prescription],
     session_why: list[Why] = []
     trailing = int(BOOK.rule("time.superset_accessories.v1")["trailing"])
     lifts = [p for p in prescriptions if not _is_finisher(catalog.get(p.exercise_id))]
-    if len(lifts) >= trailing:
+    if pairs_every_lift(goal) and len(lifts) >= 2:
+        # Losing fat: every lift paired with one for another body part
+        # (time.paired_sets.v1), the finishers after them.
+        paired = _pair_by_region(lifts, catalog)
+        prescriptions = paired + [p for p in prescriptions if p not in lifts]
+        session_why.append(_PAIRED.trace(kind="time"))
+    elif len(lifts) >= trailing:
         for p in lifts[-trailing:]:
             p.superset_group = "A"
         session_why.append(BOOK.rule("time.superset_accessories.v1").trace(kind="time"))
@@ -1029,6 +1052,71 @@ def _finish(session_date: date, focus: str, prescriptions: list[Prescription],
 
 
 _FINISHER_CATEGORIES = frozenset({"cardio", "mobility", "balance"})
+_PAIRED = BOOK.rule("time.paired_sets.v1")
+_EASY_PAIR = BOOK.rule("selection.easy_to_pair.v1")
+_LOWER_REGION = frozenset({MP.squat, MP.hinge, MP.lunge})
+_LEG_MUSCLES = frozenset({"quadriceps", "hamstrings", "glutes", "calves", "adductors",
+                          "abductors"})
+_TRUNK_REGION = frozenset({MP.core, MP.rotation, MP.carry})
+_HEAVY_MAIN = frozenset({MP.squat, MP.hinge})
+
+
+def pairs_every_lift(goal: str | None) -> bool:
+    """A goal whose workouts pair every lift with one for another body part
+    (time.paired_sets.v1): fat loss."""
+    return rest.goal_kind(goal).value in _PAIRED["goals"]
+
+
+def _region(ex: Exercise | None) -> str:
+    """legs | trunk | push | pull: which part of the body an exercise mostly works (a
+    pushing and a pulling exercise rest each other's muscles, so they pair too)."""
+    if ex is None:
+        return "push"
+    if ex.movement_pattern in _LOWER_REGION or (
+            ex.primary_muscles and set(ex.primary_muscles) <= _LEG_MUSCLES):
+        return "legs"
+    if ex.movement_pattern in _TRUNK_REGION:
+        return "trunk"
+    if ex.movement_pattern in (MP.horizontal_pull, MP.vertical_pull):
+        return "pull"
+    return "push"
+
+
+def _pair_by_region(lifts: list[Prescription], catalog: ExerciseCatalog) -> list[Prescription]:
+    """The lifts in pairs (A, B, C...), each with a lift for another body part; the first
+    lift stays first (on its own when it is a barbell squat or hinge), and a lift with no
+    partner left stays on its own."""
+    remaining = list(lifts)
+    out: list[Prescription] = []
+    letters = iter("ABCDEFGH")
+    while remaining:
+        first = remaining.pop(0)
+        ex = catalog.get(first.exercise_id)
+        if not out and ex is not None and ex.equipment in _EASY_PAIR["later"] \
+                and ex.movement_pattern in _HEAVY_MAIN:
+            # A barbell squat or hinge leading the day is done on its own: the superset
+            # review advises against pairing heavy free-weight lifts.
+            out.append(first)
+            continue
+        region = _region(ex)
+        regions = [_region(catalog.get(p.exercise_id)) for p in remaining]
+        # The partner from the body part most of the rest share, so the lifts left over
+        # can still be paired (legs, push, pull, pull: legs with a pull, push with a pull).
+        # Lifts with the same number of sets first: a round is one set of each.
+        options = [(remaining[i].sets == first.sets, regions.count(r), -i)
+                   for i, r in enumerate(regions) if r != region]
+        partner = remaining[-max(options)[2]] if options else None
+        if partner is None:
+            out.append(first)
+            continue
+        remaining.remove(partner)
+        if partner.sets != first.sets:
+            # A round is one set of each (the watch repeats the pair as a whole): an eased
+            # main lift (ramp-up week) eases its partner too.
+            first.sets = partner.sets = min(first.sets, partner.sets)
+        first.superset_group = partner.superset_group = next(letters)
+        out += [first, partner]
+    return out
 
 
 def _lighten(session: Session, catalog: ExerciseCatalog) -> None:
@@ -1127,6 +1215,7 @@ def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
                         appetite=inputs.novelty_appetite if inputs is not None else "moderate",
                         age_group=user.age_group(), sex=user.sex,
                         beginner=experience == "beginner",
+                        experienced=experience in ("intermediate", "advanced"),
                         after_birth=after_birth(user), high_body_weight=high_body_weight(user),
                         start_low=start_low,
                         e1rm_from=dict(inputs.e1rm_sources) if inputs is not None else {},
@@ -1697,6 +1786,9 @@ def _assemble(
         cardio_minutes("fitness", minutes) if constraints.cardio_focus else 0)
     cardio = {slot: pick_cardio(catalog, user.equipment, slot, constraints) if cardio_min
               else None for slot in range(len(schedule))}
+    # Minutes of cardio per workout: a fat-loss finisher keeps its full length unless the
+    # fewest lifts still overrun the window, then it drops to the short one.
+    cardio_by_slot = {slot: cardio_min for slot in range(len(schedule))}
     per_slot: dict[int, PlanParams] = {}
     probes: list[tuple[str, list[Prescription]]] = []
     for slot, wd in enumerate(schedule):
@@ -1733,6 +1825,16 @@ def _assemble(
                 break
             fits -= 1
             per_slot[slot] = replace(params, max_exercises=fits)
+        short = int(_CARDIO["short_finisher_minutes"])
+        if cardio[slot] is not None and minutes and cardio_min > short:
+            capped = _build_session(
+                block_start + timedelta(days=wd), slot, catalog, user.equipment,
+                per_slot[slot], is_deload=False, day_type=day_type(slot),
+                constraints=constraints, goal=goal_text, finisher=finisher,
+                cardio=cardio[slot], cardio_minutes=cardio_min,
+            )
+            if capped.estimated_minutes > minutes:
+                cardio_by_slot[slot] = short
         probes.append((day_type(slot), probe.prescriptions[:fits]))
     if constraints.history is not None and constraints.history.known:
         constraints = replace(constraints, swaps=_novelty_swaps(
@@ -1761,7 +1863,7 @@ def _assemble(
                 age_easy=age_easy,
                 finisher=finisher,
                 cardio=cardio[slot],
-                cardio_minutes=cardio_min,
+                cardio_minutes=cardio_by_slot[slot],
             )
             for slot, wd in enumerate(schedule)
         ]
@@ -1794,7 +1896,7 @@ def _assemble(
         day, slot, catalog, user.equipment, per_slot[slot], is_deload=False,
         day_type=day_type(slot), constraints=constraints, is_ramp=constraints.ramp,
         goal=goal_text, age_easy=easy_weeks > 0, finisher=finisher,
-        cardio=cardio[slot], cardio_minutes=cardio_min,
+        cardio=cardio[slot], cardio_minutes=cardio_by_slot[slot],
     ))
     if lead_in is not None:
         for slot, session in enumerate(lead_in.sessions):

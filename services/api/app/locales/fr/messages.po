@@ -3583,6 +3583,11 @@ msgstr "Nouveau à l’entraînement : d’abord des exercices de niveau débuta
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "Uses {equipment}: quick to set up, so you can go straight into the exercise it is paired with."
+msgstr "Utilise {equipment} : rapide à installer, pour enchaîner directement avec l'exercice associé."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "{count} exercises, about {estimated} minutes with rests, to fit your {minutes}-minute window."
 msgstr "{count} exercices, environ {estimated} minutes avec les repos, pour tenir dans vos {minutes} minutes."
 
@@ -3590,6 +3595,11 @@ msgstr "{count} exercices, environ {estimated} minutes avec les repos, pour teni
 msgctxt "rulebook"
 msgid "The last two exercises are done back to back, to save time."
 msgstr "Les deux derniers exercices s’enchaînent sans pause, pour gagner du temps."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Done back to back with an exercise for another body part, then a short rest: more work fits in your time, which leaves minutes for the cardio at the end."
+msgstr "Enchaîné avec un exercice pour une autre partie du corps, puis une courte pause : vous faites plus de travail dans votre temps, et il reste des minutes pour le cardio à la fin."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

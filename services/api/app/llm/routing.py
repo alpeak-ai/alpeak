@@ -20,8 +20,9 @@ class ModelTier(str, Enum):
 
 FEATURE_TIER: dict[Feature, ModelTier] = {
     Feature.chat: ModelTier.cheap,
-    Feature.intake: ModelTier.mid,  # intake comprehension needs a mid-tier model
-    Feature.conversation_analysis: ModelTier.mid,  # same comprehension floor as intake
+    # Reading the athlete's words: LLM_READING_TIER decides (default cheap, see config).
+    Feature.intake: ModelTier.mid,
+    Feature.conversation_analysis: ModelTier.mid,
     Feature.synthesis: ModelTier.mid,
     Feature.profile_suggestion: ModelTier.mid,  # structured trait proposals from ingested data
     Feature.crystallization: ModelTier.cheap,
@@ -54,11 +55,16 @@ TIER_MODEL: dict[str, dict[ModelTier, str]] = {
 }
 
 
+#: The calls the reply waits on to read the athlete's words (LLM_READING_TIER).
+READING_FEATURES = frozenset({Feature.intake, Feature.conversation_analysis})
+
+
 def model_for(feature: Feature, provider: str, tier: ModelTier | None = None) -> str:
-    if tier is None and feature == Feature.chat:
+    if tier is None and (feature == Feature.chat or feature in READING_FEATURES):
         from app.config import get_settings
 
-        configured = get_settings().llm_chat_tier
+        s = get_settings()
+        configured = s.llm_chat_tier if feature == Feature.chat else s.llm_reading_tier
         tier = ModelTier(configured) if configured else None
     tier = tier or FEATURE_TIER.get(feature, ModelTier.cheap)
     return TIER_MODEL[provider][tier]

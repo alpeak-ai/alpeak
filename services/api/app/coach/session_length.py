@@ -192,8 +192,8 @@ def ensure_flagged(reply: str, over: list[dict]) -> str:
     is added."""
     if not over:
         return reply
-    first = over[0]
-    if re.search(rf"\b{first['minutes']}\s*(-|–)?\s*min", reply):
+    # Any of the estimates counts: a change to several workouts is told as "up to 55 min".
+    if any(re.search(rf"\b{o['minutes']}\s*(-|–)?\s*min", reply) for o in over):
         return reply
     text = _FITS.sub("", reply)
     text = re.sub(r"[ \t]{2,}", " ", text).strip()

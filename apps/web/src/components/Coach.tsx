@@ -508,7 +508,9 @@ export function Coach({ active = true }: { active?: boolean }) {
             {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && m.planDiff.applicable && (
               <div className="diff" data-testid="plan-diff-card">
                 <div className="diff-head"><Icon name="bolt" size={16} /> {t`Proposed change`}</div>
-                {m.planDiff.rationale && <p className="diff-why">{m.planDiff.rationale}</p>}
+                {/* With a summary, the reply above says why; the card says what, where and
+                    the time, so the reason isn't read twice. */}
+                {m.planDiff.rationale && !m.planDiff.summary?.length && <p className="diff-why">{m.planDiff.rationale}</p>}
                 {m.planDiff.summary?.length ? (
                   <ChangeSummary preview={m.planDiff} />
                 ) : (

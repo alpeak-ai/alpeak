@@ -52,3 +52,19 @@ def test_a_change_to_every_workout_leads_with_a_short_summary(scenario):
     assert summary[2].endswith("min longer each, up to 50 min (your usual is 45)"), summary
     # Short lines: nothing a phone wraps into a paragraph.
     assert all(len(line) <= 90 for line in summary), summary
+
+
+def test_the_reply_is_told_not_to_repeat_the_card(scenario):
+    from app.coach import session_length, tools
+
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake(session_minutes=45, goals=["build muscle"])
+    out = _upper_body_ask(s, s.build_plan(starts_in_weeks=1))
+    seen = tools.for_model("propose_plan_change", out)
+    assert seen["card_shows"] == out["summary"]
+    assert "Don't list days" in seen["reply_length"]
+    longest = max(o["minutes"] for o in out["over_time"])
+    assert f"up to about {longest} min" in seen["over_time"]
+    # A reply that gives the longest workout's minutes has said it runs over.
+    reply = f"More chest and shoulder work, so workouts run up to {longest} min. OK with that?"
+    assert session_length.ensure_flagged(reply, out["over_time"]) == reply

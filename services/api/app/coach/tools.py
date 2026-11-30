@@ -1382,6 +1382,23 @@ def for_model(name: str, out: dict) -> dict:
             )
         lines.append(text)
     slim["changes"] = lines
+    if summary := out.get("summary"):
+        # A change to several workouts: the card leads with these lines and lists each
+        # workout, so the reply doesn't repeat them (live 2026-11-30: reply, card reason and
+        # card all said the same thing, then listed the minutes day by day).
+        slim["card_shows"] = summary
+        slim["reply_length"] = (
+            "The card shows what changes, in which workouts and the time, and lists every "
+            "workout. Reply in one or two short sentences: why, then, if it runs over, ask "
+            "if the longer workouts are OK. Don't list days, exercises or minutes per workout."
+        )
+        if over := out.get("over_time"):
+            longest = max(over, key=lambda e: e["minutes"])
+            slim["over_time"] = (
+                f"RUNS OVER TIME: up to about {longest['minutes']} min, over the athlete's usual "
+                f"{longest['window_minutes']}. Say so in one sentence with that number (never say "
+                "it fits) and ask if they're OK with the longer workouts."
+            )
     return slim
 
 

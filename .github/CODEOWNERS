@@ -8,3 +8,12 @@
 /apps/web/docker-entrypoint.sh @Horneth
 /apps/web/nginx.conf           @Horneth
 /scripts/                      @Horneth
+/docker-compose.yml            @Horneth
+/apps/web/nginx/               @Horneth
+# What runs on a developer's machine on entering the folder, and what the coding agents
+# take as their rules.
+/.envrc                        @Horneth
+/flake.nix                     @Horneth
+/flake.lock                    @Horneth
+/AGENTS.md                     @Horneth
+/.vibe/                        @Horneth

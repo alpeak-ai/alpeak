@@ -166,6 +166,13 @@ The phone app signs in with its own **Native** client at ZITADEL
 
 Leave PR previews without `OIDC_*` (their redirect URLs are not registered at ZITADEL).
 
+A PR preview opens as a fresh new member, not as the owner (`app/coach/test_member.py`):
+the web app asks for a throwaway member at start and acts as it, so consent, setup and the
+first plan look as they do for someone new. Settings → **Wipe all data** erases it and opens
+as a new one; anything left is erased with the preview. Add `?as=owner` to the address to
+use the preview as the owner (Admin), `?as=member` to go back. Never on production: there
+the routes answer 404 and the header is refused.
+
 ## Who can join
 
 ZITADEL decides who has a sign-in; the app decides who is a member

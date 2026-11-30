@@ -16,6 +16,7 @@ import { isNative, NATIVE_POST_LOGOUT_URI, NATIVE_REDIRECT_URI } from './native'
 import { launchCallbackUrl, SystemBrowserNavigator } from './nativeAuth'
 import { syncQueue } from './offlineQueue'
 import { retryingFetch } from './lib/updating'
+import { setTestMember, testMemberId, wantsOwner } from './testMember'
 
 export type AuthConfig = {
   mode: 'oidc' | 'token'
@@ -25,6 +26,8 @@ export type AuthConfig = {
   native_client_id?: string
   /** One-tap buttons ("Continue with Apple"), each straight to that provider. */
   sign_in_options?: SignInOption[]
+  /** A PR preview: open as a fresh new member (testMember.ts). */
+  new_member?: boolean
 }
 
 export type SignInOption = { kind: 'apple' | 'google'; idp_id: string }
@@ -67,7 +70,10 @@ export type AuthState = { mode: 'token' } | { mode: 'oidc'; signedIn: boolean }
 /** Start auth: finish a sign-in redirect if this is one, then report the state. */
 export async function initAuth(): Promise<AuthState> {
   const cfg = await loadConfig()
-  if (cfg.mode !== 'oidc' || !cfg.issuer || !cfg.client_id) return { mode: 'token' }
+  if (cfg.mode !== 'oidc' || !cfg.issuer || !cfg.client_id) {
+    await startNewMember(!!cfg.new_member)
+    return { mode: 'token' }
+  }
   options = (cfg.sign_in_options ?? []).filter((o) => o.kind === 'apple' || o.kind === 'google')
   const origin = window.location.origin
   const settings = {
@@ -144,6 +150,22 @@ export async function initAuth(): Promise<AuthState> {
   return { mode: 'oidc', signedIn }
 }
 
+/** A preview opens as a fresh new member (testMember.ts): ask for one when there is
+ *  none yet. Without the preview's say-so (or with `?as=owner`), none is used. */
+async function startNewMember(newMember: boolean): Promise<void> {
+  if (!newMember || wantsOwner()) {
+    setTestMember(null)
+    return
+  }
+  if (testMemberId()) return
+  try {
+    const res = await retryingFetch(`${API_URL}/admin/test-member`, { method: 'POST' })
+    if (!res.ok) return
+    setTestMember(((await res.json()) as { user_id: string }).user_id)
+    await forgetOtherAccounts()
+  } catch { /* offline: open as the owner this time */ }
+}
+
 /** The bearer token for API calls, or null (token mode: the proxy adds one). */
 export function accessToken(): string | null {
   return current && !current.expired ? current.access_token : null
@@ -152,6 +174,8 @@ export function accessToken(): string | null {
 /** Which account the data on this device belongs to: the provider's subject when signed
  *  in, '' in shared-token mode (one athlete) or when signed out. */
 export function accountId(): string {
+  const test = testMemberId()
+  if (test) return `test:${test}`
   return current?.profile.sub ?? ''
 }
 

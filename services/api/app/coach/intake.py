@@ -205,15 +205,18 @@ class IntakeTurn(BaseModel):
     """The model's structured response for one intake turn: what it learned, what to say
     next, and whether it believes intake is complete enough to propose a plan."""
 
-    # The order is the order the model writes in: a red flag first (so no reply is written
-    # before it), then the reply (shown while it is written, app/coach/draft.py), then
-    # what it read.
+    # The order is the order the model writes in. A red flag first, so no reply shows
+    # while it is written (app/coach/draft.py) before the model has read one. Then what it
+    # read, then the reply: with the reply before the updates (2026-11-30) the model wrote
+    # "Have you done any strength training before?" before reading that the message had
+    # answered it, and missed "let's go" at the recap (live tests
+    # everything_in_one_message and long_go_ahead).
     # A health red flag the model read (app/coach/red_flags.py KINDS) and the athlete's
     # own words that say it; code checks the words are in the message (security review H2).
     health_concern: str | None = None
     health_quote: str = ""
-    reply: str = ""
     updates: IntakeUpdates = Field(default_factory=IntakeUpdates)
+    reply: str = ""
     ready_to_propose: bool = False
     # At the recap card: the athlete approves it and wants the plan now ("looks great,
     # let's get started"). The app builds it; the model never says it did.

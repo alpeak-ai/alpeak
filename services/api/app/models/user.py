@@ -6,6 +6,8 @@ from typing import Any
 
 from pydantic import Field
 
+from app.i18n import N_
+
 from .body import ActivityLevel, LifeStage
 from .common import SINGLE_USER_ID, Base, new_id, utcnow
 
@@ -58,11 +60,11 @@ class Learning(Base):
 MIN_AGE = 18
 
 AGE_BANDS: dict[str, tuple[str, int, int]] = {
-    "under_30": ("Under 30", 0, 29),
-    "30_44": ("30 to 44", 30, 44),
-    "45_59": ("45 to 59", 45, 59),
-    "60_69": ("60 to 69", 60, 69),
-    "70_plus": ("70+", 70, 200),
+    "under_30": (N_("Under 30"), 0, 29),
+    "30_44": (N_("30 to 44"), 30, 44),
+    "45_59": (N_("45 to 59"), 45, 59),
+    "60_69": (N_("60 to 69"), 60, 69),
+    "70_plus": (N_("70+"), 70, 200),
 }
 
 

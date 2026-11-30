@@ -1,4 +1,3 @@
-import { intlLocale } from '../i18n'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { adaptApply, BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, PlanConflictError } from '../api'
 import { useStore, withStored } from '../store'
@@ -12,6 +11,9 @@ import { OptionsCard, withOption } from './EventCards'
 import { RuleSheet } from './WhySheet'
 import { PastRecap } from './PastRecap'
 import { screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { i18n, intlLocale } from '../i18n'
 
 export interface Msg {
   /** Server id; absent on a message sent from this tab until the next reload. */
@@ -35,13 +37,13 @@ export interface Msg {
   reasons?: ChatReason[]
 }
 
-/** The plan-built message starts this way (orchestrator._plan_ready). */
+/** The plan-built message starts this way (orchestrator._plan_ready), in English or in
+ *  the reader's language. */
 const PLAN_READY = 'Your plan is ready'
+const planReady = (text: string) => text.startsWith(PLAN_READY) || text.startsWith(t`Your plan is ready`)
 
 /** Fallback chips: a generic check-in, used when the last message suggests nothing. */
-const QUICK: QuickReply[] = ['Feeling good', 'Sore', 'Tired', 'Short on time today', 'Swap an exercise'].map(
-  (label) => ({ label, action: 'send' }),
-)
+const QUICK: MessageDescriptor[] = [msg`Feeling good`, msg`Sore`, msg`Tired`, msg`Short on time today`, msg`Swap an exercise`]
 
 /** The chips for the conversation's current state: the last coach message's own
  *  suggestions (card actions dropped once its card is settled), else the static check-in
@@ -49,8 +51,8 @@ const QUICK: QuickReply[] = ['Feeling good', 'Sore', 'Tired', 'Short on time tod
 export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean): QuickReply[] {
   // The plan-ready message loaded from the server (after a reload) carries no chips:
   // keep its way to the first workout.
-  if (hasPlan && last?.role === 'assistant' && !last.quickReplies?.length && last.text.startsWith(PLAN_READY)) {
-    return [{ label: 'See my first workout', action: 'open_today' }]
+  if (hasPlan && last?.role === 'assistant' && !last.quickReplies?.length && planReady(last.text)) {
+    return [{ label: t`See my first workout`, action: 'open_today' }]
   }
   if (last?.role === 'assistant' && last.quickReplies?.length) {
     const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.appliedVersion && !last.conflict
@@ -58,23 +60,24 @@ export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean): QuickR
     const chips = last.quickReplies.filter((q) => (q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
     if (chips.length) return chips
   }
-  return hasPlan ? QUICK : []
+  return hasPlan ? QUICK.map((m) => ({ label: i18n._(m), action: 'send' })) : []
 }
 
 /** "Today", "Yesterday", "Monday 23 November" for a message's day separator. */
 export function dayLabel(at: string | undefined, today = isoDay()): string {
   const d = at ? isoDay(new Date(at)) : today
-  if (d === today) return 'Today'
-  if (d === addDays(today, -1)) return 'Yesterday'
+  if (d === today) return t`Today`
+  if (d === addDays(today, -1)) return t`Yesterday`
   const sameYear = d.slice(0, 4) === today.slice(0, 4)
   return fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) })
 }
 
-/** The stored recap message starts its card text here: the card replaces it on screen. */
+/** The stored recap message starts its card text here: the card replaces it on screen.
+ *  A marker, never shown: it stays English in every language. */
 const RECAP_MARK = '**Your plan**'
-const WELCOME = "Let's set up your training."
+const WELCOME = msg`Let's set up your training.`
 /** The setup's opening line (the server stores the same line with the flow's answers). */
-const FORM_INTRO = 'A few quick questions first.'
+const FORM_INTRO = msg`A few quick questions first.`
 
 const timeOf = (at?: string) => (at ? new Date(at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }) : '')
 
@@ -276,8 +279,8 @@ export function Coach({ active = true }: { active?: boolean }) {
     setWaiting(input.kind === 'build' ? 'build' : 'tap')
     const at = new Date().toISOString()
     // The opening question was only drawn (the server stores it with this first answer).
-    const intro = input.kind === 'form' ? FORM_INTRO : question?.text
-    const opening: Msg[] = messages.length || !question ? [] : [{ role: 'assistant', text: `${WELCOME} ${intro}`, at }]
+    const intro = input.kind === 'form' ? i18n._(FORM_INTRO) : question?.text
+    const opening: Msg[] = messages.length || !question ? [] : [{ role: 'assistant', text: `${i18n._(WELCOME)} ${intro}`, at }]
     setMessages((m) => [...m, ...opening, { role: 'user', text: label, at }])
     try {
       const res = await chat(label, convo, input)
@@ -288,7 +291,7 @@ export function Coach({ active = true }: { active?: boolean }) {
       if (input.kind === 'build' && res.created_plan) { setTab('plan'); window.scrollTo({ top: 0 }) }
     } catch (e) {
       setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === label ? m.slice(0, -1) : m))
-      toast(offline ? "You're offline. Try again when connected." : errMsg(e), 'error')
+      toast(offline ? t`You're offline. Try again when connected.` : errMsg(e), 'error')
     } finally {
       setBusy(false)
       setWaiting(null)
@@ -325,7 +328,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     setEditing(null)
     setFinishing(true)
     try {
-      await tap({ kind: 'form', answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg }, 'Here are my answers')
+      await tap({ kind: 'form', answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg }, t`Here are my answers`)
       if (a.note) await send(a.note)
     } finally {
       setFinishing(false)
@@ -350,7 +353,7 @@ export function Coach({ active = true }: { active?: boolean }) {
       const p = await adaptApply(diff.plan_id, diff, diff.expected_version)
       replacePlan(p)
       setMessages((m) => m.map((x, k) => (k === i ? { ...x, appliedVersion: p.version, conflict: false } : x)))
-      toast('Plan updated')
+      toast(t`Plan updated`)
     } catch (e) {
       if (e instanceof PlanConflictError) {
         setMessages((m) => m.map((x, k) => (k === i ? { ...x, conflict: true } : x)))
@@ -364,13 +367,13 @@ export function Coach({ active = true }: { active?: boolean }) {
   const next = plan ? nextSession(plan) : null
   const greeting = plan
     ? next
-      ? `Next up: **${focusLabel(next.focus)}**, ${relDay(next.date).toLowerCase()}. How are you feeling?`
-      : 'How are you feeling?'
+      ? t`Next up: **${focusLabel(next.focus)}**, ${relDay(next.date).toLowerCase()}. How are you feeling?`
+      : t`How are you feeling?`
     : showForm
-      ? `${WELCOME} ${FORM_INTRO}`
+      ? `${i18n._(WELCOME)} ${i18n._(FORM_INTRO)}`
       : question
-        ? `${WELCOME} ${question.text}`
-        : WELCOME
+        ? `${i18n._(WELCOME)} ${question.text}`
+        : i18n._(WELCOME)
   const base: Msg[] = messages.length ? messages : messagesLoaded && (plan || ob || offline) ? [{ role: 'assistant', text: greeting }] : []
   // The question asked now, when the thread doesn't end with it (answered in Profile, or
   // after an offline note): shown, not stored.
@@ -398,15 +401,15 @@ export function Coach({ active = true }: { active?: boolean }) {
   const b = chatStatus?.budget
   const statusText =
     reason === 'offline'
-      ? 'Offline. Coach unavailable.'
+      ? t`Offline. Coach unavailable.`
       : reason === 'budget'
         ? (budgetMsg || chatStatus?.allowance?.message ||
            // The owner's own cap (LLM_MONTHLY_BUDGET_USD): they may see the dollars.
-           `Monthly coach budget reached${b ? ` ($${b.spent_usd.toFixed(2)} / $${b.monthly_budget_usd.toFixed(0)})` : ''}.`)
+           (b ? t`Monthly coach budget reached ($${b.spent_usd.toFixed(2)} / $${b.monthly_budget_usd.toFixed(0)}).` : t`Monthly coach budget reached.`))
         : reason === 'nokey'
           ? onboarding
-            ? 'The coach is offline right now. Tap an answer instead.'
-            : 'The coach is offline right now. You can still log workouts.'
+            ? t`The coach is offline right now. Tap an answer instead.`
+            : t`The coach is offline right now. You can still log workouts.`
           : null
 
   if (showFlow) {
@@ -424,12 +427,12 @@ export function Coach({ active = true }: { active?: boolean }) {
   return (
     <div className="coach">
       <header className="coach-head">
-        <h1>Coach</h1>
-        <span className={`status-dot ${paused ? 'off' : 'on'}`} title={paused ? 'Unavailable' : 'Online'} />
+        <h1>{t`Coach`}</h1>
+        <span className={`status-dot ${paused ? 'off' : 'on'}`} title={paused ? t`Unavailable` : t`Online`} />
       </header>
       <div className="thread-wrap">
       <div className="thread" role="log" ref={threadRef} onScroll={() => void onScroll()}>
-        {loadingOlder && <div className="thread-more" aria-label="Loading earlier messages"><span className="spinner" /></div>}
+        {loadingOlder && <div className="thread-more" aria-label={t`Loading earlier messages`}><span className="spinner" /></div>}
         {shown.map((m, i) => (
           <Fragment key={m.id ?? `local-${i}`}>
           {(i === 0 || dayLabel(m.at) !== dayLabel(shown[i - 1].at)) && (
@@ -461,7 +464,7 @@ export function Coach({ active = true }: { active?: boolean }) {
               />
             )}
             {m.citations && (
-              <ol className="citations" aria-label="Sources">
+              <ol className="citations" aria-label={t`Sources`}>
                 {m.citations.map((c) => {
                   const by = c.source_author ? `${c.source_author}${c.source_year ? ` (${c.source_year})` : ''}` : null
                   const href = webHref(c.url, c.doi)
@@ -475,8 +478,8 @@ export function Coach({ active = true }: { active?: boolean }) {
               </ol>
             )}
             {m.reasons && (
-              <div className="why-chips" aria-label="Why">
-                <span className="why-chips-label">Why?</span>
+              <div className="why-chips" aria-label={t`Why`}>
+                <span className="why-chips-label">{t`Why?`}</span>
                 {m.reasons.map((r) => (
                   <button key={r.rule} className="why-chip" onClick={() => setRuleOpen(r)}>{r.title}</button>
                 ))}
@@ -496,34 +499,34 @@ export function Coach({ active = true }: { active?: boolean }) {
             )}
             {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && (
               <div className="diff" data-testid="plan-diff-card">
-                <div className="diff-head"><Icon name="bolt" size={16} /> Proposed change</div>
+                <div className="diff-head"><Icon name="bolt" size={16} /> {t`Proposed change`}</div>
                 {m.planDiff.rationale && <p className="diff-why">{m.planDiff.rationale}</p>}
                 <ul className="ops">
                   {m.planDiff.ops.map((op, j) => <DiffOpRow key={j} op={op} />)}
                 </ul>
                 {(m.planDiff.over_time ?? []).map((o) => (
                   <p key={o.session_id} className="diff-time" data-testid="over-time">
-                    <Icon name="clock" size={14} /> {o.day.split(' ')[0]}: about {o.minutes} min, over your usual {o.window_minutes}
+                    <Icon name="clock" size={14} /> {t`${o.day.split(' ')[0]}: about ${o.minutes} min, over your usual ${o.window_minutes}`}
                   </p>
                 ))}
                 {!m.planDiff.applicable ? (
                   <p className="error-text">
-                    Blocked: {m.planDiff.rejected_reason}
+                    {t`Blocked: ${m.planDiff.rejected_reason ?? ''}`}
                     {m.planDiff.new_issues.length ? ` (${m.planDiff.new_issues.join('; ')})` : ''}
                   </p>
                 ) : m.appliedVersion ? (
-                  <p className="ok-text"><Icon name="check" size={14} /> Applied</p>
+                  <p className="ok-text"><Icon name="check" size={14} /> {t`Applied`}</p>
                 ) : m.conflict ? (
-                  <p className="error-text">The plan changed since this proposal. Ask again.</p>
+                  <p className="error-text">{t`The plan changed since this proposal. Ask again.`}</p>
                 ) : (
                   <div className="row-end">
                     <button
                       className="btn ghost small"
                       onClick={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, dismissed: true } : x)))}
                     >
-                      Dismiss
+                      {t`Dismiss`}
                     </button>
-                    <button className="btn primary small" disabled={busy} onClick={() => void apply(i)}>Apply</button>
+                    <button className="btn primary small" disabled={busy} onClick={() => void apply(i)}>{t`Apply`}</button>
                   </div>
                 )}
               </div>
@@ -532,14 +535,14 @@ export function Coach({ active = true }: { active?: boolean }) {
           </Fragment>
         ))}
         {busy && (
-          <div className="msg assistant typing" aria-label="Coach is typing" data-testid="coach-typing">
+          <div className="msg assistant typing" aria-label={t`Coach is typing`} data-testid="coach-typing">
             <span className="dots" aria-hidden="true"><span /><span /><span /></span>
             {status && <span className="typing-status" role="status" key={status}>{status}…</span>}
           </div>
         )}
       </div>
       {showJump && (
-        <button className="jump-latest" onClick={() => toBottom(true)} aria-label="Jump to latest message">
+        <button className="jump-latest" onClick={() => toBottom(true)} aria-label={t`Jump to latest message`}>
           <Icon name="down" size={18} />
         </button>
       )}
@@ -565,7 +568,7 @@ export function Coach({ active = true }: { active?: boolean }) {
         )}
         {showForm && typingSetup && !busy && !input && (
           <div className="quick" data-testid="quick-replies">
-            <button className="chip wide" onClick={() => setTypingSetup(false)}>Answer with taps instead</button>
+            <button className="chip wide" onClick={() => setTypingSetup(false)}>{t`Answer with taps instead`}</button>
           </div>
         )}
         {!busy && !input && shownChips.length > 0 && (
@@ -584,12 +587,12 @@ export function Coach({ active = true }: { active?: boolean }) {
             rows={1}
             maxLength={MESSAGE_MAX_CHARS}
             disabled={paused}
-            placeholder={paused ? 'Coach offline'
-              : recap ? 'Add something or ask a question'
-              : showForm ? 'Your goal, your week, your equipment…'
-              : onboarding ? (question?.choices.find((c) => c.value === typing)?.prompt ?? 'Or type your answer')
-                : 'Message'}
-            aria-label="Message"
+            placeholder={paused ? t`Coach offline`
+              : recap ? t`Add something or ask a question`
+              : showForm ? t`Your goal, your week, your equipment…`
+              : onboarding ? (question?.choices.find((c) => c.value === typing)?.prompt ?? t`Or type your answer`)
+                : t`Message`}
+            aria-label={t`Message`}
             onChange={(e) => {
               setInput(e.target.value)
               e.target.style.height = ''
@@ -602,7 +605,7 @@ export function Coach({ active = true }: { active?: boolean }) {
               }
             }}
           />
-          <button className="icon-btn accent" onClick={() => void send()} disabled={busy || !input.trim() || paused} aria-label="Send">
+          <button className="icon-btn accent" onClick={() => void send()} disabled={busy || !input.trim() || paused} aria-label={t`Send`}>
             <Icon name="send" />
           </button>
         </div>
@@ -698,37 +701,37 @@ function BodyFields({ label, onSave, onBack }: {
   return (
     <form className="ob-body" data-testid="body-fields" aria-label={label}
       onSubmit={(e) => { e.preventDefault(); save() }}>
-      <div className="seg small" role="group" aria-label="Units">
+      <div className="seg small" role="group" aria-label={t`Units`}>
         <button type="button" className={imperial ? '' : 'on'} aria-pressed={!imperial} onClick={() => setImperial(false)}>cm, kg</button>
         <button type="button" className={imperial ? 'on' : ''} aria-pressed={imperial} onClick={() => setImperial(true)}>ft, lb</button>
       </div>
       <div className="ob-body-row">
-        <span className="ob-body-label">Height</span>
+        <span className="ob-body-label">{t`Height`}</span>
         {imperial ? (
           <>
-            <label className="unit-input"><input inputMode="numeric" aria-label="Height, feet" value={ft} onChange={digits(setFt)} autoFocus /><span>ft</span></label>
-            <label className="unit-input"><input inputMode="numeric" aria-label="Height, inches" value={inch} onChange={digits(setInch)} /><span>in</span></label>
+            <label className="unit-input"><input inputMode="numeric" aria-label={t`Height, feet`} value={ft} onChange={digits(setFt)} autoFocus /><span>ft</span></label>
+            <label className="unit-input"><input inputMode="numeric" aria-label={t`Height, inches`} value={inch} onChange={digits(setInch)} /><span>in</span></label>
           </>
         ) : (
-          <label className="unit-input"><input inputMode="decimal" aria-label="Height in cm" value={cm} onChange={digits(setCm)} autoFocus /><span>cm</span></label>
+          <label className="unit-input"><input inputMode="decimal" aria-label={t`Height in cm`} value={cm} onChange={digits(setCm)} autoFocus /><span>cm</span></label>
         )}
       </div>
       <div className="ob-body-row">
-        <span className="ob-body-label">Weight</span>
+        <span className="ob-body-label">{t`Weight`}</span>
         {imperial ? (
-          <label className="unit-input"><input inputMode="decimal" aria-label="Weight in lb" value={lb} onChange={digits(setLb)} /><span>lb</span></label>
+          <label className="unit-input"><input inputMode="decimal" aria-label={t`Weight in lb`} value={lb} onChange={digits(setLb)} /><span>lb</span></label>
         ) : (
-          <label className="unit-input"><input inputMode="decimal" aria-label="Weight in kg" value={kg} onChange={digits(setKg)} /><span>kg</span></label>
+          <label className="unit-input"><input inputMode="decimal" aria-label={t`Weight in kg`} value={kg} onChange={digits(setKg)} /><span>kg</span></label>
         )}
       </div>
       {(heightBad || weightBad) && (
         <p className="error-text" role="alert">
-          {heightBad ? 'That height looks off. ' : ''}{weightBad ? 'That weight looks off.' : ''}
+          {[heightBad ? t`That height looks off.` : '', weightBad ? t`That weight looks off.` : ''].filter(Boolean).join(' ')}
         </p>
       )}
       <div className="row-end">
-        <button type="button" className="btn ghost small" onClick={onBack}>Back</button>
-        <button type="submit" className="btn primary small" disabled={!ready}>Save</button>
+        <button type="button" className="btn ghost small" onClick={onBack}>{t`Back`}</button>
+        <button type="submit" className="btn primary small" disabled={!ready}>{t`Save`}</button>
       </div>
     </form>
   )
@@ -738,11 +741,11 @@ function BodyFields({ label, onSave, onBack }: {
 /** What the athlete can tell the coach beyond the setup answers: each one starts a
  *  sentence in the message box for them to finish (Thib, 2026-11-30: shaping the coach
  *  is what sets the app apart, so it can't hide in a line above the summary). */
-const STARTERS: { icon: string; label: string; text: string }[] = [
-  { icon: 'run', label: 'Other sports I do', text: 'Other sports I do: ' },
-  { icon: 'heart', label: 'Exercises I like', text: 'Exercises I like: ' },
-  { icon: 'close', label: 'Exercises I avoid', text: "Exercises I'd rather avoid: " },
-  { icon: 'coach', label: 'How I like to be coached', text: 'How I like to be coached: ' },
+const STARTERS: { icon: string; label: MessageDescriptor }[] = [
+  { icon: 'run', label: msg`Other sports I do` },
+  { icon: 'heart', label: msg`Exercises I like` },
+  { icon: 'close', label: msg`Exercises I avoid` },
+  { icon: 'coach', label: msg`How I like to be coached` },
 ]
 
 function RecapCard({ recap, busy, onItem, onEdit, onBuild, onStarter }: {
@@ -755,7 +758,7 @@ function RecapCard({ recap, busy, onItem, onEdit, onBuild, onStarter }: {
       <ul className="recap-items">
         {recap.items.map((it) => (
           <li key={it.step}>
-            <button className="recap-item" disabled={busy} onClick={() => onItem(it.step, it.label)} aria-label={`Change ${it.label}`}>
+            <button className="recap-item" disabled={busy} onClick={() => onItem(it.step, it.label)} aria-label={t`Change ${it.label}`}>
               <span className="recap-label">{it.label}</span>
               <span className="recap-value">{it.value}</span>
               <Icon name="chevron" size={14} />
@@ -764,20 +767,25 @@ function RecapCard({ recap, busy, onItem, onEdit, onBuild, onStarter }: {
         ))}
       </ul>
       <p className="recap-plan">{recap.plan}</p>
-      <p className="diff-why"><em>Why:</em> {recap.why}</p>
+      <p className="diff-why"><em>{t`Why:`}</em> {recap.why}</p>
       <section className="yours" data-testid="make-it-yours" aria-labelledby="yours-title">
-        <h2 id="yours-title" className="yours-title">Make the coach yours</h2>
-        <p className="yours-sub">Anything you tell the coach shapes your plan, now and every week after.</p>
+        <h2 id="yours-title" className="yours-title">{t`Make the coach yours`}</h2>
+        <p className="yours-sub">{t`Anything you tell the coach shapes your plan, now and every week after.`}</p>
         <div className="yours-starters">
-          {STARTERS.map((st) => (
-            <button key={st.label} className="yours-starter" disabled={busy} onClick={() => onStarter(st.text)}>
-              <Icon name={st.icon} size={16} /> {st.label}
-            </button>
-          ))}
+          {STARTERS.map((st) => {
+            const label = i18n._(st.label)
+            // French puts a space before the colon.
+            const text = `${label}${i18n.locale.startsWith('fr') ? ' : ' : ': '}`
+            return (
+              <button key={st.icon} className="yours-starter" disabled={busy} onClick={() => onStarter(text)}>
+                <Icon name={st.icon} size={16} /> {label}
+              </button>
+            )
+          })}
         </div>
       </section>
       <button className="btn primary block" disabled={busy} onClick={onBuild}>{recap.build_label}</button>
-      <button className="btn ghost block recap-edit" disabled={busy} onClick={onEdit}>Change answers</button>
+      <button className="btn ghost block recap-edit" disabled={busy} onClick={onEdit}>{t`Change answers`}</button>
     </div>
   )
 }
@@ -786,10 +794,10 @@ type Waiting = 'message' | 'tap' | 'build' | null
 
 /** Staged lines for a wait the server says nothing about yet (and for taps, which never
  *  call the model): each holds until the next one's time, in ms from the start. */
-const STAGED: Record<Exclude<Waiting, null>, [number, string][]> = {
-  message: [[0, 'Reading your message'], [2500, 'Thinking it over'], [7000, 'Putting your answer together']],
-  tap: [[1200, 'Noting that']],
-  build: [[0, 'Building your plan'], [3000, 'Picking exercises that fit you'], [7000, 'Setting up your first week']],
+const STAGED: Record<Exclude<Waiting, null>, [number, MessageDescriptor][]> = {
+  message: [[0, msg`Reading your message`], [2500, msg`Thinking it over`], [7000, msg`Putting your answer together`]],
+  tap: [[1200, msg`Noting that`]],
+  build: [[0, msg`Building your plan`], [3000, msg`Picking exercises that fit you`], [7000, msg`Setting up your first week`]],
 }
 /** How often the chat screen asks what the coach is doing (GET /chat/progress). */
 const PROGRESS_POLL_MS = 900
@@ -823,7 +831,7 @@ export function useCoachStatus(waiting: Waiting): string | null {
   if (!waiting) return null
   if (server) return server
   const lines = STAGED[waiting].filter(([at]) => elapsed >= at)
-  return lines.length ? lines[lines.length - 1][1] : null
+  return lines.length ? i18n._(lines[lines.length - 1][1]) : null
 }
 
 interface CardRow {
@@ -856,7 +864,7 @@ function DiffOpRow({ op }: { op: Record<string, unknown> }) {
     return (
       <li className="op-session">
         <div className="op-title">
-          <span className="op-tag">New</span> {fmtDay(o.new_date ?? s.date, { weekday: 'long', day: 'numeric', month: 'short' })} · {focusLabel(s.focus)}
+          <span className="op-tag">{t`New`}</span> {fmtDay(o.new_date ?? s.date, { weekday: 'long', day: 'numeric', month: 'short' })} · {focusLabel(s.focus)}
         </div>
         <ul className="op-exercises">
           {s.prescriptions.map((p) => (
@@ -910,7 +918,7 @@ function CardRowView({ r }: { r: CardRow }) {
     return (
       <li className="op-row" data-kind="add">
         <span className="op-now">
-          <span className="op-to"><span className="op-tag">Add</span> {r.name}</span>
+          <span className="op-to"><span className="op-tag">{t`Add`}</span> {r.name}</span>
           {r.dose && <span className="op-scheme">{r.dose}</span>}
         </span>
       </li>
@@ -918,7 +926,7 @@ function CardRowView({ r }: { r: CardRow }) {
   }
   return (
     <li className="op-row" data-kind="remove">
-      <span className="op-now"><span className="op-from"><span className="op-tag muted">Drop</span> <s>{r.name}</s></span></span>
+      <span className="op-now"><span className="op-from"><span className="op-tag muted">{t`Drop`}</span> <s>{r.name}</s></span></span>
     </li>
   )
 }

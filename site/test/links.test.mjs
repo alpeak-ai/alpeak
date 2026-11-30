@@ -11,7 +11,7 @@ const pages = readdirSync(dist).filter((f) => f.endsWith('.html'));
 const ids = (file) => new Set([...readFileSync(join(dist, file), 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 
 test('the landing page links to its sub-pages', () => {
-  for (const f of ['how-it-works.html', 'pricing.html', 'open-source.html']) assert.ok(pages.includes(f), f);
+  for (const f of ['how-it-works.html', 'pricing.html', 'self-host.html']) assert.ok(pages.includes(f), f);
 });
 
 for (const page of pages) {

@@ -13,6 +13,7 @@ process, and a line only lives for the length of one turn.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 
 from app.i18n import N_, _
 
@@ -44,6 +45,10 @@ TOOL_STEPS: dict[str, str] = {
 
 _lock = threading.Lock()
 _now: dict[str, str] = {}
+#: The reply as far as it is written (app/coach/draft.py), and who must not see one this
+#: turn (the text tripped the safety check: only the checked reply shows).
+_draft: dict[str, str] = {}
+_no_draft: set[str] = set()
 
 
 def set_step(user_id: str, line: str) -> None:
@@ -65,3 +70,49 @@ def current(user_id: str) -> str | None:
 def clear(user_id: str) -> None:
     with _lock:
         _now.pop(user_id, None)
+        _draft.pop(user_id, None)
+        _no_draft.discard(user_id)
+
+
+def current_draft(user_id: str) -> str | None:
+    with _lock:
+        return _draft.get(user_id)
+
+
+def clear_draft(user_id: str) -> None:
+    """A new round starts (or the text was a tool round's): the old draft goes."""
+    with _lock:
+        _draft.pop(user_id, None)
+
+
+def drafter(user_id: str, *, json_reply: bool = False,
+            hold: Callable[[str], bool] | None = None,
+            ready: Callable[[], bool] | None = None) -> Callable[[str], None]:
+    """Where a streamed reply's text goes as it is written (app/llm/streaming.drafting):
+    what of it may show (app/coach/draft.py), kept for GET /chat/progress. `json_reply`:
+    the call writes JSON; its `reply` field is the text. `hold(text)` True: the text says
+    something the app may still replace (a change with no card yet, a plan "built"), so
+    no draft shows for the rest of the turn. `ready()` False: not yet (the next piece of
+    text asks again)."""
+    from app.coach import draft
+
+    def sink(text: str) -> None:
+        with _lock:
+            if user_id in _no_draft:
+                return
+        if ready is not None and not ready():
+            return
+        try:
+            shown = draft.visible(draft.json_reply(text) if json_reply else text)
+            if shown and hold is not None and hold(shown):
+                raise draft.Hidden
+        except draft.Hidden:
+            with _lock:
+                _no_draft.add(user_id)
+                _draft.pop(user_id, None)
+            return
+        if shown:
+            with _lock:
+                _draft[user_id] = shown
+
+    return sink

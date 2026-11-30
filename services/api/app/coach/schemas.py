@@ -240,9 +240,11 @@ class AdaptPreviewRequest(BaseModel):
 
 
 class ChatProgressOut(BaseModel):
-    """GET /chat/progress: the step the coach is on ("Reading your plan"), or None."""
+    """GET /chat/progress: the step the coach is on ("Reading your plan"), or None, and
+    the reply as far as it is written (app/coach/draft.py), or None."""
 
     status: str | None = None
+    draft: str | None = None
 
 
 class AdaptPreviewOut(BaseModel):

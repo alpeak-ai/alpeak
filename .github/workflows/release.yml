@@ -6,9 +6,10 @@
 #      the bump, anything else is `patch`. A direct push to main (no PR) is a patch.
 #   2. `scripts/version.py release` writes VERSION + the manifests + the Xcode project. A
 #      commit that already changed VERSION by hand (a PR from before this rule) is kept.
-#   3. Commit "Release X.Y.Z", tag vX.Y.Z, push. The push uses the workflow token, which
-#      starts no workflows, so the release commit runs no CI and can't loop. It only touches
-#      version files that `scripts/version.py check` vouches for.
+#   3. Commit "Release X.Y.Z", tag vX.Y.Z, push. The push uses the release deploy key
+#      (environment `release`, on main's bypass list), or the workflow token while that
+#      key isn't set. The commit says [skip ci], so it runs no CI and can't loop. It only
+#      touches version files that `scripts/version.py check` vouches for.
 #   4. deploy.yml runs when this workflow succeeds, so production ships the bumped commit,
 #      once per merge.
 # Runs are serialized. Only a commit whose own CI went green is released and deployed: if
@@ -51,6 +52,8 @@ jobs:
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    # Holds RELEASE_KEY and is limited to main, so only main's own workflows can read it.
+    environment: release
     env:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -62,6 +65,12 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          # The release commit and tag are pushed with a deploy key that is on main's
+          # bypass list: main requires a pull request and green checks for everyone
+          # else, and the workflow token can't be put on that list. Without the secret
+          # the push falls back to the workflow token (works only while main has no
+          # such rule). The commit says [skip ci], so this push starts no workflow.
+          ssh-key: ${{ secrets.RELEASE_KEY }}
 
       - name: Bump labels exist
         run: |

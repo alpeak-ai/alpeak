@@ -399,6 +399,8 @@ class CheckIn(Base):
     #: The athlete's own words (start of them), when they typed rather than tapped.
     said: str | None = None
     answered_on: date_ | None = None
+    #: The change the answer called for has been put on a card (offered once).
+    offered: bool = False
 
 
 class Block(Base):

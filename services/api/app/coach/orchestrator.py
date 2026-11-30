@@ -1066,6 +1066,15 @@ class Orchestrator:
             # The model's reading of the message has the last word (raises _Decided).
             gate.settle()
         final, model_labels = quick_replies.split_trailer(final)
+        if preview is not None:
+            # The model proposed a change itself: the check-in's answer has its card.
+            self._check_in_card(user_id, offer=False)
+        elif (card := self._check_in_card(user_id)) is not None:
+            # The answer to a check-in changes the plan right away: the card the code
+            # works out from it (check_ins.adapt), whatever the model wrote.
+            preview, why = card
+            if why not in final:
+                final = (final.rstrip() + "\n\n" + why).strip()
         if preview is not None and preview.rationale and not final.strip():
             final = preview.rationale
         # Every model-written string the athlete sees is screened (security review M4).
@@ -1109,6 +1118,31 @@ class Orchestrator:
             tool_calls=trace,
             reasons=reasons,
         )
+
+    def _check_in_card(self, user_id: str, *, offer: bool = True
+                       ) -> tuple[AdaptPreviewOut, str] | None:
+        """The change the athlete's answer to a check-in calls for, as a card (once per
+        answer), with its plain words. None when there is nothing to offer."""
+        from app.models import PlanDiff
+
+        plan = _latest_plan(self.repo, user_id)
+        due = check_ins.to_offer(plan, self.catalog, date.today())
+        if plan is None or due is None:
+            return None
+        check_in, ops, why = due
+        plan = check_ins.mark_offered(self.repo, plan, check_in.id)
+        if not offer:
+            return None
+        diff = PlanDiff(ops=ops, scope="block", rationale=why)
+        result = adaptation.validate_and_apply(plan, diff, self.catalog)
+        if not result.applied:
+            logger.info("check-in change failed the plan checks: %s", result.rejected_reason)
+            return None
+        preview = self._preview_out(plan, "short", result)
+        user = self.repo.get_user_model(user_id)
+        pending_proposal.remember(user, preview.model_dump(mode="json"))
+        self.repo.save_user_model(user)
+        return preview, why
 
     def _preview_out(self, plan: Plan, loop: str, result) -> AdaptPreviewOut:
         """Shape a validated (not persisted) proposal as the preview the client applies."""
@@ -1167,7 +1201,8 @@ class Orchestrator:
             bundle, message, flags, knowledge_msg,
             pending_note=pending_proposal.context_note(user, plan),
             state_note="\n\n".join(x for x in (health_note, state.prompt_block(),
-                                                check_ins.context_note(plan, date.today()))
+                                                check_ins.context_note(plan, date.today(),
+                                                                       self.catalog))
                                      if x),
         )
 

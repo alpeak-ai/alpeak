@@ -12,7 +12,7 @@ from app.coach import check_ins, plan_service
 from app.coach.conversation_analyzer import MessageReadingWithCheckIn, system_with_check_in
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
-from app.models import SessionStatus, UserModel
+from app.models import PlanDiff, SessionStatus, UserModel
 from app.models.readiness import ReadinessEntry
 from app.tenancy import conversation_key
 
@@ -191,3 +191,100 @@ def test_the_taps_come_back_with_the_message_after_a_reload(catalog):
         [msg] = client.get("/chat/messages", headers=AS_BOB).json()
         assert msg["content"] == "First week done. How did it feel?"
         assert msg["quick_replies"][2] == {"label": "Too hard", "action": "send"}
+
+
+# ---------------------------------------------------------------- acting on the answer
+
+
+def _answered(repo, user, plan, answer, today):
+    plan = _done_until(repo, plan, today)
+    asked = check_ins.ask(repo, get_catalog(), user, plan, today)
+    assert asked is not None
+    return check_ins.record(repo, repo.get_plan(plan.id), asked.id, answer, "x", today)
+
+
+def _upcoming(plan, today):
+    return [s for w in plan.blocks[0].weeks if not w.is_deload for s in w.sessions
+            if s.date >= today]
+
+
+def test_too_hard_takes_a_set_off_each_exercise_for_the_rest_of_the_plan(setup, catalog):
+    repo, user, plan = setup
+    today = MONDAY + timedelta(days=8)
+    plan = _answered(repo, user, plan, {"difficulty": "too_hard"}, today)
+    ops, why = check_ins.adapt(plan, catalog, plan.blocks[0].check_ins[-1].answer, today)
+    assert "too hard" in why and ops
+    assert all(op.sets_delta == -1 for op in ops)
+    touched = {op.session_id for op in ops}
+    assert touched <= {s.id for s in _upcoming(plan, today)}
+    deload = {s.id for s in plan.blocks[0].weeks[-1].sessions}
+    assert not touched & deload  # the lighter week is light already
+
+
+def test_too_easy_pushes_harder_without_going_to_failure(setup, catalog):
+    repo, user, plan = setup
+    today = MONDAY + timedelta(days=8)
+    plan = _answered(repo, user, plan, {"difficulty": "too_easy"}, today)
+    ops, why = check_ins.adapt(plan, catalog, {"difficulty": "too_easy"}, today)
+    # Already 1 rep in the tank (never 0 from here): one more set on the first exercise.
+    firsts = {s.prescriptions[0].id for s in plan.all_sessions()}
+    assert ops and all(op.sets_delta == 1 and op.prescription_id in firsts for op in ops)
+    assert "too easy" in why
+    # With 2+ reps in the tank, one fewer instead.
+    for s in plan.all_sessions():
+        for p in s.prescriptions:
+            p.intensity_value = 3.0
+    ops, why = check_ins.adapt(plan, catalog, {"difficulty": "too_easy"}, today)
+    assert ops and all(op.intensity_delta == -1 for op in ops) and "in the tank" in why
+
+
+def test_worn_out_lightens_only_the_next_seven_days(setup, catalog):
+    repo, user, plan = setup
+    today = MONDAY + timedelta(days=8)
+    plan = _answered(repo, user, plan, {"difficulty": "right"}, today)
+    ops, why = check_ins.adapt(plan, catalog, {"feeling": "worn_out"}, today)
+    dates = {s.id: s.date for s in plan.all_sessions()}
+    assert ops and all((dates[op.session_id] - today).days < 7 for op in ops)
+    assert {op.op.value for op in ops} == {"adjust_sets", "adjust_intensity"}
+    assert "next 7 days" in why
+
+
+def test_answers_for_the_next_plan_change_nothing_now(setup, catalog):
+    _, _, plan = setup
+    for answer in ({"difficulty": "right"}, {"enjoyment": "enjoying"},
+                   {"variety": "new_exercises"}, {"schedule": "move_days"}, {"cause": "none"}):
+        assert check_ins.adapt(plan, catalog, answer, MONDAY + timedelta(days=8)) == ([], "")
+
+
+def _orchestrator(repo):
+    from app.coach.memory.store import DefaultMemoryStore
+    from app.coach.orchestrator import Orchestrator
+    from app.config import Settings
+    from app.llm.gateway import LLMGateway
+
+    s = Settings(database_url="memory://", anthropic_api_key="", google_api_key="",
+                 mistral_api_key="")
+    return Orchestrator(s, repo, LLMGateway(s), DefaultMemoryStore(repo, s), get_catalog())
+
+
+def test_the_answer_comes_back_as_a_card_once(setup, catalog):
+    repo, user, plan = setup
+    today = date.today()
+    plan = plan_service.create_plan(repo, catalog, user, start=today - timedelta(days=8))
+    plan = _answered(repo, user, plan, {"difficulty": "too_hard"}, today)
+    note = check_ins.context_note(plan, today, catalog)
+    assert "card under your reply" in note
+    orch = _orchestrator(repo)
+    card = orch._check_in_card(user.user_id)
+    assert card is not None
+    preview, why = card
+    assert preview.applicable and preview.ops and preview.expected_version is not None
+    assert "too hard" in why
+    assert repo.get_user_model(user.user_id).pending_proposal is not None
+    assert orch._check_in_card(user.user_id) is None  # offered once
+    applied = plan_service.apply_diff_versioned(
+        repo, catalog, plan.id,
+        PlanDiff(ops=check_ins.adapt(repo.get_plan(plan.id), catalog,
+                                     {"difficulty": "too_hard"}, today)[0]),
+        expected_version=preview.expected_version)
+    assert applied.applied

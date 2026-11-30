@@ -600,6 +600,30 @@ msgstr "De nouveaux exercices"
 msgid "You've rated your energy or sleep low a few days running. How are you feeling?"
 msgstr "Vous avez noté votre énergie ou votre sommeil bas plusieurs jours de suite. Comment vous sentez-vous ?"
 
+#: app/coach/check_ins.py
+msgid "A lighter week to recover: one set fewer and an extra rep in the tank on each exercise for the next 7 days."
+msgstr "Une semaine plus légère pour récupérer : une série de moins et une répétition de plus en réserve sur chaque exercice pendant les 7 prochains jours."
+
+#: app/coach/check_ins.py
+msgid "Easing off while you recover: one set fewer on the first exercise of each workout for the next 7 days."
+msgstr "On lève le pied le temps de récupérer : une série de moins sur le premier exercice de chaque séance pendant les 7 prochains jours."
+
+#: app/coach/check_ins.py
+msgid "One set fewer on each exercise for the rest of this plan, since it felt too hard."
+msgstr "Une série de moins sur chaque exercice jusqu’à la fin de ce plan, puisque c’était trop dur."
+
+#: app/coach/check_ins.py
+msgid "One rep fewer left in the tank on each exercise for the rest of this plan, since it felt too easy."
+msgstr "Une répétition de moins en réserve sur chaque exercice jusqu’à la fin de ce plan, puisque c’était trop facile."
+
+#: app/coach/check_ins.py
+msgid "One more set on the first exercise of each workout for the rest of this plan, since it felt too easy."
+msgstr "Une série de plus sur le premier exercice de chaque séance jusqu’à la fin de ce plan, puisque c’était trop facile."
+
+#: app/coach/check_ins.py
+msgid "One set fewer on the smaller exercises for the rest of this plan, so the workouts are shorter."
+msgstr "Une série de moins sur les petits exercices jusqu’à la fin de ce plan, pour des séances plus courtes."
+
 #: app/coach/confirm_questions.py
 #: app/coach/onboarding.py
 msgid "dumbbells"

@@ -1015,9 +1015,22 @@ def _selection_why(ex: Exercise, pattern: MovementPattern, constraints: _Constra
     elif not lower:
         out.append(BOOK.rule("selection.pattern_order.v1").trace(
             kind="selection", pattern=words.lower() + " work"))
+    if not stretch and constraints.beginner and _simple_version(ex, constraints):
+        out.append(BOOK.rule("selection.simple_versions_first.v1").trace(kind="selection"))
     if first:
         out.append(BOOK.rule("selection.main_lift_first.v1").trace(kind="selection"))
     return out
+
+
+def _simple_version(ex: Exercise, constraints: _Constraints) -> bool:
+    """`ex` is the dumbbell or machine version of a main lift, picked because the athlete is
+    new to lifting and has no measured or declared level for it
+    (selection.simple_versions_first.v1)."""
+    p = capability.place(ex.id)
+    if p is None or p.family.key not in capability.SIMPLE_ENTRY:
+        return False
+    level = constraints.levels.get(p.family.key)
+    return bool(level and not level.known and p.rung == capability.SIMPLE_ENTRY[p.family.key])
 
 
 def _gear_words(equipment: str) -> str:

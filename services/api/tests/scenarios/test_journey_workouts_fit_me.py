@@ -301,3 +301,47 @@ def test_a_workout_on_target_keeps_the_next_one_as_planned(scenario):
     after = _next_time(s, s.plan(plan["id"]), ses, p)
     assert before is not None and after is not None
     assert (after["exercise_id"], after["rep_low"]) == (before["exercise_id"], before["rep_low"])
+
+
+# ------------------------------------------- the simple version of each main lift first
+# Thib (2026-11-30): someone new to lifting opened their first plan on Barbell Back Squat,
+# Romanian Deadlift and Barbell Bench Press. With nobody there to coach the technique, the
+# dumbbell or machine version comes first and the barbell once that has been practised
+# (selection.simple_versions_first.v1).
+
+_BARBELL_MAINS = {"barbell_back_squat", "romanian_deadlift", "barbell_bench_press",
+                  "overhead_press", "barbell_deadlift"}
+
+
+@pytest.mark.parametrize("goal", ["build muscle", "get stronger", "get fitter"])
+def test_new_to_lifting_starts_on_the_dumbbell_or_machine_versions(scenario, goal):
+    s: Scenario = scenario("new_to_training_muscle")
+    s.declare_intake(goals=[goal], experience_level=ExperienceLevel.beginner)
+    plan = s.build_plan()
+    picked = {p["exercise_id"] for ses in s.sessions(plan) for p in ses["prescriptions"]}
+    assert not picked & _BARBELL_MAINS, sorted(picked & _BARBELL_MAINS)
+    first = s.sessions(plan)[0]["prescriptions"]
+    rules = {w["rule"] for p in first for w in p["why"]}
+    assert "selection.simple_versions_first.v1" in rules, rules
+
+
+def test_someone_with_years_of_lifting_keeps_the_barbell(scenario):
+    s: Scenario = scenario("new_to_training_muscle")
+    s.declare_intake(goals=["get stronger"], experience_level=ExperienceLevel.intermediate)
+    plan = s.build_plan()
+    picked = {p["exercise_id"] for ses in s.sessions(plan) for p in ses["prescriptions"]}
+    assert picked & _BARBELL_MAINS, sorted(picked)
+
+
+def test_practised_goblet_squats_make_the_barbell_squat_the_next_stretch():
+    today = date(2026, 11, 30)
+    sets = [capability.PerformedSet("Goblet Squat", today - timedelta(days=2 * i), 12, 20.0)
+            for i in range(capability.SIMPLE_READY_SESSIONS)]
+    measured = capability.measure(sets, today)["squat"]
+    assert measured["rung"] == capability.SIMPLE_ENTRY["squat"]
+    assert measured["ready"] is True
+    few = capability.measure(sets[:2], today)["squat"]
+    assert few["ready"] is False
+    # On the barbell already: no automatic stretch to front squats.
+    bar = [capability.PerformedSet("Barbell Back Squat", s.day, 8, 60.0) for s in sets]
+    assert capability.measure(bar, today)["squat"]["ready"] is False

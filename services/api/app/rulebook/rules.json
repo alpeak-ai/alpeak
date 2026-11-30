@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -2028,6 +2028,35 @@
         "planner._Constraints.option_ok",
         "planner.pick_cardio",
         "planner._block_why"
+      ]
+    },
+    {
+      "id": "selection.simple_versions_first.v1",
+      "domain": "selection",
+      "title": "New to lifting: the dumbbell or machine version of each main lift first",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "beginner_entry": {
+          "squat": 2,
+          "hinge": 1,
+          "bench_press": 0,
+          "overhead_press": 0
+        },
+        "ready_sessions": 6
+      },
+      "range": {
+        "ready_sessions": [
+          4,
+          12
+        ]
+      },
+      "why": "New to lifting: the dumbbell or machine version first, to learn the movement; the barbell version comes once you've practised it.",
+      "note": "Coaching practice, not a study: a goblet squat, a dumbbell Romanian deadlift and a dumbbell or machine press teach the movement with less to set up and less skill than the barbell lifts, which matters when nobody is there to coach the technique. Applies with no logged sets and no word on the athlete's level, when they said they are new to lifting (onboarding asks). After ready_sessions workouts on that version in the last 12 weeks, the family counts as ready, so the next plan's one stretch can be the barbell version (selection.stretch.v1). Someone who already lifts with a barbell, or says so, starts there.",
+      "claims": [],
+      "used_by": [
+        "capability.default_rung",
+        "capability.measure"
       ]
     },
     {

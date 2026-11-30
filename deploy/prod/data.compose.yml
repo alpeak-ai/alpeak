@@ -1,5 +1,5 @@
-# Production data stack: Postgres + nightly backups, one Coolify Docker Compose resource
-# (docs/deploys.md). The API and the web app are their own Coolify apps beside it, so a
+# Production data stack: Postgres + nightly backups, one Coolify Docker Compose resource.
+# The API and the web app are their own Coolify apps beside it, so a
 # release updates them one copy at a time and never restarts the database.
 #
 # Coolify: "Connect To Predefined Network" ON, so the API app reaches Postgres at this stack's

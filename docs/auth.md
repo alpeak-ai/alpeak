@@ -162,7 +162,7 @@ signs up again with the same email continues their old (empty) account instead o
 starting a new trial.
 
 The phone app signs in with its own **Native** client at ZITADEL
-(`OIDC_NATIVE_CLIENT_ID`); setup in docs/native.md.
+(`OIDC_NATIVE_CLIENT_ID`).
 
 Leave PR previews without `OIDC_*` (their redirect URLs are not registered at ZITADEL).
 

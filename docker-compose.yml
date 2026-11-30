@@ -34,7 +34,7 @@
 #     BACKUP_S3_REGION, BACKUP_HEARTBEAT_URL, BACKUP_AT - nightly encrypted backups
 #     (docs/backups.md). Leave RESTIC_REPOSITORY empty on previews: backups stay off.
 #   WAITLIST_REMOTE_URL, WAITLIST_SYNC_TOKEN - the public landing page's waitlist on Cloudflare
-#     (docs/site.md); Admin pulls new sign-ups from it. Outbound only. WAITLIST_SIGNUP=on|off:
+#     Admin pulls new sign-ups from it. Outbound only. WAITLIST_SIGNUP=on|off:
 #     the app's own sign-up form (default off in production).
 #   HSTS_MAX_AGE, REAL_IP_FROM, REAL_IP_HEADER - web container, see deploy/.env.example.
 #
@@ -109,7 +109,7 @@ services:
       OIDC_GOOGLE_IDP_ID: ${OIDC_GOOGLE_IDP_ID:-}
       WAITLIST_REMOTE_URL: ${WAITLIST_REMOTE_URL:-}
       WAITLIST_SYNC_TOKEN: ${WAITLIST_SYNC_TOKEN:-}
-      # Sign-ups straight to this server: off in production unless "on" (docs/site.md).
+      # Sign-ups straight to this server: off in production unless "on".
       WAITLIST_SIGNUP: ${WAITLIST_SIGNUP:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-mistral}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
@@ -209,7 +209,7 @@ services:
       # X-Forwarded-For (default) or CF-Connecting-IP behind a Cloudflare tunnel.
       HSTS_MAX_AGE: ${HSTS_MAX_AGE:-}
       # host:port of the API (default the api service). Production, where the API is its own
-      # Coolify app with rolling updates, sets its network alias (docs/deploys.md).
+      # Coolify app with rolling updates, sets its network alias.
       API_UPSTREAM: ${API_UPSTREAM:-}
       REAL_IP_FROM: ${REAL_IP_FROM:-}
       REAL_IP_HEADER: ${REAL_IP_HEADER:-}

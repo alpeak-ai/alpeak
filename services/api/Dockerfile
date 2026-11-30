@@ -42,7 +42,7 @@ RUN groupadd --system --gid 10001 app \
     && mkdir -p /data && chown app:app /data
 
 EXPOSE 8080
-# Read by Coolify's rolling update when the API runs as its own app (docs/deploys.md): the
+# Read by Coolify's rolling update when the API runs as its own app: the
 # new copy takes traffic only once this passes, checked every second while it starts.
 # docker-compose.yml sets its own check for the compose stack.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --start-interval=1s --retries=3 \

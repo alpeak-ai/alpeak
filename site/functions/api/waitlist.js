@@ -128,7 +128,7 @@ async function humanCheck(env, token, request) {
   const secret = env.TURNSTILE_SECRET_KEY;
   if (!secret) {
     if (env.WAITLIST_BOT_CHECK === 'off') return 'ok';  // local tests only
-    console.error('waitlist: TURNSTILE_SECRET_KEY is not set, refusing sign-ups (docs/site.md)');
+    console.error('waitlist: TURNSTILE_SECRET_KEY is not set, refusing sign-ups');
     return 'unavailable';
   }
   if (typeof token !== 'string' || !token || token.length > 2048) return 'refused';

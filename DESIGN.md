@@ -4,8 +4,8 @@
 > Implementation notes live in code; decisions live here as facts, not meeting minutes.
 > When the design is refined, weave it into the relevant section — never append dated
 > addenda — so this file stays one coherent design, not a list of discussed topics.
-> The build/dev workflow (process, testing, CI, agent rules) is **not** here: it lives in
-> `.vibe/` (skills + agents + hooks), starting at the `dev-workflow` skill.
+> The build/dev workflow (process, testing, CI, agent rules) is **not** here: see
+> `AGENTS.md` and `CONTRIBUTING.md`.
 >
 > **Note:** This is a PoC, not a released product. There is no migration to plan; the design
 > evolves as we build.
@@ -1001,8 +1001,8 @@ generation time. The planner consumes `primary_muscles`, `secondary_muscles`, `e
 (`ExerciseCatalog`: by id, by movement pattern, filtered by available equipment; body-weight
 always available). Calisthenics progression links are a future addition.
 
-Regenerating the catalog (fetch upstream → re-enrich seed) is a dev workflow — see the
-`exercise-db` skill in `.vibe/skills/`.
+Regenerating the catalog (fetch upstream → re-enrich seed) is a dev workflow — see
+`packages/exercise-db/`.
 
 ## 13. Frontend
 
@@ -1157,7 +1157,7 @@ remain.
    *(shell done: Capacitor 8 iOS/Android projects in `apps/web/ios|android` over the same
    bundle (`npm run build:native`), sign-in through the system browser with a
    private-scheme return and the provider's native client, Android build check + debug APK
-   in `native.yml`; see `docs/native.md`)*
+   in `native.yml`)*
 9. **SaaS-ization** — account auth swapped into the seam, per-user encrypted secrets and
    budget caps, EU hosting, `export_session` + import migration, delete/consent surface.
    *(groundwork done: `app/tenancy.py` carries the acting user so every LLM call is
@@ -1185,8 +1185,7 @@ remain.
 
 Each step ships green and leaves the app usable; tests are defined alongside each step
 (no mocks: unit tests for deterministic components + real LLM/Garmin integration tests in
-`services/api/tests/integration/` — see the `llm-eval` and `dev-workflow` skills in
-`.vibe/skills/`).
+`services/api/tests/integration/`).
 
 ## 17. Risks
 

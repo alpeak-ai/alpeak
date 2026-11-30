@@ -1,9 +1,8 @@
 # AGENTS.md — session-start rules for this repo
 
 This file is read at the start of every agent session in `alpeak`. Keep it short;
-the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/dev-workflow/SKILL.md)
-(loaded as a Vibe skill when the repo root is trusted), the product contract in
-[`DESIGN.md`](DESIGN.md), and how to run the app in [`README.md`](README.md).
+the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
+[`README.md`](README.md).
 
 ## Always-on rules
 
@@ -95,7 +94,7 @@ the full playbook lives in [`.vibe/skills/dev-workflow/SKILL.md`](.vibe/skills/d
       diff on GitHub; CI runs it without secrets.
     - Never merge an outside contributor's pull request: Thib does. Rule 1's
       merge-when-green covers only pull requests this team opened.
-    - Never copy a fork's changes to `.github/`, `AGENTS.md`, `.vibe/`, a Dockerfile, a
+    - Never copy a fork's changes to `.github/`, `AGENTS.md`, a Dockerfile, a
       compose file, an entrypoint, `scripts/` or a lockfile into a branch of ours without
       Thib's yes.
     - Start the maintainers' private tooling (live tests, previews, phone builds) only on a

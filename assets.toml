@@ -18,10 +18,6 @@ paths = ["apps/web/android/app/src/main/res/**/*.png", "apps/web/ios/App/App/Ass
 origin = "own"
 what = "Phone app icons and splash screens made from the Alpeak icon."
 
-[[asset]]
-paths = ["docs/screenshots/**"]
-origin = "own"
-what = "Screenshots of this app."
 
 [[asset]]
 paths = ["apps/web/public/welcome/bricolage-grotesque.woff2"]

@@ -506,6 +506,100 @@ msgstr "équilibre sur une jambe"
 msgid "single-leg balance with reach"
 msgstr "équilibre sur une jambe avec atteinte"
 
+#: app/coach/check_ins.py
+msgid "This is the last week of your plan, and it's a lighter one. How did the plan go? Anything you liked, didn't like, or want different next time?"
+msgstr "C’est la dernière semaine de votre plan, et elle est plus légère. Comment s’est passé ce plan ? Quelque chose que vous avez aimé, pas aimé, ou que vous voulez différent la prochaine fois ?"
+
+#: app/coach/check_ins.py
+msgid "First week done. How did it feel?"
+msgstr "Première semaine terminée. Comment l’avez-vous vécue ?"
+
+#: app/coach/check_ins.py
+msgid "I haven't seen your last workout. Are your training days still working for you?"
+msgid_plural "I haven't seen your last {count} workouts. Are your training days still working for you?"
+msgstr[0] "Je n’ai pas vu votre dernière séance. Vos jours d’entraînement vous conviennent-ils toujours ?"
+msgstr[1] "Je n’ai pas vu vos {count} dernières séances. Vos jours d’entraînement vous conviennent-ils toujours ?"
+
+#: app/coach/check_ins.py
+msgid "Your sleep and recovery numbers have been low for a few days. How are you feeling?"
+msgstr "Votre sommeil et votre récupération sont bas depuis quelques jours. Comment vous sentez-vous ?"
+
+#: app/coach/check_ins.py
+msgid "Your {lift} hasn't moved for two weeks. Is anything getting in the way?"
+msgstr "Votre {lift} n’a pas progressé depuis deux semaines. Quelque chose vous freine ?"
+
+#: app/coach/check_ins.py
+msgid "Too easy"
+msgstr "Trop facile"
+
+#: app/coach/check_ins.py
+msgid "About right"
+msgstr "Juste bien"
+
+#: app/coach/check_ins.py
+msgid "Too hard"
+msgstr "Trop dur"
+
+#: app/coach/check_ins.py
+msgid "Took too long"
+msgstr "Trop long"
+
+#: app/coach/check_ins.py
+msgid "Move my days"
+msgstr "Changer mes jours"
+
+#: app/coach/check_ins.py
+msgid "Shorter workouts"
+msgstr "Séances plus courtes"
+
+#: app/coach/check_ins.py
+msgid "Fewer days a week"
+msgstr "Moins de jours par semaine"
+
+#: app/coach/check_ins.py
+msgid "Just a busy spell"
+msgstr "Juste une période chargée"
+
+#: app/coach/check_ins.py
+msgid "Fine, keep going"
+msgstr "Ça va, on continue"
+
+#: app/coach/check_ins.py
+msgid "A bit run down"
+msgstr "Un peu à plat"
+
+#: app/coach/check_ins.py
+msgid "Wiped out"
+msgstr "Épuisé"
+
+#: app/coach/check_ins.py
+msgid "Sleeping badly"
+msgstr "Je dors mal"
+
+#: app/coach/check_ins.py
+msgid "Stressed"
+msgstr "Stressé"
+
+#: app/coach/check_ins.py
+msgid "Something hurts"
+msgstr "J’ai mal quelque part"
+
+#: app/coach/check_ins.py
+msgid "All good"
+msgstr "Tout va bien"
+
+#: app/coach/check_ins.py
+msgid "Loved it"
+msgstr "J’ai adoré"
+
+#: app/coach/check_ins.py
+msgid "Want new exercises"
+msgstr "De nouveaux exercices"
+
+#: app/coach/check_ins.py
+msgid "You've rated your energy or sleep low a few days running. How are you feeling?"
+msgstr "Vous avez noté votre énergie ou votre sommeil bas plusieurs jours de suite. Comment vous sentez-vous ?"
+
 #: app/coach/confirm_questions.py
 #: app/coach/onboarding.py
 msgid "dumbbells"

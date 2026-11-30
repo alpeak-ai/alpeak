@@ -1,11 +1,11 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "rules": [
     {
       "id": "goal.bands.v1",
       "domain": "goal",
-      "title": "Read the goal as strength, muscle, fat loss, fitness, everyday strength or a return after birth",
+      "title": "Your goal sets the shape of the plan",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -102,7 +102,7 @@
     {
       "id": "dose.strength.compound.v1",
       "domain": "dose",
-      "title": "Strength dose, main and compound lifts",
+      "title": "Sets and reps for strength, big lifts",
       "basis": "evidence",
       "status": "active",
       "when": {
@@ -147,7 +147,7 @@
     {
       "id": "dose.strength.isolation.v1",
       "domain": "dose",
-      "title": "Strength dose, single-joint accessories",
+      "title": "Sets and reps for strength, smaller exercises",
       "basis": "evidence",
       "status": "active",
       "when": {
@@ -178,7 +178,7 @@
           4
         ]
       },
-      "why": "{rep_low}-{rep_high} reps on this accessory: moderate loads grow muscle just as well, which saves the heavy work for the main lifts.",
+      "why": "{rep_low}-{rep_high} reps on this smaller exercise: moderate loads grow muscle just as well, which saves the heavy work for the main lifts.",
       "claims": [
         "load_hypertrophy_flat"
       ],
@@ -191,7 +191,7 @@
     {
       "id": "dose.hypertrophy.compound.v1",
       "domain": "dose",
-      "title": "Muscle dose, main and compound lifts",
+      "title": "Sets and reps for muscle, big lifts",
       "basis": "evidence",
       "status": "active",
       "when": {
@@ -236,7 +236,7 @@
     {
       "id": "dose.hypertrophy.isolation.v1",
       "domain": "dose",
-      "title": "Muscle dose, single-joint accessories",
+      "title": "Sets and reps for muscle, smaller exercises",
       "basis": "evidence",
       "status": "active",
       "when": {
@@ -267,7 +267,7 @@
           5
         ]
       },
-      "why": "{rep_low}-{rep_high} reps on this accessory: lighter loads grow muscle just as well when sets end close to failure.",
+      "why": "{rep_low}-{rep_high} reps on this smaller exercise: lighter loads grow muscle just as well when sets end close to failure.",
       "claims": [
         "load_hypertrophy_flat",
         "proximity_hypertrophy"
@@ -281,7 +281,7 @@
     {
       "id": "dose.conditioning.compound.v1",
       "domain": "dose",
-      "title": "Fitness dose, main and compound lifts",
+      "title": "Sets and reps for fitness, big lifts",
       "basis": "evidence",
       "status": "active",
       "when": {
@@ -312,7 +312,7 @@
           4
         ]
       },
-      "why": "{rep_low}-{rep_high} reps with {in_reserve} in the tank: lighter, higher-rep sets build work capacity and still grow muscle.",
+      "why": "{rep_low}-{rep_high} reps with {in_reserve} in the tank: lighter, higher-rep sets build fitness and still grow muscle.",
       "claims": [
         "load_hypertrophy_flat",
         "health_minimum_twice_weekly"
@@ -326,7 +326,7 @@
     {
       "id": "dose.conditioning.isolation.v1",
       "domain": "dose",
-      "title": "Fitness dose, single-joint accessories",
+      "title": "Sets and reps for fitness, smaller exercises",
       "basis": "evidence",
       "status": "active",
       "when": {
@@ -357,7 +357,7 @@
           4
         ]
       },
-      "why": "{rep_low}-{rep_high} reps with {in_reserve} in the tank: light accessory work for muscular endurance.",
+      "why": "{rep_low}-{rep_high} reps with {in_reserve} in the tank: light work on smaller muscles for endurance.",
       "claims": [
         "load_hypertrophy_flat",
         "rest_endurance_short"
@@ -371,7 +371,7 @@
     {
       "id": "dose.hold.v1",
       "domain": "dose",
-      "title": "Core holds are dosed by time",
+      "title": "Core holds are timed",
       "basis": "convention",
       "status": "active",
       "when": {
@@ -390,14 +390,14 @@
     {
       "id": "dose.bodyweight.v1",
       "domain": "dose",
-      "title": "Bodyweight lifts progress by reps, then by rung",
+      "title": "Bodyweight exercises: more reps, then a harder version",
       "basis": "convention",
       "status": "active",
       "when": {
         "intensity": "bodyweight"
       },
       "then": {},
-      "why": "Bodyweight: no load to pick, so add reps across the range, then move up a rung.",
+      "why": "Bodyweight: no load to pick, so add reps across the range, then move to a harder version.",
       "claims": [],
       "used_by": [
         "planner._prescribe"
@@ -406,7 +406,7 @@
     {
       "id": "dose.guessed_level.v1",
       "domain": "dose",
-      "title": "A bodyweight exercise at a guessed level asks for reps anyone at that level can reach",
+      "title": "A rep target you can reach while we learn your level",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -433,7 +433,7 @@
     {
       "id": "progression.first_log_rung.v1",
       "domain": "progression",
-      "title": "The first logged sets on a bodyweight exercise move its rung",
+      "title": "Your first logged sets set the right version of the exercise",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -453,7 +453,7 @@
     {
       "id": "effort.rir.v1",
       "domain": "effort",
-      "title": "Effort is set as reps in reserve",
+      "title": "Effort: reps left in the tank",
       "basis": "evidence",
       "status": "active",
       "then": {},
@@ -468,7 +468,7 @@
     {
       "id": "effort.beginner_start.v1",
       "domain": "effort",
-      "title": "New to training: the first weeks stay further from failure",
+      "title": "New to training: easier first weeks",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -499,7 +499,7 @@
     {
       "id": "volume.strength.main_lift.v1",
       "domain": "volume",
-      "title": "Extra sets on the strength main lift",
+      "title": "Extra sets on your main lift",
       "basis": "evidence",
       "status": "active",
       "when": {
@@ -526,7 +526,7 @@
     {
       "id": "volume.weekly_floor.v1",
       "domain": "volume",
-      "title": "Weekly sets below which a muscle is likely under-trained",
+      "title": "Enough weekly sets for each muscle",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -550,7 +550,7 @@
     {
       "id": "safety.volume_ceiling.v1",
       "domain": "safety",
-      "title": "Weekly sets per muscle ceiling",
+      "title": "Not too many weekly sets for each muscle",
       "basis": "safety",
       "status": "active",
       "then": {
@@ -569,7 +569,7 @@
     {
       "id": "safety.sets_per_exercise.v1",
       "domain": "safety",
-      "title": "Sets per exercise per session cap",
+      "title": "Not too many sets of one exercise",
       "basis": "safety",
       "status": "active",
       "then": {
@@ -584,7 +584,7 @@
     {
       "id": "safety.weekly_increase.v1",
       "domain": "safety",
-      "title": "Week-over-week set increase cap",
+      "title": "Training goes up gradually week to week",
       "basis": "safety",
       "status": "active",
       "then": {
@@ -599,7 +599,7 @@
     {
       "id": "safety.same_muscle_recovery.v1",
       "domain": "safety",
-      "title": "No same muscle on back-to-back days",
+      "title": "No same muscle two days in a row",
       "basis": "safety",
       "status": "active",
       "then": {
@@ -616,7 +616,7 @@
     {
       "id": "safety.rest_bounds.v1",
       "domain": "safety",
-      "title": "Rest between sets stays within sane bounds",
+      "title": "Rests stay sensible",
       "basis": "safety",
       "status": "active",
       "then": {
@@ -635,7 +635,7 @@
     {
       "id": "safety.pain.v1",
       "domain": "safety",
-      "title": "Pain and injury protection",
+      "title": "Working around pain and injuries",
       "basis": "safety",
       "status": "active",
       "then": {},
@@ -650,7 +650,7 @@
     {
       "id": "frequency.default_days.v1",
       "domain": "frequency",
-      "title": "Sessions per week when the athlete hasn't said",
+      "title": "How many days a week, if you haven't said",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -676,7 +676,7 @@
     {
       "id": "frequency.athlete.v1",
       "domain": "frequency",
-      "title": "The athlete's own sessions per week",
+      "title": "The days a week you asked for",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -692,7 +692,7 @@
     {
       "id": "split.full_body.v1",
       "domain": "split",
-      "title": "Full body up to 3 days a week",
+      "title": "Whole-body workouts up to 3 days a week",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -713,7 +713,7 @@
     {
       "id": "split.upper_lower.v1",
       "domain": "split",
-      "title": "Upper/lower from 4 days a week",
+      "title": "Upper-body and lower-body days from 4 days a week",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -734,7 +734,7 @@
     {
       "id": "schedule.spread.v1",
       "domain": "schedule",
-      "title": "Default weekday spread",
+      "title": "Workouts spread across the week",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -798,7 +798,7 @@
     {
       "id": "schedule.athlete_days.v1",
       "domain": "schedule",
-      "title": "The athlete's training days",
+      "title": "Your training days",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -812,7 +812,7 @@
     {
       "id": "events.spacing.v1",
       "domain": "events",
-      "title": "Keep lifting 48 h away from a sport that loads the same muscles",
+      "title": "Space lifting and sport that work the same muscles",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -836,7 +836,7 @@
     {
       "id": "events.option_score.v1",
       "domain": "events",
-      "title": "Rank the ways to fit a week around an event",
+      "title": "The best ways to fit your week around an event",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -862,7 +862,7 @@
     {
       "id": "events.recurring.v1",
       "domain": "events",
-      "title": "Build the week around a weekly sport",
+      "title": "Your week built around a weekly sport",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -876,7 +876,7 @@
     {
       "id": "events.unavailable.v1",
       "domain": "events",
-      "title": "No session on days the athlete can't train",
+      "title": "No workout on days you can't train",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -890,7 +890,7 @@
     {
       "id": "selection.pattern_order.v1",
       "domain": "selection",
-      "title": "Movement pattern order per day type",
+      "title": "Exercise order in each workout",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -921,7 +921,7 @@
           "isolation"
         ]
       },
-      "why": "Covers {pattern} so the week trains every main movement pattern.",
+      "why": "Covers {pattern} so the week trains every main movement.",
       "claims": [
         "order_first_gains_most"
       ],
@@ -933,7 +933,7 @@
     {
       "id": "selection.main_lift_first.v1",
       "domain": "selection",
-      "title": "The main lift goes first",
+      "title": "Your main lift comes first",
       "basis": "evidence",
       "status": "active",
       "then": {},
@@ -948,7 +948,7 @@
     {
       "id": "selection.lower_main_every_full_day.v1",
       "domain": "selection",
-      "title": "Every full-body day has a squat or a hinge",
+      "title": "Legs in every whole-body workout",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -956,7 +956,7 @@
         "even_day": ["hinge", "squat", "lunge"],
         "position": 1
       },
-      "why": "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a hinge, alternating, so the week covers both.",
+      "why": "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a deadlift-style lift, alternating, so the week covers both.",
       "claims": [
         "frequency_hypertrophy_twice",
         "order_first_gains_most"
@@ -969,13 +969,13 @@
     {
       "id": "selection.undertrained_lead.v1",
       "domain": "selection",
-      "title": "Undertrained patterns lead",
+      "title": "What you've trained least comes first",
       "basis": "evidence",
       "status": "active",
       "then": {},
       "why": {
         "measured": "{pattern} leads this workout: you've averaged {weekly_sets} sets of it a week lately, well under the rest of your training.",
-        "default": "{pattern} leads this workout: it's the pattern you've trained least lately."
+        "default": "{pattern} leads this workout: it's what you've trained least lately."
       },
       "claims": [
         "order_first_gains_most",
@@ -988,7 +988,7 @@
     {
       "id": "selection.preferred_lift.v1",
       "domain": "selection",
-      "title": "Lifts the athlete already does come first",
+      "title": "Lifts you already do come first",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -1001,7 +1001,7 @@
     {
       "id": "selection.preferred_equipment.v1",
       "domain": "selection",
-      "title": "Preferred equipment first",
+      "title": "Your preferred equipment first",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -1014,7 +1014,7 @@
     {
       "id": "selection.staples_first.v1",
       "domain": "selection",
-      "title": "Standard strength lifts before novelties",
+      "title": "Proven lifts before new ones",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -1035,7 +1035,7 @@
     {
       "id": "selection.capability.v1",
       "domain": "selection",
-      "title": "Automatic picks stay at the athlete's rung",
+      "title": "Exercises at your level",
       "basis": "convention",
       "status": "active",
       "then": {},
@@ -1049,7 +1049,7 @@
     {
       "id": "selection.stretch.v1",
       "domain": "selection",
-      "title": "One deliberate stretch per block",
+      "title": "One harder exercise to aim for each plan",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -1059,7 +1059,7 @@
           "high": 2
         }
       },
-      "why": "A stretch, one rung up from your {current}: stop the set when form slips, and drop back a rung if you can't reach the bottom of the range.",
+      "why": "A step up from your {current}: stop the set when form slips, and go back to the easier version if you can't reach the bottom of the range.",
       "claims": [],
       "used_by": [
         "planner._pick_stretches",
@@ -1069,7 +1069,7 @@
     {
       "id": "selection.never.v1",
       "domain": "selection",
-      "title": "Never-lists are hard exclusions",
+      "title": "Never anything you ruled out",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -1082,7 +1082,7 @@
     {
       "id": "selection.dislikes.v1",
       "domain": "selection",
-      "title": "Disliked exercises stay out of automatic picks",
+      "title": "Exercises you dislike stay out",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -1094,7 +1094,7 @@
     {
       "id": "selection.injury.v1",
       "domain": "selection",
-      "title": "Protected regions stay out of selection",
+      "title": "Nothing that loads an injury",
       "basis": "safety",
       "status": "active",
       "then": {},
@@ -1108,7 +1108,7 @@
     {
       "id": "selection.equipment.v1",
       "domain": "selection",
-      "title": "Only the athlete's equipment",
+      "title": "Only the equipment you have",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -1120,7 +1120,7 @@
     {
       "id": "selection.beginner_basics.v1",
       "domain": "selection",
-      "title": "New to training: beginner-level picks, no jumps, Olympic or strongman lifts",
+      "title": "New to training: the basics, nothing advanced",
       "basis": "convention",
       "status": "active",
       "then": {},
@@ -1135,7 +1135,7 @@
     {
       "id": "time.exercise_count.v1",
       "domain": "time",
-      "title": "Exercises per session by session length",
+      "title": "How many exercises fit your workout length",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -1157,7 +1157,7 @@
     {
       "id": "time.session_window.v1",
       "domain": "time",
-      "title": "Trim the session to the athlete's window",
+      "title": "Workouts fit the time you have",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -1173,13 +1173,13 @@
     {
       "id": "time.superset_accessories.v1",
       "domain": "time",
-      "title": "The last two accessories are a superset",
+      "title": "The last two exercises are done back to back",
       "basis": "evidence",
       "status": "active",
       "then": {
         "trailing": 2
       },
-      "why": "The last two exercises are a superset, done back to back, to save time.",
+      "why": "The last two exercises are done back to back, to save time.",
       "claims": [
         "time_efficient_supersets"
       ],
@@ -1222,8 +1222,8 @@
       },
       "why": {
         "heavy": "{rest} between sets: heavy strength work needs long rests so every set stays heavy.",
-        "compound": "{rest} between sets: enough to keep the load up on compound work.",
-        "isolation": "{rest} between sets: accessories recover faster than the main lifts.",
+        "compound": "{rest} between sets: enough to keep the load up on the big lifts.",
+        "isolation": "{rest} between sets: smaller exercises recover faster than the main lifts.",
         "core": "{rest} between sets: core work recovers quickly."
       },
       "claims": [
@@ -1317,7 +1317,7 @@
       },
       "why": {
         "heavy": "{rest} between sets: a bit shorter for general fitness, still enough to lift well.",
-        "compound": "{rest} between sets: short rests keep the workout moving and build work capacity.",
+        "compound": "{rest} between sets: short rests keep the workout moving and build fitness.",
         "isolation": "{rest} between sets: short rests for muscular endurance.",
         "core": "{rest} between sets: short rests for muscular endurance."
       },
@@ -1333,7 +1333,7 @@
     {
       "id": "rest.lift_class.v1",
       "domain": "rest",
-      "title": "Which sets count as heavy",
+      "title": "Which sets get the longest rest",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -1363,7 +1363,7 @@
     {
       "id": "rest.superset_round.v1",
       "domain": "rest",
-      "title": "Rest after each superset or circuit round",
+      "title": "Rest after each round",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -1399,7 +1399,7 @@
     {
       "id": "rest.stated.v1",
       "domain": "rest",
-      "title": "A rest the coach stated wins",
+      "title": "A rest your coach set stays",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -1412,7 +1412,7 @@
     {
       "id": "progression.double.v1",
       "domain": "progression",
-      "title": "Double progression",
+      "title": "More reps first, then more weight",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -1421,7 +1421,7 @@
           10
         ]
       },
-      "why": "Double progression: add reps until every set reaches the top of the range, then add a little weight and start again at the bottom.",
+      "why": "Add reps until every set reaches the top of the range, then add a little weight and start again at the bottom.",
       "claims": [
         "progression_double"
       ],
@@ -1432,7 +1432,7 @@
     {
       "id": "progression.medium_loop.v1",
       "domain": "progression",
-      "title": "Weekly adjustments need two sessions of evidence",
+      "title": "Changes wait for two workouts of evidence",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -1450,7 +1450,7 @@
     {
       "id": "block.length.v1",
       "domain": "block",
-      "title": "Block length",
+      "title": "How long a plan lasts",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -1467,7 +1467,7 @@
     {
       "id": "deload.last_week.v1",
       "domain": "deload",
-      "title": "The last week of a 4+ week block is a deload",
+      "title": "The last week of a plan is lighter",
       "basis": "consensus",
       "status": "active",
       "then": {
@@ -1513,7 +1513,7 @@
     {
       "id": "age.older_adults.v1",
       "domain": "age",
-      "title": "Older adults: a gentler start and balance work",
+      "title": "From 60: a gentler start and balance work",
       "basis": "evidence",
       "status": "active",
       "when": {},
@@ -1597,7 +1597,7 @@
     {
       "id": "ramp.detraining.v1",
       "domain": "ramp",
-      "title": "A break long enough to need a ramp",
+      "title": "When a break is long enough to ease back in",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -1634,7 +1634,7 @@
     {
       "id": "change.coach.v1",
       "domain": "change",
-      "title": "A change the athlete asked for",
+      "title": "A change you asked for",
       "basis": "preference",
       "status": "active",
       "then": {},
@@ -1661,7 +1661,7 @@
     {
       "id": "maintenance.busy_weeks.v1",
       "domain": "maintenance",
-      "title": "Minimum dose to keep strength in a busy stretch",
+      "title": "Keeping your strength in a busy stretch",
       "basis": "evidence",
       "status": "reference",
       "then": {
@@ -1770,7 +1770,7 @@
     {
       "id": "population.high_body_weight.v1",
       "domain": "population",
-      "title": "Starting from a high body weight: nothing that lifts the whole body, no jumping",
+      "title": "Starting from a high body weight: no jumping, nothing that lifts your whole body",
       "basis": "convention",
       "status": "active",
       "when": {},
@@ -1837,7 +1837,7 @@
     {
       "id": "selection.start_below_entry.v1",
       "domain": "selection",
-      "title": "New to training and starting low: one step easier on every ladder, with full reps",
+      "title": "New to training and starting low: the easiest version of each exercise, with full reps",
       "basis": "convention",
       "status": "active",
       "when": {},
@@ -1861,7 +1861,7 @@
     {
       "id": "population.older_adults.v1",
       "domain": "population",
-      "title": "Older adults",
+      "title": "Training at 60 and over",
       "basis": "evidence",
       "status": "reference",
       "then": {},
@@ -1905,11 +1905,11 @@
     {
       "id": "recovery.hrv_trend.v1",
       "domain": "recovery",
-      "title": "Read HRV as a trend",
+      "title": "Read your heart-rate variability as a trend",
       "basis": "evidence",
       "status": "reference",
       "then": {},
-      "why": "HRV is read as a several-day trend, not a single morning.",
+      "why": "Heart-rate variability is read as a several-day trend, not a single morning.",
       "claims": [
         "hrv_averaged"
       ],
@@ -1918,7 +1918,7 @@
     {
       "id": "novelty.budget.v1",
       "domain": "novelty",
-      "title": "New exercises come in at block boundaries, on a budget",
+      "title": "New exercises come in with a new plan, a few at a time",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -1946,7 +1946,7 @@
     {
       "id": "novelty.continuity.v1",
       "domain": "novelty",
-      "title": "Last block's lifts stay",
+      "title": "Last plan's lifts stay",
       "basis": "convention",
       "status": "active",
       "then": {},
@@ -1960,7 +1960,7 @@
     {
       "id": "novelty.stalled.v1",
       "domain": "novelty",
-      "title": "A stalled lift gets a variation",
+      "title": "A stuck lift gets a variation",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -1972,7 +1972,7 @@
           6
         ]
       },
-      "why": "New: replaces {old}, which hasn't beaten its best in your last {exposures} workouts. Same pattern, a different stimulus.",
+      "why": "New: replaces {old}, which hasn't beaten its best in your last {exposures} workouts. Same kind of movement, a fresh challenge.",
       "claims": [],
       "used_by": [
         "novelty.stalled_ids",
@@ -1983,13 +1983,13 @@
     {
       "id": "novelty.stale.v1",
       "domain": "novelty",
-      "title": "Accessories rotate after a run of blocks",
+      "title": "Smaller exercises change after a few plans",
       "basis": "preference",
       "status": "active",
       "then": {},
       "why": {
-        "default": "New: replaces {old} after {blocks} plans on it. Same pattern, a fresh angle; main lifts stay put.",
-        "one": "New: replaces {old} after a plan on it. Same pattern, a fresh angle; main lifts stay put."
+        "default": "New: replaces {old} after {blocks} plans on it. Same kind of movement, a fresh angle; main lifts stay put.",
+        "one": "New: replaces {old} after a plan on it. Same kind of movement, a fresh angle; main lifts stay put."
       },
       "claims": [],
       "used_by": [
@@ -1999,14 +1999,14 @@
     {
       "id": "novelty.new.v1",
       "domain": "novelty",
-      "title": "Say when an exercise is new to the athlete",
+      "title": "Say when an exercise is new to you",
       "basis": "convention",
       "status": "active",
       "then": {},
       "why": {
         "default": "New to you: nothing you've done fits this slot, so it's a fresh pick.",
         "undertrained": "New to you: it fills {pattern} work, which you've barely trained lately.",
-        "stretch": "New to you: this plan's stretch, one rung up.",
+        "stretch": "New to you: this plan's step up, a harder version.",
         "swap": "New to you: offered in place of {old}, which you turned down."
       },
       "claims": [],
@@ -2018,7 +2018,7 @@
     {
       "id": "novelty.veto.v1",
       "domain": "novelty",
-      "title": "A turned-down new exercise is not offered again",
+      "title": "A new exercise you turned down isn't offered again",
       "basis": "preference",
       "status": "active",
       "then": {
@@ -2036,7 +2036,7 @@
     {
       "id": "forecast.lifts.v1",
       "domain": "forecast",
-      "title": "Forecast the block's key lifts",
+      "title": "Where your key lifts are heading this plan",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -2059,7 +2059,7 @@
     {
       "id": "forecast.rate.v1",
       "domain": "forecast",
-      "title": "Weekly rate of gain",
+      "title": "How fast your lifts go up each week",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -2094,7 +2094,7 @@
     {
       "id": "forecast.adjust.v1",
       "domain": "forecast",
-      "title": "Adjust for attendance and volume",
+      "title": "Adjusted for how often you train and how much",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -2120,7 +2120,7 @@
     {
       "id": "forecast.band.v1",
       "domain": "forecast",
-      "title": "Forecast band",
+      "title": "The likely range",
       "basis": "convention",
       "status": "active",
       "then": {
@@ -2158,7 +2158,7 @@
     {
       "id": "forecast.check.v1",
       "domain": "forecast",
-      "title": "Expected vs actual",
+      "title": "Expected against what you lifted",
       "basis": "convention",
       "status": "active",
       "then": {

@@ -161,7 +161,7 @@ export function EventSheet({ onClose, onSave, busy }: {
       )}
       <label className="check-row">
         <input type="checkbox" checked={weekly} onChange={(e) => setWeekly(e.target.checked)} />
-        <span>{weekly ? t`Every week: the next block is built around it too` : t`Every week`}</span>
+        <span>{weekly ? t`Every week: the next plan is built around it too` : t`Every week`}</span>
       </label>
     </Sheet>
   )

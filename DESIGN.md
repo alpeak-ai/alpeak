@@ -872,7 +872,19 @@ absent. The safety validator stays the single verdict in both cases.
   taps stored on the message (`ChatMessage.quick_replies`); a tap is read in code, typed
   words by the message reading, which is given the question (`check_in` answer fields,
   `check_ins.ANSWER_VALUES`). The answer is kept on `Block.check_ins` and shown to the
-  coach in its context, which acts on it.
+  coach in its context, which acts on it. An answer that calls for a change gets it on a
+  card the same turn, worked out in code (`check_ins.adapt`: too hard → a set fewer per
+  exercise for the rest of the plan, too easy → a rep fewer in the tank or a set more,
+  too long → a set fewer on the smaller exercises, worn out / run down → a lighter 7 days),
+  offered once (`CheckIn.offered`).
+- **Next plan** (`app/coach/next_plan.py`, rules `feedback.*`). The day after a plan's last
+  workout the daily job builds the next one when the athlete was still training (a
+  workout in its last 3 weeks, or an end-of-plan answer) and posts it with what changed;
+  otherwise it asks once ("Build my next plan" builds it). Every new plan reads the last
+  one's check-in answers (the end-of-plan one last): too hard → a set fewer per exercise,
+  too easy → a step harder, too long → their workout length down 10 min (kept as their
+  setting), something new / the same → the novelty budget, worn out → the lighter week
+  sooner; each lands on the plan's trace and in its ready message.
 - **Novelty budget** (`app/coach/novelty.py`, rules `novelty.*`). A new block keeps what
   the athlete did last block, slot for slot (a lift held for a block is what lets progress
   show), and brings in a new exercise only for a reason. Chosen changes, capped by the

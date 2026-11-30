@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import date
 
-from app.coach import adaptation
+from app.coach import adaptation, safety
 from app.coach.adaptation import DiffResult
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
@@ -114,7 +114,7 @@ def create_plan(
     verdict. `from_day` starts training this week (a short lead-in week; the first plan).
     `weeks` None: the plan-length rules pick it from the last plan, the readiness check-ins
     and the big days ahead (app/coach/plan_length.py)."""
-    from app.coach import events, forecast, novelty, plan_length, planner
+    from app.coach import events, forecast, next_plan, novelty, plan_length, planner
     from app.coach.profile import ProfileService
 
     inputs = ProfileService(repo).get_planning_inputs(user.user_id)
@@ -127,14 +127,30 @@ def create_plan(
     # the lift that matters most, a tired weekday, a focus area.
     from app.coach import plan_brief
 
+    # What the athlete said about the last plan at its check-ins (app/coach/next_plan.py):
+    # shorter workouts and the novelty budget go in, the dose comes out adjusted.
+    said = next_plan.feedback(previous)
+    user, inputs, said_why = next_plan.adjust_inputs(user, inputs, said, previous)
+    if user.session_minutes and user.session_minutes != repo.get_user_model(
+            user.user_id).session_minutes:
+        stored = repo.get_user_model(user.user_id)
+        stored.session_minutes = user.session_minutes  # their answer, kept as their setting
+        repo.save_user_model(stored)
     length = None
     if weeks is None:
         length = plan_length.for_build(repo, catalog, user, previous=previous,
                                        block_start=planner.block_start_for(start, from_day),
-                                       today=start or from_day or date.today())
+                                       today=start or from_day or date.today(),
+                                       said_worn_out=next_plan.worn_out(said))
     plan = planner.generate_plan(user, catalog, weeks=weeks, start=start, inputs=inputs,
                                  history=history, from_day=from_day,
                                  brief=plan_brief.from_notes(user.coach_notes), length=length)
+    adjusted = plan.model_copy(deep=True)
+    dose_why = next_plan.adjust_plan(adjusted, catalog, said)
+    if dose_why and not safety.validate_plan(adjusted, catalog):
+        plan, said_why = adjusted, said_why + dose_why
+    if said_why:
+        plan.blocks[0].why.extend(said_why)
     # Planned events carry over (DESIGN.md §9): one-offs still ahead from the last plan,
     # and the weekly ones on every week of the new block.
     today = start or date.today()

@@ -25,6 +25,7 @@ _DOMAINS = [
     ("selection", "Exercise selection and order"), ("novelty", "New exercises"),
     ("time", "Session time"),
     ("rest", "Rest"), ("progression", "Progression"), ("block", "Block"),
+    ("feedback", "What you told the coach"),
     ("deload", "Deload"), ("ramp", "Ramp after a break"), ("age", "Age"), ("sex", "Sex"),
     ("load", "Starting load"), ("cardio", "Moving more"),
     ("forecast", "Forecasts"),

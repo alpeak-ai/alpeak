@@ -26,7 +26,12 @@ maintainer approves it (see "Outside pull requests" below).
 - **Least-privilege tokens**: every workflow starts at `contents: read` (or nothing); only
   the jobs that write get more: the release push, and the deploy job moving the
   `production` branch. Checkouts don't keep the token (`persist-credentials: false`)
-  except where a job pushes.
+  except in the deploy job, which pushes with it.
+- **`main` takes pull requests only**: a ruleset on `main` requires a pull request whose
+  CI checks are green, and blocks deleting or force-pushing the branch. The one exception
+  is the release GitHub App, which pushes the version commit and tag; it can write code on
+  this repository only, not workflow files. Owner approval (`.github/CODEOWNERS`) isn't
+  required yet: with one maintainer, an author can't approve their own pull request.
 - **Only green, tagged commits ship**: `release.yml` releases the commit whose CI passed on
   this repository's `main`, and steps aside when a newer merge landed (that merge's release
   ships both). `deploy.yml` ships a release tag that is on `main`'s history, never "whatever

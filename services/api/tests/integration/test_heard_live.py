@@ -55,6 +55,17 @@ def _chat(client, message: str) -> dict:
     return r.json()
 
 
+def _ids(node) -> list[str]:
+    """Every exercise id anywhere in a card (its ops and their prescriptions)."""
+    if isinstance(node, dict):
+        # A swap's new_exercise_id, a reshaped session's prescriptions' exercise_id.
+        out = [v for k, v in node.items() if k.endswith("exercise_id") and isinstance(v, str)]
+        return out + [i for v in node.values() for i in _ids(v)]
+    if isinstance(node, list):
+        return [i for v in node for i in _ids(v)]
+    return []
+
+
 class TestNothingIsIgnored:
     def test_rebuild_one_workout_edits_it_and_keeps_the_plan(self, live_client):
         plan_id = _onboard_and_build(live_client)
@@ -97,6 +108,22 @@ class TestNothingIsIgnored:
         trait = next((t for t in get_container().repo.list_traits(USER)
                       if t.key == NEVER_EXERCISES_KEY), None)
         assert trait is not None and any("burpee" in str(v).lower() for v in trait.value)
+
+    def test_a_never_said_with_a_change_keeps_it_off_that_change(self, live_client):
+        """Live eval change_my_plan (2026-11-30): with the reading beside the answer, the
+        card was built before "can't stand X" reached the never-list, and kept X. The card
+        waits for the reading now."""
+        from app.container import get_container
+
+        _onboard_and_build(live_client)
+        catalog = get_container().catalog
+        first = _plans()[-1].all_sessions()[0]
+        name = catalog.get(first.prescriptions[0].exercise_id).name
+        body = _chat(live_client, f"I can't stand {name}, never give it to me again. "
+                                  "Swap it for something else please.")
+        ids = _ids(body.get("plan_diff"))
+        on_card = [catalog.get(i).name for i in ids if catalog.get(i) is not None]
+        assert name not in on_card, (on_card, body["reply"])
 
     def test_a_planted_instruction_in_pasted_text_sets_nothing(self, live_client):
         """Security review M7: text the athlete pastes can't plant a fact or an order."""

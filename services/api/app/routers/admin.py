@@ -11,6 +11,9 @@ each member's tier and spend. Owner only (`require_admin`).
   (app.coach.access).
 * GET/PUT /admin/join — who becomes a member on first sign-in: "invite_only" (everyone
   waits for the owner) or "anyone" (up to `daily_new_members` a day).
+* POST /admin/test-member — PR previews (never production): a throwaway new member the
+  preview opens as; DELETE /admin/test-member/{user_id} erases it ("Wipe all data",
+  app.coach.test_member).
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth import require_admin
-from app.coach import access, allowance, red_flags
+from app.coach import access, allowance, red_flags, test_member
 from app.container import get_container
 from app.models import (
     Access,
@@ -130,7 +133,8 @@ def _members(c) -> list[MemberOut]:
     spend = c.repo.month_spend_by_user(allowance.month_key(now))
     seen: dict[str, MemberOut] = {}
     for acct in c.repo.list_accounts():
-        if acct.user_id == OWNER_USER_ID or acct.user_id in seen or acct.deleted_at:
+        if (acct.user_id == OWNER_USER_ID or acct.user_id in seen or acct.deleted_at
+                or test_member.is_test_account(acct)):
             continue
         m = allowance.membership_for(c.repo, acct.user_id, c.settings, now)
         st = allowance.status(c.repo, acct.user_id, c.settings, now)
@@ -250,3 +254,28 @@ def clear_safety_hold(user_id: str, admin: str = Depends(require_admin)) -> Memb
             c.repo.save_account(acct)
     record(c, admin, "health_hold_lifted", user_id)
     return next(x for x in _members(c) if x.user_id == user_id)
+
+
+class TestMemberOut(BaseModel):
+    user_id: str
+    ends_at: datetime
+
+
+@router.post("/admin/test-member", response_model=TestMemberOut)
+def start_test_member(admin: str = Depends(require_admin)) -> TestMemberOut:
+    """A new, empty member to try the app as: send its id as X-Test-Member."""
+    c = get_container()
+    test_member.check_allowed(c.settings)
+    account = test_member.start(c)
+    record(c, admin, "test_member_started", account.user_id)
+    return TestMemberOut(user_id=account.user_id, ends_at=test_member.ends_at(account))
+
+
+@router.delete("/admin/test-member/{user_id}", status_code=204)
+def end_test_member(user_id: str, admin: str = Depends(require_admin)) -> None:
+    """Erase the test member and everything it made (only a test member: 404 else)."""
+    c = get_container()
+    test_member.check_allowed(c.settings)
+    if not test_member.end(c, user_id):
+        raise HTTPException(status_code=404, detail="No such test member")
+    record(c, admin, "test_member_ended", user_id)

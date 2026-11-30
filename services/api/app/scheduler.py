@@ -117,6 +117,7 @@ class BackgroundScheduler:
     def _run_due(self, now: datetime) -> None:
         today = now.date()
         state = self._state()
+        self._run_test_member_sweep(now)
         # Pull once per day at the configured hour — or shortly after startup when this
         # deployment has never synced, so a fresh deployment shows Garmin data
         # immediately instead of waiting for 6am.
@@ -404,6 +405,15 @@ class BackgroundScheduler:
             return
         if pending:
             logger.warning("%d deleted account(s) still have a sign-in at the provider", pending)
+
+    def _run_test_member_sweep(self, now: datetime) -> None:
+        """Erase the owner's throwaway test members once their day is up."""
+        from app.coach import test_member
+
+        try:
+            test_member.sweep(self.container, now)
+        except Exception:
+            logger.exception("test member sweep failed")
 
     def _run_join_upkeep(self) -> None:
         """Let waiting people in while the day's cap allows ("anyone" mode); remove those

@@ -130,6 +130,45 @@ def dumbbell_kg(*texts: str) -> float | None:
     return best
 
 
+# The model's wording of a training level: the app's level names, the setup question's
+# answers ("few_years", "A few years") and the plain phrases models write for them. Live
+# test 2026-11-30: "I've lifted for a few years" came back as a phrase the enum refused,
+# so the app asked "Have you done any strength training before?" right after the coach
+# said "with a few years under your belt".
+_LEVEL_WORDS: tuple[tuple[re.Pattern[str], ExperienceLevel], ...] = tuple(
+    (re.compile(p, re.IGNORECASE), level) for p, level in (
+        (r"return|coming back|come back|comeback|after a (?:long )?break|lapsed|rusty",
+         ExperienceLevel.returning),
+        ((r"advanced|expert|elite|many years|decades?|\b(?:[5-9]|\d{2})\+? ?years|"
+          r"\bmany_years\b|veteran|seasoned"), ExperienceLevel.advanced),
+        ((r"intermediate|a few years|few_years|several years|couple of years|"
+          r"\b[2-4]\+? ?years|experienced|some years|years of"), ExperienceLevel.intermediate),
+        ((r"beginner|novice|new\b|not yet|never|none|no experience|under a year|"
+          r"less than a year|few months|some\b|starting out|just start"),
+         ExperienceLevel.beginner),
+    )
+)
+
+
+def experience_level(value: str) -> ExperienceLevel | None:
+    """The app's level for the model's wording of it; None when it names no level ("a bit
+    of everything"), so the question is asked again with its answers."""
+    from app.coach.onboarding import EXPERIENCE
+
+    v = " ".join(value.strip().lower().replace("-", " ").split())
+    try:
+        return ExperienceLevel(v)
+    except ValueError:
+        pass
+    key = v.replace(" ", "_")
+    if key in EXPERIENCE:
+        return EXPERIENCE[key][0]
+    for pattern, level in _LEVEL_WORDS:
+        if pattern.search(v):
+            return level
+    return None
+
+
 class IntakeUpdates(BaseModel):
     """Slots the model inferred from the latest user turn. All optional — the model fills
     only what it's confident about. Everything is re-validated in `apply_updates`."""
@@ -313,11 +352,10 @@ def apply_updates(user: UserModel, updates: IntakeUpdates, message: str | None =
         note_life_stage(user)
 
     if updates.experience_level:
-        try:
-            user.experience_level = ExperienceLevel(updates.experience_level.strip().lower())
+        level = experience_level(updates.experience_level)
+        if level is not None:
+            user.experience_level = level
             filled.append("experience")
-        except ValueError:
-            pass  # not a recognised level → ignore
 
     if updates.days_per_week is not None:
         user.days_per_week = max(1, min(7, updates.days_per_week))
@@ -482,12 +520,9 @@ def _apply_conversation_trait(user: UserModel, trait: ProfileTrait) -> bool:
     # Handle experience level
     if trait.key == "experience_level":
         value = trait.value
-        if isinstance(value, str):
-            try:
-                user.experience_level = ExperienceLevel(value.strip().lower())
-                return True
-            except ValueError:
-                pass
+        if isinstance(value, str) and (level := experience_level(value)) is not None:
+            user.experience_level = level
+            return True
     
     # Handle equipment
     if trait.key == "equipment_access":

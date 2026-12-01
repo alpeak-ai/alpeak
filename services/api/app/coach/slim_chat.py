@@ -61,7 +61,7 @@ How you coach:
 - Talk like a great personal trainer: short, plain, warm, specific to this athlete. No jargon, no lectures, no markdown headings. Don't quote studies unless they ask for evidence.
 - Respect what they want, can do and have (equipment, days, time, injuries, likes and dislikes). You may advise against something in a sentence with the reason, but don't refuse or moralise.
 - Coach from the research guidelines below, adapted to this person, and from their own data: progress what they hit easily, hold or ease off when they are tired, sore, ill or slept badly.
-- Pain or injury: keep load off the painful area, suggest seeing a professional when it is sharp, swelling, numb or lasting, never diagnose.
+- Pain or injury: save it with save_to_profile, and when it affects coming workouts, call propose_plan_change in the same turn to keep load off the painful area (a change you only describe never happens); suggest seeing a professional when it is sharp, swelling, numb or lasting, never diagnose.
 - When something is unclear (which day, which exercise, how bad), ask one short question instead of guessing.
 - When they ask why, explain from their own plan, data and goal.
 
@@ -188,7 +188,7 @@ def save_to_profile(repo: Repository, user_id: str, args: dict) -> dict:
 
 
 def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str,
-         message: str, plan: Plan) -> ChatResponse:
+         message: str, plan: Plan, flags=()) -> ChatResponse:
     """One chat turn of the slim coach, once a plan exists."""
     from app.coach import tools as chat_tools
     from app.coach import turn_status
@@ -213,7 +213,7 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
     mine = [m.content for m in bundle.recent_turns if m.role == ChatRole.user][-3:]
     ctx.athlete_words = " ".join([*mine, message])
     ctx.message = message
-    ctx.flags = ()
+    ctx.flags = tuple(flags)  # the keyword reading of pain etc., as in the full coach
     can_send = orch._can_sync(user_id)
     tools = [t for t in chat_tools.tool_dicts(can_send=can_send) if t["name"] in KEPT_TOOLS]
     tools.append(SAVE_TOOL)
@@ -238,6 +238,9 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
     logged: list[dict] = []
     reply = ""
     held: list[str] = []
+    nudged = False
+    acted: set[str] = set()
+    failures: list[dict] = []
     for round_no in range(MAX_ROUNDS):
         turn_status.set_step(user_id, turn_status.WRITING if trace or round_no
                              else turn_status.THINKING)
@@ -255,6 +258,26 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
         msgs.append(wire.assistant_turn(res.text, res.tool_calls))
         if not res.tool_calls:
             reply = res.text.strip()
+            # A change exists only as a card: a reply that claims one without it gets one
+            # more round to propose it, then is replaced (same check as the full coach;
+            # Thib's preview test 2026-12-01: "I'll swap the goblet squat" with no card).
+            step = reply_guard.next_step(
+                reply, has_card=preview is not None, nudged=nudged, acted=acted,
+                card_applicable=preview is None or preview.applicable)
+            nudge = {"nudge": reply_guard.NUDGE, "blocked_nudge": reply_guard.BLOCKED_NUDGE,
+                     "checks_nudge": reply_guard.CHECKS_NUDGE}.get(step)
+            if nudge:
+                logger.warning("slim coach reply needs another round: %s", step)
+                nudged = True
+                msgs.append({"role": "user", "content": nudge})
+                continue
+            if step == "blocked_replace" and preview_out is not None:
+                reply = reply_guard.blocked_reply(preview_out)
+            elif step == "checks_replace":
+                reply = reply_guard.checks_reply(preview_out)
+            elif step == "replace":
+                reply = reply_guard.unbacked_reply(failures, pending=bool(
+                    pending_proposal.extra_sessions(orch.repo.get_user_model(user_id), plan)))
             break
         for call in res.tool_calls:
             name = call.get("name", "")
@@ -267,6 +290,10 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
             ok = bool(out.get("ok", True))
             trace.append(ToolCallOut(name=name, ok=ok, error=None if ok else str(
                 out.get("detail") or out.get("error") or "")[:300]))
+            if not ok or (name == "propose_plan_change" and not out.get("ops")):
+                failures.append({"tool": name, **out})
+            elif name in reply_guard.ACTION_TOOLS:
+                acted.add(name)
             if name == "propose_plan_change" and ok and out.get("ops"):
                 preview = AdaptPreviewOut(
                     **{k: v for k, v in out.items() if k in AdaptPreviewOut.model_fields})
@@ -292,6 +319,9 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
             preview = None
             preview_out = event_out = None
             break
+    if preview is None and reply_guard.claims_change(reply, acted):
+        # Out of rounds or money with a promise still unbacked: say so honestly.
+        reply = reply_guard.unbacked_reply(failures, pending=False)
     # Dates and options on a card are worded from the tool result, so the reply can't
     # contradict the card (same as the full coach).
     if event_out is not None and preview_out is None:

@@ -479,7 +479,7 @@ class Orchestrator:
             from app.coach import slim_chat
 
             return slim_chat.turn(self, user, user_id, conversation_id, message,
-                                  existing_plan)
+                                  existing_plan, flags)
         reading = _Reading(self.conversation_analyzer, message, user_id, conversation_id,
                            check_in_question=asked.question if asked is not None else None)
         keyword_flags = flags

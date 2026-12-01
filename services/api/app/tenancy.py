@@ -57,6 +57,20 @@ def is_owner(user_id: str) -> bool:
     return user_id == OWNER_USER_ID
 
 
+def runs_own_server(user_id: str) -> bool:
+    """Is `user_id` the one user of a server without account sign-in (token or local
+    mode), running it for themselves? Nobody else holds their data or shares the server,
+    so the rules that protect members (consent, being let in, the adults-only hold, rate
+    limits, the away clock) have no one to protect. Everyone signed in, and every preview
+    test member, meets them all, whatever their role or plan."""
+    if user_id != SINGLE_USER_ID:
+        return False
+    from app.auth import auth_mode
+    from app.config import get_settings
+
+    return auth_mode(get_settings()) != "oidc"
+
+
 SEPARATOR = ":"
 
 

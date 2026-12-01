@@ -793,6 +793,11 @@ class _DocumentRepository:
             rows = self._execute(self._sql("SELECT doc FROM roles")).fetchall()
         return [UserRole.model_validate_json(_text(r[0])) for r in rows]
 
+    def delete_role(self, user_id: str) -> None:
+        with self._lock:
+            self._execute(self._sql("DELETE FROM roles WHERE pk = ?"), (user_id,))
+            self._commit()
+
     def get_consent(self, user_id: str) -> Consent | None:
         with self._lock:
             row = self._execute(

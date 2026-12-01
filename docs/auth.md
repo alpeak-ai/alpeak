@@ -151,6 +151,13 @@ sign-in, the operator token, or (without account sign-in) the shared token. Afte
 an admin makes others admin, or members again, in Admin → Members. The server always
 keeps at least one admin, and nobody removes their own admin role.
 
+Admins follow the same rules as every member: they read and accept the privacy notice,
+can be paused by another admin, and can delete their account once someone else is an
+admin. What their coaching includes is their plan: the first admin starts on Included
+(the full coach at no charge), which an admin can also give anyone in Admin → Members.
+Only a server without account sign-in, which has one user running it for themselves,
+skips the member rules (`app.tenancy.runs_own_server`).
+
 ## Deleting the sign-in when someone deletes their account
 
 When a member deletes their account in the app (Settings → Your data), the API

@@ -20,7 +20,6 @@ from app import i18n
 from app.data.repository import Repository
 from app.models import Consent, utcnow
 from app.models.user import MIN_AGE
-from app.tenancy import is_owner
 
 # 2026-11-27.2: how AI uses your data, Garmin, taking your OK back.
 # 2026-11-27.3: for adults only (MIN_AGE), confirmed on the consent screen.
@@ -38,8 +37,6 @@ def is_open(path: str) -> bool:
 
 
 def has_consented(repo: Repository, user_id: str) -> bool:
-    if is_owner(user_id):
-        return True
     c = repo.get_consent(user_id)
     return c is not None and c.version == CURRENT_VERSION
 
@@ -56,13 +53,7 @@ def accept(repo: Repository, user_id: str, version: str, *, adult: bool = False)
     return repo.save_consent(Consent(user_id=user_id, version=version, accepted_at=utcnow()))
 
 
-class OwnerWithdrawalError(ValueError):
-    """The owner runs the server; there is no OK of theirs to take back."""
-
-
 def withdraw(repo: Repository, user_id: str) -> None:
     """Take the OK back (the person asked, or deleted their account): the app stops using
     their data, and signing in again asks for consent again."""
-    if is_owner(user_id):
-        raise OwnerWithdrawalError("The owner runs the server and isn't asked for consent.")
     repo.save_consent(Consent(user_id=user_id, version=WITHDRAWN, accepted_at=utcnow()))

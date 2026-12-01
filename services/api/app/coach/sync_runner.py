@@ -349,11 +349,11 @@ def _unscheduled(results: list[PushResult]) -> Counter[str]:
 
 
 def crash_text(user_id: str, exc: Exception) -> str:
-    """What a crashed job tells its user: the owner gets the error itself, a member a
+    """What a crashed job tells its user: an admin gets the error itself, anyone else a
     plain line (the detail is in the server log with the request)."""
-    from app.tenancy import is_owner
+    from app import roles
 
-    if is_owner(user_id):
+    if roles.is_admin(user_id):
         return f"Unexpected error: {type(exc).__name__}: {exc}"
     return _("Something went wrong on our side. Please try again later.")
 

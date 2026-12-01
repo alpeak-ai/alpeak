@@ -25,7 +25,7 @@ from app.coach import allowance
 from app.config import Settings
 from app.data.repository import InMemoryRepository
 from app.llm.gateway import AllowanceReachedError, LLMGateway, LLMNotConfiguredError
-from app.models import SINGLE_USER_ID, Account, Feature, Membership, Tier, UsageEvent
+from app.models import Account, Feature, Membership, Tier, UsageEvent
 from app.tenancy import acting_as
 from tests.test_tenancy import AS_BOB, BOB, OWNER, two_user_client
 
@@ -265,8 +265,6 @@ def test_the_owner_sees_members_and_grants_coach(app_client):
     trial = app_client.put(f"/admin/members/{BOB}", json={"tier": "trial", "trial_days": 7},
                            headers=OWNER).json()
     assert trial["effective_tier"] == "trial" and trial["trial_ends_on"]
-    assert app_client.put(f"/admin/members/{SINGLE_USER_ID}", json={"tier": "free"},
-                          headers=OWNER).status_code == 400
     assert app_client.put("/admin/members/nobody", json={"tier": "coach"},
                           headers=OWNER).status_code == 404
 

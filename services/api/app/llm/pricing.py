@@ -30,9 +30,12 @@ PRICING: dict[str, ModelPricing] = {
     # Mistral AI
     # Re-checked 2026-11-27 (docs.mistral.ai/inference/pricing; Medium 3.5 from price
     # trackers, it is no longer on Mistral's table). Small 4 lists no cached price.
-    "mistral-large-latest": ModelPricing(0.70, 2.10, 0.07),
-    "mistral-medium-latest": ModelPricing(1.50, 7.50, 0.15),
-    "mistral-small-latest": ModelPricing(0.15, 0.60, 0.15),
+    # These are the global list prices plus 10%: the app calls Mistral's EU endpoint by
+    # default (MISTRAL_SERVER_URL), which Mistral lists about 10% higher. Metering a
+    # little high on the global endpoint is the safe side of an allowance.
+    "mistral-large-latest": ModelPricing(0.77, 2.31, 0.077),
+    "mistral-medium-latest": ModelPricing(1.65, 8.25, 0.165),
+    "mistral-small-latest": ModelPricing(0.165, 0.66, 0.165),
 }
 
 

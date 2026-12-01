@@ -439,6 +439,7 @@ class LLMGateway:
         from mistralai.client import Mistral  # lazy
 
         return Mistral(api_key=self.settings.mistral_api_key,
+                       server_url=self.settings.mistral_server_url or None,
                        timeout_ms=int(self.settings.llm_timeout_seconds * 1000))
 
     def _mistral(self, messages, feature, system, max_tokens, tier) -> LLMResult:

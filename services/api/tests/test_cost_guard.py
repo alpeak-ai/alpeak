@@ -431,3 +431,10 @@ def test_a_message_answered_again_keeps_one_cost_cap(monkeypatch):
     orch.handle_message(user.user_id, "Can we keep Monday as it is?", None)
     assert len(seen) == 2
     assert seen[1] == pytest.approx(0.04)  # the reading and the dropped answer
+
+
+def test_mistral_is_called_on_its_eu_endpoint_by_default():
+    """The privacy notice promises a European AI service: the EU endpoint processes in the
+    EU/EFTA, the global one only stores there."""
+    gw = LLMGateway(SETTINGS.model_copy(update={"mistral_api_key": "set-but-never-called"}))
+    assert gw._mistral_client().sdk_configuration.server_url == "https://api.eu.mistral.ai"

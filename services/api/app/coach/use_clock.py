@@ -8,8 +8,9 @@ scheduler's own work never goes through a request, so it never counts.
 
 A month without use (`IDLE_DAYS`) makes a person **idle**: background syncing stops for
 them (app.scheduler), and nothing is pulled until they come back. Their first request after
-that moves the clock again and the next daily pull picks up as usual. Later, the paid plan
-pauses on the same clock.
+that moves the clock again and the next daily pull picks up as usual. A monthly
+membership pauses on the same clock, and starts again on that first request
+(app.billing.fair).
 
 The clock is written at most once an hour per person (`_WRITE_EVERY`), so it adds no
 write to most requests. The owner is never idle. Someone with no clock yet (from before it
@@ -42,15 +43,17 @@ def counts_as_use(path: str) -> bool:
     return not (path.startswith("/integrations/") and path.endswith(BACKGROUND_SUFFIXES))
 
 
-def touch(repo: Repository, user_id: str, path: str, now: datetime | None = None) -> None:
-    """Record a request from the person (at most one write an hour)."""
+def touch(repo: Repository, user_id: str, path: str, now: datetime | None = None) -> bool:
+    """Record a request from the person (at most one write an hour). True when it is
+    their first after a month or more away (app.billing.fair resumes their membership)."""
     if not counts_as_use(path):
-        return
+        return False
     now = now or datetime.now(UTC)
     last = repo.get_last_use(user_id)
     if last is not None and now - _aware(last.at) < _WRITE_EVERY:
-        return
+        return False
     repo.save_last_use(LastUse(user_id=user_id, at=now))
+    return last is not None and now - _aware(last.at) >= timedelta(days=IDLE_DAYS)
 
 
 def last_used(repo: Repository, user_id: str) -> datetime | None:

@@ -93,8 +93,9 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,woff2,svg,png}'],
           navigateFallback: '/index.html',
           // Static pages next to the app (the /welcome landing page, about, privacy
-          // policy) are plain HTML, not app routes.
-          navigateFallbackDenylist: [/^\/welcome/, /\.html$/, /^\/pay$/],
+          // policy, the /pay checkout) are plain HTML, not app routes; /api/ addresses
+          // opened in the address bar (downloads, webhooks) must reach the server.
+          navigateFallbackDenylist: [/^\/welcome/, /\.html$/, /^\/pay$/, /^\/api\//],
         },
       }),
     ],

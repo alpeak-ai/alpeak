@@ -94,7 +94,7 @@ export default defineConfig(({ mode }) => {
           navigateFallback: '/index.html',
           // Static pages next to the app (the /welcome landing page, about, privacy
           // policy) are plain HTML, not app routes.
-          navigateFallbackDenylist: [/^\/welcome/, /\.html$/],
+          navigateFallbackDenylist: [/^\/welcome/, /\.html$/, /^\/pay$/],
         },
       }),
     ],

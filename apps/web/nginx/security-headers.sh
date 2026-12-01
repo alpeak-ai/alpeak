@@ -47,6 +47,9 @@ elif [ -n "$production" ]; then
 fi
 
 sed -i -e "s#__CONNECT_SRC__#$connect#" -e "s#__FRAME_SRC__#$frame#" -e "s#__HSTS__#$hsts#" "$HEADERS"
+# The pay page's own policy (pay-headers.conf) gets the same HSTS.
+PAY_HEADERS=/etc/nginx/snippets/pay-headers.conf
+[ -f "$PAY_HEADERS" ] && sed -i -e "s#__HSTS__#$hsts#" "$PAY_HEADERS"
 
 # The real visitor's address (rate limits, logs). The app sits behind the hosting proxy
 # (Coolify's Traefik, later a tunnel), so nginx's peer is that proxy: trust the address it

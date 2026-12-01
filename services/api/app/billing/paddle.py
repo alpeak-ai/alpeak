@@ -1,0 +1,186 @@
+"""Paddle as the payment provider (BILLING_PROVIDER=paddle; payments plan, PR 3).
+
+Paddle is the merchant of record: it sells to the person, charges and files the VAT, and
+pays the owner out. What we do with it:
+
+* **Checkout** (`create_checkout`): our API creates a Paddle transaction for the monthly
+  price or the pass, with our user id in its `custom_data` (set here, never by the
+  browser). The app sends the person to our own `/pay?_ptxn=<id>` page, Paddle's "default
+  payment link", where Paddle.js opens the checkout. Paddle copies the custom data onto the
+  subscription it creates, so every later event about it names our user.
+* **Webhooks** (`verify` + `parse`): Paddle signs each delivery (`Paddle-Signature:
+  ts=...;h1=...`, HMAC-SHA256 of "ts:raw body" with the endpoint secret; several h1 values
+  during a secret rotation). Unsigned, wrongly signed or stale (over `MAX_AGE_SECONDS`)
+  deliveries are refused. Subscription events become a `BillingUpdate` with the state and
+  the end of the paid month; a completed transaction for the pass becomes a pass. Paddle
+  may deliver late, twice or out of order: `apply()` skips repeats by event id and older
+  news by `occurred_at`.
+* **Manage** (`manage_url`): a one-time link to Paddle's customer page for this
+  subscription (card, receipts, cancel). Never cached: it carries a short-lived token.
+* **Cancel** (`cancel`): when the account is deleted, at once (a paused subscription can
+  only be cancelled that way, and nothing more may be charged).
+
+Docs: developer.paddle.com (webhooks/about/signature-verification, api-reference
+subscriptions, customer-portals, transactions).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import logging
+import time
+from datetime import datetime
+from typing import Any
+
+import httpx
+
+from app.billing import BillingUpdate, UpdateKind
+from app.config import Settings
+from app.models import Subscription, SubscriptionState
+
+logger = logging.getLogger("ai-gym-coach.billing.paddle")
+
+NAME = "paddle"
+BASE_URLS = {"sandbox": "https://sandbox-api.paddle.com", "live": "https://api.paddle.com"}
+# Paddle's own SDKs refuse a signature older than this.
+MAX_AGE_SECONDS = 300
+TIMEOUT_SECONDS = 10.0
+
+STATES = {
+    "active": SubscriptionState.active,
+    "trialing": SubscriptionState.active,
+    "past_due": SubscriptionState.past_due,
+    "paused": SubscriptionState.paused,
+    "canceled": SubscriptionState.cancelled,
+}
+
+KINDS = ("monthly", "pass")
+
+
+class PaddleError(RuntimeError):
+    """Paddle refused a call or couldn't be reached."""
+
+
+class PaddleProvider:
+    name = NAME
+
+    def __init__(self, settings: Settings, client: httpx.Client | None = None) -> None:
+        env = (settings.paddle_environment or "sandbox").strip().lower()
+        if env not in BASE_URLS:
+            raise ValueError(f"PADDLE_ENVIRONMENT must be sandbox or live, not {env!r}")
+        self.environment = env
+        self.base_url = (settings.paddle_api_url or BASE_URLS[env]).rstrip("/")
+        self.api_key = settings.paddle_api_key
+        self.webhook_secret = settings.paddle_webhook_secret
+        self.client_token = settings.paddle_client_token
+        self.prices = {"monthly": settings.paddle_price_monthly, "pass": settings.paddle_price_pass}
+        self._client = client
+
+    # --- calls to Paddle ---------------------------------------------------------------
+
+    def _call(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        if not self.api_key:
+            raise PaddleError("PADDLE_API_KEY is not set")
+        client = self._client or httpx.Client(timeout=TIMEOUT_SECONDS)
+        try:
+            res = client.request(method, self.base_url + path, json=body, headers={
+                "Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"})
+        except httpx.HTTPError as exc:
+            raise PaddleError(f"Paddle could not be reached ({type(exc).__name__})") from exc
+        finally:
+            if self._client is None:
+                client.close()
+        if res.status_code >= 400:
+            code = ""
+            try:
+                code = res.json().get("error", {}).get("code", "")
+            except ValueError:
+                pass
+            raise PaddleError(f"Paddle answered {res.status_code} {code}".strip())
+        return res.json().get("data") or {}
+
+    def create_checkout(self, user_id: str, kind: str) -> str:
+        """A Paddle transaction for `kind` ("monthly" or "pass") on behalf of `user_id`;
+        returns its id (txn_...)."""
+        price = self.prices.get(kind, "")
+        if not price:
+            raise PaddleError(f"no Paddle price set for {kind}")
+        data = self._call("POST", "/transactions", {
+            "items": [{"price_id": price, "quantity": 1}],
+            "custom_data": {"user_id": user_id, "kind": kind},
+        })
+        txn = str(data.get("id") or "")
+        if not txn.startswith("txn_"):
+            raise PaddleError("Paddle returned no transaction id")
+        return txn
+
+    def manage_url(self, sub: Subscription) -> str:
+        data = self._call("POST", f"/customers/{sub.customer_id}/portal-sessions",
+                          {"subscription_ids": [sub.subscription_id]})
+        url = (data.get("urls") or {}).get("general", {}).get("overview", "")
+        if not url:
+            raise PaddleError("Paddle returned no customer page link")
+        return url
+
+    def cancel(self, sub: Subscription) -> None:
+        self._call("POST", f"/subscriptions/{sub.subscription_id}/cancel",
+                   {"effective_from": "immediately"})
+
+    # --- webhooks ----------------------------------------------------------------------
+
+    def verify(self, signature: str | None, raw_body: bytes, now: float | None = None) -> bool:
+        """Is this delivery really from Paddle, and fresh?"""
+        if not self.webhook_secret or not signature:
+            return False
+        parts: dict[str, list[str]] = {}
+        for item in signature.split(";"):
+            key, _, value = item.partition("=")
+            parts.setdefault(key.strip(), []).append(value.strip())
+        ts = (parts.get("ts") or [""])[0]
+        if not ts.isdigit():
+            return False
+        now = time.time() if now is None else now
+        if abs(now - int(ts)) > MAX_AGE_SECONDS:
+            return False
+        expected = hmac.new(self.webhook_secret.encode(), ts.encode() + b":" + raw_body,
+                            hashlib.sha256).hexdigest()
+        return any(hmac.compare_digest(expected, h1) for h1 in parts.get("h1", []))
+
+    def parse(self, event: dict[str, Any]) -> BillingUpdate | None:
+        """Our `BillingUpdate` for a verified Paddle event; None for events we don't use."""
+        kind = str(event.get("event_type") or "")
+        data = event.get("data") or {}
+        event_id = str(event.get("event_id") or "")
+        if not event_id or not isinstance(data, dict):
+            return None
+        custom = data.get("custom_data") or {}
+        user_id = custom.get("user_id") if isinstance(custom, dict) else None
+        occurred = _when(event.get("occurred_at"))
+        if kind.startswith("subscription."):
+            state = STATES.get(str(data.get("status") or ""))
+            if state is None:
+                return None
+            period = data.get("current_billing_period") or {}
+            return BillingUpdate(
+                provider=NAME, event_id=event_id, kind=UpdateKind.subscription,
+                user_id=str(user_id) if user_id else None,
+                customer_id=str(data.get("customer_id") or ""),
+                subscription_id=str(data.get("id") or ""), state=state,
+                current_period_end=_when(period.get("ends_at")), occurred_at=occurred)
+        if (kind == "transaction.completed" and not data.get("subscription_id")
+                and isinstance(custom, dict) and custom.get("kind") == "pass" and user_id):
+            return BillingUpdate(
+                provider=NAME, event_id=event_id, kind=UpdateKind.pass_bought,
+                user_id=str(user_id), customer_id=str(data.get("customer_id") or ""),
+                order_id=str(data.get("id") or ""), occurred_at=occurred)
+        return None
+
+
+def _when(value: Any) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(str(value))
+    except ValueError:
+        return None

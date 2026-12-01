@@ -18,6 +18,7 @@ from app.routers import (
     adapt,
     admin,
     auth,
+    billing,
     chat,
     debug,
     events,
@@ -56,9 +57,9 @@ def create_app() -> FastAPI:
     # Refuse to start with settings that would leave the API open (app.auth).
     check_server_settings(s)
     # A BILLING_PROVIDER no adapter answers to stops the start (app.billing).
-    from app import billing
+    from app import billing as payments
 
-    billing.provider_name(s)
+    payments.provider_name(s)
     configure_logging(s.log_level, s.log_format, s.app_env)
     init_error_tracking(s)
     dev = debug_routes_on(s.env)
@@ -92,6 +93,7 @@ def create_app() -> FastAPI:
     modules = [
         health, chat, plans, sync, usage, log, adapt, readiness, profile, knowledge,
         rulebook, events, forecast, integrations, auth, admin, me, weights, waitlist,
+        billing,
     ]
     if dev:
         modules.append(debug)  # wipe / raw dumps: dev and tests only (DEV_ENVS)

@@ -37,6 +37,9 @@
 #     Admin pulls new sign-ups from it. Outbound only. WAITLIST_SIGNUP=on|off:
 #     the app's own sign-up form (default off in production).
 #   HSTS_MAX_AGE, REAL_IP_FROM, REAL_IP_HEADER - web container, see deploy/.env.example.
+#   BILLING_PROVIDER (default: empty = no payments) and, for "paddle", PADDLE_ENVIRONMENT
+#     (sandbox|live), PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_CLIENT_TOKEN,
+#     PADDLE_PRICE_MONTHLY, PADDLE_PRICE_PASS - see services/api/.env.example.
 #
 # Access via Tailscale: The services are only accessible on your Tailscale network.
 # Locally: `docker compose up --build`
@@ -145,6 +148,14 @@ services:
       ALLOWANCE_COACH_USD: ${ALLOWANCE_COACH_USD:-1.5}
       ALLOWANCE_BACKGROUND_SHARE: ${ALLOWANCE_BACKGROUND_SHARE:-0.8}
       TRIAL_DAYS: ${TRIAL_DAYS:-30}
+      # Payments (app/billing): off unless BILLING_PROVIDER is set.
+      BILLING_PROVIDER: ${BILLING_PROVIDER:-}
+      PADDLE_ENVIRONMENT: ${PADDLE_ENVIRONMENT:-sandbox}
+      PADDLE_API_KEY: ${PADDLE_API_KEY:-}
+      PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET:-}
+      PADDLE_CLIENT_TOKEN: ${PADDLE_CLIENT_TOKEN:-}
+      PADDLE_PRICE_MONTHLY: ${PADDLE_PRICE_MONTHLY:-}
+      PADDLE_PRICE_PASS: ${PADDLE_PRICE_PASS:-}
       MEMBERS_MONTHLY_CEILING_USD: ${MEMBERS_MONTHLY_CEILING_USD:-10}
       TRIAL_CEILING_SHARE: ${TRIAL_CEILING_SHARE:-0.5}
       CHAT_TURN_MAX_USD: ${CHAT_TURN_MAX_USD:-0.10}

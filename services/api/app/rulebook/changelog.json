@@ -331,6 +331,111 @@
       },
       "plain": "For endurance work, aim for 12 or more reps with under 2 minutes of rest, and take sets close to failure; this is expert advice rather than tested proof.",
       "origin": "audit"
+    },
+    {
+      "on": "2026-11-30",
+      "rulebook_version": "1.7.0",
+      "claim": "interval_vs_steady_fat_loss",
+      "changes": [
+        "new claim (low certainty): \"In adults, interval training cuts body fat about as well as steady moderate cardio, with at most a small edge (about 0 to 0.8 percentage points of body fat, larger with overweight/obesity and 12+ weeks). Reviews disagree, and the gaps are near measurement error. Sessions are shorter (median ~28 vs ~120 min), but time saved is unquantified.\"",
+        "sources added: poon2024_interval, steele2021_interval, guo2023_interval, kolnes2021_interval"
+      ],
+      "sources_added": [
+        "poon2024_interval",
+        "steele2021_interval",
+        "guo2023_interval",
+        "kolnes2021_interval"
+      ],
+      "rationale": "poon2024_interval found interval training lowered body fat % slightly more than steady cardio (WMD -0.77%, CI about -1.2 to -0.3), more in overweight/obesity and programs of 12+ weeks. steele2021_interval found essentially no difference in fat mass (about -0.22 vs -0.25 kg), though it covered healthy children and adults, not specifically people with obesity, and included no diet restriction. guo2023_interval found similar or slightly better percent fat loss, with limited clinical significance. kolnes2021_interval (narrative) reports similar fat loss in less time. Time savings are not quantified in any review (only median session length in steele2021_interval, and poon2024_interval warns savings may shrink after warm-up and rest). Reviews disagree and the differences are tiny, so certainty stays low. The type 2 diabetes, cancer survivor and obesity-only narrative reviews (liu2019_interval, peng2025_interval, jagsz2025_interval) were not used as sources because they cover other populations or give no usable effect sizes.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Interval training burns off body fat about as well as steady cardio, maybe slightly better, and sessions are usually shorter, so pick whichever you will stick with.",
+      "origin": "explore",
+      "licences": {
+        "poon2024_interval": "cc by",
+        "steele2021_interval": "cc by",
+        "guo2023_interval": "cc by",
+        "kolnes2021_interval": "cc by"
+      },
+      "cited": {
+        "poon2024_interval": "Poon ET, Li HY, Little JP, et al. (2024). Efficacy of Interval Training in Improving Body Composition and Adiposity in Apparently Healthy Adults: An Umbrella Review with Meta-Analysis. Sports Med. https://doi.org/10.1007/s40279-024-02070-9",
+        "steele2021_interval": "Steele J, Plotkin D, Van Every D, et al. (2021). Slow and Steady, or Hard and Fast? A Systematic Review and Meta-Analysis of Studies Comparing Body Composition Changes between Interval Training and Moderate Intensity Continuous Training. Sports (Basel). https://doi.org/10.3390/sports9110155",
+        "guo2023_interval": "Guo Z, Li M, Cai J, et al. (2023). Effect of High-Intensity Interval Training vs. Moderate-Intensity Continuous Training on Fat Loss and Cardiorespiratory Fitness in the Young and Middle-Aged a Systematic Review and Meta-Analysis. Int J Environ Res Public Health. https://doi.org/10.3390/ijerph20064741",
+        "kolnes2021_interval": "Kolnes KJ, Petersen MH, Lien-Iversen T, et al. (2021). Effect of Exercise Training on Fat Loss-Energetic Perspectives and the Role of Improved Adipose Tissue Function and Body Fat Distribution. Front Physiol. https://doi.org/10.3389/fphys.2021.737709"
+      }
+    },
+    {
+      "on": "2026-11-30",
+      "rulebook_version": "1.7.0",
+      "claim": "combined_training_fat_loss",
+      "changes": [
+        "new claim (low certainty): \"For adults with obesity, combined strength plus cardio cuts fat about as much as cardio alone (roughly 1.5-2 kg over 6+ months vs control) but keeps or adds about 1 kg of lean mass, which cardio alone does not. Some reviews rank combined best for body-fat %, but evidence is mixed, mostly low-moderate certainty.\"",
+        "sources added: morze2021_combined, wang2022_combined, eglseer2023_combined"
+      ],
+      "sources_added": [
+        "morze2021_combined",
+        "wang2022_combined",
+        "eglseer2023_combined"
+      ],
+      "rationale": "morze2021_combined found combined training reduced fat mass by 1.92 kg vs aerobic 1.54 kg with no significant difference between them (moderate certainty), but combined and resistance training raised fat-free mass by about 1 kg while aerobic did not (moderate certainty). wang2022_combined ranked combined best for body-fat percentage (SMD -1.38, wide CI), though aerobic was best for body weight and muscle retention was not reported. eglseer2023_combined, in adults aged 55-70, found mixed exercise the only intervention to significantly increase lean mass, with no certainty ratings reported. Limits: inconsistency, high risk of bias in over a third of trials, limited overweight data. Certainty is kept low because fat-loss advantage over cardio alone is not clear and sarcopenic-obesity reviews were not used as they diverge.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "Adding weights to your cardio probably won't burn much more fat than cardio alone, but it helps you hold on to or build muscle while you slim down.",
+      "origin": "explore",
+      "licences": {
+        "morze2021_combined": "cc by",
+        "wang2022_combined": "cc by",
+        "eglseer2023_combined": "cc by"
+      },
+      "cited": {
+        "morze2021_combined": "Morze J, Rücker G, Danielewicz A, et al. (2021). Impact of different training modalities on anthropometric outcomes in patients with obesity: A systematic review and network meta-analysis. Obes Rev. https://doi.org/10.1111/obr.13218",
+        "wang2022_combined": "Wang S, Zhou H, Zhao C, et al. (2022). Effect of Exercise Training on Body Composition and Inflammatory Cytokine Levels in Overweight and Obese Individuals: A Systematic Review and Network Meta-Analysis. Front Immunol. https://doi.org/10.3389/fimmu.2022.921085",
+        "eglseer2023_combined": "Eglseer D, Traxler M, Embacher S, et al. (2023). Nutrition and Exercise Interventions to Improve Body Composition for Persons with Overweight or Obesity Near Retirement Age: A Systematic Review and Network Meta-Analysis of Randomized Controlled Trials. Adv Nutr. https://doi.org/10.1016/j.advnut.2023.04.001"
+      }
+    },
+    {
+      "on": "2026-11-30",
+      "rulebook_version": "1.7.0",
+      "claim": "protein_in_deficit",
+      "changes": [
+        "new claim (low certainty): \"In a calorie deficit, about 1.2-1.6 g/kg/day of protein helps most adults keep muscle. Lean, resistance-trained people may benefit from about 1.6-2.4 g/kg, and some reviews advocate up to 2.3-3.1 g/kg fat-free mass. Evidence is small-trial and narrative-review based and mixed on the upper end; strength training and a modest deficit matter too.\"",
+        "sources added: janssen2023_protein, drummen2018_protein, aragon2017_protein, stokes2018_protein"
+      ],
+      "sources_added": [
+        "janssen2023_protein",
+        "drummen2018_protein",
+        "aragon2017_protein",
+        "stokes2018_protein"
+      ],
+      "rationale": "Reviews agree that protein above the RDA (0.8 g/kg) helps preserve lean mass in a deficit (drummen2018_protein: 1.2 vs 0.8 g/kg; moon2020_protein). Janssen2023_protein suggests 1.2-1.6 g/kg, citing a meta-analysis with no extra benefit beyond 1.6 g/kg, and notes resistance training is the main driver. Aragon2017_protein and stokes2018_protein advocate 2.3-3.1 g/kg for lean, trained people, but the trial support is thin: one small trial favoured 2.4 over 1.2 g/kg, while another found 2.4 not significantly better than 1.6. The upper range is therefore disputed, and certainty stays low because the evidence is narrative reviews and small, heterogeneous trials.",
+      "rounds": 1,
+      "models": {
+        "proposer": "anthropic/claude-sonnet-5-5",
+        "challenger": "mistral/mistral-medium-latest",
+        "screening": "anthropic/claude-haiku-5-5"
+      },
+      "plain": "If you're eating less to lose fat, aim for roughly 1.2 to 1.6 grams of protein per kilo of body weight a day, a bit more if you're lean and lifting hard, and keep strength training.",
+      "origin": "explore",
+      "licences": {
+        "janssen2023_protein": "cc by-nc-nd",
+        "drummen2018_protein": "cc by",
+        "aragon2017_protein": "cc by",
+        "stokes2018_protein": "cc by"
+      },
+      "cited": {
+        "janssen2023_protein": "Janssen TAH, Van Every DW, Phillips SM (2023). The impact and utility of very low-calorie diets: the role of exercise and protein in preserving skeletal muscle mass. Curr Opin Clin Nutr Metab Care. https://doi.org/10.1097/mco.0000000000000980",
+        "drummen2018_protein": "Drummen M, Tischmann L, Gatta-Cherifi B, et al. (2018). Dietary Protein and Energy Balance in Relation to Obesity and Co-morbidities. Front Endocrinol (Lausanne). https://doi.org/10.3389/fendo.2018.00443",
+        "aragon2017_protein": "Aragon AA, Schoenfeld BJ, Wildman R, et al. (2017). International society of sports nutrition position stand: diets and body composition. J Int Soc Sports Nutr. https://doi.org/10.1186/s12970-017-0174-y",
+        "stokes2018_protein": "Stokes T, Hector AJ, Morton RW, et al. (2018). Recent Perspectives Regarding the Role of Dietary Protein for the Promotion of Muscle Hypertrophy with Resistance Exercise Training. Nutrients. https://doi.org/10.3390/nu10020180"
+      }
     }
   ]
 }

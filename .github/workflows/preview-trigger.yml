@@ -11,11 +11,44 @@
 # matches alpeak-ops refusing previews for code from outside the repo.
 name: Preview trigger
 
+#
+# Only changes to what a preview runs start one: tests, docs, workflows, the public site
+# and the like have nothing to look at. A PR whose diff never touches these paths never
+# gets a preview, so its close has nothing to delete either (and the ops cleanup sweep
+# catches anything left over).
 on:
   push:
     branches: [main]
+    paths:
+      - services/api/app/**
+      - services/api/pyproject.toml
+      - services/api/uv.lock
+      - services/api/Dockerfile
+      - services/api/docker-entrypoint.sh
+      - apps/web/**
+      - "!apps/web/e2e/**"
+      - "!apps/web/e2e-native/**"
+      - "!apps/web/android/**"
+      - "!apps/web/ios/**"
+      - packages/**
+      - docker-compose.yml
+      - deploy/**
   pull_request:
     types: [opened, reopened, synchronize, closed]
+    paths:
+      - services/api/app/**
+      - services/api/pyproject.toml
+      - services/api/uv.lock
+      - services/api/Dockerfile
+      - services/api/docker-entrypoint.sh
+      - apps/web/**
+      - "!apps/web/e2e/**"
+      - "!apps/web/e2e-native/**"
+      - "!apps/web/android/**"
+      - "!apps/web/ios/**"
+      - packages/**
+      - docker-compose.yml
+      - deploy/**
 
 permissions: {}
 

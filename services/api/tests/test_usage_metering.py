@@ -140,5 +140,6 @@ def test_mistral_mid_tier_is_large_with_low_reasoning():
     assert _mistral_reasoning("mistral-large-latest") == {"reasoning_effort": "low"}
     assert _mistral_reasoning("mistral-small-latest") == {}
     large, small = PRICING["mistral-large-latest"], PRICING["mistral-small-latest"]
-    assert (small.input, small.output) == (0.15, 0.60)
-    assert (large.input, large.output) == (0.70, 2.10)
+    # Global list prices plus 10% for the EU endpoint the app calls (MISTRAL_SERVER_URL).
+    assert (small.input, small.output) == (0.165, 0.66)
+    assert (large.input, large.output) == (0.77, 2.31)

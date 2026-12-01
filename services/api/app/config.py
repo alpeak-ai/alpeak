@@ -95,6 +95,10 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     google_api_key: str = ""
     mistral_api_key: str = ""
+    # Mistral's EU endpoint: requests are processed in the EU/EFTA, which is what the privacy
+    # notice promises (the global api.mistral.ai stores in the EU but makes no promise about
+    # where it processes). Same key; Mistral lists it about 10% above the global price.
+    mistral_server_url: str = "https://api.eu.mistral.ai"
     # LLM_PROVIDER=openai_compatible: any service that speaks the OpenAI Chat Completions
     # API (a local Ollama or vLLM, an EU host of open models, DeepSeek...). Whoever runs the
     # server picks where conversations go, so the privacy notice must say so.

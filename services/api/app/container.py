@@ -57,11 +57,15 @@ class Container:
             garmin=self.garmin, knowledge=self.knowledge,
         )
         self.auth_provider = AppTokenAuthProvider(self.settings)
-        # One model turn at a time per user, and a rolling per-member window.
-        self.turns = TurnLimiter(self.settings)
-        self.writes = WriteLimiter(self.settings)
-        self.reads = ReadLimiter(self.settings)
-        self.upload_rows = RowBudget(self.settings)
+        # One model turn at a time per user, and a rolling per-member window (not for
+        # Included, app.coach.allowance).
+        def included(user_id: str) -> bool:
+            return allowance.is_included(self.repo, user_id)
+
+        self.turns = TurnLimiter(self.settings, included)
+        self.writes = WriteLimiter(self.settings, included)
+        self.reads = ReadLimiter(self.settings, included)
+        self.upload_rows = RowBudget(self.settings, included)
 
     def _record_usage(self, event: UsageEvent) -> None:
         self.repo.record_usage(event)

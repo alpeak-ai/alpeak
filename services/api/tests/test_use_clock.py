@@ -21,8 +21,7 @@ from fastapi.testclient import TestClient
 
 from app.coach import use_clock
 from app.data.repository import InMemoryRepository
-from app.models import Account, JoinMode, LastUse
-from app.tenancy import OWNER_USER_ID
+from app.models import Account, JoinMode, LastUse, Membership, Tier
 from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
 
 
@@ -115,9 +114,10 @@ def test_a_month_without_use_is_idle():
     assert not use_clock.is_idle(repo, "u1", now)
     repo.save_last_use(LastUse(user_id="u1", at=now - timedelta(days=30)))
     assert use_clock.is_idle(repo, "u1", now)
-    # The owner is never idle; someone with nothing to go on isn't either.
-    repo.save_last_use(LastUse(user_id=OWNER_USER_ID, at=now - timedelta(days=300)))
-    assert not use_clock.is_idle(repo, OWNER_USER_ID, now)
+    # Included is never idle; someone with nothing to go on isn't either.
+    repo.save_membership(Membership(user_id="ana", tier=Tier.included))
+    repo.save_last_use(LastUse(user_id="ana", at=now - timedelta(days=300)))
+    assert not use_clock.is_idle(repo, "ana", now)
     assert not use_clock.is_idle(repo, "nobody", now)
 
 

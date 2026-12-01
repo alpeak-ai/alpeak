@@ -58,11 +58,12 @@ def _spend(repo, user_id: str, usd: float, when: datetime | None = None) -> None
 # --- 1. tiers ------------------------------------------------------------------------
 
 
-def test_owner_is_never_capped():
+def test_included_is_never_capped():
     repo = InMemoryRepository()
-    _spend(repo, SINGLE_USER_ID, 500.0)
-    st = allowance.status(repo, SINGLE_USER_ID, SETTINGS)
-    assert st.tier is Tier.owner and st.allowance_usd is None
+    repo.save_membership(Membership(user_id="ana", tier=Tier.included))
+    _spend(repo, "ana", 500.0)
+    st = allowance.status(repo, "ana", SETTINGS)
+    assert st.tier is Tier.included and st.allowance_usd is None
     assert st.allows(Feature.chat) and st.allows(None) and st.state == "ok"
 
 
@@ -161,12 +162,14 @@ def test_all_members_together_stop_at_the_ceiling():
         _spend(repo, f"member-{i}", 1.45)  # each under their own allowance; 10.15 together
     st = allowance.status(repo, BOB, SETTINGS)
     assert st.ceiling_reached and st.state == "reached" and not st.allows(Feature.chat)
-    assert allowance.status(repo, SINGLE_USER_ID, SETTINGS).allows(Feature.chat)
+    repo.save_membership(Membership(user_id="ana", tier=Tier.included))
+    assert allowance.status(repo, "ana", SETTINGS).allows(Feature.chat)
 
 
-def test_the_owners_spend_is_outside_the_ceiling():
+def test_included_spend_is_outside_the_ceiling():
     repo = InMemoryRepository()
-    _spend(repo, SINGLE_USER_ID, 50.0)
+    repo.save_membership(Membership(user_id="ana", tier=Tier.included))
+    _spend(repo, "ana", 50.0)
     assert not allowance.status(repo, BOB, SETTINGS).ceiling_reached
 
 

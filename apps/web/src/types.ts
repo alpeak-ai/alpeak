@@ -364,7 +364,7 @@ export interface HealthDetails extends Health {
 /** GET /chat/status — is the coach available right now? (DESIGN.md §2.9/§8) */
 /** This month's coaching allowance as the athlete sees it: a share, never dollars. */
 export interface Allowance {
-  tier: 'owner' | 'trial' | 'coach' | 'free' | string
+  tier: 'included' | 'owner' | 'trial' | 'coach' | 'free' | string
   state: 'ok' | 'low' | 'reached' | 'not_included' | string
   percent_used: number
   resets_on: string
@@ -790,7 +790,7 @@ export interface AdminAllowance extends AllowanceSettings {
   members_spent_usd: number
 }
 
-export type MemberTier = 'trial' | 'coach' | 'free'
+export type MemberTier = 'trial' | 'coach' | 'included' | 'free'
 
 /** A row of GET /admin/waitlist: someone waiting for an invite (not an account). */
 export interface WaitlistEntry {
@@ -837,7 +837,7 @@ export interface AdminJoin extends JoinSettings {
  *  Membership). `payments` false: this server takes no payments (self-hosted). */
 export interface Membership {
   payments: boolean
-  tier: 'owner' | 'trial' | 'coach' | 'free' | string
+  tier: 'included' | 'owner' | 'trial' | 'coach' | 'free' | string
   trial_ends_on: string | null
   subscription: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null; paused_while_away?: boolean } | null
   pass_ends_on: string | null

@@ -1,10 +1,11 @@
 """The admin API (DESIGN.md, cost control): the allowance numbers, and each member's
 tier, role and spend. Admins only (`require_admin`, app.roles).
 
-* GET/PUT /admin/allowance — the numbers every non-owner's coaching allowance uses; PUT
+* GET/PUT /admin/allowance — the numbers everyone's coaching allowance uses (not Included); PUT
   stores them in the database, so they change without a redeploy.
 * GET /admin/members — everyone who signed in: tier, this month's spend, last seen.
-* PUT /admin/members/{user_id} — set someone's tier (Coach by hand until billing exists).
+* PUT /admin/members/{user_id} — set someone's tier: Coach by hand, or Included (the full
+  coach at no charge, outside the allowance).
 * PUT /admin/members/{user_id}/role — make someone an admin, or a member again (never
   the last admin, nor yourself).
 * PUT /admin/members/{user_id}/access — block someone (every request of theirs is refused
@@ -55,7 +56,7 @@ class AllowanceConfigIn(BaseModel):
 class AllowanceConfigOut(AllowanceConfigIn):
     stored: bool  # False = still the env defaults
     month: str
-    members_spent_usd: float  # all non-owner users this month
+    members_spent_usd: float  # everyone not on Included, this month
 
 
 def record(c, actor: str, action: str, target: str = "", detail: str = "") -> None:
@@ -105,7 +106,8 @@ def _config_out(c) -> AllowanceConfigOut:
     return AllowanceConfigOut(
         **cfg.model_dump(include=set(AllowanceConfigIn.model_fields)),
         stored=c.repo.get_allowance_config() is not None, month=month,
-        members_spent_usd=round(sum(v for u, v in spend.items() if u != OWNER_USER_ID), 6),
+        members_spent_usd=round(sum(v for u, v in spend.items()
+                                  if not allowance.is_included(c.repo, u)), 6),
     )
 
 
@@ -170,8 +172,10 @@ class MemberTierIn(BaseModel):
 def set_member_tier(user_id: str, body: MemberTierIn,
                     admin: str = Depends(require_admin)) -> MemberOut:
     c = get_container()
-    if user_id == OWNER_USER_ID or body.tier is Tier.owner:
+    if user_id == OWNER_USER_ID:
         raise HTTPException(status_code=400, detail="the owner's tier can't be changed")
+    if body.tier is Tier.owner:
+        raise HTTPException(status_code=422, detail="no such plan")
     if not any(a.user_id == user_id for a in c.repo.list_accounts()):
         raise HTTPException(status_code=404, detail="no such member")
     m = allowance.membership_for(c.repo, user_id, c.settings)
@@ -182,6 +186,7 @@ def set_member_tier(user_id: str, body: MemberTierIn,
         m.trial_ends_at = utcnow() + timedelta(days=days)
     m.updated_at = utcnow()
     c.repo.save_membership(m)
+    allowance.CEILING.clear()  # Included moves their spend out of (or into) the pools
     record(c, admin, "tier_changed", user_id, body.tier.value)
     return next(x for x in _members(c) if x.user_id == user_id)
 

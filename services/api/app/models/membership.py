@@ -11,12 +11,17 @@ from .common import Base, utcnow
 class Tier(str, Enum):
     """What a person's coaching includes (DESIGN.md, cost control).
 
-    owner: the server's operator, never capped by the allowance (LLM_MONTHLY_BUDGET_USD
-      still applies). trial: every new account, the full coach for the first weeks.
-    coach: the full coach, inside the monthly allowance. free: plan, logging and sync,
-      no coach model calls.
+    included: the full coach at no charge, outside the monthly allowance and the members'
+      ceiling (`LLM_MONTHLY_BUDGET_USD` still applies), never paused for being away and
+      free of the per-person rate limits. An admin gives it in Admin; an admin's own
+      membership starts on it. trial: every new account, the full coach for the first
+      weeks. coach: the full coach, inside the monthly allowance. free: plan, logging and
+      sync, no coach model calls.
+    owner: the name `included` had before plans replaced the server owner. Never stored;
+      read as `included` if it ever is.
     """
 
+    included = "included"
     owner = "owner"
     trial = "trial"
     coach = "coach"

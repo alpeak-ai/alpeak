@@ -182,6 +182,19 @@ class Settings(BaseSettings):
     paddle_price_pass: str = ""
     # Paddle's API address; empty = the one for `paddle_environment`. Only tests set it.
     paddle_api_url: str = ""
+    # Email (app.mail): the few emails the app sends (the reminder before an account unused
+    # for three months is deleted). Plain SMTP, so any provider works (an Infomaniak
+    # mailbox, Scaleway TEM, Postmark...). Empty SMTP_HOST: no email at all, and nothing
+    # that needs one (the three-month goodbye) happens. SMTP_SECURITY: "starttls" (port
+    # 587), "ssl" (port 465) or "none" (tests only).
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: str = "starttls"
+    smtp_username: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""  # e.g. "Alpeak <hello@alpeak.ai>"
+    # The app's public address, for links in emails (e.g. https://app.alpeak.ai).
+    public_url: str = ""
     # All non-owner users together, per month: past it, their coach pauses (0 = no ceiling).
     members_monthly_ceiling_usd: float = 10.0
     # Trial accounts together may use only this share of that ceiling, so a few throwaway

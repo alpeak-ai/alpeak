@@ -95,7 +95,8 @@ export default defineConfig(({ mode }) => {
           // Static pages next to the app (the /welcome landing page, about, privacy
           // policy, the /pay checkout) are plain HTML, not app routes; /api/ addresses
           // opened in the address bar (downloads, webhooks) must reach the server.
-          navigateFallbackDenylist: [/^\/welcome/, /\.html$/, /^\/pay$/, /^\/api\//],
+          // Workbox tests these against path + query, so "/pay?_ptxn=…" must match too.
+          navigateFallbackDenylist: [/^\/welcome/, /\.html(\?|$)/, /^\/pay(\?|$)/, /^\/api\//],
         },
       }),
     ],

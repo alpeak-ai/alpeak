@@ -59,8 +59,15 @@ def test_nonsense_values_are_ignored():
     assert repo.get_user_model(SINGLE_USER_ID).days_per_week == 3
 
 
-def test_the_slim_coach_uses_only_tools_the_app_has():
+def test_the_slim_coach_drops_only_the_research_lookup():
     from app.coach import tools
 
     names = {t["name"] for t in tools.tool_dicts(can_send=True)}
-    assert set(slim_chat.KEPT_TOOLS) <= names
+    assert set(slim_chat.DROPPED_TOOLS) == {"search_knowledge"} and "search_knowledge" in names
+
+
+def test_check_in_tool_offers_the_answer_values():
+    from app.coach.check_ins import ANSWER_VALUES
+
+    props = slim_chat.CHECK_IN_TOOL["input_schema"]["properties"]
+    assert set(props) == set(ANSWER_VALUES)

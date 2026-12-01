@@ -30,11 +30,13 @@ from app.coach import (
     athlete_state,
     check_ins,
     coach_notes,
+    output_guard,
     pending_proposal,
     quick_replies,
     red_flags,
     reply_guard,
     reply_language,
+    session_length,
 )
 from app.coach.schemas import AdaptPreviewOut, ChatResponse, ToolCallOut, UsageOut
 from app.models import ChatMessage, ChatRole, Feature
@@ -48,13 +50,8 @@ logger = logging.getLogger(__name__)
 
 MAX_ROUNDS = 6
 
-#: The plan tools the slim coach keeps (app/coach/tools.py executes them, unchanged).
-KEPT_TOOLS = (
-    "get_plan", "find_exercises", "propose_plan_change", "log_session", "log_extra_workout",
-    "correct_logged_workout", "plan_event", "cancel_event", "sync_to_garmin",
-    "report_health_concern",
-)
-
+#: Every app tool except the research lookup (the findings are in the prompt instead).
+DROPPED_TOOLS = ("search_knowledge",)
 SYSTEM = """You are the coach inside a strength and fitness coaching app. The athlete chats with you on their phone.
 
 How you coach:
@@ -64,6 +61,8 @@ How you coach:
 - Pain or injury: save it with save_to_profile, and when it affects coming workouts, call propose_plan_change in the same turn to keep load off the painful area (a change you only describe never happens); suggest seeing a professional when it is sharp, swelling, numb or lasting, never diagnose.
 - When something is unclear (which day, which exercise, how bad), ask one short question instead of guessing.
 - When they ask why, explain from their own plan, data and goal.
+
+Check-ins: when your last message asked how the plan is going and the athlete answers it, record the answer with answer_check_in.
 
 Remembering: whenever the athlete tells you something about themselves that should shape coaching later (an injury or one that healed, new or lost equipment, days or time available, an event or a new sport, likes and dislikes, life changes), save it with save_to_profile in the same turn, before you answer. Passing remarks (tired today, the weather, one meal) are not saved.
 
@@ -105,6 +104,33 @@ SAVE_TOOL = {
     },
 }
 
+
+NEW_PLAN_TOOL = {
+    "name": "start_new_plan",
+    "description": (
+        "Build the athlete a whole new plan from scratch, replacing the current one. Only "
+        "when they clearly ask for a new plan or to start over, never for a change to a "
+        "day or an exercise (use propose_plan_change for those)."
+    ),
+    "input_schema": {"type": "object", "properties": {}},
+}
+
+
+def _check_in_tool() -> dict:
+    from app.coach.check_ins import ANSWER_VALUES
+
+    return {
+        "name": "answer_check_in",
+        "description": (
+            "Record what the athlete's message answers to your open check-in question "
+            "(only the fields it really answers, each from its list)."
+        ),
+        "input_schema": {"type": "object", "properties": {
+            k: {"type": "string", "enum": list(v)} for k, v in ANSWER_VALUES.items()}},
+    }
+
+
+CHECK_IN_TOOL = _check_in_tool()
 
 @cache
 def findings() -> str:
@@ -215,8 +241,12 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
     ctx.message = message
     ctx.flags = tuple(flags)  # the keyword reading of pain etc., as in the full coach
     can_send = orch._can_sync(user_id)
-    tools = [t for t in chat_tools.tool_dicts(can_send=can_send) if t["name"] in KEPT_TOOLS]
-    tools.append(SAVE_TOOL)
+    tools = [t for t in chat_tools.tool_dicts(can_send=can_send)
+             if t["name"] not in DROPPED_TOOLS]
+    tools += [SAVE_TOOL, NEW_PLAN_TOOL]
+    asked = check_ins.open_check_in(plan, date.today())
+    if asked is not None:
+        tools.append(CHECK_IN_TOOL)
 
     def system_for(u: UserModel) -> str:
         return "\n\n".join(x for x in (
@@ -239,6 +269,7 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
     reply = ""
     held: list[str] = []
     nudged = False
+    left_out: list[str] = []
     acted: set[str] = set()
     failures: list[dict] = []
     for round_no in range(MAX_ROUNDS):
@@ -263,7 +294,12 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
             # Thib's preview test 2026-12-01: "I'll swap the goblet squat" with no card).
             step = reply_guard.next_step(
                 reply, has_card=preview is not None, nudged=nudged, acted=acted,
-                card_applicable=preview is None or preview.applicable)
+                card_applicable=preview is None or preview.applicable,
+                left_out=bool(left_out))
+            if step == "left_out_nudge":
+                nudged = True
+                msgs.append({"role": "user", "content": reply_guard.left_out_nudge(left_out)})
+                continue
             nudge = {"nudge": reply_guard.NUDGE, "blocked_nudge": reply_guard.BLOCKED_NUDGE,
                      "checks_nudge": reply_guard.CHECKS_NUDGE}.get(step)
             if nudge:
@@ -283,7 +319,16 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
             name = call.get("name", "")
             args = call.get("input") or {}
             turn_status.set_tool(user_id, name)
-            if name == "save_to_profile":
+            if name == "start_new_plan":
+                # A whole new plan, as the reading pass would route it in the full coach.
+                return orch._setup_turn(orch.repo.get_user_model(user_id), conversation_id,
+                                        message, None, new_plan=True, flags=list(flags))
+            if name == "answer_check_in" and asked is not None:
+                answer = check_ins.CheckInAnswer.model_validate(args).values()
+                if answer:
+                    check_ins.record(orch.repo, plan, asked.id, answer, message, date.today())
+                out = {"ok": bool(answer), "recorded": answer}
+            elif name == "save_to_profile":
                 out = save_to_profile(orch.repo, user_id, args)
             else:
                 out = chat_tools.execute_tool(name, args, ctx)
@@ -298,6 +343,7 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
                 preview = AdaptPreviewOut(
                     **{k: v for k, v in out.items() if k in AdaptPreviewOut.model_fields})
                 preview_out = out
+                left_out = list(out.get("named_but_unchanged") or [])
             if name == "log_extra_workout" and ok:
                 logged.append(out)
             if name == "plan_event" and ok:
@@ -334,6 +380,21 @@ def turn(orch: Orchestrator, user: UserModel, user_id: str, conversation_id: str
         reply = (preview.rationale if preview is not None and preview.rationale
                  else "Sorry, I lost my train of thought there. Could you say that again?")
     reply, labels = quick_replies.split_trailer(reply)
+    # The same finishing steps as the full coach: a check-in answer gets its card, every
+    # reply is screened, and running over time is said.
+    if not held:
+        if preview is not None:
+            orch._check_in_card(user_id, offer=False)
+        elif (card := orch._check_in_card(user_id)) is not None:
+            preview, why = card
+            if why not in reply:
+                reply = (reply.rstrip() + "\n\n" + why).strip()
+        reply, caught = output_guard.screen_reply(orch.gateway, reply)
+        if caught:
+            logger.warning("slim coach reply screened: %s", caught)
+        labels = output_guard.clean_labels(labels)
+        if preview is not None and preview.over_time:
+            reply = session_length.ensure_flagged(reply, preview.over_time)
     orch.memory.append_episodic(ChatMessage(
         conversation_id=conversation_id, role=ChatRole.assistant, content=reply,
         tokens_in=total.tokens_in, tokens_out=total.tokens_out))

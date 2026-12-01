@@ -443,8 +443,9 @@ class Orchestrator:
         user = self.repo.get_user_model(user_id)
         # Retrieved once per turn; empty when the message doesn't touch the packs.
         with timing.step("knowledge"):
-            knowledge_msg = self.knowledge.context_message(
-                self.knowledge.retrieve(message, user_id=user_id))
+            knowledge_msg = None if self.settings.coach_slim else (
+                self.knowledge.context_message(
+                    self.knowledge.retrieve(message, user_id=user_id)))
 
         existing_plan = _latest_plan(self.repo, user_id)
         if existing_plan is None:
@@ -472,6 +473,13 @@ class Orchestrator:
             existing_plan = check_ins.record(self.repo, existing_plan, asked.id, tapped,
                                              message, date.today())
             asked = None
+        if self.settings.coach_slim:
+            # Experiment: one model call with the findings as text, no reading pass, no
+            # retrieval, no reply guards (app/coach/slim_chat.py).
+            from app.coach import slim_chat
+
+            return slim_chat.turn(self, user, user_id, conversation_id, message,
+                                  existing_plan)
         reading = _Reading(self.conversation_analyzer, message, user_id, conversation_id,
                            check_in_question=asked.question if asked is not None else None)
         keyword_flags = flags

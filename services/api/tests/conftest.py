@@ -25,6 +25,9 @@ os.environ.setdefault("APP_ENV", "test")
 # Garmin is off by default until the official program; the suite keeps covering the
 # owner's own Garmin login (tests that need it off say so).
 os.environ.setdefault("GARMIN_UNOFFICIAL_ENABLED", "true")
+# The slim coach experiment is on by default on its branch; the suite tests the full
+# coach (tests/test_slim_chat.py covers the slim one).
+os.environ.setdefault("COACH_SLIM", "false")
 
 
 class _SwallowedExceptions(logging.Handler):

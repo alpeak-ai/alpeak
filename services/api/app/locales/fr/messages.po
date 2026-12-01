@@ -3934,23 +3934,18 @@ msgstr "Les séances préservent vos muscles pendant que la graisse part. La gra
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of easy cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts."
-msgstr "Bouger plus fait partie du plan, pas seulement soulever : chaque séance se termine par quelques minutes de cardio léger. Sur la semaine, visez environ {weekly_minutes} minutes d’activité où vous respirez plus fort mais pouvez encore parler. La marche rapide compte, donc l’essentiel peut se faire en dehors de vos séances."
+msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts."
+msgstr "Bouger plus fait partie du plan, pas seulement soulever : chaque séance se termine par quelques minutes de cardio. Sur la semaine, visez environ {weekly_minutes} minutes d’activité où vous respirez plus fort mais pouvez encore parler. La marche rapide compte, donc l’essentiel peut se faire en dehors de vos séances."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of easy cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}."
-msgstr "Bouger plus fait partie du plan, pas seulement soulever : chaque séance se termine par quelques minutes de cardio léger. Sur la semaine, visez environ {weekly_minutes} minutes d’activité où vous respirez plus fort mais pouvez encore parler. Ce que vous faites déjà compte : {activities}."
+msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}."
+msgstr "Bouger plus fait partie du plan, pas seulement soulever : chaque séance se termine par quelques minutes de cardio. Sur la semaine, visez environ {weekly_minutes} minutes d’activité où vous respirez plus fort mais pouvez encore parler. Ce que vous faites déjà compte : {activities}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and fat loss."
 msgstr "{minutes} minutes de cardio léger : vous respirez plus fort, mais pouvez encore parler. Cela s’ajoute aux {weekly_minutes} minutes de mouvement par semaine qui comptent le plus pour la santé et la perte de graisse."
-
-#: app/rulebook/rules.json
-msgctxt "rulebook"
-msgid "Every other workout, that cardio is short hard efforts instead: about as much fat comes off in less time, and switching between the two keeps it fresh."
-msgstr "Une séance sur deux, ce cardio devient des efforts courts et intenses : on perd à peu près autant de graisse en moins de temps, et alterner les deux évite la routine."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

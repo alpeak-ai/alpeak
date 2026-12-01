@@ -2109,8 +2109,8 @@
         ]
       },
       "why": {
-        "block": "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of easy cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts.",
-        "block_own": "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of easy cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}.",
+        "block": "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts.",
+        "block_own": "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}.",
         "exercise": "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and fat loss."
       },
       "note": "WHO 2020: 150-300 min a week of moderate activity for adults, after birth too; EASO 2021: 150-200 min for weight and fat loss. Most of it is walking outside the workouts; the in-workout minutes are a start, kept short in a short session so the strength work still fits. Except for fat loss (full_finisher_goals): moving more counts most for that goal, and its paired sets (time.paired_sets.v1) free the minutes, so the finisher keeps its full length in a short workout. Low-impact machines come first (bike, elliptical) for every body; at home, a brisk walk or marching on the spot. Goals that are only muscle or strength get none added (the athlete can still ask).",
@@ -2156,7 +2156,6 @@
         ]
       },
       "why": {
-        "block": "Every other workout, that cardio is short hard efforts instead: about as much fat comes off in less time, and switching between the two keeps it fresh.",
         "exercise": "Short hard efforts instead of steady cardio today: they take off about as much fat in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
       },
       "note": "interval_vs_steady_fat_loss: interval training takes off about as much body fat as steady moderate cardio, at most slightly more, in shorter sessions; the reviews disagree on the small edge (low certainty) and say to pick what the athlete will keep doing. So a fat-loss plan offers both rather than picking a side: the finisher of every other workout (slots from_slot, from_slot + every, ...) becomes rounds of work_seconds hard / easy_seconds easy in the same minutes the steady finisher had (cardio.weekly_minutes.v1), on the same low-impact picks (bike, elliptical, rower, incline walk, brisk walk, marching): hard is an effort the athlete feels (effort_rpe, only a few words), never a sprint or a jump. Not in a lighter week, a ramp-up week after a break or the easy first weeks from 60 (convention: those weeks stay easy); someone new to lifting starts them right away, since their easy start is about the lifts and the reviews included untrained adults, and only for the fat-loss goal (the reviews studied fat loss). Rounds are as many as fit the finisher's minutes, ending on an effort.",
@@ -2166,8 +2165,7 @@
       "used_by": [
         "planner.interval_rounds",
         "planner._build_session",
-        "planner.generate_plan",
-        "planner._block_why"
+        "planner.generate_plan"
       ]
     },
     {

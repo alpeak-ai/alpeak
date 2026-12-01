@@ -24,7 +24,7 @@ _checked: tuple[object, float, str | None] | None = None
 
 
 def _database_check(max_age: float = 0.0) -> str | None:
-    """None when the store answers a query, else what went wrong (for the owner's eyes
+    """None when the store answers a query, else what went wrong (for an admin's eyes
     only). Asked through the repository, so it shares its lock and its recovery.
     `max_age`: an answer this fresh (seconds) is reused instead of asking again."""
     global _checked
@@ -59,7 +59,7 @@ def healthz(response: Response) -> dict:
 
 @router.get("/healthz/details")
 def healthz_details(_: str = Depends(require_admin)) -> dict:
-    """The owner's view: which store, provider and mode this deployment runs, so a PR
+    """An admin's view: which store, provider and mode this deployment runs, so a PR
     preview can be checked at a glance before testing on it."""
     s = get_settings()
     error = _database_check()

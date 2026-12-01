@@ -14,7 +14,7 @@ step 9; GDPR access, portability and erasure).
   - a keyed fingerprint (HMAC with ACCOUNT_HASH_KEY) of the email, never the email, so
     coming back with the same verified email continues the same user. It is cleared
     when they come back.
-  The owner's data can't be deleted from the app.
+  The server's last admin can't delete their account (another admin first).
 * Work already running when the account is deleted (a chat turn, a sync in the background,
   the scheduler's daily work) could write rows back after the wipe. Each of those ends
   through `sweep_after_work`, which wipes again when the account was deleted meanwhile

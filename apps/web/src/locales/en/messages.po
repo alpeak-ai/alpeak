@@ -221,6 +221,14 @@ msgstr "{name} is now Free"
 msgid "{name} is paused"
 msgstr "{name} is paused"
 
+#: src/components/Admin.tsx
+msgid "{name} no longer uses the server's Garmin login"
+msgstr "{name} no longer uses the server's Garmin login"
+
+#: src/components/Admin.tsx
+msgid "{name} now uses the server's Garmin login"
+msgstr "{name} now uses the server's Garmin login"
+
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
 msgstr "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
@@ -1418,6 +1426,10 @@ msgstr "Get stronger"
 #: src/components/ProfileCards.tsx
 msgid "getting better"
 msgstr "getting better"
+
+#: src/components/Admin.tsx
+msgid "Give Garmin login"
+msgstr "Give Garmin login"
 
 #: src/lib/muscles.ts
 msgid "glutes"
@@ -2712,6 +2724,10 @@ msgstr "Remove admin"
 #: src/components/Plan.tsx
 msgid "Remove every week"
 msgstr "Remove every week"
+
+#: src/components/Admin.tsx
+msgid "Remove Garmin login"
+msgstr "Remove Garmin login"
 
 #. placeholder {0}: shown.length
 #: src/components/Admin.tsx

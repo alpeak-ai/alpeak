@@ -90,3 +90,29 @@ def test_role_changes_leave_a_trail(app_client):
     actions = get_container().repo.list_admin_actions()
     assert any(a.action == "role_changed" and a.target == BOB and a.detail == "admin"
                for a in actions)
+
+
+def test_the_servers_garmin_login_goes_to_one_person_an_admin_picks():
+    repo = InMemoryRepository()
+    roles.set_server_garmin(repo, "ana", True)
+    assert roles.uses_server_garmin("ana", repo)
+    roles.set_server_garmin(repo, "bob", True)  # one Garmin account: it moves
+    assert roles.uses_server_garmin("bob", repo) and not roles.uses_server_garmin("ana", repo)
+    roles.set_server_garmin(repo, "bob", False)
+    assert not roles.uses_server_garmin("bob", repo)
+    # A role change keeps it.
+    roles.set_server_garmin(repo, "bob", True)
+    roles.set_role(repo, "bob", Role.admin, by="setup")
+    assert roles.uses_server_garmin("bob", repo)
+
+
+def test_no_code_checks_for_a_hard_coded_owner():
+    """Rights come from the role, coaching from the plan (app.roles, app.coach.allowance).
+    A new "if this is the owner" check would bring back the special case these replaced."""
+    from pathlib import Path
+
+    app_dir = Path(__file__).resolve().parents[1] / "app"
+    hits = [f"{p.relative_to(app_dir)}:{n}" for p in app_dir.rglob("*.py")
+            for n, line in enumerate(p.read_text().splitlines(), 1)
+            if "is_owner(" in line or "OWNER_USER_ID" in line]
+    assert hits == []

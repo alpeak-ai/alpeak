@@ -305,7 +305,7 @@ def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
         )
     if c.settings.llm_offline:
         # No LLM key ⇒ no chat: there is no deterministic fallback answer.
-        # The message is the athlete's copy (the reason is for the owner, in Settings).
+        # The message is the athlete's copy (the reason is for admins, in Settings).
         onboarding = not c.repo.list_plans(user_id)
         raise HTTPException(
             status_code=503,

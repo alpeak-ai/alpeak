@@ -9,7 +9,7 @@
   Off in production (WAITLIST_SIGNUP): there the public page on Cloudflare, behind its
   bot check, takes sign-ups, and this route has none.
 * GET /admin/waitlist, DELETE /admin/waitlist/{email}, POST /admin/waitlist/remove —
-  owner only, shown in Admin (the last removes many at once, e.g. a flood of junk). The
+  admins only, shown in Admin (the last removes many at once, e.g. a flood of junk). The
   list's `X-Waitlist-Sync` header says whether the landing page's sign-ups came in
   (`ok`, `failed`, `off`), so Admin can say when they didn't.
 

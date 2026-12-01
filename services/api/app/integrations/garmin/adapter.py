@@ -38,7 +38,7 @@ from app.models import (
 )
 from app.models import needs_confirmation as trait_needs_confirmation
 from app.models.plan import HOLD_SECONDS
-from app.tenancy import is_owner
+from app.tenancy import runs_own_server
 
 if TYPE_CHECKING:
     from app.coach.sync_jobs import SyncJob
@@ -67,7 +67,7 @@ NOT_AVAILABLE_DETAIL = i18n.N_("Garmin isn't available on your account yet.")
 
 
 class GarminNotAvailable(PermissionError):
-    """Raised when someone other than the server owner reaches the owner's Garmin login."""
+    """Raised when someone reaches the server's Garmin login who doesn't use it."""
 
     def __init__(self) -> None:
         super().__init__(NOT_AVAILABLE_DETAIL)
@@ -103,14 +103,19 @@ class GarminAdapter:
         return self.get_sync_cursor(user_id, "connection") == "off"
 
     def _available_to(self, user_id: str) -> bool:
-        """The server's Garmin login (GARMIN_* settings, the one tokenstore) belongs to the
-        server owner; nobody else may read from or write to it. Other athletes get Garmin
-        through the official Garmin developer program, as its own provider. With
-        GARMIN_UNOFFICIAL_ENABLED off, nobody gets it, the owner included."""
-        return self.settings.garmin_unofficial_enabled and is_owner(user_id)
+        """The server's Garmin login (GARMIN_* settings, the one tokenstore) is one Garmin
+        account: only the person an admin picked uses it (app.roles.uses_server_garmin),
+        or the one user of a server without sign-in. Nobody else may read from or write
+        to it; other athletes get Garmin through the official Garmin developer program,
+        as its own provider. With GARMIN_UNOFFICIAL_ENABLED off, nobody gets it."""
+        if not self.settings.garmin_unofficial_enabled:
+            return False
+        from app import roles
+
+        return runs_own_server(user_id) or roles.uses_server_garmin(user_id, self._get_repo())
 
     def available_to(self, user_id: str) -> bool:
-        """Public form of the owner-only gate, for routes and tools that reach the
+        """Public form of the gate, for routes and tools that reach the
         account-less pull methods (`pull_activities`, `pull_recovery`)."""
         return self._available_to(user_id)
 
@@ -181,7 +186,7 @@ class GarminAdapter:
         from .uploader import reset_login
 
         if not self._available_to(user_id):
-            return  # never touch the owner's tokens on someone else's behalf
+            return  # never touch the login's tokens on someone else's behalf
         forget_tokens(self.settings.garmin_tokenstore)
         clear_pending(user_id)
         reset_login()

@@ -29,7 +29,7 @@ class Tier(str, Enum):
 
 
 class Membership(Base):
-    """A user's tier. Stored per user; billing will set it later, the owner sets it now."""
+    """A user's tier. Stored per user; set by billing or by an admin."""
 
     user_id: str
     tier: Tier = Tier.trial
@@ -48,7 +48,7 @@ class LastUse(Base):
 
 
 class AllowanceConfig(Base):
-    """The allowance numbers, as the owner set them (admin API); unset = env defaults."""
+    """The allowance numbers, as an admin set them (admin API); unset = env defaults."""
 
     trial_usd: float = Field(ge=0)
     coach_usd: float = Field(ge=0)
@@ -59,14 +59,14 @@ class AllowanceConfig(Base):
 
 
 class JoinMode(str, Enum):
-    """Who becomes a member on their first sign-in (the owner's switch, Admin)."""
+    """Who becomes a member on their first sign-in (an admin's switch, Admin)."""
 
-    invite_only = "invite_only"  # everyone waits until the owner lets them in
+    invite_only = "invite_only"  # everyone waits until an admin lets them in
     anyone = "anyone"  # straight in, up to `daily_new_members` a day; the rest wait
 
 
 class JoinConfig(Base):
-    """The owner's join settings (admin API); unset = invite only, 5 new members a day."""
+    """The join settings (admin API); unset = invite only, 5 new members a day."""
 
     mode: JoinMode = JoinMode.invite_only
     daily_new_members: int = Field(default=5, ge=0, le=1000)

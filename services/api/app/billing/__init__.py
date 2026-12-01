@@ -6,17 +6,17 @@ a payment provider's adapter verifies the provider's webhooks and turns each one
 `BillingUpdate`, and `apply()` stores it (`Subscription`, `CoachPass`), once per event id.
 
 * **The switch.** `BILLING_PROVIDER` unset or "none": no payments at all (`enabled()` is
-  False), nothing is ever stored here, and the owner grants Coach by hand as before.
+  False), nothing is ever stored here, and an admin gives plans by hand as before.
   Self-hosted servers stay this way unless their owner wants to charge with their own
   provider account. Provider adapters plug in by name (`PROVIDERS`): "paddle"
   (app.billing.paddle).
 * **The tier rule** (`pays()`, read by app.coach.allowance): Coach while a subscription
   is active or past due (the provider is retrying a failed renewal), while a cancelled
   one's paid month lasts, or while a one-month pass runs. A paused subscription (a month
-  without use) is not Coach: the person is on Free until they come back. The owner's hand
+  without use) is not Coach: the person is on Free until they come back. An admin's hand
   grant (`Membership.tier = coach`) still works on its own.
 * **Prices** (`prices()`): what the Plan screen shows before anyone buys, read from the
-  provider (the owner sets them there, not here) and kept an hour (`PRICES_TTL`). When the
+  provider (set there, not here) and kept an hour (`PRICES_TTL`). When the
   provider can't be reached the screen shows no amount; the checkout still shows it.
 * **Deleting the account** (`forget()`): the provider is asked to cancel first, so nobody
   is charged for an account that no longer exists; then our rows go.

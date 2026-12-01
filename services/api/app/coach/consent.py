@@ -3,7 +3,8 @@
 Workouts, heart rate, sleep and injuries are health data: a member must say OK, to the
 current privacy notice, before the app stores or uses any of it. Until then every API
 route answers 403 `consent_required`, except signing in, the consent itself and the
-person's own data routes (download, delete). The owner runs the server and is exempt.
+person's own data routes (download, delete). Everyone signed in is asked, admins too; only the one user of a server without
+sign-in never is (app.tenancy.runs_own_server).
 
 A member can take their OK back at any time (Settings, Your data, `DELETE /me/consent`;
 Garmin's developer agreement §15.4 and §15.10 ask for this, for AI use above all). From

@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
-import { getAdminMembers, getAllowance, getJoinSettings, getWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberTier } from '../api'
+import { getAdminMembers, getAllowance, getJoinSettings, getWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberServerGarmin, setMemberTier } from '../api'
 import { useStore } from '../store'
 import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, JoinSettings, MemberTier, WaitlistEntry } from '../types'
 import { errMsg } from '../lib/sessionOps'
@@ -208,6 +208,21 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
       setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
       const name = memberName(row)
       toast(role === 'admin' ? t`${name} is now an admin` : t`${name} is no longer an admin`)
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setBusyMember(null)
+    }
+  }
+
+  async function changeServerGarmin(m: AdminMember, on: boolean) {
+    setBusyMember(m.user_id)
+    try {
+      await setMemberServerGarmin(m.user_id, on)
+      // One person at most: reload, since giving it to someone takes it from the other.
+      setMembers(await getAdminMembers())
+      const name = memberName(m)
+      toast(on ? t`${name} now uses the server's Garmin login` : t`${name} no longer uses the server's Garmin login`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -467,6 +482,16 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                         disabled={busyMember === m.user_id || offline}
                         onClick={() => void changeRole(m, m.role === 'admin' ? 'member' : 'admin')}
                       >{m.role === 'admin' ? t`Remove admin` : t`Make admin`}</button>
+                      {m.server_garmin != null && (
+                        <>
+                          {' · '}
+                          <button
+                            className="link-btn"
+                            disabled={busyMember === m.user_id || offline}
+                            onClick={() => void changeServerGarmin(m, !m.server_garmin)}
+                          >{m.server_garmin ? t`Remove Garmin login` : t`Give Garmin login`}</button>
+                        </>
+                      )}
                     </p>
                     {!!m.safety_flags?.length && (
                       <p className="admin-member-meta muted">

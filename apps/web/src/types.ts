@@ -820,6 +820,8 @@ export interface AdminMember {
   access?: 'active' | 'waiting'
   /** admin: also runs the server (Admin, set-up). Missing from servers before roles. */
   role?: 'member' | 'admin'
+  /** Uses the server's own Garmin login; null/missing when the server has none to give. */
+  server_garmin?: boolean | null
 }
 
 /** Who becomes a member on their first sign-in (owner only). */

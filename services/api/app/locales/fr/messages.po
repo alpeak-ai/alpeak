@@ -3258,6 +3258,10 @@ msgid "Pick a weight you could lift {low} to {high} more times than the reps sho
 msgstr "Choisissez un poids que vous pourriez soulever {low} à {high} fois de plus que les répétitions indiquées"
 
 #: app/models/effort.py
+msgid "{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}"
+msgstr "{rounds} tours : intense pendant {work}, au point de ne pouvoir dire que quelques mots, puis facile pendant {easy}"
+
+#: app/models/effort.py
 msgid "Easy pace for {time}: you can still talk"
 msgstr "Allure facile pendant {time} : vous pouvez encore parler"
 
@@ -3942,6 +3946,11 @@ msgstr "Bouger plus fait partie du plan, pas seulement soulever : chaque séance
 msgctxt "rulebook"
 msgid "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and fat loss."
 msgstr "{minutes} minutes de cardio léger : vous respirez plus fort, mais pouvez encore parler. Cela s’ajoute aux {weekly_minutes} minutes de mouvement par semaine qui comptent le plus pour la santé et la perte de graisse."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short hard efforts instead of steady cardio today: they take off about as much fat in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
+msgstr "Des efforts courts et intenses à la place du cardio régulier aujourd'hui : ils font perdre à peu près autant de graisse en moins de temps, et alterner les deux évite la routine. Intense veut dire que vous ne pouvez dire que quelques mots ; entre les efforts, continuez à bouger à allure facile."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

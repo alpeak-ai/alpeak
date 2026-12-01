@@ -241,6 +241,25 @@ def cardio_minutes(goal: str | None, session_minutes: int | None) -> int:
     return int(_CARDIO["finisher_minutes"])
 
 
+_INTERVALS = BOOK.rule("cardio.intervals_fat_loss.v1")
+
+
+def interval_day(goal: str | None, slot: int) -> bool:
+    """Whether this weekly slot's finisher is short hard efforts rather than steady cardio:
+    every other workout of a fat-loss plan (cardio.intervals_fat_loss.v1)."""
+    if rest.goal_kind(goal).value not in _INTERVALS["goals"]:
+        return False
+    first, every = int(_INTERVALS["from_slot"]), int(_INTERVALS["every"])
+    return slot >= first and (slot - first) % every == 0
+
+
+def interval_rounds(minutes: int) -> int:
+    """Rounds of hard + easy that fit the finisher's minutes, ending on a hard effort
+    (cardio.intervals_fat_loss.v1)."""
+    work, easy = int(_INTERVALS["work_seconds"]), int(_INTERVALS["easy_seconds"])
+    return max(1, (minutes * 60 + easy) // (work + easy))
+
+
 def pick_cardio(catalog: ExerciseCatalog, equipment: list[str] | None, slot: int,
                 constraints: _Constraints) -> Exercise | None:
     """The day's cardio: the rule's picks the kit allows, taken in turn across the week."""
@@ -687,6 +706,7 @@ def _build_session(
     finisher: Exercise | None = None,
     cardio: Exercise | None = None,
     cardio_minutes: int = 0,
+    intervals: bool = False,
 ) -> Session:
     constraints = constraints or _Constraints()
     if day_type == "upper":
@@ -922,6 +942,15 @@ def _build_session(
         presc.tempo = None
         presc.why = [_CARDIO.trace("exercise", kind="cardio", minutes=cardio_minutes,
                                    weekly_minutes=int(_CARDIO["weekly_minutes"]))]
+        if intervals:
+            # Every other fat-loss workout: the same minutes as short hard efforts with easy
+            # moving between them (cardio.intervals_fat_loss.v1).
+            presc.sets = interval_rounds(cardio_minutes)
+            presc.work_seconds = int(_INTERVALS["work_seconds"])
+            presc.rest_seconds = int(_INTERVALS["easy_seconds"])
+            presc.intensity_type = IntensityType.rpe
+            presc.intensity_value = float(_INTERVALS["effort_rpe"])
+            presc.why = [_INTERVALS.trace("exercise", kind="cardio")]
         prescriptions.append(presc)
 
     if finisher is not None and finisher.id not in used:
@@ -1924,6 +1953,11 @@ def _assemble(
                 finisher=finisher,
                 cardio=cardio[slot],
                 cardio_minutes=cardio_by_slot[slot],
+                # Not in a lighter or ramp-up week, nor the easy first weeks from 60; the
+                # easy start for someone new to lifting is about the lifts, so their
+                # efforts start right away (cardio.intervals_fat_loss.v1).
+                intervals=interval_day(goal_text, slot) and not (
+                    is_deload or is_ramp or (age_easy and constraints.age_rule is not None)),
             )
             for slot, wd in enumerate(schedule)
         ]

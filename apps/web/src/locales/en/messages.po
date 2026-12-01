@@ -644,6 +644,10 @@ msgid "Best set: {0}."
 msgstr "Best set: {0}."
 
 #: src/components/SessionSheets.tsx
+msgid "between efforts, keep moving"
+msgstr "between efforts, keep moving"
+
+#: src/components/SessionSheets.tsx
 msgid "between sets"
 msgstr "between sets"
 
@@ -1128,6 +1132,16 @@ msgstr "Easing back in"
 #: src/components/EventCards.tsx
 msgid "easy"
 msgstr "easy"
+
+#. placeholder {0}: fmtRest(p.rest_seconds)
+#: src/components/SessionSheets.tsx
+msgid "easy {0}"
+msgstr "easy {0}"
+
+#. placeholder {0}: fmtRest(last.rest_seconds)
+#: src/components/SessionSheets.tsx
+msgid "Easy {0}"
+msgstr "Easy {0}"
 
 #: src/components/ProfileCards.tsx
 msgid "Easy pace"

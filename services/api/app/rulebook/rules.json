@@ -2125,6 +2125,50 @@
       ]
     },
     {
+      "id": "cardio.intervals_fat_loss.v1",
+      "domain": "cardio",
+      "title": "Losing fat: every other workout ends with short hard efforts instead of steady cardio",
+      "basis": "evidence",
+      "status": "active",
+      "when": {},
+      "then": {
+        "goals": [
+          "fat_loss"
+        ],
+        "every": 2,
+        "from_slot": 1,
+        "work_seconds": 30,
+        "easy_seconds": 60,
+        "effort_rpe": 8
+      },
+      "range": {
+        "work_seconds": [
+          20,
+          60
+        ],
+        "easy_seconds": [
+          30,
+          120
+        ],
+        "effort_rpe": [
+          7,
+          9
+        ]
+      },
+      "why": {
+        "exercise": "Short hard efforts instead of steady cardio today: they take off about as much fat in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
+      },
+      "note": "interval_vs_steady_fat_loss: interval training takes off about as much body fat as steady moderate cardio, at most slightly more, in shorter sessions; the reviews disagree on the small edge (low certainty) and say to pick what the athlete will keep doing. So a fat-loss plan offers both rather than picking a side: the finisher of every other workout (slots from_slot, from_slot + every, ...) becomes rounds of work_seconds hard / easy_seconds easy in the same minutes the steady finisher had (cardio.weekly_minutes.v1), on the same low-impact picks (bike, elliptical, rower, incline walk, brisk walk, marching): hard is an effort the athlete feels (effort_rpe, only a few words), never a sprint or a jump. Not in a lighter week, a ramp-up week after a break or the easy first weeks from 60 (convention: those weeks stay easy); someone new to lifting starts them right away, since their easy start is about the lifts and the reviews included untrained adults, and only for the fat-loss goal (the reviews studied fat loss). Rounds are as many as fit the finisher's minutes, ending on an effort.",
+      "claims": [
+        "interval_vs_steady_fat_loss"
+      ],
+      "used_by": [
+        "planner.interval_rounds",
+        "planner._build_session",
+        "planner.generate_plan"
+      ]
+    },
+    {
       "id": "population.after_birth.v1",
       "domain": "population",
       "title": "Back after having a baby: a gentle start, core and pelvic floor work, no jumping",

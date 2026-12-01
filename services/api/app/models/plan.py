@@ -207,6 +207,15 @@ class Prescription(Base):
 
     @computed_field  # type: ignore[prop-decorator]
     @property
+    def keep_moving(self) -> bool:
+        """Short hard efforts on cardio: the time between sets is easy moving, not a rest
+        (cardio.intervals_fat_loss.v1), so the app says "easy", never "rest"."""
+        from app.models.effort import keeps_moving
+
+        return keeps_moving(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
     def needs_weight(self) -> bool:
         """A weighted lift with no starting weight yet (its cue says how to pick one)."""
         from app.models.effort import needs_weight

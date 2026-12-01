@@ -456,3 +456,8 @@ _MONTHS = (i18n.N_("January"), i18n.N_("February"), i18n.N_("March"), i18n.N_("A
 def _day(d: date) -> str:
     """'3 December', in the reader's language."""
     return f"{d.day} {i18n._(_MONTHS[d.month - 1])}"
+
+
+def day_month(d: date) -> str:
+    """'3 December', in the reader's language (for other modules' sentences)."""
+    return _day(d)

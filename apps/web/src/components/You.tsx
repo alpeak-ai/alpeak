@@ -216,11 +216,13 @@ export function Settings() {
   const [membership, reloadMembership] = useMembership()
   // Back from the pay page (/settings?paid=1): open Membership, which waits for the payment.
   const [paid] = useState(() => new URLSearchParams(window.location.search).get('paid') === '1')
+  // The three-month reminder email links to /settings?data=1: open Your data to download.
+  const [wantsData] = useState(() => new URLSearchParams(window.location.search).get('data') === '1')
   useEffect(() => {
-    if (!paid) return
-    setSheet('membership')
+    if (!paid && !wantsData) return
+    setSheet(paid ? 'membership' : 'data')
     window.history.replaceState(null, '', window.location.pathname)
-  }, [paid])
+  }, [paid, wantsData])
   return (
     <div className="screen">
       <header className="screen-head">

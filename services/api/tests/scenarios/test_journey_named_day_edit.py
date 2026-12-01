@@ -102,7 +102,7 @@ def test_harder_tomorrow_on_another_day_goes_back_to_the_model(scenario):
     out = tools.execute_tool("propose_plan_change", _more_sets(s, later), ctx)
     assert out["ok"] is False and out["wrong_day"], out
     assert tomorrow in out["detail"] and "(tomorrow)" in out["detail"]
-    assert "add that work to it" in out["detail"]
+    assert "add_exercise on that session_id" in out["detail"]
 
     # The same turn, the day the athlete named: a card.
     out = tools.execute_tool("propose_plan_change", _more_sets(s, tomorrow), ctx)

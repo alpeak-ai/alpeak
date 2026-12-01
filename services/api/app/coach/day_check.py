@@ -94,10 +94,12 @@ def wrong_day(message: str | None, diff: PlanDiff, plan: Plan, context: dict) ->
             f"{', '.join(p['exercise'] for p in s.get('prescriptions') or [])})"
             for s in on_day
         )
-        what = (f"Change the workout on the day they named instead: {listed}. If it doesn't "
-                "train what they asked for (say, upper body on a leg day), add that work to "
-                "it (add_exercise, or set_exercises with more sets) rather than changing "
-                "another day.")
+        what = (f"Put what they asked for into the workout on the day they named: {listed}. "
+                "If that workout doesn't train it (they ask for upper body on a leg day), "
+                "add 2-3 exercises for it there: call propose_plan_change again now with "
+                "add_exercise on that session_id (find_exercises for real names), so they "
+                "get a card. Don't swap in more of what the day already trains, and never "
+                "describe a change without a card.")
     else:
         what = ("They have no workout that day: offer an extra one there (add_session with "
                 "`day` as they said it) or ask in one line which workout they mean.")

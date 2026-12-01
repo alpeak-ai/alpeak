@@ -249,6 +249,29 @@ def test_the_coach_model_can_report_a_red_flag_only_with_the_athletes_words(scen
     assert any(t.name == "report_health_concern" for t in tools.TOOLS)
 
 
+
+@pytest.mark.parametrize("said", ["My knee hurts on lunges", "shoulder pinches on presses",
+                                  "j'ai mal au genou sur les fentes"])
+def test_a_pain_report_is_never_read_as_an_age_under_18(scenario, said):
+    """Live 2026-12-01: the coach model reported "my knee hurts on lunges" as an age under
+    18, so a pain report got "are you under 18?" instead of help. The model's "minor"
+    needs words about their age."""
+    s: Scenario = scenario("steady_intermediate")
+    c = s.container
+    ctx = tools.ToolContext(repo=c.repo, catalog=c.catalog, memory=c.memory,
+                            user_id=SINGLE_USER_ID, conversation_id="main", garmin=None,
+                            plan_provider=lambda: None, message=said)
+    out = tools.execute_tool("report_health_concern", {"kind": "minor", "quote": said}, ctx)
+    assert not out["ok"] and ctx.health_concern is None
+    assert not red_flags.quoted(said, said, "minor")
+    assert red_flags.quoted(said, said, "medical")  # other kinds need only the words
+
+
+@pytest.mark.parametrize("said", ["ho 15 anni", "I'm in year 10 at school", "tengo quince",
+                                  "my parents pay for the gym", "je suis au lycée"])
+def test_words_about_age_still_let_the_model_ask(said):
+    assert red_flags.quoted(said, said, "minor")
+
 def test_the_setup_and_adapt_models_report_red_flags_in_their_answer():
     from app.coach import adaptation, intake
 

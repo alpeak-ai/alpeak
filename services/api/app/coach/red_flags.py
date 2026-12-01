@@ -541,11 +541,34 @@ def from_body_flags(flags, text: str = "") -> RedFlag | None:
     return None
 
 
-def quoted(message: str, quote: str) -> bool:
+def quoted(message: str, quote: str, kind: object = None) -> bool:
     """The model's quote is really in the athlete's message (a profile note, a watch
-    title or a tool result can't raise a flag)."""
+    title or a tool result can't raise a flag). For an age under 18 (`kind` "minor") the
+    quote must also say something about their age or youth (`says_age`)."""
     q = normalise(quote)
-    return len(q) >= 3 and q in normalise(message)
+    if not (len(q) >= 3 and q in normalise(message)):
+        return False
+    return parse_kind(kind) != "minor" or says_age(quote)
+
+
+# Words about someone's age or being young, in the languages the app reads. A model read
+# "my knee hurts on lunges" as an age under 18 (live, 2026-12-01): every pain report got
+# "are you under 18?" instead of help. The model's "minor" needs one of these in the quote.
+_AGE_HINT = re.compile(
+    r"\d|\b(?:" + "|".join(_NUMBER_WORDS) + r"|age|aged|old|years?|yrs?|teen\w*|kid|child"
+    r"|minor|under|school|grade|parents?|mum|mom|dad|young"
+    r"|ans|âge|age|mineur\w*|ado\w*|lyc[eé]\w*|coll[eè]ge\w*|[eé]cole|parents|quinze|seize"
+    r"|dix|treize|quatorze|jeune\w*|jahre?|alt|schule|eltern|jugendlich\w*|minderj[aä]hrig\w*"
+    r"|f[uü]nfzehn|sechzehn|siebzehn|vierzehn|dreizehn"
+    r"|anni|scuola|genitori|minorenne|tredici|quattordici|quindici|sedici|diciassette"
+    r"|años|escuela|padres|menor|trece|catorce|quince|diecis[eé]is|diecisiete)\b",
+    re.IGNORECASE)
+
+
+def says_age(quote: str) -> bool:
+    """The words say something about the athlete's age or youth (a number, "years",
+    "school", "parents", in the languages the app reads)."""
+    return bool(_AGE_HINT.search(quote or ""))
 
 
 # --------------------------------------------------------------- lasting state

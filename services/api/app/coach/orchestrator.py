@@ -307,8 +307,8 @@ class _Reading:
         a = self._future.result()
         if not a.read_ok:
             return True
-        if red_flags.parse_kind(a.health_concern) and red_flags.quoted(self._message,
-                                                                       a.health_quote):
+        if red_flags.parse_kind(a.health_concern) and red_flags.quoted(
+                self._message, a.health_quote, a.health_concern):
             return False
         flags = heard.body_flags(heard.quoted(a.heard, self._message))
         return (a.plan_request != "new_plan"
@@ -522,7 +522,7 @@ class Orchestrator:
         one, else keep what the athlete said (profile, notes, soreness, injuries) and
         return the body flags as read, and whether a whole new plan is asked for."""
         if analysis.read_ok and (kind := red_flags.parse_kind(analysis.health_concern)) \
-                and red_flags.quoted(message, analysis.health_quote):
+                and red_flags.quoted(message, analysis.health_quote, kind):
             # A red flag in words no keyword knows (another language, a typo, slang), as
             # the reading of the message found it.
             return self._red_flag_reply(user_id, conversation_id, message,
@@ -1658,7 +1658,8 @@ class Orchestrator:
         _INTAKE_READ.set(_IntakeRead(usage=res))
         if turn is None:
             return None
-        if turn.health_concern and red_flags.quoted(message, turn.health_quote):
+        if turn.health_concern and red_flags.quoted(message, turn.health_quote,
+                                                        turn.health_concern):
             # Nothing it read is applied: the app answers the red flag instead.
             _INTAKE_READ.set(_IntakeRead(usage=res, health=turn.health_concern))
             return turn

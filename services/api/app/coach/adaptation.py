@@ -1220,7 +1220,8 @@ def propose_short_loop(
         # No deterministic fallback: an unusable model reply means no answer, not a
         # scripted one.
         raise LLMUnusableError("short-loop model output was unusable")
-    if proposal.health_concern and red_flags.quoted(message, proposal.health_quote):
+    if proposal.health_concern and red_flags.quoted(message, proposal.health_quote,
+                                                        proposal.health_concern):
         raise HealthConcernError(proposal.health_concern)
     diff = _resolve_short_loop(
         plan, catalog, proposal, context, injuries=injuries, equipment=equipment,

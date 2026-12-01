@@ -45,6 +45,11 @@ class LastUse(Base):
 
     user_id: str
     at: datetime = Field(default_factory=utcnow)
+    # The three-month goodbye (app.coach.goodbye): when the reminder that the account will
+    # be deleted was sent, and when the person tapped "keep my data" (the goodbye clock
+    # then counts from there). A visit writes a fresh clock, which clears both.
+    goodbye_sent_at: datetime | None = None
+    kept_at: datetime | None = None
 
 
 class AllowanceConfig(Base):

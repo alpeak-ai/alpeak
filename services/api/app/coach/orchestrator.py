@@ -315,6 +315,12 @@ class _Reading:
                 and red_flags.from_body_flags(flags, self._message) is None
                 and _hurts(flags) == _hurts(keyword_flags))
 
+    def asks_change(self) -> bool:
+        """The athlete asks to change the plan, as the reading found it ("my lower back is
+        sore, swap the deadlifts out")."""
+        a = self.analysis()
+        return a.read_ok and a.plan_request == "change_plan"
+
     def cost(self) -> float:
         """What the reading cost, once it is in (0 before): counts in the turn's cap."""
         if not self._future.done() or self._future.exception() is not None:
@@ -344,11 +350,15 @@ class _Gate:
     reading decides the turn."""
 
     def __init__(self, settle: Callable[[], None],
-                 ready: Callable[[], bool] = lambda: True) -> None:
+                 ready: Callable[[], bool] = lambda: True,
+                 asks_change: Callable[[], bool] = lambda: False) -> None:
         self._settle = settle
         self._settled = False
         #: Whether the answer being written may show yet (the reading is in and quiet).
         self.ready = ready
+        #: Whether the reading found the athlete asking to change the plan (call after
+        #: `settle`): an answer with no card then gets one more round (reply_guard).
+        self.asks_change = asks_change
 
     def settle(self) -> None:
         if not self._settled:
@@ -488,7 +498,8 @@ class Orchestrator:
             return self._handle_plan_edit(
                 user, user_id, conversation_id, message, existing_plan, flags, knowledge_msg,
                 spent_usd=reading.cost,
-                gate=_Gate(settle, ready=lambda: reading.quiet(keyword_flags)),
+                gate=_Gate(settle, ready=lambda: reading.quiet(keyword_flags),
+                           asks_change=lambda: reading.asks_change()),
             )
         except _Decided as decided:
             if decided.response is not None:
@@ -1312,6 +1323,24 @@ class Orchestrator:
                     card_applicable=preview is None or preview.applicable,
                     left_out=bool(left_out),
                 )
+                if (step == "accept" and gate is not None and not nudged
+                        and preview is None and not acted
+                        and not any(t.name == "propose_plan_change" for t in trace)):
+                    # Asked for a change, answered with words only: live run 2026-12-01,
+                    # "my lower back is sore, swap the deadlifts out" got "keep the
+                    # deadlifts out until it's better" and no card. The reading says
+                    # whether a change was asked for (waits for it; may decide the turn).
+                    try:
+                        gate.settle()
+                    except _Decided as decided:
+                        decided.spent = total.cost_usd
+                        raise
+                    if gate.asks_change():
+                        logger.warning("athlete asked for a change, reply has no card; nudging")
+                        nudged = True
+                        msgs.append({"role": "user", "content": reply_guard.ASKED_NUDGE})
+                        turn_status.clear_draft(user_id)
+                        continue
                 if step == "left_out_nudge":
                     logger.warning("chat card leaves out a named step; nudging")
                     nudged = True

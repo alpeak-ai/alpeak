@@ -711,7 +711,9 @@
         "claim": "interval_vs_steady_fat_loss",
         "variable": "interval vs steady moderate cardio",
         "effect": "body fat loss and time needed",
-        "rules": []
+        "rules": [
+          "cardio.intervals_fat_loss.v1"
+        ]
       }
     },
     {

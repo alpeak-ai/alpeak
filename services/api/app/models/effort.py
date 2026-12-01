@@ -69,6 +69,16 @@ def is_cardio(p: Prescription) -> bool:
     return ex is not None and ex.category == "cardio"
 
 
+def keeps_moving(p: Prescription) -> bool:
+    """Short hard efforts on cardio (cardio.intervals_fat_loss.v1): the time between them
+    is easy moving, not a rest. Marked by its effort target (steady cardio has none), so a
+    coach's "3 x 5 min on the bike" stays steady."""
+    from app.models.plan import IntensityType, is_timed
+
+    return (p.sets > 1 and p.intensity_type == IntensityType.rpe and is_timed(p)
+            and is_cardio(p))
+
+
 def is_bodyweight(p: Prescription) -> bool:
     return _equipment(p.exercise_id) in BODYWEIGHT
 
@@ -108,6 +118,12 @@ def cue(p: Prescription) -> str:
     from app.models.plan import HOLD_SECONDS, is_timed
 
     effort = effort_words(p)
+    if keeps_moving(p):
+        # Short hard efforts (cardio.intervals_fat_loss.v1): the rest between them is easy
+        # moving, not stopping.
+        return _("{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}",
+                 rounds=p.sets, work=_secs(p.work_seconds or HOLD_SECONDS),
+                 easy=_secs(p.rest_seconds or 0))
     if is_timed(p) and is_cardio(p):
         # Moving more (cardio.weekly_minutes.v1): an easy pace, not a load or a hold.
         return _("Easy pace for {time}: you can still talk", time=_secs(p.work_seconds or HOLD_SECONDS))

@@ -107,9 +107,18 @@ def _round15(seconds: float) -> int:
     return int(round(seconds / 15) * 15)
 
 
+def is_interval(ex: Exercise | None, presc: Prescription) -> bool:
+    """Short hard efforts on a cardio machine (cardio.intervals_fat_loss.v1): the time
+    between efforts is easy moving set by that rule, not a rest."""
+    return (ex is not None and ex.category == "cardio" and is_timed(presc) and presc.sets > 1
+            and presc.intensity_type == IntensityType.rpe)
+
+
 def rest_between_sets(
     ex: Exercise | None, presc: Prescription, *, goal: str | None, main: bool
 ) -> int:
+    if is_interval(ex, presc):
+        return int(_BOOK.rule("cardio.intervals_fat_loss.v1")["easy_seconds"])
     band = goal_band(goal)
     cls = lift_class(ex, presc, main=main)
     rest = REST_TABLE[band][cls]
@@ -169,15 +178,20 @@ def assign_rests(session: Session, catalog, goal: str | None) -> None:
         else:
             want = max(TRANSITION_FLOOR, last.rest_seconds or 0, nxt.rest_seconds or 0)
             last.rest_after_seconds = min(TRANSITION_CAP, want)
-    _trace_rests(blocks, band, classes)
+    _trace_rests(blocks, band, classes, intervals={
+        p.id for p in ps if is_interval(catalog.get(p.exercise_id) if catalog else None, p)})
 
 
-def _trace_rests(blocks: list[list[Prescription]], band: str, classes: dict[str, str]) -> None:
-    """Each exercise's rest, and the rule it came from, on its decision trace."""
+def _trace_rests(blocks: list[list[Prescription]], band: str, classes: dict[str, str],
+                 intervals: frozenset[str] | set[str] = frozenset()) -> None:
+    """Each exercise's rest, and the rule it came from, on its decision trace (intervals
+    explain their easy minutes themselves)."""
     for group in blocks:
         last = group[-1]
         for p in group:
             drop_why(p.why, "rest")
+            if p.id in intervals:
+                continue
             if last.rest_override_seconds is not None and (len(group) == 1 or p is last):
                 rule, variant, facts = "rest.stated.v1", None, {}
             elif len(group) > 1:

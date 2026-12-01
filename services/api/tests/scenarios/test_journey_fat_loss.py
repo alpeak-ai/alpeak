@@ -196,7 +196,68 @@ def test_fat_loss_fills_its_30_minutes_with_lifting_and_cardio(scenario):
         assert len(_lifts(s, session)) >= 3, session["prescriptions"]
         cardio = [p for p in session["prescriptions"]
                   if s.exercise(p["exercise_id"]).category == "cardio"]
-        assert cardio and cardio[0]["work_seconds"] >= 10 * 60, cardio
+        assert cardio and _cardio_seconds(cardio[0]) >= 9 * 60, cardio
+
+
+def _cardio_seconds(p: dict) -> int:
+    """The finisher's time: steady minutes, or hard efforts plus the easy moving between."""
+    return p["sets"] * p["work_seconds"] + (p["sets"] - 1) * (p["rest_seconds"] or 0)
+
+
+def _finisher(s: Scenario, session: dict) -> dict:
+    [cardio] = [p for p in session["prescriptions"]
+                if s.exercise(p["exercise_id"]).category == "cardio"]
+    return cardio
+
+
+# ------------------------------------------------- short hard efforts (intervals)
+def test_every_other_fat_loss_workout_ends_with_short_hard_efforts(scenario):
+    from app.models.effort import cue
+
+    s: Scenario = scenario("new_to_training_fat_loss")
+    s.declare_intake(goals=["lose fat"], session_minutes=30, days_per_week=3)
+    plan = s.build_plan()
+    for week in s.weeks(plan):
+        kinds = []
+        for session in week["sessions"]:
+            f = _finisher(s, session)
+            kinds.append("intervals" if f["sets"] > 1 else "steady")
+            assert f["keep_moving"] == (f["sets"] > 1), "the app says easy, never rest"
+            if f["sets"] > 1:
+                # Same minutes as the steady finisher, as 30 s hard / 1 min easy, ending
+                # on an effort; the athlete is told what hard means.
+                assert f["work_seconds"] == 30 and f["rest_seconds"] == 60, f
+                assert 9 * 60 <= _cardio_seconds(f) <= 10 * 60, f
+                assert f["intensity_type"] == "rpe" and f["intensity_value"] == 8, f
+                assert [w["rule"] for w in f["why"]] == ["cardio.intervals_fat_loss.v1"], f["why"]
+                from app.models import Prescription
+                line = cue(Prescription.model_validate(f))
+                assert line.startswith(f"{f['sets']} rounds: hard for 30 s") and "easy for 1 min" in line
+        if week["is_deload"]:
+            assert set(kinds) == {"steady"}, "a lighter week stays easy"
+        elif len(kinds) == 3:
+            assert kinds == ["steady", "intervals", "steady"], kinds
+    # The plan never promises easy cardio every workout (each interval day says why itself).
+    cardio_why = next(w["text"] for w in plan["blocks"][0]["why"]
+                      if w["rule"] == "cardio.weekly_minutes.v1")
+    assert "minutes of cardio" in cardio_why and "easy cardio" not in cardio_why, cardio_why
+
+
+def test_the_short_finisher_gets_fewer_rounds(scenario):
+    from app.coach import planner
+
+    assert planner.interval_rounds(10) == 7  # 7 x 30 s hard + 6 x 1 min easy = 9:30
+    assert planner.interval_rounds(5) == 4   # 4 x 30 s + 3 x 1 min = 5:00
+
+
+@pytest.mark.parametrize("goal", ["get fitter", "stay healthy"])
+def test_other_goals_keep_steady_cardio(scenario, goal):
+    s: Scenario = scenario("new_to_training_fat_loss")
+    s.declare_intake(goals=[goal], session_minutes=45, days_per_week=3)
+    for session in s.sessions(s.build_plan()):
+        cardio = [p for p in session["prescriptions"]
+                  if s.exercise(p["exercise_id"]).category == "cardio"]
+        assert all(p["sets"] == 1 for p in cardio), (goal, cardio)
 
 
 @pytest.mark.parametrize("experience", ["beginner", "intermediate", "advanced"])

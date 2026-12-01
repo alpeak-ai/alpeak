@@ -23,6 +23,8 @@ Each expectation started as a known gap (PR 1) and is now met.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from app.coach import capability, red_flags
@@ -161,7 +163,10 @@ def test_cardio_reads_as_an_easy_pace(scenario, name):
     _, week = _first_week(s)
     cues = [p["cue"] for ses in week for p in ses["prescriptions"]
             if s.exercise(p["exercise_id"]).category == "cardio"]
-    assert cues and all(c.startswith("Easy pace for ") for c in cues), cues
+    # A pace, never a weight: steady, or a fat-loss plan's short hard efforts
+    # (cardio.intervals_fat_loss.v1).
+    assert cues and all(c.startswith("Easy pace for ") or re.match(r"\d+ rounds: hard for ", c)
+                        for c in cues), cues
 
 
 def test_starting_low_keeps_guessed_reps_where_no_rung_is_lower(scenario):

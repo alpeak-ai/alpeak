@@ -80,6 +80,8 @@ export interface Prescription {
   /** Bodyweight work: the step easier / harder to switch to in the workout, if any. */
   easier?: ExerciseOption | null
   harder?: ExerciseOption | null
+  /** Short hard efforts on cardio: the time between sets is easy moving, not a rest. */
+  keep_moving?: boolean
   /** What to lift, in plain words: "Start at 40 kg · 2 to 3 reps in the tank", "Pick a
    * weight you could lift 2 to 3 more times than the reps shown", "Bodyweight", "Hold steady
    * for 30 s". */

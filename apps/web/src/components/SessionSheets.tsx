@@ -81,7 +81,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
           <div className="log-ex" key={p.id}>
             <div className="log-name">
               <button className="ex-link" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>{p.display_name}</button>
-              <small>{scheme(p)}{p.rest_seconds ? ' · ' + t`rest ${fmtRest(p.rest_seconds)}` : ''}</small>
+              <small>{scheme(p)}{p.rest_seconds ? ' · ' + (p.keep_moving ? t`easy ${fmtRest(p.rest_seconds)}` : t`rest ${fmtRest(p.rest_seconds)}`) : ''}</small>
             </div>
             {p.load_per && <LoadPerHint per={p.load_per} />}
             <div className="log-inputs">
@@ -213,7 +213,15 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
                   </div>
                 )
               })}
-              {last.rest_seconds != null && (
+              {last.rest_seconds != null && last.keep_moving && (
+                <p className="wo-rest num">
+                  <span>
+                    <Trans>Easy {fmtRest(last.rest_seconds)}</Trans>
+                    <span className="dim"> {t`between efforts, keep moving`}</span>
+                  </span>
+                </p>
+              )}
+              {last.rest_seconds != null && !last.keep_moving && (
                 <p className="wo-rest num">
                   <span>
                     <Trans>Rest {fmtRest(last.rest_seconds)}</Trans>

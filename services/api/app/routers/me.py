@@ -7,7 +7,8 @@
   stays until they delete it) and asks again next time. Not for the owner (400).
 * GET /me/settings, PUT /me/settings — the language they read the app in.
 * GET /me/plan — what their coaching includes now (trial, Coach, Free) and what they
-  pay for (subscription state, one-month pass), and whether this server takes payments.
+  pay for (subscription state, one-month pass), whether this server takes payments, and
+  the prices on sale (none when the provider can't be reached right now).
 * DELETE /me — delete the account and its data (see app.coach.my_data for what stays and
   why). The owner's data can't be deleted here (400).
 """
@@ -123,6 +124,11 @@ class SubscriptionOut(BaseModel):
     current_period_end: str | None = None
 
 
+class PriceOut(BaseModel):
+    amount_minor: int  # 900 = 9.00
+    currency: str
+
+
 class PlanOut(BaseModel):
     """What the person's coaching includes and why, for the Plan screen in Settings."""
 
@@ -131,6 +137,7 @@ class PlanOut(BaseModel):
     trial_ends_on: str | None = None
     subscription: SubscriptionOut | None = None
     pass_ends_on: str | None = None
+    prices: dict[str, PriceOut] = {}  # "monthly", "pass"
 
 
 @router.get("/me/plan", response_model=PlanOut)
@@ -153,4 +160,6 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
             current_period_end=(sub.current_period_end.isoformat()
                                 if sub.current_period_end else None)),
         pass_ends_on=pass_end.date().isoformat() if pass_end else None,
+        prices={k: PriceOut(amount_minor=p.amount_minor, currency=p.currency)
+                for k, p in billing.prices(c.settings, now).items()},
     )

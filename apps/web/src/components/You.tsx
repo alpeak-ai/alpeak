@@ -32,6 +32,7 @@ import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { IntegrationsSheet, integrationsBadge } from './Integrations'
 import { AdminSheet } from './Admin'
+import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
 import type { Conn } from './Integrations'
 import { t } from '@lingui/core/macro'
@@ -202,7 +203,7 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'admin' | 'restart' | 'data' | 'language'
+type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'admin' | 'restart' | 'data' | 'language' | 'membership'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
@@ -212,6 +213,14 @@ export function Settings() {
   const owner = useIsOwner()
   const details = useHealthDetails(owner)
   const languages = owner ? [...SHIPPED, ...PREVIEW] : SHIPPED
+  const [membership, reloadMembership] = useMembership()
+  // Back from the pay page (/settings?paid=1): open Membership, which waits for the payment.
+  const [paid] = useState(() => new URLSearchParams(window.location.search).get('paid') === '1')
+  useEffect(() => {
+    if (!paid) return
+    setSheet('membership')
+    window.history.replaceState(null, '', window.location.pathname)
+  }, [paid])
   return (
     <div className="screen">
       <header className="screen-head">
@@ -220,6 +229,7 @@ export function Settings() {
 
       <section className="card settings-card">
         <CoachingThisMonth />
+        <MembershipRow m={membership} onOpen={() => setSheet('membership')} />
         <button className="setting" onClick={() => setSheet('integrations')}>
           <span className="grow"><Trans>Integrations</Trans></span>
           <span className={`badge ${conn.integrations[0]}`}>{conn.integrations[1]}</span>
@@ -300,6 +310,9 @@ export function Settings() {
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
       {sheet === 'language' && <LanguageSheet languages={languages} onClose={() => setSheet(null)} />}
+      {sheet === 'membership' && membership && (
+        <MembershipSheet initial={membership} paid={paid} onClose={() => { setSheet(null); void reloadMembership() }} />
+      )}
     </div>
   )
 }

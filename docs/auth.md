@@ -5,8 +5,8 @@ settings are present:
 
 | Mode | When | Who is signed in |
 | --- | --- | --- |
-| Accounts (`oidc`) | `OIDC_ISSUER` set (production) | Each visitor signs in at ZITADEL (passkey, email code, Google/Apple when enabled). The owner's identity (`OIDC_OWNER_SUBJECT`) opens the existing data; anyone else with a verified email gets their own, empty account on first sign-in, active or waiting (see Who can join). |
-| Shared token (`token`) | `APP_TOKEN` set (32+ characters outside dev and tests), no issuer (PR previews) | Everyone who reaches the site is the owner: the web proxy adds `APP_TOKEN` to every API call. Requests a browser sends from another website are refused. |
+| Accounts (`oidc`) | `OIDC_ISSUER` set (production) | Each visitor signs in at ZITADEL (passkey, email code, Google/Apple when enabled). The identity of the person who set the server up (`OIDC_OWNER_SUBJECT`) opens the existing data and becomes the first admin; anyone else with a verified email gets their own, empty account on first sign-in, active or waiting (see Who can join). |
+| Shared token (`token`) | `APP_TOKEN` set (32+ characters outside dev and tests), no issuer (PR previews) | Everyone who reaches the site is its one user (an admin): the web proxy adds `APP_TOKEN` to every API call. Requests a browser sends from another website are refused. |
 | Local (`local`) | nothing set | No token; only clients on the same machine. Dev and tests only (`APP_ENV` dev, test or e2e). |
 
 **Fail closed.** Production is any `APP_ENV` except `dev`, `test`, `e2e` and `preview`,
@@ -16,15 +16,15 @@ unless accounts mode is complete (`OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_OWNER_S
 and `OIDC_ADMIN_TOKEN` so deleting an account deletes its sign-in), and the API also
 needs `ACCOUNT_HASH_KEY` (32+ characters), and `GARMIN_TOKEN_KEY` (a valid Fernet key) when
 `GARMIN_UNOFFICIAL_ENABLED` is on,
-so a dropped or mistyped variable can't quietly make every visitor the owner. To run a
+so a dropped or mistyped variable can't quietly make every visitor an admin. To run a
 production server in token mode on purpose, set `ALLOW_TOKEN_AUTH_IN_PRODUCTION=true` on
 both. Accounts mode always needs `OIDC_CLIENT_ID` (without it any token the instance issues
 to any application would pass), and the local mode refuses to start anywhere but dev and
 tests.
 
 **Operator token.** In accounts mode `APP_TOKEN` is ignored. Scripts that need to call the
-API as the owner use `OPS_TOKEN` instead: at least 32 characters (`openssl rand -hex 32`),
-never passed to the web container, and every use is logged. Empty = no static owner token.
+API as the first admin use `OPS_TOKEN` instead: at least 32 characters (`openssl rand -hex 32`),
+never passed to the web container, and every use is logged. Empty = no static operator token.
 
 **What the API checks on each token:** the issuer's signature (keys fetched at most once a
 minute, so random tokens can't make it hammer ZITADEL), issuer, audience = the web or phone
@@ -39,7 +39,7 @@ app's client id, expiry, and that it is an access token (ID tokens carry `at_has
   the account, and the person signs up again (same email = same user, no new trial).
 - Work still running when an account is deleted (a chat turn, a sync) is wiped again when
   it ends.
-- The owner can pause a member in Settings → Admin (`PUT /admin/members/{id}/access`):
+- An admin can pause a member in Settings → Admin (`PUT /admin/members/{id}/access`):
   every request of theirs is refused at once (403 `account_blocked`) and the app shows
   "Your account is paused". Removing someone at ZITADEL alone leaves their current access
   token working until it expires, so keep ZITADEL's access-token lifetime short (below).
@@ -54,7 +54,7 @@ and, in local mode, a dev server on any localhost port.
 
 **What strangers can see.** `/healthz` answers only `ok`, `version` and `database`. It answers
 503 when the database doesn't respond, so the container check and any monitor see it. The
-setup details (store, provider, mode, Garmin push) are at `/healthz/details`, owner only.
+setup details (store, provider, mode, Garmin push) are at `/healthz/details`, admins only.
 The interactive API docs (`/docs`, `/openapi.json`) exist only in dev and tests, and the
 debug routes (`/debug/*`) only in dev and tests (`APP_ENV` dev, test, e2e): never in production or on PR previews.
 
@@ -81,7 +81,7 @@ The sign-in screen shows **Continue with Apple** and **Continue with Google** ab
 **Sign in with email** for each provider whose ZITADEL id is set on the API. A tap goes
 straight to Apple or Google (the app asks ZITADEL for that provider with the reserved scope
 `urn:zitadel:iam:org:idp:id:<id>`), and the person comes back signed in. Nothing else
-changes: our API still only sees ZITADEL's token, so accounts, the owner mapping and
+changes: our API still only sees ZITADEL's token, so accounts, the set-up account mapping and
 account delete work the same. Without the ids the screen keeps its single Sign in button.
 
 While the app is invite-only, set each provider to **link** to existing users, never
@@ -138,7 +138,7 @@ OIDC_OWNER_SUBJECT=<your ZITADEL user id>
 and `OIDC_ISSUER` on the web service too (compose passes it), then redeploy both. The web
 app reads `GET /auth/config` at start and shows the sign-in screen.
 
-Set `OIDC_OWNER_SUBJECT` **before** the owner's first sign-in: without it, the owner's
+Set `OIDC_OWNER_SUBJECT` **before** your first sign-in: without it, your
 identity would get a new, empty account instead of the existing data.
 
 ## Admins
@@ -157,6 +157,10 @@ admin. What their coaching includes is their plan: the first admin starts on Inc
 (the full coach at no charge), which an admin can also give anyone in Admin → Members.
 Only a server without account sign-in, which has one user running it for themselves,
 skips the member rules (`app.tenancy.runs_own_server`).
+
+With `GARMIN_UNOFFICIAL_ENABLED` on, the server's own Garmin login (one Garmin account)
+is used by one person: an admin picks them in Admin → Members ("Give Garmin login").
+Without sign-in, the server's one user uses it.
 
 ## Deleting the sign-in when someone deletes their account
 
@@ -184,11 +188,11 @@ The phone app signs in with its own **Native** client at ZITADEL
 
 Leave PR previews without `OIDC_*` (their redirect URLs are not registered at ZITADEL).
 
-A PR preview opens as a fresh new member, not as the owner (`app/coach/test_member.py`):
+A PR preview opens as a fresh new member, not as its admin (`app/coach/test_member.py`):
 the web app asks for a throwaway member at start and acts as it, so consent, setup and the
 first plan look as they do for someone new. Settings → **Wipe all data** erases it and opens
 as a new one; anything left is erased with the preview. Add `?as=owner` to the address to
-use the preview as the owner (Admin), `?as=member` to go back. Never on production: there
+use the preview as its admin, `?as=member` to go back. Never on production: there
 the routes answer 404 and the header is refused.
 
 ## Who can join
@@ -199,12 +203,12 @@ ZITADEL decides who has a sign-in; the app decides who is a member
 - A first sign-in needs an email ZITADEL calls verified (403 `email_unverified` and
   nothing stored otherwise; the app asks them to confirm their email). Only verified
   emails are kept, shown in Admin or fingerprinted.
-- The new account is **active** or **waiting**, by the owner's switch in Settings →
+- The new account is **active** or **waiting**, by an admin's switch in Settings →
   Admin → Who can join: "People I let in" (the default: everyone waits) or "Anyone" (in
   straight away, up to a number of new members a day; past it they wait and get in the
   next day).
 - Someone waiting gets 403 `access_pending` on every route but signing in, downloading
   and deleting their account; the app shows "You're on the list". Nothing runs for them
-  and no model is called. The owner taps **Let in** in Admin; the trial starts then.
+  and no model is called. An admin taps **Let in** in Admin; the trial starts then.
 - Anyone still waiting after 30 days is removed like an account delete, sign-in included.
 - Accounts from before the gate are active.

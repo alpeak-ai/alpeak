@@ -35,7 +35,7 @@ export function Welcome() {
 
   const providers = integrations?.providers ?? []
   const connected = (p: Integration) => p.state === 'connected' || p.state === 'needs_attention'
-  // Nothing this account can connect yet (Garmin is the server owner's only): the welcome
+  // Nothing this account can connect yet (the server's own Garmin login is one person's, picked in Admin): the welcome
   // is a plain intro with one "Get started", so it never dead-ends.
   const canConnect = providers.some((p) => p.state !== 'coming_soon')
   // One provider to connect: say which ("Connect Garmin"); several: the generic words.

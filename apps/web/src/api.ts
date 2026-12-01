@@ -668,6 +668,15 @@ export async function setMemberRole(userId: string, role: 'member' | 'admin'): P
   }))
 }
 
+/** Give a member the server's own Garmin login (taken from whoever had it), or take it away. */
+export async function setMemberServerGarmin(userId: string, on: boolean): Promise<AdminMember> {
+  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/server-garmin`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ on }),
+  }))
+}
+
 /** Lift a member's health holds (an under-18 hold set by mistake, or a paused plan). */
 export async function liftMemberHold(userId: string): Promise<AdminMember> {
   return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/safety-hold`, {

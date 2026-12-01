@@ -4,7 +4,7 @@ Three modes (`auth_mode`, from AUTH_MODE or inferred from the settings):
 
 - `oidc`: account sign-in (`app.auth_oidc.OidcAuthProvider`), one user per identity.
 - `token`: one shared bearer token (APP_TOKEN) that the web proxy adds to every call, so
-  whoever reaches the site is the owner. Fail-closed: 401 without the token. Requests a
+  whoever reaches the site is its one user (an admin). Fail-closed: 401 without the token. Requests a
   browser sends from another website (an `Origin` that isn't this site's) are refused.
 - `local`: no token; only loopback clients (dev and tests).
 
@@ -164,7 +164,7 @@ def production_warnings(settings: Settings) -> list[str]:
             "Make sure your privacy notice names that service and where it runs.")
     if settings.ops_token:
         out.append(
-            "OPS_TOKEN is set: it is an owner credential that works from anywhere the "
+            "OPS_TOKEN is set: it is an operator credential that works from anywhere the "
             "site is reachable. Leave it empty on a public server.")
     return out
 
@@ -225,7 +225,7 @@ class AppTokenAuthProvider:
 
     def _check_origin(self, request: Request) -> None:
         """The proxy adds the shared token to every call, whoever makes it: a page on any
-        other website must not be able to drive the API through the owner's browser.
+        other website must not be able to drive the API through the user's browser.
         The whole origin must be this server's own: host and port, and the scheme when
         the proxy says which one the visitor used."""
         origin = request.headers.get("origin")
@@ -298,7 +298,7 @@ def _authenticate(request: Request, authorization: str | None) -> str:
     it runs on a worker thread, never on the event loop."""
     user_id = get_auth_provider().verify(request, authorization)
     if request is not None and request.headers.get("x-test-member"):
-        # The owner trying the app as a throwaway new member (app.coach.test_member).
+        # An admin trying the app as a throwaway new member (app.coach.test_member).
         from app.coach import test_member
         from app.container import get_container
 

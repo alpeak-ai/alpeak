@@ -3,7 +3,7 @@
 Every model call is metered per user (`UsageEvent.user_id`, the gateway's `_meter`). This
 module turns that meter into a monthly allowance:
 
-* **Numbers** (`config()`): the owner sets them in the app (admin API, stored); until
+* **Numbers** (`config()`): an admin sets them in the app (admin API, stored); until
   then the env defaults (`ALLOWANCE_*`, `MEMBERS_MONTHLY_CEILING_USD`, `TRIAL_DAYS`).
 * **Tiers** (`Membership`): Included is never capped here (`LLM_MONTHLY_BUDGET_USD` still
   applies, see app.coach.budget); an admin gives it, and an admin's own membership

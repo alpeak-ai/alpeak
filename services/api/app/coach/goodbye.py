@@ -16,7 +16,8 @@ membership cancelled), with a reminder a week before that carries a download lin
 * **Keep my data**: the email's link (`keep_url`) is signed with the server's key and
   names the reminder it came from, so it can't be guessed or reused for a later one.
 
-The owner, test members and people not let in yet are left out (their own rules apply).
+Admins (they run the server), test members and people not let in yet are left out
+(their own rules apply).
 """
 
 from __future__ import annotations
@@ -32,7 +33,6 @@ from app.coach import use_clock
 from app.config import Settings
 from app.i18n import _, use
 from app.models import LastUse
-from app.tenancy import is_owner
 
 logger = logging.getLogger("ai-gym-coach.goodbye")
 
@@ -57,9 +57,10 @@ def _email(repo, user_id: str) -> str | None:
 
 
 def _in_scope(repo, user_id: str) -> bool:
+    from app import roles
     from app.coach import access, test_member
 
-    if is_owner(user_id) or test_member.is_test_member(repo, user_id):
+    if roles.is_admin(user_id, repo) or test_member.is_test_member(repo, user_id):
         return False
     live = [a for a in repo.accounts_for_user(user_id) if a.deleted_at is None]
     return bool(live) and access.is_active(repo, user_id)

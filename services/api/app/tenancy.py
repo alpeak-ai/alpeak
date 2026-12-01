@@ -8,9 +8,12 @@ request in hand, and keeps per-user keys (conversations) from colliding.
   call to the right person without every call site passing the id.
 - `conversation_key(user_id, conversation_id)` is the storage key of a conversation.
   Messages and summaries are keyed by conversation, so two users' "main" conversations
-  must not share a key. The server owner keeps the bare id, so existing data stays put.
-- `is_owner(user_id)` names the account that owns the server: the one the server-wide
-  Garmin login belongs to, and the admin of the knowledge review and debug routes.
+  must not share a key. The user from before sign-in (`SINGLE_USER_ID`) keeps the bare
+  id, so their stored chat stays put: a storage detail, nothing else.
+- `runs_own_server(user_id)`: the one user of a server without account sign-in.
+
+What a person may do is their role (app.roles); what their coaching includes is their
+plan (app.coach.allowance). Nothing here grants anything.
 """
 
 from __future__ import annotations
@@ -21,16 +24,13 @@ from contextvars import ContextVar
 
 from app.models.common import SINGLE_USER_ID
 
-# The server owner (self-hosted v1: the one APP_TOKEN user).
-OWNER_USER_ID = SINGLE_USER_ID
-
 _current_user: ContextVar[str | None] = ContextVar("current_user", default=None)
 
 
 def current_user_id() -> str:
-    """The user the current work is for; the owner when nothing set one (CLI tools,
-    tests, the self-hosted single-user path)."""
-    return _current_user.get() or OWNER_USER_ID
+    """The user the current work is for; the single user when nothing set one (CLI
+    tools, tests, a server without sign-in)."""
+    return _current_user.get() or SINGLE_USER_ID
 
 
 def has_current_user() -> bool:
@@ -53,10 +53,6 @@ def acting_as(user_id: str) -> Iterator[None]:
         _current_user.reset(token)
 
 
-def is_owner(user_id: str) -> bool:
-    return user_id == OWNER_USER_ID
-
-
 def runs_own_server(user_id: str) -> bool:
     """Is `user_id` the one user of a server without account sign-in (token or local
     mode), running it for themselves? Nobody else holds their data or shares the server,
@@ -74,10 +70,16 @@ def runs_own_server(user_id: str) -> bool:
 SEPARATOR = ":"
 
 
+def has_bare_keys(user_id: str) -> bool:
+    """Are `user_id`'s conversations stored under bare ids? Only the user from before
+    sign-in's, whose chat was stored before keys carried a user id."""
+    return user_id == SINGLE_USER_ID
+
+
 def conversation_key(user_id: str, conversation_id: str) -> str:
     """Storage key of `conversation_id` for `user_id`. Idempotent: a key already scoped
     to this user is returned as is."""
-    if is_owner(user_id):
+    if has_bare_keys(user_id):
         return conversation_id
     prefix = f"{user_id}{SEPARATOR}"
     if conversation_id.startswith(prefix):
@@ -87,7 +89,7 @@ def conversation_key(user_id: str, conversation_id: str) -> str:
 
 def conversation_belongs_to(user_id: str, key: str) -> bool:
     """Is storage key `key` one of `user_id`'s conversations?"""
-    if is_owner(user_id):
+    if has_bare_keys(user_id):
         return SEPARATOR not in key
     return key.startswith(f"{user_id}{SEPARATOR}")
 

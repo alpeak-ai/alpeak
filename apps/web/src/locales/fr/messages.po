@@ -221,6 +221,14 @@ msgstr "{name} est maintenant en Gratuit"
 msgid "{name} is paused"
 msgstr "{name} est en pause"
 
+#: src/components/Admin.tsx
+msgid "{name} no longer uses the server's Garmin login"
+msgstr "{name} n’utilise plus la connexion Garmin du serveur"
+
+#: src/components/Admin.tsx
+msgid "{name} now uses the server's Garmin login"
+msgstr "{name} utilise maintenant la connexion Garmin du serveur"
+
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
 msgstr "{pendingLogs, plural, one {# séance en attente de synchronisation} other {# séances en attente de synchronisation}}"
@@ -1418,6 +1426,10 @@ msgstr "Devenir plus fort"
 #: src/components/ProfileCards.tsx
 msgid "getting better"
 msgstr "en progrès"
+
+#: src/components/Admin.tsx
+msgid "Give Garmin login"
+msgstr "Donner la connexion Garmin"
 
 #: src/lib/muscles.ts
 msgid "glutes"
@@ -2712,6 +2724,10 @@ msgstr "Retirer le rôle admin"
 #: src/components/Plan.tsx
 msgid "Remove every week"
 msgstr "Retirer chaque semaine"
+
+#: src/components/Admin.tsx
+msgid "Remove Garmin login"
+msgstr "Retirer la connexion Garmin"
 
 #. placeholder {0}: shown.length
 #: src/components/Admin.tsx

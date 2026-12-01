@@ -38,8 +38,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/coach.db"
 
     # How requests are authenticated (DESIGN.md §14): "oidc" (account sign-in), "token"
-    # (one shared APP_TOKEN, the web proxy adds it: everyone who reaches the site is the
-    # owner), "local" (no token, loopback clients only; dev and tests). Empty = inferred:
+    # (one shared APP_TOKEN, the web proxy adds it: everyone who reaches the site is its
+    # one user), "local" (no token, loopback clients only; dev and tests). Empty = inferred:
     # oidc when OIDC_ISSUER is set, else token when APP_TOKEN is set, else local.
     # Production (APP_ENV=production) refuses to start in anything but a complete oidc
     # setup, unless ALLOW_TOKEN_AUTH_IN_PRODUCTION=true (token mode on purpose).
@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     # Auth: single shared bearer token for self-hosted v1 (DESIGN.md §14). Only used in
     # token mode: with account sign-in on it is ignored (see OPS_TOKEN).
     app_token: str = ""
-    # Account sign-in mode only: a static owner token for operator scripts (at least 32
+    # Account sign-in mode only: a static operator token for scripts (it acts as the first admin) (at least 32
     # characters; every use is logged). Empty = none (the default).
     ops_token: str = ""
     # Browser origins allowed to call the API from another origin (CORS), comma-separated,
@@ -127,10 +127,11 @@ class Settings(BaseSettings):
     # 2. python-garminconnect (unofficial, push+pull): set GARMIN_EMAIL + GARMIN_PASSWORD
     #    Used for push (create+scheduler workouts) and as fallback for pull
     garmin_personal_api_key: str = ""
-    # Off by default until the official Garmin program is in place: nobody, the owner
+    # Off by default until the official Garmin program is in place: nobody, admins
     # included, can sign in, read or push through the server's own Garmin login, and the
     # app doesn't mention Garmin anywhere (not listed, not offered by the coach). Turn it on
-    # only for a personal box where the owner uses their own login.
+    # only for a personal box where its user (or the account an admin picks) uses their
+    # own login.
     garmin_unofficial_enabled: bool = False
     garmin_email: str = ""
     garmin_password: str = ""
@@ -157,8 +158,8 @@ class Settings(BaseSettings):
     # non-chat features are unaffected.
     llm_monthly_budget_usd: float = 0.0
 
-    # Coaching allowance for everyone but the owner (DESIGN.md, cost control):
-    # the DEFAULTS until the owner sets them in the app (admin API, stored in the
+    # Coaching allowance for everyone not on Included (DESIGN.md, cost control):
+    # the DEFAULTS until an admin sets them in the app (admin API, stored in the
     # database). Monthly LLM spend per tier, in USD. Free has none. Background work (profile
     # learning, knowledge synthesis, summaries) pauses at `allowance_background_share` of
     # it so the athlete's own chat keeps working longest.
@@ -167,12 +168,12 @@ class Settings(BaseSettings):
     allowance_background_share: float = 0.8
     trial_days: int = 30
     # Payments (app.billing): who takes the money for a Coach subscription or pass. Empty
-    # or "none" (the default, and every self-hosted server unless its owner wants to
-    # charge): no payments, the owner sets tiers by hand in Admin.
+    # or "none" (the default, and every self-hosted server unless whoever runs it wants to
+    # charge): no payments, an admin sets plans by hand in Admin.
     billing_provider: str = ""
     # Paddle (BILLING_PROVIDER=paddle, app/billing/paddle.py). The API key and the webhook
     # secret are server-only secrets; the client-side token is public by design (it can only
-    # open a checkout). "sandbox" until the owner goes live. Price ids come from the Paddle
+    # open a checkout). "sandbox" until the server goes live. Price ids come from the Paddle
     # dashboard: the monthly subscription and the one-month pass.
     paddle_environment: str = "sandbox"
     paddle_api_key: str = ""
@@ -195,7 +196,7 @@ class Settings(BaseSettings):
     mail_from: str = ""  # e.g. "Alpeak <hello@alpeak.ai>"
     # The app's public address, for links in emails (e.g. https://app.alpeak.ai).
     public_url: str = ""
-    # All non-owner users together, per month: past it, their coach pauses (0 = no ceiling).
+    # Everyone not on Included together, per month: past it, their coach pauses (0 = no ceiling).
     members_monthly_ceiling_usd: float = 10.0
     # Trial accounts together may use only this share of that ceiling, so a few throwaway
     # trials can't pause the coach for members on Coach (1 = no separate trial limit).
@@ -203,19 +204,19 @@ class Settings(BaseSettings):
 
     # Abuse guards on the routes that call the model.
     # Each member may start this many model turns (chat, message-driven adapt) per
-    # window; the owner is exempt. Everyone runs one model turn at a time.
+    # window; Included is exempt. Everyone runs one model turn at a time.
     llm_rate_limit_turns: int = 20
     llm_rate_limit_window_seconds: int = 600
     # After this many failed model calls in the window (timeouts, provider errors) a
     # member's next turn waits: a turn that keeps failing is not retried at full speed.
     llm_failed_calls_limit: int = 6
     # Each member may make this many changing requests (anything but GET) per window, so
-    # a script can't fill the database; far above what using the app does. Owner exempt.
+    # a script can't fill the database; far above what using the app does. Included is exempt.
     write_rate_limit_requests: int = 300
     write_rate_limit_window_seconds: int = 600
     # Reading requests per member per window (the app polls a little; a script loops),
     # and the lower cap for the two reads that rebuild or dump everything (the profile,
-    # the data download). Owner exempt.
+    # the data download). Included is exempt.
     read_rate_limit_requests: int = 1200
     heavy_read_rate_limit_requests: int = 60
     read_rate_limit_window_seconds: int = 600

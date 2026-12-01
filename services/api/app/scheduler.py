@@ -34,8 +34,8 @@ from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_ass
 from app.container import Container
 from app.i18n import _, ngettext, use
 from app.integrations.registry import Provider, integrations_of
-from app.models import Feature, SchedulerState
-from app.tenancy import OWNER_USER_ID, acting_as, runs_own_server
+from app.models import SINGLE_USER_ID, Feature, SchedulerState
+from app.tenancy import acting_as, runs_own_server
 
 logger = logging.getLogger("ai-gym-coach.scheduler")
 
@@ -168,13 +168,16 @@ class BackgroundScheduler:
         check_ins.ask(c.repo, c.catalog, user, plans[-1], today)
 
     def _user_ids(self) -> list[str]:
-        """Everyone the daily work runs for: every user with stored state, and the owner."""
+        """Everyone the daily work runs for: every user with stored state, and on a server
+        without sign-in its one user (who may have none yet)."""
         try:
             ids = set(self.container.repo.list_user_ids())
         except Exception:
-            logger.exception("listing users failed; running for the owner only")
+            logger.exception("listing users failed")
             ids = set()
-        return sorted(ids | {OWNER_USER_ID})
+        if runs_own_server(SINGLE_USER_ID):
+            ids.add(SINGLE_USER_ID)
+        return sorted(ids)
 
     def _for_each_user(self, work, user_id: str | None) -> None:
         """Run `work(uid)` for `user_id`, or for every user when None, each on that user's
@@ -472,7 +475,7 @@ class BackgroundScheduler:
             logger.exception("fair-pricing upkeep failed")
 
     def _run_test_member_sweep(self, now: datetime) -> None:
-        """Erase the owner's throwaway test members once their day is up."""
+        """Erase the admins' throwaway test members once their day is up."""
         from app.coach import test_member
 
         try:
@@ -524,7 +527,7 @@ class BackgroundScheduler:
             logger.debug("knowledge synthesis skipped: %s", report.reason)
 
     def _analyze_and_build_profile(
-        self, new_observations: list | None = None, job=None, user_id: str = OWNER_USER_ID,
+        self, new_observations: list | None = None, job=None, user_id: str = SINGLE_USER_ID,
     ) -> str:
         """Run the deterministic extractors over the stored observations and rebuild the
         AthleteProfile, then hand the newly ingested data + current profile to the LLM for

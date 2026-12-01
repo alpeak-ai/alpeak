@@ -19,7 +19,7 @@ preview) with the athlete's own words, which code checks before acting.
 
 A red flag also leaves a lasting mark on the athlete (`UserModel.safety_flags`, security
 review M3):
-- "minor": no coaching at all (every message gets the minor reply) until the owner
+- "minor": no coaching at all (every message gets the minor reply) until an admin
   lifts it (Admin, DELETE /admin/members/{id}/safety-hold);
 - "medical" / "pregnancy": the plan is paused (no new plan, no plan changes) until they
   state that a doctor cleared them (or, for pregnancy, that the baby is here: a return
@@ -138,7 +138,7 @@ def say(text: str) -> str:
 KINDS = ("medical", "pregnancy", "eating", "self_harm", "minor")
 # Asked, not answered yet: "are you under 18?" (plan changes wait for the answer).
 AGE_CHECK = "age_check"
-# What the owner sees and can lift in Admin.
+# What admins see and can lift in Admin.
 HOLDS = ("minor", "medical", "pregnancy")
 REPLIES = {
     "medical": CARDIO_NEURO_REPLY,
@@ -647,7 +647,7 @@ def _said(message: str, statement: str) -> bool:
 
 def chips(user, today: date | None = None) -> tuple[str, ...]:
     """The statements this athlete can make about their hold now (the taps under a hold's
-    reply). A minor hold has none: only the owner lifts it."""
+    reply). A minor hold has none: only an admin lifts it."""
     flags = getattr(user, "safety_flags", None) or {}
     today = (today or date.today()).isoformat()
     if "minor" in flags:

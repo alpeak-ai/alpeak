@@ -7,7 +7,7 @@ a small local SMTP server below. Pinned:
    with the deletion day, a download link and a "keep my data" link; once per spell away;
 2. the account is deleted at 90 days away, never without a week's notice;
 3. "keep my data" restarts the count (forged or stale links don't); a visit clears it;
-4. with email off, no address, a failed send, or for the owner: nobody is deleted.
+4. with email off, no address, a failed send, or for an admin: nobody is deleted.
 """
 
 from __future__ import annotations
@@ -24,8 +24,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.coach import goodbye, use_clock
-from app.models import JoinMode, LastUse
-from app.tenancy import OWNER_USER_ID
+from app.models import SINGLE_USER_ID, JoinMode, LastUse
 from tests.test_auth_oidc import Issuer, signed_in_client
 
 HASH_KEY = "k" * 32
@@ -268,8 +267,13 @@ def test_a_failed_send_is_tried_again_and_nobody_is_deleted_meanwhile(app_client
     assert len(smtp.messages) == 1 and not _deleted(uid)
 
 
-def test_the_owner_is_left_out(app_client, smtp):
+def test_admins_are_left_out(app_client, issuer, smtp):
+    """They run the server: deleting one could leave it without anyone to run it."""
+    from tests.test_auth_oidc import OWNER_SUB
+
+    _member(app_client, issuer, OWNER_SUB)  # the admin who set the server up
     now = datetime.now(UTC)
-    _away(OWNER_USER_ID, 300, now)
+    _away(SINGLE_USER_ID, 300, now)
     goodbye.run(_c(), now)
-    assert smtp.messages == []
+    goodbye.run(_c(), now + timedelta(days=9))
+    assert smtp.messages == [] and not _deleted(SINGLE_USER_ID)

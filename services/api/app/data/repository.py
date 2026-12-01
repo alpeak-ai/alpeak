@@ -141,7 +141,7 @@ class Repository(Protocol):
         ...
 
     def list_accounts(self) -> list[Account]:
-        """Every sign-in identity, oldest first (the owner's admin view)."""
+        """Every sign-in identity, oldest first (the admin view)."""
         ...
 
     def accounts_for_user(self, user_id: str) -> list[Account]:
@@ -223,7 +223,7 @@ class Repository(Protocol):
     def delete_waitlist_entry(self, email: str) -> bool: ...
 
     def add_admin_action(self, action: AdminAction) -> None:
-        """Record one change the owner made in Admin."""
+        """Record one change an admin made in Admin."""
         ...
 
     def list_admin_actions(self, limit: int = 200) -> list[AdminAction]:

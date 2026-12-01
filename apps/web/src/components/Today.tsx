@@ -652,7 +652,7 @@ function Attention() {
       </button>,
     )
   }
-  if (allow && allow.tier !== 'owner' && (allow.state === 'low' || allow.state === 'reached')) {
+  if (allow && allow.tier !== 'included' && allow.tier !== 'owner' && (allow.state === 'low' || allow.state === 'reached')) {
     items.push(
       <button className="need link-row" key="allowance" onClick={openSettings}>
         <Icon name="alert" />

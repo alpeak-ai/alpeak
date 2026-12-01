@@ -256,15 +256,16 @@ def test_under_18_changes_nothing_anywhere_and_deleting_does_not_lift_it(app, is
     assert app.get("/plans", headers=mia).status_code == 200
     assert app.get("/me/export", headers=mia).status_code == 200
 
-    # The owner sees the hold in Admin.
+    # An admin sees the hold in Admin.
     owner = {"Authorization": f"Bearer {issuer.token(OWNER_SUB)}"}
-    (row,) = app.get("/admin/members", headers=owner).json()
+    (row,) = [m for m in app.get("/admin/members", headers=owner).json() if m["role"] == "member"]
     assert row["safety_flags"] == ["minor"]
 
     # Delete, come back with the same email under a new sign-in, tick "adult": still held.
     assert app.delete("/me", headers=mia).status_code == 200
     again = _member(app, issuer, "mia-2")
-    back = next(a for a in repo.list_accounts() if a.deleted_at is None)
+    back = next(a for a in repo.list_accounts()
+                if a.deleted_at is None and a.subject.endswith("|mia-2"))
     assert back.user_id == row["user_id"]
     assert red_flags.is_minor(repo.get_user_model(back.user_id))
     assert app.post("/chat", json={"message": "hi"}, headers=again).json()["reply"] \

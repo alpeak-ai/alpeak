@@ -135,9 +135,9 @@ def pack_owner(pack: KnowledgePack) -> str | None:
     data (single-user self-host)."""
     if pack.curator != "synthesizer":
         return None
-    from app.tenancy import OWNER_USER_ID
+    from app.models import SINGLE_USER_ID
 
-    return str(pack.metadata.get("athlete_id") or OWNER_USER_ID)
+    return str(pack.metadata.get("athlete_id") or SINGLE_USER_ID)
 
 
 def visible_to(pack: KnowledgePack, user_id: str | None) -> bool:

@@ -4,7 +4,7 @@ Three modes (`auth_mode`, from AUTH_MODE or inferred from the settings):
 
 - `oidc`: account sign-in (`app.auth_oidc.OidcAuthProvider`), one user per identity.
 - `token`: one shared bearer token (APP_TOKEN) that the web proxy adds to every call, so
-  whoever reaches the site is the owner. Fail-closed: 401 without the token. Requests a
+  whoever reaches the site is its one user (an admin). Fail-closed: 401 without the token. Requests a
   browser sends from another website (an `Origin` that isn't this site's) are refused.
 - `local`: no token; only loopback clients (dev and tests).
 
@@ -28,7 +28,7 @@ from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 
 from app.config import Settings, get_settings
 from app.models import SINGLE_USER_ID
-from app.tenancy import is_owner, set_current_user
+from app.tenancy import runs_own_server, set_current_user
 
 logger = logging.getLogger("ai-gym-coach.auth")
 
@@ -164,7 +164,7 @@ def production_warnings(settings: Settings) -> list[str]:
             "Make sure your privacy notice names that service and where it runs.")
     if settings.ops_token:
         out.append(
-            "OPS_TOKEN is set: it is an owner credential that works from anywhere the "
+            "OPS_TOKEN is set: it is an operator credential that works from anywhere the "
             "site is reachable. Leave it empty on a public server.")
     return out
 
@@ -225,7 +225,7 @@ class AppTokenAuthProvider:
 
     def _check_origin(self, request: Request) -> None:
         """The proxy adds the shared token to every call, whoever makes it: a page on any
-        other website must not be able to drive the API through the owner's browser.
+        other website must not be able to drive the API through the user's browser.
         The whole origin must be this server's own: host and port, and the scheme when
         the proxy says which one the visitor used."""
         origin = request.headers.get("origin")
@@ -252,16 +252,26 @@ class AppTokenAuthProvider:
                 raise HTTPException(status_code=HTTP_401_UNAUTHORIZED, detail="Invalid token")
             if request is not None:
                 self._check_origin(request)
-            return SINGLE_USER_ID
+            return _the_one_user()
         # No token: only a client on this machine. The socket's peer address is the one
         # thing a client can't choose (never X-Forwarded-For or Host).
         client_host = request.client.host if request is not None and request.client else None
         if client_host in LOOPBACK:
-            return SINGLE_USER_ID
+            return _the_one_user()
         raise HTTPException(
             status_code=HTTP_401_UNAUTHORIZED,
             detail="Access denied: localhost-only mode requires connection from localhost",
         )
+
+
+def _the_one_user() -> str:
+    """Without account sign-in the server has one user, who runs it: its first admin
+    (app.roles)."""
+    from app import roles
+    from app.container import get_container
+
+    roles.make_first_admin(get_container().repo, SINGLE_USER_ID)
+    return SINGLE_USER_ID
 
 
 # Module-level singleton to avoid Depends in function defaults
@@ -288,12 +298,12 @@ def _authenticate(request: Request, authorization: str | None) -> str:
     it runs on a worker thread, never on the event loop."""
     user_id = get_auth_provider().verify(request, authorization)
     if request is not None and request.headers.get("x-test-member"):
-        # The owner trying the app as a throwaway new member (app.coach.test_member).
+        # An admin trying the app as a throwaway new member (app.coach.test_member).
         from app.coach import test_member
         from app.container import get_container
 
         user_id = test_member.acting_user(get_container().repo, request, user_id)
-    if not is_owner(user_id):
+    if not runs_own_server(user_id):
         from app.coach import access, consent
         from app.container import get_container
 
@@ -337,10 +347,18 @@ def _authenticate(request: Request, authorization: str | None) -> str:
                 raise HTTPException(
                     status_code=exc.status_code, detail=exc.detail(), headers=exc.headers(),
                 ) from exc
-        # The person used the app (fair pricing: a month away pauses syncing).
+        # The person used the app (fair pricing: a month away pauses syncing and the
+        # membership; coming back starts them again).
         from app.coach import use_clock
 
-        use_clock.touch(repo, user_id, path)
+        if use_clock.touch(repo, user_id, path):
+            from app import billing
+
+            settings = get_container().settings
+            if billing.enabled(settings):
+                from app.billing import fair
+
+                fair.on_return(repo, settings, user_id)
     return user_id
 
 
@@ -377,8 +395,10 @@ async def get_user_id(
 
 
 async def require_admin(user_id: str = Depends(get_user_id)) -> str:
-    """Dependency for operator-only routes (knowledge review, debug dumps): 403 for
-    anyone but the server owner. Account roles replace this check with sign-in."""
-    if not is_owner(user_id):
+    """Dependency for the routes that run the server (Admin, knowledge review, debug
+    dumps): 403 for anyone who isn't an admin (app.roles)."""
+    from app import roles
+
+    if not await run_in_threadpool(roles.is_admin, user_id):
         raise HTTPException(status_code=HTTP_403_FORBIDDEN, detail="Not allowed")
     return user_id

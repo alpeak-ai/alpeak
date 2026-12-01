@@ -31,7 +31,7 @@ class Account(Base):
     user_id: str
     created_at: datetime = Field(default_factory=utcnow)
     last_seen_at: datetime = Field(default_factory=utcnow)
-    # From the provider's profile (claims or userinfo), so the owner can tell members apart
+    # From the provider's profile (claims or userinfo), so admins can tell members apart
     # in the admin view. Never sent to the model.
     email: str | None = None
     display_name: str | None = None
@@ -43,12 +43,12 @@ class Account(Base):
     # sign-in with the same email continues this user instead of starting a new trial.
     identity_deleted: bool = False
     email_fingerprint: str | None = None
-    # Set by the owner (admin): this person can't use the app until unblocked, whatever
+    # Set by an admin: this person can't use the app until unblocked, whatever
     # their sign-in says.
     blocked_at: datetime | None = None
     # The day this person said they are under 18 (app/coach/red_flags.py). Kept here as
     # well as on their data, so deleting the account and signing in again doesn't lift
-    # the adults-only hold; only the owner lifts it.
+    # the adults-only hold; only an admin lifts it.
     adults_only_since: str | None = None
     access: Access = Access.active
     # When the person was let in (their trial starts then). None: waiting, or an account
@@ -56,8 +56,34 @@ class Account(Base):
     activated_at: datetime | None = None
 
 
+class Role(str, Enum):
+    """What a user may do beyond their own coaching (app.roles).
+
+    member: everyone. admin: also runs the server: Admin, the knowledge review, the
+      debug and set-up views, preview test members, and errors in full.
+    """
+
+    member = "member"
+    admin = "admin"
+
+
+class UserRole(Base):
+    """A user's role. One row per user, in its own table rather than on `Account`: a user
+    can have several sign-ins, a server without sign-in has no accounts at all, and an
+    older release re-saving an account can't drop a field it doesn't know. No row = member.
+    """
+
+    user_id: str
+    role: Role = Role.member
+    # This person uses the server's own Garmin login (GARMIN_* settings, one tokenstore,
+    # when GARMIN_UNOFFICIAL_ENABLED is on). One person at most: it is one Garmin
+    # account. An admin picks them in Admin (app.roles.set_server_garmin).
+    server_garmin: bool = False
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
 class AdminAction(Base):
-    """One change the owner made in Admin: who, what, to whom, when.
+    """One change an admin made in Admin: who, what, to whom, when.
     `target` is a user id or a count, never an email address or a name."""
 
     id: str = Field(default_factory=new_id)

@@ -14,7 +14,7 @@ step 9; GDPR access, portability and erasure).
   - a keyed fingerprint (HMAC with ACCOUNT_HASH_KEY) of the email, never the email, so
     coming back with the same verified email continues the same user. It is cleared
     when they come back.
-  The owner's data can't be deleted from the app.
+  The server's last admin can't delete their account (another admin first).
 * Work already running when the account is deleted (a chat turn, a sync in the background,
   the scheduler's daily work) could write rows back after the wipe. Each of those ends
   through `sweep_after_work`, which wipes again when the account was deleted meanwhile
@@ -29,11 +29,12 @@ import threading
 import time
 from typing import Any
 
+from app import i18n
 from app.coach import consent
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.data.observation import ObservationQuery
 from app.models import utcnow
-from app.tenancy import conversation_key, is_owner, public_conversation_id
+from app.tenancy import conversation_key, public_conversation_id
 
 FORMAT_VERSION = 1
 # How long after a delete running work is still swept up (a sync job takes minutes).
@@ -56,7 +57,7 @@ def _mark_deleted(user_id: str) -> None:
 def sweep_after_work(c, user_id: str | None) -> bool:
     """Work for `user_id` just ended: if their account was deleted while it ran, wipe
     again what it wrote. True when it wiped."""
-    if not user_id or is_owner(user_id):
+    if not user_id:
         return False
     with _deleted_lock:
         at = _recently_deleted.get(user_id)
@@ -151,8 +152,9 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
     }
 
 
-class OwnerDeletionError(ValueError):
-    """The owner's data is the server's own: not deletable from the app."""
+class LastAdminDeletionError(ValueError):
+    """The account is the server's only admin: deleting it would leave nobody to run the
+    server (app.roles). Another admin first."""
 
 
 def _identity_provider():
@@ -190,8 +192,12 @@ def retry_identity_deletions(c) -> int:
 def delete_account(c, user_id: str) -> bool:
     """Erase the user's data and their sign-in at the provider. True when the sign-in is
     gone too (False: not set up, or retried daily)."""
-    if is_owner(user_id):
-        raise OwnerDeletionError("The server owner's account can't be deleted from the app.")
+    from app import roles
+
+    if roles.admins(c.repo) == [user_id]:
+        raise LastAdminDeletionError(i18n._(
+            "You're the only one who runs this server. Make someone else an admin in "
+            "Admin first, then you can delete your account."))
     _mark_deleted(user_id)
     # Nobody is charged for an account that no longer exists (app.billing).
     from app import billing
@@ -201,6 +207,8 @@ def delete_account(c, user_id: str) -> bool:
     minor_since = c.repo.get_user_model(user_id).safety_flags.get("minor")
     c.repo.wipe_user_data(user_id)
     consent.withdraw(c.repo, user_id)
+    # Back as someone new if they sign in again: a member, like anyone.
+    c.repo.delete_role(user_id)
     # Synthesized knowledge is derived from this user's data: drop it too.
     c.curation.forget_athlete(user_id)
     c.knowledge.reindex()
@@ -238,7 +246,7 @@ def replay_deletions(c, *, apply: bool = False) -> list[str]:
             "replaying deletions needs account sign-in and OIDC_ADMIN_TOKEN to be set")
     gone: list[str] = []
     for account in c.repo.list_accounts():
-        if account.deleted_at is not None or is_owner(account.user_id):
+        if account.deleted_at is not None:
             continue
         if not p.owns(account.subject) or p.identity_exists(account.subject) is not False:
             continue

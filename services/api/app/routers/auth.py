@@ -8,9 +8,9 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
+from app import roles
 from app.auth import get_user_id
 from app.config import get_settings
-from app.tenancy import is_owner
 
 router = APIRouter()
 
@@ -37,6 +37,9 @@ class AuthConfigOut(BaseModel):
 
 class MeOut(BaseModel):
     signed_in: bool = True
+    # An admin (app.roles): sees Admin and the server's set-up.
+    admin: bool = False
+    # The same, for web builds from before roles (rolling deploys); drop once none read it.
     owner: bool = False
 
 
@@ -58,4 +61,5 @@ def auth_config() -> AuthConfigOut:
 
 @router.get("/auth/me", response_model=MeOut)
 def me(user_id: str = Depends(get_user_id)) -> MeOut:
-    return MeOut(owner=is_owner(user_id))
+    admin = roles.is_admin(user_id)
+    return MeOut(admin=admin, owner=admin)

@@ -146,9 +146,9 @@ class LLMGateway:
                 "key env var (see README.md); there is no stub LLM"
             )
         if not has_current_user():
-            # Work with no user set is metered to the owner, who has no allowance cap.
+            # Work with no user set is metered to the single user (tenancy.current_user_id).
             logger.warning("model call with no acting user (feature=%s): metered to the "
-                           "owner", getattr(feature, "value", feature))
+                           "single user", getattr(feature, "value", feature))
         if self._spend_guard is None:
             return _no_release
         estimate = self.max_cost_usd(

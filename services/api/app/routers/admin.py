@@ -1,16 +1,21 @@
-"""The owner's admin API (DESIGN.md, cost control): the allowance numbers, and
-each member's tier and spend. Owner only (`require_admin`).
+"""The admin API (DESIGN.md, cost control): the allowance numbers, and each member's
+tier, role and spend. Admins only (`require_admin`, app.roles).
 
-* GET/PUT /admin/allowance — the numbers every non-owner's coaching allowance uses; PUT
+* GET/PUT /admin/allowance — the numbers everyone's coaching allowance uses (not Included); PUT
   stores them in the database, so they change without a redeploy.
 * GET /admin/members — everyone who signed in: tier, this month's spend, last seen.
-* PUT /admin/members/{user_id} — set someone's tier (Coach by hand until billing exists).
+* PUT /admin/members/{user_id} — set someone's tier: Coach by hand, or Included (the full
+  coach at no charge, outside the allowance).
+* PUT /admin/members/{user_id}/role — make someone an admin, or a member again (never
+  the last admin, nor yourself).
+* PUT /admin/members/{user_id}/server-garmin — who uses the server's own Garmin login
+  (only with GARMIN_UNOFFICIAL_ENABLED; one person at most, it is one Garmin account).
 * PUT /admin/members/{user_id}/access — block someone (every request of theirs is refused
   at once, whatever their sign-in) or let them back in.
 * POST /admin/members/{user_id}/let-in — let a waiting person in: their trial starts now
   (app.coach.access).
 * GET/PUT /admin/join — who becomes a member on first sign-in: "invite_only" (everyone
-  waits for the owner) or "anyone" (up to `daily_new_members` a day).
+  waits for an admin) or "anyone" (up to `daily_new_members` a day).
 * POST /admin/test-member — PR previews (never production): a throwaway new member the
   preview opens as; DELETE /admin/test-member/{user_id} erases it ("Wipe all data",
   app.coach.test_member).
@@ -23,6 +28,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app import roles
 from app.auth import require_admin
 from app.coach import access, allowance, red_flags, test_member, use_clock
 from app.container import get_container
@@ -32,10 +38,10 @@ from app.models import (
     AllowanceConfig,
     JoinConfig,
     JoinMode,
+    Role,
     Tier,
     utcnow,
 )
-from app.tenancy import OWNER_USER_ID
 
 router = APIRouter()
 
@@ -51,11 +57,11 @@ class AllowanceConfigIn(BaseModel):
 class AllowanceConfigOut(AllowanceConfigIn):
     stored: bool  # False = still the env defaults
     month: str
-    members_spent_usd: float  # all non-owner users this month
+    members_spent_usd: float  # everyone not on Included, this month
 
 
 def record(c, actor: str, action: str, target: str = "", detail: str = "") -> None:
-    """Keep a line on a change the owner made. `target` is a user id or
+    """Keep a line on a change an admin made. `target` is a user id or
     a count; never an email address."""
     c.repo.add_admin_action(AdminAction(actor=actor, action=action, target=target,
                                         detail=detail[:120]))
@@ -101,7 +107,8 @@ def _config_out(c) -> AllowanceConfigOut:
     return AllowanceConfigOut(
         **cfg.model_dump(include=set(AllowanceConfigIn.model_fields)),
         stored=c.repo.get_allowance_config() is not None, month=month,
-        members_spent_usd=round(sum(v for u, v in spend.items() if u != OWNER_USER_ID), 6),
+        members_spent_usd=round(sum(v for u, v in spend.items()
+                                  if not allowance.is_included(c.repo, u)), 6),
     )
 
 
@@ -123,6 +130,9 @@ class MemberOut(BaseModel):
     # "medical" / "pregnancy" pause the plan.
     safety_flags: list[str] = []
     access: Access = Access.active  # waiting = signed in, not let in yet
+    role: Role = Role.member
+    # Uses the server's own Garmin login; None when the server has none to offer.
+    server_garmin: bool | None = None
 
 
 @router.get("/admin/members", response_model=list[MemberOut])
@@ -135,7 +145,7 @@ def _members(c) -> list[MemberOut]:
     spend = c.repo.month_spend_by_user(allowance.month_key(now))
     seen: dict[str, MemberOut] = {}
     for acct in c.repo.list_accounts():
-        if (acct.user_id == OWNER_USER_ID or acct.user_id in seen or acct.deleted_at
+        if (acct.user_id in seen or acct.deleted_at
                 or test_member.is_test_account(acct)):
             continue
         m = allowance.membership_for(c.repo, acct.user_id, c.settings, now)
@@ -151,6 +161,9 @@ def _members(c) -> list[MemberOut]:
             safety_flags=sorted(k for k in c.repo.get_user_model(acct.user_id).safety_flags
                                 if k in red_flags.HOLDS),
             access=Access.active if access.is_active(c.repo, acct.user_id) else Access.waiting,
+            role=roles.role_of(acct.user_id, c.repo),
+            server_garmin=(roles.uses_server_garmin(acct.user_id, c.repo)
+                           if c.settings.garmin_unofficial_enabled else None),
         )
     return list(seen.values())
 
@@ -164,8 +177,8 @@ class MemberTierIn(BaseModel):
 def set_member_tier(user_id: str, body: MemberTierIn,
                     admin: str = Depends(require_admin)) -> MemberOut:
     c = get_container()
-    if user_id == OWNER_USER_ID or body.tier is Tier.owner:
-        raise HTTPException(status_code=400, detail="the owner's tier can't be changed")
+    if body.tier is Tier.owner:
+        raise HTTPException(status_code=422, detail="no such plan")
     if not any(a.user_id == user_id for a in c.repo.list_accounts()):
         raise HTTPException(status_code=404, detail="no such member")
     m = allowance.membership_for(c.repo, user_id, c.settings)
@@ -176,7 +189,45 @@ def set_member_tier(user_id: str, body: MemberTierIn,
         m.trial_ends_at = utcnow() + timedelta(days=days)
     m.updated_at = utcnow()
     c.repo.save_membership(m)
+    allowance.CEILING.clear()  # Included moves their spend out of (or into) the pools
     record(c, admin, "tier_changed", user_id, body.tier.value)
+    return next(x for x in _members(c) if x.user_id == user_id)
+
+
+class MemberRoleIn(BaseModel):
+    role: Role
+
+
+@router.put("/admin/members/{user_id}/role", response_model=MemberOut)
+def set_member_role(user_id: str, body: MemberRoleIn,
+                    admin: str = Depends(require_admin)) -> MemberOut:
+    c = get_container()
+    if not any(a.user_id == user_id and a.deleted_at is None and not test_member.is_test_account(a)
+               for a in c.repo.list_accounts()):
+        raise HTTPException(status_code=404, detail="no such member")
+    try:
+        roles.set_role(c.repo, user_id, body.role, by=admin)
+    except roles.RoleChangeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    record(c, admin, "role_changed", user_id, body.role.value)
+    return next(x for x in _members(c) if x.user_id == user_id)
+
+
+class ServerGarminIn(BaseModel):
+    on: bool
+
+
+@router.put("/admin/members/{user_id}/server-garmin", response_model=MemberOut)
+def set_server_garmin(user_id: str, body: ServerGarminIn,
+                      admin: str = Depends(require_admin)) -> MemberOut:
+    c = get_container()
+    if not c.settings.garmin_unofficial_enabled:
+        raise HTTPException(status_code=404, detail="this server has no Garmin login to give")
+    if not any(a.user_id == user_id and a.deleted_at is None and not test_member.is_test_account(a)
+               for a in c.repo.list_accounts()):
+        raise HTTPException(status_code=404, detail="no such member")
+    roles.set_server_garmin(c.repo, user_id, body.on)
+    record(c, admin, "server_garmin", user_id, "on" if body.on else "off")
     return next(x for x in _members(c) if x.user_id == user_id)
 
 
@@ -188,8 +239,8 @@ class MemberAccessIn(BaseModel):
 def set_member_access(user_id: str, body: MemberAccessIn,
                       admin: str = Depends(require_admin)) -> MemberOut:
     c = get_container()
-    if user_id == OWNER_USER_ID:
-        raise HTTPException(status_code=400, detail="the owner can't be blocked")
+    if user_id == admin and body.blocked:
+        raise HTTPException(status_code=400, detail="you can't pause your own account")
     accounts = [a for a in c.repo.list_accounts() if a.user_id == user_id]
     if not any(a.deleted_at is None for a in accounts):
         raise HTTPException(status_code=404, detail="no such member")
@@ -203,7 +254,7 @@ def set_member_access(user_id: str, body: MemberAccessIn,
 @router.post("/admin/members/{user_id}/let-in", response_model=MemberOut)
 def let_in(user_id: str, admin: str = Depends(require_admin)) -> MemberOut:
     c = get_container()
-    if user_id == OWNER_USER_ID or not access.activate(c.repo, c.settings, user_id):
+    if not access.activate(c.repo, c.settings, user_id):
         raise HTTPException(status_code=404, detail="no such member")
     record(c, admin, "let_in", user_id)
     return next(x for x in _members(c) if x.user_id == user_id)
@@ -243,7 +294,7 @@ def put_join(body: JoinConfigIn, admin: str = Depends(require_admin)) -> JoinCon
 
 @router.delete("/admin/members/{user_id}/safety-hold", response_model=MemberOut)
 def clear_safety_hold(user_id: str, admin: str = Depends(require_admin)) -> MemberOut:
-    """Lift a member's health holds after the owner has checked (a minor flag that was a
+    """Lift a member's health holds after an admin has checked (a minor flag that was a
     mistake, or a pause the member can't lift in words)."""
     c = get_container()
     if not any(a.user_id == user_id and a.deleted_at is None for a in c.repo.list_accounts()):

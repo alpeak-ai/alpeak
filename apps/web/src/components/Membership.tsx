@@ -1,7 +1,8 @@
 /** Settings → Membership: what the person has now (trial, Coach, Free), and buying the
  *  monthly membership or one month (payments plan, PR 4; services/api app.billing).
  *
- *  Hidden for the owner and on servers that take no payments. Buying goes through our
+ *  Hidden on servers that take no payments. On Included (given in Admin) it says so and
+ *  sells nothing. Buying goes through our
  *  own /pay page (Paddle's checkout) and comes back to /settings?paid=1, where this sheet
  *  opens again and waits for the payment to land (the provider tells our server a few
  *  seconds later). In the phone app nothing is sold: store rules allow purchases there
@@ -60,11 +61,17 @@ function subscribed(m: Membership): boolean {
     || (s.state === 'cancelled' && m.tier === 'coach' && !m.pass_ends_on))
 }
 
+/** Coach at no charge (Admin gave it). `owner` is its name from servers before plans. */
+function included(m: Membership): boolean {
+  return m.tier === 'included' || m.tier === 'owner'
+}
+
 /** The short status on the Settings row. */
 export function membershipBadge(m: Membership): [Conn, string] {
   const s = m.subscription
   if (s?.state === 'past_due') return ['error', t`Payment problem`]
   if (s?.state === 'paused') return ['warn', t`Paused`]
+  if (included(m)) return ['ok', t`Included`]
   if (m.tier === 'coach') return ['ok', t`Coach`]
   if (m.tier === 'trial') return ['ok', t`Free trial`]
   return ['unknown', t`Free`]
@@ -74,7 +81,11 @@ export function membershipBadge(m: Membership): [Conn, string] {
 function statusLine(m: Membership): string {
   const s = m.subscription
   const next = day(s?.current_period_end ?? null)
+  if (included(m)) return t`Coach is included for you. There's nothing to pay.`
   if (s?.state === 'past_due') return t`Your last payment didn't go through. Update your card to keep Coach.`
+  if (s?.state === 'paused' && s.paused_while_away) {
+    return t`Paused because you didn't use the app for a month. Nothing is charged, and it starts again by itself when you're back.`
+  }
   if (s?.state === 'paused') return t`Your membership is paused. Nothing is charged while it is.`
   if (s?.state === 'active') return next ? t`Coach, every month. Next payment on ${next}.` : t`Coach, every month.`
   if (s?.state === 'cancelled' && m.tier === 'coach' && !m.pass_ends_on && next) {
@@ -128,14 +139,14 @@ export function MembershipSheet({ initial, paid, onClose }: {
 
   const live = subscribed(m)
   const onPass = !!m.pass_ends_on
-  const canBuy = !isNative && !live
+  const canBuy = !isNative && !live && !included(m)
   const monthly = money(m.prices.monthly)
   const once = money(m.prices.pass)
   const options: { kind: Kind; title: string; sub: string }[] = [
     ...(onPass ? [] : [{
       kind: 'monthly' as Kind,
       title: monthly ? t`Monthly · ${monthly} a month` : t`Monthly`,
-      sub: t`Renews every month. Cancel any time.`,
+      sub: t`Renews every month, but never for a month you don't use. Cancel any time.`,
     }]),
     {
       kind: 'pass',
@@ -201,9 +212,9 @@ export function MembershipSheet({ initial, paid, onClose }: {
   )
 }
 
-/** The Settings row; renders nothing for the owner or where nothing is sold. */
+/** The Settings row; renders nothing where nothing is sold. */
 export function MembershipRow({ m, onOpen }: { m: Membership | null; onOpen: () => void }) {
-  if (!m || !m.payments || m.tier === 'owner') return null
+  if (!m || !m.payments) return null
   const [conn, label] = membershipBadge(m)
   return (
     <button className="setting" onClick={onOpen}>

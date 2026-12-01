@@ -73,7 +73,7 @@ def test_the_owner_tries_the_app_as_a_new_member(client, issuer):
     owner = _h(issuer, OWNER_SUB)
     user_id, as_test = _start(client, owner)
 
-    assert client.get("/auth/me", headers=as_test).json() == {"signed_in": True, "owner": False}
+    assert client.get("/auth/me", headers=as_test).json() == {"signed_in": True, "admin": False, "owner": False}
     assert client.get("/plans", headers=as_test).json()["detail"]["reason"] == "consent_required"
     _agree(client, as_test)
     assert client.get("/plans", headers=as_test).json() == []
@@ -84,7 +84,7 @@ def test_the_owner_tries_the_app_as_a_new_member(client, issuer):
     # Owner tools are out of reach while acting as the test member; the owner is still
     # the owner without the header.
     assert client.get("/admin/members", headers=as_test).status_code == 403
-    assert client.get("/auth/me", headers=owner).json() == {"signed_in": True, "owner": True}
+    assert client.get("/auth/me", headers=owner).json() == {"signed_in": True, "admin": True, "owner": True}
 
 
 # --- 2. never a real member -------------------------------------------------------------
@@ -183,10 +183,12 @@ def test_it_stays_out_of_the_member_list_and_the_days_cap(client, issuer):
     owner = _h(issuer, OWNER_SUB)
     _c().repo.save_join_config(JoinConfig(mode=JoinMode.anyone, daily_new_members=1))
     _start(client, owner)
-    assert client.get("/admin/members", headers=owner).json() == []
+    # Only the admin running the server is listed.
+    assert [m["role"] for m in client.get("/admin/members", headers=owner).json()] == ["admin"]
     # The one place today still goes to a real person.
     client.get("/auth/me", headers=_h(issuer, "lou"))
-    (row,) = client.get("/admin/members", headers=owner).json()
+    (row,) = [m for m in client.get("/admin/members", headers=owner).json()
+              if m["role"] == "member"]
     assert row["access"] == "active"
 
 

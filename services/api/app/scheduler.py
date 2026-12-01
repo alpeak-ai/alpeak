@@ -28,14 +28,14 @@ import asyncio
 import logging
 from datetime import UTC, date, datetime, timedelta
 
-from app import i18n_content
+from app import i18n_content, roles
 from app.coach import allowance, pull_sync
 from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_assistant_message
 from app.container import Container
 from app.i18n import _, ngettext, use
 from app.integrations.registry import Provider, integrations_of
-from app.models import Feature, SchedulerState
-from app.tenancy import OWNER_USER_ID, acting_as, is_owner
+from app.models import SINGLE_USER_ID, Feature, SchedulerState
+from app.tenancy import acting_as, runs_own_server
 
 logger = logging.getLogger("ai-gym-coach.scheduler")
 
@@ -120,6 +120,7 @@ class BackgroundScheduler:
         today = now.date()
         state = self._state()
         self._run_test_member_sweep(now)
+        self._run_fair_pricing(now)
         # Pull once per day at the configured hour — or shortly after startup when this
         # deployment has never synced, so a fresh deployment shows Garmin data
         # immediately instead of waiting for 6am.
@@ -138,6 +139,7 @@ class BackgroundScheduler:
         # failing provider is retried tomorrow, not hourly.
         if state.last_synthesis_check_day != today and now.hour >= _PULL_HOUR:
             self._mark(last_synthesis_check_day=today)
+            self._run_goodbyes(now)
             self._run_identity_deletions()
             self._run_join_upkeep()
             self._run_periodic_synthesis()
@@ -166,13 +168,16 @@ class BackgroundScheduler:
         check_ins.ask(c.repo, c.catalog, user, plans[-1], today)
 
     def _user_ids(self) -> list[str]:
-        """Everyone the daily work runs for: every user with stored state, and the owner."""
+        """Everyone the daily work runs for: every user with stored state, and on a server
+        without sign-in its one user (who may have none yet)."""
         try:
             ids = set(self.container.repo.list_user_ids())
         except Exception:
-            logger.exception("listing users failed; running for the owner only")
+            logger.exception("listing users failed")
             ids = set()
-        return sorted(ids | {OWNER_USER_ID})
+        if runs_own_server(SINGLE_USER_ID):
+            ids.add(SINGLE_USER_ID)
+        return sorted(ids)
 
     def _for_each_user(self, work, user_id: str | None) -> None:
         """Run `work(uid)` for `user_id`, or for every user when None, each on that user's
@@ -185,7 +190,8 @@ class BackgroundScheduler:
 
         repo = self.container.repo
         for uid in [user_id] if user_id is not None else self._user_ids():
-            if (not has_consented(repo, uid) or not access.is_active(repo, uid)
+            if not runs_own_server(uid) and (
+                    not has_consented(repo, uid) or not access.is_active(repo, uid)
                     or access.is_paused(repo, uid)):
                 continue
             with acting_as(uid):
@@ -448,8 +454,28 @@ class BackgroundScheduler:
         if pending:
             logger.warning("%d deleted account(s) still have a sign-in at the provider", pending)
 
+    def _run_goodbyes(self, now: datetime) -> None:
+        """Once a day: the reminder a week before an account unused for three months is
+        deleted, and the deletion (app.coach.goodbye)."""
+        from app.coach import goodbye
+
+        try:
+            goodbye.run(self.container, now)
+        except Exception:
+            logger.exception("the three-month goodbye failed")
+
+    def _run_fair_pricing(self, now: datetime) -> None:
+        """Every hour: pause memberships unused for a month, refund the unused month,
+        resume them for people who came back (app.billing.fair)."""
+        from app.billing import fair
+
+        try:
+            fair.upkeep(self.container.repo, self.container.settings, now)
+        except Exception:
+            logger.exception("fair-pricing upkeep failed")
+
     def _run_test_member_sweep(self, now: datetime) -> None:
-        """Erase the owner's throwaway test members once their day is up."""
+        """Erase the admins' throwaway test members once their day is up."""
         from app.coach import test_member
 
         try:
@@ -476,10 +502,10 @@ class BackgroundScheduler:
         from app.knowledge.periodic import run_periodic_synthesis
 
         c = self.container
-        if not is_owner(user_id):
-            # Insights wait for the owner's review, so a member's would show the owner
-            # their health data: synthesis runs on the owner's own data only, until a
-            # member can review their own.
+        if not roles.is_admin(user_id, c.repo):
+            # Insights wait for an admin's review, so a member's would show the admins
+            # their health data: synthesis runs on admins' own data only, until a member
+            # can review their own.
             return
         if not allowance.allows(c.repo, user_id, c.settings, Feature.synthesis):
             logger.debug("knowledge synthesis skipped: no LLM key or allowance")
@@ -501,7 +527,7 @@ class BackgroundScheduler:
             logger.debug("knowledge synthesis skipped: %s", report.reason)
 
     def _analyze_and_build_profile(
-        self, new_observations: list | None = None, job=None, user_id: str = OWNER_USER_ID,
+        self, new_observations: list | None = None, job=None, user_id: str = SINGLE_USER_ID,
     ) -> str:
         """Run the deterministic extractors over the stored observations and rebuild the
         AthleteProfile, then hand the newly ingested data + current profile to the LLM for

@@ -968,10 +968,11 @@ def _resolve_short_loop(
                 )
                 if why is not None:
                     alts = session_edit.safe_alternatives(catalog, screen, like=ex or cand)
+                    # "; " between names: some have a comma ("Low Step-Up, Bottom Stair").
                     notes.append(
                         f"swap: {op.swap_to!r} {why}"
                         + (f"; these pass for {ex.name if ex else 'that slot'}: "
-                           f"{', '.join(a.name for a in alts)} (pick one as swap_to, "
+                           f"{'; '.join(a.name for a in alts)} (pick one as swap_to, "
                            "or remove the exercise)"
                            if alts else "; remove the exercise instead")
                     )
@@ -1219,7 +1220,8 @@ def propose_short_loop(
         # No deterministic fallback: an unusable model reply means no answer, not a
         # scripted one.
         raise LLMUnusableError("short-loop model output was unusable")
-    if proposal.health_concern and red_flags.quoted(message, proposal.health_quote):
+    if proposal.health_concern and red_flags.quoted(message, proposal.health_quote,
+                                                        proposal.health_concern):
         raise HealthConcernError(proposal.health_concern)
     diff = _resolve_short_loop(
         plan, catalog, proposal, context, injuries=injuries, equipment=equipment,

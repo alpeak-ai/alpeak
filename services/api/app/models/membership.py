@@ -11,12 +11,17 @@ from .common import Base, utcnow
 class Tier(str, Enum):
     """What a person's coaching includes (DESIGN.md, cost control).
 
-    owner: the server's operator, never capped by the allowance (LLM_MONTHLY_BUDGET_USD
-      still applies). trial: every new account, the full coach for the first weeks.
-    coach: the full coach, inside the monthly allowance. free: plan, logging and sync,
-      no coach model calls.
+    included: the full coach at no charge, outside the monthly allowance and the members'
+      ceiling (`LLM_MONTHLY_BUDGET_USD` still applies), never paused for being away and
+      free of the per-person rate limits. An admin gives it in Admin; an admin's own
+      membership starts on it. trial: every new account, the full coach for the first
+      weeks. coach: the full coach, inside the monthly allowance. free: plan, logging and
+      sync, no coach model calls.
+    owner: the name `included` had before plans replaced the server owner. Never stored;
+      read as `included` if it ever is.
     """
 
+    included = "included"
     owner = "owner"
     trial = "trial"
     coach = "coach"
@@ -24,7 +29,7 @@ class Tier(str, Enum):
 
 
 class Membership(Base):
-    """A user's tier. Stored per user; billing will set it later, the owner sets it now."""
+    """A user's tier. Stored per user; set by billing or by an admin."""
 
     user_id: str
     tier: Tier = Tier.trial
@@ -40,10 +45,15 @@ class LastUse(Base):
 
     user_id: str
     at: datetime = Field(default_factory=utcnow)
+    # The three-month goodbye (app.coach.goodbye): when the reminder that the account will
+    # be deleted was sent, and when the person tapped "keep my data" (the goodbye clock
+    # then counts from there). A visit writes a fresh clock, which clears both.
+    goodbye_sent_at: datetime | None = None
+    kept_at: datetime | None = None
 
 
 class AllowanceConfig(Base):
-    """The allowance numbers, as the owner set them (admin API); unset = env defaults."""
+    """The allowance numbers, as an admin set them (admin API); unset = env defaults."""
 
     trial_usd: float = Field(ge=0)
     coach_usd: float = Field(ge=0)
@@ -54,14 +64,14 @@ class AllowanceConfig(Base):
 
 
 class JoinMode(str, Enum):
-    """Who becomes a member on their first sign-in (the owner's switch, Admin)."""
+    """Who becomes a member on their first sign-in (an admin's switch, Admin)."""
 
-    invite_only = "invite_only"  # everyone waits until the owner lets them in
+    invite_only = "invite_only"  # everyone waits until an admin lets them in
     anyone = "anyone"  # straight in, up to `daily_new_members` a day; the rest wait
 
 
 class JoinConfig(Base):
-    """The owner's join settings (admin API); unset = invite only, 5 new members a day."""
+    """The join settings (admin API); unset = invite only, 5 new members a day."""
 
     mode: JoinMode = JoinMode.invite_only
     daily_new_members: int = Field(default=5, ge=0, le=1000)

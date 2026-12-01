@@ -1,0 +1,55 @@
+"""Sending email (payments plan, PR 6): plain SMTP, off unless SMTP_HOST is set.
+
+The app sends very few emails: today only the reminder a week before an account unused
+for three months is deleted (app.coach.goodbye). Plain SMTP keeps the provider a setting
+(an Infomaniak mailbox, Scaleway TEM, Postmark...): nothing here knows which one. Emails
+are plain text, in the person's language, with no tracking.
+"""
+
+from __future__ import annotations
+
+import smtplib
+import ssl
+from email.message import EmailMessage
+from email.utils import make_msgid
+
+from app.config import Settings
+
+TIMEOUT_SECONDS = 20
+
+
+class MailError(RuntimeError):
+    """The email could not be handed to the SMTP server."""
+
+
+def enabled(settings: Settings) -> bool:
+    return bool(settings.smtp_host.strip() and settings.mail_from.strip()
+                and settings.public_url.strip())
+
+
+def send(settings: Settings, to: str, subject: str, body: str) -> None:
+    """Hand one plain-text email to the SMTP server; raises MailError on failure."""
+    if not enabled(settings):
+        raise MailError("email is not set up (SMTP_HOST, MAIL_FROM, PUBLIC_URL)")
+    msg = EmailMessage()
+    msg["From"] = settings.mail_from
+    msg["To"] = to
+    msg["Subject"] = subject
+    msg["Message-ID"] = make_msgid(domain=settings.mail_from.rpartition("@")[2].strip("> ") or None)
+    msg.set_content(body)
+    security = (settings.smtp_security or "starttls").strip().lower()
+    try:
+        if security == "ssl":
+            server: smtplib.SMTP = smtplib.SMTP_SSL(
+                settings.smtp_host, settings.smtp_port, timeout=TIMEOUT_SECONDS,
+                context=ssl.create_default_context())
+        else:
+            server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=TIMEOUT_SECONDS)
+        with server:
+            if security == "starttls":
+                server.starttls(context=ssl.create_default_context())
+            if settings.smtp_username:
+                server.login(settings.smtp_username, settings.smtp_password)
+            server.send_message(msg)
+    except (OSError, smtplib.SMTPException) as exc:
+        raise MailError(f"sending email failed ({type(exc).__name__})") from exc

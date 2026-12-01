@@ -123,9 +123,10 @@ def test_deleting_erases_my_data_and_keeps_others(app_client):
     assert [p["id"] for p in app_client.get("/plans", headers=OWNER).json()] == [owner_plan]
 
 
-def test_the_owner_cant_delete_their_account_here(app_client):
+def test_the_only_admin_cant_delete_their_account_until_someone_else_runs_the_server(
+        app_client):
     res = app_client.delete("/me", headers=OWNER)
-    assert res.status_code == 400 and "owner" in res.json()["detail"]
+    assert res.status_code == 400 and res.json()["detail"]["reason"] == "last_admin"
 
 
 def test_starting_over_from_the_developer_menu_is_owner_only(app_client):
@@ -225,8 +226,9 @@ def test_a_member_can_take_their_ok_back(signed_in_app, issuer):
     assert repo.get_consent(erin_id) is not None
     signed_in_app.post("/me/consent", json={"version": version, "adult": True}, headers=erin)
     assert signed_in_app.get("/plans", headers=erin).status_code == 200
-    # The owner runs the server: nothing to take back.
-    assert signed_in_app.delete("/me/consent", headers=owner).status_code == 400
+    # The admin who runs the server can take theirs back too, like anyone.
+    assert signed_in_app.delete("/me/consent", headers=owner).status_code == 200
+    assert signed_in_app.get("/plans", headers=owner).json()["detail"]["reason"] == "consent_required"
 
 
 @pytest.fixture

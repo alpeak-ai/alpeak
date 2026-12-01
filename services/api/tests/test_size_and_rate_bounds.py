@@ -126,7 +126,7 @@ def _member(client, issuer, sub: str) -> dict[str, str]:
     return h
 
 
-def test_a_member_looping_on_reads_is_slowed_and_the_owner_is_not(app, issuer):
+def test_a_member_looping_on_reads_is_slowed_and_included_is_not(app, issuer):
     from tests.test_auth_oidc import OWNER_SUB
 
     ana = _member(app, issuer, "ana")
@@ -136,6 +136,7 @@ def test_a_member_looping_on_reads_is_slowed_and_the_owner_is_not(app, issuer):
     assert 429 in codes and codes[0] == 200
     refused = app.get("/plans", headers=ana)
     assert refused.json()["detail"]["reason"] == "slow_down" and refused.headers["Retry-After"]
+    # The admin who set the server up is on Included (app.coach.allowance).
     owner = {"Authorization": f"Bearer {issuer.token(OWNER_SUB)}"}
     assert all(app.get("/plans", headers=owner).status_code == 200 for _ in range(12))
 

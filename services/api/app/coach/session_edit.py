@@ -153,9 +153,16 @@ class Screen:
         loads = set(ex.primary_muscles or []) | set(ex.secondary_muscles or [])
         # Machine isolation work spares a lower back (safety.spares_lower_back): only the
         # other protected regions count for it.
-        back_muscles, back_patterns = (
-            safety.lower_back_only(self.regions) if safety.spares_lower_back(ex)
-            else (frozenset(), frozenset()))
+        # Knee-friendly leg work (safety.spares_knee: sit to stand, a supported squat, a low
+        # step-up) stays open for a sore knee, as in a new plan (planner.region_reason).
+        # Without it a knee that hurt on lunges left no leg work but hinges to swap to, and
+        # the coach searched until it ran out of tool rounds (live, 2026-12-01).
+        if safety.spares_lower_back(ex):
+            back_muscles, back_patterns = safety.lower_back_only(self.regions)
+        elif safety.spares_knee(ex):
+            back_muscles, back_patterns = safety.region_only(self.regions, "knee")
+        else:
+            back_muscles, back_patterns = frozenset(), frozenset()
         if (self.region_muscles - back_muscles) & loads or (
                 ex.movement_pattern in self.region_patterns - back_patterns):
             return f"loads the {', '.join(self.regions)} the athlete needs to protect"

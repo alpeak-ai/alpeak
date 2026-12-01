@@ -20,6 +20,9 @@ pays the owner out. What we do with it:
 * **Prices** (`prices`): each configured price as Paddle has it (GET /prices/{id}), for
   the Plan screen. Paddle's checkout shows the final amount with tax for the buyer's
   country.
+* **Fair pricing** (`pause`, `resume`, `latest_charge`, `refund`; rules in
+  app.billing.fair): pause and resume take effect at once; the latest completed charge
+  comes from GET /transactions, and a refund is a full refund adjustment on it.
 * **Cancel** (`cancel`): when the account is deleted, at once (a paused subscription can
   only be cancelled that way, and nothing more may be charged).
 
@@ -38,7 +41,7 @@ from typing import Any
 
 import httpx
 
-from app.billing import BillingUpdate, Price, UpdateKind
+from app.billing import BillingUpdate, Charge, Price, UpdateKind
 from app.config import Settings
 from app.models import Subscription, SubscriptionState
 
@@ -82,7 +85,7 @@ class PaddleProvider:
 
     # --- calls to Paddle ---------------------------------------------------------------
 
-    def _call(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    def _call(self, method: str, path: str, body: dict[str, Any] | None = None) -> Any:
         if not self.api_key:
             raise PaddleError("PADDLE_API_KEY is not set")
         client = self._client or httpx.Client(timeout=TIMEOUT_SECONDS)
@@ -129,6 +132,31 @@ class PaddleProvider:
     def cancel(self, sub: Subscription) -> None:
         self._call("POST", f"/subscriptions/{sub.subscription_id}/cancel",
                    {"effective_from": "immediately"})
+
+    def pause(self, sub: Subscription) -> None:
+        self._call("POST", f"/subscriptions/{sub.subscription_id}/pause",
+                   {"effective_from": "immediately"})
+
+    def resume(self, sub: Subscription) -> None:
+        self._call("POST", f"/subscriptions/{sub.subscription_id}/resume",
+                   {"effective_from": "immediately"})
+
+    def latest_charge(self, sub: Subscription) -> Charge | None:
+        found = self._call("GET", f"/transactions?subscription_id={sub.subscription_id}"
+                           "&status=completed&order_by=billed_at[DESC]&per_page=1")
+        if not isinstance(found, list) or not found:
+            return None
+        billed = _when(found[0].get("billed_at"))
+        txn = str(found[0].get("id") or "")
+        if billed is None or not txn.startswith("txn_"):
+            return None
+        return Charge(id=txn, billed_at=billed)
+
+    def refund(self, charge_id: str) -> None:
+        self._call("POST", "/adjustments", {
+            "action": "refund", "type": "full", "transaction_id": charge_id,
+            "reason": "Unused month refunded",
+        })
 
     def prices(self) -> dict[str, Price]:
         out: dict[str, Price] = {}

@@ -202,6 +202,14 @@ msgid "{name} is in"
 msgstr "{name} is in"
 
 #: src/components/Admin.tsx
+msgid "{name} is no longer an admin"
+msgstr "{name} is no longer an admin"
+
+#: src/components/Admin.tsx
+msgid "{name} is now an admin"
+msgstr "{name} is now an admin"
+
+#: src/components/Admin.tsx
 msgid "{name} is now Coach"
 msgstr "{name} is now Coach"
 
@@ -212,6 +220,14 @@ msgstr "{name} is now Free"
 #: src/components/Admin.tsx
 msgid "{name} is paused"
 msgstr "{name} is paused"
+
+#: src/components/Admin.tsx
+msgid "{name} no longer uses the server's Garmin login"
+msgstr "{name} no longer uses the server's Garmin login"
+
+#: src/components/Admin.tsx
+msgid "{name} now uses the server's Garmin login"
+msgstr "{name} now uses the server's Garmin login"
 
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
@@ -832,6 +848,14 @@ msgstr "Coach"
 msgid "Coach allowance"
 msgstr "Coach allowance"
 
+#: src/components/Membership.tsx
+msgid "Coach is included for you. There's nothing to pay."
+msgstr "Coach is included for you. There's nothing to pay."
+
+#: src/components/Admin.tsx
+msgid "Coach is now included for {name}"
+msgstr "Coach is now included for {name}"
+
 #: src/components/Coach.tsx
 msgid "Coach is typing"
 msgstr "Coach is typing"
@@ -851,6 +875,10 @@ msgstr "Coach, every month."
 #: src/components/Membership.tsx
 msgid "Coach, every month. Next payment on {next}."
 msgstr "Coach, every month. Next payment on {next}."
+
+#: src/components/Admin.tsx
+msgid "Coach, included"
+msgstr "Coach, included"
 
 #: src/components/WhySheet.tsx
 msgid "Coaching practice"
@@ -1399,6 +1427,10 @@ msgstr "Get stronger"
 msgid "getting better"
 msgstr "getting better"
 
+#: src/components/Admin.tsx
+msgid "Give Garmin login"
+msgstr "Give Garmin login"
+
 #: src/lib/muscles.ts
 msgid "glutes"
 msgstr "glutes"
@@ -1656,6 +1688,11 @@ msgstr "in place of {0}"
 #: src/components/Consent.tsx
 msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 msgstr "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
+
+#: src/components/Admin.tsx
+#: src/components/Membership.tsx
+msgid "Included"
+msgstr "Included"
 
 #: src/components/You.tsx
 msgid "injuries"
@@ -1953,6 +1990,10 @@ msgstr "Main exercises"
 #: src/components/ProfileCards.tsx
 msgid "Main goal"
 msgstr "Main goal"
+
+#: src/components/Admin.tsx
+msgid "Make admin"
+msgstr "Make admin"
 
 #: src/components/Coach.tsx
 msgid "Make the coach yours"
@@ -2444,6 +2485,10 @@ msgid "Paused"
 msgstr "Paused"
 
 #: src/components/Membership.tsx
+msgid "Paused because you didn't use the app for a month. Nothing is charged, and it starts again by itself when you're back."
+msgstr "Paused because you didn't use the app for a month. Nothing is charged, and it starts again by itself when you're back."
+
+#: src/components/Membership.tsx
 msgid "Pay once. Never renews."
 msgstr "Pay once. Never renews."
 
@@ -2672,9 +2717,17 @@ msgstr "Remove {0}"
 msgid "Remove {n}"
 msgstr "Remove {n}"
 
+#: src/components/Admin.tsx
+msgid "Remove admin"
+msgstr "Remove admin"
+
 #: src/components/Plan.tsx
 msgid "Remove every week"
 msgstr "Remove every week"
+
+#: src/components/Admin.tsx
+msgid "Remove Garmin login"
+msgstr "Remove Garmin login"
 
 #. placeholder {0}: shown.length
 #: src/components/Admin.tsx
@@ -2707,8 +2760,8 @@ msgid "Renews {renews}."
 msgstr "Renews {renews}."
 
 #: src/components/Membership.tsx
-msgid "Renews every month. Cancel any time."
-msgstr "Renews every month. Cancel any time."
+msgid "Renews every month, but never for a month you don't use. Cancel any time."
+msgstr "Renews every month, but never for a month you don't use. Cancel any time."
 
 #: src/components/SessionSheets.tsx
 msgid "reps"

@@ -128,7 +128,7 @@ class AllowanceOut(BaseModel):
     """This month's coaching allowance as the athlete sees it: a share and plain words,
     never dollars (app.coach.allowance)."""
 
-    tier: str = "owner"  # "owner" | "trial" | "coach" | "free"
+    tier: str = "included"  # "included" | "trial" | "coach" | "free"
     state: str = "ok"  # "ok" | "low" | "reached" | "not_included"
     percent_used: int = 0
     resets_on: str = ""  # ISO date the allowance renews

@@ -32,6 +32,7 @@ from app.models import (
     SyncCursor,
     UsageEvent,
     UserModel,
+    UserRole,
     WaitlistEntry,
 )
 from app.models.readiness import ReadinessEntry
@@ -140,7 +141,7 @@ class Repository(Protocol):
         ...
 
     def list_accounts(self) -> list[Account]:
-        """Every sign-in identity, oldest first (the owner's admin view)."""
+        """Every sign-in identity, oldest first (the admin view)."""
         ...
 
     def accounts_for_user(self, user_id: str) -> list[Account]:
@@ -174,6 +175,14 @@ class Repository(Protocol):
     def save_billing_event(self, event: BillingEvent) -> BillingEvent: ...
 
     def save_last_use(self, use: LastUse) -> LastUse: ...
+
+    def get_role(self, user_id: str) -> UserRole | None: ...
+
+    def save_role(self, role: UserRole) -> UserRole: ...
+
+    def list_roles(self) -> list[UserRole]: ...
+
+    def delete_role(self, user_id: str) -> None: ...
 
     def get_consent(self, user_id: str) -> Consent | None: ...
 
@@ -214,7 +223,7 @@ class Repository(Protocol):
     def delete_waitlist_entry(self, email: str) -> bool: ...
 
     def add_admin_action(self, action: AdminAction) -> None:
-        """Record one change the owner made in Admin."""
+        """Record one change an admin made in Admin."""
         ...
 
     def list_admin_actions(self, limit: int = 200) -> list[AdminAction]:
@@ -264,6 +273,7 @@ class InMemoryRepository:
         self._join_config: JoinConfig | None = None
         self._scheduler_state: SchedulerState | None = None
         self._consents: dict[str, Consent] = {}
+        self._roles: dict[str, UserRole] = {}
         self._waitlist: dict[str, WaitlistEntry] = {}
         self._admin_actions: list[AdminAction] = []
 
@@ -545,6 +555,19 @@ class InMemoryRepository:
     def save_billing_event(self, event: BillingEvent) -> BillingEvent:
         self._billing_events[(event.provider, event.event_id)] = event
         return event
+
+    def get_role(self, user_id: str) -> UserRole | None:
+        return self._roles.get(user_id)
+
+    def save_role(self, role: UserRole) -> UserRole:
+        self._roles[role.user_id] = role
+        return role
+
+    def list_roles(self) -> list[UserRole]:
+        return list(self._roles.values())
+
+    def delete_role(self, user_id: str) -> None:
+        self._roles.pop(user_id, None)
 
     def get_consent(self, user_id: str) -> Consent | None:
         return self._consents.get(user_id)

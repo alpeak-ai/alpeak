@@ -56,7 +56,7 @@ function rungMap(tr: ProfileTrait | undefined, declaredOnly = false): Record<str
  * Profile (DESIGN.md §13): what the coach plans around. The overview (/profile) is quick
  * questions plus one line per section; each section opens on its own screen
  * (/profile/<section>). Settings is its own tab (/settings): account, integrations, data,
- * start over, owner tools.
+ * start over, admin tools.
  */
 export function Profile() {
   const { profile, offline, reloadProfile, toast, section, openSection } = useStore()
@@ -210,17 +210,19 @@ export function Settings() {
   const { usage, health, plan, startTour, offline, toast } = useStore()
   const [sheet, setSheet] = useState<SettingsSheet | null>(null)
   const conn = useConn()
-  const owner = useIsOwner()
-  const details = useHealthDetails(owner)
-  const languages = owner ? [...SHIPPED, ...PREVIEW] : SHIPPED
+  const admin = useIsAdmin()
+  const details = useHealthDetails(admin)
+  const languages = admin ? [...SHIPPED, ...PREVIEW] : SHIPPED
   const [membership, reloadMembership] = useMembership()
   // Back from the pay page (/settings?paid=1): open Membership, which waits for the payment.
   const [paid] = useState(() => new URLSearchParams(window.location.search).get('paid') === '1')
+  // The three-month reminder email links to /settings?data=1: open Your data to download.
+  const [wantsData] = useState(() => new URLSearchParams(window.location.search).get('data') === '1')
   useEffect(() => {
-    if (!paid) return
-    setSheet('membership')
+    if (!paid && !wantsData) return
+    setSheet(paid ? 'membership' : 'data')
     window.history.replaceState(null, '', window.location.pathname)
-  }, [paid])
+  }, [paid, wantsData])
   return (
     <div className="screen">
       <header className="screen-head">
@@ -271,9 +273,9 @@ export function Settings() {
         )}
       </section>
 
-      {owner && (
+      {admin && (
         <section className="card settings-card">
-          <div className="card-head"><h3>Owner</h3></div>
+          <div className="card-head"><h3>Server</h3></div>
           <button className="setting" onClick={() => setSheet('admin')}>
             <span className="grow">Admin</span>
             <Icon name="chevron" size={16} />
@@ -317,7 +319,7 @@ export function Settings() {
   )
 }
 
-/** Pick the language the app is in. A language still being translated (owner only)
+/** Pick the language the app is in. A language still being translated (admins only)
  *  is marked, since parts of the app stay in English. */
 function LanguageSheet({ languages, onClose }: { languages: string[]; onClose: () => void }) {
   const [busy, setBusy] = useState(false)
@@ -423,24 +425,25 @@ function useConn() {
   return { coach, integrations: integrationsBadge(integrations) }
 }
 
-/** The owner's view of the server's setup (null until loaded, or for anyone else). */
-function useHealthDetails(owner: boolean): HealthDetails | null {
+/** An admin's view of the server's setup (null until loaded, or for anyone else). */
+function useHealthDetails(admin: boolean): HealthDetails | null {
   const [details, setDetails] = useState<HealthDetails | null>(null)
   useEffect(() => {
-    if (!owner) return
+    if (!admin) return
     getHealthDetails().then(setDetails).catch(() => setDetails(null))
-  }, [owner])
+  }, [admin])
   return details
 }
 
-function useIsOwner(): boolean {
-  // Token mode has one user, the owner. Signed in: ask the server.
-  const [owner, setOwner] = useState(!signInEnabled() && !testMemberId())
+/** Does this person run the server (an admin)? Without sign-in the server has one user,
+ *  its admin. Signed in: ask the server. */
+function useIsAdmin(): boolean {
+  const [admin, setAdmin] = useState(!signInEnabled() && !testMemberId())
   useEffect(() => {
     if (!signInEnabled() && !testMemberId()) return
-    getMe().then((me) => setOwner(me.owner)).catch(() => setOwner(false))
+    getMe().then((me) => setAdmin(me.admin ?? me.owner)).catch(() => setAdmin(false))
   }, [])
-  return owner
+  return admin
 }
 
 function shortDate(iso: string): string {
@@ -451,7 +454,8 @@ function shortDate(iso: string): string {
 function CoachingThisMonth() {
   const { chatStatus } = useStore()
   const a = chatStatus?.allowance
-  if (!a || a.tier === 'owner') return null
+  // Included has no monthly share to show.
+  if (!a || a.tier === 'included' || a.tier === 'owner') return null
   const free = a.tier === 'free'
   const trialEnds = a.trial_ends_on ? shortDate(a.trial_ends_on) : ''
   const renews = shortDate(a.resets_on)
@@ -493,15 +497,15 @@ function Rows({ rows }: { rows: [string, string, Conn?][] }) {
 function CoachStatusSheet({ details, onClose }: { details: HealthDetails | null; onClose: () => void }) {
   const { chatStatus, usage } = useStore()
   const health = details
-  // Spend is the owner's to see; the server sends members no dollars.
-  const owner = useIsOwner()
+  // Spend is for admins to see; the server sends members no dollars.
+  const admin = useIsAdmin()
   const b = chatStatus?.budget
   return (
     <Sheet title="Coach model" onClose={onClose}>
       <Rows rows={[
         ['Provider', health?.llm_provider ?? '—'],
         ['API key', chatStatus ? (chatStatus.llm_offline ? 'Not set' : 'Set') : '—', chatStatus ? (chatStatus.llm_offline ? 'error' : 'ok') : undefined],
-        ...(owner ? [
+        ...(admin ? [
           ['Budget', b ? (b.monthly_budget_usd > 0 ? `$${b.spent_usd.toFixed(2)} of $${b.monthly_budget_usd.toFixed(2)}` : `$${b.spent_usd.toFixed(2)} · no cap`) : '—', b?.reached ? 'warn' : undefined],
           ['Calls (all time)', usage ? String(usage.event_count) : '—'],
           ['Spend (all time)', usage ? `$${usage.total_usd.toFixed(2)}` : '—'],
@@ -548,10 +552,9 @@ function StartOverSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** Download everything, or delete the account (not for the server's owner). */
+/** Download everything, take the OK back, or delete the account. */
 function MyDataSheet({ onClose }: { onClose: () => void }) {
   const { offline, toast } = useStore()
-  const owner = useIsOwner()
   const [busy, setBusy] = useState<null | 'export' | 'delete' | 'stop'>(null)
   const [confirm, setConfirm] = useState(false)
   const [confirmStop, setConfirmStop] = useState(false)
@@ -568,7 +571,7 @@ function MyDataSheet({ onClose }: { onClose: () => void }) {
         }}>{busy === 'export' ? t`Preparing…` : t`Download my data`}</button>
         <button className="action-row" onClick={() => setNotice(true)}><Trans>Privacy notice</Trans></button>
       </div>
-      {!owner && signInEnabled() && (
+      {signInEnabled() && (
         <>
           <p className="detail"><Trans>If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app.</Trans></p>
           <div className="action-list">

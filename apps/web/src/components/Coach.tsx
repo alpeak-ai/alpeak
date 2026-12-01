@@ -410,7 +410,7 @@ export function Coach({ active = true }: { active?: boolean }) {
       ? t`Offline. Coach unavailable.`
       : reason === 'budget'
         ? (budgetMsg || chatStatus?.allowance?.message ||
-           // The owner's own cap (LLM_MONTHLY_BUDGET_USD): they may see the dollars.
+           // The server's own cap (LLM_MONTHLY_BUDGET_USD): only admins get the dollars.
            (b ? t`Monthly coach budget reached ($${b.spent_usd.toFixed(2)} / $${b.monthly_budget_usd.toFixed(0)}).` : t`Monthly coach budget reached.`))
         : reason === 'nokey'
           ? onboarding

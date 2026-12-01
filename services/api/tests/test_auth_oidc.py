@@ -30,7 +30,7 @@ from fastapi.testclient import TestClient
 from app.auth_oidc import OidcAuthProvider
 from app.config import Settings
 from app.data.repository import InMemoryRepository
-from app.models import SINGLE_USER_ID, JoinConfig, JoinMode
+from app.models import SINGLE_USER_ID, Consent, JoinConfig, JoinMode
 
 CLIENT_ID = "401438724702935684"
 NATIVE_CLIENT_ID = "native-client-9"  # the store app's own client (private-scheme redirect)
@@ -330,6 +330,12 @@ def signed_in_client(
 
     client = TestClient(create_app())
     get_container().repo.save_join_config(JoinConfig(mode=join, daily_new_members=1000))
+    # The person who set the server up has read the privacy notice like anyone else
+    # (test_same_rules_for_everyone covers being asked).
+    from app.coach import consent
+
+    get_container().repo.save_consent(Consent(user_id=SINGLE_USER_ID,
+                                              version=consent.CURRENT_VERSION))
     yield client
     auth_mod._auth_provider = None
     for k, v in saved.items():
@@ -379,8 +385,8 @@ def test_signed_in_people_see_only_their_own_plans(signed_in_app, issuer):
     owner = {"Authorization": f"Bearer {issuer.token(OWNER_SUB)}"}
     bob = {"Authorization": f"Bearer {issuer.token('bob')}"}
     assert signed_in_app.get("/plans").status_code == 401
-    assert signed_in_app.get("/auth/me", headers=owner).json() == {"signed_in": True, "owner": True}
-    assert signed_in_app.get("/auth/me", headers=bob).json() == {"signed_in": True, "owner": False}
+    assert signed_in_app.get("/auth/me", headers=owner).json() == {"signed_in": True, "admin": True, "owner": True}
+    assert signed_in_app.get("/auth/me", headers=bob).json() == {"signed_in": True, "admin": False, "owner": False}
     # A new member agrees to the privacy notice before anything else (test_my_data).
     version = signed_in_app.get("/me/consent", headers=bob).json()["version"]
     assert signed_in_app.post("/me/consent", json={"version": version, "adult": True}, headers=bob).status_code == 200

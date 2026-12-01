@@ -140,10 +140,11 @@ def test_a_call_that_would_not_fit_is_refused_in_plain_words():
     assert "$" not in str(exc.value) and "back on" in str(exc.value)
 
 
-def test_the_owner_is_never_held_or_refused():
+def test_included_is_never_held_or_refused():
     repo = InMemoryRepository()
-    _spend(repo, SINGLE_USER_ID, 500.0)
-    allowance.reserve(repo, SETTINGS, SINGLE_USER_ID, Feature.chat, 50.0)()
+    _on(repo, "ana", Tier.included)
+    _spend(repo, "ana", 500.0)
+    allowance.reserve(repo, SETTINGS, "ana", Feature.chat, 50.0)()
     assert allowance.RESERVED.pools() == (0.0, 0.0)
 
 
@@ -236,8 +237,9 @@ def test_one_model_turn_at_a_time_per_user():
         pass
 
 
-def test_a_member_gets_a_window_of_turns_and_the_owner_does_not():
-    limiter = TurnLimiter(SETTINGS.model_copy(update={"llm_rate_limit_turns": 3}))
+def test_a_member_gets_a_window_of_turns_and_included_does_not():
+    limiter = TurnLimiter(SETTINGS.model_copy(update={"llm_rate_limit_turns": 3}),
+                          exempt=lambda user_id: user_id == "ana")
     for _ in range(3):
         with limiter.turn(BOB):
             pass
@@ -246,7 +248,7 @@ def test_a_member_gets_a_window_of_turns_and_the_owner_does_not():
     assert exc.value.reason == "slow_down" and exc.value.status_code == 429
     assert exc.value.headers() and int(exc.value.headers()["Retry-After"]) > 0
     for _ in range(10):
-        with limiter.turn(SINGLE_USER_ID):
+        with limiter.turn("ana"):
             pass
 
 
@@ -315,10 +317,10 @@ def test_a_member_gets_no_dollars_models_or_tool_trace():
             tool_calls=[ToolCallOut(name="get_plan", ok=False, error="KeyError: 'x'")],
         )
 
-    member = for_client(resp(), BOB)
+    member = for_client(resp(), admin=False)
     assert member.usage.cost_usd == 0 and member.usage.model == "" and member.tool_calls == []
-    owner = for_client(resp(), SINGLE_USER_ID)
-    assert owner.usage.cost_usd == 0.01 and owner.tool_calls
+    admin = for_client(resp(), admin=True)
+    assert admin.usage.cost_usd == 0.01 and admin.tool_calls
 
 
 def test_usage_and_status_carry_no_dollars_for_a_member(app_client):

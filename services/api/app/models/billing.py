@@ -36,6 +36,11 @@ class Subscription(Base):
     # When the provider says the latest event we applied happened: an older one arriving
     # late is ignored.
     last_event_at: datetime | None = None
+    # Fair pricing (app.billing.fair): we paused it because the person hadn't used the app
+    # for a month, so it starts again when they come back.
+    idle_paused: bool = False
+    # The provider's id of the last charge we refunded because that month went unused.
+    refunded_charge: str = ""
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
 

@@ -1089,6 +1089,30 @@ msgstr "un découpage haut/bas du corps signifie que"
 msgid "with {days} days a week, full-body sessions mean"
 msgstr "avec {days} jours par semaine, des séances corps entier signifient que"
 
+#: app/coach/goodbye.py
+msgid "Your Alpeak account will be deleted on {day}"
+msgstr "Votre compte Alpeak sera supprimé le {day}"
+
+#: app/coach/goodbye.py
+msgid "Hi,"
+msgstr "Bonjour,"
+
+#: app/coach/goodbye.py
+msgid "You haven't opened Alpeak for almost three months. As promised, we'll delete your account and everything in it on {day}, and cancel your membership if you have one."
+msgstr "Vous n’avez pas ouvert Alpeak depuis presque trois mois. Comme promis, nous supprimerons votre compte et tout son contenu le {day}, et résilierons votre abonnement si vous en avez un."
+
+#: app/coach/goodbye.py
+msgid "If you're done with Alpeak, there's nothing to do."
+msgstr "Si vous en avez fini avec Alpeak, vous n’avez rien à faire."
+
+#: app/coach/goodbye.py
+msgid "Want a copy first? Download your data in Settings, under Your data:"
+msgstr "Vous voulez d’abord une copie ? Téléchargez vos données dans Réglages, sous Vos données :"
+
+#: app/coach/goodbye.py
+msgid "Want to keep your account? Open the app, or use this link and we'll keep your data:"
+msgstr "Vous voulez garder votre compte ? Ouvrez l’app, ou utilisez ce lien et nous garderons vos données :"
+
 #: app/coach/long_loop.py
 msgid "After a long break, we ease back in"
 msgstr "Après une longue pause, on reprend en douceur"
@@ -1100,6 +1124,10 @@ msgstr "Vos charges baissent : une semaine plus légère ou un nouveau plan peut
 #: app/coach/long_loop.py
 msgid "You handle less training than before: less weight for now"
 msgstr "Vous supportez moins d’entraînement qu’avant : moins de charge pour l’instant"
+
+#: app/coach/my_data.py
+msgid "You're the only one who runs this server. Make someone else an admin in Admin first, then you can delete your account."
+msgstr "Vous êtes la seule personne à gérer ce serveur. Rendez d’abord quelqu’un d’autre admin dans Admin, puis vous pourrez supprimer votre compte."
 
 #: app/coach/next_plan.py
 msgid "Build my next plan"
@@ -3362,6 +3390,10 @@ msgid "Payments aren't available right now. Please try again in a few minutes."
 msgstr "Les paiements ne sont pas disponibles pour le moment. Réessayez dans quelques minutes."
 
 #: app/routers/billing.py
+msgid "Your coaching is already included."
+msgstr "Votre coaching est déjà inclus."
+
+#: app/routers/billing.py
 msgid "You already have a subscription."
 msgstr "Vous avez déjà un abonnement."
 
@@ -3384,6 +3416,22 @@ msgstr "Désolé, je n’ai pas pu lire ça tout de suite. Votre message est enr
 #: app/routers/chat.py
 msgid "Write a message first."
 msgstr "Écrivez d’abord un message."
+
+#: app/routers/goodbye.py
+msgid "This link doesn't work anymore"
+msgstr "Ce lien ne fonctionne plus"
+
+#: app/routers/goodbye.py
+msgid "Open the app to keep your account: any visit keeps it."
+msgstr "Ouvrez l’app pour garder votre compte : chaque visite le conserve."
+
+#: app/routers/goodbye.py
+msgid "Your data stays"
+msgstr "Vos données sont conservées"
+
+#: app/routers/goodbye.py
+msgid "We won't delete your account. If you're away another three months, we'll ask again first."
+msgstr "Nous ne supprimerons pas votre compte. Si vous vous absentez encore trois mois, nous vous redemanderons d’abord."
 
 #: app/routers/integrations.py
 msgid "This one can't be disconnected from the app."

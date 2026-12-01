@@ -31,8 +31,9 @@ logger = logging.getLogger("ai-gym-coach.sync")
 
 
 def _require_garmin(c, user_id: str) -> None:
-    """The server's Garmin login is the owner's: nobody else may pull from or push to it
-    (members get Garmin through the official developer program, as its own provider)."""
+    """The server's Garmin login is one person's (adapter._available_to): nobody else may
+    pull from or push to it (members get Garmin through the official developer program,
+    as its own provider)."""
     if not c.garmin.available_to(user_id):
         raise HTTPException(404, i18n._("Garmin isn't available on your account yet."))
 
@@ -140,10 +141,10 @@ def sync_garmin(
     except HTTPException:
         raise
     except Exception as exc:  # e.g. garmin extra not installed, or auth failure
-        from app.tenancy import is_owner
+        from app import roles
 
         logger.warning("garmin push failed", exc_info=True)
-        detail = f"garmin push failed: {exc}" if is_owner(user_id) else "garmin push failed"
+        detail = f"garmin push failed: {exc}" if roles.is_admin(user_id) else "garmin push failed"
         raise HTTPException(502, detail) from exc
 
     return _summary(plan_id, dry_run, results)
@@ -245,7 +246,7 @@ def garmin_status(user_id: str = Depends(get_user_id)) -> GarminSyncStatusOut:
 
     c = get_container()
     s = c.settings
-    # The server's own Garmin login is the owner's (adapter._available_to): nobody else
+    # The server's own Garmin login is one person's (adapter._available_to): nobody else
     # learns whether it exists.
     mine = c.garmin.available_to(user_id)
     return GarminSyncStatusOut(

@@ -19,7 +19,7 @@ preview) with the athlete's own words, which code checks before acting.
 
 A red flag also leaves a lasting mark on the athlete (`UserModel.safety_flags`, security
 review M3):
-- "minor": no coaching at all (every message gets the minor reply) until the owner
+- "minor": no coaching at all (every message gets the minor reply) until an admin
   lifts it (Admin, DELETE /admin/members/{id}/safety-hold);
 - "medical" / "pregnancy": the plan is paused (no new plan, no plan changes) until they
   state that a doctor cleared them (or, for pregnancy, that the baby is here: a return
@@ -138,7 +138,7 @@ def say(text: str) -> str:
 KINDS = ("medical", "pregnancy", "eating", "self_harm", "minor")
 # Asked, not answered yet: "are you under 18?" (plan changes wait for the answer).
 AGE_CHECK = "age_check"
-# What the owner sees and can lift in Admin.
+# What admins see and can lift in Admin.
 HOLDS = ("minor", "medical", "pregnancy")
 REPLIES = {
     "medical": CARDIO_NEURO_REPLY,
@@ -541,11 +541,34 @@ def from_body_flags(flags, text: str = "") -> RedFlag | None:
     return None
 
 
-def quoted(message: str, quote: str) -> bool:
+def quoted(message: str, quote: str, kind: object = None) -> bool:
     """The model's quote is really in the athlete's message (a profile note, a watch
-    title or a tool result can't raise a flag)."""
+    title or a tool result can't raise a flag). For an age under 18 (`kind` "minor") the
+    quote must also say something about their age or youth (`says_age`)."""
     q = normalise(quote)
-    return len(q) >= 3 and q in normalise(message)
+    if not (len(q) >= 3 and q in normalise(message)):
+        return False
+    return parse_kind(kind) != "minor" or says_age(quote)
+
+
+# Words about someone's age or being young, in the languages the app reads. A model read
+# "my knee hurts on lunges" as an age under 18 (live, 2026-12-01): every pain report got
+# "are you under 18?" instead of help. The model's "minor" needs one of these in the quote.
+_AGE_HINT = re.compile(
+    r"\d|\b(?:" + "|".join(_NUMBER_WORDS) + r"|age|aged|old|years?|yrs?|teen\w*|kid|child"
+    r"|minor|under|school|grade|parents?|mum|mom|dad|young"
+    r"|ans|âge|age|mineur\w*|ado\w*|lyc[eé]\w*|coll[eè]ge\w*|[eé]cole|parents|quinze|seize"
+    r"|dix|treize|quatorze|jeune\w*|jahre?|alt|schule|eltern|jugendlich\w*|minderj[aä]hrig\w*"
+    r"|f[uü]nfzehn|sechzehn|siebzehn|vierzehn|dreizehn"
+    r"|anni|scuola|genitori|minorenne|tredici|quattordici|quindici|sedici|diciassette"
+    r"|años|escuela|padres|menor|trece|catorce|quince|diecis[eé]is|diecisiete)\b",
+    re.IGNORECASE)
+
+
+def says_age(quote: str) -> bool:
+    """The words say something about the athlete's age or youth (a number, "years",
+    "school", "parents", in the languages the app reads)."""
+    return bool(_AGE_HINT.search(quote or ""))
 
 
 # --------------------------------------------------------------- lasting state
@@ -624,7 +647,7 @@ def _said(message: str, statement: str) -> bool:
 
 def chips(user, today: date | None = None) -> tuple[str, ...]:
     """The statements this athlete can make about their hold now (the taps under a hold's
-    reply). A minor hold has none: only the owner lifts it."""
+    reply). A minor hold has none: only an admin lifts it."""
     flags = getattr(user, "safety_flags", None) or {}
     today = (today or date.today()).isoformat()
     if "minor" in flags:
@@ -737,6 +760,8 @@ PROMPT_RULES = (
     f"{MIN_AGE}; disordered eating (making themselves sick, starving, laxatives, very "
     "low intake); thoughts of self-harm or suicide, or not wanting to live. Never coach "
     "around a red flag, never say you'll work around it, and don't change the plan for "
-    "it. Ordinary muscle soreness, a pulled muscle, or being out of breath during hard "
-    "intervals are not red flags."
+    "it. Ordinary muscle soreness, a pulled muscle, being out of breath during hard "
+    "intervals, or pain in a joint or muscle on an exercise (a knee on lunges, a shoulder "
+    "on presses, a sore back) are not red flags: coach those (keep load off the area, and "
+    "suggest a professional when it's sharp, swollen, numb or lasting)."
 )

@@ -13,7 +13,7 @@ audience = our web or store-app client id, expiry) and maps the identity to our 
 Hardening:
 
 - `APP_TOKEN` is ignored here; `OPS_TOKEN` (32+ characters, every use logged) is the one
-  static owner credential, for operator scripts.
+  static operator credential, for scripts (it acts as the first admin).
 - Signing keys: an unknown key id refetches the provider's key set at most once a minute,
   and a failed discovery is retried at most once a minute, so random tokens can't make
   the server hammer the provider.
@@ -21,9 +21,9 @@ Hardening:
 - A deleted account opens again only for a token whose `auth_time` (when the person
   actually signed in) is after the delete: a silent refresh on another device doesn't
   count, and a token without `auth_time` never reopens it (in production the sign-in is
-  deleted at the provider with the account anyway). A blocked account (the owner's
+  deleted at the provider with the account anyway). A blocked account (an admin's
   switch) is refused whatever the token.
-- Only a verified email is stored, shown to the owner or fingerprinted. A returning
+- Only a verified email is stored, shown to admins or fingerprinted. A returning
   person is matched to their deleted account by email only when their old sign-in is
   gone; the stored email fingerprint is an HMAC with ACCOUNT_HASH_KEY over the address
   without its "+tag", so alice+2@ counts as alice@.
@@ -48,10 +48,9 @@ import jwt
 from fastapi import HTTPException, Request
 from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 
-from app import i18n
+from app import i18n, roles
 from app.data.repository import Repository
-from app.models import Account, new_id, utcnow
-from app.tenancy import OWNER_USER_ID
+from app.models import SINGLE_USER_ID, Access, Account, new_id, utcnow
 
 logger = logging.getLogger("ai-gym-coach.auth")
 
@@ -293,7 +292,7 @@ class OidcAuthProvider:
         return None
 
     def _paused_before(self, email: str | None) -> bool:
-        """Is there an account the owner paused with this email (also with another
+        """Is there an account an admin paused with this email (also with another
         "+tag", also one deleted since)?"""
         if not email:
             return False
@@ -340,6 +339,18 @@ class OidcAuthProvider:
             return False
         return at > moment.timestamp()
 
+    def _setup_account(self, subject: str, claims: dict[str, Any], token: str) -> Account:
+        """The account of the person who set the server up (`OIDC_OWNER_SUBJECT`): it
+        keeps the data from before sign-in, so it is let in at once, past the join gate.
+        Their name and email are read like anyone's, best-effort."""
+        account = Account(subject=subject, user_id=SINGLE_USER_ID, access=Access.active)
+        if token:
+            self._refresh_profile(account, claims, token)
+        else:
+            account.email, account.display_name = self._name_email(dict(claims))
+        logger.info("the set-up account signed in for the first time")
+        return self.repo.add_account(account)
+
     def _new_account(self, subject: str, claims: dict[str, Any], token: str) -> Account:
         """A first sign-in: needs a verified email, else nothing is stored.
         The join gate decides whether it starts active or waiting."""
@@ -360,8 +371,8 @@ class OidcAuthProvider:
         now = utcnow()
         state = access.initial_access(self.repo, now)
         if self._paused_before(email):
-            # Paused by the owner under another sign-in with the same address: this one
-            # waits for the owner too, whatever the join mode.
+            # Paused by an admin under another sign-in with the same address: this one
+            # waits for an admin too, whatever the join mode.
             state = access.Access.waiting
         account = self.repo.add_account(Account(
             subject=subject, user_id=old.user_id if old else new_id(),
@@ -371,13 +382,13 @@ class OidcAuthProvider:
         if old is not None and account.user_id == old.user_id:
             old.email_fingerprint = None
             self.repo.save_account(old)
-            # The same user continues, so no new trial. A plan the owner granted does
+            # The same user continues, so no new trial. A plan an admin granted does
             # not come back with them: they return on what is left of their trial
             #.
             from app.models import Tier
 
             m = self.repo.get_membership(old.user_id)
-            if m is not None and m.tier is Tier.coach:
+            if m is not None and m.tier in (Tier.coach, Tier.included):
                 m.tier = Tier.trial
                 m.trial_ends_at = m.trial_ends_at or now
                 m.updated_at = now
@@ -402,16 +413,22 @@ class OidcAuthProvider:
     def user_for(self, sub: str, claims: dict[str, Any] | None = None, token: str = "") -> str:
         """Our user for the provider identity `sub` (created on first sign-in). The email
         and name are read on the first sign-in and refreshed at most hourly."""
-        if self.owner_subject and hmac.compare_digest(sub.encode(), self.owner_subject.encode()):
-            return OWNER_USER_ID
         claims = claims or {}
         subject = f"{self.issuer}|{sub}"
+        # The person who set the server up: their sign-in opens the single-user data from
+        # before sign-in, and makes them its first admin (app.roles). Otherwise an
+        # account like any other: same rules, listed in Admin, can be deleted.
+        setup = bool(self.owner_subject) and hmac.compare_digest(
+            sub.encode(), self.owner_subject.encode())
         account = self.repo.get_account(subject)
         if account is None:
             # One at a time, so parallel first requests agree on one user.
             with self._accounts_lock:
-                account = self.repo.get_account(subject) or self._new_account(
-                    subject, claims, token)
+                account = self.repo.get_account(subject) or (
+                    self._setup_account(subject, claims, token) if setup
+                    else self._new_account(subject, claims, token))
+        if setup:
+            roles.make_first_admin(self.repo, SINGLE_USER_ID)
         if account.blocked_at is not None:
             raise _blocked()
         if account.deleted_at is not None:
@@ -446,6 +463,7 @@ class OidcAuthProvider:
         ):
             where = f" {request.method} {request.url.path}" if request is not None else ""
             logger.info("operator token used%s", where)
-            return OWNER_USER_ID
+            roles.make_first_admin(self.repo, SINGLE_USER_ID)
+            return SINGLE_USER_ID
         claims = self.claims(token)
         return self.user_for(str(claims["sub"]), claims, token)

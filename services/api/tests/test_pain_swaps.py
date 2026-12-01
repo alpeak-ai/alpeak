@@ -15,10 +15,12 @@ from datetime import date
 
 import pytest
 
-from app.coach import adaptation, planner, session_edit
+from app.coach import adaptation, planner, safety, session_edit
 from app.coach.adaptation import ShortLoopOp, ShortLoopProposal, _resolve_short_loop
+from app.coach.tools import ToolContext, execute_tool
 from app.data.exercise_db import get_catalog
-from app.models import DiffOpType, UserModel
+from app.data.repository import InMemoryRepository
+from app.models import SINGLE_USER_ID, DiffOpType, UserModel
 
 TODAY = date(2026, 11, 25)  # Wednesday; sessions Mon 30 Nov, Wed 2 Dec, Fri 4 Dec
 
@@ -133,7 +135,7 @@ def test_a_refused_swap_lists_safe_alternatives(plan, catalog, user):
     assert "protect" in note and "pick one as swap_to" in note
     names = note.split("these pass for", 1)[1].split(":", 1)[1].split("(pick")[0]
     screen = session_edit.Screen.for_user(user, injuries=("shoulder",))
-    for name in [n.strip() for n in names.split(",")]:
+    for name in [n.strip() for n in names.split(";")]:
         ex = session_edit.resolve_name(catalog, name)
         assert ex is not None and screen.why_not(ex) is None, name
 
@@ -149,7 +151,7 @@ def test_the_listed_alternative_goes_through_on_the_next_round(plan, catalog, us
                     swap_to="Reverse Lunge"),
         injuries=["knee"],
     )
-    pick = notes[0].split("these pass for", 1)[1].split(":", 1)[1].split(",")[0].strip()
+    pick = notes[0].split("these pass for", 1)[1].split(":", 1)[1].split(";")[0].split("(pick")[0].strip()
     diff, notes = _dispose(
         plan, catalog, user, context,
         ShortLoopOp(action="swap", prescription_id=leg_press["prescription_id"], swap_to=pick),
@@ -221,3 +223,37 @@ def test_a_day_with_no_session_lists_the_real_ones(plan, catalog, user):
     (note,) = notes
     assert "upcoming sessions (session_id): Mon 30 Nov = " in note
     assert _session(context, "Monday")["session_id"] in note
+
+
+def test_a_sore_knee_still_finds_knee_friendly_leg_work(catalog, user):
+    """Live recheck 2026-12-01 ("my knee hurts on lunges"): every search for leg work came
+    back empty, so the coach searched until it ran out of tool rounds. The knee-friendly
+    moves a new plan keeps for a sore knee are open to the coach's swaps too."""
+    screen = session_edit.Screen.for_user(user, injuries=("knee",))
+    for query in ({"muscle": "quadriceps"}, {"pattern": "squat"}, {"pattern": "lunge"}):
+        found = {e["exercise"] for e in session_edit.find_exercises(catalog, screen, **query)}
+        assert found, query
+        assert found <= {catalog.get(i).name for i in safety.KNEE_FRIENDLY_IDS}, found
+    # Still nothing that loads the knee for real.
+    lunge = next(e for e in catalog.all() if e.name == "Dumbbell Lunges")
+    assert screen.why_not(lunge) is not None
+
+
+def test_an_empty_search_on_a_protected_area_says_stop_searching(catalog):
+    """Live recheck 2026-12-01 ("my shoulder pinches when I press"): 16 searches for a
+    shoulder-friendly press, each told to loosen its filters, and no answer. The tool now
+    says that kind of exercise is out while the area is protected, and what to do instead."""
+    repo = InMemoryRepository()
+    repo.save_user_model(UserModel(
+        user_id=SINGLE_USER_ID, days_per_week=3, goals=["hypertrophy"], injuries=["shoulder"],
+        equipment=["barbell", "dumbbell", "cable", "machine", "body only"]))
+    ctx = ToolContext(repo=repo, catalog=catalog, memory=None, user_id=SINGLE_USER_ID,
+                      conversation_id="conv-1", garmin=None, plan_provider=lambda: None)
+    out = execute_tool("find_exercises", {"pattern": "horizontal_push"}, ctx)
+    assert out["exercises"] == []
+    assert "shoulder" in out["detail"] and "Don't search for it again" in out["detail"]
+    # Work on another area is still listed.
+    assert execute_tool("find_exercises", {"pattern": "vertical_pull"}, ctx)["exercises"]
+    # A search that would find nothing anyway keeps the plain hint.
+    out = execute_tool("find_exercises", {"query": "zzz nothing"}, ctx)
+    assert "loosen" in out["detail"]

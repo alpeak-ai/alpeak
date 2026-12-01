@@ -968,10 +968,11 @@ def _resolve_short_loop(
                 )
                 if why is not None:
                     alts = session_edit.safe_alternatives(catalog, screen, like=ex or cand)
+                    # "; " between names: some have a comma ("Low Step-Up, Bottom Stair").
                     notes.append(
                         f"swap: {op.swap_to!r} {why}"
                         + (f"; these pass for {ex.name if ex else 'that slot'}: "
-                           f"{', '.join(a.name for a in alts)} (pick one as swap_to, "
+                           f"{'; '.join(a.name for a in alts)} (pick one as swap_to, "
                            "or remove the exercise)"
                            if alts else "; remove the exercise instead")
                     )

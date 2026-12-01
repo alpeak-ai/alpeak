@@ -1003,10 +1003,27 @@ def _tool_find_exercises(args: dict, ctx: ToolContext) -> dict:
         ctx.catalog, screen, muscle=parsed.muscle, pattern=parsed.pattern,
         query=parsed.query, limit=parsed.limit,
     )
-    return {"ok": True, "exercises": found} if found else {
-        "ok": True, "exercises": [],
-        "detail": "nothing in the catalog fits those filters for this athlete; loosen them",
-    }
+    if found:
+        return {"ok": True, "exercises": found}
+    unhurt = session_edit.Screen.for_user(
+        user.model_copy(update={"injuries": [], "sore_regions": []}) if user else None,
+        inputs=inputs, asked=ctx.athlete_words)
+    if injuries and session_edit.find_exercises(
+            ctx.catalog, unhurt, muscle=parsed.muscle, pattern=parsed.pattern,
+            query=parsed.query, limit=1):
+        # Everything that matched loads the protected area: another search for the same
+        # kind of exercise finds nothing either. Live 2026-12-01: "my shoulder pinches when
+        # I press" got 16 searches for a shoulder-friendly press and no answer.
+        where = ", ".join(injuries)
+        return {"ok": True, "exercises": [], "detail": (
+            f"nothing: every exercise of that kind loads the {where} the athlete needs to "
+            f"protect right now, so searching again for that kind finds nothing either. "
+            f"Don't search for it again. Propose taking the exercise that hurts out, or "
+            f"swapping it for work on another area (search by that area's muscle), and say "
+            f"why in a line; or, if you need to know how bad it is first, ask one short "
+            f"question.")}
+    return {"ok": True, "exercises": [],
+            "detail": "nothing in the catalog fits those filters for this athlete; loosen them"}
 
 
 def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:

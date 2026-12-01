@@ -757,6 +757,16 @@ def _resolve_short_loop(
                 ad_hoc.remove_session(scratch, clash.id)
                 replaced.add(clash.id)
                 clash = None
+            if clash is not None and action in ("add_session", "add"):
+                # Live 2026-12-01: "extra upper body tomorrow" on a day with a workout got
+                # "pick another day" back. They want more that day: it goes in that workout.
+                notes.append(
+                    f"{action}: there is already a workout on {day.isoformat()} (session_id "
+                    f"{clash.id!r}). Don't send the athlete to another day: put what they "
+                    "asked for into that workout (add_exercise, or set_exercises with more "
+                    "sets) and propose that now"
+                )
+                continue
             if clash is not None:
                 notes.append(
                     f"{action}: there is already a session on {day.isoformat()} "

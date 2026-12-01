@@ -504,6 +504,106 @@ class TestLiveChatSpine:
         assert traits["preferred_equipment"].value == ["dumbbell", "machine"]
 
 
+def _upper_lower_week(*, row_tomorrow: bool = False):
+    """Thib's week on 2026-12-01: a lower-body workout tomorrow and the next upper-body
+    one three days later (nothing between), or (`row_tomorrow`) the upper-body workout
+    tomorrow with a chest-supported dumbbell row in it. Returns (container, plan,
+    tomorrow's session id, the other session id)."""
+    from datetime import date, timedelta
+
+    from app.coach import ad_hoc
+    from app.coach.planner import generate_plan
+    from app.container import get_container
+    from app.data.exercise_db import get_catalog
+    from app.models import SessionStatus, UserModel
+    from app.models.user import SINGLE_USER_ID, ExperienceLevel
+
+    cont = get_container()
+    catalog = get_catalog()
+    user = UserModel(
+        user_id=SINGLE_USER_ID, goals=["build muscle"],
+        experience_level=ExperienceLevel.intermediate, days_per_week=4, session_minutes=45,
+        equipment=["barbell", "dumbbell", "machine", "cable", "pull-up bar", "bench"],
+        constraints_asked=True,
+    )
+    cont.repo.save_user_model(user)
+    today = date.today()
+    plan = generate_plan(user, catalog, weeks=4, start=today - timedelta(days=today.weekday()))
+    upcoming = sorted((s for s in plan.all_sessions()
+                       if s.status == SessionStatus.planned and s.date >= today),
+                      key=lambda s: s.date)
+    upper = next(s for s in upcoming if s.focus == "upper_body")
+    lower = next(s for s in upcoming if s.focus == "lower_body")
+    first, second = (upper, lower) if row_tomorrow else (lower, upper)
+    if row_tomorrow:
+        row = next(p for p in first.prescriptions if "Row" in p.display_name)
+        ex = catalog.get("chest_supported_db_row")
+        assert ex is not None
+        row.exercise_id, row.display_name = ex.id, ex.name
+    clear = {today + timedelta(days=k) for k in range(5)}
+    for s in [*[x for x in plan.all_sessions() if x.date in clear], first, second]:
+        ad_hoc.remove_session(plan, s.id)
+    first.date, second.date = today + timedelta(days=1), today + timedelta(days=4)
+    ad_hoc.place_session(plan, first)
+    ad_hoc.place_session(plan, second)
+    cont.repo.save_plan(plan)
+    return cont, plan, first.id, second.id
+
+
+def _edited(pd: dict | None) -> set[str]:
+    return {op.get("session_id") for op in (pd or {}).get("ops") or [] if op.get("session_id")}
+
+
+class TestLiveNamedDays:
+    """Live, 2026-12-01: "push harder tomorrow on upper body" (tomorrow a leg day) came
+    back as more sets on the next upper-body day, and "extra upper body tomorrow" as
+    "pick another day". The day the athlete names is the day that changes."""
+
+    def test_harder_tomorrow_on_upper_body_changes_tomorrow(self, live_client):
+        _, _, tomorrow, other = _upper_lower_week()
+        r = live_client.post("/chat", json={
+            "message": "I just want to push harder tomorrow on upper body"})
+        assert r.status_code == 200, r.text
+        body = r.json()
+        edited = _edited(body["plan_diff"])
+        assert other not in edited, ("changed the other day's workout, not tomorrow's: "
+                                     f"{body['reply']!r}")
+        if body["plan_diff"] is None:  # asking which they mean is fine; refusing isn't
+            assert "?" in body["reply"], body["reply"]
+        else:
+            assert tomorrow in edited and body["plan_diff"]["applicable"], body
+
+    def test_extra_upper_body_tomorrow_is_not_sent_to_another_day(self, live_client):
+        _, _, tomorrow, _ = _upper_lower_week()
+        r = live_client.post("/chat", json={"message": "I'd like to extra upper body tomorrow"})
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert "another day" not in body["reply"].lower(), body["reply"]
+        if body["plan_diff"] is None:
+            assert "?" in body["reply"], body["reply"]
+        else:
+            assert tomorrow in _edited(body["plan_diff"]), body
+
+    def test_harder_tomorrow_keeps_out_the_exercise_they_prefer_not_to_do(self, live_client):
+        from app.coach import log_correction
+        from app.models.user import SINGLE_USER_ID
+
+        cont, plan, tomorrow, _ = _upper_lower_week(row_tomorrow=True)
+        log_correction.record_preference(
+            cont.repo, cont.catalog, SINGLE_USER_ID, prefer=["Seated Machine Row"],
+            avoid=["Chest-Supported Dumbbell Row"], reason="feels unstable")
+        before = next(p.sets for s in plan.all_sessions() if s.id == tomorrow
+                      for p in s.prescriptions if p.exercise_id == "chest_supported_db_row")
+        r = live_client.post("/chat", json={"message": "Push harder tomorrow"})
+        assert r.status_code == 200, r.text
+        pd = r.json()["plan_diff"]
+        assert pd is not None and tomorrow in _edited(pd), r.json()["reply"]
+        for op in pd["ops"]:
+            for p in op.get("new_prescriptions") or []:
+                if p.get("exercise_id") == "chest_supported_db_row":
+                    assert p["sets"] <= before, f"more sets on the disliked row: {pd['ops']}"
+
+
 class TestLiveProfileSuggester:
     """Live LLM suggestion pass over ingested data (DESIGN.md §7 Phase A, §11).
 

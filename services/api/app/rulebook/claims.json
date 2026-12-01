@@ -687,6 +687,80 @@
         "oppert2021_easo",
         "acog2020_804"
       ]
+    },
+    {
+      "id": "interval_vs_steady_fat_loss",
+      "title": "Interval vs steady cardio for fat loss",
+      "topic": "periodization",
+      "tags": [
+        "intervals",
+        "cardio",
+        "fat loss",
+        "body fat",
+        "short sessions"
+      ],
+      "search": "(TITLE_ABS:\"interval training\" OR TITLE_ABS:HIIT OR TITLE_ABS:\"sprint interval\") AND (TITLE_ABS:\"moderate-intensity continuous\" OR TITLE_ABS:MICT OR TITLE_ABS:\"continuous training\") AND (TITLE_ABS:\"fat mass\" OR TITLE_ABS:\"body fat\" OR TITLE_ABS:adiposity)",
+      "variable": "interval vs steady moderate cardio",
+      "effect": "body fat loss and time needed",
+      "population": "Adults, including those with overweight or obesity, without major disease",
+      "evidence_level": "meta-analysis",
+      "certainty": "low",
+      "statement": "In adults, interval training cuts body fat about as well as steady moderate cardio, with at most a small edge (about 0 to 0.8 percentage points of body fat, larger with overweight/obesity and 12+ weeks). Reviews disagree, and the gaps are near measurement error. Sessions are shorter (median ~28 vs ~120 min), but time saved is unquantified.",
+      "sources": [
+        "poon2024_interval",
+        "steele2021_interval",
+        "guo2023_interval",
+        "kolnes2021_interval"
+      ]
+    },
+    {
+      "id": "combined_training_fat_loss",
+      "title": "Strength plus cardio for fat loss",
+      "topic": "periodization",
+      "tags": [
+        "combined training",
+        "cardio",
+        "strength",
+        "fat loss",
+        "lean mass"
+      ],
+      "search": "(TITLE_ABS:\"combined training\" OR TITLE_ABS:\"concurrent training\" OR TITLE_ABS:\"aerobic and resistance\") AND (TITLE_ABS:obesity OR TITLE_ABS:overweight) AND (TITLE_ABS:\"fat mass\" OR TITLE_ABS:\"lean mass\" OR TITLE_ABS:\"body composition\")",
+      "variable": "strength plus cardio vs either alone",
+      "effect": "fat loss and lean mass kept",
+      "population": "Adults with overweight or obesity (evidence mainly from moderate obesity, supervised programs)",
+      "evidence_level": "systematic-review",
+      "certainty": "low",
+      "statement": "For adults with obesity, combined strength plus cardio cuts fat about as much as cardio alone (roughly 1.5-2 kg over 6+ months vs control) but keeps or adds about 1 kg of lean mass, which cardio alone does not. Some reviews rank combined best for body-fat %, but evidence is mixed, mostly low-moderate certainty.",
+      "sources": [
+        "morze2021_combined",
+        "wang2022_combined",
+        "eglseer2023_combined"
+      ]
+    },
+    {
+      "id": "protein_in_deficit",
+      "title": "Protein while losing fat",
+      "topic": "recovery",
+      "tags": [
+        "protein",
+        "nutrition",
+        "fat loss",
+        "eating less",
+        "lean mass"
+      ],
+      "search": "(TITLE_ABS:\"protein intake\" OR TITLE_ABS:\"high protein\" OR TITLE_ABS:\"protein supplementation\") AND (TITLE_ABS:\"energy restriction\" OR TITLE_ABS:\"caloric restriction\" OR TITLE_ABS:\"weight loss\") AND (TITLE_ABS:\"lean mass\" OR TITLE_ABS:\"fat-free mass\" OR TITLE_ABS:\"muscle mass\")",
+      "variable": "daily protein intake while eating less",
+      "effect": "lean mass kept during fat loss",
+      "population": "Adults eating in a calorie deficit to lose fat, especially those strength training; higher intakes apply mainly to lean, resistance-trained people",
+      "evidence_level": "narrative-review",
+      "certainty": "low",
+      "statement": "In a calorie deficit, about 1.2-1.6 g/kg/day of protein helps most adults keep muscle. Lean, resistance-trained people may benefit from about 1.6-2.4 g/kg, and some reviews advocate up to 2.3-3.1 g/kg fat-free mass. Evidence is small-trial and narrative-review based and mixed on the upper end; strength training and a modest deficit matter too.",
+      "sources": [
+        "janssen2023_protein",
+        "drummen2018_protein",
+        "aragon2017_protein",
+        "stokes2018_protein"
+      ]
     }
   ]
 }

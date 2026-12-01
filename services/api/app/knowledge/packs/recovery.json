@@ -2,7 +2,7 @@
   "id": "evidence-recovery-v1",
   "name": "Recovery: spacing, sleep, protein, HRV",
   "description": "Recovery between sessions, sleep, protein and reading HRV, from the rule book's checked sources.",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "domain": "recovery",
   "status": "approved",
   "curator": "rulebook",
@@ -111,6 +111,90 @@
           "note": null
         }
       }
+    },
+    {
+      "id": "janssen2023_protein",
+      "title": "The impact and utility of very low-calorie diets: the role of exercise and protein in preserving skeletal muscle mass",
+      "author": "Janssen TAH, Van Every DW, Phillips SM",
+      "url": "https://doi.org/10.1097/mco.0000000000000980",
+      "publication_date": "2023-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1097/mco.0000000000000980",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Curr Opin Clin Nutr Metab Care",
+        "pmid": "37724991",
+        "finding": "VLCDs can reduce lean mass, with the risk depending on diet duration, energy deficit size, and starting weight; resistance training is the priority and adequate protein is secondary, but the abstract gives no specific grams-per-day figure.",
+        "checked": {
+          "on": "2026-11-30",
+          "read": "full_text",
+          "note": "added by the evidence engine"
+        }
+      }
+    },
+    {
+      "id": "drummen2018_protein",
+      "title": "Dietary Protein and Energy Balance in Relation to Obesity and Co-morbidities",
+      "author": "Drummen M, Tischmann L, Gatta-Cherifi B, et al.",
+      "url": "https://doi.org/10.3389/fendo.2018.00443",
+      "publication_date": "2018-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.3389/fendo.2018.00443",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Front Endocrinol (Lausanne)",
+        "pmid": "30127768",
+        "finding": "During energy restriction, protein at the requirement level is sufficient for weight and fat loss, and extra protein does not increase weight loss but can help preserve fat-free mass.",
+        "checked": {
+          "on": "2026-11-30",
+          "read": "full_text",
+          "note": "added by the evidence engine"
+        }
+      }
+    },
+    {
+      "id": "aragon2017_protein",
+      "title": "International society of sports nutrition position stand: diets and body composition",
+      "author": "Aragon AA, Schoenfeld BJ, Wildman R, et al.",
+      "url": "https://doi.org/10.1186/s12970-017-0174-y",
+      "publication_date": "2017-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1186/s12970-017-0174-y",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "J Int Soc Sports Nutr",
+        "pmid": "28630601",
+        "finding": "The review suggests higher protein intakes of about 2.3-3.1 g/kg fat-free mass may be needed to maximize muscle retention in lean, resistance-trained people under hypocaloric conditions, with very high intakes (>3 g/kg) possibly amplifying lean-mass preservation; these are qualitative conclusions, not a single pooled estimate.",
+        "checked": {
+          "on": "2026-11-30",
+          "read": "full_text",
+          "note": "added by the evidence engine"
+        }
+      }
+    },
+    {
+      "id": "stokes2018_protein",
+      "title": "Recent Perspectives Regarding the Role of Dietary Protein for the Promotion of Muscle Hypertrophy with Resistance Exercise Training",
+      "author": "Stokes T, Hector AJ, Morton RW, et al.",
+      "url": "https://doi.org/10.3390/nu10020180",
+      "publication_date": "2018-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.3390/nu10020180",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Nutrients",
+        "pmid": "29414855",
+        "finding": "Review of protein intake and muscle growth during resistance training in energy restriction; the abstract gives no specific daily protein amount, only that muscle protein synthesis rises in a dose-responsive way with protein and that leucine is the main stimulant.",
+        "checked": {
+          "on": "2026-11-30",
+          "read": "full_text",
+          "note": "added by the evidence engine"
+        }
+      }
     }
   ],
   "entries": [
@@ -216,12 +300,38 @@
           "recovery.hrv_trend.v1"
         ]
       }
+    },
+    {
+      "id": "protein-in-deficit",
+      "title": "Protein while losing fat",
+      "content": "In a calorie deficit, about 1.2-1.6 g/kg/day of protein helps most adults keep muscle. Lean, resistance-trained people may benefit from about 1.6-2.4 g/kg, and some reviews advocate up to 2.3-3.1 g/kg fat-free mass. Evidence is small-trial and narrative-review based and mixed on the upper end; strength training and a modest deficit matter too. Evidence (narrative-review, low certainty, Adults eating in a calorie deficit to lose fat, especially those strength training; higher intakes apply mainly to lean, resistance-trained people): VLCDs can reduce lean mass, with the risk depending on diet duration, energy deficit size, and starting weight; resistance training is the priority and adequate protein is secondary, but the abstract gives no specific grams-per-day figure. During energy restriction, protein at the requirement level is sufficient for weight and fat loss, and extra protein does not increase weight loss but can help preserve fat-free mass. The review suggests higher protein intakes of about 2.3-3.1 g/kg fat-free mass may be needed to maximize muscle retention in lean, resistance-trained people under hypocaloric conditions, with very high intakes (>3 g/kg) possibly amplifying lean-mass preservation; these are qualitative conclusions, not a single pooled estimate. Review of protein intake and muscle growth during resistance training in energy restriction; the abstract gives no specific daily protein amount, only that muscle protein synthesis rises in a dose-responsive way with protein and that leucine is the main stimulant.",
+      "tags": [
+        "protein",
+        "nutrition",
+        "fat loss",
+        "eating less",
+        "lean mass"
+      ],
+      "citations": [
+        "janssen2023_protein",
+        "drummen2018_protein",
+        "aragon2017_protein",
+        "stokes2018_protein"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "protein_in_deficit",
+        "variable": "daily protein intake while eating less",
+        "effect": "lean mass kept during fat loss",
+        "rules": []
+      }
     }
   ],
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.6.0",
+    "generated_from": "rulebook 1.7.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

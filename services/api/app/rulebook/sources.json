@@ -516,6 +516,204 @@
         "read": "full_text",
         "note": "recommendations table and evidence statements read in full; the closing sections only in summary"
       }
+    },
+    {
+      "id": "poon2024_interval",
+      "kind": "meta-analysis",
+      "authors": "Poon ET, Li HY, Little JP, et al.",
+      "year": 2024,
+      "title": "Efficacy of Interval Training in Improving Body Composition and Adiposity in Apparently Healthy Adults: An Umbrella Review with Meta-Analysis",
+      "journal": "Sports Med",
+      "doi": "10.1007/s40279-024-02070-9",
+      "pmid": "39003682",
+      "url": "https://doi.org/10.1007/s40279-024-02070-9",
+      "population": "Apparently healthy adults from 79 RCTs across 16 systematic reviews (2,474 participants), with a subgroup analysis of individuals with overweight/obesity",
+      "finding": "Interval training lowered total body fat % more than moderate continuous training (WMD -0.77%, 95% CI -1.12 to -0.32), with larger effects in overweight/obesity and in programs of 12 weeks or longer; time efficiency was not measured.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "steele2021_interval",
+      "kind": "narrative-review",
+      "authors": "Steele J, Plotkin D, Van Every D, et al.",
+      "year": 2021,
+      "title": "Slow and Steady, or Hard and Fast? A Systematic Review and Meta-Analysis of Studies Comparing Body Composition Changes between Interval Training and Moderate Intensity Continuous Training",
+      "journal": "Sports (Basel)",
+      "doi": "10.3390/sports9110155",
+      "pmid": "34822354",
+      "url": "https://doi.org/10.3390/sports9110155",
+      "population": "Healthy children and adults in randomized controlled trials comparing interval training with moderate-intensity continuous training (population-level detail, including body weight status, not reported in the abstract)",
+      "finding": "Interval and moderate-intensity continuous training produced essentially the same change in fat mass (standardized difference -0.016, 95% CI -0.07 to 0.04); the abstract does not address time efficiency.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "guo2023_interval",
+      "kind": "meta-analysis",
+      "authors": "Guo Z, Li M, Cai J, et al.",
+      "year": 2023,
+      "title": "Effect of High-Intensity Interval Training vs. Moderate-Intensity Continuous Training on Fat Loss and Cardiorespiratory Fitness in the Young and Middle-Aged a Systematic Review and Meta-Analysis",
+      "journal": "Int J Environ Res Public Health",
+      "doi": "10.3390/ijerph20064741",
+      "pmid": "36981649",
+      "url": "https://doi.org/10.3390/ijerph20064741",
+      "population": "Young and middle-aged adults (aged 18-45), including people with obesity, from 29 randomized controlled trials",
+      "finding": "HIIT reduced fat similar to or better than MICT: it gave significantly greater reductions in waist circumference and percent fat mass and greater VO2peak gains, and both improved body composition, though the clinical significance was limited and time savings were not quantified.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "kolnes2021_interval",
+      "kind": "narrative-review",
+      "authors": "Kolnes KJ, Petersen MH, Lien-Iversen T, et al.",
+      "year": 2021,
+      "title": "Effect of Exercise Training on Fat Loss-Energetic Perspectives and the Role of Improved Adipose Tissue Function and Body Fat Distribution",
+      "journal": "Front Physiol",
+      "doi": "10.3389/fphys.2021.737709",
+      "pmid": "34630157",
+      "url": "https://doi.org/10.3389/fphys.2021.737709",
+      "population": "Adults with obesity or metabolic risk (narrative review of exercise training studies; no specific sample given in the abstract)",
+      "finding": "HIIT and SIT are reported to reduce total fat mass about as well as continuous low-to-moderate endurance training, in less time; the abstract gives no effect sizes.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "morze2021_combined",
+      "kind": "systematic-review",
+      "authors": "Morze J, Rücker G, Danielewicz A, et al.",
+      "year": 2021,
+      "title": "Impact of different training modalities on anthropometric outcomes in patients with obesity: A systematic review and network meta-analysis",
+      "journal": "Obes Rev",
+      "doi": "10.1111/obr.13218",
+      "pmid": "33624411",
+      "url": "https://doi.org/10.1111/obr.13218",
+      "population": "Adults with obesity (mean BMI ≥30 kg/m²) in 32 RCTs with 4774 participants, with training interventions of at least 6 months",
+      "finding": "Combined training ranked best for reducing fat mass, and adding resistance training to aerobic training gave additional benefit for fat mass and fat-free mass, though certainty was low to moderate and the abstract reports no effect sizes.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "wang2022_combined",
+      "kind": "systematic-review",
+      "authors": "Wang S, Zhou H, Zhao C, et al.",
+      "year": 2022,
+      "title": "Effect of Exercise Training on Body Composition and Inflammatory Cytokine Levels in Overweight and Obese Individuals: A Systematic Review and Network Meta-Analysis",
+      "journal": "Front Immunol",
+      "doi": "10.3389/fimmu.2022.921085",
+      "pmid": "35812437",
+      "url": "https://doi.org/10.3389/fimmu.2022.921085",
+      "population": "Adults with overweight or obesity: 38 randomized controlled trials, 1317 participants, pooled by network meta-analysis",
+      "finding": "Combined aerobic and resistance training ranked best for reducing percentage body fat (SMD -1.38, 95% CI -2.29 to -0.48) and waist circumference (SMD -1.86), but aerobic exercise alone had the greatest effect on body weight (SMD -0.51, 95% CI -0.70 to -0.33). Muscle retention was not reported.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "eglseer2023_combined",
+      "kind": "systematic-review",
+      "authors": "Eglseer D, Traxler M, Embacher S, et al.",
+      "year": 2023,
+      "title": "Nutrition and Exercise Interventions to Improve Body Composition for Persons with Overweight or Obesity Near Retirement Age: A Systematic Review and Network Meta-Analysis of Randomized Controlled Trials",
+      "journal": "Adv Nutr",
+      "doi": "10.1016/j.advnut.2023.04.001",
+      "pmid": "37028708",
+      "url": "https://doi.org/10.1016/j.advnut.2023.04.001",
+      "population": "Adults aged 55-70 with overweight or obesity (systematic review and network meta-analysis of 66 RCTs, 4957 participants)",
+      "finding": "Energy restriction plus any exercise reduced body fat more than energy restriction alone, and combining energy restriction with resistance or mixed exercise was the most effective strategy for nearly all outcomes; mixed exercise was the only intervention that significantly increased muscle mass, and no pooled numeric effect sizes are given in the abstract.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "janssen2023_protein",
+      "kind": "narrative-review",
+      "authors": "Janssen TAH, Van Every DW, Phillips SM",
+      "year": 2023,
+      "title": "The impact and utility of very low-calorie diets: the role of exercise and protein in preserving skeletal muscle mass",
+      "journal": "Curr Opin Clin Nutr Metab Care",
+      "doi": "10.1097/mco.0000000000000980",
+      "pmid": "37724991",
+      "url": "https://doi.org/10.1097/mco.0000000000000980",
+      "population": "Adults on very low-calorie diets for weight loss, including people with higher starting weight or health concerns (narrative review, not a primary study)",
+      "finding": "VLCDs can reduce lean mass, with the risk depending on diet duration, energy deficit size, and starting weight; resistance training is the priority and adequate protein is secondary, but the abstract gives no specific grams-per-day figure.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "drummen2018_protein",
+      "kind": "narrative-review",
+      "authors": "Drummen M, Tischmann L, Gatta-Cherifi B, et al.",
+      "year": 2018,
+      "title": "Dietary Protein and Energy Balance in Relation to Obesity and Co-morbidities",
+      "journal": "Front Endocrinol (Lausanne)",
+      "doi": "10.3389/fendo.2018.00443",
+      "pmid": "30127768",
+      "url": "https://doi.org/10.3389/fendo.2018.00443",
+      "population": "Adults with overweight or obesity during energy restriction (narrative review; the abstract does not specify strength training or give gram amounts)",
+      "finding": "During energy restriction, protein at the requirement level is sufficient for weight and fat loss, and extra protein does not increase weight loss but can help preserve fat-free mass.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "aragon2017_protein",
+      "kind": "narrative-review",
+      "authors": "Aragon AA, Schoenfeld BJ, Wildman R, et al.",
+      "year": 2017,
+      "title": "International society of sports nutrition position stand: diets and body composition",
+      "journal": "J Int Soc Sports Nutr",
+      "doi": "10.1186/s12970-017-0174-y",
+      "pmid": "28630601",
+      "url": "https://doi.org/10.1186/s12970-017-0174-y",
+      "population": "Adults in a sustained caloric deficit, mainly lean and resistance-trained, drawn from the body-composition literature reviewed in the ISSN position stand (the paper does not report a single new study population)",
+      "finding": "The review suggests higher protein intakes of about 2.3-3.1 g/kg fat-free mass may be needed to maximize muscle retention in lean, resistance-trained people under hypocaloric conditions, with very high intakes (>3 g/kg) possibly amplifying lean-mass preservation; these are qualitative conclusions, not a single pooled estimate.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
+    },
+    {
+      "id": "stokes2018_protein",
+      "kind": "narrative-review",
+      "authors": "Stokes T, Hector AJ, Morton RW, et al.",
+      "year": 2018,
+      "title": "Recent Perspectives Regarding the Role of Dietary Protein for the Promotion of Muscle Hypertrophy with Resistance Exercise Training",
+      "journal": "Nutrients",
+      "doi": "10.3390/nu10020180",
+      "pmid": "29414855",
+      "url": "https://doi.org/10.3390/nu10020180",
+      "population": "Young adults in energy balance and energy restriction who are doing resistance exercise training (narrative review of recent studies)",
+      "finding": "Review of protein intake and muscle growth during resistance training in energy restriction; the abstract gives no specific daily protein amount, only that muscle protein synthesis rises in a dose-responsive way with protein and that leucine is the main stimulant.",
+      "checked": {
+        "on": "2026-11-30",
+        "read": "full_text",
+        "note": "added by the evidence engine"
+      }
     }
   ]
 }

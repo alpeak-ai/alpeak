@@ -237,6 +237,9 @@ def test_every_other_fat_loss_workout_ends_with_short_hard_efforts(scenario):
             assert set(kinds) == {"steady"}, "a lighter week stays easy"
         elif len(kinds) == 3:
             assert kinds == ["steady", "intervals", "steady"], kinds
+    # The plan says so once, right after "each workout ends with easy cardio".
+    rules = [w["rule"] for w in plan["blocks"][0]["why"]]
+    assert rules.index("cardio.intervals_fat_loss.v1") == rules.index("cardio.weekly_minutes.v1") + 1
 
 
 def test_the_short_finisher_gets_fewer_rounds(scenario):

@@ -3949,6 +3949,11 @@ msgstr "{minutes} minutes de cardio léger : vous respirez plus fort, mais pouve
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "Every other workout, that cardio is short hard efforts instead: about as much fat comes off in less time, and switching between the two keeps it fresh."
+msgstr "Une séance sur deux, ce cardio devient des efforts courts et intenses : on perd à peu près autant de graisse en moins de temps, et alterner les deux évite la routine."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "Short hard efforts instead of steady cardio today: they take off about as much fat in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
 msgstr "Des efforts courts et intenses à la place du cardio régulier aujourd'hui : ils font perdre à peu près autant de graisse en moins de temps, et alterner les deux évite la routine. Intense veut dire que vous ne pouvez dire que quelques mots ; entre les efforts, continuez à bouger à allure facile."
 

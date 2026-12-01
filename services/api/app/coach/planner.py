@@ -1652,6 +1652,11 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
         else:
             why.append(_CARDIO.trace("block", kind="cardio",
                                      weekly_minutes=int(_CARDIO["weekly_minutes"])))
+        if any(p.sets > 1 and p.intensity_type == IntensityType.rpe and p.work_seconds
+               for w in block.weeks for s in w.sessions for p in s.prescriptions):
+            # The block says once that some of that cardio is short hard efforts, so it
+            # never reads as easy cardio every day (cardio.intervals_fat_loss.v1).
+            why.append(_INTERVALS.trace("block", kind="cardio"))
     if rest.goal_focus(block.goal) == rest.FAT_LOSS:
         why.append(fat_loss_outside_why(constraints.activity))
     if constraints.after_birth:

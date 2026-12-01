@@ -1,10 +1,12 @@
-"""The owner's admin API (DESIGN.md, cost control): the allowance numbers, and
-each member's tier and spend. Owner only (`require_admin`).
+"""The admin API (DESIGN.md, cost control): the allowance numbers, and each member's
+tier, role and spend. Admins only (`require_admin`, app.roles).
 
 * GET/PUT /admin/allowance — the numbers every non-owner's coaching allowance uses; PUT
   stores them in the database, so they change without a redeploy.
 * GET /admin/members — everyone who signed in: tier, this month's spend, last seen.
 * PUT /admin/members/{user_id} — set someone's tier (Coach by hand until billing exists).
+* PUT /admin/members/{user_id}/role — make someone an admin, or a member again (never
+  the last admin, nor yourself).
 * PUT /admin/members/{user_id}/access — block someone (every request of theirs is refused
   at once, whatever their sign-in) or let them back in.
 * POST /admin/members/{user_id}/let-in — let a waiting person in: their trial starts now
@@ -23,6 +25,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app import roles
 from app.auth import require_admin
 from app.coach import access, allowance, red_flags, test_member, use_clock
 from app.container import get_container
@@ -32,6 +35,7 @@ from app.models import (
     AllowanceConfig,
     JoinConfig,
     JoinMode,
+    Role,
     Tier,
     utcnow,
 )
@@ -123,6 +127,7 @@ class MemberOut(BaseModel):
     # "medical" / "pregnancy" pause the plan.
     safety_flags: list[str] = []
     access: Access = Access.active  # waiting = signed in, not let in yet
+    role: Role = Role.member
 
 
 @router.get("/admin/members", response_model=list[MemberOut])
@@ -151,6 +156,7 @@ def _members(c) -> list[MemberOut]:
             safety_flags=sorted(k for k in c.repo.get_user_model(acct.user_id).safety_flags
                                 if k in red_flags.HOLDS),
             access=Access.active if access.is_active(c.repo, acct.user_id) else Access.waiting,
+            role=roles.role_of(acct.user_id, c.repo),
         )
     return list(seen.values())
 
@@ -177,6 +183,25 @@ def set_member_tier(user_id: str, body: MemberTierIn,
     m.updated_at = utcnow()
     c.repo.save_membership(m)
     record(c, admin, "tier_changed", user_id, body.tier.value)
+    return next(x for x in _members(c) if x.user_id == user_id)
+
+
+class MemberRoleIn(BaseModel):
+    role: Role
+
+
+@router.put("/admin/members/{user_id}/role", response_model=MemberOut)
+def set_member_role(user_id: str, body: MemberRoleIn,
+                    admin: str = Depends(require_admin)) -> MemberOut:
+    c = get_container()
+    if not any(a.user_id == user_id and a.deleted_at is None and not test_member.is_test_account(a)
+               for a in c.repo.list_accounts()):
+        raise HTTPException(status_code=404, detail="no such member")
+    try:
+        roles.set_role(c.repo, user_id, body.role, by=admin)
+    except roles.RoleChangeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    record(c, admin, "role_changed", user_id, body.role.value)
     return next(x for x in _members(c) if x.user_id == user_id)
 
 

@@ -56,6 +56,28 @@ class Account(Base):
     activated_at: datetime | None = None
 
 
+class Role(str, Enum):
+    """What a user may do beyond their own coaching (app.roles).
+
+    member: everyone. admin: also runs the server: Admin, the knowledge review, the
+      debug and set-up views, preview test members, and errors in full.
+    """
+
+    member = "member"
+    admin = "admin"
+
+
+class UserRole(Base):
+    """A user's role. One row per user, in its own table rather than on `Account`: a user
+    can have several sign-ins, a server without sign-in has no accounts at all, and an
+    older release re-saving an account can't drop a field it doesn't know. No row = member.
+    """
+
+    user_id: str
+    role: Role = Role.member
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
 class AdminAction(Base):
     """One change the owner made in Admin: who, what, to whom, when.
     `target` is a user id or a count, never an email address or a name."""

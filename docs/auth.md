@@ -141,6 +141,16 @@ app reads `GET /auth/config` at start and shows the sign-in screen.
 Set `OIDC_OWNER_SUBJECT` **before** the owner's first sign-in: without it, the owner's
 identity would get a new, empty account instead of the existing data.
 
+## Admins
+
+Every account is a member or an admin (`app/roles.py`). An admin also runs the server:
+Admin (members, allowance, who can join, the waiting list), the knowledge review, the
+set-up and debug views, and preview test members. While the server has no admin, the
+first sign-in that names the person setting it up becomes one: `OIDC_OWNER_SUBJECT`'s
+sign-in, the operator token, or (without account sign-in) the shared token. After that,
+an admin makes others admin, or members again, in Admin → Members. The server always
+keeps at least one admin, and nobody removes their own admin role.
+
 ## Deleting the sign-in when someone deletes their account
 
 When a member deletes their account in the app (Settings → Your data), the API

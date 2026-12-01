@@ -315,10 +315,10 @@ def test_a_member_gets_no_dollars_models_or_tool_trace():
             tool_calls=[ToolCallOut(name="get_plan", ok=False, error="KeyError: 'x'")],
         )
 
-    member = for_client(resp(), BOB)
+    member = for_client(resp(), admin=False)
     assert member.usage.cost_usd == 0 and member.usage.model == "" and member.tool_calls == []
-    owner = for_client(resp(), SINGLE_USER_ID)
-    assert owner.usage.cost_usd == 0.01 and owner.tool_calls
+    admin = for_client(resp(), admin=True)
+    assert admin.usage.cost_usd == 0.01 and admin.tool_calls
 
 
 def test_usage_and_status_carry_no_dollars_for_a_member(app_client):

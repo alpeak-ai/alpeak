@@ -140,10 +140,10 @@ def sync_garmin(
     except HTTPException:
         raise
     except Exception as exc:  # e.g. garmin extra not installed, or auth failure
-        from app.tenancy import is_owner
+        from app import roles
 
         logger.warning("garmin push failed", exc_info=True)
-        detail = f"garmin push failed: {exc}" if is_owner(user_id) else "garmin push failed"
+        detail = f"garmin push failed: {exc}" if roles.is_admin(user_id) else "garmin push failed"
         raise HTTPException(502, detail) from exc
 
     return _summary(plan_id, dry_run, results)

@@ -65,7 +65,7 @@ def _pending(res) -> bool:
 def test_a_new_sign_in_waits_until_the_owner_lets_them_in(gated_app, issuer):
     kim = _h(issuer, "kim")
     owner = _h(issuer, OWNER_SUB)
-    assert gated_app.get("/auth/me", headers=kim).json() == {"signed_in": True, "owner": False}
+    assert gated_app.get("/auth/me", headers=kim).json() == {"signed_in": True, "admin": False, "owner": False}
     for path in ("/me/consent", "/plans", "/chat/messages", "/onboarding", "/usage"):
         assert _pending(gated_app.get(path, headers=kim)), path
     assert _pending(gated_app.post("/chat", json={"message": "hi"}, headers=kim))

@@ -51,6 +51,7 @@ from app.models import (
     SyncCursor,
     UsageEvent,
     UserModel,
+    UserRole,
     WaitlistEntry,
 )
 from app.tenancy import conversation_belongs_to, conversation_key, is_owner
@@ -151,6 +152,7 @@ class _DocumentRepository:
             f"CREATE TABLE IF NOT EXISTS billing_events (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS app_config (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS consents (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS roles (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS waitlist (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS admin_actions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             "CREATE INDEX IF NOT EXISTS ix_accounts_user ON accounts(user_id)",
@@ -774,6 +776,22 @@ class _DocumentRepository:
     def save_billing_event(self, event: BillingEvent) -> BillingEvent:
         self._upsert("billing_events", f"{event.provider}:{event.event_id}", _dump(event))
         return event
+
+    def get_role(self, user_id: str) -> UserRole | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM roles WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        return UserRole.model_validate_json(_text(row[0])) if row else None
+
+    def save_role(self, role: UserRole) -> UserRole:
+        self._upsert("roles", role.user_id, _dump(role))
+        return role
+
+    def list_roles(self) -> list[UserRole]:
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM roles")).fetchall()
+        return [UserRole.model_validate_json(_text(r[0])) for r in rows]
 
     def get_consent(self, user_id: str) -> Consent | None:
         with self._lock:

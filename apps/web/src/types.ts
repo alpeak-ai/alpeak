@@ -818,6 +818,8 @@ export interface AdminMember {
   safety_flags?: string[]
   /** waiting: signed in, not let in yet (the join gate). */
   access?: 'active' | 'waiting'
+  /** admin: also runs the server (Admin, set-up). Missing from servers before roles. */
+  role?: 'member' | 'admin'
 }
 
 /** Who becomes a member on their first sign-in (owner only). */

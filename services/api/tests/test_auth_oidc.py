@@ -379,8 +379,8 @@ def test_signed_in_people_see_only_their_own_plans(signed_in_app, issuer):
     owner = {"Authorization": f"Bearer {issuer.token(OWNER_SUB)}"}
     bob = {"Authorization": f"Bearer {issuer.token('bob')}"}
     assert signed_in_app.get("/plans").status_code == 401
-    assert signed_in_app.get("/auth/me", headers=owner).json() == {"signed_in": True, "owner": True}
-    assert signed_in_app.get("/auth/me", headers=bob).json() == {"signed_in": True, "owner": False}
+    assert signed_in_app.get("/auth/me", headers=owner).json() == {"signed_in": True, "admin": True, "owner": True}
+    assert signed_in_app.get("/auth/me", headers=bob).json() == {"signed_in": True, "admin": False, "owner": False}
     # A new member agrees to the privacy notice before anything else (test_my_data).
     version = signed_in_app.get("/me/consent", headers=bob).json()["version"]
     assert signed_in_app.post("/me/consent", json={"version": version, "adult": True}, headers=bob).status_code == 200

@@ -202,6 +202,14 @@ msgid "{name} is in"
 msgstr "{name} est inscrit"
 
 #: src/components/Admin.tsx
+msgid "{name} is no longer an admin"
+msgstr "{name} n’est plus admin"
+
+#: src/components/Admin.tsx
+msgid "{name} is now an admin"
+msgstr "{name} est maintenant admin"
+
+#: src/components/Admin.tsx
 msgid "{name} is now Coach"
 msgstr "{name} est maintenant en Coach"
 
@@ -1954,6 +1962,10 @@ msgstr "Exercices principaux"
 msgid "Main goal"
 msgstr "Objectif principal"
 
+#: src/components/Admin.tsx
+msgid "Make admin"
+msgstr "Rendre admin"
+
 #: src/components/Coach.tsx
 msgid "Make the coach yours"
 msgstr "Un coach à votre image"
@@ -2675,6 +2687,10 @@ msgstr "Retirer {0}"
 #: src/components/ProfileCards.tsx
 msgid "Remove {n}"
 msgstr "Retirer {n}"
+
+#: src/components/Admin.tsx
+msgid "Remove admin"
+msgstr "Retirer le rôle admin"
 
 #: src/components/Plan.tsx
 msgid "Remove every week"

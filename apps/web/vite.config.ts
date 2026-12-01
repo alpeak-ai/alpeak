@@ -63,7 +63,7 @@ export default defineConfig(({ mode }) => {
       // lookups (src/i18n).
       react({ babel: { plugins: ['@lingui/babel-plugin-lingui-macro'] } }),
       // /version.json: which release this web app is, so the deploy job can tell when the new
-      // one is serving (.github/workflows/deploy.yml). Not precached: always the live one.
+      // one is serving. Not precached: always the live one.
       {
         name: 'version-file',
         generateBundle() {

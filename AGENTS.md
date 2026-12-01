@@ -29,7 +29,7 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
    change), no label for a `patch` (fixes, refactors, docs, chores). After each merge and a
    green CI on `main`, `.github/workflows/release.yml` bumps by that label with
    `scripts/version.py release` (VERSION, pyproject/uv.lock/package(-lock).json, the Xcode
-   project), commits `Release X.Y.Z`, tags `vX.Y.Z`, and then production deploys. Never
+   project), commits `Release X.Y.Z`, tags `vX.Y.Z`. Only the maintainer deploys a tag. Never
    edit the version files by hand; CI's `version` job only checks they agree. If a branch
    from before this rule still carries a bump, it's kept (main won't bump twice); on a
    conflict in a version file, take `main`'s.

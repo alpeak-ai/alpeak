@@ -9,7 +9,7 @@ security (sign-in, cost limits, coach safety, web headers) lives with those feat
 | --- | --- | --- |
 | CI (`ci.yml`): lint, tests, audits, secret scan, image builds, backup round trip | GitHub-hosted, read-only token | nothing |
 | Release (`release.yml`) | GitHub-hosted | the built-in token, and `RELEASE_APP_KEY` (environment `release`, `main` only): the key of the release GitHub App (code write on this repository, no workflow files) that pushes the release commit + tag past `main`'s pull-request rule |
-| Production deploy | GitHub-hosted, in the protected `production` environment: `main` only, a maintainer approves each run | a deploy-only server token; the job joins the private network with no stored key (GitHub proves the repo and environment) and can reach only the server's deploy port |
+| Production deploy | GitHub-hosted, in the maintainers' private tooling: started by hand by the maintainer, for a release tag on this repository's `main` | a deploy-only server token; the job joins the private network with no stored key (GitHub proves the repo and environment) and can reach only the server's deploy port |
 | Live tests, evals, previews, site | the maintainers' private tooling, outside this repository | provider keys |
 
 Nothing in this repository runs on a self-hosted runner, and no workflow that a pull
@@ -24,9 +24,7 @@ maintainer approves it (see "Outside pull requests" below).
   `permissions:` block, `curl -k`, a secret written into a `run:` script, a floating base
   image or an unlocked install.
 - **Least-privilege tokens**: every workflow starts at `contents: read` (or nothing); only
-  the jobs that write get more: the release push, and the deploy job moving the
-  `production` branch. Checkouts don't keep the token (`persist-credentials: false`)
-  except in the deploy job, which pushes with it.
+  the release push gets more. Checkouts don't keep the token (`persist-credentials: false`).
 - **`main` takes pull requests only**: a ruleset on `main` requires a pull request whose
   CI checks are green, and blocks deleting or force-pushing the branch. The one exception
   is the release GitHub App, which pushes the version commit and tag; it can write code on
@@ -34,9 +32,9 @@ maintainer approves it (see "Outside pull requests" below).
   required yet: with one maintainer, an author can't approve their own pull request.
 - **Only green, tagged commits ship**: `release.yml` releases the commit whose CI passed on
   this repository's `main`, and steps aside when a newer merge landed (that merge's release
-  ships both). `deploy.yml` ships a release tag that is on `main`'s history, never "whatever
+  ships both). The deploy ships a release tag that is on `main`'s history, never "whatever
   main is now": it moves the `production` branch to that tag and the server builds that
-  branch, after a maintainer approved the run.
+  branch. Only the maintainer starts it.
 - **Previews hold nothing here**: `preview-trigger.yml` only asks the maintainers' private
   tooling to build a preview, for branches of this repository. A fork's pull request never
   sees its token and never gets a preview. The private tooling builds no preview for a PR

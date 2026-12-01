@@ -29,7 +29,15 @@ from app.coach.planner import generate_plan
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
 from app.llm.gateway import LLMGateway, LLMResult
-from app.models import SINGLE_USER_ID, Consent, ExperienceLevel, Feature, UserModel
+from app.models import (
+    SINGLE_USER_ID,
+    Consent,
+    ExperienceLevel,
+    Feature,
+    Role,
+    UserModel,
+    UserRole,
+)
 from app.tenancy import acting_as, conversation_key, current_user_id
 
 BOB = "bob"
@@ -83,6 +91,8 @@ def two_user_client(database_url: str = "memory://",
     client = TestClient(create_app())
     # Bob agreed to the privacy notice (app.coach.consent); test_my_data covers asking.
     get_container().repo.save_consent(Consent(user_id=BOB, version=consent.CURRENT_VERSION))
+    # The owner-token user runs the server (app.roles); Bob is a member.
+    get_container().repo.save_role(UserRole(user_id=SINGLE_USER_ID, role=Role.admin))
     yield client
     auth_mod._auth_provider = None
     for k, v in saved.items():

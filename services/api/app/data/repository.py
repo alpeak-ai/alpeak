@@ -32,6 +32,7 @@ from app.models import (
     SyncCursor,
     UsageEvent,
     UserModel,
+    UserRole,
     WaitlistEntry,
 )
 from app.models.readiness import ReadinessEntry
@@ -175,6 +176,12 @@ class Repository(Protocol):
 
     def save_last_use(self, use: LastUse) -> LastUse: ...
 
+    def get_role(self, user_id: str) -> UserRole | None: ...
+
+    def save_role(self, role: UserRole) -> UserRole: ...
+
+    def list_roles(self) -> list[UserRole]: ...
+
     def get_consent(self, user_id: str) -> Consent | None: ...
 
     def save_consent(self, consent: Consent) -> Consent: ...
@@ -264,6 +271,7 @@ class InMemoryRepository:
         self._join_config: JoinConfig | None = None
         self._scheduler_state: SchedulerState | None = None
         self._consents: dict[str, Consent] = {}
+        self._roles: dict[str, UserRole] = {}
         self._waitlist: dict[str, WaitlistEntry] = {}
         self._admin_actions: list[AdminAction] = []
 
@@ -545,6 +553,16 @@ class InMemoryRepository:
     def save_billing_event(self, event: BillingEvent) -> BillingEvent:
         self._billing_events[(event.provider, event.event_id)] = event
         return event
+
+    def get_role(self, user_id: str) -> UserRole | None:
+        return self._roles.get(user_id)
+
+    def save_role(self, role: UserRole) -> UserRole:
+        self._roles[role.user_id] = role
+        return role
+
+    def list_roles(self) -> list[UserRole]:
+        return list(self._roles.values())
 
     def get_consent(self, user_id: str) -> Consent | None:
         return self._consents.get(user_id)

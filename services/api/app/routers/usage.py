@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends
 
+from app import roles
 from app.auth import get_user_id
 from app.coach import budget
 from app.coach.schemas import UsageSummaryOut
 from app.container import get_container
-from app.tenancy import is_owner
 
 router = APIRouter()
 
@@ -14,10 +14,10 @@ def usage(user_id: str = Depends(get_user_id)) -> UsageSummaryOut:
     """Per-feature, per-model LLM spend (DESIGN.md §2.10/§8). Only real provider calls
     are metered — keyless there is no chat at all (503), so nothing is recorded.
 
-    The owner's view: a member gets an empty summary (they read their allowance in plain
+    An admin's view: anyone else gets an empty summary (they read their allowance in plain
     words, never dollars)."""
     c = get_container()
-    if not is_owner(user_id):
+    if not roles.is_admin(user_id, c.repo):
         return UsageSummaryOut(month=budget.month_key())
     events = c.repo.list_usage(user_id)
     out = UsageSummaryOut()

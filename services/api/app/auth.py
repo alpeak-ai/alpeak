@@ -252,16 +252,26 @@ class AppTokenAuthProvider:
                 raise HTTPException(status_code=HTTP_401_UNAUTHORIZED, detail="Invalid token")
             if request is not None:
                 self._check_origin(request)
-            return SINGLE_USER_ID
+            return _the_one_user()
         # No token: only a client on this machine. The socket's peer address is the one
         # thing a client can't choose (never X-Forwarded-For or Host).
         client_host = request.client.host if request is not None and request.client else None
         if client_host in LOOPBACK:
-            return SINGLE_USER_ID
+            return _the_one_user()
         raise HTTPException(
             status_code=HTTP_401_UNAUTHORIZED,
             detail="Access denied: localhost-only mode requires connection from localhost",
         )
+
+
+def _the_one_user() -> str:
+    """Without account sign-in the server has one user, who runs it: its first admin
+    (app.roles)."""
+    from app import roles
+    from app.container import get_container
+
+    roles.make_first_admin(get_container().repo, SINGLE_USER_ID)
+    return SINGLE_USER_ID
 
 
 # Module-level singleton to avoid Depends in function defaults
@@ -385,8 +395,10 @@ async def get_user_id(
 
 
 async def require_admin(user_id: str = Depends(get_user_id)) -> str:
-    """Dependency for operator-only routes (knowledge review, debug dumps): 403 for
-    anyone but the server owner. Account roles replace this check with sign-in."""
-    if not is_owner(user_id):
+    """Dependency for the routes that run the server (Admin, knowledge review, debug
+    dumps): 403 for anyone who isn't an admin (app.roles)."""
+    from app import roles
+
+    if not await run_in_threadpool(roles.is_admin, user_id):
         raise HTTPException(status_code=HTTP_403_FORBIDDEN, detail="Not allowed")
     return user_id

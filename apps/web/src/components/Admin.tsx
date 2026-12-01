@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
-import { getAdminMembers, getAllowance, getJoinSettings, getWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberTier } from '../api'
+import { getAdminMembers, getAllowance, getJoinSettings, getWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberTier } from '../api'
 import { useStore } from '../store'
 import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, JoinSettings, MemberTier, WaitlistEntry } from '../types'
 import { errMsg } from '../lib/sessionOps'
@@ -193,6 +193,20 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
       setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
       const name = memberName(row)
       toast(blocked ? t`${name} is paused` : t`${name} can use the app again`)
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setBusyMember(null)
+    }
+  }
+
+  async function changeRole(m: AdminMember, role: 'member' | 'admin') {
+    setBusyMember(m.user_id)
+    try {
+      const row = await setMemberRole(m.user_id, role)
+      setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
+      const name = memberName(row)
+      toast(role === 'admin' ? t`${name} is now an admin` : t`${name} is no longer an admin`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -413,7 +427,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                     <div className="admin-member-top">
                       <div className="grow admin-member-id">
                         <strong>{memberName(m)}</strong>
-                        <span className="muted">{m.blocked ? t`Paused` : tierLine(m)}</span>
+                        <span className="muted">{m.blocked ? t`Paused` : m.role === 'admin' ? `${t`Admin`} · ${tierLine(m)}` : tierLine(m)}</span>
                       </div>
                       <div className="seg small" role="radiogroup" aria-label={t`Tier for ${memberName(m)}`}>
                         {(['trial', 'coach', 'free'] as const).map((tier) => (
@@ -446,6 +460,12 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                         disabled={busyMember === m.user_id || offline}
                         onClick={() => void changeAccess(m, !m.blocked)}
                       >{m.blocked ? t`Let back in` : t`Pause account`}</button>
+                      {' · '}
+                      <button
+                        className="link-btn"
+                        disabled={busyMember === m.user_id || offline}
+                        onClick={() => void changeRole(m, m.role === 'admin' ? 'member' : 'admin')}
+                      >{m.role === 'admin' ? t`Remove admin` : t`Make admin`}</button>
                     </p>
                     {!!m.safety_flags?.length && (
                       <p className="admin-member-meta muted">

@@ -48,7 +48,7 @@ import jwt
 from fastapi import HTTPException, Request
 from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 
-from app import i18n
+from app import i18n, roles
 from app.data.repository import Repository
 from app.models import Account, new_id, utcnow
 from app.tenancy import OWNER_USER_ID
@@ -403,6 +403,9 @@ class OidcAuthProvider:
         """Our user for the provider identity `sub` (created on first sign-in). The email
         and name are read on the first sign-in and refreshed at most hourly."""
         if self.owner_subject and hmac.compare_digest(sub.encode(), self.owner_subject.encode()):
+            # The person who set the server up: their data is the single-user data from
+            # before sign-in, and they are its first admin (app.roles).
+            roles.make_first_admin(self.repo, OWNER_USER_ID)
             return OWNER_USER_ID
         claims = claims or {}
         subject = f"{self.issuer}|{sub}"
@@ -446,6 +449,7 @@ class OidcAuthProvider:
         ):
             where = f" {request.method} {request.url.path}" if request is not None else ""
             logger.info("operator token used%s", where)
+            roles.make_first_admin(self.repo, OWNER_USER_ID)
             return OWNER_USER_ID
         claims = self.claims(token)
         return self.user_for(str(claims["sub"]), claims, token)

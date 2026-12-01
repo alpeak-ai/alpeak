@@ -1,4 +1,4 @@
-"""A throwaway member for the owner to try the app as someone new (no sign-in needed).
+"""A throwaway member for an admin to try the app as someone new (no sign-in needed).
 
 On a PR preview (shared-token mode, where whoever opens it is the owner) the web app
 asks for one at start (`GET /auth/config` says `new_member`): `start` makes an account
@@ -10,7 +10,7 @@ new person meets them. "Start over" ends it, and the next load starts another.
 Never on a production server: there the routes answer 404 and the header is refused.
 Elsewhere:
 
-* only a request the owner signed (`is_owner` after the normal sign-in check) may act as
+* only a request an admin signed (`roles.is_admin` after the normal sign-in check) may act as
   a test member, and only as an account `start` made: never as a real member;
 * a test member lasts `LIFETIME` (a preview: `PREVIEW_LIFETIME`, the preview itself is
   deleted with its PR). Stopping, deleting it from its own Settings, starting
@@ -20,7 +20,7 @@ Elsewhere:
   out. What it spent on the coach stays in the month's spend: that money was spent.
 
 A header for anything else (ended, expired, not a test member, or sent by someone who
-isn't the owner) is refused with 403 `test_member_ended`, so the web app drops it.
+isn't an admin) is refused with 403 `test_member_ended`, so the web app drops it.
 """
 
 from __future__ import annotations
@@ -32,7 +32,6 @@ from fastapi import HTTPException, Request
 from starlette.status import HTTP_403_FORBIDDEN
 
 from app.models import Access, Account, new_id, utcnow
-from app.tenancy import is_owner
 
 logger = logging.getLogger("ai-gym-coach.test_member")
 
@@ -114,7 +113,7 @@ def end(c, user_id: str) -> bool:
     """Erase test member `user_id` and everything it made. False if it isn't one."""
     from app.coach import my_data
 
-    if is_owner(user_id) or not is_test_member(c.repo, user_id):
+    if not is_test_member(c.repo, user_id):
         return False
     if any(a.deleted_at is None for a in c.repo.accounts_for_user(user_id)):
         my_data.delete_account(c, user_id)
@@ -133,14 +132,15 @@ def sweep(c, now: datetime | None = None) -> int:
 
 
 def acting_user(repo, request: Request | None, user_id: str) -> str:
-    """The user this request is for: the test member its header names, when the owner
+    """The user this request is for: the test member its header names, when an admin
     signed it; else `user_id`."""
     wanted = request.headers.get(HEADER) if request is not None else None
     if not wanted:
         return user_id
+    from app import roles
     from app.config import get_settings
 
-    ok = is_owner(user_id) and allowed(get_settings())
+    ok = allowed(get_settings()) and roles.is_admin(user_id, repo)
     account = find(repo, wanted.strip()) if ok else None
     if account is None:
         raise HTTPException(status_code=HTTP_403_FORBIDDEN, detail={"reason": ENDED})

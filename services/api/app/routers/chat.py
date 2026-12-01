@@ -21,7 +21,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from app import i18n
+from app import i18n, roles
 from app.auth import get_user_id
 from app.coach import allowance, budget, timing, turn_status
 from app.coach.feed import MAIN_CONVERSATION_ID
@@ -45,7 +45,7 @@ from app.llm.gateway import (
     is_timeout,
 )
 from app.models import ChatMessage, ChatRole, Feature
-from app.tenancy import SEPARATOR, conversation_key, is_owner, public_conversation_id
+from app.tenancy import SEPARATOR, conversation_key, public_conversation_id
 
 logger = logging.getLogger(__name__)
 
@@ -68,15 +68,16 @@ def chat_messages(
     means the start of the conversation."""
     repo = get_container().repo
     key = _conversation(user_id, conversation_id)
-    return [_for_client(m, user_id) for m in repo.get_messages_page(key, limit, before)]
+    admin = roles.is_admin(user_id, repo)
+    return [_for_client(m, user_id, admin) for m in repo.get_messages_page(key, limit, before)]
 
 
-def _for_client(m: ChatMessage, user_id: str) -> ChatMessage:
+def _for_client(m: ChatMessage, user_id: str, admin: bool) -> ChatMessage:
     """A stored message as its owner's client sees it: the public conversation id (a
     member's stored key carries their user id, which the client must never send back:
-    `_conversation` refuses it), and no token counts for a member."""
+    `_conversation` refuses it), and token counts for an admin only."""
     update: dict = {"conversation_id": public_conversation_id(user_id, m.conversation_id)}
-    if not is_owner(user_id):
+    if not admin:
         update |= {"tokens_in": None, "tokens_out": None}
     return m.model_copy(update=update)
 
@@ -92,7 +93,8 @@ def _since(repo, key: str, last_id: str | None, user_id: str) -> list[ChatMessag
     page = repo.get_messages_page(key, 20)
     ids = [m.id for m in page]
     new = page[ids.index(last_id) + 1:] if last_id in ids else page
-    return [_for_client(m, user_id) for m in new]
+    admin = roles.is_admin(user_id, repo)
+    return [_for_client(m, user_id, admin) for m in new]
 
 
 def _conversation(user_id: str, conversation_id: str | None) -> str:
@@ -121,17 +123,17 @@ def chat_status(user_id: str = Depends(get_user_id)) -> ChatStatusOut:
         reason = "no_llm_key"
     else:
         reason = "ok"
-    owner = is_owner(user_id)
+    admin = roles.is_admin(user_id, c.repo)
     return ChatStatusOut(
         available=reason == "ok",
         reason=reason,
         llm_offline=c.settings.llm_offline,
-        # Dollars are the owner's: a member reads their allowance in plain words.
+        # Dollars are for admins: everyone else reads their allowance in plain words.
         budget=BudgetOut(
-            monthly_budget_usd=b.monthly_budget_usd if owner else 0.0,
+            monthly_budget_usd=b.monthly_budget_usd if admin else 0.0,
             month=b.month,
-            spent_usd=b.spent_usd if owner else 0.0,
-            remaining_usd=b.remaining_usd if owner else 0.0,
+            spent_usd=b.spent_usd if admin else 0.0,
+            remaining_usd=b.remaining_usd if admin else 0.0,
             reached=b.reached,
         ),
         allowance=allowance_out(a),
@@ -148,9 +150,9 @@ def allowance_out(a: allowance.AllowanceStatus) -> AllowanceOut:
 
 
 def for_client(resp: ChatResponse, user_id: str) -> ChatResponse:
-    """What a member's client gets: no dollars, models or tool trace (those are for the
-    owner and the eval suite)."""
-    if is_owner(user_id):
+    """What a member's client gets: no dollars, models or tool trace (those are for
+    admins and the eval suite)."""
+    if roles.is_admin(user_id):
         return resp
     resp.usage = UsageOut(feature=resp.usage.feature, offline=resp.usage.offline,
                           truncated=resp.usage.truncated)
@@ -229,8 +231,8 @@ def chat(
             resp = _chat(req, user_id)
         finally:
             turn_status.clear(user_id)
-        if is_owner(user_id) or not c.settings.is_production:
-            # The breakdown names the models and their token counts: the owner's, like
+        if not c.settings.is_production or roles.is_admin(user_id, c.repo):
+            # The breakdown names the models and their token counts: an admin's, like
             # the usage numbers (`for_client`). A member of a production server gets
             # none; previews and tests keep it for the latency probe.
             response.headers["Server-Timing"] = timing.server_timing(t)
@@ -291,14 +293,14 @@ def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
     if b.reached:
         # Hard monthly cap (DESIGN.md §2.10/§8): chat pauses with an explicit
         # budget-reached state; every non-chat endpoint keeps working. Dollars only for
-        # the owner.
+        # admins.
         raise HTTPException(
             status_code=429,
             detail={
                 "reason": "budget_reached",
                 "month": b.month,
                 **({"spent_usd": b.spent_usd, "monthly_budget_usd": b.monthly_budget_usd}
-                   if is_owner(user_id) else {}),
+                   if roles.is_admin(user_id, c.repo) else {}),
             },
         )
     if c.settings.llm_offline:

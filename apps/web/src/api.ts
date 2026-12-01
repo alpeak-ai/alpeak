@@ -89,8 +89,9 @@ export async function startAsNewMember(): Promise<void> {
   window.location.reload()
 }
 
-/** Who this session is signed in as: the server owner sees the operator settings. */
-export async function getMe(): Promise<{ signed_in: boolean; owner: boolean }> {
+/** Who this session is signed in as: an admin sees the server's settings. `owner` is the
+ *  same answer from servers before roles. */
+export async function getMe(): Promise<{ signed_in: boolean; admin?: boolean; owner: boolean }> {
   return json(await apiFetch(`${API_URL}/auth/me`))
 }
 
@@ -655,6 +656,15 @@ export async function setMemberBlocked(userId: string, blocked: boolean): Promis
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ blocked }),
+  }))
+}
+
+/** Make a member an admin, or a member again. */
+export async function setMemberRole(userId: string, role: 'member' | 'admin'): Promise<AdminMember> {
+  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/role`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role }),
   }))
 }
 

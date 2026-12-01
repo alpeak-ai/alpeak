@@ -210,9 +210,9 @@ export function Settings() {
   const { usage, health, plan, startTour, offline, toast } = useStore()
   const [sheet, setSheet] = useState<SettingsSheet | null>(null)
   const conn = useConn()
-  const owner = useIsOwner()
-  const details = useHealthDetails(owner)
-  const languages = owner ? [...SHIPPED, ...PREVIEW] : SHIPPED
+  const admin = useIsAdmin()
+  const details = useHealthDetails(admin)
+  const languages = admin ? [...SHIPPED, ...PREVIEW] : SHIPPED
   const [membership, reloadMembership] = useMembership()
   // Back from the pay page (/settings?paid=1): open Membership, which waits for the payment.
   const [paid] = useState(() => new URLSearchParams(window.location.search).get('paid') === '1')
@@ -271,9 +271,9 @@ export function Settings() {
         )}
       </section>
 
-      {owner && (
+      {admin && (
         <section className="card settings-card">
-          <div className="card-head"><h3>Owner</h3></div>
+          <div className="card-head"><h3>Server</h3></div>
           <button className="setting" onClick={() => setSheet('admin')}>
             <span className="grow">Admin</span>
             <Icon name="chevron" size={16} />
@@ -317,7 +317,7 @@ export function Settings() {
   )
 }
 
-/** Pick the language the app is in. A language still being translated (owner only)
+/** Pick the language the app is in. A language still being translated (admins only)
  *  is marked, since parts of the app stay in English. */
 function LanguageSheet({ languages, onClose }: { languages: string[]; onClose: () => void }) {
   const [busy, setBusy] = useState(false)
@@ -423,24 +423,25 @@ function useConn() {
   return { coach, integrations: integrationsBadge(integrations) }
 }
 
-/** The owner's view of the server's setup (null until loaded, or for anyone else). */
-function useHealthDetails(owner: boolean): HealthDetails | null {
+/** An admin's view of the server's setup (null until loaded, or for anyone else). */
+function useHealthDetails(admin: boolean): HealthDetails | null {
   const [details, setDetails] = useState<HealthDetails | null>(null)
   useEffect(() => {
-    if (!owner) return
+    if (!admin) return
     getHealthDetails().then(setDetails).catch(() => setDetails(null))
-  }, [owner])
+  }, [admin])
   return details
 }
 
-function useIsOwner(): boolean {
-  // Token mode has one user, the owner. Signed in: ask the server.
-  const [owner, setOwner] = useState(!signInEnabled() && !testMemberId())
+/** Does this person run the server (an admin)? Without sign-in the server has one user,
+ *  its admin. Signed in: ask the server. */
+function useIsAdmin(): boolean {
+  const [admin, setAdmin] = useState(!signInEnabled() && !testMemberId())
   useEffect(() => {
     if (!signInEnabled() && !testMemberId()) return
-    getMe().then((me) => setOwner(me.owner)).catch(() => setOwner(false))
+    getMe().then((me) => setAdmin(me.admin ?? me.owner)).catch(() => setAdmin(false))
   }, [])
-  return owner
+  return admin
 }
 
 function shortDate(iso: string): string {
@@ -493,15 +494,15 @@ function Rows({ rows }: { rows: [string, string, Conn?][] }) {
 function CoachStatusSheet({ details, onClose }: { details: HealthDetails | null; onClose: () => void }) {
   const { chatStatus, usage } = useStore()
   const health = details
-  // Spend is the owner's to see; the server sends members no dollars.
-  const owner = useIsOwner()
+  // Spend is for admins to see; the server sends members no dollars.
+  const admin = useIsAdmin()
   const b = chatStatus?.budget
   return (
     <Sheet title="Coach model" onClose={onClose}>
       <Rows rows={[
         ['Provider', health?.llm_provider ?? '—'],
         ['API key', chatStatus ? (chatStatus.llm_offline ? 'Not set' : 'Set') : '—', chatStatus ? (chatStatus.llm_offline ? 'error' : 'ok') : undefined],
-        ...(owner ? [
+        ...(admin ? [
           ['Budget', b ? (b.monthly_budget_usd > 0 ? `$${b.spent_usd.toFixed(2)} of $${b.monthly_budget_usd.toFixed(2)}` : `$${b.spent_usd.toFixed(2)} · no cap`) : '—', b?.reached ? 'warn' : undefined],
           ['Calls (all time)', usage ? String(usage.event_count) : '—'],
           ['Spend (all time)', usage ? `$${usage.total_usd.toFixed(2)}` : '—'],
@@ -551,7 +552,7 @@ function StartOverSheet({ onClose }: { onClose: () => void }) {
 /** Download everything, or delete the account (not for the server's owner). */
 function MyDataSheet({ onClose }: { onClose: () => void }) {
   const { offline, toast } = useStore()
-  const owner = useIsOwner()
+  const owner = useIsAdmin()
   const [busy, setBusy] = useState<null | 'export' | 'delete' | 'stop'>(null)
   const [confirm, setConfirm] = useState(false)
   const [confirmStop, setConfirmStop] = useState(false)

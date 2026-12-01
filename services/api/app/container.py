@@ -80,9 +80,11 @@ def _require_prices(provider: str) -> None:
     """Refuse to start with a routed model that has no price: it would be metered as free,
     past every allowance and the members ceiling."""
     from app.llm.pricing import price_of
-    from app.llm.routing import TIER_MODEL
+    from app.llm.routing import OPENAI_COMPATIBLE, TIER_MODEL, tier_models
 
-    for model in TIER_MODEL.get(provider, {}).values():
+    if provider not in TIER_MODEL and provider != OPENAI_COMPATIBLE:
+        return
+    for model in tier_models(provider).values():
         price_of(model)
 
 

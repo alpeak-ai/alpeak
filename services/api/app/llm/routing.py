@@ -54,6 +54,44 @@ TIER_MODEL: dict[str, dict[ModelTier, str]] = {
 }
 
 
+#: The provider whose models come from settings (OPENAI_COMPATIBLE_MODELS), not this file.
+OPENAI_COMPATIBLE = "openai_compatible"
+
+
+def parse_tier_models(spec: str) -> dict[ModelTier, str]:
+    """OPENAI_COMPATIBLE_MODELS: one model for every tier ("my-model"), or per tier
+    ("cheap=a,mid=b,premium=c"; a tier left out takes the next cheaper one's model)."""
+    spec = spec.strip()
+    if not spec:
+        return {}
+    if "=" not in spec:
+        return dict.fromkeys(ModelTier, spec)
+    named: dict[ModelTier, str] = {}
+    for part in spec.split(","):
+        key, _, model = part.partition("=")
+        if key.strip() and model.strip():
+            try:
+                named[ModelTier(key.strip().lower())] = model.strip()
+            except ValueError as exc:
+                raise ValueError(
+                    f"OPENAI_COMPATIBLE_MODELS: unknown tier {key.strip()!r} "
+                    "(use cheap, mid, premium)") from exc
+    if ModelTier.cheap not in named:
+        raise ValueError("OPENAI_COMPATIBLE_MODELS: name a model for cheap")
+    named.setdefault(ModelTier.mid, named[ModelTier.cheap])
+    named.setdefault(ModelTier.premium, named[ModelTier.mid])
+    return named
+
+
+def tier_models(provider: str) -> dict[ModelTier, str]:
+    """The model behind each tier for `provider`."""
+    if provider == OPENAI_COMPATIBLE:
+        from app.config import get_settings
+
+        return parse_tier_models(get_settings().openai_compatible_models)
+    return TIER_MODEL[provider]
+
+
 def model_for(feature: Feature, provider: str, tier: ModelTier | None = None) -> str:
     if tier is None and feature == Feature.chat:
         from app.config import get_settings
@@ -61,4 +99,4 @@ def model_for(feature: Feature, provider: str, tier: ModelTier | None = None) ->
         configured = get_settings().llm_chat_tier
         tier = ModelTier(configured) if configured else None
     tier = tier or FEATURE_TIER.get(feature, ModelTier.cheap)
-    return TIER_MODEL[provider][tier]
+    return tier_models(provider)[tier]

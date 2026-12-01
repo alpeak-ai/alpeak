@@ -28,6 +28,9 @@ _KEY_VAR = {
 
 def llm_key_present() -> bool:
     provider = os.environ.get("LLM_PROVIDER", "anthropic")
+    if provider == "openai_compatible":  # a local server may take no key
+        return bool(os.environ.get("OPENAI_COMPATIBLE_BASE_URL")
+                    and os.environ.get("OPENAI_COMPATIBLE_MODELS"))
     var = _KEY_VAR.get(provider)
     return bool(var and os.environ.get(var))
 

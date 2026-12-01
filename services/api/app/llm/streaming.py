@@ -47,6 +47,7 @@ class Chunk:
     finish_reason: str = ""
     tokens_in: int = 0
     tokens_out: int = 0
+    cached_tokens_in: int = 0  # of tokens_in, read from the provider's prompt cache
     thinking: bool = False  # a reasoning model's thinking: not kept, but it is speaking
 
     def says_something(self) -> bool:
@@ -63,6 +64,7 @@ class Streamed:
     finish_reason: str = ""
     tokens_in: int = 0
     tokens_out: int = 0
+    cached_tokens_in: int = 0
     first_chunk_ms: int = 0
     attempts: int = 1  # copies started (2+ = a stalled or failed one was replaced)
     #: Copies started and dropped before they spoke: the provider may bill their prompt.
@@ -248,6 +250,7 @@ def _take(chunk: Chunk, result: Streamed, calls: dict[int, ToolCallDelta],
         result.finish_reason = chunk.finish_reason
     if chunk.tokens_in or chunk.tokens_out:
         result.tokens_in, result.tokens_out = chunk.tokens_in, chunk.tokens_out
+        result.cached_tokens_in = chunk.cached_tokens_in
 
 
 def _finish(result: Streamed, calls: dict[int, ToolCallDelta],

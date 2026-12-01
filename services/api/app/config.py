@@ -91,10 +91,28 @@ class Settings(BaseSettings):
     # LLM
     # Mistral (EU) by default: the privacy notice promises a European AI service, so a
     # deployment that forgets LLM_PROVIDER must not send health data elsewhere.
-    llm_provider: str = "mistral"  # "mistral" | "anthropic" | "google"
+    llm_provider: str = "mistral"  # "mistral" | "anthropic" | "google" | "openai_compatible"
     anthropic_api_key: str = ""
     google_api_key: str = ""
     mistral_api_key: str = ""
+    # LLM_PROVIDER=openai_compatible: any service that speaks the OpenAI Chat Completions
+    # API (a local Ollama or vLLM, an EU host of open models, DeepSeek...). Whoever runs the
+    # server picks where conversations go, so the privacy notice must say so.
+    #   OPENAI_COMPATIBLE_BASE_URL  e.g. http://localhost:11434/v1 or https://api.deepseek.com
+    #   OPENAI_COMPATIBLE_API_KEY   empty for a local server that takes none
+    #   OPENAI_COMPATIBLE_MODELS    one model for every task, or "cheap=a,mid=b,premium=c"
+    #   OPENAI_COMPATIBLE_PRICES    USD per 1M tokens for models the app has no price for:
+    #                               "model=in/out" or "model=in/out/cached", comma-separated
+    #                               ("0/0" for a model you run yourself). Spend is metered
+    #                               against allowances, so an unpriced model is refused.
+    #   OPENAI_COMPATIBLE_EXTRA_BODY  optional JSON object added to every request, for a
+    #                               service's own options, e.g. on OpenRouter
+    #                               {"provider": {"order": ["deepseek"]}} to prefer a host
+    openai_compatible_base_url: str = ""
+    openai_compatible_api_key: str = ""
+    openai_compatible_models: str = ""
+    openai_compatible_prices: str = ""
+    openai_compatible_extra_body: str = ""
     # Model tier for the chat coach: "" keeps the routing default (cheap), or "mid" /
     # "premium". Lets an eval run compare tiers without a code change (tests/evals).
     llm_chat_tier: str = ""
@@ -225,6 +243,9 @@ class Settings(BaseSettings):
             return not self.google_api_key
         if self.llm_provider == "mistral":
             return not self.mistral_api_key
+        if self.llm_provider == "openai_compatible":
+            return not (self.openai_compatible_base_url.strip()
+                        and self.openai_compatible_models.strip())
         return True
 
 

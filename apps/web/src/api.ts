@@ -19,6 +19,7 @@ import type {
   HealthDetails,
   Integrations,
   Learning,
+  Membership,
   Plan,
   PlannedEventIn,
   PlannedEventOut,
@@ -469,6 +470,25 @@ export async function giveConsent(version: string): Promise<ConsentStatus> {
 /** DELETE /me/consent: take my OK back. The app stops using my data until I agree again. */
 export async function withdrawConsent(): Promise<ConsentStatus> {
   return json<ConsentStatus>(await apiFetch(`${API_URL}/me/consent`, { method: 'DELETE' }))
+}
+
+/** GET /me/plan: membership, payments and prices (Settings → Membership). */
+export async function getMembership(): Promise<Membership> {
+  return json<Membership>(await apiFetch(`${API_URL}/me/plan`))
+}
+
+/** POST /billing/checkout: our pay page's address for buying `kind`. */
+export async function startCheckout(kind: 'monthly' | 'pass'): Promise<string> {
+  const res = await json<{ pay_url: string }>(await apiFetch(`${API_URL}/billing/checkout`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind }),
+  }))
+  return res.pay_url
+}
+
+/** GET /billing/manage: a one-time link to the payment provider's page (card, receipts,
+ *  cancel). */
+export async function getManageUrl(): Promise<string> {
+  return (await json<{ url: string }>(await apiFetch(`${API_URL}/billing/manage`))).url
 }
 
 /** GET /me/export: everything stored about me, saved as a JSON file. */

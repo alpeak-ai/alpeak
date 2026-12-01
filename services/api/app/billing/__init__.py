@@ -15,6 +15,9 @@ a payment provider's adapter verifies the provider's webhooks and turns each one
   one's paid month lasts, or while a one-month pass runs. A paused subscription (a month
   without use) is not Coach: the person is on Free until they come back. The owner's hand
   grant (`Membership.tier = coach`) still works on its own.
+* **Prices** (`prices()`): what the Plan screen shows before anyone buys, read from the
+  provider (the owner sets them there, not here) and kept an hour (`PRICES_TTL`). When the
+  provider can't be reached the screen shows no amount; the checkout still shows it.
 * **Deleting the account** (`forget()`): the provider is asked to cancel first, so nobody
   is charged for an account that no longer exists; then our rows go.
 """
@@ -61,6 +64,42 @@ class BillingProvider(Protocol):
     def cancel(self, sub: Subscription) -> None:
         """Stop the subscription at the provider now (no further charges)."""
         ...
+
+    def prices(self) -> dict[str, Price]:
+        """The price of each thing on sale ("monthly", "pass") as the provider has it.
+        Raises a RuntimeError (e.g. PaddleError) when the provider can't answer."""
+        ...
+
+
+@dataclass(frozen=True)
+class Price:
+    amount_minor: int  # in the currency's smallest unit (900 = CHF 9.00)
+    currency: str  # ISO 4217, e.g. "CHF"
+
+
+PRICES_TTL = timedelta(hours=1)
+_price_cache: dict[tuple, tuple[datetime, dict[str, Price]]] = {}
+
+
+def prices(settings: Settings, now: datetime | None = None) -> dict[str, Price]:
+    """What's on sale and for how much; {} while payments are off or the provider can't
+    be reached (a failure isn't kept, so the next look tries again)."""
+    p = provider(settings)
+    if p is None:
+        return {}
+    now = now or datetime.now(UTC)
+    key = (p.name, settings.paddle_environment, settings.paddle_api_url,
+           settings.paddle_price_monthly, settings.paddle_price_pass)
+    hit = _price_cache.get(key)
+    if hit is not None and now - hit[0] < PRICES_TTL:
+        return hit[1]
+    try:
+        found = p.prices()
+    except RuntimeError as exc:  # a provider error (PaddleError): no amount shown
+        logger.warning("reading prices from %s failed: %s", p.name, exc)
+        return {}
+    _price_cache[key] = (now, found)
+    return found
 
 
 def _paddle(settings: Settings) -> BillingProvider:

@@ -830,3 +830,14 @@ export interface JoinSettings {
 export interface AdminJoin extends JoinSettings {
   waiting: number
 }
+
+/** GET /me/plan: what the person's coaching includes and what they pay for (Settings →
+ *  Membership). `payments` false: this server takes no payments (self-hosted). */
+export interface Membership {
+  payments: boolean
+  tier: 'owner' | 'trial' | 'coach' | 'free' | string
+  trial_ends_on: string | null
+  subscription: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null } | null
+  pass_ends_on: string | null
+  prices: Partial<Record<'monthly' | 'pass', { amount_minor: number; currency: string }>>
+}

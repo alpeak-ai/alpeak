@@ -64,6 +64,16 @@ class PaddleApi:
                     return self._send(200, {"data": {"id": "sub_1", "status": "canceled"}})
                 return self._send(404, {"error": {"code": "not_found"}})
 
+            def do_GET(self):
+                api.calls.append((self.path, self.headers.get("Authorization", ""), {}))
+                if self.headers.get("Authorization") != f"Bearer {API_KEY}":
+                    return self._send(403, {"error": {"code": "forbidden"}})
+                amounts = {"/prices/pri_monthly": "900", "/prices/pri_pass": "1200"}
+                if self.path in amounts:
+                    return self._send(200, {"data": {"id": self.path.rsplit("/", 1)[1],
+                        "unit_price": {"amount": amounts[self.path], "currency_code": "CHF"}}})
+                return self._send(404, {"error": {"code": "not_found"}})
+
             def _send(self, code: int, body: dict) -> None:
                 raw = json.dumps(body).encode()
                 self.send_response(code)
@@ -196,6 +206,27 @@ def test_with_payments_off_there_is_nothing_to_buy(issuer):
                            headers=h).status_code == 404
         assert client.get("/billing/config").json()["payments"] is False
         assert client.post("/billing/webhooks/paddle", content=b"{}").status_code == 404
+
+
+def test_the_plan_shows_the_prices_paddle_has_and_keeps_them_an_hour(app_client, issuer, paddle):
+    _, h = _member(app_client, issuer, "pia")
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["payments"] is True
+    assert plan["prices"] == {"monthly": {"amount_minor": 900, "currency": "CHF"},
+                              "pass": {"amount_minor": 1200, "currency": "CHF"}}
+    asked = [c for c in paddle.calls if c[0].startswith("/prices/")]
+    assert len(asked) == 2 and all(c[1] == f"Bearer {API_KEY}" for c in asked)
+    app_client.get("/me/plan", headers=h)
+    assert len([c for c in paddle.calls if c[0].startswith("/prices/")]) == 2
+
+
+def test_without_paddle_the_plan_still_answers_with_no_prices(issuer, paddle):
+    env = {**_env(paddle), "PADDLE_API_KEY": "pdl_sdbx_apikey_wrong"}
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=env):
+        _, h = _member(client, issuer, "quinn")
+        res = client.get("/me/plan", headers=h)
+        assert res.status_code == 200
+        assert res.json()["payments"] is True and res.json()["prices"] == {}
 
 
 # --- 2. signatures ------------------------------------------------------------------------

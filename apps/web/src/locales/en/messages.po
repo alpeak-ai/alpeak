@@ -392,6 +392,10 @@ msgstr "Added when logged"
 msgid "Address or domain"
 msgstr "Address or domain"
 
+#: src/components/Membership.tsx
+msgid "Adds a month after the one you have. Never renews."
+msgstr "Adds a month after the one you have. Never renews."
+
 #: src/lib/muscles.ts
 msgid "adductors"
 msgstr "adductors"
@@ -747,6 +751,10 @@ msgstr "Caps"
 msgid "Caps saved"
 msgstr "Caps saved"
 
+#: src/components/Membership.tsx
+msgid "Card, receipts or cancel"
+msgstr "Card, receipts or cancel"
+
 #: src/lib/plan.ts
 msgid "Cardio"
 msgstr "Cardio"
@@ -815,6 +823,7 @@ msgstr "Close"
 #: src/App.tsx
 #: src/components/Admin.tsx
 #: src/components/Coach.tsx
+#: src/components/Membership.tsx
 #: src/lib/traits.ts
 msgid "Coach"
 msgstr "Coach"
@@ -830,6 +839,18 @@ msgstr "Coach is typing"
 #: src/components/Coach.tsx
 msgid "Coach offline"
 msgstr "Coach offline"
+
+#: src/components/Membership.tsx
+msgid "Coach until {until}. It won't renew."
+msgstr "Coach until {until}. It won't renew."
+
+#: src/components/Membership.tsx
+msgid "Coach, every month."
+msgstr "Coach, every month."
+
+#: src/components/Membership.tsx
+msgid "Coach, every month. Next payment on {next}."
+msgstr "Coach, every month. Next payment on {next}."
 
 #: src/components/WhySheet.tsx
 msgid "Coaching practice"
@@ -909,6 +930,10 @@ msgstr "Consistency"
 #: src/components/Today.tsx
 msgid "Continue"
 msgstr "Continue"
+
+#: src/components/Membership.tsx
+msgid "Continue to payment"
+msgstr "Continue to payment"
 
 #: src/components/SignIn.tsx
 msgid "Continue with Apple"
@@ -1301,12 +1326,21 @@ msgid "forearms"
 msgstr "forearms"
 
 #: src/components/Admin.tsx
+#: src/components/Membership.tsx
 msgid "Free"
 msgstr "Free"
 
 #: src/components/Admin.tsx
 msgid "Free · trial ended"
 msgstr "Free · trial ended"
+
+#: src/components/Membership.tsx
+msgid "Free trial"
+msgstr "Free trial"
+
+#: src/components/Membership.tsx
+msgid "Free trial until {until}. No card needed until then."
+msgstr "Free trial until {until}. No card needed until then."
 
 #: src/components/EventCards.tsx
 msgid "From"
@@ -1932,6 +1966,10 @@ msgstr "Male"
 msgid "Members"
 msgstr "Members"
 
+#: src/components/Membership.tsx
+msgid "Membership"
+msgstr "Membership"
+
 #: src/components/Coach.tsx
 msgid "Message"
 msgstr "Message"
@@ -1976,6 +2014,14 @@ msgstr "moderate certainty"
 #: src/lib/traits.ts
 msgid "Monotony"
 msgstr "Monotony"
+
+#: src/components/Membership.tsx
+msgid "Monthly"
+msgstr "Monthly"
+
+#: src/components/Membership.tsx
+msgid "Monthly · {monthly} a month"
+msgstr "Monthly · {monthly} a month"
 
 #. placeholder {0}: b.spent_usd.toFixed(2)
 #. placeholder {1}: b.monthly_budget_usd.toFixed(0)
@@ -2290,6 +2336,14 @@ msgstr "On track"
 msgid "On watch"
 msgstr "On watch"
 
+#: src/components/Membership.tsx
+msgid "One month"
+msgstr "One month"
+
+#: src/components/Membership.tsx
+msgid "One month · {once}"
+msgstr "One month · {once}"
+
 #: src/components/ProfileCards.tsx
 msgid "One or two new exercises every few weeks, each with a reason."
 msgstr "One or two new exercises every few weeks, each with a reason."
@@ -2321,6 +2375,10 @@ msgstr "Open Health Connect"
 #: src/components/SignIn.tsx
 msgid "Opening sign-in…"
 msgstr "Opening sign-in…"
+
+#: src/components/Membership.tsx
+msgid "Opening…"
+msgstr "Opening…"
 
 #: src/components/SetupFlow.tsx
 msgid "Optional"
@@ -2380,9 +2438,18 @@ msgid "Pause account"
 msgstr "Pause account"
 
 #: src/components/Admin.tsx
+#: src/components/Membership.tsx
 #: src/components/You.tsx
 msgid "Paused"
 msgstr "Paused"
+
+#: src/components/Membership.tsx
+msgid "Pay once. Never renews."
+msgstr "Pay once. Never renews."
+
+#: src/components/Membership.tsx
+msgid "Payment problem"
+msgstr "Payment problem"
 
 #: src/components/Admin.tsx
 msgid "People I let in"
@@ -2638,6 +2705,10 @@ msgstr "Removed 1 address"
 #: src/components/You.tsx
 msgid "Renews {renews}."
 msgstr "Renews {renews}."
+
+#: src/components/Membership.tsx
+msgid "Renews every month. Cancel any time."
+msgstr "Renews every month. Cancel any time."
 
 #: src/components/SessionSheets.tsx
 msgid "reps"
@@ -3205,6 +3276,10 @@ msgstr "tempo {0}"
 msgid "Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. Open the app again later to start."
 msgstr "Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. Open the app again later to start."
 
+#: src/components/Membership.tsx
+msgid "Thanks! Your payment is going through. This takes a few seconds."
+msgstr "Thanks! Your payment is going through. This takes a few seconds."
+
 #: src/components/Consent.tsx
 msgid "That didn't work. Try again in a moment."
 msgstr "That didn't work. Try again in a moment."
@@ -3503,6 +3578,10 @@ msgstr "Waiting list"
 #: src/components/EventCards.tsx
 msgid "Ways to fit the week"
 msgstr "Ways to fit the week"
+
+#: src/components/Membership.tsx
+msgid "Ways to pay"
+msgstr "Ways to pay"
 
 #: src/components/Consent.tsx
 msgid "We need to know this email address is yours. Open the link we sent when you signed up, then sign in again."
@@ -3807,6 +3886,10 @@ msgstr "You can change your mind any time in Settings → Your data: stop the ap
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
 msgstr "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
 
+#: src/components/Membership.tsx
+msgid "You have Coach."
+msgstr "You have Coach."
+
 #: src/lib/traits.ts
 msgid "You told the coach this."
 msgstr "You told the coach this."
@@ -3857,6 +3940,10 @@ msgstr "Your first workout: {weekday}"
 msgid "Your first workout: today"
 msgstr "Your first workout: today"
 
+#: src/components/Membership.tsx
+msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need Coach."
+msgstr "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need Coach."
+
 #: src/components/SetupFlow.tsx
 msgid "Your goal"
 msgstr "Your goal"
@@ -3869,9 +3956,17 @@ msgstr "Your goal, your week, your equipment…"
 msgid "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
 msgstr "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
 
+#: src/components/Membership.tsx
+msgid "Your last payment didn't go through. Update your card to keep Coach."
+msgstr "Your last payment didn't go through. Update your card to keep Coach."
+
 #: src/components/You.tsx
 msgid "Your logged workouts and connected apps stay."
 msgstr "Your logged workouts and connected apps stay."
+
+#: src/components/Membership.tsx
+msgid "Your membership is paused. Nothing is charged while it is."
+msgstr "Your membership is paused. Nothing is charged while it is."
 
 #: src/components/Tour.tsx
 msgid "Your next workout and your week at a glance. When you finish a workout, log it here and the next ones adjust."

@@ -17,6 +17,9 @@ pays the owner out. What we do with it:
   news by `occurred_at`.
 * **Manage** (`manage_url`): a one-time link to Paddle's customer page for this
   subscription (card, receipts, cancel). Never cached: it carries a short-lived token.
+* **Prices** (`prices`): each configured price as Paddle has it (GET /prices/{id}), for
+  the Plan screen. Paddle's checkout shows the final amount with tax for the buyer's
+  country.
 * **Cancel** (`cancel`): when the account is deleted, at once (a paused subscription can
   only be cancelled that way, and nothing more may be charged).
 
@@ -35,7 +38,7 @@ from typing import Any
 
 import httpx
 
-from app.billing import BillingUpdate, UpdateKind
+from app.billing import BillingUpdate, Price, UpdateKind
 from app.config import Settings
 from app.models import Subscription, SubscriptionState
 
@@ -74,7 +77,7 @@ class PaddleProvider:
         self.api_key = settings.paddle_api_key
         self.webhook_secret = settings.paddle_webhook_secret
         self.client_token = settings.paddle_client_token
-        self.prices = {"monthly": settings.paddle_price_monthly, "pass": settings.paddle_price_pass}
+        self.price_ids = {"monthly": settings.paddle_price_monthly, "pass": settings.paddle_price_pass}
         self._client = client
 
     # --- calls to Paddle ---------------------------------------------------------------
@@ -103,7 +106,7 @@ class PaddleProvider:
     def create_checkout(self, user_id: str, kind: str) -> str:
         """A Paddle transaction for `kind` ("monthly" or "pass") on behalf of `user_id`;
         returns its id (txn_...)."""
-        price = self.prices.get(kind, "")
+        price = self.price_ids.get(kind, "")
         if not price:
             raise PaddleError(f"no Paddle price set for {kind}")
         data = self._call("POST", "/transactions", {
@@ -126,6 +129,19 @@ class PaddleProvider:
     def cancel(self, sub: Subscription) -> None:
         self._call("POST", f"/subscriptions/{sub.subscription_id}/cancel",
                    {"effective_from": "immediately"})
+
+    def prices(self) -> dict[str, Price]:
+        out: dict[str, Price] = {}
+        for kind, price_id in self.price_ids.items():
+            if not price_id:
+                continue
+            unit = self._call("GET", f"/prices/{price_id}").get("unit_price") or {}
+            try:
+                out[kind] = Price(amount_minor=int(unit["amount"]),
+                                  currency=str(unit["currency_code"]).upper())
+            except (KeyError, TypeError, ValueError) as exc:
+                raise PaddleError(f"Paddle returned no usable price for {kind}") from exc
+        return out
 
     # --- webhooks ----------------------------------------------------------------------
 

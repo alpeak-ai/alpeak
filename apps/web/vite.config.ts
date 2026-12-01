@@ -62,8 +62,8 @@ export default defineConfig(({ mode }) => {
       // Lingui's macros (`t\`…\``, `<Trans>`) turn the English in the code into catalog
       // lookups (src/i18n).
       react({ babel: { plugins: ['@lingui/babel-plugin-lingui-macro'] } }),
-      // /version.json: which release this web app is, so the deploy job can tell when the new
-      // one is serving (.github/workflows/deploy.yml). Not precached: always the live one.
+      // /version.json: which release this web app is, so anyone can tell which one is live
+      // (not precached: always the live one).
       {
         name: 'version-file',
         generateBundle() {

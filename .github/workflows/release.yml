@@ -1,7 +1,8 @@
 # Release: main bumps the version after each merge (AGENTS.md rule 6), so PRs never touch
 # VERSION and parallel PRs stop clashing on it (product decision, 2026-11-27).
 #
-# Chain: push to main -> CI -> (green) this workflow -> deploy.yml.
+# Chain: push to main -> CI -> (green) this workflow. Production deploys only when the
+# maintainer starts a redeploy on the server.
 #   1. Find the PR the merged commit came from and read its labels: `major` or `minor` picks
 #      the bump, anything else is `patch`. A direct push to main (no PR) is a patch.
 #   2. `scripts/version.py release` writes VERSION + the manifests + the Xcode project. A
@@ -10,8 +11,7 @@
 #      App (environment `release`, on main's bypass list), or with the workflow token
 #      while the app isn't set up. The commit says [skip ci], so it runs no CI and can't loop. It only
 #      touches version files that `scripts/version.py check` vouches for.
-#   4. deploy.yml runs when this workflow succeeds, so production ships the bumped commit,
-#      once per merge.
+#   4. A merge never deploys by itself.
 # Runs are serialized. Only a commit whose own CI went green is released and deployed: if
 # another merge landed on top meanwhile, this run steps aside and the newer merge's release
 # ships both.

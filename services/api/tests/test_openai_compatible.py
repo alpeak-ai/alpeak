@@ -162,3 +162,13 @@ def test_tool_arguments_that_are_not_an_object_become_empty_and_ids_are_filled()
     assert _parsed_tool_calls([{"id": "", "name": "t", "arguments": "[1, 2]"},
                                {"id": "", "name": "u", "arguments": "{oops"}]) == [
         {"id": "call_0", "name": "t", "input": {}}, {"id": "call_1", "name": "u", "input": {}}]
+
+
+def test_extra_options_are_a_json_object_and_never_replace_the_request():
+    from app.llm.gateway import LLMNotConfiguredError, _extra_body
+
+    assert _extra_body("") == {}
+    assert _extra_body('{"provider": {"order": ["deepseek"]}}') == {"provider": {"order": ["deepseek"]}}
+    for bad in ("{oops", "[1]"):
+        with pytest.raises(LLMNotConfiguredError, match="OPENAI_COMPATIBLE_EXTRA_BODY"):
+            _extra_body(bad)

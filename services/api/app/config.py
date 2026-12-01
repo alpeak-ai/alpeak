@@ -105,10 +105,14 @@ class Settings(BaseSettings):
     #                               "model=in/out" or "model=in/out/cached", comma-separated
     #                               ("0/0" for a model you run yourself). Spend is metered
     #                               against allowances, so an unpriced model is refused.
+    #   OPENAI_COMPATIBLE_EXTRA_BODY  optional JSON object added to every request, for a
+    #                               service's own options, e.g. on OpenRouter
+    #                               {"provider": {"order": ["deepseek"]}} to prefer a host
     openai_compatible_base_url: str = ""
     openai_compatible_api_key: str = ""
     openai_compatible_models: str = ""
     openai_compatible_prices: str = ""
+    openai_compatible_extra_body: str = ""
     # Model tier for the chat coach: "" keeps the routing default (cheap), or "mid" /
     # "premium". Lets an eval run compare tiers without a code change (tests/evals).
     llm_chat_tier: str = ""

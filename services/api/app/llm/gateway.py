@@ -598,6 +598,7 @@ class LLMGateway:
                       "messages": wire.to_mistral(messages, system)}
         if tools:
             body["tools"] = tools
+        body = {**_extra_body(s.openai_compatible_extra_body), **body}
         thinking = [0]
         client = httpx.Client(timeout=httpx.Timeout(s.llm_timeout_seconds))
 
@@ -803,6 +804,20 @@ def _function_specs(tools: list[dict]) -> list[dict]:
         }
         for t in tools
     ]
+
+
+def _extra_body(spec: str) -> dict:
+    """OPENAI_COMPATIBLE_EXTRA_BODY as a dict ({} when empty). The request's own fields
+    (model, messages, tools, stream...) always win over it."""
+    if not spec.strip():
+        return {}
+    try:
+        extra = json.loads(spec)
+    except json.JSONDecodeError as exc:
+        raise LLMNotConfiguredError(f"OPENAI_COMPATIBLE_EXTRA_BODY is not valid JSON: {exc}") from exc
+    if not isinstance(extra, dict):
+        raise LLMNotConfiguredError("OPENAI_COMPATIBLE_EXTRA_BODY must be a JSON object")
+    return extra
 
 
 def _parsed_tool_calls(calls: list[dict]) -> list[dict]:

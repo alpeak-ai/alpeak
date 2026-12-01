@@ -65,10 +65,32 @@ class BillingProvider(Protocol):
         """Stop the subscription at the provider now (no further charges)."""
         ...
 
+    def pause(self, sub: Subscription) -> None:
+        """Pause the subscription now: no charges until it is resumed."""
+        ...
+
+    def resume(self, sub: Subscription) -> None:
+        """Start a paused subscription again now (a new paid month starts today)."""
+        ...
+
+    def latest_charge(self, sub: Subscription) -> Charge | None:
+        """The subscription's most recent completed charge, None when there is none."""
+        ...
+
+    def refund(self, charge_id: str) -> None:
+        """Give back all of that charge."""
+        ...
+
     def prices(self) -> dict[str, Price]:
         """The price of each thing on sale ("monthly", "pass") as the provider has it.
         Raises a RuntimeError (e.g. PaddleError) when the provider can't answer."""
         ...
+
+
+@dataclass(frozen=True)
+class Charge:
+    id: str
+    billed_at: datetime
 
 
 @dataclass(frozen=True)
@@ -212,6 +234,7 @@ def _apply_subscription(repo: Repository, user_id: str, u: BillingUpdate, now: d
         sub.paused_at = now
     if state is not SubscriptionState.paused:
         sub.paused_at = None
+        sub.idle_paused = False
     if state is SubscriptionState.cancelled and sub.cancelled_at is None:
         sub.cancelled_at = now
     sub.state = state

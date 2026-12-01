@@ -46,6 +46,9 @@ class PaddleApi:
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, str, dict]] = []
+        # Completed charges per subscription, newest first: (txn id, billed_at ISO).
+        self.charges: dict[str, list[tuple[str, str]]] = {}
+        self.fail = False  # answer every call with a 500
         api = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -53,8 +56,14 @@ class PaddleApi:
                 length = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(length) or b"{}")
                 api.calls.append((self.path, self.headers.get("Authorization", ""), body))
+                if api.fail:
+                    return self._send(500, {"error": {"code": "internal_error"}})
                 if self.headers.get("Authorization") != f"Bearer {API_KEY}":
                     return self._send(403, {"error": {"code": "forbidden"}})
+                if self.path.startswith("/subscriptions/") and self.path.endswith(("/pause", "/resume")):
+                    return self._send(200, {"data": {"id": self.path.split("/")[2]}})
+                if self.path == "/adjustments":
+                    return self._send(201, {"data": {"id": "adj_1", "status": "pending_approval"}})
                 if self.path == "/transactions":
                     return self._send(201, {"data": {"id": "txn_01test", "status": "draft"}})
                 if self.path.startswith("/customers/") and self.path.endswith("/portal-sessions"):
@@ -66,8 +75,17 @@ class PaddleApi:
 
             def do_GET(self):
                 api.calls.append((self.path, self.headers.get("Authorization", ""), {}))
+                if api.fail:
+                    return self._send(500, {"error": {"code": "internal_error"}})
                 if self.headers.get("Authorization") != f"Bearer {API_KEY}":
                     return self._send(403, {"error": {"code": "forbidden"}})
+                if self.path.startswith("/transactions?"):
+                    from urllib.parse import parse_qs, urlsplit
+
+                    q = parse_qs(urlsplit(self.path).query)
+                    found = api.charges.get(q["subscription_id"][0], [])[: int(q["per_page"][0])]
+                    return self._send(200, {"data": [
+                        {"id": t, "status": "completed", "billed_at": b} for t, b in found]})
                 amounts = {"/prices/pri_monthly": "900", "/prices/pri_pass": "1200"}
                 if self.path in amounts:
                     return self._send(200, {"data": {"id": self.path.rsplit("/", 1)[1],

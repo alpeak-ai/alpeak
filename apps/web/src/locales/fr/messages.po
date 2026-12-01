@@ -2444,6 +2444,10 @@ msgid "Paused"
 msgstr "En pause"
 
 #: src/components/Membership.tsx
+msgid "Paused because you didn't use the app for a month. Nothing is charged, and it starts again by itself when you're back."
+msgstr "En pause car vous n’avez pas utilisé l’app pendant un mois. Rien n’est facturé, et il reprend tout seul à votre retour."
+
+#: src/components/Membership.tsx
 msgid "Pay once. Never renews."
 msgstr "Un seul paiement. Ne se renouvelle jamais."
 
@@ -2707,8 +2711,8 @@ msgid "Renews {renews}."
 msgstr "Renouvellement le {renews}."
 
 #: src/components/Membership.tsx
-msgid "Renews every month. Cancel any time."
-msgstr "Se renouvelle chaque mois. Résiliable à tout moment."
+msgid "Renews every month, but never for a month you don't use. Cancel any time."
+msgstr "Se renouvelle chaque mois, mais jamais pour un mois que vous n’utilisez pas. Résiliable à tout moment."
 
 #: src/components/SessionSheets.tsx
 msgid "reps"

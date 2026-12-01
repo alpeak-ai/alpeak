@@ -122,6 +122,8 @@ def save_settings(body: SettingsIn, user_id: str = Depends(get_user_id)) -> Sett
 class SubscriptionOut(BaseModel):
     state: str  # active | past_due | paused | cancelled
     current_period_end: str | None = None
+    # Paused because the app went unused for a month; starts again when they're back.
+    paused_while_away: bool = False
 
 
 class PriceOut(BaseModel):
@@ -158,7 +160,8 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
         subscription=None if sub is None else SubscriptionOut(
             state=sub.state.value,
             current_period_end=(sub.current_period_end.isoformat()
-                                if sub.current_period_end else None)),
+                                if sub.current_period_end else None),
+            paused_while_away=sub.idle_paused),
         pass_ends_on=pass_end.date().isoformat() if pass_end else None,
         prices={k: PriceOut(amount_minor=p.amount_minor, currency=p.currency)
                 for k, p in billing.prices(c.settings, now).items()},

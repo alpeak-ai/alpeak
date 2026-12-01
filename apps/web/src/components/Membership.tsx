@@ -75,6 +75,9 @@ function statusLine(m: Membership): string {
   const s = m.subscription
   const next = day(s?.current_period_end ?? null)
   if (s?.state === 'past_due') return t`Your last payment didn't go through. Update your card to keep Coach.`
+  if (s?.state === 'paused' && s.paused_while_away) {
+    return t`Paused because you didn't use the app for a month. Nothing is charged, and it starts again by itself when you're back.`
+  }
   if (s?.state === 'paused') return t`Your membership is paused. Nothing is charged while it is.`
   if (s?.state === 'active') return next ? t`Coach, every month. Next payment on ${next}.` : t`Coach, every month.`
   if (s?.state === 'cancelled' && m.tier === 'coach' && !m.pass_ends_on && next) {
@@ -135,7 +138,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
     ...(onPass ? [] : [{
       kind: 'monthly' as Kind,
       title: monthly ? t`Monthly · ${monthly} a month` : t`Monthly`,
-      sub: t`Renews every month. Cancel any time.`,
+      sub: t`Renews every month, but never for a month you don't use. Cancel any time.`,
     }]),
     {
       kind: 'pass',

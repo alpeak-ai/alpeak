@@ -837,7 +837,7 @@ export interface Membership {
   payments: boolean
   tier: 'owner' | 'trial' | 'coach' | 'free' | string
   trial_ends_on: string | null
-  subscription: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null } | null
+  subscription: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null; paused_while_away?: boolean } | null
   pass_ends_on: string | null
   prices: Partial<Record<'monthly' | 'pass', { amount_minor: number; currency: string }>>
 }

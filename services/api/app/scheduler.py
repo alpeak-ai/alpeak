@@ -120,6 +120,7 @@ class BackgroundScheduler:
         today = now.date()
         state = self._state()
         self._run_test_member_sweep(now)
+        self._run_fair_pricing(now)
         # Pull once per day at the configured hour — or shortly after startup when this
         # deployment has never synced, so a fresh deployment shows Garmin data
         # immediately instead of waiting for 6am.
@@ -447,6 +448,16 @@ class BackgroundScheduler:
             return
         if pending:
             logger.warning("%d deleted account(s) still have a sign-in at the provider", pending)
+
+    def _run_fair_pricing(self, now: datetime) -> None:
+        """Every hour: pause memberships unused for a month, refund the unused month,
+        resume them for people who came back (app.billing.fair)."""
+        from app.billing import fair
+
+        try:
+            fair.upkeep(self.container.repo, self.container.settings, now)
+        except Exception:
+            logger.exception("fair-pricing upkeep failed")
 
     def _run_test_member_sweep(self, now: datetime) -> None:
         """Erase the owner's throwaway test members once their day is up."""

@@ -42,10 +42,35 @@ class UnpricedModelError(KeyError):
     add the model's price to PRICING."""
 
 
+def parse_prices(spec: str) -> dict[str, ModelPricing]:
+    """OPENAI_COMPATIBLE_PRICES: "model=in/out" or "model=in/out/cached" (USD per 1M
+    tokens), comma-separated. Without a cached price, cached reads cost the input price."""
+    out: dict[str, ModelPricing] = {}
+    for part in spec.split(","):
+        model, _, prices = part.strip().rpartition("=")
+        if not model.strip():
+            continue
+        try:
+            nums = [float(x) for x in prices.split("/")]
+        except ValueError:
+            nums = []
+        if len(nums) not in (2, 3) or any(n < 0 for n in nums):
+            raise ValueError(f"OPENAI_COMPATIBLE_PRICES: {part.strip()!r} should read "
+                             "model=in/out or model=in/out/cached (USD per 1M tokens)")
+        out[model.strip()] = ModelPricing(nums[0], nums[1], nums[2] if len(nums) == 3 else nums[0])
+    return out
+
+
 def price_of(model: str) -> ModelPricing:
     p = PRICING.get(model)
     if p is None:
-        raise UnpricedModelError(f"no price for model {model!r}: add it to app/llm/pricing.py")
+        from app.config import get_settings
+
+        p = parse_prices(get_settings().openai_compatible_prices).get(model)
+    if p is None:
+        raise UnpricedModelError(
+            f"no price for model {model!r}: add it to app/llm/pricing.py, or to "
+            "OPENAI_COMPATIBLE_PRICES for a model behind LLM_PROVIDER=openai_compatible")
     return p
 
 

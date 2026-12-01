@@ -2,7 +2,8 @@
 
 Responsibilities:
   * route task → model (see routing.py)
-  * call the real provider (anthropic | google | mistral), lazily importing SDKs
+  * call the real provider (anthropic | google | mistral | openai_compatible), lazily
+    importing SDKs
   * meter every call (tokens + cost) via the injected `record_usage` callback
 
 There is no offline mode for the LLM: with no API key configured every method raises
@@ -58,7 +59,7 @@ def _timed(feature: Feature, provider: str, tier: ModelTier | None, started: flo
     else:
         try:
             model = model_for(feature, provider, tier) if provider in (
-                "anthropic", "google", "mistral") else provider
+                "anthropic", "google", "mistral", "openai_compatible") else provider
         except Exception:  # noqa: BLE001 - only a label
             model = provider
         timing.model_call(name, model, started, ok=False)
@@ -190,7 +191,7 @@ class LLMGateway:
             timed_out = is_timeout(exc)
             # A silent Mistral request gets up to two more copies beside it
             # (streaming.race), each of which may have read the prompt.
-            tries = 3 if timed_out and provider == "mistral" else 1
+            tries = 3 if timed_out and provider in ("mistral", "openai_compatible") else 1
             tokens_in = reserve_tokens(prompt) * tries
             tokens_out = max_tokens * tries if timed_out else 0
             self._record_usage(UsageEvent(
@@ -223,6 +224,9 @@ class LLMGateway:
                 result = self._google(messages, feature, system, max_tokens, tier)
             elif provider == "mistral":
                 result = self._mistral(messages, feature, system, max_tokens, tier)
+            elif provider == "openai_compatible":
+                result = self._openai_compatible(messages, system, None, feature, max_tokens,
+                                                 tier)
             else:
                 raise LLMNotConfiguredError(f"unsupported LLM_PROVIDER {provider!r}")
             self._meter(result)
@@ -346,7 +350,7 @@ class LLMGateway:
         """
         tools = tools or []
         provider = self.settings.llm_provider
-        if provider not in ("anthropic", "mistral"):
+        if provider not in ("anthropic", "mistral", "openai_compatible"):
             # google (and any provider without a native tool path here): structured JSON
             # envelope fallback — still tool-driven, still validated server-side. It goes
             # through complete_json → complete, which holds and meters each call itself.
@@ -363,6 +367,9 @@ class LLMGateway:
         try:
             if provider == "anthropic":
                 result = self._anthropic_tools(messages, system, tools, feature, max_tokens, tier)
+            elif provider == "openai_compatible":
+                result = self._openai_compatible(messages, system, _function_specs(tools),
+                                                 feature, max_tokens, tier)
             else:
                 result = self._mistral_tools(messages, system, tools, feature, max_tokens, tier)
             self._meter(result)
@@ -460,14 +467,7 @@ class LLMGateway:
             stall_after=self.settings.llm_timeout_seconds,
             on_text=streaming.current_draft(),
         )
-        tool_calls: list[dict] = []
-        for tc in out.tool_calls:
-            try:
-                inp = json.loads(tc["arguments"]) if tc["arguments"] else {}
-            except json.JSONDecodeError:
-                inp = {}
-            tool_calls.append({"id": tc["id"], "name": tc["name"],
-                               "input": inp if isinstance(inp, dict) else {}})
+        tool_calls = _parsed_tool_calls(out.tool_calls)
         tin, tout = out.tokens_in, out.tokens_out
         # A dropped copy may have been billed for reading the prompt: counted, not hidden.
         billed_in = tin * (1 + out.dropped)
@@ -574,19 +574,60 @@ class LLMGateway:
 
     def _mistral_tools(self, messages, system, tools, feature, max_tokens, tier) -> LLMResult:
         model = model_for(feature, "mistral", tier)
-        specs = [
-            {
-                "type": "function",
-                "function": {
-                    "name": t["name"],
-                    "description": t.get("description", ""),
-                    "parameters": t.get("input_schema") or {"type": "object", "properties": {}},
-                },
-            }
-            for t in tools
-        ]
         return self._mistral_streamed(model, wire.to_mistral(messages, system), feature,
-                                      max_tokens, tools=specs)
+                                      max_tokens, tools=_function_specs(tools))
+
+    # ------------------------------------------------- any OpenAI-compatible service
+    def _openai_compatible(self, messages, system, tools, feature, max_tokens,
+                           tier) -> LLMResult:
+        """One call to an OpenAI-compatible Chat Completions service
+        (LLM_PROVIDER=openai_compatible), streamed and raced like Mistral. The history is
+        the same OpenAI-style shape Mistral takes, with every system part in one leading
+        message, so a provider's automatic prefix cache hits the long stable prompt; cached
+        reads are metered at their own price."""
+        import httpx  # a core dependency; imported here like the provider SDKs
+
+        model = model_for(feature, "openai_compatible", tier)
+        s = self.settings
+        url = s.openai_compatible_base_url.rstrip("/") + "/chat/completions"
+        headers = {"Content-Type": "application/json"}
+        if s.openai_compatible_api_key:
+            headers["Authorization"] = f"Bearer {s.openai_compatible_api_key}"
+        body: dict = {"model": model, "max_tokens": max_tokens, "stream": True,
+                      "stream_options": {"include_usage": True},
+                      "messages": wire.to_mistral(messages, system)}
+        if tools:
+            body["tools"] = tools
+        thinking = [0]
+        client = httpx.Client(timeout=httpx.Timeout(s.llm_timeout_seconds))
+
+        def attempt():
+            return _openai_chunks(client, url, headers, body, thinking)
+
+        try:
+            out = streaming.race(
+                attempt, hedge_after=s.llm_hedge_after_seconds,
+                stall_after=s.llm_timeout_seconds, on_text=streaming.current_draft(),
+            )
+        finally:
+            client.close()
+        tool_calls = _parsed_tool_calls(out.tool_calls)
+        billed_in = out.tokens_in * (1 + out.dropped)
+        cached = min(out.cached_tokens_in, out.tokens_in)
+        return LLMResult(
+            text=out.text,
+            model=model,
+            feature=feature,
+            tokens_in=billed_in,
+            tokens_out=out.tokens_out,
+            cached_tokens_in=cached,
+            cost_usd=pricing.cost_usd(model, billed_in, out.tokens_out, cached),
+            tool_calls=tool_calls,
+            truncated=out.finish_reason.lower() == "length",
+            first_chunk_ms=out.first_chunk_ms,
+            attempts=out.attempts,
+            thinking_chars=thinking[0],
+        )
 
     def _envelope_tools(self, messages, system, tools, feature, max_tokens, tier) -> LLMResult:
         """Structured-output fallback for providers without a native tool path wired here:
@@ -747,6 +788,88 @@ def _mistral_chunks(events, thinking: list[int]):
         close = getattr(events, "close", None)
         if callable(close):
             close()
+
+
+def _function_specs(tools: list[dict]) -> list[dict]:
+    """Neutral tool definitions as OpenAI-style function specs (Mistral, OpenAI-compatible)."""
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": t["name"],
+                "description": t.get("description", ""),
+                "parameters": t.get("input_schema") or {"type": "object", "properties": {}},
+            },
+        }
+        for t in tools
+    ]
+
+
+def _parsed_tool_calls(calls: list[dict]) -> list[dict]:
+    """Streamed tool calls ({"id", "name", "arguments": JSON text}) as the neutral
+    {"id", "name", "input"}; arguments that aren't a JSON object become {}."""
+    out: list[dict] = []
+    for i, tc in enumerate(calls):
+        try:
+            inp = json.loads(tc["arguments"]) if tc["arguments"] else {}
+        except json.JSONDecodeError:
+            inp = {}
+        out.append({"id": tc["id"] or f"call_{i}", "name": tc["name"],
+                    "input": inp if isinstance(inp, dict) else {}})
+    return out
+
+
+def _openai_chunks(client, url: str, headers: dict, body: dict, thinking: list[int]):
+    """An OpenAI-compatible streamed reply (server-sent events) as provider-neutral chunks.
+    A reasoning model's `reasoning_content` becomes empty thinking chunks, counted in
+    `thinking[0]`. Cached prompt tokens are read from `prompt_tokens_details.cached_tokens`
+    (OpenAI's field) or `prompt_cache_hit_tokens` (DeepSeek's)."""
+    with client.stream("POST", url, headers=headers, json=body) as resp:
+        if resp.status_code >= 400:
+            resp.read()
+            raise RuntimeError(f"HTTP {resp.status_code} from the model service: "
+                               f"{resp.text[:300]}")
+        for line in resp.iter_lines():
+            if not line.startswith("data:"):
+                continue
+            payload = line[5:].strip()
+            if payload == "[DONE]":
+                break
+            try:
+                data = json.loads(payload)
+            except json.JSONDecodeError:
+                continue
+            yield _openai_chunk(data, thinking)
+
+
+def _openai_chunk(data: dict, thinking: list[int]) -> streaming.Chunk:
+    chunk = streaming.Chunk()
+    if u := data.get("usage"):
+        chunk.tokens_in = int(u.get("prompt_tokens") or 0)
+        chunk.tokens_out = int(u.get("completion_tokens") or 0)
+        details = u.get("prompt_tokens_details") or {}
+        chunk.cached_tokens_in = int(details.get("cached_tokens")
+                                     or u.get("prompt_cache_hit_tokens") or 0)
+    for choice in data.get("choices") or []:
+        delta = choice.get("delta") or {}
+        if isinstance(delta.get("content"), str):
+            chunk.text += delta["content"]
+        reasoning = delta.get("reasoning_content") or delta.get("reasoning")
+        if isinstance(reasoning, str) and reasoning:
+            chunk.thinking = True
+            thinking[0] += len(reasoning)
+        for tc in delta.get("tool_calls") or []:
+            fn = tc.get("function") or {}
+            args = fn.get("arguments")
+            chunk.tool_calls.append(streaming.ToolCallDelta(
+                index=int(tc.get("index") or 0),
+                id=tc.get("id") or "",
+                name=fn.get("name") or "",
+                arguments=args if isinstance(args, str) else json.dumps(args or {}),
+            ))
+        if choice.get("finish_reason"):
+            chunk.finish_reason = str(choice["finish_reason"])
+    return chunk
 
 
 def _mistral_reasoning(model: str) -> dict:

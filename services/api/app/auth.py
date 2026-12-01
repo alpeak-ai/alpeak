@@ -157,6 +157,11 @@ def production_warnings(settings: Settings) -> list[str]:
             "GARMIN_UNOFFICIAL_ENABLED is on: members can connect Garmin through the "
             "unofficial sign-in. Set it to false on a hosted server until the official "
             "program is in place.")
+    if settings.llm_provider == "openai_compatible":
+        out.append(
+            "LLM_PROVIDER=openai_compatible: coaching conversations go to "
+            f"{settings.openai_compatible_base_url or '(no OPENAI_COMPATIBLE_BASE_URL)'}. "
+            "Make sure your privacy notice names that service and where it runs.")
     if settings.ops_token:
         out.append(
             "OPS_TOKEN is set: it is an owner credential that works from anywhere the "

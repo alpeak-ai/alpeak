@@ -35,7 +35,9 @@ code, not the AI, enforces it.
 
 ## Self-host it
 
-You need Docker with Compose, and a key for one AI service (Mistral, Anthropic or Google).
+You need Docker with Compose, and a key for one AI service (Mistral, Anthropic or Google),
+or any service that speaks the OpenAI Chat Completions API, such as a model you run
+yourself with Ollama or vLLM.
 Without a key everything works except chatting with the coach.
 
 ```bash

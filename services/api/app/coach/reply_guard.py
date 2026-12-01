@@ -80,6 +80,16 @@ NUDGE = (
     "anything, answer again without saying that you did."
 )
 
+#: The athlete asked for a plan change and the reply came with no card and no action.
+ASKED_NUDGE = (
+    "[app] The athlete asked you to change their plan, and your reply comes with no card, "
+    "so nothing changes. Call propose_plan_change now with the change they asked for "
+    "(find_exercises gives real exercise names; keep any sore or hurt area out of it). "
+    "If you need one detail from them first, ask one short question instead. If it can't "
+    "be done as asked, propose the closest change that works and say why in one line. "
+    "Never answer with advice only, and never refuse."
+)
+
 
 def claims_change(reply: str, acted: set[str] | frozenset[str] = frozenset()) -> bool:
     """Whether `reply` tells the athlete a plan change was made or proposed.

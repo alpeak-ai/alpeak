@@ -183,10 +183,12 @@ def test_it_stays_out_of_the_member_list_and_the_days_cap(client, issuer):
     owner = _h(issuer, OWNER_SUB)
     _c().repo.save_join_config(JoinConfig(mode=JoinMode.anyone, daily_new_members=1))
     _start(client, owner)
-    assert client.get("/admin/members", headers=owner).json() == []
+    # Only the admin running the server is listed.
+    assert [m["role"] for m in client.get("/admin/members", headers=owner).json()] == ["admin"]
     # The one place today still goes to a real person.
     client.get("/auth/me", headers=_h(issuer, "lou"))
-    (row,) = client.get("/admin/members", headers=owner).json()
+    (row,) = [m for m in client.get("/admin/members", headers=owner).json()
+              if m["role"] == "member"]
     assert row["access"] == "active"
 
 

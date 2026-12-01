@@ -28,14 +28,14 @@ import asyncio
 import logging
 from datetime import UTC, date, datetime, timedelta
 
-from app import i18n_content
+from app import i18n_content, roles
 from app.coach import allowance, pull_sync
 from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_assistant_message
 from app.container import Container
 from app.i18n import _, ngettext, use
 from app.integrations.registry import Provider, integrations_of
 from app.models import Feature, SchedulerState
-from app.tenancy import OWNER_USER_ID, acting_as, is_owner
+from app.tenancy import OWNER_USER_ID, acting_as, runs_own_server
 
 logger = logging.getLogger("ai-gym-coach.scheduler")
 
@@ -186,7 +186,8 @@ class BackgroundScheduler:
 
         repo = self.container.repo
         for uid in [user_id] if user_id is not None else self._user_ids():
-            if (not has_consented(repo, uid) or not access.is_active(repo, uid)
+            if not runs_own_server(uid) and (
+                    not has_consented(repo, uid) or not access.is_active(repo, uid)
                     or access.is_paused(repo, uid)):
                 continue
             with acting_as(uid):
@@ -487,10 +488,10 @@ class BackgroundScheduler:
         from app.knowledge.periodic import run_periodic_synthesis
 
         c = self.container
-        if not is_owner(user_id):
-            # Insights wait for the owner's review, so a member's would show the owner
-            # their health data: synthesis runs on the owner's own data only, until a
-            # member can review their own.
+        if not roles.is_admin(user_id, c.repo):
+            # Insights wait for an admin's review, so a member's would show the admins
+            # their health data: synthesis runs on admins' own data only, until a member
+            # can review their own.
             return
         if not allowance.allows(c.repo, user_id, c.settings, Feature.synthesis):
             logger.debug("knowledge synthesis skipped: no LLM key or allowance")

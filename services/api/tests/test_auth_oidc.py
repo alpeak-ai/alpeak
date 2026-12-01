@@ -30,7 +30,7 @@ from fastapi.testclient import TestClient
 from app.auth_oidc import OidcAuthProvider
 from app.config import Settings
 from app.data.repository import InMemoryRepository
-from app.models import SINGLE_USER_ID, JoinConfig, JoinMode
+from app.models import SINGLE_USER_ID, Consent, JoinConfig, JoinMode
 
 CLIENT_ID = "401438724702935684"
 NATIVE_CLIENT_ID = "native-client-9"  # the store app's own client (private-scheme redirect)
@@ -330,6 +330,12 @@ def signed_in_client(
 
     client = TestClient(create_app())
     get_container().repo.save_join_config(JoinConfig(mode=join, daily_new_members=1000))
+    # The person who set the server up has read the privacy notice like anyone else
+    # (test_same_rules_for_everyone covers being asked).
+    from app.coach import consent
+
+    get_container().repo.save_consent(Consent(user_id=SINGLE_USER_ID,
+                                              version=consent.CURRENT_VERSION))
     yield client
     auth_mod._auth_provider = None
     for k, v in saved.items():

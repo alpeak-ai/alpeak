@@ -1101,6 +1101,10 @@ msgstr "Vos charges baissent : une semaine plus légère ou un nouveau plan peut
 msgid "You handle less training than before: less weight for now"
 msgstr "Vous supportez moins d’entraînement qu’avant : moins de charge pour l’instant"
 
+#: app/coach/my_data.py
+msgid "You're the only one who runs this server. Make someone else an admin in Admin first, then you can delete your account."
+msgstr "Vous êtes la seule personne à gérer ce serveur. Rendez d’abord quelqu’un d’autre admin dans Admin, puis vous pourrez supprimer votre compte."
+
 #: app/coach/next_plan.py
 msgid "Build my next plan"
 msgstr "Créer mon prochain plan"

@@ -56,7 +56,7 @@ function rungMap(tr: ProfileTrait | undefined, declaredOnly = false): Record<str
  * Profile (DESIGN.md §13): what the coach plans around. The overview (/profile) is quick
  * questions plus one line per section; each section opens on its own screen
  * (/profile/<section>). Settings is its own tab (/settings): account, integrations, data,
- * start over, owner tools.
+ * start over, admin tools.
  */
 export function Profile() {
   const { profile, offline, reloadProfile, toast, section, openSection } = useStore()
@@ -550,10 +550,9 @@ function StartOverSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** Download everything, or delete the account (not for the server's owner). */
+/** Download everything, take the OK back, or delete the account. */
 function MyDataSheet({ onClose }: { onClose: () => void }) {
   const { offline, toast } = useStore()
-  const owner = useIsAdmin()
   const [busy, setBusy] = useState<null | 'export' | 'delete' | 'stop'>(null)
   const [confirm, setConfirm] = useState(false)
   const [confirmStop, setConfirmStop] = useState(false)
@@ -570,7 +569,7 @@ function MyDataSheet({ onClose }: { onClose: () => void }) {
         }}>{busy === 'export' ? t`Preparing…` : t`Download my data`}</button>
         <button className="action-row" onClick={() => setNotice(true)}><Trans>Privacy notice</Trans></button>
       </div>
-      {!owner && signInEnabled() && (
+      {signInEnabled() && (
         <>
           <p className="detail"><Trans>If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app.</Trans></p>
           <div className="action-list">

@@ -23,7 +23,7 @@ import threading
 import weakref
 
 from app.data.repository import Repository
-from app.models import Role, UserRole, utcnow
+from app.models import Membership, Role, Tier, UserRole, utcnow
 
 logger = logging.getLogger("ai-gym-coach.roles")
 
@@ -72,6 +72,9 @@ def make_first_admin(repo: Repository, user_id: str) -> bool:
             _HAS_ADMIN.add(repo)
             return False
         repo.save_role(UserRole(user_id=user_id, role=Role.admin, updated_at=utcnow()))
+        if repo.get_membership(user_id) is None:
+            # Running the server, they aren't put on a trial of it (app.coach.allowance).
+            repo.save_membership(Membership(user_id=user_id, tier=Tier.included))
         _HAS_ADMIN.add(repo)
     logger.info("first admin set")
     return True

@@ -67,6 +67,9 @@ export function errMsg(e: unknown): string {
   try {
     const j = JSON.parse(m) as { detail?: unknown }
     if (typeof j.detail === 'string') return j.detail
+    // { reason, message }: the message is written for the person.
+    const said = (j.detail as { message?: unknown } | undefined)?.message
+    if (typeof said === 'string') return said
   } catch { /* not JSON */ }
   return m.length > 140 ? m.slice(0, 137) + '…' : m
 }

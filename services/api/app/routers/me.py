@@ -4,13 +4,13 @@
 * GET /me/consent — has the person agreed to the current privacy notice?
 * POST /me/consent — agree to it (`version` must be the current one).
 * DELETE /me/consent — take that OK back: the app stops using the person's data (it
-  stays until they delete it) and asks again next time. Not for the owner (400).
+  stays until they delete it) and asks again next time.
 * GET /me/settings, PUT /me/settings — the language they read the app in.
 * GET /me/plan — what their coaching includes now (trial, Coach, Free) and what they
   pay for (subscription state, one-month pass), whether this server takes payments, and
   the prices on sale (none when the provider can't be reached right now).
 * DELETE /me — delete the account and its data (see app.coach.my_data for what stays and
-  why). The owner's data can't be deleted here (400).
+  why). Not for the server's only admin (400: another admin first).
 """
 
 from __future__ import annotations
@@ -41,8 +41,8 @@ def export(user_id: str = Depends(get_user_id)) -> Response:
 def delete_me(user_id: str = Depends(get_user_id)) -> dict[str, str | bool]:
     try:
         sign_in_deleted = my_data.delete_account(get_container(), user_id)
-    except my_data.OwnerDeletionError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except my_data.LastAdminDeletionError as exc:
+        raise HTTPException(status_code=400, detail={"reason": "last_admin", "message": str(exc)}) from exc
     return {"status": "deleted", "sign_in_deleted": sign_in_deleted}
 
 
@@ -84,10 +84,7 @@ def give_consent(body: ConsentIn, user_id: str = Depends(get_user_id)) -> Consen
 
 @router.delete("/me/consent", response_model=ConsentOut)
 def withdraw_consent(user_id: str = Depends(get_user_id)) -> ConsentOut:
-    try:
-        consent.withdraw(get_container().repo, user_id)
-    except consent.OwnerWithdrawalError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    consent.withdraw(get_container().repo, user_id)
     return _consent_out(user_id)
 
 

@@ -1,11 +1,11 @@
 """Who may use the app: the join gate (docs/invites-plan.md).
 
 Every sign-in maps to an account (app.auth_oidc), but only an **active** account is a
-member. A new sign-in is active straight away only when the owner's join mode is "anyone"
+member. A new sign-in is active straight away only when the join mode is "anyone"
 and today's cap on new members isn't used up; otherwise it **waits**: every API route
 answers 403 `access_pending` (except signing in, and downloading or deleting the
 account), the scheduler does nothing for it and no model is ever called, so a wave of
-sign-ups costs nothing but a few rows. The owner lets people in from Admin.
+sign-ups costs nothing but a few rows. An admin lets people in from Admin.
 
 The trial starts when the person is let in, not at their first sign-in. Someone who
 deleted their account and came back keeps their old membership (no new trial).
@@ -14,7 +14,7 @@ Daily upkeep (the scheduler): in "anyone" mode the oldest waiting people are let
 the day's cap; anyone still waiting after `WAITING_DAYS` is removed like an account
 delete (their sign-in at the provider too).
 
-Users without any account row (the owner, token and local modes, older tests) are active.
+Users without any account row (token and local modes, older tests) are active.
 """
 
 from __future__ import annotations
@@ -25,7 +25,6 @@ from datetime import UTC, datetime, timedelta
 from app.config import Settings
 from app.data.repository import Repository
 from app.models import Access, Account, JoinConfig, JoinMode, Membership
-from app.tenancy import is_owner
 
 logger = logging.getLogger("ai-gym-coach.access")
 
@@ -51,8 +50,6 @@ def _live(repo: Repository, user_id: str) -> list[Account]:
 
 def is_active(repo: Repository, user_id: str) -> bool:
     """May this user use the app? (Blocking is separate: app.auth_oidc.)"""
-    if is_owner(user_id):
-        return True
     accounts = repo.accounts_for_user(user_id)
     if not accounts:
         return True
@@ -60,10 +57,8 @@ def is_active(repo: Repository, user_id: str) -> bool:
 
 
 def is_paused(repo: Repository, user_id: str) -> bool:
-    """The owner paused this person in Admin: nothing runs for them, in the foreground
+    """An admin paused this person in Admin: nothing runs for them, in the foreground
     or the background."""
-    if is_owner(user_id):
-        return False
     return any(a.blocked_at is not None for a in _live(repo, user_id))
 
 
@@ -74,8 +69,7 @@ def _today(now: datetime) -> datetime:
 def _let_in_today(repo: Repository, now: datetime) -> int:
     start = _today(now)
     users = {a.user_id for a in repo.list_accounts()
-             if a.activated_at is not None and _aware(a.activated_at) >= start
-             and not is_owner(a.user_id)}
+             if a.activated_at is not None and _aware(a.activated_at) >= start}
     return len(users)
 
 
@@ -124,8 +118,7 @@ def waiting_users(repo: Repository) -> list[Account]:
     seen: set[str] = set()
     out = []
     for a in repo.list_accounts():
-        if (a.deleted_at is None and a.access is Access.waiting and a.user_id not in seen
-                and not is_owner(a.user_id)):
+        if a.deleted_at is None and a.access is Access.waiting and a.user_id not in seen:
             seen.add(a.user_id)
             out.append(a)
     return [a for a in out if not is_active(repo, a.user_id)]

@@ -28,7 +28,7 @@ from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 
 from app.config import Settings, get_settings
 from app.models import SINGLE_USER_ID
-from app.tenancy import is_owner, set_current_user
+from app.tenancy import runs_own_server, set_current_user
 
 logger = logging.getLogger("ai-gym-coach.auth")
 
@@ -303,7 +303,7 @@ def _authenticate(request: Request, authorization: str | None) -> str:
         from app.container import get_container
 
         user_id = test_member.acting_user(get_container().repo, request, user_id)
-    if not is_owner(user_id):
+    if not runs_own_server(user_id):
         from app.coach import access, consent
         from app.container import get_container
 

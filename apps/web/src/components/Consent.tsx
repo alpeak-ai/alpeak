@@ -21,8 +21,8 @@ export function gateFor(error: unknown): Gate {
 
 /** After sign-in, before anything else: someone not let in yet sees that they're on the
  *  list; a member agrees to how their training and health data is used (the server
- *  refuses everything else until then). The owner and a self-hosted single user are never
- *  asked. */
+ *  refuses everything else until then). Everyone signed in is asked, admins too; only a
+ *  server without sign-in, which has one user running it for themselves, never asks. */
 export function ConsentGate({ children }: { children: ReactNode }) {
   // A preview's throwaway test member is a newcomer too (testMember.ts): asked like one,
   // though the preview itself runs on the shared token.

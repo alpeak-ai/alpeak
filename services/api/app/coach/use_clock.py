@@ -24,6 +24,7 @@ from datetime import UTC, datetime, timedelta
 
 from app.data.repository import Repository
 from app.models import LastUse
+from app.tenancy import runs_own_server
 
 IDLE_DAYS = 30
 _WRITE_EVERY = timedelta(hours=1)
@@ -70,7 +71,7 @@ def is_idle(repo: Repository, user_id: str, now: datetime | None = None) -> bool
     """A month or more since the person last used the app."""
     from app.coach import allowance
 
-    if allowance.is_included(repo, user_id):
+    if runs_own_server(user_id) or allowance.is_included(repo, user_id):
         return False
     last = last_used(repo, user_id)
     if last is None:

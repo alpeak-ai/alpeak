@@ -75,7 +75,8 @@ def test_a_new_sign_in_waits_until_the_owner_lets_them_in(gated_app, issuer):
     assert _repo().get_membership(acct.user_id) is None  # no trial clock yet
 
     # The owner sees them waiting (listing them starts nothing) and lets them in.
-    (row,) = gated_app.get("/admin/members", headers=owner).json()
+    (row,) = [m for m in gated_app.get("/admin/members", headers=owner).json()
+              if m["role"] == "member"]
     assert row["access"] == "waiting" and row["effective_tier"] == "free"
     assert _repo().get_membership(acct.user_id) is None
     assert gated_app.get("/admin/join", headers=owner).json() == {

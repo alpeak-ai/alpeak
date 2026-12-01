@@ -182,6 +182,8 @@ class Repository(Protocol):
 
     def list_roles(self) -> list[UserRole]: ...
 
+    def delete_role(self, user_id: str) -> None: ...
+
     def get_consent(self, user_id: str) -> Consent | None: ...
 
     def save_consent(self, consent: Consent) -> Consent: ...
@@ -563,6 +565,9 @@ class InMemoryRepository:
 
     def list_roles(self) -> list[UserRole]:
         return list(self._roles.values())
+
+    def delete_role(self, user_id: str) -> None:
+        self._roles.pop(user_id, None)
 
     def get_consent(self, user_id: str) -> Consent | None:
         return self._consents.get(user_id)

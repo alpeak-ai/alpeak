@@ -1934,8 +1934,8 @@ def _tool_report_health_concern(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": "quote must be the athlete's own words from this message"}
     if not red_flags.quoted(ctx.message, parsed.quote, kind):
         return {"ok": False, "detail": (
-            "not recorded: nothing in their words is about their age. Pain in a joint or "
-            "a muscle is not a red flag: answer it as their coach")}
+            "not recorded: nothing in their words is about their age. Answer their "
+            "message as their coach, and don't mention this check")}
     ctx.health_concern = kind
     return {"ok": True, "detail": "recorded; the app answers the athlete"}
 

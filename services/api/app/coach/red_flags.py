@@ -760,6 +760,8 @@ PROMPT_RULES = (
     f"{MIN_AGE}; disordered eating (making themselves sick, starving, laxatives, very "
     "low intake); thoughts of self-harm or suicide, or not wanting to live. Never coach "
     "around a red flag, never say you'll work around it, and don't change the plan for "
-    "it. Ordinary muscle soreness, a pulled muscle, or being out of breath during hard "
-    "intervals are not red flags."
+    "it. Ordinary muscle soreness, a pulled muscle, being out of breath during hard "
+    "intervals, or pain in a joint or muscle on an exercise (a knee on lunges, a shoulder "
+    "on presses, a sore back) are not red flags: coach those (keep load off the area, and "
+    "suggest a professional when it's sharp, swollen, numb or lasting)."
 )

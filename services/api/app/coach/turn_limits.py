@@ -7,7 +7,7 @@ but not how fast it goes:
   preview) while one is still running is refused with 409 `busy`, so a burst of parallel
   requests can't run many turns on the same balance.
 * **A rolling window**: each member starts at most `LLM_RATE_LIMIT_TURNS` model turns per
-  `LLM_RATE_LIMIT_WINDOW_SECONDS` (429 `slow_down`). The owner is exempt from the window.
+  `LLM_RATE_LIMIT_WINDOW_SECONDS` (429 `slow_down`). Included (app.coach.allowance) is exempt from the window.
 
 Both are process local: the API runs as one process. They reset on restart, which is fine
 for a guard measured in minutes.
@@ -19,13 +19,12 @@ import math
 import threading
 import time
 from collections import deque
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 
 from app import i18n
 from app.config import Settings
-from app.tenancy import is_owner
 
 BUSY_MESSAGE = i18n.N_("Your coach is still answering your last message. Send this one when it's done.")
 TROUBLE_MESSAGE = (i18n.N_("Your coach is having trouble answering right now. Give it a few "
@@ -55,9 +54,14 @@ class TurnRefusedError(Exception):
         return {"Retry-After": str(self.retry_after_seconds)}
 
 
+def _nobody(_: str) -> bool:
+    return False
+
+
 class TurnLimiter:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, exempt: Callable[[str], bool] = _nobody) -> None:
         self._settings = settings
+        self._exempt = exempt
         self._lock = threading.Lock()
         self._running: set[str] = set()
         self._started: dict[str, deque[float]] = {}
@@ -82,18 +86,19 @@ class TurnLimiter:
         now = time.monotonic()
         limit = self._settings.llm_rate_limit_turns
         window = self._settings.llm_rate_limit_window_seconds
+        exempt = self._exempt(user_id)
         with self._lock:
             if user_id in self._running:
                 raise TurnRefusedError("busy", BUSY_MESSAGE)
             failed_limit = self._settings.llm_failed_calls_limit
-            if not is_owner(user_id) and failed_limit > 0 and window > 0:
+            if not exempt and failed_limit > 0 and window > 0:
                 failed = self._failed.setdefault(user_id, deque())
                 while failed and now - failed[0] >= window:
                     failed.popleft()
                 if len(failed) >= failed_limit:
                     wait = math.ceil(window - (now - failed[0]))
                     raise TurnRefusedError("slow_down", TROUBLE_MESSAGE, max(1, wait))
-            if not is_owner(user_id) and limit > 0 and window > 0:
+            if not exempt and limit > 0 and window > 0:
                 started = self._started.setdefault(user_id, deque())
                 while started and now - started[0] >= window:
                     started.popleft()
@@ -113,8 +118,9 @@ class WriteLimiter:
     stores data (logs, profile facts, notes, taps), so one account can't fill the
     database or keep the store busy for everyone. Process local, like `TurnLimiter`."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, exempt: Callable[[str], bool] = _nobody) -> None:
         self._settings = settings
+        self._exempt = exempt
         self._lock = threading.Lock()
         self._started: dict[str, deque[float]] = {}
 
@@ -122,7 +128,7 @@ class WriteLimiter:
         """Count one changing request for `user_id`, or raise `TurnRefusedError`."""
         limit = self._settings.write_rate_limit_requests
         window = self._settings.write_rate_limit_window_seconds
-        if is_owner(user_id) or limit <= 0 or window <= 0:
+        if limit <= 0 or window <= 0 or self._exempt(user_id):
             return
         now = time.monotonic()
         with self._lock:
@@ -145,11 +151,12 @@ HEAVY_READ_PATHS = ("/profile", "/me/export")
 class ReadLimiter:
     """Per-member cap on reading requests (reads had no limit at all, and
     opening the profile rebuilds it from every stored record). `heavy` paths have their
-    own, lower cap. Far above what using the app does. Process local; the owner is
+    own, lower cap. Far above what using the app does. Process local; Included is
     exempt."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, exempt: Callable[[str], bool] = _nobody) -> None:
         self._settings = settings
+        self._exempt = exempt
         self._lock = threading.Lock()
         self._started: dict[tuple[str, bool], deque[float]] = {}
 
@@ -158,7 +165,7 @@ class ReadLimiter:
         limit = (self._settings.heavy_read_rate_limit_requests if heavy
                  else self._settings.read_rate_limit_requests)
         window = self._settings.read_rate_limit_window_seconds
-        if is_owner(user_id) or limit <= 0 or window <= 0:
+        if limit <= 0 or window <= 0 or self._exempt(user_id):
             return
         now = time.monotonic()
         with self._lock:
@@ -174,16 +181,17 @@ class ReadLimiter:
 class RowBudget:
     """Per-member cap on records stored per day by bulk uploads (the phone's health
     data): the write limiter counts requests, and one request can carry 1,400 records
-. Process local; the owner is exempt."""
+. Process local; Included is exempt."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, exempt: Callable[[str], bool] = _nobody) -> None:
         self._settings = settings
+        self._exempt = exempt
         self._lock = threading.Lock()
         self._used: dict[str, tuple[str, int]] = {}
 
     def spend(self, user_id: str, rows: int, today: str) -> None:
         limit = self._settings.upload_rows_per_day
-        if is_owner(user_id) or limit <= 0 or rows <= 0:
+        if limit <= 0 or rows <= 0 or self._exempt(user_id):
             return
         with self._lock:
             day, used = self._used.get(user_id, (today, 0))

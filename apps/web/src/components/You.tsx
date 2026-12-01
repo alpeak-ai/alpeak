@@ -452,7 +452,8 @@ function shortDate(iso: string): string {
 function CoachingThisMonth() {
   const { chatStatus } = useStore()
   const a = chatStatus?.allowance
-  if (!a || a.tier === 'owner') return null
+  // Included has no monthly share to show.
+  if (!a || a.tier === 'included' || a.tier === 'owner') return null
   const free = a.tier === 'free'
   const trialEnds = a.trial_ends_on ? shortDate(a.trial_ends_on) : ''
   const renews = shortDate(a.resets_on)

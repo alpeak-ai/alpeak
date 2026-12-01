@@ -5,14 +5,15 @@ module turns that meter into a monthly allowance:
 
 * **Numbers** (`config()`): the owner sets them in the app (admin API, stored); until
   then the env defaults (`ALLOWANCE_*`, `MEMBERS_MONTHLY_CEILING_USD`, `TRIAL_DAYS`).
-* **Tiers** (`Membership`): the owner is never capped here (`LLM_MONTHLY_BUDGET_USD` still
-  applies to them, see app.coach.budget). Every other account starts on a trial of
+* **Tiers** (`Membership`): Included is never capped here (`LLM_MONTHLY_BUDGET_USD` still
+  applies, see app.coach.budget); an admin gives it, and an admin's own membership
+  starts on it. Every other account starts on a trial of
   `TRIAL_DAYS`, then falls to Free unless it is on Coach. Trial and Coach get a monthly
   allowance in USD; Free gets none: plan, logging and sync work without the model.
 * **Soft landing**: background work (profile learning, knowledge synthesis, summaries)
   stops at `ALLOWANCE_BACKGROUND_SHARE` of the allowance, so what is left goes to the
   athlete's own chat. At 100% every model call for that user is refused.
-* **Ceiling**: all non-owner users together stop at `MEMBERS_MONTHLY_CEILING_USD` a month,
+* **Ceiling**: all users not on Included together stop at `MEMBERS_MONTHLY_CEILING_USD` a month,
   however the spend is spread. Trial accounts together may use only
   `TRIAL_CEILING_SHARE` of it, so a handful of throwaway trials can't pause the coach for
   members on Coach.
@@ -42,7 +43,6 @@ from app.config import Settings
 from app.data.repository import Repository
 from app.llm.gateway import AllowanceReachedError
 from app.models import AllowanceConfig, Feature, Membership, Tier, UsageEvent
-from app.tenancy import is_owner
 
 # Work the athlete did not ask for this minute: it pauses first.
 BACKGROUND_FEATURES = frozenset({
@@ -66,7 +66,7 @@ def next_month_start(now: datetime) -> date:
 
 
 def config(repo: Repository, settings: Settings) -> AllowanceConfig:
-    """The allowance numbers: what the owner stored, else the env defaults."""
+    """The allowance numbers: what an admin stored, else the env defaults."""
     stored = repo.get_allowance_config()
     if stored is not None:
         return stored
@@ -79,24 +79,43 @@ def config(repo: Repository, settings: Settings) -> AllowanceConfig:
 
 def membership_for(repo: Repository, user_id: str, settings: Settings,
                    now: datetime | None = None) -> Membership:
-    """The user's stored membership; a member seen for the first time starts their trial.
-    Someone not let in yet (app.coach.access) has none: Free, nothing stored, so their
-    trial starts only on activation."""
+    """The user's stored membership; a member seen for the first time starts their trial
+    (an admin, who runs the server, starts on Included). Someone not let in yet
+    (app.coach.access) has none: Free, nothing stored, so their trial starts only on
+    activation."""
     from app.coach import access
 
     now = now or datetime.now(UTC)
-    if is_owner(user_id):
-        return Membership(user_id=user_id, tier=Tier.owner)
     m = repo.get_membership(user_id)
     if m is None and not access.is_active(repo, user_id):
         return Membership(user_id=user_id, tier=Tier.free, updated_at=now)
     if m is None:
-        m = repo.save_membership(Membership(
-            user_id=user_id, tier=Tier.trial,
-            trial_ends_at=now + timedelta(days=config(repo, settings).trial_days),
-            updated_at=now,
-        ))
+        m = repo.save_membership(first_membership(repo, settings, user_id, now))
+    if m.tier is Tier.owner:
+        m = m.model_copy(update={"tier": Tier.included})
     return m
+
+
+def first_membership(repo: Repository, settings: Settings, user_id: str,
+                     now: datetime) -> Membership:
+    """A new membership: Included for an admin, else a trial of `trial_days`."""
+    from app import roles
+
+    if roles.is_admin(user_id, repo):
+        return Membership(user_id=user_id, tier=Tier.included, updated_at=now)
+    return Membership(
+        user_id=user_id, tier=Tier.trial,
+        trial_ends_at=now + timedelta(days=config(repo, settings).trial_days),
+        updated_at=now,
+    )
+
+
+def is_included(repo: Repository, user_id: str, settings: Settings | None = None) -> bool:
+    """Is `user_id` on Included (outside the allowance, the ceiling, the away pause and
+    the per-person rate limits)? Reads only what is stored: nobody starts a membership
+    here."""
+    m = repo.get_membership(user_id)
+    return m is not None and m.tier in (Tier.included, Tier.owner)
 
 
 def effective_tier(m: Membership, now: datetime) -> Tier:
@@ -107,8 +126,9 @@ def effective_tier(m: Membership, now: datetime) -> Tier:
 
 
 def monthly_allowance_usd(tier: Tier, cfg: AllowanceConfig) -> float | None:
-    """USD a month for `tier`; None = not capped by the allowance (the owner)."""
+    """USD a month for `tier`; None = not capped by the allowance (Included)."""
     return {
+        Tier.included: None,
         Tier.owner: None,
         Tier.trial: cfg.trial_usd,
         Tier.coach: cfg.coach_usd,
@@ -138,8 +158,8 @@ def paid_tier(repo: Repository, user_id: str, m: Membership, now: datetime) -> T
 
 
 class _CeilingCache:
-    """The month's spend of all non-owner users (and of those on a trial), summed at most
-    once a minute."""
+    """The month's spend of all users not on Included (and of those on a trial), summed at
+    most once a minute."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -156,7 +176,7 @@ class _CeilingCache:
                 return self._total, self._trials
         now = datetime.now(UTC)
         spend = {uid: v for uid, v in repo.month_spend_by_user(month).items()
-                 if not is_owner(uid)}
+                 if not is_included(repo, uid)}
         total = round(sum(spend.values()), 6)
         trials = round(sum(v for uid, v in spend.items() if _on_trial(repo, uid, now)), 6)
         with self._lock:
@@ -242,7 +262,7 @@ _GUARD_LOCK = threading.Lock()
 def record_spend(repo: Repository, event: UsageEvent) -> None:
     """Count a metered call in the cached pool totals (the container calls this after
     storing the usage row)."""
-    if is_owner(event.user_id):
+    if is_included(repo, event.user_id):
         return
     when = event.created_at or datetime.now(UTC)
     CEILING.add(repo, month_key(when), event.cost_usd,
@@ -261,7 +281,7 @@ def _spent(repo: Repository, user_id: str, month: str) -> float:
 class AllowanceStatus:
     tier: Tier  # effective tier (an expired trial reads as free)
     month: str
-    allowance_usd: float | None  # None = not capped (the owner)
+    allowance_usd: float | None  # None = not capped (Included)
     spent_usd: float
     ceiling_reached: bool
     trial_ends_on: date | None
@@ -351,7 +371,7 @@ def status(repo: Repository, user_id: str, settings: Settings,
     cap = monthly_allowance_usd(tier, cfg)
     trial_ends_on = (_aware(m.trial_ends_at).date()
                      if tier is Tier.trial and m.trial_ends_at else None)
-    if cap is None:  # the owner: outside the allowance and the pools
+    if cap is None:  # Included: outside the allowance and the pools
         return AllowanceStatus(
             tier=tier, month=month, allowance_usd=None, spent_usd=0.0,
             ceiling_reached=False, trial_ends_on=trial_ends_on,

@@ -135,7 +135,7 @@ class PlanOut(BaseModel):
     """What the person's coaching includes and why, for the Plan screen in Settings."""
 
     payments: bool  # False: this server takes no payments (self-hosted, or not set up)
-    tier: str  # owner | trial | coach | free (what applies now)
+    tier: str  # included | trial | coach | free (what applies now)
     trial_ends_on: str | None = None
     subscription: SubscriptionOut | None = None
     pass_ends_on: str | None = None

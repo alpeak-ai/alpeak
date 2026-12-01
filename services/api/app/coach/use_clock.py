@@ -13,7 +13,7 @@ membership pauses on the same clock, and starts again on that first request
 (app.billing.fair).
 
 The clock is written at most once an hour per person (`_WRITE_EVERY`), so it adds no
-write to most requests. The owner is never idle. Someone with no clock yet (from before it
+write to most requests. Included (app.coach.allowance) is never idle. Someone with no clock yet (from before it
 existed) counts from their sign-in's last visit, else from when they were let in, else not
 idle: nobody is cut off by the release that adds the clock.
 """
@@ -24,7 +24,6 @@ from datetime import UTC, datetime, timedelta
 
 from app.data.repository import Repository
 from app.models import LastUse
-from app.tenancy import is_owner
 
 IDLE_DAYS = 30
 _WRITE_EVERY = timedelta(hours=1)
@@ -69,7 +68,9 @@ def last_used(repo: Repository, user_id: str) -> datetime | None:
 
 def is_idle(repo: Repository, user_id: str, now: datetime | None = None) -> bool:
     """A month or more since the person last used the app."""
-    if is_owner(user_id):
+    from app.coach import allowance
+
+    if allowance.is_included(repo, user_id):
         return False
     last = last_used(repo, user_id)
     if last is None:

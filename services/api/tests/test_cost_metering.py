@@ -98,7 +98,7 @@ def test_a_call_the_provider_never_answers_is_metered(monkeypatch):
 
 def test_repeated_failures_make_the_next_turn_wait():
     settings = SETTINGS.model_copy(update={"llm_failed_calls_limit": 3})
-    turns = TurnLimiter(settings)
+    turns = TurnLimiter(settings, exempt=lambda user_id: user_id == "ana")
     for _ in range(3):
         with turns.turn(BOB):
             turns.failed(BOB)
@@ -106,10 +106,10 @@ def test_repeated_failures_make_the_next_turn_wait():
         pass
     assert refused.value.reason == "slow_down" and refused.value.message == TROUBLE_MESSAGE
     assert refused.value.retry_after_seconds > 0
-    # The owner is not held, and neither is another member.
+    # Included is not held, and neither is another member.
     for _ in range(5):
-        turns.failed(SINGLE_USER_ID)
-    with turns.turn(SINGLE_USER_ID):
+        turns.failed("ana")
+    with turns.turn("ana"):
         pass
     with turns.turn("someone-else"):
         pass

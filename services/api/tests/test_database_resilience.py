@@ -28,7 +28,6 @@ from app.coach.turn_limits import TurnRefusedError, WriteLimiter
 from app.config import Settings
 from app.container import get_container
 from app.data.repository_sql import _no_nul
-from app.models import SINGLE_USER_ID
 from app.models.readiness import ReadinessEntry
 from tests.test_tenancy import AS_BOB, BOB, OWNER, two_user_client
 
@@ -218,8 +217,9 @@ def test_chat_and_log_requests_are_bounded(app_client):
     assert resp.status_code == 422
 
 
-def test_a_member_has_a_write_rate_and_the_owner_does_not():
-    limiter = WriteLimiter(Settings(write_rate_limit_requests=3, write_rate_limit_window_seconds=600))
+def test_a_member_has_a_write_rate_and_included_does_not():
+    limiter = WriteLimiter(Settings(write_rate_limit_requests=3, write_rate_limit_window_seconds=600),
+                           exempt=lambda user_id: user_id == "ana")
     for _ in range(3):
         limiter.check(BOB)
     with pytest.raises(TurnRefusedError) as refused:
@@ -227,7 +227,7 @@ def test_a_member_has_a_write_rate_and_the_owner_does_not():
     assert refused.value.status_code == 429 and refused.value.retry_after_seconds > 0
     limiter.check("someone-else")  # one member's burst doesn't slow another
     for _ in range(10):
-        limiter.check(SINGLE_USER_ID)
+        limiter.check("ana")
 
 
 def test_too_many_changes_is_a_429_and_reads_still_work(app_client, monkeypatch):

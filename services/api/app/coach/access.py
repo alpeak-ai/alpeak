@@ -24,7 +24,7 @@ from datetime import UTC, datetime, timedelta
 
 from app.config import Settings
 from app.data.repository import Repository
-from app.models import Access, Account, JoinConfig, JoinMode, Membership, Tier
+from app.models import Access, Account, JoinConfig, JoinMode, Membership
 from app.tenancy import is_owner
 
 logger = logging.getLogger("ai-gym-coach.access")
@@ -98,11 +98,7 @@ def start_membership(repo: Repository, settings: Settings, user_id: str,
     m = repo.get_membership(user_id)
     if m is not None:
         return m
-    return repo.save_membership(Membership(
-        user_id=user_id, tier=Tier.trial,
-        trial_ends_at=now + timedelta(days=allowance.config(repo, settings).trial_days),
-        updated_at=now,
-    ))
+    return repo.save_membership(allowance.first_membership(repo, settings, user_id, now))
 
 
 def activate(repo: Repository, settings: Settings, user_id: str,

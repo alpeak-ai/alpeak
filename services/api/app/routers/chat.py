@@ -8,7 +8,7 @@ Chat is LLM-only — no model, no chat answer:
 * Onboarding taps (POST /chat with `onboarding`: an answer chip, a recap item, "Build my
   plan") and a typed "build it" at the recap card need no model, so they work with no key
   and past the budget cap; GET /onboarding is the question to ask now (or the recap card).
-* The coaching allowance (app.coach.allowance) pauses chat for a non-owner who used
+* The coaching allowance (app.coach.allowance) pauses chat for someone (not on Included) who used
   this month's share, or is on Free: 429 with the athlete's own words in `message`.
 * GET /chat/progress — what the coach is doing on the message being answered, in plain
   words, for the line under the typing dots (app/coach/turn_status.py).

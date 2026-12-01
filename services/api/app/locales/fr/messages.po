@@ -3362,6 +3362,10 @@ msgid "Payments aren't available right now. Please try again in a few minutes."
 msgstr "Les paiements ne sont pas disponibles pour le moment. Réessayez dans quelques minutes."
 
 #: app/routers/billing.py
+msgid "Your coaching is already included."
+msgstr "Votre coaching est déjà inclus."
+
+#: app/routers/billing.py
 msgid "You already have a subscription."
 msgstr "Vous avez déjà un abonnement."
 

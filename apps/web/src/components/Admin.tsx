@@ -91,6 +91,7 @@ export function tierLine(m: AdminMember): string {
     return t`Trial · ends ${ends}`
   }
   if (m.effective_tier === 'coach') return t`Coach`
+  if (m.effective_tier === 'included') return t`Coach, included`
   return m.tier === 'trial' ? t`Free · trial ended` : t`Free`
 }
 
@@ -164,7 +165,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
       const row = await setMemberTier(m.user_id, tier)
       setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
       const name = memberName(row)
-      toast(tier === 'trial' ? t`Trial restarted for ${name}` : tier === 'coach' ? t`${name} is now Coach` : t`${name} is now Free`)
+      toast(tier === 'trial' ? t`Trial restarted for ${name}` : tier === 'coach' ? t`${name} is now Coach` : tier === 'included' ? t`Coach is now included for ${name}` : t`${name} is now Free`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -430,7 +431,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                         <span className="muted">{m.blocked ? t`Paused` : m.role === 'admin' ? `${t`Admin`} · ${tierLine(m)}` : tierLine(m)}</span>
                       </div>
                       <div className="seg small" role="radiogroup" aria-label={t`Tier for ${memberName(m)}`}>
-                        {(['trial', 'coach', 'free'] as const).map((tier) => (
+                        {(['trial', 'coach', 'included', 'free'] as const).map((tier) => (
                           <button
                             key={tier}
                             role="radio"
@@ -440,7 +441,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                             title={tier === 'trial' ? t`Start a ${allowance.trial_days}-day trial from today` : undefined}
                             onClick={() => void changeTier(m, tier)}
                           >
-                            {tier === 'trial' ? t`Trial` : tier === 'coach' ? t`Coach` : t`Free`}
+                            {tier === 'trial' ? t`Trial` : tier === 'coach' ? t`Coach` : tier === 'included' ? t`Included` : t`Free`}
                           </button>
                         ))}
                       </div>

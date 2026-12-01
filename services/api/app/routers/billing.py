@@ -76,6 +76,14 @@ def _unavailable() -> HTTPException:
 def checkout(body: CheckoutIn, user_id: str = Depends(get_user_id)) -> CheckoutOut:
     p = _provider_or_404()
     repo = get_container().repo
+    from app.coach import allowance
+
+    if allowance.is_included(repo, user_id):
+        # The full coach is already theirs at no charge: nothing to buy.
+        raise HTTPException(status_code=409, detail={
+            "reason": "included",
+            "message": _("Your coaching is already included."),
+        })
     if body.kind == "monthly" and billing.subscription_pays(
             repo.get_subscription(user_id), billing.now()):
         raise HTTPException(status_code=409, detail={

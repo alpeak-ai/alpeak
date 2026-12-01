@@ -840,6 +840,14 @@ msgstr "Coach"
 msgid "Coach allowance"
 msgstr "Budget Coach"
 
+#: src/components/Membership.tsx
+msgid "Coach is included for you. There's nothing to pay."
+msgstr "Coach est inclus pour vous. Vous n’avez rien à payer."
+
+#: src/components/Admin.tsx
+msgid "Coach is now included for {name}"
+msgstr "Coach est maintenant inclus pour {name}"
+
 #: src/components/Coach.tsx
 msgid "Coach is typing"
 msgstr "Le coach écrit"
@@ -859,6 +867,10 @@ msgstr "Coach, chaque mois."
 #: src/components/Membership.tsx
 msgid "Coach, every month. Next payment on {next}."
 msgstr "Coach, chaque mois. Prochain paiement le {next}."
+
+#: src/components/Admin.tsx
+msgid "Coach, included"
+msgstr "Coach, inclus"
 
 #: src/components/WhySheet.tsx
 msgid "Coaching practice"
@@ -1664,6 +1676,11 @@ msgstr "à la place de {0}"
 #: src/components/Consent.tsx
 msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 msgstr "Dans Réglages → Vos données, vous pouvez empêcher l’application d’utiliser vos données, toutes les télécharger ou supprimer votre compte. La suppression efface vos données et votre identifiant de connexion. Nous ne gardons que votre type d’abonnement, des compteurs d’utilisation, une note indiquant que vous avez retiré votre accord et une empreinte brouillée de votre e-mail, pour qu’il ne serve pas à ouvrir un nouvel essai gratuit. Les copies de sauvegarde chiffrées sont conservées jusqu’à six mois, puis disparaissent aussi. Une correction à faire ? Écrivez-nous. Vous avez aussi le droit de contacter l’autorité de protection des données de votre pays."
+
+#: src/components/Admin.tsx
+#: src/components/Membership.tsx
+msgid "Included"
+msgstr "Inclus"
 
 #: src/components/You.tsx
 msgid "injuries"

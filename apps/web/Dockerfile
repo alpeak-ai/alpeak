@@ -22,6 +22,7 @@ COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 # nginx/security-headers.sh fills in at start.
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY apps/web/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY apps/web/nginx/pay-headers.conf /etc/nginx/snippets/pay-headers.conf
 COPY apps/web/nginx/security-headers.sh /security-headers.sh
 # The API address the bundle was built with: allowed in the page's policy when it isn't
 # this same address.

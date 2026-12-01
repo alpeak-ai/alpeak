@@ -3353,6 +3353,14 @@ msgstr "Ce changement est illisible."
 msgid "That change can't be applied. Ask your coach for another option."
 msgstr "Ce changement ne peut pas être appliqué. Demandez une autre option à votre coach."
 
+#: app/routers/billing.py
+msgid "Payments aren't available right now. Please try again in a few minutes."
+msgstr "Les paiements ne sont pas disponibles pour le moment. Réessayez dans quelques minutes."
+
+#: app/routers/billing.py
+msgid "You already have a subscription."
+msgstr "Vous avez déjà un abonnement."
+
 #: app/routers/chat.py
 msgid "The coach is offline right now. Tap an answer instead."
 msgstr "Le coach est hors ligne pour l’instant. Touchez plutôt une réponse."

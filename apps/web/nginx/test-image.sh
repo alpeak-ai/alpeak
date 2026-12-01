@@ -42,6 +42,15 @@ for path in / /index.html /sw.js /welcome/ /plan /api/healthz /missing.png; do
   check "$path hides the nginx version" has "$h" "^server: nginx$"
 done
 check "the shell is still not cached" has "$(headers "http://127.0.0.1:$p/index.html")" "^cache-control: no-cache"
+# The pay page: its own policy lets Paddle's checkout in, and only there.
+h=$(headers "http://127.0.0.1:$p/pay")
+check "/pay is the pay page" has "$h" "^HTTP/1.1 200"
+check "/pay may load Paddle's script" has "$h" "script-src 'self' https://cdn.paddle.com;"
+check "/pay shows Paddle's checkout frame" has "$h" "frame-src https://\*.paddle.com;"
+check "/pay still refuses framing" has "$h" "^x-frame-options: DENY"
+check "/pay has HSTS" has "$h" "^strict-transport-security: max-age=31536000"
+check "/pay has one policy" test "$(printf '%s' "$h" | grep -ci '^content-security-policy')" = 1
+check "the app's own pages don't allow Paddle" lacks "$(headers "http://127.0.0.1:$p/")" "paddle"
 
 curl -s -o /dev/null -H 'X-Forwarded-For: 203.0.113.7' "http://127.0.0.1:$p/"
 sleep 0.3

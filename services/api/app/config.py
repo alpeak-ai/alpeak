@@ -166,6 +166,18 @@ class Settings(BaseSettings):
     # or "none" (the default, and every self-hosted server unless its owner wants to
     # charge): no payments, the owner sets tiers by hand in Admin.
     billing_provider: str = ""
+    # Paddle (BILLING_PROVIDER=paddle, app/billing/paddle.py). The API key and the webhook
+    # secret are server-only secrets; the client-side token is public by design (it can only
+    # open a checkout). "sandbox" until the owner goes live. Price ids come from the Paddle
+    # dashboard: the monthly subscription and the one-month pass.
+    paddle_environment: str = "sandbox"
+    paddle_api_key: str = ""
+    paddle_webhook_secret: str = ""
+    paddle_client_token: str = ""
+    paddle_price_monthly: str = ""
+    paddle_price_pass: str = ""
+    # Paddle's API address; empty = the one for `paddle_environment`. Only tests set it.
+    paddle_api_url: str = ""
     # All non-owner users together, per month: past it, their coach pauses (0 = no ceiling).
     members_monthly_ceiling_usd: float = 10.0
     # Trial accounts together may use only this share of that ceiling, so a few throwaway

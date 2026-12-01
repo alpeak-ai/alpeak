@@ -1,0 +1,329 @@
+"""Paddle as the payment provider (app/billing/paddle.py, app/routers/billing.py).
+
+No mocks: the real app with account sign-in against a local OIDC issuer, and a local
+stand-in for Paddle's API served over real HTTP (`PaddleApi`) that answers the calls we
+make the way Paddle's API reference describes. Webhooks are signed exactly as Paddle signs
+them (HMAC-SHA256 of "ts:raw body" with the endpoint secret).
+
+Pinned:
+1. starting a purchase creates a Paddle transaction carrying our user id (set by the server)
+   and answers our pay page's address; a second subscription is refused; payments off = 404;
+2. only correctly signed, fresh webhooks change anything; a rotated secret's second h1 is
+   accepted;
+3. a checkout's events make the person Coach, a pause drops them to Free, a cancel keeps
+   the paid month; events arriving out of order or twice change nothing;
+4. a paid pass gives 30 days; a subscription's own payments don't count as a pass;
+5. the manage link comes from Paddle's customer page; deleting the account cancels at
+   Paddle first;
+6. the pay page's config is public and holds only the client-side token.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import threading
+import time
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.billing.paddle import PaddleProvider
+from app.config import Settings
+from app.models import JoinMode, SubscriptionState
+from tests.test_auth_oidc import Issuer, signed_in_client
+
+SECRET = "pdl_ntfset_test_secret"
+API_KEY = "pdl_sdbx_apikey_test"
+
+
+class PaddleApi:
+    """The few Paddle API calls we make, over real HTTP."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str, dict]] = []
+        api = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(length) or b"{}")
+                api.calls.append((self.path, self.headers.get("Authorization", ""), body))
+                if self.headers.get("Authorization") != f"Bearer {API_KEY}":
+                    return self._send(403, {"error": {"code": "forbidden"}})
+                if self.path == "/transactions":
+                    return self._send(201, {"data": {"id": "txn_01test", "status": "draft"}})
+                if self.path.startswith("/customers/") and self.path.endswith("/portal-sessions"):
+                    return self._send(201, {"data": {"id": "cpls_1", "urls": {"general": {
+                        "overview": "https://sandbox-customer-portal.paddle.com/cpl_1?token=t"}}}})
+                if self.path.startswith("/subscriptions/") and self.path.endswith("/cancel"):
+                    return self._send(200, {"data": {"id": "sub_1", "status": "canceled"}})
+                return self._send(404, {"error": {"code": "not_found"}})
+
+            def _send(self, code: int, body: dict) -> None:
+                raw = json.dumps(body).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def log_message(self, *args) -> None:
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def _sign(raw: bytes, ts: int | None = None, secret: str = SECRET) -> str:
+    ts = int(time.time()) if ts is None else ts
+    h1 = hmac.new(secret.encode(), f"{ts}:".encode() + raw, hashlib.sha256).hexdigest()
+    return f"ts={ts};h1={h1}"
+
+
+def _event(event_id: str, event_type: str, data: dict, occurred: datetime | None = None) -> dict:
+    return {"event_id": event_id, "event_type": event_type, "notification_id": "ntf_" + event_id,
+            "occurred_at": (occurred or datetime.now(UTC)).isoformat(), "data": data}
+
+
+def _subscription(uid: str, status: str, ends: datetime | None = None) -> dict:
+    period = None if ends is None else {
+        "starts_at": (ends - timedelta(days=30)).isoformat(), "ends_at": ends.isoformat()}
+    return {"id": "sub_1", "status": status, "customer_id": "ctm_1",
+            "custom_data": {"user_id": uid, "kind": "monthly"}, "current_billing_period": period}
+
+
+@pytest.fixture
+def paddle() -> Iterator[PaddleApi]:
+    api = PaddleApi()
+    yield api
+    api.close()
+
+
+@pytest.fixture
+def issuer() -> Iterator[Issuer]:
+    iss = Issuer()
+    yield iss
+    iss.close()
+
+
+def _env(paddle: PaddleApi) -> dict[str, str]:
+    return {
+        "BILLING_PROVIDER": "paddle", "PADDLE_ENVIRONMENT": "sandbox", "PADDLE_API_KEY": API_KEY,
+        "PADDLE_WEBHOOK_SECRET": SECRET, "PADDLE_CLIENT_TOKEN": "test_client_token",
+        "PADDLE_PRICE_MONTHLY": "pri_monthly", "PADDLE_PRICE_PASS": "pri_pass",
+        "PADDLE_API_URL": paddle.url,
+    }
+
+
+@pytest.fixture
+def app_client(issuer, paddle) -> Iterator[TestClient]:
+    yield from signed_in_client(issuer, admin_token=issuer.admin_token, join=JoinMode.anyone,
+                                extra_env=_env(paddle))
+
+
+def _member(client: TestClient, issuer: Issuer, sub: str) -> tuple[str, dict[str, str]]:
+    from app.container import get_container
+
+    h = {"Authorization": f"Bearer {issuer.token(sub)}"}
+    client.get("/auth/me", headers=h)
+    version = client.get("/me/consent", headers=h).json()["version"]
+    client.post("/me/consent", json={"version": version, "adult": True}, headers=h)
+    (acct,) = [a for a in get_container().repo.list_accounts() if a.subject.endswith(f"|{sub}")]
+    return acct.user_id, h
+
+
+def _post(client: TestClient, event: dict, signature: str | None = None):
+    raw = json.dumps(event).encode()
+    headers = {"Content-Type": "application/json"}
+    headers["Paddle-Signature"] = signature if signature is not None else _sign(raw)
+    return client.post("/billing/webhooks/paddle", content=raw, headers=headers)
+
+
+def _tier(client: TestClient, h: dict[str, str]) -> str:
+    return client.get("/me/plan", headers=h).json()["tier"]
+
+
+# --- 1. starting a purchase ---------------------------------------------------------------
+
+
+def test_starting_a_purchase_creates_a_paddle_transaction_for_this_person(app_client, issuer, paddle):
+    uid, h = _member(app_client, issuer, "amy")
+    res = app_client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
+    assert res.status_code == 200, res.text
+    assert res.json() == {"pay_url": "/pay?_ptxn=txn_01test"}
+    path, auth, body = paddle.calls[-1]
+    assert path == "/transactions" and auth == f"Bearer {API_KEY}"
+    assert body == {"items": [{"price_id": "pri_monthly", "quantity": 1}],
+                    "custom_data": {"user_id": uid, "kind": "monthly"}}
+    app_client.post("/billing/checkout", json={"kind": "pass"}, headers=h)
+    assert paddle.calls[-1][2]["items"][0]["price_id"] == "pri_pass"
+    assert app_client.post("/billing/checkout", json={"kind": "lifetime"},
+                           headers=h).status_code == 422
+
+
+def test_a_second_subscription_is_refused(app_client, issuer):
+    uid, h = _member(app_client, issuer, "ben")
+    assert _post(app_client, _event("evt_1", "subscription.created", _subscription(
+        uid, "active", datetime.now(UTC) + timedelta(days=30)))).status_code == 200
+    res = app_client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
+    assert res.status_code == 409 and res.json()["detail"]["reason"] == "already_subscribed"
+
+
+@pytest.mark.logged_errors_expected
+def test_paddle_refusing_the_call_is_a_plain_message(issuer, paddle):
+    env = {**_env(paddle), "PADDLE_API_KEY": "pdl_sdbx_apikey_wrong"}
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=env):
+        _, h = _member(client, issuer, "cat")
+        res = client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
+        assert res.status_code == 502
+        assert res.json()["detail"]["reason"] == "payments_unavailable"
+
+
+def test_with_payments_off_there_is_nothing_to_buy(issuer):
+    for client in signed_in_client(issuer, join=JoinMode.anyone):
+        _, h = _member(client, issuer, "dan")
+        assert client.post("/billing/checkout", json={"kind": "monthly"},
+                           headers=h).status_code == 404
+        assert client.get("/billing/config").json()["payments"] is False
+        assert client.post("/billing/webhooks/paddle", content=b"{}").status_code == 404
+
+
+# --- 2. signatures ------------------------------------------------------------------------
+
+
+def test_only_signed_fresh_webhooks_are_accepted(app_client, issuer):
+    uid, h = _member(app_client, issuer, "eve")
+    event = _event("evt_2", "subscription.created", _subscription(uid, "active"))
+    raw = json.dumps(event).encode()
+    assert _post(app_client, event, signature="").status_code == 400
+    assert _post(app_client, event, signature=_sign(raw, secret="wrong")).status_code == 400
+    assert _post(app_client, event, signature=_sign(raw, ts=int(time.time()) - 3600)).status_code == 400
+    # The body was changed after signing.
+    other = json.dumps({**event, "event_id": "evt_x"}).encode()
+    assert app_client.post("/billing/webhooks/paddle", content=other,
+                           headers={"Paddle-Signature": _sign(raw)}).status_code == 400
+    assert _tier(app_client, h) == "trial"
+    # During a secret rotation Paddle sends two h1 values: the right one may come second.
+    good = _sign(raw)
+    ts, h1 = good.split(";")
+    assert _post(app_client, event, signature=f"{ts};h1=deadbeef;{h1}").status_code == 200
+    assert _tier(app_client, h) == "coach"
+
+
+def test_signature_check_without_a_secret_refuses_everything():
+    p = PaddleProvider(Settings(billing_provider="paddle", paddle_webhook_secret=""))
+    assert not p.verify(_sign(b"{}"), b"{}")
+
+
+# --- 3. subscription life ------------------------------------------------------------------
+
+
+def test_a_subscription_from_checkout_to_pause_and_cancel(app_client, issuer):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "fay")
+    repo = get_container().repo
+    m = repo.get_membership(uid)
+    m.trial_ends_at = datetime.now(UTC) - timedelta(days=1)  # the trial is over
+    repo.save_membership(m)
+    t0 = datetime.now(UTC)
+    ends = t0 + timedelta(days=30)
+    assert _post(app_client, _event("evt_10", "subscription.created",
+                                    _subscription(uid, "active", ends), t0)).json()["applied"]
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["tier"] == "coach" and plan["subscription"]["state"] == "active"
+
+    # Paused (a month without use): Free.
+    paused = {**_subscription(uid, "paused"), "current_billing_period": None}
+    _post(app_client, _event("evt_11", "subscription.paused", paused, t0 + timedelta(seconds=10)))
+    assert _tier(app_client, h) == "free"
+    # An older "updated" arriving late changes nothing.
+    _post(app_client, _event("evt_09", "subscription.updated",
+                             _subscription(uid, "active", ends), t0 + timedelta(seconds=5)))
+    assert get_container().repo.get_subscription(uid).state is SubscriptionState.paused
+    # Resumed, then cancelled: Coach until the end of the paid month.
+    _post(app_client, _event("evt_12", "subscription.resumed",
+                             _subscription(uid, "active", ends), t0 + timedelta(seconds=20)))
+    assert _tier(app_client, h) == "coach"
+    cancelled = {**_subscription(uid, "canceled"), "current_billing_period": None}
+    _post(app_client, _event("evt_13", "subscription.canceled", cancelled, t0 + timedelta(seconds=30)))
+    sub = get_container().repo.get_subscription(uid)
+    assert sub.state is SubscriptionState.cancelled and sub.current_period_end == ends
+    assert _tier(app_client, h) == "coach"
+    # The same delivery again: nothing new.
+    assert _post(app_client, _event("evt_13", "subscription.canceled", cancelled,
+                                    t0 + timedelta(seconds=30))).json()["applied"] is False
+
+
+def test_later_events_without_custom_data_find_their_person(app_client, issuer):
+    uid, h = _member(app_client, issuer, "gus")
+    _post(app_client, _event("evt_20", "subscription.created", _subscription(uid, "active")))
+    later = {**_subscription(uid, "past_due"), "custom_data": None}
+    assert _post(app_client, _event("evt_21", "subscription.past_due", later)).json()["applied"]
+    assert app_client.get("/me/plan", headers=h).json()["subscription"]["state"] == "past_due"
+
+
+# --- 4. passes -----------------------------------------------------------------------------
+
+
+def test_a_paid_pass_gives_thirty_days(app_client, issuer):
+    uid, h = _member(app_client, issuer, "hal")
+    # A subscription's own payment is not a pass.
+    renewal = {"id": "txn_r", "status": "completed", "subscription_id": "sub_1",
+               "customer_id": "ctm_1", "custom_data": {"user_id": uid, "kind": "monthly"}}
+    assert _post(app_client, _event("evt_30", "transaction.completed", renewal)).json()["applied"] is False
+    bought = {"id": "txn_p", "status": "completed", "subscription_id": None,
+              "customer_id": "ctm_1", "custom_data": {"user_id": uid, "kind": "pass"}}
+    assert _post(app_client, _event("evt_31", "transaction.completed", bought)).json()["applied"]
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["tier"] == "coach"
+    assert plan["pass_ends_on"] == (datetime.now(UTC) + timedelta(days=30)).date().isoformat()
+
+
+# --- 5. manage and delete -----------------------------------------------------------------
+
+
+def test_the_manage_link_comes_from_paddle(app_client, issuer, paddle):
+    uid, h = _member(app_client, issuer, "ida")
+    assert app_client.get("/billing/manage", headers=h).status_code == 404
+    _post(app_client, _event("evt_40", "subscription.created", _subscription(uid, "active")))
+    res = app_client.get("/billing/manage", headers=h)
+    assert res.json()["url"].startswith("https://sandbox-customer-portal.paddle.com/")
+    assert paddle.calls[-1][0] == "/customers/ctm_1/portal-sessions"
+    assert paddle.calls[-1][2] == {"subscription_ids": ["sub_1"]}
+
+
+def test_deleting_the_account_cancels_at_paddle_first(app_client, issuer, paddle):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "jon")
+    _post(app_client, _event("evt_50", "subscription.created", _subscription(uid, "active")))
+    assert app_client.delete("/me", headers=h).status_code == 200
+    assert ("/subscriptions/sub_1/cancel", f"Bearer {API_KEY}",
+            {"effective_from": "immediately"}) in paddle.calls
+    assert get_container().repo.get_subscription(uid) is None
+
+
+# --- 6. the pay page's config -----------------------------------------------------------
+
+
+def test_the_pay_page_config_is_public_and_holds_no_secret(app_client):
+    cfg = app_client.get("/billing/config").json()
+    assert cfg == {"payments": True, "provider": "paddle", "environment": "sandbox",
+                   "client_token": "test_client_token"}
+    assert API_KEY not in json.dumps(cfg) and SECRET not in json.dumps(cfg)
+
+
+def test_an_unknown_paddle_environment_is_refused():
+    with pytest.raises(ValueError):
+        PaddleProvider(Settings(billing_provider="paddle", paddle_environment="production"))

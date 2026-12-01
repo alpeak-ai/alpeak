@@ -8,7 +8,8 @@ a payment provider's adapter verifies the provider's webhooks and turns each one
 * **The switch.** `BILLING_PROVIDER` unset or "none": no payments at all (`enabled()` is
   False), nothing is ever stored here, and the owner grants Coach by hand as before.
   Self-hosted servers stay this way unless their owner wants to charge with their own
-  provider account. Provider adapters plug in by name (`PROVIDERS`); none ships yet.
+  provider account. Provider adapters plug in by name (`PROVIDERS`): "paddle"
+  (app.billing.paddle).
 * **The tier rule** (`pays()`, read by app.coach.allowance): Coach while a subscription
   is active or past due (the provider is retrying a failed renewal), while a cancelled
   one's paid month lasts, or while a one-month pass runs. A paused subscription (a month
@@ -47,13 +48,29 @@ class BillingProvider(Protocol):
 
     name: str
 
+    def create_checkout(self, user_id: str, kind: str) -> str:
+        """Start a purchase of `kind` ("monthly" or "pass") for `user_id`; returns the
+        provider's id for it, which our pay page opens."""
+        ...
+
+    def manage_url(self, sub: Subscription) -> str:
+        """A one-time link to the provider's page where the person changes their card,
+        reads receipts or cancels."""
+        ...
+
     def cancel(self, sub: Subscription) -> None:
-        """Stop the subscription at the provider (no further charges)."""
+        """Stop the subscription at the provider now (no further charges)."""
         ...
 
 
+def _paddle(settings: Settings) -> BillingProvider:
+    from app.billing.paddle import PaddleProvider
+
+    return PaddleProvider(settings)
+
+
 # Adapters by `BILLING_PROVIDER` name: a factory taking the settings.
-PROVIDERS: dict[str, Callable[[Settings], BillingProvider]] = {}
+PROVIDERS: dict[str, Callable[[Settings], BillingProvider]] = {"paddle": _paddle}
 
 
 def provider_name(settings: Settings) -> str:
@@ -145,6 +162,12 @@ def _apply_subscription(repo: Repository, user_id: str, u: BillingUpdate, now: d
     if sub is None or sub.subscription_id != u.subscription_id:
         sub = Subscription(user_id=user_id, provider=u.provider, customer_id=u.customer_id,
                            subscription_id=u.subscription_id, created_at=now)
+    elif (u.occurred_at is not None and sub.last_event_at is not None
+          and _aware(u.occurred_at) < _aware(sub.last_event_at)):
+        # Delivered out of order: older news than what we hold changes nothing.
+        return
+    if u.occurred_at is not None:
+        sub.last_event_at = u.occurred_at
     state = u.state or sub.state
     if state is SubscriptionState.paused and sub.state is not SubscriptionState.paused:
         sub.paused_at = now
@@ -217,6 +240,10 @@ def forget(repo: Repository, settings: Settings, user_id: str) -> None:
                            sub.provider)
     repo.delete_subscription(user_id)
     repo.delete_passes(user_id)
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
 
 
 def _aware(dt: datetime) -> datetime:

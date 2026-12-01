@@ -33,6 +33,9 @@ class Subscription(Base):
     current_period_end: datetime | None = None
     paused_at: datetime | None = None
     cancelled_at: datetime | None = None
+    # When the provider says the latest event we applied happened: an older one arriving
+    # late is ignored.
+    last_event_at: datetime | None = None
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
 

@@ -149,10 +149,10 @@ def allowance_out(a: allowance.AllowanceStatus) -> AllowanceOut:
     )
 
 
-def for_client(resp: ChatResponse, user_id: str) -> ChatResponse:
+def for_client(resp: ChatResponse, admin: bool) -> ChatResponse:
     """What a member's client gets: no dollars, models or tool trace (those are for
     admins and the eval suite)."""
-    if roles.is_admin(user_id):
+    if admin:
         return resp
     resp.usage = UsageOut(feature=resp.usage.feature, offline=resp.usage.offline,
                           truncated=resp.usage.truncated)
@@ -267,7 +267,7 @@ def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
                 raise HTTPException(status_code=exc.status_code, detail=exc.detail(),
                                     headers=exc.headers()) from exc
         resp.conversation_id = public_conversation_id(user_id, resp.conversation_id)
-        return for_client(resp, user_id)
+        return for_client(resp, roles.is_admin(user_id, c.repo))
     if not req.message.strip():
         raise HTTPException(status_code=422, detail=i18n._("Write a message first."))
     try:
@@ -318,7 +318,7 @@ def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
         key = _conversation(user_id, req.conversation_id)
         resp = c.orchestrator.handle_message(user_id, req.message, key)
         resp.conversation_id = public_conversation_id(user_id, resp.conversation_id)
-        return for_client(resp, user_id)
+        return for_client(resp, roles.is_admin(user_id, c.repo))
     except AllowanceReachedError as exc:
         # Used up mid-turn (several model calls in one message).
         raise HTTPException(

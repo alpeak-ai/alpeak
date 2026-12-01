@@ -505,6 +505,9 @@ class ToolContext:
     writes: int = 0
     # A red flag the model reported this turn (red_flags.KINDS), with the athlete's words.
     health_concern: str | None = None
+    # The once-per-turn checks on a proposed edit (app/coach/day_check.py) already spoke.
+    day_checked: bool = False
+    dislikes_checked: bool = False
 
 
 # Tools that change something at once, with no Apply card. One turn
@@ -1094,6 +1097,9 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         op.rationale = output_guard.clean(op.rationale)
     _fold_named_into_block(base, diff, ctx.message, ctx.catalog,
                            user.goals[0] if user.goals else None)
+    if (told := _edit_checks(ctx, diff, base, context or {}, user, inputs,
+                             injuries)) is not None:
+        return told
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
     result = adaptation.validate_and_apply(plan, diff, ctx.catalog)
     # Refused as asked: the closest version that passes, never the checks' words
@@ -1180,6 +1186,29 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         pending_proposal.clear(user)
         ctx.repo.save_user_model(user)
     return out
+
+
+def _edit_checks(ctx: ToolContext, diff, base: Plan, context: dict, user, inputs,
+                 injuries: tuple[str, ...]) -> dict | None:
+    """Once per turn each: an edit to another day than the one the athlete named, or one
+    that keeps an exercise they'd rather not do, goes back to the model to propose again
+    (app/coach/day_check.py). Nothing is shown to the athlete."""
+    from app.coach import day_check
+
+    if not ctx.message or not diff.ops:
+        return None
+    if not ctx.day_checked and (
+            note := day_check.wrong_day(ctx.message, diff, base, context)) is not None:
+        ctx.day_checked = True
+        return {"ok": False, "wrong_day": True, "detail": note}
+    if not ctx.dislikes_checked:
+        screen = session_edit.Screen.for_user(user, injuries=injuries, inputs=inputs)
+        note = day_check.disliked_kept(ctx.message, diff, screen.constraints.avoid_names,
+                                       list(user.preferred_exercises or []))
+        if note is not None:
+            ctx.dislikes_checked = True
+            return {"ok": False, "disliked_kept": True, "detail": note}
+    return None
 
 
 def _protected(user) -> list[str]:

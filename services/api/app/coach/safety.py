@@ -361,6 +361,9 @@ def _recovery_issues(plan: Plan, catalog: ExerciseCatalog) -> list[Issue]:
     # Build a date → muscles-trained map, then look for adjacent-day overlaps.
     by_date: dict[object, set[str]] = {}
     for session in plan.all_sessions():
+        if session.status == SessionStatus.skipped:
+            # A skipped workout trains nothing: a workout moved next to it is fine.
+            continue
         muscles = by_date.setdefault(session.date, set())
         for p in session.prescriptions:
             muscles.update(_muscles_for(p, catalog))

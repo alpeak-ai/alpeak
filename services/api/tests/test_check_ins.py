@@ -270,7 +270,10 @@ def _orchestrator(repo):
 def test_the_answer_comes_back_as_a_card_once(setup, catalog):
     repo, user, plan = setup
     today = date.today()
-    plan = plan_service.create_plan(repo, catalog, user, start=today - timedelta(days=8))
+    # Started last week's Monday, so the first week is done whatever today's weekday is
+    # (eight days back failed on Wednesdays: the block then started on a Tuesday).
+    last_monday = today - timedelta(days=today.weekday() + 7)
+    plan = plan_service.create_plan(repo, catalog, user, start=last_monday)
     plan = _answered(repo, user, plan, {"difficulty": "too_hard"}, today)
     note = check_ins.context_note(plan, today, catalog)
     assert "card under your reply" in note

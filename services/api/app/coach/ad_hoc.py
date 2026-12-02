@@ -69,16 +69,34 @@ def _week_monday(week: Week) -> date | None:
     return monday(min(s.date for s in week.sessions)) if week.sessions else None
 
 
+def _weeks_by_monday(plan: Plan) -> dict[date, Week]:
+    """Each plan week by its Monday. A week left with no workouts (all moved out) takes
+    its Monday from a week of the same block by their index, so a workout can still go
+    back into it."""
+    out: dict[date, Week] = {}
+    for b in plan.blocks:
+        # Regular weeks first: a lead-in week's index (0 or below) is counted back from
+        # wherever the block started when it was made.
+        known = sorted(((w.index, m) for w in b.weeks if (m := _week_monday(w)) is not None),
+                       key=lambda t: t[0] < 1)
+        for w in b.weeks:
+            m = _week_monday(w)
+            if m is None and known:
+                index, anchor = known[0]
+                m = anchor + timedelta(weeks=w.index - index)
+            if m is not None:
+                out.setdefault(m, w)
+    return out
+
+
 # --------------------------------------------------------------------- placement
 def check_placeable(plan: Plan, day: date) -> None:
     """Raise AdHocError when `day` falls in no plan week and isn't before the block."""
     if not plan.blocks:
         raise AdHocError("the plan has no blocks yet")
     target = monday(day)
-    for b in plan.blocks:
-        for w in b.weeks:
-            if _week_monday(w) == target:
-                return
+    if target in _weeks_by_monday(plan):
+        return
     start = plan.start_date()
     if start is None or target < monday(start):
         return
@@ -93,12 +111,11 @@ def place_session(plan: Plan, session: Session) -> None:
     block if needed). Mutates `plan`; sessions stay sorted by date within a week."""
     check_placeable(plan, session.date)
     target = monday(session.date)
-    for b in plan.blocks:
-        for w in b.weeks:
-            if _week_monday(w) == target:
-                w.sessions.append(session)
-                w.sessions.sort(key=lambda s: s.date)
-                return
+    week = _weeks_by_monday(plan).get(target)
+    if week is not None:
+        week.sessions.append(session)
+        week.sessions.sort(key=lambda s: s.date)
+        return
     start = plan.start_date()
     assert start is not None  # check_placeable allowed it, so the block has a start
     index = 1 - (monday(start) - target).days // 7

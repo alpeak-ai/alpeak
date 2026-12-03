@@ -29,6 +29,11 @@ _DAY = re.compile(
     r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
     r"lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b(?:\s+prochain\b)?"
 )
+# Words that ask for a change to hold beyond the day named ("every Sunday", "from now on").
+_EVERY = re.compile(
+    r"\b(?:every|each|all|always|from now on|going forward|weekly|each week|"
+    r"chaque|tous les|toutes les|toujours|desormais|dorenavant|a partir de maintenant)\b"
+)
 # A sentence about what already happened ("Monday was rough", "j'ai raté mardi") names a
 # day it doesn't ask to change.
 _PAST = re.compile(
@@ -81,11 +86,22 @@ def wrong_day(message: str | None, diff: PlanDiff, plan: Plan, context: dict) ->
         return None
     dates = {s.id: s.date for s in plan.all_sessions()}
     edited = {dates[op.session_id] for op in diff.ops if op.session_id in dates}
-    if not edited or edited & named:
+    asked = ", ".join(_label(d, today) for d in sorted(named))
+    if edited & named:
+        extra = edited - named
+        if not extra or _EVERY.search(_fold(message)):
+            return None
+        # Live evals, 2026-12-03: "Add some core work on Sunday" came back adding core to
+        # every Sunday of the block (apply_to='rest_of_block').
+        also = ", ".join(_label(d, today) for d in sorted(extra))
+        return (f"not proposed: the athlete named {asked} only, but this change also edits "
+                f"{also}. Change just that workout: call propose_plan_change again now "
+                "without apply_to='rest_of_block'. Only if they asked for every week, "
+                "propose the same change again.")
+    if not edited:
         return None
     on_day = [s for s in context.get("sessions") or []
               if date.fromisoformat(s["date"]) in named]
-    asked = ", ".join(_label(d, today) for d in sorted(named))
     changed = ", ".join(_label(d, today) for d in sorted(edited))
     if on_day:
         listed = "; ".join(

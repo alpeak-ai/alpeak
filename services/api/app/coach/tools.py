@@ -423,7 +423,9 @@ TOOLS: list[ToolSpec] = [
         "Record something coming up that the plan should work around: a sport or activity "
         "(\"bouldering Wednesday evening\", \"football match Saturday\"), or days the "
         "athlete can't train (\"travelling Friday to Sunday\", \"sick until Thursday\": "
-        "unavailable=true). Give the day as they said it; the server works out the dates, "
+        "unavailable=true). Travelling but still training, with other equipment (\"the "
+        "hotel only has dumbbells\"), is no event: swap those days' exercises with "
+        "propose_plan_change instead. Give the day as they said it; the server works out the dates, "
         "saves the event, and returns 2-3 scored ways to fit the week around it (sets kept, "
         "48 h recovery for the muscles it loads, how much moves), best first, on one card "
         "with Apply. Don't move sessions yourself for an event; don't restate the options.",
@@ -1882,8 +1884,9 @@ def _tool_correct_logged_workout(args: dict, ctx: ToolContext) -> dict:
         upcoming = log_correction.upcoming_with(plan, [planned_name], today)
         if upcoming:
             out["upcoming_with_planned"] = upcoming
-            out["offer"] = ("the next sessions still have " + planned_name + ": offer to "
-                            "swap it with propose_plan_change (swap, apply_to='rest_of_block')")
+            out["next"] = ("the next sessions still have " + planned_name + ": call "
+                           "propose_plan_change now (swap, apply_to='rest_of_block') so they "
+                           "get a card to apply; don't ask in words first")
     return out
 
 
@@ -1902,8 +1905,11 @@ def _tool_record_exercise_preference(args: dict, ctx: ToolContext) -> dict:
         upcoming = log_correction.upcoming_with(plan, saved["avoided"], date.today())
         if upcoming:
             out["upcoming_with_avoided"] = upcoming
-            out["offer"] = ("upcoming sessions still have it: offer a swap with "
-                            "propose_plan_change (apply_to='rest_of_block')")
+            # A card is the offer: asking "want me to swap it?" in words left the athlete
+            # with nothing to tap (live evals, 2026-12-03).
+            out["next"] = ("upcoming sessions still have it: call propose_plan_change now "
+                           "(swap, apply_to='rest_of_block') so they get a card to apply; "
+                           "don't ask in words first")
     return out
 
 

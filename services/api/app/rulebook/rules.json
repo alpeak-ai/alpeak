@@ -931,6 +931,50 @@
       "note": "Multi-joint patterns before single-joint ones; full-body days rotate the order so each pattern leads some day."
     },
     {
+      "id": "selection.big_lifts_first.v1",
+      "domain": "selection",
+      "title": "Big lifts before small ones",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "multi_joint": 1,
+        "single_joint": 2
+      },
+      "claims": [
+        "order_first_gains_most"
+      ],
+      "used_by": [
+        "planner._in_lift_order"
+      ],
+      "note": "After the day's lead lift, multi-joint lifts come before single-joint ones whatever movement slot picked them (a fly or a leg curl never before a row or a split squat): the lift done first gains the most strength and growth is the same either way (Nunes 2021; ACSM 2009 orders large-muscle, multi-joint work first)."
+    },
+    {
+      "id": "selection.core_last.v1",
+      "domain": "selection",
+      "title": "Explosive moves early, core work last",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "explosive_categories": [
+          "plyometrics",
+          "olympic weightlifting"
+        ],
+        "explosive_tier": 0,
+        "patterns": [
+          "core",
+          "rotation",
+          "carry"
+        ],
+        "tier": 3
+      },
+      "claims": [],
+      "used_by": [
+        "planner._in_lift_order",
+        "planner._pair_by_region"
+      ],
+      "note": "Coaching practice, not a study in the rule book: jumps and Olympic lifts need speed and skill, so they come right after the lead lift while the athlete is fresh; planks, crunches and carries come after the lifts, so a tired trunk never has to brace a loaded squat or deadlift. In paired sets, core work is the partner of last resort for the same reason."
+    },
+    {
       "id": "selection.main_lift_first.v1",
       "domain": "selection",
       "title": "Your main lift comes first",

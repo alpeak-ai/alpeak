@@ -40,7 +40,7 @@ from email.utils import parseaddr
 
 from app import mail
 from app.config import Settings
-from app.error_tracking import clean_text
+from app.error_tracking import clean_text, serves_accounts
 
 logger = logging.getLogger("ai-gym-coach.alerts")
 
@@ -218,7 +218,8 @@ def install(settings: Settings, *, tick_seconds: float = TICK_SECONDS,
     uninstall()
     to = recipient(settings)
     if not (settings.is_production and mail.enabled(settings) and to):
-        if settings.is_production:
+        # A server without account sign-in is one person's own: no warning to chase.
+        if settings.is_production and serves_accounts(settings):
             logger.warning("alert emails are off: set up email (SMTP_HOST, MAIL_FROM, "
                            "PUBLIC_URL) to hear about errors and an unreachable coach")
         return None

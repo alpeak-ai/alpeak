@@ -42,6 +42,10 @@ for (const f of ['site.css', 'how-it-works.html', 'pricing.html', 'self-host.htm
 let privacy = readFileSync(join(pub, 'privacypolicy.html'), 'utf8');
 privacy = privacy.replace('href="/about.html"', 'href="/"');
 writeFileSync(join(out, 'privacypolicy.html'), privacy);
+// Terms: what a membership costs and how it behaves (linked from the footers).
+let terms = readFileSync(join(pub, 'terms.html'), 'utf8');
+terms = terms.replace('href="/about.html"', 'href="/"');
+writeFileSync(join(out, 'terms.html'), terms);
 for (const f of ['icon.svg', 'apple-touch-icon.png', 'icon-192.png']) cpSync(join(pub, f), join(out, f));
 
 // With Turnstile on, its script, check calls and challenge frame come from Cloudflare.

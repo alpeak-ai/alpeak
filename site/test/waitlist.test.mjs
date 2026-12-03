@@ -30,6 +30,9 @@ test('the landing page, privacy policy and old addresses are served', async () =
   const privacy = await fetch(BASE + '/privacypolicy.html');
   assert.equal(privacy.status, 200);
   assert.match(await privacy.text(), /Alpeak privacy policy/);
+  const terms = await fetch(BASE + '/terms.html');
+  assert.equal(terms.status, 200);
+  assert.match(await terms.text(), /Alpeak terms/);
   const old = await fetch(BASE + '/welcome/', { redirect: 'manual' });
   assert.equal(old.status, 301);
 });

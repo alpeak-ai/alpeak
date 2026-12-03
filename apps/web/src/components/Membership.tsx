@@ -199,6 +199,9 @@ export function MembershipSheet({ initial, paid, onClose }: {
           <button className="btn primary block membership-buy" disabled={busy || offline} onClick={() => { void buy() }}>
             {busy ? t`Opening…` : t`Continue to payment`}
           </button>
+          <p className="detail membership-terms">
+            <Trans>Paying means you agree to the <a href="/terms.html" target="_blank" rel="noopener">terms</a>.</Trans>
+          </p>
         </>
       )}
       {!isNative && m.subscription && m.subscription.state !== 'cancelled' && (

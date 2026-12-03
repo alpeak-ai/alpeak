@@ -12,6 +12,10 @@
 #      while the app isn't set up. The commit says [skip ci], so it runs no CI and can't loop. It only
 #      touches version files that `scripts/version.py check` vouches for.
 #   4. A merge never deploys by itself.
+#   5. The `images` job publishes ready-made api and web images of the new tag to GitHub's
+#      container registry (ghcr.io/alpeak-ai/alpeak-api, alpeak-web; amd64 + arm64) for
+#      self-hosters (./alpeak up). Only the workflow token, with `packages: write`; a new
+#      package starts private, so each is made public once in its settings.
 # Runs are serialized. Only a commit whose own CI went green is released and deployed: if
 # another merge landed on top meanwhile, this run steps aside and the newer merge's release
 # ships both.
@@ -52,6 +56,9 @@ jobs:
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    outputs:
+      # The version just tagged; empty when this run released nothing.
+      version: ${{ steps.bump.outputs.version }}
     # Holds the release app's id and key and is limited to main, so only main's own
     # workflows can read them.
     environment: release
@@ -147,6 +154,7 @@ jobs:
           echo "Labels on the merged PRs: ${labels:-none}"
 
       - name: Bump, commit, tag, push
+        id: bump
         if: steps.newest.outputs.skip != 'true'
         env:
           LABELS: ${{ steps.labels.outputs.labels }}
@@ -175,8 +183,81 @@ jobs:
             fi
             git tag "v$v"
             if git push --atomic origin HEAD:main "v$v"; then
+              echo "version=$v" >> "$GITHUB_OUTPUT"
               echo "### Released $v" >> "$GITHUB_STEP_SUMMARY"; exit 0
             fi
             git tag -d "v$v"; sleep $((attempt * 5))
           done
           echo "::error::could not push the release commit after 4 tries"; exit 1
+
+  # Ready-made images of the release for self-hosters (deploy/selfhost.compose.yml,
+  # ./alpeak). Built from the release tag on native amd64 and arm64 runners (a Raspberry Pi
+  # or an ARM VPS), then joined under one tag. Production builds its own from main and
+  # doesn't use these.
+  images:
+    needs: release
+    if: needs.release.outputs.version != ''
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write  # push to ghcr.io/<owner>/alpeak-*
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      OWNER: ${{ github.repository_owner }}
+      ACTOR: ${{ github.actor }}
+      ARCH: ${{ matrix.arch }}
+      SOURCE: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          persist-credentials: false
+      - name: Sign in to the container registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+      - name: Build and push this architecture
+        run: |
+          owner=$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')
+          for app in api web; do
+            case $app in api) file=services/api/Dockerfile ;; web) file=apps/web/Dockerfile ;; esac
+            image="ghcr.io/$owner/alpeak-$app:$VERSION-$ARCH"
+            docker build -f "$file" \
+              --label "org.opencontainers.image.source=$SOURCE" \
+              --label "org.opencontainers.image.version=$VERSION" \
+              --label "org.opencontainers.image.licenses=AGPL-3.0-only" \
+              -t "$image" .
+            docker push "$image"
+          done
+
+  # One tag for both architectures: X.Y.Z and latest.
+  images-tag:
+    needs: [release, images]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      OWNER: ${{ github.repository_owner }}
+      ACTOR: ${{ github.actor }}
+    steps:
+      - name: Sign in to the container registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+      - name: Join the architectures
+        run: |
+          owner=$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')
+          for app in api web; do
+            image="ghcr.io/$owner/alpeak-$app"
+            docker buildx imagetools create -t "$image:$VERSION" -t "$image:latest" \
+              "$image:$VERSION-amd64" "$image:$VERSION-arm64"
+            echo "Published $image:$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          done

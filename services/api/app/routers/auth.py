@@ -33,6 +33,8 @@ class AuthConfigOut(BaseModel):
     # PR previews: each browser is served as a fresh new member (app.coach.test_member),
     # so a preview shows what someone new meets.
     new_member: bool = False
+    # The server sends email ("you're in" once let in), so the waiting screen can say so.
+    emails: bool = False
 
 
 class MeOut(BaseModel):
@@ -48,7 +50,10 @@ def auth_config() -> AuthConfigOut:
     s = get_settings()
     if not s.oidc_issuer:
         return AuthConfigOut(mode="token", new_member=s.env == "preview")
+    from app import mail
+
     return AuthConfigOut(
+        emails=mail.enabled(s),
         mode="oidc", issuer=s.oidc_issuer.rstrip("/"), client_id=s.oidc_client_id,
         native_client_id=s.oidc_native_client_id,
         sign_in_options=[

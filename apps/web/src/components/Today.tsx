@@ -645,7 +645,7 @@ function Attention() {
   }
   for (const p of failedSyncs) {
     items.push(
-      <button className="need link-row" key={`sync-${p.id}`} onClick={openSettings}>
+      <button className="need link-row" key={`sync-${p.id}`} onClick={() => openSettings()}>
         <Icon name="watch" />
         <span className="grow"><span className="need-title"><Trans>Sync failed</Trans></span><span className="need-sub">{p.name}: {syncFailureReason(p.last_sync_detail)}</span></span>
         <Icon name="chevron" />
@@ -654,7 +654,7 @@ function Attention() {
   }
   if (allow && allow.tier !== 'included' && allow.tier !== 'owner' && (allow.state === 'low' || allow.state === 'reached')) {
     items.push(
-      <button className="need link-row" key="allowance" onClick={openSettings}>
+      <button className="need link-row" key="allowance" onClick={() => openSettings()}>
         <Icon name="alert" />
         <span className="grow">{allow.message}</span>
         <Icon name="chevron" />

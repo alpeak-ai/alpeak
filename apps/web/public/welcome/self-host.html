@@ -37,10 +37,10 @@
       <div class="wrap">
         <div class="kicker">Self-hosting</div>
         <h1>Run Alpeak on your own server.</h1>
-        <p class="lead">AGPL-3.0. Docker Compose with Postgres, and your own key for Mistral, Anthropic or Google.</p>
+        <p class="lead">AGPL-3.0. Docker Compose with Postgres. Bring a key for Mistral, Anthropic or Google, or run your own model.</p>
         <div class="actions">
           <a class="btn primary" href="https://github.com/alpeak-ai/alpeak">Source on GitHub</a>
-          <a class="btn ghost" href="https://github.com/alpeak-ai/alpeak#self-host-it">Setup guide</a>
+          <a class="btn ghost" href="https://github.com/alpeak-ai/alpeak/blob/main/docs/self-hosting.md">Setup guide</a>
         </div>
       </div>
     </section>
@@ -51,17 +51,17 @@
           <h2 style="margin-top:0">Quick start</h2>
           <ul class="facts">
             <li><b>Stack</b>FastAPI on Python 3.12, a React web app you can install on your phone, Postgres. Containers: <code>db</code>, <code>api</code>, <code>web</code>, plus an optional <code>backup</code>.</li>
-            <li><b>Single user by default</b>One shared token, listening on <code>127.0.0.1:8080</code>. Reach it through a VPN or a reverse proxy with its own auth. Several people with their own accounts: <a href="https://github.com/alpeak-ai/alpeak/blob/main/docs/auth.md">OIDC sign-in</a>.</li>
-            <li><b>Backups</b>Nightly and encrypted, off until you configure them: <a href="https://github.com/alpeak-ai/alpeak/blob/main/docs/backups.md">docs/backups.md</a>.</li>
+            <li><b>Runs on</b>Any 64-bit x86 or ARM machine with Docker. About 120 MB of memory when idle. Ready-made images for each release.</li>
+            <li><b>Single user by default</b>No accounts, listening on <code>127.0.0.1:8080</code>. From your phone: Tailscale or an HTTPS proxy with a password (<a href="https://github.com/alpeak-ai/alpeak/blob/main/docs/self-hosting.md#from-your-phone">how</a>). Several people with their own accounts: <a href="https://github.com/alpeak-ai/alpeak/blob/main/docs/auth.md">OIDC sign-in</a>.</li>
+            <li><b>Your own model</b>Any OpenAI-compatible API, such as Ollama or vLLM, besides the hosted services.</li>
+            <li><b>Updates</b><code>./alpeak update</code> moves to the latest release; your data stays.</li>
             <li><b>No AI key?</b>Everything works except chatting with the coach.</li>
           </ul>
         </div>
         <pre class="code" aria-label="Commands to run your own copy">git clone https://github.com/alpeak-ai/alpeak.git
 cd alpeak
-cp deploy/selfhost.env.example .env   <span class="c"># fill it in</span>
-docker compose -f docker-compose.yml \
-  -f deploy/selfhost.compose.yml up -d --build
-<span class="c"># then open http://localhost:8080</span></pre>
+./alpeak init   <span class="c"># makes the secrets, asks for the AI service</span>
+./alpeak up     <span class="c"># then open http://localhost:8080</span></pre>
       </div>
     </section>
 
@@ -74,11 +74,10 @@ docker compose -f docker-compose.yml \
             <thead><tr><th></th><th>Self-hosted</th><th>alpeak.ai</th></tr></thead>
             <tbody>
               <tr><th>Price</th><td>Free</td><td>30-day trial, then <a href="pricing.html">a subscription</a></td></tr>
-              <tr><th>AI model</th><td>Your key, your bill</td><td>Included</td></tr>
+              <tr><th>AI model</th><td>Your key, or your own model</td><td>Included</td></tr>
               <tr><th>Accounts</th><td>One user, or set up OIDC</td><td>Included</td></tr>
-              <tr><th>Phone apps</th><td>Web app, or build the Capacitor shells yourself</td><td>From the stores, once released</td></tr>
               <tr><th>Rule book and research updates</th><td>Come with each release</td><td>Applied for you</td></tr>
-              <tr><th>Updates, backups, uptime</th><td>Yours</td><td>Ours</td></tr>
+              <tr><th>Updates, backups, uptime</th><td>You take care of them</td><td>Done for you</td></tr>
             </tbody>
           </table>
         </div>
@@ -97,7 +96,7 @@ docker compose -f docker-compose.yml \
         </div>
         <div>
           <h2 style="margin-top:0">License</h2>
-          <p>Code under <a href="https://github.com/alpeak-ai/alpeak/blob/main/LICENSE">AGPL-3.0</a>. Coaching knowledge and rule book under <a href="https://github.com/alpeak-ai/alpeak/blob/main/LICENSES/CC-BY-4.0.txt">CC BY 4.0</a>. The Alpeak name and logo are not licensed: run a modified version for others under your own name (<a href="https://github.com/alpeak-ai/alpeak/blob/main/TRADEMARKS.md">TRADEMARKS.md</a>).</p>
+          <p>Code under <a href="https://github.com/alpeak-ai/alpeak/blob/main/LICENSE">AGPL-3.0</a>. Coaching knowledge and rule book under <a href="https://github.com/alpeak-ai/alpeak/blob/main/LICENSES/CC-BY-4.0.txt">CC BY 4.0</a>.</p>
         </div>
       </div>
     </section>

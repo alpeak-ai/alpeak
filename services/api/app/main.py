@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import tenancy
+from app import alerts, tenancy
 from app.auth import check_server_settings, cors_origin_regex, cors_origins
 from app.coach.my_data import DeletedAccountSweep
 from app.config import debug_routes_on, get_settings
@@ -71,6 +71,7 @@ def create_app() -> FastAPI:
     payments.provider_name(s)
     configure_logging(s.log_level, s.log_format, s.app_env)
     init_error_tracking(s)
+    alerts.install(s)
     dev = debug_routes_on(s.env)
     app = FastAPI(
         title=s.app_name, version=app_version(), lifespan=lifespan,

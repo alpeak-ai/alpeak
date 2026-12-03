@@ -13,8 +13,8 @@ export ALPEAK_ENV_FILE="$WORK/.env" COMPOSE_PROJECT_NAME=alpeak-selfhost-test
 PROXY=alpeak-selfhost-test-https
 cleanup() {
   docker rm -f "$PROXY" >/dev/null 2>&1 || true
-  docker compose --env-file "$ALPEAK_ENV_FILE" -f docker-compose.yml -f deploy/selfhost.compose.yml \
-    down -v >/dev/null 2>&1 || true
+  COMPOSE_PROFILES=postgres docker compose --env-file "$ALPEAK_ENV_FILE" -f docker-compose.yml \
+    -f deploy/selfhost.compose.yml down -v >/dev/null 2>&1 || true
   rm -rf "$WORK"
 }
 trap cleanup EXIT
@@ -32,6 +32,7 @@ check "check is happy with the new settings" ./alpeak check
 ./alpeak up --build
 
 check "the app answers on localhost:8080" sh -c "curl -fs http://127.0.0.1:8080/api/healthz | grep -q '\"ok\":true'"
+check "the data is one SQLite file: no database container" sh -c "! docker ps --format '{{.Names}}' | grep -q '^alpeak-selfhost-test-db'"
 
 save() { # base URL, Origin -> HTTP status of a settings save
   curl -sk -o /dev/null -w '%{http_code}' -X PUT "$1/api/me/settings" \
@@ -79,8 +80,41 @@ check "a save behind an HTTPS proxy goes through" test "$(save https://localhost
 check "a save behind a proxy that sends X-Forwarded-Host goes through" test "$(save https://localhost:8444 https://localhost:8444)" = 200
 check "behind HTTPS, a plain-http origin is refused" test "$(save https://localhost:8443 http://localhost:8443)" = 403
 
+# Backup and restore (SQLite): a setting saved before the backup comes back after a
+# restore, whatever changed in between.
+locale() { curl -s http://localhost:8080/api/me/settings | sed -n 's/.*"locale":"\{0,1\}\([a-z]*\).*/\1/p'; }
+setlocale() { curl -s -o /dev/null -X PUT http://localhost:8080/api/me/settings \
+  -H 'Origin: http://localhost:8080' -H 'Content-Type: application/json' -d "{\"locale\":\"$1\"}"; }
+export ALPEAK_BACKUP_DIR="$WORK/backups"
+setlocale fr
+./alpeak backup >/dev/null
+copy=$(ls "$ALPEAK_BACKUP_DIR"/alpeak-*.tar.gz 2>/dev/null | head -n1)
+check "backup writes a copy" test -s "$copy"
+check "the copy holds the database" sh -c "tar -tzf '$copy' | grep -qx coach.db"
+setlocale en
+./alpeak restore "$copy" </dev/null >/dev/null
+check "restore brings the saved setting back" test "$(locale)" = fr
+
 logs() { docker compose --env-file "$ALPEAK_ENV_FILE" -f docker-compose.yml -f deploy/selfhost.compose.yml logs "$@"; }
 check "no hosted-service warnings in the logs" sh -c "! { $(command -v docker) compose --env-file '$ALPEAK_ENV_FILE' -f docker-compose.yml -f deploy/selfhost.compose.yml logs api web 2>&1 | grep -i 'warning'; }"
 check "no backup container unless asked for" sh -c "! docker ps --format '{{.Names}}' | grep -q '^alpeak-selfhost-test-backup'"
 [ "$fail" = 0 ] || logs api web | tail -n 50
+
+# Postgres instead (DATABASE=postgres): its own container, and backup/restore through it.
+docker rm -f "$PROXY" >/dev/null 2>&1 || true
+COMPOSE_PROFILES=postgres docker compose --env-file "$ALPEAK_ENV_FILE" -f docker-compose.yml \
+  -f deploy/selfhost.compose.yml down -v >/dev/null 2>&1
+sed -i 's/^DATABASE=.*/DATABASE=postgres/' "$ALPEAK_ENV_FILE"
+./alpeak up >/dev/null
+check "postgres: the database container runs" sh -c "docker ps --format '{{.Names}}' | grep -q '^alpeak-selfhost-test-db'"
+check "postgres: the app uses it" sh -c "curl -s http://localhost:8080/api/healthz | grep -q '\"database\":\"ok\"'"
+setlocale fr
+check "postgres: a save goes through" test "$(locale)" = fr
+./alpeak backup >/dev/null
+dump=$(ls "$ALPEAK_BACKUP_DIR"/alpeak-*.dump 2>/dev/null | head -n1)
+check "postgres: backup writes a dump" test -s "$dump"
+setlocale en
+./alpeak restore "$dump" </dev/null >/dev/null
+check "postgres: restore brings the saved setting back" test "$(locale)" = fr
+[ "$fail" = 0 ] || logs api db | tail -n 50
 exit $fail

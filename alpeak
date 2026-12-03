@@ -5,6 +5,8 @@
 #   ./alpeak up        start it (ready-made images of this release, else built here)
 #   ./alpeak update    get the latest release and restart on it
 #   ./alpeak check     check .env and the AI key; once running, the app's own health
+#   ./alpeak backup    write a copy of your data to backups/ (keeps the last 14)
+#   ./alpeak restore FILE   put a copy from ./alpeak backup back (replaces today's data)
 #   ./alpeak logs      follow the logs (Ctrl-C to stop)
 #   ./alpeak stop      stop it (your data stays)
 #
@@ -37,9 +39,19 @@ need_docker() {
   docker info >/dev/null 2>&1 || die "Docker is installed but not running, or this user can't use it."
 }
 
+# sqlite (the default: one file on the data volume) or postgres (its own container).
+database() {
+  case "$(env_get DATABASE)" in postgres) printf postgres ;; *) printf sqlite ;; esac
+}
+
 compose() {
   profiles=""
-  [ -n "$(env_get RESTIC_REPOSITORY)" ] && profiles=backup
+  if [ "$(database)" = postgres ]; then
+    profiles=postgres
+    [ -n "$(env_get RESTIC_REPOSITORY)" ] && profiles="postgres,backup"
+    DATABASE_URL="postgresql+psycopg://coach:$(env_get POSTGRES_PASSWORD)@db:5432/coach"
+    export DATABASE_URL
+  fi
   COMPOSE_PROFILES=$profiles ALPEAK_IMAGE_TAG=$(image_tag) \
     docker compose --env-file "$ENV_FILE" -f docker-compose.yml -f deploy/selfhost.compose.yml "$@"
 }
@@ -92,6 +104,7 @@ cmd_init() {
   chmod 600 "$ENV_FILE"
   for key in POSTGRES_PASSWORD APP_TOKEN ACCOUNT_HASH_KEY; do env_set "$key" "$(random)"; done
   env_set TZ "$(local_tz)"
+  env_set DATABASE sqlite
 
   say "The coach talks through an AI service, paid with your own key. Without one,"
   say "everything works except chatting with the coach."
@@ -155,7 +168,9 @@ cmd_update() {
 # 0 when .env is usable; prints each problem.
 check_env() {
   ok=0
-  for key in POSTGRES_PASSWORD APP_TOKEN ACCOUNT_HASH_KEY; do
+  keys="APP_TOKEN ACCOUNT_HASH_KEY"
+  [ "$(database)" = postgres ] && keys="POSTGRES_PASSWORD $keys"
+  for key in $keys; do
     v=$(env_get "$key")
     if [ -z "$v" ]; then say "  $key is empty (./alpeak init makes it, or: openssl rand -hex 32)"; ok=1
     elif [ "${#v}" -lt 32 ]; then say "  $key is too short: 32 characters or more"; ok=1; fi
@@ -163,6 +178,13 @@ check_env() {
   case "$(env_get APP_TOKEN)" in *[!A-Za-z0-9._~+/=-]*) say "  APP_TOKEN may only hold letters, digits and . _ ~ + / = -"; ok=1 ;; esac
   [ "$(env_get ALLOW_TOKEN_AUTH_IN_PRODUCTION)" = true ] || [ -n "$(env_get OIDC_ISSUER)" ] || {
     say "  ALLOW_TOKEN_AUTH_IN_PRODUCTION=true is missing (one person, no accounts; docs/auth.md)"; ok=1; }
+  case "$(env_get DATABASE)" in
+    ""|sqlite|postgres) ;;
+    *) say "  DATABASE must be sqlite or postgres, not '$(env_get DATABASE)'"; ok=1 ;;
+  esac
+  if [ "$(database)" = sqlite ] && [ -n "$(env_get RESTIC_REPOSITORY)" ]; then
+    say "  RESTIC_REPOSITORY is set, but nightly backups need DATABASE=postgres; with SQLite use ./alpeak backup"
+  fi
   provider=$(env_get LLM_PROVIDER)
   case "${provider:-mistral}" in
     mistral|anthropic|google|openai_compatible) ;;
@@ -219,12 +241,94 @@ cmd_check() {
   return $status
 }
 
+BACKUPS=${ALPEAK_BACKUP_DIR:-backups}
+
+# A copy that is consistent even while the app writes (SQLite's own backup), packed with the
+# rest of the data volume, written to stdout. Runs inside the api container as the app user.
+SQLITE_BACKUP_PY='
+import os, sqlite3, sys, tarfile, tempfile
+url = os.environ["DATABASE_URL"]
+db = "/" + url[len("sqlite:////"):] if url.startswith("sqlite:////") else url[len("sqlite:///"):]
+tmp = tempfile.mkdtemp()
+src, dst = sqlite3.connect(db), sqlite3.connect(os.path.join(tmp, "coach.db"))
+src.backup(dst); dst.close(); src.close()
+live = {os.path.basename(db) + s for s in ("", "-wal", "-shm", "-journal")}
+with tarfile.open(fileobj=sys.stdout.buffer, mode="w|gz") as tar:
+    tar.add(os.path.join(tmp, "coach.db"), "coach.db")
+    for name in sorted(os.listdir("/data")):
+        if name not in live:
+            tar.add(os.path.join("/data", name), "data/" + name)
+'
+
+# Puts a copy back: the database file and the rest of the data volume, from stdin.
+SQLITE_RESTORE_PY='
+import os, shutil, sys, tarfile
+url = os.environ["DATABASE_URL"]
+db = "/" + url[len("sqlite:////"):] if url.startswith("sqlite:////") else url[len("sqlite:///"):]
+with tarfile.open(fileobj=sys.stdin.buffer, mode="r|gz") as tar:
+    for m in tar:
+        if m.name == "coach.db":
+            for s in ("-wal", "-shm", "-journal"):
+                if os.path.exists(db + s): os.remove(db + s)
+            m.name = os.path.basename(db); tar.extract(m, os.path.dirname(db), filter="data")
+        elif m.name.startswith("data/"):
+            m.name = m.name[len("data/"):]
+            if m.name: tar.extract(m, "/data", filter="data")
+'
+
+cmd_backup() {
+  need_docker
+  [ -f "$ENV_FILE" ] || die "No $ENV_FILE yet: run ./alpeak init first."
+  (umask 077 && mkdir -p "$BACKUPS")
+  stamp=$(date +%Y%m%d-%H%M%S)
+  if [ "$(database)" = sqlite ]; then
+    out="$BACKUPS/alpeak-$stamp.tar.gz"
+    compose exec -T -u app api python -c "$SQLITE_BACKUP_PY" > "$out.part" || { rm -f "$out.part"; die "backup failed (is it running? ./alpeak up)"; }
+  else
+    out="$BACKUPS/alpeak-$stamp.dump"
+    compose exec -T db pg_dump -U coach --format=custom coach > "$out.part" || { rm -f "$out.part"; die "backup failed (is it running? ./alpeak up)"; }
+  fi
+  chmod 600 "$out.part"; mv "$out.part" "$out"
+  # The last 14 copies; your own backup tool keeps older ones if you want them.
+  ls -1t "$BACKUPS"/alpeak-* 2>/dev/null | tail -n +15 | while read -r old; do rm -f "$old"; done
+  say "Backup written: $out"
+}
+
+cmd_restore() {
+  need_docker
+  file=${1:-}
+  [ -n "$file" ] && [ -f "$file" ] || die "usage: ./alpeak restore backups/alpeak-<date>.tar.gz (or .dump)"
+  if [ -t 0 ]; then
+    printf 'This replaces the data now in Alpeak with %s. Continue? [y/N] ' "$file"
+    read -r yes || yes=""
+    case "$yes" in y|Y|yes) ;; *) die "Nothing changed." ;; esac
+  fi
+  case "$file" in
+    *.tar.gz)
+      [ "$(database)" = sqlite ] || die "$file is a SQLite copy, but DATABASE=postgres in $ENV_FILE."
+      compose stop api >/dev/null 2>&1 || true
+      compose run --rm --no-deps -T api python -c "$SQLITE_RESTORE_PY" < "$file"
+      ;;
+    *.dump)
+      [ "$(database)" = postgres ] || die "$file is a Postgres copy, but $ENV_FILE uses SQLite (DATABASE=postgres switches)."
+      compose up -d db >/dev/null
+      compose stop api >/dev/null 2>&1 || true
+      compose exec -T db pg_restore -U coach -d coach --clean --if-exists --no-owner < "$file"
+      ;;
+    *) die "$file isn't a copy from ./alpeak backup (.tar.gz or .dump)." ;;
+  esac
+  say "Restored $file."
+  cmd_up
+}
+
 case "${1:-}" in
   init) shift; cmd_init "$@" ;;
   up|start) shift; cmd_up "$@" ;;
   update) cmd_update ;;
   check) cmd_check ;;
+  backup) cmd_backup ;;
+  restore) shift; cmd_restore "$@" ;;
   logs) need_docker; compose logs -f --tail 100 ;;
   stop|down) need_docker; compose stop ;;
-  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; [ -n "${1:-}" ] && exit 2 || exit 0 ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; [ -n "${1:-}" ] && exit 2 || exit 0 ;;
 esac

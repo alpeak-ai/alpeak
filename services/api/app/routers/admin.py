@@ -15,7 +15,9 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
 * POST /admin/members/{user_id}/let-in — let a waiting person in: their trial starts now
   (app.coach.access).
 * GET/PUT /admin/join — who becomes a member on first sign-in: "invite_only" (everyone
-  waits for an admin) or "anyone" (up to `daily_new_members` a day).
+  waits for an admin) or "anyone" (up to `daily_new_members` a day and `max_members` in
+  total). GET also says how many are in, let in today and waiting, and whether email is
+  set up (so Admin can say when nobody gets told).
 * POST /admin/test-member — PR previews (never production): a throwaway new member the
   preview opens as; DELETE /admin/test-member/{user_id} erases it ("Wipe all data",
   app.coach.test_member).
@@ -263,16 +265,30 @@ def let_in(user_id: str, admin: str = Depends(require_admin)) -> MemberOut:
 class JoinConfigIn(BaseModel):
     mode: JoinMode
     daily_new_members: int
+    # Left out (an older web app): the stored number stays.
+    max_members: int | None = None
 
 
-class JoinConfigOut(JoinConfigIn):
+class JoinConfigOut(BaseModel):
+    mode: JoinMode
+    daily_new_members: int
+    max_members: int  # 0 = no limit
     waiting: int  # people signed in and not let in yet
+    members: int = 0  # let in so far
+    let_in_today: int = 0
+    mail: bool = False  # "you're in" and invitation emails go out
 
 
 def _join_out(c) -> JoinConfigOut:
+    from app import mail
+
     cfg = access.join_config(c.repo)
     return JoinConfigOut(mode=cfg.mode, daily_new_members=cfg.daily_new_members,
-                         waiting=len(access.waiting_users(c.repo)))
+                         max_members=cfg.max_members,
+                         waiting=len(access.waiting_users(c.repo)),
+                         members=access.member_count(c.repo),
+                         let_in_today=access.let_in_today(c.repo, datetime.now(UTC)),
+                         mail=mail.enabled(c.settings))
 
 
 @router.get("/admin/join", response_model=JoinConfigOut)
@@ -283,8 +299,11 @@ def get_join(_: str = Depends(require_admin)) -> JoinConfigOut:
 @router.put("/admin/join", response_model=JoinConfigOut)
 def put_join(body: JoinConfigIn, admin: str = Depends(require_admin)) -> JoinConfigOut:
     c = get_container()
+    data = body.model_dump()
+    if data["max_members"] is None:
+        data["max_members"] = access.join_config(c.repo).max_members
     try:
-        cfg = JoinConfig(**body.model_dump())
+        cfg = JoinConfig(**data)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     c.repo.save_join_config(cfg)

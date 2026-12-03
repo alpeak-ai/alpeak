@@ -11,7 +11,17 @@
 # reverse proxy with its own sign-in rather than opening it to your network
 # (docs/self-hosting.md).
 services:
+  # The database is one SQLite file on the apidata volume unless DATABASE=postgres in .env
+  # (./alpeak then starts this Postgres; by hand: --profile postgres and DATABASE_URL).
+  db:
+    profiles: ["postgres"]
   api:
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/coach.db}
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
     # Ready-made image of a release (published by .github/workflows/release.yml); built
     # from this checkout when it can't be pulled, or with --build.
     image: ghcr.io/alpeak-ai/alpeak-api:${ALPEAK_IMAGE_TAG:-latest}
@@ -23,7 +33,13 @@ services:
     image: ghcr.io/alpeak-ai/alpeak-web:${ALPEAK_IMAGE_TAG:-latest}
     ports:
       - "${WEB_PORT:-127.0.0.1:8080}:80"
-  # Nightly encrypted backups (docs/backups.md): only started, and built, when asked for
-  # (./alpeak turns it on when RESTIC_REPOSITORY is set; by hand: --profile backup).
+  # Nightly encrypted off-site backups of a Postgres setup (docs/backups.md): only started,
+  # and built, when asked for (./alpeak turns it on with DATABASE=postgres and
+  # RESTIC_REPOSITORY set; by hand: --profile backup). With SQLite, ./alpeak backup writes
+  # a copy for your own backup tools instead.
   backup:
     profiles: ["backup"]
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false

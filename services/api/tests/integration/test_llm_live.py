@@ -480,7 +480,6 @@ class TestLiveChatSpine:
             repo=cont.repo, catalog=cont.catalog, memory=cont.memory, user_id=SINGLE_USER_ID,
             conversation_id="main", garmin=cont.garmin,
             plan_provider=lambda: _latest_plan(cont.repo, SINGLE_USER_ID),
-            knowledge=cont.knowledge,
         )
         first = tools.execute_tool("propose_plan_change", {"ops": [
             {"action": "add_session", "day": "tomorrow", "focus": "upper_body"},

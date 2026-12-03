@@ -1956,8 +1956,13 @@ def _lower_first(text: str) -> str:
 
 def _out_of_rounds_reply(preview: AdaptPreviewOut | None, failures: list[dict]) -> str:
     """The reply when the tool loop ran out of rounds without the model answering."""
-    if preview is not None and preview.ops:
+    if preview is not None and preview.ops and (preview.applicable or preview.options):
         return preview.rationale or i18n._("Here's what I can propose: see the card below.")
+    if preview is not None and preview.ops:
+        # A card that can't be applied is never shown, so its rationale ("I've made Friday
+        # upper body") would claim a change that isn't there (live tests, 2026-12-03).
+        return reply_guard.blocked_reply(
+            {"blocked_why": preview.blocked_why, "new_issues": preview.new_issues})
     why = reply_guard.failure_reason(failures)
     text = i18n._("Sorry, I couldn't turn that into a change to your plan, so nothing has changed.")
     if why:

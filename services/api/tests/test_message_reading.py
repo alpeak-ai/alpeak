@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 
-from app.coach.conversation_analyzer import MessageReading
+from app.coach.conversation_analyzer import ANALYSIS_SYSTEM_PROMPT, MessageReading
 
 SAID = "My knee hurts when I squat, and I run twice a week"
 
@@ -52,3 +52,4 @@ def test_the_model_is_not_asked_for_what_nothing_reads():
     schema = json.dumps(MessageReading.model_json_schema())
     for unused in ("raw_text", "sentiment", "actions", "start", "requires_confirmation"):
         assert unused not in schema
+    assert "never\nrepeat the message back" in ANALYSIS_SYSTEM_PROMPT

@@ -257,11 +257,7 @@ def context_note(plan: Plan | None, today: date,
         said = ", ".join(f"{k}={v}" for k, v in c.answer.items())
         lines.append(f"Their answer so far: {said}.")
     else:
-        lines.append("Not answered yet: this message may be the answer. If it is, give "
-                     "note_what_they_said a \"check_in\" with only the fields it really "
-                     "answers, each from its own list:\n"
-                     + READING_RULES.split("each from its own list (anything else: leave "
-                                           "it out):\n", 1)[1].rsplit("Likes,", 1)[0].rstrip())
+        lines.append("Not answered yet: this message may be the answer.")
     offer = to_offer(plan, catalog, today) if catalog is not None else None
     if offer is not None:
         lines.append(

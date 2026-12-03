@@ -390,6 +390,51 @@ def test_message_driven_adapt_at_a_used_up_allowance_is_a_429(app_client):
     assert r.json()["detail"]["reason"] == "budget_reached"
 
 
+def test_a_message_answered_again_keeps_one_cost_cap(monkeypatch):
+    """When the reading of a message finds a body part the keywords missed, the answer is
+    written again. What the dropped answer cost still counts in the turn's cap."""
+    from app.coach import plan_service
+    from app.coach.conversation_analyzer import MessageAnalysis
+    from app.coach.memory.store import DefaultMemoryStore
+    from app.coach.orchestrator import Orchestrator
+    from app.coach.safety import Flag
+    from app.coach.schemas import UsageOut
+    from app.config import Settings
+    from app.data.exercise_db import get_catalog
+    from app.data.repository import InMemoryRepository
+    from app.llm.gateway import LLMGateway
+    from app.models import UserModel
+
+    repo = InMemoryRepository()
+    user = UserModel(days_per_week=3, goals=["hypertrophy"], equipment=["barbell", "bench"])
+    repo.save_user_model(user)
+    plan_service.create_plan(repo, get_catalog(), user)
+    s = Settings(database_url="memory://", anthropic_api_key="", google_api_key="",
+                 mistral_api_key="")
+    orch = Orchestrator(s, repo, LLMGateway(s), DefaultMemoryStore(repo, s), get_catalog())
+
+    def reading(message, *args, **kwargs):
+        analysis = MessageAnalysis(raw_text=message)
+        analysis._cost_usd = 0.01
+        return analysis
+
+    knee = [Flag(level="caution", message="knee", kind="pain", body_parts=("knee",))]
+    monkeypatch.setattr(orch.conversation_analyzer, "analyze", reading)
+    monkeypatch.setattr(orch, "_read_turn", lambda *a, **k: (knee, False))
+    seen: list[float] = []
+
+    def loop(*args, spent_usd=0.0, gate=None, **kwargs):
+        seen.append(spent_usd() if callable(spent_usd) else spent_usd)
+        usage = UsageOut(feature="chat")
+        usage.cost_usd = 0.03
+        return "Noted.", None, usage, [], []
+
+    monkeypatch.setattr(orch, "_tool_loop", loop)
+    orch.handle_message(user.user_id, "Can we keep Monday as it is?", None)
+    assert len(seen) == 2
+    assert seen[1] == pytest.approx(0.04)  # the reading and the dropped answer
+
+
 def test_mistral_is_called_on_its_eu_endpoint_by_default():
     """The privacy notice promises a European AI service: the EU endpoint processes in the
     EU/EFTA, the global one only stores there."""

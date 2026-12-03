@@ -9,6 +9,7 @@ import pytest
 
 from app import i18n
 from app.coach import check_ins, plan_service
+from app.coach.conversation_analyzer import MessageReadingWithCheckIn, system_with_check_in
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
 from app.models import PlanDiff, SessionStatus, UserModel
@@ -158,8 +159,6 @@ def test_the_coach_sees_the_question_and_the_answer(setup, catalog):
     asked = check_ins.ask(repo, catalog, user, _done_until(repo, plan, start), start)
     note = check_ins.context_note(repo.get_plan(plan.id), start)
     assert asked.question in note and "may be the answer" in note
-    # How to hand the answer over: note_what_they_said, each field from its own list.
-    assert "note_what_they_said" in note and "too_easy | right | too_hard" in note
     assert "coming up in the next weeks" in note  # end of plan: ask about what's ahead
     plan = check_ins.record(repo, repo.get_plan(plan.id), asked.id,
                             {"enjoyment": "enjoying", "variety": "new_exercises"},
@@ -169,10 +168,13 @@ def test_the_coach_sees_the_question_and_the_answer(setup, catalog):
     assert check_ins.context_note(plan, start + timedelta(days=10)) == ""
 
 
-def test_an_answer_keeps_only_known_values():
-    answer = check_ins.CheckInAnswer.model_validate(
-        {"difficulty": "Too Hard", "time_fit": "forever", "feeling": "run-down"})
-    assert answer.values() == {"difficulty": "too_hard", "feeling": "run_down"}
+def test_the_reading_is_told_the_question_and_keeps_only_known_answers():
+    system = system_with_check_in('First week done. How did it "feel"?')
+    assert "First week done. How did it 'feel'?" in system and "difficulty" in system
+    reading = MessageReadingWithCheckIn.model_validate(
+        {"check_in": {"difficulty": "Too Hard", "time_fit": "forever", "feeling": "run-down"}})
+    analysis = reading.analysis("way too hard and I'm run down")
+    assert analysis.check_in == {"difficulty": "too_hard", "feeling": "run_down"}
 
 
 def test_the_taps_come_back_with_the_message_after_a_reload(catalog):

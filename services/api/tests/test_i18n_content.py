@@ -34,7 +34,7 @@ def test_a_why_is_written_in_the_readers_language():
     assert english.startswith("8-12 reps, 2 reps short of failure")
     with i18n.use("fr"):
         shown = w.model_dump()["text"]
-        assert shown.startswith("8-12 répétitions, à 2 répétitions de l’échec")
+        assert shown.startswith("8 à 12 répétitions, à 2 répétitions de l’échec")
         assert json.loads(w.model_dump_json(context=STORE))["text"] == english
     assert w.model_dump()["text"] == english
 
@@ -46,7 +46,7 @@ def test_variants_old_entries_and_hand_written_ones():
     old = Why(rule=w.rule, kind=w.kind, text=w.text, facts=w.facts)  # no variant saved
     by_hand = Why(rule=w.rule, kind=w.kind, text="Built around your race.", facts={})
     with i18n.use("fr"):
-        assert w.model_dump()["text"].startswith("Conçu pour la force")
+        assert w.model_dump()["text"].startswith("Pensé pour la force")
         assert old.model_dump()["text"] == w.model_dump()["text"]
         assert by_hand.model_dump()["text"] == "Built around your race."
     weekdays = next(r for r in rulebook.get().rules if isinstance(r.why, str) and "{weekdays}" in r.why)

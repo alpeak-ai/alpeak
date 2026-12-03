@@ -283,7 +283,7 @@ def test_models_are_asked_for_under_18_never_minor():
     assert red_flags.parse_kind("under_18") == red_flags.parse_kind("Under 18") == "minor"
     spec = next(t for t in tools.TOOLS if t.name == "report_health_concern").to_dict()
     for text in (str(spec), orchestrator._INTAKE_RED_FLAG, conversation_analyzer._HEALTH_RULES,
-                 str(conversation_analyzer.MessageAnalysis.model_json_schema()),
+                 conversation_analyzer.ANALYSIS_SYSTEM_PROMPT,
                  str(adaptation.ShortLoopProposal.model_json_schema())):
         assert "under_18" in text and not re.search(r"\bminor\b", text), text[:200]
 

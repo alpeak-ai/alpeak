@@ -553,7 +553,6 @@ class Orchestrator:
         # storing it as one (it's remembered as dated soreness below). Neither is a denial.
         sore_only = (bool(flags) and all(f.kind == "soreness" for f in flags)) or denied
         if sore_only:
-            analysis.entities = [e for e in analysis.entities if e.type != "injury"]
             analysis.potential_traits = [
                 t for t in analysis.potential_traits
                 if t.key not in athlete_state.INJURY_TRAIT_KEYS
@@ -566,19 +565,6 @@ class Orchestrator:
             user = self.repo.get_user_model(user_id)
             self.profile_refiner.refine_from_turn(analysis, message, user_id)
             user, changed = self._keep_heard(user, said, flags, message)
-
-        if not analysis.read_ok:
-            # Backup only: the analyzer's injury entities when the reading above failed.
-            from app.coach.intake import says_no_injury
-
-            # Only a body region we know is stored, never the analyzer's free text (it
-            # lands in every later prompt).
-            for entity in analysis.entities:
-                if entity.type != "injury" or says_no_injury(str(entity.value)):
-                    continue
-                for part in safety.body_regions(str(entity.value)):
-                    if part not in user.injuries:
-                        user.injuries.append(part)
 
         # Save user with any new injuries / soreness
         if user.injuries or changed:

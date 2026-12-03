@@ -15,7 +15,7 @@ The LLM proposes (via conversation_analyzer); this module disposes (validates an
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from app.coach import chat_traits
 from app.models import (
@@ -136,54 +136,6 @@ class ConversationTraitMapper:
                 "requires_confirmation": True,
             },
         )
-
-    @staticmethod
-    def map_entities_to_traits(
-        entities: list[Any],
-        user_id: str = SINGLE_USER_ID,
-        message_id: str | None = None,
-    ) -> list[ProfileTrait]:
-        """Map extracted entities to profile traits.
-        
-        Args:
-            entities: List of Entity objects from conversation analysis
-            user_id: The user ID
-            message_id: The message ID for evidence tracking
-        
-        Returns:
-            List of ProfileTrait objects
-        """
-        traits = []
-        
-        # Group entities by type
-        exercises = [e for e in entities if e.type == "exercise"]
-        # Map exercises to preferred_exercises
-        exercises = [e for e in exercises if chat_traits.safe_entity_name(e.value)]
-        if exercises:
-            exercise_names = list(dict.fromkeys(
-                chat_traits.safe_entity_name(e.value) for e in exercises
-            ))[:chat_traits.MAX_LIST_ITEMS]
-            traits.append(ProfileTrait(
-                user_id=user_id,
-                key="preferred_exercises",
-                value=exercise_names,
-                source=TraitSource.inferred_chat,
-                confidence=min(0.95, 0.7 + len(exercises) * 0.05),
-                evidence=chat_traits.clip_evidence([e.context or e.value for e in exercises][:3])
-                + ([message_id] if message_id else []),
-                first_seen=utcnow(),
-                last_seen=utcnow(),
-                status=TraitStatus.candidate,
-                metadata={"from_conversation": True, "entity_type": "exercise"},
-            ))
-        
-        # Equipment the athlete merely names is not equipment they have: "I prefer
-        # dumbbells over barbells" mentions both and says nothing about access, and asking
-        # "Equipment: dumbbells, barbells?" afterwards reads as a question about their whole
-        # kit. What they have comes from intake, the Equipment screen, or the analyzer's
-        # equipment_access trait ("I've got dumbbells at home").
-
-        return traits
 
 
 _PREFER = re.compile(
@@ -346,15 +298,6 @@ class ProfileRefiner:
             if result:
                 updated_traits.append(result)
         
-        # Map entities to traits
-        entity_traits = self.mapper.map_entities_to_traits(
-            analysis.entities, user_id, analysis.message_id
-        )
-        for trait in entity_traits:
-            result = self._apply_trait(trait, user_id)
-            if result:
-                updated_traits.append(result)
-        
         # Update profile timestamp
         self.profile_service.get_profile(user_id)
         
@@ -474,40 +417,6 @@ class ProfileRefiner:
             )
             out.append(self.profile_service.repo.save_trait(trait))
         return out
-
-    def refine_from_message(
-        self,
-        message: str,
-        user_id: str = SINGLE_USER_ID,
-        conversation_id: str | None = None,
-        message_id: str | None = None,
-    ) -> list[ProfileTrait]:
-        """Refine the profile from a raw message (convenience method).
-        
-        This analyzes the message and refines the profile in one call.
-        
-        Args:
-            message: The user's message
-            user_id: The user ID
-            conversation_id: Optional conversation ID
-            message_id: Optional message ID
-        
-        Returns:
-            List of traits that were added or updated
-        """
-        # Import here to avoid circular dependency
-        from app.coach.conversation_analyzer import get_analyzer
-        from app.container import get_container
-        
-        # Get the conversation analyzer
-        container = get_container()
-        analyzer = get_analyzer(container.gateway)
-        
-        # Analyze the message
-        analysis = analyzer.analyze(message, user_id, conversation_id)
-        
-        # Refine from analysis
-        return self.refine_from_analysis(analysis, user_id, message=message)
 
     def _apply_trait(
         self,

@@ -1,12 +1,29 @@
-# Self-hosting for yourself or your household: publishes the web app on one port.
+# Self-hosting for yourself or your household. The ./alpeak script runs it for you:
 #
-#   cp deploy/selfhost.env.example .env    # then fill it in
-#   docker compose -f docker-compose.yml -f deploy/selfhost.compose.yml up -d --build
+#   ./alpeak init    # writes .env (secrets made for you, asks for the AI service)
+#   ./alpeak up      # http://localhost:8080
+#
+# By hand: cp deploy/selfhost.env.example .env, fill it in, then
+#   docker compose -f docker-compose.yml -f deploy/selfhost.compose.yml up -d
 #
 # Shared-token mode: everyone who can reach this port is you. The default binds to this
 # machine only; to use it from your phone, put it behind a VPN (e.g. Tailscale) or an HTTPS
-# reverse proxy with its own sign-in rather than opening it to your network.
+# reverse proxy with its own sign-in rather than opening it to your network
+# (docs/self-hosting.md).
 services:
+  api:
+    # Ready-made image of a release (published by .github/workflows/release.yml); built
+    # from this checkout when it can't be pulled, or with --build.
+    image: ghcr.io/alpeak-ai/alpeak-api:${ALPEAK_IMAGE_TAG:-latest}
+    # A model on this machine (Ollama, vLLM) at http://host.docker.internal:<port>/v1,
+    # on Linux too.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
   web:
+    image: ghcr.io/alpeak-ai/alpeak-web:${ALPEAK_IMAGE_TAG:-latest}
     ports:
       - "${WEB_PORT:-127.0.0.1:8080}:80"
+  # Nightly encrypted backups (docs/backups.md): only started, and built, when asked for
+  # (./alpeak turns it on when RESTIC_REPOSITORY is set; by hand: --profile backup).
+  backup:
+    profiles: ["backup"]

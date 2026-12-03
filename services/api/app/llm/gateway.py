@@ -870,8 +870,23 @@ def _openai_chunk(data: dict, thinking: list[int]) -> streaming.Chunk:
                                      or u.get("prompt_cache_hit_tokens") or 0)
     for choice in data.get("choices") or []:
         delta = choice.get("delta") or {}
-        if isinstance(delta.get("content"), str):
-            chunk.text += delta["content"]
+        content = delta.get("content")
+        if isinstance(content, str):
+            chunk.text += content
+        elif isinstance(content, list):
+            # Mistral's API in this protocol streams a reasoning model's reply (Large) as
+            # typed blocks, as its own SDK does: text kept, thinking counted (live run,
+            # 2026-12-03: Large's JSON was dropped, so every structured reply failed).
+            for block in content:
+                if not isinstance(block, dict):
+                    continue
+                if block.get("type") == "text":
+                    chunk.text += block.get("text") or ""
+                elif block.get("type") == "thinking":
+                    chunk.thinking = True
+                    for part in block.get("thinking") or []:
+                        if isinstance(part, dict):
+                            thinking[0] += len(part.get("text") or "")
         reasoning = delta.get("reasoning_content") or delta.get("reasoning")
         if isinstance(reasoning, str) and reasoning:
             chunk.thinking = True

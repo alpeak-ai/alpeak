@@ -1222,8 +1222,12 @@ def _edit_checks(ctx: ToolContext, diff, base: Plan, context: dict, user, inputs
     if not ctx.message or not diff.ops:
         return None
     if not ctx.day_checked and (
-            note := day_check.wrong_day(ctx.message, diff, base, context)) is not None:
+            note := day_check.wrong_day(ctx.message, diff, base, context,
+                                        earlier=ctx.athlete_words)) is not None:
         ctx.day_checked = True
+        return {"ok": False, "wrong_day": True, "detail": note}
+    if (note := day_check.spread_beyond(ctx.message, diff, base, context,
+                                        earlier=ctx.athlete_words)) is not None:
         return {"ok": False, "wrong_day": True, "detail": note}
     if not ctx.dislikes_checked:
         screen = session_edit.Screen.for_user(user, injuries=injuries, inputs=inputs)

@@ -449,9 +449,8 @@ TOOLS: list[ToolSpec] = [
         "Record something coming up that the plan should work around: a sport or activity "
         "(\"bouldering Wednesday evening\", \"football match Saturday\"), or days the "
         "athlete can't train (\"travelling Friday to Sunday\", \"sick until Thursday\": "
-        "unavailable=true). Travelling but still training, with other equipment (\"the "
-        "hotel only has dumbbells\"), is no event: swap those days' exercises with "
-        "propose_plan_change instead. Give the day as they said it; the server works out the dates, "
+        "unavailable=true). Days they still train, whatever changes (equipment, place, "
+        "time), are no event: change those workouts with propose_plan_change instead. Give the day as they said it; the server works out the dates, "
         "saves the event, and returns 2-3 scored ways to fit the week around it (sets kept, "
         "48 h recovery for the muscles it loads, how much moves), best first, on one card "
         "with Apply. Don't move sessions yourself for an event; don't restate the options.",

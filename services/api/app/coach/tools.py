@@ -1054,6 +1054,45 @@ def _tool_find_exercises(args: dict, ctx: ToolContext) -> dict:
             "detail": "nothing in the catalog fits those filters for this athlete; loosen them"}
 
 
+def _near(a: str, b: str, most: int = 2) -> bool:
+    """`a` is `b` with at most `most` characters changed, added or dropped."""
+    if abs(len(a) - len(b)) > most:
+        return False
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        if min(cur) > most:
+            return False
+        prev = cur
+    return prev[-1] <= most
+
+
+def _repair_ids(ops: list, plan: Plan) -> None:
+    """A session or prescription id the model copied with a character or two wrong (live
+    evals 2026-12-03: "...288516dfd8b5" for "...288516afd8b5") is the one real id it is
+    that close to, when only one is: a 36-character id is never mistyped into another
+    one that close."""
+    sessions = {x.id for x in plan.all_sessions()}
+    prescs = {p.id for x in plan.all_sessions() for p in x.prescriptions}
+
+    def fix(value, known: set[str]):
+        if not isinstance(value, str) or len(value) < 20 or value in known:
+            return value
+        close = [k for k in known if _near(value.lower(), k.lower())]
+        return close[0] if len(close) == 1 else value
+
+    for op in ops:
+        if hasattr(op, "session_id"):
+            op.session_id = fix(op.session_id, sessions)
+        if hasattr(op, "prescription_id"):
+            op.prescription_id = fix(op.prescription_id, prescs)
+        for spec in getattr(op, "exercises", None) or []:
+            if hasattr(spec, "prescription_id"):
+                spec.prescription_id = fix(spec.prescription_id, prescs)
+
+
 def _extra_without_a_day(args: dict, ctx: ToolContext) -> str | None:
     """Once per turn: an extra workout when neither the athlete nor the coach's last
     message named a day. The athlete decides when they train, so the coach asks."""
@@ -1101,6 +1140,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     # the session with what the card added.
     reshaped = pending_proposal.reshapes(user, plan)
     base = pending_proposal.overlay(plan, extras, reshaped)
+    _repair_ids(parsed.ops, base)
     replaced: set[str] = set()
     context = adaptation.short_loop_context(
         base, ctx.catalog, equipment=user.equipment or None, injuries=list(injuries)

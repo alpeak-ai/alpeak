@@ -39,6 +39,10 @@ TUESDAY = date(2026, 12, 1)
     ("Monday was rough. Make the next one lighter", set()),
     ("I skipped Wednesday, add some arms", set()),
     ("More arms please", set()),
+    # A day they take back isn't the day to change.
+    ("Sorry, I meant Sunday, not tomorrow", {date(2026, 12, 6)}),
+    ("Do it on Friday instead of tomorrow", {date(2026, 12, 4)}),
+    ("Pas demain, vendredi", {date(2026, 12, 4)}),
 ])
 def test_named_days_reads_the_day_the_athlete_points_at(message, days):
     assert day_check.named_days(message, TUESDAY) == days
@@ -203,3 +207,18 @@ def test_a_reshaped_session_does_not_keep_an_exercise_they_would_rather_skip(sce
     out = tools.execute_tool("propose_plan_change", _more_sets(s, tomorrow, skip=disliked),
                              _ctx(s, f"Push harder tomorrow, more {disliked.lower()} too"))
     assert out["ok"] and out["applicable"], out
+
+
+def test_an_id_copied_with_a_typo_reaches_the_real_one(scenario):
+    """Live evals 2026-12-03: the model sent "...288516dfd8b5" for "...288516afd8b5", and
+    the change was refused as an unknown id. One character off a real id is that id."""
+    from app.coach import tools
+
+    s: Scenario = scenario("steady_intermediate")
+    tomorrow, _ = _tomorrow_and_later(s)
+    op = _more_sets(s, tomorrow)
+    real = op["ops"][0]["prescription_id"]
+    op["ops"][0]["prescription_id"] = real[:-3] + ("0" if real[-3] != "0" else "1") + real[-2:]
+    out = tools.execute_tool("propose_plan_change", op, _ctx(s, "Make tomorrow harder"))
+    assert out["ok"] and out["applicable"], out
+    assert not any("unknown" in d for d in out["dropped"]), out

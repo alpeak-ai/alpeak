@@ -41,6 +41,11 @@ _PAST = re.compile(
 )
 
 
+# Words right before a day that take it back ("not tomorrow", "instead of Friday").
+_NOT_THIS = re.compile(r"(?:\bnot|\binstead of|\brather than|\bpas|\bau lieu de|\bplutot que)"
+                       r"(?:\s+(?:the|on|for|le|la|de|du))?\s*$")
+
+
 def _fold(text: str) -> str:
     text = (text or "").lower().replace("’", "'")
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
@@ -56,6 +61,8 @@ def named_days(message: str | None, today: date) -> set[date]:
             continue
         for m in _DAY.finditer(sentence):
             phrase = m.group(0)
+            if _NOT_THIS.search(sentence[:m.start()]):
+                continue  # "Sunday, not tomorrow": the day they take back isn't asked
             if "tonight" in phrase or "ce soir" in phrase:
                 out.add(today)
                 continue

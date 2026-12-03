@@ -167,6 +167,13 @@ FAT_LOSS_NOTE = (
 )
 
 
+OTHER_GOAL_NOTE = (
+    "This athlete's goal is: {goal}. Give every reason for the plan or a change in terms "
+    "of that goal, in their words; never sell their plan as built for muscle growth or "
+    "maximal strength."
+)
+
+
 # The app's own notes to the model open with "[app]" (reply_guard). An athlete's message
 # that opens the same way must not read as one.
 # A tag the athlete typed that could pass for the app's own ("[system]", or the
@@ -193,7 +200,16 @@ def goal_notes(user: UserModel) -> str:
     from app.coach import rest
 
     goals = " ".join(user.goals or [])
-    return FAT_LOSS_NOTE if goals and rest.goal_focus(goals) == rest.FAT_LOSS else ""
+    if not goals:
+        return ""
+    focus = rest.goal_focus(goals)
+    if focus == rest.FAT_LOSS:
+        return FAT_LOSS_NOTE
+    if focus in (rest.HEALTH, rest.AFTER_BIRTH, "conditioning"):
+        # Any goal that isn't muscle or strength: its own reasons (coach eval heard_posture,
+        # 2026-12-03: "the sweet spot for building muscle" to someone fixing her posture).
+        return OTHER_GOAL_NOTE.format(goal=goals)
+    return ""
 
 
 logger = logging.getLogger("ai-gym-coach.orchestrator")

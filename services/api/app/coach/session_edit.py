@@ -21,6 +21,7 @@ silently overruled.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -736,8 +737,7 @@ def build_prescriptions(
                 continue
         seen_ex.add(p.exercise_id)
         _clamp_numbers(p, spec, notes)
-        if ex is not None:  # a new exercise here; a retuned one keeps the numbers asked
-            _guessed_level_dose(p, catalog, screen, notes, where)
+        _guessed_level_dose(p, catalog, screen, notes, where)
         if spec.superset is not None:
             p.superset_group = spec.superset.strip().upper() or None
         elif base is None:
@@ -758,7 +758,7 @@ def _guessed_level_dose(p: Prescription, catalog: ExerciseCatalog, screen: Scree
     """Bodyweight work on a ladder where the athlete's level is still a guess gets reps
     anyone at that rung can reach, as in a new plan (dose.guessed_level.v1), whoever wrote
     the numbers: neither the coach nor the plan knows yet what they can do there."""
-    if p.rep_low is None or p.work_seconds is not None:
+    if p.rep_low is None or p.work_seconds is not None or _reps_asked(screen.asked, p):
         return
     ex = catalog.get(p.exercise_id)
     if ex is None or ex.equipment != "body only" or not screen.constraints.guessed(ex):
@@ -773,6 +773,20 @@ def _guessed_level_dose(p: Prescription, catalog: ExerciseCatalog, screen: Scree
         f"{p.display_name}{where}: {was} reps set to {p.rep_low}-{p.rep_high}; what they "
         "can do there isn't known yet (ask, or let a logged workout show it)"
     )
+
+
+def _reps_asked(words: str, p: Prescription) -> bool:
+    """The athlete's own words give a number of reps for this exercise ("15 push-ups",
+    "planks for 10 reps"): that number is theirs to choose."""
+    if not words:
+        return False
+    names = {w for w in re.findall(r"[a-z]{3,}", p.display_name.lower())}
+    stems = {n[:4] for n in names} | {"rep"}
+    for m in re.finditer(r"\d+", words):
+        after = re.findall(r"[a-z]+", words[m.end():m.end() + 40])[:4]
+        if any(w[:4] in stems or w.startswith("rep") for w in after):
+            return True
+    return False
 
 
 def _gives_dose(spec: ExerciseSpec) -> bool:

@@ -68,6 +68,13 @@ def named_days(message: str | None, today: date) -> set[date]:
     return out
 
 
+def names_a_weekday(text: str | None) -> bool:
+    """Any day word at all, past sentences included ("Saturday works?", "the weekend")."""
+    return bool(_DAY.search(_fold(text or "")) or re.search(
+        r"\b(?:weekend|week-end|\d{1,2}(?:st|nd|rd|th)?\s+(?:dec|jan|feb|mar|apr|may|jun|"
+        r"jul|aug|sep|oct|nov)|\d{4}-\d{2}-\d{2})", _fold(text or "")))
+
+
 def _label(d: date, today: date) -> str:
     tag = {0: " (today)", 1: " (tomorrow)"}.get((d - today).days, "")
     return f"{d.strftime('%A')} {d.isoformat()}{tag}"
@@ -94,12 +101,13 @@ def _checked(diff: PlanDiff) -> bool:
         op.op in (DiffOpType.add_session, DiffOpType.move_session) for op in diff.ops)
 
 
-def spread_beyond(message: str | None, diff: PlanDiff, plan: Plan, context: dict,
+def keep_to_named(message: str | None, diff: PlanDiff, plan: Plan, context: dict,
                   earlier: str = "") -> str | None:
-    """The model's note when an edit for the day the athlete named also changes other
-    days (later weeks), and they never said every week; else None. Unlike a day the
-    check may misread, this one holds on every proposal: doing more than was asked is
-    never what they meant."""
+    """An edit for the day the athlete named that also changes other days (later weeks),
+    when they never said every week: the other days' edits are left out (`diff.ops` is
+    narrowed in place) and the note for the model says so; else None. Doing more than was
+    asked is never what they meant, so this holds on every proposal, and it narrows
+    instead of refusing so the coach can't loop on it."""
     if not _checked(diff):
         return None
     today = date.fromisoformat(context.get("today") or date.today().isoformat())
@@ -110,12 +118,13 @@ def spread_beyond(message: str | None, diff: PlanDiff, plan: Plan, context: dict
     extra = edited - named
     if not extra:
         return None
+    dates = {x.id: x.date for x in plan.all_sessions()}
+    diff.ops = [op for op in diff.ops
+                if op.session_id not in dates or dates[op.session_id] in named]
     asked = ", ".join(_label(d, today) for d in sorted(named))
     also = ", ".join(_label(d, today) for d in sorted(extra))
-    return (f"not proposed: the athlete named {asked} only, but this change also edits "
-            f"{also}. Change just that workout: call propose_plan_change again now "
-            "without apply_to='rest_of_block' and with only that session. Later weeks "
-            "change only when the athlete says every week.")
+    return (f"kept to {asked}, the day the athlete named; left {also} as they were "
+            "(later weeks change only when they say every week)")
 
 
 def wrong_day(message: str | None, diff: PlanDiff, plan: Plan, context: dict,
@@ -124,8 +133,6 @@ def wrong_day(message: str | None, diff: PlanDiff, plan: Plan, context: dict,
     named (or also other days), else None."""
     if not _checked(diff):
         return None
-    if (note := spread_beyond(message, diff, plan, context, earlier)) is not None:
-        return note
     today = date.fromisoformat(context.get("today") or date.today().isoformat())
     named, _ = _scope(message, earlier, today)
     if not named:

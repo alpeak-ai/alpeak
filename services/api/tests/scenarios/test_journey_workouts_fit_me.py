@@ -362,3 +362,26 @@ def test_a_guessed_level_keeps_reachable_reps_when_the_coach_adds_the_exercise(s
              if p["display_name"] == "Pushups"]
     assert added and added[0]["rep_low"] <= GUESSED_MAX_REP_LOW, out
     assert any("isn't known yet" in d for d in out.get("dropped") or []), out
+
+
+def test_a_guessed_level_keeps_reachable_reps_when_the_coach_raises_them(scenario):
+    """The same for an exercise already in the workout: the coach raising push-ups to
+    10-15 isn't a level anyone knows yet. A number the athlete asked for stays theirs."""
+    s: Scenario = scenario("home_no_kit")
+    plan = _build(s, "monday")
+    session, push = next(
+        (x, p) for x in _first_week(s, plan) for p in x["prescriptions"]
+        if (placed := capability.place(p["exercise_id"])) is not None
+        and placed.family.key == "push_up" and p["rep_low"] is not None)
+    op = {"ops": [{"action": "adjust", "session_id": session["id"],
+                   "prescription_id": push["id"], "rep_low": 12, "rep_high": 15}]}
+    out = s.coach_tool("propose_plan_change", op, message="Make it harder")
+    raised = [p for o in out["ops"] for p in o["new_prescriptions"] or [] if p["id"] == push["id"]]
+    assert all(p["rep_low"] <= GUESSED_MAX_REP_LOW for p in raised), out
+    assert any("isn't known yet" in d for d in out["dropped"]), out
+    word = push["display_name"].split()[0].lower()
+    out = s.coach_tool("propose_plan_change", op, athlete_words=f"I want 12 to 15 {word}s",
+                       message=f"I want 12 to 15 {word}s")
+    (raised,) = [p for o in out["ops"] for p in o["new_prescriptions"] or []
+                 if p["id"] == push["id"]]
+    assert raised["rep_low"] == 12, out

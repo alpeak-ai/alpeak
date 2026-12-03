@@ -517,6 +517,7 @@ class ToolContext:
     health_concern: str | None = None
     # The once-per-turn checks on a proposed edit (app/coach/day_check.py) already spoke.
     day_checked: bool = False
+    extra_day_asked: bool = False
     dislikes_checked: bool = False
 
 
@@ -1053,6 +1054,24 @@ def _tool_find_exercises(args: dict, ctx: ToolContext) -> dict:
             "detail": "nothing in the catalog fits those filters for this athlete; loosen them"}
 
 
+def _extra_without_a_day(args: dict, ctx: ToolContext) -> str | None:
+    """Once per turn: an extra workout when neither the athlete nor the coach's last
+    message named a day. The athlete decides when they train, so the coach asks."""
+    from app.coach import day_check
+
+    ops = args.get("ops") if isinstance(args, dict) else None
+    if ctx.extra_day_asked or not ctx.message or not isinstance(ops, list) or not any(
+            isinstance(op, dict) and op.get("action") == "add_session" for op in ops):
+        return None
+    words = f"{ctx.message} {ctx.athlete_words} {ctx.coach_words}"
+    if day_check.named_days(words, date.today()) or day_check.names_a_weekday(words):
+        return None
+    ctx.extra_day_asked = True
+    return ("not proposed: the athlete didn't say which day the extra workout goes on. "
+            "Ask them in one short line which day suits them (you may suggest one), and "
+            "propose it once they say.")
+
+
 def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     """Resolve the model's ops into a typed PlanDiff, validate on a copy (no persist),
     and return the preview + expected_version for the version-checked apply."""
@@ -1069,6 +1088,8 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             "one short line what they'd like different (for example the exercises, the "
             "days, how long or how hard the workouts are) and propose nothing until they "
             "say. Don't guess and don't list a new plan.")}
+    if (note := _extra_without_a_day(args, ctx)) is not None:
+        return {"ok": False, "needs_detail": True, "detail": note}
     parsed = ProposePlanChangeArgs.model_validate(args)
     user = ctx.repo.get_user_model(ctx.user_id)
     injuries = tuple(_protected(user))
@@ -1121,6 +1142,11 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         op.rationale = output_guard.clean(op.rationale)
     _fold_named_into_block(base, diff, ctx.message, ctx.catalog,
                            user.goals[0] if user.goals else None)
+    from app.coach import day_check
+
+    if ctx.message and (kept := day_check.keep_to_named(
+            ctx.message, diff, base, context or {}, earlier=ctx.athlete_words)) is not None:
+        notes.append(kept)
     if (told := _edit_checks(ctx, diff, base, context or {}, user, inputs,
                              injuries)) is not None:
         return told
@@ -1225,9 +1251,6 @@ def _edit_checks(ctx: ToolContext, diff, base: Plan, context: dict, user, inputs
             note := day_check.wrong_day(ctx.message, diff, base, context,
                                         earlier=ctx.athlete_words)) is not None:
         ctx.day_checked = True
-        return {"ok": False, "wrong_day": True, "detail": note}
-    if (note := day_check.spread_beyond(ctx.message, diff, base, context,
-                                        earlier=ctx.athlete_words)) is not None:
         return {"ok": False, "wrong_day": True, "detail": note}
     if not ctx.dislikes_checked:
         screen = session_edit.Screen.for_user(user, injuries=injuries, inputs=inputs)

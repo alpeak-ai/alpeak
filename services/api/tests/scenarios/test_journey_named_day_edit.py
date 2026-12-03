@@ -120,24 +120,19 @@ def test_a_second_proposal_for_the_other_day_is_taken_as_meant(scenario):
     assert out["ok"] and out["applicable"], out
 
 
-def test_a_named_day_change_spread_to_later_weeks_goes_back_to_the_model(scenario):
+def test_a_named_day_change_spread_to_other_days_is_kept_to_that_day(scenario):
     """Live evals, 2026-12-03: "Add some core work on Sunday" came back adding core to
-    every Sunday of the block. A named day is that one workout unless they say every."""
+    every Sunday of the block. A named day is that one workout unless they say every; the
+    other days' edits are left out (refusing made the coach loop until it ran out)."""
     from app.coach import tools
 
     s: Scenario = scenario("steady_intermediate")
     tomorrow, later = _tomorrow_and_later(s)
     both = {"ops": _more_sets(s, tomorrow)["ops"] + _more_sets(s, later)["ops"]}
-    ctx = _ctx(s, "Make tomorrow harder")
-    out = tools.execute_tool("propose_plan_change", both, ctx)
-    assert out["ok"] is False and out["wrong_day"], out
-    assert "also edits" in out["detail"] and "rest_of_block" in out["detail"]
-    # Proposing the same spread again doesn't get it through: doing more than was asked
-    # is never what they meant.
-    again = tools.execute_tool("propose_plan_change", both, ctx)
-    assert again["ok"] is False and "also edits" in again["detail"], again
-    out = tools.execute_tool("propose_plan_change", _more_sets(s, tomorrow), ctx)
+    out = tools.execute_tool("propose_plan_change", both, _ctx(s, "Make tomorrow harder"))
     assert out["ok"] and out["applicable"], out
+    assert {op["session_id"] for op in out["ops"]} == {tomorrow}, out
+    assert any("kept to" in d and "the day the athlete named" in d for d in out["dropped"])
 
 
 def test_a_yes_to_the_coachs_question_keeps_the_day_asked_about(scenario):
@@ -151,7 +146,7 @@ def test_a_yes_to_the_coachs_question_keeps_the_day_asked_about(scenario):
     ctx = _ctx(s, "Yes, cut it down a bit")
     ctx.athlete_words = "Tomorrow's workout feels long Yes, cut it down a bit"
     out = tools.execute_tool("propose_plan_change", both, ctx)
-    assert out["ok"] is False and "also edits" in out["detail"], out
+    assert {op["session_id"] for op in out["ops"]} == {tomorrow}, out
 
 
 def test_a_named_day_change_for_every_week_is_taken_as_asked(scenario):

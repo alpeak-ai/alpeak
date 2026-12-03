@@ -25,6 +25,28 @@ English fits). When a reader finds a new kind of slip, add a rule there so it ca
   "superset". Write "répétitions en réserve", "max sur une répétition", "séries par semaine",
   "semaine allégée", "enchaîné sans pause".
 
+## The landing page
+
+Marketing copy translated sentence by sentence reads as a translation, however correct. For
+the public pages:
+
+- **Write the French from the idea, then check the facts against the English**, not the other
+  way round. Keep what each section promises (prices, data, what the app does); headings,
+  order of ideas and images can change.
+- **Short sentences, concrete verbs.** "Vous payez quand vous vous en servez", not "Un
+  abonnement de votre côté". If a phrase only makes sense because you know the English
+  behind it ("dans votre poche", "taillé pour vous", "suit le rythme de votre vie"), rewrite it.
+- **No English triplets or slogans by default.** "Pas de pub, pas de revente, pas
+  d’exception" once is fine; three in a row reads like a translated pitch.
+- **Talk like a person.** "Un coach dispo quand vous l’êtes", "Ça remplace un coach
+  personnel ?", "Trop facile ? On monte un peu la semaine prochaine."
+- **The coach is not a man**, and neither is a personal coach: no "le voir", "il" for the
+  coach; name Alpeak or the plan, or say "un accompagnement en personne".
+- **Same words as the app**: "plan" (not "programme"), "matériel" (not "équipement"),
+  "séance".
+
+The style test fails on the calques found so far; add any new one there.
+
 ## One word per idea
 
 | Idea | Write | Not |

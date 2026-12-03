@@ -94,7 +94,9 @@ api_up() { # name: a stand-in API that answers every path with it
     python -c "import http.server as h
 class H(h.BaseHTTPRequestHandler):
     def do_GET(s):
-        b=('$1 '+s.path).encode(); s.send_response(200); s.send_header('Content-Type','text/plain'); s.end_headers(); s.wfile.write(b)
+        b=('$1 '+s.path).encode()
+        if s.path=='/echo': b=('host=%s proto=%s' % (s.headers['Host'], s.headers['X-Forwarded-Proto'])).encode()
+        s.send_response(200); s.send_header('Content-Type','text/plain'); s.end_headers(); s.wfile.write(b)
 h.ThreadingHTTPServer(('',8080),H).serve_forever()" >/dev/null
 }
 docker rm -f web-deploy api-old api-new >/dev/null 2>&1 || true
@@ -112,6 +114,20 @@ check "no API: the stand-in is JSON" sh -c "curl -s http://127.0.0.1:$p/api/heal
 api_up api-old
 for _ in $(seq 1 50); do curl -fs "http://127.0.0.1:$p/api/healthz" >/dev/null 2>&1 && break; sleep 0.2; done
 check "the API gets the path without /api, query kept" sh -c "curl -s 'http://127.0.0.1:$p/api/plans/x?week=2' | grep -qx 'api-old /plans/x?week=2'"
+# The API refuses writes whose Origin isn't the address the browser used, so it must see
+# that address with its port, and https when an HTTPS proxy in front says so.
+check "the API sees the address with its port" sh -c "curl -s http://127.0.0.1:$p/api/echo | grep -qx 'host=127.0.0.1:$p proto=http'"
+check "a trusted proxy's https reaches the API" sh -c "curl -s -H 'X-Forwarded-Proto: https' http://127.0.0.1:$p/api/echo | grep -q 'proto=https$'"
+check "an unknown X-Forwarded-Proto value is ignored" sh -c "curl -s -H 'X-Forwarded-Proto: gopher' http://127.0.0.1:$p/api/echo | grep -q 'proto=http$'"
+docker rm -f web-untrusted >/dev/null 2>&1 || true
+docker run -d --name web-untrusted --network "$NET" -p 127.0.0.1::80 -e OIDC_ISSUER=https://auth.example.com \
+  -e API_UPSTREAM=alpeak-api:8080 -e REAL_IP_FROM=off \
+  --cap-drop ALL --cap-add CHOWN --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE \
+  --security-opt no-new-privileges:true "$IMAGE" >/dev/null
+pu=$(docker port web-untrusted 80/tcp | head -n1 | sed 's/.*://')
+for _ in $(seq 1 50); do curl -fs "http://127.0.0.1:$pu/" >/dev/null 2>&1 && break; sleep 0.2; done
+check "X-Forwarded-Proto is ignored when no proxy is trusted" sh -c "curl -s -H 'X-Forwarded-Proto: https' http://127.0.0.1:$pu/api/echo | grep -q 'proto=http$'"
+docker rm -f web-untrusted >/dev/null
 docker rm -f api-old >/dev/null
 check "API gone: the stand-in again" sh -c "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/api/healthz | grep -qx 503"
 docker run -d --name api-pad --network "$NET" "$API_IMAGE" sleep 60 >/dev/null  # takes the old address

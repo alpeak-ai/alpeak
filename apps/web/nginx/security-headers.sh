@@ -6,6 +6,7 @@ set -e
 
 HEADERS=/etc/nginx/snippets/security-headers.conf
 REAL_IP=/etc/nginx/snippets/real-ip.conf
+FORWARDED_PROTO=/etc/nginx/snippets/forwarded-proto.conf
 
 # scheme://host[:port] of a URL, or nothing if it isn't a plain http(s) URL.
 origin_of() {
@@ -67,12 +68,22 @@ case "${REAL_IP_HEADER:=X-Forwarded-For}" in
   *) echo "security-headers: REAL_IP_HEADER '$REAL_IP_HEADER' ignored, using X-Forwarded-For" >&2; REAL_IP_HEADER=X-Forwarded-For ;;
 esac
 : > "$REAL_IP"
+# The scheme the visitor used: an HTTPS proxy in front terminates TLS and talks plain http
+# to nginx, so take its X-Forwarded-Proto, from the same trusted proxies only.
+printf 'geo $realip_remote_addr $from_trusted_proxy {\n  default 0;\n' > "$FORWARDED_PROTO"
 if [ "$REAL_IP_FROM" != "off" ]; then
   for net in $REAL_IP_FROM; do
     case "$net" in
       *[!0-9a-fA-F.:/]*) echo "security-headers: REAL_IP_FROM entry '$net' ignored" >&2 ;;
-      *) echo "set_real_ip_from $net;" >> "$REAL_IP" ;;
+      *) echo "set_real_ip_from $net;" >> "$REAL_IP"; echo "  $net 1;" >> "$FORWARDED_PROTO" ;;
     esac
   done
   printf 'real_ip_header %s;\nreal_ip_recursive on;\n' "$REAL_IP_HEADER" >> "$REAL_IP"
 fi
+cat >> "$FORWARDED_PROTO" <<'EOF'
+}
+map "$from_trusted_proxy:$http_x_forwarded_proto" $visitor_scheme {
+  default $scheme;
+  "~^1:\s*(?<fwd_proto>https?)\s*(,|$)" $fwd_proto;
+}
+EOF

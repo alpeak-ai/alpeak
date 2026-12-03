@@ -34,6 +34,11 @@ esac
 # Like the API (app.config NON_PRODUCTION_ENVS): anything but these counts as production.
 production=1
 case "${APP_ENV:-production}" in dev|test|e2e|preview) production="" ;; esac
+# Warnings about a public site's hardening (HSTS, the trusted proxies) are for a server with
+# account sign-in. Without it the server is one person's own (self-hosted, shared token)
+# and listens on localhost or a VPN, where they would only be noise.
+public=""
+[ -n "$production" ] && [ -n "$OIDC_ISSUER" ] && public=1
 
 hsts=""
 if [ -n "$HSTS_MAX_AGE" ]; then
@@ -41,7 +46,7 @@ if [ -n "$HSTS_MAX_AGE" ]; then
     *[!0-9]*) echo "security-headers: HSTS_MAX_AGE must be a number of seconds, HSTS stays off" >&2 ;;
     *) hsts="max-age=$HSTS_MAX_AGE" ;;
   esac
-elif [ -n "$production" ]; then
+elif [ -n "$public" ]; then
   # Off by default so a LAN address with a self-signed certificate keeps working, but a
   # public production site should send it: say so on every start until it's set.
   echo "security-headers: WARNING HSTS is off in production; set HSTS_MAX_AGE (e.g. 31536000) once the address has a real certificate" >&2
@@ -61,15 +66,16 @@ PAY_HEADERS=/etc/nginx/snippets/pay-headers.conf
 # address: X-Forwarded-For (default) or CF-Connecting-IP behind a Cloudflare tunnel.
 if [ -z "$REAL_IP_FROM" ]; then
   REAL_IP_FROM="10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 127.0.0.1/32"
-  [ -n "$production" ] && echo "security-headers: WARNING REAL_IP_FROM is not set; trusting every private address as a proxy. Set it to the hosting proxy's address (docs/security.md)" >&2
+  [ -n "$public" ] && echo "security-headers: WARNING REAL_IP_FROM is not set; trusting every private address as a proxy. Set it to the hosting proxy's address (docs/security.md)" >&2
 fi
 case "${REAL_IP_HEADER:=X-Forwarded-For}" in
   X-Forwarded-For|CF-Connecting-IP|X-Real-IP) ;;
   *) echo "security-headers: REAL_IP_HEADER '$REAL_IP_HEADER' ignored, using X-Forwarded-For" >&2; REAL_IP_HEADER=X-Forwarded-For ;;
 esac
 : > "$REAL_IP"
-# The scheme the visitor used: an HTTPS proxy in front terminates TLS and talks plain http
-# to nginx, so take its X-Forwarded-Proto, from the same trusted proxies only.
+# The scheme and address the visitor used: an HTTPS proxy in front terminates TLS and may
+# call nginx by another name, so take its X-Forwarded-Proto and X-Forwarded-Host, from the
+# same trusted proxies only.
 printf 'geo $realip_remote_addr $from_trusted_proxy {\n  default 0;\n' > "$FORWARDED_PROTO"
 if [ "$REAL_IP_FROM" != "off" ]; then
   for net in $REAL_IP_FROM; do
@@ -85,5 +91,9 @@ cat >> "$FORWARDED_PROTO" <<'EOF'
 map "$from_trusted_proxy:$http_x_forwarded_proto" $visitor_scheme {
   default $scheme;
   "~^1:\s*(?<fwd_proto>https?)\s*(,|$)" $fwd_proto;
+}
+map "$from_trusted_proxy:$http_x_forwarded_host" $visitor_host {
+  default $request_host;
+  "~^1:\s*(?<fwd_host>[A-Za-z0-9.-]+(:[0-9]{1,5})?)\s*(,|$)" $fwd_host;
 }
 EOF

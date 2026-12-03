@@ -1,20 +1,20 @@
 #!/bin/sh
-# Runs the self-host setup exactly as the README says and saves something through it, the
-# way a browser does: on the default address (localhost:8080) and behind an HTTPS proxy
-# (how the README says to reach it from a phone). The browser tests run the API in dev mode,
+# Runs the self-host setup exactly as the README says (./alpeak init, ./alpeak up) and saves
+# something through it, the way a browser does: on the default address (localhost:8080) and
+# behind an HTTPS proxy (how the guide says to reach it from a phone). The browser tests run the API in dev mode,
 # so only this catches a setup where the app opens but nothing can be saved.
 # Needs Docker and openssl; run from the repo root:
 #   sh deploy/test-selfhost.sh
 set -eu
 
-PROJECT=alpeak-selfhost-test
 WORK=$(mktemp -d)
-ENV_FILE="$WORK/.env"
+# Its own .env and project name: a checkout's own setup is left alone.
+export ALPEAK_ENV_FILE="$WORK/.env" COMPOSE_PROJECT_NAME=alpeak-selfhost-test
 PROXY=alpeak-selfhost-test-https
-compose() { docker compose -p "$PROJECT" --env-file "$ENV_FILE" -f docker-compose.yml -f deploy/selfhost.compose.yml "$@"; }
 cleanup() {
   docker rm -f "$PROXY" >/dev/null 2>&1 || true
-  compose down -v >/dev/null 2>&1 || true
+  docker compose --env-file "$ALPEAK_ENV_FILE" -f docker-compose.yml -f deploy/selfhost.compose.yml \
+    down -v >/dev/null 2>&1 || true
   rm -rf "$WORK"
 }
 trap cleanup EXIT
@@ -25,17 +25,12 @@ check() { # description, command...
   if "$@"; then echo "ok   $desc"; else echo "FAIL $desc"; fail=1; fi
 }
 
-# The README's steps: copy the example, fill in the three secrets.
-cp deploy/selfhost.env.example "$ENV_FILE"
-for key in POSTGRES_PASSWORD APP_TOKEN ACCOUNT_HASH_KEY; do
-  sed -i "s/^$key=.*/$key=$(openssl rand -hex 32)/" "$ENV_FILE"
-done
-compose up -d --build db api web
+# The README's steps, without a terminal: no AI key (everything but chat works).
+./alpeak init </dev/null >/dev/null
+check "init fills in the secrets" sh -c "! grep -qE '^(POSTGRES_PASSWORD|APP_TOKEN|ACCOUNT_HASH_KEY)=\$' '$ALPEAK_ENV_FILE'"
+check "check is happy with the new settings" ./alpeak check
+./alpeak up --build
 
-for _ in $(seq 1 90); do
-  curl -fs http://127.0.0.1:8080/api/healthz >/dev/null 2>&1 && break
-  sleep 2
-done
 check "the app answers on localhost:8080" sh -c "curl -fs http://127.0.0.1:8080/api/healthz | grep -q '\"ok\":true'"
 
 save() { # base URL, Origin -> HTTP status of a settings save
@@ -61,6 +56,18 @@ server {
     proxy_set_header X-Forwarded-Proto https;
   }
 }
+# A proxy that calls the app by its own address and says the visitor's in X-Forwarded-Host.
+server {
+  listen 8444 ssl;
+  ssl_certificate /certs/cert.pem;
+  ssl_certificate_key /certs/key.pem;
+  location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host 127.0.0.1:8080;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+}
 EOF
 chmod 644 "$WORK/key.pem"
 # The web image's own nginx base (apps/web/Dockerfile), so nothing new is pulled.
@@ -69,7 +76,11 @@ docker run -d --name "$PROXY" --network host \
   -v "$WORK/proxy.conf:/etc/nginx/conf.d/default.conf:ro" -v "$WORK:/certs:ro" "$PROXY_IMAGE" >/dev/null
 for _ in $(seq 1 50); do curl -fsk https://localhost:8443/api/healthz >/dev/null 2>&1 && break; sleep 0.2; done
 check "a save behind an HTTPS proxy goes through" test "$(save https://localhost:8443 https://localhost:8443)" = 200
+check "a save behind a proxy that sends X-Forwarded-Host goes through" test "$(save https://localhost:8444 https://localhost:8444)" = 200
 check "behind HTTPS, a plain-http origin is refused" test "$(save https://localhost:8443 http://localhost:8443)" = 403
 
-[ "$fail" = 0 ] || compose logs api web | tail -n 50
+logs() { docker compose --env-file "$ALPEAK_ENV_FILE" -f docker-compose.yml -f deploy/selfhost.compose.yml logs "$@"; }
+check "no hosted-service warnings in the logs" sh -c "! { $(command -v docker) compose --env-file '$ALPEAK_ENV_FILE' -f docker-compose.yml -f deploy/selfhost.compose.yml logs api web 2>&1 | grep -i 'warning'; }"
+check "no backup container unless asked for" sh -c "! docker ps --format '{{.Names}}' | grep -q '^alpeak-selfhost-test-backup'"
+[ "$fail" = 0 ] || logs api web | tail -n 50
 exit $fail

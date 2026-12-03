@@ -63,6 +63,7 @@ h=$(headers "http://127.0.0.1:$p/")
 check "a malformed issuer is left out of the policy" lacks "$h" "evil.example.com"
 check "the policy is intact" has "$h" "connect-src 'self'; frame-src 'self'; "
 check "no HSTS unless asked for" lacks "$h" "strict-transport-security"
+check "a self-hosted server (shared token) doesn't warn about public-site settings" sh -c "! docker logs web-token 2>&1 | grep -q 'WARNING'"
 curl -s -o /dev/null -H 'X-Forwarded-For: 203.0.113.9' "http://127.0.0.1:$p/"
 sleep 0.3
 check "X-Forwarded-For is ignored when no proxy is trusted" sh -c "! docker logs web-token 2>/dev/null | grep -q '^203.0.113.9 '"
@@ -118,6 +119,8 @@ check "the API gets the path without /api, query kept" sh -c "curl -s 'http://12
 # that address with its port, and https when an HTTPS proxy in front says so.
 check "the API sees the address with its port" sh -c "curl -s http://127.0.0.1:$p/api/echo | grep -qx 'host=127.0.0.1:$p proto=http'"
 check "a trusted proxy's https reaches the API" sh -c "curl -s -H 'X-Forwarded-Proto: https' http://127.0.0.1:$p/api/echo | grep -q 'proto=https$'"
+check "a trusted proxy's X-Forwarded-Host reaches the API" sh -c "curl -s -H 'X-Forwarded-Host: box.example.ts.net' http://127.0.0.1:$p/api/echo | grep -q '^host=box.example.ts.net '"
+check "a malformed X-Forwarded-Host is ignored" sh -c "curl -s -H 'X-Forwarded-Host: a b;c' http://127.0.0.1:$p/api/echo | grep -q '^host=127.0.0.1:$p '"
 check "an unknown X-Forwarded-Proto value is ignored" sh -c "curl -s -H 'X-Forwarded-Proto: gopher' http://127.0.0.1:$p/api/echo | grep -q 'proto=http$'"
 docker rm -f web-untrusted >/dev/null 2>&1 || true
 docker run -d --name web-untrusted --network "$NET" -p 127.0.0.1::80 -e OIDC_ISSUER=https://auth.example.com \
@@ -126,6 +129,7 @@ docker run -d --name web-untrusted --network "$NET" -p 127.0.0.1::80 -e OIDC_ISS
   --security-opt no-new-privileges:true "$IMAGE" >/dev/null
 pu=$(docker port web-untrusted 80/tcp | head -n1 | sed 's/.*://')
 for _ in $(seq 1 50); do curl -fs "http://127.0.0.1:$pu/" >/dev/null 2>&1 && break; sleep 0.2; done
+check "X-Forwarded-Host is ignored when no proxy is trusted" sh -c "curl -s -H 'X-Forwarded-Host: evil.example' http://127.0.0.1:$pu/api/echo | grep -q '^host=127.0.0.1:$pu '"
 check "X-Forwarded-Proto is ignored when no proxy is trusted" sh -c "curl -s -H 'X-Forwarded-Proto: https' http://127.0.0.1:$pu/api/echo | grep -q 'proto=http$'"
 docker rm -f web-untrusted >/dev/null
 docker rm -f api-old >/dev/null

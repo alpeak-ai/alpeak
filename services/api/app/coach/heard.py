@@ -155,7 +155,10 @@ class HeardReading(Base):
 
 
 def _norm(text: str) -> str:
-    return " ".join(re.sub(r"[^\w]+", " ", text.lower()).split())
+    """Lower case, accents dropped, punctuation as spaces: a quote the model wrote with
+    the accents the athlete left out ("déménagement" for "demenagement") is still theirs
+    (live eval 2026-12-03: a French lower-back pain was dropped on that alone)."""
+    return " ".join(re.sub(r"[^\w]+", " ", safety.fold(text)).split())
 
 
 def quoted(items: list[Heard], message: str) -> list[Heard]:

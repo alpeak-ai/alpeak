@@ -49,8 +49,8 @@ def test_a_change_that_cant_be_made_is_said_in_french():
         reply = _schedule_reply({"applicable": False}, [])
         assert reply == ("Je ne peux pas faire ce changement tel quel : cela reviendrait à en "
                          "demander plus à votre corps que ce qui est prudent cette semaine.\n\n"
-                         "Dites-moi quel jour vous conviendrait mieux, ou s’il faut la sauter "
-                         "cette semaine, et j’organise le reste de la semaine autour.")
+                         "Dites-moi quel jour vous arrange, ou s’il faut la sauter "
+                         "cette semaine, et je réorganise le reste de la semaine.")
         stuck = _out_of_rounds_reply(None, [])
         assert stuck.startswith("Désolé, je n’ai pas réussi")
         assert stuck.endswith("\nQuick replies: " + i18n._("Show me the plan") + " | " + i18n._("Never mind"))

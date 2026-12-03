@@ -49,6 +49,8 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
    `ngettext()`, `pgettext()`, `N_()` for constants, `join_and()`, `day_name()`), never an
    f-string sentence, then `uv run python -m app.i18n_catalog` (a test checks it). Add the
    French (`msgstr`) for new sentences when you can; a missing one falls back to English.
+   French follows [`docs/translation/french.md`](docs/translation/french.md) (voice, glossary,
+   gender, length); `tests/test_french_style.py` and `e2e/french-layout.spec.ts` check it.
    Work after the response writes in the person's language (`with use(locale)`).
 9. **Plain words in everything the athlete reads:** app screens,
    coach replies written in code, rule-book titles and `why` lines (Why sheets), card and

@@ -168,7 +168,7 @@ def test_when_nothing_works_the_athlete_gets_plain_words_and_a_way_forward(scena
                                   "suite.")
     assert "athlete will NOT see this card" in out["note"]
     seen = _athlete_sees(out)
-    assert "Dites-moi quel jour vous conviendrait mieux, ou s’il faut la sauter" in seen
+    assert "Dites-moi quel jour vous arrange, ou s’il faut la sauter" in seen
     with i18n.use("fr"):
         reply = _schedule_reply(out, [])
     assert not ISO.search(reply) and not any(w in reply for w in CHECK_WORDS), reply

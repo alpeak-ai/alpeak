@@ -531,6 +531,10 @@ def _truncate_to_tokens(text: str, token_cap: int) -> str:
     return cut.rstrip() + "\n…[truncated]"
 
 
+# Days ahead the plan summary lists in full (every exercise with its id and dose).
+SUMMARY_DETAIL_DAYS = 7
+
+
 def _plan_summary(plan: Plan, today: date | None = None) -> str:
     """Where the athlete is in the plan + the next few sessions (with weekdays) — never
     the whole plan."""
@@ -549,14 +553,32 @@ def _plan_summary(plan: Plan, today: date | None = None) -> str:
             if first is not None and first - timedelta(days=first.weekday()) == this_monday:
                 out.append(f"This is week {n} of {len(regular)}.")
                 break
-    upcoming = sorted(
+    # The coming week in full, with the ids a change needs, so most messages need no
+    # get_plan round (each round sends the whole conversation to the model again).
+    ahead = sorted(
         (s for s in plan.all_sessions() if s.date >= today and s.status.value in ("planned", "synced")),
         key=lambda s: s.date,
-    )[:3]
+    )
+    from app.coach import session_edit
+
+    horizon = today + timedelta(days=SUMMARY_DETAIL_DAYS)
+    upcoming = [s for n, s in enumerate(ahead) if s.date < horizon or n < 3]
     for s in upcoming:
         tag = ", extra" if s.ad_hoc else ""
-        ex = ", ".join(p.display_name for p in s.prescriptions[:6])
-        out.append(f"Upcoming {s.date.strftime('%A')} {s.date.isoformat()} ({s.focus}{tag}): {ex}")
+        ex = "; ".join(
+            f"{p.display_name} [{p.id}] {session_edit.numbers(p)}"
+            + (f" superset {p.superset_group}" if p.superset_group else "")
+            for p in s.prescriptions
+        )
+        out.append(
+            f"Upcoming {s.date.strftime('%A')} {s.date.isoformat()} ({s.focus}{tag}, "
+            f"session {s.id}): {ex}"
+        )
+    if upcoming:
+        out.append(
+            "Ids in [brackets] are prescription_ids. Later weeks, minutes and weekly sets "
+            "per muscle: get_plan."
+        )
     recent = [
         s for s in plan.all_sessions()
         if today - timedelta(days=7) <= s.date < today and s.status.value == "done"

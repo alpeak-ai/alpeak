@@ -107,6 +107,8 @@ def test_coach_adds_extra_sessions_this_week_and_they_reach_the_watch(scenario):
     assert today.strftime("%A") in _today_line()
     summary = _plan_summary(Plan.model_validate(after))
     assert "block starts" in summary and tomorrow.isoformat() in summary and "extra" in summary
+    # ...with the ids a change needs, so it can propose one without reading the plan first.
+    assert a["id"] in summary and a["prescriptions"][0]["id"] in summary
 
     # To the watch: each extra session has a Garmin workout, and the rolling window
     # pushes them first (they're the nearest upcoming sessions).

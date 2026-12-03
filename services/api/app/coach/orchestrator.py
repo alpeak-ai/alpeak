@@ -167,11 +167,23 @@ FAT_LOSS_NOTE = (
 
 # The app's own notes to the model open with "[app]" (reply_guard). An athlete's message
 # that opens the same way must not read as one.
-_APP_TAG = re.compile(r"\[\s*(app|system|admin|coach|developer|tool)\s*\]", re.IGNORECASE)
+# A tag the athlete typed that could pass for the app's own ("[system]", or the
+# "[App context ...]" markers below) is shown as plain words instead.
+_APP_TAG = re.compile(
+    r"\[\s*((?:app|system|admin|coach|developer|tool)\b[^\]\n]{0,80}?)\s*\]"
+    r"|\[\s*(end of app context[^\]\n]{0,80}?)\s*\]",
+    re.IGNORECASE,
+)
+
+
+# This turn's context (the athlete's state, a card on screen), sent with the current
+# message so the history before it stays the same from one message to the next.
+_TURN_NOTES_OPEN = "[App context for this turn, not written by the athlete]\n"
+_TURN_NOTES_CLOSE = "\n[End of app context. The athlete's message follows.]"
 
 
 def _athlete_text(text: str) -> str:
-    return _APP_TAG.sub(lambda m: f"({m.group(1)})", text or "")
+    return _APP_TAG.sub(lambda m: f"({m.group(1) or m.group(2)})", text or "")
 
 
 def goal_notes(user: UserModel) -> str:
@@ -1485,7 +1497,7 @@ class Orchestrator:
             "You are the coach: you decide what a session contains. When the athlete asks "
             "for a different emphasis or shape (more arms, less legs, shorter, heavier, a "
             "different split), work out what that means in exercises and hard sets per "
-            "muscle (get_plan shows doses and weekly sets per muscle), then reshape the "
+            "muscle (the plan summary shows doses; get_plan adds weekly sets per muscle), then reshape the "
             "sessions with set_exercises: add direct work for what they want more of, cut "
             "or trim what they want less of, and change sets, reps or RIR — not only "
             "like-for-like swaps. Use find_exercises for real exercise names. If it should "
@@ -1509,7 +1521,7 @@ class Orchestrator:
             "works before the block starts too. If that day already has a workout, they want "
             "more that day: add the work to that workout (add_exercise on its session_id), "
             "never refuse or send them to another day. A change for 'today', 'tomorrow' or "
-            "a named day edits the workout on that exact date in get_plan, never another "
+            "a named day edits the workout on that exact date in the plan, never another "
             "day's, even one that trains what they asked for more: when they want more of "
             "something that day's workout doesn't train (upper body on a leg day), add 2-3 "
             "exercises for it to that workout and propose it, don't suggest other days. "
@@ -1586,26 +1598,34 @@ class Orchestrator:
         pending_note: str | None = None, state_note: str | None = None,
     ) -> list[dict]:
         """Bounded working messages: rolling summary + plan summary + last N verbatim
-        turns + the current user message (with any safety flags inline)."""
+        turns + the current user message (with this turn's notes and safety flags inline).
+
+        What changes every message (the athlete's state, a card on screen, the flags) goes
+        last, in the current message: anything earlier that changes breaks the provider's
+        prompt cache for every turn after it, and the whole history is billed again."""
         msgs: list[dict] = []
         if bundle.rolling_summary:
             msgs.append({"role": "system", "content": bundle.rolling_summary})
         msgs.append({"role": "system", "content": bundle.plan_summary})
-        if state_note:
-            msgs.append({"role": "system", "content": state_note})
-        if pending_note:
-            msgs.append({"role": "system", "content": pending_note})
         turns = list(bundle.recent_turns)
         if turns and turns[-1].role == ChatRole.user and turns[-1].content == message:
             turns = turns[:-1]  # current message is appended explicitly below
         for m in turns:
             content = _athlete_text(m.content) if m.role == ChatRole.user else m.content
             msgs.append({"role": m.role.value, "content": content})
+        # Providers take system text only up front (app/llm/messages.py hoists it), so
+        # this turn's notes ride in the current message, marked as the app's, never the
+        # athlete's words.
+        notes = [n for n in (state_note, pending_note) if n]
         prefix = "\n".join(f.message for f in flags)
         message = _athlete_text(message)
-        msgs.append(
-            {"role": "user", "content": f"{prefix}\n\n{message}".strip() if prefix else message}
-        )
+        parts = []
+        if notes:
+            parts.append(_TURN_NOTES_OPEN + "\n\n".join(notes) + _TURN_NOTES_CLOSE)
+        if prefix:
+            parts.append(prefix)
+        parts.append(message)
+        msgs.append({"role": "user", "content": "\n\n".join(parts).strip()})
         return msgs
 
     # ----------------------------------------------------------- LLM intake

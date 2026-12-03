@@ -291,7 +291,9 @@ TOOLS: list[ToolSpec] = [
         "Read the athlete's active plan: the upcoming sessions with each exercise's id, "
         "dose (sets×reps @RIR, or sets×seconds for timed work, with any stated rest), movement pattern, muscles and equipment, each session's "
         "estimated minutes, and hard sets per muscle per week (with the validator's "
-        "limits). Call this before proposing any change.",
+        "limits). The plan summary already lists the coming week's workouts with their "
+        "session ids, exercise ids and doses: call this only for a later week, a "
+        "workout's minutes or the weekly sets per muscle.",
         GetPlanArgs,
     ),
     ToolSpec(

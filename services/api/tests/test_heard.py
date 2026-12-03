@@ -31,6 +31,15 @@ class TestQuotes:
         assert not heard.quoted([_h("never", "i can stand lunges")], msg)
         assert not heard.quoted([_h("never", "stand lung")], msg), "whole words only"
 
+    def test_accents_the_athlete_left_out_dont_matter(self):
+        """Live eval 2026-12-03: the model quoted "déménagement" for a typed
+        "demenagement", and the lower-back pain was dropped."""
+        msg = "J'ai mal au bas du dos depuis un demenagement, vas-y doucement"
+        items = [_h("pain", "J'ai mal au bas du dos depuis un déménagement",
+                    region="lower back")]
+        assert heard.quoted(items, msg) == items
+        assert heard.quoted([_h("never", "Épaule")], "mon epaule me fait mal")
+
 
 class TestRegions:
     def test_the_models_body_words_map_to_the_apps_regions(self):

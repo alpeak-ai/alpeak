@@ -77,7 +77,7 @@ _BODY_PARTS_FR = (
 )
 
 
-def _fold(text: str) -> str:
+def fold(text: str) -> str:
     """Lower case, accents dropped, curly apostrophes straight ("Épaule" -> "epaule")."""
     t = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
     return "".join(ch for ch in t if not unicodedata.combining(ch))
@@ -212,7 +212,7 @@ def _body_parts_in(text: str) -> tuple[str, ...]:
 
 def body_regions(text: str) -> tuple[str, ...]:
     """The body regions we know that `text` names ("left knee tendon" -> ("knee",))."""
-    return _body_parts_in(f" {_fold(text)} ")
+    return _body_parts_in(f" {fold(text)} ")
 
 
 def injury_regions(injuries) -> list[str]:
@@ -263,7 +263,7 @@ def screen_message(text: str) -> list[Flag]:
     message is unusable (the model reads it otherwise, app/coach/heard.py), and by the
     callers that have no reading. Injury keywords win over generic pain; both carry the
     affected body region(s) so the caller can route around them."""
-    t = f" {_fold(text)} "
+    t = f" {fold(text)} "
     parts = _body_parts_in(t)
     # "No injuries, never torn anything": checked before the injury words, so a denial
     # isn't stored as an injury.

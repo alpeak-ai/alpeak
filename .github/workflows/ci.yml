@@ -226,3 +226,7 @@ jobs:
       # no version shown, the sign-in provider allowed, the visitor's real address.
       - name: web security headers
         run: sh apps/web/nginx/test-image.sh
+      # The README's self-host setup, started as written: a save must go through on
+      # localhost:8080 and behind an HTTPS proxy (the browser tests run the API in dev mode).
+      - name: self-host setup saves
+        run: sh deploy/test-selfhost.sh

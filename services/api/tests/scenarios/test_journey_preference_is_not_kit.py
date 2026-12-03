@@ -16,7 +16,7 @@ have" guess waiting for a Yes/No. What should happen:
 from __future__ import annotations
 
 from app.coach import confirm_questions
-from app.coach.conversation_analyzer import Entity, MessageAnalysis, PotentialTrait
+from app.coach.conversation_analyzer import MessageAnalysis, PotentialTrait
 from app.coach.profile import ProfileService
 from app.coach.profile_refiner import ProfileRefiner
 from app.models import SINGLE_USER_ID, ProfileTrait, TraitSource, TraitStatus, utcnow
@@ -27,18 +27,14 @@ MESSAGE = "I prefer dumbells over barbells"
 
 
 def _reading(message: str = MESSAGE, *, access_too: bool = True) -> MessageAnalysis:
-    """The analyzer's reading of the turn, as the model returned it in prod: both pieces
-    of gear as entities, the preference, and (sometimes) the same gear as equipment."""
+    """The analyzer's reading of the turn, as the model returned it in prod: the
+    preference, and (sometimes) the same gear as equipment."""
     traits = [PotentialTrait(key="preferred_equipment", value=["dumbbell"], confidence=0.8)]
     if access_too:
         traits.append(PotentialTrait(key="equipment_access", value=["dumbbells", "barbells"],
                                      confidence=0.7))
     return MessageAnalysis(
         raw_text=message,
-        entities=[
-            Entity(value="dumbbells", type="equipment", context=message),
-            Entity(value="barbells", type="equipment", context=message),
-        ],
         potential_traits=traits,
     )
 
@@ -82,7 +78,6 @@ def test_saying_what_you_have_is_still_heard(scenario):
     said = "I've got dumbbells and a bench at home"
     reading = MessageAnalysis(
         raw_text=said,
-        entities=[Entity(value="dumbbells", type="equipment"), Entity(value="bench", type="equipment")],
         potential_traits=[PotentialTrait(key="equipment_access", value=["dumbbells", "bench"],
                                          confidence=0.7)],
     )

@@ -634,16 +634,28 @@ h1, h2, h3, p { margin: 0; }
 .wo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .wo-block { padding: 10px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .wo-block:first-child { border-top: 0; }
-.wo-ex { display: flex; flex-direction: column; gap: 2px; }
-.wo-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; }
-.wo-meta { margin: 0; font-size: 12.5px; color: var(--muted); }
-.wo-rest .took { font-weight: 600; color: var(--muted); white-space: nowrap; }
-.wo-rest, .wo-next {
-  margin: 0; display: flex; justify-content: space-between; gap: 12px;
-  font-size: 13px; font-weight: 600;
+.wo-ex { display: flex; flex-direction: column; }
+/* One exercise row: the whole row opens the how-to (still of the movement, chevron). */
+.wo-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px 0; margin: 0;
+  background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.wo-rest .dim, .wo-next .dim { font-weight: 500; color: var(--dim); }
-.wo-next { margin-top: 4px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); color: var(--muted); }
+.wo-row:active .wo-thumb { background: var(--line); }
+.wo-thumb {
+  flex: none; width: 52px; height: 44px; border-radius: 10px; background: var(--surface-2);
+  display: grid; place-items: center; color: var(--dim); overflow: hidden;
+}
+.fig-thumb { display: block; width: 100%; height: 100%; }
+.wo-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wo-chev { flex: none; color: var(--dim); }
+.wo-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; }
+.ex-title { font-weight: 550; overflow-wrap: anywhere; }
+.wo-meta { margin: 0; font-size: 12.5px; color: var(--muted); }
+.wo-rest { padding-left: 64px; }
+.wo-shared { margin: 0 0 8px; color: var(--muted); }
+.how-to-more { margin-top: 6px; }
+.how-to-more .why-link { margin: 12px 12px 0; }
 
 /* ---------- Garmin sync progress (strip above the tab bar + details sheet) ---------- */
 .app { --sync-h: 0px; }
@@ -1148,6 +1160,25 @@ h1, h2, h3, p { margin: 0; }
 /* How to do an exercise */
 .how-to-steps { margin: 14px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
 .how-to-cue { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); line-height: 1.4; }
+.how-to-note { margin: 10px 0 0; padding: 0 12px; line-height: 1.4; }
+/* The moving figure on a how-to (src/figure): drawn from the theme colours. */
+.fig { background: var(--surface-2); border-radius: 12px; }
+.fig svg { display: block; width: 100%; height: auto; max-height: 40vh; }
+.fig-floor { stroke: var(--line); stroke-width: 2; }
+.fig-limb { stroke: var(--fg); stroke-linecap: round; }
+.fig-far { stroke: var(--dim); }
+.fig-work { stroke: var(--accent); }
+.fig-far.fig-work { stroke: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
+.fig-head { fill: var(--fg); }
+.fig-ghost { stroke: var(--line); fill: var(--line); stroke-linecap: round; }
+.fig-prop { fill: var(--muted); }
+.fig-prop-line { stroke: var(--muted); fill: none; stroke-linecap: round; stroke-width: 3; }
+.fig-plate { fill: none; stroke: var(--muted); stroke-width: 4; }
+.fig-cable { stroke: var(--muted); stroke-width: 1.5; }
+.fig-band { stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.fig-ctrl { display: flex; justify-content: flex-end; gap: 6px; padding: 0 8px 8px; }
+.fig-ctrl button { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.fig-ctrl button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent-text); }
 .ex-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 
 /* Level → What you can do: the movements check, and its card on the Profile overview. */

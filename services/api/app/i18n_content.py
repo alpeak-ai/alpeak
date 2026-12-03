@@ -8,7 +8,7 @@ language, or change it later. So what is shown is worked out when it is read:
   Its translation is in the catalog (context "rulebook", `python -m app.i18n_catalog`).
   A Why whose text no rule template gives (written by hand) is shown as saved;
 * an exercise name comes from `locales/<lang>/exercises.json` (`{id: {"name", "steps",
-  "cue"}}`), by the exercise's id; an exercise without one keeps its saved name.
+  "cue", "mistake"}}`), by the exercise's id; an exercise without one keeps its saved name.
 
 Only what is sent to the reader changes: the saved copy stays as written (the store
 serializes with `STORE`, see `app.data.repository_sql`).
@@ -168,6 +168,53 @@ def focus_name(focus: str | None) -> str:
 def muscle_name(muscle: str) -> str:
     shown = _MUSCLE.get(muscle.lower())
     return i18n._(shown) if shown else muscle
+
+
+#: Muscles someone may feel working but shouldn't aim for: a squat's lower back is a
+#: helper, and feeling it there is a sign of form slipping, not of the exercise working.
+_NOT_TO_FEEL = {"lower back", "neck"}
+
+
+def _felt(muscle: str) -> str | None:
+    """Where a muscle is, in words anyone knows ("the back of your thighs")."""
+    # Spelled out so the catalog lists each one.
+    return {
+        "abdominals": i18n.pgettext("feel it in", "your stomach"),
+        "abductors": i18n.pgettext("feel it in", "the outside of your hips"),
+        "adductors": i18n.pgettext("feel it in", "your inner thighs"),
+        "biceps": i18n.pgettext("feel it in", "the front of your upper arms"),
+        "calves": i18n.pgettext("feel it in", "your calves"),
+        "chest": i18n.pgettext("feel it in", "your chest"),
+        "forearms": i18n.pgettext("feel it in", "your forearms"),
+        "glutes": i18n.pgettext("feel it in", "your glutes"),
+        "hamstrings": i18n.pgettext("feel it in", "the back of your thighs"),
+        "hip flexors": i18n.pgettext("feel it in", "the front of your hips"),
+        "lats": i18n.pgettext("feel it in", "the sides of your back"),
+        "lower back": i18n.pgettext("feel it in", "your lower back"),
+        "middle back": i18n.pgettext("feel it in", "the middle of your back"),
+        "neck": i18n.pgettext("feel it in", "your neck"),
+        "obliques": i18n.pgettext("feel it in", "the sides of your waist"),
+        "quadriceps": i18n.pgettext("feel it in", "the front of your thighs"),
+        "shoulders": i18n.pgettext("feel it in", "your shoulders"),
+        "traps": i18n.pgettext("feel it in", "the top of your shoulders"),
+        "triceps": i18n.pgettext("feel it in", "the back of your upper arms"),
+    }.get(muscle.lower())
+
+
+def feel_it_in(primary: list[str], secondary: list[str]) -> str | None:
+    """Where the reader should feel an exercise working, from the muscles the catalog
+    lists: "the front of your thighs, and a little in your glutes and the back of your
+    thighs". The main muscles first, then at most two helpers; None when it lists none."""
+    main = list(dict.fromkeys(filter(None, map(_felt, primary))))
+    also = [m for m in dict.fromkeys(_felt(s) for s in secondary
+                                     if s.lower() not in _NOT_TO_FEEL and s not in primary)
+            if m and m not in main][:2]
+    if not main:
+        return None
+    if not also:
+        return i18n.join_and(main)
+    return i18n.pgettext("feel it in", "{main}, and a little in {also}",
+                         main=i18n.join_and(main), also=i18n.join_and(also))
 
 
 def short_date(d: date_) -> str:

@@ -1,0 +1,60 @@
+# Writing Alpeak in French
+
+The app's French should read as if a French-speaking coach wrote it, not as a translation.
+Write for someone at the gym, phone in hand, between two sets. This guide covers the server
+catalog (`services/api/app/locales/fr/messages.po`), the web catalog
+(`apps/web/src/locales/fr/messages.po`) and the exercise names and how-tos
+(`services/api/app/locales/fr/exercises.json`).
+
+Most of it is checked automatically: `services/api/tests/test_french_style.py` (glossary,
+"vous", apostrophes, placeholders, untranslated text, names that can't agree) and
+`apps/web/e2e/french-layout.spec.ts` (French text that spills or gets cut off where the
+English fits). When a reader finds a new kind of slip, add a rule there so it can't come back.
+
+## Voice
+
+- **"vous", always.** Never "tu".
+- **The coach says "je"; when it means the two of you, it says "on"** ("On reprend en
+  douceur"), not "nous". "Nous" is for the company (privacy text, emails).
+- **Short and warm.** Translate what the sentence means, not word for word. "Good, you have
+  a base to build on" is "Bien, vous avez déjà une base", not "une base sur laquelle construire".
+- **Plain words** (AGENTS.md rule 9) apply in French too: no "RIR", "1RM", "volume", "deload",
+  "superset". Write "répétitions en réserve", "max sur une répétition", "séries par semaine",
+  "semaine allégée", "enchaîné sans pause".
+
+## One word per idea
+
+| Idea | Write | Not |
+| --- | --- | --- |
+| lighter week | semaine allégée | semaine plus légère |
+| rep range | fourchette de répétitions | plage |
+| the app | l’application, Alpeak | l’app, l’appli |
+| membership, Free plan | formule, Gratuit, Coach | abonnement Free |
+| privacy notice | politique de confidentialité | avis de confidentialité |
+| lose fat | perdre du gras, perte de gras | graisse |
+| get stronger | gagner en force | devenir plus fort |
+| kettlebell | un kettlebell | une kettlebell |
+| lats | dorsaux | grands dorsaux |
+| physio | kinésithérapeute | physio, kiné |
+| heaviest single rep | max sur une répétition | répétition unique |
+| something to work around | à prendre en compte | à ménager |
+| log (a workout) | enregistrer | logger |
+| weight on the bar | charge | poids (except body weight, "poids du corps") |
+
+## Grammar traps
+
+- **Gender of the reader.** French adjectives agree with the person ("fatigué" or "fatiguée").
+  First, rephrase without gender when it reads naturally: "À bout de forces", "Beaucoup de
+  stress", "Je ne sais pas", "Gagner en force". When it doesn't, write both forms with the
+  ICU select the server and the web both understand:
+  `{form, select, female {Fatiguée} other {Fatigué}}`. The feminine shows when the person said
+  they are a woman in their profile; everyone else, and anyone who didn't say, reads `other`.
+  Keep it to that exact shape, with no `{placeholder}` inside the branches.
+- **Names slotted into a sentence can't agree.** `{exercise}` may be "la pompe" or "le squat",
+  so never follow it with a participle ("{exercise} rendu plus facile"). Put the name after a
+  colon or after "de": "{day} : version plus facile de {exercise}".
+- **Days.** `{day}` is a short date ("jeu. 3 déc."): "le {day}", "du {day} au {new_day}".
+- **Typography.** Typographic apostrophe (’), a space before `: ; ? !`, guillemets « like this »,
+  decimal comma, "kg" and "min" after a space.
+- **Length.** French runs about 20 to 30% longer. Buttons, tabs, chips and stat labels must fit
+  on a phone: shorten the French ("Moy. sur 7 jours", "Rien de prévu") rather than the layout.

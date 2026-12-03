@@ -26,6 +26,7 @@
 ],
 "needs": [],
 "cue": "Keep your chest up and your back flat the whole way.",
+"mistake": "Letting your knees cave in as you stand up.",
 "seated": false
 },
 {
@@ -53,6 +54,7 @@
 ],
 "needs": [],
 "cue": "Keep the weight close to your chest.",
+"mistake": "Lifting your heels off the floor at the bottom.",
 "seated": false
 },
 {
@@ -81,6 +83,7 @@
 ],
 "needs": [],
 "cue": "Keep your lower back on the pad.",
+"mistake": "Locking your knees out hard at the top of each rep.",
 "seated": false
 },
 {
@@ -109,6 +112,7 @@
 ],
 "needs": [],
 "cue": "Most of your weight stays on the front foot.",
+"mistake": "Standing too close to the bench, so your front heel lifts.",
 "seated": false
 },
 {
@@ -137,6 +141,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Pushing off the back foot instead of the front leg.",
 "seated": false
 },
 {
@@ -165,6 +170,7 @@
 ],
 "needs": [],
 "cue": "Keep your back flat; the movement is at the hips, not the knees.",
+"mistake": "Letting the bar drift away from your legs on the way down.",
 "seated": false
 },
 {
@@ -195,6 +201,7 @@
 ],
 "needs": [],
 "cue": "Keep the bar touching your legs all the way.",
+"mistake": "Jerking the bar off the floor instead of pushing the floor away.",
 "seated": false
 },
 {
@@ -222,6 +229,7 @@
 ],
 "needs": [],
 "cue": "Tuck your chin and keep your ribs down at the top.",
+"mistake": "Pushing through your toes instead of your heels.",
 "seated": false
 },
 {
@@ -252,6 +260,7 @@
 "hyperextension bench"
 ],
 "cue": "Stop at straight; don't arch back past it.",
+"mistake": "Swinging up fast and using momentum instead of control.",
 "seated": false
 },
 {
@@ -281,6 +290,7 @@
 ],
 "needs": [],
 "cue": "The power comes from your hips, not your arms.",
+"mistake": "Squatting the swing instead of hinging back at the hips.",
 "seated": false
 },
 {
@@ -311,6 +321,7 @@
 "bench"
 ],
 "cue": "Keep your shoulder blades squeezed together on the bench.",
+"mistake": "Bouncing the bar off your chest.",
 "seated": false
 },
 {
@@ -341,6 +352,7 @@
 "bench"
 ],
 "cue": "Elbows about 45 degrees from your body, not flared out.",
+"mistake": "Lowering the dumbbells too fast and losing control at the bottom.",
 "seated": false
 },
 {
@@ -370,6 +382,7 @@
 ],
 "needs": [],
 "cue": "Keep your hips in line; don't let them sag.",
+"mistake": "Stopping halfway down instead of bringing your chest near the floor.",
 "seated": false
 },
 {
@@ -398,6 +411,7 @@
 ],
 "needs": [],
 "cue": "Keep your shoulders down and back against the pad.",
+"mistake": "Setting the seat too low or high, so handles miss chest height.",
 "seated": true
 },
 {
@@ -423,6 +437,7 @@
 ],
 "needs": [],
 "cue": "Keep the same bend in your elbows the whole time.",
+"mistake": "Using a weight so heavy it turns into a press.",
 "seated": false
 },
 {
@@ -450,6 +465,7 @@
 ],
 "needs": [],
 "cue": "Squeeze your glutes so your lower back doesn't arch.",
+"mistake": "Pressing the bar forward around your face instead of straight up.",
 "seated": false
 },
 {
@@ -477,6 +493,7 @@
 ],
 "needs": [],
 "cue": "Keep your ribs down and your back against the pad if seated.",
+"mistake": "Cutting the reps short instead of lowering to about ear height.",
 "seated": true
 },
 {
@@ -502,6 +519,7 @@
 ],
 "needs": [],
 "cue": "Lead with your elbows and keep your shoulders away from your ears.",
+"mistake": "Swinging the weights up with your body.",
 "seated": true
 },
 {
@@ -531,6 +549,7 @@
 ],
 "needs": [],
 "cue": "Keep your back flat and still; only your arms move.",
+"mistake": "Standing too upright, so it turns into a shrug.",
 "seated": false
 },
 {
@@ -559,6 +578,7 @@
 ],
 "needs": [],
 "cue": "Sit tall; don't rock back to pull.",
+"mistake": "Shrugging your shoulders up toward your ears as you pull.",
 "seated": true
 },
 {
@@ -589,6 +609,7 @@
 "bench"
 ],
 "cue": "Keep your chest on the pad the whole time.",
+"mistake": "Pulling with your hands and shrugging instead of driving your elbows back.",
 "seated": false
 },
 {
@@ -617,6 +638,7 @@
 ],
 "needs": [],
 "cue": "Keep your chest on the pad; don't lean back.",
+"mistake": "Letting the weight yank your arms forward on the way back.",
 "seated": true
 },
 {
@@ -647,6 +669,7 @@
 "low bar"
 ],
 "cue": "Easier: bend your knees. Harder: walk your feet further forward.",
+"mistake": "Letting your hips sag so your chest never reaches the bar.",
 "seated": false
 },
 {
@@ -677,6 +700,7 @@
 "pull-up bar"
 ],
 "cue": "Start each rep by pulling your shoulders down, away from your ears.",
+"mistake": "Kicking and swinging the legs to get your chin over the bar.",
 "seated": false
 },
 {
@@ -705,6 +729,7 @@
 ],
 "needs": [],
 "cue": "Think of pulling your elbows down to your sides.",
+"mistake": "Leaning far back and yanking the bar with your body.",
 "seated": true
 },
 {
@@ -733,6 +758,7 @@
 ],
 "needs": [],
 "cue": "Keep your front knee over your foot.",
+"mistake": "Taking steps so short that your front heel lifts.",
 "seated": false
 },
 {
@@ -761,6 +787,7 @@
 ],
 "needs": [],
 "cue": "Keep your chest up and most of your weight on the front foot.",
+"mistake": "Stepping back too narrow, as if on a tightrope, and losing balance.",
 "seated": false
 },
 {
@@ -789,6 +816,7 @@
 ],
 "needs": [],
 "cue": "Push with the top leg; don't spring off the bottom one.",
+"mistake": "Using a box so high that your hips shift and back rounds.",
 "seated": false
 },
 {
@@ -818,6 +846,7 @@
 ],
 "needs": [],
 "cue": "Shoulders back and down; don't let the weights pull you sideways.",
+"mistake": "Taking short, rushed shuffling steps instead of walking tall and steady.",
 "seated": false
 },
 {
@@ -845,6 +874,7 @@
 ],
 "needs": [],
 "cue": "Squeeze your glutes and don't let your hips sag.",
+"mistake": "Holding your breath instead of breathing steadily.",
 "seated": false
 },
 {
@@ -874,6 +904,7 @@
 "pull-up bar"
 ],
 "cue": "Easier: bend your knees.",
+"mistake": "Swinging back and forth to throw your legs up.",
 "seated": false
 },
 {
@@ -899,6 +930,7 @@
 ],
 "needs": [],
 "cue": "Keep your hips still; the bend is in your spine.",
+"mistake": "Pulling the rope down with your arms instead of your stomach.",
 "seated": false
 },
 {
@@ -926,6 +958,7 @@
 ],
 "needs": [],
 "cue": "Don't let the cable twist you; stay square.",
+"mistake": "Rushing the press instead of pausing with arms straight.",
 "seated": true
 },
 {
@@ -953,6 +986,7 @@
 ],
 "needs": [],
 "cue": "Don't swing; keep your elbows still.",
+"mistake": "Dropping the weight on the way down instead of lowering slowly.",
 "seated": true
 },
 {
@@ -978,6 +1012,7 @@
 ],
 "needs": [],
 "cue": "Only your forearms move; keep your elbows pinned.",
+"mistake": "Leaning over the bar and pushing with your body weight.",
 "seated": true
 },
 {
@@ -1006,6 +1041,7 @@
 ],
 "needs": [],
 "cue": "Finish with your elbows high and shoulder blades squeezed.",
+"mistake": "Using too much weight and leaning back to pull it.",
 "seated": true
 },
 {
@@ -1031,6 +1067,7 @@
 ],
 "needs": [],
 "cue": "Pause at the top and at the bottom of each rep.",
+"mistake": "Bouncing fast through short reps instead of using full range.",
 "seated": false
 },
 {
@@ -1058,6 +1095,7 @@
 ],
 "needs": [],
 "cue": "Keep your back long; turn from your ribs, not just your arms.",
+"mistake": "Rushing the twists and just swinging your arms side to side.",
 "seated": false
 },
 {
@@ -1083,6 +1121,7 @@
 ],
 "needs": [],
 "cue": "Keep your lower back pressed into the floor.",
+"mistake": "Moving too fast instead of reaching slowly with control.",
 "seated": false
 },
 {
@@ -1108,6 +1147,7 @@
 ],
 "needs": [],
 "cue": "Move slowly; don't use momentum.",
+"mistake": "Swinging your legs instead of curling your hips off the floor.",
 "seated": false
 },
 {
@@ -1136,6 +1176,7 @@
 ],
 "needs": [],
 "cue": "Keep your hips low and level.",
+"mistake": "Letting your shoulders drift back behind your hands.",
 "seated": false
 },
 {
@@ -1163,6 +1204,7 @@
 ],
 "needs": [],
 "cue": "Keep your lower back on the floor.",
+"mistake": "Holding your breath through the whole set.",
 "seated": false
 },
 {
@@ -1190,6 +1232,7 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees. Keep your lower back down.",
+"mistake": "Dropping your legs fast on the way down.",
 "seated": false
 },
 {
@@ -1217,6 +1260,7 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees and rest on them.",
+"mistake": "Letting your hips sink toward the floor.",
 "seated": false
 },
 {
@@ -1242,6 +1286,7 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees or bring your arms to your sides.",
+"mistake": "Letting your lower back lift off the floor.",
 "seated": false
 },
 {
@@ -1267,6 +1312,7 @@
 ],
 "needs": [],
 "cue": "Turn from your ribs; don't pull on your neck.",
+"mistake": "Rushing through the reps with tiny, jerky movements.",
 "seated": false
 },
 {
@@ -1292,6 +1338,7 @@
 ],
 "needs": [],
 "cue": "Easier: bend your knees as you come up.",
+"mistake": "Flopping back down instead of lowering with control.",
 "seated": false
 },
 {
@@ -1320,6 +1367,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Looking down at your feet instead of a fixed spot ahead.",
 "seated": false
 },
 {
@@ -1348,6 +1396,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Letting your hips stick out or sag instead of keeping one line.",
 "seated": false
 },
 {
@@ -1375,6 +1424,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Bending at the hips instead of keeping a line from knees to head.",
 "seated": false
 },
 {
@@ -1403,6 +1453,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Dropping back into the chair instead of sitting down slowly.",
 "seated": false
 },
 {
@@ -1430,6 +1481,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Pulling yourself up with the chair instead of pushing through your legs.",
 "seated": false
 },
 {
@@ -1457,6 +1509,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Holding your breath as your legs start to burn.",
 "seated": false
 },
 {
@@ -1485,6 +1538,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Pushing off the bottom foot instead of the leg on the step.",
 "seated": false
 },
 {
@@ -1513,6 +1567,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Letting your hips sag and pulling only with your arms.",
 "seated": false
 },
 {
@@ -1543,6 +1598,7 @@
 "bands"
 ],
 "cue": null,
+"mistake": "Letting the band snap your arms forward instead of returning slowly.",
 "seated": true
 },
 {
@@ -1567,6 +1623,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Bouncing quickly instead of rising high and lowering slowly.",
 "seated": false
 },
 {
@@ -1594,6 +1651,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Leaning your body sideways to lift the leg higher.",
 "seated": false
 },
 {
@@ -1621,6 +1679,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Rolling your hips backward as the knee opens.",
 "seated": false
 },
 {
@@ -1649,6 +1708,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Lifting the leg too high so your lower back arches.",
 "seated": false
 },
 {
@@ -1676,6 +1736,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Holding your breath and stiffening up instead of staying relaxed.",
 "seated": false
 },
 {
@@ -1702,6 +1763,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Rushing the steps instead of placing each foot with care.",
 "seated": false
 },
 {
@@ -1730,6 +1792,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Reaching so far that you lose balance and grab the support.",
 "seated": false
 },
 {
@@ -1755,6 +1818,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Squeezing your buttocks or thighs instead of the pelvic floor.",
 "seated": true
 },
 {
@@ -1780,6 +1844,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Holding your breath while you squeeze.",
 "seated": true
 },
 {
@@ -1807,6 +1872,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Lifting your hips off the floor instead of just tilting them.",
 "seated": false
 },
 {
@@ -1832,6 +1898,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Letting your lower back arch as the leg slides out.",
 "seated": false
 },
 {
@@ -1859,6 +1926,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Rushing through the moves instead of moving slowly with your breath.",
 "seated": false
 },
 {
@@ -1881,6 +1949,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Starting too fast and running out of breath early.",
 "seated": false
 },
 {
@@ -1903,6 +1972,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Slumping forward instead of standing tall as you march.",
 "seated": false
 },
 {
@@ -1925,6 +1995,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Setting the seat too low so your knees stay very bent.",
 "seated": false
 },
 {
@@ -1947,6 +2018,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Pulling with your arms before your legs have pushed.",
 "seated": false
 },
 {
@@ -1968,6 +2040,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Leaning heavily on the handles instead of standing upright.",
 "seated": false
 },
 {
@@ -1990,6 +2063,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Holding on to the rails and leaning back.",
 "seated": false
 },
 {
@@ -2013,6 +2087,7 @@
 "pool"
 ],
 "cue": null,
+"mistake": "Holding your breath instead of breathing out in the water.",
 "seated": false
 },
 {
@@ -2041,6 +2116,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Bending your knees more and more instead of pushing your hips back.",
 "seated": false
 },
 {
@@ -2064,6 +2140,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Shrugging your shoulders up as you tire.",
 "seated": true
 },
 {
@@ -2087,6 +2164,7 @@
 ],
 "needs": [],
 "cue": null,
+"mistake": "Slouching back in the chair as you get tired.",
 "seated": true
 },
 {
@@ -2114,6 +2192,7 @@
 "Let them come back slowly to your chest."
 ],
 "cue": "Keep your shoulders down and your back against the chair.",
+"mistake": "Letting the band pull your hands back too fast.",
 "needs": [
 "bands"
 ],
@@ -2141,6 +2220,7 @@
 "Lower back down slowly without letting your head drop."
 ],
 "cue": "Breathe out as you come up; don't pull on your neck.",
+"mistake": "Dropping back down fast instead of lowering with control.",
 "needs": [],
 "seated": false
 },
@@ -2166,6 +2246,7 @@
 "Come back up slowly until you feel the weight almost touch down."
 ],
 "cue": "Move from your stomach, not by pulling with your arms.",
+"mistake": "Using a weight so heavy you can only move it with jerks.",
 "needs": [],
 "seated": false
 },
@@ -2193,6 +2274,7 @@
 "Pull it back towards your knees using your stomach."
 ],
 "cue": "Stop before your lower back sags.",
+"mistake": "Rolling out with your hips high instead of moving as one piece.",
 "needs": [
 "ab wheel"
 ],
@@ -2224,6 +2306,7 @@
 "Stand back up the same way. Do all reps, then switch sides."
 ],
 "cue": "Keep the top arm straight and locked the whole time.",
+"mistake": "Bending the back knee and squatting instead of pushing your hip out.",
 "needs": [],
 "seated": false
 },
@@ -2249,6 +2332,7 @@
 "Switch sides in a smooth pedalling motion."
 ],
 "cue": "Go slowly enough to feel each twist.",
+"mistake": "Pulling on your neck with your hands as you twist.",
 "needs": [],
 "seated": false
 },
@@ -2276,6 +2360,7 @@
 "Lower it slowly, then curl the other arm."
 ],
 "cue": "Keep your elbows by your sides.",
+"mistake": "Swinging your body to lift the weight.",
 "needs": [],
 "seated": true
 },
@@ -2301,6 +2386,7 @@
 "Come back to the middle and reach to the other side."
 ],
 "cue": "Keep your shoulders off the floor the whole set.",
+"mistake": "Pulling your chin into your chest and straining your neck.",
 "needs": [],
 "seated": false
 },
@@ -2328,6 +2414,7 @@
 "Lower it all the way, then curl the other one."
 ],
 "cue": "Let your arm straighten fully at the bottom.",
+"mistake": "Letting your elbows drift forward as you curl.",
 "needs": [
 "bench"
 ],
@@ -2361,6 +2448,7 @@
 "Jump straight back the other way and keep going, leg to leg."
 ],
 "cue": "Land softly with a bent knee.",
+"mistake": "Letting your knee cave inward as you land.",
 "needs": [],
 "seated": false
 },
@@ -2388,6 +2476,7 @@
 "Lower it back to your shoulder, then press the other one."
 ],
 "cue": "Keep your ribs down and don't lean back.",
+"mistake": "Twisting your torso toward the arm that presses.",
 "needs": [],
 "seated": false
 },
@@ -2413,6 +2502,7 @@
 "Lower it slowly and raise the other arm."
 ],
 "cue": "Stop at shoulder height; no swinging.",
+"mistake": "Shrugging your shoulders up as you lift.",
 "needs": [],
 "seated": false
 },
@@ -2442,6 +2532,7 @@
 "Press it back up, then lower the other one."
 ],
 "cue": "Keep your wrists straight.",
+"mistake": "Letting your elbows flare straight out to the sides.",
 "needs": [],
 "seated": false
 },
@@ -2474,6 +2565,7 @@
 "Lower it back between your legs, then clean the other one."
 ],
 "cue": "The power comes from your hips, not your arm.",
+"mistake": "Letting the kettlebell flip over and bang your forearm.",
 "needs": [],
 "seated": false
 },
@@ -2501,6 +2593,7 @@
 "Lower it back to your shoulder, then press the other."
 ],
 "cue": "Squeeze your glutes so you don't lean back.",
+"mistake": "Pressing the kettlebell out in front instead of straight overhead.",
 "needs": [],
 "seated": false
 },
@@ -2529,6 +2622,7 @@
 "Lower it slowly, then row the other one."
 ],
 "cue": "Keep your back flat and still.",
+"mistake": "Twisting your torso to heave the weight up.",
 "needs": [],
 "seated": false
 },
@@ -2560,6 +2654,7 @@
 "Put it down and row the other one."
 ],
 "cue": "Don't let your hips twist.",
+"mistake": "Keeping your feet too close together, so you tip over.",
 "needs": [],
 "seated": false
 },
@@ -2589,6 +2684,7 @@
 "Lower it back under control."
 ],
 "cue": "Keep the weight light; this is for your upper back and shoulders.",
+"mistake": "Shrugging your shoulders up as you lift the bar.",
 "needs": [],
 "seated": false
 },
@@ -2616,6 +2712,7 @@
 "Lower them back, turning your palms towards you again."
 ],
 "cue": "Keep your back against the bench.",
+"mistake": "Rushing the twist and turning it into a sloppy press.",
 "needs": [],
 "seated": false
 },
@@ -2643,6 +2740,7 @@
 "Sweep them back down the same way to your hips."
 ],
 "cue": "Use light weights and move slowly.",
+"mistake": "Bending your elbows so the arc turns into a curl.",
 "needs": [],
 "seated": false
 },
@@ -2674,6 +2772,7 @@
 "Stand up tall with the stone, then put it down with control."
 ],
 "cue": "Keep the stone close to your body.",
+"mistake": "Lifting with a rounded back and straight legs.",
 "needs": [
 "strongman kit"
 ],
@@ -2712,6 +2811,7 @@
 "Stand tall and load it onto the platform, then reset."
 ],
 "cue": "Keep the stone tight against you all the way.",
+"mistake": "Trying to curl the stone up with your arms instead of your hips.",
 "needs": [
 "strongman kit"
 ],
@@ -2746,6 +2846,7 @@
 "Push the floor away to stand up, then lower it the same way."
 ],
 "cue": "Keep the bar close to your legs.",
+"mistake": "Letting your back round because the thick bar slips from your grip.",
 "needs": [],
 "seated": false
 },
@@ -2774,6 +2875,7 @@
 "Return slowly."
 ],
 "cue": "Keep your arms straight and shoulders down.",
+"mistake": "Arching your lower back and pushing your ribs out to finish.",
 "needs": [
 "bands"
 ],
@@ -2807,6 +2909,7 @@
 "Keep going for the distance or time set."
 ],
 "cue": "Push through the balls of your feet.",
+"mistake": "Standing up tall and leaning back instead of staying low.",
 "needs": [
 "sled"
 ],
@@ -2834,6 +2937,7 @@
 "Pick up the ball and reset before the next throw."
 ],
 "cue": "Throw with your legs and hips, not just your arms.",
+"mistake": "Letting go too late, so the ball flies straight up.",
 "needs": [
 "medicine ball"
 ],
@@ -2864,6 +2968,7 @@
 "Hold for the time set, staying relaxed."
 ],
 "cue": "Keep your knees soft.",
+"mistake": "Looking down at the board instead of straight ahead.",
 "needs": [
 "balance board"
 ],
@@ -2894,6 +2999,7 @@
 "Roll it back out slowly, keeping your hips up."
 ],
 "cue": "Keep your hips high the whole time.",
+"mistake": "Letting the ball roll out fast instead of straightening slowly.",
 "needs": [
 "exercise ball"
 ],
@@ -2925,6 +3031,7 @@
 "Lower yourself slowly to straight arms."
 ],
 "cue": "Use a lighter band as you get stronger.",
+"mistake": "Dropping fast out of the top and letting the band bounce you.",
 "needs": [
 "bands",
 "pull-up bar"
@@ -2956,6 +3063,7 @@
 "Squeeze your glutes to stand back up."
 ],
 "cue": "Keep your back flat; the movement is at the hips.",
+"mistake": "Bending your knees more and more instead of pushing your hips back.",
 "needs": [
 "bands"
 ],
@@ -2986,6 +3094,7 @@
 "Drive your hips forward to stand tall."
 ],
 "cue": "Squeeze your glutes at the top.",
+"mistake": "Squatting down instead of pushing your hips back.",
 "needs": [
 "bands"
 ],
@@ -3013,6 +3122,7 @@
 "Let it back out slowly. Do all reps, then switch sides."
 ],
 "cue": "Stand tall; hold something for balance if you need to.",
+"mistake": "Swinging the leg across with momentum instead of a slow squeeze.",
 "needs": [
 "bands"
 ],
@@ -3043,6 +3153,7 @@
 "Return slowly."
 ],
 "cue": "Squeeze your shoulder blades together.",
+"mistake": "Shrugging your shoulders up toward your ears.",
 "needs": [
 "bands"
 ],
@@ -3070,6 +3181,7 @@
 "Straighten your arms back up."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting your elbows flare out to the sides.",
 "needs": [
 "bands"
 ],
@@ -3100,6 +3212,7 @@
 "Pull it back using your stomach."
 ],
 "cue": "Stop before your lower back sags.",
+"mistake": "Rolling out with your hips high instead of moving as one piece.",
 "needs": [],
 "seated": false
 },
@@ -3128,6 +3241,7 @@
 "Pull it back towards your knees."
 ],
 "cue": "Keep your stomach tight the whole way.",
+"mistake": "Rolling out farther than you can control, so your back arches.",
 "needs": [],
 "seated": false
 },
@@ -3156,6 +3270,7 @@
 "Press it back up until your arms are straight."
 ],
 "cue": "Keep your feet flat and your shoulder blades pulled back.",
+"mistake": "Letting your wrists bend back under the bar.",
 "needs": [
 "bench"
 ],
@@ -3185,6 +3300,7 @@
 "Lower it slowly to straight arms."
 ],
 "cue": "Don't swing your back.",
+"mistake": "Letting your elbows drift forward as the bar rises.",
 "needs": [],
 "seated": false
 },
@@ -3210,6 +3326,7 @@
 "Lower it slowly."
 ],
 "cue": "Keep your upper arms pointing at the floor.",
+"mistake": "Cutting the rep short instead of straightening your arms at the bottom.",
 "needs": [
 "bench"
 ],
@@ -3246,6 +3363,7 @@
 "Push the floor away and stand up with the bar close to your legs, then lower it the same way."
 ],
 "cue": "Keep your back flat from start to finish.",
+"mistake": "Starting with your hips too low, as if squatting the bar up.",
 "needs": [],
 "seated": false
 },
@@ -3276,6 +3394,7 @@
 "Drive through your whole foot to stand back up."
 ],
 "cue": "Keep your chest up and knees following your toes.",
+"mistake": "Letting your lower back tuck under at the very bottom.",
 "needs": [],
 "seated": false
 },
@@ -3304,6 +3423,7 @@
 "Lower slowly."
 ],
 "cue": "Squeeze your glutes at the top.",
+"mistake": "Arching your lower back to push the hips higher.",
 "needs": [],
 "seated": false
 },
@@ -3332,6 +3452,7 @@
 "Press it back up."
 ],
 "cue": "Use a light weight and a spotter; this one is risky.",
+"mistake": "Lowering the bar too fast toward your neck.",
 "needs": [
 "bench"
 ],
@@ -3363,6 +3484,7 @@
 "Squat back down until the bar is near the floor, then stand up again."
 ],
 "cue": "Keep the bar close to the backs of your legs.",
+"mistake": "Rounding your back as you reach down for the bar.",
 "needs": [],
 "seated": false
 },
@@ -3391,6 +3513,7 @@
 "Press it back up to straight arms."
 ],
 "cue": "Keep your shoulder blades pulled back.",
+"mistake": "Lowering the bar too low on your chest, toward your stomach.",
 "needs": [
 "bench"
 ],
@@ -3420,6 +3543,7 @@
 "Let your shoulders sink back down."
 ],
 "cue": "Keep your elbows straight; only the shoulders move.",
+"mistake": "Bending your elbows to push instead of moving only your shoulders.",
 "needs": [
 "bench"
 ],
@@ -3451,6 +3575,7 @@
 "Push back to the start. Alternate legs or do all reps on one side, then switch."
 ],
 "cue": "Keep your front knee over your foot.",
+"mistake": "Stepping too narrow and wobbling side to side under the bar.",
 "needs": [],
 "seated": false
 },
@@ -3480,6 +3605,7 @@
 "Lower it slowly."
 ],
 "cue": "Pull with the back of your shoulders, not your arms.",
+"mistake": "Pulling the bar too low, toward your stomach.",
 "needs": [],
 "seated": false
 },
@@ -3510,6 +3636,7 @@
 "Pull it back towards the bench."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Letting your hips sag as you roll out.",
 "needs": [
 "bench"
 ],
@@ -3537,6 +3664,7 @@
 "Lower them slowly below the plate."
 ],
 "cue": "Pause at the top.",
+"mistake": "Bouncing through short reps instead of using full range.",
 "needs": [],
 "seated": false
 },
@@ -3565,6 +3693,7 @@
 "Lower it back to your collarbone."
 ],
 "cue": "Squeeze your glutes so you don't lean back.",
+"mistake": "Pressing the bar forward instead of straight up over your head.",
 "needs": [],
 "seated": false
 },
@@ -3590,6 +3719,7 @@
 "Lower them slowly."
 ],
 "cue": "Don't roll your shoulders; straight up and down.",
+"mistake": "Using so much weight that the shrug is barely a few centimetres.",
 "needs": [],
 "seated": false
 },
@@ -3618,6 +3748,7 @@
 "Lower them slowly."
 ],
 "cue": "Keep your arms straight.",
+"mistake": "Rushing the reps without pausing at the top.",
 "needs": [],
 "seated": false
 },
@@ -3645,6 +3776,7 @@
 "Come back up and bend to the other side."
 ],
 "cue": "Bend straight sideways, not forwards.",
+"mistake": "Using too heavy a load and swinging through the bend.",
 "needs": [],
 "seated": false
 },
@@ -3674,6 +3806,7 @@
 "Push back up. Do all reps, then switch sides."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Letting the bent knee cave in past your toes.",
 "needs": [],
 "seated": false
 },
@@ -3704,6 +3837,7 @@
 "Drive through your whole foot to stand back up."
 ],
 "cue": "Keep your chest up and your back flat.",
+"mistake": "Letting your knees cave in as you stand up.",
 "needs": [],
 "seated": false
 },
@@ -3734,6 +3868,7 @@
 "Stand straight back up without resting."
 ],
 "cue": "Control the way down.",
+"mistake": "Sitting down fully and relaxing on the bench.",
 "needs": [],
 "seated": false
 },
@@ -3764,6 +3899,7 @@
 "Step down with control. Alternate legs or do all reps on one side, then switch."
 ],
 "cue": "Push through the foot on the box.",
+"mistake": "Pushing off the floor with the back foot.",
 "needs": [],
 "seated": false
 },
@@ -3793,6 +3929,7 @@
 "Bring the back foot through into the next step and keep walking."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Letting your back knee slam into the floor.",
 "needs": [],
 "seated": false
 },
@@ -3821,6 +3958,7 @@
 "Keep going for the time set."
 ],
 "cue": "Stay low and keep your back flat.",
+"mistake": "Moving only your arms with tiny waves instead of using your whole body.",
 "needs": [
 "rope"
 ],
@@ -3852,6 +3990,7 @@
 "Keep going for the distance set."
 ],
 "cue": "Keep your hips low.",
+"mistake": "Taking huge steps so your hips rock side to side.",
 "needs": [
 "sled"
 ],
@@ -3882,6 +4021,7 @@
 "Push back up to straight arms."
 ],
 "cue": "Keep your back close to the bench.",
+"mistake": "Dipping so low that your shoulders roll forward and ache.",
 "needs": [],
 "seated": false
 },
@@ -3911,6 +4051,7 @@
 "Jump straight back and keep going."
 ],
 "cue": "Land on the balls of your feet with bent knees.",
+"mistake": "Landing with your knees caving inward.",
 "needs": [
 "bench"
 ],
@@ -3943,6 +4084,7 @@
 "Press it back up until your arms are straight."
 ],
 "cue": "Keep your shoulder blades squeezed together.",
+"mistake": "Lifting your hips off the bench as you push.",
 "needs": [
 "bench"
 ],
@@ -3973,6 +4115,7 @@
 "Press it back up; it gets harder near the top."
 ],
 "cue": "Push fast off your chest.",
+"mistake": "Letting the bands pull the bar down fast and slamming your chest.",
 "needs": [
 "bench"
 ],
@@ -4004,6 +4147,7 @@
 "Press it back up; it gets harder as the chains lift."
 ],
 "cue": "Keep your shoulder blades pulled back.",
+"mistake": "Letting the bar drift toward your face as you press.",
 "needs": [
 "bench"
 ],
@@ -4035,6 +4179,7 @@
 "Keep going for the time set."
 ],
 "cue": "Stay on the balls of your feet.",
+"mistake": "Landing heavy on your heels instead of light on your toes.",
 "needs": [
 "bench"
 ],
@@ -4067,6 +4212,7 @@
 "Pull it back over your chest."
 ],
 "cue": "Keep the elbow bend the same throughout.",
+"mistake": "Lowering the bar too far behind your head and arching your back.",
 "needs": [],
 "seated": false
 },
@@ -4096,6 +4242,7 @@
 "Pull it back over your chest."
 ],
 "cue": "Keep your hips down.",
+"mistake": "Taking the dumbbell too far behind your head and straining your shoulders.",
 "needs": [],
 "seated": false
 },
@@ -4121,6 +4268,7 @@
 "Lower slowly."
 ],
 "cue": "Move slowly, no swinging.",
+"mistake": "Letting your legs drop back down with no control.",
 "needs": [],
 "seated": false
 },
@@ -4150,6 +4298,7 @@
 "Lower it slowly to straight arms."
 ],
 "cue": "Keep your back flat and still.",
+"mistake": "Using a heavy weight and heaving it up with your whole body.",
 "needs": [],
 "seated": false
 },
@@ -4175,6 +4324,7 @@
 "Lower them slowly."
 ],
 "cue": "Lift with the back of your shoulders.",
+"mistake": "Using weights so heavy you swing them instead of lifting slowly.",
 "needs": [
 "bench"
 ],
@@ -4206,6 +4356,7 @@
 "Lower it slowly. Do all reps, then switch sides."
 ],
 "cue": "Keep a slight bend in your elbow.",
+"mistake": "Raising your torso as you lift instead of staying bent over.",
 "needs": [],
 "seated": false
 },
@@ -4236,6 +4387,7 @@
 "Lower it slowly. Do all reps, then switch sides."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Twisting your torso open to heave the bar up.",
 "needs": [],
 "seated": false
 },
@@ -4264,6 +4416,7 @@
 "Lower it slowly."
 ],
 "cue": "Squeeze your shoulder blades together at the top.",
+"mistake": "Standing up taller with each rep as you get tired.",
 "needs": [],
 "seated": false
 },
@@ -4293,6 +4446,7 @@
 "Lower them slowly."
 ],
 "cue": "Keep your back flat and still.",
+"mistake": "Pulling the dumbbells up to your chest instead of your hips.",
 "needs": [],
 "seated": false
 },
@@ -4321,6 +4475,7 @@
 "Lower them slowly."
 ],
 "cue": "Squeeze your shoulder blades together.",
+"mistake": "Rounding your back as the set goes on.",
 "needs": [],
 "seated": false
 },
@@ -4353,6 +4508,7 @@
 "Stand back up with the arm locked, then lower it. Switch sides."
 ],
 "cue": "Keep your eyes on the kettlebell. Advanced: start light.",
+"mistake": "Pushing the kettlebell up with your arm instead of bending under it.",
 "needs": [],
 "seated": false
 },
@@ -4383,6 +4539,7 @@
 "Press it back up."
 ],
 "cue": "Keep your shoulder blades pulled back.",
+"mistake": "Bouncing the bar off the board instead of pausing on it.",
 "needs": [],
 "seated": false
 },
@@ -4411,6 +4568,7 @@
 "Lower back down to your forearms and repeat."
 ],
 "cue": "Keep your hips still.",
+"mistake": "Rocking your hips side to side as you push up.",
 "needs": [],
 "seated": false
 },
@@ -4436,6 +4594,7 @@
 "Lower back to your forearms slowly."
 ],
 "cue": "Keep your body straight.",
+"mistake": "Letting your hips sag instead of keeping your body straight.",
 "needs": [],
 "seated": false
 },
@@ -4465,6 +4624,7 @@
 "Pull your arms back together."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Spreading your arms too wide and straining your shoulders.",
 "needs": [],
 "seated": false
 },
@@ -4493,6 +4653,7 @@
 "Lower yourself slowly."
 ],
 "cue": "Keep your body in one line.",
+"mistake": "Pulling with your chin up to the bar instead of your chest.",
 "needs": [
 "low bar"
 ],
@@ -4523,6 +4684,7 @@
 "Push through your whole foot to stand."
 ],
 "cue": "Keep your chest up and heels down.",
+"mistake": "Letting your knees cave in as you stand up.",
 "needs": [],
 "seated": false
 },
@@ -4552,6 +4714,7 @@
 "Bring the back foot through into the next step and keep walking."
 ],
 "cue": "Keep your front knee over your foot.",
+"mistake": "Taking steps so short that your front heel lifts.",
 "needs": [],
 "seated": false
 },
@@ -4577,6 +4740,7 @@
 "Come back up and crunch to the other side."
 ],
 "cue": "Move slowly from your stomach.",
+"mistake": "Pulling the cable with your arms instead of bending from your waist.",
 "needs": [],
 "seated": false
 },
@@ -4605,6 +4769,7 @@
 "Lower it back down. Do all reps, then switch sides."
 ],
 "cue": "Squeeze the handle hard to keep it balanced.",
+"mistake": "Letting your wrist bend back so the kettlebell tips over.",
 "needs": [],
 "seated": false
 },
@@ -4630,6 +4795,7 @@
 "Lower slowly."
 ],
 "cue": "Use your stomach, not momentum.",
+"mistake": "Swinging your legs back over your head to lift your hips.",
 "needs": [],
 "seated": false
 },
@@ -4661,6 +4827,7 @@
 "Jump again straight away and keep going."
 ],
 "cue": "Land with soft knees.",
+"mistake": "Landing stiff-legged and rushing straight into the next jump.",
 "needs": [
 "box"
 ],
@@ -4694,6 +4861,7 @@
 "Land softly and skip down, then switch legs."
 ],
 "cue": "Stay light on your feet.",
+"mistake": "Landing heavy and flat-footed on the box.",
 "needs": [
 "box"
 ],
@@ -4727,6 +4895,7 @@
 "Stand straight back up."
 ],
 "cue": "Keep your shins as upright as you can.",
+"mistake": "Dropping onto the box and rocking back instead of sitting with control.",
 "needs": [
 "box"
 ],
@@ -4761,6 +4930,7 @@
 "Stand up fast; it gets harder near the top."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Relaxing on the box and losing tension before standing up.",
 "needs": [
 "box"
 ],
@@ -4795,6 +4965,7 @@
 "Stand up fast as the chains lift off the floor."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting your knees cave in as you drive up off the box.",
 "needs": [
 "box"
 ],
@@ -4824,6 +4995,7 @@
 "Press it back over your head and lower it to the front. Keep going."
 ],
 "cue": "Use a light weight; only press as high as clears your head.",
+"mistake": "Shrugging up and rushing so the bar wobbles around your head.",
 "needs": [],
 "seated": false
 },
@@ -4849,6 +5021,7 @@
 "Lower back down to a straight plank."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Letting your hips sag past straight when you lower down.",
 "needs": [],
 "seated": false
 },
@@ -4876,6 +5049,7 @@
 "Lower slowly."
 ],
 "cue": "Squeeze your glutes at the top.",
+"mistake": "Arching your lower back to push the hips higher.",
 "needs": [],
 "seated": false
 },
@@ -4901,6 +5075,7 @@
 "Let them open slowly until you feel a stretch."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Letting the handles go too far back and straining your shoulders.",
 "needs": [],
 "seated": true
 },
@@ -4929,6 +5104,7 @@
 "Bring them back slowly."
 ],
 "cue": "Keep your shoulders down.",
+"mistake": "Letting your hands drift apart instead of pressing in a straight line.",
 "needs": [],
 "seated": false
 },
@@ -4956,6 +5132,7 @@
 "Let them back up and out slowly."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Using too much weight and leaning in to push it.",
 "needs": [],
 "seated": false
 },
@@ -4986,6 +5163,7 @@
 "Stand up tall, then lower it the same way."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Bending your knees too much and squatting the weight up.",
 "needs": [],
 "seated": false
 },
@@ -5011,6 +5189,7 @@
 "Lower it slowly."
 ],
 "cue": "Keep your elbows by your sides.",
+"mistake": "Letting the rope pull your arms down fast instead of lowering slowly.",
 "needs": [],
 "seated": true
 },
@@ -5036,6 +5215,7 @@
 "Let it back out slowly. Do all reps, then switch sides."
 ],
 "cue": "Stand tall and hold on for balance.",
+"mistake": "Swinging the leg across with momentum instead of a slow squeeze.",
 "needs": [],
 "seated": false
 },
@@ -5061,6 +5241,7 @@
 "Let it back up slowly."
 ],
 "cue": "Keep your arms straight.",
+"mistake": "Shrugging your shoulders up as you pull down.",
 "needs": [],
 "seated": false
 },
@@ -5086,6 +5267,7 @@
 "Straighten your arms back up."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting your elbows flare out to the sides.",
 "needs": [
 "bench"
 ],
@@ -5113,6 +5295,7 @@
 "Let it back out slowly. Do all reps, then switch sides."
 ],
 "cue": "Keep your elbow tucked against your side.",
+"mistake": "Turning your whole body instead of just rotating the arm.",
 "needs": [],
 "seated": false
 },
@@ -5138,6 +5321,7 @@
 "Let them back up slowly."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Using too much weight and shrugging your shoulders up.",
 "needs": [],
 "seated": false
 },
@@ -5163,6 +5347,7 @@
 "Let it back up slowly. Do all reps, then switch sides."
 ],
 "cue": "Turn from your waist, arms stay firm.",
+"mistake": "Yanking the rope fast instead of controlling it back up.",
 "needs": [],
 "seated": false
 },
@@ -5188,6 +5373,7 @@
 "Straighten your arms back up."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting your elbows flare out to the sides.",
 "needs": [],
 "seated": false
 },
@@ -5213,6 +5399,7 @@
 "Let it back up slowly. Do all reps, then switch arms."
 ],
 "cue": "Only your forearm moves.",
+"mistake": "Leaning your body into the cable to push it.",
 "needs": [],
 "seated": false
 },
@@ -5240,6 +5427,7 @@
 "Lower it slowly to straight arms."
 ],
 "cue": "Keep your upper arms on the pad.",
+"mistake": "Cutting the rep short instead of straightening your arm at the bottom.",
 "needs": [
 "bench"
 ],
@@ -5267,6 +5455,7 @@
 "Return slowly."
 ],
 "cue": "Squeeze your shoulder blades together.",
+"mistake": "Using too much weight and leaning back to pull it.",
 "needs": [],
 "seated": false
 },
@@ -5292,6 +5481,7 @@
 "Lower slowly."
 ],
 "cue": "Move slowly from your stomach.",
+"mistake": "Swinging your legs instead of curling your hips up off the floor.",
 "needs": [],
 "seated": false
 },
@@ -5317,6 +5507,7 @@
 "Bend your elbows to bring it back slowly."
 ],
 "cue": "Keep your elbows pointing forward.",
+"mistake": "Arching your lower back as you push the rope forward.",
 "needs": [],
 "seated": false
 },
@@ -5345,6 +5536,7 @@
 "Return slowly."
 ],
 "cue": "Squeeze the back of your shoulders.",
+"mistake": "Pulling the rope too low, toward your chest instead of your face.",
 "needs": [],
 "seated": false
 },
@@ -5370,6 +5562,7 @@
 "Come back slowly. Do all reps, then switch sides."
 ],
 "cue": "Turn from your waist.",
+"mistake": "Turning only your arms while your torso stays still.",
 "needs": [],
 "seated": false
 },
@@ -5395,6 +5588,7 @@
 "Come back up slowly."
 ],
 "cue": "Move from your stomach, not your arms.",
+"mistake": "Rushing through the reps without pausing when curled.",
 "needs": [],
 "seated": true
 },
@@ -5423,6 +5617,7 @@
 "Lower it slowly. Do all reps, then switch sides."
 ],
 "cue": "Keep a slight bend in your elbow.",
+"mistake": "Shrugging your shoulder up as you lift.",
 "needs": [],
 "seated": true
 },
@@ -5450,6 +5645,7 @@
 "Lower them back to your shoulders."
 ],
 "cue": "Keep your ribs down.",
+"mistake": "Letting your elbows drop behind your body at the bottom.",
 "needs": [],
 "seated": false
 },
@@ -5475,6 +5671,7 @@
 "Lower them slowly."
 ],
 "cue": "Keep your arms straight.",
+"mistake": "Rolling your shoulders in circles instead of lifting straight up.",
 "needs": [],
 "seated": false
 },
@@ -5500,6 +5697,7 @@
 "Lower them slowly."
 ],
 "cue": "Only your wrists move.",
+"mistake": "Cutting the range short instead of letting your wrist fully open.",
 "needs": [],
 "seated": false
 },
@@ -5525,6 +5723,7 @@
 "Lower them slowly."
 ],
 "cue": "Keep your legs straight and still.",
+"mistake": "Rushing the reps without pausing at the top.",
 "needs": [],
 "seated": false
 },
@@ -5550,6 +5749,7 @@
 "Let your heels back slowly."
 ],
 "cue": "Pause at the top.",
+"mistake": "Bouncing through short reps instead of using full range.",
 "needs": [],
 "seated": false
 },
@@ -5575,6 +5775,7 @@
 "Let it back slowly."
 ],
 "cue": "Keep your knees straight but not locked.",
+"mistake": "Bouncing out of the bottom instead of pausing in the stretch.",
 "needs": [],
 "seated": false
 },
@@ -5600,6 +5801,7 @@
 "Lower it slowly. Do all reps, then switch feet."
 ],
 "cue": "Go slowly; balance is part of it.",
+"mistake": "Cutting the range short instead of dropping the heel fully below the toes.",
 "needs": [],
 "seated": false
 },
@@ -5625,6 +5827,7 @@
 "Lower slowly."
 ],
 "cue": "Pause at the top.",
+"mistake": "Bouncing quickly through half reps instead of rising all the way up.",
 "needs": [
 "bands"
 ],
@@ -5658,6 +5861,7 @@
 "Stand up tall, then lower with control."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Jerking the handles off the ground instead of driving smoothly with the legs.",
 "needs": [
 "strongman kit"
 ],
@@ -5687,6 +5891,7 @@
 "Turn it the other way and keep going."
 ],
 "cue": "Keep your arms at shoulder height.",
+"mistake": "Letting the arms drop below shoulder height as the shoulders tire.",
 "needs": [],
 "seated": false
 },
@@ -5719,6 +5924,7 @@
 "Move quickly for the distance set, then go back the other way."
 ],
 "cue": "Turn from your hips and stay light on your feet.",
+"mistake": "Looking down at your feet and losing rhythm.",
 "needs": [],
 "seated": false
 },
@@ -5748,6 +5954,7 @@
 "Catch it and repeat."
 ],
 "cue": "Throw with your whole body.",
+"mistake": "Arching the lower back hard as the ball goes overhead.",
 "needs": [
 "medicine ball"
 ],
@@ -5775,6 +5982,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your elbows pointing up.",
+"mistake": "Letting the elbows flare out to the sides as you press.",
 "needs": [
 "strongman kit"
 ],
@@ -5805,6 +6013,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your shoulder blades pulled back.",
+"mistake": "Bouncing the handles off the chest instead of lowering with control.",
 "needs": [
 "strongman kit"
 ],
@@ -5836,6 +6045,7 @@
 "Push back up to standing."
 ],
 "cue": "Keep your back against the pad.",
+"mistake": "Letting the heels lift off the platform at the bottom.",
 "needs": [],
 "seated": false
 },
@@ -5865,6 +6075,7 @@
 "Run after it, then reset."
 ],
 "cue": "Explode forward from your legs.",
+"mistake": "Pushing with the arms only and standing straight up too early.",
 "needs": [
 "medicine ball"
 ],
@@ -5896,6 +6107,7 @@
 "Push yourself back up and repeat."
 ],
 "cue": "Push with your whole body.",
+"mistake": "Letting the ball drop to the stomach between throws.",
 "needs": [
 "medicine ball"
 ],
@@ -5927,6 +6139,7 @@
 "Reset and repeat."
 ],
 "cue": "Throw as far as you can.",
+"mistake": "Throwing with the arms while the legs stay passive.",
 "needs": [
 "medicine ball"
 ],
@@ -5958,6 +6171,7 @@
 "Pick it up and reset."
 ],
 "cue": "Push as you step.",
+"mistake": "Slowing your run right before releasing the ball.",
 "needs": [
 "medicine ball"
 ],
@@ -5989,6 +6203,7 @@
 "Lower yourself slowly to straight arms."
 ],
 "cue": "Keep your shoulders down, away from your ears.",
+"mistake": "Cutting the reps short instead of straightening the arms at the bottom.",
 "needs": [
 "pull-up bar"
 ],
@@ -6023,6 +6238,7 @@
 "Lower it with control."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Leaning far back to press instead of using a short leg drive.",
 "needs": [
 "strongman kit"
 ],
@@ -6058,6 +6274,7 @@
 "Stand up tall."
 ],
 "cue": "Keep the bar close. Learn it with a coach.",
+"mistake": "Pulling early with the arms before the hips have fully opened.",
 "needs": [],
 "seated": false
 },
@@ -6090,6 +6307,7 @@
 "Lower it the same way."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting the hips rise faster than the shoulders off the floor.",
 "needs": [],
 "seated": false
 },
@@ -6121,6 +6339,7 @@
 "Lower it back down."
 ],
 "cue": "Extend your hips fully.",
+"mistake": "Bending the arms and pulling early instead of driving with the legs.",
 "needs": [],
 "seated": false
 },
@@ -6149,6 +6368,7 @@
 "Lower back down."
 ],
 "cue": "Keep your arms straight.",
+"mistake": "Rolling the shoulders instead of shrugging straight up.",
 "needs": [],
 "seated": false
 },
@@ -6182,6 +6402,7 @@
 "Bring your feet together, then lower the bar."
 ],
 "cue": "Learn it with a coach.",
+"mistake": "Catching the clean with elbows low, so the bar rolls forward.",
 "needs": [],
 "seated": false
 },
@@ -6218,6 +6439,7 @@
 "Lower it to your shoulders, then to the floor."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Leaning back hard during the press, squeezing the lower back.",
 "needs": [],
 "seated": false
 },
@@ -6249,6 +6471,7 @@
 "Stand tall, then put it back on the blocks."
 ],
 "cue": "Keep the bar close.",
+"mistake": "Rushing the pull from the blocks without setting your back first.",
 "needs": [],
 "seated": false
 },
@@ -6277,6 +6500,7 @@
 "Keep going around in a circle, then switch direction."
 ],
 "cue": "Keep your body in one line.",
+"mistake": "Shortening the push-ups as you focus on moving the hands around.",
 "needs": [],
 "seated": false
 },
@@ -6305,6 +6529,7 @@
 "Press it back up."
 ],
 "cue": "Keep your elbows tucked.",
+"mistake": "Gripping too narrow, which strains the wrists.",
 "needs": [
 "bench"
 ],
@@ -6335,6 +6560,7 @@
 "Press them back up."
 ],
 "cue": "Squeeze the dumbbells together.",
+"mistake": "Letting the dumbbells drift toward the face instead of the lower chest.",
 "needs": [],
 "seated": false
 },
@@ -6362,6 +6588,7 @@
 "Lower it slowly."
 ],
 "cue": "Keep your elbows by your sides.",
+"mistake": "Letting the band snap the bar down instead of lowering slowly.",
 "needs": [],
 "seated": false
 },
@@ -6390,6 +6617,7 @@
 "Press it back up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Bouncing the bar off the chest to get it moving.",
 "needs": [],
 "seated": false
 },
@@ -6417,6 +6645,7 @@
 "Lower it slowly."
 ],
 "cue": "Don't swing.",
+"mistake": "Stopping short of full extension at the bottom of each rep.",
 "needs": [],
 "seated": false
 },
@@ -6446,6 +6675,7 @@
 "Let it back up slowly."
 ],
 "cue": "Lead with your elbows.",
+"mistake": "Leaning far back and turning the pulldown into a row.",
 "needs": [],
 "seated": true
 },
@@ -6475,6 +6705,7 @@
 "Push back up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Letting the hips sag as the arms tire.",
 "needs": [],
 "seated": false
 },
@@ -6502,6 +6733,7 @@
 "Lower it slowly."
 ],
 "cue": "Keep your elbows still.",
+"mistake": "Leaning back to swing the bar up with the hips.",
 "needs": [],
 "seated": false
 },
@@ -6527,6 +6759,7 @@
 "Lower back down slowly."
 ],
 "cue": "Move slowly.",
+"mistake": "Rocking up with momentum instead of using the stomach muscles.",
 "needs": [],
 "seated": false
 },
@@ -6560,6 +6793,7 @@
 "Keep going for the distance set."
 ],
 "cue": "Stay tall.",
+"mistake": "Letting the bar slide down the chest and rounding the upper back.",
 "needs": [
 "strongman kit"
 ],
@@ -6589,6 +6823,7 @@
 "Lower it slowly. Do all reps, then switch arms."
 ],
 "cue": "Keep your upper arm still.",
+"mistake": "Lowering the dumbbell too fast instead of controlling the way down.",
 "needs": [],
 "seated": false
 },
@@ -6614,6 +6849,7 @@
 "Lower and switch sides."
 ],
 "cue": "Keep your neck relaxed.",
+"mistake": "Pulling on the head with the hands to bring the elbow across.",
 "needs": [],
 "seated": false
 },
@@ -6641,6 +6877,7 @@
 "Lower it and switch arms."
 ],
 "cue": "Keep your elbow at your side.",
+"mistake": "Swinging the torso to help the dumbbell across the body.",
 "needs": [],
 "seated": false
 },
@@ -6669,6 +6906,7 @@
 "Return slowly."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Shrugging the shoulders up toward the ears as you pull.",
 "needs": [
 "bands"
 ],
@@ -6698,6 +6936,7 @@
 "Keep going for the time set."
 ],
 "cue": "Stand tall and don't let your arms drop.",
+"mistake": "Leaning back and shrugging to hold the plates up.",
 "needs": [],
 "seated": false
 },
@@ -6723,6 +6962,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your arms straight.",
+"mistake": "Swinging the arms forward to throw the body up.",
 "needs": [],
 "seated": false
 },
@@ -6748,6 +6988,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your neck relaxed.",
+"mistake": "Pulling on the neck to lift the shoulders.",
 "needs": [
 "exercise ball"
 ],
@@ -6775,6 +7016,7 @@
 "Lower slowly."
 ],
 "cue": "Breathe out as you come up.",
+"mistake": "Pulling on the head with the hands to come up.",
 "needs": [],
 "seated": false
 },
@@ -6802,6 +7044,7 @@
 "Press overhead, then reverse the motion."
 ],
 "cue": "Use light weights.",
+"mistake": "Letting the elbows drop below shoulder height while rotating.",
 "needs": [],
 "seated": false
 },
@@ -6834,6 +7077,7 @@
 "Lower it the same way."
 ],
 "cue": "It gets harder near the top.",
+"mistake": "Letting the bar pull you forward on the way down.",
 "needs": [],
 "seated": false
 },
@@ -6866,6 +7110,7 @@
 "Lower it the same way."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting the hips shoot up first so the back does the lifting.",
 "needs": [],
 "seated": false
 },
@@ -6894,6 +7139,7 @@
 "Press it back up."
 ],
 "cue": "Use a spotter.",
+"mistake": "Bouncing the bar off the chest instead of lowering with control.",
 "needs": [
 "bench"
 ],
@@ -6924,6 +7170,7 @@
 "Straighten your arms back up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Letting the elbows drift back as you lower the bar.",
 "needs": [
 "bench"
 ],
@@ -6951,6 +7198,7 @@
 "Lower slowly."
 ],
 "cue": "Don't pull on your neck.",
+"mistake": "Dropping back down fast instead of lowering slowly.",
 "needs": [
 "bench"
 ],
@@ -6981,6 +7229,7 @@
 "Press them back up."
 ],
 "cue": "Keep your feet secured.",
+"mistake": "Letting the elbows flare straight out to the sides.",
 "needs": [
 "bench"
 ],
@@ -7008,6 +7257,7 @@
 "Bring them back together."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Lowering the dumbbells too deep and straining the shoulders.",
 "needs": [
 "bench"
 ],
@@ -7035,6 +7285,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Lowering the dumbbells too fast toward the head.",
 "needs": [
 "bench"
 ],
@@ -7062,6 +7313,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting the elbows flare out wide as the bar comes down.",
 "needs": [
 "bench"
 ],
@@ -7089,6 +7341,7 @@
 "Lower and switch sides."
 ],
 "cue": "Turn from your waist.",
+"mistake": "Pulling on the head with the hands to twist up.",
 "needs": [
 "bench"
 ],
@@ -7119,6 +7372,7 @@
 "Push back up."
 ],
 "cue": "Keep your body in one line.",
+"mistake": "Letting the hips sag toward the floor.",
 "needs": [],
 "seated": false
 },
@@ -7144,6 +7398,7 @@
 "Lower slowly."
 ],
 "cue": "Don't swing your legs.",
+"mistake": "Stopping when the legs are up instead of curling the hips off the bench.",
 "needs": [
 "bench"
 ],
@@ -7174,6 +7429,7 @@
 "Press it back up."
 ],
 "cue": "Keep your shoulder blades pulled back.",
+"mistake": "Lowering the bar too high on the chest, near the neck.",
 "needs": [
 "bench"
 ],
@@ -7208,6 +7464,7 @@
 "Stand up tall and lower it."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Starting with hips too high so the back takes over.",
 "needs": [],
 "seated": false
 },
@@ -7239,6 +7496,7 @@
 "Land softly and reset."
 ],
 "cue": "Spend as little time on the ground as you can.",
+"mistake": "Stepping off a box so high that you land stiff.",
 "needs": [
 "box"
 ],
@@ -7269,6 +7527,7 @@
 "Let them back up slowly."
 ],
 "cue": "Keep your shoulders down.",
+"mistake": "Leaning forward and letting the shoulders roll in at the bottom.",
 "needs": [],
 "seated": false
 },
@@ -7297,6 +7556,7 @@
 "Push back up to straight arms."
 ],
 "cue": "Stop when your shoulders are level with your elbows.",
+"mistake": "Dropping fast into the bottom and bouncing out.",
 "needs": [
 "dip bars"
 ],
@@ -7327,6 +7587,7 @@
 "Push back up to straight arms."
 ],
 "cue": "Stay upright to work the backs of your arms.",
+"mistake": "Going too deep and letting the shoulders roll forward.",
 "needs": [
 "dip bars"
 ],
@@ -7354,6 +7615,7 @@
 "Lower them slowly below the step."
 ],
 "cue": "Keep your knees straight but soft.",
+"mistake": "Bouncing at the bottom instead of pausing in the stretch.",
 "needs": [
 "training partner"
 ],
@@ -7389,6 +7651,7 @@
 "Lower it and clean the other one."
 ],
 "cue": "Keep the kettlebell close to your body.",
+"mistake": "Letting the kettlebell flip over and bang the forearm.",
 "needs": [],
 "seated": false
 },
@@ -7418,6 +7681,7 @@
 "Stand tall, then lower them to your shoulders."
 ],
 "cue": "Use your legs to move the weight.",
+"mistake": "Pressing out with the arms instead of dropping under the kettlebells.",
 "needs": [],
 "seated": false
 },
@@ -7447,6 +7711,7 @@
 "Lower them back to your shoulders."
 ],
 "cue": "The push starts in your legs.",
+"mistake": "Dipping too deep and leaning forward before the drive.",
 "needs": [],
 "seated": false
 },
@@ -7476,6 +7741,7 @@
 "Lower them back down between your legs."
 ],
 "cue": "Learn the one-arm version first.",
+"mistake": "Muscling the bells up with the arms instead of driving the hips.",
 "needs": [],
 "seated": false
 },
@@ -7506,6 +7772,7 @@
 "Stand back up. Do all reps, then switch sides."
 ],
 "cue": "Keep the top arm locked.",
+"mistake": "Bending the front knee to reach down instead of hinging at the hips.",
 "needs": [],
 "seated": false
 },
@@ -7537,6 +7804,7 @@
 "Land softly and jump again."
 ],
 "cue": "Land on the balls of your feet.",
+"mistake": "Landing flat-footed and stiff between jumps.",
 "needs": [],
 "seated": false
 },
@@ -7565,6 +7833,7 @@
 "Hold, then walk back."
 ],
 "cue": "Keep your hips level.",
+"mistake": "Letting the lower back sag as you walk the hands out.",
 "needs": [],
 "seated": false
 },
@@ -7592,6 +7861,7 @@
 "Lower it the same way."
 ],
 "cue": "Keep the bar touching your body.",
+"mistake": "Letting the elbows drift forward instead of pulling them back.",
 "needs": [],
 "seated": false
 },
@@ -7620,6 +7890,7 @@
 "Push up hard back onto the boxes."
 ],
 "cue": "Land with soft elbows.",
+"mistake": "Letting the hips sag when the hands hit the floor.",
 "needs": [
 "box"
 ],
@@ -7649,6 +7920,7 @@
 "Lower it slowly, then curl the other."
 ],
 "cue": "Keep your elbows by your sides.",
+"mistake": "Twisting the torso to swing each dumbbell up.",
 "needs": [],
 "seated": false
 },
@@ -7677,6 +7949,7 @@
 "Press them back up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Lowering only halfway instead of bringing the dumbbells to the chest.",
 "needs": [
 "bench"
 ],
@@ -7706,6 +7979,7 @@
 "Lower them slowly."
 ],
 "cue": "Don't swing.",
+"mistake": "Letting the elbows drift forward as the dumbbells come up.",
 "needs": [],
 "seated": false
 },
@@ -7739,6 +8013,7 @@
 "Stand tall, then lower them."
 ],
 "cue": "Power comes from your hips.",
+"mistake": "Curling the dumbbells up with the arms instead of catching them.",
 "needs": [],
 "seated": false
 },
@@ -7767,6 +8042,7 @@
 "Press them back up."
 ],
 "cue": "Pause lightly at the bottom.",
+"mistake": "Letting the elbows slam into the floor at the bottom.",
 "needs": [],
 "seated": false
 },
@@ -7792,6 +8068,7 @@
 "Bring them back together over your chest."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Lowering the dumbbells too deep and straining the shoulders.",
 "needs": [],
 "seated": false
 },
@@ -7822,6 +8099,7 @@
 "Lower them slowly."
 ],
 "cue": "Squeeze your shoulder blades together.",
+"mistake": "Lifting the chest off the bench to heave the weight up.",
 "needs": [
 "bench"
 ],
@@ -7851,6 +8129,7 @@
 "Let your shoulders sink back."
 ],
 "cue": "Only your shoulders move.",
+"mistake": "Bending the elbows and turning it into a small press.",
 "needs": [
 "bench"
 ],
@@ -7882,6 +8161,7 @@
 "Push back to the start and switch legs."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Taking a step so short that the front heel lifts.",
 "needs": [],
 "seated": false
 },
@@ -7909,6 +8189,7 @@
 "Lower it slowly. Do all reps, then switch sides."
 ],
 "cue": "Keep a slight bend in your elbow.",
+"mistake": "Using a weight so heavy that you swing the arm up.",
 "needs": [],
 "seated": false
 },
@@ -7934,6 +8215,7 @@
 "Turn it back up slowly."
 ],
 "cue": "Only your forearm turns.",
+"mistake": "Using a dumbbell too heavy to control the full turn.",
 "needs": [],
 "seated": false
 },
@@ -7959,6 +8241,7 @@
 "Lower them slowly."
 ],
 "cue": "Lift with the back of your shoulders.",
+"mistake": "Squeezing the shoulder blades together and turning it into a row.",
 "needs": [],
 "seated": false
 },
@@ -7984,6 +8267,7 @@
 "Turn it back down slowly."
 ],
 "cue": "Only your forearm turns.",
+"mistake": "Letting the elbow lift off its support to help the turn.",
 "needs": [],
 "seated": false
 },
@@ -8011,6 +8295,7 @@
 "Lower it back. Do all reps, then switch arms."
 ],
 "cue": "Don't lean to the side.",
+"mistake": "Arching the lower back to push the dumbbell up.",
 "needs": [],
 "seated": false
 },
@@ -8036,6 +8321,7 @@
 "Straighten your arm. Do all reps, then switch."
 ],
 "cue": "Keep your elbow pointing up.",
+"mistake": "Letting the elbow flare out to the side.",
 "needs": [],
 "seated": true
 },
@@ -8064,6 +8350,7 @@
 "Lower it slowly. Do all reps, then switch."
 ],
 "cue": "Stop at chest height if your shoulder pinches.",
+"mistake": "Leading with the wrist instead of the elbow.",
 "needs": [],
 "seated": false
 },
@@ -8089,6 +8376,7 @@
 "Lower them slowly."
 ],
 "cue": "Keep your upper arms pointing down.",
+"mistake": "Lowering fast and dropping the dumbbells at the bottom.",
 "needs": [
 "bench"
 ],
@@ -8118,6 +8406,7 @@
 "Lower slowly."
 ],
 "cue": "No swinging.",
+"mistake": "Shrugging the shoulders up as the dumbbells rise.",
 "needs": [],
 "seated": false
 },
@@ -8147,6 +8436,7 @@
 "Push back up to standing. Alternate legs."
 ],
 "cue": "Keep most of your weight on the front foot.",
+"mistake": "Letting the front knee cave inward as you push back up.",
 "needs": [],
 "seated": false
 },
@@ -8174,6 +8464,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your shoulders down.",
+"mistake": "Lifting the arms above shoulder height with a heavy weight.",
 "needs": [],
 "seated": false
 },
@@ -8203,6 +8494,7 @@
 "Step down and sit again."
 ],
 "cue": "Land softly.",
+"mistake": "Leaning forward and rocking to stand instead of jumping straight up.",
 "needs": [
 "box"
 ],
@@ -8230,6 +8522,7 @@
 "Lower it slowly. Do all reps, then switch."
 ],
 "cue": "Pause at the top.",
+"mistake": "Bouncing quickly through short reps.",
 "needs": [],
 "seated": false
 },
@@ -8255,6 +8548,7 @@
 "Lower them slowly."
 ],
 "cue": "Straight up and down, no rolling.",
+"mistake": "Bending the elbows to help pull the dumbbells up.",
 "needs": [],
 "seated": false
 },
@@ -8280,6 +8574,7 @@
 "Come back up. Do all reps, then switch."
 ],
 "cue": "Bend straight sideways.",
+"mistake": "Holding a dumbbell in each hand, which cancels out the work.",
 "needs": [],
 "seated": false
 },
@@ -8310,6 +8605,7 @@
 "Stand back up."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Letting the knees cave in as you stand up.",
 "needs": [],
 "seated": false
 },
@@ -8340,6 +8636,7 @@
 "Stand back up."
 ],
 "cue": "Don't sit down fully.",
+"mistake": "Dropping fast onto the bench instead of lowering with control.",
 "needs": [],
 "seated": false
 },
@@ -8369,6 +8666,7 @@
 "Step down. Alternate legs."
 ],
 "cue": "Push through the foot on the box.",
+"mistake": "Pushing off the back foot instead of letting the top leg do the work.",
 "needs": [],
 "seated": false
 },
@@ -8394,6 +8692,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Lowering the dumbbells too fast toward the face.",
 "needs": [],
 "seated": false
 },
@@ -8419,6 +8718,7 @@
 "Lower it slowly."
 ],
 "cue": "Keep your elbows still.",
+"mistake": "Swinging the bar up with the hips on the last reps.",
 "needs": [],
 "seated": false
 },
@@ -8446,6 +8746,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting the elbows flare out wide as the bar comes down.",
 "needs": [],
 "seated": false
 },
@@ -8471,6 +8772,7 @@
 "Switch sides."
 ],
 "cue": "Keep a steady pace.",
+"mistake": "Pulling on the head with the hands to reach the knee.",
 "needs": [],
 "seated": false
 },
@@ -8499,6 +8801,7 @@
 "Push back up onto the step. Alternate legs."
 ],
 "cue": "Keep your front knee over your foot.",
+"mistake": "Stepping back too short so the front heel lifts.",
 "needs": [],
 "seated": false
 },
@@ -8527,6 +8830,7 @@
 "Let it back slowly."
 ],
 "cue": "Squeeze your shoulder blades together.",
+"mistake": "Rocking the torso back and forth to move the weight.",
 "needs": [],
 "seated": false
 },
@@ -8552,6 +8856,7 @@
 "Lower back over the ball slowly."
 ],
 "cue": "Keep your feet planted.",
+"mistake": "Pulling on the neck with the hands to come up.",
 "needs": [
 "exercise ball"
 ],
@@ -8579,6 +8884,7 @@
 "Roll the ball back out."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting the hips sag when the legs straighten back out.",
 "needs": [
 "exercise ball"
 ],
@@ -8609,6 +8915,7 @@
 "Press it back up. Do all reps, then switch arms."
 ],
 "cue": "Keep your wrist straight.",
+"mistake": "Dropping the elbow fast and losing control at the bottom.",
 "needs": [],
 "seated": false
 },
@@ -8634,6 +8941,7 @@
 "Lower it slowly. Do all reps, then switch."
 ],
 "cue": "Keep your elbow against your side.",
+"mistake": "Using a dumbbell too heavy and twisting the body to move it.",
 "needs": [],
 "seated": false
 },
@@ -8659,6 +8967,7 @@
 "Return slowly."
 ],
 "cue": "Keep your elbows tucked.",
+"mistake": "Squeezing the shoulder blades and leaning back instead of rotating.",
 "needs": [
 "bands"
 ],
@@ -8686,6 +8995,7 @@
 "Return slowly. Do all reps, then switch."
 ],
 "cue": "Keep your elbow tucked.",
+"mistake": "Turning the torso away to pull the handle out.",
 "needs": [],
 "seated": false
 },
@@ -8718,6 +9028,7 @@
 "Keep going for the distance or time set."
 ],
 "cue": "Stand tall with your shoulders back.",
+"mistake": "Taking short, rushed steps that make the weights swing.",
 "needs": [],
 "seated": false
 },
@@ -8749,6 +9060,7 @@
 "Keep going for the distance set."
 ],
 "cue": "Stay on the balls of your feet.",
+"mistake": "Leaning back and letting the knees stay low.",
 "needs": [],
 "seated": false
 },
@@ -8774,6 +9086,7 @@
 "Curl it back into your hand."
 ],
 "cue": "Use a light weight.",
+"mistake": "Lifting the forearms off the thighs to help the bar up.",
 "needs": [],
 "seated": false
 },
@@ -8799,6 +9112,7 @@
 "Bring them back together."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Bending the elbows more and more until it becomes a press.",
 "needs": [
 "bench"
 ],
@@ -8826,6 +9140,7 @@
 "Straighten your legs back out."
 ],
 "cue": "Lean back a little.",
+"mistake": "Rocking the upper body forward instead of pulling with the stomach.",
 "needs": [
 "bench"
 ],
@@ -8853,6 +9168,7 @@
 "Lower them slowly."
 ],
 "cue": "Don't let your lower back arch.",
+"mistake": "Dropping the legs fast instead of lowering slowly.",
 "needs": [
 "bench"
 ],
@@ -8880,6 +9196,7 @@
 "Lower slowly."
 ],
 "cue": "Small movement.",
+"mistake": "Using a dumbbell too heavy to control the way down.",
 "needs": [
 "bench"
 ],
@@ -8910,6 +9227,7 @@
 "Use your hands to push back up."
 ],
 "cue": "Keep your hips straight.",
+"mistake": "Bending at the hips to make the lowering easier.",
 "needs": [],
 "seated": false
 },
@@ -8938,6 +9256,7 @@
 "Press it back up."
 ],
 "cue": "Pause at the bottom.",
+"mistake": "Letting the elbows flare out wide as the bar comes down.",
 "needs": [],
 "seated": false
 },
@@ -8966,6 +9285,7 @@
 "Press it back up."
 ],
 "cue": "Keep your elbows tucked.",
+"mistake": "Bouncing the elbows off the floor instead of pausing.",
 "needs": [],
 "seated": false
 },
@@ -8998,6 +9318,7 @@
 "Keep going for the distance set."
 ],
 "cue": "Stay low.",
+"mistake": "Pressing with the arms only while the legs barely push.",
 "needs": [
 "sled"
 ],
@@ -9030,6 +9351,7 @@
 "Stand back up."
 ],
 "cue": "Stay upright so the bar doesn't fall.",
+"mistake": "Letting the arms drop, so the bar rolls forward off the shoulders.",
 "needs": [],
 "seated": false
 },
@@ -9059,6 +9381,7 @@
 "Land softly and go straight into the next one."
 ],
 "cue": "Land with bent knees.",
+"mistake": "Letting the knees cave in on the landing.",
 "needs": [],
 "seated": false
 },
@@ -9084,6 +9407,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your feet together.",
+"mistake": "Swinging the arms forward to throw the body up.",
 "needs": [],
 "seated": false
 },
@@ -9113,6 +9437,7 @@
 "Stand back up."
 ],
 "cue": "Keep your elbows up.",
+"mistake": "Letting the upper back round forward as you come up.",
 "needs": [],
 "seated": false
 },
@@ -9142,6 +9467,7 @@
 "Stand back up."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Sitting fully onto the bench and losing tension before standing.",
 "needs": [],
 "seated": false
 },
@@ -9173,6 +9499,7 @@
 "Step down and reset."
 ],
 "cue": "Land with bent knees.",
+"mistake": "Choosing a box too high and landing in a deep squat.",
 "needs": [
 "box"
 ],
@@ -9200,6 +9527,7 @@
 "Lower slowly."
 ],
 "cue": "No swinging.",
+"mistake": "Lifting the handle above shoulder height and shrugging.",
 "needs": [],
 "seated": false
 },
@@ -9231,6 +9559,7 @@
 "Keep going down the line."
 ],
 "cue": "Spend little time on the ground.",
+"mistake": "Letting the knees cave in on the landing.",
 "needs": [
 "cones or hurdles"
 ],
@@ -9258,6 +9587,7 @@
 "Lower slowly."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Leaning back to swing the dumbbells up.",
 "needs": [],
 "seated": true
 },
@@ -9283,6 +9613,7 @@
 "Lower slowly."
 ],
 "cue": "No swinging.",
+"mistake": "Lifting the head and chest off the bench to help the raise.",
 "needs": [
 "bench"
 ],
@@ -9310,6 +9641,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your arms almost straight.",
+"mistake": "Leaning back and arching the lower back to lift the plate.",
 "needs": [
 "weight plate"
 ],
@@ -9341,6 +9673,7 @@
 "Bring it back the same way."
 ],
 "cue": "Use a light weight.",
+"mistake": "Arching the lower back as the bar goes behind the head.",
 "needs": [],
 "seated": false
 },
@@ -9370,6 +9703,7 @@
 "Stand back up."
 ],
 "cue": "Keep your elbows high.",
+"mistake": "Letting the weight shift onto the toes as you go down.",
 "needs": [],
 "seated": false
 },
@@ -9398,6 +9732,7 @@
 "Stand back up."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Letting the kettlebells drift away from the chest.",
 "needs": [],
 "seated": false
 },
@@ -9423,6 +9758,7 @@
 "Lower slowly."
 ],
 "cue": "No swinging.",
+"mistake": "Shrugging the shoulders as the dumbbells pass chest height.",
 "needs": [],
 "seated": false
 },
@@ -9452,6 +9788,7 @@
 "Let it all the way back up."
 ],
 "cue": "Get a full stretch at the top.",
+"mistake": "Leaning far back to pull the bar down with body weight.",
 "needs": [],
 "seated": false
 },
@@ -9480,6 +9817,7 @@
 "Lower slowly."
 ],
 "cue": "Advanced; start with regular chin-ups.",
+"mistake": "Kicking the legs to get the chest to the bar.",
 "needs": [
 "pull-up bar"
 ],
@@ -9510,6 +9848,7 @@
 "Repeat under control."
 ],
 "cue": "Keep your hips straight.",
+"mistake": "Bending at the hips on the way down to make it easier.",
 "needs": [],
 "seated": false
 },
@@ -9537,6 +9876,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Squeeze your glutes at the top.",
+"mistake": "Arching the lower back to lift the leg higher.",
 "needs": [],
 "seated": false
 },
@@ -9566,6 +9906,7 @@
 "Stand back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Bending the knees too much and turning it into a squat.",
 "needs": [],
 "seated": false
 },
@@ -9595,6 +9936,7 @@
 "Lower back to the pins."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Setting the pins so low that the back rounds at the start.",
 "needs": [],
 "seated": false
 },
@@ -9623,6 +9965,7 @@
 "Lower slowly."
 ],
 "cue": "Don't swing.",
+"mistake": "Pulling up halfway and skipping the full hang at the bottom.",
 "needs": [
 "pull-up bar"
 ],
@@ -9654,6 +9997,7 @@
 "Push back up."
 ],
 "cue": "Keep your back against the pad.",
+"mistake": "Placing the feet too low so the heels lift.",
 "needs": [],
 "seated": false
 },
@@ -9679,6 +10023,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your elbows still.",
+"mistake": "Swinging the dumbbells up with the hips.",
 "needs": [],
 "seated": true
 },
@@ -9707,6 +10052,7 @@
 "Press them back up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Setting the bench too steep so the shoulders take over.",
 "needs": [
 "bench"
 ],
@@ -9736,6 +10082,7 @@
 "Push back up."
 ],
 "cue": "Advanced: start with pike push-ups.",
+"mistake": "Letting the elbows flare wide and the lower back arch.",
 "needs": [],
 "seated": false
 },
@@ -9769,6 +10116,7 @@
 "Stand tall."
 ],
 "cue": "Keep the bar close.",
+"mistake": "Bending the arms early instead of jumping with the hips.",
 "needs": [],
 "seated": false
 },
@@ -9802,6 +10150,7 @@
 "Stand tall."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Pulling early with the arms before the hips open.",
 "needs": [],
 "seated": false
 },
@@ -9836,6 +10185,7 @@
 "Stand tall, then lower the bar."
 ],
 "cue": "Learn it with a coach.",
+"mistake": "Letting the bar swing away from the body at the top.",
 "needs": [],
 "seated": false
 },
@@ -9870,6 +10220,7 @@
 "Stand tall."
 ],
 "cue": "Keep the bar close to your body.",
+"mistake": "Rushing the pull before the bar passes the knees.",
 "needs": [],
 "seated": false
 },
@@ -9899,6 +10250,7 @@
 "Lower back down with control."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Bending the knees too much and squatting the bar up.",
 "needs": [],
 "seated": false
 },
@@ -9924,6 +10276,7 @@
 "Lower them slowly."
 ],
 "cue": "No swinging.",
+"mistake": "Lowering the legs fast and losing control at the bottom.",
 "needs": [
 "pull-up bar"
 ],
@@ -9958,6 +10311,7 @@
 "Stand up tall."
 ],
 "cue": "Advanced; start with just the bar.",
+"mistake": "Pressing the bar up slowly instead of dropping fast under it.",
 "needs": [],
 "seated": false
 },
@@ -9987,6 +10341,7 @@
 "Let it swing back and push again."
 ],
 "cue": "Push from your legs and hips.",
+"mistake": "Pushing with straight legs so only the arms work.",
 "needs": [
 "strongman kit"
 ],
@@ -10014,6 +10369,7 @@
 "Straighten your arms slowly."
 ],
 "cue": "Keep your upper arms level.",
+"mistake": "Letting the elbows drop as the arms tire.",
 "needs": [],
 "seated": false
 },
@@ -10041,6 +10397,7 @@
 "Bring it forward slowly. Do all reps, then switch."
 ],
 "cue": "Stand tall and hold on for balance.",
+"mistake": "Arching the lower back to swing the leg further back.",
 "needs": [
 "bands"
 ],
@@ -10068,6 +10425,7 @@
 "Lower it slowly. Do all reps, then switch."
 ],
 "cue": "Stand tall.",
+"mistake": "Leaning back to lift the knee higher.",
 "needs": [
 "bands"
 ],
@@ -10098,6 +10456,7 @@
 "Lower slowly."
 ],
 "cue": "Squeeze your glutes at the top.",
+"mistake": "Arching the lower back at the top instead of finishing with the glutes.",
 "needs": [
 "bands"
 ],
@@ -10131,6 +10490,7 @@
 "Keep going down the line."
 ],
 "cue": "Land softly and bounce straight into the next.",
+"mistake": "Tucking the knees late and clipping the hurdles.",
 "needs": [
 "cones or hurdles"
 ],
@@ -10161,6 +10521,7 @@
 "Lift back up until your body is in a straight line."
 ],
 "cue": "Don't arch past straight.",
+"mistake": "Swinging up fast instead of lifting with control.",
 "needs": [
 "hyperextension bench"
 ],
@@ -10191,6 +10552,7 @@
 "Lift back up until your body is straight."
 ],
 "cue": "Move slowly and keep your back flat.",
+"mistake": "Jerking up quickly instead of lifting smoothly.",
 "needs": [
 "bench",
 "training partner"
@@ -10221,6 +10583,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting the elbows flare out wide as the bar comes down.",
 "needs": [
 "bench"
 ],
@@ -10251,6 +10614,7 @@
 "Lower it slowly."
 ],
 "cue": "Squeeze your shoulder blades together.",
+"mistake": "Lifting the chest off the bench to jerk the bar up.",
 "needs": [
 "bench"
 ],
@@ -10281,6 +10645,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your shoulder blades pulled back.",
+"mistake": "Letting the elbows flare straight out to the sides.",
 "needs": [
 "bench"
 ],
@@ -10310,6 +10675,7 @@
 "Bring them back together."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Bending the elbows more and more until it becomes a press.",
 "needs": [
 "bench"
 ],
@@ -10340,6 +10706,7 @@
 "Press them up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Setting the bench too steep so the shoulders take over.",
 "needs": [
 "bench"
 ],
@@ -10367,6 +10734,7 @@
 "Lower them all the way."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting the shoulders roll forward as the dumbbells come up.",
 "needs": [
 "bench"
 ],
@@ -10396,6 +10764,7 @@
 "Bring them back together."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Lowering the dumbbells too deep and straining the shoulders.",
 "needs": [
 "bench"
 ],
@@ -10425,6 +10794,7 @@
 "Reset and go again."
 ],
 "cue": "Use a light weight.",
+"mistake": "Bending the elbows too much so it becomes a press.",
 "needs": [
 "bench"
 ],
@@ -10455,6 +10825,7 @@
 "Lower them slowly."
 ],
 "cue": "Keep your shoulder blades pulled back.",
+"mistake": "Setting the bench too steep so the shoulders take over.",
 "needs": [
 "bench"
 ],
@@ -10482,6 +10853,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Lifting the head and shoulders off the bench to help the curl.",
 "needs": [
 "bench"
 ],
@@ -10509,6 +10881,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Letting the elbows drift forward as you curl.",
 "needs": [
 "bench"
 ],
@@ -10539,6 +10912,7 @@
 "Push back up."
 ],
 "cue": "Keep your body in one line.",
+"mistake": "Letting the hips sag toward the bench.",
 "needs": [],
 "seated": false
 },
@@ -10567,6 +10941,7 @@
 "Push back up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Letting the hips sag as the arms tire.",
 "needs": [],
 "seated": false
 },
@@ -10595,6 +10970,7 @@
 "Reset and go again."
 ],
 "cue": "Push fast.",
+"mistake": "Landing on locked arms instead of bending the elbows.",
 "needs": [
 "box"
 ],
@@ -10626,6 +11002,7 @@
 "Push back up."
 ],
 "cue": "Keep your body straight.",
+"mistake": "Lowering only halfway instead of bringing the chest to the bench.",
 "needs": [],
 "seated": false
 },
@@ -10655,6 +11032,7 @@
 "Push back up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Letting the hips sag as you push up.",
 "needs": [],
 "seated": false
 },
@@ -10684,6 +11062,7 @@
 "Push back up."
 ],
 "cue": "Keep your body straight.",
+"mistake": "Placing the hands too wide and straining the shoulders.",
 "needs": [],
 "seated": false
 },
@@ -10709,6 +11088,7 @@
 "Return slowly. Do all reps, then switch."
 ],
 "cue": "Keep your elbow tucked.",
+"mistake": "Turning the torso to pull the band in.",
 "needs": [
 "bands"
 ],
@@ -10739,6 +11119,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your body in one line.",
+"mistake": "Pulling halfway instead of bringing the chest to the hands.",
 "needs": [
 "rings or straps"
 ],
@@ -10773,6 +11154,7 @@
 "Lower them slowly to your sides."
 ],
 "cue": "Use light weights and keep a slight bend in your elbows.",
+"mistake": "Shrugging the shoulders up as the arms reach shoulder height.",
 "needs": [],
 "seated": false
 },
@@ -10801,6 +11183,7 @@
 "Hold for the time set, then relax."
 ],
 "cue": "Breathe normally.",
+"mistake": "Holding the breath while squeezing.",
 "needs": [],
 "seated": false
 },
@@ -10826,6 +11209,7 @@
 "Then do the same with your hands behind your head."
 ],
 "cue": "Push gently at first.",
+"mistake": "Moving the head instead of holding it still against the hand.",
 "needs": [],
 "seated": false
 },
@@ -10851,6 +11235,7 @@
 "Switch sides."
 ],
 "cue": "Push gently at first.",
+"mistake": "Tilting the head instead of holding it still against the hand.",
 "needs": [],
 "seated": false
 },
@@ -10880,6 +11265,7 @@
 "Keep going side to side."
 ],
 "cue": "Keep your hips level.",
+"mistake": "Letting the hips sag as you shift side to side.",
 "needs": [],
 "seated": false
 },
@@ -10908,6 +11294,7 @@
 "Press it back up."
 ],
 "cue": "Use a light weight while you learn it.",
+"mistake": "Letting the elbows flare out as the bar comes down.",
 "needs": [],
 "seated": false
 },
@@ -10933,6 +11320,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your arms and legs straight.",
+"mistake": "Swinging the arms and legs up with momentum.",
 "needs": [],
 "seated": false
 },
@@ -10958,6 +11346,7 @@
 "Lower slowly."
 ],
 "cue": "Pressing the heels keeps it on your stomach.",
+"mistake": "Coming up too fast and jerking from the neck.",
 "needs": [],
 "seated": false
 },
@@ -10989,6 +11378,7 @@
 "Switch hands and feet halfway."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Twisting the torso as you stand up.",
 "needs": [],
 "seated": false
 },
@@ -11019,6 +11409,7 @@
 "Stand back up."
 ],
 "cue": "Advanced.",
+"mistake": "Stepping through too short so the back knee stays straight.",
 "needs": [],
 "seated": false
 },
@@ -11047,6 +11438,7 @@
 "Drive back up."
 ],
 "cue": "Keep your chest upright.",
+"mistake": "Dipping too deep and letting the knees drift forward over the toes.",
 "needs": [],
 "seated": false
 },
@@ -11083,6 +11475,7 @@
 "Load it on top."
 ],
 "cue": "Keep the keg close.",
+"mistake": "Lifting with a rounded back instead of driving with the legs.",
 "needs": [
 "strongman kit"
 ],
@@ -11112,6 +11505,7 @@
 "Lower it back. Do all reps, then switch."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Arching the lower back to push the kettlebell up.",
 "needs": [],
 "seated": false
 },
@@ -11143,6 +11537,7 @@
 "Lower it back down."
 ],
 "cue": "Power comes from your hips.",
+"mistake": "Curling the kettlebell up with the arm instead of pulling it close.",
 "needs": [],
 "seated": false
 },
@@ -11171,6 +11566,7 @@
 "Keep going."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Squatting down instead of bending from the hips.",
 "needs": [],
 "seated": false
 },
@@ -11201,6 +11597,7 @@
 "Switch directions."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Arching the lower back as the kettlebell passes behind the head.",
 "needs": [],
 "seated": false
 },
@@ -11231,6 +11628,7 @@
 "Repeat, switching directions."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Flaring the elbows wide during the overhead extension.",
 "needs": [],
 "seated": false
 },
@@ -11262,6 +11660,7 @@
 "Lower it back down."
 ],
 "cue": "Keep it close.",
+"mistake": "Letting the kettlebell flip over and bang the forearm.",
 "needs": [],
 "seated": false
 },
@@ -11290,6 +11689,7 @@
 "Stand back up. Do all reps, then switch."
 ],
 "cue": "Keep your hips level.",
+"mistake": "Rounding the back to reach the kettlebell lower.",
 "needs": [],
 "seated": false
 },
@@ -11318,6 +11718,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your elbows up.",
+"mistake": "Arching your lower back as the kettlebell goes overhead.",
 "needs": [],
 "seated": false
 },
@@ -11347,6 +11748,7 @@
 "Keep going."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Squatting down instead of pushing your hips back.",
 "needs": [],
 "seated": false
 },
@@ -11374,6 +11776,7 @@
 "Keep going."
 ],
 "cue": "Turn from your waist.",
+"mistake": "Swinging the kettlebell with your arms and losing control at the sides.",
 "needs": [],
 "seated": false
 },
@@ -11404,6 +11807,7 @@
 "Stand back up. Do all reps, then switch."
 ],
 "cue": "Advanced: start with a box behind you.",
+"mistake": "Letting your standing heel lift as you sink down.",
 "needs": [],
 "seated": false
 },
@@ -11431,6 +11835,7 @@
 "Lower it back. Do all reps, then switch."
 ],
 "cue": "Sit tall.",
+"mistake": "Leaning back to push the kettlebell up.",
 "needs": [],
 "seated": true
 },
@@ -11458,6 +11863,7 @@
 "Keep alternating."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Leaning to one side as each arm presses up.",
 "needs": [],
 "seated": false
 },
@@ -11489,6 +11895,7 @@
 "Lower it with control."
 ],
 "cue": "Elbows high.",
+"mistake": "Pulling with your arms before your legs and hips have finished driving.",
 "needs": [],
 "seated": false
 },
@@ -11517,6 +11924,7 @@
 "Lower it back."
 ],
 "cue": "Use your legs.",
+"mistake": "Pausing at the top of the squat before pressing.",
 "needs": [],
 "seated": false
 },
@@ -11547,6 +11955,7 @@
 "Reverse to lie down. Do all reps, then switch."
 ],
 "cue": "Keep your eyes on the kettlebell.",
+"mistake": "Rushing through the steps instead of pausing in each position.",
 "needs": [],
 "seated": false
 },
@@ -11578,6 +11987,7 @@
 "Reverse to lie down."
 ],
 "cue": "Keep your eyes on the kettlebell.",
+"mistake": "Letting the arm holding the kettlebell drift forward of your shoulder.",
 "needs": [],
 "seated": false
 },
@@ -11608,6 +12018,7 @@
 "Stand back up. Do all reps, then switch."
 ],
 "cue": "Keep your arm straight.",
+"mistake": "Bending the back knee and squatting instead of pushing your hip out.",
 "needs": [],
 "seated": false
 },
@@ -11641,6 +12052,7 @@
 "Lower down."
 ],
 "cue": "Advanced.",
+"mistake": "Pulling too low on the bar so you can't get over it.",
 "needs": [
 "pull-up bar"
 ],
@@ -11668,6 +12080,7 @@
 "Lower slowly."
 ],
 "cue": "Don't swing.",
+"mistake": "Shrugging your shoulders up to your ears while you hang.",
 "needs": [
 "dip bars"
 ],
@@ -11701,6 +12114,7 @@
 "Land softly and repeat."
 ],
 "cue": "Land with soft knees.",
+"mistake": "Leaning back and bringing your feet up instead of your knees.",
 "needs": [],
 "seated": false
 },
@@ -11728,6 +12142,7 @@
 "Keep going for the time set."
 ],
 "cue": "Keep your elbows bent.",
+"mistake": "Swinging your arms across your body instead of front to back.",
 "needs": [],
 "seated": false
 },
@@ -11753,6 +12168,7 @@
 "Come up and switch sides."
 ],
 "cue": "Move from your stomach.",
+"mistake": "Pulling the rope down with your arms instead of curling your trunk.",
 "needs": [],
 "seated": false
 },
@@ -11778,6 +12194,7 @@
 "Return slowly."
 ],
 "cue": "Keep your elbows up.",
+"mistake": "Letting the cable pull your elbows forward on the way back.",
 "needs": [],
 "seated": false
 },
@@ -11806,6 +12223,7 @@
 "Return slowly."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Leaning back to pull instead of staying tall on your knees.",
 "needs": [],
 "seated": false
 },
@@ -11835,6 +12253,7 @@
 "Stand, then kneel again."
 ],
 "cue": "Advanced.",
+"mistake": "Landing with your knees caving in as your feet hit the floor.",
 "needs": [],
 "seated": false
 },
@@ -11863,6 +12282,7 @@
 "Return slowly. Do all reps, then switch."
 ],
 "cue": "Squeeze your shoulder blade.",
+"mistake": "Twisting your torso to pull the handle further.",
 "needs": [],
 "seated": false
 },
@@ -11892,6 +12312,7 @@
 "Push your hips forward to kneel tall."
 ],
 "cue": "Squeeze your glutes.",
+"mistake": "Arching your lower back instead of pushing your hips forward.",
 "needs": [],
 "seated": false
 },
@@ -11921,6 +12342,7 @@
 "Keep going."
 ],
 "cue": "Turn from your waist.",
+"mistake": "Swinging the bar with your arms instead of turning your trunk.",
 "needs": [],
 "seated": false
 },
@@ -11953,6 +12375,7 @@
 "Lower back."
 ],
 "cue": "Push from your legs.",
+"mistake": "Pressing with your arm before your legs have finished driving.",
 "needs": [],
 "seated": false
 },
@@ -11984,6 +12407,7 @@
 "Jump back and keep going."
 ],
 "cue": "Land softly.",
+"mistake": "Letting your landing knee cave in as you catch yourself.",
 "needs": [],
 "seated": false
 },
@@ -12015,6 +12439,7 @@
 "Step down and repeat."
 ],
 "cue": "Land softly.",
+"mistake": "Landing on the box with your knees caving in.",
 "needs": [
 "box"
 ],
@@ -12048,6 +12473,7 @@
 "Keep going."
 ],
 "cue": "Spend little time on the ground.",
+"mistake": "Jumping too high over the cones and slowing yourself down.",
 "needs": [
 "cones or hurdles"
 ],
@@ -12075,6 +12501,7 @@
 "Lower slowly."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Shrugging your shoulders up as the band gets harder.",
 "needs": [
 "bands"
 ],
@@ -12105,6 +12532,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Keep your wrist straight.",
+"mistake": "Letting the kettlebell drift towards your face as you press.",
 "needs": [],
 "seated": false
 },
@@ -12130,6 +12558,7 @@
 "Lower slowly."
 ],
 "cue": "Pause at the top.",
+"mistake": "Kicking the weight up and letting it drop on the way down.",
 "needs": [],
 "seated": false
 },
@@ -12157,6 +12586,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Stand tall.",
+"mistake": "Leaning your body to the side to lift your leg higher.",
 "needs": [],
 "seated": false
 },
@@ -12182,6 +12612,7 @@
 "Straighten your legs back out."
 ],
 "cue": "Keep your lower back on the floor.",
+"mistake": "Using momentum to swing your legs instead of moving slowly.",
 "needs": [],
 "seated": false
 },
@@ -12210,6 +12641,7 @@
 "Return slowly."
 ],
 "cue": "Keep your back against the pad.",
+"mistake": "Letting your shoulders roll forward at the end of the push.",
 "needs": [],
 "seated": true
 },
@@ -12238,6 +12670,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Pulling with your arms bent instead of keeping them long.",
 "needs": [],
 "seated": false
 },
@@ -12266,6 +12699,7 @@
 "Return slowly."
 ],
 "cue": "Keep your back against the pad.",
+"mistake": "Flaring your elbows straight out to the sides.",
 "needs": [
 "bench"
 ],
@@ -12295,6 +12729,7 @@
 "Return slowly."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Shrugging your shoulders up as you pull the handles down.",
 "needs": [],
 "seated": false
 },
@@ -12323,6 +12758,7 @@
 "Return slowly."
 ],
 "cue": "Keep your back against the pad.",
+"mistake": "Setting the seat too low so the handles start above your shoulders.",
 "needs": [
 "bench"
 ],
@@ -12353,6 +12789,7 @@
 "Return slowly."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Leaning back to finish the pull instead of staying on the pad.",
 "needs": [],
 "seated": false
 },
@@ -12380,6 +12817,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back against the pad.",
+"mistake": "Stopping short at the top instead of fully straightening your arms.",
 "needs": [],
 "seated": true
 },
@@ -12407,6 +12845,7 @@
 "Lower slowly."
 ],
 "cue": "Straight up and down.",
+"mistake": "Rolling your shoulders in circles instead of lifting them straight up.",
 "needs": [],
 "seated": false
 },
@@ -12435,6 +12874,7 @@
 "Reset and repeat."
 ],
 "cue": "Stay low on the first steps.",
+"mistake": "Popping straight up on the first step instead of driving forward.",
 "needs": [],
 "seated": false
 },
@@ -12464,6 +12904,7 @@
 "Keep going for the time set."
 ],
 "cue": "Keep your body in a straight line.",
+"mistake": "Lifting your knees too slowly and letting your hips sag.",
 "needs": [],
 "seated": false
 },
@@ -12493,6 +12934,7 @@
 "Land softly and reset."
 ],
 "cue": "Spend as little time on the ground as you can.",
+"mistake": "Stepping off a box that is too high and sinking on landing.",
 "needs": [
 "box"
 ],
@@ -12530,6 +12972,7 @@
 "Lower it back to your chest, then to the floor."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Leaning back too far as you press the log overhead.",
 "needs": [
 "strongman kit"
 ],
@@ -12561,6 +13004,7 @@
 "Lower yourself back down."
 ],
 "cue": "Keep your body straight.",
+"mistake": "Pulling only with your arms and letting your hips drop.",
 "needs": [
 "rope"
 ],
@@ -12590,6 +13034,7 @@
 "Lower them back out slowly."
 ],
 "cue": "Keep a slight bend in your elbows.",
+"mistake": "Using too much weight and turning it into a front raise.",
 "needs": [],
 "seated": false
 },
@@ -12615,6 +13060,7 @@
 "Bend your elbows to lower it."
 ],
 "cue": "Keep your elbows pointing up.",
+"mistake": "Letting your elbows flare out as you straighten your arms.",
 "needs": [],
 "seated": false
 },
@@ -12644,6 +13090,7 @@
 "Return slowly."
 ],
 "cue": "Squeeze your upper back.",
+"mistake": "Rocking your torso back and forth to move the weight.",
 "needs": [],
 "seated": false
 },
@@ -12673,6 +13120,7 @@
 "Step back and repeat with the other leg."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Letting your front knee cave in as you pass the kettlebell.",
 "needs": [],
 "seated": false
 },
@@ -12702,6 +13150,7 @@
 "Keep going for the time set."
 ],
 "cue": "Stay low.",
+"mistake": "Standing too upright and losing drive through your legs.",
 "needs": [],
 "seated": false
 },
@@ -12727,6 +13176,7 @@
 "Lower it slowly."
 ],
 "cue": "Keep your elbows by your sides.",
+"mistake": "Lifting your shoulders off the floor to finish the curl.",
 "needs": [],
 "seated": false
 },
@@ -12756,6 +13206,7 @@
 "Lower it slowly."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Lifting your chest off the bench to heave the bar up.",
 "needs": [],
 "seated": false
 },
@@ -12781,6 +13232,7 @@
 "Straighten your arms slowly."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting your elbows drift down as you curl the bar.",
 "needs": [],
 "seated": false
 },
@@ -12806,6 +13258,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your elbows pointing up.",
+"mistake": "Letting your elbows flare out wide as the bar goes back.",
 "needs": [],
 "seated": false
 },
@@ -12831,6 +13284,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Bouncing the bar off your chin at the bottom.",
 "needs": [],
 "seated": false
 },
@@ -12859,6 +13313,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Lowering the dumbbells too fast towards your head.",
 "needs": [],
 "seated": false
 },
@@ -12884,6 +13339,7 @@
 "Lower it slowly."
 ],
 "cue": "Use a very light plate.",
+"mistake": "Jerking your head up quickly instead of moving slowly.",
 "needs": [
 "weight plate"
 ],
@@ -12911,6 +13367,7 @@
 "Lower slowly."
 ],
 "cue": "Use a very light plate.",
+"mistake": "Jerking your chin up quickly instead of moving slowly.",
 "needs": [
 "weight plate"
 ],
@@ -12938,6 +13395,7 @@
 "Lower it slowly."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting the bar drop fast on the way down.",
 "needs": [
 "bench"
 ],
@@ -12965,6 +13423,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your hips on the pad.",
+"mistake": "Letting the weight drop back down instead of lowering it slowly.",
 "needs": [],
 "seated": false
 },
@@ -12994,6 +13453,7 @@
 "Push back up."
 ],
 "cue": "Keep your back flat on the pad.",
+"mistake": "Cutting the depth short instead of bending your knees fully.",
 "needs": [],
 "seated": false
 },
@@ -13019,6 +13479,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Keep a slight bend in your elbow.",
+"mistake": "Lifting the dumbbell too high and swinging past shoulder level.",
 "needs": [],
 "seated": false
 },
@@ -13044,6 +13505,7 @@
 "Lower slowly."
 ],
 "cue": "Lift with the back of your shoulders.",
+"mistake": "Using too much weight and pulling with your back instead.",
 "needs": [],
 "seated": false
 },
@@ -13069,6 +13531,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Rushing the way down instead of lowering slowly.",
 "needs": [],
 "seated": false
 },
@@ -13097,6 +13560,7 @@
 "Lower slowly."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Lifting your chest off the pad to jerk the weight up.",
 "needs": [],
 "seated": false
 },
@@ -13122,6 +13586,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting your elbows flare out as the bar comes down.",
 "needs": [],
 "seated": false
 },
@@ -13150,6 +13615,7 @@
 "Return slowly."
 ],
 "cue": "Keep your shoulder blades back.",
+"mistake": "Setting the seat so the handles line up with your neck.",
 "needs": [
 "bench"
 ],
@@ -13177,6 +13643,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your upper arms on the pad.",
+"mistake": "Lifting your hips off the seat to swing the weight.",
 "needs": [],
 "seated": true
 },
@@ -13202,6 +13669,7 @@
 "Lower slowly to straight arms."
 ],
 "cue": "Keep your upper arms on the pad.",
+"mistake": "Stopping short at the bottom instead of straightening your arms.",
 "needs": [
 "bench"
 ],
@@ -13231,6 +13699,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back against the pad.",
+"mistake": "Letting the weight stack crash down between repetitions.",
 "needs": [],
 "seated": true
 },
@@ -13256,6 +13725,7 @@
 "Return slowly."
 ],
 "cue": "Only your forearms move.",
+"mistake": "Using too much weight and leaning your body into it.",
 "needs": [],
 "seated": false
 },
@@ -13284,6 +13754,7 @@
 "Catch it and repeat."
 ],
 "cue": "Step into the throw.",
+"mistake": "Pushing with your arms only and dropping your elbows low.",
 "needs": [
 "medicine ball"
 ],
@@ -13313,6 +13784,7 @@
 "Turn the other way to receive it."
 ],
 "cue": "Turn from your waist.",
+"mistake": "Turning only your arms while your chest stays facing forward.",
 "needs": [
 "medicine ball"
 ],
@@ -13344,6 +13816,7 @@
 "Pick it up and reset."
 ],
 "cue": "Throw with your legs.",
+"mistake": "Rounding your back as you scoop the ball up.",
 "needs": [
 "medicine ball"
 ],
@@ -13371,6 +13844,7 @@
 "Relax slowly."
 ],
 "cue": "Small movement.",
+"mistake": "Bending your arms to pull instead of moving only your shoulder blades.",
 "needs": [],
 "seated": false
 },
@@ -13399,6 +13873,7 @@
 "Lower slowly."
 ],
 "cue": "Swap the grip each set.",
+"mistake": "Twisting your body towards the underhand side as you pull.",
 "needs": [
 "pull-up bar"
 ],
@@ -13426,6 +13901,7 @@
 "Keep walking, keeping the band tight."
 ],
 "cue": "Keep your knees pushed out.",
+"mistake": "Standing too upright and taking steps that are too big.",
 "needs": [
 "bands"
 ],
@@ -13456,6 +13932,7 @@
 "Switch legs and keep moving."
 ],
 "cue": "Stay on the balls of your feet.",
+"mistake": "Leaning back and reaching your foot out in front of you.",
 "needs": [],
 "seated": false
 },
@@ -13487,6 +13964,7 @@
 "Lower it with control."
 ],
 "cue": "Keep the bar close.",
+"mistake": "Pulling with your arms before your legs have finished driving.",
 "needs": [],
 "seated": false
 },
@@ -13520,6 +13998,7 @@
 "Lower down slowly."
 ],
 "cue": "Advanced.",
+"mistake": "Pulling too low on the bar so you can't get over it.",
 "needs": [
 "pull-up bar"
 ],
@@ -13551,6 +14030,7 @@
 "Push back up."
 ],
 "cue": "Keep your heels down.",
+"mistake": "Letting your knees cave in as you push back up.",
 "needs": [],
 "seated": false
 },
@@ -13580,6 +14060,7 @@
 "Push it away."
 ],
 "cue": "Keep your lower back on the pad.",
+"mistake": "Placing your feet too low so your heels lift off.",
 "needs": [],
 "seated": false
 },
@@ -13610,6 +14091,7 @@
 "Stand back up."
 ],
 "cue": "Keep your heels down.",
+"mistake": "Leaning too far forward as you go down.",
 "needs": [],
 "seated": false
 },
@@ -13639,6 +14121,7 @@
 "Push back up with your hands."
 ],
 "cue": "Keep your hips straight.",
+"mistake": "Dropping down too fast instead of lowering under control.",
 "needs": [],
 "seated": false
 },
@@ -13667,6 +14150,7 @@
 "Press it back up."
 ],
 "cue": "Use a light weight and a spotter.",
+"mistake": "Flaring your elbows and pressing a weight that is too heavy.",
 "needs": [],
 "seated": false
 },
@@ -13692,6 +14176,7 @@
 "Lower and switch sides."
 ],
 "cue": "Keep your neck relaxed.",
+"mistake": "Pulling on your head with your hands to come up.",
 "needs": [],
 "seated": false
 },
@@ -13717,6 +14202,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Small movement.",
+"mistake": "Pulling on your neck instead of lifting with your side.",
 "needs": [],
 "seated": false
 },
@@ -13746,6 +14232,7 @@
 "Stand back up."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Letting your knees cave in as you come out of the bottom.",
 "needs": [],
 "seated": false
 },
@@ -13775,6 +14262,7 @@
 "Lower it slowly. Do all reps, then switch."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Twisting your torso open to lift the dumbbell higher.",
 "needs": [],
 "seated": false
 },
@@ -13800,6 +14288,7 @@
 "Bring it back up. Do all reps, then switch."
 ],
 "cue": "Keep a slight bend in your elbow.",
+"mistake": "Letting your body roll towards the dumbbell as it goes down.",
 "needs": [
 "bench"
 ],
@@ -13827,6 +14316,7 @@
 "Come back up. Do all reps, then switch."
 ],
 "cue": "Bend straight sideways.",
+"mistake": "Pulling the handle down with your arm instead of bending sideways.",
 "needs": [],
 "seated": false
 },
@@ -13852,6 +14342,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Keep a slight bend in your elbow.",
+"mistake": "Swinging the dumbbell up with too much weight.",
 "needs": [
 "bench"
 ],
@@ -13884,6 +14375,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Keep it close to your body.",
+"mistake": "Letting the kettlebell flip over and bang your forearm.",
 "needs": [],
 "seated": false
 },
@@ -13909,6 +14401,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Use your legs.",
+"mistake": "Letting the kettlebell swing wide and crash onto your forearm.",
 "needs": [],
 "seated": false
 },
@@ -13936,6 +14429,7 @@
 "Press it back up. Do all reps, then switch."
 ],
 "cue": "Keep your wrist straight.",
+"mistake": "Letting your elbow flare straight out to the side.",
 "needs": [],
 "seated": false
 },
@@ -13965,6 +14459,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Use your legs.",
+"mistake": "Dipping forward onto your toes instead of straight down.",
 "needs": [],
 "seated": false
 },
@@ -13992,6 +14487,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Keep your eyes on the kettlebell.",
+"mistake": "Leaning back as you press instead of leaning slightly sideways.",
 "needs": [],
 "seated": false
 },
@@ -14019,6 +14515,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Leaning away from the kettlebell as you press it up.",
 "needs": [],
 "seated": false
 },
@@ -14048,6 +14545,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Use your legs.",
+"mistake": "Bending at the waist in the dip instead of bending your knees.",
 "needs": [],
 "seated": false
 },
@@ -14076,6 +14574,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Twisting your torso open to lift the kettlebell higher.",
 "needs": [],
 "seated": false
 },
@@ -14108,6 +14607,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Let it roll softly onto your forearm.",
+"mistake": "Pulling with your arm instead of driving with your hips.",
 "needs": [],
 "seated": false
 },
@@ -14138,6 +14638,7 @@
 "Bring your feet together and lower. Switch sides."
 ],
 "cue": "Use your legs.",
+"mistake": "Landing with your feet in a straight line and losing balance.",
 "needs": [],
 "seated": false
 },
@@ -14166,6 +14667,7 @@
 "Bring your feet together and lower. Switch sides."
 ],
 "cue": "Advanced.",
+"mistake": "Splitting your feet too early, before the kettlebell is high enough.",
 "needs": [],
 "seated": false
 },
@@ -14196,6 +14698,7 @@
 "Snap your hips forward to swing it to chest height. Do all reps, then switch hands."
 ],
 "cue": "The power comes from your hips, not your arm.",
+"mistake": "Letting the kettlebell drop below your knees on the backswing.",
 "needs": [],
 "seated": false
 },
@@ -14224,6 +14727,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Jerking your torso up to lift the bar.",
 "needs": [],
 "seated": false
 },
@@ -14252,6 +14756,7 @@
 "Pick it up and repeat. Switch sides."
 ],
 "cue": "Use your whole body.",
+"mistake": "Rounding your back hard as you slam the ball down.",
 "needs": [
 "medicine ball"
 ],
@@ -14285,6 +14790,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Advanced.",
+"mistake": "Grabbing the kettlebell too early instead of letting it float.",
 "needs": [],
 "seated": false
 },
@@ -14315,6 +14821,7 @@
 "Stand back up. Do all reps, then switch."
 ],
 "cue": "Keep your eyes forward.",
+"mistake": "Letting the kettlebell drift forward as you squat down.",
 "needs": [],
 "seated": false
 },
@@ -14347,6 +14854,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Leaning towards the bar as you lift it.",
 "needs": [],
 "seated": false
 },
@@ -14372,6 +14880,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "No swinging.",
+"mistake": "Leaning away from the dumbbell to lift it higher.",
 "needs": [],
 "seated": false
 },
@@ -14399,6 +14908,7 @@
 "Return slowly. Do all reps, then switch."
 ],
 "cue": "Squeeze your glutes.",
+"mistake": "Arching your lower back to kick your leg higher.",
 "needs": [],
 "seated": false
 },
@@ -14428,6 +14938,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Advanced.",
+"mistake": "Twisting your body away from the bar as you pull.",
 "needs": [
 "pull-up bar"
 ],
@@ -14458,6 +14969,7 @@
 "Press it up. Do all reps, then switch."
 ],
 "cue": "Keep your hips level.",
+"mistake": "Letting the dumbbell drift out wide away from your body.",
 "needs": [
 "bench"
 ],
@@ -14485,6 +14997,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Keep your arm on the pad.",
+"mistake": "Stopping short at the bottom instead of straightening your arm.",
 "needs": [
 "bench"
 ],
@@ -14515,6 +15028,7 @@
 "Press it up. Do all reps, then switch."
 ],
 "cue": "Keep the bar level.",
+"mistake": "Letting your elbow flare straight out to the side.",
 "needs": [],
 "seated": false
 },
@@ -14543,6 +15057,7 @@
 "Let it back up slowly. Do all reps, then switch."
 ],
 "cue": "Lead with your elbow.",
+"mistake": "Leaning back too far and twisting to pull the handle down.",
 "needs": [],
 "seated": true
 },
@@ -14568,6 +15083,7 @@
 "Straighten your arm. Do all reps, then switch."
 ],
 "cue": "Keep your upper arm still.",
+"mistake": "Lowering the dumbbell too fast towards your chest.",
 "needs": [],
 "seated": false
 },
@@ -14593,6 +15109,7 @@
 "Straighten your arm. Do all reps, then switch."
 ],
 "cue": "Keep your upper arm still.",
+"mistake": "Lowering the dumbbell too fast towards your shoulder.",
 "needs": [],
 "seated": false
 },
@@ -14622,6 +15139,7 @@
 "Stand up. Do all reps, then switch."
 ],
 "cue": "Keep your front knee over your foot.",
+"mistake": "Leaning too far forward and pushing through the back foot.",
 "needs": [],
 "seated": false
 },
@@ -14652,6 +15170,7 @@
 "Lower it with control."
 ],
 "cue": "Advanced.",
+"mistake": "Grabbing the kettlebell too early instead of letting it float.",
 "needs": [],
 "seated": false
 },
@@ -14681,6 +15200,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your feet down.",
+"mistake": "Jerking your upper body up with the plate instead of curling up.",
 "needs": [
 "weight plate"
 ],
@@ -14708,6 +15228,7 @@
 "Return slowly."
 ],
 "cue": "Keep your upper arms level.",
+"mistake": "Letting your elbows drop as you curl the handles in.",
 "needs": [],
 "seated": false
 },
@@ -14733,6 +15254,7 @@
 "Pick it up and repeat."
 ],
 "cue": "Use your whole body.",
+"mistake": "Bending only at the waist without dropping your hips to slam.",
 "needs": [
 "medicine ball"
 ],
@@ -14768,6 +15290,7 @@
 "Stand back up."
 ],
 "cue": "Keep your arms locked.",
+"mistake": "Letting the bar drift forward as you sit down.",
 "needs": [],
 "seated": false
 },
@@ -14797,6 +15320,7 @@
 "Turn back and bring it in. Switch sides."
 ],
 "cue": "Keep your hips square.",
+"mistake": "Turning too fast and using momentum instead of control.",
 "needs": [],
 "seated": false
 },
@@ -14822,6 +15346,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrist moves.",
+"mistake": "Using too much weight and cutting the movement short.",
 "needs": [
 "bench"
 ],
@@ -14849,6 +15374,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
+"mistake": "Using too much weight and cutting the movement short.",
 "needs": [
 "bench"
 ],
@@ -14876,6 +15402,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
+"mistake": "Bouncing the bar quickly instead of moving slowly both ways.",
 "needs": [
 "bench"
 ],
@@ -14903,6 +15430,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrist moves.",
+"mistake": "Bouncing the dumbbell quickly instead of moving slowly both ways.",
 "needs": [
 "bench"
 ],
@@ -14933,6 +15461,7 @@
 "Push back up."
 ],
 "cue": "Stop when your shoulders are level with your elbows.",
+"mistake": "Letting your shoulders roll forward and shrug up at the bottom.",
 "needs": [
 "dip bars"
 ],
@@ -14962,6 +15491,7 @@
 "Lower slowly."
 ],
 "cue": "Squeeze your glutes.",
+"mistake": "Arching your lower back at the top instead of using your glutes.",
 "needs": [
 "exercise ball"
 ],
@@ -14995,6 +15525,7 @@
 "Lower it back to the pins."
 ],
 "cue": "Keep your shoulder blades back.",
+"mistake": "Bouncing the bar off the pins instead of pausing on them.",
 "needs": [],
 "seated": false
 },
@@ -15020,6 +15551,7 @@
 "Hold for the time set, then switch hands."
 ],
 "cue": "Squeeze hard with your fingers.",
+"mistake": "Letting the plates slip so they rest on your palm.",
 "needs": [
 "weight plate"
 ],
@@ -15047,6 +15579,7 @@
 "Keep going."
 ],
 "cue": "Turn from your waist.",
+"mistake": "Rushing side to side and swinging the plate with your arms.",
 "needs": [
 "weight plate"
 ],
@@ -15076,6 +15609,7 @@
 "Pull them back in."
 ],
 "cue": "Keep your hips up.",
+"mistake": "Letting your feet shoot out too fast on the way out.",
 "needs": [
 "sliders"
 ],
@@ -15108,6 +15642,7 @@
 "Stand back up."
 ],
 "cue": "Keep your knees in line with your toes.",
+"mistake": "Leaning your chest forward instead of sitting straight down.",
 "needs": [],
 "seated": false
 },
@@ -15136,6 +15671,7 @@
 "Land softly and repeat."
 ],
 "cue": "Advanced.",
+"mistake": "Letting your hips sag as you move between the kettlebells.",
 "needs": [],
 "seated": false
 },
@@ -15164,6 +15700,7 @@
 "Land softly and go into the next one."
 ],
 "cue": "Land with soft elbows.",
+"mistake": "Letting your hips sag as you push off the floor.",
 "needs": [],
 "seated": false
 },
@@ -15199,6 +15736,7 @@
 "Stand tall."
 ],
 "cue": "Keep the bar close.",
+"mistake": "Pulling with your arms bent too early from the floor.",
 "needs": [],
 "seated": false
 },
@@ -15226,6 +15764,7 @@
 "Stand tall and put it back."
 ],
 "cue": "Keep the bar close.",
+"mistake": "Catching the bar with elbows low and pointing down.",
 "needs": [],
 "seated": false
 },
@@ -15258,6 +15797,7 @@
 "Stand tall, then lower the bar."
 ],
 "cue": "Use your legs.",
+"mistake": "Dipping forward onto your toes instead of straight down.",
 "needs": [],
 "seated": false
 },
@@ -15283,6 +15823,7 @@
 "Lower them a little and repeat."
 ],
 "cue": "Short, quick reps.",
+"mistake": "Swinging your whole body to throw the dumbbells up.",
 "needs": [],
 "seated": false
 },
@@ -15316,6 +15857,7 @@
 "Stand tall."
 ],
 "cue": "Learn it with a coach.",
+"mistake": "Pulling with your arms before your legs have finished driving.",
 "needs": [],
 "seated": false
 },
@@ -15350,6 +15892,7 @@
 "Stand tall."
 ],
 "cue": "Keep the bar close.",
+"mistake": "Catching the bar with your arms bent instead of locked.",
 "needs": [],
 "seated": false
 },
@@ -15383,6 +15926,7 @@
 "Walk back down and repeat."
 ],
 "cue": "Drive with your legs.",
+"mistake": "Rounding your back as you lift the weight onto each step.",
 "needs": [
 "box"
 ],
@@ -15410,6 +15954,7 @@
 "Lower slowly to straight arms."
 ],
 "cue": "Keep your arms on the pad.",
+"mistake": "Letting the bar drop fast on the way down.",
 "needs": [
 "bench"
 ],
@@ -15439,6 +15984,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your arms on the pad.",
+"mistake": "Stopping short at the bottom instead of straightening your arms.",
 "needs": [
 "bench"
 ],
@@ -15470,6 +16016,7 @@
 "Lower slowly."
 ],
 "cue": "Use a light weight.",
+"mistake": "Hooking your feet and yanking up with your hips instead of your stomach.",
 "needs": [],
 "seated": false
 },
@@ -15495,6 +16042,7 @@
 "Lower slowly. Switch legs."
 ],
 "cue": "Your partner sets the effort.",
+"mistake": "Lifting your hips off the floor as you curl your leg.",
 "needs": [
 "training partner"
 ],
@@ -15525,6 +16073,7 @@
 "Reset and go again."
 ],
 "cue": "Squeeze your glutes at the top.",
+"mistake": "Squatting down instead of pushing your hips back.",
 "needs": [],
 "seated": false
 },
@@ -15553,6 +16102,7 @@
 "Lower slowly to straight arms."
 ],
 "cue": "Keep your shoulders down.",
+"mistake": "Cutting the range short instead of hanging fully at the bottom.",
 "needs": [
 "pull-up bar"
 ],
@@ -15584,6 +16134,7 @@
 "Push back up."
 ],
 "cue": "Keep your body straight.",
+"mistake": "Placing your hands too wide and too far forward of your shoulders.",
 "needs": [],
 "seated": false
 },
@@ -15612,6 +16163,7 @@
 "Push back up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Cutting the range short instead of lowering your chest down.",
 "needs": [],
 "seated": false
 },
@@ -15640,6 +16192,7 @@
 "Push back up."
 ],
 "cue": "Keep your body straight.",
+"mistake": "Lowering your head first instead of your chest.",
 "needs": [],
 "seated": false
 },
@@ -15668,6 +16221,7 @@
 "Push back up."
 ],
 "cue": "Keep your body straight.",
+"mistake": "Rushing the repetitions and letting the ball roll sideways.",
 "needs": [
 "exercise ball"
 ],
@@ -15698,6 +16252,7 @@
 "Use that drive to press the bar overhead, then lower it to your shoulders."
 ],
 "cue": "Dip straight down; keep your chest up.",
+"mistake": "Pressing too early, before your legs have finished driving.",
 "needs": [],
 "seated": false
 },
@@ -15727,6 +16282,7 @@
 "Lower it back."
 ],
 "cue": "Use a light weight.",
+"mistake": "Pushing your head forward too much and straining your neck.",
 "needs": [],
 "seated": false
 },
@@ -15756,6 +16312,7 @@
 "Return and repeat on the other side."
 ],
 "cue": "Keep your hips up.",
+"mistake": "Rushing the turn and letting your top shoulder fall forward.",
 "needs": [],
 "seated": false
 },
@@ -15784,6 +16341,7 @@
 "Push back up."
 ],
 "cue": "Keep your body in one line.",
+"mistake": "Flaring your elbows straight out to the sides.",
 "needs": [],
 "seated": false
 },
@@ -15812,6 +16370,7 @@
 "Keep alternating."
 ],
 "cue": "Keep your body straight.",
+"mistake": "Cutting the range short when your hands move closer.",
 "needs": [],
 "seated": false
 },
@@ -15840,6 +16399,7 @@
 "Keep going."
 ],
 "cue": "Land softly.",
+"mistake": "Landing stiff with straight legs on the box.",
 "needs": [],
 "seated": false
 },
@@ -15868,6 +16428,7 @@
 "Stand back up."
 ],
 "cue": "Elbows high.",
+"mistake": "Letting your elbows drop as the bar lands on your shoulders.",
 "needs": [],
 "seated": false
 },
@@ -15899,6 +16460,7 @@
 "Lower it to the pins."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Leaning back too far at the top to finish the lift.",
 "needs": [],
 "seated": false
 },
@@ -15929,6 +16491,7 @@
 "Lower it to the pins."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Using far more weight than you can lift with good form.",
 "needs": [],
 "seated": false
 },
@@ -15957,6 +16520,7 @@
 "Reset and go again."
 ],
 "cue": "Stay ready.",
+"mistake": "Pushing with your arms only instead of stepping into the throw.",
 "needs": [],
 "seated": false
 },
@@ -15988,6 +16552,7 @@
 "Press it back up."
 ],
 "cue": "The bands help at the bottom.",
+"mistake": "Lowering the bar too fast because the bands feel like a safety net.",
 "needs": [
 "bench"
 ],
@@ -16023,6 +16588,7 @@
 "Stand back up."
 ],
 "cue": "The bands help at the bottom.",
+"mistake": "Dropping onto the box instead of sitting back under control.",
 "needs": [
 "box"
 ],
@@ -16057,6 +16623,7 @@
 "Lower it with control."
 ],
 "cue": "The bands help at the bottom.",
+"mistake": "Jerking the bar off the floor instead of pulling smoothly.",
 "needs": [],
 "seated": false
 },
@@ -16088,6 +16655,7 @@
 "Stand back up."
 ],
 "cue": "The bands help at the bottom.",
+"mistake": "Cutting the depth short as the bands lose their help.",
 "needs": [],
 "seated": false
 },
@@ -16122,6 +16690,7 @@
 "Lower it with control."
 ],
 "cue": "Keep your knees out.",
+"mistake": "Letting your hips rise before the bar leaves the floor.",
 "needs": [],
 "seated": false
 },
@@ -16149,6 +16718,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your wrists straight.",
+"mistake": "Swinging your body to get the bar up.",
 "needs": [],
 "seated": false
 },
@@ -16176,6 +16746,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your wrists straight.",
+"mistake": "Letting the bar drop fast on the way down.",
 "needs": [
 "bench"
 ],
@@ -16205,6 +16776,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your elbows still.",
+"mistake": "Letting your wrists bend back as you curl.",
 "needs": [],
 "seated": false
 },
@@ -16230,6 +16802,7 @@
 "Lower slowly."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Using too much weight and bending your elbows to pull.",
 "needs": [],
 "seated": false
 },
@@ -16255,6 +16828,7 @@
 "Lower slowly."
 ],
 "cue": "Light weights.",
+"mistake": "Rushing the turn instead of rotating your arms slowly.",
 "needs": [],
 "seated": false
 },
@@ -16284,6 +16858,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Standing up too tall so it turns into a shrug.",
 "needs": [],
 "seated": false
 },
@@ -16309,6 +16884,7 @@
 "Return slowly."
 ],
 "cue": "Keep your elbows by your sides.",
+"mistake": "Letting your wrists bend back as you push down.",
 "needs": [],
 "seated": false
 },
@@ -16337,6 +16913,7 @@
 "Lower slowly."
 ],
 "cue": "Don't swing.",
+"mistake": "Lifting your legs too high and arching your lower back hard.",
 "needs": [],
 "seated": false
 },
@@ -16362,6 +16939,7 @@
 "Return slowly."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Shrugging your shoulders up as you pull back.",
 "needs": [],
 "seated": true
 },
@@ -16389,6 +16967,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your elbows still.",
+"mistake": "Swinging your body to lift the plate.",
 "needs": [
 "weight plate"
 ],
@@ -16419,6 +16998,7 @@
 "Press it up."
 ],
 "cue": "Use a spotter.",
+"mistake": "Letting the bar drift towards your face as you press.",
 "needs": [
 "bench"
 ],
@@ -16454,6 +17034,7 @@
 "Keep going for the distance set."
 ],
 "cue": "Stand tall.",
+"mistake": "Taking long, slow strides instead of short, quick steps.",
 "needs": [
 "strongman kit"
 ],
@@ -16487,6 +17068,7 @@
 "Lower with control."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting the frame tip forward because your grip is uneven.",
 "needs": [
 "strongman kit"
 ],
@@ -16517,6 +17099,7 @@
 "Push back up."
 ],
 "cue": "Keep the rings close.",
+"mistake": "Letting your shoulders roll forward and shrug up at the bottom.",
 "needs": [
 "rings or straps"
 ],
@@ -16547,6 +17130,7 @@
 "Land softly and repeat."
 ],
 "cue": "Land with soft knees.",
+"mistake": "Swinging your arms late so they don't help the jump.",
 "needs": [],
 "seated": false
 },
@@ -16572,6 +17156,7 @@
 "Keep going."
 ],
 "cue": "Stay tall.",
+"mistake": "Bouncing at the bottom instead of rocking slowly.",
 "needs": [],
 "seated": false
 },
@@ -16601,6 +17186,7 @@
 "Alternate."
 ],
 "cue": "Only go behind if it feels okay.",
+"mistake": "Pushing your head forward to get the bar behind your neck.",
 "needs": [
 "pull-up bar"
 ],
@@ -16633,6 +17219,7 @@
 "Stand back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Bending your knees too much so it turns into a squat.",
 "needs": [],
 "seated": false
 },
@@ -16663,6 +17250,7 @@
 "Climb down with control."
 ],
 "cue": "Use your legs to help.",
+"mistake": "Pulling only with your arms and tiring out halfway up.",
 "needs": [
 "rope"
 ],
@@ -16690,6 +17278,7 @@
 "Come back up slowly."
 ],
 "cue": "Move from your stomach.",
+"mistake": "Sitting back with your hips instead of curling your spine.",
 "needs": [],
 "seated": false
 },
@@ -16715,6 +17304,7 @@
 "Let it back up slowly."
 ],
 "cue": "Keep your arms straight.",
+"mistake": "Leaning forward and bending at the waist to move the rope.",
 "needs": [],
 "seated": false
 },
@@ -16751,6 +17341,7 @@
 "Load it onto the platform."
 ],
 "cue": "Keep it close.",
+"mistake": "Lifting with your arms instead of your hips.",
 "needs": [
 "strongman kit"
 ],
@@ -16781,6 +17372,7 @@
 "Relax back."
 ],
 "cue": "Small movement.",
+"mistake": "Bending your arms instead of moving only your shoulder blades.",
 "needs": [
 "pull-up bar"
 ],
@@ -16811,6 +17403,7 @@
 "Land in a lunge and repeat."
 ],
 "cue": "Land softly.",
+"mistake": "Letting your front knee cave in as you land.",
 "needs": [],
 "seated": false
 },
@@ -16836,6 +17429,7 @@
 "Return slowly. Switch legs."
 ],
 "cue": "Keep your thigh still.",
+"mistake": "Letting the band snap your leg back straight.",
 "needs": [
 "bands"
 ],
@@ -16865,6 +17459,7 @@
 "Lower it back."
 ],
 "cue": "Keep your back straight.",
+"mistake": "Pushing the bar out in front instead of straight over your head.",
 "needs": [],
 "seated": true
 },
@@ -16890,6 +17485,7 @@
 "Keep going."
 ],
 "cue": "Turn slowly.",
+"mistake": "Letting the bar swing you round past where you can control it.",
 "needs": [],
 "seated": true
 },
@@ -16915,6 +17511,7 @@
 "Return. Do all reps, then switch."
 ],
 "cue": "Keep your upper arm still.",
+"mistake": "Swinging the dumbbell back instead of straightening your arm slowly.",
 "needs": [],
 "seated": true
 },
@@ -16940,6 +17537,7 @@
 "Lower slowly."
 ],
 "cue": "Lift with the back of your shoulders.",
+"mistake": "Sitting up as you lift instead of staying bent forward.",
 "needs": [],
 "seated": true
 },
@@ -16965,6 +17563,7 @@
 "Return slowly."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Swinging the dumbbells back instead of straightening your arms slowly.",
 "needs": [],
 "seated": true
 },
@@ -16994,6 +17593,7 @@
 "Let it back slowly."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Rocking your torso back and forth to move the weight.",
 "needs": [],
 "seated": true
 },
@@ -17021,6 +17621,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back straight.",
+"mistake": "Letting the handles drift forward instead of pressing straight up.",
 "needs": [],
 "seated": true
 },
@@ -17046,6 +17647,7 @@
 "Lower slowly."
 ],
 "cue": "Pause at the top.",
+"mistake": "Bouncing at the bottom instead of lowering into a full stretch.",
 "needs": [],
 "seated": false
 },
@@ -17071,6 +17673,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your arms still.",
+"mistake": "Cutting the range short and never fully straightening the arms.",
 "needs": [],
 "seated": true
 },
@@ -17096,6 +17699,7 @@
 "Lower slowly."
 ],
 "cue": "No swinging.",
+"mistake": "Letting your elbows drift forward as the dumbbells come up.",
 "needs": [],
 "seated": true
 },
@@ -17121,6 +17725,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Choosing dumbbells too heavy and turning the palms back in.",
 "needs": [],
 "seated": true
 },
@@ -17146,6 +17751,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
+"mistake": "Using a weight so heavy the range shrinks to a twitch.",
 "needs": [],
 "seated": true
 },
@@ -17171,6 +17777,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
+"mistake": "Rushing the reps and letting the dumbbells drop on the way down.",
 "needs": [],
 "seated": true
 },
@@ -17198,6 +17805,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back against the bench.",
+"mistake": "Stopping halfway down instead of lowering the dumbbells to shoulder level.",
 "needs": [],
 "seated": true
 },
@@ -17223,6 +17831,7 @@
 "Straighten your legs."
 ],
 "cue": "Lean back a little.",
+"mistake": "Swinging the legs fast instead of moving them with control.",
 "needs": [
 "bench"
 ],
@@ -17252,6 +17861,7 @@
 "Sit back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Loading the bar too heavy for such a short lever.",
 "needs": [],
 "seated": false
 },
@@ -17277,6 +17887,7 @@
 "Lower slowly."
 ],
 "cue": "Use a very light weight.",
+"mistake": "Jerking the head up fast instead of moving slowly.",
 "needs": [
 "neck harness"
 ],
@@ -17304,6 +17915,7 @@
 "Return slowly."
 ],
 "cue": "Pause at the bottom.",
+"mistake": "Lifting your hips off the seat to finish the rep.",
 "needs": [],
 "seated": false
 },
@@ -17329,6 +17941,7 @@
 "Straighten your legs."
 ],
 "cue": "Lean back a little.",
+"mistake": "Rounding your shoulders forward and collapsing the chest.",
 "needs": [],
 "seated": false
 },
@@ -17354,6 +17967,7 @@
 "Lower. Do all reps, then switch."
 ],
 "cue": "Only your wrist moves.",
+"mistake": "Lifting the forearm off the thigh to help the wrist.",
 "needs": [],
 "seated": true
 },
@@ -17379,6 +17993,7 @@
 "Lower. Do all reps, then switch."
 ],
 "cue": "Only your wrist moves.",
+"mistake": "Lifting the forearm off the thigh to help the wrist.",
 "needs": [],
 "seated": true
 },
@@ -17408,6 +18023,7 @@
 "Return slowly. Do all reps, then switch."
 ],
 "cue": "Don't twist.",
+"mistake": "Shrugging your shoulder up towards your ear as you row.",
 "needs": [],
 "seated": true
 },
@@ -17433,6 +18049,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
+"mistake": "Letting the bar roll only partway instead of to the fingertips.",
 "needs": [],
 "seated": true
 },
@@ -17458,6 +18075,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
+"mistake": "Loading the bar too heavy and only moving a few centimetres.",
 "needs": [],
 "seated": true
 },
@@ -17483,6 +18101,7 @@
 "Lower slowly."
 ],
 "cue": "Slight bend in your elbows.",
+"mistake": "Shrugging your shoulders up as the dumbbells rise.",
 "needs": [],
 "seated": true
 },
@@ -17508,6 +18127,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your elbows up.",
+"mistake": "Letting your elbows flare out wide as the weight lowers.",
 "needs": [],
 "seated": true
 },
@@ -17533,6 +18153,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
+"mistake": "Lifting the forearms off the thighs to move more weight.",
 "needs": [],
 "seated": true
 },
@@ -17561,6 +18182,7 @@
 "Keep alternating."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Leaning sideways away from the arm that is pressing.",
 "needs": [],
 "seated": false
 },
@@ -17589,6 +18211,7 @@
 "Return slowly. Do all reps, then switch."
 ],
 "cue": "Don't twist your body.",
+"mistake": "Shrugging the shoulder up instead of pulling the elbow back.",
 "needs": [],
 "seated": false
 },
@@ -17616,6 +18239,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your stomach tight.",
+"mistake": "Arching your lower back as the band gets harder at the top.",
 "needs": [
 "bands"
 ],
@@ -17645,6 +18269,7 @@
 "Hold, then switch sides."
 ],
 "cue": "Easier: bend your knees and rest on them.",
+"mistake": "Letting your hips sag towards the floor as you tire.",
 "needs": [],
 "seated": false
 },
@@ -17675,6 +18300,7 @@
 "Walk back and repeat."
 ],
 "cue": "Stay light on your feet.",
+"mistake": "Starting the sprint upright instead of leaning forward to accelerate.",
 "needs": [],
 "seated": false
 },
@@ -17700,6 +18326,7 @@
 "Lower slowly. Do all reps, then switch sides."
 ],
 "cue": "Move slowly and squeeze at the top.",
+"mistake": "Pulling on your head with the top hand.",
 "needs": [],
 "seated": false
 },
@@ -17725,6 +18352,7 @@
 "Lower slowly."
 ],
 "cue": "Lead with your elbows; no swinging.",
+"mistake": "Shrugging your shoulders up towards your ears.",
 "needs": [],
 "seated": false
 },
@@ -17752,6 +18380,7 @@
 "Reverse the next rep."
 ],
 "cue": "Light weights.",
+"mistake": "Letting the dumbbells drop below shoulder height while moving them round.",
 "needs": [],
 "seated": false
 },
@@ -17781,6 +18410,7 @@
 "Land softly and reset."
 ],
 "cue": "Swing your arms.",
+"mistake": "Landing stiff-legged with your knees caving in.",
 "needs": [],
 "seated": false
 },
@@ -17811,6 +18441,7 @@
 "Keep alternating."
 ],
 "cue": "Advanced.",
+"mistake": "Kicking the legs to swing towards each hand.",
 "needs": [
 "pull-up bar"
 ],
@@ -17843,6 +18474,7 @@
 "Keep shuffling side to side."
 ],
 "cue": "Stay light on your feet.",
+"mistake": "Looking down at the box and losing your rhythm.",
 "needs": [
 "box"
 ],
@@ -17870,6 +18502,7 @@
 "Return slowly. Do all reps, then switch."
 ],
 "cue": "Slight bend in your elbow.",
+"mistake": "Twisting your torso to pull the handle across.",
 "needs": [],
 "seated": false
 },
@@ -17898,6 +18531,7 @@
 "Lower back. Do all reps, then switch."
 ],
 "cue": "Push from your legs.",
+"mistake": "Pressing with the arm alone and skipping the leg drive.",
 "needs": [],
 "seated": false
 },
@@ -17926,6 +18560,7 @@
 "Push back up. Switch arms."
 ],
 "cue": "Advanced.",
+"mistake": "Twisting your hips and chest towards the floor as you lower.",
 "needs": [],
 "seated": false
 },
@@ -17955,6 +18590,7 @@
 "Rest and repeat."
 ],
 "cue": "Stay low when you turn.",
+"mistake": "Slowing right down before the cone instead of cutting tight around it.",
 "needs": [
 "cones or hurdles"
 ],
@@ -17985,6 +18621,7 @@
 "Stand back up. Do all reps, then switch."
 ],
 "cue": "Keep your knee over your foot.",
+"mistake": "Dropping fast to the bottom instead of controlling the way down.",
 "needs": [
 "box"
 ],
@@ -18017,6 +18654,7 @@
 "Keep hopping. Switch legs."
 ],
 "cue": "Land softly.",
+"mistake": "Letting your knee cave in when you land.",
 "needs": [],
 "seated": false
 },
@@ -18047,6 +18685,7 @@
 "Hop back. Switch legs."
 ],
 "cue": "Land softly.",
+"mistake": "Letting your knee cave in when you land.",
 "needs": [],
 "seated": false
 },
@@ -18072,6 +18711,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Pause at the top.",
+"mistake": "Kicking the weight up and letting it drop.",
 "needs": [],
 "seated": false
 },
@@ -18102,6 +18742,7 @@
 "Land with the same foot on the box. Switch legs."
 ],
 "cue": "Drive your arms up.",
+"mistake": "Pushing off the floor foot instead of the foot on the box.",
 "needs": [],
 "seated": false
 },
@@ -18130,6 +18771,7 @@
 "Lower slowly."
 ],
 "cue": "No swinging.",
+"mistake": "Leaning back to heave the dumbbell up.",
 "needs": [],
 "seated": false
 },
@@ -18158,6 +18800,7 @@
 "Keep going."
 ],
 "cue": "Stay on the balls of your feet.",
+"mistake": "Leaning forward at the waist instead of staying tall.",
 "needs": [],
 "seated": false
 },
@@ -18185,6 +18828,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Keep your hips level.",
+"mistake": "Arching your lower back instead of lifting with your glutes.",
 "needs": [],
 "seated": false
 },
@@ -18213,6 +18857,7 @@
 "Land with the same foot on the box. Switch legs."
 ],
 "cue": "Land softly.",
+"mistake": "Landing with your knee caving in towards the middle.",
 "needs": [],
 "seated": false
 },
@@ -18238,6 +18883,7 @@
 "Lower back slowly."
 ],
 "cue": "Don't pull on your neck.",
+"mistake": "Dropping back down fast instead of lowering with control.",
 "needs": [],
 "seated": false
 },
@@ -18267,6 +18913,7 @@
 "Keep going for the distance set."
 ],
 "cue": "Drive with your legs.",
+"mistake": "Standing too upright so the sled holds you back.",
 "needs": [
 "sled",
 "neck harness"
@@ -18299,6 +18946,7 @@
 "Keep going for the distance set."
 ],
 "cue": "Keep your arms straight.",
+"mistake": "Arching your lower back as you lean against the sled.",
 "needs": [
 "sled"
 ],
@@ -18326,6 +18974,7 @@
 "Keep going."
 ],
 "cue": "Keep your elbows up.",
+"mistake": "Letting your elbows drop forward and pressing with the shoulders.",
 "needs": [
 "sled"
 ],
@@ -18359,6 +19008,7 @@
 "Keep going for the distance set."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Taking long, upright strides instead of short driving steps.",
 "needs": [
 "sled"
 ],
@@ -18386,6 +19036,7 @@
 "Keep going."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Bending the elbows and turning it into a row.",
 "needs": [
 "sled"
 ],
@@ -18416,6 +19067,7 @@
 "Keep going."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Pulling with the arms only and leaning back to move the sled.",
 "needs": [
 "sled"
 ],
@@ -18449,6 +19101,7 @@
 "Repeat, switching hands."
 ],
 "cue": "Slide your top hand down as you swing.",
+"mistake": "Swinging with the arms alone instead of bending the knees and hips.",
 "needs": [
 "strongman kit"
 ],
@@ -18478,6 +19131,7 @@
 "Let them sink back."
 ],
 "cue": "Only your shoulders move.",
+"mistake": "Bending the elbows to push the bar instead of moving the shoulders.",
 "needs": [
 "bench"
 ],
@@ -18507,6 +19161,7 @@
 "Lower slowly."
 ],
 "cue": "Straight up and down.",
+"mistake": "Rolling your shoulders in circles at the top.",
 "needs": [],
 "seated": false
 },
@@ -18535,6 +19190,7 @@
 "Press it up."
 ],
 "cue": "Keep your shoulder blades back.",
+"mistake": "Lining the bench up so the bar lands on your neck or stomach.",
 "needs": [
 "bench"
 ],
@@ -18566,6 +19222,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Standing up taller each rep as you tire.",
 "needs": [],
 "seated": false
 },
@@ -18591,6 +19248,7 @@
 "Lower slowly."
 ],
 "cue": "Pause at the top.",
+"mistake": "Bouncing out of the bottom instead of pausing in the stretch.",
 "needs": [],
 "seated": false
 },
@@ -18619,6 +19277,7 @@
 "Press it up."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Gripping so narrow that your wrists bend and ache.",
 "needs": [
 "bench"
 ],
@@ -18649,6 +19308,7 @@
 "Press it up."
 ],
 "cue": "Keep your shoulder blades back.",
+"mistake": "Bouncing the bar off your chest.",
 "needs": [
 "bench"
 ],
@@ -18682,6 +19342,7 @@
 "Lower it with control."
 ],
 "cue": "Use your hips.",
+"mistake": "Pulling early with the arms before the hips have driven up.",
 "needs": [],
 "seated": false
 },
@@ -18707,6 +19368,7 @@
 "Lower slowly."
 ],
 "cue": "Squeeze your glutes.",
+"mistake": "Arching your lower back at the top instead of stopping in line.",
 "needs": [],
 "seated": false
 },
@@ -18735,6 +19397,7 @@
 "Press it up."
 ],
 "cue": "Keep your shoulder blades back.",
+"mistake": "Setting the bench so the bar comes down on your neck or stomach.",
 "needs": [
 "bench"
 ],
@@ -18766,6 +19429,7 @@
 "Press it up."
 ],
 "cue": "Keep your lower back down.",
+"mistake": "Locking your knees hard at the top.",
 "needs": [],
 "seated": false
 },
@@ -18794,6 +19458,7 @@
 "Lower. Do all reps, then switch."
 ],
 "cue": "Elbow leads.",
+"mistake": "Leaning your body to the side to lift the bar.",
 "needs": [],
 "seated": false
 },
@@ -18821,6 +19486,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back straight.",
+"mistake": "Stopping the bar well above the shoulders on the way down.",
 "needs": [],
 "seated": false
 },
@@ -18850,6 +19516,7 @@
 "Stand up. Do all reps, then switch."
 ],
 "cue": "Advanced.",
+"mistake": "Pulling yourself up with the arms instead of pushing with the leg.",
 "needs": [],
 "seated": false
 },
@@ -18875,6 +19542,7 @@
 "Lower slowly."
 ],
 "cue": "Works the front of your shins.",
+"mistake": "Rushing small reps instead of lifting the toes fully.",
 "needs": [],
 "seated": false
 },
@@ -18905,6 +19573,7 @@
 "Stand back up."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Placing your feet under the bar instead of slightly in front.",
 "needs": [],
 "seated": false
 },
@@ -18933,6 +19602,7 @@
 "Stand back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Bending the knees more each rep until it turns into a squat.",
 "needs": [],
 "seated": false
 },
@@ -18962,6 +19632,7 @@
 "Lower slowly."
 ],
 "cue": "Stop at chest height if it pinches.",
+"mistake": "Gripping too narrow so your wrists bend and shoulders pinch.",
 "needs": [],
 "seated": false
 },
@@ -18991,6 +19662,7 @@
 "Push up. Do all reps, then switch."
 ],
 "cue": "Keep your front knee over your foot.",
+"mistake": "Setting your feet too close together, which strains the front knee.",
 "needs": [],
 "seated": false
 },
@@ -19024,6 +19696,7 @@
 "Stand tall."
 ],
 "cue": "Learn it with a coach.",
+"mistake": "Pulling the bar away from your body so it swings out front.",
 "needs": [],
 "seated": false
 },
@@ -19055,6 +19728,7 @@
 "Stand back up."
 ],
 "cue": "Advanced.",
+"mistake": "Pressing the bar up slowly instead of dropping fast under it.",
 "needs": [],
 "seated": false
 },
@@ -19087,6 +19761,7 @@
 "Lower it with control."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting your hips shoot up before the bar leaves the floor.",
 "needs": [],
 "seated": false
 },
@@ -19118,6 +19793,7 @@
 "Lower it with control."
 ],
 "cue": "Extend your hips fully.",
+"mistake": "Bending the arms early instead of keeping them long.",
 "needs": [],
 "seated": false
 },
@@ -19146,6 +19822,7 @@
 "Lower back down."
 ],
 "cue": "Keep your arms straight.",
+"mistake": "Rolling the shoulders instead of shrugging straight up.",
 "needs": [],
 "seated": false
 },
@@ -19180,6 +19857,7 @@
 "Stand tall."
 ],
 "cue": "Keep the bar close.",
+"mistake": "Rushing the start instead of setting a flat back first.",
 "needs": [],
 "seated": false
 },
@@ -19205,6 +19883,7 @@
 "Return slowly."
 ],
 "cue": "Keep your elbows up.",
+"mistake": "Letting the band snap your arms back down.",
 "needs": [
 "bands"
 ],
@@ -19236,6 +19915,7 @@
 "Reset and go again."
 ],
 "cue": "Move fast.",
+"mistake": "Dropping hard onto the box instead of sitting under control.",
 "needs": [
 "box"
 ],
@@ -19268,6 +19948,7 @@
 "Reset and go again."
 ],
 "cue": "Move fast.",
+"mistake": "Loading the bar too heavy so the reps slow down.",
 "needs": [],
 "seated": false
 },
@@ -19296,6 +19977,7 @@
 "Repeat. Switch sides."
 ],
 "cue": "Turn from your waist.",
+"mistake": "Swinging with the arms and twisting the lower back.",
 "needs": [],
 "seated": false
 },
@@ -19325,6 +20007,7 @@
 "Keep going."
 ],
 "cue": "Stay low.",
+"mistake": "Letting your hips pop up high as you crawl.",
 "needs": [],
 "seated": false
 },
@@ -19350,6 +20033,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your arms hanging straight down.",
+"mistake": "Lifting your chest off the bench to swing the bar up.",
 "needs": [],
 "seated": false
 },
@@ -19383,6 +20067,7 @@
 "Bring your feet together."
 ],
 "cue": "Advanced.",
+"mistake": "Catching with your front knee way past your toes.",
 "needs": [],
 "seated": false
 },
@@ -19413,6 +20098,7 @@
 "Bring your feet together, then lower."
 ],
 "cue": "Use your legs.",
+"mistake": "Dipping forward onto the toes instead of straight down.",
 "needs": [],
 "seated": false
 },
@@ -19442,6 +20128,7 @@
 "Land softly and repeat."
 ],
 "cue": "Land with bent knees.",
+"mistake": "Landing with your front knee caving in.",
 "needs": [],
 "seated": false
 },
@@ -19477,6 +20164,7 @@
 "Bring your feet together."
 ],
 "cue": "Advanced.",
+"mistake": "Splitting the feet too narrow and losing balance in the catch.",
 "needs": [],
 "seated": false
 },
@@ -19505,6 +20193,7 @@
 "Push up. Do all reps, then switch."
 ],
 "cue": "Keep your front knee over your foot.",
+"mistake": "Pushing off the back foot instead of the front heel.",
 "needs": [],
 "seated": false
 },
@@ -19536,6 +20225,7 @@
 "Stand back up."
 ],
 "cue": "Advanced.",
+"mistake": "Pressing the bar out with the arms instead of dropping under it.",
 "needs": [],
 "seated": false
 },
@@ -19567,6 +20257,7 @@
 "Stand back up."
 ],
 "cue": "It gets harder near the top.",
+"mistake": "Letting the bands pull you forward onto your toes.",
 "needs": [],
 "seated": false
 },
@@ -19598,6 +20289,7 @@
 "Stand back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Rushing the bottom and bouncing out of the squat.",
 "needs": [],
 "seated": false
 },
@@ -19629,6 +20321,7 @@
 "Stand back up."
 ],
 "cue": "Keep your balance.",
+"mistake": "Moving fast so the hanging weights swing out of control.",
 "needs": [],
 "seated": false
 },
@@ -19659,6 +20352,7 @@
 "Stand back up."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Cutting the squat short as the band tension builds.",
 "needs": [
 "bands"
 ],
@@ -19688,6 +20382,7 @@
 "Lower it and press the other."
 ],
 "cue": "Don't lean back.",
+"mistake": "Leaning sideways away from the arm that is pressing.",
 "needs": [],
 "seated": false
 },
@@ -19713,6 +20408,7 @@
 "Lower slowly."
 ],
 "cue": "Pause at the top.",
+"mistake": "Bending the knees to bounce the bar up.",
 "needs": [],
 "seated": false
 },
@@ -19740,6 +20436,7 @@
 "Lower it behind your neck."
 ],
 "cue": "Light weight; only if it feels fine.",
+"mistake": "Pushing your head forward and lowering the bar too far.",
 "needs": [],
 "seated": false
 },
@@ -19767,6 +20464,7 @@
 "Return. Do all reps, then switch."
 ],
 "cue": "Keep your upper arm still.",
+"mistake": "Swinging the dumbbell back with momentum instead of a controlled press.",
 "needs": [],
 "seated": false
 },
@@ -19792,6 +20490,7 @@
 "Return slowly."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Rounding your back as you hinge forward.",
 "needs": [],
 "seated": false
 },
@@ -19817,6 +20516,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your elbows still.",
+"mistake": "Leaning back to finish the rep.",
 "needs": [],
 "seated": false
 },
@@ -19844,6 +20544,7 @@
 "Keep alternating."
 ],
 "cue": "Light weight.",
+"mistake": "Pressing the bar much higher than needed between front and back.",
 "needs": [],
 "seated": false
 },
@@ -19872,6 +20573,7 @@
 "Return slowly."
 ],
 "cue": "Keep your shoulders down.",
+"mistake": "Leaning forward and pushing with your body weight.",
 "needs": [],
 "seated": false
 },
@@ -19899,6 +20601,7 @@
 "Return. Do all reps, then switch."
 ],
 "cue": "Turn from your waist.",
+"mistake": "Bending the arms and pulling with them instead of turning.",
 "needs": [],
 "seated": false
 },
@@ -19926,6 +20629,7 @@
 "Return. Do all reps, then switch."
 ],
 "cue": "Turn from your waist.",
+"mistake": "Keeping the back foot planted so the knee twists.",
 "needs": [],
 "seated": false
 },
@@ -19951,6 +20655,7 @@
 "Lower slowly."
 ],
 "cue": "Pause at the top.",
+"mistake": "Bending the knees to bounce the weight up.",
 "needs": [],
 "seated": false
 },
@@ -19978,6 +20683,7 @@
 "Lower. Do all reps, then switch."
 ],
 "cue": "Keep your upper arm still.",
+"mistake": "Swinging the torso up to help lift the dumbbell.",
 "needs": [],
 "seated": false
 },
@@ -20003,6 +20709,7 @@
 "Lower slowly."
 ],
 "cue": "Pause at the top.",
+"mistake": "Bouncing at the bottom instead of lowering into a full stretch.",
 "needs": [],
 "seated": false
 },
@@ -20030,6 +20737,7 @@
 "Lower slowly."
 ],
 "cue": "Don't lean back.",
+"mistake": "Stopping halfway down instead of lowering the dumbbells to shoulder level.",
 "needs": [],
 "seated": false
 },
@@ -20057,6 +20765,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your wrists straight.",
+"mistake": "Swinging the body to get the dumbbells up.",
 "needs": [],
 "seated": false
 },
@@ -20082,6 +20791,7 @@
 "Lower slowly."
 ],
 "cue": "Light weights.",
+"mistake": "Arching your lower back as the dumbbells go overhead.",
 "needs": [],
 "seated": false
 },
@@ -20107,6 +20817,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your elbows up.",
+"mistake": "Arching your lower back as the dumbbell goes behind your head.",
 "needs": [],
 "seated": true
 },
@@ -20135,6 +20846,7 @@
 "Lower slowly."
 ],
 "cue": "Stop at chest height if it pinches.",
+"mistake": "Swinging the hips to jerk the dumbbells up.",
 "needs": [],
 "seated": false
 },
@@ -20160,6 +20872,7 @@
 "Lower slowly."
 ],
 "cue": "Light weight.",
+"mistake": "Arching your lower back as the bar goes overhead.",
 "needs": [],
 "seated": false
 },
@@ -20185,6 +20898,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your elbows close.",
+"mistake": "Leaning back to swing the dumbbells up.",
 "needs": [],
 "seated": false
 },
@@ -20210,6 +20924,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Keep your thigh still.",
+"mistake": "Arching your lower back to lift the heel higher.",
 "needs": [],
 "seated": false
 },
@@ -20239,6 +20954,7 @@
 "Land softly on both feet and reset."
 ],
 "cue": "Land with bent knees.",
+"mistake": "Landing with your knees caving in towards each other.",
 "needs": [],
 "seated": false
 },
@@ -20266,6 +20982,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Slight bend in your elbow.",
+"mistake": "Leaning away from the cable to swing the handle up.",
 "needs": [],
 "seated": false
 },
@@ -20294,6 +21011,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Keep your elbow pointing up.",
+"mistake": "Arching your lower back as you straighten the arm.",
 "needs": [],
 "seated": false
 },
@@ -20321,6 +21039,7 @@
 "Lower it back."
 ],
 "cue": "Squeeze your glutes so you don't lean back.",
+"mistake": "Pressing the bar forward around your face instead of straight up.",
 "needs": [],
 "seated": false
 },
@@ -20348,6 +21067,7 @@
 "Hold for the time set. Switch hands."
 ],
 "cue": "Squeeze hard.",
+"mistake": "Letting the plate slide down into your palm.",
 "needs": [
 "weight plate"
 ],
@@ -20375,6 +21095,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Keep your elbow by your side.",
+"mistake": "Twisting the body towards the cable to finish the rep.",
 "needs": [],
 "seated": false
 },
@@ -20400,6 +21121,7 @@
 "Lower slowly. Do all reps, then switch."
 ],
 "cue": "Keep your arm on the bench.",
+"mistake": "Letting the dumbbell drop fast and snapping the elbow straight.",
 "needs": [
 "bench"
 ],
@@ -20430,6 +21152,7 @@
 "Straighten your arm. Do all reps, then switch."
 ],
 "cue": "Keep your elbow pointing up.",
+"mistake": "Arching your lower back and leaning to the side.",
 "needs": [],
 "seated": false
 },
@@ -20457,6 +21180,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your elbows pointing up.",
+"mistake": "Letting your elbows flare out wide as the bar lowers.",
 "needs": [],
 "seated": false
 },
@@ -20484,6 +21208,7 @@
 "Lower it. Do all reps, then switch."
 ],
 "cue": "Don't lean to the side.",
+"mistake": "Stopping halfway down instead of lowering the dumbbell to the shoulder.",
 "needs": [],
 "seated": false
 },
@@ -20511,6 +21236,7 @@
 "Lower slowly."
 ],
 "cue": "Don't lean back.",
+"mistake": "Letting the dumbbells drift forward instead of pressing straight up.",
 "needs": [],
 "seated": false
 },
@@ -20536,6 +21262,7 @@
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
+"mistake": "Bending the elbows to lift the bar instead of the wrists.",
 "needs": [],
 "seated": false
 },
@@ -20561,6 +21288,7 @@
 "Come up slowly."
 ],
 "cue": "Move from your stomach.",
+"mistake": "Pulling the rope down with your arms.",
 "needs": [],
 "seated": false
 },
@@ -20586,6 +21314,7 @@
 "Lower and repeat. Switch arms."
 ],
 "cue": "The bottom hand sets how hard it is.",
+"mistake": "Letting the top elbow drift forward instead of pointing up.",
 "needs": [],
 "seated": false
 },
@@ -20614,6 +21343,7 @@
 "Pick it up and repeat."
 ],
 "cue": "Step into the throw.",
+"mistake": "Throwing with the arms only and no push from the legs.",
 "needs": [
 "medicine ball"
 ],
@@ -20646,6 +21376,7 @@
 "Land softly with feet together."
 ],
 "cue": "Land with bent knees.",
+"mistake": "Landing flat-footed and stiff-legged.",
 "needs": [],
 "seated": false
 },
@@ -20674,6 +21405,7 @@
 "Step down. Alternate legs."
 ],
 "cue": "Stand tall at the top.",
+"mistake": "Pushing off the bottom foot instead of the foot on the box.",
 "needs": [],
 "seated": false
 },
@@ -20702,6 +21434,7 @@
 "Stand back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting the bar drift away from your legs.",
 "needs": [],
 "seated": false
 },
@@ -20730,6 +21463,7 @@
 "Stand back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting the dumbbells drift forward away from your legs.",
 "needs": [],
 "seated": false
 },
@@ -20758,6 +21492,7 @@
 "Stand back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Locking the knees fully straight instead of a slight bend.",
 "needs": [],
 "seated": false
 },
@@ -20787,6 +21522,7 @@
 "Pull it back over your chest."
 ],
 "cue": "Keep your arms almost straight.",
+"mistake": "Lowering the dumbbell too far and arching the lower back.",
 "needs": [],
 "seated": false
 },
@@ -20812,6 +21548,7 @@
 "Let it back up slowly."
 ],
 "cue": "Keep your arms straight.",
+"mistake": "Leaning forward and using body weight to pull the bar down.",
 "needs": [],
 "seated": false
 },
@@ -20840,6 +21577,7 @@
 "Lower slowly."
 ],
 "cue": "Squeeze your shoulder blades.",
+"mistake": "Lifting your chest off the bench to jerk the bar up.",
 "needs": [
 "bench"
 ],
@@ -20869,6 +21607,7 @@
 "Lower slowly."
 ],
 "cue": "Light weight.",
+"mistake": "Shrugging the shoulders up as the bar rises.",
 "needs": [
 "bench"
 ],
@@ -20901,6 +21640,7 @@
 "Keep going side to side."
 ],
 "cue": "Stay light on your feet.",
+"mistake": "Landing heavily on the box foot instead of lightly.",
 "needs": [],
 "seated": false
 },
@@ -20934,6 +21674,7 @@
 "Stand up, then lower it."
 ],
 "cue": "Push your knees out.",
+"mistake": "Letting your hips rise first so the lift turns into a stiff-leg pull.",
 "needs": [],
 "seated": false
 },
@@ -20967,6 +21708,7 @@
 "Lower it with control."
 ],
 "cue": "It gets harder near the top.",
+"mistake": "Easing off near the top instead of locking out hard against the bands.",
 "needs": [],
 "seated": false
 },
@@ -21001,6 +21743,7 @@
 "Lower it with control."
 ],
 "cue": "Push your knees out.",
+"mistake": "Letting your hips shoot up first as the bar leaves the floor.",
 "needs": [],
 "seated": false
 },
@@ -21029,6 +21772,7 @@
 "Catch it and repeat."
 ],
 "cue": "Throw hard.",
+"mistake": "Catching the ball with straight, locked arms.",
 "needs": [
 "medicine ball"
 ],
@@ -21060,6 +21804,7 @@
 "Reset. Switch arms."
 ],
 "cue": "Throw with your stomach and arm together.",
+"mistake": "Yanking up with your neck to start the sit-up.",
 "needs": [
 "medicine ball"
 ],
@@ -21091,6 +21836,7 @@
 "Reset and repeat."
 ],
 "cue": "Throw hard.",
+"mistake": "Bending the arms and throwing from the chest instead of overhead.",
 "needs": [
 "medicine ball"
 ],
@@ -21122,6 +21868,7 @@
 "Pull back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Leaning out further than you can pull back from with control.",
 "needs": [
 "rings or straps"
 ],
@@ -21152,6 +21899,7 @@
 "Push back up."
 ],
 "cue": "Keep the straps steady.",
+"mistake": "Letting your hips sag towards the floor.",
 "needs": [
 "rings or straps"
 ],
@@ -21179,6 +21927,7 @@
 "Straighten your legs."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Swinging the legs in fast instead of pulling with your stomach.",
 "needs": [
 "rings or straps"
 ],
@@ -21209,6 +21958,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your body in one line.",
+"mistake": "Shrugging your shoulders up towards your ears as you pull.",
 "needs": [
 "rings or straps"
 ],
@@ -21242,6 +21992,7 @@
 "Push up. Do all reps, then switch."
 ],
 "cue": "Keep your front knee over your foot.",
+"mistake": "Pushing down through the back foot in the strap.",
 "needs": [
 "rings or straps"
 ],
@@ -21273,6 +22024,7 @@
 "Bring them back."
 ],
 "cue": "Keep squeezing the plates.",
+"mistake": "Shrugging the shoulders up as the plates go forward.",
 "needs": [
 "weight plate"
 ],
@@ -21303,6 +22055,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Standing up and jerking the weight with your hips.",
 "needs": [],
 "seated": false
 },
@@ -21331,6 +22084,7 @@
 "Straighten your arms."
 ],
 "cue": "Keep your upper arms still.",
+"mistake": "Letting the dumbbells crash onto your chest.",
 "needs": [],
 "seated": false
 },
@@ -21358,6 +22112,7 @@
 "Return slowly."
 ],
 "cue": "Sit tall.",
+"mistake": "Letting the pads slam back together between reps.",
 "needs": [],
 "seated": false
 },
@@ -21386,6 +22141,7 @@
 "Return slowly."
 ],
 "cue": "Sit tall.",
+"mistake": "Setting the starting width wider than your hips can handle.",
 "needs": [],
 "seated": false
 },
@@ -21421,6 +22177,7 @@
 "Push it over."
 ],
 "cue": "Drive with your legs.",
+"mistake": "Starting with the hips too high and lifting with a rounded back.",
 "needs": [
 "strongman kit"
 ],
@@ -21451,6 +22208,7 @@
 "Lower it the same way."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting your hips shoot up before the chest as you stand.",
 "needs": [],
 "seated": false
 },
@@ -21476,6 +22234,7 @@
 "Return slowly."
 ],
 "cue": "Keep your upper arm still.",
+"mistake": "Swinging the dumbbell back with momentum.",
 "needs": [],
 "seated": false
 },
@@ -21501,6 +22260,7 @@
 "Return slowly."
 ],
 "cue": "Keep your elbows pointing forward.",
+"mistake": "Arching your lower back as the arms straighten.",
 "needs": [],
 "seated": false
 },
@@ -21526,6 +22286,7 @@
 "Let it up slowly."
 ],
 "cue": "Keep your elbows by your sides.",
+"mistake": "Leaning over the rope and pushing with your body weight.",
 "needs": [],
 "seated": false
 },
@@ -21551,6 +22312,7 @@
 "Let it up slowly."
 ],
 "cue": "Keep your elbows by your sides.",
+"mistake": "Leaning over the bar and pushing with your body weight.",
 "needs": [],
 "seated": false
 },
@@ -21576,6 +22338,7 @@
 "Lower slowly."
 ],
 "cue": "Small, controlled move.",
+"mistake": "Pulling on your neck with your hands.",
 "needs": [],
 "seated": false
 },
@@ -21601,6 +22364,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your arms on the pad.",
+"mistake": "Dropping the dumbbells fast at the bottom.",
 "needs": [
 "bench"
 ],
@@ -21634,6 +22398,7 @@
 "Lower it with control."
 ],
 "cue": "Power comes from your hips.",
+"mistake": "Letting the kettlebell crash onto your forearms or chest.",
 "needs": [],
 "seated": false
 },
@@ -21663,6 +22428,7 @@
 "Lower them."
 ],
 "cue": "Use your legs.",
+"mistake": "Pressing the kettlebells out with the arms after the leg drive.",
 "needs": [],
 "seated": false
 },
@@ -21690,6 +22456,7 @@
 "Lower slowly."
 ],
 "cue": "Don't lean back.",
+"mistake": "Letting the elbows flare out wide at the start of the press.",
 "needs": [],
 "seated": false
 },
@@ -21718,6 +22485,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Shrugging the shoulders up instead of pulling the elbows back.",
 "needs": [],
 "seated": false
 },
@@ -21747,6 +22515,7 @@
 "Let it up slowly."
 ],
 "cue": "Lead with your elbows.",
+"mistake": "Leaning far back and turning it into a row.",
 "needs": [],
 "seated": false
 },
@@ -21774,6 +22543,7 @@
 "Lower slowly."
 ],
 "cue": "Stop at chest height if it pinches.",
+"mistake": "Swinging the hips to heave the bar up.",
 "needs": [],
 "seated": false
 },
@@ -21801,6 +22571,7 @@
 "Lower slowly."
 ],
 "cue": "Elbows lead.",
+"mistake": "Pulling the bar too high so your shoulders pinch.",
 "needs": [],
 "seated": false
 },
@@ -21828,6 +22599,7 @@
 "Lower slowly."
 ],
 "cue": "Elbows lead.",
+"mistake": "Pulling the hands too high so your shoulders pinch.",
 "needs": [
 "bands"
 ],
@@ -21859,6 +22631,7 @@
 "Let it up slowly."
 ],
 "cue": "Lead with your elbows.",
+"mistake": "Leaning far back and pulling with momentum.",
 "needs": [],
 "seated": false
 },
@@ -21888,6 +22661,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your shoulders down.",
+"mistake": "Cutting the reps short instead of straightening the arms at the bottom.",
 "needs": [
 "pull-up bar"
 ],
@@ -21919,6 +22693,7 @@
 "Let it swing back down."
 ],
 "cue": "Power comes from your hips.",
+"mistake": "Squatting the dumbbell up instead of snapping the hips forward.",
 "needs": [],
 "seated": false
 },
@@ -21948,6 +22723,7 @@
 "Lift back up to straight."
 ],
 "cue": "Don't arch past straight.",
+"mistake": "Jerking up fast instead of lifting with control.",
 "needs": [
 "exercise ball",
 "hyperextension bench"
@@ -21976,6 +22752,7 @@
 "Lower. Do all reps, then switch."
 ],
 "cue": "Move slowly.",
+"mistake": "Twisting forward instead of bending straight to the side.",
 "needs": [
 "exercise ball"
 ],
@@ -22006,6 +22783,7 @@
 "Push back up."
 ],
 "cue": "Keep your back close to the bench.",
+"mistake": "Lowering so far your shoulders roll forward and ache.",
 "needs": [
 "bench"
 ],
@@ -22033,6 +22811,7 @@
 "Lower slowly."
 ],
 "cue": "Breathe out as you come up.",
+"mistake": "Pulling your chin to your chest instead of curling the trunk.",
 "needs": [
 "weight plate"
 ],
@@ -22065,6 +22844,7 @@
 "Land softly and repeat."
 ],
 "cue": "Use a light weight.",
+"mistake": "Landing stiff-legged with the bar bouncing on your back.",
 "needs": [],
 "seated": false
 },
@@ -22093,6 +22873,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your shoulders down.",
+"mistake": "Kicking the legs and swinging to get the chin over.",
 "needs": [
 "pull-up bar"
 ],
@@ -22124,6 +22905,7 @@
 "Come back up."
 ],
 "cue": "Go only as low as is comfortable.",
+"mistake": "Bending at the hips instead of keeping them in line with the body.",
 "needs": [],
 "seated": false
 },
@@ -22149,6 +22931,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your feet down.",
+"mistake": "Yanking up with your neck and shoulders to start each rep.",
 "needs": [
 "bands",
 "weight plate"
@@ -22181,6 +22964,7 @@
 "Stand back up."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Letting your knees cave in as you stand up.",
 "needs": [
 "weight plate"
 ],
@@ -22211,6 +22995,7 @@
 "Press it up."
 ],
 "cue": "Keep your shoulder blades back.",
+"mistake": "Flaring your elbows straight out to the sides.",
 "needs": [
 "bench"
 ],
@@ -22241,6 +23026,7 @@
 "Press it up."
 ],
 "cue": "Use a spotter.",
+"mistake": "Bouncing the bar off your chest.",
 "needs": [
 "bench"
 ],
@@ -22271,6 +23057,7 @@
 "Pull it back over your chest."
 ],
 "cue": "Light weight.",
+"mistake": "Bending the elbows and turning it into a triceps press.",
 "needs": [
 "bench"
 ],
@@ -22302,6 +23089,7 @@
 "Let it up slowly."
 ],
 "cue": "Lead with your elbows.",
+"mistake": "Leaning far back and yanking the bar with momentum.",
 "needs": [],
 "seated": true
 },
@@ -22331,6 +23119,7 @@
 "Let it up slowly."
 ],
 "cue": "Only if your shoulders allow it.",
+"mistake": "Pushing your head forward hard to clear the bar.",
 "needs": [],
 "seated": false
 },
@@ -22360,6 +23149,7 @@
 "Lower slowly."
 ],
 "cue": "Only if your shoulders allow it.",
+"mistake": "Jutting the head forward and pulling with the neck.",
 "needs": [
 "pull-up bar"
 ],
@@ -22387,6 +23177,7 @@
 "Lower slowly."
 ],
 "cue": "Keep your elbows still.",
+"mistake": "Leaning back and swinging the bar up.",
 "needs": [],
 "seated": false
 },
@@ -22417,6 +23208,7 @@
 "Stand back up."
 ],
 "cue": "Push your knees out.",
+"mistake": "Cutting the squat short instead of sitting down to depth.",
 "needs": [],
 "seated": false
 },
@@ -22446,6 +23238,7 @@
 "Stand back up."
 ],
 "cue": "Keep your back flat.",
+"mistake": "Letting the bar drift away from your legs.",
 "needs": [],
 "seated": false
 },
@@ -22471,6 +23264,7 @@
 "Walk back and repeat."
 ],
 "cue": "Build up speed.",
+"mistake": "Going flat out from the first step and fading fast.",
 "needs": [],
 "seated": false
 },
@@ -22498,6 +23292,7 @@
 "Roll it back down slowly."
 ],
 "cue": "Keep your arms up.",
+"mistake": "Rolling with the shoulders instead of the wrists.",
 "needs": [
 "wrist roller"
 ],
@@ -22525,6 +23320,7 @@
 "Keep going."
 ],
 "cue": "Light weight.",
+"mistake": "Rushing the rotations and using arm swing.",
 "needs": [],
 "seated": false
 },
@@ -22558,6 +23354,7 @@
 "Keep going for the distance set."
 ],
 "cue": "Stay tall.",
+"mistake": "Taking long strides that make the yoke sway.",
 "needs": [
 "strongman kit"
 ],
@@ -22589,6 +23386,7 @@
 "Stand back up."
 ],
 "cue": "Keep your chest up.",
+"mistake": "Letting your upper back round as the bar pulls you forward.",
 "needs": [],
 "seated": false
 },
@@ -22616,6 +23414,7 @@
 "Lower them slowly palms down."
 ],
 "cue": "Lower slowly.",
+"mistake": "Swinging the body to get the dumbbells up.",
 "needs": [],
 "seated": false
 },
@@ -22643,6 +23442,7 @@
 "Lower it slowly palm down."
 ],
 "cue": "Keep your arm on the pad.",
+"mistake": "Forgetting to turn the palm down before lowering.",
 "needs": [
 "bench"
 ],

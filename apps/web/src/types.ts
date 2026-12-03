@@ -623,6 +623,8 @@ export interface ExerciseHowTo {
   name: string
   steps: string[]
   cue: string | null
+  mistake?: string | null
+  feel?: string | null
 }
 
 export type FieldSource = 'declared' | 'measured' | 'inferred' | 'default' | 'unknown'

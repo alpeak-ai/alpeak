@@ -685,6 +685,7 @@
         "effect": "the lift done first gains the most strength; growth similar",
         "rules": [
           "selection.pattern_order.v1",
+          "selection.big_lifts_first.v1",
           "selection.main_lift_first.v1",
           "selection.lower_main_every_full_day.v1",
           "selection.undertrained_lead.v1"

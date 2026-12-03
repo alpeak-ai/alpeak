@@ -21,6 +21,7 @@ import { nativePlatform } from './native'
 import { errMsg } from './lib/sessionOps'
 import { readCachedPlan, writeCachedPlan } from './localData'
 import { getPendingCount, syncQueue } from './offlineQueue'
+import { i18n, setGrammaticalForm } from './i18n'
 import type { ChatMessageOut, ChatStatus, Health, Integrations, OnboardingState, Plan, PlanReport, ProfileOut, SyncJob, UsageSummary } from './types'
 import type { Msg } from './components/Coach'
 import { plural, t } from '@lingui/core/macro'
@@ -258,6 +259,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch { /* keep last */ }
   }, [])
 
+  // Words that agree with the reader follow the sex given in the profile (i18n).
+  useEffect(() => { setGrammaticalForm(profile?.structured?.body?.sex?.value) }, [profile])
+
   const reloadProfile = useCallback(async () => {
     try { setProfile(await getProfile()) } catch { /* keep last */ }
   }, [])
@@ -316,6 +320,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .catch(() => {})
       .finally(() => setMessagesLoaded(true))
   }, [reloadPlan, reloadProfile, reloadStatus, refreshPending])
+
+  // The server writes the plan's exercise names, weight tips and reasons, the profile and
+  // the setup questions in the language each call asks for: after switching languages,
+  // fetch them again so nothing stays in the old one.
+  useEffect(() => {
+    let shown = i18n.locale
+    return i18n.on('change', () => {
+      if (i18n.locale === shown) return
+      shown = i18n.locale
+      void reloadPlan(); void reloadProfile(); void reloadStatus(); void reloadOnboarding()
+    })
+  }, [reloadPlan, reloadProfile, reloadStatus, reloadOnboarding])
 
   // Connectivity: flush queued logs when back online, refresh everything.
   useEffect(() => {

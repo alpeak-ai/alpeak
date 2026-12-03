@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
@@ -13,6 +13,9 @@ import { LoadPerHint } from './LoadPerHint'
 import { WhySheet, type WhySection } from './WhySheet'
 import { KnownWeightsSheet } from './KnownWeights'
 import { HowToSheet } from './HowToSheet'
+import { Icon } from './ui/Icon'
+import { FigureThumb } from '../figure/Figure'
+import type { Movement } from '../figure/skeleton'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -117,9 +120,12 @@ export function needsWeight(p: Prescription): boolean {
   return p.needs_weight ?? false
 }
 
-/** One workout, drilled down: every exercise with its load target, intensity and tempo,
- * the rest between sets and before the next exercise, and the rest actually taken when the
- * watch recorded it. The only place rest times are shown. */
+/** One workout, drilled down, read on a phone between sets: one row per exercise (a still of
+ * the movement, the name, sets × reps, then what to lift and the rest), each opening its
+ * how-to. Guidance shared by most exercises is said once at the top, and the rest before the
+ * next exercise is only spelled out when it differs from the rest between sets. Why an
+ * exercise is there and its easier / harder options sit in its how-to. The only place rest
+ * times are shown, with the rest actually taken when the watch recorded it. */
 export function WorkoutSheet({ session: given, onClose, onLog }: { session: Session; onClose: () => void; onLog: () => void }) {
   const { plan, offline } = useStore()
   // The plan's current copy: starting weights change under an open sheet ("Set starting weights").
@@ -127,13 +133,40 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
   const [why, setWhy] = useState<{ title: string; sections: WhySection[] } | null>(null)
   const [weights, setWeights] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
+  const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
+  useEffect(() => {
+    let live = true
+    // Loaded on demand, like the how-to's moving figure, so the main bundle stays small.
+    import('../figure/variants').then((m) => live && setFigures(m.FIGURES)).catch(() => {})
+    return () => { live = false }
+  }, [])
   const askWeights = session.status !== 'done' && !offline && session.prescriptions.some(needsWeight)
   const blocks = exerciseBlocks(session)
   const sets = session.prescriptions.reduce((n, p) => n + p.sets, 0)
   const hasWhy = (session.why?.length ?? 0) > 0 || session.prescriptions.some((p) => (p.why?.length ?? 0) > 0)
+  const shared = sharedCue(session.prescriptions)
   if (why) return <WhySheet title={why.title} sections={why.sections} onClose={() => setWhy(null)} />
   if (weights) return <KnownWeightsSheet onClose={() => setWeights(false)} />
-  if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} />
+  if (howTo) {
+    const p = howTo
+    const options = session.status !== 'done'
+      ? [p.easier && t`Too hard? Try ${p.easier.display_name}`, p.harder && t`Too easy? Try ${p.harder.display_name}`].filter(Boolean)
+      : []
+    return (
+      <HowToSheet exerciseId={p.exercise_id} name={p.display_name} onClose={() => setHowTo(null)}>
+        {(options.length > 0 || whyOf(p)) && (
+          <div className="how-to-more">
+            {options.map((o) => <p key={o as string} className="how-to-note">{o}</p>)}
+            {whyOf(p) && (
+              <button className="why-link" onClick={() => setWhy({ title: p.display_name, sections: [{ why: p.why ?? [] }] })}>
+                <Trans>Why this exercise?</Trans>
+              </button>
+            )}
+          </div>
+        )}
+      </HowToSheet>
+    )
+  }
   const whyWorkout = () => setWhy({
     title: t`Why this workout`,
     sections: [
@@ -158,6 +191,7 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
         {plural(session.prescriptions.length, { one: '# exercise', other: '# exercises' })}<span className="sep">·</span>{plural(sets, { one: '# set', other: '# sets' })}
       </p>
       {session.load_note && session.status !== 'done' && <p className="load-note">{session.load_note}</p>}
+      {shared && <p className="wo-cue wo-shared" data-testid="shared-cue">{shared}</p>}
       {(hasWhy || askWeights) && (
         <div className="link-row">
           {hasWhy && <button className="why-link" onClick={whyWorkout}><Trans>Why this workout?</Trans></button>}
@@ -168,84 +202,93 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
         {blocks.map((block, bi) => {
           const last = block[block.length - 1]
           const superset = block.length > 1
-          const took = actualRestBetweenSets(last)
-          const pauses = block.slice(0, -1).map((p) => p.rest_after_seconds ?? 0)
-          const pause = pauses.length && pauses.every((x) => x === pauses[0]) ? pauses[0] : null
+          const after = bi < blocks.length - 1 ? last.rest_after_seconds ?? null : null
           const rounds = Math.max(...block.map((p) => p.sets))
+          const blockRest = superset ? restLine(block, after) : null
           return (
             <li key={last.id} className="wo-block">
               {block.length > 2 && <p className="wo-meta num"><Trans>Circuit · {rounds} rounds</Trans></p>}
               {block.map((p, i) => {
                 const prev = plan ? lastLoadFor(plan, p.display_name, session.date) : null
-                const meta = [p.tempo ? t`tempo ${p.tempo}` : null, prev != null && prev !== p.start_kg ? t`last ${prev} kg` : null].filter(Boolean)
+                const cue = liftCue(p)
+                const meta = [
+                  !superset ? restLine(block, after) : null,
+                  p.tempo ? t`tempo ${p.tempo}` : null,
+                  prev != null && prev !== p.start_kg ? t`last ${prev} kg` : null,
+                  p.planned_display_name ? t`done instead of ${p.planned_display_name}` : null,
+                  p.added_in_log ? t`added when logged` : null,
+                ].filter(Boolean)
+                const figure = figures?.[p.exercise_id]
                 return (
                   <div className="wo-ex" key={p.id}>
-                    <div className="wo-line">
-                      <span className="ex-name">
-                        {superset && <span className="ss">{`${p.superset_group}${i + 1}`}</span>}
-                        <button className="ex-link" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>{p.display_name}</button>
+                    <button className="wo-row" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>
+                      <span className="wo-thumb">{figure ? <FigureThumb movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
+                      <span className="wo-main">
+                        <span className="wo-line">
+                          <span className="ex-name">
+                            {superset && <span className="ss">{`${p.superset_group}${i + 1}`}</span>}
+                            <span className="ex-title">{p.display_name}</span>
+                          </span>
+                          <span className="ex-scheme num">{scheme(p)}</span>
+                        </span>
+                        {cue !== shared && <span className="wo-cue">{cue}</span>}
+                        {meta.length > 0 && <span className="wo-meta num">{meta.join(' · ')}</span>}
+                        {p.notes && <span className="wo-meta">{p.notes}</span>}
                       </span>
-                      <span className="ex-scheme num">{scheme(p)}</span>
-                    </div>
-                    <p className="wo-cue">{liftCue(p)}</p>
-                    {(meta.length > 0 || whyOf(p)) && (
-                      <p className="wo-meta">
-                        {meta.join(' · ')}
-                        {whyOf(p) && (
-                          <>
-                            {meta.length > 0 && <span className="sep"> · </span>}
-                            <button className="why-link small" aria-label={t`Why ${p.display_name}?`} onClick={() => setWhy({ title: p.display_name, sections: [{ why: p.why ?? [] }] })}>
-                              <Trans>Why?</Trans>
-                            </button>
-                          </>
-                        )}
-                      </p>
-                    )}
-                    {p.load_per && <LoadPerHint per={p.load_per} />}
-                    {p.planned_display_name && <p className="wo-meta"><Trans>Done instead of {p.planned_display_name}</Trans></p>}
-                    {p.added_in_log && <p className="wo-meta"><Trans>Added when logged</Trans></p>}
-                    {p.notes && <p className="wo-meta">{p.notes}</p>}
-                    {session.status !== 'done' && (p.easier || p.harder) && (
-                      <p className="wo-meta">
-                        {[p.easier && t`Too hard? Try ${p.easier.display_name}`, p.harder && t`Too easy? Try ${p.harder.display_name}`].filter(Boolean).join(' · ')}
-                      </p>
-                    )}
+                      <Icon name="chevron" size={16} className="wo-chev" />
+                    </button>
                   </div>
                 )
               })}
-              {last.rest_seconds != null && last.keep_moving && (
-                <p className="wo-rest num">
-                  <span>
-                    <Trans>Easy {fmtRest(last.rest_seconds)}</Trans>
-                    <span className="dim"> {t`between efforts, keep moving`}</span>
-                  </span>
-                </p>
-              )}
-              {last.rest_seconds != null && !last.keep_moving && (
-                <p className="wo-rest num">
-                  <span>
-                    <Trans>Rest {fmtRest(last.rest_seconds)}</Trans>
-                    <span className="dim">
-                      {' '}
-                      {!superset
-                        ? t`between sets`
-                        : pause
-                          ? t`per round · ${fmtRest(pause)} between exercises`
-                          : pause === 0 ? t`per round, none between` : t`per round`}
-                    </span>
-                  </span>
-                  {took != null && <span className="took"><Trans>took {fmtRest(took)}</Trans></span>}
-                </p>
-              )}
-              {bi < blocks.length - 1 && last.rest_after_seconds ? (
-                <p className="wo-next num"><span><Trans>Rest {fmtRest(last.rest_after_seconds)}</Trans></span><span className="dim"><Trans>before next exercise</Trans></span></p>
-              ) : null}
+              {blockRest && <p className="wo-meta wo-rest num">{blockRest}</p>}
             </li>
           )
         })}
       </ol>
     </Sheet>
   )
+}
+
+/** The lift cue most exercises share ("Pick a weight you could lift 2 to 3 more times than
+ *  the reps shown"), said once above the list instead of on every row; null when no cue is
+ *  shared by two or more exercises. */
+export function sharedCue(ps: Prescription[]): string | null {
+  const counts = new Map<string, number>()
+  for (const p of ps) { const c = liftCue(p); counts.set(c, (counts.get(c) ?? 0) + 1) }
+  let best: string | null = null
+  let n = 1
+  for (const [c, k] of counts) if (k > n) { best = c; n = k }
+  return best
+}
+
+/** The rest for one block, in one line: "Rest 2:30" when the rest before the next exercise
+ *  is the same as between sets (the usual case), else "Rest 1:30 · 3:00 before next exercise";
+ *  supersets and circuits say it per round. Adds the rest the watch recorded. */
+function restLine(block: Prescription[], after: number | null): string | null {
+  const last = block[block.length - 1]
+  const between = last.rest_seconds
+  const superset = block.length > 1
+  const took = actualRestBetweenSets(last)
+  let line: string | null = null
+  if (between != null) {
+    const r = fmtRest(between)
+    if (last.keep_moving) line = t`Easy ${r} between efforts, keep moving`
+    else if (!superset) line = t`Rest ${r}`
+    else {
+      const pauses = block.slice(0, -1).map((p) => p.rest_after_seconds ?? 0)
+      const pause = pauses.length && pauses.every((x) => x === pauses[0]) ? pauses[0] : null
+      const p = pause ? fmtRest(pause) : ''
+      line = pause ? t`Rest ${r} per round · ${p} between exercises` : pause === 0 ? t`Rest ${r} per round, none between` : t`Rest ${r} per round`
+    }
+  }
+  const parts = [line]
+  if (after && after !== between) {
+    const a = fmtRest(after)
+    parts.push(line ? t`${a} before next exercise` : t`Rest ${a} before next exercise`)
+  }
+  if (took != null) { const tk = fmtRest(took); parts.push(t`took ${tk}`) }
+  const out = parts.filter(Boolean).join(' · ')
+  return out || null
 }
 
 /** The per-session overflow menu: done as prescribed, move, skip, delete a log (the watch follows on the next Sync). */

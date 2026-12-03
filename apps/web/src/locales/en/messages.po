@@ -114,6 +114,10 @@ msgstr "{0}. Show details"
 msgid "{0}% used"
 msgstr "{0}% used"
 
+#: src/components/SessionSheets.tsx
+msgid "{a} before next exercise"
+msgstr "{a} before next exercise"
+
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
 msgstr "{answered} of {total} answered"
@@ -435,8 +439,8 @@ msgid "Added"
 msgstr "Added"
 
 #: src/components/SessionSheets.tsx
-msgid "Added when logged"
-msgstr "Added when logged"
+msgid "added when logged"
+msgstr "added when logged"
 
 #: src/components/Admin.tsx
 msgid "Address or domain"
@@ -662,10 +666,6 @@ msgstr "Barbell"
 msgid "Barely trained"
 msgstr "Barely trained"
 
-#: src/components/SessionSheets.tsx
-msgid "before next exercise"
-msgstr "before next exercise"
-
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Before we start"
@@ -700,14 +700,6 @@ msgstr "best about {0} kg"
 #: src/components/Forecast.tsx
 msgid "Best set: {0}."
 msgstr "Best set: {0}."
-
-#: src/components/SessionSheets.tsx
-msgid "between efforts, keep moving"
-msgstr "between efforts, keep moving"
-
-#: src/components/SessionSheets.tsx
-msgid "between sets"
-msgstr "between sets"
 
 #: src/lib/muscles.ts
 msgid "biceps"
@@ -933,6 +925,10 @@ msgstr "Code"
 #: src/components/Integrations.tsx
 msgid "Coming soon"
 msgstr "Coming soon"
+
+#: src/components/HowToSheet.tsx
+msgid "Common mistake:"
+msgstr "Common mistake:"
 
 #: src/components/You.tsx
 msgid "Confirm delete"
@@ -1177,8 +1173,8 @@ msgstr "Done as prescribed"
 
 #. placeholder {0}: p.planned_display_name
 #: src/components/SessionSheets.tsx
-msgid "Done instead of {0}"
-msgstr "Done instead of {0}"
+msgid "done instead of {0}"
+msgstr "done instead of {0}"
 
 #: src/components/Today.tsx
 msgid "Done today"
@@ -1225,10 +1221,9 @@ msgstr "easy"
 msgid "easy {0}"
 msgstr "easy {0}"
 
-#. placeholder {0}: fmtRest(last.rest_seconds)
 #: src/components/SessionSheets.tsx
-msgid "Easy {0}"
-msgstr "Easy {0}"
+msgid "Easy {r} between efforts, keep moving"
+msgstr "Easy {r} between efforts, keep moving"
 
 #: src/components/ProfileCards.tsx
 msgid "Easy pace"
@@ -1342,6 +1337,10 @@ msgstr "Extra"
 #: src/components/ProfileCards.tsx
 msgid "Familiar exercises"
 msgstr "Familiar exercises"
+
+#: src/components/HowToSheet.tsx
+msgid "Feel it in:"
+msgstr "Feel it in:"
 
 #: src/components/Coach.tsx
 msgid "Feeling good"
@@ -1680,6 +1679,10 @@ msgstr "How often"
 #: src/components/Forecast.tsx
 msgid "How the last plan went"
 msgstr "How the last plan went"
+
+#: src/figure/Figure.tsx
+msgid "How the movement looks"
+msgstr "How the movement looks"
 
 #. placeholder {0}: p.display_name
 #: src/components/SessionSheets.tsx
@@ -2549,6 +2552,10 @@ msgstr "Pain"
 msgid "Password"
 msgstr "Password"
 
+#: src/figure/Figure.tsx
+msgid "Pause"
+msgstr "Pause"
+
 #: src/components/Admin.tsx
 msgid "Pause account"
 msgstr "Pause account"
@@ -2578,19 +2585,6 @@ msgstr "Payment problem"
 #: src/components/Admin.tsx
 msgid "People I let in"
 msgstr "People I let in"
-
-#: src/components/SessionSheets.tsx
-msgid "per round"
-msgstr "per round"
-
-#. placeholder {0}: fmtRest(pause)
-#: src/components/SessionSheets.tsx
-msgid "per round · {0} between exercises"
-msgstr "per round · {0} between exercises"
-
-#: src/components/SessionSheets.tsx
-msgid "per round, none between"
-msgstr "per round, none between"
 
 #: src/components/ProfileCards.tsx
 msgid "Pick"
@@ -2673,6 +2667,10 @@ msgstr "Plan updated"
 #: src/components/Today.tsx
 msgid "planned"
 msgstr "planned"
+
+#: src/figure/Figure.tsx
+msgid "Play"
+msgstr "Play"
 
 #: src/components/ProfileCards.tsx
 msgid "Prefer"
@@ -2876,11 +2874,25 @@ msgstr "Rest"
 msgid "rest {0}"
 msgstr "rest {0}"
 
-#. placeholder {0}: fmtRest(last.rest_after_seconds)
-#. placeholder {0}: fmtRest(last.rest_seconds)
 #: src/components/SessionSheets.tsx
-msgid "Rest {0}"
-msgstr "Rest {0}"
+msgid "Rest {a} before next exercise"
+msgstr "Rest {a} before next exercise"
+
+#: src/components/SessionSheets.tsx
+msgid "Rest {r}"
+msgstr "Rest {r}"
+
+#: src/components/SessionSheets.tsx
+msgid "Rest {r} per round"
+msgstr "Rest {r} per round"
+
+#: src/components/SessionSheets.tsx
+msgid "Rest {r} per round · {p} between exercises"
+msgstr "Rest {r} per round · {p} between exercises"
+
+#: src/components/SessionSheets.tsx
+msgid "Rest {r} per round, none between"
+msgstr "Rest {r} per round, none between"
 
 #: src/components/Today.tsx
 msgid "rest day"
@@ -3197,6 +3209,10 @@ msgstr "Sleep & recovery"
 #: src/components/ProfileCards.tsx
 msgid "slipping lately"
 msgstr "slipping lately"
+
+#: src/figure/Figure.tsx
+msgid "Slow"
+msgstr "Slow"
 
 #: src/components/SetupFlow.tsx
 msgid "So the first weeks feel right, not too easy or too hard."
@@ -3569,10 +3585,9 @@ msgstr "Too easy? Try {0}"
 msgid "Too hard? Try {0}"
 msgstr "Too hard? Try {0}"
 
-#. placeholder {0}: fmtRest(took)
 #: src/components/SessionSheets.tsx
-msgid "took {0}"
-msgstr "took {0}"
+msgid "took {tk}"
+msgstr "took {tk}"
 
 #: src/lib/traits.ts
 msgid "Training"
@@ -3922,14 +3937,13 @@ msgstr "Why"
 msgid "Why (optional)"
 msgstr "Why (optional)"
 
-#. placeholder {0}: p.display_name
-#: src/components/SessionSheets.tsx
-msgid "Why {0}?"
-msgstr "Why {0}?"
-
 #: src/components/WhySheet.tsx
 msgid "Why this exercise"
 msgstr "Why this exercise"
+
+#: src/components/SessionSheets.tsx
+msgid "Why this exercise?"
+msgstr "Why this exercise?"
 
 #: src/components/Plan.tsx
 msgid "Why this plan"
@@ -3952,7 +3966,6 @@ msgid "Why:"
 msgstr "Why:"
 
 #: src/components/Coach.tsx
-#: src/components/SessionSheets.tsx
 msgid "Why?"
 msgstr "Why?"
 

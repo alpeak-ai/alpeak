@@ -34,12 +34,19 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _MAX_MESSAGE = 500
 
 
+def _serves_accounts(settings: Settings) -> bool:
+    from app.auth import auth_mode
+
+    return auth_mode(settings) == "oidc"
+
+
 def init_error_tracking(settings: Settings) -> bool:
     """Start reporting to `SENTRY_DSN`. Returns whether it is on."""
     dsn = settings.sentry_dsn.strip()
     if not dsn:
-        if settings.is_production:
-            # Easy to miss: without it a crash is only a line in the container log.
+        if settings.is_production and _serves_accounts(settings):
+            # Easy to miss: without it a crash is only a line in the container log. A
+            # server without account sign-in is one person's own: no warning to chase.
             logger.warning("error tracking is off: SENTRY_DSN is not set")
         return False
     import os

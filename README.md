@@ -35,25 +35,18 @@ code, not the AI, enforces it.
 
 ## Self-host it
 
-You need Docker with Compose, and a key for one AI service (Mistral, Anthropic or Google),
-or any service that speaks the OpenAI Chat Completions API, such as a model you run
-yourself with Ollama or vLLM.
-Without a key everything works except chatting with the coach.
+You need Docker with Compose and git. For the coach to chat, a key for an AI service
+(Mistral, Anthropic, Google) or your own model through any OpenAI-compatible API (Ollama,
+vLLM); without one everything else works.
 
 ```bash
 git clone https://github.com/alpeak-ai/alpeak.git && cd alpeak
-cp deploy/selfhost.env.example .env        # fill in the values; each line says how
-docker compose -f docker-compose.yml -f deploy/selfhost.compose.yml up -d --build
+./alpeak init      # makes the secrets, asks for the AI service
+./alpeak up        # http://localhost:8080
 ```
 
-Open http://localhost:8080. This setup has no accounts: everyone who can reach that address
-is you, so it listens on this machine only. To use it from your phone, reach it through a
-VPN such as Tailscale, or an HTTPS reverse proxy with its own sign-in. For several people
-with their own accounts, see [docs/auth.md](docs/auth.md).
-
-Nightly encrypted backups are built in and off until you configure them:
-[docs/backups.md](docs/backups.md). Every setting is listed in
-[`deploy/.env.example`](deploy/.env.example).
+One person, no accounts, listening on this machine only. Phone access over HTTPS, your own
+model, updates, backups and accounts for several people: [docs/self-hosting.md](docs/self-hosting.md).
 
 ## Develop
 
@@ -98,8 +91,8 @@ services/api/          the API (FastAPI)
 apps/web/              the web app, plus ios/ and android/ phone shells (Capacitor)
 packages/exercise-db/  the exercise catalog and its build scripts
 site/                  the public website
-deploy/                Compose files, backups
-docs/                  sign-in, backups, cost limits, security, the rule book
+deploy/                Compose files, backups (./alpeak runs them)
+docs/                  self-hosting, sign-in, backups, cost limits, security, the rule book
 ```
 
 [`DESIGN.md`](DESIGN.md) is the product contract: what the app is and why. Coding agents

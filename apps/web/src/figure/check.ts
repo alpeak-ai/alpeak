@@ -1,0 +1,52 @@
+/** Checks that keep every figure physically sensible: run by e2e/figure.spec.ts over every
+ *  movement, so a typo in a joint angle can't show someone a broken knee. */
+import { DEFAULT_BOX, FLOOR, loopLength, poseAt, solve, type Joint, type Movement, type Pt } from './skeleton'
+
+const norm = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180
+const angle = (p: Pt, q: Pt) => (Math.atan2(q[0] - p[0], -(q[1] - p[1])) * 180) / Math.PI
+
+/** Every problem found in one movement, in words; empty when it is fine. */
+export function problems(m: Movement): string[] {
+  const out = new Set<string>()
+  const view = m.view ?? 'side'
+  const box = m.box ?? DEFAULT_BOX
+  const total = loopLength(m)
+  const steps = total > 0 ? 120 : 1
+  const first: Partial<Record<Joint, Pt>> = {}
+  let worst = 0
+  for (let i = 0; i < steps; i++) {
+    let s
+    try {
+      s = solve(poseAt(m, (total * i) / steps), view)
+    } catch (e) {
+      out.add(String(e))
+      break
+    }
+    const { body, short } = s
+    worst = Math.max(worst, short)
+    for (const [name, p] of Object.entries(body) as [Joint, Pt][]) {
+      if (p[1] > FLOOR + 1) out.add(`${name} goes through the floor`)
+      if (p[0] < box[0] || p[0] > box[0] + box[2] || p[1] < box[1] || p[1] > box[1] + box[3]) out.add(`${name} leaves the picture`)
+    }
+    for (const side of ['N', 'F'] as const) {
+      const hip = body[`hip${side}`], knee = body[`knee${side}`], ankle = body[`ankle${side}`]
+      const sh = body[`shoulder${side}`], elbow = body[`elbow${side}`], hand = body[`hand${side}`]
+      if (view === 'side') {
+        // Knees only bend one way: the shin turns back relative to the thigh.
+        const flex = norm(angle(knee, ankle) - angle(hip, knee))
+        if (flex < -8 || flex > 165) out.add(`knee ${side} bends the wrong way (${flex.toFixed(0)}°)`)
+      }
+      const elbowFlex = Math.abs(norm(angle(sh, elbow) - angle(elbow, hand)))
+      if (elbowFlex > 165) out.add(`elbow ${side} folds too far`)
+    }
+    const neck = norm(angle(body.neck, body.head) - angle(body.hip, body.neck))
+    if (Math.abs(neck) > 50) out.add('head is turned too far from the body')
+    for (const j of m.planted ?? []) {
+      const was = first[j]
+      if (!was) first[j] = body[j]
+      else if (Math.hypot(was[0] - body[j][0], was[1] - body[j][1]) > 1.5) out.add(`${j} should stay put but moves`)
+    }
+  }
+  if (worst > 0.6) out.add(`a limb can't reach its target (up to ${worst.toFixed(1)} short)`)
+  return [...out]
+}

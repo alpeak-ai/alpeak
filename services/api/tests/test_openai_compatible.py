@@ -143,6 +143,16 @@ def test_deepseek_style_cache_hits_and_thinking_are_read():
     assert out.cached_tokens_in == 640 and out.finish_reason == "length"
 
 
+def test_mistral_style_typed_blocks_keep_the_text_and_count_the_thinking():
+    out, thought = _run([
+        {"choices": [{"index": 0, "delta": {"content": [
+            {"type": "thinking", "thinking": [{"type": "text", "text": "They want JSON."}]}]}}]},
+        {"choices": [{"index": 0, "delta": {"content": [{"type": "text", "text": "{\"a\": "}]}}]},
+        {"choices": [{"index": 0, "delta": {"content": "1}"}, "finish_reason": "stop"}]},
+    ])
+    assert out.text == '{"a": 1}' and thought == len("They want JSON.")
+
+
 def test_tool_calls_come_together_from_their_pieces():
     out, _ = _run([
         {"choices": [{"index": 0, "delta": {"tool_calls": [{

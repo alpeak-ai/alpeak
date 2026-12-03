@@ -29,6 +29,17 @@ def test_the_reply_language_line_is_there_for_a_french_reader_only():
         line = reply_language.prompt_line()
         assert "French" in line and "vous" in line
         assert reply_language.add("SYSTEM").startswith("SYSTEM\n\n")
+        assert "semaine allégée" in line and "l’application" in line
+
+
+def test_the_coach_agrees_with_the_athletes_sex_in_french():
+    with i18n.use("fr"):
+        with i18n.as_form("female"):
+            assert "feminine" in reply_language.prompt_line()
+        with i18n.as_form("male"):
+            assert "masculine" in reply_language.prompt_line()
+        with i18n.as_form(None):
+            assert "without gender" in reply_language.prompt_line()
 
 
 @pytest.mark.parametrize("reply", [

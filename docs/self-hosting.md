@@ -6,7 +6,7 @@ service, or your own model. Without one, everything works except chatting with t
 ## What you need
 
 - Docker with Compose v2 (`docker compose version`) and git, on Linux, macOS or Windows
-  (WSL 2). An x86 or ARM machine (a Raspberry Pi 4/5 or an ARM VPS works).
+  (WSL 2), on a 64-bit x86 or ARM machine.
 - Memory: the app, the web server and Postgres use about 120 MB together when idle; 1 GB of
   RAM is enough. Building the images yourself (instead of the ready-made ones) needs more.
 - Disk: about 1.5 GB for the images, plus your data (small: plans, logs and chat).

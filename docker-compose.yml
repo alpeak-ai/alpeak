@@ -166,6 +166,9 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
       PUBLIC_URL: ${PUBLIC_URL:-}
+      # Alert emails (app.alerts), production only, once email is set up. Empty = the
+      # SMTP_USERNAME mailbox; "off" = none.
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
       MEMBERS_MONTHLY_CEILING_USD: ${MEMBERS_MONTHLY_CEILING_USD:-10}
       TRIAL_CEILING_SHARE: ${TRIAL_CEILING_SHARE:-0.5}
       CHAT_TURN_MAX_USD: ${CHAT_TURN_MAX_USD:-0.10}

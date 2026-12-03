@@ -27,6 +27,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel, Field, ValidationError
 
+from app import alerts
 from app.config import Settings
 from app.llm import messages as wire
 from app.llm import pricing, streaming
@@ -177,7 +178,10 @@ class LLMGateway:
         """A provider call that failed still counts: before, a call that
         timed out cost the member nothing, so a turn built to time out could be repeated
         for free while the provider billed for it. A timeout is counted as the prompt
-        plus a full reply for each try; any other failure as the prompt alone."""
+        plus a full reply for each try; any other failure as the prompt alone.
+        It also tells app.alerts, which mails the operator when the account is refused
+        (out of credit, bad key) or calls fail in a burst."""
+        alerts.note_model_failure(exc, self.settings.llm_provider)
         if self._on_failure is not None:
             self._on_failure(current_user_id())
         if self._record_usage is None:

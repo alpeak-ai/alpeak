@@ -196,6 +196,10 @@ class Settings(BaseSettings):
     mail_from: str = ""  # e.g. "Alpeak <hello@alpeak.ai>"
     # The app's public address, for links in emails (e.g. https://app.alpeak.ai).
     public_url: str = ""
+    # Where alert emails go (app.alerts): errors, the model service refusing the account,
+    # bursts of failed model calls. Empty = SMTP_USERNAME (else the MAIL_FROM address);
+    # "off" = no alerts. Production only, and only once email is set up.
+    alert_email: str = ""
     # Everyone not on Included together, per month: past it, their coach pauses (0 = no ceiling).
     members_monthly_ceiling_usd: float = 10.0
     # Trial accounts together may use only this share of that ceiling, so a few throwaway

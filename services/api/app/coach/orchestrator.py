@@ -1222,17 +1222,19 @@ class Orchestrator:
                 turn_status.set_tool(user_id, name)
                 with timing.step(f"tool:{name}"):
                     out = chat_tools.execute_tool(name, call.get("input") or {}, ctx)
-                if name == NOTE_TOOL and ctx.reading is not None and not noted:
+                noted_now = ctx.reading
+                if (name == NOTE_TOOL and isinstance(noted_now, MessageAnalysis)
+                        and not noted):
                     noted = True
                     with timing.step("keep"):
-                        read = self._read_turn(user_id, conversation_id, message, ctx.reading)
+                        read = self._read_turn(user_id, conversation_id, message, noted_now)
                     if isinstance(read, ChatResponse):
                         raise _Decided(response=read)
                     note_flags, wants_new_plan = read
                     if wants_new_plan:
                         raise _Decided(flags=note_flags)
                     ctx.flags = tuple(note_flags)
-                    asks_change = ctx.reading.plan_request == "change_plan"
+                    asks_change = noted_now.plan_request == "change_plan"
                 trace.append(ToolCallOut(
                     name=name, ok=bool(out.get("ok", True)),
                     error=None if out.get("ok", True)

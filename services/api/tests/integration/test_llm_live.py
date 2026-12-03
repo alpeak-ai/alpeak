@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import itertools
 import os
+import re
 
 import pytest
 from pydantic import BaseModel
@@ -409,10 +410,10 @@ class TestLiveChatSpine:
         assert len({p.superset_group for p in finisher}) == 1 and finisher[0].superset_group, seen
         assert finisher[0].rest_after_seconds == 30, seen
 
-    def test_science_question_is_answered_with_cited_curated_sources(self, live_client):
-        """A training-science question in chat is grounded in the curated
-        Knowledge Packs and the reply cites them — numbered [n] markers in the text, each
-        resolving to an approved pack entry in `citations`; no raw tags leak through."""
+    def test_science_question_is_answered_from_the_research_findings(self, live_client):
+        """A training-science question in chat is answered from the reviewed research
+        findings in the coach's prompt (app/rulebook/findings.py), in plain words: no
+        source tags or numbered markers leak through (there is no lookup to cite)."""
         from app.coach.planner import generate_plan
         from app.container import get_container
         from app.data.exercise_db import get_catalog
@@ -438,14 +439,11 @@ class TestLiveChatSpine:
         )
         assert r.status_code == 200, r.text
         body = r.json()
-        cites = body["citations"]
-        assert cites, f"expected cited sources, got reply: {body['reply']!r}"
-        packs = {p.id: p for p in cont.knowledge.repository.list()}
-        for c in cites:
-            assert c["pack_id"] in packs
-            assert any(e.id == c["entry_id"] for e in packs[c["pack_id"]].entries)
-            assert f"[{c['n']}]" in body["reply"]
-        assert "[source:" not in body["reply"]
+        reply = body["reply"]
+        assert body["citations"] == []
+        assert "[source:" not in reply and not re.search(r"\[\d+\]", reply), reply
+        # The deload finding: fewer sets (volume) for a week, not stopping.
+        assert re.search(r"volume|sets|lighter|reduce|less", reply, re.IGNORECASE), reply
 
     def test_revising_a_proposal_on_screen_comes_with_a_card(self, live_client):
         """§7/§8, the 0.9.0 failure: with a proposal on screen, "I prefer dumbbells or

@@ -351,7 +351,7 @@ def test_auth_config_tells_the_web_app_how_to_sign_in(signed_in_app, issuer):
     body = signed_in_app.get("/auth/config").json()
     assert body == {
         "mode": "oidc", "issuer": issuer.url, "client_id": CLIENT_ID,
-        "native_client_id": NATIVE_CLIENT_ID, "sign_in_options": [], "new_member": False,
+        "native_client_id": NATIVE_CLIENT_ID, "sign_in_options": [], "new_member": False, "emails": False,
     }
 
 

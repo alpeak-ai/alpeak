@@ -79,8 +79,8 @@ def test_a_new_sign_in_waits_until_the_owner_lets_them_in(gated_app, issuer):
               if m["role"] == "member"]
     assert row["access"] == "waiting" and row["effective_tier"] == "free"
     assert _repo().get_membership(acct.user_id) is None
-    assert gated_app.get("/admin/join", headers=owner).json() == {
-        "mode": "invite_only", "daily_new_members": 1000, "waiting": 1}
+    join = gated_app.get("/admin/join", headers=owner).json()
+    assert (join["mode"], join["daily_new_members"], join["waiting"]) == ("invite_only", 1000, 1)
     assert gated_app.post(f"/admin/members/{acct.user_id}/let-in", headers=kim).status_code == 403
     out = gated_app.post(f"/admin/members/{acct.user_id}/let-in", headers=owner).json()
     assert out["access"] == "active" and out["tier"] == "trial" and out["trial_ends_on"]

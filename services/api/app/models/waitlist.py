@@ -12,7 +12,12 @@ class WaitlistEntry(Base):
 
     Not an account: no sign-in, no data beyond the address. Keyed by the address in lower
     case, so signing up twice keeps one entry (and the first date).
+
+    `invited_at`: an admin invited them (an email went out when email is set up). Their
+    first sign-in with this address gets in past the join mode and caps, and the entry
+    is dropped then: they are an account from that point.
     """
 
     email: str
     created_at: datetime = Field(default_factory=utcnow)
+    invited_at: datetime | None = None

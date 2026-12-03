@@ -4,6 +4,7 @@ import type {
   AdminMember,
   JoinSettings,
   WaitlistEntry,
+  WaitlistInviteResult,
   AllowanceSettings,
   MemberTier,
   ActualEntry,
@@ -712,6 +713,16 @@ export async function getWaitlist(): Promise<{ entries: WaitlistEntry[]; synced:
 export async function removeFromWaitlist(email: string): Promise<void> {
   const res = await apiFetch(`${API_URL}/admin/waitlist/${encodeURIComponent(email)}`, { method: 'DELETE' })
   if (!res.ok) throw new Error(`Couldn't remove ${email} (${res.status})`)
+}
+
+/** Invite addresses from the waiting list: each gets an email (when the server can send
+ *  one), and their first sign-in with that address gets in. */
+export async function inviteFromWaitlist(emails: string[]): Promise<WaitlistInviteResult> {
+  return json(await apiFetch(`${API_URL}/admin/waitlist/invite`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ emails }),
+  }))
 }
 
 /** Take many addresses off the waiting list at once (a flood of junk sign-ups). */

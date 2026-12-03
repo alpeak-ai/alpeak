@@ -68,6 +68,12 @@ msgstr "{0} of {1}"
 msgid "{0} of {1} done"
 msgstr "{0} of {1} done"
 
+#. placeholder {0}: usd(m.month_spent_usd)
+#. placeholder {1}: usd(m.allowance_usd)
+#: src/components/Admin.tsx
+msgid "{0} of {1} this month"
+msgstr "{0} of {1} this month"
+
 #. placeholder {0}: get('training_days').length
 #: src/components/SetupFlow.tsx
 msgid "{0} of {days} picked"
@@ -90,11 +96,6 @@ msgstr "{0} reps"
 #: src/components/Integrations.tsx
 msgid "{0} sent you a verification code. Enter it to finish."
 msgstr "{0} sent you a verification code. Enter it to finish."
-
-#. placeholder {0}: join.waiting
-#: src/components/Admin.tsx
-msgid "{0} waiting"
-msgstr "{0} waiting"
 
 #. placeholder {0}: o.day.split(' ')[0]
 #. placeholder {1}: o.minutes
@@ -142,6 +143,10 @@ msgid "{done} of {planned} done"
 msgstr "{done} of {planned} done"
 
 #: src/components/Admin.tsx
+msgid "{failed} invitation emails didn't go out. Try again in a moment."
+msgstr "{failed} invitation emails didn't go out. Try again in a moment."
+
+#: src/components/Admin.tsx
 msgid "{field} must be a number, 0 or more"
 msgstr "{field} must be a number, 0 or more"
 
@@ -156,6 +161,10 @@ msgstr "{focus} details"
 #: src/components/Integrations.tsx
 msgid "{h}h ago"
 msgstr "{h}h ago"
+
+#: src/components/Admin.tsx
+msgid "{invited} invitations sent"
+msgstr "{invited} invitations sent"
 
 #: src/lib/traits.ts
 msgid "{lift}: heaviest single rep (estimate)"
@@ -172,6 +181,15 @@ msgstr "{loggedCount, plural, one {# exercise logged} other {# exercises logged}
 #: src/components/Integrations.tsx
 msgid "{m}m ago"
 msgstr "{m}m ago"
+
+#: src/components/Admin.tsx
+msgid "{memberCount} members, no limit"
+msgstr "{memberCount} members, no limit"
+
+#. placeholder {0}: join.max_members
+#: src/components/Admin.tsx
+msgid "{memberCount} of {0} members"
+msgstr "{memberCount} of {0} members"
 
 #: src/components/EventCards.tsx
 msgid "{minutes} min"
@@ -202,8 +220,12 @@ msgid "{name} can use the app again"
 msgstr "{name} can use the app again"
 
 #: src/components/Admin.tsx
-msgid "{name} is in"
-msgstr "{name} is in"
+msgid "{name} is in. Email isn't set up, so tell them yourself."
+msgstr "{name} is in. Email isn't set up, so tell them yourself."
+
+#: src/components/Admin.tsx
+msgid "{name} is in. We emailed them."
+msgstr "{name} is in. We emailed them."
 
 #: src/components/Admin.tsx
 msgid "{name} is no longer an admin"
@@ -263,6 +285,10 @@ msgstr "{sets, plural, one {# set} other {# sets}}"
 msgid "{title}: hardest you can do"
 msgstr "{title}: hardest you can do"
 
+#: src/components/Admin.tsx
+msgid "{total} people let in"
+msgstr "{total} people let in"
+
 #: src/components/Today.tsx
 msgid "{totD} / {totP} sets"
 msgstr "{totD} / {totP} sets"
@@ -292,6 +318,14 @@ msgstr "~{minutes} min"
 #: src/components/Admin.tsx
 msgid "$/mo"
 msgstr "$/mo"
+
+#: src/components/Admin.tsx
+msgid "1 invitation email didn't go out. Try again in a moment."
+msgstr "1 invitation email didn't go out. Try again in a moment."
+
+#: src/components/Admin.tsx
+msgid "1 person let in"
+msgstr "1 person let in"
 
 #: src/components/Plan.tsx
 msgid "1 wk"
@@ -472,8 +506,8 @@ msgid "All members ceiling"
 msgstr "All members ceiling"
 
 #: src/components/Admin.tsx
-msgid "All members together, you excluded."
-msgstr "All members together, you excluded."
+msgid "all members this month, you excluded"
+msgstr "all members this month, you excluded"
 
 #: src/components/UpdatingNotice.tsx
 msgid "Alpeak is updating. Back in a moment."
@@ -597,6 +631,10 @@ msgstr "Back"
 #: src/components/You.tsx
 msgid "Back to Profile"
 msgstr "Back to Profile"
+
+#: src/components/Admin.tsx
+msgid "Back to Settings"
+msgstr "Back to Settings"
 
 #: src/components/WhySheet.tsx
 msgid "Backed by research"
@@ -750,10 +788,6 @@ msgstr "Can't train"
 #: src/components/You.tsx
 msgid "Cancel"
 msgstr "Cancel"
-
-#: src/components/Admin.tsx
-msgid "Caps"
-msgstr "Caps"
 
 #: src/components/Admin.tsx
 msgid "Caps saved"
@@ -976,8 +1010,8 @@ msgid "Copied 1 address"
 msgstr "Copied 1 address"
 
 #: src/components/Admin.tsx
-msgid "Copy all addresses"
-msgstr "Copy all addresses"
+msgid "Copy website addresses"
+msgstr "Copy website addresses"
 
 #: src/components/Admin.tsx
 msgid "Couldn't bring in new sign-ups from the website just now. They'll show up next time."
@@ -1221,6 +1255,10 @@ msgstr "Elbow"
 msgid "Email"
 msgstr "Email"
 
+#: src/components/Admin.tsx
+msgid "Email isn't set up on the server, so people you let in or invite won't hear about it."
+msgstr "Email isn't set up on the server, so people you let in or invite won't hear about it."
+
 #: src/components/ProfileCards.tsx
 msgid "Endurance"
 msgstr "Endurance"
@@ -1372,6 +1410,11 @@ msgstr "Free trial until {until}. No card needed until then."
 #: src/components/EventCards.tsx
 msgid "From"
 msgstr "From"
+
+#. placeholder {0}: daysAgo(w.since)
+#: src/components/Admin.tsx
+msgid "From the website {0}"
+msgstr "From the website {0}"
 
 #: src/lib/traits.ts
 msgid "From what you told the coach."
@@ -1719,6 +1762,28 @@ msgstr "Integrations"
 msgid "Intermediate"
 msgstr "Intermediate"
 
+#: src/components/Admin.tsx
+msgid "Invitation sent"
+msgstr "Invitation sent"
+
+#: src/components/Admin.tsx
+msgid "Invite"
+msgstr "Invite"
+
+#. placeholder {0}: w.email
+#: src/components/Admin.tsx
+msgid "Invite {0}"
+msgstr "Invite {0}"
+
+#. placeholder {0}: daysAgo(w.invitedAt)
+#: src/components/Admin.tsx
+msgid "Invited {0}, not signed up yet"
+msgstr "Invited {0}, not signed up yet"
+
+#: src/components/Admin.tsx
+msgid "Invited. Email isn't set up, so tell them yourself."
+msgstr "Invited. Email isn't set up, so tell them yourself."
+
 #: src/components/SyncBar.tsx
 msgid "Issues"
 msgstr "Issues"
@@ -1727,7 +1792,7 @@ msgstr "Issues"
 msgid "It's used only to coach you, never sold or used for ads."
 msgstr "It's used only to coach you, never sold or used for ads."
 
-#. placeholder {0}: daysAgo(w.created_at)
+#. placeholder {0}: shortDate(m.created_at)
 #: src/components/Admin.tsx
 msgid "Joined {0}"
 msgstr "Joined {0}"
@@ -1786,12 +1851,6 @@ msgstr "Language"
 msgid "last {prev} kg"
 msgstr "last {prev} kg"
 
-#. placeholder {0}: daysAgo(m.last_seen_at)
-#. placeholder {1}: shortDate(m.created_at)
-#: src/components/Admin.tsx
-msgid "Last seen {0} · joined {1}"
-msgstr "Last seen {0} · joined {1}"
-
 #: src/components/Integrations.tsx
 msgid "Last sync"
 msgstr "Last sync"
@@ -1832,7 +1891,7 @@ msgstr "Left: how many more reps you could have done on the last set. Optional."
 msgid "Legs"
 msgstr "Legs"
 
-#. placeholder {0}: memberName(m)
+#. placeholder {0}: w.email
 #: src/components/Admin.tsx
 msgid "Let {0} in"
 msgstr "Let {0} in"
@@ -1840,6 +1899,10 @@ msgstr "Let {0} in"
 #: src/components/Admin.tsx
 msgid "Let back in"
 msgstr "Let back in"
+
+#: src/components/Admin.tsx
+msgid "Let everyone in"
+msgstr "Let everyone in"
 
 #: src/components/Admin.tsx
 msgid "Let in"
@@ -2007,8 +2070,20 @@ msgid "Male"
 msgstr "Male"
 
 #: src/components/Admin.tsx
+msgid "member"
+msgstr "member"
+
+#: src/components/Admin.tsx
+msgid "members"
+msgstr "members"
+
+#: src/components/Admin.tsx
 msgid "Members"
 msgstr "Members"
+
+#: src/components/Admin.tsx
+msgid "Members <0>in total</0>"
+msgstr "Members <0>in total</0>"
 
 #: src/components/Membership.tsx
 msgid "Membership"
@@ -2107,6 +2182,10 @@ msgstr "ms"
 msgid "Muscles feel fresh"
 msgstr "Muscles feel fresh"
 
+#: src/components/Admin.tsx
+msgid "Name or address"
+msgstr "Name or address"
+
 #: src/lib/muscles.ts
 msgid "neck"
 msgstr "neck"
@@ -2159,16 +2238,12 @@ msgid "New members <0>a day</0>"
 msgstr "New members <0>a day</0>"
 
 #: src/components/Admin.tsx
-msgid "New members a day must be a whole number, 0 or more"
-msgstr "New members a day must be a whole number, 0 or more"
+msgid "New people start their trial straight away. Past either number they wait, and get in on their own as room frees up, oldest first. 0 members in total means no limit."
+msgstr "New people start their trial straight away. Past either number they wait, and get in on their own as room frees up, oldest first. 0 members in total means no limit."
 
 #: src/components/Admin.tsx
-msgid "New sign-ins start their trial straight away. Past the daily number they wait and get in the next day."
-msgstr "New sign-ins start their trial straight away. Past the daily number they wait and get in the next day."
-
-#: src/components/Admin.tsx
-msgid "New sign-ins wait until you let them in below. Their trial starts then. Anyone still waiting after 30 days is removed."
-msgstr "New sign-ins wait until you let them in below. Their trial starts then. Anyone still waiting after 30 days is removed."
+msgid "New sign-ins wait until you let them in. Their trial starts then. Anyone still waiting after 30 days is removed."
+msgstr "New sign-ins wait until you let them in. Their trial starts then. Anyone still waiting after 30 days is removed."
 
 #: src/components/Tour.tsx
 msgid "Next"
@@ -2240,10 +2315,6 @@ msgstr "No logs yet"
 msgid "No one else has signed in yet."
 msgstr "No one else has signed in yet."
 
-#: src/components/Admin.tsx
-msgid "No one yet. Sign-ups from the landing page show up here."
-msgstr "No one yet. Sign-ups from the landing page show up here."
-
 #: src/components/ProfileCards.tsx
 msgid "no overhead pressing"
 msgstr "no overhead pressing"
@@ -2267,6 +2338,10 @@ msgstr "No workout logged."
 #: src/components/Today.tsx
 msgid "No workouts planned"
 msgstr "No workouts planned"
+
+#: src/components/Admin.tsx
+msgid "Nobody is waiting."
+msgstr "Nobody is waiting."
 
 #: src/components/ProfileCards.tsx
 #: src/components/ValueEditor.tsx
@@ -2568,6 +2643,10 @@ msgstr "Plan actions"
 msgid "Plan for"
 msgstr "Plan for"
 
+#: src/components/Admin.tsx
+msgid "Plan for {name}"
+msgstr "Plan for {name}"
+
 #: src/components/WhySheet.tsx
 msgid "Plan length"
 msgstr "Plan length"
@@ -2731,7 +2810,7 @@ msgstr "Remove every week"
 msgid "Remove Garmin login"
 msgstr "Remove Garmin login"
 
-#. placeholder {0}: shown.length
+#. placeholder {0}: shownSites.length
 #: src/components/Admin.tsx
 msgid "Remove the {0} shown"
 msgstr "Remove the {0} shown"
@@ -2926,6 +3005,11 @@ msgstr "See each workout"
 msgid "See my first workout"
 msgstr "See my first workout"
 
+#. placeholder {0}: daysAgo(m.last_seen_at)
+#: src/components/Admin.tsx
+msgid "seen {0}"
+msgstr "seen {0}"
+
 #: src/components/Coach.tsx
 msgid "Send"
 msgstr "Send"
@@ -3081,10 +3165,10 @@ msgstr "Sign in with your {0} account. We pass your password on to {1} once to s
 msgid "Sign out"
 msgstr "Sign out"
 
-#. placeholder {0}: daysAgo(m.created_at)
+#. placeholder {0}: daysAgo(w.since)
 #: src/components/Admin.tsx
-msgid "Signed up {0}, waiting"
-msgstr "Signed up {0}, waiting"
+msgid "Signed up {0}"
+msgstr "Signed up {0}"
 
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
@@ -3153,6 +3237,10 @@ msgstr "Soreness"
 #: src/components/Coach.tsx
 msgid "Sources"
 msgstr "Sources"
+
+#: src/components/Admin.tsx
+msgid "Spending"
+msgstr "Spending"
 
 #: src/components/EventCards.tsx
 msgid "Sport or activity"
@@ -3319,7 +3407,12 @@ msgstr "Syncing…"
 msgid "Tap again to delete for good"
 msgstr "Tap again to delete for good"
 
-#. placeholder {0}: shown.length
+#. placeholder {0}: ready.length
+#: src/components/Admin.tsx
+msgid "Tap again to let in {0}"
+msgstr "Tap again to let in {0}"
+
+#. placeholder {0}: shownSites.length
 #: src/components/Admin.tsx
 msgid "Tap again to remove {0}"
 msgstr "Tap again to remove {0}"
@@ -3348,6 +3441,10 @@ msgstr "tempo {0}"
 #: src/components/Consent.tsx
 msgid "Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. Open the app again later to start."
 msgstr "Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. Open the app again later to start."
+
+#: src/components/Consent.tsx
+msgid "Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. We'll email you as soon as you're in."
+msgstr "Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. We'll email you as soon as you're in."
 
 #: src/components/Membership.tsx
 msgid "Thanks! Your payment is going through. This takes a few seconds."
@@ -3430,8 +3527,8 @@ msgid "This happens only with your OK. You can take it back any time in Settings
 msgstr "This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
 
 #: src/components/Admin.tsx
-msgid "This month"
-msgstr "This month"
+msgid "this month"
+msgstr "this month"
 
 #: src/components/Consent.tsx
 msgid "This removes your sign-in and anything we stored about you. You can sign up again any time."
@@ -3446,11 +3543,6 @@ msgstr "This sets a safe pace for your first weeks."
 #: src/lib/plan.ts
 msgid "This week"
 msgstr "This week"
-
-#. placeholder {0}: memberName(m)
-#: src/components/Admin.tsx
-msgid "Tier for {0}"
-msgstr "Tier for {0}"
 
 #: src/components/Coach.tsx
 msgid "Tired"
@@ -3472,6 +3564,12 @@ msgstr "today"
 #: src/lib/plan.ts
 msgid "Today"
 msgstr "Today"
+
+#. placeholder {0}: join.let_in_today
+#. placeholder {1}: join.daily_new_members
+#: src/components/Admin.tsx
+msgid "Today {0} of {1}"
+msgstr "Today {0} of {1}"
 
 #: src/lib/plan.ts
 msgid "Tomorrow"
@@ -3607,6 +3705,10 @@ msgid "Use ft / lb"
 msgstr "Use ft / lb"
 
 #: src/components/Admin.tsx
+msgid "Use whole numbers, 0 or more"
+msgstr "Use whole numbers, 0 or more"
+
+#: src/components/Admin.tsx
 msgid "User {short}"
 msgstr "User {short}"
 
@@ -3639,13 +3741,17 @@ msgstr "Version {__APP_VERSION__}"
 msgid "very low certainty"
 msgstr "very low certainty"
 
+#: src/components/Admin.tsx
+msgid "waiting"
+msgstr "waiting"
+
 #: src/components/Integrations.tsx
 msgid "Waiting for code"
 msgstr "Waiting for code"
 
 #: src/components/Admin.tsx
-msgid "Waiting list"
-msgstr "Waiting list"
+msgid "Waiting to get in"
+msgstr "Waiting to get in"
 
 #: src/components/EventCards.tsx
 msgid "Ways to fit the week"

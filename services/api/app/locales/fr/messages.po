@@ -1094,6 +1094,7 @@ msgid "Your Alpeak account will be deleted on {day}"
 msgstr "Votre compte Alpeak sera supprimé le {day}"
 
 #: app/coach/goodbye.py
+#: app/coach/join_mail.py
 msgid "Hi,"
 msgstr "Bonjour,"
 
@@ -1112,6 +1113,30 @@ msgstr "Vous voulez d’abord une copie ? Téléchargez vos données dans Régla
 #: app/coach/goodbye.py
 msgid "Want to keep your account? Open the app, or use this link and we'll keep your data:"
 msgstr "Vous voulez garder votre compte ? Ouvrez l’application, ou utilisez ce lien et nous garderons vos données :"
+
+#: app/coach/join_mail.py
+msgid "You're in: Alpeak is ready for you"
+msgstr "C’est parti : Alpeak vous attend"
+
+#: app/coach/join_mail.py
+msgid "Your invitation to Alpeak"
+msgstr "Votre invitation à Alpeak"
+
+#: app/coach/join_mail.py
+msgid "Thanks for waiting. Your Alpeak account is open: sign in again and your coach will build your first plan with you."
+msgstr "Merci d’avoir patienté. Votre compte Alpeak est ouvert : reconnectez-vous et votre coach préparera votre premier plan avec vous."
+
+#: app/coach/join_mail.py
+msgid "See you there."
+msgstr "À tout de suite."
+
+#: app/coach/join_mail.py
+msgid "You asked to hear when Alpeak opens. Your spot is ready: sign up with this email address and you can start straight away."
+msgstr "Vous vouliez savoir quand Alpeak ouvrirait. Votre place est prête : inscrivez-vous avec cette adresse e-mail et vous pourrez commencer tout de suite."
+
+#: app/coach/join_mail.py
+msgid "Your first {days} days are free, no card needed."
+msgstr "Vos {days} premiers jours sont gratuits, sans carte bancaire."
 
 #: app/coach/long_loop.py
 msgid "After a long break, we ease back in"

@@ -273,6 +273,17 @@ class HealthConcernArgs(BaseModel):
     quote: str = Field(description="the athlete's exact words in this message that say it")
 
 
+class NoteArgs(BaseModel):
+    heard: list[dict] = Field(default_factory=list, description=(
+        "one item per statement about themselves: {kind, quote (their exact words), and "
+        "region, side, severity, exercise, equipment, weekday, when, effort, focus, note "
+        "only when they apply}"))
+    plan_request: str = Field(default="none", description="none | change_plan | new_plan")
+    check_in: dict[str, str] = Field(default_factory=dict, description=(
+        "only when they answer the check-in you asked: its fields, e.g. "
+        "{\"feeling\": \"great\"}"))
+
+
 class GetTrainingHistoryArgs(BaseModel):
     exercise: str = Field(
         default="",
@@ -451,6 +462,25 @@ TOOLS: list[ToolSpec] = [
         "needed; don't call other tools or write a reply of your own.",
         HealthConcernArgs,
     ),
+    ToolSpec(
+        "note_what_they_said",
+        "Call this first, before any other tool, whenever the athlete's message says "
+        "anything about themselves, answers your check-in, or asks for a whole new plan; "
+        "the app keeps it (never-lists, dislikes, pain, injuries, soreness, notes) so "
+        "nothing they say is lost. Skip it for a plain question or thanks. "
+        "kind: fact | goal_detail | priority | schedule_note | event | like | dislike | "
+        "never | can_do | pain | injury | soreness | all_clear | life_context | "
+        "other_activity | change_request | question | other. Read meaning, not keywords: "
+        "'nothing hurts' / 'my knee is fine now' -> all_clear; 'my knee is killing me' -> "
+        "pain; 'torn ACL last year' -> injury; 'legs are sore from Sunday' -> soreness; "
+        "'I can't stand lunges' / 'never give me barbells' -> never (with exercise or "
+        "equipment); 'not a fan of dips' -> dislike; 'Fridays I'm wiped' -> schedule_note "
+        "(weekday Friday, effort lighter); 'ski season starts in February' -> event; 'I "
+        "run twice a week' -> other_activity (note 'Runs twice a week'). plan_request: "
+        "new_plan only for a whole new plan from scratch ('start over'); change_plan when "
+        "they want something in the plan changed; else none. Then answer them as usual.",
+        NoteArgs,
+    ),
 ]
 
 
@@ -488,6 +518,9 @@ class ToolContext:
     writes: int = 0
     # A red flag the model reported this turn (red_flags.KINDS), with the athlete's words.
     health_concern: str | None = None
+    # What the athlete said about themselves this turn, as the coach noted it
+    # (note_what_they_said): a MessageAnalysis the orchestrator routes (heard.py).
+    reading: object | None = None
     # The once-per-turn checks on a proposed edit (app/coach/day_check.py) already spoke.
     day_checked: bool = False
     dislikes_checked: bool = False
@@ -1944,3 +1977,22 @@ def _tool_report_health_concern(args: dict, ctx: ToolContext) -> dict:
 
 
 _HANDLERS["report_health_concern"] = _tool_report_health_concern
+
+
+def _tool_note_what_they_said(args: dict, ctx: ToolContext) -> dict:
+    """What the athlete said about themselves, as the coach read it: kept by the
+    orchestrator after this call (quotes are checked against their message there)."""
+    from app.coach.check_ins import CheckInAnswer
+    from app.coach.conversation_analyzer import MessageReading
+
+    parsed = NoteArgs.model_validate(args)
+    reading = MessageReading.model_validate(
+        {"heard": parsed.heard, "plan_request": parsed.plan_request})
+    analysis = reading.analysis(ctx.message)
+    analysis.check_in = CheckInAnswer.model_validate(parsed.check_in or {}).values()
+    analysis.read_ok = True
+    ctx.reading = analysis
+    return {"ok": True, "detail": "kept; now answer the athlete"}
+
+
+_HANDLERS["note_what_they_said"] = _tool_note_what_they_said

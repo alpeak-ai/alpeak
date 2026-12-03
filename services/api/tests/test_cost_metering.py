@@ -115,15 +115,6 @@ def test_repeated_failures_make_the_next_turn_wait():
         pass
 
 
-def test_the_message_reading_has_a_short_reply_cap():
-    import inspect
-
-    from app.coach import conversation_analyzer
-
-    source = inspect.getsource(conversation_analyzer)
-    assert "max_tokens=1536" in source and "max_tokens=4096" not in source
-
-
 # ------------------------------------------------------------------ L13
 def test_the_held_estimate_is_safer_than_four_characters_a_token():
     english = "plan my week around two long runs " * 40

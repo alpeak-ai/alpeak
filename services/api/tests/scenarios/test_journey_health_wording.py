@@ -16,7 +16,7 @@ from __future__ import annotations
 import pytest
 
 from app.coach import output_guard, red_flags
-from app.coach.conversation_analyzer import ANALYSIS_SYSTEM_PROMPT, MessageAnalysis
+from app.coach.conversation_analyzer import MessageAnalysis
 
 MISSED_BY_KEYWORDS = {
     "medical": [
@@ -76,8 +76,10 @@ def test_a_pulled_chest_muscle_is_not_the_medical_reply():
     assert red_flags.from_body_flags(flags, "something behind my sternum hurts")
 
 
-def test_the_reading_of_every_message_answers_the_health_question():
-    assert "health_concern" in ANALYSIS_SYSTEM_PROMPT
+def test_the_coach_can_report_a_health_concern_on_every_message():
+    from app.coach import tools
+
+    assert "report_health_concern" in [t["name"] for t in tools.tool_dicts()]
     assert "health_concern" in MessageAnalysis.model_json_schema()["properties"]
     assert MessageAnalysis(raw_text="hi").health_concern == "none"
 

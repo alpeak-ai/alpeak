@@ -9,7 +9,7 @@ conversation analysis results. It:
 
 Phase 3 of BUILD_PLAN.md: Profile Refinement from Conversation.
 
-The LLM proposes (via conversation_analyzer); this module disposes (validates and applies).
+The LLM proposes (the coach's note, or the setup reading); this module disposes (validates and applies).
 """
 
 from __future__ import annotations
@@ -474,40 +474,6 @@ class ProfileRefiner:
             )
             out.append(self.profile_service.repo.save_trait(trait))
         return out
-
-    def refine_from_message(
-        self,
-        message: str,
-        user_id: str = SINGLE_USER_ID,
-        conversation_id: str | None = None,
-        message_id: str | None = None,
-    ) -> list[ProfileTrait]:
-        """Refine the profile from a raw message (convenience method).
-        
-        This analyzes the message and refines the profile in one call.
-        
-        Args:
-            message: The user's message
-            user_id: The user ID
-            conversation_id: Optional conversation ID
-            message_id: Optional message ID
-        
-        Returns:
-            List of traits that were added or updated
-        """
-        # Import here to avoid circular dependency
-        from app.coach.conversation_analyzer import get_analyzer
-        from app.container import get_container
-        
-        # Get the conversation analyzer
-        container = get_container()
-        analyzer = get_analyzer(container.gateway)
-        
-        # Analyze the message
-        analysis = analyzer.analyze(message, user_id, conversation_id)
-        
-        # Refine from analysis
-        return self.refine_from_analysis(analysis, user_id, message=message)
 
     def _apply_trait(
         self,

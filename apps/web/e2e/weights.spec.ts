@@ -14,9 +14,17 @@ test('the first workout gives every exercise a weight or a cue, never "RIR"', as
   const exercises = sheet.locator('.wo-ex')
   const n = await exercises.count()
   expect(n).toBeGreaterThan(0)
+  // The cue most exercises share is said once above the list; a row shows only its own.
+  const cue = /^(Pick a weight|Start at|Bodyweight|Hold steady)/
+  const shared = sheet.getByTestId('shared-cue')
+  if (await shared.count()) await expect(shared).toHaveText(cue)
   for (let i = 0; i < n; i++) {
-    await expect(exercises.nth(i).locator('.wo-cue')).toHaveText(/^(Pick a weight|Start at|Bodyweight|Hold steady)/)
+    const own = exercises.nth(i).locator('.wo-cue')
+    if (await own.count()) await expect(own).toHaveText(cue)
+    else await expect(shared).toBeVisible()
   }
+  // Said once, not on every row.
+  await expect(sheet.getByText(/more times than the reps shown$/)).toHaveCount(1)
   // Nothing measured yet: weighted lifts say how to choose a weight from the reps.
   await expect(sheet.getByText(/^Pick a weight you could lift \d to \d more times than the reps shown$/).first()).toBeVisible()
   await expect(sheet).not.toContainText(/\bRIR\b|\bRPE\b|e1RM/)

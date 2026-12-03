@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { getHowTo } from '../api'
 import type { ExerciseHowTo } from '../types'
 import { Sheet } from './ui/Sheet'
@@ -7,8 +7,10 @@ import type { Movement } from '../figure/skeleton'
 import { Figure } from '../figure/Figure'
 
 /** How to do one exercise: a moving figure, three short steps, one key cue, the most common
- *  mistake and where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these"). */
-export function HowToSheet({ exerciseId, name, onClose }: { exerciseId: string; name: string; onClose: () => void }) {
+ *  mistake and where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these").
+ *  `children`: what this exercise means in today's workout (why it's there, easier and harder
+ *  options), kept here so the workout list stays short. */
+export function HowToSheet({ exerciseId, name, onClose, children }: { exerciseId: string; name: string; onClose: () => void; children?: ReactNode }) {
   const [howTo, setHowTo] = useState<ExerciseHowTo | null>(null)
   const [failed, setFailed] = useState(false)
   const [movement, setMovement] = useState<Movement | null>(null)
@@ -38,6 +40,7 @@ export function HowToSheet({ exerciseId, name, onClose }: { exerciseId: string; 
           </>
         )}
       </div>
+      {children}
     </Sheet>
   )
 }

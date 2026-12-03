@@ -50,6 +50,30 @@ export function Figure({ movement }: { movement: Movement }) {
   )
 }
 
+/** A small still of the movement at its deepest position, for the exercise rows of a
+ *  workout: shows at a glance that the row opens the how-to. */
+export function FigureThumb({ movement }: { movement: Movement }) {
+  const view = movement.view ?? 'side'
+  const box = movement.box ?? DEFAULT_BOX
+  const { body } = solve(poseAt(movement, restTime(movement)), view)
+  // Cropped to the body (plus room for what it holds), so the figure fills the small box.
+  const pts = Object.values(body)
+  const pad = 24
+  let x0 = Math.min(...pts.map((p) => p[0])) - pad, x1 = Math.max(...pts.map((p) => p[0])) + pad
+  let y0 = Math.min(...pts.map((p) => p[1])) - pad, y1 = Math.max(FLOOR, ...pts.map((p) => p[1])) + 4
+  const aspect = 52 / 44
+  if ((x1 - x0) / (y1 - y0) < aspect) { const w = (y1 - y0) * aspect, cx = (x0 + x1) / 2; x0 = cx - w / 2; x1 = cx + w / 2 }
+  else { const h = (x1 - x0) / aspect; y0 = y1 - h }
+  return (
+    <svg className="fig-thumb" viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <line className="fig-floor" x1={Math.min(x0, box[0])} y1={FLOOR} x2={Math.max(x1, box[0] + box[2])} y2={FLOOR} />
+      {(movement.props ?? []).filter(isFixed).map((p, i) => <FixedProp key={i} prop={p} />)}
+      <BodyLines body={body} work={movement.work} view={view} />
+      {(movement.props ?? []).filter((p) => !isFixed(p)).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
+    </svg>
+  )
+}
+
 /** Where to rest when not playing: the frame drawn as the ghost (the deepest one). */
 function restTime(m: Movement): number {
   if (m.frames.length < 2) return 0

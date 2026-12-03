@@ -34,7 +34,7 @@
       },
       scenarios: {
         travel: {
-          label: 'Essayez : déplacement de mardi à jeudi. À l’hôtel :',
+          label: 'Par exemple : un déplacement de mardi à jeudi. À l’hôtel :',
           group: 'Ce qu’il y a à l’hôtel',
           first: 'nothing',
           done: 'C’est fait. Bon voyage !',
@@ -60,7 +60,7 @@
           ]
         },
         bouldering: {
-          label: 'Essayez : sortie escalade entre amis le',
+          label: 'Par exemple : une sortie escalade entre amis le',
           group: 'Choisissez le jour',
           first: 'wed',
           done: 'C’est fait. Bonne grimpe !',

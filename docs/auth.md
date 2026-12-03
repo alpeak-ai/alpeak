@@ -205,10 +205,19 @@ ZITADEL decides who has a sign-in; the app decides who is a member
   emails are kept, shown in Admin or fingerprinted.
 - The new account is **active** or **waiting**, by an admin's switch in Settings →
   Admin → Who can join: "People I let in" (the default: everyone waits) or "Anyone" (in
-  straight away, up to a number of new members a day; past it they wait and get in the
-  next day).
+  straight away, up to a number of new members a day and a number of members in total,
+  100 by default, 0 for no limit; past either they wait and get in on their own as room
+  frees up, oldest first).
 - Someone waiting gets 403 `access_pending` on every route but signing in, downloading
   and deleting their account; the app shows "You're on the list". Nothing runs for them
   and no model is called. An admin taps **Let in** in Admin; the trial starts then.
+- An address on the landing page's waiting list can be **invited** from Admin: its first
+  sign-in with that verified address gets in past the switch and both numbers. Signing up
+  takes an address off the waiting list.
+- With email set up (`SMTP_HOST`, `MAIL_FROM`, `PUBLIC_URL`), everyone let in gets a
+  "you're in" email and every invited address an invitation (English and French); the
+  waiting screen then promises that email. Without it Admin warns that nobody is told.
+- Opening sign-ups needs ZITADEL to allow creating accounts (login settings: "Register
+  allowed"); the app's own switch and caps then decide who becomes a member.
 - Anyone still waiting after 30 days is removed like an account delete, sign-in included.
 - Accounts from before the gate are active.

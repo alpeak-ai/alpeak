@@ -369,7 +369,7 @@ class OidcAuthProvider:
         # email: the same user, so no new trial; the old record stops matching.
         old = self._returning_user(email)
         now = utcnow()
-        state = access.initial_access(self.repo, now)
+        state = access.initial_access(self.repo, now, email)
         if self._paused_before(email):
             # Paused by an admin under another sign-in with the same address: this one
             # waits for an admin too, whatever the join mode.
@@ -399,6 +399,9 @@ class OidcAuthProvider:
                 self._keep_adults_only(account)
         if account.access is access.Access.active:
             access.start_membership(self.repo, get_settings(), account.user_id, now)
+        # On the landing page's waiting list too: they are an account now, one list is
+        # enough (an invite is used up here).
+        self.repo.delete_waitlist_entry(email)
         logger.info("%s account signed in (%s)", "returning" if old else "new", account.access.value)
         return account
 

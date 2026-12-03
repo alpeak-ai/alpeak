@@ -222,6 +222,10 @@ class Repository(Protocol):
 
     def delete_waitlist_entry(self, email: str) -> bool: ...
 
+    def save_waitlist_entry(self, entry: WaitlistEntry) -> WaitlistEntry:
+        """Store an entry, replacing the one with the same address (e.g. marked invited)."""
+        ...
+
     def add_admin_action(self, action: AdminAction) -> None:
         """Record one change an admin made in Admin."""
         ...
@@ -614,6 +618,10 @@ class InMemoryRepository:
 
     def delete_waitlist_entry(self, email: str) -> bool:
         return self._waitlist.pop(email.strip().lower(), None) is not None
+
+    def save_waitlist_entry(self, entry: WaitlistEntry) -> WaitlistEntry:
+        self._waitlist[entry.email] = entry
+        return entry
 
     def add_admin_action(self, action: AdminAction) -> None:
         self._admin_actions.append(action)

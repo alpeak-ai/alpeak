@@ -71,10 +71,16 @@ class JoinMode(str, Enum):
 
 
 class JoinConfig(Base):
-    """The join settings (admin API); unset = invite only, 5 new members a day."""
+    """The join settings (admin API); unset = invite only, 5 new members a day, 100 in all.
+
+    `max_members` caps everyone let in so far, together (0 = no limit): in "anyone" mode a
+    surge past it waits instead of starting trials. People an admin lets in or invites by
+    hand get in past both numbers (the admin chose them).
+    """
 
     mode: JoinMode = JoinMode.invite_only
     daily_new_members: int = Field(default=5, ge=0, le=1000)
+    max_members: int = Field(default=100, ge=0, le=100_000)
     updated_at: datetime = Field(default_factory=utcnow)
 
 

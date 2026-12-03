@@ -796,6 +796,18 @@ export type MemberTier = 'trial' | 'coach' | 'included' | 'free'
 export interface WaitlistEntry {
   email: string
   created_at: string
+  /** An admin invited them; their first sign-in with this address gets in. */
+  invited_at?: string | null
+}
+
+/** POST /admin/waitlist/invite. */
+export interface WaitlistInviteResult {
+  invited: number
+  emailed: number
+  /** Emails that didn't go out: those addresses stay uninvited. */
+  failed: number
+  /** Email is set up on the server at all. */
+  mail: boolean
 }
 
 /** A row of GET /admin/members (the owner is not listed). */
@@ -829,10 +841,18 @@ export interface JoinSettings {
   mode: 'invite_only' | 'anyone'
   /** In "anyone" mode: at most this many new members a day; the rest wait. */
   daily_new_members: number
+  /** In "anyone" mode: at most this many members in all (0 = no limit); the rest wait. */
+  max_members?: number
 }
 
 export interface AdminJoin extends JoinSettings {
   waiting: number
+  max_members: number
+  /** Let in so far. Missing from older servers. */
+  members?: number
+  let_in_today?: number
+  /** "You're in" and invitation emails go out (email set up on the server). */
+  mail?: boolean
 }
 
 /** GET /me/plan: what the person's coaching includes and what they pay for (Settings →

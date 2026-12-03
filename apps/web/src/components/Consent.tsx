@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { deleteMyAccount, giveConsent, getConsent } from '../api'
-import { signInEnabled, signOut } from '../auth'
+import { serverSendsEmail, signInEnabled, signOut } from '../auth'
 import { testMemberId } from '../testMember'
 import { Sheet } from './ui/Sheet'
 import { t } from '@lingui/core/macro'
@@ -57,7 +57,9 @@ function WaitingScreen({ onCheck }: { onCheck: () => void }) {
     <main className="signin-screen" data-testid="waiting-screen">
       <div className="signin-card">
         <h1><Trans>You're on the list</Trans></h1>
-        <p><Trans>Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. Open the app again later to start.</Trans></p>
+        <p>{serverSendsEmail()
+          ? t`Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. We'll email you as soon as you're in.`
+          : t`Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. Open the app again later to start.`}</p>
         <button className="btn primary block" onClick={onCheck}><Trans>Check again</Trans></button>
         <button className="btn secondary block" onClick={() => { void signOut() }}><Trans>Sign out</Trans></button>
         {confirm ? (

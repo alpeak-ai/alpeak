@@ -2,11 +2,11 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
-import { getAdminMembers, getAllowance, getJoinSettings, getWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberServerGarmin, setMemberTier } from '../api'
+import { getAdminMembers, getAllowance, getJoinSettings, getWaitlist, inviteFromWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberServerGarmin, setMemberTier } from '../api'
 import { useStore } from '../store'
 import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, JoinSettings, MemberTier, WaitlistEntry } from '../types'
 import { errMsg } from '../lib/sessionOps'
-import { Sheet } from './ui/Sheet'
+import { Icon } from './ui/Icon'
 
 // Same shape the server accepts today (services/api/app/routers/waitlist.py).
 const PLAIN_EMAIL = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i
@@ -15,10 +15,11 @@ function isPlainEmail(email: string): boolean {
 }
 
 /**
- * Owner-only Admin sheet (Settings): the coaching caps every member's monthly
- * allowance comes from, who can join (and letting waiting people in), each member's tier
- * and spend, and the landing page's waiting list. Dollars are fine here; members
- * never see them.
+ * Admin, a screen of its own (/settings/admin, admins only), most-acted-on first:
+ * everyone waiting to get in (signed up and waiting, or on the website's list) with one
+ * tap to let them in; who can join and the caps on new members; the members; and the
+ * spending caps every member's monthly allowance comes from. Dollars are fine here;
+ * members never see them.
  */
 
 type Draft = Record<keyof AllowanceSettings, string>
@@ -104,22 +105,53 @@ function Bar({ used, of }: { used: number; of: number }) {
   )
 }
 
-export function AdminSheet({ onClose }: { onClose: () => void }) {
+
+/** One person waiting to get in: signed up and waiting (an account to let in), or an
+ *  address on the website's list (no account yet: invite them). */
+type Waiting =
+  | { kind: 'account'; key: string; email: string; since: string; member: AdminMember }
+  | { kind: 'site'; key: string; email: string; since: string; invitedAt: string | null }
+
+/** Accounts first, then addresses not invited yet, then those already invited; oldest
+ *  first within each, so letting in goes in the order people came. */
+export function waitingList(members: AdminMember[], waitlist: WaitlistEntry[]): Waiting[] {
+  const rank = (w: Waiting) => (w.kind === 'account' ? 0 : w.invitedAt ? 2 : 1)
+  const rows: Waiting[] = [
+    ...members.filter((m) => m.access === 'waiting').map((m): Waiting => ({
+      kind: 'account', key: `a:${m.user_id}`, email: m.email || memberName(m), since: m.created_at, member: m,
+    })),
+    ...waitlist.map((w): Waiting => ({
+      kind: 'site', key: `s:${w.email}`, email: w.email, since: w.created_at, invitedAt: w.invited_at ?? null,
+    })),
+  ]
+  return rows.sort((a, b) => rank(a) - rank(b) || a.since.localeCompare(b.since))
+}
+
+/** Can be let in or invited right now (an invited address waits for them to sign up). */
+const actionable = (w: Waiting) => w.kind === 'account' || !w.invitedAt
+
+const INVITE_BATCH = 10 // emails go out one by one; keep each call short
+
+export function AdminPage({ onBack }: { onBack: () => void }) {
   const { toast, offline } = useStore()
   const [allowance, setAllowance] = useState<AdminAllowance | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [members, setMembers] = useState<AdminMember[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [busyMember, setBusyMember] = useState<string | null>(null)
+  const [busy, setBusy] = useState<string | null>(null) // a row's key or member id, '*' for a bulk action
   const [waitlist, setWaitlist] = useState<WaitlistEntry[] | null>(null)
   const [waitlistSynced, setWaitlistSynced] = useState(true)
-  const [busyEmail, setBusyEmail] = useState<string | null>(null)
   const [join, setJoin] = useState<AdminJoin | null>(null)
-  const [capDraft, setCapDraft] = useState('')
+  const [dailyDraft, setDailyDraft] = useState('')
+  const [maxDraft, setMaxDraft] = useState('')
   const [savingJoin, setSavingJoin] = useState(false)
   const [waitFilter, setWaitFilter] = useState('')
-  const [confirmBulk, setConfirmBulk] = useState(false)
+  const [memberFilter, setMemberFilter] = useState('')
+  const [confirm, setConfirm] = useState<'all' | 'remove' | null>(null)
+  const [open, setOpen] = useState<string | null>(null) // the member row showing its controls
+
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [])
 
   useEffect(() => {
     let live = true
@@ -129,14 +161,33 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
         setAllowance(a)
         setDraft(toDraft(a))
         setMembers(m)
-        setJoin(j)
-        setCapDraft(String(j.daily_new_members))
+        setJoinState(j)
         setWaitlist(w.entries)
         setWaitlistSynced(w.synced)
       })
       .catch((e) => live && setError(errMsg(e)))
     return () => { live = false }
   }, [])
+
+  function setJoinState(j: AdminJoin) {
+    setJoin(j)
+    setDailyDraft(String(j.daily_new_members))
+    setMaxDraft(String(j.max_members ?? 0))
+  }
+
+  async function reloadJoin() {
+    try { setJoinState(await getJoinSettings()) } catch { /* the numbers catch up on the next open */ }
+  }
+
+  function askTwice(what: 'all' | 'remove'): boolean {
+    if (confirm === what) {
+      setConfirm(null)
+      return true
+    }
+    setConfirm(what)
+    setTimeout(() => setConfirm((c) => (c === what ? null : c)), 5000)
+    return false
+  }
 
   const parsed = draft ? parseDraft(draft) : null
   const dirty = !!(draft && allowance && FIELDS().some((f) => draft[f.key] !== toDraft(allowance)[f.key]))
@@ -159,64 +210,39 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     }
   }
 
-  async function changeTier(m: AdminMember, tier: MemberTier) {
-    setBusyMember(m.user_id)
+  /** Run a change to one member and put the row the server sends back in its place. */
+  async function memberChange(m: AdminMember, run: () => Promise<AdminMember>, done: (row: AdminMember) => string) {
+    setBusy(m.user_id)
     try {
-      const row = await setMemberTier(m.user_id, tier)
+      const row = await run()
       setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
-      const name = memberName(row)
-      toast(tier === 'trial' ? t`Trial restarted for ${name}` : tier === 'coach' ? t`${name} is now Coach` : tier === 'included' ? t`Coach is now included for ${name}` : t`${name} is now Free`)
+      toast(done(row))
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
-      setBusyMember(null)
+      setBusy(null)
     }
   }
 
-  async function liftHold(m: AdminMember) {
-    setBusyMember(m.user_id)
-    try {
-      const row = await liftMemberHold(m.user_id)
-      setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
-      const name = memberName(row)
-      toast(t`${name} can be coached again`)
-    } catch (e) {
-      toast(errMsg(e), 'error')
-    } finally {
-      setBusyMember(null)
-    }
-  }
-
-  async function changeAccess(m: AdminMember, blocked: boolean) {
-    setBusyMember(m.user_id)
-    try {
-      const row = await setMemberBlocked(m.user_id, blocked)
-      setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
-      const name = memberName(row)
-      toast(blocked ? t`${name} is paused` : t`${name} can use the app again`)
-    } catch (e) {
-      toast(errMsg(e), 'error')
-    } finally {
-      setBusyMember(null)
-    }
-  }
-
-  async function changeRole(m: AdminMember, role: 'member' | 'admin') {
-    setBusyMember(m.user_id)
-    try {
-      const row = await setMemberRole(m.user_id, role)
-      setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
-      const name = memberName(row)
-      toast(role === 'admin' ? t`${name} is now an admin` : t`${name} is no longer an admin`)
-    } catch (e) {
-      toast(errMsg(e), 'error')
-    } finally {
-      setBusyMember(null)
-    }
-  }
+  const changeTier = (m: AdminMember, tier: MemberTier) => memberChange(m, () => setMemberTier(m.user_id, tier), (row) => {
+    const name = memberName(row)
+    return tier === 'trial' ? t`Trial restarted for ${name}` : tier === 'coach' ? t`${name} is now Coach` : tier === 'included' ? t`Coach is now included for ${name}` : t`${name} is now Free`
+  })
+  const liftHold = (m: AdminMember) => memberChange(m, () => liftMemberHold(m.user_id), (row) => {
+    const name = memberName(row)
+    return t`${name} can be coached again`
+  })
+  const changeAccess = (m: AdminMember, blocked: boolean) => memberChange(m, () => setMemberBlocked(m.user_id, blocked), (row) => {
+    const name = memberName(row)
+    return blocked ? t`${name} is paused` : t`${name} can use the app again`
+  })
+  const changeRole = (m: AdminMember, role: 'member' | 'admin') => memberChange(m, () => setMemberRole(m.user_id, role), (row) => {
+    const name = memberName(row)
+    return role === 'admin' ? t`${name} is now an admin` : t`${name} is no longer an admin`
+  })
 
   async function changeServerGarmin(m: AdminMember, on: boolean) {
-    setBusyMember(m.user_id)
+    setBusy(m.user_id)
     try {
       await setMemberServerGarmin(m.user_id, on)
       // One person at most: reload, since giving it to someone takes it from the other.
@@ -226,7 +252,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
-      setBusyMember(null)
+      setBusy(null)
     }
   }
 
@@ -234,8 +260,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     setSavingJoin(true)
     try {
       const j = await saveJoinSettings(body)
-      setJoin(j)
-      setCapDraft(String(j.daily_new_members))
+      setJoinState(j)
       const perDay = j.daily_new_members
       toast(j.mode === 'anyone' ? t`Anyone can join, up to ${perDay} a day` : t`Only people you let in can join`)
     } catch (e) {
@@ -245,34 +270,84 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     }
   }
 
-  function saveCap() {
+  function saveNumbers() {
     if (!join) return
-    const n = Number(capDraft)
-    if (!Number.isInteger(n) || n < 0) {
-      toast(t`New members a day must be a whole number, 0 or more`, 'error')
-      setCapDraft(String(join.daily_new_members))
+    const daily = Number(dailyDraft)
+    const max = Number(maxDraft)
+    if (!Number.isInteger(daily) || daily < 0 || !Number.isInteger(max) || max < 0) {
+      toast(t`Use whole numbers, 0 or more`, 'error')
+      setJoinState(join)
       return
     }
-    if (n !== join.daily_new_members) void saveJoin({ mode: join.mode, daily_new_members: n })
+    if (daily !== join.daily_new_members || max !== join.max_members) {
+      void saveJoin({ mode: join.mode, daily_new_members: daily, max_members: max })
+    }
   }
 
-  async function letIn(m: AdminMember) {
-    setBusyMember(m.user_id)
+  /** Let one waiting account in. Returns whether it worked (bulk runs keep going). */
+  async function letIn(m: AdminMember, quiet = false): Promise<boolean> {
     try {
       const row = await letMemberIn(m.user_id)
       setMembers((list) => list?.map((x) => (x.user_id === row.user_id ? row : x)) ?? null)
-      setJoin((j) => (j ? { ...j, waiting: Math.max(0, j.waiting - 1) } : j))
-      const name = memberName(row)
-      toast(t`${name} is in`)
+      if (!quiet) {
+        const name = memberName(row)
+        toast(join?.mail === false ? t`${name} is in. Email isn't set up, so tell them yourself.` : t`${name} is in. We emailed them.`)
+      }
+      return true
     } catch (e) {
-      toast(errMsg(e), 'error')
-    } finally {
-      setBusyMember(null)
+      if (!quiet) toast(errMsg(e), 'error')
+      return false
     }
   }
 
+  /** Invite website addresses, a batch at a time. Returns how many were invited. */
+  async function invite(emails: string[], quiet = false): Promise<number> {
+    let invited = 0
+    let failed = 0
+    let mail = true
+    try {
+      for (let i = 0; i < emails.length; i += INVITE_BATCH) {
+        const res = await inviteFromWaitlist(emails.slice(i, i + INVITE_BATCH))
+        invited += res.invited
+        failed += res.failed
+        mail = res.mail
+      }
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    }
+    setWaitlist(await getWaitlist().then((w) => w.entries).catch(() => waitlist))
+    if (failed) toast(failed === 1 ? t`1 invitation email didn't go out. Try again in a moment.` : t`${failed} invitation emails didn't go out. Try again in a moment.`, 'error')
+    else if (!quiet && invited) {
+      toast(!mail ? t`Invited. Email isn't set up, so tell them yourself.` : invited === 1 ? t`Invitation sent` : t`${invited} invitations sent`)
+    }
+    return invited
+  }
+
+  async function act(w: Waiting) {
+    setBusy(w.key)
+    if (w.kind === 'account') await letIn(w.member)
+    else await invite([w.email])
+    setBusy(null)
+    void reloadJoin()
+  }
+
+  async function letEveryoneIn(rows: Waiting[]) {
+    if (!askTwice('all')) return
+    setBusy('*')
+    let accounts = 0
+    for (const w of rows) {
+      if (w.kind === 'account' && await letIn(w.member, true)) accounts += 1
+    }
+    const sites = rows.flatMap((w) => (w.kind === 'site' && !w.invitedAt ? [w.email] : []))
+    const invited = sites.length ? await invite(sites, true) : 0
+    const total = accounts + invited
+    toast(total === 1 ? t`1 person let in` : t`${total} people let in`)
+    setBusy(null)
+    void reloadJoin()
+  }
+
   async function removeWaiting(email: string) {
-    setBusyEmail(email)
+    setBusy(`s:${email}`)
     try {
       await removeFromWaitlist(email)
       setWaitlist((list) => list?.filter((w) => w.email !== email) ?? null)
@@ -280,21 +355,13 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
-      setBusyEmail(null)
+      setBusy(null)
     }
   }
 
-  const shown = (waitlist ?? []).filter((w) => w.email.includes(waitFilter.trim().toLowerCase()))
-
-  async function removeShown() {
-    if (!confirmBulk) {
-      setConfirmBulk(true)
-      setTimeout(() => setConfirmBulk(false), 5000)
-      return
-    }
-    setConfirmBulk(false)
-    const emails = shown.map((w) => w.email)
-    setBusyEmail('*')
+  async function removeShown(emails: string[]) {
+    if (!askTwice('remove')) return
+    setBusy('*')
     try {
       const removed = await removeManyFromWaitlist(emails)
       const gone = new Set(emails)
@@ -304,7 +371,7 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
-      setBusyEmail(null)
+      setBusy(null)
     }
   }
 
@@ -324,135 +391,220 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
     }
   }
 
+  const header = (
+    <header className="screen-head row section-head">
+      <button className="icon-btn back" aria-label={t`Back to Settings`} onClick={onBack}>
+        <Icon name="chevron" size={22} className="flip-x" />
+      </button>
+      <div className="grow"><h1><Trans>Admin</Trans></h1></div>
+    </header>
+  )
+  if (error) {
+    return <div className="screen">{header}<p className="hint"><Trans>Couldn't load admin data: {error}</Trans></p></div>
+  }
+  if (!allowance || !draft || !members || !waitlist || !join) {
+    return <div className="screen">{header}<div className="card skeleton" style={{ height: 160 }} /></div>
+  }
+
+  const waiting = waitingList(members, waitlist)
+  const query = waitFilter.trim().toLowerCase()
+  const shownWaiting = query ? waiting.filter((w) => w.email.toLowerCase().includes(query)) : waiting
+  const ready = waiting.filter(actionable)
+  const shownSites = shownWaiting.flatMap((w) => (w.kind === 'site' ? [w.email] : []))
+  const active = members.filter((m) => m.access !== 'waiting')
+  const mq = memberFilter.trim().toLowerCase()
+  const shownMembers = mq
+    ? active.filter((m) => `${m.display_name ?? ''} ${m.email ?? ''}`.toLowerCase().includes(mq))
+    : active
+  const memberCount = join.members ?? active.length
+  const disabled = busy !== null || offline
+
   return (
-    <Sheet title={t`Admin`} onClose={onClose}>
-      {error ? (
-        <p className="hint"><Trans>Couldn't load admin data: {error}</Trans></p>
-      ) : !allowance || !draft || !members || !waitlist || !join ? (
-        <div className="card skeleton" style={{ height: 160 }} />
-      ) : (
-        <>
-          <section className="admin-section">
-            <div className="admin-head">
-              <h3><Trans>This month</Trans></h3>
-              <span className="muted num">
-                {usd(allowance.members_spent_usd)}
-                {allowance.members_ceiling_usd > 0 ? ` ${t`of`} ${usd(allowance.members_ceiling_usd)}` : ` · ${t`no ceiling`}`}
-              </span>
-            </div>
-            {allowance.members_ceiling_usd > 0 && <Bar used={allowance.members_spent_usd} of={allowance.members_ceiling_usd} />}
-            <p className="hint"><Trans>All members together, you excluded.</Trans></p>
-          </section>
+    <div className="screen admin-page">
+      {header}
 
-          <section className="admin-section">
-            <div className="admin-head">
-              <h3><Trans>Caps</Trans></h3>
-              {!allowance.stored && <span className="tag"><Trans>Defaults</Trans></span>}
-            </div>
-            <div className="admin-fields">
-              {FIELDS().map((f) => (
-                <label className="field" key={f.key}>
-                  <span>{f.label} <span className="admin-unit">{f.unit}</span></span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step={f.step}
-                    value={draft[f.key]}
-                    onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
-                  />
-                </label>
-              ))}
-            </div>
-            <p className="hint"><Trans>All members 0 = no ceiling. Background jobs pause once they use their share of an allowance.</Trans></p>
-            {dirty && invalid && <p className="hint admin-error">{invalid}</p>}
-            <button className="btn primary block" disabled={!dirty || !!invalid || saving || offline} onClick={() => void save()}>
-              {saving ? t`Saving…` : t`Save caps`}
+      <div className="admin-stats">
+        <div className="card compact admin-stat">
+          <span className="admin-stat-value num">{memberCount}{join.mode === 'anyone' && join.max_members > 0 ? <span className="admin-stat-of"> / {join.max_members}</span> : null}</span>
+          <span className="muted">{memberCount === 1 ? t`member` : t`members`}</span>
+        </div>
+        <div className={`card compact admin-stat${ready.length ? ' admin-stat-hot' : ''}`}>
+          <span className="admin-stat-value num">{waiting.length}</span>
+          <span className="muted"><Trans>waiting</Trans></span>
+        </div>
+        <div className="card compact admin-stat">
+          <span className="admin-stat-value num">{usd(allowance.members_spent_usd)}</span>
+          <span className="muted"><Trans>this month</Trans></span>
+        </div>
+      </div>
+
+      <section className="card admin-card" data-testid="admin-waitlist">
+        <div className="admin-head">
+          <h3><Trans>Waiting to get in</Trans></h3>
+          {ready.length > 1 && (
+            <button className="btn primary small" disabled={disabled} onClick={() => void letEveryoneIn(ready)}>
+              {confirm === 'all' ? t`Tap again to let in ${ready.length}` : t`Let everyone in`}
             </button>
-          </section>
-
-          <section className="admin-section" data-testid="admin-join">
-            <div className="admin-head">
-              <h3><Trans>Who can join</Trans></h3>
-              {join.waiting > 0 && <span className="muted num"><Trans>{join.waiting} waiting</Trans></span>}
-            </div>
-            <div className="seg small" role="radiogroup" aria-label={t`Who can join`}>
-              {([['invite_only', t`People I let in`], ['anyone', t`Anyone`]] as const).map(([mode, label]) => (
-                <button
-                  key={mode}
-                  role="radio"
-                  aria-checked={join.mode === mode}
-                  className={join.mode === mode ? 'on' : ''}
-                  disabled={savingJoin || offline || join.mode === mode}
-                  onClick={() => void saveJoin({ mode, daily_new_members: join.daily_new_members })}
-                >{label}</button>
+          )}
+        </div>
+        {join.mail === false && (
+          <p className="notice admin-notice"><Trans>Email isn't set up on the server, so people you let in or invite won't hear about it.</Trans></p>
+        )}
+        {!waitlistSynced && (
+          <p className="hint"><Trans>Couldn't bring in new sign-ups from the website just now. They'll show up next time.</Trans></p>
+        )}
+        {waiting.length === 0 ? (
+          <p className="hint"><Trans>Nobody is waiting.</Trans></p>
+        ) : (
+          <>
+            {waiting.length > 8 && (
+              <label className="field">
+                <span><Trans>Find</Trans></span>
+                <input type="search" placeholder={t`Address or domain`} value={waitFilter}
+                  onChange={(e) => { setWaitFilter(e.target.value); setConfirm(null) }} />
+              </label>
+            )}
+            <div className="admin-list">
+              {shownWaiting.map((w) => (
+                <div className="admin-row" key={w.key} data-testid={w.kind === 'account' ? 'admin-waiting-member' : 'admin-waiting-site'}>
+                  <div className="grow admin-member-id">
+                    <strong>{w.email}</strong>
+                    <span className="muted">
+                      {w.kind === 'account'
+                        ? (w.member.display_name && w.member.email ? `${w.member.display_name} · ` : '') + t`Signed up ${daysAgo(w.since)}`
+                        : w.invitedAt
+                          ? t`Invited ${daysAgo(w.invitedAt)}, not signed up yet`
+                          : t`From the website ${daysAgo(w.since)}`}
+                      {w.kind === 'site' && (
+                        <>
+                          {' · '}
+                          <button className="link-btn" disabled={disabled} aria-label={t`Remove ${w.email}`}
+                            onClick={() => void removeWaiting(w.email)}><Trans>Remove</Trans></button>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  {actionable(w) && (
+                    <button
+                      className={w.kind === 'account' ? 'btn primary small' : 'btn secondary small'}
+                      disabled={disabled}
+                      aria-label={w.kind === 'account' ? t`Let ${w.email} in` : t`Invite ${w.email}`}
+                      onClick={() => void act(w)}
+                    >{busy === w.key ? '…' : w.kind === 'account' ? t`Let in` : t`Invite`}</button>
+                  )}
+                </div>
               ))}
             </div>
-            {join.mode === 'anyone' && (
-              <div className="admin-fields">
-                <label className="field">
-                  <span><Trans>New members <span className="admin-unit">a day</span></Trans></span>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min="0"
-                    step="1"
-                    value={capDraft}
-                    disabled={savingJoin || offline}
-                    onChange={(e) => setCapDraft(e.target.value)}
-                    onBlur={saveCap}
-                  />
-                </label>
-              </div>
-            )}
-            <p className="hint">
-              {join.mode === 'anyone'
-                ? t`New sign-ins start their trial straight away. Past the daily number they wait and get in the next day.`
-                : t`New sign-ins wait until you let them in below. Their trial starts then. Anyone still waiting after 30 days is removed.`}
-            </p>
-          </section>
-
-          <section className="admin-section">
-            <div className="admin-head">
-              <h3><Trans>Members</Trans></h3>
-              <span className="muted num">{members.length}</span>
+            <div className="admin-actions">
+              {query && shownSites.length > 0 && (
+                <button className="link-btn danger" disabled={disabled} onClick={() => void removeShown(shownSites)}>
+                  {confirm === 'remove' ? t`Tap again to remove ${shownSites.length}` : t`Remove the ${shownSites.length} shown`}
+                </button>
+              )}
+              {waitlist.length > 0 && (
+                <button className="link-btn" onClick={() => void copyWaiting()}><Trans>Copy website addresses</Trans></button>
+              )}
             </div>
-            {members.length === 0 ? (
-              <p className="hint"><Trans>No one else has signed in yet.</Trans></p>
-            ) : (
-              <div className="admin-members">
-                {[...members].sort((a, b) => Number(b.access === 'waiting') - Number(a.access === 'waiting')).map((m) => m.access === 'waiting' ? (
-                  <div className="admin-member admin-waiting" key={m.user_id} data-testid="admin-waiting-member">
-                    <div className="grow admin-member-id">
-                      {/* The name is whatever they typed at sign-up; the address is the one
-                          the sign-in provider checked. Let someone in on the address. */}
-                      <strong>{m.email || memberName(m)}</strong>
+          </>
+        )}
+      </section>
+
+      <section className="card admin-card" data-testid="admin-join">
+        <div className="admin-head">
+          <h3><Trans>Who can join</Trans></h3>
+        </div>
+        <div className="seg small" role="radiogroup" aria-label={t`Who can join`}>
+          {([['anyone', t`Anyone`], ['invite_only', t`People I let in`]] as const).map(([mode, label]) => (
+            <button
+              key={mode}
+              role="radio"
+              aria-checked={join.mode === mode}
+              className={join.mode === mode ? 'on' : ''}
+              disabled={savingJoin || offline || join.mode === mode}
+              onClick={() => void saveJoin({ mode, daily_new_members: join.daily_new_members, max_members: join.max_members })}
+            >{label}</button>
+          ))}
+        </div>
+        {join.mode === 'anyone' && (
+          <>
+            <div className="admin-fields admin-join-fields">
+              <label className="field">
+                <span><Trans>New members <span className="admin-unit">a day</span></Trans></span>
+                <input type="number" inputMode="numeric" min="0" step="1" value={dailyDraft}
+                  disabled={savingJoin || offline}
+                  onChange={(e) => setDailyDraft(e.target.value)} onBlur={saveNumbers} />
+              </label>
+              <label className="field">
+                <span><Trans>Members <span className="admin-unit">in total</span></Trans></span>
+                <input type="number" inputMode="numeric" min="0" step="1" value={maxDraft}
+                  disabled={savingJoin || offline}
+                  onChange={(e) => setMaxDraft(e.target.value)} onBlur={saveNumbers} />
+              </label>
+            </div>
+            {join.let_in_today != null && (
+              <p className="admin-join-status num">
+                <Trans>Today {join.let_in_today} of {join.daily_new_members}</Trans>
+                {' · '}
+                {join.max_members > 0
+                  ? t`${memberCount} of ${join.max_members} members`
+                  : t`${memberCount} members, no limit`}
+              </p>
+            )}
+          </>
+        )}
+        <p className="hint">
+          {join.mode === 'anyone'
+            ? t`New people start their trial straight away. Past either number they wait, and get in on their own as room frees up, oldest first. 0 members in total means no limit.`
+            : t`New sign-ins wait until you let them in. Their trial starts then. Anyone still waiting after 30 days is removed.`}
+        </p>
+      </section>
+
+      <section className="card admin-card">
+        <div className="admin-head">
+          <h3><Trans>Members</Trans></h3>
+          <span className="muted num">{active.length}</span>
+        </div>
+        {active.length > 8 && (
+          <label className="field">
+            <span><Trans>Find</Trans></span>
+            <input type="search" placeholder={t`Name or address`} value={memberFilter}
+              onChange={(e) => setMemberFilter(e.target.value)} />
+          </label>
+        )}
+        {active.length === 0 ? (
+          <p className="hint"><Trans>No one else has signed in yet.</Trans></p>
+        ) : (
+          <div className="admin-list">
+            {shownMembers.map((m) => {
+              const expanded = open === m.user_id
+              const name = memberName(m)
+              return (
+                <div className={`admin-member${expanded ? ' open' : ''}`} key={m.user_id}>
+                  <button className="admin-member-row" aria-expanded={expanded}
+                    onClick={() => setOpen(expanded ? null : m.user_id)}>
+                    <span className="grow admin-member-id">
+                      <strong>{name}</strong>
                       <span className="muted">
-                        {m.email && m.display_name ? `${m.display_name} · ` : ''}<Trans>Signed up {daysAgo(m.created_at)}, waiting</Trans>
+                        {m.blocked ? t`Paused` : m.role === 'admin' ? `${t`Admin`} · ${tierLine(m)}` : tierLine(m)}
+                        {' · '}{t`seen ${daysAgo(m.last_seen_at)}`}
                       </span>
-                    </div>
-                    <button
-                      className="btn primary small"
-                      disabled={busyMember === m.user_id || offline}
-                      aria-label={t`Let ${memberName(m)} in`}
-                      onClick={() => void letIn(m)}
-                    ><Trans>Let in</Trans></button>
-                  </div>
-                ) : (
-                  <div className="admin-member" key={m.user_id}>
-                    <div className="admin-member-top">
-                      <div className="grow admin-member-id">
-                        <strong>{memberName(m)}</strong>
-                        <span className="muted">{m.blocked ? t`Paused` : m.role === 'admin' ? `${t`Admin`} · ${tierLine(m)}` : tierLine(m)}</span>
-                      </div>
-                      <div className="seg small" role="radiogroup" aria-label={t`Tier for ${memberName(m)}`}>
+                    </span>
+                    <span className="admin-member-spend num">
+                      {usd(m.month_spent_usd)}
+                      {m.allowance_usd != null && m.allowance_usd > 0 && <Bar used={m.month_spent_usd} of={m.allowance_usd} />}
+                    </span>
+                    <Icon name="chevron" size={16} className={expanded ? 'rot-90' : ''} />
+                  </button>
+                  {expanded && (
+                    <div className="admin-member-more">
+                      <div className="seg small" role="radiogroup" aria-label={t`Plan for ${name}`}>
                         {(['trial', 'coach', 'included', 'free'] as const).map((tier) => (
                           <button
                             key={tier}
                             role="radio"
                             aria-checked={m.effective_tier === tier}
                             className={m.effective_tier === tier ? 'on' : ''}
-                            disabled={busyMember === m.user_id || offline || (tier !== 'trial' && m.effective_tier === tier)}
+                            disabled={busy === m.user_id || offline || (tier !== 'trial' && m.effective_tier === tier)}
                             title={tier === 'trial' ? t`Start a ${allowance.trial_days}-day trial from today` : undefined}
                             onClick={() => void changeTier(m, tier)}
                           >
@@ -460,103 +612,76 @@ export function AdminSheet({ onClose }: { onClose: () => void }) {
                           </button>
                         ))}
                       </div>
-                    </div>
-                    <div className="admin-member-spend">
-                      <span className="num">
-                        {usd(m.month_spent_usd)}
-                        {m.allowance_usd == null ? ` · ${t`no cap`}` : m.allowance_usd > 0 ? ` ${t`of`} ${usd(m.allowance_usd)}` : ` · ${t`no coach`}`}
-                      </span>
-                      {m.allowance_usd != null && m.allowance_usd > 0 && <Bar used={m.month_spent_usd} of={m.allowance_usd} />}
-                    </div>
-                    <p className="admin-member-meta muted">
-                      <Trans>Last seen {daysAgo(m.last_seen_at)} · joined {shortDate(m.created_at)}</Trans>
-                      {' · '}
-                      <button
-                        className="link-btn"
-                        disabled={busyMember === m.user_id || offline}
-                        onClick={() => void changeAccess(m, !m.blocked)}
-                      >{m.blocked ? t`Let back in` : t`Pause account`}</button>
-                      {' · '}
-                      <button
-                        className="link-btn"
-                        disabled={busyMember === m.user_id || offline}
-                        onClick={() => void changeRole(m, m.role === 'admin' ? 'member' : 'admin')}
-                      >{m.role === 'admin' ? t`Remove admin` : t`Make admin`}</button>
-                      {m.server_garmin != null && (
-                        <>
+                      <p className="admin-member-meta muted">
+                        {m.email && m.email !== name ? `${m.email} · ` : ''}
+                        <Trans>Joined {shortDate(m.created_at)}</Trans>
+                        {' · '}
+                        {m.allowance_usd == null ? t`no cap` : m.allowance_usd > 0 ? t`${usd(m.month_spent_usd)} of ${usd(m.allowance_usd)} this month` : t`no coach`}
+                      </p>
+                      {!!m.safety_flags?.length && (
+                        <p className="admin-member-meta muted">
+                          {holdLine(m.safety_flags)}
                           {' · '}
-                          <button
-                            className="link-btn"
-                            disabled={busyMember === m.user_id || offline}
+                          <button className="link-btn" disabled={busy === m.user_id || offline}
+                            onClick={() => void liftHold(m)}><Trans>Lift</Trans></button>
+                        </p>
+                      )}
+                      <div className="admin-actions">
+                        <button className="link-btn" disabled={busy === m.user_id || offline}
+                          onClick={() => void changeAccess(m, !m.blocked)}
+                        >{m.blocked ? t`Let back in` : t`Pause account`}</button>
+                        <button className="link-btn" disabled={busy === m.user_id || offline}
+                          onClick={() => void changeRole(m, m.role === 'admin' ? 'member' : 'admin')}
+                        >{m.role === 'admin' ? t`Remove admin` : t`Make admin`}</button>
+                        {m.server_garmin != null && (
+                          <button className="link-btn" disabled={busy === m.user_id || offline}
                             onClick={() => void changeServerGarmin(m, !m.server_garmin)}
                           >{m.server_garmin ? t`Remove Garmin login` : t`Give Garmin login`}</button>
-                        </>
-                      )}
-                    </p>
-                    {!!m.safety_flags?.length && (
-                      <p className="admin-member-meta muted">
-                        {holdLine(m.safety_flags)}
-                        {' · '}
-                        <button
-                          className="link-btn"
-                          disabled={busyMember === m.user_id || offline}
-                          onClick={() => void liftHold(m)}
-                        ><Trans>Lift</Trans></button>
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="admin-section" data-testid="admin-waitlist">
-            <div className="admin-head">
-              <h3><Trans>Waiting list</Trans></h3>
-              <span className="muted num">{waitlist.length}</span>
-            </div>
-            {!waitlistSynced && (
-              <p className="hint"><Trans>Couldn't bring in new sign-ups from the website just now. They'll show up next time.</Trans></p>
-            )}
-            {waitlist.length === 0 ? (
-              <p className="hint"><Trans>No one yet. Sign-ups from the landing page show up here.</Trans></p>
-            ) : (
-              <>
-                <label className="field">
-                  <span><Trans>Find</Trans></span>
-                  <input type="search" placeholder={t`Address or domain`} value={waitFilter}
-                    onChange={(e) => { setWaitFilter(e.target.value); setConfirmBulk(false) }} />
-                </label>
-                <div className="admin-waitlist">
-                  {shown.map((w) => (
-                    <div className="admin-waiting" key={w.email}>
-                      <div className="grow admin-member-id">
-                        <strong>{w.email}</strong>
-                        <span className="muted"><Trans>Joined {daysAgo(w.created_at)}</Trans></span>
+                        )}
                       </div>
-                      <button
-                        className="btn ghost small"
-                        disabled={busyEmail === w.email || busyEmail === '*' || offline}
-                        aria-label={t`Remove ${w.email}`}
-                        onClick={() => void removeWaiting(w.email)}
-                      >
-                        <Trans>Remove</Trans>
-                      </button>
                     </div>
-                  ))}
+                  )}
                 </div>
-                {waitFilter.trim() && shown.length > 0 && (
-                  <button className="btn ghost block danger" disabled={busyEmail !== null || offline}
-                    onClick={() => void removeShown()}>
-                    {confirmBulk ? t`Tap again to remove ${shown.length}` : t`Remove the ${shown.length} shown`}
-                  </button>
-                )}
-                <button className="btn ghost block" onClick={() => void copyWaiting()}><Trans>Copy all addresses</Trans></button>
-              </>
-            )}
-          </section>
-        </>
-      )}
-    </Sheet>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="card admin-card">
+        <div className="admin-head">
+          <h3><Trans>Spending</Trans></h3>
+          {!allowance.stored && <span className="tag"><Trans>Defaults</Trans></span>}
+        </div>
+        <div className="admin-month">
+          <span className="num">
+            {usd(allowance.members_spent_usd)}
+            {allowance.members_ceiling_usd > 0 ? ` ${t`of`} ${usd(allowance.members_ceiling_usd)}` : ` · ${t`no ceiling`}`}
+          </span>
+          <span className="muted"><Trans>all members this month, you excluded</Trans></span>
+        </div>
+        {allowance.members_ceiling_usd > 0 && <Bar used={allowance.members_spent_usd} of={allowance.members_ceiling_usd} />}
+        <div className="admin-fields">
+          {FIELDS().map((f) => (
+            <label className="field" key={f.key}>
+              <span>{f.label} <span className="admin-unit">{f.unit}</span></span>
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step={f.step}
+                value={draft[f.key]}
+                onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
+              />
+            </label>
+          ))}
+        </div>
+        <p className="hint"><Trans>All members 0 = no ceiling. Background jobs pause once they use their share of an allowance.</Trans></p>
+        {dirty && invalid && <p className="hint admin-error">{invalid}</p>}
+        <button className="btn primary block" disabled={!dirty || !!invalid || saving || offline} onClick={() => void save()}>
+          {saving ? t`Saving…` : t`Save caps`}
+        </button>
+      </section>
+    </div>
   )
 }

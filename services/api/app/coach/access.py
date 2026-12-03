@@ -10,9 +10,15 @@ sign-ups costs nothing but a few rows. An admin lets people in from Admin.
 The trial starts when the person is let in, not at their first sign-in. Someone who
 deleted their account and came back keeps their old membership (no new trial).
 
-Daily upkeep (the scheduler): in "anyone" mode the oldest waiting people are let in up to
-the day's cap; anyone still waiting after `WAITING_DAYS` is removed like an account
-delete (their sign-in at the provider too).
+"Anyone" mode has two caps against a surge (bots, or a sudden crowd): new members a day,
+and members in total (`JoinConfig.max_members`). Past either, new sign-ins wait. People an
+admin chose get in past both: "Let in" on a waiting account, or an invite sent to a
+landing-page waiting-list address (their first sign-in with that address is let in).
+
+Daily upkeep (the scheduler): in "anyone" mode the oldest waiting people are let in while
+both caps leave room; anyone still waiting after `WAITING_DAYS` is removed like an account
+delete (their sign-in at the provider too). Everyone let in gets a "you're in" email
+(app.coach.join_mail) when email is set up.
 
 Users without any account row (token and local modes, older tests) are active.
 """
@@ -66,19 +72,47 @@ def _today(now: datetime) -> datetime:
     return now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def _let_in_today(repo: Repository, now: datetime) -> int:
+def let_in_today(repo: Repository, now: datetime) -> int:
     start = _today(now)
     users = {a.user_id for a in repo.list_accounts()
              if a.activated_at is not None and _aware(a.activated_at) >= start}
     return len(users)
 
 
-def initial_access(repo: Repository, now: datetime | None = None) -> Access:
-    """A brand-new sign-in: active in "anyone" mode while today's cap lasts, else waiting.
-    Called with the provider's account lock held, so parallel sign-ins count right."""
+def member_count(repo: Repository) -> int:
+    """People let in so far (live accounts; preview test members left out)."""
+    from app.coach import test_member
+
+    return len({a.user_id for a in repo.list_accounts()
+                if a.deleted_at is None and a.access is Access.active
+                and not test_member.is_test_account(a)})
+
+
+def has_room(repo: Repository, now: datetime, cfg: JoinConfig | None = None) -> bool:
+    """Whether "anyone" mode may let one more person in now (both caps)."""
+    cfg = cfg or join_config(repo)
+    if cfg.mode is not JoinMode.anyone:
+        return False
+    if let_in_today(repo, now) >= cfg.daily_new_members:
+        return False
+    return cfg.max_members == 0 or member_count(repo) < cfg.max_members
+
+
+def invited(repo: Repository, email: str | None) -> bool:
+    """An admin invited this address from the waiting list."""
+    if not email:
+        return False
+    email = email.strip().lower()
+    return any(e.email == email and e.invited_at is not None for e in repo.list_waitlist())
+
+
+def initial_access(repo: Repository, now: datetime | None = None,
+                   email: str | None = None) -> Access:
+    """A brand-new sign-in: active when an admin invited its (verified) address, or in
+    "anyone" mode while both caps leave room; else waiting. Called with the provider's
+    account lock held, so parallel sign-ins count right."""
     now = now or datetime.now(UTC)
-    cfg = join_config(repo)
-    if cfg.mode is JoinMode.anyone and _let_in_today(repo, now) < cfg.daily_new_members:
+    if invited(repo, email) or has_room(repo, now):
         return Access.active
     return Access.waiting
 
@@ -97,19 +131,25 @@ def start_membership(repo: Repository, settings: Settings, user_id: str,
 
 def activate(repo: Repository, settings: Settings, user_id: str,
              now: datetime | None = None) -> bool:
-    """Let `user_id` in (every live sign-in of theirs) and start their trial. False when
-    there is no such waiting or active account."""
+    """Let `user_id` in (every live sign-in of theirs), start their trial and tell them
+    by email. False when there is no such waiting or active account."""
+    from app.coach import join_mail
+
     now = now or datetime.now(UTC)
     accounts = _live(repo, user_id)
     if not accounts:
         return False
+    was_waiting = False
     for a in accounts:
         if a.access is not Access.active:
             a.access = Access.active
             a.activated_at = now
             repo.save_account(a)
+            was_waiting = True
     start_membership(repo, settings, user_id, now)
     logger.info("an account was let in")
+    if was_waiting:
+        join_mail.send_welcome(settings, repo, user_id)
     return True
 
 
@@ -134,7 +174,7 @@ def daily_upkeep(c, now: datetime | None = None) -> tuple[int, int]:
     cfg = join_config(repo)
     let_in = removed = 0
     for a in waiting_users(repo):
-        if cfg.mode is JoinMode.anyone and _let_in_today(repo, now) < cfg.daily_new_members:
+        if has_room(repo, now, cfg):
             activate(repo, c.settings, a.user_id, now)
             let_in += 1
         elif now - _aware(a.created_at) > timedelta(days=WAITING_DAYS):

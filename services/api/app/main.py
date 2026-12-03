@@ -7,12 +7,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import tenancy
 from app.auth import check_server_settings, cors_origin_regex, cors_origins
 from app.coach.my_data import DeletedAccountSweep
 from app.config import debug_routes_on, get_settings
 from app.container import get_container
 from app.error_tracking import init_error_tracking
-from app.i18n import LocaleMiddleware
+from app.i18n import LocaleMiddleware, set_form_resolver
 from app.observability import RequestLogMiddleware, configure_logging
 from app.routers import (
     adapt,
@@ -53,6 +54,13 @@ async def lifespan(app: FastAPI):
 
 
 
+def _reader_sex() -> str | None:
+    """The sex the person this work is for gave ("female", "male"), else None."""
+    if not tenancy.has_current_user():
+        return None
+    return get_container().repo.get_user_model(tenancy.current_user_id()).sex
+
+
 def create_app() -> FastAPI:
     s = get_settings()
     # Refuse to start with settings that would leave the API open (app.auth).
@@ -85,8 +93,10 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # Server-written text follows the language the app asks for (app.i18n).
+    # Server-written text follows the language the app asks for (app.i18n), and words
+    # that agree with the reader follow the sex they gave, when they gave one.
     app.add_middleware(LocaleMiddleware)
+    set_form_resolver(_reader_sex)
 
     # Outermost of ours: every request gets an id and one log line (app.observability).
     app.add_middleware(RequestLogMiddleware)

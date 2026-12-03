@@ -21,6 +21,7 @@ import { nativePlatform } from './native'
 import { errMsg } from './lib/sessionOps'
 import { readCachedPlan, writeCachedPlan } from './localData'
 import { getPendingCount, syncQueue } from './offlineQueue'
+import { setGrammaticalForm } from './i18n'
 import type { ChatMessageOut, ChatStatus, Health, Integrations, OnboardingState, Plan, PlanReport, ProfileOut, SyncJob, UsageSummary } from './types'
 import type { Msg } from './components/Coach'
 import { plural, t } from '@lingui/core/macro'
@@ -253,6 +254,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setMessages((cur) => mergeLatest(cur, toMsgs(history)))
     } catch { /* keep last */ }
   }, [])
+
+  // Words that agree with the reader follow the sex given in the profile (i18n).
+  useEffect(() => { setGrammaticalForm(profile?.structured?.body?.sex?.value) }, [profile])
 
   const reloadProfile = useCallback(async () => {
     try { setProfile(await getProfile()) } catch { /* keep last */ }

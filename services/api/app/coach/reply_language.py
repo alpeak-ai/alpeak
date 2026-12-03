@@ -15,7 +15,13 @@ from app import i18n
 
 #: How the model is told each language, with the house style for it.
 _LANGUAGES = {
-    "fr": ("French", 'Address the athlete as "vous", as the app does.'),
+    "fr": ("French", (
+        'Address the athlete as "vous", as the app does. Write natural, everyday French, as a '
+        "French-speaking coach would say it, never a word-for-word translation of English: "
+        'say "on" for the two of you, "semaine allégée" (not "semaine plus légère"), '
+        '"fourchette de répétitions", "répétitions en réserve", "max sur une répétition", '
+        '"perdre du gras", "gagner en force", "un kettlebell", "l\u2019application" (not "l\u2019app").'
+    )),
 }
 
 
@@ -32,8 +38,21 @@ def prompt_line() -> str:
         "language, answer in theirs. Keep exercise names exactly as the tools give them. "
         "Tool arguments and JSON keep their keys, ids, enum values and exercise names as "
         f"specified; free text meant for the athlete (a reason, a rationale, a note) is in "
-        f"{name}. {style}"
+        f"{name}. {style}{_agreement(lang)}"
     )
+
+
+def _agreement(lang: str) -> str:
+    """For a language whose words agree with the reader: which form to use."""
+    if lang != "fr":
+        return ""
+    form = i18n.reader_form()
+    if form == "female":
+        return " The athlete is a woman: words about her take the feminine (fatiguée, prête)."
+    if form == "male":
+        return " The athlete is a man: words about him take the masculine (fatigué, prêt)."
+    return (" You don't know the athlete's sex: prefer wording without gender "
+            '("vous avez des courbatures" rather than "vous êtes courbaturé").')
 
 
 def add(system: str) -> str:

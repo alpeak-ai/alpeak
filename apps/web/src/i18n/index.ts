@@ -65,6 +65,14 @@ export async function activate(locale: Locale): Promise<void> {
   try { localStorage.setItem(STORED, lang) } catch { /* storage blocked */ }
 }
 
+/** Words that agree with the reader ("Fatigué" / "Fatiguée") are written in a translation
+ *  as `{form, select, female {Fatiguée} other {Fatigué}}`; `form` is a global value, set
+ *  from the sex the person gave in their profile. Anyone who didn't say reads `other`. */
+export function setGrammaticalForm(sex: unknown): void {
+  const form = sex === 'female' || sex === 'male' ? sex : undefined
+  if (i18n.variables.form !== form) i18n.setVariable('form', form)
+}
+
 /** The current language. */
 export function currentLocale(): Locale {
   return i18n.locale || SOURCE

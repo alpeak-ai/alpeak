@@ -19,8 +19,9 @@ Only languages in `SUPPORTED` are ever chosen; anything else reads as English.
 from __future__ import annotations
 
 import ast
+import logging
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cache
@@ -37,7 +38,17 @@ SUPPORTED: tuple[str, ...] = ("en", "fr")
 
 LOCALES_DIR = Path(__file__).parent / "locales"
 
+logger = logging.getLogger(__name__)
+
 _current: ContextVar[str] = ContextVar("locale", default=SOURCE)
+
+# Words that agree with the reader ("fatigué" / "fatiguée"): a translation writes both,
+# `{form, select, female {fatiguée} other {fatigué}}` (the web's ICU syntax, so one
+# catalog style serves both). The feminine is used when the person said they are female;
+# anyone else, or a person who didn't say, reads the other branch.
+_form: ContextVar[str | None] = ContextVar("grammatical_form", default=None)
+_FORM_SELECT = re.compile(r"\{form, select, female \{([^{}]*)\} other \{([^{}]*)\}\}")
+_form_resolver: Callable[[], str | None] | None = None
 
 
 def normalize(tag: str | None) -> str | None:
@@ -82,6 +93,43 @@ def use(locale: str | None) -> Iterator[str]:
         yield lang
     finally:
         _current.reset(token)
+
+
+def set_form_resolver(resolver: Callable[[], str | None] | None) -> None:
+    """How to find the current person's sex ("female", "male" or None) when a translation
+    needs it; the app sets it at start-up (it reads the signed-in person's profile)."""
+    global _form_resolver
+    _form_resolver = resolver
+
+
+@contextmanager
+def as_form(form: str | None) -> Iterator[None]:
+    """Write words that agree with the reader as for `form` ("female", "male", None)."""
+    token = _form.set(form or "")
+    try:
+        yield
+    finally:
+        _form.reset(token)
+
+
+def reader_form() -> str | None:
+    """The reader's sex for words that agree with them: "female", "male" or None."""
+    form = _form.get()
+    if form is None and _form_resolver is not None:
+        try:
+            form = _form_resolver()
+        except Exception as exc:  # noqa: BLE001 - a failed lookup must never break a sentence
+            logger.warning("couldn't read the reader's form: %s", exc)
+            form = None
+    return form or None
+
+
+def agree(text: str) -> str:
+    """`text` with each `{form, select, …}` resolved for the current reader."""
+    if "{form, select," not in text:
+        return text
+    female = reader_form() == "female"
+    return _FORM_SELECT.sub(lambda m: m.group(1 if female else 2), text)
 
 
 # ------------------------------------------------------------------------------ catalogs
@@ -153,7 +201,7 @@ def pgettext(context: str | None, message: str, /, **values: object) -> str:
     """`message` in the current language. `{name}` fields are filled from `values` after
     translating, so a translation can move them around."""
     found = catalog(current()).get((context, message)) if current() != SOURCE else None
-    text = found if isinstance(found, str) else message
+    text = agree(found) if isinstance(found, str) else message
     return text.format(**values) if values else text
 
 
@@ -167,7 +215,7 @@ def ngettext(singular: str, plural: str, n: int, /, **values: object) -> str:
     lang = current()
     found = catalog(lang).get((None, singular)) if lang != SOURCE else None
     if isinstance(found, list):
-        text = found[min(PLURAL_FORM.get(lang, PLURAL_FORM["en"])(n), len(found) - 1)]
+        text = agree(found[min(PLURAL_FORM.get(lang, PLURAL_FORM["en"])(n), len(found) - 1)])
     else:
         text = singular if n == 1 else plural
     return text.format(n=n, **values)

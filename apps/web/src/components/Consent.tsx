@@ -162,7 +162,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
         <p><Trans>The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it.</Trans></p>
         <p><Trans>This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again.</Trans></p>
         <h3><Trans>What the app keeps</Trans></h3>
-        <p><Trans>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with.</Trans></p>
+        <p><Trans>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay for Coach, also which membership you have, never your card details.</Trans></p>
         <h3><Trans>What it's for</Trans></h3>
         <p><Trans>Building your plan, adjusting it as you train and answering your questions. Your data is never sold or used for ads.</Trans></p>
         <h3><Trans>Who it's for</Trans></h3>
@@ -170,11 +170,11 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
         <h3><Trans>Apps you connect</Trans></h3>
         <p><Trans>When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations.</Trans></p>
         <h3><Trans>Who helps us run it</Trans></h3>
-        <p><Trans>A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose.</Trans></p>
+        <p><Trans>A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach, Paddle.com sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose.</Trans></p>
         <h3><Trans>How long</Trans></h3>
-        <p><Trans>As long as you use the app. Chat messages older than 90 days are summed up and removed; your most recent messages always stay.</Trans></p>
+        <p><Trans>As long as you use the app. Chat messages older than 90 days are summed up and removed; your most recent messages always stay. If you don't use the app for three months, we delete your account and your data, and cancel your membership. A week before, we email you a link to download your data and a link to keep your account.</Trans></p>
         <h3><Trans>Your choices</Trans></h3>
-        <p><Trans>In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority.</Trans></p>
+        <p><Trans>In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels your membership; Paddle keeps the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority.</Trans></p>
         <p className="muted"><Trans>Run by {PRIVACY.controller}, {PRIVACY.contact}. Version {PRIVACY.version}.</Trans></p>
       </div>
     </Sheet>
@@ -185,7 +185,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
 const PRIVACY = {
   // The version people agree to: the same as app/coach/consent.py CURRENT_VERSION and
   // public/privacypolicy.html (tests/test_consent_version.py keeps them in step).
-  version: '2026-11-28.1',
+  version: '2026-12-03.1',
   controller: 'Thibault Jeandet',
   contact: 'info@alpeak.ai',
 }

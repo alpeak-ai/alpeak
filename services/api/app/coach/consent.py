@@ -26,7 +26,9 @@ from app.models.user import MIN_AGE
 # 2026-11-27.3: for adults only (MIN_AGE), confirmed on the consent screen.
 # 2026-11-28.1: the first plan's automatic AI adjustments; hosting, network protection
 # and backup storage named as helpers.
-CURRENT_VERSION = "2026-11-28.1"
+# 2026-12-03.1: payments (Paddle) and the email service as helpers; deletion after three
+# months away (app/coach/goodbye.py).
+CURRENT_VERSION = "2026-12-03.1"
 WITHDRAWN = "withdrawn"
 
 # Reachable before consenting (exact paths, or prefixes ending in "/").

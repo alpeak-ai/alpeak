@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpeak terms</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <!-- The terms of the hosted service (app.alpeak.ai): what a membership costs and how it
+       behaves. Linked from the Membership screen (src/components/Membership.tsx), the
+       privacy policy and the site footers. Every rule here is kept by code:
+       trial = app/coach/allowance.py, pause/refund/resume = app/billing/fair.py,
+       one month = app/billing PASS_DAYS, three months away = app/coach/goodbye.py
+       (tests/test_terms_match_the_code.py checks the numbers). -->
+  <style>
+    :root { color-scheme: light dark; --fg: #10202b; --muted: #566877; --bg: #f4f7f9; --line: #dde5ec; --accent: #0e6f84; }
+    @media (prefers-color-scheme: dark) { :root { --fg: #e9f0f3; --muted: #93a3ae; --bg: #0f161b; --line: #26333c; --accent: #7dd3dc; } }
+    body { margin: 0; padding: 24px 16px 40px; background: var(--bg); color: var(--fg);
+           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 24px; line-height: 1.3; margin: 0 0 12px; }
+    h2 { font-size: 17px; margin: 28px 0 6px; }
+    a { color: var(--accent); }
+    .short { border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px 12px; margin: 20px 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Alpeak terms</h1>
+  <p>These are the terms for using Alpeak at app.alpeak.ai and paying for it. We wrote them to be read.</p>
+
+  <section class="short" id="short">
+    <h2>The short version</h2>
+    <ul>
+      <li>The first 30 days are free, with no card.</li>
+      <li>You never pay for a month you don't use. The monthly membership pauses by itself, and an unused month is refunded.</li>
+      <li>The one-month option is paid once and never renews.</li>
+      <li>Cancel any time in the app. Changed your mind? Write to us within 14 days of a payment for a full refund.</li>
+      <li>After three months away we delete your account and your data, and we email you a week before.</li>
+    </ul>
+  </section>
+
+  <h2 id="trial">Free trial</h2>
+  <p>Every new account starts with 30 days of Coach for free. We don't ask for a card. When the trial ends you keep your plan, logging your workouts and syncing your apps, for free. Chatting with your coach and the weekly adjustments to your plan need Coach.</p>
+  <p>You'll see the prices in the app, under Settings, Membership, before your trial ends.</p>
+
+  <h2 id="monthly">Monthly membership</h2>
+  <p>You pay at the start of each month and get Coach for that month. The price is shown before you pay.</p>
+  <p>Using Alpeak means opening the app, logging a workout or talking to your coach. Your watch or fitness app syncing in the background doesn't count.</p>
+  <ul>
+    <li><strong>A month you don't use is free.</strong> If you don't use Alpeak for a month, your membership pauses and nothing more is charged. If the last payment came after your last visit, we refund it in full, without you asking.</li>
+    <li><strong>Coming back starts it again.</strong> The membership starts again by itself the first time you use Alpeak after a pause, and a new month is charged from that day.</li>
+  </ul>
+
+  <h2 id="one-month">One month</h2>
+  <p>Pay once for 30 days of Coach. It never renews. Buying another one adds 30 days after the one you have.</p>
+
+  <h2 id="cancel">Cancelling</h2>
+  <p>Cancel any time in the app under Settings, Membership, "Card, receipts or cancel". You keep Coach until the end of the month you paid for, and nothing more is charged. Deleting your account cancels your membership too.</p>
+
+  <h2 id="refunds">Refunds</h2>
+  <ul>
+    <li>A month you didn't use is refunded by itself, as described above.</li>
+    <li>Changed your mind? Write to us within 14 days of any payment and we refund it in full.</li>
+    <li>Something went wrong, like a charge you don't recognise? Write to us and we'll sort it out.</li>
+  </ul>
+  <p>The law where you live may give you more rights. These terms never take those away.</p>
+
+  <h2 id="paddle">Who takes your payment</h2>
+  <p>Paddle.com sells Alpeak memberships on our behalf. Paddle takes the payment, handles sales tax and sends your receipts, so your bank statement shows Paddle. Paddle's checkout shows its own buyer terms, which apply to the payment. Questions about a payment can go to us or to Paddle. We never see your card details.</p>
+
+  <h2 id="prices">Price changes</h2>
+  <p>If the monthly price changes, we email you at least 30 days before it applies to you, so you can cancel first. A price change never applies to a month you already paid for.</p>
+
+  <h2 id="away">Three months away</h2>
+  <p>If you don't use Alpeak for three months, we delete your account and everything in it, and cancel your membership if you have one. A week before, we email you at the address you sign in with. The email has a link to download your data and a link to keep your account. Opening the app keeps it too.</p>
+  <p>You can download your data or delete your account yourself at any time, under Settings, Your data. The <a href="/privacypolicy.html">privacy policy</a> explains what we keep and why.</p>
+
+  <h2 id="coach">Using the coach</h2>
+  <ul>
+    <li>Alpeak is for adults, 18 and over.</li>
+    <li>The coach plans training. It isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor.</li>
+    <li>You decide what you lift and how hard you push. Listen to your body over any plan.</li>
+    <li>Please don't use Alpeak to harm it or other people, for example by attacking the service or sharing your account. We may close an account that does, and we refund any time paid for and not used.</li>
+  </ul>
+
+  <h2 id="changes">Changes to these terms</h2>
+  <p>If we change something important here, we email you before it applies. The version below changes with every edit.</p>
+
+  <h2 id="law">The law</h2>
+  <p>Swiss law applies. If you live elsewhere, you keep the protections your own country gives you.</p>
+
+  <footer class="muted">Alpeak is run by Thibault Jeandet, Switzerland, <a href="mailto:info@alpeak.ai">info@alpeak.ai</a>. Version 2026-12-03.1. <a href="/privacypolicy.html">Privacy policy</a> · <a href="/about.html">About Alpeak</a></footer>
+</main>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 
-106 rules, 33 mechanism claims, 41 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
+108 rules, 33 mechanism claims, 41 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
 
 ## Goal
 
@@ -76,6 +76,8 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
 | `selection.pattern_order.v1` | **Exercise order in each workout.** full …; upper …; lower …. Multi-joint patterns before single-joint ones; full-body days rotate the order so each pattern leads some day. | convention | Exercise order (moderate) |
+| `selection.big_lifts_first.v1` | **Big lifts before small ones.** multi_joint 1; single_joint 2. After the day's lead lift, multi-joint lifts come before single-joint ones whatever movement slot picked them (a fly or a leg curl never before a row or a split squat): the lift done first gains the most strength and growth is the same either way (Nunes 2021; ACSM 2009 orders large-muscle, multi-joint work first). | evidence | Exercise order (moderate) |
+| `selection.core_last.v1` | **Explosive moves early, core work last.** explosive_categories …; explosive_tier 0; patterns …; tier 3. Coaching practice, not a study in the rule book: jumps and Olympic lifts need speed and skill, so they come right after the lead lift while the athlete is fresh; planks, crunches and carries come after the lifts, so a tired trunk never has to brace a loaded squat or deadlift. In paired sets, core work is the partner of last resort for the same reason. | convention | — |
 | `selection.main_lift_first.v1` | **Your main lift comes first.** — | evidence | Exercise order (moderate) |
 | `selection.lower_main_every_full_day.v1` | **Legs in every whole-body workout.** odd_day …; even_day …; position 1. The rotating pattern order alone left the third of three full-body days with no squat or hinge. The first workable pattern of the day's list is placed second (after the day's lead), so a short session keeps it. | convention | Training frequency for muscle growth (moderate); Exercise order (moderate) |
 | `selection.undertrained_lead.v1` | **What you've trained least comes first.** — | evidence | Exercise order (moderate); Weekly sets for muscle growth (low) |

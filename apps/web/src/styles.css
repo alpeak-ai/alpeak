@@ -1148,6 +1148,7 @@ h1, h2, h3, p { margin: 0; }
 /* How to do an exercise */
 .how-to-steps { margin: 14px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
 .how-to-cue { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); line-height: 1.4; }
+.how-to-note { margin: 10px 0 0; padding: 0 12px; line-height: 1.4; }
 /* The moving figure on a how-to (src/figure): drawn from the theme colours. */
 .fig { background: var(--surface-2); border-radius: 12px; }
 .fig svg { display: block; width: 100%; height: auto; max-height: 40vh; }

@@ -34,6 +34,7 @@ from pathlib import Path
 
 from curated_how_to import HOW_TO
 from how_to_more import HOW_TO_MORE
+from how_to_mistakes import MISTAKES
 
 HERE = Path(__file__).parent
 FULL = HERE / "full_exercises.json"
@@ -366,12 +367,14 @@ def is_seated(rec: dict) -> bool:
 
 
 def finish(rec: dict) -> dict:
-    """`rec` with its plain name and how-to (curated_how_to.py, then how_to_more.py)."""
+    """`rec` with its plain name and how-to (curated_how_to.py, then how_to_more.py) and its
+    most common mistake (how_to_mistakes.py)."""
     rec = dict(rec)
     steps, cue = HOW_TO.get(rec["id"]) or HOW_TO_MORE.get(rec["id"]) or (None, None)
     if steps and not rec.get("instructions"):
         rec["instructions"], rec["cue"] = steps, cue
     rec.setdefault("cue", None)
+    rec["mistake"] = MISTAKES.get(rec["id"])
     rec["seated"] = is_seated(rec)
     rec["name"] = RENAMES.get(rec["id"]) or plain_name(rec["name"])
     return rec

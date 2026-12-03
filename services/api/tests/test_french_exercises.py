@@ -2,7 +2,8 @@
 
 Pinned:
 1. every catalog exercise has a French name, as many French how-to steps as the English,
-   and a French cue when the English has one (all written for this project, not copied);
+   a French cue when the English has one, and a French common mistake (all written for this
+   project, not copied);
 2. the how-to answers in French for a French reader, in English otherwise.
 """
 
@@ -34,6 +35,7 @@ def test_every_catalog_exercise_is_in_french():
         assert own.get("name"), ex.id
         assert len(own.get("steps", [])) == len(ex.instructions[:3]), ex.id
         assert bool(own.get("cue")) == bool(ex.cue), ex.id
+        assert bool(own.get("mistake")) == bool(ex.mistake), ex.id
 
 
 @pytest.fixture
@@ -48,3 +50,11 @@ def test_the_how_to_is_in_french(client):
     assert en["steps"][0].startswith("Sit near the front")
     cue = client.get("/exercises/goblet_squat", headers={**OWNER, "Accept-Language": "fr"}).json()["cue"]
     assert cue == "Gardez la charge près de la poitrine."
+
+
+def test_the_mistake_and_where_to_feel_it_are_in_the_readers_language(client):
+    en = client.get("/exercises/goblet_squat", headers=OWNER).json()
+    fr = client.get("/exercises/goblet_squat", headers={**OWNER, "Accept-Language": "fr"}).json()
+    assert en["mistake"] and fr["mistake"] and en["mistake"] != fr["mistake"]
+    assert en["feel"].startswith("the front of your thighs")
+    assert fr["feel"].startswith("l’avant des cuisses")

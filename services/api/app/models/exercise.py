@@ -39,6 +39,8 @@ class Exercise(Base):
     instructions: list[str] = Field(default_factory=list)
     # One key cue for the how-to ("Keep your back flat"), when there is one.
     cue: str | None = None
+    # The most common mistake on it ("Letting your knees cave in as you stand up").
+    mistake: str | None = None
 
     # ---- enrichment (added by us) ----
     movement_pattern: MovementPattern | None = None

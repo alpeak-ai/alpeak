@@ -17,6 +17,9 @@ test('tapping an exercise shows how to do it', async ({ page }) => {
   const howTo = sheet.getByTestId('how-to')
   await expect(howTo.locator('ol li').first()).toBeVisible()
   expect(await howTo.locator('ol li').count()).toBeLessThanOrEqual(3)
+  // The most common mistake and where to feel it, under the key point.
+  await expect(howTo.getByText('Common mistake:')).toBeVisible()
+  await expect(howTo.getByText('Feel it in:')).toBeVisible()
   // No pictures: the old ones were not free to use. The figure is drawn by the app.
   await expect(howTo.locator('img')).toHaveCount(0)
   await sheet.getByRole('button', { name: 'Close' }).click()

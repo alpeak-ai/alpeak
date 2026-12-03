@@ -192,8 +192,12 @@ def ensure_flagged(reply: str, over: list[dict]) -> str:
     is added."""
     if not over:
         return reply
-    # Any of the estimates counts: a change to several workouts is told as "up to 55 min".
-    if any(re.search(rf"\b{o['minutes']}\s*(-|–)?\s*min", reply) for o in over):
+    # The first workout that runs over (what the coach is told, and the line below) or the
+    # longest one (a change to several workouts is told as "up to 55 min"). Another
+    # workout's number undersells it: "the workouts run about 65 minutes" on a card whose
+    # Wednesday runs 72 (live, 2026-12-02).
+    told = {over[0]["minutes"], max(o["minutes"] for o in over)}
+    if any(re.search(rf"\b{m}\s*(-|–)?\s*min", reply) for m in told):
         return reply
     text = _FITS.sub("", reply)
     text = re.sub(r"[ \t]{2,}", " ", text).strip()

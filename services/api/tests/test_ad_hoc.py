@@ -189,3 +189,26 @@ def test_extra_sessions_build_around_the_workout_already_done(plan, user, catalo
     lower = {"squat", "hinge", "lunge"}
     for s in (thu, sat):
         assert sum(1 for e in s if e and e.movement_pattern and e.movement_pattern.value in lower) <= 2
+
+
+def test_a_week_emptied_of_its_workouts_still_takes_one_back():
+    """Every workout of a week moved out, then one put back: the empty week still knows
+    its Monday (from its index), instead of "after the current block ends"."""
+    from datetime import date, timedelta
+
+    from app.coach import ad_hoc
+    from app.models import Block, Plan, Session, Week
+
+    def day(d: date) -> Session:
+        return Session(id=f"s{d.isoformat()}", date=d, focus="full_body", prescriptions=[])
+
+    mon = date(2026, 12, 7)
+    plan = Plan(id="p", user_id="u", title="t", blocks=[Block(id="b", name="b", goal="g", weeks=[
+        Week(index=1, sessions=[day(mon), day(mon + timedelta(days=2))]),
+        Week(index=2, sessions=[day(mon + timedelta(days=7)), day(mon + timedelta(days=9))]),
+    ])])
+    moved = [ad_hoc.remove_session(plan, s.id) for s in list(plan.blocks[0].weeks[0].sessions)]
+    assert plan.blocks[0].weeks[0].sessions == []
+    back = moved[0].model_copy(update={"date": mon + timedelta(days=1)})
+    ad_hoc.place_session(plan, back)
+    assert [s.date for s in plan.blocks[0].weeks[0].sessions] == [mon + timedelta(days=1)]

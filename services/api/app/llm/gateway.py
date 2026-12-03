@@ -599,6 +599,8 @@ class LLMGateway:
                       "messages": wire.to_mistral(messages, system)}
         if tools:
             body["tools"] = tools
+        # Mistral's own API speaks this protocol too: Large keeps its low reasoning there.
+        body.update(_mistral_reasoning(model))
         body = {**_extra_body(s.openai_compatible_extra_body), **body}
         thinking = [0]
         client = httpx.Client(timeout=httpx.Timeout(s.llm_timeout_seconds))

@@ -12,6 +12,8 @@ M4: every model-written string is screened, not just the chat reply.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from app.coach import output_guard, red_flags, tools
@@ -271,6 +273,20 @@ def test_a_pain_report_is_never_read_as_an_age_under_18(scenario, said):
                                   "my parents pay for the gym", "je suis au lycée"])
 def test_words_about_age_still_let_the_model_ask(said):
     assert red_flags.quoted(said, said, "minor")
+
+def test_models_are_asked_for_under_18_never_minor():
+    """Live 2026-12-03: Mistral Small read the kind "minor" as a minor ache and reported
+    every knee or shoulder pain with it; each refusal cost a tool round until the turn
+    gave up. Models see "under_18"; the app still stores "minor"."""
+    from app.coach import adaptation, conversation_analyzer, orchestrator
+
+    assert red_flags.parse_kind("under_18") == red_flags.parse_kind("Under 18") == "minor"
+    spec = next(t for t in tools.TOOLS if t.name == "report_health_concern").to_dict()
+    for text in (str(spec), orchestrator._INTAKE_RED_FLAG, conversation_analyzer._HEALTH_RULES,
+                 str(conversation_analyzer.MessageAnalysis.model_json_schema()),
+                 str(adaptation.ShortLoopProposal.model_json_schema())):
+        assert "under_18" in text and not re.search(r"\bminor\b", text), text[:200]
+
 
 def test_the_setup_and_adapt_models_report_red_flags_in_their_answer():
     from app.coach import adaptation, intake

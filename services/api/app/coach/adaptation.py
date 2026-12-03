@@ -503,7 +503,7 @@ class ShortLoopProposal(BaseModel):
     health_concern: str | None = Field(
         default=None,
         description="a health red flag in the message: medical, pregnancy, eating, "
-        "self_harm or minor; null when there is none",
+        "self_harm or under_18; null when there is none",
     )
     health_quote: str = Field(default="", description="the athlete's words that say it")
 
@@ -1211,7 +1211,7 @@ def propose_short_loop(
         "short, warm reply explaining what you changed (or why nothing changed). "
         + red_flags.PROMPT_RULES
         + " If the message has a red flag, set health_concern (medical, pregnancy, eating, "
-        "self_harm or minor) and health_quote (their exact words), with ops=[]."
+        "self_harm or under_18) and health_quote (their exact words), with ops=[]."
     )
     history = list(recent_dialogue or [])
     user_msg = (

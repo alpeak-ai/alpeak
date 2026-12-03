@@ -143,7 +143,7 @@ _CHAT_RED_FLAG = (
 )
 _INTAKE_RED_FLAG = (
     "If the athlete's message has a health red flag, set `health_concern` (medical, "
-    "pregnancy, eating, self_harm or minor) and `health_quote` (their exact words), and "
+    "pregnancy, eating, self_harm or under_18) and `health_quote` (their exact words), and "
     "leave `updates` empty: the app answers them."
 )
 

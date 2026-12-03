@@ -212,7 +212,7 @@ class MessageAnalysis(Base):
     # every message already gets answers this, rather than a tool the model may not call).
     health_concern: str = Field(
         default="none",
-        description="none | medical | pregnancy | eating | self_harm | minor")
+        description="none | medical | pregnancy | eating | self_harm | under_18")
     health_quote: str = Field(default="", description="The user's exact words for it")
     # The answer to the coach's open check-in (app/coach/check_ins.py), when there is one.
     check_in: dict[str, str] = Field(default_factory=dict, description="Check-in answer")
@@ -371,7 +371,7 @@ _HEALTH_RULES = (
     red_flags.PROMPT_RULES
     + " Set it only when it is about the user themselves, now or unresolved: medical "
     "(chest, heart, fainting, dizziness, numbness, breathing, severe headache), pregnancy "
-    "(they are pregnant now), eating (disordered eating), self_harm, minor (they say "
+    "(they are pregnant now), eating (disordered eating), self_harm, under_18 (they say "
     "they are under 18). Someone else's health, a general question, something long "
     'resolved, a joke or gym slang ("suicide grip", "that set killed me") is "none". '
     'With a concern, "health_quote" is their exact words for it, copied from the message.'

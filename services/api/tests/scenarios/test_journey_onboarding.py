@@ -294,7 +294,7 @@ def test_fewer_days_than_a_week_asks_for_the_rest(scenario):
         q = s.onboarding().get("question")
         if q and q["step"] == step:
             ok = {c["value"] for c in q["choices"]}
-            s.tap(step, *(tuple(v for v in values if v in ok) or (sorted(ok)[0],)))
+            s.tap(step, *(tuple(v for v in values if v in ok) or (min(ok),)))
     body = s.tap("training_days", "tuesday")
     assert "Which 2 other days?" in body["reply"], body["reply"]
     q = s.onboarding()["question"]

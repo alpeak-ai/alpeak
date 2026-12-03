@@ -207,7 +207,7 @@ TAP_LABEL_MAX_CHARS = 80
 TOOL_RESULT_MAX_CHARS = 4_000
 # The plan is what every edit is built on: cutting it off mid-way left the coach editing
 # a plan it could only half see.
-TOOL_RESULT_MAX_CHARS_BY_TOOL = {"get_plan": 14_000, "find_exercises": 6_000, "explain": 8_000}
+TOOL_RESULT_MAX_CHARS_BY_TOOL = {"get_plan": 14_000, "find_exercises": 9_000, "explain": 8_000}
 
 
 def _reasons(rule_ids: list[str]) -> list[ChatReason]:
@@ -1519,7 +1519,7 @@ class Orchestrator:
             "proposal itself, so don't restate dates. Every proposal shows on a card "
             "under your reply that lists each change and session, so don't list the "
             "changes again in your reply: say in a line or two why. "
-            "Workout length is measured, never guessed: a session's `minutes` in get_plan "
+            "Workout length is measured, never guessed: a workout's min in the plan summary "
             "and `session_length` in propose_plan_change are the length the athlete sees "
             "on the workout. Going over their usual length is their call: when a change "
             "runs over, say how long it now runs, ask if that's OK, and offer which "

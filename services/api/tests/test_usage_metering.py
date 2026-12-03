@@ -120,23 +120,25 @@ def test_chat_tier_can_be_configured(monkeypatch):
     get_settings.cache_clear()
     try:
         assert model_for(Feature.chat, "mistral") == "mistral-large-latest"
-        assert model_for(Feature.summarization, "mistral") == "mistral-small-latest"
+        assert model_for(Feature.summarization, "mistral") == "deepseek-v4-1-flash-1017"
     finally:
         monkeypatch.delenv("LLM_CHAT_TIER")
         get_settings.cache_clear()
-    assert model_for(Feature.chat, "mistral") == "mistral-small-latest"
+    assert model_for(Feature.chat, "mistral") == "deepseek-v4-1-flash-1017"
 
 
 def test_mistral_mid_tier_is_large_with_low_reasoning():
-    """Medium 3.5 is deprecated and pricier than Large 4 (2026-11-27): intake, message
-    analysis and plan work run on Large, with its reasoning at the lowest effort it accepts."""
+    """Medium 3.5 is deprecated and pricier than Large 4 (2026-11-27): intake and plan
+    work run on Large, with its reasoning at the lowest effort it accepts."""
     from app.llm.gateway import _mistral_reasoning
     from app.llm.pricing import PRICING
     from app.llm.routing import model_for
     from app.models import Feature
 
     assert model_for(Feature.intake, "mistral") == "mistral-large-latest"
-    assert model_for(Feature.conversation_analysis, "mistral") == "mistral-large-latest"
+    # The message reading runs on the chat model (DeepSeek on Mistral's API).
+    assert model_for(Feature.conversation_analysis, "mistral") == "deepseek-v4-1-flash-1017"
+    assert model_for(Feature.chat, "mistral") == "deepseek-v4-1-flash-1017"
     assert _mistral_reasoning("mistral-large-latest") == {"reasoning_effort": "low"}
     assert _mistral_reasoning("mistral-small-latest") == {}
     large, small = PRICING["mistral-large-latest"], PRICING["mistral-small-latest"]

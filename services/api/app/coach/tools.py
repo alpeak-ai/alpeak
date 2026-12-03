@@ -98,6 +98,12 @@ class GetPlanArgs(BaseModel):
     )
 
 
+class ExerciseSearch(BaseModel):
+    muscle: str = ""
+    pattern: str = ""
+    query: str = ""
+
+
 class FindExercisesArgs(BaseModel):
     muscle: str = Field(
         default="", description="primary muscle, e.g. 'biceps', 'shoulders', 'triceps'"
@@ -109,6 +115,10 @@ class FindExercisesArgs(BaseModel):
     )
     query: str = Field(default="", description="words in the name, e.g. 'lateral raise'")
     limit: int = Field(default=12, ge=1, le=30)
+    searches: list[ExerciseSearch] = Field(
+        default_factory=list, max_length=6,
+        description="several searches in one call (e.g. one for biceps, one for triceps), "
+        "instead of calling this tool again for each")
 
 
 class GetProfileArgs(BaseModel):
@@ -292,15 +302,16 @@ TOOLS: list[ToolSpec] = [
         "dose (sets×reps @RIR, or sets×seconds for timed work, with any stated rest), movement pattern, muscles and equipment, each session's "
         "estimated minutes, and hard sets per muscle per week (with the validator's "
         "limits). The plan summary already lists the coming week's workouts with their "
-        "session ids, exercise ids and doses: call this only for a later week, a "
-        "workout's minutes or the weekly sets per muscle.",
+        "minutes, session ids, exercise ids and doses: call this only for a later week "
+        "or the weekly sets per muscle.",
         GetPlanArgs,
     ),
     ToolSpec(
         "find_exercises",
         "List catalog exercises that suit the athlete (their equipment, injuries and level "
-        "already applied), by primary muscle, movement pattern or name words. Use the exact "
-        "names it returns when you add or swap in an exercise.",
+        "already applied), by primary muscle, movement pattern or name words; for several "
+        "kinds at once, put them all in `searches` in one call. Use the exact names it "
+        "returns when you add or swap in an exercise.",
         FindExercisesArgs,
     ),
     ToolSpec(
@@ -982,6 +993,20 @@ def _tool_find_exercises(args: dict, ctx: ToolContext) -> dict:
     from app.coach import session_edit
 
     parsed = FindExercisesArgs.model_validate(args or {})
+    if parsed.searches:
+        # Several searches in one call: one tool round instead of one per search (each
+        # round sends the whole conversation to the model again).
+        searches = list(parsed.searches)
+        if parsed.muscle or parsed.pattern or parsed.query:
+            searches.insert(0, ExerciseSearch(muscle=parsed.muscle, pattern=parsed.pattern,
+                                              query=parsed.query))
+        each = max(4, min(parsed.limit, 16 // len(searches)))
+        return {"ok": True, "results": [
+            {"search": {k: v for k, v in q.model_dump().items() if v},
+             **{k: v for k, v in _tool_find_exercises(
+                 {**q.model_dump(), "limit": each}, ctx).items() if k != "ok"}}
+            for q in searches
+        ]}
     user = ctx.repo.get_user_model(ctx.user_id)
     from app.coach.profile import ProfileService
 

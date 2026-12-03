@@ -1638,6 +1638,10 @@ msgstr "Fréquence"
 msgid "How the last plan went"
 msgstr "Bilan du dernier plan"
 
+#: src/figure/Figure.tsx
+msgid "How the movement looks"
+msgstr "Comment se fait le mouvement"
+
 #. placeholder {0}: p.display_name
 #: src/components/SessionSheets.tsx
 msgid "How to do {0}"
@@ -2474,6 +2478,10 @@ msgstr "Douleur"
 msgid "Password"
 msgstr "Mot de passe"
 
+#: src/figure/Figure.tsx
+msgid "Pause"
+msgstr "Pause"
+
 #: src/components/Admin.tsx
 msgid "Pause account"
 msgstr "Mettre le compte en pause"
@@ -2594,6 +2602,10 @@ msgstr "Plan mis à jour"
 #: src/components/Today.tsx
 msgid "planned"
 msgstr "prévue"
+
+#: src/figure/Figure.tsx
+msgid "Play"
+msgstr "Lecture"
 
 #: src/components/ProfileCards.tsx
 msgid "Prefer"
@@ -3113,6 +3125,10 @@ msgstr "Sommeil et récupération"
 #: src/components/ProfileCards.tsx
 msgid "slipping lately"
 msgstr "en baisse récemment"
+
+#: src/figure/Figure.tsx
+msgid "Slow"
+msgstr "Ralenti"
 
 #: src/components/SetupFlow.tsx
 msgid "So the first weeks feel right, not too easy or too hard."

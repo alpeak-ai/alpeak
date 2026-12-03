@@ -8,7 +8,8 @@ code, not the AI, enforces it.
 [alpeak.ai](https://alpeak.ai) · [Self-host it](#self-host-it) · [Contribute](CONTRIBUTING.md)
 
 > **Status:** early. The hosted app opens by invitation; the code here is what it runs,
-> nothing more and nothing less. Expect rough edges and fast changes.
+> nothing more and nothing less. Research updates to the rule book reach this repository
+> about three months after the hosted app. Expect rough edges and fast changes.
 
 ## What it does
 
@@ -29,9 +30,12 @@ code, not the AI, enforces it.
 ## Hosted or self-hosted
 
 - **Hosted** at [alpeak.ai](https://alpeak.ai): accounts, phone apps once they're in the
-  stores, and the research kept up to date. This is how the project is paid for.
+  stores, and the research kept up to date: each month we check the rule book against
+  newly published studies, and the hosted app gets the result first. This is how the
+  project is paid for.
 - **Self-hosted**: everything in this repository runs on your own machine with Docker
-  Compose, for you or your household. You bring your own AI key.
+  Compose, for you or your household. You bring your own AI key. Rule book updates
+  arrive here about three months after the hosted app, under the same license.
 
 ## Self-host it
 

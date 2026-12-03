@@ -7,9 +7,9 @@ service, or your own model. Without one, everything works except chatting with t
 
 - Docker with Compose v2 (`docker compose version`) and git, on Linux, macOS or Windows
   (WSL 2), on a 64-bit x86 or ARM machine.
-- Memory: the app, the web server and Postgres use about 120 MB together when idle; 1 GB of
-  RAM is enough. Building the images yourself (instead of the ready-made ones) needs more.
-- Disk: about 1.5 GB for the images, plus your data (small: plans, logs and chat).
+- Memory: the app and its web server use under 100 MB together when idle; 1 GB of RAM is
+  enough. Building the images yourself (instead of the ready-made ones) needs more.
+- Disk: about 650 MB for the images, plus your data (small: plans, logs and chat).
 
 ## Quick start
 
@@ -20,7 +20,8 @@ git clone https://github.com/alpeak-ai/alpeak.git && cd alpeak
 ```
 
 `./alpeak init` writes everything to `.env` in that folder: keep it private, and back it up
-with your password manager (without `POSTGRES_PASSWORD` your database won't open).
+with your password manager. Your data is one SQLite file in a Docker volume; nothing else
+to run.
 
 There are no accounts in this setup: whoever can reach the address is you. That's why it
 listens on this machine only (`WEB_PORT=127.0.0.1:8080`). To use it from your phone, see
@@ -32,6 +33,8 @@ listens on this machine only (`WEB_PORT=127.0.0.1:8080`). To use it from your ph
 | `./alpeak update` | Moves to the latest release and restarts on it. Your data stays. |
 | `./alpeak check` | Checks `.env`, tries the AI key (a free call that lists the models) and the running app. |
 | `./alpeak logs` | Follows the logs. |
+| `./alpeak backup` | Writes a copy of your data to `backups/` (the last 14 are kept). |
+| `./alpeak restore FILE` | Puts a copy back, replacing what's there now. |
 | `./alpeak stop` | Stops it. Your data stays (Docker volumes). |
 
 ## The AI service
@@ -99,13 +102,28 @@ one release, `git checkout v1.53.0` and `./alpeak up`.
 
 ## Backups
 
-Off until you set them up: add `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` and a storage key to
-`.env`, then `./alpeak up` also starts the nightly encrypted backup.
-See [backups.md](backups.md).
+Backing up is yours to set up. `./alpeak backup` writes one complete copy of your data
+(made safely while the app runs) to `backups/` in this folder; point your usual backup tool
+at that folder, and run it from cron for a daily copy:
+
+```
+15 3 * * * cd /path/to/alpeak && ./alpeak backup
+```
+
+`./alpeak restore backups/alpeak-<date>.tar.gz` puts one back.
+
+## Postgres instead of SQLite
+
+For several people, or if you prefer it: `DATABASE=postgres` in `.env`, then `./alpeak up`
+starts a Postgres container too (`POSTGRES_PASSWORD` is already made). `./alpeak backup`
+then writes a Postgres dump. It also enables the built-in nightly encrypted off-site
+backups, used by the hosted service: [backups.md](backups.md). Switching doesn't move
+existing data: back up first, and enter it again or restore into the same kind of database.
 
 ## Several people with their own accounts
 
-Possible, with sign-in through ZITADEL (cloud or self-hosted): see [auth.md](auth.md).
+Possible, with Postgres (above) and sign-in through ZITADEL (cloud or self-hosted): see
+[auth.md](auth.md).
 Every setting is listed in [deploy/.env.example](../deploy/.env.example).
 
 ## Without the script
@@ -115,7 +133,8 @@ cp deploy/selfhost.env.example .env    # fill in the secrets (openssl rand -hex 
 docker compose -f docker-compose.yml -f deploy/selfhost.compose.yml up -d
 ```
 
-Add `--profile backup` for backups and `--build` to build the images here.
+Add `--build` to build the images here. For Postgres: `--profile postgres` and
+`DATABASE_URL=postgresql+psycopg://coach:<POSTGRES_PASSWORD>@db:5432/coach` in `.env`.
 
 ## When something's wrong
 

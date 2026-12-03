@@ -51,7 +51,8 @@ model, updates, backups and accounts for several people: [docs/self-hosting.md](
 ## Develop
 
 The stack: FastAPI on Python 3.12 (uv) for the API, React with Vite as a PWA for the web
-app, Capacitor for the phone apps, Postgres (SQLite works for development).
+app, Capacitor for the phone apps, Postgres for the hosted service (SQLite for development
+and self-hosting).
 
 ```bash
 # With Nix + direnv: `direnv allow` pins uv, Node 22 and Python 3.12. Otherwise install uv and Node 22.

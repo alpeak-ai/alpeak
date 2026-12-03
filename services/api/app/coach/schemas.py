@@ -466,12 +466,15 @@ class ExerciseSuggestion(BaseModel):
 
 
 class ExerciseHowTo(BaseModel):
-    """How to do one exercise: a few short steps and one key cue."""
+    """How to do one exercise: a few short steps, one key cue, the most common mistake and
+    where to feel it working."""
 
     id: str
     name: str
     steps: list[str] = Field(default_factory=list)
     cue: str | None = None
+    mistake: str | None = None
+    feel: str | None = None
 
 
 # What a person can store by hand is small by nature (a goal, a list of days, a few

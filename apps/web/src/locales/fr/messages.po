@@ -900,6 +900,10 @@ msgstr "Code"
 msgid "Coming soon"
 msgstr "Bientôt disponible"
 
+#: src/components/HowToSheet.tsx
+msgid "Common mistake:"
+msgstr "Erreur fréquente :"
+
 #: src/components/You.tsx
 msgid "Confirm delete"
 msgstr "Confirmer la suppression"
@@ -1304,6 +1308,10 @@ msgstr "En plus"
 #: src/components/ProfileCards.tsx
 msgid "Familiar exercises"
 msgstr "Exercices familiers"
+
+#: src/components/HowToSheet.tsx
+msgid "Feel it in:"
+msgstr "Où le sentir :"
 
 #: src/components/Coach.tsx
 msgid "Feeling good"

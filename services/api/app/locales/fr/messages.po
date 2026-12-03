@@ -3048,6 +3048,11 @@ msgid "triceps"
 msgstr "triceps"
 
 #: app/i18n_content.py
+msgctxt "feel it in"
+msgid "{main}, and a little in {also}"
+msgstr "{main}, et un peu {also}"
+
+#: app/i18n_content.py
 msgctxt "short date"
 msgid "{weekday} {day} {month}"
 msgstr "{weekday} {day} {month}"
@@ -3152,6 +3157,101 @@ msgstr "nov."
 msgctxt "month short"
 msgid "Dec"
 msgstr "déc."
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your stomach"
+msgstr "les abdominaux"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the outside of your hips"
+msgstr "l’extérieur des hanches"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your inner thighs"
+msgstr "l’intérieur des cuisses"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the front of your upper arms"
+msgstr "l’avant des bras"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your calves"
+msgstr "les mollets"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your chest"
+msgstr "les pectoraux"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your forearms"
+msgstr "les avant-bras"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your glutes"
+msgstr "les fessiers"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the back of your thighs"
+msgstr "l’arrière des cuisses"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the front of your hips"
+msgstr "l’avant des hanches"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the sides of your back"
+msgstr "les dorsaux"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your lower back"
+msgstr "le bas du dos"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the middle of your back"
+msgstr "le milieu du dos"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your neck"
+msgstr "la nuque"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the sides of your waist"
+msgstr "les obliques"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the front of your thighs"
+msgstr "l’avant des cuisses"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your shoulders"
+msgstr "les épaules"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the top of your shoulders"
+msgstr "les trapèzes"
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the back of your upper arms"
+msgstr "l’arrière des bras"
 
 #: app/integrations/garmin/adapter.py
 msgid "Sending workouts is turned off on this server: nothing was sent to Garmin."

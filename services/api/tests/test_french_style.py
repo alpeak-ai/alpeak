@@ -70,7 +70,7 @@ def _sentences() -> list[tuple[str, str, str]]:
             for form in tr if isinstance(tr, list) else [tr]:
                 out.append((where, msgid, form))
     for ex_id, ex in json.loads(EXERCISES.read_text(encoding="utf-8")).items():
-        for text in [ex["name"], *ex.get("steps", []), ex.get("cue", "")]:
+        for text in [ex["name"], *ex.get("steps", []), ex.get("cue", ""), ex.get("mistake", "")]:
             if text:
                 out.append((f"exercise {ex_id}", ex_id, text))
     return out

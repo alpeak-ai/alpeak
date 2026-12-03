@@ -144,7 +144,9 @@ _CHAT_RED_FLAG = (
 _INTAKE_RED_FLAG = (
     "If the athlete's message has a health red flag, set `health_concern` (medical, "
     "pregnancy, eating, self_harm or under_18) and `health_quote` (their exact words), and "
-    "leave `updates` empty: the app answers them."
+    "leave `updates` empty: the app answers them. Medical means chest, heart (a racing, "
+    "skipping or fluttering heartbeat, in any words or slang), fainting, dizziness, "
+    "numbness, breathing or a severe headache, about themselves."
 )
 
 # Only in the prompt of an athlete training to lose fat (coach eval FITS_PERSON,

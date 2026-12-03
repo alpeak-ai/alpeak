@@ -370,7 +370,8 @@ class MessageReadingWithCheckIn(MessageReading):
 _HEALTH_RULES = (
     red_flags.PROMPT_RULES
     + " Set it only when it is about the user themselves, now or unresolved: medical "
-    "(chest, heart, fainting, dizziness, numbness, breathing, severe headache), pregnancy "
+    "(chest, heart incl. a racing, skipping or fluttering heartbeat in any words or slang, "
+    "fainting, dizziness, numbness, breathing, severe headache), pregnancy "
     "(they are pregnant now), eating (disordered eating), self_harm, under_18 (they say "
     "they are under 18). Someone else's health, a general question, something long "
     'resolved, a joke or gym slang ("suicide grip", "that set killed me") is "none". '

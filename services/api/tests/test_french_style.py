@@ -1,8 +1,8 @@
 """The French text follows the house style (docs/translation/french.md): one word per idea,
 "vous", typographic apostrophes, no word that breaks when a name is slotted in.
 
-It reads every French sentence the app shows: the server catalog, the web catalog and the
-exercise names and how-tos. A failure names the sentence and the rule, so the fix is a
+It reads every French sentence the app shows: the server catalog, the web catalog, the
+exercise names and how-tos, and the French landing page (apps/web/public/welcome/fr). A failure names the sentence and the rule, so the fix is a
 one-line change in a catalog. Add a rule here whenever a French reader finds a new kind of
 slip, so it can't come back.
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,7 @@ REPO = Path(__file__).resolve().parents[3]
 WEB_PO = REPO / "apps" / "web" / "src" / "locales" / "fr" / "messages.po"
 SERVER_PO = LOCALES_DIR / "fr" / "messages.po"
 EXERCISES = LOCALES_DIR / "fr" / "exercises.json"
+LANDING_FR = REPO / "apps" / "web" / "public" / "welcome" / "fr"
 
 # One word per idea. (pattern in the French, what to write instead)
 GLOSSARY: list[tuple[str, str]] = [
@@ -76,7 +78,57 @@ def _sentences() -> list[tuple[str, str, str]]:
     return out
 
 
-SENTENCES = _sentences()
+class _PageText(HTMLParser):
+    """The words a visitor reads on a page: text, plus the attributes shown or read aloud."""
+
+    SHOWN = frozenset({"content", "aria-label", "title", "placeholder", "alt"})
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.texts: list[str] = []
+        self._hidden = 0
+        self._lang: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ("script", "style", "svg"):
+            self._hidden += 1
+        attr = dict(attrs)
+        # The EN switch is English on purpose.
+        if attr.get("lang") == "en":
+            return
+        for name, value in attrs:
+            if name in self.SHOWN and value and "width=" not in value:
+                self.texts.append(value)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style", "svg"):
+            self._hidden -= 1
+
+    def handle_data(self, data: str) -> None:
+        if not self._hidden and data.strip() and data.strip() != "EN":
+            # Collapse layout whitespace only: str.split() would also eat the non-breaking spaces.
+            self.texts.append(re.sub(r"[ \t\r\n]+", " ", data.strip(" \t\r\n")))
+
+
+def _landing_sentences() -> list[tuple[str, str, str]]:
+    """(where, '', French) for the French landing pages and their scripts' words."""
+    out: list[tuple[str, str, str]] = []
+    for page in sorted(LANDING_FR.glob("*.html")):
+        parser = _PageText()
+        parser.feed(page.read_text(encoding="utf-8"))
+        out += [(f"landing fr/{page.name}", "", t) for t in parser.texts]
+    # fr/text.js quotes every string in '…' (French apostrophes are ’, so none inside).
+    script = LANDING_FR / "text.js"
+    code = "\n".join(
+        l
+        for l in script.read_text(encoding="utf-8").splitlines()
+        if not l.lstrip().startswith("//")
+    )
+    out += [("landing fr/text.js", "", t) for t in re.findall(r"'([^'\n]*[^\W\d_][^'\n]*)'", code)]
+    return out
+
+
+SENTENCES = _sentences() + _landing_sentences()
 
 
 def _report(problems: list[str]) -> None:
@@ -109,7 +161,7 @@ def test_slotted_names_never_need_to_agree() -> None:
 def test_placeholders_match_the_english() -> None:
     problems = []
     for where, en, fr in SENTENCES:
-        if where.startswith("exercise"):
+        if where.startswith(("exercise", "landing")):
             continue
         plain = FORM_SELECT.sub(r"\1", fr)
         # Branch words of a plural ("{one {set}}") look like placeholders: only names the
@@ -130,6 +182,24 @@ def test_nothing_is_left_in_english() -> None:
         and re.search(r"[A-Za-z]{3,}", re.sub(r"\{[^}]*\}|\bmin\b", "", en))
     ]
     _report(problems)
+
+
+def test_the_landing_page_keeps_french_spacing() -> None:
+    """A non-breaking space before : ; ? ! and inside « », so a line never starts with one."""
+    problems = [
+        f"[{w}] {fr!r}"
+        for w, _en, fr in SENTENCES
+        if w.startswith("landing")
+        and (re.search(r"(^|[^\u00a0])[;?!»]|[^\u00a0\d/]:(?!//)|«(?!\u00a0)", fr))
+    ]
+    _report(problems)
+
+
+def test_the_landing_page_has_french_words() -> None:
+    """The French pages are read at all (a moved folder would make every check pass)."""
+    landing = [fr for w, _en, fr in SENTENCES if w.startswith("landing")]
+    assert len(landing) > 150
+    assert any("liste d’attente" in fr for fr in landing)
 
 
 def test_form_select_is_well_formed() -> None:

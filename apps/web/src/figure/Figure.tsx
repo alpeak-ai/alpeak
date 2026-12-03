@@ -1,0 +1,149 @@
+import { useEffect, useRef, useState } from 'react'
+import { t } from '@lingui/core/macro'
+import { DEFAULT_BOX, FLOOR, LEN, loopLength, poseAt, solve, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
+
+/** The moving figure on an exercise's how-to: plays on a loop, with pause and slow.
+ *  When the phone asks for less motion it starts paused on the deepest position. */
+export function Figure({ movement }: { movement: Movement }) {
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const still = movement.frames.length < 2
+  const [playing, setPlaying] = useState(!reduce && !still)
+  const [slow, setSlow] = useState(false)
+  const [time, setTime] = useState(() => (reduce ? restTime(movement) : 0))
+  const last = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (!playing) { last.current = null; return }
+    let raf = 0
+    const tick = (now: number) => {
+      const dt = last.current === null ? 0 : Math.min(0.05, (now - last.current) / 1000)
+      last.current = now
+      setTime((x) => x + dt * (slow ? 0.4 : 1))
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [playing, slow])
+
+  const view = movement.view ?? 'side'
+  const box = movement.box ?? DEFAULT_BOX
+  const { body } = solve(poseAt(movement, time), view)
+  const ghostAt = movement.ghost === undefined ? (movement.frames.length === 2 ? 1 : null) : movement.ghost
+  const ghost = ghostAt === null || still ? null : solve(movement.frames[ghostAt], view).body
+
+  return (
+    <div className="fig">
+      <svg viewBox={box.join(' ')} style={{ aspectRatio: `${box[2]} / ${box[3]}` }} preserveAspectRatio="xMidYMid meet" role="img" aria-label={t`How the movement looks`} data-testid="how-to-figure">
+        <line className="fig-floor" x1={box[0] + 8} y1={FLOOR} x2={box[0] + box[2] - 8} y2={FLOOR} />
+        {(movement.props ?? []).filter(isFixed).map((p, i) => <FixedProp key={i} prop={p} />)}
+        {ghost && <BodyLines body={ghost} work={[]} className="fig-ghost" />}
+        <BodyLines body={body} work={movement.work} view={view} />
+        {(movement.props ?? []).filter((p) => !isFixed(p)).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
+      </svg>
+      {!still && (
+        <div className="fig-ctrl">
+          <button type="button" onClick={() => setPlaying((x) => !x)}>{playing ? t`Pause` : t`Play`}</button>
+          <button type="button" aria-pressed={slow} onClick={() => setSlow((x) => !x)}>{t`Slow`}</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Where to rest when not playing: the frame drawn as the ghost (the deepest one). */
+function restTime(m: Movement): number {
+  if (m.frames.length < 2) return 0
+  const target = m.ghost ?? 1
+  let s = 0
+  for (let i = 0; i < target; i++) s += (m.hold?.[i] ?? 0.3) + (m.move?.[i] ?? 1.2)
+  return Math.min(s, loopLength(m))
+}
+
+const isFixed = (p: Prop) => !('hand' in p) && p.kind !== 'footplate'
+
+function Seg({ a, b, cls, w }: { a: Pt; b: Pt; cls: string; w: number }) {
+  return <line className={cls} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} strokeWidth={w} />
+}
+
+function BodyLines({ body: j, work, className, view = 'side' }: { body: Body; work: Part[]; className?: string; view?: 'side' | 'front' }) {
+  const c = (part: Part | null, far = false) =>
+    className ?? `fig-limb${far && view === 'side' ? ' fig-far' : ''}${part && work.includes(part) ? ' fig-work' : ''}`
+  return (
+    <g>
+      <Seg a={j.ankleF} b={j.toeF} cls={c(null, true)} w={5} />
+      <Seg a={j.kneeF} b={j.ankleF} cls={c('shins', true)} w={6} />
+      <Seg a={j.hipF} b={j.kneeF} cls={c('thighs', true)} w={7} />
+      <Seg a={j.shoulderF} b={j.elbowF} cls={c('upperArms', true)} w={5.5} />
+      <Seg a={j.elbowF} b={j.handF} cls={c('forearms', true)} w={5} />
+      {view === 'front' && <Seg a={j.hipN} b={j.hipF} cls={c('torso')} w={7} />}
+      {view === 'front' && <Seg a={j.shoulderN} b={j.shoulderF} cls={c('torso')} w={7} />}
+      <Seg a={j.hip} b={j.neck} cls={c('torso')} w={view === 'front' ? 10 : 9} />
+      <circle className={className ?? 'fig-head'} cx={j.head[0]} cy={j.head[1]} r={LEN.head + 1} />
+      <Seg a={j.ankleN} b={j.toeN} cls={c(null)} w={5} />
+      <Seg a={j.kneeN} b={j.ankleN} cls={c('shins')} w={6} />
+      <Seg a={j.hipN} b={j.kneeN} cls={c('thighs')} w={7} />
+      <Seg a={j.shoulderN} b={j.elbowN} cls={c('upperArms')} w={5.5} />
+      <Seg a={j.elbowN} b={j.handN} cls={c('forearms')} w={5} />
+    </g>
+  )
+}
+
+function FixedProp({ prop: p }: { prop: Prop }) {
+  switch (p.kind) {
+    case 'bench':
+    case 'box':
+      return (
+        <g className="fig-prop">
+          <rect x={p.x} y={p.y} width={p.w} height={p.kind === 'box' ? FLOOR - p.y : 7} rx={2} />
+          {p.kind === 'bench' && <rect x={p.x + p.w / 2 - 3} y={p.y} width={6} height={FLOOR - p.y} />}
+        </g>
+      )
+    case 'wall':
+      return <rect className="fig-prop" x={p.x} y={20} width={8} height={FLOOR - 20} />
+    case 'bar':
+      return <circle className="fig-prop" cx={p.at[0]} cy={p.at[1]} r={5} />
+    case 'post':
+      return <rect className="fig-prop" x={p.x - 5} y={p.top} width={10} height={FLOOR - p.top} rx={2} />
+    case 'wheel':
+      return <circle className="fig-prop-line" cx={p.at[0]} cy={p.at[1]} r={p.r} />
+    case 'pad':
+      return <line className="fig-prop-line" x1={p.from[0]} y1={p.from[1]} x2={p.to[0]} y2={p.to[1]} strokeWidth={8} />
+    case 'rail':
+      return <rect className="fig-prop" x={p.x} y={FLOOR - 6} width={p.w} height={6} rx={2} />
+    default:
+      return null
+  }
+}
+
+function HeldProp({ prop: p, body }: { prop: Prop; body: Body }) {
+  if (p.kind === 'footplate') {
+    const a = body.ankleN, b = body.toeN
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1
+    const ox = (dx / len) * 22, oy = (dy / len) * 22
+    return <line className="fig-prop-line" x1={mx - ox} y1={my - oy} x2={mx + ox} y2={my + oy} strokeWidth={5} transform={`translate(${-dy / len * 4} ${dx / len * 4})`} />
+  }
+  if (!('hand' in p)) return null
+  const [x, y] = p.hand === 'N' ? body.handN : body.handF
+  switch (p.kind) {
+    case 'dumbbell':
+      return (
+        <g className="fig-prop">
+          <rect x={x - 11} y={y - 2} width={22} height={4} rx={2} />
+          <rect x={x - 14} y={y - 6} width={6} height={12} rx={2} />
+          <rect x={x + 8} y={y - 6} width={6} height={12} rx={2} />
+        </g>
+      )
+    case 'kettlebell':
+      return <g><circle className="fig-prop" cx={x} cy={y + 9} r={7.5} /><circle className="fig-prop-line" cx={x} cy={y + 1} r={4} strokeWidth={2.5} /></g>
+    case 'barbell':
+      return <circle className="fig-plate" cx={x} cy={y} r={13} />
+    case 'handle':
+      return <rect className="fig-prop" x={x - 2.5} y={y - 8} width={5} height={16} rx={2} />
+    case 'cable':
+    case 'band':
+      return <line className={p.kind === 'band' ? 'fig-band' : 'fig-cable'} x1={p.from[0]} y1={p.from[1]} x2={x} y2={y} />
+    default:
+      return null
+  }
+}

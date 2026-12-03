@@ -1,0 +1,203 @@
+/** A stick figure drawn from joint angles, written for this app (no outside images or
+ *  models). Each movement is a few key positions; playback eases between them.
+ *
+ *  Coordinates: a 260 x 200 box, y grows downwards, the floor at y = FLOOR.
+ *  Angles are in degrees, absolute: 0 points up, 90 points the way the figure faces
+ *  (right), 180 points down, 270 points back. In a front view, 90 is the figure's left
+ *  side as you look at it. */
+
+export type Pt = [number, number]
+
+export const FLOOR = 180
+export const VIEW_W = 260
+export const VIEW_H = 200
+export const DEFAULT_BOX: [number, number, number, number] = [0, 0, VIEW_W, VIEW_H]
+
+export const LEN = {
+  thigh: 46,
+  shin: 44,
+  foot: 14,
+  torso: 54,
+  neck: 6,
+  head: 9,
+  upper: 34,
+  fore: 37,
+} as const
+
+/** Half the width between hips and between shoulders, used only in front view. */
+const HIP_HALF = 9
+const SHOULDER_HALF = 15
+
+/** A limb is either two absolute angles (upper part, lower part) or a point its end
+ *  reaches (two-joint reach), with the middle joint bending one way (+1 or -1). */
+export type Limb = { a: [number, number] } | { to: Pt; bend: 1 | -1 }
+
+export interface Pose {
+  /** Middle of the hips. */
+  hip: Pt
+  /** Hips to neck. */
+  torso: number
+  /** Neck to head; defaults to the torso's angle. */
+  head?: number
+  /** N = near side (drawn in front), F = far side (drawn behind, lighter). */
+  legN: Limb
+  legF: Limb
+  armN: Limb
+  armF: Limb
+  /** Ankle to toes; defaults to 90 (flat, pointing forward). */
+  footN?: number
+  footF?: number
+}
+
+export type Joint =
+  | 'hip' | 'neck' | 'head' | 'hipN' | 'hipF' | 'shoulderN' | 'shoulderF'
+  | 'kneeN' | 'ankleN' | 'toeN' | 'kneeF' | 'ankleF' | 'toeF'
+  | 'elbowN' | 'handN' | 'elbowF' | 'handF'
+
+export type Body = Record<Joint, Pt>
+
+export type Part = 'thighs' | 'shins' | 'torso' | 'upperArms' | 'forearms'
+
+export type Prop =
+  /** Weights held in a hand. */
+  | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle'; hand: 'N' | 'F' }
+  /** A cable or band from a fixed point to a hand. */
+  | { kind: 'cable' | 'band'; from: Pt; hand: 'N' | 'F' }
+  /** A plate under the near foot (leg press). */
+  | { kind: 'footplate' }
+  /** Fixed things: a bench or box (top at y), a wall (x), a bar to hang from, a post. */
+  | { kind: 'bench' | 'box'; x: number; y: number; w: number }
+  | { kind: 'wall'; x: number }
+  | { kind: 'bar'; at: Pt }
+  | { kind: 'post'; x: number; top: number }
+  | { kind: 'wheel'; at: Pt; r: number }
+  | { kind: 'rail'; x: number; w: number }
+  /** A flat pad between two points: a seat back, a machine pad. */
+  | { kind: 'pad'; from: Pt; to: Pt }
+
+export interface Movement {
+  view?: 'side' | 'front'
+  /** The part of the drawing shown: x, y, width, height. Defaults to DEFAULT_BOX; a taller
+   *  box (arms overhead) is scaled down to fit the same frame. */
+  box?: [number, number, number, number]
+  frames: Pose[]
+  /** Seconds to move from frame i to the next one (the last moves back to the first). */
+  move?: number[]
+  /** Seconds to stay on frame i. */
+  hold?: number[]
+  props?: Prop[]
+  /** Body parts drawn in the accent colour: where the athlete should feel it. */
+  work: Part[]
+  /** Joints that must not move at all (feet on the floor, hands on a bar). Tested. */
+  planted?: Joint[]
+  /** Frame drawn faintly behind the figure to show where the movement goes. */
+  ghost?: number | null
+}
+
+const rad = (d: number) => (d * Math.PI) / 180
+const dir = (a: number): Pt => [Math.sin(rad(a)), -Math.cos(rad(a))]
+const add = (p: Pt, a: number, len: number): Pt => {
+  const [dx, dy] = dir(a)
+  return [p[0] + dx * len, p[1] + dy * len]
+}
+/** Angle of the line from p to q, in the convention above. */
+export const angleOf = (p: Pt, q: Pt) => (Math.atan2(q[0] - p[0], -(q[1] - p[1])) * 180) / Math.PI
+
+/** Two-joint reach: where the middle joint sits for a limb from `base` to `to`. Returns
+ *  the middle and end points, and how far the end falls short (0 when it reaches). */
+export function reach(base: Pt, to: Pt, l1: number, l2: number, bend: 1 | -1): { mid: Pt; end: Pt; short: number } {
+  const dx = to[0] - base[0]
+  const dy = to[1] - base[1]
+  const dist = Math.hypot(dx, dy)
+  const d = Math.min(Math.max(dist, Math.abs(l1 - l2) + 0.01), l1 + l2 - 0.01)
+  const phi = Math.atan2(dy, dx)
+  const alpha = Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))
+  const mid: Pt = [base[0] + l1 * Math.cos(phi + bend * alpha), base[1] + l1 * Math.sin(phi + bend * alpha)]
+  const end = add(mid, angleOf(mid, to), l2)
+  return { mid, end, short: Math.max(0, dist - (l1 + l2)) }
+}
+
+function limb(base: Pt, l: Limb, l1: number, l2: number): { mid: Pt; end: Pt; short: number } {
+  if ('a' in l) {
+    const mid = add(base, l.a[0], l1)
+    return { mid, end: add(mid, l.a[1], l2), short: 0 }
+  }
+  return reach(base, l.to, l1, l2, l.bend)
+}
+
+/** Joint positions for one pose. `short` is how far any reaching limb falls short. */
+export function solve(p: Pose, view: 'side' | 'front' = 'side'): { body: Body; short: number } {
+  const neck = add(p.hip, p.torso, LEN.torso)
+  const head = add(neck, p.head ?? p.torso, LEN.neck + LEN.head)
+  // Front view: hips and shoulders sit side by side, square to the torso.
+  const side = (pt: Pt, half: number, s: 1 | -1): Pt => (view === 'front' ? add(pt, p.torso + 90 * s, half) : pt)
+  const hipN = side(p.hip, HIP_HALF, -1)
+  const hipF = side(p.hip, HIP_HALF, 1)
+  const shoulderN = side(neck, SHOULDER_HALF, -1)
+  const shoulderF = side(neck, SHOULDER_HALF, 1)
+  const ln = limb(hipN, p.legN, LEN.thigh, LEN.shin)
+  const lf = limb(hipF, p.legF, LEN.thigh, LEN.shin)
+  const an = limb(shoulderN, p.armN, LEN.upper, LEN.fore)
+  const af = limb(shoulderF, p.armF, LEN.upper, LEN.fore)
+  // Front view: feet point at the viewer, so only a short stub shows, turned out a little.
+  const toe = (ankle: Pt, a: number | undefined, s: 1 | -1): Pt =>
+    a !== undefined ? add(ankle, a, LEN.foot) : view === 'front' ? add(ankle, s === 1 ? 100 : 260, 6) : add(ankle, 90, LEN.foot)
+  const body: Body = {
+    hip: p.hip, neck, head, hipN, hipF, shoulderN, shoulderF,
+    kneeN: ln.mid, ankleN: ln.end, toeN: toe(ln.end, p.footN, -1),
+    kneeF: lf.mid, ankleF: lf.end, toeF: toe(lf.end, p.footF, 1),
+    elbowN: an.mid, handN: an.end, elbowF: af.mid, handF: af.end,
+  }
+  return { body, short: Math.max(ln.short, lf.short, an.short, af.short) }
+}
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const lerpPt = (a: Pt, b: Pt, t: number): Pt => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]
+function lerpLimb(a: Limb, b: Limb, t: number): Limb {
+  if ('a' in a && 'a' in b) return { a: [lerp(a.a[0], b.a[0], t), lerp(a.a[1], b.a[1], t)] }
+  if ('to' in a && 'to' in b) return { to: lerpPt(a.to, b.to, t), bend: a.bend }
+  throw new Error('A limb must use the same kind (angles or reach) in every frame')
+}
+const lerpOpt = (a: number | undefined, b: number | undefined, t: number) =>
+  a === undefined && b === undefined ? undefined : lerp(a ?? 90, b ?? 90, t)
+
+export function mix(a: Pose, b: Pose, t: number): Pose {
+  return {
+    hip: lerpPt(a.hip, b.hip, t),
+    torso: lerp(a.torso, b.torso, t),
+    head: lerp(a.head ?? a.torso, b.head ?? b.torso, t),
+    legN: lerpLimb(a.legN, b.legN, t),
+    legF: lerpLimb(a.legF, b.legF, t),
+    armN: lerpLimb(a.armN, b.armN, t),
+    armF: lerpLimb(a.armF, b.armF, t),
+    footN: lerpOpt(a.footN, b.footN, t),
+    footF: lerpOpt(a.footF, b.footF, t),
+  }
+}
+
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
+
+export const DEFAULT_MOVE = 1.2
+export const DEFAULT_HOLD = 0.3
+
+/** Length of one full loop, in seconds. */
+export function loopLength(m: Movement): number {
+  if (m.frames.length < 2) return 0
+  return m.frames.reduce((s, _, i) => s + (m.move?.[i] ?? DEFAULT_MOVE) + (m.hold?.[i] ?? DEFAULT_HOLD), 0)
+}
+
+/** The pose `t` seconds into the loop. */
+export function poseAt(m: Movement, t: number): Pose {
+  const n = m.frames.length
+  if (n < 2) return m.frames[0]
+  let rest = ((t % loopLength(m)) + loopLength(m)) % loopLength(m)
+  for (let i = 0; i < n; i++) {
+    const hold = m.hold?.[i] ?? DEFAULT_HOLD
+    if (rest < hold) return m.frames[i]
+    rest -= hold
+    const move = m.move?.[i] ?? DEFAULT_MOVE
+    if (rest < move) return mix(m.frames[i], m.frames[(i + 1) % n], ease(rest / move))
+    rest -= move
+  }
+  return m.frames[0]
+}

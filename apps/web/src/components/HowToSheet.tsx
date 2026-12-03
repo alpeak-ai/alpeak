@@ -3,15 +3,20 @@ import { getHowTo } from '../api'
 import type { ExerciseHowTo } from '../types'
 import { Sheet } from './ui/Sheet'
 import { Trans } from '@lingui/react/macro'
+import type { Movement } from '../figure/skeleton'
+import { Figure } from '../figure/Figure'
 
-/** How to do one exercise: three short steps, one key cue, the most common mistake and
- *  where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these"). */
+/** How to do one exercise: a moving figure, three short steps, one key cue, the most common
+ *  mistake and where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these"). */
 export function HowToSheet({ exerciseId, name, onClose }: { exerciseId: string; name: string; onClose: () => void }) {
   const [howTo, setHowTo] = useState<ExerciseHowTo | null>(null)
   const [failed, setFailed] = useState(false)
+  const [movement, setMovement] = useState<Movement | null>(null)
   useEffect(() => {
     let live = true
     getHowTo(exerciseId).then((h) => live && setHowTo(h)).catch(() => live && setFailed(true))
+    // The figures load on demand, so the main bundle stays small.
+    import('../figure/movements').then((m) => live && setMovement(m.MOVEMENTS[exerciseId] ?? null)).catch(() => {})
     return () => { live = false }
   }, [exerciseId])
   return (
@@ -23,6 +28,7 @@ export function HowToSheet({ exerciseId, name, onClose }: { exerciseId: string; 
           <div className="skeleton" style={{ height: 160, borderRadius: 12 }} />
         ) : (
           <>
+            {movement && <Figure movement={movement} />}
             <ol className="how-to-steps">
               {howTo.steps.map((s) => <li key={s}>{s}</li>)}
             </ol>

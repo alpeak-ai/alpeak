@@ -53,7 +53,7 @@ SAME_IN_FRENCH = {
         "Sources", "Machines", "machine", "Kettlebells", "kettlebell", "Burpees", "Dips",
         "Squats", "push press", "pistol squat", "goblet squat", "glute-ham raise (machine)",
         "Nordic curl", "biceps", "triceps", "obliques", "bpm", "min", "Effort", "Endurance",
-        "Limitations", "Plan", "Progression", "tempo {0}", "Version {__APP_VERSION__}",
+        "Limitations", "Pause", "Plan", "Progression", "tempo {0}", "Version {__APP_VERSION__}",
     )
 }
 

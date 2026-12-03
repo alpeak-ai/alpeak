@@ -41,6 +41,19 @@ GLOSSARY: list[tuple[str, str]] = [
     (r"(?<!\w)Désentraînement|répétition unique", "plain words: « max sur une répétition », « perte de niveau »"),
 ]
 
+# English turns of phrase that read as translated (docs/translation/french.md, "The landing
+# page"). (pattern, why)
+CALQUES: list[tuple[str, str]] = [
+    (r"(?i)taillée?s? pour vous", "« tailored to you »: say what it adapts to"),
+    (r"(?i)dans votre poche", "« in your pocket »: « toujours à portée de main », « sur votre téléphone »"),
+    (r"(?i)suit le rythme de votre vie", "« keeps up with your life »"),
+    (r"(?i)en chair et en os", "and it makes the coach a man: « un accompagnement en personne »"),
+    (r"(?i)vos questions, nos réponses", "cliché: « Questions fréquentes »"),
+    (r"(?i)écrite? pour être lue?", "« written to be read »"),
+    (r"(?i)pas fan (de|des)", "« not a fan of »"),
+    (r"(?i)de votre côté", "« on your side »"),
+]
+
 # "vous" everywhere: never "tu".
 TUTOIEMENT = re.compile(r"(?<!\w)(tu|toi|ton|tes|te|t’)(?!\w)", re.IGNORECASE)
 
@@ -143,6 +156,15 @@ def test_the_glossary_is_followed() -> None:
         for pattern, instead in GLOSSARY:
             if m := re.search(pattern, fr):
                 problems.append(f"[{where}] « {m.group(0)} » -> {instead}: {fr!r} (English: {en!r})")
+    _report(problems)
+
+
+def test_no_translated_turns_of_phrase() -> None:
+    problems = []
+    for where, _en, fr in SENTENCES:
+        for pattern, why in CALQUES:
+            if m := re.search(pattern, fr):
+                problems.append(f"[{where}] « {m.group(0)} » ({why}): {fr!r}")
     _report(problems)
 
 

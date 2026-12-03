@@ -2891,10 +2891,6 @@ msgstr "Mise à jour de votre plan"
 msgid "Updating your watch"
 msgstr "Mise à jour de votre montre"
 
-#: app/coach/turn_status.py
-msgid "Checking the research"
-msgstr "Consultation de la recherche"
-
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"

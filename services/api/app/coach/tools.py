@@ -26,8 +26,6 @@ executed **server-side** by `execute_tool` and the result is fed back to the mod
                           skipped/added exercise), Garmin-matched ones too
 * `record_exercise_preference` — declared exercise likes/dislikes for future picks
 * `sync_to_garmin`      — push the plan/sessions to Garmin (dry-run by default)
-* `search_knowledge`    — search the curated, cited Knowledge Packs (approved packs only)
-                          and get entries with the citation tag to quote
 
 "The LLM proposes; the validator disposes" — the model chooses exercises and doses, the
 server screens and validates them, and the model never writes the plan directly.
@@ -70,7 +68,6 @@ from app.coach.schemas import (
 )
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
-from app.knowledge.chat_context import ChatKnowledge
 from app.models import Actual, Plan, TraitStatus
 
 if TYPE_CHECKING:
@@ -271,10 +268,6 @@ class SyncToGarminArgs(BaseModel):
     dry_run: bool = True
 
 
-class SearchKnowledgeArgs(BaseModel):
-    query: str
-
-
 class HealthConcernArgs(BaseModel):
     kind: str = Field(description="medical, pregnancy, eating, self_harm or minor")
     quote: str = Field(description="the athlete's exact words in this message that say it")
@@ -449,15 +442,6 @@ TOOLS: list[ToolSpec] = [
         SyncToGarminArgs,
     ),
     ToolSpec(
-        "search_knowledge",
-        "Search the curated, reviewed Knowledge Packs (periodization, recovery, volume "
-        "landmarks) for training science. Returns entries with a cite_as tag; when your "
-        "answer relies on one, cite it inline with that tag exactly. Use it for "
-        "'why'/'how much'/'what does the evidence say' questions not already covered by "
-        "the knowledge in context.",
-        SearchKnowledgeArgs,
-    ),
-    ToolSpec(
         "report_health_concern",
         "The athlete's message has a health red flag (see the red flags above): chest "
         "pain or pressure, a heart problem, fainting, dizziness, numbness, a sudden severe "
@@ -487,7 +471,6 @@ class ToolContext:
     conversation_id: str
     garmin: GarminAdapter | None
     plan_provider: Callable[[], Plan | None]  # fresh plan each call
-    knowledge: ChatKnowledge | None = None  # curated Knowledge Packs (search_knowledge)
     # The athlete's own recent words: an exercise two capability rungs up is allowed only
     # when they asked for it (DESIGN.md §5 capability model).
     athlete_words: str = ""
@@ -1744,14 +1727,6 @@ def _tool_sync_to_garmin(args: dict, ctx: ToolContext) -> dict:
     }
 
 
-def _tool_search_knowledge(args: dict, ctx: ToolContext) -> dict:
-    """Retrieval over approved Knowledge Packs only; the model cites what it uses."""
-    parsed = SearchKnowledgeArgs.model_validate(args)
-    if ctx.knowledge is None:
-        return {"ok": False, "detail": "knowledge base unavailable"}
-    return ctx.knowledge.search_payload(parsed.query, user_id=ctx.user_id)
-
-
 def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     """Save a planned event and return the rescheduler's options (DESIGN.md §9)."""
     from app.coach import event_service, events
@@ -1946,7 +1921,6 @@ _HANDLERS = {
     "record_exercise_preference": _tool_record_exercise_preference,
     "clear_limitation": _tool_clear_limitation,
     "sync_to_garmin": _tool_sync_to_garmin,
-    "search_knowledge": _tool_search_knowledge,
     "plan_event": _tool_plan_event,
     "cancel_event": _tool_cancel_event,
 }

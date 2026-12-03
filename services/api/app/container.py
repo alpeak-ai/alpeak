@@ -54,7 +54,7 @@ class Container:
         self.knowledge = ChatKnowledge(self.knowledge_repo)
         self.orchestrator = Orchestrator(
             self.settings, self.repo, self.gateway, self.memory, self.catalog,
-            garmin=self.garmin, knowledge=self.knowledge,
+            garmin=self.garmin,
         )
         self.auth_provider = AppTokenAuthProvider(self.settings)
         # One model turn at a time per user, and a rolling per-member window (not for

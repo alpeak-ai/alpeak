@@ -300,7 +300,7 @@ class Scenario:
             repo=c.repo, catalog=c.catalog, memory=c.memory, user_id=SINGLE_USER_ID,
             conversation_id="main", garmin=c.garmin,
             plan_provider=lambda: _latest_plan(c.repo, SINGLE_USER_ID),
-            knowledge=c.knowledge, athlete_words=athlete_words, message=message,
+            athlete_words=athlete_words, message=message,
             coach_words=coach_words,
             awaited=tools.take_open_questions(c.repo, SINGLE_USER_ID),
         )

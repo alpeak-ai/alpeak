@@ -99,6 +99,9 @@ class UserModel(Base):
     user_id: str = SINGLE_USER_ID
     goals: list[str] = Field(default_factory=list)
     experience_level: ExperienceLevel | None = None
+    # The setup answer behind it ("new", "some", ...): "Not yet" and "Some, under a year"
+    # are both beginner, and the recap must say what they answered.
+    experience_choice: str | None = None
     days_per_week: int | None = None
     session_minutes: int | None = None
     plan_weeks: int | None = None

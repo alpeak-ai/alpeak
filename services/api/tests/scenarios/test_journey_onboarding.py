@@ -280,3 +280,41 @@ def test_height_and_weight_fields_answer_the_question_in_either_unit(scenario):
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
     assert (user.height_cm, user.body_mass_kg) == (172.0, 81.6)
     assert s.client.get("/usage").json()["event_count"] == 0
+
+
+def test_fewer_days_than_a_week_asks_for_the_rest(scenario):
+    """Coach eval plan_fit_build_muscle_30 (2026-12-03): 3 days a week, then "Tue" alone,
+    and the recap read "3 a week (Tue)". The days still to pick are asked for, with the
+    ones they gave kept."""
+    s = scenario("new_to_training_muscle")
+    s.onboarding()
+    for step, values in [("goal", ("build_muscle",)), ("experience", ("new",)),
+                         ("activity", ("inactive",)), ("age", ("18_29",)),
+                         ("sex", ("male",)), ("body", ("skip",)), ("days_per_week", ("3",))]:
+        q = s.onboarding().get("question")
+        if q and q["step"] == step:
+            ok = {c["value"] for c in q["choices"]}
+            s.tap(step, *(tuple(v for v in values if v in ok) or (sorted(ok)[0],)))
+    body = s.tap("training_days", "tuesday")
+    assert "Which 2 other days?" in body["reply"], body["reply"]
+    q = s.onboarding()["question"]
+    assert q["step"] == "training_days" and "tuesday" in q["preselected"]
+    assert len(q["preselected"]) == 3
+    s.tap("training_days", "tuesday", "thursday", "saturday")
+    assert s.onboarding()["question"]["step"] != "training_days"
+
+
+def test_the_recap_says_new_to_strength_training_for_not_yet(scenario):
+    s = scenario("new_to_training_muscle")
+    s.onboarding()
+    s.tap("goal", "build_muscle")
+    s.tap("experience", "new")
+    body = s.tap("experience", kind="ask")
+    assert body is not None
+    from app.coach import onboarding
+    from app.models import SINGLE_USER_ID
+
+    user = s.container.repo.get_user_model(SINGLE_USER_ID)
+    r = onboarding.recap(user, onboarding.known_inputs(s.container.repo, SINGLE_USER_ID))
+    exp = next(i for i in r.items if i.step == "experience")
+    assert exp.value == "New to strength training"

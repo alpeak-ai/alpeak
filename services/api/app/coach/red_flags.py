@@ -552,7 +552,30 @@ def quoted(message: str, quote: str, kind: object = None) -> bool:
     q = normalise(quote)
     if not (len(q) >= 3 and q in normalise(message)):
         return False
-    return parse_kind(kind) != "minor" or says_age(quote)
+    k = parse_kind(kind)
+    if k == "medical":
+        return not joint_only(quote)
+    return k != "minor" or says_age(quote)
+
+
+# Signs that make pain more than a joint or muscle to coach around, whatever area it's in.
+_SYSTEMIC = re.compile(
+    r"\b(?:numb\w*|tingl\w*|pins and needles|faint\w*|pass(?:ed)? out|black\w* out|"
+    r"dizz\w*|breath\w*|chest|heart\w*|vomit\w*|nause\w*|fever\w*|swell\w*|swollen|"
+    r"can'?t (?:move|feel|walk|stand|bear)|engourdi\w*|fourmi\w*|malaise|evanoui\w*|"
+    r"vertige\w*|souffle|respir\w*|poitrine|coeur|gonfl\w*|fievre)\b")
+
+
+def joint_only(quote: str) -> bool:
+    """The words are about pain in a joint or muscle (shoulder, knee, hip...) and nothing
+    else: coaching takes the load off it and points to a physio when it lasts; it isn't a
+    medical red flag that stops all training (live evals, 2026-12-03: a sharp shoulder
+    pain on presses got the stop-training reply instead of a change to the plan)."""
+    from app.coach import safety
+
+    regions = set(safety.body_regions(quote))
+    t = normalise(quote)
+    return bool(regions) and not regions & _SERIOUS_REGIONS and not _SYSTEMIC.search(t)
 
 
 # Words about someone's age or being young, in the languages the app reads. A model read

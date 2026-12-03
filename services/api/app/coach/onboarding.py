@@ -187,6 +187,13 @@ EXPERIENCE_LABEL: dict[ExperienceLevel, str] = {
     ExperienceLevel.advanced: i18n.N_("Many years"),
 }
 
+# …unless the answer itself is known: someone who said "Not yet" isn't told "Under a
+# year" (coach eval plan_fit_build_muscle_30, 2026-12-03).
+EXPERIENCE_RECAP: dict[str, str] = {
+    "new": i18n.N_("New to strength training"),
+    "some": i18n.N_("Under a year"),
+}
+
 MINUTES: dict[str, int] = {"30": 30, "45": 45, "60": 60, "75": 75}
 
 SEX: dict[str, tuple[str | None, str]] = {
@@ -499,7 +506,11 @@ def question(s: Step, user: UserModel, inputs: PlanningInputs) -> Question:
         # The days they train on when those add up to the days a week (a new count
         # after a conflict no longer does); else a sensible spread for that number.
         n = user.days_per_week or 3
-        days = (inputs.training_days if len(inputs.training_days or []) == n
+        chosen = [d for d in inputs.training_days or [] if d in WEEKDAYS]
+        days = (chosen if len(chosen) == n
+                # Fewer picked than the days a week: theirs, then the spread's others.
+                else chosen + [d for d in (WEEKDAYS[i] for i in planner.default_weekdays(n))
+                               if d not in chosen][:n - len(chosen)] if len(chosen) < n
                 else [WEEKDAYS[i] for i in planner.default_weekdays(n)])
         preselected = [d.lower() for d in days if d in WEEKDAYS]
     number = (STEP_KEYS.index(s.key) + 1 if s.key in _BY_KEY
@@ -607,6 +618,9 @@ def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = Non
     lead = (i18n._("Upper-body and lower-body days on your {days} days mean", days=days) if split
             else i18n._("Whole-body workouts on your {days} days mean", days=days))
     exp = EXPERIENCE_LABEL.get(user.experience_level) if user.experience_level else None
+    if (user.experience_choice in EXPERIENCE_RECAP
+            and EXPERIENCE[user.experience_choice][0] == user.experience_level):
+        exp = EXPERIENCE_RECAP[user.experience_choice]
     sex = {"male": i18n._("Male"), "female": i18n._("Female")}.get(user.sex or "")
     injuries = _join(user.injuries)
     items = [
@@ -681,6 +695,7 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
         if v not in EXPERIENCE:
             return None
         user.experience_level = EXPERIENCE[v][0]
+        user.experience_choice = v
         ack = s.acks[v]
     elif key == "activity":
         if v not in ACTIVITY:
@@ -730,6 +745,16 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
                 return None
             save_training_days(repo, user, [str(d) for d in days])
             ack = i18n._("{days} it is.", days=_join([i18n.day_name(str(d)) for d in days]))
+            short = (user.days_per_week or 0) - len(days)
+            if short > 0:
+                # Fewer days than they train a week: the rest are still to pick, so the
+                # recap never shows "3 a week (Tue)".
+                _mark(user, key)
+                user.onboarding_asking = "training_days"
+                return i18n._("{days} it is. Which other day?", days=_join(
+                    [i18n.day_name(str(d)) for d in days])) if short == 1 else i18n._(
+                    "{days} it is. Which {n} other days?", n=short,
+                    days=_join([i18n.day_name(str(d)) for d in days]))
     elif key == "session_minutes":
         if v.rstrip("+") not in MINUTES:
             return None
@@ -795,6 +820,9 @@ def _current(user: UserModel, inputs: PlanningInputs, key: str) -> list[str]:
     if key == "goal":
         return [v for v, (text, _) in GOALS.items() if user.goals and user.goals[0] == text][:1]
     if key == "experience" and user.experience_level is not None:
+        if (user.experience_choice in EXPERIENCE
+                and EXPERIENCE[user.experience_choice][0] == user.experience_level):
+            return [user.experience_choice]
         if user.experience_level == ExperienceLevel.beginner:
             return ["some"]
         return [v for v, (lvl, _) in EXPERIENCE.items() if lvl == user.experience_level][:1]
@@ -1159,6 +1187,7 @@ def start_over(repo: Repository, user: UserModel) -> None:
             repo.delete_trait(user.user_id, t.key)
     user.goals = []
     user.experience_level = None
+    user.experience_choice = None
     user.age = None
     user.age_band = None
     user.sex = None

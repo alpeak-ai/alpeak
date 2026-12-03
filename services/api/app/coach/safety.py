@@ -314,16 +314,20 @@ def _muscles_for(presc: Prescription, catalog: ExerciseCatalog) -> list[str]:
 
 
 def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
-                  loaded_only: bool = False) -> dict[int, dict[str, int]]:
+                  loaded_only: bool = False,
+                  skip_skipped: bool = False) -> dict[int, dict[str, int]]:
     """Hard sets per primary muscle per week. A set counts once per primary muscle the
     exercise trains (secondary muscles are intentionally not counted toward the landmark —
     the landmark literature is about direct/primary volume). `loaded_only` leaves out
-    timed work (holds, intervals: `work_seconds`), for the progression check."""
+    timed work (holds, intervals: `work_seconds`), for the progression check;
+    `skip_skipped` leaves out skipped workouts (they train nothing)."""
     by_week: dict[int, dict[str, int]] = {}
     for block in plan.blocks:
         for week in block.weeks:
             counts: dict[str, int] = by_week.setdefault(week.index, {})
             for session in week.sessions:
+                if skip_skipped and session.status == SessionStatus.skipped:
+                    continue
                 for p in session.prescriptions:
                     if loaded_only and p.work_seconds:
                         continue
@@ -385,14 +389,19 @@ def _recovery_issues(plan: Plan, catalog: ExerciseCatalog) -> list[Issue]:
     return issues
 
 
-def _progression_issues(by_week: dict[int, dict[str, int]]) -> list[Issue]:
+def _progression_issues(by_week: dict[int, dict[str, int]],
+                        trained: dict[int, dict[str, int]] | None = None) -> list[Issue]:
     """Flag a week-over-week volume jump above the progression cap (overload too fast).
     Lead-in weeks (index <= 0: ad hoc sessions before the block) aren't programmed
-    progression, so neither they nor the step into week 1 are checked."""
+    progression, so neither they nor the step into week 1 are checked. A week's own
+    volume leaves out its skipped workouts (`trained`): they add no load, so a workout
+    moved into a week with a skipped one isn't a jump. The week before stays as planned,
+    so skipping a workout never makes the next week a jump."""
     issues: list[Issue] = []
+    trained = by_week if trained is None else trained
     weeks = sorted(w for w in by_week if w > 0)
     for i in range(1, len(weeks)):
-        prev, cur = by_week[weeks[i - 1]], by_week[weeks[i]]
+        prev, cur = by_week[weeks[i - 1]], trained.get(weeks[i], {})
         for muscle, sets in cur.items():
             jump = sets - prev.get(muscle, 0)
             if jump > MAX_WEEKLY_SET_INCREASE_PER_MUSCLE:
@@ -439,7 +448,9 @@ def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None) -> list[Is
         # Timed work (a plank, a core finisher the athlete asked for) isn't the loaded
         # overload the progression cap guards, so a finisher on one workout isn't a
         # "jump" (live run 2026-11-28: abdominals 9→15 refused a 3-round finisher).
-        issues.extend(_progression_issues(weekly_volume(plan, catalog, loaded_only=True)))
+        issues.extend(_progression_issues(
+            weekly_volume(plan, catalog, loaded_only=True),
+            weekly_volume(plan, catalog, loaded_only=True, skip_skipped=True)))
 
     return issues
 

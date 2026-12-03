@@ -16,7 +16,7 @@ export function HowToSheet({ exerciseId, name, onClose }: { exerciseId: string; 
     let live = true
     getHowTo(exerciseId).then((h) => live && setHowTo(h)).catch(() => live && setFailed(true))
     // The figures load on demand, so the main bundle stays small.
-    import('../figure/movements').then((m) => live && setMovement(m.MOVEMENTS[exerciseId] ?? null)).catch(() => {})
+    import('../figure/variants').then((m) => live && setMovement(m.FIGURES[exerciseId] ?? null)).catch(() => {})
     return () => { live = false }
   }, [exerciseId])
   return (

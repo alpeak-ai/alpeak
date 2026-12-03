@@ -21,7 +21,11 @@ class ModelTier(str, Enum):
 FEATURE_TIER: dict[Feature, ModelTier] = {
     Feature.chat: ModelTier.cheap,
     Feature.intake: ModelTier.mid,  # intake comprehension needs a mid-tier model
-    Feature.conversation_analysis: ModelTier.mid,  # same comprehension floor as intake
+    # The reading of each chat message (red flags, check-in answers, what the athlete said
+    # about themselves) runs beside the answer: on the chat's model, not Large, it costs
+    # about a fifth (2026-12-03, gated on the heard, check-in, pain and everyday evals and
+    # the live heard and health-reading tests).
+    Feature.conversation_analysis: ModelTier.cheap,
     Feature.synthesis: ModelTier.mid,
     Feature.profile_suggestion: ModelTier.mid,  # structured trait proposals from ingested data
     Feature.crystallization: ModelTier.cheap,

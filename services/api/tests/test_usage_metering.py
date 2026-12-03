@@ -139,6 +139,7 @@ def test_mistral_mid_tier_is_large_with_low_reasoning():
     # The message reading runs on the chat model (DeepSeek on Mistral's API).
     assert model_for(Feature.conversation_analysis, "mistral") == "deepseek-v4-1-flash-1017"
     assert model_for(Feature.chat, "mistral") == "deepseek-v4-1-flash-1017"
+    assert model_for(Feature.profile_suggestion, "mistral") == "deepseek-v4-1-flash-1017"
     assert _mistral_reasoning("mistral-large-latest") == {"reasoning_effort": "low"}
     assert _mistral_reasoning("mistral-small-latest") == {}
     large, small = PRICING["mistral-large-latest"], PRICING["mistral-small-latest"]

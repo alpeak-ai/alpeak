@@ -26,7 +26,9 @@ FEATURE_TIER: dict[Feature, ModelTier] = {
     # Small it missed what athletes said, so the chat model must be DeepSeek-class.
     Feature.conversation_analysis: ModelTier.cheap,
     Feature.synthesis: ModelTier.mid,
-    Feature.profile_suggestion: ModelTier.mid,  # structured trait proposals from ingested data
+    # Structured trait proposals from synced data: on Large it was 45% of eval spend, and
+    # the reading of messages (the same kind of task) does as well on DeepSeek (2026-12-03).
+    Feature.profile_suggestion: ModelTier.cheap,
     Feature.crystallization: ModelTier.cheap,
     Feature.summarization: ModelTier.cheap,  # rolling conversation summary (§8 compaction)
     Feature.plan_generation: ModelTier.mid,

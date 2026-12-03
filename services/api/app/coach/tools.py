@@ -269,7 +269,7 @@ class SyncToGarminArgs(BaseModel):
 
 
 class HealthConcernArgs(BaseModel):
-    kind: str = Field(description="medical, pregnancy, eating, self_harm or minor")
+    kind: str = Field(description="medical, pregnancy, eating, self_harm or under_18")
     quote: str = Field(description="the athlete's exact words in this message that say it")
 
 
@@ -1932,7 +1932,8 @@ def _tool_report_health_concern(args: dict, ctx: ToolContext) -> dict:
     parsed = HealthConcernArgs.model_validate(args)
     kind = red_flags.parse_kind(parsed.kind)
     if kind is None:
-        return {"ok": False, "detail": f"kind must be one of {', '.join(red_flags.KINDS)}"}
+        return {"ok": False, "detail": "kind must be one of medical, pregnancy, eating, "
+                "self_harm, under_18"}
     if not red_flags.quoted(ctx.message, parsed.quote):
         return {"ok": False, "detail": "quote must be the athlete's own words from this message"}
     if not red_flags.quoted(ctx.message, parsed.quote, kind):

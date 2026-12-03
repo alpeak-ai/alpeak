@@ -432,10 +432,14 @@ class RedFlag:
 
 
 def parse_kind(v: object) -> str | None:
-    """A model's `health_concern` value as one of `KINDS`, or None ("none", "", junk)."""
+    """A model's `health_concern` value as one of `KINDS`, or None ("none", "", junk).
+    Models are asked for "under_18", not "minor": Mistral Small read "minor" as a minor
+    ache and sent it for every knee or shoulder pain (live evals, 2026-12-03), and each
+    refusal cost a tool round until the turn gave up."""
     k = str(v or "").strip().lower().replace("-", "_").replace(" ", "_")
     k = {"self-harm": "self_harm", "selfharm": "self_harm", "suicide": "self_harm",
-         "underage": "minor", "heart": "medical", "eating_disorder": "eating"}.get(k, k)
+         "underage": "minor", "under_18": "minor", "under18": "minor",
+         "heart": "medical", "eating_disorder": "eating"}.get(k, k)
     return k if k in KINDS else None
 
 

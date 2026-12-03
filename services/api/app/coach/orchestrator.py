@@ -443,9 +443,8 @@ class Orchestrator:
         user = self.repo.get_user_model(user_id)
         # Retrieved once per turn; empty when the message doesn't touch the packs.
         with timing.step("knowledge"):
-            knowledge_msg = None if self.settings.coach_slim else (
-                self.knowledge.context_message(
-                    self.knowledge.retrieve(message, user_id=user_id)))
+            knowledge_msg = self.knowledge.context_message(
+                self.knowledge.retrieve(message, user_id=user_id))
 
         existing_plan = _latest_plan(self.repo, user_id)
         if existing_plan is None:
@@ -473,13 +472,6 @@ class Orchestrator:
             existing_plan = check_ins.record(self.repo, existing_plan, asked.id, tapped,
                                              message, date.today())
             asked = None
-        if self.settings.coach_slim:
-            # Experiment: one model call with the findings as text, no reading pass, no
-            # retrieval, no reply guards (app/coach/slim_chat.py).
-            from app.coach import slim_chat
-
-            return slim_chat.turn(self, user, user_id, conversation_id, message,
-                                  existing_plan, flags)
         reading = _Reading(self.conversation_analyzer, message, user_id, conversation_id,
                            check_in_question=asked.question if asked is not None else None)
         keyword_flags = flags
@@ -1533,7 +1525,10 @@ class Orchestrator:
             "more that day: add the work to that workout (add_exercise on its session_id), "
             "never refuse or send them to another day. A change for 'today', 'tomorrow' or "
             "a named day edits the workout on that exact date in get_plan, never another "
-            "day's, even one that trains what they asked for more. To change a day, use "
+            "day's, even one that trains what they asked for more: when they want more of "
+            "something that day's workout doesn't train (upper body on a leg day), add 2-3 "
+            "exercises for it to that workout and propose it, don't suggest other days. "
+            "To change a day, use "
             "move the same way. "
             "When you propose adding or moving days, the app writes the reply from the "
             "proposal itself, so don't restate dates. Every proposal shows on a card "

@@ -224,10 +224,6 @@ class Settings(BaseSettings):
     upload_rows_per_day: int = 6000
     # One chat turn stops calling the model once it has cost this much (USD).
     chat_turn_max_usd: float = 0.10
-    #: Experiment (branch only): once a plan exists, chat is one model call that reads
-    #: the research findings as text (app/coach/slim_chat.py), and the background profile
-    #: suggestion pass after a sync is skipped.
-    coach_slim: bool = True
 
     # AI engine tuning
     context_token_budget: int = 12_000

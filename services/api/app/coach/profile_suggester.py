@@ -370,8 +370,6 @@ def suggest_profile_updates(
     """
     from app.coach import allowance
 
-    if settings.coach_slim:
-        return []  # experiment: no background profile pass (app/coach/slim_chat.py)
     if not new_observations or not allowance.allows(
         repo, user_id, settings, Feature.profile_suggestion
     ):

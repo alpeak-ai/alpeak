@@ -147,3 +147,22 @@ def test_too_long_drop_something_else_keeps_what_the_card_added(scenario):
     (applied,) = [x for x in s.sessions(s.plan(plan["id"])) if x["id"] == nxt["id"]]
     assert [p["display_name"] for p in applied["prescriptions"]] == names
     assert applied["estimated_minutes"] == length["minutes"]
+
+
+def test_another_workouts_number_doesnt_count_as_saying_it_runs_over():
+    """Live 2026-12-02: "the workouts run about 65 minutes" on a card whose Wednesday runs
+    72 min passed as flagged. Only the first over-time workout's number or the longest one
+    counts; anything else gets the server's line."""
+    over = [
+        {"day": "Wednesday 2 Dec", "minutes": 72, "window_minutes": 60, "over_by": 12,
+         "drop_options": []},
+        {"day": "Friday 4 Dec", "minutes": 65, "window_minutes": 60, "over_by": 5,
+         "drop_options": []},
+        {"day": "Monday 7 Dec", "minutes": 78, "window_minutes": 60, "over_by": 18,
+         "drop_options": []},
+    ]
+    undersold = "More arm work in every session. The workouts run about 65 minutes now."
+    fixed = session_length.ensure_flagged(undersold, over)
+    assert fixed != undersold and "about 72 min" in fixed
+    for said in ("Wednesday now takes about 72 min.", "Workouts run up to 78 min."):
+        assert session_length.ensure_flagged(said, over) == said

@@ -382,6 +382,27 @@ class TestSameMuscleBackToBackRecovery:
         assert len(issues) > 0
         assert any("back-to-back" in issue.lower() or "recovery" in issue.lower() for issue in issues)
 
+    def test_a_skipped_workout_next_door_is_not_back_to_back(self):
+        """A skipped workout trains nothing: moving a workout to the day before it is fine
+        (a move that could only go next to a skipped workout found no day at all)."""
+        from app.models import SessionStatus
+
+        def squat_day(day: date, status=SessionStatus.planned) -> Session:
+            return Session(id=new_id(), date=day, focus="lower_body", status=status,
+                           prescriptions=[Prescription(id=new_id(), exercise_id="squat",
+                                                       display_name="Back Squat", sets=3)])
+
+        def plan_of(*sessions: Session) -> Plan:
+            block = Block(id=new_id(), name="B", goal="strength",
+                          weeks=[Week(index=1, sessions=list(sessions))])
+            return Plan(id=new_id(), user_id=SINGLE_USER_ID, title="P", blocks=[block])
+
+        skipped = plan_of(squat_day(date(2024, 1, 1)),
+                          squat_day(date(2024, 1, 2), SessionStatus.skipped))
+        assert not any("back-to-back" in i.lower() for i in validate_plan(skipped, CATALOG))
+        done = plan_of(squat_day(date(2024, 1, 1)), squat_day(date(2024, 1, 2), SessionStatus.done))
+        assert any("back-to-back" in i.lower() for i in validate_plan(done, CATALOG))
+
     def test_different_muscles_on_consecutive_days(self):
         """Validator should not flag different muscles on consecutive days."""
         # Train upper body on day 1, lower body on day 2

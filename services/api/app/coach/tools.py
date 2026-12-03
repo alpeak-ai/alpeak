@@ -86,8 +86,35 @@ class ToolSpec:
         return {
             "name": self.name,
             "description": self.description,
-            "input_schema": self.schema.model_json_schema(),
+            "input_schema": compact_schema(self.schema.model_json_schema()),
         }
+
+
+def compact_schema(node):
+    """Pydantic's JSON schema without the boilerplate the model gains nothing from: titles,
+    empty defaults, number bounds (validated on the server anyway) and `anyOf [X, null]`
+    for an optional field (X alone). Every tool schema is sent with every model call;
+    no word of the descriptions changes."""
+    if isinstance(node, list):
+        return [compact_schema(n) for n in node]
+    if not isinstance(node, dict):
+        return node
+    out = {}
+    for key, value in node.items():
+        if key == "title" and isinstance(value, str):
+            continue
+        if key == "default" and value in (None, "", False, []):
+            continue  # not in `required` already says it may be left out
+        if key in ("minimum", "maximum", "maxLength") and isinstance(value, (int, float)):
+            continue  # the server validates the numbers; the model doesn't need the bounds
+        out[key] = compact_schema(value) if key != "properties" else {
+            name: compact_schema(prop) for name, prop in value.items()}
+    options = out.get("anyOf")
+    if isinstance(options, list) and len(options) == 2 and {"type": "null"} in options:
+        inner = next(o for o in options if o != {"type": "null"})
+        del out["anyOf"]
+        out = {**inner, **out}
+    return out
 
 
 class GetPlanArgs(BaseModel):
@@ -346,34 +373,20 @@ TOOLS: list[ToolSpec] = [
     ),
     ToolSpec(
         "propose_plan_change",
+        # Field descriptions carry the details (set_exercises lists, timed work, circuits,
+        # apply_to, day): each rule is said once, since every call sends all of it.
         "Propose a change to the plan; you decide what the sessions should contain. "
-        "set_exercises reshapes one session: give its complete new exercise list in order "
-        "(keep an exercise by prescription_id, optionally with new sets/rep_low/rep_high/"
-        "rir; add one by catalog name; anything left out is removed). Timed work (planks, "
-        "1-min intervals, core circuits) uses work_seconds instead of reps and rest_seconds "
-        "for the pause; adjacent exercises with the same superset letter are one circuit, "
-        "sets = rounds. Build a circuit the athlete describes in full: each exercise they "
-        "name, at their dose, even one the session already has elsewhere (it moves into "
-        "the circuit). Use it for any "
-        "change of emphasis (\"more arms\", \"shorter\", \"no machines\", \"heavier\"). "
-        "add_exercise inserts exercises into a session; adjust changes one exercise's "
-        "sets/reps/rir/work_seconds/rest_seconds; remove drops one exercise; swap replaces one (swap_to = catalog "
-        "name); ease / harder move its RIR by one; skip_session; move (a session to "
-        "another day); add_session (a one-off extra workout, with your `exercises` or "
-        "built by the server). For a change that should hold from now on, set apply_to="
-        "'rest_of_block': the same change goes to the later sessions of the block that run "
-        "the same exercises. For add_session and move give `day` as the user said it "
-        "('thursday', 'tomorrow'); the server works out the date. The server screens "
-        "every exercise for the athlete, fills numbers you leave out, and validates the "
-        "whole plan (≤10 sets per exercise, ≤22 hard sets per muscle per week, ~48h "
-        "recovery per muscle, ≤4 more sets per muscle than the week before). It returns a "
-        "preview with an Apply button; `dropped` and `new_issues` say what didn't pass, so "
-        "adjust and propose again. Never invent ids. `rationale` is the one line of why "
-        "on the card, read by the athlete: write it to them as 'you', in their terms "
-        "(\"You prefer dumbbells, so the barbell lifts become dumbbell ones.\"); never "
-        "'the athlete', quotes around names, or the app's workings (an exercise that "
-        "wasn't found or is unavailable, the catalog, ids, tools). The card lists each "
-        "exercise change itself, so don't list them in the rationale.",
+        "Actions: set_exercises reshapes one session (use it for any change of emphasis: "
+        "\"more arms\", \"shorter\", \"no machines\", \"heavier\"); add_exercise; adjust; "
+        "remove; swap (swap_to = catalog name); ease / harder (RIR by one); skip_session; "
+        "move; add_session (a one-off extra workout). Timed work uses work_seconds, not "
+        "reps. The server screens every exercise for the athlete, fills numbers you leave "
+        "out, validates the whole plan and returns a preview with an Apply button; when "
+        "`dropped` or `new_issues` say what didn't pass, adjust and propose again. Never "
+        "invent ids. `rationale` is the card's one line of why, to the athlete as 'you', in "
+        "their terms (\"You prefer dumbbells, so the barbell lifts become dumbbell ones.\"): "
+        "never 'the athlete', quotes around names, the app's workings (catalog, ids, tools, "
+        "an exercise not found) or a list of the changes (the card lists them).",
         ProposePlanChangeArgs,
     ),
     ToolSpec(

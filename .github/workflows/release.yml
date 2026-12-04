@@ -12,10 +12,14 @@
 #      while the app isn't set up. The commit says [skip ci], so it runs no CI and can't loop. It only
 #      touches version files that `scripts/version.py check` vouches for.
 #   4. A merge never deploys by itself.
+#   6. `github-release` creates a GitHub Release for the tag: the merged PRs (GitHub's
+#      generated notes) and the image names.
 #   5. The `images` job publishes ready-made api and web images of the new tag to GitHub's
 #      container registry (ghcr.io/alpeak-ai/alpeak-api, alpeak-web; amd64 + arm64) for
 #      self-hosters (./alpeak up). Only the workflow token, with `packages: write`; a new
 #      package starts private, so each is made public once in its settings.
+#   6. `github-release` then creates a GitHub Release for the tag: the PRs merged since the
+#      previous tag (GitHub's generated notes) and the image names.
 # Runs are serialized. Only a commit whose own CI went green is released and deployed: if
 # another merge landed on top meanwhile, this run steps aside and the newer merge's release
 # ships both.
@@ -261,3 +265,32 @@ jobs:
               "$image:$VERSION-amd64" "$image:$VERSION-arm64"
             echo "Published $image:$VERSION" >> "$GITHUB_STEP_SUMMARY"
           done
+
+  # A GitHub Release for each tag, so self-hosters can see what changed and which images to
+  # pull. The notes are GitHub's own list of the PRs merged since the previous tag.
+  github-release:
+    needs: [release, images-tag]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # create the release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.release.outputs.version }}
+      OWNER: ${{ github.repository_owner }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create the release
+        run: |
+          owner=$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')
+          previous=$(git describe --tags --abbrev=0 --match 'v*' "v$VERSION^" 2>/dev/null || true)
+          cat > notes.md <<NOTES
+          Self-hosting: \`./alpeak update\` moves to this release ([guide](https://github.com/$REPO/blob/v$VERSION/docs/self-hosting.md)).
+          Images: \`ghcr.io/$owner/alpeak-api:$VERSION\` and \`ghcr.io/$owner/alpeak-web:$VERSION\` (amd64, arm64).
+          NOTES
+          gh release create "v$VERSION" --repo "$REPO" --title "v$VERSION" --verify-tag \
+            --notes-file notes.md --generate-notes ${previous:+--notes-start-tag "$previous"}

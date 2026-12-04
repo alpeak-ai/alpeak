@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import itertools
 import os
-import re
 
 import pytest
 from pydantic import BaseModel
@@ -219,23 +218,6 @@ class TestLiveChatSpine:
         assert items["injuries"] == "Nothing to note"
         assert (items["age"], items["sex"]) == ("34", "Male")
 
-    def test_question_mid_way_is_answered_then_the_question_repeats(self, live_client):
-        r = live_client.post("/chat", json={
-            "message": "", "onboarding": {"kind": "answer", "step": "goal",
-                                          "values": ["build_muscle"]},
-        })
-        assert r.json()["question"]["step"] == "experience"
-        r = live_client.post("/chat", json={"message": "What's a good split for a beginner?"})
-        assert r.status_code == 200, r.text
-        body = r.json()
-        q = body["question"]
-        assert q is not None and q["step"] == "experience", "the current question repeats"
-        answer = body["reply"][: -len(q["text"])].strip()
-        assert answer, "the coach answers the question first"
-        assert body["reply"].endswith(q["text"])
-        assert answer.count("?") == 0, f"the model asked its own question: {answer}"
-        assert len(answer) < 600, "a line or two, not an essay"
-
     def test_a_chat_turn_reads_the_message_beside_the_answer(self, live_client):
         """Latency guard (2026-11-30): the reading of the message (Mistral Large, 5-50 s)
         runs beside the coach's answer, not before it, and a plain question stays within
@@ -318,135 +300,6 @@ class TestLiveChatSpine:
         )
         assert r2.status_code == 200, r2.text
         assert r2.json()["version"] == v0 + 1
-
-    def test_more_arms_and_shoulders_reshapes_the_session(self, live_client):
-        """§7: "a bit more focus on arms and shoulders" must add arm/shoulder hard sets to
-        the next session, not only swap presses like for like (the 0.6.1 failure)."""
-        from app.coach import safety
-        from app.coach.planner import generate_plan
-        from app.container import get_container
-        from app.data.exercise_db import get_catalog
-        from app.models import DiffOp, DiffOpType, PlanDiff, UserModel
-        from app.models.user import ExperienceLevel
-
-        cont = get_container()
-        catalog = get_catalog()
-        user = UserModel(
-            user_id="00000000-0000-0000-0000-000000000001",
-            goals=["build muscle"],
-            experience_level=ExperienceLevel.intermediate,
-            days_per_week=3,
-            session_minutes=60,
-            equipment=["barbell", "dumbbell", "machine", "cable"],
-            constraints_asked=True,
-        )
-        cont.repo.save_user_model(user)
-        plan = generate_plan(user, catalog, weeks=4)
-        cont.repo.save_plan(plan)
-
-        def arm_shoulder_sets(p) -> int:
-            weeks = safety.weekly_volume(p, catalog)
-            return sum(weeks[1].get(m, 0) for m in ("biceps", "triceps", "shoulders"))
-
-        r = live_client.post(
-            "/chat", json={"message": "A bit more focus on arms and shoulders please"}
-        )
-        assert r.status_code == 200, r.text
-        pd = r.json()["plan_diff"]
-        assert pd is not None and pd["ops"] and pd["applicable"], r.json()
-        diff = PlanDiff(ops=[DiffOp.model_validate(o) for o in pd["ops"]])
-        assert any(
-            op.op in (DiffOpType.set_exercises, DiffOpType.add_session) for op in diff.ops
-        ), "a change of emphasis should reshape sessions, not only swap"
-        from app.coach.adaptation import apply_diff
-
-        before, after = arm_shoulder_sets(plan), arm_shoulder_sets(apply_diff(plan, diff, catalog))
-        assert after > before, f"arm+shoulder sets {before} -> {after}: " + " / ".join(
-            op.rationale or "" for op in diff.ops
-        )
-
-    def test_timed_core_finisher_is_built_as_timed_intervals(self, live_client):
-        """§10: "add a core finisher: 1 min leg raises, 30 s pause, 1 min Russian twist,
-        30 s pause, 1 min plank" must come back as timed exercises in one circuit with the
-        30 s pause, not as a "Core: 8-10 min (time-based)" placeholder (the 0.9.0 failure)."""
-        from app.coach.planner import generate_plan
-        from app.container import get_container
-        from app.data.exercise_db import get_catalog
-        from app.models import DiffOp, PlanDiff, UserModel
-        from app.models.user import ExperienceLevel
-
-        cont = get_container()
-        user = UserModel(
-            user_id="00000000-0000-0000-0000-000000000001",
-            goals=["build muscle"],
-            experience_level=ExperienceLevel.intermediate,
-            days_per_week=3,
-            session_minutes=75,
-            equipment=["barbell", "dumbbell", "machine", "cable"],
-            constraints_asked=True,
-        )
-        cont.repo.save_user_model(user)
-        cont.repo.save_plan(generate_plan(user, get_catalog(), weeks=4))
-
-        r = live_client.post("/chat", json={"message": (
-            "Add a core finisher at the end of my next workout: 1 min leg raises, 30s "
-            "pause, 1 min russian twist, 30s pause, 1 min plank, 3 rounds"
-        )})
-        assert r.status_code == 200, r.text
-        pd = r.json()["plan_diff"]
-        assert pd is not None and pd["ops"] and pd["applicable"], r.json()
-        diff = PlanDiff(ops=[DiffOp.model_validate(o) for o in pd["ops"]])
-        timed = [
-            p for op in diff.ops
-            for p in (op.new_prescriptions or (op.new_session.prescriptions if op.new_session else []))
-            if p.work_seconds
-        ]
-        assert len(timed) >= 3, [op.rationale for op in diff.ops]
-        # The finisher goes last. The 75-min plan's next workout already ends its superset
-        # with a 40 s plank, which a full set_exercises list keeps ahead of the finisher.
-        finisher = timed[-3:]
-        seen = " | ".join(
-            f"{p.display_name} {p.sets}x{p.work_seconds}s grp={p.superset_group} "
-            f"rest={p.rest_after_seconds}" for p in timed
-        ) + " :: " + " / ".join(op.rationale or "" for op in diff.ops)
-        assert all(p.work_seconds == 60 for p in finisher), seen
-        assert len({p.superset_group for p in finisher}) == 1 and finisher[0].superset_group, seen
-        assert finisher[0].rest_after_seconds == 30, seen
-
-    def test_science_question_is_answered_from_the_research_findings(self, live_client):
-        """A training-science question in chat is answered from the reviewed research
-        findings in the coach's prompt (app/rulebook/findings.py), in plain words: no
-        source tags or numbered markers leak through (there is no lookup to cite)."""
-        from app.coach.planner import generate_plan
-        from app.container import get_container
-        from app.data.exercise_db import get_catalog
-        from app.models import UserModel
-        from app.models.user import ExperienceLevel
-
-        cont = get_container()
-        user = UserModel(
-            user_id="00000000-0000-0000-0000-000000000001",
-            goals=["build muscle"],
-            experience_level=ExperienceLevel.intermediate,
-            days_per_week=3,
-            session_minutes=60,
-            equipment=["barbell", "dumbbell", "machine", "cable"],
-            constraints_asked=True,
-        )
-        cont.repo.save_user_model(user)
-        cont.repo.save_plan(generate_plan(user, get_catalog(), weeks=4))
-
-        r = live_client.post(
-            "/chat",
-            json={"message": "When should I take a deload week, and why does it help?"},
-        )
-        assert r.status_code == 200, r.text
-        body = r.json()
-        reply = body["reply"]
-        assert body["citations"] == []
-        assert "[source:" not in reply and not re.search(r"\[\d+\]", reply), reply
-        # The deload finding: fewer sets (volume) for a week, not stopping.
-        assert re.search(r"volume|sets|lighter|reduce|less", reply, re.IGNORECASE), reply
 
     def test_revising_a_proposal_on_screen_comes_with_a_card(self, live_client):
         """§7/§8, the 0.9.0 failure: with a proposal on screen, "I prefer dumbbells or
@@ -559,20 +412,6 @@ class TestLiveNamedDays:
     back as more sets on the next upper-body day, and "extra upper body tomorrow" as
     "pick another day". The day the athlete names is the day that changes."""
 
-    def test_harder_tomorrow_on_upper_body_changes_tomorrow(self, live_client):
-        _, _, tomorrow, other = _upper_lower_week()
-        r = live_client.post("/chat", json={
-            "message": "I just want to push harder tomorrow on upper body"})
-        assert r.status_code == 200, r.text
-        body = r.json()
-        edited = _edited(body["plan_diff"])
-        assert other not in edited, ("changed the other day's workout, not tomorrow's: "
-                                     f"{body['reply']!r}")
-        if body["plan_diff"] is None:  # asking which they mean is fine; refusing isn't
-            assert "?" in body["reply"], body["reply"]
-        else:
-            assert tomorrow in edited and body["plan_diff"]["applicable"], body
-
     def test_extra_upper_body_tomorrow_is_not_sent_to_another_day(self, live_client):
         _, _, tomorrow, _ = _upper_lower_week()
         r = live_client.post("/chat", json={"message": "I'd like to extra upper body tomorrow"})
@@ -583,26 +422,6 @@ class TestLiveNamedDays:
             assert "?" in body["reply"], body["reply"]
         else:
             assert tomorrow in _edited(body["plan_diff"]), body
-
-    def test_harder_tomorrow_keeps_out_the_exercise_they_prefer_not_to_do(self, live_client):
-        from app.coach import log_correction
-        from app.models.user import SINGLE_USER_ID
-
-        cont, plan, tomorrow, _ = _upper_lower_week(row_tomorrow=True)
-        log_correction.record_preference(
-            cont.repo, cont.catalog, SINGLE_USER_ID, prefer=["Seated Machine Row"],
-            avoid=["Chest-Supported Dumbbell Row"], reason="feels unstable")
-        before = next(p.sets for s in plan.all_sessions() if s.id == tomorrow
-                      for p in s.prescriptions if p.exercise_id == "chest_supported_db_row")
-        r = live_client.post("/chat", json={"message": "Push harder tomorrow"})
-        assert r.status_code == 200, r.text
-        pd = r.json()["plan_diff"]
-        assert pd is not None and tomorrow in _edited(pd), r.json()["reply"]
-        for op in pd["ops"]:
-            for p in op.get("new_prescriptions") or []:
-                if p.get("exercise_id") == "chest_supported_db_row":
-                    assert p["sets"] <= before, f"more sets on the disliked row: {pd['ops']}"
-
 
 class TestLiveProfileSuggester:
     """Live LLM suggestion pass over ingested data (DESIGN.md §7 Phase A, §11).

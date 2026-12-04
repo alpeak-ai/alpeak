@@ -1,4 +1,5 @@
 /** First open to a built plan, keyless: setup is a flow of short screens (no model call). */
+import { API_URL } from './env'
 import { expect, fillSetupFlow, onboard, skipWelcome, tab, talkFirst, test, type Page } from './fixtures'
 
 test('a new athlete is welcomed and taps through to a plan', async ({ page }) => {
@@ -251,4 +252,30 @@ test('after setup, "Make the coach yours" starts a sentence for the coach', asyn
   const box = page.getByLabel('Message')
   await expect(box).toHaveValue('Other sports I do: ')
   await expect(box).toBeFocused()
+})
+
+type Weeks = { weeks: { sessions: { focus: string }[] }[] }
+
+test('from 4 days a week setup asks how to split the week, and push, pull, legs is built', async ({ page }) => {
+  const flow = await open(page)
+  await fillSetupFlow(page, {
+    week: async (f) => {
+      const split = f.getByRole('radiogroup', { name: 'How should your week be split?' })
+      await f.getByRole('radio', { name: '3', exact: true }).click()
+      await expect(split).toHaveCount(0) // up to 3 days every workout is whole body
+      await f.getByRole('radio', { name: '4', exact: true }).click()
+      await expect(split.getByRole('radio', { name: "Coach's choice" })).toHaveAttribute('aria-checked', 'true')
+      await expect(f.getByText('Upper-body and lower-body days: every muscle twice a week.')).toBeVisible()
+      await split.getByRole('radio', { name: 'Push, pull, legs' }).click()
+      await expect(f.getByText('Legs twice a week, the rest once.')).toBeVisible()
+    },
+  })
+  await expect(flow).toHaveCount(0)
+  await page.getByRole('button', { name: 'Build my plan' }).click()
+  await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
+  await tab(page, 'Plan').click()
+  await expect(page.getByRole('button', { name: /\b(Push|Pull|Legs)\b/ }).first()).toBeVisible()
+  const plans = await (await page.request.get(`${API_URL}/plans`)).json()
+  const focus = new Set(plans[0].blocks.flatMap((b: Weeks) => b.weeks.flatMap((w) => w.sessions.map((s) => s.focus))))
+  expect([...focus].sort()).toEqual(['legs', 'pull', 'push'])
 })

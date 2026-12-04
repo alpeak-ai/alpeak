@@ -966,6 +966,8 @@ h1, h2, h3, p { margin: 0; }
 .flow-seg button { flex: 1; height: 42px; border-radius: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background 0.15s, color 0.15s; }
 .flow-seg button.on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .flow-seg.big button { height: 50px; font-family: var(--font-display); font-size: 22px; }
+.flow-seg.stack { flex-direction: column; }
+.flow-seg.stack button { flex: none; }
 .flow-days { display: flex; justify-content: space-between; gap: 4px; }
 .flow-days button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 650; color: var(--muted); background: var(--surface); border: 1.5px solid var(--line); transition: background 0.12s, transform 0.08s; }
 .flow-days button:active { transform: scale(0.94); }

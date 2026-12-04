@@ -733,6 +733,54 @@
       ]
     },
     {
+      "id": "split.push_pull_legs.v1",
+      "domain": "split",
+      "title": "Push, pull and legs days when you ask for them, from 4 days a week",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "from_days": 4,
+        "days": {
+          "4": [
+            "push",
+            "legs",
+            "pull",
+            "legs"
+          ],
+          "5": [
+            "push",
+            "pull",
+            "legs",
+            "upper",
+            "lower"
+          ],
+          "6": [
+            "push",
+            "pull",
+            "legs",
+            "push",
+            "pull",
+            "legs"
+          ]
+        }
+      },
+      "why": {
+        "push": "Push day: chest, shoulders and arms that push. You asked for push, pull and legs days; the muscles it trains rest on the next workout day.",
+        "pull": "Pull day: back and arms that pull. You asked for push, pull and legs days; the muscles it trains rest on the next workout day.",
+        "legs": "Legs day: legs, hips and core. You asked for push, pull and legs days; the muscles it trains rest on the next workout day.",
+        "upper": "Upper-body day: with {days} days a week, push, pull and legs plus an upper and a lower day trains every muscle about twice.",
+        "lower": "Lower-body day: with {days} days a week, push, pull and legs plus an upper and a lower day trains every muscle about twice."
+      },
+      "claims": [
+        "split_equivalent",
+        "recovery_48h_same_muscle"
+      ],
+      "used_by": [
+        "planner._assemble"
+      ],
+      "note": "Only when the athlete picks it at setup (split choice); the coach's own pick from 4 days is upper/lower (split.upper_lower.v1), which trains every muscle twice a week. At 4 days the week is push, legs, pull, legs so no two neighbouring days share a muscle even when Sunday meets Monday; 5 days add an upper and a lower day (PPL + upper/lower); 6 days run it twice."
+    },
+    {
       "id": "schedule.spread.v1",
       "domain": "schedule",
       "title": "Workouts spread across the week",
@@ -937,6 +985,19 @@
           "hinge",
           "lunge",
           "core",
+          "isolation"
+        ],
+        "push": [
+          "horizontal_push",
+          "vertical_push",
+          "horizontal_push",
+          "vertical_push",
+          "isolation"
+        ],
+        "pull": [
+          "vertical_pull",
+          "horizontal_pull",
+          "horizontal_pull",
           "isolation"
         ]
       },
@@ -1348,6 +1409,40 @@
               "calf_raise_on_a_dumbbell",
               "standing_barbell_calf_raise",
               "supported_calf_raise"
+            ]
+          ],
+          "push": [
+            [
+              "cable_fly",
+              "dumbbell_flyes",
+              "butterfly"
+            ],
+            [
+              "cable_seated_lateral_raise",
+              "side_lateral_raise",
+              "lateral_raise_with_bands"
+            ],
+            [
+              "triceps_pushdown",
+              "dumbbell_one_arm_triceps_extension",
+              "machine_triceps_extension",
+              "band_skull_crusher"
+            ]
+          ],
+          "pull": [
+            [
+              "dumbbell_bicep_curl",
+              "standing_biceps_cable_curl",
+              "barbell_curl",
+              "machine_bicep_curl"
+            ],
+            [
+              "dumbbell_shrug",
+              "barbell_shrug",
+              "leverage_shrug"
+            ],
+            [
+              "hammer_curls"
             ]
           ]
         }

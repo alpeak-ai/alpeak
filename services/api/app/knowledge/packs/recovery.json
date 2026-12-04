@@ -222,6 +222,7 @@
         "rules": [
           "safety.same_muscle_recovery.v1",
           "split.upper_lower.v1",
+          "split.push_pull_legs.v1",
           "schedule.spread.v1",
           "events.spacing.v1"
         ]

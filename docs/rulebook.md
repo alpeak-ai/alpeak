@@ -2,7 +2,7 @@
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 
-110 rules, 33 mechanism claims, 41 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
+111 rules, 33 mechanism claims, 41 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
 
 ## Goal
 
@@ -53,6 +53,7 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 |---|---|---|---|
 | `split.full_body.v1` | **Whole-body workouts up to 3 days a week.** max_days 3 | evidence | Split vs full-body routines (moderate); Training frequency for muscle growth (moderate) |
 | `split.upper_lower.v1` | **Upper-body and lower-body days from 4 days a week.** from_days 4 | evidence | Split vs full-body routines (moderate); Recovery between sessions for the same muscle (low) |
+| `split.push_pull_legs.v1` | **Push, pull and legs days when you ask for them, from 4 days a week.** from_days 4; days …. Only when the athlete picks it at setup (split choice); the coach's own pick from 4 days is upper/lower (split.upper_lower.v1), which trains every muscle twice a week. At 4 days the week is push, legs, pull, legs so no two neighbouring days share a muscle even when Sunday meets Monday; 5 days add an upper and a lower day (PPL + upper/lower); 6 days run it twice. | evidence | Split vs full-body routines (moderate); Recovery between sessions for the same muscle (low) |
 
 ## Schedule
 
@@ -76,7 +77,7 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `selection.pattern_order.v1` | **Exercise order in each workout.** full …; upper …; lower …. Multi-joint patterns before single-joint ones; full-body days rotate the order so each pattern leads some day. | convention | Exercise order (moderate) |
+| `selection.pattern_order.v1` | **Exercise order in each workout.** full …; upper …; lower …; push …; pull …. Multi-joint patterns before single-joint ones; full-body days rotate the order so each pattern leads some day. | convention | Exercise order (moderate) |
 | `selection.big_lifts_first.v1` | **Big lifts before small ones.** multi_joint 1; single_joint 2. After the day's lead lift, multi-joint lifts come before single-joint ones whatever movement slot picked them (a fly or a leg curl never before a row or a split squat): the lift done first gains the most strength and growth is the same either way (Nunes 2021; ACSM 2009 orders large-muscle, multi-joint work first). | evidence | Exercise order (moderate) |
 | `selection.core_last.v1` | **Explosive moves early, core work last.** explosive_categories …; explosive_tier 0; patterns …; tier 3. Coaching practice, not a study in the rule book: jumps and Olympic lifts need speed and skill, so they come right after the lead lift while the athlete is fresh; planks, crunches and carries come after the lifts, so a tired trunk never has to brace a loaded squat or deadlift. In paired sets, core work is the partner of last resort for the same reason. | convention | — |
 | `selection.main_lift_first.v1` | **Your main lift comes first.** — | evidence | Exercise order (moderate) |

@@ -632,7 +632,8 @@
         "effect": "no difference at equal volume",
         "rules": [
           "split.full_body.v1",
-          "split.upper_lower.v1"
+          "split.upper_lower.v1",
+          "split.push_pull_legs.v1"
         ]
       }
     },

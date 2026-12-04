@@ -106,6 +106,9 @@ class UserModel(Base):
     # "Get fitter overall"): the recap says what they picked.
     goal_choice: str | None = None
     days_per_week: int | None = None
+    # How a week of 4+ days is split, when they said (setup): "auto" (the coach's pick),
+    # "upper_lower" or "ppl" (push/pull/legs). None = never asked; planned as "auto".
+    split_choice: str | None = None
     session_minutes: int | None = None
     plan_weeks: int | None = None
     equipment: list[str] = Field(default_factory=list)

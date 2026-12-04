@@ -139,8 +139,35 @@ def default_weekdays(days: int) -> list[int]:
 
 
 def splits_upper_lower(days: int) -> bool:
-    """True when `days` a week is trained as upper/lower days rather than whole-body."""
+    """True when `days` a week is trained as split days rather than whole-body."""
     return days >= int(BOOK.rule("split.upper_lower.v1")["from_days"])
+
+
+#: The setup's split choices from 4 days a week: the coach's pick (upper/lower), upper/lower,
+#: or push/pull/legs (split.push_pull_legs.v1). Whole body every day can't keep a muscle
+#: from being trained two days running, so it isn't one of them.
+SPLIT_CHOICES = ("auto", "upper_lower", "ppl")
+
+
+def wants_ppl(days: int, choice: str | None) -> bool:
+    """Push/pull/legs days: asked for, and enough days a week for a split."""
+    return choice == "ppl" and days >= int(BOOK.rule("split.push_pull_legs.v1")["from_days"])
+
+
+def day_kinds(days: int, choice: str | None = None) -> list[str]:
+    """What each workout of the week trains, slot by slot: "full" up to 3 days a week
+    (split.full_body.v1), else upper and lower days in turn (split.upper_lower.v1), or push,
+    pull and legs days when the athlete asked for them (split.push_pull_legs.v1)."""
+    if not splits_upper_lower(days):
+        return ["full"] * days
+    if wants_ppl(days, choice):
+        table = BOOK.rule("split.push_pull_legs.v1")["days"]
+        kinds = table.get(str(days))
+        if kinds is None:
+            top = table[max(table, key=int)]
+            kinds = [top[i % len(top)] for i in range(days)]
+        return [str(k) for k in kinds]
+    return ["upper" if slot % 2 == 0 else "lower" for slot in range(days)]
 
 
 _LOWER_MAIN = BOOK.rule("selection.lower_main_every_full_day.v1")
@@ -646,6 +673,22 @@ _LOWER_MUSCLES = frozenset({
 })
 _UPPER_PATTERNS: list[MovementPattern] = [MP(p) for p in _ORDER["upper"]]
 _LOWER_PATTERNS: list[MovementPattern] = [MP(p) for p in _ORDER["lower"]]
+# Push/pull/legs days (split.push_pull_legs.v1): a push day never shares a muscle with the
+# pull day after it, and legs day is a lower-body day.
+_PUSH_MUSCLES = frozenset({"chest", "shoulders", "triceps"})
+_PULL_MUSCLES = frozenset({"lats", "middle back", "biceps", "traps", "forearms"})
+#: The muscles a split day may train, and its patterns in order.
+DAY_MUSCLES: dict[str, frozenset[str]] = {
+    "upper": _UPPER_MUSCLES, "lower": _LOWER_MUSCLES, "legs": _LOWER_MUSCLES,
+    "push": _PUSH_MUSCLES, "pull": _PULL_MUSCLES,
+}
+_DAY_PATTERNS: dict[str, list[MovementPattern]] = {
+    "upper": _UPPER_PATTERNS, "lower": _LOWER_PATTERNS, "legs": _LOWER_PATTERNS,
+    "push": [MP(p) for p in _ORDER["push"]], "pull": [MP(p) for p in _ORDER["pull"]],
+}
+#: A day kind's session focus (the workout's name).
+DAY_FOCUS = {"upper": "upper_body", "lower": "lower_body", "legs": "legs", "push": "push",
+             "pull": "pull"}
 
 #: How a movement pattern reads in the decision trace.
 PATTERN_WORDS = {
@@ -709,10 +752,8 @@ def _build_session(
     intervals: bool = False,
 ) -> Session:
     constraints = constraints or _Constraints()
-    if day_type == "upper":
-        order, muscles, variety = _UPPER_PATTERNS, _UPPER_MUSCLES, slot // 2
-    elif day_type == "lower":
-        order, muscles, variety = _LOWER_PATTERNS, _LOWER_MUSCLES, slot // 2
+    if day_type in DAY_MUSCLES:
+        order, muscles, variety = list(_DAY_PATTERNS[day_type]), DAY_MUSCLES[day_type], slot // 2
     else:
         order, muscles, variety = _rotate(PATTERN_PRIORITY, slot), None, slot
     if constraints.lead_patterns:
@@ -771,7 +812,7 @@ def _build_session(
     # (time.exercise_count.v1), so a 60-minute window isn't a 35-minute workout.
     fill_from = len(order)
     groups = [[ex for i in group if (ex := catalog.get(i)) is not None]
-              for group in _FILL.get(day_type, [])]
+              for group in _FILL.get("lower" if day_type == "legs" else day_type, [])]
     order = [*order, *([MP.isolation] * len(groups))]
     prescriptions: list[Prescription] = []
     used: set[str] = set()
@@ -964,7 +1005,7 @@ def _build_session(
                      BOOK.rule(_AFTER_BIRTH_RULE).trace("finisher", kind="population")]
         prescriptions.append(presc)
 
-    focus = {"upper": "upper_body", "lower": "lower_body"}.get(day_type, "full_body")
+    focus = DAY_FOCUS.get(day_type, "full_body")
     return _finish(session_date, focus, prescriptions, catalog, goal)
 
 
@@ -1416,8 +1457,8 @@ def _novelty_swaps(probes: list[tuple[str, list[Prescription]]], catalog: Exerci
                 return False  # a rear-delt fly is no variation of an overhead press
             if not constraints.allows(c) or not c.primary_muscles or not _a_variation(c, old):
                 return False
-            return all(day == "full" or set(c.primary_muscles) <= (
-                _UPPER_MUSCLES if day == "upper" else _LOWER_MUSCLES) for day in days[ex_id])
+            return all(day not in DAY_MUSCLES or set(c.primary_muscles) <= DAY_MUSCLES[day]
+                       for day in days[ex_id])
 
         pool = [c for c in catalog.by_pattern(old.movement_pattern, equipment) if fits(c)]
         if not pool:
@@ -1438,7 +1479,8 @@ def _novelty_swaps(probes: list[tuple[str, list[Prescription]]], catalog: Exerci
     return swaps
 
 
-_FOCUS_MUSCLES = {"upper_body": _UPPER_MUSCLES, "lower_body": _LOWER_MUSCLES}
+_FOCUS_MUSCLES = {"upper_body": _UPPER_MUSCLES, "lower_body": _LOWER_MUSCLES,
+                  "push": _PUSH_MUSCLES, "pull": _PULL_MUSCLES, "legs": _LOWER_MUSCLES}
 
 
 def alternative_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
@@ -1749,12 +1791,12 @@ def _event_schedules(
             if not e.get("unavailable") and str(e.get("intensity")) == "hard"}
     goal = user.goals[0] if user.goals else None
     params = params_for(goal, minutes)
-    split = days >= int(BOOK.rule("split.upper_lower.v1")["from_days"])
+    kinds = day_kinds(days, user.split_choice)
     monday = _next_monday(start or date.today())
     # What each slot loads: the same probe the block is built from.
     loads: list[dict[str, int]] = []
     for slot in range(days):
-        kind = ("upper" if slot % 2 == 0 else "lower") if split else "full"
+        kind = kinds[slot]
         probe = _build_session(monday + timedelta(days=base[slot] if slot < len(base) else slot),
                                slot, catalog, user.equipment, params, is_deload=False,
                                day_type=kind, constraints=constraints, goal=goal)
@@ -1912,16 +1954,19 @@ def _assemble(
     params = params_for(goal_text, minutes)
     block_start = block_start_for(start, from_day)
 
-    split = days >= int(BOOK.rule("split.upper_lower.v1")["from_days"])
+    kinds = day_kinds(days, user.split_choice)
+    ppl = wants_ppl(days, user.split_choice)
 
     def day_type(slot: int) -> str:
-        return ("upper" if slot % 2 == 0 else "lower") if split else "full"
+        return kinds[slot % len(kinds)] if kinds else "full"
 
     def day_why(slot: int) -> Why:
         kind = day_type(slot)
         if kind == "full":
             return BOOK.rule("split.full_body.v1").trace(
                 "single" if days == 1 else None, kind="split", days=days)
+        if ppl:
+            return BOOK.rule("split.push_pull_legs.v1").trace(kind, kind="split", days=days)
         return BOOK.rule("split.upper_lower.v1").trace(kind, kind="split", days=days)
 
     # Exercises per slot that fit the athlete's session window, decided once on a regular
@@ -2066,7 +2111,9 @@ def _assemble(
         built_weeks.insert(0, lead_in)
 
     goal = plan_goal_words(user.goals[0] if user.goals else "strength")
-    shape = i18n._("upper and lower body") if split else i18n._("whole body")
+    shape = (i18n._("push, pull and legs") if ppl
+             else i18n._("upper and lower body") if splits_upper_lower(days)
+             else i18n._("whole body"))
     plan = Plan(
         user_id=user.user_id,
         lighter_weekdays=sorted(constraints.lighter_days),

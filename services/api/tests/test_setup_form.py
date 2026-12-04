@@ -35,7 +35,9 @@ def test_the_card_has_every_question_in_order_and_kit_is_several_kinds():
     repo, user = _fresh()
     qs = onboarding.form(user, onboarding.prepare(repo, user))
     steps = [q.step for q in qs]
-    assert steps == [("kit" if k == "equipment" else k) for k in onboarding.STEP_KEYS]
+    expected = [("kit" if k == "equipment" else k) for k in onboarding.STEP_KEYS]
+    expected.insert(expected.index("session_minutes") + 1, "split")
+    assert steps == expected
     kit = qs[steps.index("kit")]
     assert kit.multi and {"bands", "dumbbells", "none"} <= {c.value for c in kit.choices}
     injuries = qs[steps.index("injuries")]

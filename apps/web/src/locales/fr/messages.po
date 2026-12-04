@@ -1399,6 +1399,10 @@ msgstr "Événement"
 msgid "Event removed"
 msgstr "Événement supprimé"
 
+#: src/components/SetupFlow.tsx
+msgid "Every muscle about twice a week."
+msgstr "Chaque muscle environ deux fois par semaine."
+
 #: src/components/EventCards.tsx
 msgid "every week"
 msgstr "chaque semaine"
@@ -1859,6 +1863,10 @@ msgstr "Comment faire"
 msgid "How to do {0}"
 msgstr "Comment faire : {0}"
 
+#: src/components/SetupFlow.tsx
+msgid "How to split the week"
+msgstr "Répartition de la semaine"
+
 #: src/components/LiveWorkout.tsx
 msgid "How was that weight?"
 msgstr "Et cette charge ?"
@@ -2080,6 +2088,10 @@ msgstr "Réserve : combien de répétitions vous auriez encore pu faire à la de
 #: src/lib/plan.ts
 msgid "Legs"
 msgstr "Jambes"
+
+#: src/components/SetupFlow.tsx
+msgid "Legs twice a week, the rest once."
+msgstr "Les jambes deux fois par semaine, le reste une fois."
 
 #: src/components/LiveWorkout.tsx
 msgid "Less weight"
@@ -4001,6 +4013,10 @@ msgstr "Haut du dos"
 #: src/lib/plan.ts
 msgid "Upper body"
 msgstr "Haut du corps"
+
+#: src/components/SetupFlow.tsx
+msgid "Upper-body and lower-body days: every muscle twice a week."
+msgstr "Haut et bas du corps en alternance : chaque muscle deux fois par semaine."
 
 #: src/components/SetupFlow.tsx
 msgid "Use cm / kg"

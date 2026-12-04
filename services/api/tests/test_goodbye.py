@@ -152,6 +152,8 @@ def test_keep_my_data_restarts_the_count(app_client, issuer, smtp):
     bad = app_client.get("/goodbye/keep", params={**q, "t": "0" * 64})
     assert bad.status_code == 200 and "doesn&#x27;t work anymore" in bad.text
     assert app_client.get("/goodbye/keep", params={**q, "u": "someone-else"}).status_code == 200
+    odd = app_client.get("/goodbye/keep", params={**q, "t": "é" * 64})
+    assert odd.status_code == 200 and "doesn&#x27;t work anymore" in odd.text
     assert _c().repo.get_last_use(uid).kept_at is None
 
     ok = app_client.get("/goodbye/keep", params=q)

@@ -155,6 +155,24 @@ def test_many_errors_make_one_mail_then_wait(smtp):
     assert len(smtp.messages) == 1
 
 
+def test_an_error_that_spans_lines_is_still_mailed(smtp):
+    """An error's text often has line breaks; an email subject can't. The mail goes out
+    with the subject on one line, instead of failing without a word."""
+    mailer = _installed(smtp)
+    logging.getLogger("app.test-alerts").error("sync failed:\n  first line\r\n  second line")
+    assert mailer.flush()
+    (msg,) = smtp.messages
+    assert msg["Subject"].endswith("sync failed: first line second line")
+
+
+def test_an_address_with_a_line_break_is_refused_not_sent(smtp):
+    from app import mail
+
+    with pytest.raises(mail.MailError):
+        mail.send(_settings(smtp), "someone@example.com\nBcc: other@example.com", "Hi", "text")
+    assert smtp.messages == []
+
+
 def test_the_same_problem_is_mailed_again_only_after_the_repeat_window(smtp):
     mailer = _installed(smtp)
     mailer.gap = 0.0

@@ -126,17 +126,26 @@ def place_session(plan: Plan, session: Session) -> None:
     block.weeks.sort(key=lambda w: w.index)
 
 
-def remove_session(plan: Plan, session_id: str) -> Session | None:
-    """Take a session out of its week (dropping a lead-in week left empty)."""
+def remove_session(plan: Plan, session_id: str, *, keep_empty_weeks: bool = False
+                   ) -> Session | None:
+    """Take a session out of its week (dropping a lead-in week left empty, unless
+    `keep_empty_weeks`: a caller putting sessions back into the same weeks keeps them, then
+    calls `drop_empty_lead_in`)."""
     for b in plan.blocks:
         for w in b.weeks:
             for s in w.sessions:
                 if s.id == session_id:
                     w.sessions.remove(s)
-                    if not w.sessions and w.index <= 0:
+                    if not w.sessions and w.index <= 0 and not keep_empty_weeks:
                         b.weeks.remove(w)
                     return s
     return None
+
+
+def drop_empty_lead_in(plan: Plan) -> None:
+    """Drop lead-in weeks (index <= 0) that no longer hold a session."""
+    for b in plan.blocks:
+        b.weeks = [w for w in b.weeks if w.sessions or w.index > 0]
 
 
 def session_on(plan: Plan, day: date, *, exclude: str | None = None) -> Session | None:

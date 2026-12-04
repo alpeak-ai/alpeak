@@ -210,7 +210,12 @@ def _apply_moves(out: Plan, moves: list[DiffOp], catalog: ExerciseCatalog | None
     # reshuffling every day) has no dates left to read its Monday from.
     weeks = [(ad_hoc.monday(min(s.date for s in w.sessions)), w)
              for b in out.blocks for w in b.weeks if w.sessions]
-    moved = [s for s in (ad_hoc.remove_session(out, sid) for sid in ok) if s is not None]
+    # Empty weeks stay until every session has landed: a lead-in week holding only the
+    # moving session would otherwise be dropped, and the session put back into that
+    # detached week would be lost (live 2026-12-04: Saturday's lead-in workout moved to
+    # Friday vanished from the plan after Apply).
+    moved = [s for s in (ad_hoc.remove_session(out, sid, keep_empty_weeks=True) for sid in ok)
+             if s is not None]
     from app.coach import lighter_day
 
     for s in moved:
@@ -225,6 +230,14 @@ def _apply_moves(out: Plan, moves: list[DiffOp], catalog: ExerciseCatalog | None
             continue
         week.sessions.append(s)
         week.sessions.sort(key=lambda x: x.date)
+    ad_hoc.drop_empty_lead_in(out)
+
+
+def lost_sessions(before: Plan, after: Plan) -> list[str]:
+    """Ids of sessions in `before` missing from `after`. No change removes a workout (a
+    skip keeps it, marked skipped), so any id here means the change went wrong."""
+    kept = {s.id for s in after.all_sessions()}
+    return [s.id for s in before.all_sessions() if s.id not in kept]
 
 
 def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog) -> DiffResult:
@@ -233,6 +246,13 @@ def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog) -> 
     already present in the base plan don't count against the diff."""
     before = set(safety.validate_plan(plan, catalog))
     candidate = apply_diff(plan, diff, catalog)
+    lost = lost_sessions(plan, candidate)
+    if lost:
+        # Never report a change that dropped a workout as done: the athlete would be told
+        # it moved while the plan no longer has it.
+        logger.warning("plan change lost sessions %s; refused", lost)
+        return DiffResult(plan=plan, diff=diff, applied=False,
+                          rejected_reason="the change would lose a workout")
     after = safety.validate_plan(candidate, catalog)
     new_issues = [i for i in after if i not in before]
     if new_issues:

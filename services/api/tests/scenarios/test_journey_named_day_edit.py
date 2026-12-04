@@ -39,6 +39,10 @@ TUESDAY = date(2026, 12, 1)
     ("Monday was rough. Make the next one lighter", set()),
     ("I skipped Wednesday, add some arms", set()),
     ("More arms please", set()),
+    # A day they take back isn't the day to change.
+    ("Sorry, I meant Sunday, not tomorrow", {date(2026, 12, 6)}),
+    ("Do it on Friday instead of tomorrow", {date(2026, 12, 4)}),
+    ("Pas demain, vendredi", {date(2026, 12, 4)}),
 ])
 def test_named_days_reads_the_day_the_athlete_points_at(message, days):
     assert day_check.named_days(message, TUESDAY) == days
@@ -120,20 +124,33 @@ def test_a_second_proposal_for_the_other_day_is_taken_as_meant(scenario):
     assert out["ok"] and out["applicable"], out
 
 
-def test_a_named_day_change_spread_to_later_weeks_goes_back_to_the_model(scenario):
+def test_a_named_day_change_spread_to_other_days_is_kept_to_that_day(scenario):
     """Live evals, 2026-12-03: "Add some core work on Sunday" came back adding core to
-    every Sunday of the block. A named day is that one workout unless they say every."""
+    every Sunday of the block. A named day is that one workout unless they say every; the
+    other days' edits are left out (refusing made the coach loop until it ran out)."""
     from app.coach import tools
 
     s: Scenario = scenario("steady_intermediate")
     tomorrow, later = _tomorrow_and_later(s)
     both = {"ops": _more_sets(s, tomorrow)["ops"] + _more_sets(s, later)["ops"]}
-    ctx = _ctx(s, "Make tomorrow harder")
-    out = tools.execute_tool("propose_plan_change", both, ctx)
-    assert out["ok"] is False and out["wrong_day"], out
-    assert "also edits" in out["detail"] and "rest_of_block" in out["detail"]
-    out = tools.execute_tool("propose_plan_change", _more_sets(s, tomorrow), ctx)
+    out = tools.execute_tool("propose_plan_change", both, _ctx(s, "Make tomorrow harder"))
     assert out["ok"] and out["applicable"], out
+    assert {op["session_id"] for op in out["ops"]} == {tomorrow}, out
+    assert any("kept to" in d and "the day the athlete named" in d for d in out["dropped"])
+
+
+def test_a_yes_to_the_coachs_question_keeps_the_day_asked_about(scenario):
+    """"Tomorrow's workout feels long" ... "Yes, cut it down a bit": the yes names no day,
+    but the request is still about tomorrow."""
+    from app.coach import tools
+
+    s: Scenario = scenario("steady_intermediate")
+    tomorrow, later = _tomorrow_and_later(s)
+    both = {"ops": _more_sets(s, tomorrow)["ops"] + _more_sets(s, later)["ops"]}
+    ctx = _ctx(s, "Yes, cut it down a bit")
+    ctx.athlete_words = "Tomorrow's workout feels long Yes, cut it down a bit"
+    out = tools.execute_tool("propose_plan_change", both, ctx)
+    assert {op["session_id"] for op in out["ops"]} == {tomorrow}, out
 
 
 def test_a_named_day_change_for_every_week_is_taken_as_asked(scenario):
@@ -190,3 +207,18 @@ def test_a_reshaped_session_does_not_keep_an_exercise_they_would_rather_skip(sce
     out = tools.execute_tool("propose_plan_change", _more_sets(s, tomorrow, skip=disliked),
                              _ctx(s, f"Push harder tomorrow, more {disliked.lower()} too"))
     assert out["ok"] and out["applicable"], out
+
+
+def test_an_id_copied_with_a_typo_reaches_the_real_one(scenario):
+    """Live evals 2026-12-03: the model sent "...288516dfd8b5" for "...288516afd8b5", and
+    the change was refused as an unknown id. One character off a real id is that id."""
+    from app.coach import tools
+
+    s: Scenario = scenario("steady_intermediate")
+    tomorrow, _ = _tomorrow_and_later(s)
+    op = _more_sets(s, tomorrow)
+    real = op["ops"][0]["prescription_id"]
+    op["ops"][0]["prescription_id"] = real[:-3] + ("0" if real[-3] != "0" else "1") + real[-2:]
+    out = tools.execute_tool("propose_plan_change", op, _ctx(s, "Make tomorrow harder"))
+    assert out["ok"] and out["applicable"], out
+    assert not any("unknown" in d for d in out["dropped"]), out

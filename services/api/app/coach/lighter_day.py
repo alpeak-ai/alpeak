@@ -44,15 +44,37 @@ def lighten(session: Session, catalog: ExerciseCatalog | None) -> None:
         kind="volume", weekday=session.date.strftime("%A"), lightened=",".join(cut)))
 
 
+def below(session: Session, others: int, catalog: ExerciseCatalog | None) -> None:
+    """A lightened session that still has as many hard sets as the athlete's other days
+    (more exercises on it) loses one more set at a time, from the lift with the most,
+    never below two, until it has fewer: a lighter day is lighter than the rest of the
+    week, not only lighter than it would have been (coach eval heard_tired_fridays,
+    2026-12-03: Friday 24 sets against 22)."""
+    trace = next((w for w in session.why if w.rule == RULE), None)
+    if trace is None:
+        return
+
+    def lifts():
+        return [p for p in session.prescriptions if p.sets > 2 and not (
+            catalog is not None and (ex := catalog.get(p.exercise_id)) is not None
+            and ex.category in _FINISHER_CATEGORIES)]
+
+    cut = [i for i in str(trace.facts.get("lightened") or "").split(",") if i]
+    while sum(p.sets for p in session.prescriptions) >= others and (open_ := lifts()):
+        p = max(open_, key=lambda q: q.sets)
+        p.sets -= 1
+        cut.append(p.id)
+    trace.facts["lightened"] = ",".join(cut)
+
+
 def restore(session: Session) -> None:
     """Give back the sets `lighten` took (the session left the lighter weekday)."""
     traces = [w for w in session.why if w.rule == RULE]
     if not traces:
         return
-    cut = {i for w in traces for i in str(w.facts.get("lightened") or "").split(",") if i}
+    cut = [i for w in traces for i in str(w.facts.get("lightened") or "").split(",") if i]
     for p in session.prescriptions:
-        if p.id in cut:
-            p.sets += 1
+        p.sets += cut.count(p.id)
     session.why = [w for w in session.why if w.rule != RULE]
 
 

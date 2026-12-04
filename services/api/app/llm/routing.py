@@ -21,9 +21,14 @@ class ModelTier(str, Enum):
 FEATURE_TIER: dict[Feature, ModelTier] = {
     Feature.chat: ModelTier.cheap,
     Feature.intake: ModelTier.mid,  # intake comprehension needs a mid-tier model
-    Feature.conversation_analysis: ModelTier.mid,  # same comprehension floor as intake
+    # The reading of each chat message runs on the chat model: with DeepSeek V4.1 Flash it
+    # read as well as Large at a tenth of the price (live evals 2026-12-03). On Mistral
+    # Small it missed what athletes said, so the chat model must be DeepSeek-class.
+    Feature.conversation_analysis: ModelTier.cheap,
     Feature.synthesis: ModelTier.mid,
-    Feature.profile_suggestion: ModelTier.mid,  # structured trait proposals from ingested data
+    # Structured trait proposals from synced data: on Large it was 45% of eval spend, and
+    # the reading of messages (the same kind of task) does as well on DeepSeek (2026-12-03).
+    Feature.profile_suggestion: ModelTier.cheap,
     Feature.crystallization: ModelTier.cheap,
     Feature.summarization: ModelTier.cheap,  # rolling conversation summary (§8 compaction)
     Feature.plan_generation: ModelTier.mid,
@@ -46,8 +51,11 @@ TIER_MODEL: dict[str, dict[ModelTier, str]] = {
     # Mid is Large, not Medium (2026-11-27): Mistral deprecated Medium 3.5 on 2026-10-31
     # and suggests Large 4, which also lists lower ($0.70/$2.10 vs about $1.50/$7.50 per
     # 1M tokens). Large 4 is a hybrid reasoning model: the gateway turns reasoning off.
+    # Cheap is DeepSeek V4.1 Flash as Mistral serves it on its own EU API (2026-12-03):
+    # 28/30 everyday asks against Small's 20/30 at a lower price per message, every live
+    # test green. Mistral runs it on its own servers (requests processed by Mistral).
     "mistral": {
-        ModelTier.cheap: "mistral-small-latest",
+        ModelTier.cheap: "deepseek-v4-1-flash-1017",
         ModelTier.mid: "mistral-large-latest",
         ModelTier.premium: "mistral-large-latest",
     },

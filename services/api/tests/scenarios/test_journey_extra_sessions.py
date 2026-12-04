@@ -201,3 +201,33 @@ def test_coach_names_days_and_the_dates_come_out_right(scenario):
             for p in x["prescriptions"]}
     extra_ids = {p["exercise_id"] for op in preview["ops"] for p in op["new_session"]["prescriptions"]}
     assert not done & extra_ids
+
+
+def test_an_extra_workout_without_a_day_asks_which_day_first(scenario):
+    """Coach eval extra_no_day (2026-12-03): "Add an extra workout this week" got a card
+    for a day the coach picked. The athlete decides when they train: the coach asks once;
+    a day from either of them, or a second try, goes through."""
+    from app.coach import tools
+    from app.coach.orchestrator import _latest_plan
+    from app.models import SINGLE_USER_ID
+
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    s.build_plan(started_weeks_ago=1)
+    c = s.container
+    op = {"ops": [{"action": "add_session", "day": "saturday", "focus": "full_body"}]}
+
+    def ctx(message: str, coach_words: str = ""):
+        return tools.ToolContext(
+            repo=c.repo, catalog=c.catalog, memory=c.memory, user_id=SINGLE_USER_ID,
+            conversation_id="main", garmin=c.garmin,
+            plan_provider=lambda: _latest_plan(c.repo, SINGLE_USER_ID),
+            athlete_words=message, message=message, coach_words=coach_words)
+
+    turn = ctx("Add an extra workout this week")
+    out = tools.execute_tool("propose_plan_change", op, turn)
+    assert out["ok"] is False and "which day" in out["detail"], out
+    assert tools.execute_tool("propose_plan_change", op, turn).get("needs_detail") is None
+    for said in (ctx("Add an extra workout on Saturday"),
+                 ctx("Yes please", coach_words="Saturday would suit, want it?")):
+        assert tools.execute_tool("propose_plan_change", op, said).get("needs_detail") is None

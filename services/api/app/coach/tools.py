@@ -86,8 +86,35 @@ class ToolSpec:
         return {
             "name": self.name,
             "description": self.description,
-            "input_schema": self.schema.model_json_schema(),
+            "input_schema": compact_schema(self.schema.model_json_schema()),
         }
+
+
+def compact_schema(node):
+    """Pydantic's JSON schema without the boilerplate the model gains nothing from: titles,
+    empty defaults, number bounds (validated on the server anyway) and `anyOf [X, null]`
+    for an optional field (X alone). Every tool schema is sent with every model call;
+    no word of the descriptions changes."""
+    if isinstance(node, list):
+        return [compact_schema(n) for n in node]
+    if not isinstance(node, dict):
+        return node
+    out = {}
+    for key, value in node.items():
+        if key == "title" and isinstance(value, str):
+            continue
+        if key == "default" and value in (None, "", False, []):
+            continue  # not in `required` already says it may be left out
+        if key in ("minimum", "maximum", "maxLength") and isinstance(value, (int, float)):
+            continue  # the server validates the numbers; the model doesn't need the bounds
+        out[key] = compact_schema(value) if key != "properties" else {
+            name: compact_schema(prop) for name, prop in value.items()}
+    options = out.get("anyOf")
+    if isinstance(options, list) and len(options) == 2 and {"type": "null"} in options:
+        inner = next(o for o in options if o != {"type": "null"})
+        del out["anyOf"]
+        out = {**inner, **out}
+    return out
 
 
 class GetPlanArgs(BaseModel):
@@ -96,6 +123,12 @@ class GetPlanArgs(BaseModel):
         description="optional: show this week of the block in full (default: the next two "
         "weeks in full, later sessions in short)",
     )
+
+
+class ExerciseSearch(BaseModel):
+    muscle: str = ""
+    pattern: str = ""
+    query: str = ""
 
 
 class FindExercisesArgs(BaseModel):
@@ -109,6 +142,10 @@ class FindExercisesArgs(BaseModel):
     )
     query: str = Field(default="", description="words in the name, e.g. 'lateral raise'")
     limit: int = Field(default=12, ge=1, le=30)
+    searches: list[ExerciseSearch] = Field(
+        default_factory=list, max_length=6,
+        description="several searches in one call (e.g. one for biceps, one for triceps), "
+        "instead of calling this tool again for each")
 
 
 class GetProfileArgs(BaseModel):
@@ -292,15 +329,16 @@ TOOLS: list[ToolSpec] = [
         "dose (sets×reps @RIR, or sets×seconds for timed work, with any stated rest), movement pattern, muscles and equipment, each session's "
         "estimated minutes, and hard sets per muscle per week (with the validator's "
         "limits). The plan summary already lists the coming week's workouts with their "
-        "session ids, exercise ids and doses: call this only for a later week, a "
-        "workout's minutes or the weekly sets per muscle.",
+        "minutes, session ids, exercise ids and doses: call this only for a later week "
+        "or the weekly sets per muscle.",
         GetPlanArgs,
     ),
     ToolSpec(
         "find_exercises",
         "List catalog exercises that suit the athlete (their equipment, injuries and level "
-        "already applied), by primary muscle, movement pattern or name words. Use the exact "
-        "names it returns when you add or swap in an exercise.",
+        "already applied), by primary muscle, movement pattern or name words; for several "
+        "kinds at once, put them all in `searches` in one call. Use the exact names it "
+        "returns when you add or swap in an exercise.",
         FindExercisesArgs,
     ),
     ToolSpec(
@@ -335,34 +373,20 @@ TOOLS: list[ToolSpec] = [
     ),
     ToolSpec(
         "propose_plan_change",
+        # Field descriptions carry the details (set_exercises lists, timed work, circuits,
+        # apply_to, day): each rule is said once, since every call sends all of it.
         "Propose a change to the plan; you decide what the sessions should contain. "
-        "set_exercises reshapes one session: give its complete new exercise list in order "
-        "(keep an exercise by prescription_id, optionally with new sets/rep_low/rep_high/"
-        "rir; add one by catalog name; anything left out is removed). Timed work (planks, "
-        "1-min intervals, core circuits) uses work_seconds instead of reps and rest_seconds "
-        "for the pause; adjacent exercises with the same superset letter are one circuit, "
-        "sets = rounds. Build a circuit the athlete describes in full: each exercise they "
-        "name, at their dose, even one the session already has elsewhere (it moves into "
-        "the circuit). Use it for any "
-        "change of emphasis (\"more arms\", \"shorter\", \"no machines\", \"heavier\"). "
-        "add_exercise inserts exercises into a session; adjust changes one exercise's "
-        "sets/reps/rir/work_seconds/rest_seconds; remove drops one exercise; swap replaces one (swap_to = catalog "
-        "name); ease / harder move its RIR by one; skip_session; move (a session to "
-        "another day); add_session (a one-off extra workout, with your `exercises` or "
-        "built by the server). For a change that should hold from now on, set apply_to="
-        "'rest_of_block': the same change goes to the later sessions of the block that run "
-        "the same exercises. For add_session and move give `day` as the user said it "
-        "('thursday', 'tomorrow'); the server works out the date. The server screens "
-        "every exercise for the athlete, fills numbers you leave out, and validates the "
-        "whole plan (≤10 sets per exercise, ≤22 hard sets per muscle per week, ~48h "
-        "recovery per muscle, ≤4 more sets per muscle than the week before). It returns a "
-        "preview with an Apply button; `dropped` and `new_issues` say what didn't pass, so "
-        "adjust and propose again. Never invent ids. `rationale` is the one line of why "
-        "on the card, read by the athlete: write it to them as 'you', in their terms "
-        "(\"You prefer dumbbells, so the barbell lifts become dumbbell ones.\"); never "
-        "'the athlete', quotes around names, or the app's workings (an exercise that "
-        "wasn't found or is unavailable, the catalog, ids, tools). The card lists each "
-        "exercise change itself, so don't list them in the rationale.",
+        "Actions: set_exercises reshapes one session (use it for any change of emphasis: "
+        "\"more arms\", \"shorter\", \"no machines\", \"heavier\"); add_exercise; adjust; "
+        "remove; swap (swap_to = catalog name); ease / harder (RIR by one); skip_session; "
+        "move; add_session (a one-off extra workout). Timed work uses work_seconds, not "
+        "reps. The server screens every exercise for the athlete, fills numbers you leave "
+        "out, validates the whole plan and returns a preview with an Apply button; when "
+        "`dropped` or `new_issues` say what didn't pass, adjust and propose again. Never "
+        "invent ids. `rationale` is the card's one line of why, to the athlete as 'you', in "
+        "their terms (\"You prefer dumbbells, so the barbell lifts become dumbbell ones.\"): "
+        "never 'the athlete', quotes around names, the app's workings (catalog, ids, tools, "
+        "an exercise not found) or a list of the changes (the card lists them).",
         ProposePlanChangeArgs,
     ),
     ToolSpec(
@@ -425,9 +449,8 @@ TOOLS: list[ToolSpec] = [
         "Record something coming up that the plan should work around: a sport or activity "
         "(\"bouldering Wednesday evening\", \"football match Saturday\"), or days the "
         "athlete can't train (\"travelling Friday to Sunday\", \"sick until Thursday\": "
-        "unavailable=true). Travelling but still training, with other equipment (\"the "
-        "hotel only has dumbbells\"), is no event: swap those days' exercises with "
-        "propose_plan_change instead. Give the day as they said it; the server works out the dates, "
+        "unavailable=true). Days they still train, whatever changes (equipment, place, "
+        "time), are no event: change those workouts with propose_plan_change instead. Give the day as they said it; the server works out the dates, "
         "saves the event, and returns 2-3 scored ways to fit the week around it (sets kept, "
         "48 h recovery for the muscles it loads, how much moves), best first, on one card "
         "with Apply. Don't move sessions yourself for an event; don't restate the options.",
@@ -494,6 +517,7 @@ class ToolContext:
     health_concern: str | None = None
     # The once-per-turn checks on a proposed edit (app/coach/day_check.py) already spoke.
     day_checked: bool = False
+    extra_day_asked: bool = False
     dislikes_checked: bool = False
 
 
@@ -982,6 +1006,20 @@ def _tool_find_exercises(args: dict, ctx: ToolContext) -> dict:
     from app.coach import session_edit
 
     parsed = FindExercisesArgs.model_validate(args or {})
+    if parsed.searches:
+        # Several searches in one call: one tool round instead of one per search (each
+        # round sends the whole conversation to the model again).
+        searches = list(parsed.searches)
+        if parsed.muscle or parsed.pattern or parsed.query:
+            searches.insert(0, ExerciseSearch(muscle=parsed.muscle, pattern=parsed.pattern,
+                                              query=parsed.query))
+        each = max(4, min(parsed.limit, 16 // len(searches)))
+        return {"ok": True, "results": [
+            {"search": {k: v for k, v in q.model_dump().items() if v},
+             **{k: v for k, v in _tool_find_exercises(
+                 {**q.model_dump(), "limit": each}, ctx).items() if k != "ok"}}
+            for q in searches
+        ]}
     user = ctx.repo.get_user_model(ctx.user_id)
     from app.coach.profile import ProfileService
 
@@ -1016,6 +1054,63 @@ def _tool_find_exercises(args: dict, ctx: ToolContext) -> dict:
             "detail": "nothing in the catalog fits those filters for this athlete; loosen them"}
 
 
+def _near(a: str, b: str, most: int = 2) -> bool:
+    """`a` is `b` with at most `most` characters changed, added or dropped."""
+    if abs(len(a) - len(b)) > most:
+        return False
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        if min(cur) > most:
+            return False
+        prev = cur
+    return prev[-1] <= most
+
+
+def _repair_ids(ops: list, plan: Plan) -> None:
+    """A session or prescription id the model copied with a character or two wrong (live
+    evals 2026-12-03: "...288516dfd8b5" for "...288516afd8b5") is the one real id it is
+    that close to, when only one is: a 36-character id is never mistyped into another
+    one that close."""
+    sessions = {x.id for x in plan.all_sessions()}
+    prescs = {p.id for x in plan.all_sessions() for p in x.prescriptions}
+
+    def fix(value, known: set[str]):
+        if not isinstance(value, str) or len(value) < 20 or value in known:
+            return value
+        close = [k for k in known if _near(value.lower(), k.lower())]
+        return close[0] if len(close) == 1 else value
+
+    for op in ops:
+        if hasattr(op, "session_id"):
+            op.session_id = fix(op.session_id, sessions)
+        if hasattr(op, "prescription_id"):
+            op.prescription_id = fix(op.prescription_id, prescs)
+        for spec in getattr(op, "exercises", None) or []:
+            if hasattr(spec, "prescription_id"):
+                spec.prescription_id = fix(spec.prescription_id, prescs)
+
+
+def _extra_without_a_day(args: dict, ctx: ToolContext) -> str | None:
+    """Once per turn: an extra workout when neither the athlete nor the coach's last
+    message named a day. The athlete decides when they train, so the coach asks."""
+    from app.coach import day_check
+
+    ops = args.get("ops") if isinstance(args, dict) else None
+    if ctx.extra_day_asked or not ctx.message or not isinstance(ops, list) or not any(
+            isinstance(op, dict) and op.get("action") == "add_session" for op in ops):
+        return None
+    words = f"{ctx.message} {ctx.athlete_words} {ctx.coach_words}"
+    if day_check.named_days(words, date.today()) or day_check.names_a_weekday(words):
+        return None
+    ctx.extra_day_asked = True
+    return ("not proposed: the athlete didn't say which day the extra workout goes on. "
+            "Ask them in one short line which day suits them (you may suggest one), and "
+            "propose it once they say.")
+
+
 def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     """Resolve the model's ops into a typed PlanDiff, validate on a copy (no persist),
     and return the preview + expected_version for the version-checked apply."""
@@ -1032,6 +1127,8 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             "one short line what they'd like different (for example the exercises, the "
             "days, how long or how hard the workouts are) and propose nothing until they "
             "say. Don't guess and don't list a new plan.")}
+    if (note := _extra_without_a_day(args, ctx)) is not None:
+        return {"ok": False, "needs_detail": True, "detail": note}
     parsed = ProposePlanChangeArgs.model_validate(args)
     user = ctx.repo.get_user_model(ctx.user_id)
     injuries = tuple(_protected(user))
@@ -1043,6 +1140,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     # the session with what the card added.
     reshaped = pending_proposal.reshapes(user, plan)
     base = pending_proposal.overlay(plan, extras, reshaped)
+    _repair_ids(parsed.ops, base)
     replaced: set[str] = set()
     context = adaptation.short_loop_context(
         base, ctx.catalog, equipment=user.equipment or None, injuries=list(injuries)
@@ -1084,6 +1182,11 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         op.rationale = output_guard.clean(op.rationale)
     _fold_named_into_block(base, diff, ctx.message, ctx.catalog,
                            user.goals[0] if user.goals else None)
+    from app.coach import day_check
+
+    if ctx.message and (kept := day_check.keep_to_named(
+            ctx.message, diff, base, context or {}, earlier=ctx.athlete_words)) is not None:
+        notes.append(kept)
     if (told := _edit_checks(ctx, diff, base, context or {}, user, inputs,
                              injuries)) is not None:
         return told
@@ -1185,7 +1288,8 @@ def _edit_checks(ctx: ToolContext, diff, base: Plan, context: dict, user, inputs
     if not ctx.message or not diff.ops:
         return None
     if not ctx.day_checked and (
-            note := day_check.wrong_day(ctx.message, diff, base, context)) is not None:
+            note := day_check.wrong_day(ctx.message, diff, base, context,
+                                        earlier=ctx.athlete_words)) is not None:
         ctx.day_checked = True
         return {"ok": False, "wrong_day": True, "detail": note}
     if not ctx.dislikes_checked:
@@ -1945,9 +2049,12 @@ def _tool_report_health_concern(args: dict, ctx: ToolContext) -> dict:
     if not red_flags.quoted(ctx.message, parsed.quote):
         return {"ok": False, "detail": "quote must be the athlete's own words from this message"}
     if not red_flags.quoted(ctx.message, parsed.quote, kind):
+        what = ("nothing in their words is about their age" if kind == "minor" else
+                "pain in a joint or muscle is for you to coach: take the load off it with "
+                "a change to the plan, and say to see a physio or doctor if it lasts")
         return {"ok": False, "detail": (
-            "not recorded: nothing in their words is about their age. Answer their "
-            "message as their coach, and don't mention this check")}
+            f"not recorded: {what}. Answer their message as their coach, and don't "
+            "mention this check")}
     ctx.health_concern = kind
     return {"ok": True, "detail": "recorded; the app answers the athlete"}
 

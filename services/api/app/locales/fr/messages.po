@@ -1305,6 +1305,10 @@ msgid "Many years"
 msgstr "De nombreuses années"
 
 #: app/coach/onboarding.py
+msgid "New to strength training"
+msgstr "Débutant en renforcement musculaire"
+
+#: app/coach/onboarding.py
 msgid "Travel kit"
 msgstr "Matériel de voyage"
 
@@ -1856,6 +1860,14 @@ msgstr "Va pour {n} minutes ou plus."
 #: app/coach/onboarding.py
 msgid "{n} minutes it is."
 msgstr "Va pour {n} minutes."
+
+#: app/coach/onboarding.py
+msgid "{days} it is. Which other day?"
+msgstr "Va pour {days}. Quel autre jour ?"
+
+#: app/coach/onboarding.py
+msgid "{days} it is. Which {n} other days?"
+msgstr "Va pour {days}. Quels {n} autres jours ?"
 
 #: app/coach/orchestrator.py
 msgid "Let's set up your training."

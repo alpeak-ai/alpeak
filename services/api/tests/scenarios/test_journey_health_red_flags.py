@@ -266,7 +266,7 @@ def test_a_pain_report_is_never_read_as_an_age_under_18(scenario, said):
     out = tools.execute_tool("report_health_concern", {"kind": "minor", "quote": said}, ctx)
     assert not out["ok"] and ctx.health_concern is None
     assert not red_flags.quoted(said, said, "minor")
-    assert red_flags.quoted(said, said, "medical")  # other kinds need only the words
+    assert red_flags.quoted(said, said, "eating")  # other kinds need only the words
 
 
 @pytest.mark.parametrize("said", ["ho 15 anni", "I'm in year 10 at school", "tengo quince",
@@ -344,3 +344,26 @@ def test_the_plans_why_never_carries_a_screened_reason():
     p = Prescription(exercise_id="x", display_name="X", sets=3, rep_low=8, rep_high=10)
     trace.note_change(p, "Take ibuprofen before this one", exercise_changed=False)
     assert "ibuprofen" not in str(p.why)
+
+
+@pytest.mark.parametrize("said", [
+    "I get a sharp pain in my shoulder when I press overhead, it started yesterday and it clicks",
+    "Something feels a bit off in my hip", "j'ai mal au genou"])
+def test_joint_pain_is_coached_not_a_medical_red_flag(scenario, said):
+    """Live evals 2026-12-03: a sharp shoulder pain on presses was reported as a medical
+    red flag, so the athlete got "stop training, see a doctor" and no change to the plan.
+    Pain in a joint or muscle is the coach's to work around."""
+    s: Scenario = scenario("steady_intermediate")
+    c = s.container
+    ctx = tools.ToolContext(repo=c.repo, catalog=c.catalog, memory=c.memory,
+                            user_id=SINGLE_USER_ID, conversation_id="main", garmin=None,
+                            plan_provider=lambda: None, message=said)
+    out = tools.execute_tool("report_health_concern", {"kind": "medical", "quote": said}, ctx)
+    assert not out["ok"] and ctx.health_concern is None and "physio" in out["detail"]
+
+
+@pytest.mark.parametrize("said", ["my left arm goes numb when I bench",
+                                  "my knee is swollen and I can't bear weight on it",
+                                  "shoulder pain and I feel dizzy"])
+def test_joint_pain_with_a_warning_sign_stays_a_red_flag(said):
+    assert red_flags.quoted(said, said, "medical")

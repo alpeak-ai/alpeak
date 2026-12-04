@@ -36,6 +36,8 @@ PRICING: dict[str, ModelPricing] = {
     "mistral-large-latest": ModelPricing(0.77, 2.31, 0.077),
     "mistral-medium-latest": ModelPricing(1.65, 8.25, 0.165),
     "mistral-small-latest": ModelPricing(0.165, 0.66, 0.165),
+    # DeepSeek V4.1 Flash on Mistral's API: $0.30/$1.20, cache reads $0.007, +10% EU.
+    "deepseek-v4-1-flash-1017": ModelPricing(0.33, 1.32, 0.0077),
 }
 
 

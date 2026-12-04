@@ -572,12 +572,12 @@ def _plan_summary(plan: Plan, today: date | None = None) -> str:
         )
         out.append(
             f"Upcoming {s.date.strftime('%A')} {s.date.isoformat()} ({s.focus}{tag}, "
-            f"session {s.id}): {ex}"
+            f"{s.estimated_minutes} min, session {s.id}): {ex}"
         )
     if upcoming:
         out.append(
-            "Ids in [brackets] are prescription_ids. Later weeks, minutes and weekly sets "
-            "per muscle: get_plan."
+            "Ids in [brackets] are prescription_ids; min is the workout's full length, the "
+            "number the athlete sees. Later weeks and weekly sets per muscle: get_plan."
         )
     recent = [
         s for s in plan.all_sessions()

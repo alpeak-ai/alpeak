@@ -15,8 +15,12 @@ def _user(*goals: str) -> UserModel:
 def test_fat_loss_background_only_for_fat_loss_goals():
     assert goal_notes(_user("lose fat")) == FAT_LOSS_NOTE
     assert goal_notes(_user("get lean")) == FAT_LOSS_NOTE
-    for goals in (("build muscle",), ("get stronger",), ("general fitness",), ()):
+    for goals in (("build muscle",), ("get stronger",), ()):
         assert goal_notes(_user(*goals)) == "", goals
+    # Any other goal gets its own reasons, never a muscle or strength pitch (heard_posture).
+    for goal in ("general fitness", "fix my posture", "stay independent"):
+        note = goal_notes(_user(goal))
+        assert goal in note and "never sell" in note and "fat comes off" not in note, goal
     assert "fat comes off" not in SCIENCE_CORE
 
 

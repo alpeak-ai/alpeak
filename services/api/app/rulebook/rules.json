@@ -53,6 +53,7 @@
           "c-section"
         ],
         "health": [
+          "posture",
           "independen",
           "balance",
           "mobility",

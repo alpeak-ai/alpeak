@@ -19,6 +19,7 @@ import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { eventMeta } from './EventCards'
 import { LIFT_LABEL } from './Forecast'
+import { ProgressCard } from './Progress'
 import { msg, plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -141,6 +142,8 @@ export function Today() {
       {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
 
       {last && <LastWorkout session={last} today={today} onOpen={() => setDetailFor(last)} />}
+
+      <ProgressCard version={plan.version} plannedThisWeek={sessions.filter((s) => weekStart(s.date) === weekStart(today)).length} />
 
       <div className="stats">
         <Stat label={t`Consistency`} value={adh.pct != null ? `${adh.pct}%` : '—'} hint={adh.due ? t`${adh.done} of ${adh.due} done` : t`Nothing due yet`} />

@@ -867,3 +867,33 @@ export interface Membership {
   pass_ends_on: string | null
   prices: Partial<Record<'monthly' | 'pass', { amount_minor: number; currency: string }>>
 }
+
+/** GET /progress (app.coach.progress). Every number is what was lifted, never a target. */
+export interface ProgressSet {
+  date: string
+  weight_kg: number | null
+  reps: number | null
+}
+
+export interface ProgressLift {
+  exercise: string
+  /** Done with a weight; otherwise the best set is the most reps. */
+  weighted: boolean
+  sessions: number
+  last_done: string
+  best: ProgressSet
+  first: ProgressSet
+  latest: ProgressSet
+  /** Each day's best set, oldest first (the latest days). */
+  points: (ProgressSet & { e1rm_kg: number | null })[]
+}
+
+export interface Progress {
+  as_of: string
+  /** Workouts per Monday week, oldest first; the last is this week. */
+  weeks: { start: string; workouts: number }[]
+  lifts: ProgressLift[]
+  /** Days that beat every earlier day on a lift, newest first (last 4 weeks). */
+  records: ({ exercise: string } & ProgressSet)[]
+  workouts: number
+}

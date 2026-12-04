@@ -2032,6 +2032,15 @@ def _assemble(
             session.why.insert(0, day_why(slot))
             if not is_deload and session.date.weekday() in constraints.lighter_days:
                 _lighten(session, catalog)
+        if not is_deload and constraints.lighter_days:
+            from app.coach import lighter_day
+
+            other_days = [sum(p.sets for p in s.prescriptions) for _, s in kept
+                          if s.date.weekday() not in constraints.lighter_days]
+            for _, session in kept:
+                if other_days and session.date.weekday() in constraints.lighter_days:
+                    lighter_day.below(session, min(other_days), catalog)
+        for _, session in kept:
             if minutes:
                 session.why.append(BOOK.rule("time.session_window.v1").trace(
                     kind="time", count=len(session.prescriptions),

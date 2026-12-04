@@ -105,3 +105,23 @@ def test_lighten_twice_takes_one_set_once():
     before = _sets(fri)
     lighter_day.lighten(fri, get_catalog())
     assert _sets(fri) == before
+
+
+def test_the_tired_day_has_fewer_sets_than_every_other_day_each_week():
+    """Coach eval heard_tired_fridays (2026-12-03): Friday lost a set per lift but, with
+    more exercises on it, still had 24 sets against 22 on the other days."""
+    from app.models.user import ExperienceLevel as XL
+
+    for days, level in ((3, XL.intermediate), (3, XL.beginner), (4, XL.intermediate),
+                        (2, XL.advanced)):
+        user = _user().model_copy(update={"days_per_week": days, "experience_level": level})
+        plan = generate_plan(user, get_catalog(), weeks=4, start=START,
+                             brief=PlanBrief(lighter_days=frozenset({FRIDAY})))
+        for w in (w for b in plan.blocks for w in b.weeks if not w.is_deload):
+            fri = [s for s in w.sessions if s.date.weekday() == FRIDAY]
+            rest = [s for s in w.sessions if s.date.weekday() != FRIDAY]
+            if not fri or not rest:
+                continue
+            total = sum(p.sets for p in fri[0].prescriptions)
+            assert total < min(sum(p.sets for p in s.prescriptions) for s in rest), (days, w.index)
+

@@ -36,6 +36,11 @@ msgstr "{0, plural, one {# problème} other {# problèmes}}"
 msgid "{0, plural, one {# set} other {# sets}}"
 msgstr "{0, plural, one {# série} other {# séries}}"
 
+#. placeholder {0}: l.sessions
+#: src/components/Progress.tsx
+msgid "{0, plural, one {# workout} other {# workouts}}"
+msgstr "{0, plural, one {# séance} other {# séances}}"
+
 #. placeholder {0}: r.synced
 #: src/store.tsx
 msgid "{0, plural, one {Synced # saved workout} other {Synced # saved workouts}}"
@@ -55,6 +60,11 @@ msgstr "{0} jours par semaine"
 #: src/components/Integrations.tsx
 msgid "{0} disconnected"
 msgstr "{0} déconnecté"
+
+#. placeholder {0}: gain.name
+#: src/components/Progress.tsx
+msgid "{0} is up {kg} kg since {since}."
+msgstr "{0} : +{kg} kg depuis le {since}."
 
 #. placeholder {0}: step + 1
 #. placeholder {1}: TOUR_STEPS.length
@@ -138,6 +148,14 @@ msgstr "{days, plural, one {Programme décalé de # jour} other {Programme déca
 msgid "{days} days ago"
 msgstr "il y a {days} jours"
 
+#: src/components/Progress.tsx
+msgid "{done, plural, one {# of {plannedThisWeek} workouts done this week.} other {# of {plannedThisWeek} workouts done this week.}}"
+msgstr "{done, plural, one {Cette semaine : # séance sur {plannedThisWeek} prévues.} other {Cette semaine : # séances sur {plannedThisWeek} prévues.}}"
+
+#: src/components/Progress.tsx
+msgid "{done, plural, one {# workout done this week.} other {# workouts done this week.}}"
+msgstr "{done, plural, one {# séance faite cette semaine.} other {# séances faites cette semaine.}}"
+
 #: src/components/Today.tsx
 msgid "{done} of {planned} done"
 msgstr "{done} sur {planned} faites"
@@ -165,6 +183,14 @@ msgstr "il y a {h} h"
 #: src/components/Admin.tsx
 msgid "{invited} invitations sent"
 msgstr "{invited} invitations envoyées"
+
+#: src/components/Progress.tsx
+msgid "{kg} kg"
+msgstr "{kg} kg"
+
+#: src/components/Progress.tsx
+msgid "{kg} kg × {reps}"
+msgstr "{kg} kg × {reps}"
 
 #: src/lib/traits.ts
 msgid "{lift}: heaviest single rep (estimate)"
@@ -202,6 +228,10 @@ msgstr "{n, plural, one {# exercice} other {# exercices}}"
 #: src/components/Today.tsx
 msgid "{n, plural, one {# star} other {# stars}}"
 msgstr "{n, plural, one {# étoile} other {# étoiles}}"
+
+#: src/components/Progress.tsx
+msgid "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, on {lifts}.}}"
+msgstr "{n, plural, one {Un nouveau record ces 4 dernières semaines : {lifts}.} other {# nouveaux records ces 4 dernières semaines, sur {lifts}.}}"
 
 #: src/components/setupCoach.ts
 msgid "{n} days a week: upper-body and lower-body days, so each gets a rest in between."
@@ -271,6 +301,10 @@ msgstr "{pendingLogs, plural, one {# séance en attente de synchronisation} othe
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr "{planned, plural, one {# séance} other {# séances}}"
 
+#: src/components/Progress.tsx
+msgid "{reps, plural, one {# rep} other {# reps}}"
+msgstr "{reps, plural, one {# rép.} other {# rép.}}"
+
 #: src/components/ProfileCards.tsx
 msgid "{set} of {total} movements set"
 msgstr "{set} mouvements sur {total} renseignés"
@@ -313,6 +347,10 @@ msgstr "{wDone}/{0} faites"
 #: src/lib/plan.ts
 msgid "/side"
 msgstr "/côté"
+
+#: src/components/Progress.tsx
+msgid "+{kg} kg"
+msgstr "+{kg} kg"
 
 #: src/components/Consent.tsx
 msgid "<0>Never sold, never used for ads.</0> It's used only to coach you."
@@ -701,6 +739,11 @@ msgstr "Banc"
 #: src/components/EventCards.tsx
 msgid "Best"
 msgstr "Meilleur"
+
+#. placeholder {0}: setWords(l.best)
+#: src/components/Progress.tsx
+msgid "Best {0}"
+msgstr "Record : {0}"
 
 #. placeholder {0}: info.best_reps
 #: src/components/ProfileCards.tsx
@@ -2284,6 +2327,10 @@ msgstr "Jamais proposé, même si vous le demandez. « Squat » exclut tous les 
 #: src/components/Today.tsx
 msgid "New"
 msgstr "Nouveau"
+
+#: src/components/Progress.tsx
+msgid "New bests"
+msgstr "Nouveaux records"
 
 #: src/components/SessionSheets.tsx
 msgid "New date"
@@ -4114,6 +4161,16 @@ msgstr "séances"
 msgid "Workouts"
 msgstr "Séances"
 
+#: src/components/Progress.tsx
+msgid "Workouts per week"
+msgstr "Séances par semaine"
+
+#. placeholder {0}: weeks.length
+#. placeholder {1}: weeks.map((w) => w.workouts).join(', ')
+#: src/components/Progress.tsx
+msgid "Workouts per week, last {0} weeks: {1}"
+msgstr "Séances par semaine, sur les {0} dernières semaines : {1}"
+
 #: src/components/SetupFlow.tsx
 msgid "Wrist"
 msgstr "Poignet"
@@ -4234,6 +4291,10 @@ msgstr "Vos objectifs, votre planning, votre matériel et ce qu’il faut prendr
 msgid "Your last payment didn't go through. Update your card to keep Coach."
 msgstr "Votre dernier paiement n’est pas passé. Mettez à jour votre carte pour garder Coach."
 
+#: src/components/Progress.tsx
+msgid "Your lifts"
+msgstr "Vos exercices"
+
 #: src/components/You.tsx
 msgid "Your logged workouts and connected apps stay."
 msgstr "Vos séances enregistrées et vos applications connectées restent."
@@ -4273,6 +4334,10 @@ msgstr "Votre programme est prêt"
 #: src/components/WhySheet.tsx
 msgid "Your preference"
 msgstr "Votre préférence"
+
+#: src/components/Progress.tsx
+msgid "Your progress"
+msgstr "Vos progrès"
 
 #: src/components/You.tsx
 msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan."

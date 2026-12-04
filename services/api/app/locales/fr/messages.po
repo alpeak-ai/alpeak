@@ -1227,6 +1227,10 @@ msgstr "Vous supportez moins d’entraînement qu’avant : moins de charge pour
 msgid "You're the only one who runs this server. Make someone else an admin in Admin first, then you can delete your account."
 msgstr "Vous êtes la seule personne à gérer ce serveur. Rendez d’abord quelqu’un d’autre admin dans Admin, puis vous pourrez supprimer votre compte."
 
+#: app/coach/my_data.py
+msgid "We couldn't cancel your membership just now, so your account wasn't deleted. Please try again in a few minutes."
+msgstr "Nous n’avons pas pu résilier votre abonnement pour l’instant, votre compte n’a donc pas été supprimé. Réessayez dans quelques minutes."
+
 #: app/coach/next_plan.py
 msgid "Build my next plan"
 msgstr "Créer mon prochain programme"

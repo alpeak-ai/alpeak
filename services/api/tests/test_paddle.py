@@ -123,11 +123,20 @@ def _event(event_id: str, event_type: str, data: dict, occurred: datetime | None
             "occurred_at": (occurred or datetime.now(UTC)).isoformat(), "data": data}
 
 
+def _custom(uid: str, kind: str) -> dict:
+    """The custom data our checkout puts on a purchase (with the server's proof)."""
+    from app.billing.paddle import PaddleProvider
+    from app.container import get_container
+
+    return {"user_id": uid, "kind": kind,
+            "proof": PaddleProvider(get_container().settings).proof(uid, kind)}
+
+
 def _subscription(uid: str, status: str, ends: datetime | None = None) -> dict:
     period = None if ends is None else {
         "starts_at": (ends - timedelta(days=30)).isoformat(), "ends_at": ends.isoformat()}
     return {"id": "sub_1", "status": status, "customer_id": "ctm_1",
-            "custom_data": {"user_id": uid, "kind": "monthly"}, "current_billing_period": period}
+            "custom_data": _custom(uid, "monthly"), "current_billing_period": period}
 
 
 @pytest.fixture
@@ -192,7 +201,7 @@ def test_starting_a_purchase_creates_a_paddle_transaction_for_this_person(app_cl
     path, auth, body = paddle.calls[-1]
     assert path == "/transactions" and auth == f"Bearer {API_KEY}"
     assert body == {"items": [{"price_id": "pri_monthly", "quantity": 1}],
-                    "custom_data": {"user_id": uid, "kind": "monthly"}}
+                    "custom_data": _custom(uid, "monthly")}
     app_client.post("/billing/checkout", json={"kind": "pass"}, headers=h)
     assert paddle.calls[-1][2]["items"][0]["price_id"] == "pri_pass"
     assert app_client.post("/billing/checkout", json={"kind": "lifetime"},
@@ -329,14 +338,53 @@ def test_a_paid_pass_gives_thirty_days(app_client, issuer):
     uid, h = _member(app_client, issuer, "hal")
     # A subscription's own payment is not a pass.
     renewal = {"id": "txn_r", "status": "completed", "subscription_id": "sub_1",
-               "customer_id": "ctm_1", "custom_data": {"user_id": uid, "kind": "monthly"}}
+               "customer_id": "ctm_1", "custom_data": _custom(uid, "monthly")}
     assert _post(app_client, _event("evt_30", "transaction.completed", renewal)).json()["applied"] is False
     bought = {"id": "txn_p", "status": "completed", "subscription_id": None,
-              "customer_id": "ctm_1", "custom_data": {"user_id": uid, "kind": "pass"}}
+              "customer_id": "ctm_1", "custom_data": _custom(uid, "pass"),
+              "items": [{"price": {"id": "pri_pass"}, "quantity": 1}]}
     assert _post(app_client, _event("evt_31", "transaction.completed", bought)).json()["applied"]
     plan = app_client.get("/me/plan", headers=h).json()
     assert plan["tier"] == "coach"
     assert plan["pass_ends_on"] == (datetime.now(UTC) + timedelta(days=30)).date().isoformat()
+
+
+def test_a_checkout_someone_opened_themselves_gives_nothing(app_client, issuer):
+    """The client-side token is public: anyone can open a checkout with it and write any
+    custom data. Only data carrying the server's proof names a person, and a pass needs
+    the pass price among what was paid."""
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "ivy")
+    other, oh = _member(app_client, issuer, "jon")
+    repo = get_container().repo
+    for person in (uid, other):
+        m = repo.get_membership(person)
+        m.trial_ends_at = datetime.now(UTC) - timedelta(days=1)  # the trial is over
+        repo.save_membership(m)
+    # A pass named in hand-written custom data: no proof, no pass.
+    forged = {"id": "txn_f", "status": "completed", "subscription_id": None, "customer_id": "ctm_9",
+              "custom_data": {"user_id": uid, "kind": "pass"},
+              "items": [{"price": {"id": "pri_pass"}, "quantity": 1}]}
+    assert _post(app_client, _event("evt_40", "transaction.completed", forged)).json()["applied"] is False
+    # Our own custom data copied onto a purchase of something else: not a pass either.
+    cheaper = {**forged, "id": "txn_c", "custom_data": _custom(uid, "pass"),
+               "items": [{"price": {"id": "pri_other"}, "quantity": 1}]}
+    assert _post(app_client, _event("evt_41", "transaction.completed", cheaper)).json()["applied"] is False
+    # A proof made for one person doesn't name another.
+    borrowed = {**forged, "id": "txn_b",
+                "custom_data": {**_custom(uid, "pass"), "user_id": other}}
+    assert _post(app_client, _event("evt_42", "transaction.completed", borrowed)).json()["applied"] is False
+    assert _tier(app_client, h) == "free" and _tier(app_client, oh) == "free"
+
+    # Someone's real subscription is not replaced by one a stranger attached to their id.
+    ends = datetime.now(UTC) + timedelta(days=30)
+    _post(app_client, _event("evt_43", "subscription.created", _subscription(uid, "active", ends)))
+    strangers = {"id": "sub_x", "status": "canceled", "customer_id": "ctm_9",
+                 "custom_data": {"user_id": uid, "kind": "monthly"}, "current_billing_period": None}
+    assert _post(app_client, _event("evt_44", "subscription.canceled", strangers)).json()["applied"] is False
+    sub = repo.get_subscription(uid)
+    assert sub.subscription_id == "sub_1" and sub.state is SubscriptionState.active
 
 
 # --- 5. manage and delete -----------------------------------------------------------------
@@ -361,6 +409,23 @@ def test_deleting_the_account_cancels_at_paddle_first(app_client, issuer, paddle
     assert ("/subscriptions/sub_1/cancel", f"Bearer {API_KEY}",
             {"effective_from": "immediately"}) in paddle.calls
     assert get_container().repo.get_subscription(uid) is None
+
+
+def test_an_account_is_not_deleted_while_paddle_cannot_cancel(app_client, issuer, paddle):
+    """Paddle down: the membership can't be cancelled, so the account stays (nobody is
+    charged for an account that is gone) and the person is told to try again."""
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "kim")
+    _post(app_client, _event("evt_51", "subscription.created", _subscription(uid, "active")))
+    paddle.fail = True
+    res = app_client.delete("/me", headers=h)
+    assert res.status_code == 502 and res.json()["detail"]["reason"] == "payments_unavailable"
+    assert "try again" in res.json()["detail"]["message"]
+    assert get_container().repo.get_subscription(uid) is not None
+    assert app_client.get("/auth/me", headers=h).status_code == 200  # still their account
+    paddle.fail = False
+    assert app_client.delete("/me", headers=h).status_code == 200
 
 
 # --- 6. the pay page's config -----------------------------------------------------------

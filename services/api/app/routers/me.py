@@ -43,6 +43,9 @@ def delete_me(user_id: str = Depends(get_user_id)) -> dict[str, str | bool]:
         sign_in_deleted = my_data.delete_account(get_container(), user_id)
     except my_data.LastAdminDeletionError as exc:
         raise HTTPException(status_code=400, detail={"reason": "last_admin", "message": str(exc)}) from exc
+    except my_data.MembershipNotCancelledError as exc:
+        raise HTTPException(status_code=502, detail={
+            "reason": "payments_unavailable", "message": str(exc)}) from exc
     return {"status": "deleted", "sign_in_deleted": sign_in_deleted}
 
 

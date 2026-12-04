@@ -3173,6 +3173,7 @@ msgid "Setting up your plan and chats use your monthly coaching."
 msgstr "Setting up your plan and chats use your monthly coaching."
 
 #: src/App.tsx
+#: src/components/SetupFlow.tsx
 #: src/components/Tour.tsx
 #: src/components/You.tsx
 msgid "Settings"

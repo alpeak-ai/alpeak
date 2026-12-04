@@ -1266,6 +1266,11 @@ msgstr "N’aime pas"
 msgid "Dismiss"
 msgstr "Ignorer"
 
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Do it today"
+msgstr "Faire aujourd’hui"
+
 #: src/components/Today.tsx
 msgid "done"
 msgstr "fait"
@@ -2398,6 +2403,15 @@ msgstr "Déplacer la séance"
 #: src/components/SessionSheets.tsx
 msgid "Moved to {0}"
 msgstr "Déplacée au {0}"
+
+#: src/components/SessionSheets.tsx
+msgid "Moved to today"
+msgstr "Déplacée à aujourd’hui"
+
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Moving…"
+msgstr "Déplacement…"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts

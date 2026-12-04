@@ -108,6 +108,32 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   )
 }
 
+/** Put a workout on another day ("Do it today", "Move to another day"): the rest of the
+ *  plan follows, and the toast says what else moved. Resolves true once it moved. */
+export function useMoveWorkout(): (session: Session, date: string) => Promise<boolean> {
+  const { plan, replacePlan, reloadPlan, toast } = useStore()
+  return async (session, date) => {
+    if (!plan) return false
+    try {
+      const r = await moveSession(plan.id, session, date)
+      if (r.plan) replacePlan(r.plan)
+      const day = date === isoDay() ? t`Moved to today` : t`Moved to ${fmtDay(date)}`
+      // A short date can end on its own full stop ("mar. 8 déc."): one stop, then the note.
+      toast(r.note ? `${day.replace(/\.$/, '')}. ${r.note}` : day)
+      void reloadPlan()
+      return true
+    } catch (e) {
+      toast(errMsg(e), 'error')
+      return false
+    }
+  }
+}
+
+/** A planned workout on a later day: it can be done today instead. */
+export function canDoToday(s: Session, offline: boolean): boolean {
+  return !offline && (s.status === 'planned' || s.status === 'synced') && s.date > isoDay()
+}
+
 /** Reps left in the tank → RPE (0 left = 10, 2 left = 8); blank stays blank. */
 function rpeFromLeft(left: number | null): number | null {
   if (left == null || !Number.isFinite(left)) return null
@@ -127,8 +153,10 @@ export function needsWeight(p: Prescription): boolean {
  * exercise is there and its easier / harder options sit in its how-to. The only place rest
  * times are shown, with the rest actually taken when the watch recorded it. */
 /** `onStart` (today's workout, not done yet) adds "Start workout", which runs it live. */
-export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { session: Session; onClose: () => void; onLog: () => void; onStart?: () => void }) {
+export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { session: Session; onClose: () => void; onLog: () => void; onStart?: (s: Session) => void }) {
   const { plan, offline } = useStore()
+  const move = useMoveWorkout()
+  const [moving, setMoving] = useState(false)
   // The plan's current copy: starting weights change under an open sheet ("Set starting weights").
   const session = (plan && allSessions(plan).find((s) => s.id === given.id)) || given
   const [why, setWhy] = useState<{ title: string; sections: WhySection[] } | null>(null)
@@ -142,6 +170,8 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
     return () => { live = false }
   }, [])
   const askWeights = session.status !== 'done' && !offline && session.prescriptions.some(needsWeight)
+  const startable = !!onStart && session.status !== 'done' && session.date === isoDay()
+  const doToday = canDoToday(session, offline)
   const blocks = exerciseBlocks(session)
   const sets = session.prescriptions.reduce((n, p) => n + p.sets, 0)
   const hasWhy = (session.why?.length ?? 0) > 0 || session.prescriptions.some((p) => (p.why?.length ?? 0) > 0)
@@ -181,11 +211,22 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
       onClose={onClose}
       footer={session.status !== 'skipped' ? (
         <div className="row-end" style={{ marginTop: 0 }}>
-          <button className={`btn block ${session.status === 'done' || onStart ? 'secondary' : 'primary'}`} onClick={onLog}>
-            {session.status === 'done' ? t`Edit log` : t`Log workout`}
-          </button>
-          {onStart && session.status !== 'done' && (
-            <button className="btn block primary" onClick={onStart}>{t`Start workout`}</button>
+          {!doToday && (
+            <button className={`btn block ${session.status === 'done' || startable ? 'secondary' : 'primary'}`} onClick={onLog}>
+              {session.status === 'done' ? t`Edit log` : t`Log workout`}
+            </button>
+          )}
+          {startable && (
+            <button className="btn block primary" onClick={() => onStart?.(session)}>{t`Start workout`}</button>
+          )}
+          {doToday && (
+            <button
+              className="btn block primary"
+              disabled={moving}
+              onClick={() => { setMoving(true); void move(session, isoDay()).finally(() => setMoving(false)) }}
+            >
+              {moving ? t`Moving…` : t`Do it today`}
+            </button>
           )}
         </div>
       ) : undefined}
@@ -302,6 +343,7 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
   const [deleting, setDeleting] = useState(false)
   const [busy, setBusy] = useState(false)
   const [date, setDate] = useState(session.date)
+  const move = useMoveWorkout()
   if (!plan) return null
   const planId = plan.id
 
@@ -339,7 +381,7 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
           <button
             className="btn primary block"
             disabled={!date || date === session.date}
-            onClick={() => { onClose(); void run(() => moveSession(planId, session, date), t`Moved to ${fmtDay(date)}`) }}
+            onClick={() => { onClose(); void move(session, date) }}
           >
             <Trans>Move</Trans>
           </button>

@@ -548,6 +548,14 @@ class RescheduleRequest(BaseModel):
     new_date: date_
 
 
+class MoveOut(BaseModel):
+    """A workout moved to the day the athlete picked: the stored plan, and what else moved
+    with it in plain words ("" when nothing else did)."""
+
+    plan: Plan
+    note: str = ""
+
+
 # ChatResponse.plan_diff references AdaptPreviewOut defined above the request models;
 # resolve the forward reference now that all names exist.
 AdaptPreviewOut.model_rebuild()

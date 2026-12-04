@@ -320,14 +320,20 @@ def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
     exercise trains (secondary muscles are intentionally not counted toward the landmark —
     the landmark literature is about direct/primary volume). `loaded_only` leaves out
     timed work (holds, intervals: `work_seconds`), for the progression check;
-    `skip_skipped` leaves out skipped workouts (they train nothing)."""
+    `skip_skipped` leaves out skipped workouts (they train nothing). A workout moved into
+    another week counts in the week it was programmed for (`Session.counts_in_week`)."""
     by_week: dict[int, dict[str, int]] = {}
     for block in plan.blocks:
         for week in block.weeks:
-            counts: dict[str, int] = by_week.setdefault(week.index, {})
+            by_week.setdefault(week.index, {})
+    for block in plan.blocks:
+        for week in block.weeks:
             for session in week.sessions:
                 if skip_skipped and session.status == SessionStatus.skipped:
                     continue
+                # A workout moved out of the week it was programmed for counts there.
+                home = session.counts_in_week
+                counts = by_week.setdefault(week.index if home is None else home, {})
                 for p in session.prescriptions:
                     if loaded_only and p.work_seconds:
                         continue

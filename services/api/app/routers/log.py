@@ -17,13 +17,14 @@ from app.coach import session_log as log_service
 from app.coach.schemas import (
     DeleteLogOut,
     LogSessionRequest,
+    MoveOut,
     RescheduleRequest,
     SessionStatusRequest,
 )
 from app.container import get_container
 from app.data.observation import session_log_to_observations
 from app.data.repository import PlanNotFoundError, PlanVersionConflict
-from app.models import Actual, Session, SessionStatus
+from app.models import Actual, Plan, Session, SessionStatus
 
 router = APIRouter()
 
@@ -187,6 +188,43 @@ def set_status(
     return session  # type: ignore[return-value]
 
 
+def _move(c, plan_id: str, session_id: str, new_date) -> tuple[Plan, str]:
+    """Put a workout on the day the athlete picked, the rest of the plan following
+    (app/coach/session_move.py). Returns the stored plan and what else moved."""
+    from datetime import date, timedelta
+
+    from app.coach import session_move
+
+    plan = c.repo.get_plan(plan_id)
+    if plan is None:
+        raise HTTPException(404, "plan not found")
+    today = date.today()
+    if new_date == today - timedelta(days=1):
+        today = new_date  # the athlete's today, west of the server's clock
+    try:
+        move = session_move.plan_move(plan, session_id, new_date, c.catalog, today=today)
+    except LookupError as exc:
+        raise HTTPException(404, "session not found") from exc
+    except session_move.MoveRefused as exc:
+        raise HTTPException(422, {"reason": "move_refused", "message": str(exc)}) from exc
+    if not move.diff.ops:
+        return plan, ""
+    try:
+        result = plan_service.apply_diff_versioned(
+            c.repo, c.catalog, plan_id, move.diff, expected_version=plan.version)
+    except PlanNotFoundError as exc:
+        raise HTTPException(404, "plan not found") from exc
+    if result.conflict:
+        raise HTTPException(
+            409, {"reason": "version_conflict", "current_version": result.version})
+    if not result.applied:
+        from app.coach import plan_fix
+
+        raise HTTPException(422, {"reason": "move_refused",
+                                  "message": plan_fix.blocked_words(result.new_issues or [])})
+    return result.plan, move.note
+
+
 @router.post("/plans/{plan_id}/sessions/{session_id}/reschedule", response_model=Session)
 def reschedule_session(
     plan_id: str,
@@ -195,29 +233,28 @@ def reschedule_session(
     user_id: str = Depends(get_user_id),
     _hold: None = Depends(plan_not_on_hold),
 ) -> Session:
-    """Move a session to a new date. If another session already exists on the target date,
-    slide it forward one day to avoid conflicts."""
+    """Move a session to a new date (older apps; newer ones call `/move`, which also says
+    what else moved). A planned workout on that day trades days with it, and other workouts
+    move when the plan checks need them to."""
     c = get_container()
     _load_owned_plan(c, plan_id, user_id)
+    plan, _ = _move(c, plan_id, session_id, req.new_date)
+    return next(s for s in plan.all_sessions() if s.id == session_id)
 
-    new_date = req.new_date
 
-    def _mut(p) -> None:
-        nonlocal session
-        conflict = log_service.find_session_on_date(p, new_date, exclude_id=session_id)
-        if conflict is not None:
-            conflict.date = conflict.date + __import__("datetime").timedelta(days=1)
-        session = log_service.reschedule_session(p, session_id, new_date)
-
-    session: Session | None = None
-    try:
-        plan_service.update_plan(c.repo, plan_id, _mut)
-    except PlanNotFoundError as exc:
-        raise HTTPException(404, "plan not found") from exc
-    except PlanVersionConflict as exc:
-        raise HTTPException(
-            409, {"reason": "version_conflict", "current_version": exc.current_version}
-        ) from exc
-    except log_service.LogError as exc:
-        raise HTTPException(404, str(exc)) from exc
-    return session  # type: ignore[return-value]
+@router.post("/plans/{plan_id}/sessions/{session_id}/move", response_model=MoveOut)
+def move_session(
+    plan_id: str,
+    session_id: str,
+    req: RescheduleRequest,
+    user_id: str = Depends(get_user_id),
+    _hold: None = Depends(plan_not_on_hold),
+) -> MoveOut:
+    """Put a workout on the day the athlete picked ("Do it today", "Move to another day").
+    A planned workout on that day trades days with it; when the plan checks refuse the move
+    as it is, other workouts of those weeks move too and `note` says which. A day that
+    can't work is refused (422) with the reason and, when there is one, a day that does."""
+    c = get_container()
+    _load_owned_plan(c, plan_id, user_id)
+    plan, note = _move(c, plan_id, session_id, req.new_date)
+    return MoveOut(plan=plan, note=note)

@@ -414,6 +414,45 @@ def test_token_mode_refuses_requests_from_other_websites(env_app):
                       ).status_code == 403
 
 
+def test_a_token_server_answers_only_to_names_that_are_its_own(env_app):
+    """A website can give one of its names this machine's address: the browser then sends
+    its pages' requests here as if the app were part of that site, and the proxy adds the
+    token. A production server in token mode refuses a public name it wasn't given."""
+    prod = dict(APP_ENV="production", APP_TOKEN=TOK, ALLOW_TOKEN_AUTH_IN_PRODUCTION="true",
+                GARMIN_TOKEN_KEY=GARMIN_KEY, ACCOUNT_HASH_KEY="h" * 64)
+    client = TestClient(env_app(**prod))
+
+    def get(host: str, **extra: str) -> int:
+        return client.get("/plans", headers={**TOKEN, "Host": host, **extra}).status_code
+
+    for own in ("localhost:8080", "127.0.0.1:8080", "[::1]:8080", "192.168.1.20", "nas:8080",
+                "box.local", "box.tail1234.ts.net", "coach.home.arpa", "LOCALHOST"):
+        assert get(own) == 200, own
+    for theirs in ("evil.example:8080", "localhost.evil.example", "ts.net.evil.example",
+                   "evil.example."):
+        assert get(theirs) == 403, theirs
+    res = client.get("/plans", headers={**TOKEN, "Host": "evil.example"})
+    assert res.json()["detail"]["reason"] == "host_not_allowed"
+    assert "ALLOWED_HOSTS" in res.json()["detail"]["message"]
+    # The name the web proxy saw wins over the Host it passes on (a forwarded one, which
+    # the page's own script can write).
+    assert get("localhost:8080", **{"X-Alpeak-Host": "evil.example:8080"}) == 403
+    assert get("evil.example", **{"X-Alpeak-Host": "localhost:8080"}) == 200
+    # Nothing to refuse on the open routes.
+    assert client.get("/healthz", headers={"Host": "evil.example"}).status_code == 200
+
+    # A name whoever runs the server listed, or the one in PUBLIC_URL.
+    client = TestClient(env_app(**prod, ALLOWED_HOSTS="coach.example.com, other.example.org:8443",
+                                PUBLIC_URL="https://app.example.net"))
+    for own in ("coach.example.com", "other.example.org:8443", "app.example.net"):
+        assert get(own) == 200, own
+    assert get("sub.coach.example.com") == 403
+
+    # Previews live under changing names and hold nothing real: left as they were.
+    client = TestClient(env_app(APP_ENV="preview", APP_TOKEN=TOK))
+    assert get("7.preview.gym.example") == 200
+
+
 def test_cors_lists_only_the_apps_own_origins(env_app):
     client = TestClient(env_app(APP_ENV="preview", APP_TOKEN=TOK,
                                 CORS_ORIGINS="https://gym.example"))

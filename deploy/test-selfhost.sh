@@ -40,6 +40,12 @@ save() { # base URL, Origin -> HTTP status of a settings save
 }
 check "a save on localhost:8080 goes through" test "$(save http://localhost:8080 http://localhost:8080)" = 200
 check "a save from another website is refused" test "$(save http://localhost:8080 https://evil.example)" = 403
+# A website's own name pointed at this machine: nothing is served under it, also when the
+# request claims a forwarded name.
+named() { curl -s -o /dev/null -w '%{http_code}' -H "Host: $1" ${2:+-H "$2"} http://127.0.0.1:8080/api/plans; }
+check "the app answers under localhost" test "$(named localhost:8080)" = 200
+check "a public name it wasn't given is refused" test "$(named evil.example:8080)" = 403
+check "a forwarded name doesn't get it past that" test "$(named evil.example:8080 'X-Forwarded-Host: localhost:8080')" = 403
 
 # Behind an HTTPS proxy: TLS ends there and it talks plain http to the app, as Caddy,
 # Traefik or Tailscale Serve do.

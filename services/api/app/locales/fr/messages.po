@@ -6,6 +6,10 @@ msgstr ""
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: app/auth.py
+msgid "This address isn't set up yet. Add it to ALLOWED_HOSTS in .env and run ./alpeak up."
+msgstr "Cette adresse n’est pas encore configurée. Ajoutez-la à ALLOWED_HOSTS dans .env, puis lancez ./alpeak up."
+
 #: app/auth_oidc.py
 msgid "Sign-in is busy. Try again in a moment."
 msgstr "La connexion est occupée. Réessayez dans un instant."

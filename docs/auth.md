@@ -6,7 +6,7 @@ settings are present:
 | Mode | When | Who is signed in |
 | --- | --- | --- |
 | Accounts (`oidc`) | `OIDC_ISSUER` set (production) | Each visitor signs in at ZITADEL (passkey, email code, Google/Apple when enabled). The identity of the person who set the server up (`OIDC_OWNER_SUBJECT`) opens the existing data and becomes the first admin; anyone else with a verified email gets their own, empty account on first sign-in, active or waiting (see Who can join). |
-| Shared token (`token`) | `APP_TOKEN` set (32+ characters outside dev and tests), no issuer (PR previews) | Everyone who reaches the site is its one user (an admin): the web proxy adds `APP_TOKEN` to every API call. Requests a browser sends from another website are refused. |
+| Shared token (`token`) | `APP_TOKEN` set (32+ characters outside dev and tests), no issuer (PR previews) | Everyone who reaches the site is its one user (an admin): the web proxy adds `APP_TOKEN` to every API call. Requests a browser sends from another website are refused. In production it answers only to names nobody else can point at the machine (localhost, IP addresses, home-network names, `.ts.net`) and those in `ALLOWED_HOSTS` or `PUBLIC_URL`. |
 | Local (`local`) | nothing set | No token; only clients on the same machine. Dev and tests only (`APP_ENV` dev, test or e2e). |
 
 **Fail closed.** Production is any `APP_ENV` except `dev`, `test`, `e2e` and `preview`,

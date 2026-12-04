@@ -36,10 +36,11 @@ def test_reps_in_the_tank(rir, words):
 
 
 def test_every_kind_of_exercise_gets_a_cue():
-    # Weighted, nothing known: how to pick a weight, from the reps in reserve.
-    assert _p().cue == "Pick a weight you could lift 2 to 3 more times than the reps shown"
+    # Weighted, nothing known: a light first guess to try, with the effort to aim for.
+    assert _p().cue == "Try 20 kg first · 2 to 3 reps in the tank"
     assert _p().needs_weight and _p().effort == "2 to 3 reps in the tank"
-    assert _p(intensity_value=0.0).cue == "Pick a weight you can lift for the reps shown, and no more"
+    assert _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue.startswith("Try 4 kg per dumbbell first")
+
     # A known weight: start there.
     known = _p(start_kg=42.5, start_from="declared")
     assert known.cue == "Start at 42.5 kg · 2 to 3 reps in the tank" and not known.needs_weight

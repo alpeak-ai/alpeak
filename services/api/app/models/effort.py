@@ -113,7 +113,8 @@ def pick_a_weight(p: Prescription) -> str:
 
 def cue(p: Prescription) -> str:
     """What to lift, one line per exercise: 'Start at 42.5 kg · 2 to 3 reps in the tank',
-    'Pick a weight you could lift 2 to 3 more times than the reps shown', 'Bodyweight ·
+    'Try 10 kg per dumbbell first · 2 to 3 reps in the tank' (a first guess), 'Pick a
+    weight you could lift 2 to 3 more times than the reps shown', 'Bodyweight ·
     2 to 3 reps in the tank', 'Hold steady for 30 s'."""
     from app.models.plan import HOLD_SECONDS, is_timed
 
@@ -146,4 +147,14 @@ def cue(p: Prescription) -> str:
         return " · ".join(x for x in (start, effort) if x)
     if is_bodyweight(p):
         return " · ".join(x for x in (_("Bodyweight"), effort) if x)
+    from app.coach.start_loads import first_guess
+
+    guess = first_guess(p)
+    if guess is not None:
+        # Nothing known yet: a light first guess to try, never "Start at" (load.first_guess.v1).
+        kg = f"{guess:g}"
+        start = (_("Try {kg} kg per dumbbell first", kg=kg) if p.load_per == "dumbbell"
+                 else _("Try {kg} kg per kettlebell first", kg=kg) if p.load_per == "kettlebell"
+                 else _("Try {kg} kg first", kg=kg))
+        return " · ".join(x for x in (start, effort) if x)
     return pick_a_weight(p)

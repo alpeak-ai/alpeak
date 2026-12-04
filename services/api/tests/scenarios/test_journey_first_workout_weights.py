@@ -100,9 +100,12 @@ def test_a_new_athletes_first_workout_says_what_to_lift_on_every_exercise(scenar
             assert p["cue"].startswith("Bodyweight")
             assert not p["needs_weight"]
         else:
+            # A light first guess to try (load.first_guess.v1), with the effort to aim for;
+            # still no starting weight, so "Set starting weights" stays on offer.
             n = int(p["intensity_value"])
-            assert p["cue"] == (f"Pick a weight you could lift {n} to {n + 1} more times "
-                                "than the reps shown"), p["cue"]
+            assert p["guess_kg"], p["display_name"]
+            assert re.fullmatch(rf"Try {p['guess_kg']:g} kg( per (dumbbell|kettlebell))? first · "
+                                rf"{n} to {n + 1} reps in the tank", p["cue"]), p["cue"]
             assert p["needs_weight"]
         if p["intensity_type"] == "rir" and p["intensity_value"]:
             n = int(p["intensity_value"])

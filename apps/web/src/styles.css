@@ -1266,3 +1266,6 @@ h1, h2, h3, p { margin: 0; }
 .live-better li { display: flex; align-items: center; gap: 8px; color: var(--ok); font-weight: 600; }
 .live-coach { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; line-height: 1.4; }
 .live-coach-ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--accent); color: var(--accent-fg); }
+.live-fit { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.live-fit span { flex: 1 0 100%; font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.live-fit button { flex: 1; height: 40px; border-radius: 10px; background: var(--surface-2); font-weight: 600; }

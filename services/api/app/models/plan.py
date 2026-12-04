@@ -224,6 +224,16 @@ class Prescription(Base):
 
     @computed_field  # type: ignore[prop-decorator]
     @property
+    def guess_kg(self) -> float | None:
+        """A light first guess at the weight when nothing is known yet (load.first_guess.v1):
+        shown as a guess to start from, never as a measurement; None once there is a
+        starting weight."""
+        from app.coach.start_loads import first_guess
+
+        return first_guess(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
     def load_per(self) -> str | None:
         """What a logged or forecast weight on this exercise counts: "dumbbell" or
         "kettlebell" = the weight of ONE implement (2 x 20 kg dumbbells -> 20 kg), never the

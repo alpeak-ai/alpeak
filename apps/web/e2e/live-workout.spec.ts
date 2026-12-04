@@ -106,3 +106,21 @@ test('the rest timer counts down and says go', async ({ page }) => {
   await page.clock.fastForward(6000)
   await expect(rest).toHaveCount(0)
 })
+
+test('a new member gets a first-guess weight, and the first set moves the rest up or down', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  const live = page.getByTestId('live-workout')
+  // Nothing known yet: the weight is filled in anyway, shown as a guess to try.
+  const kg1 = live.getByRole('textbox', { name: 'Set 1 kg' })
+  await expect(kg1).not.toHaveValue('')
+  await expect(live.getByText(/Try \d+(\.\d+)? kg( per (dumbbell|kettlebell))? first/)).toBeVisible()
+  const guess = Number(await kg1.inputValue())
+  await live.getByRole('button', { name: 'Set 1 done' }).click()
+  const fit = live.getByTestId('live-fit')
+  await expect(fit.getByText('How was that weight?')).toBeVisible()
+  await fit.getByRole('button', { name: 'Too light' }).click()
+  await expect(fit).toHaveCount(0)
+  // The sets still to do go up a step; the one done keeps what was lifted.
+  await expect(kg1).toHaveValue(String(guess))
+  expect(Number(await live.getByRole('textbox', { name: 'Set 2 kg' }).inputValue())).toBeGreaterThan(guess)
+})

@@ -16,6 +16,8 @@ type SetRow = { kg: string; reps: string; done: boolean }
  *  (stored as effort, 10 − left), which the next workouts' weights are set from. */
 type Feel = 'easy' | 'right' | 'hard'
 const LEFT: Record<Feel, number> = { easy: 4, right: 2, hard: 0 }
+/** How a first-guess weight felt on the first set: the sets after it move up or down a step. */
+type Fit = 'light' | 'right' | 'heavy'
 
 interface Saved {
   sessionId: string
@@ -23,6 +25,8 @@ interface Saved {
   at: number
   sets: Record<string, SetRow[]>
   feel: Record<string, Feel>
+  /** How the first guess at a weight turned out, per exercise (optional: older saves). */
+  weight?: Record<string, Fit>
 }
 
 const KEY = 'alpeak.liveWorkout'
@@ -60,6 +64,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const [startedAt] = useState(() => resumed?.startedAt ?? Date.now())
   const [sets, setSets] = useState<Record<string, SetRow[]>>(() => resumed?.sets ?? Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)])))
   const [feel, setFeel] = useState<Record<string, Feel>>(() => resumed?.feel ?? {})
+  const [weight, setWeight] = useState<Record<string, Fit>>(() => resumed?.weight ?? {})
   const [at, setAt] = useState(() => {
     const open = list.findIndex((p) => (resumed?.sets[p.id] ?? []).some((r) => !r.done))
     return Math.max(0, open)
@@ -77,7 +82,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     import('../figure/variants').then((m) => live && setFigures(m.FIGURES)).catch(() => {})
     return () => { live = false }
   }, [])
-  useEffect(() => { store({ sessionId: session.id, startedAt, at: Date.now(), sets, feel }) }, [session.id, startedAt, sets, feel])
+  useEffect(() => { store({ sessionId: session.id, startedAt, at: Date.now(), sets, feel, weight }) }, [session.id, startedAt, sets, feel, weight])
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(id)
@@ -99,6 +104,25 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const allSets = Object.values(sets).reduce((n, r) => n + r.length, 0)
   const exerciseDone = rows.length > 0 && rows.every((r) => r.done)
   const movement = figures?.[p.exercise_id]
+  // Nothing known about this lift yet: the weight filled in is the coach's first guess,
+  // and the first set says whether the rest move up or down.
+  const guess = !timed && p.guess_kg != null && p.start_kg == null && !lastActual(p)
+    && lastLoadFor(plan, p.display_name, session.date) == null
+  const askFit = guess && rows[0]?.done && !weight[p.id] && rows.some((r) => !r.done)
+
+  function fit(f: Fit) {
+    setWeight((w) => ({ ...w, [p.id]: f }))
+    if (f === 'right') return
+    const step = weightStep(p, num(rows[0].kg) ?? 0)
+    setSets((s) => ({
+      ...s,
+      [p.id]: s[p.id].map((r) => {
+        if (r.done) return r
+        const kg = Math.max(0, (num(r.kg) ?? 0) + (f === 'light' ? step : -step))
+        return { ...r, kg: kg ? String(kg) : '' }
+      }),
+    }))
+  }
 
   const edit = (i: number, f: 'kg' | 'reps', v: string) =>
     setSets((s) => ({ ...s, [p.id]: s[p.id].map((r, k) => (k === i ? { ...r, [f]: v.replace(/[^\d.,]/g, '') } : r)) }))
@@ -237,7 +261,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
 
         <div className="live-sets" role="list" aria-label={t`Sets`}>
           <div className="live-set head" aria-hidden="true">
-            <span>{t`Set`}</span><span>{timed ? '' : t`kg`}</span><span>{timed ? t`sec` : t`reps`}</span><span />
+            <span>{t`Set`}</span><span>{timed ? '' : p.load_per ? t`kg each` : t`kg`}</span><span>{timed ? t`sec` : t`reps`}</span><span />
           </div>
           {rows.map((r, i) => (
             <div key={i} className={`live-set${r.done ? ' done' : ''}`} role="listitem">
@@ -253,6 +277,14 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
               </button>
             </div>
           ))}
+          {askFit && (
+            <div className="live-fit" role="group" aria-label={t`How was that weight?`} data-testid="live-fit">
+              <span>{t`How was that weight?`}</span>
+              <button onClick={() => fit('light')}>{t`Too light`}</button>
+              <button onClick={() => fit('right')}>{t`Right`}</button>
+              <button onClick={() => fit('heavy')}>{t`Too heavy`}</button>
+            </div>
+          )}
           <button className="flow-link small" onClick={() => setSets((s) => ({ ...s, [p.id]: [...rows, { ...(rows[rows.length - 1] ?? { kg: '', reps: '' }), done: false }] }))}>
             {t`Add a set`}
           </button>
@@ -299,9 +331,17 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
  *  lifted last time, else the coach's starting weight) and the top of the rep range. */
 function firstSets(p: Prescription, prev: number | null): SetRow[] {
   const a = lastActual(p)
-  const kg = a?.weight_kg ?? prev ?? p.start_kg ?? null
+  const kg = a?.weight_kg ?? prev ?? p.start_kg ?? (isTimed(p) ? null : p.guess_kg) ?? null
   const reps = isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? null) : (a?.reps ?? p.rep_high ?? p.rep_low ?? null)
   return Array.from({ length: Math.max(1, p.sets) }, () => ({ kg: kg != null ? String(kg) : '', reps: reps != null ? String(reps) : '', done: false }))
+}
+
+/** One step up or down from a first guess: the next dumbbell or kettlebell, or a small
+ *  plate change on a bar, machine or cable. */
+function weightStep(p: Prescription, kg: number): number {
+  if (p.load_per === 'kettlebell') return 4
+  if (p.load_per === 'dumbbell') return 2
+  return kg >= 20 ? 5 : 2.5
 }
 
 /** The coach's one line at the end: what it heard, in plain words. How it felt is saved

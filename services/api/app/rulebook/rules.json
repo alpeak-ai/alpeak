@@ -2027,6 +2027,52 @@
       "note": "Every source (your history, the usual weight x reps you gave, your last logged sets) becomes one estimated best single (mean of Epley and Brzycki for logged sets); the starting weight is Epley's estimate inverted at the bottom of the rep range plus the reps in reserve, in 2.5 kg steps. A weight you gave wins over older history; sets you log after it win over it."
     },
     {
+      "id": "load.first_guess.v1",
+      "domain": "load",
+      "title": "A light first guess when nothing is known yet",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "kg": {
+          "barbell": {
+            "compound": 20,
+            "isolation": 10
+          },
+          "dumbbell": {
+            "lower": 10,
+            "compound": 6,
+            "isolation": 4
+          },
+          "kettlebell": {
+            "lower": 12,
+            "compound": 8,
+            "isolation": 8
+          },
+          "machine": {
+            "compound": 20,
+            "isolation": 10
+          },
+          "cable": {
+            "compound": 15,
+            "isolation": 5
+          }
+        },
+        "lower_patterns": [
+          "squat",
+          "hinge",
+          "lunge"
+        ]
+      },
+      "why": {
+        "default": "First guess: {kg} kg. If your first set feels too light or too heavy, change it; your next workouts start from what you lift."
+      },
+      "note": "With no history, no weight you gave and no logged sets, a weighted lift still gets a number to start from: deliberately light (an empty bar, a light dumbbell or kettlebell, a light machine or cable setting), by equipment and by lower body, other multi-joint or single-joint lift. It is shown as a guess, never as a measurement: the first set corrects it in the workout, and the logged sets set the next workouts' weights (load.e1rm_start.v1). Starting light and adjusting from the first sets follows the usual advice for people new to a lift; the numbers are coaching convention, not measured norms.",
+      "claims": [],
+      "used_by": [
+        "start_loads.first_guess"
+      ]
+    },
+    {
       "id": "change.coach.v1",
       "domain": "change",
       "title": "A change you asked for",

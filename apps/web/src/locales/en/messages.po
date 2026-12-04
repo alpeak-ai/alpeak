@@ -1747,6 +1747,10 @@ msgstr "How the movement looks"
 msgid "How to do {0}"
 msgstr "How to do {0}"
 
+#: src/components/LiveWorkout.tsx
+msgid "How was that weight?"
+msgstr "How was that weight?"
+
 #: src/components/Today.tsx
 msgid "HRV"
 msgstr "HRV"
@@ -1882,6 +1886,10 @@ msgstr "Key point:"
 #: src/components/LiveWorkout.tsx
 msgid "kg"
 msgstr "kg"
+
+#: src/components/LiveWorkout.tsx
+msgid "kg each"
+msgstr "kg each"
 
 #: src/components/KnownWeights.tsx
 #: src/components/LoadPerHint.tsx
@@ -3004,6 +3012,10 @@ msgstr "Returning"
 msgid "Review my progress"
 msgstr "Review my progress"
 
+#: src/components/LiveWorkout.tsx
+msgid "Right"
+msgstr "Right"
+
 #. placeholder {0}: PRIVACY.controller
 #. placeholder {1}: PRIVACY.contact
 #. placeholder {2}: PRIVACY.version
@@ -3723,6 +3735,14 @@ msgstr "Too hard"
 #: src/components/SessionSheets.tsx
 msgid "Too hard? Try {0}"
 msgstr "Too hard? Try {0}"
+
+#: src/components/LiveWorkout.tsx
+msgid "Too heavy"
+msgstr "Too heavy"
+
+#: src/components/LiveWorkout.tsx
+msgid "Too light"
+msgstr "Too light"
 
 #: src/components/SessionSheets.tsx
 msgid "took {tk}"

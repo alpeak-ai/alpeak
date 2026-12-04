@@ -3512,6 +3512,10 @@ msgid "Start at {kg} kg per dumbbell"
 msgstr "Commencez à {kg} kg par haltère"
 
 #: app/models/effort.py
+msgid "Try {kg} kg per dumbbell first"
+msgstr "Essayez d’abord {kg} kg par haltère"
+
+#: app/models/effort.py
 msgid "Pick a weight you can keep moving for {time} each side"
 msgstr "Choisissez une charge que vous pouvez porter pendant {time} de chaque côté"
 
@@ -3526,6 +3530,14 @@ msgstr "Commencez à {kg} kg par kettlebell"
 #: app/models/effort.py
 msgid "Start at {kg} kg"
 msgstr "Commencez à {kg} kg"
+
+#: app/models/effort.py
+msgid "Try {kg} kg per kettlebell first"
+msgstr "Essayez d’abord {kg} kg par kettlebell"
+
+#: app/models/effort.py
+msgid "Try {kg} kg first"
+msgstr "Essayez d’abord {kg} kg"
 
 #: app/models/effort.py
 msgid "Hold steady for {time} each side"
@@ -4169,6 +4181,11 @@ msgstr "Commencez autour de {kg} kg : calculé à partir du poids que vous m’a
 msgctxt "rulebook"
 msgid "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps with {in_reserve} in the tank."
 msgstr "Commencez autour de {kg} kg : calculé à partir de ce que vous avez soulevé à la dernière séance, pour {reps} répétitions avec {in_reserve} en réserve."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First guess: {kg} kg. If your first set feels too light or too heavy, change it; your next workouts start from what you lift."
+msgstr "Première estimation : {kg} kg. Si votre première série vous paraît trop légère ou trop lourde, ajustez ; vos prochaines séances partent de ce que vous soulevez."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

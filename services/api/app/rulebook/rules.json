@@ -797,6 +797,24 @@
       ]
     },
     {
+      "id": "schedule.start_today.v1",
+      "domain": "schedule",
+      "title": "Any day works: start today",
+      "basis": "preference",
+      "status": "active",
+      "when": {},
+      "then": {
+        "min_rest_days": 1
+      },
+      "why": "You said any day works, so your first workout is today, with at least a day's rest before the next one.",
+      "note": "On a first plan with no chosen days, starting the same day beats waiting for the next spread day; today replaces the next lead-in day when that is tomorrow, and nothing is added when tomorrow is the block's first workout.",
+      "claims": [],
+      "used_by": [
+        "planner.lead_in_days",
+        "planner._lead_in_week"
+      ]
+    },
+    {
       "id": "schedule.athlete_days.v1",
       "domain": "schedule",
       "title": "Your training days",

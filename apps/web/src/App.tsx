@@ -14,6 +14,7 @@ import { Toasts } from './components/ui/Toasts'
 import { SyncBar } from './components/SyncBar'
 import { Welcome } from './components/Welcome'
 import { Tour } from './components/Tour'
+import { TabHint } from './components/TabHint'
 
 const TABS: { id: Tab; label: MessageDescriptor; icon: string }[] = [
   { id: 'today', label: msg`Today`, icon: 'today' },
@@ -51,12 +52,15 @@ function Shell() {
       </div>
     )
   }
+  // Setup (questions, then the plan before it's built) takes the whole screen: the other
+  // tabs have nothing in them yet.
+  const settingUp = !plan && tab === 'coach' && !!onboarding && !!(onboarding.question || onboarding.recap)
   const badge: Partial<Record<Tab, boolean>> = {
     profile: (profile?.to_confirm ?? []).length > 0,
     today: pendingLogs > 0,
   }
   return (
-    <div className={`app${syncJob ? ' has-sync' : ''}${tourOpen ? ' touring' : ''}`}>
+    <div className={`app${syncJob ? ' has-sync' : ''}${tourOpen ? ' touring' : ''}${settingUp ? ' setting-up' : ''}`}>
       <main className={tab === 'coach' ? 'main coach-main' : 'main'}>
         {tab === 'today' && <Today />}
         {tab === 'plan' && <Plan />}
@@ -65,7 +69,7 @@ function Shell() {
         {tab === 'profile' && <Profile />}
         {tab === 'settings' && <Settings />}
       </main>
-      <nav className="tabbar" aria-label="Main">
+      <nav className="tabbar" aria-label="Main" hidden={settingUp}>
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -83,6 +87,7 @@ function Shell() {
         ))}
       </nav>
       {tourOpen && plan && <Tour />}
+      {plan && !tourOpen && <TabHint tab={tab} />}
       <SyncBar />
       <Toasts />
     </div>

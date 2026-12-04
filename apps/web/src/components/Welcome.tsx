@@ -7,6 +7,8 @@ import type { Integration } from '../types'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { ConnectSheet, providerBadge } from './Integrations'
+import { Figure } from '../figure/Figure'
+import { MOVEMENTS } from '../figure/movements'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -47,8 +49,13 @@ export function Welcome() {
     <div className="welcome" data-testid="welcome">
       {/* One centred card, like the sign-in screen before it, so the two read as one flow. */}
       <div className="welcome-card">
+        {/* Our own drawn figure, moving: the app is about training, from the first screen. */}
+        <div className="welcome-figure"><Figure movement={MOVEMENTS.goblet_squat} bare /></div>
         <h1 className="welcome-title"><Trans>Training that fits <strong>you</strong></Trans></h1>
-        <p className="welcome-line"><Trans>Answer a few quick questions and get your first workout today. It adjusts as you train.</Trans></p>
+        <p className="welcome-coach">
+          <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
+          <span><Trans>I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go.</Trans></span>
+        </p>
         <div className="welcome-actions">
           {canConnect ? (
             <>

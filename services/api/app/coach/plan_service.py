@@ -144,7 +144,10 @@ def create_plan(
                                        said_worn_out=next_plan.worn_out(said))
     plan = planner.generate_plan(user, catalog, weeks=weeks, start=start, inputs=inputs,
                                  history=history, from_day=from_day,
-                                 brief=plan_brief.from_notes(user.coach_notes), length=length)
+                                 brief=plan_brief.from_notes(user.coach_notes), length=length,
+                                 # A first plan with "any days work" starts today
+                                 # (schedule.start_today.v1); later plans follow the spread.
+                                 start_today=previous is None and from_day is not None)
     adjusted = plan.model_copy(deep=True)
     dose_why = next_plan.adjust_plan(adjusted, catalog, said)
     if dose_why and not safety.validate_plan(adjusted, catalog):

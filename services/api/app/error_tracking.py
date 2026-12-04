@@ -34,12 +34,19 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _MAX_MESSAGE = 500
 
 
+def serves_accounts(settings: Settings) -> bool:
+    from app.auth import auth_mode
+
+    return auth_mode(settings) == "oidc"
+
+
 def init_error_tracking(settings: Settings) -> bool:
     """Start reporting to `SENTRY_DSN`. Returns whether it is on."""
     dsn = settings.sentry_dsn.strip()
     if not dsn:
-        if settings.is_production:
-            # Easy to miss: without it a crash is only a line in the container log.
+        if settings.is_production and serves_accounts(settings):
+            # Easy to miss: without it a crash is only a line in the container log. A
+            # server without account sign-in is one person's own: no warning to chase.
             logger.warning("error tracking is off: SENTRY_DSN is not set")
         return False
     import os
@@ -100,7 +107,7 @@ def scrub_event(
             # An error raised by a library that talks to the outside (the model, Garmin,
             # the sign-in provider, the database driver) can quote what it was sent or
             # got back: only its type is reported.
-            exc["value"] = (_clean(exc["value"]) if _is_ours(exc.get("module"))
+            exc["value"] = (clean_text(exc["value"]) if _is_ours(exc.get("module"))
                             else OUTSIDE_ERROR_TEXT)
         for frame in (exc.get("stacktrace") or {}).get("frames") or []:
             frame.pop("vars", None)
@@ -108,10 +115,10 @@ def scrub_event(
     if isinstance(log_entry, dict):
         for key in ("message", "formatted"):
             if isinstance(log_entry.get(key), str):
-                log_entry[key] = _clean(log_entry[key])
+                log_entry[key] = clean_text(log_entry[key])
         log_entry.pop("params", None)
     if isinstance(event.get("message"), str):
-        event["message"] = _clean(event["message"])
+        event["message"] = clean_text(event["message"])
     event.pop("extra", None)
     return event
 
@@ -131,11 +138,12 @@ def _before_breadcrumb(crumb: dict[str, Any], hint: dict[str, Any]) -> dict[str,
         data.pop("http.query", None)
         data.pop("http.fragment", None)
     if isinstance(crumb.get("message"), str):
-        crumb["message"] = _clean(crumb["message"])
+        crumb["message"] = clean_text(crumb["message"])
     return crumb
 
 
-def _clean(text: str) -> str:
+def clean_text(text: str) -> str:
+    """Remove emails and quoted inputs from a message and cap its length."""
     text = _QUOTED_INPUT.sub("input_value=[removed]", text)
     text = _EMAIL.sub("[email]", text)
     return text if len(text) <= _MAX_MESSAGE else text[:_MAX_MESSAGE] + "…"

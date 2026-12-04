@@ -8,7 +8,8 @@ code, not the AI, enforces it.
 [alpeak.ai](https://alpeak.ai) · [Self-host it](#self-host-it) · [Contribute](CONTRIBUTING.md)
 
 > **Status:** early. The hosted app opens by invitation; the code here is what it runs,
-> nothing more and nothing less. Expect rough edges and fast changes.
+> nothing more and nothing less. Research updates to the rule book reach this repository
+> about three months after the hosted app. Expect rough edges and fast changes.
 
 ## What it does
 
@@ -29,36 +30,33 @@ code, not the AI, enforces it.
 ## Hosted or self-hosted
 
 - **Hosted** at [alpeak.ai](https://alpeak.ai): accounts, phone apps once they're in the
-  stores, and the research kept up to date. This is how the project is paid for.
+  stores, and the research kept up to date: each month we check the rule book against
+  newly published studies, and the hosted app gets the result first. This is how the
+  project is paid for.
 - **Self-hosted**: everything in this repository runs on your own machine with Docker
-  Compose, for you or your household. You bring your own AI key.
+  Compose, for you or your household. You bring your own AI key. Rule book updates
+  arrive here about three months after the hosted app, under the same license.
 
 ## Self-host it
 
-You need Docker with Compose, and a key for one AI service (Mistral, Anthropic or Google),
-or any service that speaks the OpenAI Chat Completions API, such as a model you run
-yourself with Ollama or vLLM.
-Without a key everything works except chatting with the coach.
+You need Docker with Compose and git. For the coach to chat, a key for an AI service
+(Mistral, Anthropic, Google) or your own model through any OpenAI-compatible API (Ollama,
+vLLM); without one everything else works.
 
 ```bash
 git clone https://github.com/alpeak-ai/alpeak.git && cd alpeak
-cp deploy/selfhost.env.example .env        # fill in the values; each line says how
-docker compose -f docker-compose.yml -f deploy/selfhost.compose.yml up -d --build
+./alpeak init      # makes the secrets, asks for the AI service
+./alpeak up        # http://localhost:8080
 ```
 
-Open http://localhost:8080. This setup has no accounts: everyone who can reach that address
-is you, so it listens on this machine only. To use it from your phone, reach it through a
-VPN such as Tailscale, or an HTTPS reverse proxy with its own sign-in. For several people
-with their own accounts, see [docs/auth.md](docs/auth.md).
-
-Nightly encrypted backups are built in and off until you configure them:
-[docs/backups.md](docs/backups.md). Every setting is listed in
-[`deploy/.env.example`](deploy/.env.example).
+One person, no accounts, listening on this machine only. Phone access over HTTPS, your own
+model, updates, backups and accounts for several people: [docs/self-hosting.md](docs/self-hosting.md).
 
 ## Develop
 
 The stack: FastAPI on Python 3.12 (uv) for the API, React with Vite as a PWA for the web
-app, Capacitor for the phone apps, Postgres (SQLite works for development).
+app, Capacitor for the phone apps, Postgres for the hosted service (SQLite for development
+and self-hosting).
 
 ```bash
 # With Nix + direnv: `direnv allow` pins uv, Node 22 and Python 3.12. Otherwise install uv and Node 22.
@@ -98,16 +96,17 @@ services/api/          the API (FastAPI)
 apps/web/              the web app, plus ios/ and android/ phone shells (Capacitor)
 packages/exercise-db/  the exercise catalog and its build scripts
 site/                  the public website
-deploy/                Compose files, backups
-docs/                  sign-in, backups, cost limits, security, the rule book
+deploy/                Compose files, backups (./alpeak runs them)
+docs/                  self-hosting, sign-in, backups, cost limits, security, the rule book
 ```
 
 [`DESIGN.md`](DESIGN.md) is the product contract: what the app is and why. Coding agents
 working in this repository follow [`AGENTS.md`](AGENTS.md).
 
 Versions follow [semantic versioning](https://semver.org) from the root `VERSION` file.
-Pull requests don't edit it: label one `minor` or `major` when it is more than a fix, and
-the release workflow bumps and tags after the merge.
+Pull requests don't edit it: label one `minor` or `major` when it is more than a fix. The
+maintainer cuts releases (the release workflow bumps by those labels, tags, publishes
+images and writes the [release notes](https://github.com/alpeak-ai/alpeak/releases)).
 
 ## Contributing
 

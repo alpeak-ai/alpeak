@@ -906,6 +906,18 @@ class _DocumentRepository:
             self._commit()
         return cur.rowcount == 1
 
+    def save_waitlist_entry(self, entry: WaitlistEntry) -> WaitlistEntry:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO waitlist (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (entry.email, _dump(entry)),
+            )
+            self._commit()
+        return entry
+
     def add_admin_action(self, action: AdminAction) -> None:
         with self._lock:
             self._execute(

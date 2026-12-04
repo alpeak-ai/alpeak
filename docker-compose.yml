@@ -1,4 +1,5 @@
-# Alpeak — docker-compose (Coolify-friendly; for self-hosting add deploy/selfhost.compose.yml).
+# Alpeak — docker-compose. Self-hosting: ./alpeak (docs/self-hosting.md) adds
+# deploy/selfhost.compose.yml to this file. Hosted servers (Coolify) use it as it is.
 #
 # Coolify: point a new "Docker Compose" resource at this file.
 # Set ALL secrets in Coolify's Environment Variables (no defaults in this file).
@@ -87,7 +88,7 @@ services:
     environment:
       # Production: the db service below. A PR preview overrides it with its own
       # throwaway store (Coolify preview env var DATABASE_URL=sqlite:////data/coach.db),
-      # so a preview can never read or write the real plan (docs/infra.md).
+      # so a preview can never read or write the real plan.
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://coach:${POSTGRES_PASSWORD}@db:5432/coach}
       APP_ENV: ${APP_ENV:-production}
       # Production refuses to start without complete account sign-in (OIDC_* below)
@@ -142,7 +143,7 @@ services:
       # change them. Production refuses to start with a limit at zero or less.
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-}
-      # Error reports (docs/monitoring.md). Empty = off, and the API says so at start.
+      # Error reports (Sentry-compatible). Empty = off; a server with accounts says so at start.
       SENTRY_DSN: ${SENTRY_DSN:-}
       LLM_CHAT_TIER: ${LLM_CHAT_TIER:-}
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
@@ -166,6 +167,9 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
       PUBLIC_URL: ${PUBLIC_URL:-}
+      # Alert emails (app.alerts), production only, once email is set up. Empty = the
+      # SMTP_USERNAME mailbox; "off" = none.
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
       MEMBERS_MONTHLY_CEILING_USD: ${MEMBERS_MONTHLY_CEILING_USD:-10}
       TRIAL_CEILING_SHARE: ${TRIAL_CEILING_SHARE:-0.5}
       CHAT_TURN_MAX_USD: ${CHAT_TURN_MAX_USD:-0.10}

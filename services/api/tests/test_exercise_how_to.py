@@ -30,6 +30,36 @@ def test_every_exercise_has_a_short_how_to():
         assert ex.cue is None or 5 < len(ex.cue) <= 140, ex.id
 
 
+def test_every_exercise_names_its_most_common_mistake():
+    """One short line, our own writing (packages/exercise-db/how_to_mistakes.py), never the
+    key cue said again."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("how_to_mistakes", EXERCISE_DB / "how_to_mistakes.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for ex in get_catalog().all():
+        assert ex.mistake and ex.mistake == mod.MISTAKES[ex.id], ex.id
+        assert 10 <= len(ex.mistake) <= 110 and ex.mistake[-1] == ".", (ex.id, ex.mistake)
+        assert ex.mistake != ex.cue, ex.id
+
+
+def test_where_to_feel_it_reads_plainly():
+    """From the muscles the catalog lists: the main ones, then at most two helpers, never
+    a squat's lower back (feeling it there means form is slipping)."""
+    from app.i18n_content import feel_it_in
+
+    assert feel_it_in(["quadriceps"], ["glutes", "hamstrings", "lower back"]) == (
+        "the front of your thighs, and a little in your glutes and the back of your thighs")
+    assert feel_it_in(["lower back"], ["glutes"]) == "your lower back, and a little in your glutes"
+    assert feel_it_in(["chest"], []) == "your chest"
+    assert feel_it_in([], ["glutes"]) is None
+    for ex in get_catalog().all():
+        if ex.primary_muscles:
+            assert feel_it_in(ex.primary_muscles, ex.secondary_muscles), ex.id
+
+
 def _written_how_tos() -> dict[str, tuple[list[str], str | None]]:
     import importlib.util
 

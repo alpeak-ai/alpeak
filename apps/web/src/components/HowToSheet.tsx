@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { getHowTo } from '../api'
 import type { ExerciseHowTo } from '../types'
 import { Sheet } from './ui/Sheet'
@@ -6,9 +6,11 @@ import { Trans } from '@lingui/react/macro'
 import type { Movement } from '../figure/skeleton'
 import { Figure } from '../figure/Figure'
 
-/** How to do one exercise: a moving figure, three short steps and one key
- *  cue (first outside tester, 2026-11-29: "I didn't know how to do half of these"). */
-export function HowToSheet({ exerciseId, name, onClose }: { exerciseId: string; name: string; onClose: () => void }) {
+/** How to do one exercise: a moving figure, three short steps, one key cue, the most common
+ *  mistake and where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these").
+ *  `children`: what this exercise means in today's workout (why it's there, easier and harder
+ *  options), kept here so the workout list stays short. */
+export function HowToSheet({ exerciseId, name, onClose, children }: { exerciseId: string; name: string; onClose: () => void; children?: ReactNode }) {
   const [howTo, setHowTo] = useState<ExerciseHowTo | null>(null)
   const [failed, setFailed] = useState(false)
   const [movement, setMovement] = useState<Movement | null>(null)
@@ -16,7 +18,7 @@ export function HowToSheet({ exerciseId, name, onClose }: { exerciseId: string; 
     let live = true
     getHowTo(exerciseId).then((h) => live && setHowTo(h)).catch(() => live && setFailed(true))
     // The figures load on demand, so the main bundle stays small.
-    import('../figure/movements').then((m) => live && setMovement(m.MOVEMENTS[exerciseId] ?? null)).catch(() => {})
+    import('../figure/variants').then((m) => live && setMovement(m.FIGURES[exerciseId] ?? null)).catch(() => {})
     return () => { live = false }
   }, [exerciseId])
   return (
@@ -33,9 +35,12 @@ export function HowToSheet({ exerciseId, name, onClose }: { exerciseId: string; 
               {howTo.steps.map((s) => <li key={s}>{s}</li>)}
             </ol>
             {howTo.cue && <p className="how-to-cue"><b><Trans>Key point:</Trans></b> {howTo.cue}</p>}
+            {howTo.mistake && <p className="how-to-note"><b><Trans>Common mistake:</Trans></b> {howTo.mistake}</p>}
+            {howTo.feel && <p className="how-to-note"><b><Trans>Feel it in:</Trans></b> {howTo.feel}.</p>}
           </>
         )}
       </div>
+      {children}
     </Sheet>
   )
 }

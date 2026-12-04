@@ -1,5 +1,6 @@
-/** The owner's Admin sheet: who can join. In token mode the browser is the
- *  owner, and nobody else has signed in, so the members list is empty. */
+/** Admin, a screen of its own (/settings/admin): who can join and the caps on new
+ *  members. In token mode the browser is the admin, and nobody else has signed in, so
+ *  the members list and the waiting list are empty. */
 import { expect, skipWelcome, test } from './fixtures'
 
 test('the owner chooses who can join, and the daily number of new members', async ({ page }) => {
@@ -7,6 +8,10 @@ test('the owner chooses who can join, and the daily number of new members', asyn
   await skipWelcome(page)
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Admin' }).click()
+  await expect(page).toHaveURL(/\/settings\/admin$/)
+  await expect(page.getByRole('heading', { name: 'Admin', level: 1 })).toBeVisible()
+  await expect(page.getByTestId('admin-waitlist').getByText('Nobody is waiting.')).toBeVisible()
+  await page.screenshot({ path: 'test-results/admin-page.png', fullPage: true })
   const join = page.getByTestId('admin-join')
   await expect(join.getByRole('heading', { name: 'Who can join' })).toBeVisible()
   const only = join.getByRole('radio', { name: 'People I let in' })
@@ -20,16 +25,24 @@ test('the owner chooses who can join, and the daily number of new members', asyn
   await perDay.fill('3')
   await perDay.blur()
   await expect(page.getByText('Anyone can join, up to 3 a day')).toBeVisible()
+  const total = join.getByLabel(/Members in total/)
+  await expect(total).toHaveValue('100')
+  await total.fill('40')
+  await total.blur()
+  await expect(join.getByText(/of 40 members/)).toBeVisible()
   await join.screenshot({ path: 'test-results/admin-join-anyone.png' })
 
-  // Kept on the server: a fresh sheet shows the same.
+  // Kept on the server, and the address opens Admin again after a reload.
   await page.reload()
   await skipWelcome(page)
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Settings' }).click()
-  await page.getByRole('button', { name: 'Admin' }).click()
   await expect(page.getByTestId('admin-join').getByRole('radio', { name: 'Anyone' })).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByTestId('admin-join').getByLabel(/New members/)).toHaveValue('3')
+  await expect(page.getByTestId('admin-join').getByLabel(/Members in total/)).toHaveValue('40')
   // Back to invite only for the next tests (the wipe keeps owner settings).
   await page.getByTestId('admin-join').getByRole('radio', { name: 'People I let in' }).click()
   await expect(page.getByText('Only people you let in can join')).toBeVisible()
+  // Back to Settings.
+  await page.getByRole('button', { name: 'Back to Settings' }).click()
+  await expect(page).toHaveURL(/\/settings$/)
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
 })

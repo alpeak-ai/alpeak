@@ -917,6 +917,7 @@ def _build_session(
         prescriptions.append(presc)
         if ex.mechanic == "isolation" or n >= fill_from:
             trained.update(ex.primary_muscles)
+    prescriptions = _in_lift_order(prescriptions, catalog)
 
     for focus_id in constraints.focus_ids:
         # A focus area the athlete asked for ("fix my posture"): one exercise for it at
@@ -1111,6 +1112,35 @@ _TRUNK_REGION = frozenset({MP.core, MP.rotation, MP.carry})
 _HEAVY_MAIN = frozenset({MP.squat, MP.hinge})
 
 
+_BIG_FIRST = BOOK.rule("selection.big_lifts_first.v1")
+_CORE_LAST = BOOK.rule("selection.core_last.v1")
+
+
+def _lift_tier(ex: Exercise | None) -> int:
+    """Where a lift goes in the workout: 0 explosive, 1 multi-joint, 2 single-joint,
+    3 core and carries (selection.big_lifts_first.v1, selection.core_last.v1)."""
+    if ex is None:
+        return int(_BIG_FIRST["single_joint"])
+    if (ex.movement_pattern is not None
+            and ex.movement_pattern.value in _CORE_LAST["patterns"]):
+        return int(_CORE_LAST["tier"])
+    if ex.category in _CORE_LAST["explosive_categories"]:
+        return int(_CORE_LAST["explosive_tier"])
+    return int(_BIG_FIRST["multi_joint" if ex.mechanic == "compound" else "single_joint"])
+
+
+def _in_lift_order(prescriptions: list[Prescription],
+                   catalog: ExerciseCatalog) -> list[Prescription]:
+    """The day's lifts in training order: the lead lift (main, priority or least trained
+    lift) stays first; then explosive moves, multi-joint lifts, single-joint lifts, and core
+    work last. Ties keep the order they were picked in. The slot rotation picks by movement
+    pattern, so a plank or a fly could otherwise land before a split squat or a row."""
+    if len(prescriptions) < 3:
+        return prescriptions
+    head, rest = prescriptions[:1], prescriptions[1:]
+    return head + sorted(rest, key=lambda p: _lift_tier(catalog.get(p.exercise_id)))
+
+
 def _legs_push_pull_first(order: list[MovementPattern],
                           workable: Callable[[MovementPattern], bool]) -> list[MovementPattern]:
     """The day's first legs, push and pull patterns (that have something to pick) moved to
@@ -1174,11 +1204,14 @@ def _pair_by_region(lifts: list[Prescription], catalog: ExerciseCatalog) -> list
         # with a hamstring curl, a fly with a lateral raise). Then the partner from the body
         # part most of the rest share, so the lifts left over can still be paired; lifts
         # with the same number of sets first: a round is one set of each.
-        options = [(remaining[i].sets == first.sets, r != region, regions.count(r), -i)
+        # Core work is the partner of last resort, so it stays at the end of the workout
+        # (selection.core_last.v1).
+        options = [(remaining[i].sets == first.sets, r != "trunk", r != region,
+                    regions.count(r), -i)
                    for i, (r, o) in enumerate(zip(regions, others, strict=True))
                    if r != region or (muscles and o is not None and o.primary_muscles
                                       and not muscles & set(o.primary_muscles))]
-        partner = remaining[-max(options)[3]] if options else None
+        partner = remaining[-max(options)[4]] if options else None
         if partner is None:
             out.append(first)
             continue

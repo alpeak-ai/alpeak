@@ -12,78 +12,93 @@
   var optsEl = root.querySelector('.demo-ask .days');
   var tabs = root.querySelectorAll('.stories button');
   var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-  var NAMES = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
-  var SHORT = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
-  var REST = { t: 'Rest', rest: true };
-  var BASE = {
-    mon: { t: 'Lower body', m: '45 min', done: true }, tue: REST,
-    wed: { t: 'Upper body', m: '45 min · includes heavy rows' }, thu: REST,
-    fri: { t: 'Lower body', m: '45 min' }, sat: REST, sun: REST
-  };
-  var TRIP = { t: 'Work trip', m: 'Travel day', event: true, quiet: true };
-  var CLIMB = { t: 'Bouldering with friends', m: 'Your plan works around it', event: true };
-  var LATE = 'Flight was delayed, I got in at 1 am.';
-  var TOAST = 'My forearms are toast from yesterday.';
-  var CLIMB_AFTER = "Makes sense after a day on the wall. Today's pulling is swapped for presses and core, and the rows come back next week.";
+  // The words and stories, in English. A translated page sets window.ALPEAK_TEXT.demo to the
+  // same shape first (fr/text.js), so the replay below never holds any text of its own.
+  var T = (window.ALPEAK_TEXT && window.ALPEAK_TEXT.demo) || english();
+  var NAMES = T.names, SHORT = T.short, BASE = T.base, SCENARIOS = T.scenarios, UI = T.ui;
 
-  var SCENARIOS = {
-    travel: {
-      label: 'Try it: work trip Tuesday to Thursday. The hotel has',
-      group: 'What the hotel has',
-      first: 'nothing',
-      done: 'Done. Safe travels.',
-      options: [
-        { id: 'nothing', label: 'Nothing', ask: 'Work trip Tuesday to Thursday. The hotel has nothing, just my room.',
-          reply: "Got it. Wednesday becomes a 25-minute hotel-room workout: push-ups, backpack rows, split squats and a plank. Same muscles, no equipment.",
-          plan: { tue: TRIP, wed: { t: 'Hotel-room workout', m: '25 min · no equipment' }, thu: TRIP },
-          after: 'wed', said: LATE,
-          afterReply: "Then let's keep it short: 15 minutes, just push-ups, split squats and the plank. Friday stays as planned.",
-          afterPlan: { wed: { t: 'Hotel-room workout', m: '15 min · short version' } } },
-        { id: 'dumbbells', label: 'Dumbbells', ask: 'Work trip Tuesday to Thursday. The hotel has a few dumbbells.',
-          reply: "Perfect. Wednesday's upper body works with dumbbells: presses, one-arm rows and raises, about 40 minutes.",
-          plan: { tue: TRIP, wed: { t: 'Upper body', m: '40 min · hotel dumbbells' }, thu: TRIP },
-          after: 'wed', said: LATE,
-          afterReply: "Then let's keep it short: 20 minutes, presses and rows only. Friday stays as planned.",
-          afterPlan: { wed: { t: 'Upper body', m: '20 min · short version' } } },
-        { id: 'gym', label: 'Small gym', ask: 'Work trip Tuesday to Thursday. The hotel has a small gym.',
-          reply: "Nice, a small gym covers most of it. Wednesday's upper body stays, with machines and dumbbells in place of the barbell.",
-          plan: { tue: TRIP, wed: { t: 'Upper body', m: '45 min · hotel gym' }, thu: TRIP },
-          after: 'wed', said: LATE,
-          afterReply: "Then let's keep it short: 25 minutes, the main exercises only. Friday stays as planned.",
-          afterPlan: { wed: { t: 'Upper body', m: '25 min · short version' } } }
-      ]
-    },
-    bouldering: {
-      label: "Try it: you're going bouldering with friends on",
-      group: 'Pick the day',
-      first: 'wed',
-      done: 'Done. Have fun on the wall.',
-      options: [
-        { id: 'tue', label: 'Tue', ask: 'Going bouldering with friends on Tuesday.',
-          reply: "Sounds fun. Upper body is the day after, so I'd keep it but leave out the heavy rows. Your grip will need the break.",
-          plan: { tue: CLIMB, wed: { t: 'Upper body', m: '45 min · lighter pulls' } },
-          after: 'wed', said: TOAST, afterReply: CLIMB_AFTER,
-          afterPlan: { wed: { t: 'Upper body', m: '40 min · presses and core' } } },
-        { id: 'wed', label: 'Wed', ask: 'Going bouldering with friends on Wednesday.',
-          reply: "Sounds fun. Bouldering is a big day for your grip and back, so I'd move your upper body workout to Thursday and leave out the heavy rows.",
-          plan: { wed: CLIMB, thu: { t: 'Upper body', m: '45 min · lighter pulls' } },
-          after: 'thu', said: TOAST, afterReply: CLIMB_AFTER,
-          afterPlan: { thu: { t: 'Upper body', m: '40 min · presses and core' } } },
-        { id: 'thu', label: 'Thu', ask: 'Going bouldering with friends on Thursday.',
-          reply: "Sounds fun. I'd keep Wednesday's upper body but leave out the heavy rows, so your arms are fresh for the wall.",
-          plan: { wed: { t: 'Upper body', m: '40 min · no heavy rows' }, thu: CLIMB },
-          after: 'fri', said: TOAST,
-          afterReply: 'Good timing, today is legs. I swapped the deadlifts for hip thrusts so your hands get a rest too.',
-          afterPlan: { fri: { t: 'Lower body', m: '45 min · easy on the grip' } } },
-        { id: 'sat', label: 'Sat', ask: 'Going bouldering with friends on Saturday.',
-          reply: "Sounds fun. Nothing else needs to move: Friday's legs won't get in the way, and Sunday stays a rest day to recover.",
-          plan: { sat: CLIMB },
-          after: 'sun', said: TOAST,
-          afterReply: "That's what today is for. Monday is lower body, so your arms get another day off. Nothing to change.",
-          afterPlan: {} }
-      ]
-    }
-  };
+  function english() {
+    var NAMES = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+    var SHORT = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+    var REST = { t: 'Rest', rest: true };
+    var BASE = {
+      mon: { t: 'Lower body', m: '45 min', done: true }, tue: REST,
+      wed: { t: 'Upper body', m: '45 min · includes heavy rows' }, thu: REST,
+      fri: { t: 'Lower body', m: '45 min' }, sat: REST, sun: REST
+    };
+    var TRIP = { t: 'Work trip', m: 'Travel day', event: true, quiet: true };
+    var CLIMB = { t: 'Bouldering with friends', m: 'Your plan works around it', event: true };
+    var LATE = 'Flight was delayed, I got in at 1 am.';
+    var TOAST = 'My forearms are toast from yesterday.';
+    var CLIMB_AFTER = "Makes sense after a day on the wall. Today's pulling is swapped for presses and core, and the rows come back next week.";
+
+    var SCENARIOS = {
+      travel: {
+        label: 'Try it: work trip Tuesday to Thursday. The hotel has',
+        group: 'What the hotel has',
+        first: 'nothing',
+        done: 'Done. Safe travels.',
+        options: [
+          { id: 'nothing', label: 'Nothing', ask: 'Work trip Tuesday to Thursday. The hotel has nothing, just my room.',
+            reply: "Got it. Wednesday becomes a 25-minute hotel-room workout: push-ups, backpack rows, split squats and a plank. Same muscles, no equipment.",
+            plan: { tue: TRIP, wed: { t: 'Hotel-room workout', m: '25 min · no equipment' }, thu: TRIP },
+            after: 'wed', said: LATE,
+            afterReply: "Then let's keep it short: 15 minutes, just push-ups, split squats and the plank. Friday stays as planned.",
+            afterPlan: { wed: { t: 'Hotel-room workout', m: '15 min · short version' } } },
+          { id: 'dumbbells', label: 'Dumbbells', ask: 'Work trip Tuesday to Thursday. The hotel has a few dumbbells.',
+            reply: "Perfect. Wednesday's upper body works with dumbbells: presses, one-arm rows and raises, about 40 minutes.",
+            plan: { tue: TRIP, wed: { t: 'Upper body', m: '40 min · hotel dumbbells' }, thu: TRIP },
+            after: 'wed', said: LATE,
+            afterReply: "Then let's keep it short: 20 minutes, presses and rows only. Friday stays as planned.",
+            afterPlan: { wed: { t: 'Upper body', m: '20 min · short version' } } },
+          { id: 'gym', label: 'Small gym', ask: 'Work trip Tuesday to Thursday. The hotel has a small gym.',
+            reply: "Nice, a small gym covers most of it. Wednesday's upper body stays, with machines and dumbbells in place of the barbell.",
+            plan: { tue: TRIP, wed: { t: 'Upper body', m: '45 min · hotel gym' }, thu: TRIP },
+            after: 'wed', said: LATE,
+            afterReply: "Then let's keep it short: 25 minutes, the main exercises only. Friday stays as planned.",
+            afterPlan: { wed: { t: 'Upper body', m: '25 min · short version' } } }
+        ]
+      },
+      bouldering: {
+        label: "Try it: you're going bouldering with friends on",
+        group: 'Pick the day',
+        first: 'wed',
+        done: 'Done. Have fun on the wall.',
+        options: [
+          { id: 'tue', label: 'Tue', ask: 'Going bouldering with friends on Tuesday.',
+            reply: "Sounds fun. Upper body is the day after, so I'd keep it but leave out the heavy rows. Your grip will need the break.",
+            plan: { tue: CLIMB, wed: { t: 'Upper body', m: '45 min · lighter pulls' } },
+            after: 'wed', said: TOAST, afterReply: CLIMB_AFTER,
+            afterPlan: { wed: { t: 'Upper body', m: '40 min · presses and core' } } },
+          { id: 'wed', label: 'Wed', ask: 'Going bouldering with friends on Wednesday.',
+            reply: "Sounds fun. Bouldering is a big day for your grip and back, so I'd move your upper body workout to Thursday and leave out the heavy rows.",
+            plan: { wed: CLIMB, thu: { t: 'Upper body', m: '45 min · lighter pulls' } },
+            after: 'thu', said: TOAST, afterReply: CLIMB_AFTER,
+            afterPlan: { thu: { t: 'Upper body', m: '40 min · presses and core' } } },
+          { id: 'thu', label: 'Thu', ask: 'Going bouldering with friends on Thursday.',
+            reply: "Sounds fun. I'd keep Wednesday's upper body but leave out the heavy rows, so your arms are fresh for the wall.",
+            plan: { wed: { t: 'Upper body', m: '40 min · no heavy rows' }, thu: CLIMB },
+            after: 'fri', said: TOAST,
+            afterReply: 'Good timing, today is legs. I swapped the deadlifts for hip thrusts so your hands get a rest too.',
+            afterPlan: { fri: { t: 'Lower body', m: '45 min · easy on the grip' } } },
+          { id: 'sat', label: 'Sat', ask: 'Going bouldering with friends on Saturday.',
+            reply: "Sounds fun. Nothing else needs to move: Friday's legs won't get in the way, and Sunday stays a rest day to recover.",
+            plan: { sat: CLIMB },
+            after: 'sun', said: TOAST,
+            afterReply: "That's what today is for. Monday is lower body, so your arms get another day off. Nothing to change.",
+            afterPlan: {} }
+        ]
+      }
+    };
+    return {
+      names: NAMES, short: SHORT, base: BASE, scenarios: SCENARIOS,
+      ui: {
+        monday: 'Monday', morning: '{day} morning', proposed: 'Proposed change',
+        waits: 'Nothing moves until you say so.', apply: 'Apply', applied: 'Applied ✓',
+        again: 'Play again', workouts: function (n) { return n + ' workouts'; }
+      }
+    };
+  }
 
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var run = 0;
@@ -133,7 +148,7 @@
       row.appendChild(box);
       weekEl.appendChild(row);
     });
-    weekEl.querySelector('.wk-h span').textContent = count + ' workouts';
+    weekEl.querySelector('.wk-h span').textContent = UI.workouts(count);
   }
 
   // The option buttons for a scenario ("Nothing / Dumbbells / Small gym" or the days).
@@ -171,14 +186,14 @@
     Object.keys(story.plan).forEach(function (d) { was[d] = before(BASE[d], story.plan[d]); marks[d] = 'pending'; });
     var planned = merge(week, story.plan);
 
-    log.appendChild(el('div', 'when', 'Monday'));
+    log.appendChild(el('div', 'when', UI.monday));
     return wait(500, token).then(function () {
       say(story.ask, true);
       return typing(token, 1300);
     }).then(function () {
       say(story.reply);
       var card = el('div', 'proposal');
-      card.appendChild(el('div', 'change-h', 'Proposed change'));
+      card.appendChild(el('div', 'change-h', UI.proposed));
       DAYS.forEach(function (d) {
         var now = story.plan[d];
         if (!now) return;
@@ -189,8 +204,8 @@
         card.appendChild(r);
       });
       var end = el('div', 'row-end');
-      end.appendChild(el('span', '', 'Nothing moves until you say so.'));
-      var apply = el('button', 'btn primary sm', 'Apply');
+      end.appendChild(el('span', '', UI.waits));
+      var apply = el('button', 'btn primary sm', UI.apply);
       apply.type = 'button';
       end.appendChild(apply);
       card.appendChild(end);
@@ -202,7 +217,7 @@
           clearTimeout(timer);
           if (token !== run) { stop('stale'); return; }
           end.textContent = '';
-          end.appendChild(el('span', 'applied', 'Applied ✓'));
+          end.appendChild(el('span', 'applied', UI.applied));
           ok();
         }
         apply.addEventListener('click', go);
@@ -216,7 +231,7 @@
       say(sc.done);
       return wait(1600, token);
     }).then(function () {
-      log.appendChild(el('div', 'when', NAMES[story.after] + ' morning'));
+      log.appendChild(el('div', 'when', UI.morning.replace('{day}', NAMES[story.after])));
       // Everything before that morning has happened.
       var upto = DAYS.indexOf(story.after);
       var passed = {};
@@ -237,7 +252,7 @@
       });
       week = merge(week, story.afterPlan);
       drawWeek(week, marks, was);
-      var again = el('button', 'btn ghost sm demo-replay', 'Play again');
+      var again = el('button', 'btn ghost sm demo-replay', UI.again);
       again.type = 'button';
       again.addEventListener('click', function () { play(optId); });
       root.querySelector('.demo-chat').appendChild(again);

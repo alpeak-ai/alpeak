@@ -20,7 +20,8 @@ _LANGUAGES = {
         "French-speaking coach would say it, never a word-for-word translation of English: "
         'say "on" for the two of you, "semaine allégée" (not "semaine plus légère"), '
         '"fourchette de répétitions", "répétitions en réserve", "max sur une répétition", '
-        '"perdre du gras", "gagner en force", "un kettlebell", "l\u2019application" (not "l\u2019app").'
+        '"perdre du gras", "gagner en force", "un kettlebell", "l\u2019application" (not "l\u2019app"), '
+        '"programme" for the training plan (not "plan").'
     )),
 }
 

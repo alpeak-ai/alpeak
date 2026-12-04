@@ -31,7 +31,7 @@ import { errMsg } from '../lib/sessionOps'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { IntegrationsSheet, integrationsBadge } from './Integrations'
-import { AdminSheet } from './Admin'
+import { AdminPage } from './Admin'
 import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
 import type { Conn } from './Integrations'
@@ -203,11 +203,11 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'admin' | 'restart' | 'data' | 'language' | 'membership'
+type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'restart' | 'data' | 'language' | 'membership'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
-  const { usage, health, plan, startTour, offline, toast } = useStore()
+  const { usage, health, plan, startTour, offline, toast, section, openSettings } = useStore()
   const [sheet, setSheet] = useState<SettingsSheet | null>(null)
   const conn = useConn()
   const admin = useIsAdmin()
@@ -223,6 +223,8 @@ export function Settings() {
     setSheet(paid ? 'membership' : 'data')
     window.history.replaceState(null, '', window.location.pathname)
   }, [paid, wantsData])
+  // Admin is a screen of its own (/settings/admin), with a way back.
+  if (section === 'admin' && admin) return <AdminPage onBack={() => openSettings()} />
   return (
     <div className="screen">
       <header className="screen-head">
@@ -276,7 +278,7 @@ export function Settings() {
       {admin && (
         <section className="card settings-card">
           <div className="card-head"><h3>Server</h3></div>
-          <button className="setting" onClick={() => setSheet('admin')}>
+          <button className="setting" onClick={() => openSettings('admin')}>
             <span className="grow">Admin</span>
             <Icon name="chevron" size={16} />
           </button>
@@ -308,7 +310,6 @@ export function Settings() {
       {sheet === 'coach' && <CoachStatusSheet details={details} onClose={() => setSheet(null)} />}
       {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} />}
       {sheet === 'dev' && <DevSheet onClose={() => setSheet(null)} />}
-      {sheet === 'admin' && <AdminSheet onClose={() => setSheet(null)} />}
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
       {sheet === 'language' && <LanguageSheet languages={languages} onClose={() => setSheet(null)} />}

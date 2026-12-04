@@ -3,8 +3,11 @@
 The app's French should read as if a French-speaking coach wrote it, not as a translation.
 Write for someone at the gym, phone in hand, between two sets. This guide covers the server
 catalog (`services/api/app/locales/fr/messages.po`), the web catalog
-(`apps/web/src/locales/fr/messages.po`) and the exercise names and how-tos
-(`services/api/app/locales/fr/exercises.json`).
+(`apps/web/src/locales/fr/messages.po`), the exercise names and how-tos
+(`services/api/app/locales/fr/exercises.json`) and the French landing page
+(`apps/web/public/welcome/fr/`, with the demo's and sign-up form's words in `fr/text.js`).
+Change a landing page in both languages at once: `site/test/links.test.mjs` fails when a
+French page loses a section its English twin has.
 
 Most of it is checked automatically: `services/api/tests/test_french_style.py` (glossary,
 "vous", apostrophes, placeholders, untranslated text, names that can't agree) and
@@ -22,10 +25,33 @@ English fits). When a reader finds a new kind of slip, add a rule there so it ca
   "superset". Write "répétitions en réserve", "max sur une répétition", "séries par semaine",
   "semaine allégée", "enchaîné sans pause".
 
+## The landing page
+
+Marketing copy translated sentence by sentence reads as a translation, however correct. For
+the public pages:
+
+- **Write the French from the idea, then check the facts against the English**, not the other
+  way round. Keep what each section promises (prices, data, what the app does); headings,
+  order of ideas and images can change.
+- **Short sentences, concrete verbs.** "Vous payez quand vous vous en servez", not "Un
+  abonnement de votre côté". If a phrase only makes sense because you know the English
+  behind it ("dans votre poche", "taillé pour vous", "suit le rythme de votre vie"), rewrite it.
+- **No English triplets or slogans by default.** "Pas de pub, pas de revente, pas
+  d’exception" once is fine; three in a row reads like a translated pitch.
+- **Talk like a person.** "Un coach dispo quand vous l’êtes", "Ça remplace un coach
+  personnel ?", "Trop facile ? On monte un peu la semaine prochaine."
+- **The coach is not a man**, and neither is a personal coach: no "le voir", "il" for the
+  coach; name Alpeak or the programme, or say "un accompagnement en personne".
+- **Same words as the app**: "programme" (not "plan"), "matériel" (not "équipement"),
+  "séance".
+
+The style test fails on the calques found so far; add any new one there.
+
 ## One word per idea
 
 | Idea | Write | Not |
 | --- | --- | --- |
+| training plan | programme | plan (Thib, 2026-12-04: "programme" is what French speakers say) |
 | lighter week | semaine allégée | semaine plus légère |
 | rep range | fourchette de répétitions | plage |
 | the app | l’application, Alpeak | l’app, l’appli |
@@ -55,6 +81,7 @@ English fits). When a reader finds a new kind of slip, add a rule there so it ca
   colon or after "de": "{day} : version plus facile de {exercise}".
 - **Days.** `{day}` is a short date ("jeu. 3 déc."): "le {day}", "du {day} au {new_day}".
 - **Typography.** Typographic apostrophe (’), a space before `: ; ? !`, guillemets « like this »,
-  decimal comma, "kg" and "min" after a space.
+  decimal comma, "kg" and "min" after a space. On the landing page those spaces are
+  non-breaking (U+00A0), so a line never starts with a "?"; the style test checks it.
 - **Length.** French runs about 20 to 30% longer. Buttons, tabs, chips and stat labels must fit
   on a phone: shorten the French ("Moy. sur 7 jours", "Rien de prévu") rather than the layout.

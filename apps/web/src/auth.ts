@@ -28,6 +28,8 @@ export type AuthConfig = {
   sign_in_options?: SignInOption[]
   /** A PR preview: open as a fresh new member (testMember.ts). */
   new_member?: boolean
+  /** The server sends email (a "you're in" once someone waiting is let in). */
+  emails?: boolean
 }
 
 export type SignInOption = { kind: 'apple' | 'google'; idp_id: string }
@@ -42,6 +44,7 @@ let current: User | null = null
 let onSignedOut: (() => void) | null = null
 let onSignedIn: (() => void) | null = null
 let options: SignInOption[] = []
+let emails = false
 
 function readCachedConfig(): AuthConfig | null {
   try {
@@ -74,6 +77,7 @@ export async function initAuth(): Promise<AuthState> {
     await startNewMember(!!cfg.new_member)
     return { mode: 'token' }
   }
+  emails = !!cfg.emails
   options = (cfg.sign_in_options ?? []).filter((o) => o.kind === 'apple' || o.kind === 'google')
   const origin = window.location.origin
   const settings = {
@@ -177,6 +181,11 @@ export function accountId(): string {
   const test = testMemberId()
   if (test) return `test:${test}`
   return current?.profile.sub ?? ''
+}
+
+/** Whether the server emails people (the waiting screen promises a "you're in" email). */
+export function serverSendsEmail(): boolean {
+  return emails
 }
 
 export function signInEnabled(): boolean {

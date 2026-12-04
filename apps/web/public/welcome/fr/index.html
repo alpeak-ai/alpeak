@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f161b" media="(prefers-color-scheme: dark)">
+  <title>Alpeak · Un programme d’entraînement qui s’adapte à votre semaine</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e5e74'/%3E%3Cpath d='M22 72 L50 28 L78 72' fill='none' stroke='%23fff' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M35.5 55 L64.5 55' stroke='%23fff' stroke-width='6.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Alpeak construit votre programme d’entraînement à partir de la recherche et l’ajuste dès que votre semaine change : déplacement, fatigue, peu de matériel. Inscriptions ouvertes pour la bêta privée.">
+  <meta property="og:title" content="Alpeak · Un programme d’entraînement qui s’adapte à votre semaine">
+  <meta property="og:description" content="Un programme d’entraînement fondé sur la recherche, qui s’ajuste dès que votre semaine change. Bêta privée.">
+  <link rel="alternate" hreflang="en" href="../">
+  <link rel="alternate" hreflang="fr" href="./">
+  <link rel="stylesheet" href="../site.css">
+  <script src="../lang.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="Accueil Alpeak">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0e5e74"/><path d="M22 72 L50 28 L78 72" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M35.5 55 L64.5 55" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/></svg>
+        </span>
+        Alpeak
+      </a>
+      <nav aria-label="Rubriques">
+        <a href="how-it-works.html">Comment ça marche</a>
+        <a href="#science">La méthode</a>
+        <a href="pricing.html">Tarifs</a>
+      </nav>
+      <a class="lang" href="../" hreflang="en" lang="en" data-lang="en" title="English version">EN</a>
+      <a class="gh" href="https://github.com/alpeak-ai/alpeak" aria-label="Alpeak sur GitHub" title="Alpeak sur GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      <a class="btn primary sm" href="#join">S’inscrire</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ---------- Hero ---------- -->
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1 class="display">Votre vie bouge. <em>Votre programme aussi.</em></h1>
+          <p class="lead">Un coach personnel, c’est cher, et rarement disponible quand on en a besoin. Alpeak vous construit un programme d’entraînement fondé sur la recherche, adapté à votre niveau et à votre matériel, et le réajuste dès que votre semaine change.</p>
+          <form class="waitlist" action="#" novalidate>
+            <div class="signup">
+              <input type="email" name="email" required placeholder="vous@exemple.com" aria-label="Adresse e-mail" autocomplete="email">
+              <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="btn primary" type="submit">Rejoindre la liste d’attente</button>
+            </div>
+            <!-- turnstile -->
+            <p class="signup-done">C’est noté ! Nous vous écrivons dès que votre invitation est prête.</p>
+            <p class="signup-error" role="alert"></p>
+            <p class="fine">Les invitations partent par petits groupes, avec 30 jours d’essai gratuit. Votre adresse ne sert qu’à vous l’envoyer.</p>
+          </form>
+        </div>
+
+        <div class="stage" aria-hidden="true">
+          <div class="phone">
+            <div class="screen">
+              <div class="s-eyebrow">Jeudi 27 novembre</div>
+              <div class="s-h1">Aujourd’hui</div>
+              <div class="week">
+                <div class="done">L<b>24</b></div><div>M<b>25</b></div><div class="done">M<b>26</b></div>
+                <div class="today">J<b>27</b></div><div>V<b>28</b></div><div>S<b>29</b></div><div>D<b>30</b></div>
+              </div>
+              <div class="card">
+                <div class="card-h"><strong>Corps entier</strong><span>40 min</span></div>
+                <div class="ex"><span>Squat goblet</span><span class="num">3 × 10 · 12 kg</span></div>
+                <div class="ex"><span>Pompes inclinées</span><span class="num">3 × 8</span></div>
+                <div class="ex"><span>Rowing à l’haltère</span><span class="num">3 × 10 · 10 kg</span></div>
+                <div class="ex"><span>Fente arrière</span><span class="num">3 × 8 par jambe</span></div>
+                <span class="s-btn">Commencer la séance</span>
+              </div>
+              <div class="bubble me">J’ai un peu mal au genou depuis mon footing. On peut changer les fentes ?</div>
+              <div style="height:8px"></div>
+              <div class="bubble">Je les remplace par des montées sur marche, mêmes séries. Gardez les squats, sans descendre plus bas que ce qui reste confortable.</div>
+            </div>
+          </div>
+          <div class="float a">
+            <div class="k">Séances ce mois-ci</div>
+            <div class="v num">11 sur 12<small>réalisées</small></div>
+            <div class="spark"><i style="height:60%" class="on"></i><i style="height:60%" class="on"></i><i style="height:30%"></i><i style="height:60%" class="on"></i><i style="height:60%" class="on"></i><i style="height:90%" class="on"></i><i style="height:60%" class="on"></i><i style="height:60%" class="on"></i></div>
+          </div>
+          <div class="float b">
+            <div class="k">Coach</div>
+            <div style="margin-top:4px">Nuit courte : séance un peu plus légère aujourd’hui, sans casser votre élan.</div>
+            <span class="chip">Programme mis à jour</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Adapts in real time (played by demo.js; this is the no-script view, and ?story=bouldering opens the other story) ---------- -->
+    <section id="adapts" class="alt">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="kicker">Imprévus</div>
+          <h2>Un déplacement, une sortie entre amis ? Dites-le.</h2>
+          <p>Prévenez le coach de ce qui arrive, avec vos propres mots. Alpeak réorganise la semaine, vous montre ce qui change avant de toucher à quoi que ce soit, et réajuste encore le lendemain. Un exemple juste en dessous.</p>
+        </div>
+        <div class="demo" id="demo">
+          <div class="demo-chat">
+            <div class="stories" role="group" aria-label="Choisissez une histoire">
+              <button type="button" data-story="travel" aria-pressed="true">Déplacement pro</button>
+              <button type="button" data-story="bouldering" aria-pressed="false">Escalade entre amis</button>
+            </div>
+            <div class="demo-ask">
+              <span class="lbl">Par exemple : un déplacement de mardi à jeudi. À l’hôtel :</span>
+              <span class="days" role="group" aria-label="Ce qu’il y a à l’hôtel">
+                <button type="button" aria-pressed="true">Rien</button>
+                <button type="button" aria-pressed="false">Haltères</button>
+                <button type="button" aria-pressed="false">Petite salle</button>
+              </span>
+            </div>
+            <div class="demo-log" aria-live="polite">
+              <div class="when">Lundi</div>
+              <div class="bubble me">Je suis en déplacement de mardi à jeudi. Pas de salle de sport à l’hôtel.</div>
+              <div class="bubble">OK. Mercredi, je vous prévois 25 minutes à l’hôtel : pompes, rowing avec votre sac à dos, squats bulgares et gainage. Mêmes muscles, zéro matériel.</div>
+              <div class="proposal">
+                <div class="change-h">Changement proposé</div>
+                <div class="change-row"><span>Mar.</span><s>Repos</s><b>Déplacement</b></div>
+                <div class="change-row"><span>Mer.</span><s>Haut du corps</s><b>Séance à l’hôtel, sans matériel</b></div>
+                <div class="change-row"><span>Jeu.</span><s>Repos</s><b>Déplacement</b></div>
+                <div class="row-end"><span class="applied">Appliqué ✓</span></div>
+              </div>
+              <div class="bubble">C’est fait. Bon voyage !</div>
+              <div class="when">Mercredi matin</div>
+              <div class="bubble me">Vol en retard, arrivée à l’hôtel à 1 h du matin.</div>
+              <div class="bubble">Alors on fait court : 15 minutes, pompes, squats bulgares et gainage, c’est tout. Vendredi ne bouge pas.</div>
+            </div>
+          </div>
+          <div class="demo-week" aria-label="Votre semaine">
+            <div class="wk-h"><strong>Votre semaine</strong><span>3 séances</span></div>
+            <div class="day"><span class="dn">Lun.</span><div class="sess done"><b>Bas du corps</b><small>45 min</small></div></div>
+            <div class="day"><span class="dn">Mar.</span><div class="sess event changed"><s>Repos</s><b>Déplacement</b><small>Jour de voyage</small></div></div>
+            <div class="day"><span class="dn">Mer.</span><div class="sess changed"><s>Haut du corps</s><b>Séance à l’hôtel</b><small>15 min · version courte</small></div></div>
+            <div class="day"><span class="dn">Jeu.</span><div class="sess event changed"><s>Repos</s><b>Déplacement</b><small>Jour de voyage</small></div></div>
+            <div class="day"><span class="dn">Ven.</span><div class="sess"><b>Bas du corps</b><small>45 min</small></div></div>
+            <div class="day"><span class="dn">Sam.</span><div class="sess rest"><b>Repos</b></div></div>
+            <div class="day"><span class="dn">Dim.</span><div class="sess rest"><b>Repos</b></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Method ---------- -->
+    <section id="science">
+      <div class="wrap science">
+        <div>
+          <div class="kicker">La méthode</div>
+          <h2>Du sérieux, sans le jargon.</h2>
+          <p style="color:var(--muted);font-size:18px;margin:0">Le coach vous parle simplement. Derrière, le programme suit des principes d’entraînement éprouvés, vérifiés à chaque modification et tenus à jour avec la recherche.</p>
+          <ul>
+            <li><div><b>Une progression régulière</b><span>Des petits pas tenables pendant des mois, plutôt que des grands sauts qui épuisent.</span></div></li>
+            <li><div><b>Tout le corps travaille</b><span>Chaque groupe musculaire a sa part chaque semaine. Rien n’est oublié, rien n’est surchargé.</span></div></li>
+            <li><div><b>La récupération prévue d’avance</b><span>Les semaines allégées arrivent avant la fatigue, pas après.</span></div></li>
+            <li><div><b>Toujours à jour</b><span>Les connaissances du coach sont régulièrement mises à jour avec les dernières études.</span></div></li>
+            <li><div><b>La sécurité d’abord</b><span>Vos blessures et les exercices que vous refusez sont respectés, à chaque séance.</span></div></li>
+          </ul>
+        </div>
+        <div class="panel" aria-label="Exemple : la répartition du travail cette semaine">
+          <div class="panel-h"><strong>L’équilibre de la semaine</strong><span>Semaine du 24 nov.</span></div>
+          <div class="bar"><span>Jambes</span><span class="track"><span class="fill" style="width:74%"></span></span><span class="n num">Bien</span></div>
+          <div class="bar"><span>Dos</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="n num">Bien</span></div>
+          <div class="bar"><span>Pectoraux</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="n num">Bien</span></div>
+          <div class="bar"><span>Épaules</span><span class="track"><span class="fill" style="width:62%"></span></span><span class="n num">Bien</span></div>
+          <div class="bar"><span>Hanches</span><span class="track"><span class="fill low" style="width:32%"></span></span><span class="n num">En retard</span></div>
+          <div class="bar"><span>Abdos</span><span class="track"><span class="fill" style="width:68%"></span></span><span class="n num">Bien</span></div>
+          <div class="panel-note"><b>Les hanches sont un peu en retard.</b> Des ponts fessiers s’ajoutent jeudi prochain.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Privacy ---------- -->
+    <section id="privacy" class="alt">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="kicker">Vos données</div>
+          <h2>Vos données restent les vôtres.</h2>
+          <p>Un coach en sait beaucoup sur vous : votre corps, votre santé, votre emploi du temps. Alpeak en prend soin, et vous pouvez le vérifier.</p>
+        </div>
+        <div class="pledges four">
+          <div class="pledge">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></div>
+            <h3>Jamais vendues</h3>
+            <p>Vos données servent à vous coacher, point. Ni publicité, ni revente, ni exception.</p>
+          </div>
+          <div class="pledge">
+            <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+            <h3>Jamais utilisées pour entraîner une IA</h3>
+            <p>Les réponses du coach sont rédigées avec l’aide d’un service d’IA européen. Il ne reçoit ni votre nom ni votre e-mail, et vos données ne servent jamais à entraîner ses modèles.</p>
+          </div>
+          <div class="pledge">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></div>
+            <h3>Toujours à vous</h3>
+            <p>Rien n’est utilisé sans votre accord, et vous pouvez le retirer à tout moment. Téléchargez tout, ou supprimez votre compte et vos données, depuis l’application.</p>
+          </div>
+          <div class="pledge">
+            <div class="ico"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>
+            <h3>Vérifiable par tous</h3>
+            <p>Le code d’Alpeak est public : chacun peut voir comment vos données sont traitées et comment votre programme est construit. <a href="https://github.com/alpeak-ai/alpeak">Voir le code</a></p>
+          </div>
+        </div>
+        <p class="sec-foot">Aucune publicité ni mesure d’audience sur cette page. Le seul script externe sert à bloquer les robots sur le formulaire. <a href="/privacypolicy.html">Lire la politique de confidentialité</a> (en anglais pour l’instant).</p>
+      </div>
+    </section>
+
+    <!-- ---------- FAQ ---------- -->
+    <section id="faq" class="alt">
+      <div class="wrap faq">
+        <div class="sec-head" style="margin:0">
+          <div class="kicker">FAQ</div>
+          <h2>Questions fréquentes</h2>
+          <p>Une autre question ? <a href="mailto:info@alpeak.ai">Écrivez-nous.</a></p>
+        </div>
+        <div>
+          <details open>
+            <summary>Alpeak, c’est pour qui ?</summary>
+            <p>Si vous voulez vous remettre en forme ou gagner en force avec un programme qui tient compte de votre emploi du temps, c’est pour vous : que vous débutiez, repreniez après une pause ou vous entraîniez depuis des années. Deux séances par semaine suffisent.</p>
+          </details>
+          <details>
+            <summary>Ça remplace un coach personnel ?</summary>
+            <p>Non. Rien ne vaut un bon accompagnement en personne. Alpeak est fait pour celles et ceux qui n’en ont pas les moyens ou pas le temps, et qui veulent quand même un programme personnalisé, qui s’adapte à leur vie.</p>
+          </details>
+          <details>
+            <summary>Faut-il une salle de sport ?</summary>
+            <p>Non. Indiquez ce que vous avez, d’une salle complète à deux haltères ou rien du tout : chaque séance est construite avec ça.</p>
+          </details>
+          <details>
+            <summary>Faut-il une montre connectée ?</summary>
+            <p>Non, votre téléphone suffit : une séance s’enregistre en quelques gestes. Avec l’application mobile, qui arrive bientôt, Alpeak pourra aussi lire Apple Santé ou Health Connect, pour moins de saisie et un meilleur suivi de votre récupération.</p>
+          </details>
+          <details>
+            <summary>Combien ça coûte ?</summary>
+            <p>Chaque invitation donne droit à 30 jours d’essai gratuit, sans carte bancaire. Les prix seront annoncés bien avant la fin de l’essai. Un mois sans ouvrir l’application n’est pas facturé, et après trois mois d’absence, l’abonnement s’arrête de lui-même. <a href="pricing.html">Nos tarifs en détail</a></p>
+          </details>
+          <details>
+            <summary>Qui est derrière Alpeak ?</summary>
+            <p>Un projet indépendant, développé en Suisse, en accès anticipé sur invitation.</p>
+          </details>
+          <details>
+            <summary>Alpeak est-il open source ?</summary>
+            <p>Oui, le code est public sur <a href="https://github.com/alpeak-ai/alpeak">GitHub</a>. Les développeurs peuvent aussi <a href="../self-host.html">héberger leur propre version</a> (page en anglais).</p>
+          </details>
+          <details>
+            <summary>Quand pourrai-je commencer ?</summary>
+            <p>Nous ouvrons l’accès petit à petit, pour que le coach fonctionne bien pour tout le monde. Inscrivez-vous, nous vous écrirons dès que votre invitation est prête.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Final CTA ---------- -->
+    <section class="cta" id="join">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Un coach dispo<br>quand vous l’êtes.</h2>
+          <p>Inscrivez-vous sur la liste d’attente de la bêta privée. Nous vous écrirons dès que votre invitation sera prête.</p>
+          <form class="waitlist" action="#" novalidate>
+            <div class="signup">
+              <input type="email" name="email" required placeholder="vous@exemple.com" aria-label="Adresse e-mail" autocomplete="email">
+              <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="btn primary" type="submit">Rejoindre la liste d’attente</button>
+            </div>
+            <!-- turnstile -->
+            <p class="signup-done">C’est noté ! Nous vous écrivons dès que votre invitation est prête.</p>
+            <p class="signup-error" role="alert"></p>
+            <p class="fine">Un seul e-mail, quand votre invitation est prête. Rien d’autre.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-brand">
+        <span>© 2026 Alpeak</span>
+        <span>Conçu en Suisse</span>
+      </div>
+      <nav class="foot-cols" aria-label="Plus">
+        <div>
+          <h4>Alpeak</h4>
+          <a href="how-it-works.html">Comment ça marche</a>
+          <a href="pricing.html">Tarifs</a>
+          <a href="#faq">FAQ</a>
+          <a href="/">Se connecter</a>
+        </div>
+        <div>
+          <h4>Développeurs</h4>
+          <a href="https://github.com/alpeak-ai/alpeak">Code source</a>
+          <a href="../self-host.html">Auto-hébergement</a>
+          <a href="https://github.com/alpeak-ai/alpeak/blob/main/CONTRIBUTING.md">Contribuer</a>
+        </div>
+        <div>
+          <h4>À propos</h4>
+          <a href="/privacypolicy.html">Confidentialité</a>
+          <a href="/terms.html">Conditions</a>
+          <a href="mailto:info@alpeak.ai">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="text.js"></script>
+  <script src="../signup.js"></script>
+  <script src="../demo.js"></script>
+  <script src="../nav.js"></script>
+</body>
+</html>

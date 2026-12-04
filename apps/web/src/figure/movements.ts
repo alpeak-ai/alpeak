@@ -827,3 +827,9 @@ export const NO_FIGURE: Record<string, string> = {
   easy_swim: 'any stroke is fine, a figure would suggest one',
   elliptical: 'machine shapes vary too much',
 }
+
+/** Shared with variants.ts, which builds the rest of the catalog from these. */
+export {
+  G, X, K, A, R, rel, P, along, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR,
+  LOW, MID, TALL, walk, WALK_TIMES, stepUp, STEP_TIMES, lunge, standAt, ON_HIPS,
+}

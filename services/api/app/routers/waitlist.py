@@ -12,6 +12,9 @@
   admins only, shown in Admin (the last removes many at once, e.g. a flood of junk). The
   list's `X-Waitlist-Sync` header says whether the landing page's sign-ups came in
   (`ok`, `failed`, `off`), so Admin can say when they didn't.
+* POST /admin/waitlist/invite — admins only: invite addresses from the list. Each gets an
+  email (when email is set up), and their first sign-in with that address is let in past
+  the join mode and caps (app.coach.access).
 
 The public landing page (alpeak.ai, Cloudflare Pages) keeps its own sign-ups in Cloudflare
 D1 because this server isn't public. Opening the list in Admin pulls those in (outbound
@@ -175,6 +178,7 @@ def join(body: WaitlistIn, request: Request) -> WaitlistOut:
 class WaitlistEntryOut(BaseModel):
     email: str
     created_at: datetime
+    invited_at: datetime | None = None
 
 
 def import_remote() -> str:
@@ -236,7 +240,48 @@ def list_waitlist(response: Response, _: str = Depends(require_admin)) -> list[W
     response.headers["X-Waitlist-Sync"] = import_remote()
     prune_old(get_container().repo)
     entries = get_container().repo.list_waitlist()
-    return [WaitlistEntryOut(email=e.email, created_at=e.created_at) for e in reversed(entries)]
+    return [WaitlistEntryOut(email=e.email, created_at=e.created_at, invited_at=e.invited_at)
+            for e in reversed(entries)]
+
+
+class WaitlistInviteIn(BaseModel):
+    emails: list[str] = Field(max_length=MAX_ENTRIES)
+
+
+class WaitlistInviteOut(BaseModel):
+    invited: int  # newly marked invited
+    emailed: int  # of those, emails that went out
+    failed: int  # emails that didn't go out (left uninvited, try again)
+    mail: bool  # email is set up at all
+
+
+@router.post("/admin/waitlist/invite", response_model=WaitlistInviteOut)
+def invite(body: WaitlistInviteIn, admin: str = Depends(require_admin)) -> WaitlistInviteOut:
+    """Invite addresses from the list. With email set up, an address whose email fails
+    stays uninvited, so trying again sends it; with email off they're marked invited
+    anyway (their sign-in gets in) and Admin says nobody was told."""
+    from app import mail
+    from app.coach import allowance, join_mail
+    from app.routers.admin import record
+
+    c = get_container()
+    mail_on = mail.enabled(c.settings)
+    days = allowance.config(c.repo, c.settings).trial_days
+    wanted = {e.strip().lower() for e in body.emails}
+    invited = emailed = failed = 0
+    for entry in c.repo.list_waitlist():
+        if entry.email not in wanted or entry.invited_at is not None:
+            continue
+        if mail_on:
+            if not join_mail.send_invite(c.settings, entry.email, days):
+                failed += 1
+                continue
+            emailed += 1
+        entry.invited_at = datetime.now(UTC)
+        c.repo.save_waitlist_entry(entry)
+        invited += 1
+    record(c, admin, "waitlist_invited", str(invited))
+    return WaitlistInviteOut(invited=invited, emailed=emailed, failed=failed, mail=mail_on)
 
 
 class WaitlistRemoveIn(BaseModel):

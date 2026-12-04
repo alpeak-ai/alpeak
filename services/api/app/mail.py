@@ -3,7 +3,8 @@
 The app sends very few emails: today only the reminder a week before an account unused
 for three months is deleted (app.coach.goodbye). Plain SMTP keeps the provider a setting
 (an Infomaniak mailbox, Scaleway TEM, Postmark...): nothing here knows which one. Emails
-are plain text, in the person's language, with no tracking.
+are plain text (the joining emails add an HTML version, app.coach.join_mail), in the
+person's language, with no tracking.
 """
 
 from __future__ import annotations
@@ -27,8 +28,9 @@ def enabled(settings: Settings) -> bool:
                 and settings.public_url.strip())
 
 
-def send(settings: Settings, to: str, subject: str, body: str) -> None:
-    """Hand one plain-text email to the SMTP server; raises MailError on failure."""
+def send(settings: Settings, to: str, subject: str, body: str, html: str | None = None) -> None:
+    """Hand one email to the SMTP server: plain text, plus an HTML version when given
+    (mail clients show the HTML, the text is the fallback). Raises MailError on failure."""
     if not enabled(settings):
         raise MailError("email is not set up (SMTP_HOST, MAIL_FROM, PUBLIC_URL)")
     msg = EmailMessage()
@@ -37,6 +39,8 @@ def send(settings: Settings, to: str, subject: str, body: str) -> None:
     msg["Subject"] = subject
     msg["Message-ID"] = make_msgid(domain=settings.mail_from.rpartition("@")[2].strip("> ") or None)
     msg.set_content(body)
+    if html is not None:
+        msg.add_alternative(html, subtype="html")
     security = (settings.smtp_security or "starttls").strip().lower()
     try:
         if security == "ssl":

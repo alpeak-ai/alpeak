@@ -112,6 +112,17 @@ def test_off_without_a_dsn():
     assert init_error_tracking(Settings(sentry_dsn="")) is False
 
 
+def test_missing_dsn_warns_only_a_server_with_accounts(caplog):
+    """A self-hosted server (shared token) is one person's own: no hosted-service warning."""
+    with caplog.at_level("WARNING", logger="ai-gym-coach.errors"):
+        init_error_tracking(Settings(sentry_dsn="", app_env="production", app_token="t" * 40))
+    assert "SENTRY_DSN" not in caplog.text
+    with caplog.at_level("WARNING", logger="ai-gym-coach.errors"):
+        init_error_tracking(Settings(
+            sentry_dsn="", app_env="production", oidc_issuer="https://auth.example.com"))
+    assert "error tracking is off" in caplog.text
+
+
 @pytest.mark.logged_errors_expected
 def test_a_crash_in_a_request_is_reported_without_private_data(tracked_app):
     import sentry_sdk

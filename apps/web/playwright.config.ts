@@ -9,9 +9,11 @@ import { API_PORT, API_URL, TZ, WEB_PORT } from './e2e/env'
 export default defineConfig({
   testDir: './e2e',
   // One athlete (the shared-token owner) and one database: tests run one at a time and
-  // each starts from a wiped account (e2e/fixtures.ts).
+  // each starts from a wiped account (e2e/fixtures.ts). fullyParallel only lets CI split
+  // the tests one by one across shards (`--shard=i/n`, each with its own API and database);
+  // with one worker they still run one after another.
   workers: 1,
-  fullyParallel: false,
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

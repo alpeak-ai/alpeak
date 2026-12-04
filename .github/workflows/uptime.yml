@@ -1,0 +1,49 @@
+# Uptime: is the live app answering? Checked from outside every 10 minutes.
+#
+# Nothing to set up: a failed run is emailed by GitHub to whoever last changed this
+# schedule (GitHub's default notification for failed scheduled runs). It checks the public
+# health answer (`/api/healthz`: 200 with "ok": true only when the API and its database
+# answer) and the web page. Each check retries for about a minute first, so a deploy or a
+# blip doesn't alert.
+#
+# Runs only on alpeak-ai/alpeak: a fork's copy checks nothing. Errors and a coach that
+# can't reach the model service are mailed by the app itself (app/alerts.py); this covers
+# the case where the app can't send anything because it is down.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.repository == 'alpeak-ai/alpeak'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://app.alpeak.ai
+    steps:
+      - name: API and database answer
+        run: |
+          for i in 1 2 3 4 5 6; do
+            body=$(curl -fsS -m 15 "$SITE/api/healthz") && echo "$body" | jq -e '.ok == true' >/dev/null && {
+              echo "ok: $body"; exit 0; }
+            echo "try $i failed: ${body:-no answer}"; sleep 10
+          done
+          echo "::error::$SITE/api/healthz is not answering ok"
+          exit 1
+      - name: Web page loads
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS -m 15 -o /dev/null "$SITE/" && { echo "ok"; exit 0; }
+            echo "try $i failed"; sleep 10
+          done
+          echo "::error::$SITE/ is not loading"
+          exit 1

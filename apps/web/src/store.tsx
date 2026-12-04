@@ -21,7 +21,7 @@ import { nativePlatform } from './native'
 import { errMsg } from './lib/sessionOps'
 import { readCachedPlan, writeCachedPlan } from './localData'
 import { getPendingCount, syncQueue } from './offlineQueue'
-import { setGrammaticalForm } from './i18n'
+import { i18n, setGrammaticalForm } from './i18n'
 import type { ChatMessageOut, ChatStatus, Health, Integrations, OnboardingState, Plan, PlanReport, ProfileOut, SyncJob, UsageSummary } from './types'
 import type { Msg } from './components/Coach'
 import { plural, t } from '@lingui/core/macro'
@@ -43,10 +43,11 @@ export function tabFromPath(path: string): Tab {
   return (Object.keys(TAB_PATH) as Tab[]).find((t) => t !== 'today' && seg === t) ?? 'today'
 }
 
-/** A profile section open on its own screen (/profile/<section>), else null (the overview). */
+/** A section open on its own screen (/profile/<section>, /settings/<section> such as
+ *  Admin), else null (the tab's overview). */
 function sectionFromPath(path: string): string | null {
   const [seg, sub] = segments(path)
-  return seg === 'profile' && sub ? sub : null
+  return (seg === 'profile' || seg === 'settings') && sub ? sub : null
 }
 
 /** Rewrite an older /you address to where that screen lives now. */
@@ -77,7 +78,7 @@ interface Store {
    *  tab button always opens the overview. */
   section: string | null
   openSection: (section: string | null) => void
-  openSettings: () => void
+  openSettings: (section?: string | null) => void
   plan: Plan | null
   planLoaded: boolean
   report: PlanReport | null
@@ -158,10 +159,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (window.location.pathname !== path) window.history.pushState({ tab: 'profile' }, '', path)
     window.scrollTo({ top: 0 })
   }, [])
-  const openSettings = useCallback(() => {
-    setTab('settings')
+  const openSettings = useCallback((s: string | null = null) => {
+    setTabState('settings')
+    setSection(s)
+    const path = s ? `${TAB_PATH.settings}/${s}` : TAB_PATH.settings
+    if (window.location.pathname !== path) window.history.pushState({ tab: 'settings' }, '', path)
     window.scrollTo({ top: 0 })
-  }, [setTab])
+  }, [])
   useEffect(() => {
     const onPop = () => {
       setTabState(tabFromPath(window.location.pathname))
@@ -316,6 +320,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .catch(() => {})
       .finally(() => setMessagesLoaded(true))
   }, [reloadPlan, reloadProfile, reloadStatus, refreshPending])
+
+  // The server writes the plan's exercise names, weight tips and reasons, the profile and
+  // the setup questions in the language each call asks for: after switching languages,
+  // fetch them again so nothing stays in the old one.
+  useEffect(() => {
+    let shown = i18n.locale
+    return i18n.on('change', () => {
+      if (i18n.locale === shown) return
+      shown = i18n.locale
+      void reloadPlan(); void reloadProfile(); void reloadStatus(); void reloadOnboarding()
+    })
+  }, [reloadPlan, reloadProfile, reloadStatus, reloadOnboarding])
 
   // Connectivity: flush queued logs when back online, refresh everything.
   useEffect(() => {

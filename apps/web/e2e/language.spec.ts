@@ -30,3 +30,22 @@ test('picking French switches the app, survives a reload and asks the server in 
   await page.getByRole('dialog').getByRole('button', { name: /English/ }).click()
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
 })
+
+test('after switching to French, the workout details are in French too', async ({ page }) => {
+  await onboard(page)
+  // The plan, written in English, is on screen (and cached) before the switch.
+  await tab(page, 'Today').click()
+  await expect(page.getByRole('button', { name: /details$/ }).first()).toBeVisible()
+
+  await tab(page, 'Settings').click()
+  await page.getByRole('button', { name: /^Language/ }).click()
+  await page.getByRole('dialog', { name: 'Language' }).getByRole('button', { name: /Français/ }).click()
+  await expect(page.getByRole('heading', { name: 'Réglages', level: 1 })).toBeVisible()
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Aujourd’hui' }).click()
+  await page.getByRole('button', { name: /^Détails/ }).first().click()
+  const sheet = page.getByRole('dialog')
+  // Weight tips and exercise names come from the server, in the language asked for.
+  await expect(sheet).toContainText(/Choisissez|Commencez|Tenez|répétitions/)
+  await expect(sheet).not.toContainText(/Pick a weight|Start at|Hold steady|reps in the tank|Barbell|Dumbbell|Cable Row/)
+})

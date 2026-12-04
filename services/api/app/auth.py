@@ -5,7 +5,9 @@ Three modes (`auth_mode`, from AUTH_MODE or inferred from the settings):
 - `oidc`: account sign-in (`app.auth_oidc.OidcAuthProvider`), one user per identity.
 - `token`: one shared bearer token (APP_TOKEN) that the web proxy adds to every call, so
   whoever reaches the site is its one user (an admin). Fail-closed: 401 without the token. Requests a
-  browser sends from another website (an `Origin` that isn't this site's) are refused.
+  browser sends from another website (an `Origin` that isn't this site's) are refused, and
+  in production so are requests that reach the server under a public name it wasn't told
+  is its own (`ALLOWED_HOSTS`): a website can point a name of its own at this machine.
 - `local`: no token; only loopback clients (dev and tests).
 
 `check_auth_settings` refuses to start a production server in anything but a complete
@@ -18,6 +20,7 @@ e2e and preview (`Settings.is_production`).
 from __future__ import annotations
 
 import hmac
+import ipaddress
 import logging
 from typing import Protocol
 from urllib.parse import urlsplit
@@ -46,6 +49,11 @@ PROTECTIVE_LIMITS = (
     "read_rate_limit_window_seconds", "upload_rows_per_day", "chat_turn_max_usd",
     "llm_timeout_seconds",
 )
+# Names that public DNS can't hand to a stranger: a machine on the home network or a VPN.
+# A server in token mode answers to these without being told (see `_check_host`).
+PRIVATE_NAME_SUFFIXES = (".localhost", ".local", ".lan", ".internal", ".home.arpa", ".ts.net")
+# The address the browser used, as the web proxy received it (apps/web/nginx.conf).
+BROWSER_HOST_HEADER = "x-alpeak-host"
 OPS_TOKEN_MIN_LENGTH = 32
 # The shared token and the email-fingerprint key, outside dev and tests.
 APP_TOKEN_MIN_LENGTH = 32
@@ -181,6 +189,40 @@ def cors_origin_regex(settings: Settings) -> str | None:
     return None
 
 
+def _hostname(value: str) -> str:
+    """The host of "name:port" / "[v6]:port", lower case; "" when it isn't one."""
+    try:
+        return (urlsplit("//" + value.strip()).hostname or "").rstrip(".").lower()
+    except ValueError:
+        return ""
+
+
+def is_private_name(host: str) -> bool:
+    """Can only this machine's own people have typed `host`? True for an IP address,
+    "localhost", a name without a dot and the private-network suffixes: none of them can
+    be registered and pointed here by someone else. Any other name can."""
+    if not host:
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        pass
+    return host == "localhost" or "." not in host or host.endswith(PRIVATE_NAME_SUFFIXES)
+
+
+def allowed_hosts(settings: Settings) -> set[str]:
+    """The public names this server answers to in token mode: ALLOWED_HOSTS, and the
+    hosts of PUBLIC_URL and CORS_ORIGINS (whoever runs it wrote them)."""
+    names = {_hostname(h) for h in settings.allowed_hosts.split(",")}
+    for url in (settings.public_url, *settings.cors_origins.split(",")):
+        try:
+            names.add((urlsplit(url.strip()).hostname or "").lower())
+        except ValueError:
+            continue
+    return names - {""}
+
+
 def _port(port: int | None, scheme: str) -> int:
     return port or (80 if scheme == "http" else 443)
 
@@ -222,6 +264,31 @@ class AppTokenAuthProvider:
         # among them here: any app's web view can claim "https://localhost", and in
         # token mode the proxy would hand it the shared token.
         self.allowed_origins = {o for o in cors_origins(settings) if o not in NATIVE_ORIGINS}
+        self.allowed_hosts = allowed_hosts(settings)
+        self.check_host = settings.is_production
+
+    def _check_host(self, request: Request) -> None:
+        """The proxy adds the shared token whatever name the browser called the server
+        by. A website can give one of its own names this machine's address (DNS
+        rebinding): the browser then treats the app as part of that website, and its
+        pages could read and change everything here. So a production server answers only
+        to names a stranger can't point at it (`is_private_name`) and the ones whoever
+        runs it listed. Previews and tests are left out: they hold nothing real and
+        live under changing names."""
+        if not self.check_host:
+            return
+        raw = request.headers.get(BROWSER_HOST_HEADER) or request.headers.get("host") or ""
+        host = _hostname(raw)
+        if is_private_name(host) or host in self.allowed_hosts:
+            return
+        logger.warning("refused a request under a name this server wasn't given (ALLOWED_HOSTS)")
+        from app.i18n import _
+
+        raise HTTPException(status_code=HTTP_403_FORBIDDEN, detail={
+            "reason": "host_not_allowed",
+            "message": _("This address isn't set up yet. Add it to ALLOWED_HOSTS in .env "
+                         "and run ./alpeak up."),
+        })
 
     def _check_origin(self, request: Request) -> None:
         """The proxy adds the shared token to every call, whoever makes it: a page on any
@@ -251,6 +318,7 @@ class AppTokenAuthProvider:
             if not _same_bytes(token, self.app_token):
                 raise HTTPException(status_code=HTTP_401_UNAUTHORIZED, detail="Invalid token")
             if request is not None:
+                self._check_host(request)
                 self._check_origin(request)
             return _the_one_user()
         # No token: only a client on this machine. The socket's peer address is the one

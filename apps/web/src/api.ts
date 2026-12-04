@@ -514,7 +514,8 @@ export async function deleteMyAccount(): Promise<{ sign_in_deleted: boolean }> {
   const res = await apiFetch(`${API_URL}/me`, { method: 'DELETE' })
   if (!res.ok) {
     const body = await res.json().catch(() => null)
-    throw new Error(body?.detail || `HTTP ${res.status}`)
+    const detail = body?.detail
+    throw new Error((typeof detail === 'string' ? detail : detail?.message) || `HTTP ${res.status}`)
   }
   const body = await res.json().catch(() => null)
   return { sign_in_deleted: Boolean(body?.sign_in_deleted) }

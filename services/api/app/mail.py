@@ -34,9 +34,14 @@ def send(settings: Settings, to: str, subject: str, body: str, html: str | None 
     if not enabled(settings):
         raise MailError("email is not set up (SMTP_HOST, MAIL_FROM, PUBLIC_URL)")
     msg = EmailMessage()
-    msg["From"] = settings.mail_from
-    msg["To"] = to
-    msg["Subject"] = subject
+    try:
+        msg["From"] = settings.mail_from
+        msg["To"] = to
+        # One line: a subject taken from a log line or an error can hold line breaks, which
+        # a header may not (the message would be refused before it is sent).
+        msg["Subject"] = " ".join(subject.split())
+    except ValueError as exc:  # a line break in an address: never sent
+        raise MailError("the email's sender or recipient is not a plain address") from exc
     msg["Message-ID"] = make_msgid(domain=settings.mail_from.rpartition("@")[2].strip("> ") or None)
     msg.set_content(body)
     if html is not None:

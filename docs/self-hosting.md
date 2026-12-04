@@ -90,6 +90,11 @@ coach.example.com {
 }
 ```
 
+Then tell the app its name: `ALLOWED_HOSTS=coach.example.com` in `.env`, and
+`./alpeak up`. Without accounts the app answers only to names nobody else can point at your
+machine (localhost, an IP address, a home-network name, Tailscale's `.ts.net`) and the ones
+you list, so a website you visit can't reach it under a name of its own.
+
 The app trusts the visitor's address and scheme from proxies on private networks
 (the Docker host included). If your proxy reaches it from a public address, list it in
 `REAL_IP_FROM` (see [deploy/.env.example](../deploy/.env.example)).

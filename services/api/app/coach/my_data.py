@@ -157,6 +157,11 @@ class LastAdminDeletionError(ValueError):
     server (app.roles). Another admin first."""
 
 
+class MembershipNotCancelledError(RuntimeError):
+    """The payment provider couldn't be reached to cancel the membership, so the account
+    stays: nobody is charged for an account that no longer exists (app.billing)."""
+
+
 def _identity_provider():
     """The sign-in provider when it can delete sign-ins (account sign-in on), else None."""
     from app.auth import get_auth_provider
@@ -198,11 +203,18 @@ def delete_account(c, user_id: str) -> bool:
         raise LastAdminDeletionError(i18n._(
             "You're the only one who runs this server. Make someone else an admin in "
             "Admin first, then you can delete your account."))
-    _mark_deleted(user_id)
     # Nobody is charged for an account that no longer exists (app.billing).
     from app import billing
 
-    billing.forget(c.repo, c.settings, user_id)
+    try:
+        billing.forget(c.repo, c.settings, user_id)
+    except RuntimeError as exc:  # a provider error (PaddleError): nothing was deleted yet
+        logger.warning("an account delete stopped: the membership couldn't be cancelled (%s)",
+                       type(exc).__name__)
+        raise MembershipNotCancelledError(i18n._(
+            "We couldn't cancel your membership just now, so your account wasn't deleted. "
+            "Please try again in a few minutes.")) from exc
+    _mark_deleted(user_id)
     # The adults-only hold outlives the data (kept on the account row).
     minor_since = c.repo.get_user_model(user_id).safety_flags.get("minor")
     c.repo.wipe_user_data(user_id)

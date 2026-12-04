@@ -4,10 +4,14 @@ Paddle is the merchant of record: it sells to the person, charges and files the 
 pays the owner out. What we do with it:
 
 * **Checkout** (`create_checkout`): our API creates a Paddle transaction for the monthly
-  price or the pass, with our user id in its `custom_data` (set here, never by the
-  browser). The app sends the person to our own `/pay?_ptxn=<id>` page, Paddle's "default
-  payment link", where Paddle.js opens the checkout. Paddle copies the custom data onto the
-  subscription it creates, so every later event about it names our user.
+  price or the pass, with our user id in its `custom_data`. The app sends the person to our
+  own `/pay?_ptxn=<id>` page, Paddle's "default payment link", where Paddle.js opens the
+  checkout. Paddle copies the custom data onto the subscription it creates, so every later
+  event about it names our user.
+* **Whose purchase** (`_whose`): the client-side token is public, and with it anyone can
+  open a checkout of their own and write any `custom_data` on it. So ours carries a proof
+  (an HMAC with a server key over the user id and what was bought), and an event's user id
+  counts only with it. A pass also needs the pass price among the things paid for.
 * **Webhooks** (`verify` + `parse`): Paddle signs each delivery (`Paddle-Signature:
   ts=...;h1=...`, HMAC-SHA256 of "ts:raw body" with the endpoint secret; several h1 values
   during a secret rotation). Unsigned, wrongly signed or stale (over `MAX_AGE_SECONDS`)
@@ -81,6 +85,9 @@ class PaddleProvider:
         self.webhook_secret = settings.paddle_webhook_secret
         self.client_token = settings.paddle_client_token
         self.price_ids = {"monthly": settings.paddle_price_monthly, "pass": settings.paddle_price_pass}
+        # Signs the user id we put on a checkout. The fingerprint key is the server's
+        # long-lived one (production can't start without it); else the endpoint secret.
+        self._proof_key = (settings.account_hash_key or settings.paddle_webhook_secret).encode()
         self._client = client
 
     # --- calls to Paddle ---------------------------------------------------------------
@@ -114,7 +121,8 @@ class PaddleProvider:
             raise PaddleError(f"no Paddle price set for {kind}")
         data = self._call("POST", "/transactions", {
             "items": [{"price_id": price, "quantity": 1}],
-            "custom_data": {"user_id": user_id, "kind": kind},
+            "custom_data": {"user_id": user_id, "kind": kind,
+                            "proof": self.proof(user_id, kind)},
         })
         txn = str(data.get("id") or "")
         if not txn.startswith("txn_"):
@@ -171,6 +179,42 @@ class PaddleProvider:
                 raise PaddleError(f"Paddle returned no usable price for {kind}") from exc
         return out
 
+    # --- whose purchase ----------------------------------------------------------------
+
+    def proof(self, user_id: str, kind: str) -> str:
+        """What shows that `custom_data` naming `user_id` and `kind` was written by us."""
+        return hmac.new(self._proof_key, f"paddle-checkout:{user_id}:{kind}".encode(),
+                        hashlib.sha256).hexdigest()
+
+    def _whose(self, custom: Any) -> tuple[str | None, str | None]:
+        """(user id, what was bought) from an event's `custom_data`, only when it carries
+        our proof; (None, None) for anything else (a checkout someone opened themselves)."""
+        if not isinstance(custom, dict) or not self._proof_key:
+            return None, None
+        user_id, kind, proof = custom.get("user_id"), custom.get("kind"), custom.get("proof")
+        if not (isinstance(user_id, str) and isinstance(kind, str) and isinstance(proof, str)
+                and user_id and kind in KINDS):
+            return None, None
+        if not hmac.compare_digest(proof.encode("utf-8", "surrogatepass"),
+                                   self.proof(user_id, kind).encode()):
+            logger.warning("a Paddle event's custom data lacks our proof: its user id is ignored")
+            return None, None
+        return user_id, kind
+
+    def _paid_for(self, data: dict[str, Any], kind: str) -> bool:
+        """Is our price for `kind` among the things this transaction paid for?"""
+        price = self.price_ids.get(kind, "")
+        items = data.get("items")
+        if not price or not isinstance(items, list):
+            return False
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            inner = item.get("price")
+            if (inner.get("id") if isinstance(inner, dict) else item.get("price_id")) == price:
+                return True
+        return False
+
     # --- webhooks ----------------------------------------------------------------------
 
     def verify(self, signature: str | None, raw_body: bytes, now: float | None = None) -> bool:
@@ -198,8 +242,7 @@ class PaddleProvider:
         event_id = str(event.get("event_id") or "")
         if not event_id or not isinstance(data, dict):
             return None
-        custom = data.get("custom_data") or {}
-        user_id = custom.get("user_id") if isinstance(custom, dict) else None
+        user_id, bought = self._whose(data.get("custom_data"))
         occurred = _when(event.get("occurred_at"))
         if kind.startswith("subscription."):
             state = STATES.get(str(data.get("status") or ""))
@@ -208,15 +251,15 @@ class PaddleProvider:
             period = data.get("current_billing_period") or {}
             return BillingUpdate(
                 provider=NAME, event_id=event_id, kind=UpdateKind.subscription,
-                user_id=str(user_id) if user_id else None,
+                user_id=user_id,
                 customer_id=str(data.get("customer_id") or ""),
                 subscription_id=str(data.get("id") or ""), state=state,
                 current_period_end=_when(period.get("ends_at")), occurred_at=occurred)
         if (kind == "transaction.completed" and not data.get("subscription_id")
-                and isinstance(custom, dict) and custom.get("kind") == "pass" and user_id):
+                and user_id and bought == "pass" and self._paid_for(data, "pass")):
             return BillingUpdate(
                 provider=NAME, event_id=event_id, kind=UpdateKind.pass_bought,
-                user_id=str(user_id), customer_id=str(data.get("customer_id") or ""),
+                user_id=user_id, customer_id=str(data.get("customer_id") or ""),
                 order_id=str(data.get("id") or ""), occurred_at=occurred)
         return None
 

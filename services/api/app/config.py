@@ -55,6 +55,13 @@ class Settings(BaseSettings):
     # on top of the phone app's own (capacitor://localhost, https://localhost). The web
     # app itself is same-origin (/api), so it needs no entry.
     cors_origins: str = ""
+    # Shared-token mode in production (a self-hosted server): the public names the server
+    # answers to, comma-separated (e.g. "coach.example.com"), on top of PUBLIC_URL's. Not
+    # needed for localhost, an IP address, a name on your own network (no dot, .local,
+    # .lan, .internal, .home.arpa) or Tailscale's .ts.net: nobody else can point those at
+    # your machine. Any other name is refused, so a website you visit can't reach the app
+    # by pointing a name of its own at it (app/auth.py).
+    allowed_hosts: str = ""
     # Key for the fingerprint of a deleted account's email (HMAC-SHA256), so the stored
     # value can't be reversed by hashing guessed addresses. Empty = a bare hash (legacy).
     account_hash_key: str = ""

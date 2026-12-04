@@ -6,6 +6,10 @@ msgstr ""
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: app/auth.py
+msgid "This address isn't set up yet. Add it to ALLOWED_HOSTS in .env and run ./alpeak up."
+msgstr "Cette adresse n’est pas encore configurée. Ajoutez-la à ALLOWED_HOSTS dans .env, puis lancez ./alpeak up."
+
 #: app/auth_oidc.py
 msgid "Sign-in is busy. Try again in a moment."
 msgstr "La connexion est occupée. Réessayez dans un instant."
@@ -1226,6 +1230,10 @@ msgstr "Vous supportez moins d’entraînement qu’avant : moins de charge pour
 #: app/coach/my_data.py
 msgid "You're the only one who runs this server. Make someone else an admin in Admin first, then you can delete your account."
 msgstr "Vous êtes la seule personne à gérer ce serveur. Rendez d’abord quelqu’un d’autre admin dans Admin, puis vous pourrez supprimer votre compte."
+
+#: app/coach/my_data.py
+msgid "We couldn't cancel your membership just now, so your account wasn't deleted. Please try again in a few minutes."
+msgstr "Nous n’avons pas pu résilier votre abonnement pour l’instant, votre compte n’a donc pas été supprimé. Réessayez dans quelques minutes."
 
 #: app/coach/next_plan.py
 msgid "Build my next plan"

@@ -159,8 +159,9 @@ def keep(repo, settings: Settings, user_id: str, stamp: int, token: str,
          now: datetime | None = None) -> bool:
     """"Keep my data" from the reminder: restart the goodbye count. False when the link
     is forged, or isn't for the reminder this person was last sent."""
+    # Compared as bytes: a token with any non-ASCII character is just a wrong token.
     if not settings.account_hash_key or not hmac.compare_digest(
-            token, _sign(settings, user_id, stamp)):
+            token.encode("utf-8", "surrogatepass"), _sign(settings, user_id, stamp).encode()):
         return False
     rec = repo.get_last_use(user_id)
     if rec is None or rec.goodbye_sent_at is None \

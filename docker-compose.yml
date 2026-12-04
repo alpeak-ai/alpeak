@@ -29,6 +29,7 @@
 #   OIDC_ADMIN_TOKEN - ZITADEL service-user token so an account delete removes the sign-in too.
 #   OPS_TOKEN - account sign-in only: 32+ character owner token for operator scripts (logged).
 #   CORS_ORIGINS - extra browser origins allowed to call the API (comma-separated).
+#   ALLOWED_HOSTS - token mode in production: the public names the server answers to.
 #   OIDC_APPLE_IDP_ID, OIDC_GOOGLE_IDP_ID - ZITADEL ids of those providers: one-tap buttons on sign-in.
 #   GARMIN_TOKEN_KEY - Fernet key that encrypts the Garmin OAuth tokens on the apidata volume.
 #   RESTIC_REPOSITORY, RESTIC_PASSWORD, BACKUP_S3_ACCESS_KEY_ID, BACKUP_S3_SECRET_ACCESS_KEY,
@@ -101,6 +102,10 @@ services:
       OPS_TOKEN: ${OPS_TOKEN:-}
       # Extra browser origins allowed to call the API (the phone app's are built in).
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Shared-token mode in production: the public names this server answers to (a
+      # self-hosted server behind your own domain). Not needed for localhost, IP
+      # addresses, home-network names or Tailscale's .ts.net.
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
       # Keys the stored fingerprint of a deleted account's email (openssl rand -hex 32).
       ACCOUNT_HASH_KEY: ${ACCOUNT_HASH_KEY:-}
       # Account sign-in (ZITADEL). Empty = single-user APP_TOKEN mode, as before.

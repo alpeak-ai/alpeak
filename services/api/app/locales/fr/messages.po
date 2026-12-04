@@ -1169,7 +1169,7 @@ msgstr "Votre coach est prêt. Votre premier programme prend quelques minutes."
 
 #: app/coach/join_mail.py
 msgid "You're in. Let's build your plan."
-msgstr "C’est parti. Construisons votre programme."
+msgstr "C’est parti. Construisons votre programme d’entraînement."
 
 #: app/coach/join_mail.py
 msgid "You signed up for a coach that fits training around your life, not the other way around. Your spot is open now."

@@ -1,5 +1,5 @@
 /** First open to a built plan, keyless: setup is a flow of short screens (no model call). */
-import { expect, fillSetupFlow, onboard, skipWelcome, tab, test, type Page } from './fixtures'
+import { expect, fillSetupFlow, onboard, skipWelcome, tab, talkFirst, test, type Page } from './fixtures'
 
 test('a new athlete is welcomed and taps through to a plan', async ({ page }) => {
   await page.goto('/')
@@ -20,6 +20,10 @@ test('a new athlete is welcomed and taps through to a plan', async ({ page }) =>
   await expect(page.getByTestId('onboarding-chips')).toHaveCount(0)
 
   await onboard(page)
+  // Build lands on Today with the first workout; with "Any days work" it is today, unless
+  // tomorrow is Monday (two whole-body days in a row), as on a Sunday.
+  const sunday = new Date().toLocaleDateString('en-US', { weekday: 'long', timeZone: 'Europe/Paris' }) === 'Sunday'
+  await expect(page.getByText(sunday ? /^Your first workout: / : /^Your first workout: today$/i)).toBeVisible()
   // The plan-ready message keeps a way back to the first workout.
   await tab(page, 'Coach').click()
   await page.getByRole('button', { name: 'See my first workout' }).click()
@@ -46,9 +50,16 @@ test('one screen at a time: a single question moves on by itself, Back keeps the
   const flow = await open(page)
   await expect(flow).toHaveAttribute('data-screen', 'goal')
   await expect(flow.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+  // The first screen has no tabs under it, and no coach line yet (nothing answered).
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+  await expect(flow.getByTestId('setup-coach-line')).toHaveCount(0)
   await flow.getByRole('radio', { name: 'Lose fat' }).click()
   await expect(flow).toHaveAttribute('data-screen', 'experience')
   await expect(flow.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
+  // The coach answers the goal in a line, plain words, nothing about eating.
+  const said = flow.getByTestId('setup-coach-line')
+  await expect(said).toContainText('lifting keeps your muscle')
+  await expect(said).not.toContainText(/eat|diet|calorie|food/i)
   await flow.getByRole('button', { name: 'Back' }).click()
   await expect(flow).toHaveAttribute('data-screen', 'goal')
   await expect(flow.getByRole('radio', { name: 'Lose fat' })).toHaveAttribute('aria-checked', 'true')
@@ -80,8 +91,8 @@ test('equipment takes several kinds and the dumbbells\' weight; "Prefer not to s
     },
   })
 
-  const recap = page.getByTestId('recap-card')
-  await expect(recap).toBeVisible()
+  // The plan, full screen, then the answers on the card in the chat.
+  await talkFirst(page)
   await expect(page.getByRole('button', { name: 'Change Equipment' })).toContainText('Bands and dumbbells up to 3 kg')
   await expect(page.getByRole('button', { name: 'Change Sex' })).toContainText('Prefer not to say')
   // One message for the answers, then the coach asks if there's anything else.
@@ -134,7 +145,13 @@ test('days must add up, and "Something else" asks for a few words', async ({ pag
 test('the recap reopens the flow with every answer kept, and the old recap stays a card', async ({ page }) => {
   await open(page)
   await fillSetupFlow(page, { goal: async (f) => { await f.getByRole('radio', { name: 'Lose fat' }).click() } })
-  await expect(page.getByTestId('recap-card')).toBeVisible()
+  // The reveal's "Change answers" opens the flow from the start, every answer kept.
+  const reveal = page.getByTestId('setup-reveal')
+  await reveal.getByRole('button', { name: 'Change answers' }).click()
+  await expect(page.getByTestId('setup-flow')).toHaveAttribute('data-screen', 'goal')
+  await expect(page.getByTestId('setup-flow').getByRole('radio', { name: 'Lose fat' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByTestId('setup-flow').getByRole('button', { name: 'Close' }).click()
+  await talkFirst(page)
   const days = await page.getByRole('button', { name: 'Change Days' }).textContent()
 
   await page.getByRole('button', { name: 'Change Goal' }).click()
@@ -172,6 +189,7 @@ test('height and weight in the flow answer that question', async ({ page }) => {
       await f.getByLabel('Weight in kg').fill('81.5')
     },
   })
+  await talkFirst(page)
   await expect(page.getByRole('button', { name: /^Change Height and weight/ })).toContainText('172 cm, 81.5 kg')
 })
 
@@ -206,12 +224,12 @@ test('after a reload the thread keeps its order and the next answer still lands'
   // history carried, which a member's account can't use, and messages could show out of order.
   await open(page)
   await fillSetupFlow(page)
-  await expect(page.getByTestId('recap-card')).toBeVisible()
+  await expect(page.getByTestId('setup-reveal')).toBeVisible()
 
   await page.reload()
+  await talkFirst(page)
   const mine = page.getByRole('log').locator('.msg.user')
   await expect(mine).toHaveText(['Here are my answers'])
-  await expect(page.getByTestId('recap-card')).toBeVisible()
 
   const sent = page.waitForRequest((r) => r.url().endsWith('/chat') && r.method() === 'POST')
   const answered = page.waitForResponse((r) => r.url().endsWith('/chat') && r.request().method() === 'POST')

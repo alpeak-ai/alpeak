@@ -4,6 +4,8 @@ import { Icon } from './ui/Icon'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 import { i18n } from '../i18n'
+import { coachLine } from './setupCoach'
+import { useStore } from '../store'
 
 /** What the setup flow sends: each question's picked values, the dumbbells' weight, and
  *  anything they wrote in their own words (read by the coach as a message). */
@@ -213,6 +215,7 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
   const digits = (fn: (v: string) => void) => (e: ChangeEvent<HTMLInputElement>) => fn(e.target.value.replace(/[^\d.,]/g, ''))
   const q = (step: string) => byStep[step] as OnboardingQuestion | undefined
   const title = i18n._(s.title)
+  const said = coachLine(s.id, picked)
 
   return (
     <div className="flow" data-testid="setup-flow" data-screen={s.id}>
@@ -226,10 +229,17 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
           aria-valuenow={at + 1} aria-label={t`Step ${at + 1} of ${screens.length}`}>
           {screens.map((x, i) => <i key={x.id} className={i <= at ? 'on' : ''} />)}
         </div>
-        <span className="flow-back placeholder" />
+        <SettingsLink />
       </div>
 
       <div className="flow-body" ref={bodyRef} key={s.id}>
+        {said && (
+          // The coach answers the last screen in a line, as a coach would (no model call).
+          <p className="flow-coach" data-testid="setup-coach-line">
+            <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
+            <span>{said}</span>
+          </p>
+        )}
         <p className="flow-eyebrow">{i18n._(s.eyebrow)}</p>
         <h1 className="flow-title">{title}</h1>
         <p className="flow-sub">{i18n._(s.sub)}</p>
@@ -432,6 +442,16 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
         )}
       </div>
     </div>
+  )
+}
+
+/** Setup has no tabs: Settings (language, account, Admin) stays one tap away. */
+export function SettingsLink() {
+  const { setTab } = useStore()
+  return (
+    <button className="flow-back" aria-label={t`Settings`} onClick={() => { setTab('settings'); window.scrollTo({ top: 0 }) }}>
+      <Icon name="settings" size={18} />
+    </button>
   )
 }
 

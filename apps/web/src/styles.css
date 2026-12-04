@@ -1222,6 +1222,36 @@ h1, h2, h3, p { margin: 0; }
 @media (min-width: 720px) {
   .admin-page { max-width: 720px; margin: 0 auto; width: 100%; }
 }
+/* Setup without the tabs: the flow and the plan reveal take the whole screen */
+.app.setting-up .coach { bottom: env(safe-area-inset-bottom); }
+.app.setting-up.has-sync .coach { bottom: calc(var(--sync-h) + env(safe-area-inset-bottom)); }
+.app.setting-up .toasts { bottom: calc(env(safe-area-inset-bottom) + 12px); }
+/* The coach's line about the last answer, at the top of the next screen */
+.flow-coach, .welcome-coach {
+  display: flex; gap: 10px; align-items: flex-start; margin: 0 0 18px; padding: 10px 12px;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--line);
+  font-size: 14.5px; line-height: 1.4; color: var(--fg); animation: fade 0.3s ease-out 0.12s both;
+}
+.flow-coach-ic {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent-text);
+}
+.welcome-coach { text-align: left; margin: 0; }
+.welcome-figure { width: 180px; color: var(--accent-text); }
+.welcome-figure .fig svg { width: 100%; height: auto; display: block; }
+.reveal .flow-title { font-size: 26px; }
+.reveal .yours { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .flow-coach, .welcome-coach { animation: none; } }
+.welcome-figure .fig { background: none; }
+/* A tab's one-time line on what it's for */
+.tab-hint {
+  position: fixed; z-index: 25; left: 16px; right: 16px; margin: 0 auto; max-width: 528px;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 84px);
+  display: flex; gap: 10px; align-items: center;
+  padding: 10px 8px 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line);
+  box-shadow: var(--shadow); font-size: 14px; line-height: 1.4; animation: fade 0.3s ease-out both;
+}
+.tab-hint button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); }
 
 /* ---------- Progress: Today's card and the Progress screen ---------- */
 .pg-line { line-height: 1.4; margin-bottom: 12px; }

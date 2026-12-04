@@ -4,7 +4,7 @@ import { DEFAULT_BOX, FLOOR, LEN, loopLength, poseAt, solve, type Body, type Mov
 
 /** The moving figure on an exercise's how-to: plays on a loop, with pause and slow.
  *  When the phone asks for less motion it starts paused on the deepest position. */
-export function Figure({ movement }: { movement: Movement }) {
+export function Figure({ movement, bare = false }: { movement: Movement; bare?: boolean }) {
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const still = movement.frames.length < 2
   const [playing, setPlaying] = useState(!reduce && !still)
@@ -33,14 +33,14 @@ export function Figure({ movement }: { movement: Movement }) {
 
   return (
     <div className="fig">
-      <svg viewBox={box.join(' ')} style={{ aspectRatio: `${box[2]} / ${box[3]}` }} preserveAspectRatio="xMidYMid meet" role="img" aria-label={t`How the movement looks`} data-testid="how-to-figure">
+      <svg viewBox={box.join(' ')} style={{ aspectRatio: `${box[2]} / ${box[3]}` }} preserveAspectRatio="xMidYMid meet" role={bare ? undefined : 'img'} aria-hidden={bare || undefined} aria-label={bare ? undefined : t`How the movement looks`} data-testid={bare ? undefined : 'how-to-figure'}>
         <line className="fig-floor" x1={box[0] + 8} y1={FLOOR} x2={box[0] + box[2] - 8} y2={FLOOR} />
         {(movement.props ?? []).filter(isFixed).map((p, i) => <FixedProp key={i} prop={p} />)}
         {ghost && <BodyLines body={ghost} work={[]} className="fig-ghost" />}
         <BodyLines body={body} work={movement.work} view={view} />
         {(movement.props ?? []).filter((p) => !isFixed(p)).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
       </svg>
-      {!still && (
+      {!still && !bare && (
         <div className="fig-ctrl">
           <button type="button" onClick={() => setPlaying((x) => !x)}>{playing ? t`Pause` : t`Play`}</button>
           <button type="button" aria-pressed={slow} onClick={() => setSlow((x) => !x)}>{t`Slow`}</button>

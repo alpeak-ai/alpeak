@@ -6,6 +6,8 @@ import { expect, skipWelcome, test } from './fixtures'
 test('the owner chooses who can join, and the daily number of new members', async ({ page }) => {
   await page.goto('/settings')
   await skipWelcome(page)
+  // Setup has no tabs: its Settings button opens Settings (and the tabs).
+  await page.getByTestId('setup-flow').getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Admin' }).click()
   await expect(page).toHaveURL(/\/settings\/admin$/)

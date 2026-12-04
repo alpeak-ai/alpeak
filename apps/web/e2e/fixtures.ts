@@ -6,7 +6,10 @@ import { API_URL } from './env'
 
 /** Every test starts as a brand-new athlete: the account is wiped through the app's own
  *  endpoint (the same one Settings → Developer uses), not by touching the database. */
-export const test = base.extend<{ fresh: void; csp: { allowBlocked: () => void } }>({
+export const test = base.extend<{ fresh: void; hintsSeen: boolean; csp: { allowBlocked: () => void } }>({
+  /** Each tab's one-time hint (TabHint) floats over the screen: marked seen, so it never
+   *  covers what a test taps. `test.use({ hintsSeen: false })` keeps them. */
+  hintsSeen: [true, { option: true }],
   /** The web build is served with the production security headers (vite.config.ts reads
    *  nginx/security-headers.conf), so anything the Content-Security-Policy blocks fails the
    *  test that hit it instead of breaking the app in production. */
@@ -24,7 +27,12 @@ export const test = base.extend<{ fresh: void; csp: { allowBlocked: () => void }
     { auto: true },
   ],
   fresh: [
-    async ({ request }, use) => {
+    async ({ request, page, hintsSeen }, use) => {
+      if (hintsSeen) {
+        await page.addInitScript(() => {
+          for (const tab of ['plan', 'coach', 'profile']) localStorage.setItem(`alpeak.tabHint.${tab}`, '1')
+        })
+      }
       const res = await request.post(`${API_URL}/debug/wipe`)
       expect(res.ok(), `wipe failed: ${res.status()}`).toBeTruthy()
       await use()
@@ -36,14 +44,13 @@ export const test = base.extend<{ fresh: void; csp: { allowBlocked: () => void }
 export { expect }
 export type { Page } from '@playwright/test'
 
-/** Tap through onboarding in the Coach tab, down to "Build my plan" (which opens Plan and
- *  the tour of the tabs, skipped unless `tour: 'keep'`).
- *  Taps need no model,
- *  so this works keyless. It answers whatever question is on screen with its first tap answer
+/** Tap through onboarding in the Coach tab, down to "Build my plan" on the plan reveal
+ *  (which lands on Today, the first workout, with no tour). Taps need no model, so this
+ *  works keyless. It answers whatever question is on screen with its first tap answer
  *  (multi-picks keep their suggested days), so new or reordered questions don't break it. */
 export async function onboard(
   page: Page,
-  { tour = 'skip', beforeBuild }: { tour?: 'skip' | 'keep'; beforeBuild?: () => Promise<void> } = {},
+  { beforeBuild }: { beforeBuild?: () => Promise<void> } = {},
 ): Promise<void> {
   await page.goto('/coach')
   await skipWelcome(page)
@@ -60,16 +67,10 @@ export async function onboard(
     if (await build.isVisible()) {
       await beforeBuild?.()
       await build.click()
-      // Build lands on Plan, with the plan's weeks.
-      await expect(page).toHaveURL(/\/plan$/)
-      await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
-      // A new plan opens the tour of the tabs; most tests skip it.
-      const tourCard = page.getByRole('dialog', { name: 'Your plan' })
-      await expect(tourCard).toBeVisible()
-      if (tour === 'skip') {
-        await tourCard.getByRole('button', { name: 'Skip' }).click()
-        await expect(tourCard).toHaveCount(0)
-      }
+      // Build lands on Today: the first workout, ready. No tour of the tabs.
+      await expect(page).toHaveURL(/\/$/)
+      await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
       return
     }
     const question = await chips.getAttribute('aria-label')
@@ -88,6 +89,15 @@ export async function onboard(
       .toHaveCount(0)
   }
   throw new Error('onboarding never reached the recap card')
+}
+
+/** From the plan reveal (setup answered, plan not built), open the chat with the recap
+ *  card: the answers listed, each one a button to change it. */
+export async function talkFirst(page: Page): Promise<void> {
+  const reveal = page.getByTestId('setup-reveal')
+  await expect(reveal).toBeVisible()
+  await reveal.getByRole('button', { name: 'Something else' }).click()
+  await expect(page.getByTestId('recap-card')).toBeVisible()
 }
 
 /** Walk the setup flow to its end: on each screen, every question with nothing picked
@@ -153,10 +163,13 @@ export async function fillSetupFlow(
 export async function skipWelcome(page: Page): Promise<void> {
   const skip = page.getByRole('button', { name: /^(Skip for now|Get started)$/ })
   const nav = page.getByRole('navigation', { name: 'Main' })
-  await expect(skip.or(nav).first()).toBeVisible()
+  // Setup takes the whole screen (no tabs) until the plan is built.
+  const setup = page.getByTestId('setup-flow').or(page.getByTestId('setup-reveal'))
+  // Coach stays mounted (hidden) on other tabs: only what shows counts.
+  await expect(skip.or(nav).or(setup).filter({ visible: true }).first()).toBeVisible()
   if (await skip.isVisible()) {
     await skip.click()
-    await expect(nav).toBeVisible()
+    await expect(nav.or(setup).filter({ visible: true }).first()).toBeVisible()
   }
 }
 

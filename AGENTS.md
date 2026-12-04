@@ -22,17 +22,17 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
 5. **Branching:** every change, docs included, goes on a branch + PR. `main` accepts only
    pull requests whose CI checks are green (a ruleset enforces it; the release job is its
    one exception), and refuses force-pushes.
-6. **Versioning (semver, main bumps it):** the repo-root `VERSION` file is the single
+6. **Versioning (semver, releases bump it):** the repo-root `VERSION` file is the single
    source of the app version (API `/healthz` + Settings show it). **PRs never touch
    `VERSION` or the manifests.** Instead, label the PR: `minor` for a user-visible feature,
    `major` for a breaking change (API contract, stored data, or config the user must
-   change), no label for a `patch` (fixes, refactors, docs, chores). After each merge and a
-   green CI on `main`, `.github/workflows/release.yml` bumps by that label with
-   `scripts/version.py release` (VERSION, pyproject/uv.lock/package(-lock).json, the Xcode
-   project), commits `Release X.Y.Z`, tags `vX.Y.Z`. Only the maintainer deploys. Never
-   edit the version files by hand; CI's `version` job only checks they agree. If a branch
-   from before this rule still carries a bump, it's kept (main won't bump twice); on a
-   conflict in a version file, take `main`'s.
+   change), no label for a `patch` (fixes, refactors, docs, chores). The maintainer cuts a
+   release by hand (`.github/workflows/release.yml`, Run workflow): it bumps by the labels
+   of the PRs merged since the last tag with `scripts/version.py release` (VERSION,
+   pyproject/uv.lock/package(-lock).json, the Xcode project), commits `Release X.Y.Z`,
+   tags `vX.Y.Z` and writes a GitHub Release. Only the maintainer deploys. Never
+   edit the version files by hand; CI's `version` job only checks they agree. On a conflict
+   in a version file, take `main`'s.
 7. **Two releases run side by side (rolling deploys):** a deploy starts the new API before
    the old one stops, and old phone apps keep calling for weeks, so every change must work
    next to the previous release. Add, don't rename or remove: a new stored field is

@@ -27,7 +27,7 @@ project use it, including under other licenses later.
 - **Plain words for people.** Anything a user reads says what it means for their training,
   never how the app works inside.
 - **Versioning.** Don't edit `VERSION`; label the pull request `minor` or `major` if it is
-  more than a fix. The release workflow bumps and tags after the merge.
+  more than a fix. The maintainer's next release bumps by it.
 - **Small pull requests**, one goal each, with a description of what changed and why.
 
 ## Running it

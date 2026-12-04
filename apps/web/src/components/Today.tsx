@@ -14,6 +14,7 @@ import { muscleName } from '../lib/muscles'
 import { errMsg } from '../lib/sessionOps'
 import { syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, WorkoutSheet, needsWeight } from './SessionSheets'
+import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
@@ -54,6 +55,7 @@ export function Today() {
   const { plan, planLoaded, profile, setTab, setCoachDraft } = useStore()
   const today = isoDay()
   const [logFor, setLogFor] = useState<Session | null>(null)
+  const [liveFor, setLiveFor] = useState<Session | null>(null)
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [dayFor, setDayFor] = useState<string | null>(null)
@@ -112,6 +114,7 @@ export function Today() {
       next={next}
       first={!started}
       onLog={(s) => setLogFor(s)}
+      onStart={(s) => setLiveFor(s)}
       onMenu={(s) => setMenuFor(s)}
       onOpen={(s) => setDetailFor(s)}
     />
@@ -172,6 +175,7 @@ export function Today() {
         />
       )}
       {logFor && <LogSheet session={logFor} onClose={() => setLogFor(null)} />}
+      {liveFor && <LiveWorkout session={liveFor} onClose={() => setLiveFor(null)} />}
       {menuFor && (
         <SessionMenu
           session={menuFor}
@@ -181,7 +185,12 @@ export function Today() {
         />
       )}
       {detailFor && (
-        <WorkoutSheet session={detailFor} onClose={() => setDetailFor(null)} onLog={() => { const s = detailFor; setDetailFor(null); setLogFor(s) }} />
+        <WorkoutSheet
+          session={detailFor}
+          onClose={() => setDetailFor(null)}
+          onLog={() => { const s = detailFor; setDetailFor(null); setLogFor(s) }}
+          onStart={detailFor.date === today ? () => { const s = detailFor; setDetailFor(null); setLiveFor(s) } : undefined}
+        />
       )}
     </div>
   )
@@ -200,11 +209,11 @@ function sessionMeta(s: Session): string {
 
 /** The next workout in one compact card: today's (to log), else the next one coming up.
  *  The exercise list is one tap away in the workout sheet. */
-function UpNext({ today, next, first = false, onLog, onMenu, onOpen }: {
+function UpNext({ today, next, first = false, onLog, onStart, onMenu, onOpen }: {
   today: Session | null; next: Session | null
   /** The plan's first workout: "Your first workout: today / Wednesday". */
   first?: boolean
-  onLog: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
+  onLog: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
 }) {
   const { offline } = useStore()
   const [weights, setWeights] = useState(false)
@@ -246,9 +255,17 @@ function UpNext({ today, next, first = false, onLog, onMenu, onOpen }: {
       )}
       {weights && <KnownWeightsSheet onClose={() => setWeights(false)} />}
       <div className="row-end upnext-actions">
-        <button className="btn secondary" onClick={() => onOpen(s)}><Trans>Details</Trans></button>
-        {isToday && (
-          <button className={`btn ${done ? 'secondary' : 'primary'}`} onClick={() => onLog(s)}>{done ? t`Edit log` : t`Log workout`}</button>
+        {isToday && !done ? (
+          <>
+            {/* Trained already: log it after the fact. Otherwise the workout runs live. */}
+            <button className="btn secondary" onClick={() => onLog(s)}><Trans>Log workout</Trans></button>
+            <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id) ? t`Resume workout` : t`Start workout`}</button>
+          </>
+        ) : (
+          <>
+            <button className="btn secondary" onClick={() => onOpen(s)}><Trans>Details</Trans></button>
+            {isToday && <button className="btn secondary" onClick={() => onLog(s)}>{t`Edit log`}</button>}
+          </>
         )}
       </div>
     </section>

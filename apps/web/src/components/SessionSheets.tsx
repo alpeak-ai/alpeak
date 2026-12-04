@@ -126,7 +126,8 @@ export function needsWeight(p: Prescription): boolean {
  * next exercise is only spelled out when it differs from the rest between sets. Why an
  * exercise is there and its easier / harder options sit in its how-to. The only place rest
  * times are shown, with the rest actually taken when the watch recorded it. */
-export function WorkoutSheet({ session: given, onClose, onLog }: { session: Session; onClose: () => void; onLog: () => void }) {
+/** `onStart` (today's workout, not done yet) adds "Start workout", which runs it live. */
+export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { session: Session; onClose: () => void; onLog: () => void; onStart?: () => void }) {
   const { plan, offline } = useStore()
   // The plan's current copy: starting weights change under an open sheet ("Set starting weights").
   const session = (plan && allSessions(plan).find((s) => s.id === given.id)) || given
@@ -180,9 +181,12 @@ export function WorkoutSheet({ session: given, onClose, onLog }: { session: Sess
       onClose={onClose}
       footer={session.status !== 'skipped' ? (
         <div className="row-end" style={{ marginTop: 0 }}>
-          <button className={`btn block ${session.status === 'done' ? 'secondary' : 'primary'}`} onClick={onLog}>
+          <button className={`btn block ${session.status === 'done' || onStart ? 'secondary' : 'primary'}`} onClick={onLog}>
             {session.status === 'done' ? t`Edit log` : t`Log workout`}
           </button>
+          {onStart && session.status !== 'done' && (
+            <button className="btn block primary" onClick={onStart}>{t`Start workout`}</button>
+          )}
         </div>
       ) : undefined}
     >

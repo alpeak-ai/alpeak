@@ -120,11 +120,11 @@ function ConsentScreen({ version, onDone }: { version: string; onDone: () => voi
     <main className="signin-screen">
       <div className="signin-card consent-card">
         <h1><Trans>Before we start</Trans></h1>
-        <p><Trans>Your coach plans your training from your workouts, health data like heart rate and sleep, and anything you tell it, such as an injury. That's sensitive, so we ask first.</Trans></p>
+        <p><Trans>Your coach works from your workouts, health data like heart rate and sleep, and what you tell it. That's sensitive, so we ask first.</Trans></p>
         <ul className="consent-points">
-          <li><Trans>It's used only to coach you, never sold or used for ads.</Trans></li>
-          <li><Trans>An AI writes your coach's replies and suggests changes to your plan. To do that it reads your training, your health data and your chat. It never gets your name or email, and your data isn't used to train AI.</Trans></li>
-          <li><Trans>You can change your mind any time in Settings → Your data: stop the app using your data, download it or delete it.</Trans></li>
+          <li><Trans><strong>The AI never gets your name or email, and your data never trains AI.</strong> It reads your training, health data and chat to write your coach's replies and plan changes.</Trans></li>
+          <li><Trans><strong>Never sold, never used for ads.</strong> It's used only to coach you.</Trans></li>
+          <li><Trans><strong>You're in control.</strong> Stop, download or delete your data any time in Settings → Your data.</Trans></li>
         </ul>
         <button className="link-btn" onClick={() => setNotice(true)}><Trans>Read the privacy notice</Trans></button>
         <label className="consent-check">

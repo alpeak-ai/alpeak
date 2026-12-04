@@ -8,8 +8,11 @@ version that passes, in this order:
 
 1. **also move other workouts** (a moved or added workout keeps the day asked for): the
    open workouts of the weeks around it may go to other free days of their own week, fewest
-   moves first, then the shortest shifts. A workout never changes week, so the week's work
-   stays where the block put it (the same rule as the event rescheduler);
+   moves first, then the shortest shifts. The week's work stays where the block put it;
+   only when no placement inside the weeks works may a workout on a week's last day go one
+   day on, to the next week's free Monday (a move on a Friday to Saturday, with a Sunday
+   workout training the same muscles, has no other room). Weekly limits are checked on the
+   result like any change;
 2. **another day**: the moved workout goes to the nearest day that works, the day asked
    for excepted (the athlete asked to leave the old day, so it is not offered back);
 3. **fewer sets**: an added exercise or extra sets over a weekly or per-workout limit keep
@@ -150,6 +153,7 @@ def _with(diff: PlanDiff, ops: list[DiffOp]) -> PlanDiff:
 class _Week:
     slots: list[Session]  # open workouts that may move
     days: list[date]  # free days they may go to (their own day included)
+    spill: date | None = None  # the next week's Monday, free, for the week's last-day workout
 
 
 def _weeks(applied: Plan, pinned: set[str], targets: list[date], today: date,
@@ -169,22 +173,38 @@ def _weeks(applied: Plan, pinned: set[str], targets: list[date], today: date,
         days = [monday + timedelta(days=i) for i in range(7)]
         days = [d for d in days if d >= today and d not in held and d not in away]
         if open_:
-            out.append(_Week(slots=open_, days=days))
+            out.append(_Week(slots=open_, days=days, spill=_spill(applied, sunday, away)))
     return out
 
 
-def _placements(week: _Week) -> list[tuple[int, int, tuple[date, ...]]]:
-    """Every way to put the week's open workouts on its free days, as (moved, days shifted,
-    placement), fewest moves first. At most `MAX_OTHER_MOVES` workouts move."""
+def _spill(applied: Plan, sunday: date, away: set[date]) -> date | None:
+    """The day after the week, when the plan has a week there and that day is free."""
+    nxt = sunday + timedelta(days=1)
+    if nxt in away or nxt not in ad_hoc._weeks_by_monday(applied):
+        return None
+    if any(s.date == nxt and s.status != SessionStatus.skipped for s in applied.all_sessions()):
+        return None
+    return nxt
+
+
+def _placements(week: _Week) -> list[tuple[int, int, int, tuple[date, ...]]]:
+    """Every way to put the week's open workouts on its free days, as (out of the week,
+    moved, days shifted, placement), inside the week first, then fewest moves. At most
+    `MAX_OTHER_MOVES` workouts move; only a workout on the week's last day may take the
+    next week's free Monday."""
     out = []
-    for placement in itertools.product(week.days, repeat=len(week.slots)):
+    for placement in itertools.product([*week.days, *filter(None, [week.spill])],
+                                       repeat=len(week.slots)):
         if len(set(placement)) != len(placement):
+            continue
+        if any(d == week.spill and s.date != d - timedelta(days=1)
+               for s, d in zip(week.slots, placement, strict=True)):
             continue
         shifts = [abs((d - s.date).days) for s, d in zip(week.slots, placement, strict=True)]
         moved = sum(1 for x in shifts if x)
         if moved <= MAX_OTHER_MOVES:
-            out.append((moved, sum(shifts), placement))
-    out.sort(key=lambda c: (c[0], c[1], tuple(d.toordinal() for d in c[2])))
+            out.append((int(week.spill in placement), moved, sum(shifts), placement))
+    out.sort(key=lambda c: (c[0], c[1], c[2], tuple(d.toordinal() for d in c[3])))
     return out
 
 
@@ -210,14 +230,17 @@ def _make_room(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, today: date
     per_week = [_placements(w) for w in weeks]
     combos = []
     for choice in itertools.product(*per_week):
-        moved = sum(c[0] for c in choice)
+        moved = sum(c[1] for c in choice)
+        days = [d for c in choice for d in c[3]]
+        if len(set(days)) != len(days):
+            continue  # a spilled workout and the next week's own on the same Monday
         if 0 < moved <= MAX_OTHER_MOVES:
-            combos.append((moved, sum(c[1] for c in choice), choice))
-    combos.sort(key=lambda c: (c[0], c[1]))
-    for _, _, choice in combos[:tries]:
+            combos.append((sum(c[0] for c in choice), moved, sum(c[2] for c in choice), choice))
+    combos.sort(key=lambda c: (c[0], c[1], c[2]))
+    for *_, choice in combos[:tries]:
         extra: list[DiffOp] = []
         moved_days: list[tuple[date, date]] = []
-        for week, (_, _, placement) in zip(weeks, choice, strict=True):
+        for week, (*_, placement) in zip(weeks, choice, strict=True):
             for s, d in zip(week.slots, placement, strict=True):
                 if d != s.date:
                     extra.append(DiffOp(op=DiffOpType.move_session, session_id=s.id,

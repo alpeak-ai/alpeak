@@ -306,6 +306,18 @@ msgstr "{wDone}/{0} faites"
 msgid "/side"
 msgstr "/côté"
 
+#: src/components/Consent.tsx
+msgid "<0>Never sold, never used for ads.</0> It's used only to coach you."
+msgstr "<0>Jamais vendues, jamais utilisées pour la publicité.</0> Elles servent uniquement à vous coacher."
+
+#: src/components/Consent.tsx
+msgid "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
+msgstr "<0>L’IA n’a jamais votre nom ni votre e-mail, et vos données n’entraînent jamais l’IA.</0> Elle lit votre entraînement, vos données de santé et votre chat pour rédiger les réponses de votre coach et les changements de votre programme."
+
+#: src/components/Consent.tsx
+msgid "<0>You're in control.</0> Stop, download or delete your data any time in Settings → Your data."
+msgstr "<0>Vous gardez la main.</0> Arrêtez, téléchargez ou supprimez vos données à tout moment dans Réglages → Vos données."
+
 #. placeholder {0}: session.estimated_minutes
 #: src/components/SessionSheets.tsx
 msgid "~{0} min"
@@ -524,10 +536,6 @@ msgstr "Vous connaissez déjà une charge que vous gérez pour quelques répéti
 #: src/components/Consent.tsx
 msgid "An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them."
 msgstr "Un service d’IA rédige les réponses de votre coach, propose des changements à votre programme et relève les informations que vous mentionnez dans le chat, comme une blessure ou un exercice préféré. Pour cela, il lit ce dont il a besoin sur le moment : vos objectifs, votre programme, vos séances récentes, vos données de santé comme le sommeil et la fréquence cardiaque, et votre chat. Votre programme d’entraînement est construit par des règles de coaching fixes, à partir de vos réponses et des informations relevées par l’IA. Quand votre premier programme est construit, l’IA le compare aussi à ce que vous avez demandé et peut faire quelques petits ajustements, qui passent les mêmes contrôles de sécurité et vous sont listés tout de suite. Ensuite, les changements de l’IA n’arrivent dans votre programme que si vous les approuvez."
-
-#: src/components/Consent.tsx
-msgid "An AI writes your coach's replies and suggests changes to your plan. To do that it reads your training, your health data and your chat. It never gets your name or email, and your data isn't used to train AI."
-msgstr "Une IA rédige les réponses de votre coach et propose des changements à votre programme. Pour cela, elle lit votre entraînement, vos données de santé et votre chat. Elle n’a jamais votre nom ni votre e-mail, et vos données ne servent pas à entraîner l’IA."
 
 #: src/components/SetupFlow.tsx
 msgid "An injury, a sore spot, a health condition."
@@ -1787,10 +1795,6 @@ msgstr "Invité. L’e-mail n’est pas configuré, prévenez cette personne vou
 #: src/components/SyncBar.tsx
 msgid "Issues"
 msgstr "Problèmes"
-
-#: src/components/Consent.tsx
-msgid "It's used only to coach you, never sold or used for ads."
-msgstr "Elles servent uniquement à vous coacher, jamais vendues ni utilisées pour de la publicité."
 
 #. placeholder {0}: shortDate(m.created_at)
 #: src/components/Admin.tsx
@@ -4053,10 +4057,6 @@ msgstr "Hier"
 msgid "You"
 msgstr "Vous"
 
-#: src/components/Consent.tsx
-msgid "You can change your mind any time in Settings → Your data: stop the app using your data, download it or delete it."
-msgstr "Vous pouvez changer d’avis à tout moment dans Réglages → Vos données : empêcher l’application d’utiliser vos données, les télécharger ou les supprimer."
-
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
@@ -4097,8 +4097,8 @@ msgid "Your coach"
 msgstr "Votre coach"
 
 #: src/components/Consent.tsx
-msgid "Your coach plans your training from your workouts, health data like heart rate and sleep, and anything you tell it, such as an injury. That's sensitive, so we ask first."
-msgstr "Votre coach planifie votre entraînement à partir de vos séances, de vos données de santé comme la fréquence cardiaque et le sommeil, et de tout ce que vous lui dites, comme une blessure. C’est sensible, alors nous vous demandons d’abord."
+msgid "Your coach works from your workouts, health data like heart rate and sleep, and what you tell it. That's sensitive, so we ask first."
+msgstr "Votre coach s’appuie sur vos séances, vos données de santé comme la fréquence cardiaque et le sommeil, et ce que vous lui dites. C’est sensible, alors nous vous demandons d’abord."
 
 #: src/components/You.tsx
 msgid "Your data"

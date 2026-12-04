@@ -29,8 +29,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # VERSION is semver and every manifest mirrors it. PRs don't bump it: main does after
-      # the merge (release.yml, AGENTS.md rule 6).
+      # VERSION is semver and every manifest mirrors it. PRs don't bump it: a release does
+      # (release.yml, AGENTS.md rule 6).
       - name: scripts/version.py check
         run: python3 scripts/version.py check
 
@@ -155,9 +155,15 @@ jobs:
         # share the Postgres service on one worker (xdist_group "postgres").
         run: uv run --extra llm --extra garmin --extra db pytest -q -rx -n auto --dist loadgroup
 
+  # The browser tests run one at a time (one athlete, one database), so CI splits them
+  # across 4 runners, each with its own API and database: ~2 min instead of ~5.
   e2e:
-    name: Browser tests (apps/web, Playwright, no keys needed)
+    name: Browser tests, part ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -178,16 +184,31 @@ jobs:
       # APP_TOKEN, no Garmin) and the production web build, then walks the app keyless.
       - name: playwright test
         working-directory: apps/web
-        run: npm run e2e
+        run: npm run e2e -- --shard=${{ matrix.shard }}/4
       - name: Upload report + traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             apps/web/playwright-report/
             apps/web/test-results/
           retention-days: 7
+
+  # The one check the main branch rules require (its name must not change): green only
+  # when every part above passed.
+  e2e-result:
+    name: Browser tests (apps/web, Playwright, no keys needed)
+    needs: e2e
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: all parts passed
+        env:
+          RESULT: ${{ needs.e2e.result }}
+        run: |
+          echo "browser test parts: $RESULT"
+          test "$RESULT" = success
 
   site:
     name: Public site (site/, Cloudflare Pages + waitlist function, local)

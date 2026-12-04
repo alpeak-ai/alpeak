@@ -30,10 +30,9 @@ maintainer approves it (see "Outside pull requests" below).
   is the release GitHub App, which pushes the version commit and tag; it can write code on
   this repository only, not workflow files. Owner approval (`.github/CODEOWNERS`) isn't
   required yet: with one maintainer, an author can't approve their own pull request.
-- **Only green, tagged commits ship**: `release.yml` releases the commit whose CI passed on
-  this repository's `main`, and steps aside when a newer merge landed (that merge's release
-  ships both). Production builds `main`, which takes only green pull requests, and only
-  when the maintainer starts a redeploy.
+- **Only green, tagged commits ship**: `release.yml` (started by the maintainer) releases
+  `main` only when its CI passed. Production builds a release tag the maintainer names,
+  and only when they start a redeploy.
 - **Previews hold nothing here**: `preview-trigger.yml` only asks the maintainers' private
   tooling to build a preview, for branches of this repository. A fork's pull request never
   sees its token and never gets a preview. The private tooling builds no preview for a PR

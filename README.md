@@ -104,8 +104,9 @@ docs/                  self-hosting, sign-in, backups, cost limits, security, th
 working in this repository follow [`AGENTS.md`](AGENTS.md).
 
 Versions follow [semantic versioning](https://semver.org) from the root `VERSION` file.
-Pull requests don't edit it: label one `minor` or `major` when it is more than a fix, and
-the release workflow bumps and tags after the merge.
+Pull requests don't edit it: label one `minor` or `major` when it is more than a fix. The
+maintainer cuts releases (the release workflow bumps by those labels, tags, publishes
+images and writes the [release notes](https://github.com/alpeak-ai/alpeak/releases)).
 
 ## Contributing
 

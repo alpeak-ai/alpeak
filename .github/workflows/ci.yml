@@ -29,8 +29,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # VERSION is semver and every manifest mirrors it. PRs don't bump it: main does after
-      # the merge (release.yml, AGENTS.md rule 6).
+      # VERSION is semver and every manifest mirrors it. PRs don't bump it: a release does
+      # (release.yml, AGENTS.md rule 6).
       - name: scripts/version.py check
         run: python3 scripts/version.py check
 

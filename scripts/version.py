@@ -4,12 +4,12 @@
     python3 scripts/version.py show
     python3 scripts/version.py bump patch|minor|major   # writes VERSION + mirrors it
     python3 scripts/version.py check
-    python3 scripts/version.py release --commit SHA --labels "minor,ui"
+    python3 scripts/version.py release --labels "minor,ui"
 
-PRs never touch VERSION (AGENTS.md rule 6): main bumps it after each merge
-(.github/workflows/release.yml), by the merged PR's `major` / `minor` label, `patch` without
-one. `release` is that step: it bumps the tree (or does nothing when the commit already
-changed VERSION by hand) and prints the version to tag.
+PRs never touch VERSION (AGENTS.md rule 6): a release bumps it (.github/workflows/release.yml,
+started by the maintainer), by the merged PRs' `major` / `minor` labels, `patch` without.
+`release` is that step: it bumps the tree and prints the version to tag (`--commit SHA`
+does nothing when that commit already changed VERSION by hand).
 
 `bump` also mirrors the number into the package manifests (pyproject.toml, uv.lock,
 package.json, package-lock.json) and the iOS project (marketing version + build number;

@@ -269,12 +269,19 @@ def _orchestrator(repo):
 
 def test_the_answer_comes_back_as_a_card_once(setup, catalog):
     repo, user, plan = setup
+    # The card is offered on the real date (the orchestrator reads date.today()), but the
+    # first-week check-in is only asked Monday to Thursday after the first week. So it is
+    # asked on the latest such day (today, or this Thursday from Friday on: within the
+    # days it stays open) and answered today, whatever today's weekday is.
     today = date.today()
-    # Started last week's Monday, so the first week is done whatever today's weekday is
-    # (eight days back failed on Wednesdays: the block then started on a Tuesday).
-    last_monday = today - timedelta(days=today.weekday() + 7)
-    plan = plan_service.create_plan(repo, catalog, user, start=last_monday)
-    plan = _answered(repo, user, plan, {"difficulty": "too_hard"}, today)
+    asked_on = today - timedelta(days=max(0, today.weekday() - 3))
+    plan = plan_service.create_plan(
+        repo, catalog, user, start=asked_on - timedelta(days=asked_on.weekday() + 7))
+    plan = _done_until(repo, plan, asked_on)
+    asked = check_ins.ask(repo, catalog, user, plan, asked_on)
+    assert asked is not None
+    plan = check_ins.record(repo, repo.get_plan(plan.id), asked.id,
+                            {"difficulty": "too_hard"}, "x", today)
     note = check_ins.context_note(plan, today, catalog)
     assert "card under your reply" in note
     orch = _orchestrator(repo)

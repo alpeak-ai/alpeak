@@ -46,6 +46,13 @@ msgstr "{0, plural, one {# séance} other {# séances}}"
 msgid "{0, plural, one {Synced # saved workout} other {Synced # saved workouts}}"
 msgstr "{0, plural, one {# séance enregistrée synchronisée} other {# séances enregistrées synchronisées}}"
 
+#. placeholder {0}: p.display_name
+#. placeholder {1}: cur.set + 1
+#. placeholder {2}: rows.length
+#: src/components/LiveWorkout.tsx
+msgid "{0} · set {1} of {2}"
+msgstr "{0} · série {1} sur {2}"
+
 #. placeholder {0}: provider.name
 #: src/components/Integrations.tsx
 msgid "{0} connected"
@@ -65,6 +72,14 @@ msgstr "{0} déconnecté"
 #: src/components/Progress.tsx
 msgid "{0} is up {kg} kg since {since}."
 msgstr "{0} : +{kg} kg depuis le {since}."
+
+#. placeholder {0}: formatNumber(num(nRow.kg) ?? 0)
+#. placeholder {0}: formatNumber(num(r.kg) ?? 0)
+#. placeholder {1}: nRow.reps
+#. placeholder {1}: r.reps
+#: src/components/LiveWorkout.tsx
+msgid "{0} kg × {1}"
+msgstr "{0} kg × {1}"
 
 #. placeholder {0}: step + 1
 #. placeholder {1}: TOUR_STEPS.length
@@ -97,10 +112,18 @@ msgstr "{0} le {1} sort de votre programme et de votre profil."
 
 #. placeholder {0}: info.reps
 #. placeholder {0}: l.display_name
+#. placeholder {0}: nRow.reps
 #: src/components/KnownWeights.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 msgid "{0} reps"
 msgstr "{0} répétitions"
+
+#. placeholder {0}: nRow.reps
+#. placeholder {0}: r.reps
+#: src/components/LiveWorkout.tsx
+msgid "{0} s"
+msgstr "{0} s"
 
 #. placeholder {0}: provider.name
 #: src/components/Integrations.tsx
@@ -473,10 +496,6 @@ msgstr "Ajouter"
 #: src/components/ProfileCards.tsx
 msgid "Add “{typed}”"
 msgstr "Ajouter « {typed} »"
-
-#: src/components/LiveWorkout.tsx
-msgid "Add a set"
-msgstr "Ajouter une série"
 
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
@@ -1251,6 +1270,7 @@ msgstr "Ignorer"
 msgid "done"
 msgstr "fait"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
 #: src/components/Tour.tsx
@@ -1399,16 +1419,11 @@ msgstr "Chaque semaine : le programme suivant en tient compte aussi"
 msgid "Evidence"
 msgstr "Sources"
 
-#. placeholder {0}: at + 1
-#. placeholder {1}: list.length
-#: src/components/LiveWorkout.tsx
-msgid "Exercise {0} of {1}"
-msgstr "Exercice {0} sur {1}"
-
 #: src/components/ProfileCards.tsx
 msgid "Exercise or movement"
 msgstr "Exercice ou mouvement"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 msgid "Exercises"
 msgstr "Exercices"
@@ -1457,6 +1472,14 @@ msgstr "Être en meilleure santé : un travail régulier qui vous garde fort, sa
 #: src/components/ProfileCards.tsx
 msgid "Female"
 msgstr "Femme"
+
+#: src/components/LiveWorkout.tsx
+msgid "Fewer reps"
+msgstr "Moins de répétitions"
+
+#: src/components/LiveWorkout.tsx
+msgid "Fewer seconds"
+msgstr "Moins de secondes"
 
 #: src/components/ProfileCards.tsx
 msgid "Fills in as you log workouts"
@@ -1773,9 +1796,10 @@ msgstr "Comment vous sentez-vous ?"
 msgid "How coaches usually do it. No study tests this choice directly."
 msgstr "La façon de faire habituelle des coachs. Aucune étude ne teste directement ce choix."
 
+#. placeholder {0}: x.display_name
 #: src/components/LiveWorkout.tsx
-msgid "How did that feel?"
-msgstr "Comment c’était ?"
+msgid "How did {0} feel?"
+msgstr "Comment c’était, {0} ?"
 
 #: src/components/Today.tsx
 msgid "How do you feel today?"
@@ -1825,11 +1849,19 @@ msgstr "Bilan du dernier programme"
 msgid "How the movement looks"
 msgstr "Comment se fait le mouvement"
 
+#: src/components/LiveWorkout.tsx
+msgid "How to"
+msgstr "Comment faire"
+
 #. placeholder {0}: p.display_name
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
 msgid "How to do {0}"
 msgstr "Comment faire : {0}"
+
+#: src/components/LiveWorkout.tsx
+msgid "How was that weight?"
+msgstr "Et cette charge ?"
 
 #: src/components/Today.tsx
 msgid "HRV"
@@ -1979,6 +2011,10 @@ msgstr "Point clé :"
 msgid "kg"
 msgstr "kg"
 
+#: src/components/LiveWorkout.tsx
+msgid "kg each"
+msgstr "kg chacun"
+
 #: src/components/KnownWeights.tsx
 #: src/components/LoadPerHint.tsx
 msgid "kg per dumbbell"
@@ -2044,6 +2080,10 @@ msgstr "Réserve : combien de répétitions vous auriez encore pu faire à la de
 #: src/lib/plan.ts
 msgid "Legs"
 msgstr "Jambes"
+
+#: src/components/LiveWorkout.tsx
+msgid "Less weight"
+msgstr "Moins lourd"
 
 #. placeholder {0}: w.email
 #: src/components/Admin.tsx
@@ -2314,6 +2354,18 @@ msgstr "Budget mensuel du coach atteint ({0} $ / {1} $)."
 msgid "Monthly coach budget reached."
 msgstr "Budget mensuel du coach atteint."
 
+#: src/components/LiveWorkout.tsx
+msgid "More reps"
+msgstr "Plus de répétitions"
+
+#: src/components/LiveWorkout.tsx
+msgid "More seconds"
+msgstr "Plus de secondes"
+
+#: src/components/LiveWorkout.tsx
+msgid "More weight"
+msgstr "Plus lourd"
+
 #: src/lib/traits.ts
 msgid "Motivation"
 msgstr "Motivation"
@@ -2415,6 +2467,7 @@ msgstr "Les nouvelles inscriptions attendent que vous les fassiez entrer. Leur e
 msgid "New to it: simple moves first, and each one shows you how it's done."
 msgstr "Vous débutez : d’abord des mouvements simples, chacun avec sa démonstration."
 
+#: src/components/LiveWorkout.tsx
 #: src/components/Tour.tsx
 msgid "Next"
 msgstr "Suivant"
@@ -2422,10 +2475,6 @@ msgstr "Suivant"
 #: src/components/Today.tsx
 msgid "Next · {rel}"
 msgstr "Prochaine · {rel}"
-
-#: src/components/LiveWorkout.tsx
-msgid "Next exercise"
-msgstr "Exercice suivant"
 
 #. placeholder {0}: focusLabel(next.focus)
 #. placeholder {1}: relDay(next.date).toLowerCase()
@@ -2887,10 +2936,6 @@ msgstr "Préférences"
 msgid "Preparing…"
 msgstr "Préparation…"
 
-#: src/components/LiveWorkout.tsx
-msgid "Previous"
-msgstr "Précédent"
-
 #: src/components/Consent.tsx
 #: src/components/You.tsx
 msgid "Privacy notice"
@@ -3060,6 +3105,7 @@ msgstr "Rép./s"
 msgid "Resistance bands"
 msgstr "Bandes élastiques"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/WhySheet.tsx
 msgid "Rest"
 msgstr "Repos"
@@ -3068,11 +3114,6 @@ msgstr "Repos"
 #: src/components/SessionSheets.tsx
 msgid "rest {0}"
 msgstr "repos {0}"
-
-#. placeholder {0}: fmtClock(restLeft)
-#: src/components/LiveWorkout.tsx
-msgid "Rest {0}"
-msgstr "Repos {0}"
 
 #: src/components/SessionSheets.tsx
 msgid "Rest {a} before next exercise"
@@ -3119,6 +3160,10 @@ msgstr "Reprise"
 #: src/components/Plan.tsx
 msgid "Review my progress"
 msgstr "Faire le bilan de mes progrès"
+
+#: src/components/LiveWorkout.tsx
+msgid "Right"
+msgstr "Bonne"
 
 #. placeholder {0}: PRIVACY.controller
 #. placeholder {1}: PRIVACY.contact
@@ -3205,9 +3250,6 @@ msgid "Say what you can do"
 msgstr "Dites ce que vous savez faire"
 
 #: src/components/LiveWorkout.tsx
-msgid "sec"
-msgstr "s"
-
 #: src/components/SessionSheets.tsx
 msgid "seconds"
 msgstr "secondes"
@@ -3264,29 +3306,15 @@ msgstr "Actions sur la séance"
 msgid "Sessions per week"
 msgstr "Séances par semaine"
 
+#. placeholder {0}: cur.set + 1
+#. placeholder {1}: rows.length
 #: src/components/LiveWorkout.tsx
-msgid "Set"
-msgstr "Série"
+msgid "Set {0} of {1}"
+msgstr "Série {0} sur {1}"
 
-#. placeholder {0}: i + 1
 #: src/components/LiveWorkout.tsx
-msgid "Set {0} done"
-msgstr "Série {0} faite"
-
-#. placeholder {0}: i + 1
-#: src/components/LiveWorkout.tsx
-msgid "Set {0} kg"
-msgstr "Série {0}, kg"
-
-#. placeholder {0}: i + 1
-#: src/components/LiveWorkout.tsx
-msgid "Set {0} reps"
-msgstr "Série {0}, répétitions"
-
-#. placeholder {0}: i + 1
-#: src/components/LiveWorkout.tsx
-msgid "Set {0} seconds"
-msgstr "Série {0}, secondes"
+msgid "Set {n}: {what}"
+msgstr "Série {n} : {what}"
 
 #: src/components/WhySheet.tsx
 msgid "Set from what you told the coach."
@@ -3307,7 +3335,6 @@ msgstr "Définir les charges de départ"
 msgid "sets"
 msgstr "séries"
 
-#: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
 msgid "Sets"
 msgstr "Séries"
@@ -3412,7 +3439,6 @@ msgstr "Se déconnecter"
 msgid "Signed up {0}"
 msgstr "Inscrit {0}"
 
-#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
 msgid "Skip"
@@ -3505,6 +3531,10 @@ msgstr "Commencer un essai de {0} jours à partir d’aujourd’hui"
 #: src/lib/plan.ts
 msgid "Start at {kg} kg"
 msgstr "Commencez à {kg} kg"
+
+#: src/components/LiveWorkout.tsx
+msgid "Start next set"
+msgstr "Série suivante"
 
 #: src/components/You.tsx
 msgid "Start over"
@@ -3848,6 +3878,14 @@ msgstr "Trop dur"
 #: src/components/SessionSheets.tsx
 msgid "Too hard? Try {0}"
 msgstr "Trop difficile ? Essayez {0}"
+
+#: src/components/LiveWorkout.tsx
+msgid "Too heavy"
+msgstr "Trop lourd"
+
+#: src/components/LiveWorkout.tsx
+msgid "Too light"
+msgstr "Trop léger"
 
 #: src/components/SessionSheets.tsx
 msgid "took {tk}"

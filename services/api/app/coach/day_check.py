@@ -41,6 +41,11 @@ _PAST = re.compile(
 )
 
 
+# Words right before a day that take it back ("not tomorrow", "instead of Friday").
+_NOT_THIS = re.compile(r"(?:\bnot|\binstead of|\brather than|\bpas|\bau lieu de|\bplutot que)"
+                       r"(?:\s+(?:the|on|for|le|la|de|du))?\s*$")
+
+
 def _fold(text: str) -> str:
     text = (text or "").lower().replace("’", "'")
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
@@ -56,6 +61,8 @@ def named_days(message: str | None, today: date) -> set[date]:
             continue
         for m in _DAY.finditer(sentence):
             phrase = m.group(0)
+            if _NOT_THIS.search(sentence[:m.start()]):
+                continue  # "Sunday, not tomorrow": the day they take back isn't asked
             if "tonight" in phrase or "ce soir" in phrase:
                 out.add(today)
                 continue
@@ -68,37 +75,78 @@ def named_days(message: str | None, today: date) -> set[date]:
     return out
 
 
+def names_a_weekday(text: str | None) -> bool:
+    """Any day word at all, past sentences included ("Saturday works?", "the weekend")."""
+    return bool(_DAY.search(_fold(text or "")) or re.search(
+        r"\b(?:weekend|week-end|\d{1,2}(?:st|nd|rd|th)?\s+(?:dec|jan|feb|mar|apr|may|jun|"
+        r"jul|aug|sep|oct|nov)|\d{4}-\d{2}-\d{2})", _fold(text or "")))
+
+
 def _label(d: date, today: date) -> str:
     tag = {0: " (today)", 1: " (tomorrow)"}.get((d - today).days, "")
     return f"{d.strftime('%A')} {d.isoformat()}{tag}"
 
 
-def wrong_day(message: str | None, diff: PlanDiff, plan: Plan, context: dict) -> str | None:
-    """The model's note when an edit changes a different day than the one the athlete
-    named, else None. Adding or moving a day carries its own day, so it isn't checked."""
-    if not diff.ops or any(
-        op.op in (DiffOpType.add_session, DiffOpType.move_session) for op in diff.ops
-    ):
+def _scope(message: str | None, earlier: str, today: date) -> tuple[set[date], str]:
+    """The days the request is about, and the words that say so: the ones this message
+    names, else the ones the athlete named in their last few messages (answering the
+    coach's question, "yes, cut it down" is about the day they asked about)."""
+    named = named_days(message, today)
+    if named:
+        return named, f"{message or ''} {earlier}"
+    return named_days(earlier, today), earlier
+
+
+def _edited(diff: PlanDiff, plan: Plan) -> set[date]:
+    dates = {s.id: s.date for s in plan.all_sessions()}
+    return {dates[op.session_id] for op in diff.ops if op.session_id in dates}
+
+
+def _checked(diff: PlanDiff) -> bool:
+    # Adding or moving a day carries its own day, so it isn't checked.
+    return bool(diff.ops) and not any(
+        op.op in (DiffOpType.add_session, DiffOpType.move_session) for op in diff.ops)
+
+
+def keep_to_named(message: str | None, diff: PlanDiff, plan: Plan, context: dict,
+                  earlier: str = "") -> str | None:
+    """An edit for the day the athlete named that also changes other days (later weeks),
+    when they never said every week: the other days' edits are left out (`diff.ops` is
+    narrowed in place) and the note for the model says so; else None. Doing more than was
+    asked is never what they meant, so this holds on every proposal, and it narrows
+    instead of refusing so the coach can't loop on it."""
+    if not _checked(diff):
         return None
     today = date.fromisoformat(context.get("today") or date.today().isoformat())
-    named = named_days(message, today)
+    named, words = _scope(message, earlier, today)
+    edited = _edited(diff, plan)
+    if not named or not edited & named or _EVERY.search(_fold(words)):
+        return None
+    extra = edited - named
+    if not extra:
+        return None
+    dates = {x.id: x.date for x in plan.all_sessions()}
+    diff.ops = [op for op in diff.ops
+                if op.session_id not in dates or dates[op.session_id] in named]
+    asked = ", ".join(_label(d, today) for d in sorted(named))
+    also = ", ".join(_label(d, today) for d in sorted(extra))
+    return (f"kept to {asked}, the day the athlete named; left {also} as they were "
+            "(later weeks change only when they say every week)")
+
+
+def wrong_day(message: str | None, diff: PlanDiff, plan: Plan, context: dict,
+              earlier: str = "") -> str | None:
+    """The model's note when an edit changes a different day than the one the athlete
+    named (or also other days), else None."""
+    if not _checked(diff):
+        return None
+    today = date.fromisoformat(context.get("today") or date.today().isoformat())
+    named, _ = _scope(message, earlier, today)
     if not named:
         return None
-    dates = {s.id: s.date for s in plan.all_sessions()}
-    edited = {dates[op.session_id] for op in diff.ops if op.session_id in dates}
+    edited = _edited(diff, plan)
     asked = ", ".join(_label(d, today) for d in sorted(named))
-    if edited & named:
-        extra = edited - named
-        if not extra or _EVERY.search(_fold(message)):
-            return None
-        # Live evals, 2026-12-03: "Add some core work on Sunday" came back adding core to
-        # every Sunday of the block (apply_to='rest_of_block').
-        also = ", ".join(_label(d, today) for d in sorted(extra))
-        return (f"not proposed: the athlete named {asked} only, but this change also edits "
-                f"{also}. Change just that workout: call propose_plan_change again now "
-                "without apply_to='rest_of_block'. Only if they asked for every week, "
-                "propose the same change again.")
-    if not edited:
+    if edited & named or not edited:
         return None
     on_day = [s for s in context.get("sessions") or []
               if date.fromisoformat(s["date"]) in named]
@@ -111,7 +159,7 @@ def wrong_day(message: str | None, diff: PlanDiff, plan: Plan, context: dict) ->
             for s in on_day
         )
         what = (f"Put what they asked for into the workout on the day they named: {listed}. "
-                "If that workout doesn't train it (they ask for upper body on a leg day), "
+                "If that workout doesn't train it, "
                 "add 2-3 exercises for it there: call propose_plan_change again now with "
                 "add_exercise on that session_id (find_exercises for real names), so they "
                 "get a card. Don't swap in more of what the day already trains, and never "

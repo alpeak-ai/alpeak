@@ -75,6 +75,8 @@ export interface Prescription {
   why?: Why[]
   /** The weight to start at, when the coach knows one (kg; per implement when load_per is set). */
   start_kg?: number | null
+  /** A light first guess at the weight when nothing is known yet (load.first_guess.v1): shown as a guess, never a measurement. */
+  guess_kg?: number | null
   /** Where start_kg comes from: your history, the weights you gave, or your last workout. */
   start_from?: 'measured' | 'declared' | 'last_workout' | null
   /** Bodyweight work: the step easier / harder to switch to in the workout, if any. */
@@ -866,4 +868,34 @@ export interface Membership {
   subscription: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null; paused_while_away?: boolean } | null
   pass_ends_on: string | null
   prices: Partial<Record<'monthly' | 'pass', { amount_minor: number; currency: string }>>
+}
+
+/** GET /progress (app.coach.progress). Every number is what was lifted, never a target. */
+export interface ProgressSet {
+  date: string
+  weight_kg: number | null
+  reps: number | null
+}
+
+export interface ProgressLift {
+  exercise: string
+  /** Done with a weight; otherwise the best set is the most reps. */
+  weighted: boolean
+  sessions: number
+  last_done: string
+  best: ProgressSet
+  first: ProgressSet
+  latest: ProgressSet
+  /** Each day's best set, oldest first (the latest days). */
+  points: (ProgressSet & { e1rm_kg: number | null })[]
+}
+
+export interface Progress {
+  as_of: string
+  /** Workouts per Monday week, oldest first; the last is this week. */
+  weeks: { start: string; workouts: number }[]
+  lifts: ProgressLift[]
+  /** Days that beat every earlier day on a lift, newest first (last 4 weeks). */
+  records: ({ exercise: string } & ProgressSet)[]
+  workouts: number
 }

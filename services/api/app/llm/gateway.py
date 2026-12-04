@@ -476,13 +476,15 @@ class LLMGateway:
         tin, tout = out.tokens_in, out.tokens_out
         # A dropped copy may have been billed for reading the prompt: counted, not hidden.
         billed_in = tin * (1 + out.dropped)
+        cached = min(out.cached_tokens_in, tin)
         return LLMResult(
             text=out.text,
             model=model,
             feature=feature,
             tokens_in=billed_in,
             tokens_out=tout,
-            cost_usd=pricing.cost_usd(model, billed_in, tout),
+            cached_tokens_in=cached,
+            cost_usd=pricing.cost_usd(model, billed_in, tout, cached),
             tool_calls=tool_calls,
             truncated=out.finish_reason.lower() == "length",
             first_chunk_ms=out.first_chunk_ms,
@@ -766,6 +768,12 @@ def _mistral_chunks(events, thinking: list[int]):
             if u := getattr(data, "usage", None):
                 chunk.tokens_in = u.prompt_tokens or 0
                 chunk.tokens_out = u.completion_tokens or 0
+                details = getattr(u, "prompt_tokens_details", None)
+                if isinstance(details, dict):
+                    details = details.get("cached_tokens")
+                else:
+                    details = getattr(details, "cached_tokens", None)
+                chunk.cached_tokens_in = int(details or 0)
             for choice in data.choices or []:
                 delta = choice.delta
                 content = getattr(delta, "content", None)

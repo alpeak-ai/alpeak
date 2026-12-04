@@ -262,7 +262,7 @@ def test_timing_carries_over_and_can_be_retuned(scenario):
     # Back to reps clears the timing.
     out = s.coach_tool("propose_plan_change", {"ops": [
         {"action": "adjust", "prescription_id": plank["id"], "rep_low": 10, "rep_high": 12},
-    ]})
+    ]}, athlete_words="Make the plank 10 to 12 reps instead")
     (o,) = out["ops"]
     assert o["new_prescriptions"][-1]["work_seconds"] is None
     assert o["new_prescriptions"][-1]["rep_low"] == 10

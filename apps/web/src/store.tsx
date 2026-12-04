@@ -118,6 +118,7 @@ interface Store {
   startTour: () => void
   /** Finished or skipped: closes it and remembers it was seen. */
   endTour: () => void
+  skipTour: () => void
   /** Fetch the latest page of the conversation and append what's new. */
   reloadMessages: () => Promise<void>
   reloadStatus: () => Promise<void>
@@ -300,6 +301,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .catch(() => { tourAsked.current = false })
   }, [hasPlan])
   const startTour = useCallback(() => setTourOpen(true), [])
+  /** A plan just built from setup: no tour (it lands on the first workout; each tab says
+   *  what it's for the first time it opens). Marked seen, so it never opens by itself. */
+  const skipTour = useCallback(() => {
+    tourAsked.current = true
+    setTourOpen(false)
+    finishTour().catch(() => {})
+  }, [])
   const endTour = useCallback(() => {
     setTourOpen(false)
     // Best effort: offline, it shows again on a later open.
@@ -451,8 +459,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft,
     reloadPlan, reloadProfile, reloadStatus, refreshPending, replacePlan, toast, toasts,
     syncJob, startSync, dismissSync, onboarding, setOnboarding, reloadOnboarding, reloadMessages,
-    tourOpen, startTour, endTour,
-  }), [tourOpen, startTour, endTour, onboarding, reloadOnboarding, reloadMessages, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
+    tourOpen, startTour, endTour, skipTour,
+  }), [tourOpen, startTour, endTour, skipTour, onboarding, reloadOnboarding, reloadMessages, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
     messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, setTab, reloadPlan, reloadProfile, reloadStatus, refreshPending,
     replacePlan, toast, toasts])
 

@@ -184,3 +184,18 @@ def test_scheduled_change_reply_rewords_what_was_not_changed():
     assert "set_exercises" not in reply and "find_exercises" not in reply
     assert "give the exercises" not in reply
     assert "Not changed: 'Bodyweight Glute Bridge' isn't in the exercise catalog" in reply
+
+
+def test_out_of_rounds_never_claims_a_change_on_a_card_that_isnt_shown():
+    """Live tests, 2026-12-03: the loop ran out on a card the checks blocked, and its
+    rationale ("I've made Friday upper body") went out as the reply, with no card under it."""
+    from app.coach.schemas import AdaptPreviewOut
+
+    blocked = AdaptPreviewOut(
+        plan_id="p", loop="short", scope="session", rationale="I've made Friday upper body.",
+        ops=[{"op": "set_exercises"}], applicable=False,
+        blocked_why="I can't make that change as it is: it would mean too many hard sets.")
+    reply = _out_of_rounds_reply(blocked, [])
+    assert "I've made" not in reply and "too many hard sets" in reply
+    shown = blocked.model_copy(update={"applicable": True})
+    assert _out_of_rounds_reply(shown, []) == "I've made Friday upper body."

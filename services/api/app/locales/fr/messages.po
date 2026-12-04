@@ -1305,6 +1305,10 @@ msgid "Many years"
 msgstr "De nombreuses années"
 
 #: app/coach/onboarding.py
+msgid "New to strength training"
+msgstr "Débutant en renforcement musculaire"
+
+#: app/coach/onboarding.py
 msgid "Travel kit"
 msgstr "Matériel de voyage"
 
@@ -1856,6 +1860,14 @@ msgstr "Va pour {n} minutes ou plus."
 #: app/coach/onboarding.py
 msgid "{n} minutes it is."
 msgstr "Va pour {n} minutes."
+
+#: app/coach/onboarding.py
+msgid "{days} it is. Which other day?"
+msgstr "Va pour {days}. Quel autre jour ?"
+
+#: app/coach/onboarding.py
+msgid "{days} it is. Which {n} other days?"
+msgstr "Va pour {days}. Quels {n} autres jours ?"
 
 #: app/coach/orchestrator.py
 msgid "Let's set up your training."
@@ -3512,6 +3524,10 @@ msgid "Start at {kg} kg per dumbbell"
 msgstr "Commencez à {kg} kg par haltère"
 
 #: app/models/effort.py
+msgid "Try {kg} kg per dumbbell first"
+msgstr "Essayez d’abord {kg} kg par haltère"
+
+#: app/models/effort.py
 msgid "Pick a weight you can keep moving for {time} each side"
 msgstr "Choisissez une charge que vous pouvez porter pendant {time} de chaque côté"
 
@@ -3526,6 +3542,14 @@ msgstr "Commencez à {kg} kg par kettlebell"
 #: app/models/effort.py
 msgid "Start at {kg} kg"
 msgstr "Commencez à {kg} kg"
+
+#: app/models/effort.py
+msgid "Try {kg} kg per kettlebell first"
+msgstr "Essayez d’abord {kg} kg par kettlebell"
+
+#: app/models/effort.py
+msgid "Try {kg} kg first"
+msgstr "Essayez d’abord {kg} kg"
 
 #: app/models/effort.py
 msgid "Hold steady for {time} each side"
@@ -3887,6 +3911,11 @@ msgstr "Votre première séance tombe à votre prochain jour d’entraînement, 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "You said any day works, so your first workout is today, with at least a day's rest before the next one."
+msgstr "Vous pouvez vous entraîner n’importe quel jour : on commence donc aujourd’hui, avec au moins un jour de repos avant la séance suivante."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "Workouts on {weekdays}, the days you train."
 msgstr "Séances le {weekdays}, les jours où vous vous entraînez."
 
@@ -4169,6 +4198,11 @@ msgstr "Commencez autour de {kg} kg : calculé à partir du poids que vous m’a
 msgctxt "rulebook"
 msgid "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps with {in_reserve} in the tank."
 msgstr "Commencez autour de {kg} kg : calculé à partir de ce que vous avez soulevé à la dernière séance, pour {reps} répétitions avec {in_reserve} en réserve."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First guess: {kg} kg. If your first set feels too light or too heavy, change it; your next workouts start from what you lift."
+msgstr "Première estimation : {kg} kg. Si votre première série vous paraît trop légère ou trop lourde, ajustez ; vos prochaines séances partent de ce que vous soulevez."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

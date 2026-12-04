@@ -102,6 +102,9 @@ class UserModel(Base):
     # The setup answer behind it ("new", "some", ...): "Not yet" and "Some, under a year"
     # are both beginner, and the recap must say what they answered.
     experience_choice: str | None = None
+    # The goal tile they picked, when two tiles plan the same ("Get back in shape" and
+    # "Get fitter overall"): the recap says what they picked.
+    goal_choice: str | None = None
     days_per_week: int | None = None
     session_minutes: int | None = None
     plan_weeks: int | None = None

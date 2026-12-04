@@ -600,6 +600,8 @@ def body_label(user: UserModel) -> str:
 
 def goal_label(user: UserModel) -> str:
     goal = (user.goals[0] if user.goals else "").replace("_", " ").strip()
+    if user.goal_choice in GOALS and GOALS[user.goal_choice][0] == goal:
+        return i18n._(GOALS[user.goal_choice][1])
     for text, label in GOALS.values():
         if goal == text:
             return i18n._(label)
@@ -689,6 +691,7 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
         if v not in GOALS:
             return None
         user.goals = [GOALS[v][0]]
+        user.goal_choice = v
         note_life_stage(user)
         ack = s.acks[v]
     elif key == "experience":
@@ -818,6 +821,8 @@ def apply_kit(repo: Repository, user: UserModel, values: list[str],
 def _current(user: UserModel, inputs: PlanningInputs, key: str) -> list[str]:
     """What the athlete answered for `key` so far, as the step's choice values."""
     if key == "goal":
+        if user.goal_choice in GOALS and user.goals and GOALS[user.goal_choice][0] == user.goals[0]:
+            return [user.goal_choice]
         return [v for v, (text, _) in GOALS.items() if user.goals and user.goals[0] == text][:1]
     if key == "experience" and user.experience_level is not None:
         if (user.experience_choice in EXPERIENCE
@@ -1186,6 +1191,7 @@ def start_over(repo: Repository, user: UserModel) -> None:
         if t.source == TraitSource.declared and t.key in (EQUIPMENT_PRESET_KEY, TRAINING_DAYS_KEY):
             repo.delete_trait(user.user_id, t.key)
     user.goals = []
+    user.goal_choice = None
     user.experience_level = None
     user.experience_choice = None
     user.age = None

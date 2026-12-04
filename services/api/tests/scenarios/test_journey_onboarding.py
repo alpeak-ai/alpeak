@@ -318,3 +318,25 @@ def test_the_recap_says_new_to_strength_training_for_not_yet(scenario):
     r = onboarding.recap(user, onboarding.known_inputs(s.container.repo, SINGLE_USER_ID))
     exp = next(i for i in r.items if i.step == "experience")
     assert exp.value == "New to strength training"
+
+
+def test_the_recap_says_the_goal_tile_they_picked(scenario):
+    """"Get back in shape" plans like "Get fitter overall"; the recap still says what they
+    picked, and the goal question shows that tile picked (coach eval heard_posture, 2026-12-04:
+    the athlete asked five times for the recap to say what they tapped)."""
+    s = scenario("new_to_training_muscle")
+    s.onboarding()
+    s.tap("goal", "get_back")
+    from app.coach import onboarding
+    from app.models import SINGLE_USER_ID
+
+    repo = s.container.repo
+    user = repo.get_user_model(SINGLE_USER_ID)
+    inputs = onboarding.known_inputs(repo, SINGLE_USER_ID)
+    goal = next(i for i in onboarding.recap(user, inputs).items if i.step == "goal")
+    assert goal.value == "Get back in shape"
+    assert onboarding._current(user, inputs, "goal") == ["get_back"]
+    s.tap("goal", "get_fitter")
+    user = repo.get_user_model(SINGLE_USER_ID)
+    goal = next(i for i in onboarding.recap(user, inputs).items if i.step == "goal")
+    assert goal.value == "Get fitter overall"

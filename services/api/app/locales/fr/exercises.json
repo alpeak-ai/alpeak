@@ -555,7 +555,7 @@
   "supported_squat": {
     "name": "Squat avec appui (en tenant une chaise)",
     "steps": [
-      "Placez-vous derrière une chaise solide ou face à un plan de travail, mains posées dessus.",
+      "Placez-vous derrière une chaise solide ou face à un programme de travail, mains posées dessus.",
       "Poussez les hanches en arrière et vers le bas aussi loin que c’est confortable, poitrine haute.",
       "Remontez en poussant sur tout le pied."
     ],
@@ -626,7 +626,7 @@
   "tandem_stance": {
     "name": "Position en tandem (talon contre orteils)",
     "steps": [
-      "Placez-vous près d’un mur ou d’un plan de travail que vous pouvez toucher.",
+      "Placez-vous près d’un mur ou d’un programme de travail que vous pouvez toucher.",
       "Mettez un pied juste devant l’autre, talon contre orteils, et tenez.",
       "Changez le pied qui est devant."
     ],
@@ -635,7 +635,7 @@
   "heel_to_toe_walk": {
     "name": "Marche talon-pointe",
     "steps": [
-      "Marchez en ligne droite le long d’un plan de travail ou d’un mur, en posant le talon de chaque pas contre les orteils de l’autre pied.",
+      "Marchez en ligne droite le long d’un programme de travail ou d’un mur, en posant le talon de chaque pas contre les orteils de l’autre pied.",
       "Regardez devant vous, pas vers le bas. Touchez l’appui dès que vous en avez besoin."
     ],
     "mistake": "Se presser au lieu de poser chaque pied avec soin."
@@ -706,7 +706,7 @@
     "name": "Marche sur place",
     "steps": [
       "Marchez sur place en levant les genoux confortablement et en balançant les bras.",
-      "Tenez-vous à un plan de travail si vous voulez un appui. La marche assise fonctionne aussi."
+      "Tenez-vous à un programme de travail si vous voulez un appui. La marche assise fonctionne aussi."
     ],
     "mistake": "S’avachir vers l’avant au lieu de redresser le buste en marchant."
   },

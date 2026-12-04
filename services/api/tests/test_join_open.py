@@ -130,7 +130,7 @@ def test_let_in_emails_the_person_in_their_language(app_client, issuer, smtp):
     assert out.json()["access"] == "active"
     (msg,) = smtp.messages
     assert msg["To"] == "zoe@example.com"
-    assert "Votre coach vous attend" in _text(msg)  # French, not the English source
+    assert "Construisons votre programme" in _text(msg)  # French, not the English source
     assert "/email/hero-fr.jpg" in _html(msg)
     # Letting someone in who is already in sends nothing more.
     app_client.post(f"/admin/members/{uid}/let-in", headers=_h(issuer, OWNER_SUB))
@@ -159,7 +159,7 @@ def test_an_invited_address_gets_in_past_the_caps_and_leaves_the_list(app_client
     assert msg["To"] == "sam@example.com"
     body = _text(msg)
     assert "sign up with this email address" in body and "https://app.alpeak.test/" in body
-    assert "Inscrivez-vous avec cette adresse" in body  # the French half follows
+    assert "inscrivez-vous avec cette adresse" in body  # the French half follows
     page = _html(msg)
     assert "Version française plus bas" in page and "hero-en.jpg" in page
     listed = {w["email"]: w["invited_at"] for w in
@@ -232,5 +232,5 @@ def test_the_you_re_in_email_uses_the_language_of_the_sign_up(app_client, issuer
     assert _repo().get_user_model(acct.user_id).locale == "fr"
     app_client.post(f"/admin/members/{acct.user_id}/let-in", headers=_h(issuer, OWNER_SUB))
     (msg,) = smtp.messages
-    assert "votre coach vous attend" in msg["Subject"]
+    assert "votre coach est prêt" in msg["Subject"]
     assert "/email/hero-fr.jpg" in _html(msg)

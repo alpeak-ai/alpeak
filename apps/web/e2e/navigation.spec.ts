@@ -20,7 +20,7 @@ test('each tab has a URL that opens it directly', async ({ page }) => {
     // Before the first plan, Coach is setup, full screen without the tabs.
     if (t.name === 'Coach') { await expect(page.getByTestId('setup-flow')).toBeVisible(); continue }
     await expect(tab(page, t.name)).toHaveAttribute('aria-current', 'page')
-    if (t.name !== 'Coach') await expect(page.getByRole('heading', { name: t.name, level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: t.name, level: 1 })).toBeVisible()
   }
 })
 

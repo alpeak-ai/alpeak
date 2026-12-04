@@ -1567,6 +1567,7 @@ def generate_plan(
     from_day: date | None = None,
     brief: PlanBrief | None = None,
     length: plan_length.Length | None = None,
+    start_today: bool = False,
 ) -> Plan:
     """Assemble a validated block. `inputs` (the profile's calibration bridge, DESIGN.md §9)
     is optional: when present it supplies the layoff ramp, starting loads, avoided exercises
@@ -1624,8 +1625,10 @@ def generate_plan(
                               constraints, length, ramped)
         except ValueError:
             logger.info("Training days %s fail validation; using the standard spread", preferred)
+    # "Any days work" on a first plan: the first workout is today, not the next spread day
+    # (schedule.start_today.v1). Chosen days, a weekly sport or a later plan keep the spread.
     plan = _assemble(user, catalog, weeks, start, days, default, constraints, minutes, from_day,
-                     peak_day)
+                     peak_day, any_day=start_today and preferred is None and not recurring)
     return _block_why(plan, frequency, "schedule.spread.v1", default, constraints, length,
                       ramped)
 
@@ -1782,25 +1785,47 @@ def _event_schedules(
 
 
 _START_THIS_WEEK = BOOK.rule("schedule.start_this_week.v1")
+_START_TODAY = BOOK.rule("schedule.start_today.v1")
+
+
+def lead_in_days(schedule: list[int], block_start: date, from_day: date,
+                 any_day: bool = False) -> list[date]:
+    """The days of the short first week: the schedule's days from `from_day` up to the
+    block's first Monday. With any day (they said any day works), today goes first when it
+    isn't one of them: in place of the next one when that is tomorrow (two hard days in a
+    row), ahead of it otherwise; not when tomorrow is the block's first workout."""
+    monday = block_start - timedelta(days=7)
+    days = [d for d in (monday + timedelta(days=wd) for wd in schedule)
+            if from_day <= d < block_start]
+    if not any_day or from_day in days:
+        return days
+    block_first = block_start + timedelta(days=min(schedule))
+    gap = int(_START_TODAY["min_rest_days"])
+    if ((days[0] if days else block_first) - from_day).days > gap:
+        return [from_day, *days]
+    if days and ((days[1] if len(days) > 1 else block_first) - from_day).days > gap:
+        return [from_day, *days[1:]]
+    return days
 
 
 def _lead_in_week(schedule: list[int], block_start: date, from_day: date | None,
-                  build) -> Week | None:
+                  any_day: bool, build) -> Week | None:
     """The short first week (schedule.start_this_week.v1): the chosen training days from
     `from_day` up to the block's first Monday, built like week 1, as a lead-in week (index
-    0: not part of the block's week-to-week progression). None when the block already
-    starts on `from_day` or no chosen day is left this week."""
+    0: not part of the block's week-to-week progression); today first when any day works
+    (schedule.start_today.v1). None when the block already starts on `from_day` or no day
+    is left this week."""
     if from_day is None or from_day >= block_start:
         return None
-    monday = block_start - timedelta(days=7)
     sessions = []
-    days = [monday + timedelta(days=wd) for wd in schedule]
     # The first workout someone ever does is the plan's opener (slot 0), whatever day they
     # start: a Friday start used to take the week's 3rd template, which led with push-ups
     # (2026-11-27). The days left this week run the week's workouts in order.
-    for slot, day in enumerate(d for d in days if from_day <= d < block_start):
+    for slot, day in enumerate(lead_in_days(schedule, block_start, from_day, any_day)):
         session = build(slot, day)
-        session.why.append(_START_THIS_WEEK.trace(kind="schedule"))
+        added = any_day and day == from_day and day.weekday() not in schedule
+        rule = _START_TODAY if added else _START_THIS_WEEK
+        session.why.append(rule.trace(kind="schedule"))
         sessions.append(session)
     if not sessions:
         return None
@@ -1881,6 +1906,7 @@ def _assemble(
     minutes: int | None = None,
     from_day: date | None = None,
     peak_day: date | None = None,
+    any_day: bool = False,
 ) -> Plan:
     goal_text = user.goals[0] if user.goals else None
     params = params_for(goal_text, minutes)
@@ -2019,7 +2045,7 @@ def _assemble(
             note = i18n._("Easy start: an extra rep in the tank while you settle in")
         built_weeks.append(Week(index=w + 1, is_deload=is_deload, sessions=sessions, note=note))
 
-    lead_in = _lead_in_week(schedule, block_start, from_day, lambda slot, day: _build_session(
+    lead_in = _lead_in_week(schedule, block_start, from_day, any_day, lambda slot, day: _build_session(
         day, slot, catalog, user.equipment, per_slot[slot], is_deload=False,
         day_type=day_type(slot), constraints=constraints, is_ramp=constraints.ramp,
         goal=goal_text, age_easy=easy_weeks > 0, finisher=finisher,

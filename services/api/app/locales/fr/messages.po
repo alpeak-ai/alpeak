@@ -3887,6 +3887,11 @@ msgstr "Votre première séance tombe à votre prochain jour d’entraînement, 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "You said any day works, so your first workout is today, with at least a day's rest before the next one."
+msgstr "Vous pouvez vous entraîner n’importe quel jour : on commence donc aujourd’hui, avec au moins un jour de repos avant la séance suivante."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "Workouts on {weekdays}, the days you train."
 msgstr "Séances le {weekdays}, les jours où vous vous entraînez."
 

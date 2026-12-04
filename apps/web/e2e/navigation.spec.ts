@@ -17,6 +17,8 @@ test('each tab has a URL that opens it directly', async ({ page }) => {
   await skipWelcome(page)
   for (const t of TABS) {
     await page.goto(t.path)
+    // Before the first plan, Coach is setup, full screen without the tabs.
+    if (t.name === 'Coach') { await expect(page.getByTestId('setup-flow')).toBeVisible(); continue }
     await expect(tab(page, t.name)).toHaveAttribute('aria-current', 'page')
     if (t.name !== 'Coach') await expect(page.getByRole('heading', { name: t.name, level: 1 })).toBeVisible()
   }
@@ -25,6 +27,8 @@ test('each tab has a URL that opens it directly', async ({ page }) => {
 test('the back button returns to the previous tab', async ({ page }) => {
   await page.goto('/')
   await skipWelcome(page)
+  // Setup has no tabs: from Today they show.
+  await page.goto('/')
   await tab(page, 'Today').click()
   await tab(page, 'Plan').click()
   await expect(page).toHaveURL(/\/plan$/)
@@ -59,6 +63,8 @@ test('Settings is its own tab and shows the running version; old addresses still
   const version = readFileSync(new URL('../../../VERSION', import.meta.url), 'utf8').trim()
   await page.goto('/')
   await skipWelcome(page)
+  await page.getByTestId('setup-flow').getByRole('button', { name: 'Settings' }).click()
+  await expect(page).toHaveURL(/\/settings$/)
   await tab(page, 'Settings').click()
   await expect(page).toHaveURL(/\/settings$/)
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()

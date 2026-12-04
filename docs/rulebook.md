@@ -2,7 +2,7 @@
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 
-108 rules, 33 mechanism claims, 41 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
+109 rules, 33 mechanism claims, 41 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
 
 ## Goal
 
@@ -60,6 +60,7 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 |---|---|---|---|
 | `schedule.spread.v1` | **Workouts spread across the week.** 1 …; 2 …; 3 …; 4 …; 5 …; 6 … | evidence | Recovery between sessions for the same muscle (low) |
 | `schedule.start_this_week.v1` | **Start this week, on your days.** —. Starting now, on a day the athlete chose, beats waiting for a Monday; the short week sits outside the block's week-to-week progression. | preference | — |
+| `schedule.start_today.v1` | **Any day works: start today.** min_rest_days 1. On a first plan with no chosen days, starting the same day beats waiting for the next spread day; today replaces the next lead-in day when that is tomorrow, and nothing is added when tomorrow is the block's first workout. | preference | — |
 | `schedule.athlete_days.v1` | **Your training days.** —. Used unless the days break a recovery rule (full body on back-to-back days); then the default spread. | preference | — |
 
 ## Planned events

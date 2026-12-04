@@ -41,9 +41,9 @@ test('the build line shows while the plan is made', async ({ page }) => {
   await onboard(page, {
     beforeBuild: async () => {
       await slowChat(page, 3_500)
-      // Read the line right after the tap, while the build request is held.
-      void page.getByTestId('coach-typing').getByRole('status').textContent({ timeout: 3_000 })
-        .then((t) => { seen = t ?? '' }).catch(() => {})
+      // Read the button right after the tap, while the build request is held.
+      void page.getByTestId('setup-reveal').getByRole('button', { name: 'Building your plan…' })
+        .textContent({ timeout: 3_000 }).then((t) => { seen = t ?? '' }).catch(() => {})
     },
   })
   expect(seen).toBe('Building your plan…')

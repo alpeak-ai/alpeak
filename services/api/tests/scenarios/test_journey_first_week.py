@@ -16,13 +16,14 @@ cold start, §10 rule book; onboarding plan PR C).
 from __future__ import annotations
 
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 
 from app.coach.planner import BALANCE_FINISHER, generate_plan
 from app.data.exercise_db import get_catalog
 from app.models import ExperienceLevel, UserModel
-from app.models.profile import WEEKDAYS
+from app.models.profile import WEEKDAYS, PlanningInputs
 
 from .harness import Scenario
 
@@ -150,6 +151,31 @@ def test_the_plan_starts_on_the_next_chosen_day(today, first, lead_in):
     if lead_in:
         assert all(s.date < date(2026, 11, 30) for s in short[0].sessions)
         assert any(w.rule == "schedule.start_this_week.v1" for w in short[0].sessions[0].why)
+
+
+@pytest.mark.parametrize("today, firsts", [
+    (date(2026, 11, 25), [date(2026, 11, 25), date(2026, 11, 27)]),  # Wednesday: a spread day
+    (date(2026, 11, 24), [date(2026, 11, 24), date(2026, 11, 27)]),  # Tuesday: today, not Wednesday
+    (date(2026, 11, 26), [date(2026, 11, 26)]),  # Thursday: today instead of Friday
+    (date(2026, 11, 28), [date(2026, 11, 28)]),  # Saturday: today, two days before Monday
+    (date(2026, 11, 29), []),  # Sunday: Monday is tomorrow, nothing added
+])
+def test_any_day_works_starts_today_on_a_first_plan(today, firsts):
+    # "Any days work" (no chosen days) on a first plan: the first workout is today, with a
+    # day's rest before the next one (schedule.start_today.v1).
+    plan = generate_plan(_user(), get_catalog(), weeks=4, from_day=today, start_today=True)
+    short = [w for w in plan.blocks[0].weeks if w.index == 0]
+    assert [s.date for s in short[0].sessions] == firsts if firsts else not short
+    sessions = sorted(plan.all_sessions(), key=lambda s: s.date)
+    assert all((b.date - a.date).days >= 2 for a, b in pairwise(sessions))
+    if firsts and firsts[0] == today and today.weekday() not in (0, 2, 4):
+        assert any(w.rule == "schedule.start_today.v1" for w in short[0].sessions[0].why)
+    # Chosen days keep their days; a later plan (start_today off) keeps the spread.
+    chosen = generate_plan(_user(), get_catalog(), weeks=4, from_day=today, start_today=True,
+                           inputs=PlanningInputs(training_days=["Monday", "Wednesday", "Friday"]))
+    assert all(s.date.weekday() in (0, 2, 4) for s in chosen.all_sessions())
+    later = generate_plan(_user(), get_catalog(), weeks=4, from_day=today)
+    assert all(s.date.weekday() in (0, 2, 4) for s in later.all_sessions())
 
 
 def test_building_from_the_recap_starts_today_on_a_chosen_day_and_offers_today(scenario):

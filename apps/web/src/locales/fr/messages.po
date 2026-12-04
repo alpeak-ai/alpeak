@@ -203,6 +203,14 @@ msgstr "{n, plural, one {# exercice} other {# exercices}}"
 msgid "{n, plural, one {# star} other {# stars}}"
 msgstr "{n, plural, one {# étoile} other {# étoiles}}"
 
+#: src/components/setupCoach.ts
+msgid "{n} days a week: upper-body and lower-body days, so each gets a rest in between."
+msgstr "{n} jours par semaine : on alterne haut et bas du corps, pour que chacun récupère entre deux séances."
+
+#: src/components/setupCoach.ts
+msgid "{n} days a week: whole-body workouts, so every muscle gets work each time."
+msgstr "{n} jours par semaine : des séances complètes, où chaque muscle travaille à chaque fois."
+
 #: src/components/ProfileCards.tsx
 msgid "{n} min"
 msgstr "{n} min"
@@ -362,6 +370,10 @@ msgstr "Quelques questions rapides, presque tout en un geste. Environ deux minut
 #: src/components/Consent.tsx
 msgid "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach, Paddle.com sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
 msgstr "Quelques services de confiance font une partie du travail : l’un gère la connexion (si vous choisissez Apple ou Google, ils confirment que c’est bien vous et partagent votre nom et votre e-mail), le service d’IA rédige les réponses du coach, et les applications que vous choisissez de connecter partagent vos séances. Si vous payez Coach, Paddle.com vend la formule en notre nom : il encaisse le paiement, gère la TVA et vous envoie les reçus, et ne voit jamais vos données d’entraînement ni de santé. Un service d’e-mail en Suisse envoie les quelques e-mails que l’application vous écrit. Un hébergeur en Suisse fait tourner les serveurs, un service de sécurité réseau placé devant eux bloque les attaques (ce que vous envoyez et recevez passe par lui), et des copies de sauvegarde chiffrées sont stockées chez des prestataires en Suisse et dans l’Union européenne, qui ne peuvent pas les lire. Certains de ces services sont gérés par des entreprises aux États-Unis. Vos données y sont protégées par les cadres de protection des données Suisse–États-Unis et UE–États-Unis, ou par des clauses contractuelles types approuvées à cet effet."
+
+#: src/components/setupCoach.ts
+msgid "A full gym: every exercise is on the table."
+msgstr "Une salle complète : tous les exercices sont possibles."
 
 #: src/components/WhySheet.tsx
 msgid "A hard limit the plan never crosses, whatever else changes."
@@ -548,10 +560,6 @@ msgstr "Cheville"
 #: src/components/ProfileCards.tsx
 msgid "Answer"
 msgstr "Répondre"
-
-#: src/components/Welcome.tsx
-msgid "Answer a few quick questions and get your first workout today. It adjusts as you train."
-msgstr "Répondez à quelques questions rapides et faites votre première séance aujourd’hui. Le programme s’adapte au fil de vos entraînements."
 
 #: src/components/Coach.tsx
 msgid "Answer with taps instead"
@@ -751,6 +759,10 @@ msgstr "Prendre du muscle"
 msgid "Build one with the coach"
 msgstr "En créer une avec le coach"
 
+#: src/components/setupCoach.ts
+msgid "Building muscle: moderate weights, with sets that end close to failure."
+msgstr "Prendre du muscle : des charges modérées, avec des séries qu’on termine proche de l’échec."
+
 #: src/components/Coach.tsx
 msgid "Building your plan"
 msgstr "Construction de votre programme"
@@ -758,6 +770,10 @@ msgstr "Construction de votre programme"
 #: src/components/Consent.tsx
 msgid "Building your plan, adjusting it as you train and answering your questions. Your data is never sold or used for ads."
 msgstr "Construire votre programme, l’ajuster au fil de vos entraînements et répondre à vos questions. Vos données ne sont jamais vendues ni utilisées pour de la publicité."
+
+#: src/components/Coach.tsx
+msgid "Building your plan…"
+msgstr "Je prépare votre programme…"
 
 #: src/components/ProfileCards.tsx
 msgid "burpees"
@@ -866,6 +882,7 @@ msgstr "S’efface après 4 jours, ou dès que vous dites que ça va."
 #: src/components/Plan.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/SyncBar.tsx
+#: src/components/TabHint.tsx
 #: src/components/ui/Sheet.tsx
 msgid "Close"
 msgstr "Fermer"
@@ -929,6 +946,10 @@ msgstr "Coaching ce mois-ci"
 #: src/components/Integrations.tsx
 msgid "Code"
 msgstr "Code"
+
+#: src/components/setupCoach.ts
+msgid "Coming back: the first week is lighter, so you're not sore for days."
+msgstr "Vous reprenez : la première semaine sera plus légère, pour éviter les courbatures pendant des jours."
 
 #: src/components/Integrations.tsx
 msgid "Coming soon"
@@ -1354,6 +1375,10 @@ msgstr "Où le sentir :"
 msgid "Feeling good"
 msgstr "En forme"
 
+#: src/components/setupCoach.ts
+msgid "Feeling healthier: steady work that keeps you strong without wearing you out."
+msgstr "Être en meilleure santé : un travail régulier qui vous garde fort, sans vous épuiser."
+
 #: src/components/ProfileCards.tsx
 msgid "Female"
 msgstr "Femme"
@@ -1473,9 +1498,21 @@ msgstr "Commencer"
 msgid "Get stronger"
 msgstr "Gagner en force"
 
+#: src/components/setupCoach.ts
+msgid "Getting back in shape: we start easier than you'd think and build up each week."
+msgstr "Retrouver la forme : on commence plus doucement que vous ne l’imaginez, puis on monte chaque semaine."
+
 #: src/components/ProfileCards.tsx
 msgid "getting better"
 msgstr "en progrès"
+
+#: src/components/setupCoach.ts
+msgid "Getting fitter: strength and some cardio, so everyday things feel easier."
+msgstr "Être plus en forme : du renforcement et un peu de cardio, pour que le quotidien devienne plus facile."
+
+#: src/components/setupCoach.ts
+msgid "Getting stronger: a few big lifts, a little heavier as the weeks go by."
+msgstr "Devenir plus fort : quelques grands mouvements, un peu plus lourds au fil des semaines."
 
 #: src/components/Admin.tsx
 msgid "Give Garmin login"
@@ -1587,6 +1624,10 @@ msgstr "Taille, pouces"
 #: src/components/Coach.tsx
 msgid "Here are my answers"
 msgstr "Voici mes réponses"
+
+#: src/components/Coach.tsx
+msgid "Here's what I'd build for you."
+msgstr "Voici ce que je vous propose."
 
 #: src/components/WhySheet.tsx
 msgid "Hide evidence"
@@ -1722,9 +1763,21 @@ msgstr "J’ai fait une séance le {long}, mais elle n’est pas enregistrée. P
 msgid "I trained today but it isn't logged. Can you help me log it?"
 msgstr "J’ai fait une séance aujourd’hui, mais elle n’est pas enregistrée. Pouvez-vous m’aider à l’enregistrer ?"
 
+#: src/components/setupCoach.ts
+msgid "I'll only pick exercises you can do with what you have."
+msgstr "Je ne choisirai que des exercices faisables avec votre matériel."
+
+#: src/components/setupCoach.ts
+msgid "I'll start a little gentler and end each workout with some balance work."
+msgstr "Je commencerai un peu plus doucement, et chaque séance se terminera par un peu d’équilibre."
+
 #: src/components/Consent.tsx
 msgid "I'm 18 or older."
 msgstr "J’ai 18 ans ou plus."
+
+#: src/components/Welcome.tsx
+msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
+msgstr "Je suis votre coach. Parlez-moi un peu de vous : je construis vos séances autour de votre semaine, puis je les ajuste au fil de l’eau."
 
 #: src/components/SetupFlow.tsx
 msgid "If you know it"
@@ -2021,6 +2074,10 @@ msgstr "Plus longue course récente"
 msgid "Lose fat"
 msgstr "Perdre du gras"
 
+#: src/components/setupCoach.ts
+msgid "Losing fat: lifting keeps your muscle, so what comes off is fat. Plus a little cardio."
+msgstr "Perdre du gras : la musculation préserve vos muscles, donc c’est bien du gras que vous perdez. Avec un peu de cardio en plus."
+
 #: src/components/ProfileCards.tsx
 msgid "Lots of variety"
 msgstr "Beaucoup de variété"
@@ -2072,6 +2129,10 @@ msgstr "Un coach à votre image"
 #: src/components/ProfileCards.tsx
 msgid "Male"
 msgstr "Homme"
+
+#: src/components/setupCoach.ts
+msgid "Many years in: harder versions and more work from the start."
+msgstr "Des années de pratique : des variantes plus dures et plus de travail dès le départ."
 
 #: src/components/Admin.tsx
 msgid "member"
@@ -2249,6 +2310,10 @@ msgstr "Les nouveaux commencent leur essai tout de suite. Au-delà de l’un des
 msgid "New sign-ins wait until you let them in. Their trial starts then. Anyone still waiting after 30 days is removed."
 msgstr "Les nouvelles inscriptions attendent que vous les fassiez entrer. Leur essai commence à ce moment-là. Toute personne qui attend encore après 30 jours est retirée."
 
+#: src/components/setupCoach.ts
+msgid "New to it: simple moves first, and each one shows you how it's done."
+msgstr "Vous débutez : d’abord des mouvements simples, chacun avec sa démonstration."
+
 #: src/components/Tour.tsx
 msgid "Next"
 msgstr "Suivant"
@@ -2298,6 +2363,10 @@ msgstr "pas de plafond"
 #: src/components/Admin.tsx
 msgid "no coach"
 msgstr "pas de coach"
+
+#: src/components/setupCoach.ts
+msgid "No equipment is fine: bodyweight moves that get harder as you do."
+msgstr "Sans matériel, aucun souci : des exercices au poids du corps qui se corsent à mesure que vous progressez."
 
 #: src/components/ProfileCards.tsx
 msgid "No favourites yet"
@@ -2993,6 +3062,10 @@ msgstr "Enregistré. Tapez pour modifier."
 msgid "Saving…"
 msgstr "Enregistrement…"
 
+#: src/components/TabHint.tsx
+msgid "Say how you feel or what changed in your week. I'll suggest changes and you choose what to keep."
+msgstr "Dites-moi comment vous vous sentez ou ce qui change dans votre semaine. Je propose des ajustements, vous choisissez ce que vous gardez."
+
 #: src/components/ProfileCards.tsx
 msgid "Say what you can do"
 msgstr "Dites ce que vous savez faire"
@@ -3221,6 +3294,10 @@ msgstr "Ralenti"
 #: src/components/SetupFlow.tsx
 msgid "So the first weeks feel right, not too easy or too hard."
 msgstr "Pour des premières semaines bien dosées, ni trop faciles ni trop dures."
+
+#: src/components/Coach.tsx
+msgid "Something else"
+msgstr "Autre chose"
 
 #: src/components/SetupFlow.tsx
 msgid "Something to work around: {named}."
@@ -3672,6 +3749,10 @@ msgstr "Réessayez plus tard."
 msgid "Unavailable"
 msgstr "Indisponible"
 
+#: src/components/TabHint.tsx
+msgid "Under Level, pick what you can already do, so your workouts start at the right step."
+msgstr "Sous Niveau, indiquez ce que vous savez déjà faire, pour que vos séances démarrent au bon niveau."
+
 #: src/components/Coach.tsx
 msgid "Units"
 msgstr "Unités"
@@ -3772,6 +3853,10 @@ msgstr "Nous devons vérifier que cette adresse e-mail est bien la vôtre. Ouvre
 #: src/components/SetupFlow.tsx
 msgid "We'll build the week around you."
 msgstr "On construit la semaine autour de vous."
+
+#: src/components/setupCoach.ts
+msgid "We'll start gently and build from there."
+msgstr "On commence en douceur, et on construit à partir de là."
 
 #: src/components/Plan.tsx
 msgid "Week"
@@ -4062,9 +4147,17 @@ msgstr "Vous"
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
 msgstr "Vous ne pouvez pas utiliser l’application avec ce compte pour le moment. Si vous pensez que c’est une erreur, écrivez à {0}."
 
+#: src/components/setupCoach.ts
+msgid "You have a base: we start just below what you can do and build from there."
+msgstr "Vous avez une base : on démarre juste en dessous de ce que vous savez faire, puis on progresse."
+
 #: src/components/Membership.tsx
 msgid "You have Coach."
 msgstr "Vous avez Coach."
+
+#: src/components/setupCoach.ts
+msgid "You know your way around: real weights from the first week."
+msgstr "Vous avez l’habitude : de vraies charges dès la première semaine."
 
 #: src/lib/traits.ts
 msgid "You told the coach this."
@@ -4107,6 +4200,10 @@ msgstr "Vos données"
 #: src/components/ProfileCards.tsx
 msgid "Your estimated bests"
 msgstr "Vos records estimés"
+
+#: src/components/setupCoach.ts
+msgid "Your first week will be a little gentler."
+msgstr "Votre première semaine sera un peu plus douce."
 
 #: src/components/Today.tsx
 msgid "Your first workout: {weekday}"
@@ -4183,6 +4280,10 @@ msgstr "Votre essai dure jusqu’au {trialEnds}. Ensuite, votre programme, l’e
 #: src/components/SetupFlow.tsx
 msgid "Your week"
 msgstr "Votre semaine"
+
+#: src/components/TabHint.tsx
+msgid "Your weeks of training. Tap a workout to see it, or \"Why this plan?\" for the reasons."
+msgstr "Vos semaines d’entraînement. Touchez une séance pour la voir, ou « Pourquoi ce programme ? » pour comprendre les choix."
 
 #: src/components/ProfileCards.tsx
 msgid "Your workouts"

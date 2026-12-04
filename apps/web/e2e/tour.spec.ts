@@ -1,6 +1,7 @@
-/** The first-run tour: once a plan is built, a card walks through each tab (Plan, Today,
- *  Coach, Profile, Settings) with that tab open behind it. Skippable, shown once per
- *  account, and replayed from Settings. */
+/** The tour of the tabs: no longer opened by itself after setup (Build lands on the first
+ *  workout, and each tab says what it's for the first time it opens: TabHint). Settings
+ *  still offers it: a card walks through each tab (Plan, Today, Coach, Profile, Settings)
+ *  with that tab open behind it. */
 import { expect, onboard, tab, test } from './fixtures'
 
 const STOPS = [
@@ -11,8 +12,10 @@ const STOPS = [
   { title: 'Settings', url: /\/settings$/, tab: 'Settings' },
 ] as const
 
-test('after the plan is built, the tour opens each tab in turn and ends where it began', async ({ page }) => {
-  await onboard(page, { tour: 'keep' })
+test('from Settings, the tour opens each tab in turn and ends where it began', async ({ page }) => {
+  await onboard(page)
+  await tab(page, 'Settings').click()
+  await page.getByRole('button', { name: 'Show me around' }).click()
   for (const [i, stop] of STOPS.entries()) {
     const card = page.getByRole('dialog', { name: stop.title })
     await expect(card).toBeVisible()
@@ -24,16 +27,17 @@ test('after the plan is built, the tour opens each tab in turn and ends where it
     await card.getByRole('button', { name: i === STOPS.length - 1 ? 'Done' : 'Next' }).click()
   }
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page).toHaveURL(/\/plan$/)
+  await expect(page).toHaveURL(/\/settings$/)
 
-  // Shown once: not again after a reload.
+  // Not again by itself after a reload.
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
-test('Back goes to the previous stop, and Skip ends the tour for good', async ({ page }) => {
-  await onboard(page, { tour: 'keep' })
+test('Back goes to the previous stop, and Skip ends the tour where it began', async ({ page }) => {
+  await onboard(page)
+  await tab(page, 'Settings').click()
+  await page.getByRole('button', { name: 'Show me around' }).click()
   await page.getByRole('dialog', { name: 'Your plan' }).getByRole('button', { name: 'Next' }).click()
   const today = page.getByRole('dialog', { name: 'Today' })
   await today.getByRole('button', { name: 'Back' }).click()
@@ -43,10 +47,33 @@ test('Back goes to the previous stop, and Skip ends the tour for good', async ({
   await page.getByRole('dialog', { name: 'Your plan' }).getByRole('button', { name: 'Next' }).click()
   await page.getByRole('dialog', { name: 'Today' }).getByRole('button', { name: 'Skip' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page).toHaveURL(/\/plan$/)
+  await expect(page).toHaveURL(/\/settings$/)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test.describe('each tab says what it is for, once', () => {
+  test.use({ hintsSeen: false })
+  test('the first visit to Plan shows one line; closed or left, it never comes back', async ({ page }) => {
+    await onboard(page)
+    // Today (where Build lands) has none.
+    await expect(page.getByTestId('tab-hint')).toHaveCount(0)
+    await tab(page, 'Plan').click()
+    const hint = page.getByTestId('tab-hint')
+    await expect(hint).toContainText('Tap a workout')
+    await expect(hint).not.toContainText(/trait|model|server|API|session/i)
+    await hint.getByRole('button', { name: 'Close' }).click()
+    await expect(hint).toHaveCount(0)
+    // Coach: shown, then left by switching tabs.
+    await tab(page, 'Coach').click()
+    await expect(page.getByTestId('tab-hint')).toBeVisible()
+    await tab(page, 'Today').click()
+    await tab(page, 'Coach').click()
+    await expect(page.getByTestId('tab-hint')).toHaveCount(0)
+    await page.reload()
+    await tab(page, 'Plan').click()
+    await expect(page.getByTestId('tab-hint')).toHaveCount(0)
+  })
 })
 
 test('Settings replays the tour', async ({ page }) => {

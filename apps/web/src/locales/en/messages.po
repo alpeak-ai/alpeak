@@ -36,6 +36,11 @@ msgstr "{0, plural, one {# issue} other {# issues}}"
 msgid "{0, plural, one {# set} other {# sets}}"
 msgstr "{0, plural, one {# set} other {# sets}}"
 
+#. placeholder {0}: l.sessions
+#: src/components/Progress.tsx
+msgid "{0, plural, one {# workout} other {# workouts}}"
+msgstr "{0, plural, one {# workout} other {# workouts}}"
+
 #. placeholder {0}: r.synced
 #: src/store.tsx
 msgid "{0, plural, one {Synced # saved workout} other {Synced # saved workouts}}"
@@ -55,6 +60,11 @@ msgstr "{0} days a week"
 #: src/components/Integrations.tsx
 msgid "{0} disconnected"
 msgstr "{0} disconnected"
+
+#. placeholder {0}: gain.name
+#: src/components/Progress.tsx
+msgid "{0} is up {kg} kg since {since}."
+msgstr "{0} is up {kg} kg since {since}."
 
 #. placeholder {0}: step + 1
 #. placeholder {1}: TOUR_STEPS.length
@@ -138,6 +148,14 @@ msgstr "{days, plural, one {Schedule moved # day later} other {Schedule moved # 
 msgid "{days} days ago"
 msgstr "{days} days ago"
 
+#: src/components/Progress.tsx
+msgid "{done, plural, one {# of {plannedThisWeek} workouts done this week.} other {# of {plannedThisWeek} workouts done this week.}}"
+msgstr "{done, plural, one {# of {plannedThisWeek} workouts done this week.} other {# of {plannedThisWeek} workouts done this week.}}"
+
+#: src/components/Progress.tsx
+msgid "{done, plural, one {# workout done this week.} other {# workouts done this week.}}"
+msgstr "{done, plural, one {# workout done this week.} other {# workouts done this week.}}"
+
 #: src/components/Today.tsx
 msgid "{done} of {planned} done"
 msgstr "{done} of {planned} done"
@@ -165,6 +183,14 @@ msgstr "{h}h ago"
 #: src/components/Admin.tsx
 msgid "{invited} invitations sent"
 msgstr "{invited} invitations sent"
+
+#: src/components/Progress.tsx
+msgid "{kg} kg"
+msgstr "{kg} kg"
+
+#: src/components/Progress.tsx
+msgid "{kg} kg × {reps}"
+msgstr "{kg} kg × {reps}"
 
 #: src/lib/traits.ts
 msgid "{lift}: heaviest single rep (estimate)"
@@ -202,6 +228,10 @@ msgstr "{n, plural, one {# exercise} other {# exercises}}"
 #: src/components/Today.tsx
 msgid "{n, plural, one {# star} other {# stars}}"
 msgstr "{n, plural, one {# star} other {# stars}}"
+
+#: src/components/Progress.tsx
+msgid "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, on {lifts}.}}"
+msgstr "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, on {lifts}.}}"
 
 #: src/components/ProfileCards.tsx
 msgid "{n} min"
@@ -263,6 +293,10 @@ msgstr "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts 
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr "{planned, plural, one {# workout} other {# workouts}}"
 
+#: src/components/Progress.tsx
+msgid "{reps, plural, one {# rep} other {# reps}}"
+msgstr "{reps, plural, one {# rep} other {# reps}}"
+
 #: src/components/ProfileCards.tsx
 msgid "{set} of {total} movements set"
 msgstr "{set} of {total} movements set"
@@ -305,6 +339,10 @@ msgstr "{wDone}/{0} done"
 #: src/lib/plan.ts
 msgid "/side"
 msgstr "/side"
+
+#: src/components/Progress.tsx
+msgid "+{kg} kg"
+msgstr "+{kg} kg"
 
 #: src/components/Consent.tsx
 msgid "<0>Never sold, never used for ads.</0> It's used only to coach you."
@@ -693,6 +731,11 @@ msgstr "Bench"
 #: src/components/EventCards.tsx
 msgid "Best"
 msgstr "Best"
+
+#. placeholder {0}: setWords(l.best)
+#: src/components/Progress.tsx
+msgid "Best {0}"
+msgstr "Best {0}"
 
 #. placeholder {0}: info.best_reps
 #: src/components/ProfileCards.tsx
@@ -2223,6 +2266,10 @@ msgstr "Never given, even if you ask. \"Squat\" rules out every squat."
 #: src/components/Today.tsx
 msgid "New"
 msgstr "New"
+
+#: src/components/Progress.tsx
+msgid "New bests"
+msgstr "New bests"
 
 #: src/components/SessionSheets.tsx
 msgid "New date"
@@ -4028,6 +4075,16 @@ msgstr "workouts"
 msgid "Workouts"
 msgstr "Workouts"
 
+#: src/components/Progress.tsx
+msgid "Workouts per week"
+msgstr "Workouts per week"
+
+#. placeholder {0}: weeks.length
+#. placeholder {1}: weeks.map((w) => w.workouts).join(', ')
+#: src/components/Progress.tsx
+msgid "Workouts per week, last {0} weeks: {1}"
+msgstr "Workouts per week, last {0} weeks: {1}"
+
 #: src/components/SetupFlow.tsx
 msgid "Wrist"
 msgstr "Wrist"
@@ -4136,6 +4193,10 @@ msgstr "Your goals, schedule, equipment and anything to look after. Under Level,
 msgid "Your last payment didn't go through. Update your card to keep Coach."
 msgstr "Your last payment didn't go through. Update your card to keep Coach."
 
+#: src/components/Progress.tsx
+msgid "Your lifts"
+msgstr "Your lifts"
+
 #: src/components/You.tsx
 msgid "Your logged workouts and connected apps stay."
 msgstr "Your logged workouts and connected apps stay."
@@ -4175,6 +4236,10 @@ msgstr "Your plan is ready"
 #: src/components/WhySheet.tsx
 msgid "Your preference"
 msgstr "Your preference"
+
+#: src/components/Progress.tsx
+msgid "Your progress"
+msgstr "Your progress"
 
 #: src/components/You.tsx
 msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan."

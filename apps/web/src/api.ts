@@ -25,6 +25,7 @@ import type {
   PlannedEventIn,
   PlannedEventOut,
   PlanReport,
+  Progress,
   RuleEvidence,
   ExerciseHowTo,
   ExerciseSuggestion,
@@ -771,4 +772,10 @@ export async function saveAccountSettings(body: { locale: string | null }): Prom
   return json<AccountSettings>(await apiFetch(`${API_URL}/me/settings`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }))
+}
+
+/** GET /progress — what was done, lift by lift: workouts per week, each lift's best set and
+ *  its days, and the new records (app.coach.progress). */
+export async function getProgress(): Promise<Progress> {
+  return json<Progress>(await apiFetch(`${API_URL}/progress`))
 }

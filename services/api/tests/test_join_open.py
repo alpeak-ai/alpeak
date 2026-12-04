@@ -130,7 +130,7 @@ def test_let_in_emails_the_person_in_their_language(app_client, issuer, smtp):
     assert out.json()["access"] == "active"
     (msg,) = smtp.messages
     assert msg["To"] == "zoe@example.com"
-    assert "Construisons votre plan" in _text(msg)  # French, not the English source
+    assert "Votre coach vous attend" in _text(msg)  # French, not the English source
     assert "/email/hero-fr.jpg" in _html(msg)
     # Letting someone in who is already in sends nothing more.
     app_client.post(f"/admin/members/{uid}/let-in", headers=_h(issuer, OWNER_SUB))
@@ -159,7 +159,7 @@ def test_an_invited_address_gets_in_past_the_caps_and_leaves_the_list(app_client
     assert msg["To"] == "sam@example.com"
     body = _text(msg)
     assert "sign up with this email address" in body and "https://app.alpeak.test/" in body
-    assert "inscrivez-vous avec cette adresse" in body  # the French half follows
+    assert "Inscrivez-vous avec cette adresse" in body  # the French half follows
     page = _html(msg)
     assert "Version française plus bas" in page and "hero-en.jpg" in page
     listed = {w["email"]: w["invited_at"] for w in
@@ -222,3 +222,15 @@ def test_the_sign_in_setup_says_whether_emails_go_out(app_client, issuer):
     # The waiting screen promises a "you're in" email only when one will come.
     # (Off without SMTP: tests/test_auth_oidc.py's sign-in setup.)
     assert app_client.get("/auth/config").json()["emails"] is True
+
+
+def test_the_you_re_in_email_uses_the_language_of_the_sign_up(app_client, issuer, smtp):
+    # Waiting people can't reach Settings: the app's language when they signed up counts.
+    issuer.email = "eve@example.com"
+    app_client.get("/auth/me", headers={**_h(issuer, "eve"), "Accept-Language": "fr"})
+    (acct,) = [a for a in _repo().list_accounts() if a.subject.endswith("|eve")]
+    assert _repo().get_user_model(acct.user_id).locale == "fr"
+    app_client.post(f"/admin/members/{acct.user_id}/let-in", headers=_h(issuer, OWNER_SUB))
+    (msg,) = smtp.messages
+    assert "votre coach vous attend" in msg["Subject"]
+    assert "/email/hero-fr.jpg" in _html(msg)

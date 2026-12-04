@@ -1116,12 +1116,12 @@ msgstr "Vous voulez garder votre compte ? Ouvrez l’application, ou utilisez ce
 #: app/coach/join_mail.py
 msgid "Your first day is free. No card needed."
 msgid_plural "Your first {n} days are free. No card needed."
-msgstr[0] "Votre premier jour est gratuit, sans carte bancaire."
-msgstr[1] "Vos {n} premiers jours sont gratuits, sans carte bancaire."
+msgstr[0] "Le premier jour est offert, sans carte bancaire."
+msgstr[1] "Les {n} premiers jours sont offerts, sans carte bancaire."
 
 #: app/coach/join_mail.py
 msgid "A chat with the coach: a work trip turns Wednesday into a 25-minute workout in the hotel room."
-msgstr "Une discussion avec le coach : un déplacement transforme mercredi en séance de 25 minutes dans la chambre d’hôtel."
+msgstr "Échange avec le coach : pour un déplacement, mercredi devient une séance de 25 minutes à l’hôtel."
 
 #: app/coach/join_mail.py
 msgid "English version further down"
@@ -1129,51 +1129,51 @@ msgstr "Version française plus bas"
 
 #: app/coach/join_mail.py
 msgid "You're in: your coach is ready"
-msgstr "C’est parti : votre coach est prêt"
+msgstr "Bienvenue sur Alpeak : votre coach vous attend"
 
 #: app/coach/join_mail.py
 msgid "A plan that fits your week"
-msgstr "Un plan qui s’adapte à votre semaine"
+msgstr "Un plan fait pour votre semaine"
 
 #: app/coach/join_mail.py
 msgid "Tell your coach your goal, the days you have and your equipment. Your first plan is ready in a few minutes."
-msgstr "Dites à votre coach votre objectif, vos jours disponibles et votre matériel. Votre premier plan est prêt en quelques minutes."
+msgstr "Votre objectif, vos jours libres, votre matériel : en quelques minutes, votre premier plan est prêt."
 
 #: app/coach/join_mail.py
 msgid "It changes when life does"
-msgstr "Il change quand la vie change"
+msgstr "Un plan qui bouge avec vous"
 
 #: app/coach/join_mail.py
 msgid "Busy week, a trip, sore legs? Say it in one sentence and your coach reworks the days ahead."
-msgstr "Semaine chargée, déplacement, jambes lourdes ? Dites-le en une phrase et votre coach réorganise les jours suivants."
+msgstr "Semaine chargée, déplacement, jambes lourdes ? Dites-le en une phrase, votre coach réorganise la suite."
 
 #: app/coach/join_mail.py
 msgid "Built on training research"
-msgstr "Fondé sur la recherche en entraînement"
+msgstr "Appuyé sur la recherche"
 
 #: app/coach/join_mail.py
 msgid "Every workout follows what research shows works for someone like you, and you can always see why."
-msgstr "Chaque séance suit ce que la recherche montre efficace pour quelqu’un comme vous, et vous pouvez toujours voir pourquoi."
+msgstr "Chaque séance repose sur ce qui marche pour un profil comme le vôtre. Et vous savez toujours pourquoi."
 
 #: app/coach/join_mail.py
 msgid "It gets better as you train"
-msgstr "Il s’améliore à mesure que vous vous entraînez"
+msgstr "De plus en plus juste"
 
 #: app/coach/join_mail.py
 msgid "Log your workouts and the next ones adjust. The longer you train, the better it fits."
-msgstr "Enregistrez vos séances et les suivantes s’ajustent. Plus vous vous entraînez, plus il vous correspond."
+msgstr "Enregistrez vos séances, les suivantes s’ajustent. Plus vous vous entraînez, plus le plan vous correspond."
 
 #: app/coach/join_mail.py
 msgid "Your coach is ready. Your first plan takes a few minutes."
-msgstr "Votre coach est prêt. Votre premier plan prend quelques minutes."
+msgstr "Quelques minutes suffisent pour avoir votre premier plan."
 
 #: app/coach/join_mail.py
 msgid "You're in. Let's build your plan."
-msgstr "C’est parti. Construisons votre plan."
+msgstr "Bienvenue ! Votre coach vous attend."
 
 #: app/coach/join_mail.py
 msgid "You signed up for a coach that fits training around your life, not the other way around. Your spot is open now."
-msgstr "Vous vous êtes inscrit pour un coach qui adapte l’entraînement à votre vie, et pas l’inverse. Votre place est ouverte."
+msgstr "Vous cherchiez un coach qui s’adapte à votre vie, et pas l’inverse. Votre place est prête."
 
 #: app/coach/join_mail.py
 msgid "Build my first plan"
@@ -1185,31 +1185,31 @@ msgstr "Ce qui vous attend"
 
 #: app/coach/join_mail.py
 msgid "You're getting this email because you signed up for Alpeak."
-msgstr "Vous recevez cet e-mail car vous vous êtes inscrit à Alpeak."
+msgstr "Vous recevez cet e-mail suite à votre inscription sur Alpeak."
 
 #: app/coach/join_mail.py
 msgid "Alpeak is open. Your spot is saved for this email address."
-msgstr "Alpeak est ouvert. Votre place est réservée pour cette adresse e-mail."
+msgstr "Votre place est réservée à cette adresse e-mail."
 
 #: app/coach/join_mail.py
 msgid "Your spot is ready."
-msgstr "Votre place est prête."
+msgstr "C’est ouvert. Votre place vous attend."
 
 #: app/coach/join_mail.py
 msgid "You asked to hear when Alpeak opens. It's open: sign up with this email address and your coach builds your first plan with you."
-msgstr "Vous vouliez savoir quand Alpeak ouvrirait. C’est ouvert : inscrivez-vous avec cette adresse e-mail et votre coach construit votre premier plan avec vous."
+msgstr "Vous nous aviez demandé de vous prévenir à l’ouverture : c’est maintenant. Inscrivez-vous avec cette adresse e-mail, et votre coach prépare votre premier plan avec vous."
 
 #: app/coach/join_mail.py
 msgid "Claim my spot"
-msgstr "Réserver ma place"
+msgstr "Je m’inscris"
 
 #: app/coach/join_mail.py
 msgid "You're getting this email because you joined the Alpeak waiting list."
-msgstr "Vous recevez cet e-mail car vous vous êtes inscrit sur la liste d’attente d’Alpeak."
+msgstr "Vous recevez cet e-mail parce que vous avez rejoint la liste d’attente d’Alpeak."
 
 #: app/coach/join_mail.py
 msgid "Your spot at Alpeak is ready"
-msgstr "Votre place chez Alpeak est prête"
+msgstr "Alpeak ouvre ses portes : votre place vous attend"
 
 #: app/coach/long_loop.py
 msgid "After a long break, we ease back in"

@@ -240,3 +240,31 @@ def plan_estimates(plan: Plan, declared_at: dict | None = None) -> dict[str, flo
             continue
         out[key] = e1rm
     return out
+
+
+def first_guess(presc: Prescription) -> float | None:
+    """A light first guess at the weight for a lift with nothing known yet: no history, no
+    weight given, nothing logged (load.first_guess.v1). By equipment and by lower body,
+    other multi-joint or single-joint lift. None when the lift has a starting weight already,
+    takes no chosen load (timed, bodyweight) or the catalog doesn't know it. Shown as a guess, never stored as a starting weight: the first set
+    corrects it, and the logged sets set the next workouts' weights."""
+    from app import rulebook
+    from app.data.exercise_db import get_catalog
+
+    if presc.start_kg is not None or not loadable(presc):
+        return None
+    ex = get_catalog().get(presc.exercise_id)
+    if ex is None or not ex.equipment:
+        return None
+    then = rulebook.get().rule("load.first_guess.v1").then
+    table = then["kg"].get(ex.equipment)
+    if table is None:
+        return None
+    pattern = ex.movement_pattern.value if ex.movement_pattern else None
+    if ex.mechanic == "isolation" or pattern == "isolation":
+        kind = "isolation"
+    elif pattern in then["lower_patterns"] and "lower" in table:
+        kind = "lower"
+    else:
+        kind = "compound"
+    return float(table[kind])

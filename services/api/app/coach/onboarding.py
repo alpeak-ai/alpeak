@@ -386,6 +386,20 @@ KIT_STEP = Step(
 )
 
 
+# The setup card's "How should the week be split?", shown only from 4 days a week
+# (split.push_pull_legs.v1): up to 3 days every workout is whole body. Not one of STEPS:
+# the chat never asks it, and leaving it is the coach's pick.
+SPLIT: dict[str, str] = {
+    "auto": i18n.N_("Coach's choice"),
+    "upper_lower": i18n.N_("Upper body, lower body"),
+    "ppl": i18n.N_("Push, pull, legs"),
+}
+SPLIT_STEP = Step(
+    "split", i18n.N_("How should your week be split?"),
+    tuple(Choice(value=v, label=label) for v, label in SPLIT.items()),
+)
+
+
 def step(key: str) -> Step | None:
     return _BY_KEY.get(key)
 
@@ -614,11 +628,20 @@ def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = Non
     weeks = planner.plan_weeks(plan_length.default(user), user, inputs)
     days = user.days_per_week or 3
     split = planner.splits_upper_lower(days)
-    plan = (i18n._("{weeks} weeks, upper-body and lower-body workouts, the last week lighter",
-                   weeks=weeks) if split
+    ppl = planner.wants_ppl(days, user.split_choice)
+    plan = (i18n._("{weeks} weeks, push, pull and legs workouts, the last week lighter",
+                   weeks=weeks) if ppl
+            else i18n._("{weeks} weeks, upper-body and lower-body workouts, the last week lighter",
+                        weeks=weeks) if split
             else i18n._("{weeks} weeks, whole-body workouts, the last week lighter", weeks=weeks))
-    lead = (i18n._("Upper-body and lower-body days on your {days} days mean", days=days) if split
-            else i18n._("Whole-body workouts on your {days} days mean", days=days))
+    lead = (i18n._("Push, pull and legs days on your {days} days mean", days=days) if ppl
+            else i18n._("Upper-body and lower-body days on your {days} days mean", days=days)
+            if split else i18n._("Whole-body workouts on your {days} days mean", days=days))
+    # Push, pull and legs on 4 days: legs twice a week, the rest once. Said plainly, with
+    # what would train everything twice (split.push_pull_legs.v1).
+    once = (i18n._("Push, pull and legs on 4 days trains your legs twice a week and the rest "
+                   "once. Upper-body and lower-body days would train everything twice.")
+            if ppl and days == 4 else None)
     exp = EXPERIENCE_LABEL.get(user.experience_level) if user.experience_level else None
     if (user.experience_choice in EXPERIENCE_RECAP
             and EXPERIENCE[user.experience_choice][0] == user.experience_level):
@@ -652,8 +675,9 @@ def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = Non
         title=i18n._("Your plan"),
         items=items,
         plan=plan,
-        why=f"{lead} {goal_copy.twice_a_week(user.goals[0] if user.goals else None)}. "
-            f"{goal_copy.goal_reason(user.goals[0] if user.goals else None)}",
+        why=(f"{once} {goal_copy.goal_reason(user.goals[0] if user.goals else None)}" if once
+             else f"{lead} {goal_copy.twice_a_week(user.goals[0] if user.goals else None)}. "
+             f"{goal_copy.goal_reason(user.goals[0] if user.goals else None)}"),
         note=i18n._("You can change any of this later."),
         build_label=i18n._("Build my plan"),
     )
@@ -876,6 +900,13 @@ def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
             q.preselected = _current(user, inputs, s.key)
         q.number, q.total = len(out) + 1, len(STEPS)
         out.append(q)
+        if s.key == "session_minutes":
+            split = _localized(Question(step=SPLIT_STEP.key, text=SPLIT_STEP.text,
+                                        choices=list(SPLIT_STEP.choices),
+                                        preselected=[user.split_choice]
+                                        if user.split_choice in SPLIT else []))
+            split.number, split.total = q.number, q.total
+            out.append(split)
     return out
 
 
@@ -917,6 +948,11 @@ def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
             continue
         if apply_answer(repo, user, key, vals) is not None:
             applied.append(key)
+        if key == "session_minutes":
+            split = [v for v in answers.get("split", []) if isinstance(v, str)][:1]
+            if split and split[0] in SPLIT:
+                user.split_choice = split[0]
+                applied.append("split")
     user.onboarding_asking = None
     return applied
 

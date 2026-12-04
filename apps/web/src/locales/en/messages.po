@@ -1353,6 +1353,10 @@ msgstr "Event"
 msgid "Event removed"
 msgstr "Event removed"
 
+#: src/components/SetupFlow.tsx
+msgid "Every muscle about twice a week."
+msgstr "Every muscle about twice a week."
+
 #: src/components/EventCards.tsx
 msgid "every week"
 msgstr "every week"
@@ -1781,6 +1785,10 @@ msgstr "How the movement looks"
 msgid "How to do {0}"
 msgstr "How to do {0}"
 
+#: src/components/SetupFlow.tsx
+msgid "How to split the week"
+msgstr "How to split the week"
+
 #: src/components/Today.tsx
 msgid "HRV"
 msgstr "HRV"
@@ -1990,6 +1998,10 @@ msgstr "Left: how many more reps you could have done on the last set. Optional."
 #: src/lib/plan.ts
 msgid "Legs"
 msgstr "Legs"
+
+#: src/components/SetupFlow.tsx
+msgid "Legs twice a week, the rest once."
+msgstr "Legs twice a week, the rest once."
 
 #. placeholder {0}: w.email
 #: src/components/Admin.tsx
@@ -3828,6 +3840,10 @@ msgstr "Upper back"
 #: src/lib/plan.ts
 msgid "Upper body"
 msgstr "Upper body"
+
+#: src/components/SetupFlow.tsx
+msgid "Upper-body and lower-body days: every muscle twice a week."
+msgstr "Upper-body and lower-body days: every muscle twice a week."
 
 #: src/components/SetupFlow.tsx
 msgid "Use cm / kg"

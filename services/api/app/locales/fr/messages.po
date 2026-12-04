@@ -1317,6 +1317,22 @@ msgid "What can you train with? Pick everything you have."
 msgstr "Avec quoi pouvez-vous vous entraîner ? Choisissez tout ce que vous avez."
 
 #: app/coach/onboarding.py
+msgid "Coach's choice"
+msgstr "Au choix du coach"
+
+#: app/coach/onboarding.py
+msgid "Upper body, lower body"
+msgstr "Haut du corps, bas du corps"
+
+#: app/coach/onboarding.py
+msgid "Push, pull, legs"
+msgstr "Poussée, tirage, jambes"
+
+#: app/coach/onboarding.py
+msgid "How should your week be split?"
+msgstr "Comment répartir votre semaine ?"
+
+#: app/coach/onboarding.py
 msgid "{n} a week, any days"
 msgstr "{n} par semaine, n’importe quels jours"
 
@@ -1537,20 +1553,16 @@ msgid "Not said"
 msgstr "Non renseigné"
 
 #: app/coach/onboarding.py
-msgid "{weeks} weeks, upper-body and lower-body workouts, the last week lighter"
-msgstr "{weeks} semaines, séances haut du corps et bas du corps, dernière semaine allégée"
+msgid "{weeks} weeks, push, pull and legs workouts, the last week lighter"
+msgstr "{weeks} semaines, séances poussée, tirage et jambes, dernière semaine allégée"
 
 #: app/coach/onboarding.py
-msgid "{weeks} weeks, whole-body workouts, the last week lighter"
-msgstr "{weeks} semaines, séances corps entier, dernière semaine allégée"
+msgid "Push, pull and legs days on your {days} days mean"
+msgstr "Des séances poussée, tirage et jambes sur vos {days} jours font que"
 
 #: app/coach/onboarding.py
-msgid "Upper-body and lower-body days on your {days} days mean"
-msgstr "Des séances haut du corps et bas du corps sur vos {days} jours font que"
-
-#: app/coach/onboarding.py
-msgid "Whole-body workouts on your {days} days mean"
-msgstr "Des séances corps entier sur vos {days} jours font que"
+msgid "Push, pull and legs on 4 days trains your legs twice a week and the rest once. Upper-body and lower-body days would train everything twice."
+msgstr "Poussée, tirage et jambes sur 4 jours, c’est les jambes deux fois par semaine et le reste une fois. En alternant haut et bas du corps, tout travaillerait deux fois."
 
 #: app/coach/onboarding.py
 msgid "barbell"
@@ -1587,6 +1599,22 @@ msgstr "Salle complète, plus {extra}"
 #: app/coach/onboarding.py
 msgid "dumbbells up to {kg} kg"
 msgstr "haltères jusqu’à {kg} kg"
+
+#: app/coach/onboarding.py
+msgid "{weeks} weeks, upper-body and lower-body workouts, the last week lighter"
+msgstr "{weeks} semaines, séances haut du corps et bas du corps, dernière semaine allégée"
+
+#: app/coach/onboarding.py
+msgid "{weeks} weeks, whole-body workouts, the last week lighter"
+msgstr "{weeks} semaines, séances corps entier, dernière semaine allégée"
+
+#: app/coach/onboarding.py
+msgid "Upper-body and lower-body days on your {days} days mean"
+msgstr "Des séances haut du corps et bas du corps sur vos {days} jours font que"
+
+#: app/coach/onboarding.py
+msgid "Whole-body workouts on your {days} days mean"
+msgstr "Des séances corps entier sur vos {days} jours font que"
 
 #: app/coach/onboarding.py
 msgid "Your plan"
@@ -2145,12 +2173,8 @@ msgstr[0] "{exercise} : {count} série"
 msgstr[1] "{exercise} : {count} séries"
 
 #: app/coach/planner.py
-msgid "upper and lower body"
-msgstr "haut et bas du corps"
-
-#: app/coach/planner.py
-msgid "whole body"
-msgstr "corps entier"
+msgid "push, pull and legs"
+msgstr "poussée, tirage et jambes"
 
 #: app/coach/planner.py
 msgid "Stretch: one rung up from your {rung}. Stop the set when form slips; drop back a rung if you can't get the bottom of the rep range"
@@ -2163,6 +2187,14 @@ msgstr "Première semaine courte : votre première semaine complète commence lu
 #: app/coach/planner.py
 msgid "Lighter week: fewer sets, keep your technique sharp"
 msgstr "Semaine allégée : moins de séries, gardez une technique propre"
+
+#: app/coach/planner.py
+msgid "upper and lower body"
+msgstr "haut et bas du corps"
+
+#: app/coach/planner.py
+msgid "whole body"
+msgstr "corps entier"
 
 #: app/coach/planner.py
 msgid "{goal}: {weeks} weeks, {shape}"
@@ -3898,6 +3930,31 @@ msgstr "Séance haut du corps : avec {days} jours par semaine, alterner haut et 
 msgctxt "rulebook"
 msgid "Lower-body day: with {days} days a week, upper/lower trains every muscle twice without hitting it two days running."
 msgstr "Séance bas du corps : avec {days} jours par semaine, alterner haut et bas du corps fait travailler chaque muscle deux fois, sans le solliciter deux jours de suite."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Push day: chest, shoulders and arms that push. You asked for push, pull and legs days; the muscles it trains rest on the next workout day."
+msgstr "Séance poussée : pectoraux, épaules et triceps. Vous avez choisi poussée, tirage et jambes ; ces muscles se reposent à la séance suivante."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Pull day: back and arms that pull. You asked for push, pull and legs days; the muscles it trains rest on the next workout day."
+msgstr "Séance tirage : dos et biceps. Vous avez choisi poussée, tirage et jambes ; ces muscles se reposent à la séance suivante."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Legs day: legs, hips and core. You asked for push, pull and legs days; the muscles it trains rest on the next workout day."
+msgstr "Séance jambes : jambes, hanches et gainage. Vous avez choisi poussée, tirage et jambes ; ces muscles se reposent à la séance suivante."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Upper-body day: with {days} days a week, push, pull and legs plus an upper and a lower day trains every muscle about twice."
+msgstr "Séance haut du corps : avec {days} jours par semaine, poussée, tirage et jambes plus une séance haut et une séance bas font travailler chaque muscle environ deux fois."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lower-body day: with {days} days a week, push, pull and legs plus an upper and a lower day trains every muscle about twice."
+msgstr "Séance bas du corps : avec {days} jours par semaine, poussée, tirage et jambes plus une séance haut et une séance bas font travailler chaque muscle environ deux fois."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

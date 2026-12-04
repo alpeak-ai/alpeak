@@ -96,6 +96,8 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
   const num = (v: string) => (v.trim() ? Number(v.replace(',', '.')) : null)
   const r1 = (n: number) => Math.round(n * 10) / 10
   const days = Number(get('days_per_week')[0] ?? 0)
+  // Left alone, the coach picks (upper and lower days).
+  const splitPick = get('split')[0] ?? 'auto'
 
   const heightCm = imperial ? (num(ft) !== null ? ((num(ft) ?? 0) * 12 + (num(inch) ?? 0)) * 2.54 : null) : num(cm)
   const weightKg = imperial ? (num(lb) !== null ? (num(lb) ?? 0) / LB_PER_KG : null) : num(kg)
@@ -186,6 +188,8 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
         continue
       }
       if (!v.length) continue
+      // How the week is split only means something from 4 days a week.
+      if (q.step === 'split' && days < 4) continue
       // Tapped body areas answer it by themselves; their words follow as a message.
       if (q.step === 'injuries' && v[0] === 'explain' && areas.length) {
         answers.injuries = areas.map((a) => a.toLowerCase())
@@ -368,6 +372,23 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
                       onClick={() => pickOne('session_minutes', c.value)}>{c.label}</button>
                   ))}
                 </div>
+              </section>
+            )}
+            {q('split') && days >= 4 && (
+              <section className="flow-field">
+                <h2 className="flow-label">{t`How to split the week`}</h2>
+                <div className="flow-seg stack" role="radiogroup" aria-label={q('split')!.text}>
+                  {q('split')!.choices.map((c) => (
+                    <button key={c.value} role="radio" aria-checked={splitPick === c.value}
+                      className={splitPick === c.value ? 'on' : ''}
+                      onClick={() => set('split', [c.value])}>{c.label}</button>
+                  ))}
+                </div>
+                <p className="flow-hint">
+                  {splitPick === 'ppl'
+                    ? (days === 4 ? t`Legs twice a week, the rest once.` : t`Every muscle about twice a week.`)
+                    : t`Upper-body and lower-body days: every muscle twice a week.`}
+                </p>
               </section>
             )}
           </>

@@ -15,6 +15,7 @@ Real app, real OIDC sign-in (tests/test_auth_oidc.py), real SMTP to a small loca
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 
@@ -63,6 +64,14 @@ def _sign_in(client: TestClient, issuer: Issuer, sub: str, email: str) -> str:
     return acct.user_id
 
 
+def _text(msg) -> str:
+    return msg.get_body(("plain",)).get_content()
+
+
+def _html(msg) -> str:
+    return msg.get_body(("html",)).get_content()
+
+
 def _state(uid: str) -> Access:
     (acct,) = _repo().accounts_for_user(uid)
     return acct.access
@@ -96,7 +105,10 @@ def test_anyone_mode_stops_at_the_total_cap_and_upkeep_fills_freed_room(app_clie
     assert _state(c) is Access.active
     (msg,) = smtp.messages
     assert msg["To"] == "c@example.com" and "You're in" in msg["Subject"]
-    assert "https://app.alpeak.test/" in msg.get_content()
+    assert "https://app.alpeak.test/" in _text(msg)
+    page = _html(msg)
+    assert "https://app.alpeak.test/email/hero-en.jpg" in page and 'lang="en"' in page
+    assert re.search(r"Your first 3[01] days are free", page)  # the trial they just started
 
 
 def test_zero_means_no_total_cap(app_client, issuer):
@@ -118,7 +130,8 @@ def test_let_in_emails_the_person_in_their_language(app_client, issuer, smtp):
     assert out.json()["access"] == "active"
     (msg,) = smtp.messages
     assert msg["To"] == "zoe@example.com"
-    assert "Hi," not in msg.get_content()  # French, not the English source
+    assert "Construisons votre plan" in _text(msg)  # French, not the English source
+    assert "/email/hero-fr.jpg" in _html(msg)
     # Letting someone in who is already in sends nothing more.
     app_client.post(f"/admin/members/{uid}/let-in", headers=_h(issuer, OWNER_SUB))
     assert len(smtp.messages) == 1
@@ -144,9 +157,11 @@ def test_an_invited_address_gets_in_past_the_caps_and_leaves_the_list(app_client
     assert out == {"invited": 1, "emailed": 1, "failed": 0, "mail": True}
     (msg,) = smtp.messages
     assert msg["To"] == "sam@example.com"
-    body = msg.get_content()
+    body = _text(msg)
     assert "sign up with this email address" in body and "https://app.alpeak.test/" in body
-    assert "---" in body  # the French half follows
+    assert "inscrivez-vous avec cette adresse" in body  # the French half follows
+    page = _html(msg)
+    assert "Version française plus bas" in page and "hero-en.jpg" in page
     listed = {w["email"]: w["invited_at"] for w in
               app_client.get("/admin/waitlist", headers=owner).json()}
     assert listed["sam@example.com"] and listed["other@example.com"] is None

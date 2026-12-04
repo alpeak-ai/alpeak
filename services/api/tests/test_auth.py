@@ -418,8 +418,8 @@ def test_a_token_server_answers_only_to_names_that_are_its_own(env_app):
     """A website can give one of its names this machine's address: the browser then sends
     its pages' requests here as if the app were part of that site, and the proxy adds the
     token. A production server in token mode refuses a public name it wasn't given."""
-    prod = dict(APP_ENV="production", APP_TOKEN=TOK, ALLOW_TOKEN_AUTH_IN_PRODUCTION="true",
-                GARMIN_TOKEN_KEY=GARMIN_KEY, ACCOUNT_HASH_KEY="h" * 64)
+    prod = {"APP_ENV": "production", "APP_TOKEN": TOK, "ALLOW_TOKEN_AUTH_IN_PRODUCTION": "true",
+            "GARMIN_TOKEN_KEY": GARMIN_KEY, "ACCOUNT_HASH_KEY": "h" * 64}
     client = TestClient(env_app(**prod))
 
     def get(host: str, **extra: str) -> int:

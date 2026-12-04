@@ -83,7 +83,7 @@ msgstr "{0} sur {days} choisis"
 #. placeholder {1}: fmtDay(session.date)
 #: src/components/SessionSheets.tsx
 msgid "{0} on {1} leaves your plan and profile."
-msgstr "{0} le {1} sort de votre plan et de votre profil."
+msgstr "{0} le {1} sort de votre programme et de votre profil."
 
 #. placeholder {0}: info.reps
 #. placeholder {0}: l.display_name
@@ -312,7 +312,7 @@ msgstr "<0>Jamais vendues, jamais utilisées pour la publicité.</0> Elles serve
 
 #: src/components/Consent.tsx
 msgid "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
-msgstr "<0>L’IA n’a jamais votre nom ni votre e-mail, et vos données n’entraînent jamais l’IA.</0> Elle lit votre entraînement, vos données de santé et votre chat pour rédiger les réponses de votre coach et les changements de votre plan."
+msgstr "<0>L’IA n’a jamais votre nom ni votre e-mail, et vos données n’entraînent jamais l’IA.</0> Elle lit votre entraînement, vos données de santé et votre chat pour rédiger les réponses de votre coach et les changements de votre programme."
 
 #: src/components/Consent.tsx
 msgid "<0>You're in control.</0> Stop, download or delete your data any time in Settings → Your data."
@@ -365,7 +365,7 @@ msgstr "Quelques services de confiance font une partie du travail : l’un gère
 
 #: src/components/WhySheet.tsx
 msgid "A hard limit the plan never crosses, whatever else changes."
-msgstr "Une limite stricte que le plan ne franchit jamais, quoi qu’il arrive."
+msgstr "Une limite stricte que le programme ne franchit jamais, quoi qu’il arrive."
 
 #: src/components/ProfileCards.tsx
 msgid "A line or two of why, in plain words."
@@ -499,7 +499,7 @@ msgstr "Les {0} muscles"
 
 #: src/components/Today.tsx
 msgid "All answered. Check it and build your plan."
-msgstr "C’est tout bon. Vérifiez, puis créez votre plan."
+msgstr "C’est tout bon. Vérifiez, puis créez votre programme."
 
 #: src/components/SetupFlow.tsx
 msgid "All good"
@@ -511,7 +511,7 @@ msgstr "Tous les membres"
 
 #: src/components/Admin.tsx
 msgid "All members 0 = no ceiling. Background jobs pause once they use their share of an allowance."
-msgstr "Tous les membres à 0 = pas de plafond. Les tâches en arrière-plan s’arrêtent une fois leur part d’un budget utilisée."
+msgstr "Tous les membres à 0 = pas de plafond. Les tâches en arrière-programme s’arrêtent une fois leur part d’un budget utilisée."
 
 #: src/components/Admin.tsx
 msgid "All members ceiling"
@@ -535,7 +535,7 @@ msgstr "Vous connaissez déjà une charge que vous gérez pour quelques répéti
 
 #: src/components/Consent.tsx
 msgid "An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them."
-msgstr "Un service d’IA rédige les réponses de votre coach, propose des changements à votre plan et relève les informations que vous mentionnez dans le chat, comme une blessure ou un exercice préféré. Pour cela, il lit ce dont il a besoin sur le moment : vos objectifs, votre plan, vos séances récentes, vos données de santé comme le sommeil et la fréquence cardiaque, et votre chat. Votre plan d’entraînement est construit par des règles de coaching fixes, à partir de vos réponses et des informations relevées par l’IA. Quand votre premier plan est construit, l’IA le compare aussi à ce que vous avez demandé et peut faire quelques petits ajustements, qui passent les mêmes contrôles de sécurité et vous sont listés tout de suite. Ensuite, les changements de l’IA n’arrivent dans votre plan que si vous les approuvez."
+msgstr "Un service d’IA rédige les réponses de votre coach, propose des changements à votre programme et relève les informations que vous mentionnez dans le chat, comme une blessure ou un exercice préféré. Pour cela, il lit ce dont il a besoin sur le moment : vos objectifs, votre programme, vos séances récentes, vos données de santé comme le sommeil et la fréquence cardiaque, et votre chat. Votre programme d’entraînement est construit par des règles de coaching fixes, à partir de vos réponses et des informations relevées par l’IA. Quand votre premier programme est construit, l’IA le compare aussi à ce que vous avez demandé et peut faire quelques petits ajustements, qui passent les mêmes contrôles de sécurité et vous sont listés tout de suite. Ensuite, les changements de l’IA n’arrivent dans votre programme que si vous les approuvez."
 
 #: src/components/SetupFlow.tsx
 msgid "An injury, a sore spot, a health condition."
@@ -551,7 +551,7 @@ msgstr "Répondre"
 
 #: src/components/Welcome.tsx
 msgid "Answer a few quick questions and get your first workout today. It adjusts as you train."
-msgstr "Répondez à quelques questions rapides et faites votre première séance aujourd’hui. Le plan s’adapte au fil de vos entraînements."
+msgstr "Répondez à quelques questions rapides et faites votre première séance aujourd’hui. Le programme s’adapte au fil de vos entraînements."
 
 #: src/components/Coach.tsx
 msgid "Answer with taps instead"
@@ -579,7 +579,7 @@ msgstr "Une gêne ou une blessure à prendre en compte ?"
 
 #: src/components/Coach.tsx
 msgid "Anything you tell the coach shapes your plan, now and every week after."
-msgstr "Tout ce que vous dites au coach façonne votre plan, dès maintenant et chaque semaine ensuite."
+msgstr "Tout ce que vous dites au coach façonne votre programme, dès maintenant et chaque semaine ensuite."
 
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
@@ -615,7 +615,7 @@ msgstr "Demander à votre coach"
 
 #: src/components/Today.tsx
 msgid "Ask your coach for your next plan."
-msgstr "Demandez votre prochain plan à votre coach."
+msgstr "Demandez votre prochain programme à votre coach."
 
 #: src/components/SyncBar.tsx
 msgid "automatic"
@@ -655,11 +655,11 @@ msgstr "Contexte"
 
 #: src/components/Admin.tsx
 msgid "Background share"
-msgstr "Part en arrière-plan"
+msgstr "Part en arrière-programme"
 
 #: src/components/Admin.tsx
 msgid "Background share must be between 1 and 100%"
-msgstr "La part en arrière-plan doit être entre 1 et 100 %"
+msgstr "La part en arrière-programme doit être entre 1 et 100 %"
 
 #: src/components/ProfileCards.tsx
 msgid "Balanced"
@@ -753,11 +753,11 @@ msgstr "En créer une avec le coach"
 
 #: src/components/Coach.tsx
 msgid "Building your plan"
-msgstr "Construction de votre plan"
+msgstr "Construction de votre programme"
 
 #: src/components/Consent.tsx
 msgid "Building your plan, adjusting it as you train and answering your questions. Your data is never sold or used for ads."
-msgstr "Construire votre plan, l’ajuster au fil de vos entraînements et répondre à vos questions. Vos données ne sont jamais vendues ni utilisées pour de la publicité."
+msgstr "Construire votre programme, l’ajuster au fil de vos entraînements et répondre à vos questions. Vos données ne sont jamais vendues ni utilisées pour de la publicité."
 
 #: src/components/ProfileCards.tsx
 msgid "burpees"
@@ -1119,7 +1119,7 @@ msgstr "Supprimer la séance ?"
 
 #: src/components/You.tsx
 msgid "Deleting your account erases your profile, plans, workouts, health data and chat. Your sign-in is deleted too. It can't be undone."
-msgstr "Supprimer votre compte efface votre profil, vos plans, vos séances, vos données de santé et votre chat. Votre identifiant de connexion est aussi supprimé. C’est irréversible."
+msgstr "Supprimer votre compte efface votre profil, vos programmes, vos séances, vos données de santé et votre chat. Votre identifiant de connexion est aussi supprimé. C’est irréversible."
 
 #: src/components/Consent.tsx
 #: src/components/SessionSheets.tsx
@@ -1190,7 +1190,7 @@ msgstr "Fait aujourd’hui"
 
 #: src/components/You.tsx
 msgid "Download everything the app keeps about you: your profile, plans, workouts, health data and your chat with the coach, as one file."
-msgstr "Téléchargez tout ce que l’application conserve sur vous : votre profil, vos plans, vos séances, vos données de santé et votre chat avec le coach, dans un seul fichier."
+msgstr "Téléchargez tout ce que l’application conserve sur vous : votre profil, vos programmes, vos séances, vos données de santé et votre chat avec le coach, dans un seul fichier."
 
 #: src/components/You.tsx
 msgid "Download my data"
@@ -1299,11 +1299,11 @@ msgstr "Chaque semaine"
 
 #: src/components/Tour.tsx
 msgid "Every week of training, by date. Tap a workout to see its exercises, or \"Why this plan?\" to see why it looks the way it does."
-msgstr "Chaque semaine d’entraînement, par date. Touchez une séance pour voir ses exercices, ou « Pourquoi ce plan ? » pour comprendre sa forme."
+msgstr "Chaque semaine d’entraînement, par date. Touchez une séance pour voir ses exercices, ou « Pourquoi ce programme ? » pour comprendre sa forme."
 
 #: src/components/EventCards.tsx
 msgid "Every week: the next plan is built around it too"
-msgstr "Chaque semaine : le plan suivant en tient compte aussi"
+msgstr "Chaque semaine : le programme suivant en tient compte aussi"
 
 #: src/components/WhySheet.tsx
 msgid "Evidence"
@@ -1686,7 +1686,7 @@ msgstr "Fréquence"
 
 #: src/components/Forecast.tsx
 msgid "How the last plan went"
-msgstr "Bilan du dernier plan"
+msgstr "Bilan du dernier programme"
 
 #: src/figure/Figure.tsx
 msgid "How the movement looks"
@@ -1819,7 +1819,7 @@ msgstr "À garder en tête"
 
 #: src/components/EventCards.tsx
 msgid "Keep the plan"
-msgstr "Garder le plan"
+msgstr "Garder le programme"
 
 #: src/components/ProfileCards.tsx
 msgid "Kettlebells"
@@ -2235,7 +2235,7 @@ msgstr "Nouveaux exercices"
 #: src/components/NoveltyCard.tsx
 #: src/components/WhySheet.tsx
 msgid "New in this plan"
-msgstr "Nouveau dans ce plan"
+msgstr "Nouveau dans ce programme"
 
 #: src/components/Admin.tsx
 msgid "New members <0>a day</0>"
@@ -2325,11 +2325,11 @@ msgstr "pas de développé au-dessus de la tête"
 
 #: src/components/Today.tsx
 msgid "No plan yet"
-msgstr "Pas encore de plan"
+msgstr "Pas encore de programme"
 
 #: src/components/Plan.tsx
 msgid "No plan yet."
-msgstr "Pas encore de plan."
+msgstr "Pas encore de programme."
 
 #: src/components/WhySheet.tsx
 msgid "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
@@ -2448,7 +2448,7 @@ msgstr "Hors ligne. Coach indisponible."
 
 #: src/components/Plan.tsx
 msgid "Offline. Showing the saved plan; logs are queued."
-msgstr "Hors ligne. Plan enregistré affiché ; les enregistrements sont en attente."
+msgstr "Hors ligne. Programme enregistré affiché ; les enregistrements sont en attente."
 
 #: src/components/Forecast.tsx
 msgid "On track"
@@ -2485,7 +2485,7 @@ msgstr "Seules les personnes que vous faites entrer peuvent s’inscrire"
 
 #: src/components/Consent.tsx
 msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay for Coach, also which membership you have, never your card details."
-msgstr "Seulement ce dont il a besoin pour vous coacher : vos objectifs, votre profil et votre plan d’entraînement, les séances que vous enregistrez ou importez, les données de santé des applications que vous connectez (comme la fréquence cardiaque et le sommeil), vos points de forme, votre chat avec le coach et l’e-mail avec lequel vous vous connectez. Si vous payez Coach, aussi la formule que vous avez, jamais les données de votre carte."
+msgstr "Seulement ce dont il a besoin pour vous coacher : vos objectifs, votre profil et votre programme d’entraînement, les séances que vous enregistrez ou importez, les données de santé des applications que vous connectez (comme la fréquence cardiaque et le sommeil), vos points de forme, votre chat avec le coach et l’e-mail avec lequel vous vous connectez. Si vous payez Coach, aussi la formule que vous avez, jamais les données de votre carte."
 
 #: src/components/Today.tsx
 msgid "Open coach"
@@ -2633,7 +2633,7 @@ msgstr "Choix des exercices qui vous conviennent"
 #: src/App.tsx
 #: src/components/Plan.tsx
 msgid "Plan"
-msgstr "Plan"
+msgstr "Programme"
 
 #: src/components/Today.tsx
 msgid "Plan a workout with the coach"
@@ -2641,7 +2641,7 @@ msgstr "Prévoir une séance avec le coach"
 
 #: src/components/Plan.tsx
 msgid "Plan actions"
-msgstr "Actions sur le plan"
+msgstr "Actions sur le programme"
 
 #: src/components/SetupFlow.tsx
 msgid "Plan for"
@@ -2653,20 +2653,20 @@ msgstr "Formule de {name}"
 
 #: src/components/WhySheet.tsx
 msgid "Plan length"
-msgstr "Durée du plan"
+msgstr "Durée du programme"
 
 #: src/components/Admin.tsx
 msgid "Plan on hold for a health reason"
-msgstr "Plan en pause pour une raison de santé"
+msgstr "Programme en pause pour une raison de santé"
 
 #: src/components/SyncBar.tsx
 msgid "Plan on your watch"
-msgstr "Plan sur votre montre"
+msgstr "Programme sur votre montre"
 
 #: src/components/Coach.tsx
 #: src/components/Plan.tsx
 msgid "Plan updated"
-msgstr "Plan mis à jour"
+msgstr "Programme mis à jour"
 
 #: src/components/Today.tsx
 msgid "planned"
@@ -3024,7 +3024,7 @@ msgstr "Échec de l’envoi à la montre"
 
 #: src/components/SyncBar.tsx
 msgid "Sending plan to your watch"
-msgstr "Envoi du plan à votre montre"
+msgstr "Envoi du programme à votre montre"
 
 #: src/components/SyncBar.tsx
 msgid "Sending workout to your watch"
@@ -3033,7 +3033,7 @@ msgstr "Envoi de la séance à votre montre"
 #: src/components/Integrations.tsx
 #: src/lib/integrations.ts
 msgid "Sends your plan"
-msgstr "Envoie votre plan"
+msgstr "Envoie votre programme"
 
 #: src/components/SyncBar.tsx
 msgid "Sent, with issues"
@@ -3097,7 +3097,7 @@ msgstr "Préparation de votre première semaine"
 
 #: src/components/You.tsx
 msgid "Setting up your plan and chats use your monthly coaching."
-msgstr "La configuration de votre plan et les échanges utilisent votre coaching mensuel."
+msgstr "La configuration de votre programme et les échanges utilisent votre coaching mensuel."
 
 #: src/App.tsx
 #: src/components/Tour.tsx
@@ -3502,11 +3502,11 @@ msgstr "La plus difficile que vous puissiez faire avec une bonne technique."
 
 #: src/components/EventCards.tsx
 msgid "The plan changed since this card. Ask again."
-msgstr "Le plan a changé depuis cette carte. Redemandez."
+msgstr "Le programme a changé depuis cette carte. Redemandez."
 
 #: src/components/Coach.tsx
 msgid "The plan changed since this proposal. Ask again."
-msgstr "Le plan a changé depuis cette proposition. Redemandez."
+msgstr "Le programme a changé depuis cette proposition. Redemandez."
 
 #. placeholder {0}: fmtDay(session.date)
 #: src/components/SessionSheets.tsx
@@ -3951,11 +3951,11 @@ msgstr "Pourquoi cet exercice ?"
 
 #: src/components/Plan.tsx
 msgid "Why this plan"
-msgstr "Pourquoi ce plan"
+msgstr "Pourquoi ce programme"
 
 #: src/components/Plan.tsx
 msgid "Why this plan?"
-msgstr "Pourquoi ce plan ?"
+msgstr "Pourquoi ce programme ?"
 
 #: src/components/SessionSheets.tsx
 msgid "Why this workout"
@@ -4118,7 +4118,7 @@ msgstr "Votre première séance : aujourd’hui"
 
 #: src/components/Membership.tsx
 msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need Coach."
-msgstr "Votre essai gratuit est terminé. Votre plan, l’enregistrement et la synchronisation restent. Discuter avec votre coach et les ajustements hebdomadaires nécessitent Coach."
+msgstr "Votre essai gratuit est terminé. Votre programme, l’enregistrement et la synchronisation restent. Discuter avec votre coach et les ajustements hebdomadaires nécessitent Coach."
 
 #: src/components/SetupFlow.tsx
 msgid "Your goal"
@@ -4154,23 +4154,23 @@ msgstr "Votre choix"
 
 #: src/components/Tour.tsx
 msgid "Your plan"
-msgstr "Votre plan"
+msgstr "Votre programme"
 
 #: src/components/ProfileCards.tsx
 msgid "Your plan and your coach use these. Remove one that's no longer true."
-msgstr "Votre plan et votre coach s’en servent. Retirez ce qui n’est plus vrai."
+msgstr "Votre programme et votre coach s’en servent. Retirez ce qui n’est plus vrai."
 
 #: src/components/You.tsx
 msgid "Your plan and your setup answers are cleared, and the coach asks the questions again."
-msgstr "Votre plan et vos réponses de configuration sont effacés, et le coach vous repose les questions."
+msgstr "Votre programme et vos réponses de configuration sont effacés, et le coach vous repose les questions."
 
 #: src/api.ts
 msgid "Your plan changed in the meantime. Try again."
-msgstr "Votre plan a changé entre-temps. Réessayez."
+msgstr "Votre programme a changé entre-temps. Réessayez."
 
 #: src/components/Coach.tsx
 msgid "Your plan is ready"
-msgstr "Votre plan est prêt"
+msgstr "Votre programme est prêt"
 
 #: src/components/WhySheet.tsx
 msgid "Your preference"
@@ -4178,7 +4178,7 @@ msgstr "Votre préférence"
 
 #: src/components/You.tsx
 msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan."
-msgstr "Votre essai dure jusqu’au {trialEnds}. Ensuite, votre plan, l’enregistrement et la synchronisation restent, mais discuter avec votre coach, les ajustements hebdomadaires et l’apprentissage à partir de vos séances nécessitent l’offre Coach."
+msgstr "Votre essai dure jusqu’au {trialEnds}. Ensuite, votre programme, l’enregistrement et la synchronisation restent, mais discuter avec votre coach, les ajustements hebdomadaires et l’apprentissage à partir de vos séances nécessitent l’offre Coach."
 
 #: src/components/SetupFlow.tsx
 msgid "Your week"

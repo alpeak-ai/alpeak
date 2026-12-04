@@ -399,6 +399,12 @@ class OidcAuthProvider:
                 self._keep_adults_only(account)
         if account.access is access.Access.active:
             access.start_membership(self.repo, get_settings(), account.user_id, now)
+        # The app's language at sign-up (its Accept-Language): someone told to wait can't
+        # reach Settings, so without this their "you're in" email could only be English.
+        user = self.repo.get_user_model(account.user_id)
+        if not user.locale:
+            user.locale = i18n.current()
+            self.repo.save_user_model(user)
         # On the landing page's waiting list too: they are an account now, one list is
         # enough (an invite is used up here).
         self.repo.delete_waitlist_entry(email)

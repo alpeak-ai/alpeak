@@ -27,6 +27,7 @@ LANDING_FR = REPO / "apps" / "web" / "public" / "welcome" / "fr"
 # One word per idea. (pattern in the French, what to write instead)
 GLOSSARY: list[tuple[str, str]] = [
     (r"semaines? plus légères?", "semaine allégée"),
+    (r"(?i)(?<!\w)plans?(?!\w)", "programme (the word French speakers use for a training plan)"),
     (r"(?<!\w)appli(?!\w)", "application"),
     (r"(?<!\w)apps?(?!\w)", "application (« app » reads as English)"),
     (r"avis de confidentialité", "politique de confidentialité"),

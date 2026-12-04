@@ -41,8 +41,8 @@ the public pages:
 - **Talk like a person.** "Un coach dispo quand vous l’êtes", "Ça remplace un coach
   personnel ?", "Trop facile ? On monte un peu la semaine prochaine."
 - **The coach is not a man**, and neither is a personal coach: no "le voir", "il" for the
-  coach; name Alpeak or the plan, or say "un accompagnement en personne".
-- **Same words as the app**: "plan" (not "programme"), "matériel" (not "équipement"),
+  coach; name Alpeak or the programme, or say "un accompagnement en personne".
+- **Same words as the app**: "programme" (not "plan"), "matériel" (not "équipement"),
   "séance".
 
 The style test fails on the calques found so far; add any new one there.
@@ -51,6 +51,7 @@ The style test fails on the calques found so far; add any new one there.
 
 | Idea | Write | Not |
 | --- | --- | --- |
+| training plan | programme | plan (Thib, 2026-12-04: "programme" is what French speakers say) |
 | lighter week | semaine allégée | semaine plus légère |
 | rep range | fourchette de répétitions | plage |
 | the app | l’application, Alpeak | l’app, l’appli |

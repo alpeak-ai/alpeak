@@ -4,7 +4,7 @@
 (function () {
   var REST = { t: 'Repos', rest: true };
   var TRIP = { t: 'Déplacement', m: 'Jour de voyage', event: true, quiet: true };
-  var CLIMB = { t: 'Escalade entre amis', m: 'Le plan s’organise autour', event: true };
+  var CLIMB = { t: 'Escalade entre amis', m: 'Le programme s’organise autour', event: true };
   var LATE = 'Vol en retard, arrivée à l’hôtel à 1 h du matin.';
   var TOAST = 'J’ai les avant-bras en compote depuis hier.';
   var CLIMB_AFTER = 'Normal après une journée de grimpe. Je remplace les tirages du jour par des développés et du gainage, le rowing reviendra la semaine prochaine.';

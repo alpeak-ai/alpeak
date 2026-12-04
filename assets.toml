@@ -18,6 +18,11 @@ paths = ["apps/web/android/app/src/main/res/**/*.png", "apps/web/ios/App/App/Ass
 origin = "own"
 what = "Phone app icons and splash screens made from the Alpeak icon."
 
+[[asset]]
+paths = ["apps/web/public/email/hero-*.jpg"]
+origin = "own"
+what = "Picture in the joining emails (app.coach.join_mail): a coach chat and week drawn for them in our own styles (headings in Bricolage Grotesque, already approved below), English and French."
+
 
 [[asset]]
 paths = ["apps/web/public/welcome/bricolage-grotesque.woff2"]

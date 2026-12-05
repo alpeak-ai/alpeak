@@ -5,7 +5,7 @@
   var REST = { t: 'Repos', rest: true };
   var TRIP = { t: 'Déplacement', m: 'Jour de voyage', event: true, quiet: true };
   var CLIMB = { t: 'Escalade entre amis', m: 'Le programme s’organise autour', event: true };
-  var LATE = 'Vol en retard, arrivée à l’hôtel à 1 h du matin.';
+  var LATE = 'Mon vol a eu du retard, je suis à l’hôtel depuis 1 h du matin.';
   var TOAST = 'J’ai les avant-bras en compote depuis hier.';
   var CLIMB_AFTER = 'Normal après une journée de grimpe. Je remplace les tirages du jour par des développés et du gainage, le rowing reviendra la semaine prochaine.';
 
@@ -39,7 +39,7 @@
           done: 'C’est fait. Bon voyage !',
           options: [
             { id: 'nothing', label: 'Rien', ask: 'Je suis en déplacement de mardi à jeudi. Pas de salle de sport à l’hôtel.',
-              reply: 'OK. Mercredi, je te prévois 25 minutes à l’hôtel : pompes, rowing avec ton sac à dos, squats bulgares et gainage. Mêmes muscles, zéro matériel.',
+              reply: 'Pas de souci. Mercredi, je te prévois 25 minutes à l’hôtel : pompes, rowing avec ton sac à dos, squats bulgares et gainage. Les mêmes muscles, sans matériel.',
               plan: { tue: TRIP, wed: { t: 'Séance à l’hôtel', m: '25 min · sans matériel' }, thu: TRIP },
               after: 'wed', said: LATE,
               afterReply: 'Alors on fait court : 15 minutes, pompes, squats bulgares et gainage, c’est tout. Vendredi ne bouge pas.',

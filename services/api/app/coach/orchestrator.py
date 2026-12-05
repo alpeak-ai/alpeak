@@ -620,13 +620,15 @@ class Orchestrator:
         not one), no body flag, no plan ask, no profile fact, no check-in answer. A
         message of a word or two is never declined: out of context, a short answer to the
         coach's question reads as off topic."""
-        if not analysis.read_ok:
+        if flags or analysis.plan_request != "none" or analysis.check_in:
             return False
-        if not (analysis.outside_training or _DROP_YOUR_ROLE.search(safety.fold(message))):
+        if _DROP_YOUR_ROLE.search(safety.fold(message)):
+            # In so many words: declined even when the reading failed or filed the ask
+            # under something else.
+            return True
+        if not (analysis.read_ok and analysis.outside_training):
             return False
-        about_them = [h for h in said if h.kind not in ("question", "other")]
-        if about_them or flags or analysis.plan_request != "none" or analysis.check_in \
-                or analysis.potential_traits:
+        if analysis.potential_traits or any(h.kind not in ("question", "other") for h in said):
             return False
         return len(message.split()) >= _SHORTEST_OFF_TOPIC_WORDS
 

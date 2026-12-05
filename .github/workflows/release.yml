@@ -2,8 +2,9 @@
 # main) when there is something to ship (product decision, 2026-12-04: one release per merge
 # was too many). PRs never touch VERSION, so parallel PRs don't clash on it.
 #
-#   1. main's newest commit must have a green CI run, and something merged since the last
-#      tag; otherwise the run stops.
+#   1. main's newest commit must have a green CI run (if CI is still running, the release
+#      waits for it, up to 30 minutes), and something merged since the last tag; otherwise
+#      the run stops.
 #   2. The bump: `auto` (default) reads the labels of every PR merged since the last tag:
 #      any `major` or `minor` picks it, else `patch`. Or pick patch/minor/major yourself.
 #   3. `scripts/version.py release` writes VERSION + the manifests + the Xcode project;
@@ -104,19 +105,34 @@ jobs:
           gh label create minor --color 1d76db --description "Release: minor bump (user-visible feature)" 2>/dev/null || true
           gh label create major --color b60205 --description "Release: major bump (breaking change)" 2>/dev/null || true
 
-      # Only a commit whose own CI passed is released, and only when something is new.
+      # Only a commit whose own CI passed is released, and only when something is new. When
+      # Release is started while main's CI is still running, it waits for that run (up to 30
+      # minutes) instead of stopping; a red or cancelled run still stops the release.
       - name: Green CI, something to release
         run: |
-          ok=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push" \
-                 --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
-          if [ "${ok:-0}" = 0 ]; then
-            echo "::error::main's newest commit (${SHA::7}) has no green CI run yet: wait for it, or fix main"
-            exit 1
-          fi
           since=$(git describe --tags --abbrev=0 --match 'v*' "$SHA" 2>/dev/null || true)
           if [ -n "$since" ] && [ -z "$(git rev-list "$since..$SHA")" ]; then
             echo "::error::nothing merged since $since"; exit 1
           fi
+          deadline=$(( $(date +%s) + 30 * 60 ))
+          while :; do
+            runs=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push" \
+                     --jq '[.workflow_runs[] | .status + ":" + (.conclusion // "")] | join(" ")')
+            case " $runs " in
+              *" completed:success "*) echo "CI passed on ${SHA::7}"; break ;;
+            esac
+            pending=$(printf '%s\n' $runs | grep -vc '^completed:' || true)
+            if [ -n "$runs" ] && [ "$pending" = 0 ]; then
+              echo "::error::CI failed on main's newest commit (${SHA::7}): fix main, then run Release again"
+              exit 1
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::CI on main's newest commit (${SHA::7}) didn't finish within 30 minutes"
+              exit 1
+            fi
+            echo "Waiting for CI on ${SHA::7} (${runs:-not started yet})"
+            sleep 30
+          done
 
       - name: Merged PRs' labels
         id: labels

@@ -379,6 +379,10 @@ msgstr "{v} % de ton max sur une répétition"
 msgid "{wDone}/{0} done"
 msgstr "{wDone}/{0} faites"
 
+#: src/components/Today.tsx
+msgid "{weekday}'s workout"
+msgstr "Séance de {weekday}"
+
 #: src/lib/plan.ts
 msgid "/side"
 msgstr "/côté"

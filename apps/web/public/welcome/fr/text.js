@@ -28,8 +28,7 @@
         fri: { t: 'Bas du corps', m: '45 min' }, sat: REST, sun: REST
       },
       ui: {
-        monday: 'Lundi', morning: '{day} matin', proposed: 'Changement proposé',
-        waits: 'Rien ne bouge sans ton accord.', apply: 'Appliquer', applied: 'Appliqué ✓',
+        monday: 'Lundi', morning: '{day} matin', proposed: 'Programme mis à jour',
         again: 'Rejouer', workouts: function (n) { return n + (n > 1 ? ' séances' : ' séance'); }
       },
       scenarios: {

@@ -658,7 +658,7 @@ msgstr "Tout ce que le coach relève d’autre s’affiche ici."
 msgid "Anything to work around?"
 msgstr "Une gêne ou une blessure à prendre en compte ?"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Tout ce que vous dites au coach façonne votre programme, dès maintenant et chaque semaine ensuite."
 
@@ -838,10 +838,6 @@ msgstr "Construction de votre programme"
 #: src/components/Consent.tsx
 msgid "Building your plan, adjusting it as you train and answering your questions. Your data is never sold or used for ads."
 msgstr "Construire votre programme, l’ajuster au fil de vos entraînements et répondre à vos questions. Vos données ne sont jamais vendues ni utilisées pour de la publicité."
-
-#: src/components/Coach.tsx
-msgid "Building your plan…"
-msgstr "Je prépare votre programme…"
 
 #: src/components/ProfileCards.tsx
 msgid "burpees"
@@ -1424,11 +1420,11 @@ msgstr "Exercice ou mouvement"
 msgid "Exercises"
 msgstr "Exercices"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Exercises I avoid"
 msgstr "Les exercices que j’évite"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Exercises I like"
 msgstr "Les exercices que j’aime"
 
@@ -1732,10 +1728,6 @@ msgstr "Taille, pouces"
 msgid "Here are my answers"
 msgstr "Voici mes réponses"
 
-#: src/components/Coach.tsx
-msgid "Here's what I'd build for you."
-msgstr "Voici ce que je vous propose."
-
 #: src/components/WhySheet.tsx
 msgid "Hide evidence"
 msgstr "Masquer les sources"
@@ -1813,7 +1805,7 @@ msgstr "Intensité"
 msgid "How hard to push"
 msgstr "Jusqu’où pousser"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "How I like to be coached"
 msgstr "Comment j’aime être coaché"
 
@@ -2259,7 +2251,7 @@ msgstr "Objectif principal"
 msgid "Make admin"
 msgstr "Rendre admin"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Make the coach yours"
 msgstr "Un coach à votre image"
 
@@ -2788,7 +2780,7 @@ msgstr "Autres détails"
 msgid "Other goals"
 msgstr "Autres objectifs"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Other sports I do"
 msgstr "Mes autres sports"
 
@@ -3491,10 +3483,6 @@ msgstr "Ralenti"
 #: src/components/SetupFlow.tsx
 msgid "So the first weeks feel right, not too easy or too hard."
 msgstr "Pour des premières semaines bien dosées, ni trop faciles ni trop dures."
-
-#: src/components/Coach.tsx
-msgid "Something else"
-msgstr "Autre chose"
 
 #: src/components/SetupFlow.tsx
 msgid "Something to work around: {named}."

@@ -1,8 +1,7 @@
 """A plan change the coach makes is saved straight away, and can be undone in one tap.
 
-Thib, 2026-12-05: "either the app works and does what I ask, in which case I don't need to
-validate it, or it doesn't and I'm not going to use it." The Apply step made the app look
-unsure of itself, so it is gone. What made Apply safe stays, in code:
+An Apply step made the app look unsure of itself: either it does what was asked, or it is
+of no use. So there is none. What made Apply safe stays, in code:
 
 - every change is built and screened on the server and goes through the plan checks
   (`adaptation.validate_and_apply`: safety, coherence, lost workouts) before it is written;

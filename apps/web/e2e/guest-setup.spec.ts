@@ -16,14 +16,6 @@ async function asNewcomer(page: Page): Promise<{ coachCalls: () => number }> {
   return { coachCalls: () => calls }
 }
 
-/** Signed in, the privacy question comes before anything is sent (asked of everyone). */
-async function agree(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { name: 'Before we start' })).toBeVisible()
-  await page.getByRole('checkbox', { name: /I agree/ }).check()
-  await page.getByRole('checkbox', { name: "I'm 18 or older." }).check()
-  await page.getByRole('button', { name: 'Continue' }).click()
-}
-
 async function toThePlan(page: Page): Promise<void> {
   await page.goto('/')
   await expect(page.getByTestId('welcome')).toBeVisible()
@@ -46,8 +38,17 @@ test('a newcomer sees their plan before signing in, then signs in to build it', 
   await reveal.getByRole('button', { name: 'Save my plan' }).click()
   const save = page.getByRole('dialog', { name: 'Save your plan' })
   await expect(save).toBeVisible()
-  await save.getByRole('button', { name: 'Sign in' }).click()
-  await agree(page)
+  // The privacy agreement is on this sheet: one tick unlocks signing in.
+  const signIn = save.getByRole('button', { name: 'Sign in' })
+  await expect(signIn).toBeDisabled()
+  await save.getByRole('button', { name: 'Privacy notice' }).click()
+  await expect(page.getByRole('dialog', { name: 'Privacy notice' })).toBeVisible()
+  await page.getByRole('dialog', { name: 'Privacy notice' }).getByRole('button', { name: 'Close' }).click()
+  await save.getByRole('checkbox', { name: /18 or older, and I agree/ }).check()
+  await signIn.click()
+
+  // Already agreed: no second privacy screen after signing in.
+  await expect(page.getByRole('heading', { name: 'Before we start' })).toHaveCount(0)
 
   // Signed in: the answers go in and the plan is built, straight to Today.
   await expect(page).toHaveURL(/\/$/)
@@ -76,4 +77,24 @@ test('someone who signed in here before gets the sign-in screen, with setup one 
   await expect(page.getByText('Sign in to pick up where you left off.')).toBeVisible()
   await page.getByRole('button', { name: 'New here? Start with a few questions' }).click()
   await expect(page.getByTestId('welcome')).toBeVisible()
+})
+
+test('a tick for an older privacy notice is asked again after signing in', async ({ page }) => {
+  await asNewcomer(page)
+  await toThePlan(page)
+  const old = () => localStorage.setItem('coach.pending-agreement', JSON.stringify({ version: 'old', at: Date.now() }))
+  await page.evaluate(old)
+  await page.getByTestId('setup-reveal').getByRole('button', { name: 'Save my plan' }).click()
+  const save = page.getByRole('dialog', { name: 'Save your plan' })
+  const tick = save.getByRole('checkbox', { name: /18 or older, and I agree/ })
+  await expect(tick).not.toBeChecked()
+  await tick.check()
+  // The notice changes between the tick and the sign-in: the full screen asks again.
+  await page.evaluate(old)
+  await save.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('heading', { name: 'Before we start' })).toBeVisible()
+  await page.getByRole('checkbox', { name: /I agree/ }).check()
+  await page.getByRole('checkbox', { name: "I'm 18 or older." }).check()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
 })

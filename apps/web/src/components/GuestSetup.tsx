@@ -4,7 +4,8 @@ import { Trans } from '@lingui/react/macro'
 import { getSetupQuestions, previewSetup } from '../api'
 import { Figure } from '../figure/Figure'
 import { MOVEMENTS } from '../figure/movements'
-import { readPendingSetup, savePendingSetup } from '../pendingSetup'
+import { readPendingAgreement, readPendingSetup, savePendingAgreement, savePendingSetup, clearPendingAgreement } from '../pendingSetup'
+import { PRIVACY, PrivacyNotice } from './Consent'
 import type { OnboardingQuestion, OnboardingRecap } from '../types'
 import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
@@ -114,15 +115,40 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
           </div>
         )}
       </main>
-      {saving && (
-        <Sheet title={t`Save your plan`} onClose={() => setSaving(false)}>
-          <div className="guest-save" data-testid="guest-save">
-            <p className="muted">{t`Sign in and your coach builds it right away, ready on any device. No credit card needed.`}</p>
-            <SignInButtons />
-          </div>
-        </Sheet>
-      )}
+      {saving && <SaveSheet onClose={() => setSaving(false)} />}
     </div>
+  )
+}
+
+/** Signing in to save the programme, with the privacy agreement on the same sheet: one
+ *  tick (18+ and AI may use their training and health data) unlocks the sign-in buttons.
+ *  Nothing personal has reached the server yet (the preview is anonymous and stores
+ *  nothing), and the tick is recorded on the account right after sign-in (Consent.tsx),
+ *  before any answer is saved or the coach sees anything. */
+function SaveSheet({ onClose }: { onClose: () => void }) {
+  const [agreed, setAgreed] = useState(() => readPendingAgreement() === PRIVACY.version)
+  const [notice, setNotice] = useState(false)
+  const tick = (on: boolean) => {
+    setAgreed(on)
+    if (on) savePendingAgreement(PRIVACY.version)
+    else clearPendingAgreement()
+  }
+  if (notice) return <PrivacyNotice onClose={() => setNotice(false)} />
+  return (
+    <Sheet title={t`Save your plan`} onClose={onClose}>
+      <div className="guest-save" data-testid="guest-save">
+        <p className="muted">{t`Sign in and your coach builds it right away, ready on any device. No credit card needed.`}</p>
+        <label className="consent-check">
+          <input type="checkbox" checked={agreed} onChange={(e) => tick(e.target.checked)} />
+          <span>{t`I'm 18 or older, and I agree that AI uses my training and health data to coach me.`}</span>
+        </label>
+        <p className="muted fine">
+          {t`Never sold, never used to train AI.`}{' '}
+          <button className="link-btn" onClick={() => setNotice(true)}>{t`Privacy notice`}</button>
+        </p>
+        <SignInButtons locked={!agreed} />
+      </div>
+    </Sheet>
   )
 }
 

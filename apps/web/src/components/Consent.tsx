@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 import { deleteMyAccount, giveConsent, getConsent } from '../api'
 import { serverSendsEmail, signInEnabled, signOut } from '../auth'
+import { clearPendingAgreement, readPendingAgreement } from '../pendingSetup'
 import { testMemberId } from '../testMember'
 import { Sheet } from './ui/Sheet'
 import { t } from '@lingui/core/macro'
@@ -21,7 +22,9 @@ export function gateFor(error: unknown): Gate {
 
 /** After sign-in, before anything else: someone not let in yet sees that they're on the
  *  list; a member agrees to how their training and health data is used (the server
- *  refuses everything else until then). Everyone signed in is asked, admins too; only a
+ *  refuses everything else until then). Someone new usually agreed already, on the "Save
+ *  your plan" sheet at the end of setup (GuestSetup.tsx): that agreement is recorded here
+ *  and they go straight in. Everyone signed in is asked, admins too; only a
  *  server without sign-in, which has one user running it for themselves, never asks. */
 export function ConsentGate({ children }: { children: ReactNode }) {
   // A preview's throwaway test member is a newcomer too (testMember.ts): asked like one,
@@ -33,9 +36,22 @@ export function ConsentGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!asked) return
     getConsent()
-      .then((c) => {
+      .then(async (c) => {
         setVersion(c.version)
-        setGate(c.required ? 'ask' : 'ok')
+        if (!c.required) { clearPendingAgreement(); setGate('ok'); return }
+        // Agreed on the "Save your plan" sheet before signing in: record it, no second ask.
+        if (readPendingAgreement() === c.version) {
+          try {
+            await giveConsent(c.version)
+            clearPendingAgreement()
+            setGate('ok')
+            return
+          } catch (e) {
+            const g = gateFor(e)
+            if (g !== 'ok') { setGate(g); return }
+          }
+        }
+        setGate('ask')
       })
       .catch((e: unknown) => setGate(gateFor(e)))
   }, [asked, check])
@@ -184,7 +200,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
 }
 
 // The details only the person running the service can fill in.
-const PRIVACY = {
+export const PRIVACY = {
   // The version people agree to: the same as app/coach/consent.py CURRENT_VERSION and
   // public/privacypolicy.html (tests/test_consent_version.py keeps them in step).
   version: '2026-12-05.3',

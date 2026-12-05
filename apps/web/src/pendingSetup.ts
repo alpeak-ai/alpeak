@@ -1,5 +1,5 @@
 /** Setup answered before signing in (GuestSetup.tsx), kept on this device until the new
- *  account can take it: right after sign-in (and the privacy question) the app sends it as
+ *  account can take it: right after sign-in (and the privacy agreement) the app sends it as
  *  the normal setup answers and builds the programme (Coach.tsx). It belongs to no account,
  *  so signing out or another account taking it drops it, and it goes stale after a week.
  *  Kept free of Lingui macros. */
@@ -43,6 +43,36 @@ export function savePendingSetup(p: Omit<PendingSetup, 'at'>): void {
 
 export function clearPendingSetup(): void {
   try { localStorage.removeItem(KEY) } catch { /* nothing stored */ }
+}
+
+/** Agreed to the privacy notice before signing in (the "Save your plan" sheet): the
+ *  version they agreed to. Right after sign-in the app records it on the new account
+ *  (Consent.tsx), so they aren't asked twice. Same lifetime as the setup answers. */
+const AGREED_KEY = 'coach.pending-agreement'
+
+export function readPendingAgreement(): string | null {
+  try {
+    const raw = localStorage.getItem(AGREED_KEY)
+    if (!raw) return null
+    const a = JSON.parse(raw) as { version?: unknown; at?: unknown }
+    if (typeof a.version !== 'string' || typeof a.at !== 'number' || Date.now() - a.at > MAX_AGE_MS) {
+      localStorage.removeItem(AGREED_KEY)
+      return null
+    }
+    return a.version
+  } catch {
+    return null
+  }
+}
+
+export function savePendingAgreement(version: string): void {
+  try {
+    localStorage.setItem(AGREED_KEY, JSON.stringify({ version, at: Date.now() }))
+  } catch { /* private mode: asked again after sign-in */ }
+}
+
+export function clearPendingAgreement(): void {
+  try { localStorage.removeItem(AGREED_KEY) } catch { /* nothing stored */ }
 }
 
 export function signedInBefore(): boolean {

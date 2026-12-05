@@ -27,9 +27,10 @@ from app.models.user import MIN_AGE
 # 2026-11-28.1: the first plan's automatic AI adjustments; hosting, network protection
 # and backup storage named as helpers.
 # 2026-12-03.1: payments (Paddle) and the email service as helpers; deletion after three
-# months away (app/coach/goodbye.py).
+# months away (since removed).
 # 2026-12-05.1: the coach makes the changes you ask for (no approve step), each one undoable.
-CURRENT_VERSION = "2026-12-05.1"
+# 2026-12-05.2: no more deletion after three months away; data stays until you delete it.
+CURRENT_VERSION = "2026-12-05.2"
 WITHDRAWN = "withdrawn"
 
 # Reachable before consenting (exact paths, or prefixes ending in "/").

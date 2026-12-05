@@ -181,19 +181,22 @@ class Settings(BaseSettings):
     # Paddle (BILLING_PROVIDER=paddle, app/billing/paddle.py). The API key and the webhook
     # secret are server-only secrets; the client-side token is public by design (it can only
     # open a checkout). "sandbox" until the server goes live. Price ids come from the Paddle
-    # dashboard: the monthly subscription and the one-month pass.
+    # dashboard: the monthly subscription and the fixed offers paid once for 3, 6 or 12
+    # months (one-time prices, never renewed).
     paddle_environment: str = "sandbox"
     paddle_api_key: str = ""
     paddle_webhook_secret: str = ""
     paddle_client_token: str = ""
     paddle_price_monthly: str = ""
-    paddle_price_pass: str = ""
+    paddle_price_3_months: str = ""
+    paddle_price_6_months: str = ""
+    paddle_price_12_months: str = ""
     # Paddle's API address; empty = the one for `paddle_environment`. Only tests set it.
     paddle_api_url: str = ""
     # Email (app.mail): the few emails the app sends (the reminder before an account unused
     # for three months is deleted). Plain SMTP, so any provider works (an Infomaniak
     # mailbox, Scaleway TEM, Postmark...). Empty SMTP_HOST: no email at all, and nothing
-    # that needs one (the three-month goodbye) happens. SMTP_SECURITY: "starttls" (port
+    # that needs one (joining emails, alerts) happens. SMTP_SECURITY: "starttls" (port
     # 587), "ssl" (port 465) or "none" (tests only).
     smtp_host: str = ""
     smtp_port: int = 587

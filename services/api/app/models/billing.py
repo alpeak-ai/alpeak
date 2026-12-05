@@ -16,7 +16,7 @@ from .common import Base, new_id, utcnow
 class SubscriptionState(str, Enum):
     active = "active"  # paid up: Coach
     past_due = "past_due"  # a renewal failed and the provider is retrying: still Coach
-    paused = "paused"  # a month without use (fair pricing): no charge, Free until they're back
+    paused = "paused"  # paused at the provider: no charge, Free until it resumes
     cancelled = "cancelled"  # ended: Coach until `current_period_end`, then Free
 
 
@@ -36,17 +36,13 @@ class Subscription(Base):
     # When the provider says the latest event we applied happened: an older one arriving
     # late is ignored.
     last_event_at: datetime | None = None
-    # Fair pricing (app.billing.fair): we paused it because the person hadn't used the app
-    # for a month, so it starts again when they come back.
-    idle_paused: bool = False
-    # The provider's id of the last charge we refunded because that month went unused.
-    refunded_charge: str = ""
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
 
 
 class CoachPass(Base):
-    """A one-month pass: Coach from `starts_at` to `ends_at`, never renews."""
+    """A fixed offer (3, 6 or 12 months paid once): Coach from `starts_at` to `ends_at`,
+    never renews. Stored passes from before fixed offers were one month long."""
 
     id: str = Field(default_factory=new_id)
     user_id: str
@@ -54,6 +50,7 @@ class CoachPass(Base):
     order_id: str  # the provider's id for the purchase (a repeated webhook adds nothing)
     starts_at: datetime
     ends_at: datetime
+    months: int = 1
     created_at: datetime = Field(default_factory=utcnow)
 
 

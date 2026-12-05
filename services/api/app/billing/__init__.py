@@ -12,9 +12,9 @@ a payment provider's adapter verifies the provider's webhooks and turns each one
   (app.billing.paddle).
 * **The tier rule** (`pays()`, read by app.coach.allowance): Coach while a subscription
   is active or past due (the provider is retrying a failed renewal), while a cancelled
-  one's paid month lasts, or while a one-month pass runs. A paused subscription (a month
-  without use) is not Coach: the person is on Free until they come back. An admin's hand
-  grant (`Membership.tier = coach`) still works on its own.
+  one's paid month lasts, or while a fixed offer runs (3, 6 or 12 months paid once, never
+  renewed; `OFFERS`). An admin's hand grant (`Membership.tier = coach`) still works on
+  its own.
 * **Prices** (`prices()`): what the Plan screen shows before anyone buys, read from the
   provider (set there, not here) and kept an hour (`PRICES_TTL`). When the
   provider can't be reached the screen shows no amount; the checkout still shows it.
@@ -24,6 +24,7 @@ a payment provider's adapter verifies the provider's webhooks and turns each one
 
 from __future__ import annotations
 
+import calendar
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -38,7 +39,11 @@ from app.models import BillingEvent, CoachPass, Subscription, SubscriptionState
 logger = logging.getLogger("ai-gym-coach.billing")
 
 OFF = ("", "none")
-PASS_DAYS = 30
+# What's on sale: the monthly subscription, and fixed offers paid once for a number of
+# months (they never renew).
+MONTHLY = "monthly"
+OFFERS: dict[str, int] = {"months_3": 3, "months_6": 6, "months_12": 12}
+KINDS = (MONTHLY, *OFFERS)
 
 
 class BillingConfigError(ValueError):
@@ -52,7 +57,7 @@ class BillingProvider(Protocol):
     name: str
 
     def create_checkout(self, user_id: str, kind: str) -> str:
-        """Start a purchase of `kind` ("monthly" or "pass") for `user_id`; returns the
+        """Start a purchase of `kind` (one of `KINDS`) for `user_id`; returns the
         provider's id for it, which our pay page opens."""
         ...
 
@@ -65,32 +70,10 @@ class BillingProvider(Protocol):
         """Stop the subscription at the provider now (no further charges)."""
         ...
 
-    def pause(self, sub: Subscription) -> None:
-        """Pause the subscription now: no charges until it is resumed."""
-        ...
-
-    def resume(self, sub: Subscription) -> None:
-        """Start a paused subscription again now (a new paid month starts today)."""
-        ...
-
-    def latest_charge(self, sub: Subscription) -> Charge | None:
-        """The subscription's most recent completed charge, None when there is none."""
-        ...
-
-    def refund(self, charge_id: str) -> None:
-        """Give back all of that charge."""
-        ...
-
     def prices(self) -> dict[str, Price]:
-        """The price of each thing on sale ("monthly", "pass") as the provider has it.
+        """The price of each thing on sale (`KINDS`) as the provider has it.
         Raises a RuntimeError (e.g. PaddleError) when the provider can't answer."""
         ...
-
-
-@dataclass(frozen=True)
-class Charge:
-    id: str
-    billed_at: datetime
 
 
 @dataclass(frozen=True)
@@ -111,7 +94,8 @@ def prices(settings: Settings, now: datetime | None = None) -> dict[str, Price]:
         return {}
     now = now or datetime.now(UTC)
     key = (p.name, settings.paddle_environment, settings.paddle_api_url,
-           settings.paddle_price_monthly, settings.paddle_price_pass)
+           settings.paddle_price_monthly, settings.paddle_price_3_months,
+           settings.paddle_price_6_months, settings.paddle_price_12_months)
     hit = _price_cache.get(key)
     if hit is not None and now - hit[0] < PRICES_TTL:
         return hit[1]
@@ -161,7 +145,7 @@ def provider(settings: Settings) -> BillingProvider | None:
 
 class UpdateKind(str, Enum):
     subscription = "subscription"  # created or changed: state, period end
-    pass_bought = "pass_bought"  # a one-month pass was paid
+    pass_bought = "pass_bought"  # a fixed offer (`months` long) was paid
 
 
 @dataclass(frozen=True)
@@ -179,6 +163,7 @@ class BillingUpdate:
     state: SubscriptionState | None = None
     current_period_end: datetime | None = None
     order_id: str = ""
+    months: int = 0  # a fixed offer's length
     occurred_at: datetime | None = None
 
 
@@ -234,7 +219,6 @@ def _apply_subscription(repo: Repository, user_id: str, u: BillingUpdate, now: d
         sub.paused_at = now
     if state is not SubscriptionState.paused:
         sub.paused_at = None
-        sub.idle_paused = False
     if state is SubscriptionState.cancelled and sub.cancelled_at is None:
         sub.cancelled_at = now
     sub.state = state
@@ -245,14 +229,22 @@ def _apply_subscription(repo: Repository, user_id: str, u: BillingUpdate, now: d
 
 
 def _apply_pass(repo: Repository, user_id: str, u: BillingUpdate, now: datetime) -> None:
-    """A pass starts now, or when the running one ends (buying another extends it)."""
+    """A fixed offer starts now, or when the running one ends (buying another extends it)."""
     if any(p.order_id == u.order_id and p.provider == u.provider
            for p in repo.list_passes(user_id)):
         return
     start = max([now, *(_aware(p.ends_at) for p in repo.list_passes(user_id))])
     repo.save_pass(CoachPass(user_id=user_id, provider=u.provider, order_id=u.order_id,
-                             starts_at=start, ends_at=start + timedelta(days=PASS_DAYS),
-                             created_at=now))
+                             starts_at=start, ends_at=add_months(start, u.months),
+                             months=u.months, created_at=now))
+
+
+def add_months(start: datetime, months: int) -> datetime:
+    """The same day `months` later (the month's last day when it has no such day)."""
+    month0 = start.month - 1 + months
+    year, month = start.year + month0 // 12, month0 % 12 + 1
+    day = min(start.day, calendar.monthrange(year, month)[1])
+    return start.replace(year=year, month=month, day=day)
 
 
 # --- the tier rule ----------------------------------------------------------------------
@@ -269,8 +261,8 @@ def subscription_pays(sub: Subscription | None, now: datetime) -> bool:
 
 
 def pass_ends_at(repo: Repository, user_id: str, now: datetime) -> datetime | None:
-    """When the running pass (or the last of passes bought back to back) ends; None when
-    no pass runs now."""
+    """When the running fixed offer (or the last of offers bought back to back) ends;
+    None when none runs now."""
     running = [p for p in repo.list_passes(user_id)
                if _aware(p.starts_at) <= now < _aware(p.ends_at)]
     if not running:
@@ -279,7 +271,7 @@ def pass_ends_at(repo: Repository, user_id: str, now: datetime) -> datetime | No
 
 
 def pays(repo: Repository, user_id: str, now: datetime | None = None) -> bool:
-    """Is `user_id` on Coach because they paid (subscription or pass)?"""
+    """Is `user_id` on Coach because they paid (subscription or fixed offer)?"""
     now = now or datetime.now(UTC)
     return (subscription_pays(repo.get_subscription(user_id), now)
             or pass_ends_at(repo, user_id, now) is not None)

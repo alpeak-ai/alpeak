@@ -174,7 +174,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
         <h3><Trans>Who helps us run it</Trans></h3>
         <p><Trans>A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach, Paddle.com sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose.</Trans></p>
         <h3><Trans>How long</Trans></h3>
-        <p><Trans>As long as you use the app. Chat messages older than 90 days are summed up and removed; your most recent messages always stay. If you don't use the app for three months, we delete your account and your data, and cancel your membership. A week before, we email you a link to download your data and a link to keep your account.</Trans></p>
+        <p><Trans>Until you delete your account, which you can do any time. Chat messages older than 90 days are summed up and removed; your most recent messages always stay.</Trans></p>
         <h3><Trans>Your choices</Trans></h3>
         <p><Trans>In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels your membership; Paddle keeps the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority.</Trans></p>
         <p className="muted"><Trans>Run by {PRIVACY.controller}, {PRIVACY.contact}. Version {PRIVACY.version}.</Trans></p>
@@ -187,7 +187,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
 const PRIVACY = {
   // The version people agree to: the same as app/coach/consent.py CURRENT_VERSION and
   // public/privacypolicy.html (tests/test_consent_version.py keeps them in step).
-  version: '2026-12-05.1',
+  version: '2026-12-05.2',
   controller: 'Thibault Jeandet',
   contact: 'info@alpeak.ai',
 }

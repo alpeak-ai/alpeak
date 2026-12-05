@@ -48,3 +48,13 @@ class SmtpServer:
     def close(self) -> None:
         self.server.shutdown()
         self.server.server_close()
+
+
+HASH_KEY = "k" * 32
+
+
+def smtp_env(smtp: SmtpServer, **over: str) -> dict[str, str]:
+    """Settings that point the app's email at `smtp`."""
+    return {"SMTP_HOST": "127.0.0.1", "SMTP_PORT": str(smtp.port), "SMTP_SECURITY": "none",
+            "MAIL_FROM": "Alpeak <hello@alpeak.test>", "PUBLIC_URL": "https://app.alpeak.test",
+            "ACCOUNT_HASH_KEY": HASH_KEY, **over}

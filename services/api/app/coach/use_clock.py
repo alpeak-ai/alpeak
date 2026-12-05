@@ -1,4 +1,4 @@
-"""When a person last used the app themselves (fair pricing, docs: payments plan).
+"""When a person last used the app themselves.
 
 "Using Alpeak" means opening the app, logging a workout or talking to the coach. A watch
 or fitness app syncing in the background doesn't count, so a month away really is a month
@@ -8,9 +8,8 @@ scheduler's own work never goes through a request, so it never counts.
 
 A month without use (`IDLE_DAYS`) makes a person **idle**: background syncing stops for
 them (app.scheduler), and nothing is pulled until they come back. Their first request after
-that moves the clock again and the next daily pull picks up as usual. A monthly
-membership pauses on the same clock, and starts again on that first request
-(app.billing.fair).
+that moves the clock again and the next daily pull picks up as usual. Payments don't
+read it: a membership runs whether or not the app is used.
 
 The clock is written at most once an hour per person (`_WRITE_EVERY`), so it adds no
 write to most requests. Included (app.coach.allowance) is never idle. Someone with no clock yet (from before it
@@ -45,7 +44,7 @@ def counts_as_use(path: str) -> bool:
 
 def touch(repo: Repository, user_id: str, path: str, now: datetime | None = None) -> bool:
     """Record a request from the person (at most one write an hour). True when it is
-    their first after a month or more away (app.billing.fair resumes their membership)."""
+    their first after a month or more away."""
     if not counts_as_use(path):
         return False
     now = now or datetime.now(UTC)

@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from app import billing
-from app.coach import consent, goodbye, use_clock
+from app.coach import consent
 from app.config import Settings
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -22,25 +22,18 @@ def test_the_trial_length_is_the_default_one():
     assert "30 days of Coach for free" in TERMS and "We don't ask for a card" in TERMS
 
 
-def test_a_month_unused_pauses_the_membership():
-    assert use_clock.IDLE_DAYS == 30
-    assert "If you don't use Alpeak for a month, your membership pauses" in TERMS
-    # What counts as using it is the same list everywhere.
+def test_the_offers_on_sale_are_the_ones_the_terms_describe():
+    assert billing.KINDS == ("monthly", "months_3", "months_6", "months_12")
+    assert billing.OFFERS == {"months_3": 3, "months_6": 6, "months_12": 12}
+    assert "Pay once for 3, 6 or 12 months of Coach" in TERMS and "It never renews" in TERMS
+    assert "It renews every month until you cancel" in TERMS
+
+
+def test_nobody_is_deleted_for_being_away():
     for page in (TERMS, PRIVACY):
-        assert "opening the app, logging a workout or talking to" in page
-
-
-def test_one_month_is_thirty_days_and_never_renews():
-    assert billing.PASS_DAYS == 30
-    assert "Pay once for 30 days of Coach. It never renews." in TERMS
-
-
-def test_three_months_away_with_a_weeks_notice():
-    assert goodbye.DELETE_DAYS == 90 and goodbye.NOTICE_DAYS == 7
-    assert goodbye.DELETE_DAYS - goodbye.REMIND_DAYS == goodbye.NOTICE_DAYS
-    for page in (TERMS, PRIVACY):
-        assert "If you don't use Alpeak for three months, we delete your account" in page
-    assert "A week before, we email you" in TERMS
+        assert "three months" not in page
+    assert "Your account stays until you delete it" in TERMS
+    assert "Until you delete your account" in PRIVACY
 
 
 def test_the_terms_and_the_privacy_policy_link_each_other():

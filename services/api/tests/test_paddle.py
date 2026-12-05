@@ -12,7 +12,8 @@ Pinned:
    accepted;
 3. a checkout's events make the person Coach, a pause drops them to Free, a cancel keeps
    the paid month; events arriving out of order or twice change nothing;
-4. a paid pass gives 30 days; a subscription's own payments don't count as a pass;
+4. a paid 3, 6 or 12-month offer gives that many calendar months, and a second one starts
+   when the first ends; a subscription's own payments don't count as an offer;
 5. the manage link comes from Paddle's customer page; deleting the account cancels at
    Paddle first;
 6. the pay page's config is public and holds only the client-side token.
@@ -46,8 +47,6 @@ class PaddleApi:
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, str, dict]] = []
-        # Completed charges per subscription, newest first: (txn id, billed_at ISO).
-        self.charges: dict[str, list[tuple[str, str]]] = {}
         self.fail = False  # answer every call with a 500
         api = self
 
@@ -60,10 +59,6 @@ class PaddleApi:
                     return self._send(500, {"error": {"code": "internal_error"}})
                 if self.headers.get("Authorization") != f"Bearer {API_KEY}":
                     return self._send(403, {"error": {"code": "forbidden"}})
-                if self.path.startswith("/subscriptions/") and self.path.endswith(("/pause", "/resume")):
-                    return self._send(200, {"data": {"id": self.path.split("/")[2]}})
-                if self.path == "/adjustments":
-                    return self._send(201, {"data": {"id": "adj_1", "status": "pending_approval"}})
                 if self.path == "/transactions":
                     return self._send(201, {"data": {"id": "txn_01test", "status": "draft"}})
                 if self.path.startswith("/customers/") and self.path.endswith("/portal-sessions"):
@@ -79,14 +74,8 @@ class PaddleApi:
                     return self._send(500, {"error": {"code": "internal_error"}})
                 if self.headers.get("Authorization") != f"Bearer {API_KEY}":
                     return self._send(403, {"error": {"code": "forbidden"}})
-                if self.path.startswith("/transactions?"):
-                    from urllib.parse import parse_qs, urlsplit
-
-                    q = parse_qs(urlsplit(self.path).query)
-                    found = api.charges.get(q["subscription_id"][0], [])[: int(q["per_page"][0])]
-                    return self._send(200, {"data": [
-                        {"id": t, "status": "completed", "billed_at": b} for t, b in found]})
-                amounts = {"/prices/pri_monthly": "900", "/prices/pri_pass": "1200"}
+                amounts = {"/prices/pri_monthly": "800", "/prices/pri_3": "2100",
+                           "/prices/pri_6": "3600", "/prices/pri_12": "6000"}
                 if self.path in amounts:
                     return self._send(200, {"data": {"id": self.path.rsplit("/", 1)[1],
                         "unit_price": {"amount": amounts[self.path], "currency_code": "CHF"}}})
@@ -157,7 +146,8 @@ def _env(paddle: PaddleApi) -> dict[str, str]:
     return {
         "BILLING_PROVIDER": "paddle", "PADDLE_ENVIRONMENT": "sandbox", "PADDLE_API_KEY": API_KEY,
         "PADDLE_WEBHOOK_SECRET": SECRET, "PADDLE_CLIENT_TOKEN": "test_client_token",
-        "PADDLE_PRICE_MONTHLY": "pri_monthly", "PADDLE_PRICE_PASS": "pri_pass",
+        "PADDLE_PRICE_MONTHLY": "pri_monthly", "PADDLE_PRICE_3_MONTHS": "pri_3",
+        "PADDLE_PRICE_6_MONTHS": "pri_6", "PADDLE_PRICE_12_MONTHS": "pri_12",
         "PADDLE_API_URL": paddle.url,
     }
 
@@ -202,8 +192,11 @@ def test_starting_a_purchase_creates_a_paddle_transaction_for_this_person(app_cl
     assert path == "/transactions" and auth == f"Bearer {API_KEY}"
     assert body == {"items": [{"price_id": "pri_monthly", "quantity": 1}],
                     "custom_data": _custom(uid, "monthly")}
-    app_client.post("/billing/checkout", json={"kind": "pass"}, headers=h)
-    assert paddle.calls[-1][2]["items"][0]["price_id"] == "pri_pass"
+    for kind, price in (("months_3", "pri_3"), ("months_6", "pri_6"), ("months_12", "pri_12")):
+        app_client.post("/billing/checkout", json={"kind": kind}, headers=h)
+        assert paddle.calls[-1][2]["items"][0]["price_id"] == price
+        assert paddle.calls[-1][2]["custom_data"] == _custom(uid, kind)
+    assert app_client.post("/billing/checkout", json={"kind": "pass"}, headers=h).status_code == 422
     assert app_client.post("/billing/checkout", json={"kind": "lifetime"},
                            headers=h).status_code == 422
 
@@ -239,12 +232,14 @@ def test_the_plan_shows_the_prices_paddle_has_and_keeps_them_an_hour(app_client,
     _, h = _member(app_client, issuer, "pia")
     plan = app_client.get("/me/plan", headers=h).json()
     assert plan["payments"] is True
-    assert plan["prices"] == {"monthly": {"amount_minor": 900, "currency": "CHF"},
-                              "pass": {"amount_minor": 1200, "currency": "CHF"}}
+    assert plan["prices"] == {"monthly": {"amount_minor": 800, "currency": "CHF"},
+                              "months_3": {"amount_minor": 2100, "currency": "CHF"},
+                              "months_6": {"amount_minor": 3600, "currency": "CHF"},
+                              "months_12": {"amount_minor": 6000, "currency": "CHF"}}
     asked = [c for c in paddle.calls if c[0].startswith("/prices/")]
-    assert len(asked) == 2 and all(c[1] == f"Bearer {API_KEY}" for c in asked)
+    assert len(asked) == 4 and all(c[1] == f"Bearer {API_KEY}" for c in asked)
     app_client.get("/me/plan", headers=h)
-    assert len([c for c in paddle.calls if c[0].startswith("/prices/")]) == 2
+    assert len([c for c in paddle.calls if c[0].startswith("/prices/")]) == 4
 
 
 def test_without_paddle_the_plan_still_answers_with_no_prices(issuer, paddle):
@@ -334,25 +329,42 @@ def test_later_events_without_custom_data_find_their_person(app_client, issuer):
 # --- 4. passes -----------------------------------------------------------------------------
 
 
-def test_a_paid_pass_gives_thirty_days(app_client, issuer):
+def test_a_paid_offer_gives_its_months_and_a_second_one_follows(app_client, issuer):
+    from app.billing import add_months
+
     uid, h = _member(app_client, issuer, "hal")
     # A subscription's own payment is not a pass.
     renewal = {"id": "txn_r", "status": "completed", "subscription_id": "sub_1",
                "customer_id": "ctm_1", "custom_data": _custom(uid, "monthly")}
     assert _post(app_client, _event("evt_30", "transaction.completed", renewal)).json()["applied"] is False
     bought = {"id": "txn_p", "status": "completed", "subscription_id": None,
-              "customer_id": "ctm_1", "custom_data": _custom(uid, "pass"),
-              "items": [{"price": {"id": "pri_pass"}, "quantity": 1}]}
+              "customer_id": "ctm_1", "custom_data": _custom(uid, "months_3"),
+              "items": [{"price": {"id": "pri_3"}, "quantity": 1}]}
+    now = datetime.now(UTC)
     assert _post(app_client, _event("evt_31", "transaction.completed", bought)).json()["applied"]
     plan = app_client.get("/me/plan", headers=h).json()
     assert plan["tier"] == "coach"
-    assert plan["pass_ends_on"] == (datetime.now(UTC) + timedelta(days=30)).date().isoformat()
+    assert plan["pass_ends_on"] == add_months(now, 3).date().isoformat()
+    # A year bought on top starts when the three months end.
+    year = {**bought, "id": "txn_y", "custom_data": _custom(uid, "months_12"),
+            "items": [{"price": {"id": "pri_12"}, "quantity": 1}]}
+    assert _post(app_client, _event("evt_32", "transaction.completed", year)).json()["applied"]
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["pass_ends_on"] == add_months(add_months(now, 3), 12).date().isoformat()
+
+
+def test_months_are_calendar_months():
+    from app.billing import add_months
+
+    assert add_months(datetime(2026, 1, 31, tzinfo=UTC), 1) == datetime(2026, 2, 28, tzinfo=UTC)
+    assert add_months(datetime(2026, 11, 15, tzinfo=UTC), 3) == datetime(2027, 2, 15, tzinfo=UTC)
+    assert add_months(datetime(2026, 12, 5, tzinfo=UTC), 12) == datetime(2027, 12, 5, tzinfo=UTC)
 
 
 def test_a_checkout_someone_opened_themselves_gives_nothing(app_client, issuer):
     """The client-side token is public: anyone can open a checkout with it and write any
-    custom data. Only data carrying the server's proof names a person, and a pass needs
-    the pass price among what was paid."""
+    custom data. Only data carrying the server's proof names a person, and an offer needs
+    its own price among what was paid."""
     from app.container import get_container
 
     uid, h = _member(app_client, issuer, "ivy")
@@ -364,16 +376,16 @@ def test_a_checkout_someone_opened_themselves_gives_nothing(app_client, issuer):
         repo.save_membership(m)
     # A pass named in hand-written custom data: no proof, no pass.
     forged = {"id": "txn_f", "status": "completed", "subscription_id": None, "customer_id": "ctm_9",
-              "custom_data": {"user_id": uid, "kind": "pass"},
-              "items": [{"price": {"id": "pri_pass"}, "quantity": 1}]}
+              "custom_data": {"user_id": uid, "kind": "months_12"},
+              "items": [{"price": {"id": "pri_12"}, "quantity": 1}]}
     assert _post(app_client, _event("evt_40", "transaction.completed", forged)).json()["applied"] is False
     # Our own custom data copied onto a purchase of something else: not a pass either.
-    cheaper = {**forged, "id": "txn_c", "custom_data": _custom(uid, "pass"),
-               "items": [{"price": {"id": "pri_other"}, "quantity": 1}]}
+    cheaper = {**forged, "id": "txn_c", "custom_data": _custom(uid, "months_12"),
+               "items": [{"price": {"id": "pri_3"}, "quantity": 1}]}
     assert _post(app_client, _event("evt_41", "transaction.completed", cheaper)).json()["applied"] is False
     # A proof made for one person doesn't name another.
     borrowed = {**forged, "id": "txn_b",
-                "custom_data": {**_custom(uid, "pass"), "user_id": other}}
+                "custom_data": {**_custom(uid, "months_12"), "user_id": other}}
     assert _post(app_client, _event("evt_42", "transaction.completed", borrowed)).json()["applied"] is False
     assert _tier(app_client, h) == "free" and _tier(app_client, oh) == "free"
 

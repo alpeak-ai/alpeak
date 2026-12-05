@@ -41,7 +41,8 @@
 #   HSTS_MAX_AGE, REAL_IP_FROM, REAL_IP_HEADER - web container, see deploy/.env.example.
 #   BILLING_PROVIDER (default: empty = no payments) and, for "paddle", PADDLE_ENVIRONMENT
 #     (sandbox|live), PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_CLIENT_TOKEN,
-#     PADDLE_PRICE_MONTHLY, PADDLE_PRICE_PASS - see services/api/.env.example.
+#     PADDLE_PRICE_MONTHLY, PADDLE_PRICE_3_MONTHS, PADDLE_PRICE_6_MONTHS,
+#     PADDLE_PRICE_12_MONTHS - see services/api/.env.example.
 #
 # Access via Tailscale: The services are only accessible on your Tailscale network.
 # Locally: `docker compose up --build`
@@ -163,7 +164,9 @@ services:
       PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET:-}
       PADDLE_CLIENT_TOKEN: ${PADDLE_CLIENT_TOKEN:-}
       PADDLE_PRICE_MONTHLY: ${PADDLE_PRICE_MONTHLY:-}
-      PADDLE_PRICE_PASS: ${PADDLE_PRICE_PASS:-}
+      PADDLE_PRICE_3_MONTHS: ${PADDLE_PRICE_3_MONTHS:-}
+      PADDLE_PRICE_6_MONTHS: ${PADDLE_PRICE_6_MONTHS:-}
+      PADDLE_PRICE_12_MONTHS: ${PADDLE_PRICE_12_MONTHS:-}
       # Email (app.mail): off unless SMTP_HOST is set.
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}

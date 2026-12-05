@@ -50,6 +50,17 @@ export function coachSummary(p: Progress, plannedThisWeek: number): string {
   return week
 }
 
+/** "5 weeks in a row": a plain fact under the bars, from two weeks on. */
+function WeeksInARow({ n }: { n?: number }) {
+  if (!n || n < 2) return null
+  return (
+    <p className="pg-streak" data-testid="weeks-in-a-row">
+      <Icon name="flame" size={16} />
+      <span>{plural(n, { one: '# week in a row', other: '# weeks in a row' })}</span>
+    </p>
+  )
+}
+
 /** Workouts per week as small bars: the last 8 weeks, this week last. */
 function WeekBars({ weeks }: { weeks: Progress['weeks'] }) {
   const max = Math.max(1, ...weeks.map((w) => w.workouts))
@@ -102,6 +113,7 @@ export function ProgressCard({ version, plannedThisWeek }: { version: number; pl
         </div>
         <p className="pg-line">{coachSummary(p, plannedThisWeek)}</p>
         <WeekBars weeks={p.weeks} />
+        <WeeksInARow n={p.weeks_in_a_row} />
       </section>
       {open && <ProgressSheet p={p} plannedThisWeek={plannedThisWeek} onClose={() => setOpen(false)} />}
     </>
@@ -121,6 +133,7 @@ export function ProgressSheet({ p, plannedThisWeek, onClose }: { p: Progress; pl
 
         <h3 className="pg-h"><Trans>Workouts per week</Trans></h3>
         <WeekBars weeks={p.weeks} />
+        <WeeksInARow n={p.weeks_in_a_row} />
 
         {p.records.length > 0 && (
           <>

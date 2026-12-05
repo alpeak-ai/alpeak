@@ -2,7 +2,7 @@
  *  Keyless, so the coach's answers here are the app's own (an offline note, a built plan).
  *  The real requests are only held back for a few seconds, the way a slow model turn
  *  would hold them, so each line has time to show; nothing is answered in their place. */
-import { expect, onboard, skipWelcome, test, type Page } from './fixtures'
+import { expect, fillSetupFlow, skipWelcome, test, type Page } from './fixtures'
 
 import { API_URL } from './env'
 
@@ -37,14 +37,12 @@ test('a typed message shows what the coach is doing until the answer lands', asy
 })
 
 test('the build line shows while the plan is made', async ({ page }) => {
-  let seen = ''
-  await onboard(page, {
-    beforeBuild: async () => {
-      await slowChat(page, 3_500)
-      // Read the button right after the tap, while the build request is held.
-      void page.getByTestId('setup-reveal').getByRole('button', { name: 'Building your plan…' })
-        .textContent({ timeout: 3_000 }).then((t) => { seen = t ?? '' }).catch(() => {})
-    },
-  })
-  expect(seen).toBe('Building your plan…')
+  await page.goto('/coach')
+  await skipWelcome(page)
+  await slowChat(page, 3_500)
+  // The flow's Finish builds the plan: no screen to confirm it first.
+  await fillSetupFlow(page)
+  const typing = page.getByTestId('coach-typing')
+  await expect(typing.getByRole('status')).toHaveText('Building your plan…')
+  await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible({ timeout: 15_000 })
 })

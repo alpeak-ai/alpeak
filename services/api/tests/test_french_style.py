@@ -1,5 +1,5 @@
 """The French text follows the house style (docs/translation/french.md): one word per idea,
-"vous", typographic apostrophes, no word that breaks when a name is slotted in.
+"tu", typographic apostrophes, no word that breaks when a name is slotted in.
 
 It reads every French sentence the app shows: the server catalog, the web catalog, the
 exercise names and how-tos, and the French landing page (apps/web/public/welcome/fr). A failure names the sentence and the rule, so the fix is a
@@ -55,10 +55,9 @@ CALQUES: list[tuple[str, str]] = [
     (r"(?i)de (votre|ton) côté", "« on your side »"),
 ]
 
-# The app says "vous", never "tu". The landing page says "tu", never "vous" (Thib 2026-12-05:
-# a young, fitness audience, and a page full of "vous" reads stiff).
-VOUVOIEMENT = re.compile(r"(?<!\w)(vous|votre|vos)(?!\w)", re.IGNORECASE)
-TUTOIEMENT = re.compile(r"(?<!\w)(tu|toi|ton|tes|te|t’)(?!\w)", re.IGNORECASE)
+# "tu" everywhere, never "vous" (Thib 2026-12-05: a young, fitness audience, and "vous"
+# reads stiff and formal).
+VOUVOIEMENT = re.compile(r"(?<!\w)(vous|votre|vos|vôtres?)(?!\w)", re.IGNORECASE)
 
 # A name slotted in front of a participle can't agree with it ("{exercise} rendu", but
 # « la pompe » is feminine): put the name after a colon instead.
@@ -171,9 +170,9 @@ def test_no_translated_turns_of_phrase() -> None:
     _report(problems)
 
 
-def test_the_app_says_vous() -> None:
-    _report([f"[{w}] tutoiement: {fr!r}" for w, _en, fr in SENTENCES
-             if not w.startswith("landing") and TUTOIEMENT.search(fr)])
+def test_the_app_says_tu() -> None:
+    _report([f"[{w}] vouvoiement: {fr!r}" for w, _en, fr in SENTENCES
+             if not w.startswith("landing") and VOUVOIEMENT.search(fr)])
 
 
 def test_the_landing_page_says_tu() -> None:

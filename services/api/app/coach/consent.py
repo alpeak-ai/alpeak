@@ -28,7 +28,8 @@ from app.models.user import MIN_AGE
 # and backup storage named as helpers.
 # 2026-12-03.1: payments (Paddle) and the email service as helpers; deletion after three
 # months away (app/coach/goodbye.py).
-CURRENT_VERSION = "2026-12-03.1"
+# 2026-12-05.1: the coach makes the changes you ask for (no approve step), each one undoable.
+CURRENT_VERSION = "2026-12-05.1"
 WITHDRAWN = "withdrawn"
 
 # Reachable before consenting (exact paths, or prefixes ending in "/").

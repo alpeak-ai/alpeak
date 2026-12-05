@@ -319,9 +319,10 @@ class Scenario:
         assert r.status_code == 200, r.text
         return r.json()
 
-    def tap(self, step: str, *values: str, kind: str = "answer") -> dict:
+    def tap(self, step: str, *values: str, kind: str = "answer", hold: bool = False) -> dict:
         """Tap an onboarding answer (or a recap item with kind="ask", or "Build my plan"
-        with kind="build"), as the web client does: the chip's label is the message."""
+        with kind="build"), as the web client does: the chip's label is the message.
+        The last answer builds the plan, unless `hold` (their own words follow)."""
         label = ""
         q = self.onboarding().get("question")
         if q and q["step"] == step:
@@ -329,7 +330,7 @@ class Scenario:
             label = ", ".join(labels.get(v, v) for v in values)
         r = self.client.post("/chat", json={
             "message": label,
-            "onboarding": {"kind": kind, "step": step, "values": list(values)},
+            "onboarding": {"kind": kind, "step": step, "values": list(values), "hold": hold},
         })
         assert r.status_code == 200, r.text
         return r.json()

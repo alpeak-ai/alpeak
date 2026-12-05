@@ -319,6 +319,8 @@ export interface OnboardingInput {
   values?: string[]
   answers?: Record<string, string[]>
   dumbbell_max_kg?: number
+  /** Their own words follow as a message: don't build yet (that message builds). */
+  hold?: boolean
 }
 
 export interface Citation {

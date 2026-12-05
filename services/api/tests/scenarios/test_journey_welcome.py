@@ -31,15 +31,17 @@ def _plain(text: str) -> None:
     assert hit is None, f"internal word {hit.group(0)!r} in: {text}"
 
 
-def _steps(s: Scenario, answers: dict[str, tuple[str, ...]], limit: int = 12) -> list[str]:
-    """Tap through whatever the coach asks (from `answers`) until the recap card."""
+def _steps(s: Scenario, answers: dict[str, tuple[str, ...]], limit: int = 12,
+           hold: bool = True) -> list[str]:
+    """Tap through whatever the coach asks (from `answers`) until every answer is in;
+    `hold` keeps the plan unbuilt (as when their own words follow), to read the recap."""
     asked: list[str] = []
     for _ in range(limit):
         q = s.onboarding()["question"]
         if q is None:
             break
         asked.append(q["step"])
-        _assert_plain(s.tap(q["step"], *answers[q["step"]]))
+        _assert_plain(s.tap(q["step"], *answers[q["step"]], hold=hold))
     return asked
 
 
@@ -111,7 +113,7 @@ def test_connected_history_collapses_the_questions_into_one_confirm(scenario):
     s.tap("age", "30_44")
     s.tap("sex", "male")
     s.tap("body", "skip")
-    body = s.tap("injuries", "none")
+    body = s.tap("injuries", "none", hold=True)  # held, to read what it will build
     items = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert items["experience"] == "A few years"
     assert items["days_per_week"] == "3 a week (Mon, Wed and Fri)"
@@ -214,7 +216,7 @@ def test_late_import_adds_nothing_twice_and_a_real_conflict_is_one_question(scen
     body = s.tap("conflict_days_per_week", "3")
     assert body["question"]["step"] == "training_days", "5 picked days no longer add up"
     assert body["question"]["preselected"] == ["monday", "wednesday", "friday"]
-    body = s.tap("training_days", "monday", "wednesday", "friday")
+    body = s.tap("training_days", "monday", "wednesday", "friday", hold=True)
     items = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert items["days_per_week"] == "3 a week (Mon, Wed and Fri)"
     assert items["session_minutes"] == "45 min", "the answer stands; the data only adds"
@@ -259,8 +261,7 @@ def test_start_over_clears_plan_and_answers_and_keeps_history(scenario):
     s.tap("age", "60_69")
     s.tap("sex", "female")
     s.tap("body", "skip")
-    s.tap("injuries", "none")
-    built = s.build_from_recap()
+    built = s.tap("injuries", "none")  # the last answer builds the plan
     assert built["created_plan"] is True
     repo = s.container.repo
     obs_before = len(repo.query_observations(ObservationQuery(user_id=SINGLE_USER_ID)))

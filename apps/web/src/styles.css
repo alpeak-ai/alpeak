@@ -897,9 +897,9 @@ h1, h2, h3, p { margin: 0; }
 .recap-plan { margin-top: 10px; font-size: 14px; }
 .recap .btn.block { margin-top: 12px; }
 .recap .hint { margin-top: 8px; }
-/* "Make the coach yours": the step after setup that sets the app apart, so it stands
-   out from the summary above it (accent border, its own heading). */
-.yours { margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--accent); }
+/* "Make the coach yours" (Today, new plan): what sets the app apart, so it stands
+   out from the cards around it (accent border, its own heading). */
+.yours { padding: 14px; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--accent); }
 .yours-title { margin: 0; font-family: var(--font-display, inherit); font-size: 17px; font-weight: 700; }
 .yours-sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
 .yours-starters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -1314,8 +1314,6 @@ h1, h2, h3, p { margin: 0; }
 .welcome-coach { text-align: left; margin: 0; }
 .welcome-figure { width: 180px; color: var(--accent-text); }
 .welcome-figure .fig svg { width: 100%; height: auto; display: block; }
-.reveal .flow-title { font-size: 26px; }
-.reveal .yours { margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .flow-coach, .welcome-coach { animation: none; } }
 .welcome-figure .fig { background: none; }
 /* A tab's one-time line on what it's for */

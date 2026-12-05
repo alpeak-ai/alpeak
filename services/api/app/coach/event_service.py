@@ -3,7 +3,7 @@ planned events). Shared by the API (`/plans/{id}/events`) and the coach's `plan_
 
 An event is a fact, not a plan change: it is saved straight away (version-checked, like a
 logged workout). What it does to the sessions is a proposal: the rescheduler's options come
-back as one card, and nothing moves until the athlete applies one.
+back as one card; the best way is saved at once, and another way on the card replaces it.
 """
 
 from __future__ import annotations

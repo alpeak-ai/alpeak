@@ -288,6 +288,9 @@ def _apply_subscription(repo: Repository, user_id: str, u: BillingUpdate, now: d
         return
     if u.occurred_at is not None:
         sub.last_event_at = u.occurred_at
+    # A subscription id belongs to one account: news from the sandbox marks it a test
+    # purchase, even one stored before test payments existed.
+    sub.provider = u.provider
     state = u.state or sub.state
     if state is SubscriptionState.paused and sub.state is not SubscriptionState.paused:
         sub.paused_at = now

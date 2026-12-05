@@ -171,7 +171,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
 }) {
   const { offline, toast, reloadStatus } = useStore()
   const [m, setM] = useState(initial)
-  const [kind, setKind] = useState<Kind>(initial.pass_ends_on ? 'months_3' : 'monthly')
+  const [kind, setKind] = useState<Kind>(initial.pass_ends_on || subscribed(initial) ? 'months_3' : 'monthly')
   const [busy, setBusy] = useState(false)
   const [waiting, setWaiting] = useState(paid)
   // The purchase just landed: show the thanks instead of the usual sheet.
@@ -205,10 +205,10 @@ export function MembershipSheet({ initial, paid, onClose }: {
   const live = subscribed(m)
   const onPass = !!m.pass_ends_on
   // Admins can try buying through the sandbox (a test card, no real money), even with
-  // Coach included.
+  // Coach included or a subscription already running (then only the fixed offers).
   const testOnly = included(m) && !!m.test_payments
   const [test, setTest] = useState(testOnly)
-  const canBuy = !isNative && !live && (!included(m) || testOnly)
+  const canBuy = !isNative && (testOnly || (!live && !included(m)))
   // The phone app: the store's options, once RevenueCat has them (none = nothing sold here).
   const [store, setStore] = useState<StoreOption[] | null>(null)
   useEffect(() => {
@@ -227,7 +227,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
   const canBuyInStore = storeOn && !live && !included(m)
   const monthly = money(m.prices.monthly)
   const options: { kind: Kind; title: string; sub: string }[] = [
-    ...(onPass ? [] : [{
+    ...(onPass || live ? [] : [{
       kind: 'monthly' as Kind,
       title: monthly ? t`Monthly · ${monthly} a month` : t`Monthly`,
       sub: t`Renews every month. Cancel any time.`,
@@ -401,7 +401,9 @@ export function MembershipSheet({ initial, paid, onClose }: {
           </button>
         </div>
       )}
-      {!isNative && m.subscription && m.subscription.state !== 'cancelled' && (
+      {/* Coach included = nothing to manage, unless it's a test purchase to cancel. */}
+      {!isNative && m.subscription && m.subscription.state !== 'cancelled'
+        && (!included(m) || m.test_purchase) && (
         <div className="action-list membership-manage">
           <button className="action-row" disabled={busy || offline} onClick={() => { void manage() }}>
             <Trans>Card, receipts or cancel</Trans>

@@ -660,3 +660,24 @@ def test_sandbox_events_are_test_purchases_and_modes_never_mix(issuer, stripe):
         assert _post_with(client, refund, TEST_SECRET).json()["applied"]
         assert ("DELETE /v1/subscriptions/sub_1", f"Bearer {TEST_KEY}", {}) in stripe.calls
         assert _tier(client, h) == "free"
+
+
+def test_a_sandbox_purchase_stored_before_test_payments_becomes_a_test_purchase(issuer, stripe):
+    from app.container import get_container
+
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=_test_env(stripe)):
+        uid, _ = _member(client, issuer, "eve")
+        _end_trial(uid)
+        ends = datetime.now(UTC) + timedelta(days=30)
+        # Bought while the server ran on sandbox keys: stored as a live one.
+        _post(client, _event("evt_s0", "customer.subscription.created",
+                             _subscription(uid, "active", ends)))
+        repo = get_container().repo
+        assert repo.get_subscription(uid).provider == "stripe"
+        # The sandbox now tells us it was cancelled: same id, so the same subscription,
+        # cancelled and marked as a test purchase.
+        cancelled = {**_event("evt_s1", "customer.subscription.updated",
+                              _subscription(uid, "canceled", ends)), "livemode": False}
+        assert _post_with(client, cancelled, TEST_SECRET).json()["applied"]
+        sub = repo.get_subscription(uid)
+        assert sub.provider == "stripe_test" and sub.state.value == "cancelled"

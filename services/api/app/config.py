@@ -192,6 +192,13 @@ class Settings(BaseSettings):
     stripe_price_12_months: str = ""
     # Stripe's API address; empty = api.stripe.com. Only tests set it.
     stripe_api_url: str = ""
+    # Test payments for admins (app/billing/stripe.py): a Stripe sandbox next to the live
+    # account, so an admin can buy with a test card on the real server. Both set = admins
+    # see "Test payment" at checkout; everyone else always pays live. Prices are found in
+    # the sandbox by their lookup keys (stripe.LOOKUP_KEYS); its webhook points at the same
+    # address as the live one, and its events are told apart by this secret.
+    stripe_test_api_key: str = ""
+    stripe_test_webhook_secret: str = ""
     # Purchases in the phone app (Apple and Google, app/billing/revenuecat.py): RevenueCat
     # sends what the stores tell it to POST /billing/webhooks/revenuecat with this value as
     # its Authorization header (set the same in RevenueCat's webhook settings). Empty: the

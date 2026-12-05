@@ -560,10 +560,12 @@ export async function getBillingConfig(): Promise<{ payments: boolean; store_key
   return json(await apiFetch(`${API_URL}/billing/config`))
 }
 
-/** POST /billing/checkout: our pay page's address for buying `kind`. */
-export async function startCheckout(kind: 'monthly' | 'months_3' | 'months_6' | 'months_12'): Promise<string> {
+/** POST /billing/checkout: the provider's checkout address for buying `kind`. `test`
+ *  (admins, where a sandbox is set up): a test payment with a test card. */
+export async function startCheckout(kind: 'monthly' | 'months_3' | 'months_6' | 'months_12', test = false): Promise<string> {
   const res = await json<{ pay_url: string }>(await apiFetch(`${API_URL}/billing/checkout`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind }),
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(test ? { kind, test } : { kind }),
   }))
   return res.pay_url
 }

@@ -3747,12 +3747,12 @@ msgid "Payments aren't available right now. Please try again in a few minutes."
 msgstr "Les paiements ne sont pas disponibles pour le moment. Réessaie dans quelques minutes."
 
 #: app/routers/billing.py
-msgid "Your coaching is already included."
-msgstr "Ton coaching est déjà inclus."
-
-#: app/routers/billing.py
 msgid "You already have a subscription."
 msgstr "Tu as déjà un abonnement."
+
+#: app/routers/billing.py
+msgid "Your coaching is already included."
+msgstr "Ton coaching est déjà inclus."
 
 #: app/routers/chat.py
 msgid "The coach is offline right now. Tap an answer instead."

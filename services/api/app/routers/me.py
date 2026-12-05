@@ -165,13 +165,17 @@ class PlanOut(BaseModel):
     # reaches this person; "" while the app sells nothing.
     store_user_id: str = ""
     prices: dict[str, PriceOut] = {}  # "monthly", "months_3", "months_6", "months_12"
+    # Admins where a Stripe sandbox is set up: checkout can be a test payment.
+    test_payments: bool = False
+    # The website subscription or fixed offer is a test payment (sandbox), not a real one.
+    test_purchase: bool = False
 
 
 @router.get("/me/plan", response_model=PlanOut)
 def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
     from datetime import UTC, datetime
 
-    from app import billing
+    from app import billing, roles
     from app.billing import revenuecat
     from app.coach import allowance
 
@@ -196,4 +200,8 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
                                 if store.current_period_end else None)),
         prices={k: PriceOut(amount_minor=p.amount_minor, currency=p.currency)
                 for k, p in billing.prices(c.settings, now).items()},
+        test_payments=billing.test_enabled(c.settings) and roles.is_admin(user_id, c.repo),
+        test_purchase=(sub is not None and sub.provider in billing.TEST_PROVIDERS) or any(
+            p.provider in billing.TEST_PROVIDERS and p.ends_at.replace(tzinfo=p.ends_at.tzinfo or UTC) > now
+            for p in c.repo.list_passes(user_id)),
     )

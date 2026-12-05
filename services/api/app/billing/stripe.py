@@ -31,6 +31,12 @@ answers payment questions, then pays the owner out. What we do with it:
 * **Manage** (`manage_url`): a one-time link to Stripe's customer portal (card,
   receipts, cancel). People can also do all of that on link.com.
 * **Cancel** (`cancel`): when the account is deleted, at once.
+* **Test payments** (`StripeProvider(settings, test=True)`, provider name "stripe_test"):
+  with STRIPE_TEST_API_KEY and STRIPE_TEST_WEBHOOK_SECRET set, an admin can buy through
+  a Stripe sandbox on the live server, with a test card. Its prices are found by their
+  lookup keys (`LOOKUP_KEYS`), its webhook uses the same address (an event signed with
+  the test secret is a test event), and what it buys is stored under "stripe_test", so
+  test purchases are never mistaken for real ones.
 
 Calls use plain HTTPS (form-encoded, as Stripe's API takes them) with a pinned API
 version, so no Stripe library is needed. Docs: docs.stripe.com/payments/managed-payments,
@@ -55,6 +61,10 @@ from app.models import Subscription, SubscriptionState
 logger = logging.getLogger("ai-gym-coach.billing.stripe")
 
 NAME = "stripe"
+TEST_NAME = "stripe_test"
+# The sandbox's prices, by lookup key (set on each price in the Stripe Dashboard).
+LOOKUP_KEYS = {"monthly": "alpeak_monthly", "months_3": "alpeak_pass_3_months",
+               "months_6": "alpeak_pass_6_months", "months_12": "alpeak_pass_12_months"}
 API_URL = "https://api.stripe.com"
 # Managed Payments needs this version or later; pinned so Stripe's answers keep their shape.
 API_VERSION = "2025-03-31.basil"
@@ -103,15 +113,23 @@ def _text(value: Any) -> str:
     return ("true" if value else "false") if isinstance(value, bool) else str(value)
 
 
-class StripeProvider:
-    name = NAME
+def test_enabled(settings: Settings) -> bool:
+    """Can admins make test payments on this server?"""
+    return (settings.billing_provider or "").strip().lower() == NAME and bool(
+        settings.stripe_test_api_key and settings.stripe_test_webhook_secret)
 
-    def __init__(self, settings: Settings, client: httpx.Client | None = None) -> None:
+
+class StripeProvider:
+    def __init__(self, settings: Settings, client: httpx.Client | None = None,
+                 test: bool = False) -> None:
+        self.name = TEST_NAME if test else NAME
+        self.test = test
         self.base_url = (settings.stripe_api_url or API_URL).rstrip("/")
-        self.api_key = settings.stripe_api_key
-        self.webhook_secret = settings.stripe_webhook_secret
+        self.api_key = settings.stripe_test_api_key if test else settings.stripe_api_key
+        self.webhook_secret = (settings.stripe_test_webhook_secret if test
+                               else settings.stripe_webhook_secret)
         self.public_url = (settings.public_url or "").rstrip("/")
-        self.price_ids = {
+        self.price_ids = {k: "" for k in LOOKUP_KEYS} if test else {
             "monthly": settings.stripe_price_monthly,
             "months_3": settings.stripe_price_3_months,
             "months_6": settings.stripe_price_6_months,
@@ -148,10 +166,21 @@ class StripeProvider:
             raise StripeError(f"Stripe answered {res.status_code} {code}".strip())
         return res.json()
 
+    def _price_id(self, kind: str) -> str:
+        """The price to sell `kind` at: configured, or (test payments) the sandbox's
+        price with that lookup key."""
+        if not self.test:
+            return self.price_ids.get(kind, "")
+        key = LOOKUP_KEYS.get(kind, "")
+        found = self._call("GET", "/v1/prices", {"lookup_keys": [key], "active": True}) \
+            if key else {}
+        data = found.get("data") if isinstance(found, dict) else None
+        return str(data[0].get("id") or "") if isinstance(data, list) and data else ""
+
     def create_checkout(self, user_id: str, kind: str) -> str:
         """A Stripe Checkout Session for `kind` (one of `KINDS`) on behalf of `user_id`;
         returns its address on checkout.stripe.com."""
-        price = self.price_ids.get(kind, "")
+        price = self._price_id(kind)
         if not price:
             raise StripeError(f"no Stripe price set for {kind}")
         if not self.public_url:
@@ -220,7 +249,10 @@ class StripeProvider:
         return any(hmac.compare_digest(expected, v1) for v1 in parts.get("v1", []))
 
     def parse(self, event: dict[str, Any]) -> BillingUpdate | None:
-        """Our `BillingUpdate` for a verified Stripe event; None for events we don't use."""
+        """Our `BillingUpdate` for a verified Stripe event; None for events we don't use,
+        and for a sandbox event under the live secret or a live one under the test secret."""
+        if "livemode" in event and bool(event.get("livemode")) == self.test:
+            return None
         kind = str(event.get("type") or "")
         event_id = str(event.get("id") or "")
         obj = (event.get("data") or {}).get("object") if isinstance(event.get("data"), dict) else None
@@ -243,7 +275,7 @@ class StripeProvider:
             return None
         user_id, _ = _whose(obj.get("metadata"))
         return BillingUpdate(
-            provider=NAME, event_id=event_id, kind=UpdateKind.subscription, user_id=user_id,
+            provider=self.name, event_id=event_id, kind=UpdateKind.subscription, user_id=user_id,
             customer_id=_id(obj.get("customer")), subscription_id=sub_id, state=state,
             current_period_end=_period_end(obj), occurred_at=occurred)
 
@@ -256,7 +288,7 @@ class StripeProvider:
                 or not user_id or bought not in OFFERS or not order):
             return None
         return BillingUpdate(
-            provider=NAME, event_id=event_id, kind=UpdateKind.pass_bought, user_id=user_id,
+            provider=self.name, event_id=event_id, kind=UpdateKind.pass_bought, user_id=user_id,
             customer_id=_id(obj.get("customer")), order_id=order, months=OFFERS[bought],
             occurred_at=occurred)
 
@@ -269,7 +301,7 @@ class StripeProvider:
         order, customer = _id(obj.get("payment_intent")), _id(obj.get("customer"))
         if not order and not customer:
             return None
-        return BillingUpdate(provider=NAME, event_id=event_id, kind=UpdateKind.refunded,
+        return BillingUpdate(provider=self.name, event_id=event_id, kind=UpdateKind.refunded,
                              customer_id=customer, order_id=order,
                              occurred_at=occurred or datetime.now(UTC))
 

@@ -64,6 +64,8 @@ def billing_config() -> BillingConfigOut:
 
 class CheckoutIn(BaseModel):
     kind: Literal["monthly", "months_3", "months_6", "months_12"]
+    # Admins only, where a sandbox is set up: buy through it with a test card.
+    test: bool = False
 
 
 class CheckoutOut(BaseModel):
@@ -88,9 +90,15 @@ def _unavailable() -> HTTPException:
 def checkout(body: CheckoutIn, user_id: str = Depends(get_user_id)) -> CheckoutOut:
     p = _provider_or_404()
     repo = get_container().repo
+    from app import roles
     from app.coach import allowance
 
-    if allowance.is_included(repo, user_id):
+    if body.test:
+        test = billing.test_provider(get_container().settings)
+        if test is None or not roles.is_admin(user_id, repo):
+            raise HTTPException(status_code=403, detail={"reason": "test_payments_off"})
+        p = test
+    elif allowance.is_included(repo, user_id):
         # The full coach is already theirs at no charge: nothing to buy.
         raise HTTPException(status_code=409, detail={
             "reason": "included",
@@ -117,9 +125,10 @@ class ManageOut(BaseModel):
 
 @router.get("/billing/manage", response_model=ManageOut)
 def manage(user_id: str = Depends(get_user_id)) -> ManageOut:
-    p = _provider_or_404()
+    _provider_or_404()
     sub = get_container().repo.get_subscription(user_id)
-    if sub is None or sub.provider != p.name:
+    p = billing.provider_for(get_container().settings, sub.provider) if sub else None
+    if sub is None or p is None:
         raise HTTPException(status_code=404, detail={"reason": "no_subscription"})
     try:
         return ManageOut(url=p.manage_url(sub))
@@ -140,8 +149,12 @@ async def stripe_webhook(
     raw = await request.body()
     p = StripeProvider(c.settings)
     if not p.verify(stripe_signature, raw):
-        logger.warning("a Stripe webhook with a bad or stale signature was refused")
-        raise HTTPException(status_code=400, detail={"reason": "bad_signature"})
+        # The sandbox for admins' test payments posts to the same address.
+        test = StripeProvider(c.settings, test=True) if billing.test_enabled(c.settings) else None
+        if test is None or not test.verify(stripe_signature, raw):
+            logger.warning("a Stripe webhook with a bad or stale signature was refused")
+            raise HTTPException(status_code=400, detail={"reason": "bad_signature"})
+        p = test
     try:
         event = json.loads(raw)
     except ValueError:

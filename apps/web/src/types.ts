@@ -882,6 +882,10 @@ export interface Membership {
   store_subscription?: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null; store: 'app_store' | 'play_store' | string } | null
   /** The id the phone app buys under; '' (or missing) while the app sells nothing. */
   store_user_id?: string
+  /** Admins where a Stripe sandbox is set up: checkout can be a test payment. */
+  test_payments?: boolean
+  /** What the website membership was bought with is a test payment, not real money. */
+  test_purchase?: boolean
 }
 
 /** GET /progress (app.coach.progress). Every number is what was lifted, never a target. */

@@ -530,3 +530,27 @@ def test_a_non_ascii_token_is_a_401_not_a_500(env_app):
     client = TestClient(env_app(APP_ENV="preview", APP_TOKEN=TOK))
     res = client.get("/plans", headers={"Authorization": "Bearer tök".encode("latin-1")})
     assert res.status_code == 401
+
+
+def test_admin_sees_which_model_does_what_now(env_app):
+    """Admin > Coach model reads the current routing, not the models in the usage history
+    (it showed Mistral Small after chat had moved to DeepSeek)."""
+    client = TestClient(env_app(APP_ENV="preview", APP_TOKEN=TOK, LLM_PROVIDER="mistral",
+                                MISTRAL_API_KEY="k"))
+    details = client.get("/healthz/details", headers=TOKEN).json()
+    assert details["llm_models"] == [
+        {"job": "Chat and message reading", "model": "deepseek-v4-1-flash-1017",
+         "name": "DeepSeek V4.1 Flash"},
+        {"job": "Setup and plans", "model": "mistral-large-latest", "name": "Mistral Large"},
+    ]
+    assert details["llm_host"] == "api.eu.mistral.ai"
+    # A chat tier set in the settings shows up: chat on Large, reading stays on DeepSeek.
+    client = TestClient(env_app(APP_ENV="preview", APP_TOKEN=TOK, LLM_PROVIDER="mistral",
+                                MISTRAL_API_KEY="k", LLM_CHAT_TIER="mid"))
+    jobs = [(r["job"], r["name"]) for r in client.get(
+        "/healthz/details", headers=TOKEN).json()["llm_models"]]
+    assert jobs == [("Chat", "Mistral Large"), ("Message reading", "DeepSeek V4.1 Flash"),
+                    ("Setup and plans", "Mistral Large")]
+    # A server with no model provider lists none.
+    client = TestClient(env_app(APP_ENV="preview", APP_TOKEN=TOK, LLM_PROVIDER="offline"))
+    assert client.get("/healthz/details", headers=TOKEN).json()["llm_models"] == []

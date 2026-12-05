@@ -524,6 +524,28 @@ function Rows({ rows }: { rows: [string, string, Conn?][] }) {
   )
 }
 
+const PROVIDER_NAMES: Record<string, string> = {
+  mistral: 'Mistral', anthropic: 'Anthropic', google: 'Google', openai_compatible: 'OpenAI-compatible server',
+}
+
+/** "Mistral · api.eu.mistral.ai": the company the calls go to, and the address. */
+function servedBy(h: HealthDetails): string {
+  const name = PROVIDER_NAMES[h.llm_provider] ?? h.llm_provider
+  return h.llm_host ? `${name} · ${h.llm_host}` : name
+}
+
+const MODEL_NAMES: Record<string, string> = {
+  'deepseek-v4-1-flash-1017': 'DeepSeek V4.1 Flash',
+  'mistral-large-latest': 'Mistral Large',
+  'mistral-small-latest': 'Mistral Small',
+}
+
+/** Most spent first, e.g. "Mistral Large $0.08 · Mistral Small $0.04". */
+function spendByModel(byModel: Record<string, number>): string {
+  const rows = Object.entries(byModel).sort((a, b) => b[1] - a[1])
+  return rows.map(([m, usd]) => `${MODEL_NAMES[m] ?? m} $${usd.toFixed(2)}`).join(' · ') || '—'
+}
+
 function CoachStatusSheet({ details, onClose }: { details: HealthDetails | null; onClose: () => void }) {
   const { chatStatus, usage } = useStore()
   const health = details
@@ -533,13 +555,16 @@ function CoachStatusSheet({ details, onClose }: { details: HealthDetails | null;
   return (
     <Sheet title="Coach model" onClose={onClose}>
       <Rows rows={[
-        ['Provider', health?.llm_provider ?? '—'],
+        // What runs now, from the server's routing (the usage history below can still
+        // list models the coach no longer uses).
+        ...(health?.llm_models ?? []).map(m => [m.job, m.name] as [string, string]),
+        ['Served by', health ? servedBy(health) : '—'],
         ['API key', chatStatus ? (chatStatus.llm_offline ? 'Not set' : 'Set') : '—', chatStatus ? (chatStatus.llm_offline ? 'error' : 'ok') : undefined],
         ...(admin ? [
           ['Budget', b ? (b.monthly_budget_usd > 0 ? `$${b.spent_usd.toFixed(2)} of $${b.monthly_budget_usd.toFixed(2)}` : `$${b.spent_usd.toFixed(2)} · no cap`) : '—', b?.reached ? 'warn' : undefined],
-          ['Calls (all time)', usage ? String(usage.event_count) : '—'],
-          ['Spend (all time)', usage ? `$${usage.total_usd.toFixed(2)}` : '—'],
-          ['Models', usage ? Object.keys(usage.by_model).join(', ') || '—' : '—'],
+          ['Your calls (all time)', usage ? String(usage.event_count) : '—'],
+          ['Your spend (all time)', usage ? `$${usage.total_usd.toFixed(2)}` : '—'],
+          ['Your spend by model', usage ? spendByModel(usage.by_model) : '—'],
         ] as [string, string, Conn?][] : []),
         ['Database', health ? health.database + (health.database_error ? `: ${health.database_error}` : '') : '—', health ? (health.database === 'ok' ? 'ok' : 'error') : undefined],
       ]} />

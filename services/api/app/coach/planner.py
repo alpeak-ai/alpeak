@@ -1491,8 +1491,18 @@ def alternative_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
     """What a vetoed new exercise goes back to: the same pattern and mechanic, inside the
     athlete's constraints, fitting every day it sits on, not already in the plan. A lift
     they know comes first, then their preferred gear, the same gear and shared muscles."""
+    found = alternatives_for(ex, catalog, user, inputs, history, taken=taken, focuses=focuses,
+                             limit=1)
+    return found[0] if found else None
+
+
+def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
+                     inputs: PlanningInputs | None, history: novelty.History, *,
+                     taken: set[str], focuses: set[str], limit: int = 3) -> list[Exercise]:
+    """`alternative_for`'s best `limit` picks, best first: what the athlete can swap an
+    exercise for. Distinct lifts only (no renamed copy of one already listed)."""
     if ex.movement_pattern is None:
-        return None
+        return []
     constraints = _constraints_for(user, inputs, history)
     isolation = ex.mechanic == "isolation"
     shared = set(ex.primary_muscles)
@@ -1509,7 +1519,13 @@ def alternative_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
                              c.equipment not in constraints.preferred_equipment,
                              c.equipment != ex.equipment,
                              -len(shared & set(c.primary_muscles)), _selection_rank(c)))
-    return pool[0] if pool else None
+    out: list[Exercise] = []
+    for c in pool:
+        if len(out) >= limit:
+            break
+        if _a_variation(c, ex) and all(_a_variation(c, o) for o in out):
+            out.append(c)
+    return out
 
 
 _SAME_LIFT_WORDS = frozenset({

@@ -845,3 +845,24 @@ export async function saveAccountSettings(body: { locale: string | null }): Prom
 export async function getProgress(): Promise<Progress> {
   return json<Progress>(await apiFetch(`${API_URL}/progress`))
 }
+
+const swapPath = (planId: string, sessionId: string, prescriptionId: string) =>
+  `${API_URL}/plans/${planId}/sessions/${sessionId}/prescriptions/${prescriptionId}/swap`
+
+/** GET …/prescriptions/{id}/swap — what an exercise can be swapped for, best first. */
+export async function swapOptions(planId: string, sessionId: string, prescriptionId: string): Promise<{ exercise_id: string; display_name: string }[]> {
+  return (await json<{ options: { exercise_id: string; display_name: string }[] }>(
+    await apiFetch(swapPath(planId, sessionId, prescriptionId)))).options
+}
+
+/** POST …/prescriptions/{id}/swap — swap it: everywhere and remembered ("not_for_me"), or
+ *  for this workout only ("this_workout"). */
+export async function swapExercise(
+  planId: string, sessionId: string, prescriptionId: string, exerciseId: string, reason: 'not_for_me' | 'this_workout',
+): Promise<{ plan: Plan; message: string }> {
+  return json<{ plan: Plan; message: string }>(await apiFetch(swapPath(planId, sessionId, prescriptionId), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ exercise_id: exerciseId, reason }),
+  }))
+}

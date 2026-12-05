@@ -136,6 +136,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
             mode="json", exclude={"user_id"}),
         "subscription": None if (s := repo.get_subscription(user_id)) is None else s.model_dump(
             mode="json", exclude={"user_id"}),
+        "store_subscriptions": [s.model_dump(mode="json", exclude={"user_id"})
+                                for s in repo.list_store_subscriptions(user_id)],
         "passes": [p.model_dump(mode="json", exclude={"user_id"})
                    for p in repo.list_passes(user_id)],
         "last_used_at": None if (lu := repo.get_last_use(user_id)) is None else lu.at.isoformat(),

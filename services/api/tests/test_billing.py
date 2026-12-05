@@ -10,7 +10,9 @@ Pinned:
 3. a fixed offer gives its months of Coach; a second one extends it; the same purchase
    twice adds nothing;
 4. each provider event applies once; events about a known subscription find their person;
-5. deleting the account drops the rows, and a late event doesn't bring them back.
+5. deleting the account drops the rows, and a late event doesn't bring them back;
+6. a subscription bought in the phone app (Apple or Google) is kept next to the website's,
+   each store's apart, and counts the same; /me/plan, export and delete cover it.
 """
 
 from __future__ import annotations
@@ -225,3 +227,77 @@ def test_an_account_row_alone_does_not_block_events():
     repo = InMemoryRepository()
     repo.save_account(Account(subject="iss|u1", user_id="u1"))
     assert billing.apply(repo, _sub("e1", SubscriptionState.active), NOW)
+
+
+# --- 6. bought in the phone app -----------------------------------------------------------
+
+
+def _store_sub(store: str, event: str, state: SubscriptionState, *, sub_id: str = "store_1",
+               uid: str | None = "u1", period_end: datetime | None = None) -> BillingUpdate:
+    return BillingUpdate(provider=store, event_id=event, kind=UpdateKind.subscription,
+                         user_id=uid, subscription_id=sub_id, state=state,
+                         current_period_end=period_end)
+
+
+def test_a_store_subscription_counts_next_to_the_websites():
+    """Someone can pay on the website and in the phone app at once: neither replaces the
+    other, and the person stays Coach while either pays."""
+    repo = InMemoryRepository()
+    _expired_trial(repo)
+    billing.apply(repo, _sub("w1", SubscriptionState.active), NOW)
+    billing.apply(repo, _store_sub("app_store", "a1", SubscriptionState.active), NOW)
+    assert repo.get_subscription("u1").subscription_id == "sub_1"
+    assert [s.provider for s in repo.list_store_subscriptions("u1")] == ["app_store"]
+    # The website one ends: the store one still pays.
+    billing.apply(repo, _sub("w2", SubscriptionState.cancelled, period_end=NOW), NOW)
+    assert _tier(repo, now=NOW + timedelta(hours=1)) is Tier.coach
+    # A later store event without the person finds them by the store's subscription id.
+    assert billing.apply(repo, _store_sub("app_store", "a2", SubscriptionState.paused, uid=None),
+                         NOW)
+    assert _tier(repo, now=NOW + timedelta(hours=1)) is Tier.free
+    assert billing.store_subscription(repo, "u1", NOW) is None
+
+
+def test_subscriptions_at_both_stores_are_kept_apart():
+    repo = InMemoryRepository()
+    billing.apply(repo, _store_sub("app_store", "a1", SubscriptionState.active), NOW)
+    billing.apply(repo, _store_sub("play_store", "g1", SubscriptionState.active, sub_id="gpa.1"),
+                  NOW)
+    billing.apply(repo, _store_sub("app_store", "a2", SubscriptionState.cancelled, period_end=NOW),
+                  NOW)
+    states = {s.provider: s.state for s in repo.list_store_subscriptions("u1")}
+    assert states == {"app_store": SubscriptionState.cancelled,
+                      "play_store": SubscriptionState.active}
+    assert billing.store_subscription(repo, "u1", NOW).provider == "play_store"
+
+
+def test_sql_repository_stores_store_subscriptions(tmp_path):
+    from app.data.repository_sql import SqliteRepository
+
+    repo = SqliteRepository(str(tmp_path / "s.db"))
+    billing.apply(repo, _store_sub("play_store", "g1", SubscriptionState.active, period_end=NOW),
+                  NOW)
+    billing.apply(repo, _store_sub("play_store", "g2", SubscriptionState.cancelled, uid=None),
+                  NOW)
+    (sub,) = repo.list_store_subscriptions("u1")
+    assert sub.state is SubscriptionState.cancelled and sub.current_period_end == NOW
+    assert repo.list_store_subscriptions() == [sub]
+    repo.delete_store_subscriptions("u1")
+    assert repo.list_store_subscriptions("u1") == []
+
+
+def test_the_app_shows_and_deletes_a_store_subscription(app_client, issuer):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "fay")
+    repo = get_container().repo
+    now = datetime.now(UTC)
+    billing.apply(repo, _store_sub("app_store", "a1", SubscriptionState.active, uid=uid,
+                                   period_end=now + timedelta(days=30)), now)
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["tier"] == "coach" and plan["subscription"] is None
+    assert plan["store_subscription"]["store"] == "app_store"
+    export = app_client.get("/me/export", headers=h).json()
+    assert [s["provider"] for s in export["store_subscriptions"]] == ["app_store"]
+    assert app_client.delete("/me", headers=h).status_code == 200
+    assert repo.list_store_subscriptions(uid) == []

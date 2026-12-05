@@ -141,6 +141,9 @@ class SubscriptionOut(BaseModel):
     state: str  # active | past_due | paused | cancelled
     current_period_end: str | None = None
     # Paused because the app went unused for a month; starts again when they're back.
+    # Where it was bought: "" on the website, "app_store" / "play_store" in the phone app
+    # (only that store's settings can change or cancel it).
+    store: str = ""
 
 
 class PriceOut(BaseModel):
@@ -156,6 +159,8 @@ class PlanOut(BaseModel):
     trial_ends_on: str | None = None
     subscription: SubscriptionOut | None = None
     pass_ends_on: str | None = None
+    # A subscription bought in the phone app that pays now (next to any website one).
+    store_subscription: SubscriptionOut | None = None
     prices: dict[str, PriceOut] = {}  # "monthly", "months_3", "months_6", "months_12"
 
 
@@ -171,6 +176,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
     st = allowance.status(c.repo, user_id, c.settings, now)
     sub = c.repo.get_subscription(user_id)
     pass_end = billing.pass_ends_at(c.repo, user_id, now)
+    store = billing.store_subscription(c.repo, user_id, now)
     return PlanOut(
         payments=billing.enabled(c.settings), tier=st.tier.value,
         trial_ends_on=st.trial_ends_on.isoformat() if st.trial_ends_on else None,
@@ -179,6 +185,10 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
             current_period_end=(sub.current_period_end.isoformat()
                                 if sub.current_period_end else None)),
         pass_ends_on=pass_end.date().isoformat() if pass_end else None,
+        store_subscription=None if store is None else SubscriptionOut(
+            state=store.state.value, store=store.provider,
+            current_period_end=(store.current_period_end.isoformat()
+                                if store.current_period_end else None)),
         prices={k: PriceOut(amount_minor=p.amount_minor, currency=p.currency)
                 for k, p in billing.prices(c.settings, now).items()},
     )

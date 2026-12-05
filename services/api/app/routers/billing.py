@@ -8,6 +8,9 @@
   subscription (card, receipts, cancel). 404 without one.
 * POST /billing/webhooks/paddle — Paddle's signed events. No sign-in: the signature is the
   proof. A bad or stale signature is refused (400), so it can't change anyone's plan.
+* POST /billing/webhooks/revenuecat — purchases made in the phone app (Apple, Google), as
+  RevenueCat reports them (app/billing/revenuecat.py). No sign-in: the Authorization header
+  set in RevenueCat's dashboard is the proof (401 without it). 404 while it's off.
 """
 
 from __future__ import annotations
@@ -84,8 +87,9 @@ def checkout(body: CheckoutIn, user_id: str = Depends(get_user_id)) -> CheckoutO
             "reason": "included",
             "message": _("Your coaching is already included."),
         })
-    if body.kind == "monthly" and billing.subscription_pays(
-            repo.get_subscription(user_id), billing.now()):
+    if body.kind == "monthly" and (
+            billing.subscription_pays(repo.get_subscription(user_id), billing.now())
+            or billing.store_subscription(repo, user_id, billing.now()) is not None):
         raise HTTPException(status_code=409, detail={
             "reason": "already_subscribed",
             "message": _("You already have a subscription."),
@@ -134,5 +138,27 @@ async def paddle_webhook(
     except ValueError:
         raise HTTPException(status_code=400, detail={"reason": "bad_body"}) from None
     update = p.parse(event) if isinstance(event, dict) else None
+    applied = update is not None and billing.apply(c.repo, update)
+    return {"ok": True, "applied": applied}
+
+
+@router.post("/billing/webhooks/revenuecat")
+async def revenuecat_webhook(
+    request: Request, authorization: str | None = Header(default=None),
+) -> dict[str, bool]:
+    """Purchases made in the phone app (Apple, Google), as RevenueCat reports them."""
+    from app.billing import revenuecat
+
+    c = get_container()
+    if not revenuecat.enabled(c.settings):
+        raise HTTPException(status_code=404, detail={"reason": "payments_off"})
+    if not revenuecat.verify(c.settings, authorization):
+        logger.warning("a RevenueCat webhook without the right Authorization was refused")
+        raise HTTPException(status_code=401, detail={"reason": "bad_authorization"})
+    try:
+        body = json.loads(await request.body())
+    except ValueError:
+        raise HTTPException(status_code=400, detail={"reason": "bad_body"}) from None
+    update = revenuecat.parse(body) if isinstance(body, dict) else None
     applied = update is not None and billing.apply(c.repo, update)
     return {"ok": True, "applied": applied}

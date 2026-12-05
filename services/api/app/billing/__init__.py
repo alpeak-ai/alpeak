@@ -227,7 +227,8 @@ def refunded_subscription(repo: Repository, update: BillingUpdate) -> Subscripti
                  if s.provider == update.provider and s.customer_id == update.customer_id), None)
 
 
-def _owner_of(repo: Repository, update: BillingUpdate) -> str | None:
+def owner_of(repo: Repository, update: BillingUpdate) -> str | None:
+    """Whose purchase `update` is about, None when it names nobody we know."""
     if update.user_id:
         return update.user_id
     if update.kind is UpdateKind.refunded:
@@ -248,7 +249,7 @@ def apply(repo: Repository, update: BillingUpdate, now: datetime | None = None) 
     now = now or datetime.now(UTC)
     if repo.get_billing_event(update.provider, update.event_id) is not None:
         return False
-    user_id = _owner_of(repo, update)
+    user_id = owner_of(repo, update)
     if user_id is None:
         logger.warning("a %s billing event names no known person", update.provider)
         return False
@@ -314,8 +315,10 @@ def _apply_pass(repo: Repository, user_id: str, u: BillingUpdate, now: datetime)
            for p in repo.list_passes(user_id)):
         return
     start = max([now, *(_aware(p.ends_at) for p in repo.list_passes(user_id))])
-    repo.save_pass(CoachPass(user_id=user_id, provider=u.provider, order_id=u.order_id,
-                             starts_at=start, ends_at=add_months(start, u.months),
+    # The purchase is the row's own key: the same purchase arriving twice at the same
+    # moment (two events, or one delivered twice) still makes one offer, not two.
+    repo.save_pass(CoachPass(id=f"{u.provider}:{u.order_id}", user_id=user_id,
+                             provider=u.provider, order_id=u.order_id, starts_at=start, ends_at=add_months(start, u.months),
                              months=u.months, created_at=now))
 
 

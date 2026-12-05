@@ -160,10 +160,22 @@ async def stripe_webhook(
     except ValueError:
         raise HTTPException(status_code=400, detail={"reason": "bad_body"}) from None
     update = p.parse(event) if isinstance(event, dict) else None
+    if update is not None and p.test and not _for_an_admin(c.repo, update):
+        # The sandbox is not guarded like the live account (its keys sit in more hands):
+        # what it says counts for admins only, so it can never give anyone else Coach.
+        logger.warning("a Stripe test payment for someone who is not an admin was ignored")
+        update = None
     if update is not None:
         _cancel_refunded(c.repo, p, update)
     applied = update is not None and billing.apply(c.repo, update)
     return {"ok": True, "applied": applied}
+
+
+def _for_an_admin(repo: Repository, update: billing.BillingUpdate) -> bool:
+    from app import roles
+
+    owner = billing.owner_of(repo, update)
+    return owner is not None and roles.is_admin(owner, repo)
 
 
 def _cancel_refunded(repo: Repository, p: StripeProvider, update: billing.BillingUpdate) -> None:

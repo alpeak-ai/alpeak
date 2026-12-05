@@ -286,6 +286,30 @@ def test_sql_repository_stores_store_subscriptions(tmp_path):
     assert repo.list_store_subscriptions("u1") == []
 
 
+def test_a_store_subscription_moved_to_another_account_pays_for_that_one_only(tmp_path):
+    """The store can move a subscription to another account (a restore on a second
+    account): it then pays for that account, not for both."""
+    from app.data.repository_sql import SqliteRepository
+
+    for repo in (InMemoryRepository(), SqliteRepository(str(tmp_path / "m.db"))):
+        billing.apply(repo, _store_sub("app_store", "a1", SubscriptionState.active), NOW)
+        billing.apply(repo, _store_sub("app_store", "a2", SubscriptionState.active, uid="u2"),
+                      NOW)
+        assert repo.list_store_subscriptions("u1") == []
+        (moved,) = repo.list_store_subscriptions("u2")
+        assert moved.user_id == "u2"
+        assert not billing.pays(repo, "u1", NOW) and billing.pays(repo, "u2", NOW)
+
+
+def test_a_fixed_offer_is_stored_under_its_purchase():
+    """The purchase is the row's key, so the same purchase handled twice at the same
+    moment (both past the "already have it" look) still leaves one offer, not two."""
+    repo = InMemoryRepository()
+    billing.apply(repo, BillingUpdate(provider=P, event_id="p1", kind=UpdateKind.pass_bought,
+                                      user_id="u1", order_id="ord_1", months=3), NOW)
+    assert [p.id for p in repo.list_passes("u1")] == [f"{P}:ord_1"]
+
+
 def test_the_app_shows_and_deletes_a_store_subscription(app_client, issuer):
     from app.container import get_container
 

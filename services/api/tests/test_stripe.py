@@ -667,6 +667,7 @@ def test_a_sandbox_purchase_stored_before_test_payments_becomes_a_test_purchase(
 
     for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=_test_env(stripe)):
         uid, _ = _member(client, issuer, "eve")
+        _make_admin(uid)
         _end_trial(uid)
         ends = datetime.now(UTC) + timedelta(days=30)
         # Bought while the server ran on sandbox keys: stored as a live one.
@@ -681,3 +682,23 @@ def test_a_sandbox_purchase_stored_before_test_payments_becomes_a_test_purchase(
         assert _post_with(client, cancelled, TEST_SECRET).json()["applied"]
         sub = repo.get_subscription(uid)
         assert sub.provider == "stripe_test" and sub.state.value == "cancelled"
+
+
+def test_a_sandbox_purchase_counts_for_admins_only(issuer, stripe):
+    """The sandbox's keys are not guarded like the live ones: whoever holds them can make
+    Stripe sign a paid checkout for any account. It gives Coach to nobody but an admin."""
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=_test_env(stripe)):
+        uid, h = _member(client, issuer, "eve")
+        _end_trial(uid)
+        ends = datetime.now(UTC) + timedelta(days=30)
+        sub = {**_event("evt_n1", "customer.subscription.created",
+                        _subscription(uid, "active", ends)), "livemode": False}
+        offer = {**_event("evt_n2", "checkout.session.completed",
+                          _offer_checkout(uid, "months_12", pi="pi_n")), "livemode": False}
+        for event in (sub, offer):
+            res = _post_with(client, event, TEST_SECRET)
+            assert res.status_code == 200 and res.json()["applied"] is False
+        assert _tier(client, h) == "free"
+        # The same events from the live account count as always.
+        assert _post_with(client, {**offer, "livemode": True}, SECRET).json()["applied"]
+        assert _tier(client, h) == "coach"

@@ -1242,6 +1242,30 @@ msgstr "Tes charges baissent : une semaine allégée ou un nouveau programme peu
 msgid "You handle less training than before: less weight for now"
 msgstr "Tu supportes moins d’entraînement qu’avant : moins de charge pour l’instant"
 
+#: app/coach/milestones.py
+msgid "Two weeks in. The first month is when most people give up on a new plan, and you're halfway through it."
+msgstr "Deux semaines déjà. C’est pendant le premier mois que la plupart des gens lâchent un nouveau programme, et tu en as fait la moitié."
+
+#: app/coach/milestones.py
+msgid "Four weeks in. About 1 in 5 people who join a gym don't go once in their second month. You're starting yours with a workout."
+msgstr "Quatre semaines. Environ 1 personne sur 5 qui s’inscrit à la salle n’y met pas les pieds le deuxième mois. Toi, tu le commences par une séance."
+
+#: app/coach/milestones.py
+msgid "66 days since your first workout. In a study of new habits, that's how long it typically took for a routine to start feeling automatic."
+msgstr "66 jours depuis ta première séance. Dans une étude sur les habitudes, c’est le temps qu’il fallait en général pour qu’une routine devienne automatique."
+
+#: app/coach/milestones.py
+msgid "Three months in. By now, 3 in 10 people who joined a gym have stopped going. You're still at it."
+msgstr "Trois mois. À ce stade, 3 personnes sur 10 qui se sont inscrites à la salle ont arrêté. Toi, tu continues."
+
+#: app/coach/milestones.py
+msgid "Six months. Half of the people who join a gym have stopped going by now. You're in the half that kept at it."
+msgstr "Six mois. La moitié des gens qui s’inscrivent à la salle ont arrêté à ce stade. Tu fais partie de l’autre moitié."
+
+#: app/coach/milestones.py
+msgid "A year. Only about 1 in 5 people who join a gym are still going after twelve months. You're one of them."
+msgstr "Un an. À peine 1 personne sur 5 qui s’inscrit à la salle y va encore au bout de douze mois. Tu en fais partie."
+
 #: app/coach/missed_week.py
 msgid "You missed {day}'s workout. No worries, life happens: I moved it to today."
 msgstr "Pas de séance {day} ? Pas grave, ça arrive : je l’ai décalée à aujourd’hui."

@@ -79,6 +79,8 @@ def test_the_workout_summary_names_new_bests_before_saving(scenario):
     r = s.client.post(f"/plans/{plan['id']}/sessions/{later['id']}/bests", json={"entries": entries})
     assert r.status_code == 200, r.text
     assert r.json()["bests"] == heavier  # not the repeats, not a lift done for the first time
+    # The first workout two weeks after the first one: the line on the first month.
+    assert r.json()["milestone"].startswith("Two weeks in.")
 
     # Read-only: nothing was logged.
     assert s.client.get("/progress").json()["workouts"] == 1

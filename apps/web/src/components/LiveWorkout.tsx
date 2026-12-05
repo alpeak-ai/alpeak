@@ -104,6 +104,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const [summary, setSummary] = useState(false)
   /** The summary's new bests (prescription ids); null until known, or when it can't ask. */
   const [bests, setBests] = useState<string[] | null>(null)
+  /** The summary's line on the days people usually give up (server's, true numbers). */
+  const [milestone, setMilestone] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
@@ -131,9 +133,14 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   // The summary asks which of today's sets are new bests, as they will be saved.
   useEffect(() => {
     setBests(null)
+    setMilestone(null)
     if (!summary || !plan || offline) return
     let live = true
-    sessionBests(plan.id, session.id, entriesOf()).then((b) => live && setBests(b)).catch(() => {})
+    sessionBests(plan.id, session.id, entriesOf()).then((b) => {
+      if (!live) return
+      setBests(b.bests)
+      setMilestone(b.milestone ?? null)
+    }).catch(() => {})
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary])
@@ -315,6 +322,12 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
             <p className="live-bests" data-testid="live-bests">
               <Icon name="bolt" size={16} />
               <span>{list.filter((x) => bests.includes(x.id)).map((x) => x.display_name).join(', ')}</span>
+            </p>
+          )}
+          {milestone && (
+            <p className="live-milestone" data-testid="live-milestone">
+              <Icon name="mountain" size={16} />
+              <span>{milestone}</span>
             </p>
           )}
           {last && !feel[last.id] && feelAsk(last)}

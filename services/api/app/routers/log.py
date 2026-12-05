@@ -266,6 +266,9 @@ class BestsOut(BaseModel):
     """The prescriptions whose set beats that lift's best of every earlier day."""
 
     bests: list[str]
+    #: One line on the days people usually give up, when this workout is the first one
+    #: past such a day (app/coach/milestones.py).
+    milestone: str | None = None
 
 
 @router.post("/plans/{plan_id}/sessions/{session_id}/bests", response_model=BestsOut)
@@ -276,7 +279,8 @@ def session_bests(
     user_id: str = Depends(get_user_id),
 ) -> BestsOut:
     """Before the workout is saved, which of these sets are new bests (the Progress
-    screen's rule, app.coach.progress.new_bests), so the summary can say so. Read-only."""
+    screen's rule, app.coach.progress.new_bests), so the summary can say so, and the
+    milestone line when there is one. Read-only."""
     c = get_container()
     plan = _load_owned_plan(c, plan_id, user_id)
     session = log_service.find_session(plan, session_id)
@@ -285,4 +289,8 @@ def session_bests(
     names = {p.id: p.display_name for p in session.prescriptions}
     done = {e.prescription_id: (names[e.prescription_id], e.reps, e.weight_kg)
             for e in req.entries if e.prescription_id in names and e.duration_seconds is None}
-    return BestsOut(bests=progress.bests_for(c.repo, user_id, done, as_of=date.today()))
+    from app.coach import milestones
+
+    today = date.today()
+    return BestsOut(bests=progress.bests_for(c.repo, user_id, done, as_of=today),
+                    milestone=milestones.milestone_for(c.repo, user_id, today))

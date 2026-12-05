@@ -380,12 +380,12 @@ msgid "<0>Never sold, never used for ads.</0> It's used only to coach you."
 msgstr "<0>Never sold, never used for ads.</0> It's used only to coach you."
 
 #: src/components/Consent.tsx
-msgid "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
-msgstr "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
+msgid "<0>Stop, download or delete your data</0> any time in Settings → Your data."
+msgstr "<0>Stop, download or delete your data</0> any time in Settings → Your data."
 
 #: src/components/Consent.tsx
-msgid "<0>You're in control.</0> Stop, download or delete your data any time in Settings → Your data."
-msgstr "<0>You're in control.</0> Stop, download or delete your data any time in Settings → Your data."
+msgid "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
+msgstr "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
 
 #. placeholder {0}: session.estimated_minutes
 #: src/components/SessionSheets.tsx
@@ -619,8 +619,8 @@ msgid "Already know a weight you can manage for a few clean reps? Add it and how
 msgstr "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
 
 #: src/components/Consent.tsx
-msgid "An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them."
-msgstr "An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them."
+msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
+msgstr "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
 
 #: src/components/SetupFlow.tsx
 msgid "An injury, a sore spot, a health condition."
@@ -3793,10 +3793,6 @@ msgstr "Thinking it over"
 msgid "This can't be undone."
 msgstr "This can't be undone."
 
-#: src/components/Consent.tsx
-msgid "This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
-msgstr "This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
-
 #: src/components/Admin.tsx
 msgid "this month"
 msgstr "this month"
@@ -4381,6 +4377,10 @@ msgstr "Yesterday"
 #: src/lib/traits.ts
 msgid "You"
 msgstr "You"
+
+#: src/components/Consent.tsx
+msgid "You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
+msgstr "You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
 
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx

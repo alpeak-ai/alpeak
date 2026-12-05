@@ -762,7 +762,9 @@ class _DocumentRepository:
             self._execute(
                 self._sql(
                     "INSERT INTO store_subscriptions (pk, user_id, doc) VALUES (?, ?, @doc@) "
-                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                    # A store subscription pays for one account: when the store moves it
+                    # to another one, the row moves too.
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc, user_id = excluded.user_id"
                 ),
                 (store_key(sub), sub.user_id, _dump(sub)),
             )

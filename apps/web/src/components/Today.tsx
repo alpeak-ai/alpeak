@@ -7,7 +7,7 @@ import { useStore } from '../store'
 import type { ForecastReport, Plan, PlannedEvent, Session } from '../types'
 import {
   adherence, allSessions, addDays, currentWeek, focusLabel, fmtDay, isOpen, isoDay,
-  actualScheme, lastActual, lastLoadFor, nextSession, relDay, scheme, todaySession, weekStart,
+  actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, relDay, scheme, todaySession, weekStart,
 } from '../lib/plan'
 import { numericValue } from '../lib/traits'
 import { muscleName } from '../lib/muscles'
@@ -94,6 +94,7 @@ export function Today() {
   const cw = currentWeek(plan, today)
   const ts = todaySession(plan, today)
   const next = nextSession(plan, today)
+  const pickUp = missedToPickUp(plan, today)
   const last = [...sessions].reverse().find((s) => s.status === 'done' && s.id !== ts?.id) ?? null
   const adh = adherence(plan, today)
 
@@ -114,6 +115,7 @@ export function Today() {
     <UpNext
       today={ts}
       next={next}
+      pickUp={pickUp}
       first={!started}
       onLog={(s) => setLogFor(s)}
       onStart={(s) => setLiveFor(s)}
@@ -217,8 +219,10 @@ function sessionMeta(s: Session): string {
 
 /** The next workout in one compact card: today's (to log), else the next one coming up.
  *  The exercise list is one tap away in the workout sheet. */
-function UpNext({ today, next, first = false, onLog, onStart, onMenu, onOpen }: {
+function UpNext({ today, next, pickUp = null, first = false, onLog, onStart, onMenu, onOpen }: {
   today: Session | null; next: Session | null
+  /** A workout from the last few days that didn't happen, offered for today instead. */
+  pickUp?: Session | null
   /** The plan's first workout: "Your first workout: today / Wednesday". */
   first?: boolean
   onLog: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
@@ -227,7 +231,7 @@ function UpNext({ today, next, first = false, onLog, onStart, onMenu, onOpen }: 
   const [weights, setWeights] = useState(false)
   const [moving, setMoving] = useState(false)
   const move = useMoveWorkout()
-  const s = today && today.status !== 'skipped' ? today : next
+  const s = today && today.status !== 'skipped' ? today : pickUp ?? next
   if (!s) {
     return (
       <section className="card upnext rest">
@@ -241,7 +245,8 @@ function UpNext({ today, next, first = false, onLog, onStart, onMenu, onOpen }: 
   const done = s.status === 'done'
   const weekday = fmtDay(s.date, { weekday: 'long' })
   const rel = relDay(s.date)
-  const label = first && !done
+  const label = s === pickUp ? t`${weekday}'s workout`
+    : first && !done
     ? (isToday ? t`Your first workout: today` : t`Your first workout: ${weekday}`)
     : isToday ? (done ? t`Done today` : t`Today`) : t`Next · ${rel}`
   const focus = focusLabel(s.focus)
@@ -275,7 +280,7 @@ function UpNext({ today, next, first = false, onLog, onStart, onMenu, onOpen }: 
           <>
             <button className="btn secondary" onClick={() => onOpen(s)}><Trans>Details</Trans></button>
             {isToday && <button className="btn secondary" onClick={() => onLog(s)}>{t`Edit log`}</button>}
-            {!isToday && canDoToday(s, offline) && (
+            {!isToday && (canDoToday(s, offline) || (s === pickUp && !offline)) && (
               <button className="btn primary" disabled={moving} onClick={() => { setMoving(true); void move(s, isoDay()).finally(() => setMoving(false)) }}>
                 {moving ? t`Moving…` : t`Do it today`}
               </button>

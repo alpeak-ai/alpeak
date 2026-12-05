@@ -115,6 +115,18 @@ export function todaySession(plan: Plan, today = isoDay()): Session | null {
   return allSessions(plan).find((s) => s.date === today) ?? null
 }
 
+/** A workout from the last few days that didn't happen and can still be done: the latest
+ *  one, when nothing after it was done (training moved on) and today is free. */
+export function missedToPickUp(plan: Plan, today = isoDay(), days = 3): Session | null {
+  const sessions = allSessions(plan)
+  if (sessions.some((s) => s.date === today && s.status !== 'skipped')) return null
+  const from = addDays(today, -days)
+  const missed = sessions.filter((s) => s.date >= from && s.date < today && isOpen(s) && !s.ad_hoc)
+  const last = missed[missed.length - 1]
+  if (!last) return null
+  return sessions.some((s) => s.date > last.date && s.status === 'done') ? null : last
+}
+
 export function nextSession(plan: Plan, today = isoDay()): Session | null {
   return allSessions(plan).find((s) => s.date > today && isOpen(s)) ?? null
 }

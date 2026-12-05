@@ -1,5 +1,7 @@
 /** Plan: weeks named by date, sessions that open to their exercises, the "why". */
 import { expect, onboard, tab, test } from './fixtures'
+import { API_URL } from './env'
+import type { Plan } from '../src/types'
 
 test.beforeEach(async ({ page }) => {
   await onboard(page)
@@ -34,4 +36,36 @@ test('"Why this plan?" explains it in plain words', async ({ page }) => {
   await expect(sheet.getByRole('heading').first()).toBeVisible()
   await sheet.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('an event fits the week straight away, with Undo instead of Apply', async ({ page }) => {
+  // Thib, 2026-12-05: no Apply step. The best way to fit the week is saved at once; the
+  // card lights it, offers the others and an Undo that puts the week back.
+  const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
+  const sessions = plans[plans.length - 1].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
+  const upcoming = sessions.filter((x) => x.status === 'planned').map((x) => x.date).sort()
+  // The day before the second workout: a hard climb then wants it moved or lighter.
+  const day = new Date(`${upcoming[1]}T12:00:00`)
+  day.setDate(day.getDate() - 1)
+  const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
+
+  await page.getByRole('button', { name: 'Plan actions' }).click()
+  await page.getByRole('button', { name: 'Add an event' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByPlaceholder(/Bouldering/).fill('Bouldering')
+  await sheet.getByLabel('Day').fill(iso)
+  await sheet.getByRole('button', { name: 'Hard' }).click()
+  await sheet.getByRole('button', { name: 'Save and fit the week' }).click()
+  const card = page.getByTestId('event-options-card')
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Apply' })).toHaveCount(0)
+  const lit = card.getByRole('radio', { checked: true })
+  await expect(lit).toHaveCount(1)
+  await expect(lit).toContainText('Best')
+  await card.getByRole('button', { name: 'Undo' }).click()
+  await expect(card.getByRole('radio', { checked: true })).toHaveCount(0)
+  await expect(card.getByRole('button', { name: 'Undo' })).toHaveCount(0)
+  // Another way can still be picked after Undo: it is saved at once too.
+  await card.getByRole('radio').last().click()
+  await expect(card.getByRole('radio').last()).toHaveAttribute('aria-checked', 'true')
 })

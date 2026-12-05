@@ -248,8 +248,9 @@ class ChatProgressOut(BaseModel):
 
 
 class AdaptPreviewOut(BaseModel):
-    """A previewable PlanDiff: what would change, why, and whether it passes the validator.
-    The client previews, then POSTs /apply to commit it (bumping the plan version)."""
+    """A PlanDiff: what changes, why, and whether it passes the validator. A coach change
+    in chat comes back saved (`applied`); a preview from /adapt/preview is committed with
+    POST /apply (bumping the plan version)."""
 
     plan_id: str
     loop: str  # "short" | "medium"
@@ -288,6 +289,10 @@ class AdaptPreviewOut(BaseModel):
     # A change to several workouts: the few lines the card leads with (what, where, time),
     # each workout's rows one tap away (app/coach/card_summary.py). Empty for one workout.
     summary: list[str] = Field(default_factory=list)
+    #: Saved in the plan already (a coach change is made, not offered: no Apply step since
+    #: 2026-12-05). `expected_version` is then the plan's version after it, and
+    #: POST /plans/{id}/undo puts the plan back while nothing else changed it.
+    applied: bool = False
 
 
 class RescheduleOptionOut(BaseModel):
@@ -546,6 +551,14 @@ class RescheduleRequest(BaseModel):
     """Move a session to a new date."""
 
     new_date: date_
+
+
+class MoveOut(BaseModel):
+    """A workout moved to the day the athlete picked: the stored plan, and what else moved
+    with it in plain words ("" when nothing else did)."""
+
+    plan: Plan
+    note: str = ""
 
 
 # ChatResponse.plan_diff references AdaptPreviewOut defined above the request models;

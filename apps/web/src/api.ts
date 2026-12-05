@@ -336,6 +336,20 @@ export async function adaptApply(
   return json<Plan>(res)
 }
 
+/** Undo the last change saved to the plan (a coach change, or a card's option): the plan
+ *  as it was before it. 409 → `UndoRefusedError` (the plan changed since). */
+export async function undoChange(planId: string, version?: number | null): Promise<Plan> {
+  const q = version != null ? `?version=${version}` : ''
+  const res = await apiFetch(`${API_URL}/plans/${planId}/undo${q}`, { method: 'POST' })
+  if (res.status === 409) {
+    const body = await res.json().catch(() => null)
+    throw new UndoRefusedError(body?.detail?.message ?? t`Your plan has changed since. Ask your coach to change it back.`)
+  }
+  return json<Plan>(res)
+}
+
+export class UndoRefusedError extends Error {}
+
 export async function getLearnings(): Promise<Learning[]> {
   return json<Learning[]>(await apiFetch(`${API_URL}/learnings`))
 }
@@ -388,6 +402,29 @@ export async function disconnectIntegration(id: string): Promise<Integrations> {
 
 export async function getLatestSyncJob(): Promise<SyncJob | null> {
   return json<SyncJob | null>(await apiFetch(`${API_URL}/sync/jobs/latest`))
+}
+
+/** Put a workout on the day the athlete picked; the rest of the plan follows. `note` says
+ *  in plain words what else moved ("" when nothing did). A server from before `/move`
+ *  (404 with no detail) gets the older reschedule call, so the app works next to it. */
+export async function moveWorkout(
+  planId: string,
+  sessionId: string,
+  newDate: string,
+): Promise<{ plan: Plan | null; note: string }> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/move`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ new_date: newDate }),
+  })
+  if (res.status === 404) {
+    const body = await res.clone().json().catch(() => null) as { detail?: unknown } | null
+    if (body?.detail === 'Not Found') {
+      await rescheduleSession(planId, sessionId, newDate)
+      return { plan: null, note: '' }
+    }
+  }
+  return json<{ plan: Plan; note: string }>(res)
 }
 
 /** Reschedule a session to a new date. Returns the updated session. */

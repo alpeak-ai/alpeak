@@ -25,7 +25,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from app.coach import quick_replies, reply_guard, session_edit
-from app.coach.pending_proposal import context_note, extra_sessions
+from app.coach.pending_proposal import extra_sessions
 from app.coach.profile import ProfileService
 from app.coach.profile_refiner import ProfileRefiner, stated_equipment_preference
 from app.models import Plan
@@ -62,21 +62,22 @@ def test_a_claimed_change_without_a_card_is_nudged_then_replaced():
     assert reply_guard.next_step(CLAIMED_REPLY, has_card=False, nudged=False, acted=set()) == "nudge"
     # …and if it answers in prose again, the athlete gets the truth instead.
     assert reply_guard.next_step(CLAIMED_REPLY, has_card=False, nudged=True, acted=set()) == "replace"
-    # With a card under it, the same reply is fine.
-    assert reply_guard.next_step(CLAIMED_REPLY, has_card=True, nudged=False, acted=set()) == "accept"
+    # With a card under it, the change is made; only "tap Apply" is wrong now (the change
+    # is saved with the reply, there is no Apply step since 2026-12-05).
+    assert reply_guard.next_step(CLAIMED_REPLY, has_card=True, nudged=False, acted=set()) == "apply_nudge"
+    done = CLAIMED_REPLY.split("\n\nNothing changes")[0]
+    assert reply_guard.next_step(done, has_card=True, nudged=False, acted=set()) == "accept"
 
-    text, labels = quick_replies.split_trailer(reply_guard.unbacked_reply([], pending=True))
-    assert "nothing to apply" in text and "hasn't changed" in text
-    assert "Apply**" not in text and "tap" not in text.lower()
-    assert "earlier proposal is still there" in text
+    text, labels = quick_replies.split_trailer(reply_guard.unbacked_reply([]))
+    assert "couldn't make that change" in text and "hasn't changed" in text
+    assert "Apply" not in text and "tap" not in text.lower()
     assert labels == ["Show me the plan", "Never mind"]
 
     why = reply_guard.unbacked_reply(
         [{"tool": "propose_plan_change", "ok": True, "ops": [],
           "dropped": ["set_exercises: 'Core: 8-10 min' is not an exercise"]}],
-        pending=False,
     )
-    assert "is not an exercise" in why and "earlier proposal" not in why
+    assert "is not an exercise" in why
 
 
 def test_a_card_that_cant_be_applied_gets_one_more_round_then_plain_words():
@@ -98,7 +99,7 @@ def test_a_card_that_cant_be_applied_gets_one_more_round_then_plain_words():
     assert reply_guard.next_step(explains, nudged=True, **kw) == "accept"
     quotes = "Not possible: abdominals jumps 9→15 sets from week 1 to 2 (> 4 set increase)."
     assert reply_guard.next_step(quotes, nudged=True, **kw) == "blocked_replace"
-    assert reply_guard.next_step(said, has_card=True, nudged=False, acted=set()) == "accept"
+    assert reply_guard.next_step(said, has_card=True, nudged=False, acted=set()) == "apply_nudge"
 
     issue = Issue("Week 2: glutes has 26 hard sets (> 24/wk ceiling).", "weekly",
                   muscle="glutes")
@@ -141,7 +142,7 @@ def test_a_card_that_leaves_out_a_named_step_gets_one_more_round():
     came back as leg raises + twists, with the workout's 40 s plank left where it was. The
     tool said so (`named_but_unchanged`); the model answered anyway. Now it gets one more
     round before the athlete sees the card, and only one."""
-    said = "Done: the finisher is on Monday. Tap **Apply** to add it."
+    said = "Done: the finisher is on Monday."
     kw = {"has_card": True, "acted": set(), "card_applicable": True}
     assert reply_guard.next_step(said, nudged=False, left_out=True, **kw) == "left_out_nudge"
     assert reply_guard.next_step(said, nudged=True, left_out=True, **kw) == "accept"
@@ -206,9 +207,6 @@ def test_the_proposal_on_screen_survives_a_background_write_to_the_plan(scenario
     assert [op.new_session.id for op in extra_sessions(_user(s), current)] == [
         op["new_session"]["id"] for op in first["ops"]
     ]
-    note = context_note(_user(s), current)
-    assert note is not None and thursday["id"] in note
-
     # So a reshape of the proposed Thursday comes back as a revised card on the new version.
     target = thursday["prescriptions"][-1]
     revised = s.coach_tool("propose_plan_change", {"ops": [

@@ -32,6 +32,7 @@ def apply_diff_versioned(
     diff: PlanDiff,
     *,
     expected_version: int | None = None,
+    today: date | None = None,
 ) -> DiffResult:
     """Apply `diff` to a copy of the stored plan, re-validate, and — only if clean —
     persist with a version check.
@@ -50,7 +51,7 @@ def apply_diff_versioned(
             plan=plan, diff=diff, applied=False, conflict=True,
             rejected_reason="version_conflict", version=plan.version,
         )
-    result = adaptation.validate_and_apply(plan, diff, catalog)
+    result = adaptation.validate_and_apply(plan, diff, catalog, today=today)
     result.version = plan.version
     if not result.applied:
         return result

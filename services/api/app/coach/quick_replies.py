@@ -38,8 +38,8 @@ TRAILER_INSTRUCTION = (
     "End every reply with one last line `Quick replies: <a> | <b> | <c>`: the 2-3 short "
     "answers (at most 5 words each, in the athlete's own words) they are most likely to "
     "send next, given what you just said or asked. Example: after 'Thursday or Saturday?' "
-    "write `Quick replies: Thursday | Saturday | Neither works`. Never suggest applying a "
-    "proposal; the card has its own Apply button."
+    "write `Quick replies: Thursday | Saturday | Neither works`. Never suggest applying or "
+    "confirming a change: a change is saved as you make it, and its card has Undo."
 )
 
 # On its own line, or tacked onto the end of the last sentence ("... to lock it in. Quick

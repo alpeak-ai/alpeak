@@ -13,7 +13,7 @@ import { numericValue } from '../lib/traits'
 import { muscleName } from '../lib/muscles'
 import { errMsg } from '../lib/sessionOps'
 import { syncFailureReason } from '../lib/integrations'
-import { LogSheet, SessionMenu, WorkoutSheet, needsWeight } from './SessionSheets'
+import { LogSheet, SessionMenu, WorkoutSheet, canDoToday, needsWeight, useMoveWorkout } from './SessionSheets'
 import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
@@ -192,7 +192,7 @@ export function Today() {
           session={detailFor}
           onClose={() => setDetailFor(null)}
           onLog={() => { const s = detailFor; setDetailFor(null); setLogFor(s) }}
-          onStart={detailFor.date === today ? () => { const s = detailFor; setDetailFor(null); setLiveFor(s) } : undefined}
+          onStart={(s) => { setDetailFor(null); setLiveFor(s) }}
         />
       )}
     </div>
@@ -220,6 +220,8 @@ function UpNext({ today, next, first = false, onLog, onStart, onMenu, onOpen }: 
 }) {
   const { offline } = useStore()
   const [weights, setWeights] = useState(false)
+  const [moving, setMoving] = useState(false)
+  const move = useMoveWorkout()
   const s = today && today.status !== 'skipped' ? today : next
   if (!s) {
     return (
@@ -268,6 +270,11 @@ function UpNext({ today, next, first = false, onLog, onStart, onMenu, onOpen }: 
           <>
             <button className="btn secondary" onClick={() => onOpen(s)}><Trans>Details</Trans></button>
             {isToday && <button className="btn secondary" onClick={() => onLog(s)}>{t`Edit log`}</button>}
+            {!isToday && canDoToday(s, offline) && (
+              <button className="btn primary" disabled={moving} onClick={() => { setMoving(true); void move(s, isoDay()).finally(() => setMoving(false)) }}>
+                {moving ? t`Moving…` : t`Do it today`}
+              </button>
+            )}
           </>
         )}
       </div>

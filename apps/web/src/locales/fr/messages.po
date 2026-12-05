@@ -662,17 +662,6 @@ msgstr "Une gêne ou une blessure à prendre en compte ?"
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Tout ce que vous dites au coach façonne votre programme, dès maintenant et chaque semaine ensuite."
 
-#: src/components/Coach.tsx
-#: src/components/EventCards.tsx
-msgid "Applied"
-msgstr "Appliqué"
-
-#: src/components/Coach.tsx
-#: src/components/EventCards.tsx
-#: src/components/Plan.tsx
-msgid "Apply"
-msgstr "Appliquer"
-
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "Applications connectées"
@@ -1260,11 +1249,14 @@ msgstr "Je n’aime pas"
 msgid "Dislikes"
 msgstr "N’aime pas"
 
-#: src/components/Coach.tsx
-#: src/components/Plan.tsx
 #: src/components/SyncBar.tsx
 msgid "Dismiss"
 msgstr "Ignorer"
+
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Do it today"
+msgstr "Faire aujourd’hui"
 
 #: src/components/Today.tsx
 msgid "done"
@@ -2003,10 +1995,6 @@ msgstr "Gardez au moins un type de matériel"
 msgid "Keep in mind"
 msgstr "À garder en tête"
 
-#: src/components/EventCards.tsx
-msgid "Keep the plan"
-msgstr "Garder le programme"
-
 #: src/components/ProfileCards.tsx
 msgid "Kettlebells"
 msgstr "Kettlebells"
@@ -2398,6 +2386,15 @@ msgstr "Déplacer la séance"
 #: src/components/SessionSheets.tsx
 msgid "Moved to {0}"
 msgstr "Déplacée au {0}"
+
+#: src/components/SessionSheets.tsx
+msgid "Moved to today"
+msgstr "Déplacée à aujourd’hui"
+
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Moving…"
+msgstr "Déplacement…"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -2967,10 +2964,6 @@ msgstr "Bilan des progrès"
 #: src/components/WhySheet.tsx
 msgid "Progression"
 msgstr "Progression"
-
-#: src/components/Coach.tsx
-msgid "Proposed change"
-msgstr "Changement proposé"
 
 #: src/lib/plan.ts
 msgid "Pull"
@@ -3794,10 +3787,6 @@ msgstr "La plus difficile que vous puissiez faire avec une bonne technique."
 msgid "The plan changed since this card. Ask again."
 msgstr "Le programme a changé depuis cette carte. Redemandez."
 
-#: src/components/Coach.tsx
-msgid "The plan changed since this proposal. Ask again."
-msgstr "Le programme a changé depuis cette proposition. Redemandez."
-
 #. placeholder {0}: fmtDay(session.date)
 #: src/components/SessionSheets.tsx
 msgid "The sets you entered for {0} are removed from your history and profile. What your watch recorded stays."
@@ -3985,6 +3974,17 @@ msgstr "Indisponible"
 #: src/components/TabHint.tsx
 msgid "Under Level, pick what you can already do, so your workouts start at the right step."
 msgstr "Sous Niveau, indiquez ce que vous savez déjà faire, pour que vos séances démarrent au bon niveau."
+
+#: src/components/Coach.tsx
+#: src/components/EventCards.tsx
+#: src/components/Plan.tsx
+msgid "Undo"
+msgstr "Annuler"
+
+#: src/components/Coach.tsx
+#: src/components/Plan.tsx
+msgid "Undone"
+msgstr "Annulé"
 
 #: src/components/Coach.tsx
 msgid "Units"
@@ -4520,6 +4520,10 @@ msgstr "Votre programme et vos réponses de configuration sont effacés, et le c
 #: src/api.ts
 msgid "Your plan changed in the meantime. Try again."
 msgstr "Votre programme a changé entre-temps. Réessayez."
+
+#: src/api.ts
+msgid "Your plan has changed since. Ask your coach to change it back."
+msgstr "Votre programme a changé entre-temps. Demandez à votre coach de revenir en arrière."
 
 #: src/components/Coach.tsx
 msgid "Your plan is ready"

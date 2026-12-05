@@ -252,7 +252,7 @@ class TestLiveChatSpine:
             assert steps["total"] < steps["analysis"] + steps["tools"], steps
         assert steps["total"] < 25_000, f"a plain question took {steps['total']} ms: {steps}"
 
-    def test_pain_report_yields_applicable_diff_and_apply_bumps_version(self, live_client):
+    def test_pain_report_changes_the_plan_and_undo_puts_it_back(self, live_client):
         from app.coach.planner import generate_plan
         from app.container import get_container
         from app.data.exercise_db import get_catalog
@@ -282,24 +282,21 @@ class TestLiveChatSpine:
                                 f"{[(t.get('name'), t.get('ok'), t.get('error') or t.get('detail')) for t in r.json().get('tool_calls') or r.json().get('tools') or []]}")
         assert pd["ops"], "proposal should carry typed ops"
         assert pd["applicable"] is True
-        assert pd["expected_version"] == v0
-        # contextual chips about the card (never its own Apply/Dismiss buttons), not the
-        # static check-in, and the model's "Quick replies:" line never leaks into the reply
+        # Saved with the reply (no Apply step): the card's version is the plan's new one,
+        # and Undo puts it back.
+        assert pd["applied"] is True
+        assert pd["expected_version"] == v0 + 1
+        assert cont.repo.get_plan(plan.id).version == v0 + 1
+        # contextual chips about the card, not the static check-in, and the model's
+        # "Quick replies:" line never leaks into the reply
         qr = r.json()["quick_replies"]
         assert qr and all(q["card"] and q["action"] == "send" for q in qr)
         assert "quick replies" not in r.json()["reply"].lower()
-        # preview only — nothing persisted yet
-        assert cont.repo.get_plan(plan.id).version == v0
+        assert "apply" not in r.json()["reply"].lower()
 
-        r2 = live_client.post(
-            f"/plans/{plan.id}/adapt/apply",
-            json={
-                "loop": pd["loop"], "scope": pd["scope"], "rationale": pd["rationale"],
-                "ops": pd["ops"], "expected_version": pd["expected_version"],
-            },
-        )
+        r2 = live_client.post(f"/plans/{plan.id}/undo")
         assert r2.status_code == 200, r2.text
-        assert r2.json()["version"] == v0 + 1
+        assert r2.json()["version"] == v0 + 2
 
     def test_revising_a_proposal_on_screen_comes_with_a_card(self, live_client):
         """§7/§8, the 0.9.0 failure: with a proposal on screen, "I prefer dumbbells or

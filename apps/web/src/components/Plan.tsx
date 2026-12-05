@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, slidePlan } from '../api'
+import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, slidePlan, undoChange } from '../api'
 import { useStore } from '../store'
 import type { AdaptPreview, PlannedEvent, Session } from '../types'
 import { addDays, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, planWeeks, weekLabel, weekMonday, weekStart } from '../lib/plan'
@@ -28,9 +28,13 @@ export function Plan() {
   const [planMenu, setPlanMenu] = useState(false)
   const [shift, setShift] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
-  const [adapt, setAdapt] = useState<AdaptPreview | null>(null)
+  // The progress review, saved as soon as it comes back (no Apply step): `version` is the
+  // plan's after it (Undo is offered while the plan is still there), `undone` after Undo.
+  const [adapt, setAdapt] = useState<{ preview: AdaptPreview; version: number | null; undone?: boolean } | null>(null)
   const [eventSheet, setEventSheet] = useState(false)
-  const [eventCard, setEventCard] = useState<{ preview: AdaptPreview; picked: number; conflict?: boolean } | null>(null)
+  // An event's ways to fit the week: `picked` is the one in the plan (the best, saved at
+  // once), null when none is; `version` the plan's after it.
+  const [eventCard, setEventCard] = useState<{ preview: AdaptPreview; picked: number | null; version: number | null; conflict?: boolean } | null>(null)
   const [eventMenu, setEventMenu] = useState<PlannedEvent | null>(null)
   const [planWhy, setPlanWhy] = useState(false)
 
@@ -65,11 +69,47 @@ export function Plan() {
     }
   }
 
-  const showCard = (preview: AdaptPreview) => {
+  /** An event's card, with its best way saved straight away (the athlete can switch). */
+  const showCard = async (preview: AdaptPreview) => {
     const best = Math.max(0, (preview.options ?? []).findIndex((o) => o.recommended))
-    setEventCard({ preview, picked: best })
+    const diff = withOption(preview, best)
+    let version: number | null = null
+    if (preview.options?.length && diff.ops.length) {
+      const p = await adaptApply(planId, diff)
+      replacePlan(p)
+      version = p.version
+    }
+    setEventCard({ preview, picked: preview.options?.length ? best : null, version })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  /** Another way for the event card: the one in the plan is undone first. */
+  const switchOption = (j: number) => void run('event-apply', async () => {
+    const card = eventCard
+    if (!card || card.picked === j) return
+    try {
+      const base = card.picked !== null && card.version !== null ? await undoChange(planId, card.version) : null
+      const diff = withOption(card.preview, j)
+      const p = diff.ops.length ? await adaptApply(planId, diff, base?.version ?? plan.version) : base
+      if (p) replacePlan(p)
+      setEventCard({ ...card, picked: j, version: diff.ops.length ? p?.version ?? null : null, conflict: false })
+    } catch (e) {
+      if (e instanceof PlanConflictError) { setEventCard((c) => (c ? { ...c, conflict: true } : c)); return }
+      throw e
+    }
+  })
+
+  /** "Review my progress": the review's change is made at once, with Undo on its card. */
+  const review = () => void run('review', async () => {
+    const preview = await adaptPreview(planId)
+    let version: number | null = null
+    if (preview.ops.length && preview.applicable) {
+      const p = await adaptApply(planId, preview)
+      replacePlan(p)
+      version = p.version
+    }
+    setAdapt({ preview, version })
+  })
   const planEvents = plan.events ?? []
   // A week's events: from its Monday (the first session's) to Sunday.
   const eventsIn = (sessions: Session[]) => {
@@ -105,26 +145,30 @@ export function Plan() {
 
       {adapt && (
         <section className="card proposal">
-          <div className="card-head"><h3><Trans>Progress review</Trans></h3></div>
-          <p>{adapt.rationale}</p>
-          {adapt.adjusted && <p className="sub" data-testid="adapt-adjusted">{adapt.adjusted}</p>}
-          {adapt.ops.length > 0 && (
-            <ul className="ops">
-              {adapt.ops.map((op, i) => <li key={i}>{String((op as { rationale?: string }).rationale ?? op.op)}</li>)}
+          <div className="card-head">
+            <h3><Trans>Progress review</Trans></h3>
+            {adapt.version !== null && !adapt.undone && plan.version === adapt.version && (
+              <button className="btn ghost small" disabled={busy === 'undo'} onClick={() => void run('undo', async () => {
+                replacePlan(await undoChange(planId, adapt.version))
+                setAdapt({ ...adapt, undone: true })
+              })}><Trans>Undo</Trans></button>
+            )}
+          </div>
+          <p>{adapt.preview.rationale}</p>
+          {adapt.preview.adjusted && <p className="sub" data-testid="adapt-adjusted">{adapt.preview.adjusted}</p>}
+          {adapt.preview.ops.length > 0 && (
+            <ul className={`ops${adapt.undone ? ' undone' : ''}`}>
+              {adapt.preview.ops.map((op, i) => <li key={i}>{String((op as { rationale?: string }).rationale ?? op.op)}</li>)}
             </ul>
           )}
-          {adapt.ops.length > 0 && !adapt.applicable && adapt.blocked_why && (
-            <p className="sub" data-testid="adapt-blocked">{adapt.blocked_why}</p>
+          {adapt.preview.ops.length > 0 && !adapt.preview.applicable && adapt.preview.blocked_why && (
+            <p className="sub" data-testid="adapt-blocked">{adapt.preview.blocked_why}</p>
+          )}
+          {adapt.version !== null && (
+            <p className={adapt.undone ? 'sub' : 'ok-text'}>{adapt.undone ? <Trans>Undone</Trans> : <><Icon name="check" size={14} /> <Trans>Plan updated</Trans></>}</p>
           )}
           <div className="row-end">
-            <button className="btn ghost" onClick={() => setAdapt(null)}>{adapt.ops.length && adapt.applicable ? t`Dismiss` : t`Close`}</button>
-            {adapt.ops.length > 0 && adapt.applicable && (
-              <button className="btn primary" disabled={busy === 'apply'} onClick={() => void run('apply', async () => {
-                replacePlan(await adaptApply(planId, adapt))
-                setAdapt(null)
-                return t`Plan updated`
-              })}><Trans>Apply</Trans></button>
-            )}
+            <button className="btn ghost" onClick={() => setAdapt(null)}><Trans>Close</Trans></button>
           </div>
         </section>
       )}
@@ -134,20 +178,14 @@ export function Plan() {
           <OptionsCard
             preview={eventCard.preview}
             picked={eventCard.picked}
-            onPick={(i) => setEventCard((c) => (c ? { ...c, picked: i } : c))}
-            busy={busy === 'event-apply'}
+            onPick={switchOption}
+            busy={busy === 'event-apply' || busy === 'undo'}
             conflict={eventCard.conflict}
-            onDismiss={() => setEventCard(null)}
-            onApply={() => void run('event-apply', async () => {
-              try {
-                replacePlan(await adaptApply(planId, withOption(eventCard.preview, eventCard.picked)))
-                setEventCard(null)
-                return t`Plan updated`
-              } catch (e) {
-                if (e instanceof PlanConflictError) { setEventCard((c) => (c ? { ...c, conflict: true } : c)); return }
-                throw e
-              }
-            })}
+            onUndo={eventCard.version !== null && plan.version === eventCard.version ? () => void run('undo', async () => {
+              replacePlan(await undoChange(planId, eventCard.version))
+              setEventCard({ ...eventCard, picked: null, version: null })
+            }) : undefined}
+            onClose={() => setEventCard(null)}
           />
         </section>
       )}
@@ -202,7 +240,7 @@ export function Plan() {
           onClose={() => setPlanMenu(false)}
           actions={[
             { label: t`Add an event`, keepOpen: true, onClick: () => { setPlanMenu(false); setEventSheet(true) } },
-            { label: t`Review my progress`, onClick: () => void run('review', async () => { setAdapt(await adaptPreview(planId)) }) },
+            { label: t`Review my progress`, onClick: review },
             ...(integrations?.any_connected ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
             { label: t`Shift schedule`, keepOpen: true, onClick: () => { setPlanMenu(false); setShift(true) } },
           ]}
@@ -223,7 +261,7 @@ export function Plan() {
             const out = await addEvent(planId, body)
             replacePlan(out.plan)
             setEventSheet(false)
-            showCard(out.preview)
+            await showCard(out.preview)
           })}
         />
       )}
@@ -232,7 +270,7 @@ export function Plan() {
           title={`${eventMenu.activity} · ${eventWhen(eventMenu)}`}
           onClose={() => setEventMenu(null)}
           actions={[
-            { label: t`Fit the week around it`, onClick: () => void run('event-options', async () => { showCard(await eventOptions(planId, eventMenu.id)) }) },
+            { label: t`Fit the week around it`, onClick: () => void run('event-options', async () => { await showCard(await eventOptions(planId, eventMenu.id)) }) },
             { label: eventMenu.series ? t`Remove this week only` : t`Remove`, danger: !eventMenu.series, onClick: () => void run('event-remove', async () => {
               replacePlan(await deleteEvent(planId, eventMenu.id))
               return t`Event removed`

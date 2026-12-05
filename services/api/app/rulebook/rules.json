@@ -2218,16 +2218,21 @@
       "domain": "maintenance",
       "title": "Keeping your strength in a busy stretch",
       "basis": "evidence",
-      "status": "reference",
+      "status": "active",
       "then": {
         "sessions_per_week": 1,
-        "sets_per_exercise": 1
+        "sets_per_exercise": 1,
+        "days": 14,
+        "keep_sets": 2
       },
       "why": "In a busy stretch, one heavy workout a week keeps your strength and muscle.",
       "claims": [
         "maintenance_minimal_dose"
       ],
-      "used_by": []
+      "used_by": [
+        "check_ins.adapt"
+      ],
+      "note": "Acted on when the athlete says it's a busy spell (check-in answer busy_spell): for the next `days`, each workout keeps its multi-joint lifts at their weights, at most `keep_sets` sets each (the research floor is one hard set; two keeps a margin, and older adults need more), and drops the smaller exercises and finishers. The plan then carries on as built."
     },
     {
       "id": "goal.fat_loss_outside.v1",

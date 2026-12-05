@@ -24,8 +24,19 @@ name: With a plan
     timeout: 20000
 - takeScreenshot: 11-today
 - tapOn: "Details"
+# The sheet lists each exercise with its dose (sets × reps). A tap that lands while the
+# page is still settling is tried once more.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "\\d+ × .*"
+    commands:
+      - tapOn:
+          text: "Details"
+          optional: true
 - extendedWaitUntil:
-    visible: "Why this workout\\?"
+    visible: "\\d+ × .*"
     timeout: 15000
 - takeScreenshot: 12-workout-details
 # Closing sheets is covered by the browser tests (the close button is an icon with no

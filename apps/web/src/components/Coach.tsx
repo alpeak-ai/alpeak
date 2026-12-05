@@ -53,7 +53,7 @@ const QUICK: MessageDescriptor[] = [msg`Feeling good`, msg`Sore`, msg`Tired`, ms
 /** The chips for the conversation's current state: the last coach message's own
  *  suggestions (card actions dropped once its card is settled), else the static check-in
  *  once a plan exists, else nothing. */
-export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean): QuickReply[] {
+export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean, planVersion?: number): QuickReply[] {
   // The plan-ready message loaded from the server (after a reload) carries no chips:
   // keep its way to the first workout.
   if (hasPlan && last?.role === 'assistant' && !last.quickReplies?.length && planReady(last.text)) {
@@ -63,7 +63,8 @@ export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean): QuickR
     const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.undone && !last.conflict
     // Chips about the change (and card actions from older replies) only while it stands:
     // "Pick another day" after Undo makes no sense.
-    const chips = last.quickReplies.filter((q) => (!q.card && q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
+    const chips = last.quickReplies.filter((q) =>
+      q.action === 'undo' ? !last.undone && (planVersion == null || String(planVersion) === q.version) : (!q.card && q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
     if (chips.length) return chips
   }
   return hasPlan ? QUICK.map((m) => ({ label: i18n._(m), action: 'send' })) : []
@@ -484,7 +485,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     ? shown.length - 1 - [...shown].reverse().findIndex((m) => m.role === 'assistant' && m.text.includes(RECAP_MARK))
     : -1
 
-  const chips = onboarding ? [] : quickRepliesFor(messages[messages.length - 1], !!plan)
+  const chips = onboarding ? [] : quickRepliesFor(messages[messages.length - 1], !!plan, plan?.version)
   // With the coach paused (offline coach, budget), chips that don't need it still work:
   // "See my first workout", Sync.
   const shownChips = paused ? chips.filter((q) => q.action === 'open_today' || q.action === 'sync') : chips
@@ -492,7 +493,25 @@ export function Coach({ active = true }: { active?: boolean }) {
     if (q.action === 'apply' || q.action === 'dismiss') return // older replies: changes are saved now
     if (q.action === 'sync') void startSync('sync', plan?.id)
     else if (q.action === 'open_today') { setTab('today'); window.scrollTo({ top: 0 }) }
+    else if (q.action === 'undo') void undoMoved(q)
     else void send(q.label)
+  }
+
+  /** Undo from a coach message that says what it changed (a missed workout moved). */
+  async function undoMoved(q: QuickReply) {
+    if (!q.plan_id || busy) return
+    const i = messages.length - 1
+    setBusy(true)
+    try {
+      replacePlan(await undoChange(q.plan_id, q.version ? Number(q.version) : null))
+      setMessages((m) => m.map((x, k) => (k === i ? { ...x, undone: true } : x)))
+      toast(t`Undone`)
+    } catch (e) {
+      toast(errMsg(e), 'error')
+      void reloadPlan()
+    } finally {
+      setBusy(false)
+    }
   }
 
   const b = chatStatus?.budget

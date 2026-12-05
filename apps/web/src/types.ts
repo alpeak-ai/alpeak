@@ -249,10 +249,14 @@ export interface ChatResponse {
 
 /** A suggested-reply chip: `send` posts the label; `apply` / `dismiss` act on the
  *  proposal card of the same message; `sync` runs the app's Sync; `open_today` opens
- *  Today (the plan's first workout on top). */
+ *  Today (the plan's first workout on top); `undo` puts back the change the message
+ *  tells about (a missed workout the coach moved), with `plan_id` and `version`. */
 export interface QuickReply {
   label: string
-  action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today'
+  action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today' | 'undo'
+  plan_id?: string
+  /** The plan version the change left (a later change can't be undone from here). */
+  version?: string
   /** About the proposal card of the same reply: shown only while that card is open. */
   card?: boolean
 }

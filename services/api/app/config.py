@@ -178,21 +178,20 @@ class Settings(BaseSettings):
     # or "none" (the default, and every self-hosted server unless whoever runs it wants to
     # charge): no payments, an admin sets plans by hand in Admin.
     billing_provider: str = ""
-    # Paddle (BILLING_PROVIDER=paddle, app/billing/paddle.py). The API key and the webhook
-    # secret are server-only secrets; the client-side token is public by design (it can only
-    # open a checkout). "sandbox" until the server goes live. Price ids come from the Paddle
-    # dashboard: the monthly subscription and the fixed offers paid once for 3, 6 or 12
-    # months (one-time prices, never renewed).
-    paddle_environment: str = "sandbox"
-    paddle_api_key: str = ""
-    paddle_webhook_secret: str = ""
-    paddle_client_token: str = ""
-    paddle_price_monthly: str = ""
-    paddle_price_3_months: str = ""
-    paddle_price_6_months: str = ""
-    paddle_price_12_months: str = ""
-    # Paddle's API address; empty = the one for `paddle_environment`. Only tests set it.
-    paddle_api_url: str = ""
+    # Stripe (BILLING_PROVIDER=stripe, app/billing/stripe.py), with Managed Payments: Stripe
+    # is the seller. The API key (a restricted key is enough: Checkout Sessions, Customer
+    # portal and Subscriptions write, Prices read) and the webhook signing secret are
+    # server-only secrets; a test-mode key until the server goes live. Price ids come from
+    # the Stripe Dashboard: the monthly subscription and the fixed offers paid once for 3,
+    # 6 or 12 months (one-time prices, never renewed). People come back to PUBLIC_URL.
+    stripe_api_key: str = ""
+    stripe_webhook_secret: str = ""
+    stripe_price_monthly: str = ""
+    stripe_price_3_months: str = ""
+    stripe_price_6_months: str = ""
+    stripe_price_12_months: str = ""
+    # Stripe's API address; empty = api.stripe.com. Only tests set it.
+    stripe_api_url: str = ""
     # Purchases in the phone app (Apple and Google, app/billing/revenuecat.py): RevenueCat
     # sends what the stores tell it to POST /billing/webhooks/revenuecat with this value as
     # its Authorization header (set the same in RevenueCat's webhook settings). Empty: the

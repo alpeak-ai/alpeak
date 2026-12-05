@@ -44,8 +44,9 @@ def test_the_terms_and_the_privacy_policy_link_each_other():
 
 
 def test_the_seller_is_named_where_people_pay():
-    assert "Paddle.com sells Alpeak memberships on our behalf" in TERMS
-    assert "Paddle.com sells the membership on our behalf" in PRIVACY
+    assert "Link, Stripe's payment service, sells Alpeak memberships on our behalf" in TERMS
+    assert "Link, Stripe's payment service, sells the membership on our behalf" in PRIVACY
+    assert "Paddle" not in TERMS + PRIVACY + REFUNDS + REFUNDS_FR
     membership = (ROOT / "apps/web/src/components/Membership.tsx").read_text()
     assert 'href="/terms.html"' in membership
 
@@ -62,7 +63,7 @@ def test_the_stores_are_named_for_what_is_bought_in_the_phone_app():
 
 
 def test_the_refund_policy_says_what_the_terms_say():
-    # Paddle reviews the refund policy: a window of 14 days or more, no conditions.
+    # A window of 14 days or more, no conditions (what payment providers review).
     assert "within 14 days of any payment" in TERMS and "no questions asked" in TERMS
     assert "within 14 days of any payment" in REFUNDS and "No questions asked" in REFUNDS
     assert "14 jours" in REFUNDS_FR and "Sans justification" in REFUNDS_FR

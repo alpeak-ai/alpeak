@@ -2,8 +2,8 @@
  *  monthly membership or a fixed 3, 6 or 12 months paid once (services/api app.billing).
  *
  *  Hidden on servers that take no payments. On Included (given in Admin) it says so and
- *  sells nothing. Buying goes through our
- *  own /pay page (Paddle's checkout) and comes back to /settings?paid=1, where this sheet
+ *  sells nothing. Buying goes through the provider's checkout page (Stripe) and comes
+ *  back to /settings?paid=1, where this sheet
  *  opens again and waits for the payment to land (the provider tells our server a few
  *  seconds later). In the phone app the same things are bought through the phone's store
  *  (store rules: storePurchases.ts), at the store's prices, with Restore and a way to the

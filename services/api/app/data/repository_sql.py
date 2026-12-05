@@ -775,11 +775,14 @@ class _DocumentRepository:
                 self._sql("DELETE FROM store_subscriptions WHERE user_id = ?"), (user_id,))
             self._commit()
 
-    def list_passes(self, user_id: str) -> list[CoachPass]:
+    def list_passes(self, user_id: str | None = None) -> list[CoachPass]:
         with self._lock:
-            rows = self._execute(
-                self._sql("SELECT doc FROM coach_passes WHERE user_id = ?"), (user_id,)
-            ).fetchall()
+            if user_id is None:
+                rows = self._execute(self._sql("SELECT doc FROM coach_passes")).fetchall()
+            else:
+                rows = self._execute(
+                    self._sql("SELECT doc FROM coach_passes WHERE user_id = ?"), (user_id,)
+                ).fetchall()
         passes = [CoachPass.model_validate_json(_text(r[0])) for r in rows]
         return sorted(passes, key=lambda p: p.created_at)
 

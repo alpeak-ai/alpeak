@@ -20,7 +20,10 @@ Pinned:
    cancels at Stripe first); a partial refund changes nothing;
 6. the manage link comes from Stripe's customer portal; deleting the account cancels at
    Stripe first;
-7. the public config holds no secret.
+7. the public config holds no secret;
+8. admins can pay through the sandbox on the live server (test payments): its own key and
+   lookup-key prices, its events told apart by their secret and stored as test purchases;
+   nobody else can, and an event signed with one secret but from the other mode is ignored.
 """
 
 from __future__ import annotations
@@ -45,6 +48,8 @@ from tests.test_auth_oidc import Issuer, signed_in_client
 
 SECRET = "whsec_test_secret"
 API_KEY = "rk_test_apikey"
+TEST_SECRET = "whsec_sandbox_secret"
+TEST_KEY = "sk_test_sandbox"
 PUBLIC = "https://app.example.test"
 
 
@@ -69,7 +74,8 @@ class StripeApi:
                 if api.fail:
                     self._send(500, {"error": {"type": "api_error"}})
                     return None
-                if self.headers.get("Authorization") != f"Bearer {API_KEY}":
+                if self.headers.get("Authorization") not in (f"Bearer {API_KEY}",
+                                                             f"Bearer {TEST_KEY}"):
                     self._send(401, {"error": {"type": "invalid_request_error"}})
                     return None
                 return parts.path, body
@@ -101,6 +107,12 @@ class StripeApi:
                     return
                 amounts = {"/v1/prices/price_monthly": 800, "/v1/prices/price_3": 2100,
                            "/v1/prices/price_6": 3600, "/v1/prices/price_12": 6000}
+                if got[0] == "/v1/prices" and self.headers.get("Authorization") == f"Bearer {TEST_KEY}":
+                    found = {"alpeak_monthly": "price_t_monthly", "alpeak_pass_3_months": "price_t_3",
+                             "alpeak_pass_6_months": "price_t_6",
+                             "alpeak_pass_12_months": "price_t_12"}.get(got[1].get("lookup_keys[0]", ""))
+                    return self._send(200, {"object": "list",
+                                            "data": [{"id": found, "object": "price"}] if found else []})
                 if got[0] in amounts:
                     return self._send(200, {"id": got[0].rsplit("/", 1)[1], "object": "price",
                                             "unit_amount": amounts[got[0]], "currency": "eur"})
@@ -564,3 +576,87 @@ def test_the_public_config_holds_no_secret(app_client):
     assert cfg == {"payments": True, "provider": "stripe",
                    "store_keys": {"ios": "", "android": ""}}
     assert API_KEY not in json.dumps(cfg) and SECRET not in json.dumps(cfg)
+
+
+# --- 8. test payments for admins ------------------------------------------------------------
+
+
+def _test_env(stripe: StripeApi) -> dict[str, str]:
+    return {**_env(stripe), "STRIPE_TEST_API_KEY": TEST_KEY,
+            "STRIPE_TEST_WEBHOOK_SECRET": TEST_SECRET}
+
+
+def _make_admin(uid: str) -> None:
+    from app.container import get_container
+    from app.models import Role, UserRole
+
+    get_container().repo.save_role(UserRole(user_id=uid, role=Role.admin))
+
+
+def test_an_admin_can_pay_through_the_sandbox_and_nobody_else_can(issuer, stripe):
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=_test_env(stripe)):
+        uid, h = _member(client, issuer, "ada")
+        _, oh = _member(client, issuer, "bea")
+        _make_admin(uid)
+        assert client.get("/me/plan", headers=h).json()["test_payments"] is True
+        assert client.get("/me/plan", headers=oh).json()["test_payments"] is False
+        res = client.post("/billing/checkout", json={"kind": "months_3", "test": True}, headers=h)
+        assert res.status_code == 200, res.text
+        lookup, made = stripe.calls[-2], stripe.calls[-1]
+        assert lookup[0] == "GET /v1/prices" and lookup[1] == f"Bearer {TEST_KEY}"
+        assert lookup[2]["lookup_keys[0]"] == "alpeak_pass_3_months"
+        assert made[0] == "POST /v1/checkout/sessions" and made[1] == f"Bearer {TEST_KEY}"
+        assert made[2]["line_items[0][price]"] == "price_t_3"
+        assert made[2]["managed_payments[enabled]"] == "true"
+        # A member asking for a test payment is refused; their checkout is live.
+        assert client.post("/billing/checkout", json={"kind": "monthly", "test": True},
+                           headers=oh).status_code == 403
+        client.post("/billing/checkout", json={"kind": "monthly"}, headers=oh)
+        assert stripe.calls[-1][1] == f"Bearer {API_KEY}"
+
+
+def test_without_a_sandbox_there_are_no_test_payments(app_client, issuer):
+    uid, h = _member(app_client, issuer, "cy")
+    _make_admin(uid)
+    assert app_client.get("/me/plan", headers=h).json()["test_payments"] is False
+    assert app_client.post("/billing/checkout", json={"kind": "monthly", "test": True},
+                           headers=h).status_code == 403
+
+
+def _post_with(client: TestClient, event: dict, secret: str):
+    raw = json.dumps(event).encode()
+    return client.post("/billing/webhooks/stripe", content=raw, headers={
+        "Content-Type": "application/json", "Stripe-Signature": _sign(raw, secret=secret)})
+
+
+def test_sandbox_events_are_test_purchases_and_modes_never_mix(issuer, stripe):
+    from app.container import get_container
+
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=_test_env(stripe)):
+        uid, h = _member(client, issuer, "dee")
+        _make_admin(uid)
+        _end_trial(uid)
+        ends = datetime.now(UTC) + timedelta(days=30)
+        sandbox = {**_event("evt_t1", "customer.subscription.created",
+                            _subscription(uid, "active", ends)), "livemode": False}
+        # A sandbox event signed with the live secret, or a live one with the test
+        # secret: nothing.
+        assert _post_with(client, sandbox, SECRET).json()["applied"] is False
+        live = {**sandbox, "id": "evt_t0", "livemode": True}
+        assert _post_with(client, live, TEST_SECRET).json()["applied"] is False
+        assert _tier(client, h) == "free"
+        # Signed by the sandbox: stored as a test purchase.
+        assert _post_with(client, sandbox, TEST_SECRET).json()["applied"]
+        repo = get_container().repo
+        assert repo.get_subscription(uid).provider == "stripe_test"
+        plan = client.get("/me/plan", headers=h).json()
+        assert plan["tier"] == "coach" and plan["test_purchase"] is True
+        # Managing and deleting go through the sandbox.
+        assert client.get("/billing/manage", headers=h).status_code == 200
+        assert stripe.calls[-1][:2] == ("POST /v1/billing_portal/sessions", f"Bearer {TEST_KEY}")
+        # A sandbox refund ends it and cancels in the sandbox.
+        refund = {**_event("evt_t2", "charge.refunded", _charge("pi_t", "cus_1", refunded=True)),
+                  "livemode": False}
+        assert _post_with(client, refund, TEST_SECRET).json()["applied"]
+        assert ("DELETE /v1/subscriptions/sub_1", f"Bearer {TEST_KEY}", {}) in stripe.calls
+        assert _tier(client, h) == "free"

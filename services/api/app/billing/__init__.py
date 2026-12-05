@@ -53,6 +53,8 @@ OFFERS: dict[str, int] = {"months_3": 3, "months_6": 6, "months_12": 12}
 KINDS = (MONTHLY, *OFFERS)
 # Purchases made in the phone app: the store's name is the update's `provider`.
 STORES = ("app_store", "play_store")
+# Test payments (an admin buying through a sandbox): kept, but never real money.
+TEST_PROVIDERS = ("stripe_test",)
 
 
 class BillingConfigError(ValueError):
@@ -147,6 +149,30 @@ def enabled(settings: Settings) -> bool:
 def provider(settings: Settings) -> BillingProvider | None:
     name = provider_name(settings)
     return PROVIDERS[name](settings) if name else None
+
+
+def test_enabled(settings: Settings) -> bool:
+    """Can admins make test payments here (a Stripe sandbox next to the live account)?"""
+    from app.billing import stripe
+
+    return enabled(settings) and stripe.test_enabled(settings)
+
+
+def test_provider(settings: Settings) -> BillingProvider | None:
+    """The sandbox that test payments go through, None where there is none."""
+    from app.billing.stripe import StripeProvider
+
+    return StripeProvider(settings, test=True) if test_enabled(settings) else None
+
+
+def provider_for(settings: Settings, name: str) -> BillingProvider | None:
+    """The adapter that handles what was bought through `name` (the live provider, or
+    the sandbox for a test payment); None when this server has no such provider now."""
+    live = provider(settings) if enabled(settings) else None
+    if live is not None and live.name == name:
+        return live
+    test = test_provider(settings)
+    return test if test is not None and test.name == name else None
 
 
 # --- what the provider told us --------------------------------------------------------
@@ -383,8 +409,8 @@ def forget(repo: Repository, settings: Settings, user_id: str) -> None:
     subscription)."""
     sub = repo.get_subscription(user_id)
     if sub is not None and sub.state is not SubscriptionState.cancelled:
-        p = provider(settings) if enabled(settings) else None
-        if p is not None and p.name == sub.provider:
+        p = provider_for(settings, sub.provider)
+        if p is not None:
             p.cancel(sub)
         else:
             logger.warning("a deleted account's %s subscription could not be cancelled here",

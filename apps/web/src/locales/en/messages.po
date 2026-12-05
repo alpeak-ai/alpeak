@@ -232,6 +232,10 @@ msgstr "{lift}: heaviest single rep (estimate)"
 msgid "{lift}: your usual weight"
 msgstr "{lift}: your usual weight"
 
+#: src/components/Membership.tsx
+msgid "{line} (test payment)"
+msgstr "{line} (test payment)"
+
 #: src/components/Today.tsx
 msgid "{loggedCount, plural, one {# exercise logged} other {# exercises logged}}"
 msgstr "{loggedCount, plural, one {# exercise logged} other {# exercises logged}}"
@@ -3858,6 +3862,10 @@ msgstr "Tell your coach what you want next"
 #: src/components/SessionSheets.tsx
 msgid "tempo {0}"
 msgstr "tempo {0}"
+
+#: src/components/Membership.tsx
+msgid "Test payment (Stripe sandbox, use a test card)"
+msgstr "Test payment (Stripe sandbox, use a test card)"
 
 #: src/components/Membership.tsx
 msgid "Thanks for joining!"

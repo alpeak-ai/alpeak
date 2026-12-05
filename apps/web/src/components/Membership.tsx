@@ -105,6 +105,11 @@ export function membershipBadge(m: Membership): [Conn, string] {
 
 /** One sentence: what the person has right now. */
 function statusLine(m: Membership): string {
+  const line = statusText(m)
+  return m.test_purchase ? t`${line} (test payment)` : line
+}
+
+function statusText(m: Membership): string {
   const s = currentSub(m)
   const next = day(s?.current_period_end ?? null)
   if (included(m)) return t`Coach is included for you. There's nothing to pay.`
@@ -199,7 +204,11 @@ export function MembershipSheet({ initial, paid, onClose }: {
 
   const live = subscribed(m)
   const onPass = !!m.pass_ends_on
-  const canBuy = !isNative && !live && !included(m)
+  // Admins can try buying through the sandbox (a test card, no real money), even with
+  // Coach included.
+  const testOnly = included(m) && !!m.test_payments
+  const [test, setTest] = useState(testOnly)
+  const canBuy = !isNative && !live && (!included(m) || testOnly)
   // The phone app: the store's options, once RevenueCat has them (none = nothing sold here).
   const [store, setStore] = useState<StoreOption[] | null>(null)
   useEffect(() => {
@@ -240,7 +249,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
   async function buy() {
     setBusy(true)
     try {
-      window.location.assign(await startCheckout(kind))
+      window.location.assign(await startCheckout(kind, test || testOnly))
     } catch (e) {
       toast(errMsg(e), 'error')
       setBusy(false)
@@ -331,6 +340,13 @@ export function MembershipSheet({ initial, paid, onClose }: {
               </li>
             ))}
           </ul>
+          {m.test_payments && (
+            <label className="membership-test">
+              <input type="checkbox" checked={test || testOnly} disabled={testOnly}
+                onChange={(e) => setTest(e.target.checked)} />
+              <span>{t`Test payment (Stripe sandbox, use a test card)`}</span>
+            </label>
+          )}
           <button className="btn primary block membership-buy" disabled={busy || offline} onClick={() => { void buy() }}>
             {busy ? t`Opening…` : t`Continue to payment`}
           </button>

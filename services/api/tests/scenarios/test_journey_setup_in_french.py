@@ -32,11 +32,11 @@ def test_the_setup_card_recap_and_plan_message_are_in_french(scenario):
 
     r = s.client.post("/chat", json={
         "message": "Voici mes réponses",
-        "onboarding": {"kind": "form", "answers": ANSWERS, "dumbbell_max_kg": 3},
+        "onboarding": {"kind": "form", "answers": ANSWERS, "dumbbell_max_kg": 3,
+                       "hold": True},  # held (their words follow), to read the recap
     })
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["reply"].startswith("Merci, j’ai tout ce qu’il me faut.")
     recap = body["recap"]
     assert recap["title"] == "Ton programme" and recap["build_label"] == "Construire mon programme"
     items = {i["step"]: (i["label"], i["value"]) for i in recap["items"]}

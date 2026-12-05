@@ -21,6 +21,7 @@ import { Sheet } from './ui/Sheet'
 import { eventMeta } from './EventCards'
 import { LIFT_LABEL } from './Forecast'
 import { ProgressCard } from './Progress'
+import { MakeItYours } from './MakeItYours'
 import { msg, plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -53,7 +54,7 @@ function SetupCard({ onOpen }: { onOpen: () => void }) {
 }
 
 export function Today() {
-  const { plan, planLoaded, profile, setTab, setCoachDraft } = useStore()
+  const { plan, planLoaded, profile, setTab, setCoachDraft, setCoachStarter } = useStore()
   const today = isoDay()
   const [logFor, setLogFor] = useState<Session | null>(null)
   const [liveFor, setLiveFor] = useState<Session | null>(null)
@@ -133,6 +134,10 @@ export function Today() {
 
       {/* A new plan: the first workout comes first ("Your first workout: today"). */}
       {!started && upNext}
+
+      {/* A new plan: telling the coach more is what makes it theirs (it was the step
+          before Build, which is gone: the plan is built when setup ends). */}
+      {!started && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />}
 
       <WeekCard sessions={sessions} today={today} onDay={openDay} />
 

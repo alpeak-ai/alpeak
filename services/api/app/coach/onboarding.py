@@ -122,6 +122,10 @@ class Answer(BaseModel):
     * `build`: the recap card's "Build my plan".
     * `form`: the setup card's answers at once (`answers`: step -> choice values; the
       kit step is `kit`, with `dumbbell_max_kg` when they gave their dumbbells' weight).
+
+    The plan is built as soon as every answer is in, with no recap to confirm. `hold`:
+    their own words follow as a message, so the build waits for it (the coach reads
+    them first, then builds).
     """
 
     kind: str = "answer"  # answer | ask | build | form
@@ -129,6 +133,7 @@ class Answer(BaseModel):
     values: list[str] = Field(default_factory=list)
     answers: dict[str, list[str]] = Field(default_factory=dict)
     dumbbell_max_kg: float | None = None
+    hold: bool = False
 
 
 # ---------------------------------------------------------------------------- the steps

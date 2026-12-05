@@ -65,7 +65,7 @@ def _assert_plain(body: dict) -> None:
     assert hit is None, f"internal word {hit.group(0)!r} in what the athlete reads:\n{text}"
 
 
-def test_cold_start_by_taps_only_reaches_recap_then_plan_with_no_model(scenario):
+def test_cold_start_by_taps_only_builds_on_the_last_answer_with_no_model(scenario):
     s: Scenario = scenario("steady_intermediate")
     first = s.onboarding()
     assert first["question"]["step"] == "goal"
@@ -77,7 +77,8 @@ def test_cold_start_by_taps_only_reaches_recap_then_plan_with_no_model(scenario)
 
     for i, (step, values) in enumerate(TAPS):
         assert s.onboarding()["question"]["step"] == step, "questions come in order"
-        body = s.tap(step, *values)
+        # The last answer builds the plan; held here to read what it will be first.
+        body = s.tap(step, *values, hold=i + 1 == len(TAPS))
         _assert_plain(body)
         if i + 1 < len(TAPS):
             q = body["question"]
@@ -104,9 +105,11 @@ def test_cold_start_by_taps_only_reaches_recap_then_plan_with_no_model(scenario)
     assert recap["note"] == "You can change any of this later."
     assert recap["build_label"] == "Build my plan"
 
-    built = s.build_from_recap()
+    # Without `hold`, the last answer builds at once: no recap to confirm.
+    built = s.tap(*TAPS[-1][:1], *TAPS[-1][1])
     _assert_plain(built)
     assert built["created_plan"] is True and built["plan_id"]
+    assert built["recap"] is None
     assert "calendar" not in built["reply"].lower()
     assert "garmin" not in built["reply"].lower(), "the plan message names no provider"
     # Sync is offered only when an app is connected (CI: nothing is; a laptop with Garmin
@@ -141,11 +144,8 @@ def test_typed_text_with_no_key_says_offline_and_taps_still_build(scenario):
     assert r.status_code == 503
     assert r.json()["detail"]["message"] == "The coach is offline right now. Tap an answer instead."
     for step, values in TAPS:
-        s.tap(step, *values)
-    # A typed "build it" at the recap card needs no model either.
-    r = s.client.post("/chat", json={"message": "build it"})
-    assert r.status_code == 200, r.text
-    assert r.json()["created_plan"] is True
+        body = s.tap(step, *values)
+    assert body["created_plan"] is True  # the last answer builds it
 
 
 def test_injuries_are_answered_only_by_an_explicit_answer(scenario):
@@ -163,26 +163,26 @@ def test_injuries_are_answered_only_by_an_explicit_answer(scenario):
     assert body["question"]["step"] == "injuries"
     r = s.client.post("/chat", json={"message": "", "onboarding": {"kind": "build"}})
     assert r.json()["created_plan"] is False, "no plan before injuries are answered"
-    assert s.tap("injuries", "none")["recap"] is not None
+    assert s.tap("injuries", "none")["created_plan"] is True
 
 
 def test_recap_item_reopens_only_that_question(scenario):
     s: Scenario = scenario("steady_intermediate")
     for step, values in TAPS:
-        s.tap(step, *values)
+        s.tap(step, *values, hold=True)
     body = s.tap("session_minutes", kind="ask")
     assert body["question"]["step"] == "session_minutes"
     assert body["recap"] is None
-    body = s.tap("session_minutes", "60")
+    body = s.tap("session_minutes", "60", hold=True)
     assert body["recap"] is not None, "only that question was asked again"
     items = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert items["session_minutes"] == "60 min"
 
     # A new number of days no longer matches the picked days: they are asked next.
     s.tap("days_per_week", kind="ask")
-    body = s.tap("days_per_week", "4")
+    body = s.tap("days_per_week", "4", hold=True)
     assert body["question"]["step"] == "training_days"
-    body = s.tap("training_days", "monday", "tuesday", "thursday", "friday")
+    body = s.tap("training_days", "monday", "tuesday", "thursday", "friday", hold=True)
     items = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert items["days_per_week"] == "4 a week (Mon, Tue, Thu and Fri)"
     assert body["recap"]["plan"] == "5 weeks, upper-body and lower-body workouts, the last week lighter"
@@ -191,17 +191,17 @@ def test_recap_item_reopens_only_that_question(scenario):
 def test_training_days_preselect_a_spread_and_any_days_works(scenario):
     s: Scenario = scenario("steady_intermediate")
     for step, values in TAPS[:7]:
-        body = s.tap(step, *values)
+        body = s.tap(step, *values, hold=True)
     q = body["question"]
     assert q["step"] == "training_days" and q["multi"] is True
     assert q["preselected"] == ["monday", "wednesday", "friday"]
     assert [c["label"] for c in q["choices"]] == [
         "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Any days",
     ]
-    body = s.tap("training_days", "any")
+    body = s.tap("training_days", "any", hold=True)
     assert body["question"]["step"] == "session_minutes"
     for step, values in TAPS[8:]:
-        body = s.tap(step, *values)
+        body = s.tap(step, *values, hold=True)
     items = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert items["days_per_week"] == "3 a week, any days"
 
@@ -245,7 +245,7 @@ def test_height_and_weight_are_optional_and_read_from_what_was_typed(scenario):
     in code, so no model is needed."""
     s: Scenario = scenario("steady_intermediate")
     for step, values in TAPS[:5]:
-        s.tap(step, *values)
+        s.tap(step, *values, hold=True)
     q = s.onboarding()["question"]
     assert q["step"] == "body"
     assert [c["label"] for c in q["choices"]] == ["Add them", "Skip"]
@@ -253,14 +253,14 @@ def test_height_and_weight_are_optional_and_read_from_what_was_typed(scenario):
     # looked dead, seen in prod 2026-11-29); "add" by itself answers nothing.
     add = q["choices"][0]
     assert (add["opens"], add["keyboard"]) == ("body", False)
-    assert s.tap("body", "add")["question"]["step"] == "body"
+    assert s.tap("body", "add", hold=True)["question"]["step"] == "body"
     r = s.client.post("/chat", json={"message": "I'm 1m65 and weigh about 135 kg"})
     assert r.status_code == 200, r.text
     assert r.json()["question"]["step"] == "days_per_week"
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
     assert (user.height_cm, user.body_mass_kg) == (165.0, 135.0)
     for step, values in TAPS[6:]:
-        body = s.tap(step, *values)
+        body = s.tap(step, *values, hold=True)
     items = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert items["body"] == "165 cm, 135 kg"
     assert items["activity"] == "Some walking"

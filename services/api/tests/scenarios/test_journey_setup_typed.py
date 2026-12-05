@@ -39,6 +39,14 @@ def _typed(s: Scenario, message: str, reading: dict[str, Any]) -> dict:
     return body
 
 
+def _recap(s: Scenario) -> dict[str, str]:
+    """What the answers say, as the recap words them (the plan is built already)."""
+    repo = s.container.repo
+    user = repo.get_user_model(SINGLE_USER_ID)
+    r = onboarding.recap(user, onboarding.prepare(repo, user), repo)
+    return {i.step: i.value for i in r.items}
+
+
 def _to(s: Scenario, step: str, taps: dict[str, tuple[str, ...]]) -> None:
     for _ in range(12):
         q = s.onboarding()["question"]
@@ -89,7 +97,9 @@ def test_typed_answers_are_kept_once_and_the_recap_and_plan_use_them(scenario):
         ],
         "reply": "Thanks, I'll keep that knee in mind.",
     })
-    recap = {i["step"]: i["value"] for i in body["recap"]["items"]}
+    # The last answer is in: the plan is built on this message, from what it said.
+    assert body["created_plan"] is True, body["reply"]
+    recap = _recap(s)
     assert recap["activity"] == "Some walking"
     assert "dumbbells up to 3 kg" in recap["equipment"]
     assert "knee" in recap["injuries"].lower()
@@ -97,8 +107,7 @@ def test_typed_answers_are_kept_once_and_the_recap_and_plan_use_them(scenario):
     profile = s.profile()
     assert [n["text"] for n in profile["coach_notes"]] == ["Yoga on Sundays"]
 
-    built = s.build_from_recap()
-    plan = s.plan(built["plan_id"]) if built.get("plan_id") else None
+    plan = s.plan(body["plan_id"]) if body.get("plan_id") else None
     if plan is None:
         from app.coach.orchestrator import _latest_plan
 
@@ -135,8 +144,7 @@ def test_everything_in_one_message_is_not_asked_again(scenario):
     """Live test 2026-11-30: the model read "I've lifted for a few years" as "a few years"
     (not one of the app's level names), so right after "with a few years under your belt"
     the app asked "Have you done any strength training before?". The level is read from
-    the model's wording, so the message goes straight to the recap, and a long go-ahead
-    there builds the plan."""
+    the model's wording, so the message is every answer, and the plan is built on it."""
     s: Scenario = scenario("home_light_kit")
     body = _typed(s, EVERYTHING, {
         "updates": {"goals": ["build muscle"], "experience_level": "a few years", "age": 34,
@@ -147,14 +155,10 @@ def test_everything_in_one_message_is_not_asked_again(scenario):
         "reply": "Great, a few years of lifting gives us a solid base.",
     })
     assert body["question"] is None, body["question"]
-    items = {i["step"]: i["value"] for i in body["recap"]["items"]}
+    assert body["created_plan"] is True, body["reply"]
+    items = _recap(s)
     assert items["experience"] == "A few years"
     assert items["days_per_week"] == "3 a week (Mon, Wed and Fri)"
-
-    body = _typed(s, "That all looks great to me, so let's get started with it!", {
-        "updates": {}, "build_now": True, "reply": "Let's go!",
-    })
-    assert body["created_plan"] is True, body["reply"]
 
 
 def test_the_models_words_for_a_level_map_to_the_apps_levels():
@@ -168,3 +172,31 @@ def test_the_models_words_for_a_level_map_to_the_apps_levels():
     assert experience_level("Not yet") is L.beginner
     assert experience_level("advanced") is L.advanced
     assert experience_level("a bit of everything") is None
+
+
+def test_words_after_the_setup_card_are_read_then_the_plan_is_built(scenario):
+    """The setup flow's own words (an injury, another sport) follow its answers as a
+    message: the card's tap holds the build, the coach reads the words, and that message
+    builds the plan with them in it (no recap to confirm)."""
+    s: Scenario = scenario("home_light_kit")
+    s.onboarding()
+    answers = {"goal": ["lose_fat"], "experience": ["returning"], "activity": ["light"],
+               "age": ["30_44"], "sex": ["unsaid"], "body": ["skip"],
+               "days_per_week": ["2"], "training_days": ["monday", "thursday"],
+               "session_minutes": ["30"], "kit": ["bands"], "injuries": ["none"]}
+    r = s.client.post("/chat", json={"message": "Here are my answers", "onboarding": {
+        "kind": "form", "answers": answers, "hold": True}})
+    assert r.status_code == 200, r.text
+    assert not r.json()["created_plan"]
+
+    body = _typed(s, "I also do yoga on Sundays.", {
+        "updates": {},
+        "heard": [{"kind": "other_activity", "quote": "I also do yoga on Sundays",
+                   "note": "Yoga on Sundays"}],
+        "reply": "Yoga is a great complement.",
+    })
+    assert body["created_plan"] is True, body["reply"]
+    from app.coach.orchestrator import _latest_plan
+
+    plan = _latest_plan(s.container.repo, SINGLE_USER_ID).model_dump(mode="json")
+    assert "yoga on Sundays" in " ".join(w["text"] for w in plan["blocks"][0]["why"])

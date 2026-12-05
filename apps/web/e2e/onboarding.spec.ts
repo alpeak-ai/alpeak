@@ -1,6 +1,6 @@
 /** First open to a built plan, keyless: setup is a flow of short screens (no model call). */
 import { API_URL } from './env'
-import { expect, fillSetupFlow, onboard, skipWelcome, tab, talkFirst, test, type Page } from './fixtures'
+import { coachShowsUp, expect, fillSetupFlow, formSent, onboard, skipWelcome, tab, test, type Page } from './fixtures'
 
 test('a new athlete is welcomed and taps through to a plan', async ({ page }) => {
   await page.goto('/')
@@ -75,6 +75,7 @@ test('equipment takes several kinds and the dumbbells\' weight; "Prefer not to s
   // First outside tester (2026-11-29): "Home with resistance bands" was all they could
   // pick, their 3 kg dumbbells were lost, and "Prefer not to say" read as "Not said".
   await open(page)
+  const sent = formSent(page)
   await fillSetupFlow(page, {
     goal: async (f) => { await f.getByRole('radio', { name: 'Lose fat' }).click() },
     about: async (f) => { await f.getByRole('radio', { name: 'Prefer not to say' }).click() },
@@ -92,14 +93,18 @@ test('equipment takes several kinds and the dumbbells\' weight; "Prefer not to s
     },
   })
 
-  // The plan, full screen, then the answers on the card in the chat.
-  await talkFirst(page)
-  await expect(page.getByRole('button', { name: 'Change Equipment' })).toContainText('Bands and dumbbells up to 3 kg')
-  await expect(page.getByRole('button', { name: 'Change Sex' })).toContainText('Prefer not to say')
-  // One message for the answers, then the coach asks if there's anything else.
+  const form = await sent
+  expect([...form.answers.kit].sort()).toEqual(['bands', 'dumbbells'])
+  expect(form.dumbbell_max_kg).toBe(3)
+  expect(form.answers.sex).toEqual(['unsaid'])
+  expect(form.hold).toBe(false)
+  // Finish builds the plan and lands on Today: no screen to confirm it first.
+  await expect(page.getByText(/^Your first workout: /)).toBeVisible()
+  // One message for the answers, then the plan; nothing asked before building.
+  await tab(page, 'Coach').click()
   await expect(page.getByRole('log').locator('.msg.user')).toHaveText(['Here are my answers'])
-  await expect(page.getByRole('log')).toContainText('anything else')
-  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'Add something or ask a question')
+  await expect(page.getByRole('log')).toContainText('Your plan is ready')
+  await expect(page.getByRole('log')).not.toContainText('anything else')
 })
 
 test('days must add up, and "Something else" asks for a few words', async ({ page }) => {
@@ -143,42 +148,9 @@ test('days must add up, and "Something else" asks for a few words', async ({ pag
   await expect(next).toBeEnabled()
 })
 
-test('the recap reopens the flow with every answer kept, and the old recap stays a card', async ({ page }) => {
-  await open(page)
-  await fillSetupFlow(page, { goal: async (f) => { await f.getByRole('radio', { name: 'Lose fat' }).click() } })
-  // The reveal's "Change answers" opens the flow from the start, every answer kept.
-  const reveal = page.getByTestId('setup-reveal')
-  await reveal.getByRole('button', { name: 'Change answers' }).click()
-  await expect(page.getByTestId('setup-flow')).toHaveAttribute('data-screen', 'goal')
-  await expect(page.getByTestId('setup-flow').getByRole('radio', { name: 'Lose fat' })).toHaveAttribute('aria-checked', 'true')
-  await page.getByTestId('setup-flow').getByRole('button', { name: 'Close' }).click()
-  await talkFirst(page)
-  const days = await page.getByRole('button', { name: 'Change Days' }).textContent()
-
-  await page.getByRole('button', { name: 'Change Goal' }).click()
-  const flow = page.getByTestId('setup-flow')
-  await expect(flow).toHaveAttribute('data-screen', 'goal')
-  await expect(flow.getByRole('radio', { name: 'Lose fat' })).toHaveAttribute('aria-checked', 'true')
-  await flow.getByRole('radio', { name: 'Get stronger' }).click()
-  await fillSetupFlow(page)
-
-  await expect(page.getByTestId('recap-card')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Change Goal' })).toContainText('Get stronger')
-  await expect(page.getByRole('button', { name: 'Change Days' })).toHaveText(days!)
-  // The earlier summary is drawn as a card too, not as a raw list.
-  await expect(page.getByTestId('past-recap')).toHaveCount(1)
-  await expect(page.getByTestId('past-recap')).toContainText('Lose fat')
-  await expect(page.getByRole('log')).not.toContainText('- Goal:')
-
-  // "Change answers" opens it from the start; closing it changes nothing.
-  await page.getByRole('button', { name: 'Change answers' }).click()
-  await expect(flow).toHaveAttribute('data-screen', 'goal')
-  await flow.getByRole('button', { name: 'Close' }).click()
-  await expect(page.getByTestId('recap-card')).toBeVisible()
-})
-
 test('height and weight in the flow answer that question', async ({ page }) => {
   await open(page)
+  const sent = formSent(page)
   await fillSetupFlow(page, {
     about: async (f) => {
       const metric = f.getByRole('button', { name: 'Use cm / kg' })
@@ -190,12 +162,13 @@ test('height and weight in the flow answer that question', async ({ page }) => {
       await f.getByLabel('Weight in kg').fill('81.5')
     },
   })
-  await talkFirst(page)
-  await expect(page.getByRole('button', { name: /^Change Height and weight/ })).toContainText('172 cm, 81.5 kg')
+  expect((await sent).answers.body?.[0]).toMatch(/172 cm.*81\.5 kg/)
+  await expect(page.getByText(/^Your first workout: /)).toBeVisible()
 })
 
-test('what hurts is sent to the coach in their words, and with the coach offline it says so', async ({ page }) => {
+test('what hurts is sent to the coach in their words, and with the coach offline the plan is still built', async ({ page }) => {
   await open(page)
+  const sent = formSent(page)
   await fillSetupFlow(page, {
     care: async (f) => {
       await f.getByRole('radio', { name: /Yes, something/ }).click()
@@ -204,11 +177,19 @@ test('what hurts is sent to the coach in their words, and with the coach offline
       await f.getByLabel('Tell me more').fill('Sore on stairs')
     },
   })
-  // The tapped area is in without the coach; their words go to it as a message.
-  await expect(page.getByRole('button', { name: 'Change Take care of' })).toContainText('Knee')
+  // The tapped area is in without the coach; their words go to it as a message, so the
+  // form holds the build for it.
+  const form = await sent
+  expect(form.answers.injuries).toContain('knee')
+  expect(form.hold).toBe(true)
+  // Keyless, the coach can't read them: the plan is built anyway, and the words stay.
+  await expect(page.getByText(/^Your first workout: /)).toBeVisible()
+  await tab(page, 'Coach').click()
   const log = page.getByRole('log')
   await expect(log.getByText('Something to work around: knee. Sore on stairs', { exact: true })).toBeVisible()
   await expect(log.getByText('The coach is offline right now.')).toBeVisible()
+  await expect(log).toContainText('Your plan is ready')
+  await expect(page.getByTestId('recap-card')).toHaveCount(0)
 })
 
 test('they can tell the coach in their own words instead, and go back to the taps', async ({ page }) => {
@@ -225,30 +206,31 @@ test('after a reload the thread keeps its order and the next answer still lands'
   // history carried, which a member's account can't use, and messages could show out of order.
   await open(page)
   await fillSetupFlow(page)
-  await expect(page.getByTestId('setup-reveal')).toBeVisible()
+  await expect(page.getByText(/^Your first workout: /)).toBeVisible()
 
+  await coachShowsUp(page)
   await page.reload()
-  await talkFirst(page)
+  await tab(page, 'Coach').click()
   const mine = page.getByRole('log').locator('.msg.user')
   await expect(mine).toHaveText(['Here are my answers'])
 
   const sent = page.waitForRequest((r) => r.url().endsWith('/chat') && r.method() === 'POST')
-  const answered = page.waitForResponse((r) => r.url().endsWith('/chat') && r.request().method() === 'POST')
-  await page.getByRole('button', { name: 'Change Goal' }).click()
-  await page.getByTestId('setup-flow').getByRole('radio', { name: 'Get stronger' }).click()
-  await fillSetupFlow(page)
+  await page.getByLabel('Message').fill('Thanks')
+  await page.getByRole('button', { name: 'Send' }).click()
   // Never a stored key (`<account>:main`): no id at all, or the public one.
   expect([null, 'main']).toContain((await sent).postDataJSON().conversation_id)
-  expect((await answered).status()).toBe(200)
-  await expect(mine).toHaveText(['Here are my answers', 'Here are my answers'])
+  await expect(mine.first()).toHaveText('Here are my answers')
 })
 
-test('after setup, "Make the coach yours" starts a sentence for the coach', async ({ page }) => {
+test('a new plan\'s Today has "Make the coach yours", which starts a sentence for the coach', async ({ page }) => {
+  await coachShowsUp(page)
   await open(page)
   await fillSetupFlow(page)
+  await expect(page).toHaveURL(/\/$/)
   const yours = page.getByTestId('make-it-yours')
   await expect(yours.getByRole('heading', { name: 'Make the coach yours' })).toBeVisible()
   await yours.getByRole('button', { name: 'Other sports I do' }).click()
+  await expect(page).toHaveURL(/\/coach$/)
   const box = page.getByLabel('Message')
   await expect(box).toHaveValue('Other sports I do: ')
   await expect(box).toBeFocused()
@@ -271,7 +253,6 @@ test('from 4 days a week setup asks how to split the week, and push, pull, legs 
     },
   })
   await expect(flow).toHaveCount(0)
-  await page.getByRole('button', { name: 'Build my plan' }).click()
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   await tab(page, 'Plan').click()
   await expect(page.getByRole('button', { name: /\b(Push|Pull|Legs)\b/ }).first()).toBeVisible()

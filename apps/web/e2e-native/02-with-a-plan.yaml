@@ -21,8 +21,18 @@ name: With a plan
       visible: "Skip"
     commands:
       - tapOn: "Skip"
-- tapOn: "Today"
-# Today's first card is the plan's first workout, with its Details button.
+# Today's first card is the plan's first workout, with its Details button. The tab tap
+# is repeated if it landed while the tour was still closing.
+- waitForAnimationToEnd:
+    timeout: 5000
+- repeat:
+    while:
+      notVisible: "Details"
+    times: 3
+    commands:
+      - tapOn: "Today"
+      - waitForAnimationToEnd:
+          timeout: 5000
 - extendedWaitUntil:
     visible: "Details"
     timeout: 20000

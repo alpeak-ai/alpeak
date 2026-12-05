@@ -361,6 +361,10 @@ export interface HealthDetails extends Health {
   app: string
   llm_provider: string
   llm_offline: boolean
+  /** Which model does what right now (jobs on one model share a row). */
+  llm_models?: { job: string; model: string; name: string }[]
+  /** Where the model calls go, e.g. api.eu.mistral.ai. */
+  llm_host?: string
   database_error?: string
   app_env: string
   auth_mode: string

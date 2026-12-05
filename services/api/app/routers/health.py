@@ -1,12 +1,14 @@
 import logging
 import threading
 import time
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Response
 
 from app.auth import auth_mode, require_admin
-from app.config import debug_routes_on, get_settings
+from app.config import Settings, debug_routes_on, get_settings
 from app.container import get_container
+from app.llm.routing import current_models
 from app.version import app_version
 
 router = APIRouter()
@@ -69,6 +71,9 @@ def healthz_details(_: str = Depends(require_admin)) -> dict:
         "version": app_version(),
         "llm_provider": s.llm_provider,
         "llm_offline": s.llm_offline,
+        # Which model does what now: the usage history lists every model ever billed.
+        "llm_models": current_models(s.llm_provider),
+        "llm_host": _llm_host(s),
         "database": "ok" if error is None else "unhealthy",
         "app_env": s.app_env,
         "auth_mode": auth_mode(s),
@@ -92,3 +97,10 @@ def _backend(url: str) -> str:
     if u.startswith("postgres"):
         return "postgres"
     return "other"
+
+
+def _llm_host(s: Settings) -> str:
+    """The host the model calls go to (never a full URL: it could carry a key)."""
+    url = {"mistral": s.mistral_server_url,
+           "openai_compatible": s.openai_compatible_base_url}.get(s.llm_provider, "")
+    return urlsplit(url).hostname or ""

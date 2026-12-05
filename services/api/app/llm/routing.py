@@ -108,3 +108,46 @@ def model_for(feature: Feature, provider: str, tier: ModelTier | None = None) ->
         tier = ModelTier(configured) if configured else None
     tier = tier or FEATURE_TIER.get(feature, ModelTier.cheap)
     return tier_models(provider)[tier]
+
+
+#: How an admin reads a model id (Admin > Coach model). Unknown ids show as they are.
+MODEL_NAMES: dict[str, str] = {
+    "deepseek-v4-1-flash-1017": "DeepSeek V4.1 Flash",
+    "mistral-large-latest": "Mistral Large",
+    "mistral-small-latest": "Mistral Small",
+    "mistral-medium-latest": "Mistral Medium",
+    "claude-haiku-5-5": "Claude Haiku 5.5",
+    "claude-sonnet-5-5": "Claude Sonnet 5.5",
+    "claude-opus-5-5": "Claude Opus 5.5",
+    "gemini-3.1-flash-lite": "Gemini 3.1 Flash Lite",
+    "gemini-3.1-pro": "Gemini 3.1 Pro",
+}
+
+
+def model_name(model: str) -> str:
+    return MODEL_NAMES.get(model, model)
+
+
+#: What the coach does, and the feature whose routing decides its model.
+_JOBS: tuple[tuple[str, Feature], ...] = (
+    ("Chat", Feature.chat),
+    ("Message reading", Feature.conversation_analysis),
+    ("Setup and plans", Feature.plan_generation),
+)
+
+
+def current_models(provider: str) -> list[dict[str, str]]:
+    """Which model does what on this server right now (settings included, e.g.
+    LLM_CHAT_TIER), for the admin. Jobs on the same model share one row."""
+    rows: list[dict[str, str]] = []
+    for job, feature in _JOBS:
+        try:
+            model = model_for(feature, provider)
+        except (KeyError, ValueError):
+            model = ""
+        if rows and rows[-1]["model"] == model:
+            rows[-1]["job"] += " and " + job.lower()
+            continue
+        rows.append({"job": job, "model": model, "name": model_name(model) if model else "—"})
+    # No models for this provider (e.g. a keyless server): nothing to say.
+    return [] if all(not r["model"] for r in rows) else rows

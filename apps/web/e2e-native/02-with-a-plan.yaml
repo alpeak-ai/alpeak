@@ -22,21 +22,17 @@ name: With a plan
 - extendedWaitUntil:
     visible: "Details"
     timeout: 20000
-- takeScreenshot: 11-today
-- tapOn: "Details"
-# The sheet lists each exercise with its dose (sets × reps). A tap that lands while the
-# page is still settling is tried once more.
+# Today fills in as its cards load, which moves the buttons: wait until the last of them
+# (asking what to tell the coach) is there and the page has settled before tapping.
+- extendedWaitUntil:
+    visible: "Make the coach yours"
+    timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
-- runFlow:
-    when:
-      notVisible: "\\d+ × .*"
-    commands:
-      - tapOn:
-          text: "Details"
-          optional: true
+- takeScreenshot: 11-today
+- tapOn: "Details"
 - extendedWaitUntil:
-    visible: "\\d+ × .*"
+    visible: "Why this workout\\?"
     timeout: 15000
 - takeScreenshot: 12-workout-details
 # Closing sheets is covered by the browser tests (the close button is an icon with no

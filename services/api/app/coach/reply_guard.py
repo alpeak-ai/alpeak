@@ -64,11 +64,36 @@ _WILL_CHANGE = re.compile(
     re.IGNORECASE,
 )
 
+# An offer that waits on the athlete ("tell me your dates and I'll move your workouts",
+# "if you'd like, I'll add a session") promises nothing for now: no card is owed until they
+# answer. Nudging it got a reply to the app's note instead of to the athlete (live chat
+# 2026-12-05, "I didn't mean to change anything, no new card was coming").
+_CONDITIONAL = re.compile(
+    r"\b(?:if|once|whenever|when\s+you|tell\s+me|let\s+me\s+know|give\s+me|send\s+me"
+    r"|say\s+the\s+word|just\s+say)\b"
+    r"|\b(?:si|quand\s+(?:tu|vous)|dès\s+que|dis[-\s]moi|dites[-\s]moi|donne[-\s]moi"
+    r"|donnez[-\s]moi|envoie[-\s]moi|indique[-\s]moi|indiquez[-\s]moi)\b",
+    re.IGNORECASE,
+)
+_SENTENCE = re.compile(r"[^.!?\n]+[.!?]*")
+
+
+def _promises_now(reply: str) -> bool:
+    """A sentence promising a plan change for now, not an offer that waits on the athlete."""
+    return any(_WILL_CHANGE.search(s) and not _CONDITIONAL.search(s)
+               for s in _SENTENCE.findall(reply))
+
+
 # Tools that really do something during the turn: a reply about them ("I've added your
 # workout from yesterday") is true without a proposal card.
 ACTION_TOOLS = frozenset({"log_session", "log_extra_workout", "clear_limitation", "sync_to_garmin",
                           "plan_event", "cancel_event", "correct_logged_workout",
                           "record_exercise_preference"})
+
+# Every note below is the app's, not the athlete's: the answer after it goes to the
+# athlete as the reply to their own message, so it must never answer the note.
+TO_ATHLETE = (" Your next message is shown to the athlete as your reply to what they wrote: "
+              "don't mention this note or reply to it.")
 
 NUDGE = (
     "[app] Your reply says the plan changed, but no propose_plan_change succeeded this "
@@ -77,6 +102,7 @@ NUDGE = (
     "If part of it can't be expressed as exercises with sets and reps, "
     "propose the rest and say plainly what you left out. If you did not mean to change "
     "anything, answer again without saying that you did."
+    + TO_ATHLETE
 )
 
 #: The athlete asked for a plan change and the reply came with no card and no action.
@@ -86,6 +112,7 @@ ASKED_NUDGE = (
     "If you need one detail from them first, ask one short question instead. If it can't "
     "be done as asked, propose the closest change that works and say why in one line. "
     "Never answer with advice only, and never refuse."
+    + TO_ATHLETE
 )
 
 
@@ -99,7 +126,7 @@ def claims_change(reply: str, acted: set[str] | frozenset[str] = frozenset()) ->
         return True
     if acted & ACTION_TOOLS:
         return False
-    return bool(_DONE_CHANGE.search(reply) or _WILL_CHANGE.search(reply))
+    return bool(_DONE_CHANGE.search(reply) or _promises_now(reply))
 
 
 def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
@@ -141,18 +168,21 @@ BLOCKED_NUDGE = (
     "moving the next workout, fewer sets, a different exercise). If nothing fits, tell them "
     "in one plain sentence why (blocked_why) and offer two concrete options. Never quote the "
     "checks, their numbers or ISO dates, and don't say anything changed."
+    + TO_ATHLETE
 )
 
 APPLY_NUDGE = (
     "[app] Your reply asks the athlete to apply or confirm the change, but it is saved "
     "when you reply: there is nothing to tap. Rewrite it: what you changed, as done, and "
     "why, in one or two short sentences."
+    + TO_ATHLETE
 )
 
 CHECKS_NUDGE = (
     "[app] Your reply repeats the plan checks' own words or an ISO date. The athlete must "
     "never see those. Rewrite it in plain words, in their language: what you changed and, "
     "in one short sentence, why."
+    + TO_ATHLETE
 )
 
 
@@ -191,7 +221,7 @@ def left_out_nudge(lines: list[str]) -> str:
     """The extra round for a card that leaves out a step the athlete named."""
     return ("[app] Before this change is saved: it leaves out something they named "
             "in this message. " + " ".join(lines) + " Call propose_plan_change again with "
-            "the whole change they described, then answer.")
+            "the whole change they described, then answer." + TO_ATHLETE)
 
 
 def blocked_reply(out: dict) -> str:
@@ -372,6 +402,7 @@ _CITE = re.compile(r"\[\s*source\s*:[^\]]*\]", re.IGNORECASE)
 BLANK_NUDGE = (
     "[app] Your last message had no text for the athlete (only quick replies or source "
     "tags, which the app strips). Answer the athlete now in plain words."
+    + TO_ATHLETE
 )
 BLANK_REPLY = i18n.N_("Sorry, my answer got lost on the way. Could you ask me that again?")  # shown with _()
 

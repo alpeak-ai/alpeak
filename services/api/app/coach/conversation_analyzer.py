@@ -221,7 +221,8 @@ repeat the message back.
 """ + HEARD_RULES + """"health_concern": answer it for every message. """ + _HEALTH_RULES + """
 "plan_request": "new_plan" only when they want a whole new plan from scratch ("start
 over", "give me a completely new plan"); "change_plan" when they want something in their
-plan changed, even if they say "rebuild Thursday" or mention "a plan"; else "none".
+training plan changed, even if they say "rebuild Thursday" or mention "a plan"; else "none"
+(an ask about anything other than their training is "none", whatever words it uses).
 
 Traits ("traits": key, value, confidence), only these keys:
 - equipment_access: equipment the user says they have or can use

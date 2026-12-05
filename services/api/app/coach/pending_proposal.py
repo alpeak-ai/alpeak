@@ -76,8 +76,14 @@ def unpack(packed: str) -> Plan:
     return Plan.model_validate_json(zlib.decompress(base64.b64decode(packed)))
 
 
-def applied_note(user: UserModel, plan: Plan) -> str | None:
-    """The context line for the last change saved (or undone) in the last day, or None."""
+def applied_note(user: UserModel, plan: Plan,
+                 earlier_message_at: datetime | None = None) -> str | None:
+    """The context line for the last change saved (or undone) in the last day, or None.
+
+    Only for the athlete's first message after it (`earlier_message_at`: when they wrote
+    the message before this one): later on, the plan summary and the conversation show
+    it, and a note that kept coming back turned into a reminder about the change tacked
+    onto unrelated answers (live chat 2026-12-05)."""
     p = user.pending_proposal
     if not p or p.get("plan_id") != plan.id:
         return None
@@ -90,15 +96,18 @@ def applied_note(user: UserModel, plan: Plan) -> str | None:
         return None
     if datetime.now(UTC) - at > TTL:
         return None
+    if earlier_message_at is not None and _aware(earlier_message_at) > _aware(at):
+        return None
     changes = "; ".join(p.get("changes") or []) or "your last change"
     if p.get("undone_at"):
         return ("The athlete tapped Undo on your last change, so the plan is back as it was "
                 f"before it: {changes} is NOT in the plan. Don't speak as if it were; a "
-                "follow-up about it is a new change on the plan as it is now.")
+                "follow-up about it is a new change on the plan as it is now. Bring it up only if "
+                "their message is about it.")
     return ("Your last change is saved in the plan: "
             f"{changes}. Don't make it again or speak as if it were still to come; a "
             "follow-up about it (another day, put it back, something else) is a new change on "
-            "the plan as it is now.")
+            "the plan as it is now. Bring it up only if their message is about it.")
 
 
 def _live_ops(user: UserModel, plan: Plan) -> list[dict]:
@@ -262,7 +271,13 @@ def fold(
     return revised + rest_ops, revisions
 
 
-def context_note(user: UserModel, plan: Plan) -> str | None:
+def _aware(t: datetime) -> datetime:
+    """Stored times may come back naive (SQLite): they are UTC."""
+    return t if t.tzinfo else t.replace(tzinfo=UTC)
+
+
+def context_note(user: UserModel, plan: Plan,
+                 earlier_message_at: datetime | None = None) -> str | None:
     """The working-set line about the coach's last change: saved (or undone). Changes
     are saved at the end of the turn they are made in, so a proposal still pending at the
     start of a turn is one that was never saved (the turn failed): forgotten here."""
@@ -270,7 +285,7 @@ def context_note(user: UserModel, plan: Plan) -> str | None:
                                       or user.pending_proposal.get("undone_at")):
         user.pending_proposal = None
         return None
-    return applied_note(user, plan)
+    return applied_note(user, plan, earlier_message_at)
 
 
 def fold_reshapes(

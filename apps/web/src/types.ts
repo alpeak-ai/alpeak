@@ -903,4 +903,6 @@ export interface Progress {
   /** Days that beat every earlier day on a lift, newest first (last 4 weeks). */
   records: ({ exercise: string } & ProgressSet)[]
   workouts: number
+  /** Weeks in a row with a workout, up to this one (this week counts once trained in). */
+  weeks_in_a_row?: number
 }

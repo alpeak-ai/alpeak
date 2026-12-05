@@ -1,5 +1,6 @@
-// Seeds the test API the app talks to (Maestro runScript, GraalJS: `http`, `output`). API_URL is passed with `maestro test -e API_URL=...` and is the address the
-// machine running Maestro uses (localhost), not the one inside the emulator.
+// Seeds the test API the app talks to (Maestro runScript, GraalJS: `http`, `output`).
+// API_URL is passed with `maestro test -e API_URL=...` and is the address the machine
+// running Maestro uses (localhost), not the one inside the emulator.
 var API = API_URL
 var H = { 'Content-Type': 'application/json' }
 

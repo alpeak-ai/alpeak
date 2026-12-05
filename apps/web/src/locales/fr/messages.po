@@ -41,6 +41,11 @@ msgstr "{0, plural, one {# série} other {# séries}}"
 msgid "{0, plural, one {# workout} other {# workouts}}"
 msgstr "{0, plural, one {# séance} other {# séances}}"
 
+#. placeholder {0}: bests.length
+#: src/components/LiveWorkout.tsx
+msgid "{0, plural, one {new best} other {new bests}}"
+msgstr "{0, plural, one {nouveau record} other {nouveaux records}}"
+
 #. placeholder {0}: r.synced
 #: src/store.tsx
 msgid "{0, plural, one {Synced # saved workout} other {Synced # saved workouts}}"

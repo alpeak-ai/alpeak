@@ -44,3 +44,44 @@ def test_progress_shows_workouts_each_lifts_best_and_new_records(scenario):
     assert record_lifts == {x["exercise"] for x in repeated}
     assert out["records"] == sorted(out["records"], key=lambda r: r["date"], reverse=True)
 
+
+
+def test_the_workout_summary_names_new_bests_before_saving(scenario):
+    """"Did I beat anything today?": the live workout's summary asks which of its sets beat
+    that lift's best of every earlier day, by the same rule as the Progress screen."""
+    s: Scenario = scenario("steady_intermediate")
+    plan = s.build_plan(started_weeks_ago=2)
+    past = s.past_sessions(plan)
+    s.log_session(plan["id"], past[0])
+    done = {p["display_name"] for p in past[0]["prescriptions"]}
+    later = next(x for x in s.sessions(plan)[len(past):]
+                 if done & {p["display_name"] for p in x["prescriptions"]})
+    fresh = s.plan(plan["id"])
+    first = next(x for x in s.sessions(fresh) if x["id"] == past[0]["id"])
+    logged = {p["display_name"]: p["actuals"][-1] for p in first["prescriptions"] if p["actuals"]}
+
+    entries, heavier, same, new = [], [], [], []
+    for p in later["prescriptions"]:
+        before = logged.get(p["display_name"])
+        if before is None:
+            new.append(p["id"])
+            entries.append({"prescription_id": p["id"], "sets": 3, "reps": 8, "weight_kg": 20.0})
+        elif before.get("weight_kg") and not heavier:
+            heavier.append(p["id"])
+            entries.append({"prescription_id": p["id"], "sets": 3, "reps": before["reps"],
+                            "weight_kg": before["weight_kg"] + 5})
+        else:
+            same.append(p["id"])
+            entries.append({"prescription_id": p["id"], "sets": 3, "reps": before["reps"],
+                            "weight_kg": before.get("weight_kg")})
+    assert heavier, "a lift from the first workout comes back"
+
+    r = s.client.post(f"/plans/{plan['id']}/sessions/{later['id']}/bests", json={"entries": entries})
+    assert r.status_code == 200, r.text
+    assert r.json()["bests"] == heavier  # not the repeats, not a lift done for the first time
+
+    # Read-only: nothing was logged.
+    assert s.client.get("/progress").json()["workouts"] == 1
+    # Someone else's plan is not found.
+    assert s.client.post(f"/plans/nope/sessions/{later['id']}/bests",
+                         json={"entries": []}).status_code == 404

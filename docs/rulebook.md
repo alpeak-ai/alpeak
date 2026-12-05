@@ -232,7 +232,7 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 |---|---|---|---|
 | `concurrent.endurance.v1` | **Endurance training alongside lifting.** — | evidence · reference | Combining running or cardio with lifting (moderate) |
 
-| `maintenance.busy_weeks.v1` | **Keeping your strength in a busy stretch.** sessions_per_week 1; sets_per_exercise 1 | evidence · reference | Keeping strength in a busy stretch (moderate) |
+| `maintenance.busy_weeks.v1` | **Keeping your strength in a busy stretch.** sessions_per_week 1; sets_per_exercise 1; days 14; keep_sets 2. Acted on when the athlete says it's a busy spell (check-in answer busy_spell): for the next `days`, each workout keeps its multi-joint lifts at their weights, at most `keep_sets` sets each (the research floor is one hard set; two keeps a margin, and older adults need more), and drops the smaller exercises and finishers. The plan then carries on as built. | evidence | Keeping strength in a busy stretch (moderate) |
 
 ## Who the plan is for
 

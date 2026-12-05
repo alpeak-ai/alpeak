@@ -8,11 +8,13 @@ update immediately.
 from __future__ import annotations
 
 import logging
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 
 from app.auth import get_user_id, plan_not_on_hold
-from app.coach import plan_service
+from app.coach import plan_service, progress
 from app.coach import session_log as log_service
 from app.coach.schemas import (
     DeleteLogOut,
@@ -258,3 +260,29 @@ def move_session(
     _load_owned_plan(c, plan_id, user_id)
     plan, note = _move(c, plan_id, session_id, req.new_date)
     return MoveOut(plan=plan, note=note)
+
+
+class BestsOut(BaseModel):
+    """The prescriptions whose set beats that lift's best of every earlier day."""
+
+    bests: list[str]
+
+
+@router.post("/plans/{plan_id}/sessions/{session_id}/bests", response_model=BestsOut)
+def session_bests(
+    plan_id: str,
+    session_id: str,
+    req: LogSessionRequest,
+    user_id: str = Depends(get_user_id),
+) -> BestsOut:
+    """Before the workout is saved, which of these sets are new bests (the Progress
+    screen's rule, app.coach.progress.new_bests), so the summary can say so. Read-only."""
+    c = get_container()
+    plan = _load_owned_plan(c, plan_id, user_id)
+    session = log_service.find_session(plan, session_id)
+    if session is None:
+        raise HTTPException(404, "session not found")
+    names = {p.id: p.display_name for p in session.prescriptions}
+    done = {e.prescription_id: (names[e.prescription_id], e.reps, e.weight_kg)
+            for e in req.entries if e.prescription_id in names and e.duration_seconds is None}
+    return BestsOut(bests=progress.bests_for(c.repo, user_id, done, as_of=date.today()))

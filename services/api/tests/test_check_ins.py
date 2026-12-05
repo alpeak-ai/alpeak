@@ -249,6 +249,33 @@ def test_worn_out_lightens_only_the_next_seven_days(setup, catalog):
     assert "next 7 days" in why
 
 
+def test_a_busy_spell_keeps_the_main_lifts_heavy_and_short_for_two_weeks(setup, catalog):
+    """"Just a busy spell": the next two weeks keep each workout's multi-joint lifts at
+    their weights, two sets at most, and drop the smaller exercises and finishers
+    (maintenance.busy_weeks.v1); after that the plan carries on as built."""
+    repo, user, plan = setup
+    today = MONDAY + timedelta(days=8)
+    plan = _answered(repo, user, plan, {"difficulty": "right"}, today)
+    ops, why = check_ins.adapt(plan, catalog, {"schedule": "busy_spell"}, today)
+    sessions = {s.id: s for s in plan.all_sessions()}
+    assert ops and {op.op.value for op in ops} == {"set_exercises"}
+    assert all(0 <= (sessions[op.session_id].date - today).days < 14 for op in ops)
+    for op in ops:
+        before = {p.id: p for p in sessions[op.session_id].prescriptions}
+        assert op.new_prescriptions and len(op.new_prescriptions) <= len(before)
+        for p in op.new_prescriptions:
+            ex = catalog.get(p.exercise_id)
+            assert ex is not None and ex.mechanic == "compound"
+            assert p.sets <= 2 and p.sets <= before[p.id].sets
+            assert p.intensity_value == before[p.id].intensity_value  # same effort
+    later = [s for s in plan.all_sessions() if (s.date - today).days >= 14]
+    assert later and not {s.id for s in later} & {op.session_id for op in ops}
+    assert "next 2 weeks" in why and "main lifts" in why
+    applied = plan_service.apply_diff_versioned(
+        repo, catalog, plan.id, PlanDiff(ops=ops), expected_version=plan.version)
+    assert applied.applied, applied
+
+
 def test_answers_for_the_next_plan_change_nothing_now(setup, catalog):
     _, _, plan = setup
     for answer in ({"difficulty": "right"}, {"enjoyment": "enjoying"},

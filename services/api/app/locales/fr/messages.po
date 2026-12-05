@@ -625,6 +625,12 @@ msgid "Two weeks in. Outside your workouts, how are the walking and eating going
 msgstr "Deux semaines déjà. En dehors de tes séances, comment se passent la marche et l’alimentation ? C’est là que se joue l’essentiel de la perte de gras."
 
 #: app/coach/check_ins.py
+msgid "Busy spell: for the next week, just the main lifts, {sets} sets each at your usual weights. That's enough to keep your strength, then your full workouts pick up again."
+msgid_plural "Busy spell: for the next {n} weeks, just the main lifts, {sets} sets each at your usual weights. That's enough to keep your strength, then your full workouts pick up again."
+msgstr[0] "Période chargée : la semaine prochaine, juste les exercices principaux, {sets} séries chacun avec tes charges habituelles. Ça suffit pour garder ta force, et ensuite tu reprends tes séances complètes."
+msgstr[1] "Période chargée : pendant les {n} prochaines semaines, juste les exercices principaux, {sets} séries chacun avec tes charges habituelles. Ça suffit pour garder ta force, et ensuite tu reprends tes séances complètes."
+
+#: app/coach/check_ins.py
 msgid "Too easy"
 msgstr "Trop facile"
 

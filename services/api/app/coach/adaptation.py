@@ -210,6 +210,7 @@ def _apply_moves(out: Plan, moves: list[DiffOp], catalog: ExerciseCatalog | None
     # reshuffling every day) has no dates left to read its Monday from.
     weeks = [(ad_hoc.monday(min(s.date for s in w.sessions)), w)
              for b in out.blocks for w in b.weeks if w.sessions]
+    home = {s.id: w.index for b in out.blocks for w in b.weeks for s in w.sessions}
     # Empty weeks stay until every session has landed: a lead-in week holding only the
     # moving session would otherwise be dropped, and the session put back into that
     # detached week would be lost (live 2026-12-04: Saturday's lead-in workout moved to
@@ -227,9 +228,13 @@ def _apply_moves(out: Plan, moves: list[DiffOp], catalog: ExerciseCatalog | None
                                is_deload=week is not None and week.is_deload)
         if week is None:
             ad_hoc.place_session(out, s)
-            continue
-        week.sessions.append(s)
-        week.sessions.sort(key=lambda x: x.date)
+        else:
+            week.sessions.append(s)
+            week.sessions.sort(key=lambda x: x.date)
+        # Weekly totals keep it in the week it was programmed for (safety.weekly_volume).
+        landed = next(w.index for b in out.blocks for w in b.weeks if s in w.sessions)
+        programmed = s.counts_in_week if s.counts_in_week is not None else home[s.id]
+        s.counts_in_week = programmed if programmed != landed else None
     ad_hoc.drop_empty_lead_in(out)
 
 
@@ -240,11 +245,12 @@ def lost_sessions(before: Plan, after: Plan) -> list[str]:
     return [s.id for s in before.all_sessions() if s.id not in kept]
 
 
-def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog) -> DiffResult:
+def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, *,
+                       today: date | None = None) -> DiffResult:
     """Apply the diff to a copy, re-validate, and accept only if it introduces no *new* hard
     safety issue (DESIGN §7: a local edit can't blow up the week's volume/recovery). Issues
     already present in the base plan don't count against the diff."""
-    before = set(safety.validate_plan(plan, catalog))
+    before = set(safety.validate_plan(plan, catalog, today=today))
     candidate = apply_diff(plan, diff, catalog)
     lost = lost_sessions(plan, candidate)
     if lost:
@@ -253,7 +259,7 @@ def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog) -> 
         logger.warning("plan change lost sessions %s; refused", lost)
         return DiffResult(plan=plan, diff=diff, applied=False,
                           rejected_reason="the change would lose a workout")
-    after = safety.validate_plan(candidate, catalog)
+    after = safety.validate_plan(candidate, catalog, today=today)
     new_issues = [i for i in after if i not in before]
     if new_issues:
         return DiffResult(

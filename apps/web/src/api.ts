@@ -404,6 +404,29 @@ export async function getLatestSyncJob(): Promise<SyncJob | null> {
   return json<SyncJob | null>(await apiFetch(`${API_URL}/sync/jobs/latest`))
 }
 
+/** Put a workout on the day the athlete picked; the rest of the plan follows. `note` says
+ *  in plain words what else moved ("" when nothing did). A server from before `/move`
+ *  (404 with no detail) gets the older reschedule call, so the app works next to it. */
+export async function moveWorkout(
+  planId: string,
+  sessionId: string,
+  newDate: string,
+): Promise<{ plan: Plan | null; note: string }> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/move`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ new_date: newDate }),
+  })
+  if (res.status === 404) {
+    const body = await res.clone().json().catch(() => null) as { detail?: unknown } | null
+    if (body?.detail === 'Not Found') {
+      await rescheduleSession(planId, sessionId, newDate)
+      return { plan: null, note: '' }
+    }
+  }
+  return json<{ plan: Plan; note: string }>(res)
+}
+
 /** Reschedule a session to a new date. Returns the updated session. */
 export async function rescheduleSession(
   planId: string,

@@ -261,6 +261,11 @@ class Session(Base):
     # Said once, on the next workout after the first logged one: "Weights set from your
     # last workout" (app/coach/start_loads.py).
     load_note: str | None = None
+    # The plan week this workout was programmed for, when it was moved into another week
+    # ("do next Monday's today"): its sets keep counting in that week's weekly totals, so
+    # moving a workout neither makes its old week look like a sudden drop nor its new
+    # week like a jump. None: the week it sits in.
+    counts_in_week: int | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property

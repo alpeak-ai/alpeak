@@ -1253,6 +1253,11 @@ msgstr "Dislikes"
 msgid "Dismiss"
 msgstr "Dismiss"
 
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Do it today"
+msgstr "Do it today"
+
 #: src/components/Today.tsx
 msgid "done"
 msgstr "done"
@@ -2381,6 +2386,15 @@ msgstr "Move workout"
 #: src/components/SessionSheets.tsx
 msgid "Moved to {0}"
 msgstr "Moved to {0}"
+
+#: src/components/SessionSheets.tsx
+msgid "Moved to today"
+msgstr "Moved to today"
+
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Moving…"
+msgstr "Moving…"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts

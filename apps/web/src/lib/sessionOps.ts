@@ -1,4 +1,4 @@
-import { deleteSessionLog, logSession, rescheduleSession, setSessionStatus } from '../api'
+import { deleteSessionLog, logSession, moveWorkout, setSessionStatus } from '../api'
 import { queueLog } from '../offlineQueue'
 import type { ActualEntry, Plan, Session } from '../types'
 import { isTimed } from './plan'
@@ -61,7 +61,7 @@ export function deleteRemovesSession(s: Session): boolean {
 
 export const deleteLog = (planId: string, s: Session) => deleteSessionLog(planId, s.id)
 export const skipSession = (planId: string, s: Session) => setSessionStatus(planId, s.id, 'skipped')
-export const moveSession = (planId: string, s: Session, date: string) => rescheduleSession(planId, s.id, date)
+export const moveSession = (planId: string, s: Session, date: string) => moveWorkout(planId, s.id, date)
 export function errMsg(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e)
   try {

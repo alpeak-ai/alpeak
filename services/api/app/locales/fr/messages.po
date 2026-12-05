@@ -2580,6 +2580,38 @@ msgstr "À noter : avec ce changement, votre séance du {day} dure environ {minu
 msgid "If not, I can drop the {exercise} (saves about {minutes} min)."
 msgstr "Sinon, je peux retirer {exercise} (environ {minutes} min de gagnées)."
 
+#: app/coach/session_move.py
+msgid "{day} doesn't work: it would mean {why}."
+msgstr "Pas le {day} : cela reviendrait à {why}."
+
+#: app/coach/session_move.py
+msgid "The {day} workout moves to {new_day}."
+msgstr "La séance du {day} passe au {new_day}."
+
+#: app/coach/session_move.py
+msgid "This workout is already done."
+msgstr "Cette séance est déjà faite."
+
+#: app/coach/session_move.py
+msgid "Pick today or a later day."
+msgstr "Choisissez aujourd’hui ou un jour suivant."
+
+#: app/coach/session_move.py
+msgid "Your plan just changed. Try again."
+msgstr "Votre programme vient de changer. Réessayez."
+
+#: app/coach/session_move.py
+msgid "That day is outside your current plan."
+msgstr "Ce jour tombe en dehors de votre programme actuel."
+
+#: app/coach/session_move.py
+msgid "{day} works."
+msgstr "Le {day}, c’est possible."
+
+#: app/coach/session_move.py
+msgid "You already have a workout on {day}."
+msgstr "Vous avez déjà une séance le {day}."
+
 #: app/coach/setup_turn.py
 msgid "I couldn't match that to one of the answers, so pick the closest one."
 msgstr "Je n’ai pas pu faire correspondre ça à l’une des réponses, choisissez donc la plus proche."

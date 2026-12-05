@@ -417,21 +417,31 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
 .btn-mini, .proposal .row-end .btn-mini { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 13px; }
 
 /* ---------- Prices ---------- */
-.prices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+/* Monthly is the default; paying once for 3, 6 or 12 months sits beside it (under it on phones), quieter. */
+.prices { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; max-width: 1000px; }
 .price { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; }
 .price.main { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 20px 50px var(--shadow); }
 .price h3 { font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 14px; }
 .price .amount { font-family: var(--font-display); font-size: 44px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
 .price .amount small { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
-.price .alt-cur { color: var(--muted); font-size: 15px; margin: 8px 0 18px; }
+.price .amount { margin-bottom: 22px; }
 .price ul { margin: 0; padding: 18px 0 0; border-top: 1px solid var(--line); list-style: none; display: grid; gap: 10px; color: var(--muted); font-size: 15px; }
+.once { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 28px; }
+.once h3 { font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+.once p { color: var(--muted); font-size: 15px; margin: 0 0 14px; }
+.once ul { list-style: none; margin: 0; padding: 0; }
+.once li { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.once li b { font-weight: 650; }
+.once li .num { font-weight: 700; text-align: right; }
+.once li small { color: var(--muted); font-size: 14px; }
+.once li em { font-style: normal; font-size: 13px; font-weight: 650; color: var(--accent-text); text-align: right; }
 @media (max-width: 960px) {
-  .prices { grid-template-columns: 1fr 1fr; }
+  .prices { grid-template-columns: 1fr; max-width: 600px; }
   .science + .science { margin-top: 64px; }
   .science.flip > :first-child { order: 0; }
 }
 @media (max-width: 640px) {
-  .prices { grid-template-columns: 1fr; }
+  .once { padding: 20px; }
   .why li { grid-template-columns: 1fr; gap: 2px; }
 }
 
@@ -440,10 +450,6 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
 .timeline.grow .tl:nth-child(2) .bar-dot { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
 .timeline.grow .tl:nth-child(3) .bar-dot { background: color-mix(in srgb, var(--accent) 80%, var(--surface-2)); }
 .timeline.grow .tl:nth-child(4) .bar-dot { background: var(--accent); }
-.price h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.price .save { padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
-.price.main .save { background: var(--accent); color: var(--accent-fg); }
-.price .alt-cur s { color: var(--dim); margin-left: 4px; }
 .price ul li:first-child { color: var(--fg); font-weight: 650; }
 .panel .proposal .change-row { grid-template-columns: 64px 1fr; }
 

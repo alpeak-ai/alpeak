@@ -900,6 +900,39 @@ msgstr "La politique de confidentialité a changé. Lis la version actuelle."
 msgid "Alpeak is for adults ({min_age} and over)."
 msgstr "Alpeak est réservé aux adultes ({min_age} ans et plus)."
 
+#: app/coach/exercise_swap.py
+msgid "In place of {old}."
+msgstr "À la place de {old}."
+
+#: app/coach/exercise_swap.py
+msgid "{new} from now on. {old} won't come back."
+msgstr "{new} à partir de maintenant. {old} ne reviendra pas."
+
+#: app/coach/exercise_swap.py
+msgid "In place of {old}, for this workout."
+msgstr "À la place de {old}, pour cette séance."
+
+#: app/coach/exercise_swap.py
+msgid "{new} instead of {old} for this workout."
+msgstr "{new} au lieu de {old} pour cette séance."
+
+#: app/coach/exercise_swap.py
+#: app/coach/session_move.py
+msgid "This workout is already done."
+msgstr "Cette séance est déjà faite."
+
+#: app/coach/exercise_swap.py
+msgid "That exercise doesn't fit here. Pick one from the list."
+msgstr "Cet exercice ne convient pas ici. Choisis-en un dans la liste."
+
+#: app/coach/exercise_swap.py
+msgid "Your plan just changed. Try the swap again."
+msgstr "Ton programme vient de changer. Refais le remplacement."
+
+#: app/coach/exercise_swap.py
+msgid "That swap doesn't fit this workout. Try another one."
+msgstr "Ce remplacement ne passe pas dans cette séance. Essaie un autre exercice."
+
 #: app/coach/feed.py
 msgid "your Garmin history"
 msgstr "ton historique Garmin"
@@ -2563,10 +2596,6 @@ msgstr "Pas le {day} : cela reviendrait à {why}."
 #: app/coach/session_move.py
 msgid "The {day} workout moves to {new_day}."
 msgstr "La séance du {day} passe au {new_day}."
-
-#: app/coach/session_move.py
-msgid "This workout is already done."
-msgstr "Cette séance est déjà faite."
 
 #: app/coach/session_move.py
 msgid "Pick today or a later day."

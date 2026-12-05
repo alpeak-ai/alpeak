@@ -1,4 +1,5 @@
 from datetime import timedelta
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -139,3 +140,74 @@ def answer_novelty(
             409, {"reason": "version_conflict", "current_version": exc.current_version}
         ) from exc
     return NoveltyOut(plan=d.plan, message=d.message, disliked=d.disliked)
+
+
+class SwapOption(BaseModel):
+    exercise_id: str
+    display_name: str
+
+
+class SwapOptionsOut(BaseModel):
+    options: list[SwapOption]
+
+
+class SwapRequest(BaseModel):
+    exercise_id: str
+    reason: Literal["not_for_me", "this_workout"]
+
+
+class SwapOut(BaseModel):
+    plan: Plan
+    message: str
+
+
+_SWAP_PATH = "/plans/{plan_id}/sessions/{session_id}/prescriptions/{prescription_id}/swap"
+
+
+def _owned(plan_id: str, user_id: str) -> Plan:
+    plan = get_container().repo.get_plan(plan_id)
+    if plan is None or plan.user_id != user_id:
+        raise HTTPException(404, "plan not found")
+    return plan
+
+
+@router.get(_SWAP_PATH, response_model=SwapOptionsOut)
+def swap_options(plan_id: str, session_id: str, prescription_id: str,
+                 user_id: str = Depends(get_user_id)) -> SwapOptionsOut:
+    """What an exercise can be swapped for (app.coach.exercise_swap.options), best first."""
+    from app import i18n_content
+    from app.coach import exercise_swap
+
+    c = get_container()
+    plan = _owned(plan_id, user_id)
+    try:
+        found = exercise_swap.options(c.repo, c.catalog, plan, session_id, prescription_id)
+    except LookupError as exc:
+        raise HTTPException(404, "exercise not found") from exc
+    except exercise_swap.SwapError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return SwapOptionsOut(options=[
+        SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name))
+        for e in found])
+
+
+@router.post(_SWAP_PATH, response_model=SwapOut)
+def swap_exercise(plan_id: str, session_id: str, prescription_id: str, req: SwapRequest,
+                  user_id: str = Depends(get_user_id),
+                  _hold: None = Depends(plan_not_on_hold)) -> SwapOut:
+    """Swap one exercise: for every workout still to do and remembered as a dislike ("not
+    for me"), or for this workout only (app.coach.exercise_swap.swap)."""
+    from datetime import date
+
+    from app.coach import exercise_swap
+
+    c = get_container()
+    plan = _owned(plan_id, user_id)
+    try:
+        out = exercise_swap.swap(c.repo, c.catalog, plan, session_id, prescription_id,
+                                 req.exercise_id, req.reason, today=date.today())
+    except LookupError as exc:
+        raise HTTPException(404, "exercise not found") from exc
+    except exercise_swap.SwapError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return SwapOut(plan=out.plan, message=out.message)

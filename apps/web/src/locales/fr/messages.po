@@ -292,6 +292,10 @@ msgstr "{name} peut de nouveau être coaché"
 msgid "{name} can use the app again"
 msgstr "{name} peut de nouveau utiliser l’application"
 
+#: src/components/SwapSheet.tsx
+msgid "{name} hurts when I do it."
+msgstr "J’ai mal quand je fais {name}."
+
 #: src/components/Admin.tsx
 msgid "{name} is in. Email isn't set up, so tell them yourself."
 msgstr "{name} est entré. L’e-mail n’est pas configuré, préviens cette personne toi-même."
@@ -1955,6 +1959,10 @@ msgstr "Blessures"
 msgid "Injury"
 msgstr "Blessure"
 
+#: src/components/SwapSheet.tsx
+msgid "Instead of {name}"
+msgstr "À la place de {name}"
+
 #: src/components/Integrations.tsx
 #: src/components/You.tsx
 msgid "Integrations"
@@ -1990,6 +1998,10 @@ msgstr "Invité. L’e-mail n’est pas configuré, préviens cette personne toi
 msgid "Issues"
 msgstr "Problèmes"
 
+#: src/components/SwapSheet.tsx
+msgid "It hurts"
+msgstr "Ça me fait mal"
+
 #. placeholder {0}: shortDate(m.created_at)
 #: src/components/Admin.tsx
 msgid "Joined {0}"
@@ -1998,6 +2010,10 @@ msgstr "Inscrit {0}"
 #: src/components/Coach.tsx
 msgid "Jump to latest message"
 msgstr "Aller au dernier message"
+
+#: src/components/SwapSheet.tsx
+msgid "Just this workout"
+msgstr "Juste pour cette séance"
 
 #: src/components/NoveltyCard.tsx
 msgid "Keep"
@@ -2625,6 +2641,10 @@ msgstr "Non connecté"
 msgid "not done lately"
 msgstr "pas fait récemment"
 
+#: src/components/SwapSheet.tsx
+msgid "Not for me"
+msgstr "Pas pour moi"
+
 #: src/components/ProfileCards.tsx
 msgid "Not known yet"
 msgstr "Pas encore connu"
@@ -2665,6 +2685,10 @@ msgstr "C’est noté : {h} trop dur. Tes prochaines séances en tiennent compte
 #: src/components/Today.tsx
 msgid "Nothing due yet"
 msgstr "Rien de prévu"
+
+#: src/components/SwapSheet.tsx
+msgid "Nothing else fits here with your equipment. Ask your coach for ideas."
+msgstr "Rien d’autre ne convient ici avec ton matériel. Demande des idées à ton coach."
 
 #: src/components/Today.tsx
 msgid "Nothing scheduled"
@@ -3654,6 +3678,10 @@ msgstr "Force"
 msgid "Stress"
 msgstr "Stress"
 
+#: src/components/SwapSheet.tsx
+msgid "Swap {name}"
+msgstr "Remplacer {name}"
+
 #: src/components/Coach.tsx
 msgid "Swap an exercise"
 msgstr "Remplacer un exercice"
@@ -3661,6 +3689,10 @@ msgstr "Remplacer un exercice"
 #: src/components/NoveltyCard.tsx
 msgid "Swap back"
 msgstr "Revenir à l’ancien"
+
+#: src/components/SessionSheets.tsx
+msgid "Swap exercise"
+msgstr "Remplacer l’exercice"
 
 #: src/components/NoveltyCard.tsx
 msgid "Swap it"

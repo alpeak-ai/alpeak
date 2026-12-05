@@ -13,6 +13,7 @@ import { LoadPerHint } from './LoadPerHint'
 import { WhySheet, type WhySection } from './WhySheet'
 import { KnownWeightsSheet } from './KnownWeights'
 import { HowToSheet } from './HowToSheet'
+import { SwapSheet } from './SwapSheet'
 import { Icon } from './ui/Icon'
 import { FigureThumb } from '../figure/Figure'
 import type { Movement } from '../figure/skeleton'
@@ -162,6 +163,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const [why, setWhy] = useState<{ title: string; sections: WhySection[] } | null>(null)
   const [weights, setWeights] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
+  const [swapFor, setSwapFor] = useState<Prescription | null>(null)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   useEffect(() => {
     let live = true
@@ -178,16 +180,23 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const shared = sharedCue(session.prescriptions)
   if (why) return <WhySheet title={why.title} sections={why.sections} onClose={() => setWhy(null)} />
   if (weights) return <KnownWeightsSheet onClose={() => setWeights(false)} />
+  if (swapFor) {
+    return <SwapSheet session={session} presc={swapFor} onClose={() => setSwapFor(null)} onDone={() => { setSwapFor(null); setHowTo(null) }} />
+  }
   if (howTo) {
     const p = howTo
     const options = session.status !== 'done'
       ? [p.easier && t`Too hard? Try ${p.easier.display_name}`, p.harder && t`Too easy? Try ${p.harder.display_name}`].filter(Boolean)
       : []
+    const swappable = !offline && (session.status === 'planned' || session.status === 'synced')
     return (
       <HowToSheet exerciseId={p.exercise_id} name={p.display_name} onClose={() => setHowTo(null)}>
-        {(options.length > 0 || whyOf(p)) && (
+        {(options.length > 0 || whyOf(p) || swappable) && (
           <div className="how-to-more">
             {options.map((o) => <p key={o as string} className="how-to-note">{o}</p>)}
+            {swappable && (
+              <button className="btn secondary block" data-testid="swap-exercise" onClick={() => setSwapFor(p)}>{t`Swap exercise`}</button>
+            )}
             {whyOf(p) && (
               <button className="why-link" onClick={() => setWhy({ title: p.display_name, sections: [{ why: p.why ?? [] }] })}>
                 <Trans>Why this exercise?</Trans>

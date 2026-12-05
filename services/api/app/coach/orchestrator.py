@@ -221,6 +221,8 @@ OFF_TOPIC_REPLY = i18n.N_(
     "training, recovery or eating for it. If something coming up changes when or how "
     "you can train, tell me and I'll fit your workouts around it.")
 
+_SHORTEST_OFF_TOPIC_WORDS = 3
+
 logger = logging.getLogger("ai-gym-coach.orchestrator")
 
 # Max model↔tool rounds per chat turn (bounds cost + latency of one message).
@@ -596,25 +598,24 @@ class Orchestrator:
         # Save user with any new injuries / soreness
         if user.injuries or changed:
             self.repo.save_user_model(user)
-        if self._off_topic(analysis, said, flags, conversation_id):
+        if self._off_topic(analysis, said, flags, message):
             return self._off_topic_reply(conversation_id)
         # Unreadable means keep the plan (a rebuild throws away every change applied).
         return flags, analysis.read_ok and analysis.plan_request == "new_plan"
 
-    def _off_topic(self, analysis: MessageAnalysis, said: list, flags,
-                   conversation_id: str) -> bool:
+    def _off_topic(self, analysis: MessageAnalysis, said: list, flags, message: str) -> bool:
         """The reading found the whole message outside training, and nothing in it is
-        about the athlete: no statement about themselves, no body flag, no plan ask, no
-        check-in answer. Not when the coach's last message asked them something: a short
-        answer to it reads as off topic out of context."""
+        about the athlete: no statement about themselves (a bare question or "other" is
+        not one), no body flag, no plan ask, no profile fact, no check-in answer. A
+        message of a word or two is never declined: out of context, a short answer to the
+        coach's question reads as off topic."""
         if not (analysis.read_ok and analysis.outside_training):
             return False
-        if said or flags or analysis.plan_request != "none" or analysis.check_in \
+        about_them = [h for h in said if h.kind not in ("question", "other")]
+        if about_them or flags or analysis.plan_request != "none" or analysis.check_in \
                 or analysis.potential_traits:
             return False
-        last = next((m for m in reversed(self.repo.get_messages(conversation_id))
-                     if m.role == ChatRole.assistant), None)
-        return last is None or "?" not in last.content
+        return len(message.split()) >= _SHORTEST_OFF_TOPIC_WORDS
 
     def _off_topic_reply(self, conversation_id: str) -> ChatResponse:
         """The fixed decline for an ask outside training: the app's words, so no wording

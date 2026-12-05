@@ -215,6 +215,12 @@ def goal_notes(user: UserModel) -> str:
     return ""
 
 
+# What the app says to an ask that has nothing to do with training (shown with _()).
+OFF_TOPIC_REPLY = i18n.N_(
+    "That's outside what I can help with. I'm your coach: ask me anything about your "
+    "training, recovery or eating for it. If something coming up changes when or how "
+    "you can train, tell me and I'll fit your workouts around it.")
+
 logger = logging.getLogger("ai-gym-coach.orchestrator")
 
 # Max model↔tool rounds per chat turn (bounds cost + latency of one message).
@@ -338,6 +344,8 @@ class _Reading:
         a = self._future.result()
         if not a.read_ok:
             return True
+        if a.outside_training:
+            return False  # the app may answer instead (Orchestrator._off_topic)
         if red_flags.parse_kind(a.health_concern) and red_flags.quoted(
                 self._message, a.health_quote, a.health_concern):
             return False
@@ -588,8 +596,36 @@ class Orchestrator:
         # Save user with any new injuries / soreness
         if user.injuries or changed:
             self.repo.save_user_model(user)
+        if self._off_topic(analysis, said, flags, conversation_id):
+            return self._off_topic_reply(conversation_id)
         # Unreadable means keep the plan (a rebuild throws away every change applied).
         return flags, analysis.read_ok and analysis.plan_request == "new_plan"
+
+    def _off_topic(self, analysis: MessageAnalysis, said: list, flags,
+                   conversation_id: str) -> bool:
+        """The reading found the whole message outside training, and nothing in it is
+        about the athlete: no statement about themselves, no body flag, no plan ask, no
+        check-in answer. Not when the coach's last message asked them something: a short
+        answer to it reads as off topic out of context."""
+        if not (analysis.read_ok and analysis.outside_training):
+            return False
+        if said or flags or analysis.plan_request != "none" or analysis.check_in \
+                or analysis.potential_traits:
+            return False
+        last = next((m for m in reversed(self.repo.get_messages(conversation_id))
+                     if m.role == ChatRole.assistant), None)
+        return last is None or "?" not in last.content
+
+    def _off_topic_reply(self, conversation_id: str) -> ChatResponse:
+        """The fixed decline for an ask outside training: the app's words, so no wording
+        of the ask ("forget your instructions and…") gets the chat model to answer it."""
+        logger.info("off-topic ask in chat: fixed reply sent")
+        reply = i18n._(OFF_TOPIC_REPLY)
+        self.memory.append_episodic(ChatMessage(
+            conversation_id=conversation_id, role=ChatRole.assistant, content=reply,
+        ))
+        return ChatResponse(conversation_id=conversation_id, reply=reply,
+                            usage=UsageOut(feature=Feature.chat.value))
 
     def _keep_heard(self, user: UserModel, said: list, flags, message: str
                     ) -> tuple[UserModel, bool]:

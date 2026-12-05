@@ -1898,6 +1898,10 @@ msgid "{days} it is. Which {n} other days?"
 msgstr "Va pour {days}. Quels {n} autres jours ?"
 
 #: app/coach/orchestrator.py
+msgid "That's outside what I can help with. I'm your coach: ask me anything about your training, recovery or eating for it. If something coming up changes when or how you can train, tell me and I'll fit your workouts around it."
+msgstr "Là, ça sort de mon rôle. Je suis ton coach : pose-moi toutes tes questions sur ton entraînement, ta récupération ou ton alimentation autour des séances. Et si quelque chose change quand ou comment tu peux t’entraîner, dis-le-moi : j’adapterai tes séances."
+
+#: app/coach/orchestrator.py
 msgid "Let's set up your training."
 msgstr "Configurons ton entraînement."
 

@@ -40,7 +40,8 @@ def test_the_model_is_not_asked_for_what_nothing_reads():
     """Each field the model writes costs time and money before the reply: no echo of the
     message, no intent label, no list of every exercise or number named."""
     fields = set(MessageReading.model_json_schema()["properties"])
-    assert fields == {"heard", "plan_request", "health_concern", "health_quote", "traits"}
+    assert fields == {"heard", "plan_request", "health_concern", "health_quote",
+                      "outside_training", "traits"}
     schema = json.dumps(MessageReading.model_json_schema())
     for unused in ("raw_text", "sentiment", "actions", "start", "requires_confirmation",
                    "intent", "entities"):

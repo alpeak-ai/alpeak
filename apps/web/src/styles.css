@@ -1299,6 +1299,8 @@ h1, h2, h3, p { margin: 0; }
 .live-coach-ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--accent); color: var(--accent-fg); }
 .live-bests { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; font-weight: 600; color: var(--accent); }
 .live-bests span { color: var(--text); }
+.live-milestone { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; line-height: 1.4; }
+.live-milestone svg { flex: none; margin-top: 2px; color: var(--accent); }
 /* Setup without the tabs: the flow and the plan reveal take the whole screen */
 .app.setting-up .coach { bottom: env(safe-area-inset-bottom); }
 .app.setting-up.has-sync .coach { bottom: calc(var(--sync-h) + env(safe-area-inset-bottom)); }

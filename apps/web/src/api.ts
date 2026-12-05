@@ -280,13 +280,20 @@ export async function getUsage(): Promise<UsageSummary> {
 
 /** POST /plans/{id}/sessions/{id}/bests — which of these sets (not saved yet) beat that
  *  lift's best of every earlier day, by the Progress screen's rule. Read-only. */
-export async function sessionBests(planId: string, sessionId: string, entries: ActualEntry[]): Promise<string[]> {
+export interface SessionBests {
+  /** Prescription ids whose set is a new best. */
+  bests: string[]
+  /** One line on the days people usually give up, when this workout is past one. */
+  milestone?: string | null
+}
+
+export async function sessionBests(planId: string, sessionId: string, entries: ActualEntry[]): Promise<SessionBests> {
   const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/bests`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ entries }),
   })
-  return (await json<{ bests: string[] }>(res)).bests
+  return json<SessionBests>(res)
 }
 
 export async function logSession(

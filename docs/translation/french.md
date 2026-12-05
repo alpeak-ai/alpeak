@@ -21,6 +21,13 @@ English fits). When a reader finds a new kind of slip, add a rule there so it ca
   "vous" reads stiff and formal. Imperatives in the singular ("Garde le dos plat",
   "Assieds-toi", "Réessaie"), questions with "tu" ("As-tu déjà…", "Peux-tu…"), "ton/ta/tes".
   The style test checks it.
+- **The tone to aim for (Thib, 2026-12-05): spoken French, like someone telling a friend.**
+  Short sentences, everyday words, no slogans or wordplay. Reference he approved:
+  « J’ai créé Alpeak parce que je ne voulais plus m’entraîner à l’aveugle, et que je voulais
+  être sûr que mes exercices collaient vraiment à mes objectifs. La semaine parfaite n’existe
+  pas : quand la vie s’en mêle, Alpeak ajuste l’entraînement en un clic. Ça fait gagner
+  beaucoup de temps, et ça aide à garder le rythme. » This applies everywhere: app, coach,
+  emails and landing page. Read each line aloud and ask whether a French person would say it.
 - **The coach says "je"; when it means the two of you, it says "on"** ("On reprend en
   douceur"), not "nous". "Nous" is for the company (privacy text, emails).
 - **Short and warm.** Translate what the sentence means, not word for word. "Good, you have

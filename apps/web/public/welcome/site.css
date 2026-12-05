@@ -261,11 +261,11 @@ h2 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.04; letter-spacing: -0.
 .panel-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 22px; }
 .panel-h strong { font-size: 17px; }
 .panel-h span { color: var(--muted); font-size: 13px; }
-.bar { display: grid; grid-template-columns: 92px 1fr 56px; gap: 12px; align-items: center; margin-bottom: 14px; font-size: 14px; }
+.bar { display: grid; grid-template-columns: 92px 1fr 76px; gap: 12px; align-items: center; margin-bottom: 14px; font-size: 14px; }
 .bar .track { height: 10px; border-radius: 999px; background: var(--surface-2); position: relative; overflow: hidden; }
 .bar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--accent); }
 .bar .fill.low { background: var(--warn); }
-.bar .n { text-align: right; color: var(--muted); }
+.bar .n { text-align: right; color: var(--muted); white-space: nowrap; }
 .panel-note { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .panel-note b { color: var(--fg); }
 
@@ -398,3 +398,58 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
   html { scroll-behavior: auto; } .btn, .sess { transition: none; }
   .demo-log .bubble, .proposal { animation: none; } .typing i { animation: none; opacity: .6; }
 }
+
+/* ---------- Panels that show the coach at work (home check-in, how it works) ---------- */
+.science + .science { margin-top: 96px; }
+.science.flip > :first-child { order: 2; }
+.panel .bubble { font-size: 15px; padding: 11px 14px; max-width: 88%; margin-bottom: 10px; }
+.panel .bubble.me { margin-left: auto; }
+.panel .proposal { max-width: none; margin-top: 4px; }
+.replies { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
+.replies span { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--muted); }
+.replies span.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.why { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.why li, .science .why li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; font-size: 15px; }
+.science .why li::before { content: none; }
+.science .why { margin: 0; gap: 14px; }
+.science .why li span { color: var(--fg); }
+.why li b { color: var(--dim); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding-top: 3px; }
+.btn-mini, .proposal .row-end .btn-mini { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 13px; }
+
+/* ---------- Prices ---------- */
+.prices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.price { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; }
+.price.main { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 20px 50px var(--shadow); }
+.price h3 { font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 14px; }
+.price .amount { font-family: var(--font-display); font-size: 44px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.price .amount small { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+.price .alt-cur { color: var(--muted); font-size: 15px; margin: 8px 0 18px; }
+.price ul { margin: 0; padding: 18px 0 0; border-top: 1px solid var(--line); list-style: none; display: grid; gap: 10px; color: var(--muted); font-size: 15px; }
+@media (max-width: 960px) {
+  .prices { grid-template-columns: 1fr 1fr; }
+  .science + .science { margin-top: 64px; }
+  .science.flip > :first-child { order: 0; }
+}
+@media (max-width: 640px) {
+  .prices { grid-template-columns: 1fr; }
+  .why li { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* ---------- First month (bars fill up) and savings on the prices ---------- */
+.timeline.grow .tl:nth-child(1) .bar-dot { background: color-mix(in srgb, var(--accent) 30%, var(--surface-2)); }
+.timeline.grow .tl:nth-child(2) .bar-dot { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
+.timeline.grow .tl:nth-child(3) .bar-dot { background: color-mix(in srgb, var(--accent) 80%, var(--surface-2)); }
+.timeline.grow .tl:nth-child(4) .bar-dot { background: var(--accent); }
+.price h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.price .save { padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.price.main .save { background: var(--accent); color: var(--accent-fg); }
+.price .alt-cur s { color: var(--dim); margin-left: 4px; }
+.price ul li:first-child { color: var(--fg); font-weight: 650; }
+.panel .proposal .change-row { grid-template-columns: 64px 1fr; }
+
+/* ---------- Founder's note ---------- */
+.founder { padding-top: 24px; }
+.founder blockquote { margin: 0 auto; max-width: 820px; text-align: center; }
+.founder blockquote p { font-family: var(--font-display); font-size: 28px; line-height: 1.35; letter-spacing: -0.015em; margin: 0; }
+.founder blockquote footer { margin-top: 20px; color: var(--muted); font-size: 15px; font-weight: 600; }
+@media (max-width: 640px) { .founder blockquote p { font-size: 21px; } }

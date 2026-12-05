@@ -93,8 +93,7 @@
     return {
       names: NAMES, short: SHORT, base: BASE, scenarios: SCENARIOS,
       ui: {
-        monday: 'Monday', morning: '{day} morning', proposed: 'Proposed change',
-        waits: 'Nothing moves until you say so.', apply: 'Apply', applied: 'Applied ✓',
+        monday: 'Monday', morning: '{day} morning', proposed: 'Plan updated',
         again: 'Play again', workouts: function (n) { return n + ' workouts'; }
       }
     };
@@ -203,29 +202,13 @@
         r.appendChild(el('b', '', now.event ? now.t : now.t + ', ' + now.m.split(' · ')[1]));
         card.appendChild(r);
       });
-      var end = el('div', 'row-end');
-      end.appendChild(el('span', '', UI.waits));
-      var apply = el('button', 'btn primary sm', UI.apply);
-      apply.type = 'button';
-      end.appendChild(apply);
-      card.appendChild(end);
       log.appendChild(card);
-      drawWeek(planned, marks, was);
-      return new Promise(function (ok, stop) {
-        var timer = setTimeout(go, reduced ? 2500 : 4200);
-        function go() {
-          clearTimeout(timer);
-          if (token !== run) { stop('stale'); return; }
-          end.textContent = '';
-          end.appendChild(el('span', 'applied', UI.applied));
-          ok();
-        }
-        apply.addEventListener('click', go);
-      });
-    }).then(function () {
+      // The coach makes the change: the week moves with the card.
       Object.keys(marks).forEach(function (d) { marks[d] = 'changed'; });
       week = planned;
       drawWeek(week, marks, was);
+      return wait(1800, token);
+    }).then(function () {
       return typing(token, 700);
     }).then(function () {
       say(sc.done);

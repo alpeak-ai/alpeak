@@ -175,6 +175,11 @@ def test_the_app_says_tu() -> None:
              if not w.startswith("landing") and VOUVOIEMENT.search(fr)])
 
 
+def test_the_landing_page_says_tu() -> None:
+    _report([f"[{w}] vouvoiement: {fr!r}" for w, _en, fr in SENTENCES
+             if w.startswith("landing") and VOUVOIEMENT.search(fr)])
+
+
 def test_apostrophes_are_typographic() -> None:
     _report([f"[{w}] ' -> ’: {fr!r}" for w, _en, fr in SENTENCES if "'" in FORM_SELECT.sub("", fr)])
 

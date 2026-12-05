@@ -1,7 +1,10 @@
-"""The plan-change proposal the coach showed in chat and the athlete hasn't applied yet
+"""The plan change the coach is making this turn, and the last one it saved
 (DESIGN.md §7 short loop, §8 chat spine).
 
-A proposal is a preview: nothing is persisted until the athlete taps Apply. Extra sessions
+A change is saved at the end of the turn it is made in (app/coach/change_commit.py; there
+is no Apply step since 2026-12-05). Within the turn it is still a preview: the model can
+revise it before replying, and this module keeps that revision coherent. The history:
+before 2026-12-05 nothing was persisted until the athlete tapped Apply. Extra sessions
 (`add_session`) therefore don't exist in the plan while the card is on screen, so a
 follow-up like "one-arm chin-ups are too hard" had no session or prescription id to
 address. The coach tried, every attempt was dropped as an unknown id, and the tool loop ran
@@ -15,11 +18,12 @@ card with the change made, instead of a dead end.
 
 from __future__ import annotations
 
+import base64
+import zlib
 from datetime import UTC, date, datetime, timedelta
 
 from app import i18n
 from app.coach import ad_hoc, rest
-from app.coach.session_edit import numbers
 from app.data.exercise_db import ExerciseCatalog
 from app.models import Plan, UserModel
 from app.models.diff import DiffOp, DiffOpType
@@ -47,59 +51,62 @@ def clear(user: UserModel, plan_id: str | None = None) -> bool:
     return True
 
 
-def applied(user: UserModel, plan_id: str, changes: list[str]) -> None:
-    """The athlete tapped Apply: the card is in the plan now. Kept (in place of the pending
-    proposal) so the coach's next turn knows it (after Apply, "Pick
-    another day" got "I'll keep today's workout where it is", as if nothing had changed)."""
+def applied(user: UserModel, plan_id: str, changes: list[str], *,
+            before: Plan | None = None, after_version: int | None = None) -> None:
+    """The change is in the plan now (saved by the coach, or applied by an older app).
+    Kept in place of the pending proposal so the coach's next turn knows it (after a
+    change, "Pick another day" got "I'll keep today's workout where it is", as if nothing
+    had changed), with the plan as it was before, so Undo can put it back
+    (app/coach/change_commit.py)."""
     user.pending_proposal = {
         "plan_id": plan_id,
         "applied_at": datetime.now(UTC).isoformat(),
         "changes": [c for c in changes if c][:8],
+        **({"before": pack(before), "after_version": after_version}
+           if before is not None and after_version is not None else {}),
     }
 
 
-def applied_note(user: UserModel, plan: Plan,
-                 last_coach_at: datetime | None = None) -> str | None:
-    """The context line for a card the athlete applied in the last day, or None.
+def pack(plan: Plan) -> str:
+    """A plan, compressed (a whole plan is ~140 KB of JSON; this rides on the user model)."""
+    return base64.b64encode(zlib.compress(plan.model_dump_json().encode(), 6)).decode()
 
-    Only for the athlete's first message after Apply (no coach reply since): after that
-    the plan summary shows the change, and a note that keeps coming back turned into a
-    reminder about the move tacked onto unrelated answers (live chat 2026-12-05)."""
+
+def unpack(packed: str) -> Plan:
+    return Plan.model_validate_json(zlib.decompress(base64.b64decode(packed)))
+
+
+def applied_note(user: UserModel, plan: Plan,
+                 earlier_message_at: datetime | None = None) -> str | None:
+    """The context line for the last change saved (or undone) in the last day, or None.
+
+    Only for the athlete's first message after it (`earlier_message_at`: when they wrote
+    the message before this one): later on, the plan summary and the conversation show
+    it, and a note that kept coming back turned into a reminder about the change tacked
+    onto unrelated answers (live chat 2026-12-05)."""
     p = user.pending_proposal
-    if not p or not p.get("applied_at") or p.get("plan_id") != plan.id:
+    if not p or p.get("plan_id") != plan.id:
+        return None
+    stamp = p.get("applied_at") or p.get("undone_at")
+    if not stamp:
         return None
     try:
-        at = datetime.fromisoformat(p["applied_at"])
+        at = datetime.fromisoformat(stamp)
     except (TypeError, ValueError):
         return None
     if datetime.now(UTC) - at > TTL:
         return None
-    if last_coach_at is not None and _aware(last_coach_at) > at:
+    if earlier_message_at is not None and _aware(earlier_message_at) > _aware(at):
         return None
-    changes = "; ".join(p.get("changes") or []) or "the last proposal"
-    return ("The athlete tapped Apply on your last proposal card, so it is in the plan now: "
-            f"{changes}. Don't offer it again or speak as if it were still pending; a "
-            "follow-up about it (another day, undo, something else) is a new change on the "
-            "plan as it is now.")
-
-
-def _aware(t: datetime) -> datetime:
-    """Stored times may come back naive (SQLite): they are UTC."""
-    return t if t.tzinfo else t.replace(tzinfo=UTC)
-
-
-def _open_card_note(user: UserModel, plan: Plan) -> str | None:
-    """A card still on screen whose changes are moves or tweaks (no extra or reshaped
-    session to address): what it does, so a follow-up such as "another day instead"
-    is read against it rather than as a new, unrelated ask."""
-    changes = [str(op.get("rationale") or "") for op in _live_ops(user, plan)]
-    changes = [c for c in changes if c]
-    if not changes:
-        return None
-    return ("Proposal card on the athlete's screen, NOT applied yet: " + "; ".join(changes[:8])
-            + ". A follow-up about it revises it with propose_plan_change (a new card). If "
-            "they want another day without naming one, ask which day suits them and offer "
-            "two that work; never answer as if the plan stays as it was.")
+    changes = "; ".join(p.get("changes") or []) or "your last change"
+    if p.get("undone_at"):
+        return ("The athlete tapped Undo on your last change, so the plan is back as it was "
+                f"before it: {changes} is NOT in the plan. Don't speak as if it were; a "
+                "follow-up about it is a new change on the plan as it is now.")
+    return ("Your last change is saved in the plan: "
+            f"{changes}. Don't make it again or speak as if it were still to come; a "
+            "follow-up about it (another day, put it back, something else) is a new change on "
+            "the plan as it is now.")
 
 
 def _live_ops(user: UserModel, plan: Plan) -> list[dict]:
@@ -263,41 +270,21 @@ def fold(
     return revised + rest_ops, revisions
 
 
+def _aware(t: datetime) -> datetime:
+    """Stored times may come back naive (SQLite): they are UTC."""
+    return t if t.tzinfo else t.replace(tzinfo=UTC)
+
+
 def context_note(user: UserModel, plan: Plan,
-                 last_coach_at: datetime | None = None) -> str | None:
-    """A working-set line naming the pending extra sessions, so a follow-up about them
-    ("too hard", "make it shorter", "not Saturday") goes to propose_plan_change on their
-    ids without a get_plan round trip first."""
-    extras = extra_sessions(user, plan)
-    reshaped = reshapes(user, plan)
-    if not extras and not reshaped:
-        return applied_note(user, plan, last_coach_at) or _open_card_note(user, plan)
-    lines = [
-        (
-            "Proposal already on the athlete's screen, NOT applied yet (its extra sessions "
-            "and reshaped sessions are not in the plan until they tap Apply). If they ask "
-            "to change it, call "
-            "propose_plan_change with these ids (set_exercises to reshape a session: add, "
-            "remove, re-dose exercises): the server revises the proposal and shows a new "
-            "card."
-        )
-    ]
-    for op in extras:
-        s = op.new_session
-        assert s is not None
-        items = "; ".join(
-            f"{p.display_name} {numbers(p)} (prescription_id {p.id})" for p in s.prescriptions
-        )
-        lines.append(f"- {_day(s.date)}, {s.focus.replace('_', ' ')}, session_id {s.id}: {items}")
-    sessions = {s.id: s for s in plan.all_sessions()}
-    for op in reshaped:
-        s = sessions[op.session_id or ""]
-        items = "; ".join(
-            f"{p.display_name} {numbers(p)} (prescription_id {p.id})"
-            for p in op.new_prescriptions or []
-        )
-        lines.append(f"- {_day(s.date)}, as the card reshaped it, session_id {s.id}: {items}")
-    return "\n".join(lines)
+                 earlier_message_at: datetime | None = None) -> str | None:
+    """The working-set line about the coach's last change: saved (or undone). Changes
+    are saved at the end of the turn they are made in, so a proposal still pending at the
+    start of a turn is one that was never saved (the turn failed): forgotten here."""
+    if user.pending_proposal and not (user.pending_proposal.get("applied_at")
+                                      or user.pending_proposal.get("undone_at")):
+        user.pending_proposal = None
+        return None
+    return applied_note(user, plan, earlier_message_at)
 
 
 def fold_reshapes(

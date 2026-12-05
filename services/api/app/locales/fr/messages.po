@@ -1943,11 +1943,6 @@ msgstr "Non modifié : {note}"
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
-msgid "Nothing changes until you tap **Apply**."
-msgstr "Rien ne change tant que vous n’appuyez pas sur **Appliquer**."
-
-#: app/coach/orchestrator.py
-#: app/coach/reply_guard.py
 msgid "Could you tell me again what you'd like, in a few words?"
 msgstr "Pouvez-vous me redire ce que vous souhaitez, en quelques mots ?"
 
@@ -1969,8 +1964,8 @@ msgid "The workouts keep your muscle while the fat comes off. The fat itself com
 msgstr "Les séances préservent vos muscles pendant que vous perdez du gras. Le gras, lui, part surtout en mangeant un peu moins et en bougeant plus chaque jour : visez environ {weekly_minutes} minutes de marche rapide par semaine pour commencer, puis montez vers {goal_minutes} à {goal_minutes_high}. Le cardio en fin de séance compte."
 
 #: app/coach/orchestrator.py
-msgid "I've updated the proposal: {changes}."
-msgstr "J’ai mis à jour la proposition : {changes}."
+msgid "Done: {changes}."
+msgstr "C’est fait : {changes}."
 
 #: app/coach/orchestrator.py
 msgid "it"
@@ -1981,16 +1976,17 @@ msgid "I've put it on each of the {weeks} weeks left in this plan."
 msgstr "Je l’ai ajouté à chacune des {weeks} semaines restantes de ce programme."
 
 #: app/coach/orchestrator.py
-msgid "Here is one way to fit the week around it."
-msgstr "Voici une façon de réorganiser la semaine."
+msgid "I've fitted your week around it: {option}."
+msgstr "J’ai réorganisé votre semaine en conséquence : {option}."
 
 #: app/coach/orchestrator.py
-msgid "Here are {count} ways to fit the week around it."
-msgstr "Voici {count} façons de réorganiser la semaine."
+msgid "Your week works as it is."
+msgstr "Votre semaine peut rester telle quelle."
 
 #: app/coach/orchestrator.py
-msgid "Here's what I can propose: see the card below."
-msgstr "Voici ce que je peux proposer : voir la carte ci-dessous."
+#: app/coach/reply_guard.py
+msgid "Done: the card below shows what changed."
+msgstr "C’est fait : le détail est juste en dessous."
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
@@ -2000,6 +1996,10 @@ msgstr "Ce qui n’a pas marché : {why}."
 #: app/coach/orchestrator.py
 msgid "Tell me a bit more about your training."
 msgstr "Parlez-moi un peu plus de votre entraînement."
+
+#: app/coach/orchestrator.py
+msgid "Sorry, I couldn't save that change, so your plan is as it was. Could you ask me again?"
+msgstr "Désolé, je n’ai pas pu enregistrer ce changement : votre programme n’a pas bougé. Pouvez-vous me le redemander ?"
 
 #: app/coach/orchestrator.py
 msgid "First workout: **{when}**, {n} exercises, about {minutes} minutes."
@@ -2030,16 +2030,8 @@ msgid "{count} extra {focus} sessions, on {days}"
 msgstr "{count} séances {focus} en plus, le {days}"
 
 #: app/coach/orchestrator.py
-msgid "Here's what I'd change: {changes}."
-msgstr "Voici ce que je changerais : {changes}."
-
-#: app/coach/orchestrator.py
-msgid "I'd go with: {option}."
-msgstr "Je choisirais : {option}."
-
-#: app/coach/orchestrator.py
-msgid "Nothing changes until you tap **Apply** on the one you want."
-msgstr "Rien ne change tant que vous n’appuyez pas sur **Appliquer** sur celle que vous voulez."
+msgid "If another way on the card suits you better, tap it."
+msgstr "Si une autre solution vous arrange mieux, touchez-la ci-dessous."
 
 #: app/coach/orchestrator.py
 msgid "Nothing in the plan needs to change."
@@ -2313,8 +2305,8 @@ msgid "Sorry, my answer got lost on the way. Could you ask me that again?"
 msgstr "Désolé, ma réponse s’est perdue en route. Pouvez-vous reposer votre question ?"
 
 #: app/coach/reply_guard.py
-msgid "Sorry, I couldn't turn that into a proposal, so there's nothing to apply and your plan hasn't changed."
-msgstr "Désolé, je n’ai pas pu en faire une proposition : il n’y a donc rien à appliquer et votre programme n’a pas changé."
+msgid "Sorry, I couldn't make that change, so your plan hasn't changed."
+msgstr "Désolé, je n’ai pas pu faire ce changement : votre programme n’a pas bougé."
 
 #: app/coach/reply_guard.py
 msgid "your lower back"
@@ -2377,10 +2369,6 @@ msgid "your legs"
 msgstr "les jambes"
 
 #: app/coach/reply_guard.py
-msgid "Here's what I'd change. Nothing changes until you tap **Apply**."
-msgstr "Voici ce que je changerais. Rien ne change tant que vous n’appuyez pas sur **Appliquer**."
-
-#: app/coach/reply_guard.py
 msgid "Tell me what matters most to you here and I'll find another way."
 msgstr "Dites-moi ce qui compte le plus pour vous ici, et je trouverai une autre solution."
 
@@ -2431,10 +2419,6 @@ msgstr "Non retenu ({day}) : {exercise} ({why})"
 #: app/coach/reply_guard.py
 msgid "left out {exercise}: {why}"
 msgstr "Non retenu : {exercise} ({why})"
-
-#: app/coach/reply_guard.py
-msgid "The earlier proposal is still there, unchanged, if you want to apply it."
-msgstr "La proposition précédente est toujours là, inchangée, si vous voulez l’appliquer."
 
 #: app/coach/reply_guard.py
 msgid "these fit instead: {exercises}"
@@ -3674,6 +3658,10 @@ msgstr "Ce changement est illisible."
 #: app/routers/adapt.py
 msgid "That change can't be applied. Ask your coach for another option."
 msgstr "Ce changement ne peut pas être appliqué. Demandez une autre option à votre coach."
+
+#: app/routers/adapt.py
+msgid "Your plan has changed since. Ask your coach to change it back."
+msgstr "Votre programme a changé entre-temps. Demandez à votre coach de revenir en arrière."
 
 #: app/routers/billing.py
 msgid "Payments aren't available right now. Please try again in a few minutes."

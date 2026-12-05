@@ -114,7 +114,23 @@ def progress(observations: list[Observation], *, as_of: date, user_id: str = "")
     lifts.sort(key=lambda x: (x["last_done"], x["sessions"]), reverse=True)
     records.sort(key=lambda r: r["date"], reverse=True)
     return {"as_of": as_of.isoformat(), "weeks": weeks, "lifts": lifts[:MAX_LIFTS],
-            "records": records, "workouts": len({s.day for s in sets})}
+            "records": records, "workouts": len({s.day for s in sets}),
+            "weeks_in_a_row": weeks_in_a_row({s.day for s in sets}, as_of)}
+
+
+def weeks_in_a_row(days: set[date], as_of: date) -> int:
+    """Monday weeks in a row with at least one workout, up to this one. This week counts
+    once trained in; until then the run up to last week still stands (it isn't broken
+    before Sunday is over)."""
+    week = as_of - timedelta(days=as_of.weekday())
+    weeks = {d - timedelta(days=d.weekday()) for d in days if d <= as_of}
+    if week not in weeks:
+        week -= timedelta(weeks=1)
+    n = 0
+    while week in weeks:
+        n += 1
+        week -= timedelta(weeks=1)
+    return n
 
 
 def _better(a: ExtractedSet, b: ExtractedSet) -> bool:

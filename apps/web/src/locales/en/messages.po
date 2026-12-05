@@ -270,6 +270,10 @@ msgid "{n, plural, one {# star} other {# stars}}"
 msgstr "{n, plural, one {# star} other {# stars}}"
 
 #: src/components/Progress.tsx
+msgid "{n, plural, one {# week in a row} other {# weeks in a row}}"
+msgstr "{n, plural, one {# week in a row} other {# weeks in a row}}"
+
+#: src/components/Progress.tsx
 msgid "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, on {lifts}.}}"
 msgstr "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, on {lifts}.}}"
 

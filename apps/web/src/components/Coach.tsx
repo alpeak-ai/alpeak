@@ -383,6 +383,8 @@ export function Coach({ active = true }: { active?: boolean }) {
         landed(res)
         // Answers in: the first-open welcome is behind them (the server says so too).
         setOb((cur) => (cur ? { ...cur, welcome: false } : cur))
+        // A server that builds the plan with the answers: straight to it.
+        if (res.created_plan && !p.note && p.then === 'build') { skipTour(); setTab('today'); window.scrollTo({ top: 0 }); return }
         if (p.note || p.then === 'talk' || !res.recap) {
           setTalking(true)
           setResuming(false)

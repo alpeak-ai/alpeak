@@ -1191,7 +1191,8 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
                              injuries)) is not None:
         return told
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
-    result = adaptation.validate_and_apply(plan, diff, ctx.catalog)
+    # A past workout never logged was missed: it trained nothing (safety._recovery_issues).
+    result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=date.today())
     # Refused as asked: the closest version that passes, never the checks' words
     # ("move today's workout to tomorrow" came back as a blocked card).
     fix = None

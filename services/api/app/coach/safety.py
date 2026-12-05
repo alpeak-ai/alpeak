@@ -22,6 +22,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Self
 
 from app import i18n, rulebook
@@ -364,8 +365,11 @@ def completed_volume(plan: Plan, catalog: ExerciseCatalog) -> dict[int, dict[str
     return by_week
 
 
-def _recovery_issues(plan: Plan, catalog: ExerciseCatalog) -> list[Issue]:
-    """Flag a muscle trained on back-to-back calendar days (violates ~48h recovery)."""
+def _recovery_issues(plan: Plan, catalog: ExerciseCatalog, today: date | None = None
+                     ) -> list[Issue]:
+    """Flag a muscle trained on back-to-back calendar days (violates ~48h recovery). With
+    `today`, a workout before it that was neither logged nor skipped counts as missed: it
+    trained nothing, so a workout done the day after it is fine."""
     issues: list[Issue] = []
     seen: set[tuple[str, str]] = set()  # dedupe (muscle, date-pair) across weeks
     # Build a date → muscles-trained map, then look for adjacent-day overlaps.
@@ -374,6 +378,9 @@ def _recovery_issues(plan: Plan, catalog: ExerciseCatalog) -> list[Issue]:
         if session.status == SessionStatus.skipped:
             # A skipped workout trains nothing: a workout moved next to it is fine.
             continue
+        if today is not None and session.date < today and session.status in (
+                SessionStatus.planned, SessionStatus.synced):
+            continue  # missed: never logged, so nothing was trained
         muscles = by_date.setdefault(session.date, set())
         for p in session.prescriptions:
             muscles.update(_muscles_for(p, catalog))
@@ -419,7 +426,8 @@ def _progression_issues(by_week: dict[int, dict[str, int]],
     return issues
 
 
-def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None) -> list[Issue]:
+def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None, *,
+                  today: date | None = None) -> list[Issue]:
     """Return **hard** coherence/safety issues (empty = OK) — the invariants a plan must not
     violate, so a non-empty list blocks generation/adaptation. Structural checks always
     run; the muscle-aware ceiling / recovery / progression checks run when a catalog is
@@ -450,7 +458,7 @@ def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None) -> list[Is
                         f"(> {MAX_WEEKLY_SETS_PER_MUSCLE}/wk ceiling).", "weekly",
                         muscle=muscle,
                     ))
-        issues.extend(_recovery_issues(plan, catalog))
+        issues.extend(_recovery_issues(plan, catalog, today))
         # Timed work (a plank, a core finisher the athlete asked for) isn't the loaded
         # overload the progression cap guards, so a finisher on one workout isn't a
         # "jump" (live run 2026-11-28: abdominals 9→15 refused a 3-round finisher).

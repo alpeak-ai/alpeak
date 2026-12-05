@@ -83,7 +83,7 @@ def plan_move(plan: Plan, session_id: str, day: date, catalog: ExerciseCatalog, 
         ops.append(_op(plan, other.id, session.date))
         swapped = _moves(day, session.date)
     diff = PlanDiff(ops=ops, scope="session")
-    result = adaptation.validate_and_apply(plan, diff, catalog)
+    result = adaptation.validate_and_apply(plan, diff, catalog, today=today)
     if result.applied:
         return Move(diff=diff, note=swapped)
     if result.conflict:

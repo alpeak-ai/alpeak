@@ -8,6 +8,8 @@ applied — a diff that would introduce a coherence/safety issue is reported non
 
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import ValidationError
 
@@ -176,12 +178,10 @@ def adapt_preview(
             forecast_status=forecast.statuses_for(plan, c.repo, c.catalog),
         )
 
-    result = adaptation.validate_and_apply(plan, diff, c.catalog)
+    result = adaptation.validate_and_apply(plan, diff, c.catalog, today=date.today())
     adjusted = ""
     if diff.ops and not result.applied and not result.conflict:
         # Refused as asked: the closest version that passes (app/coach/plan_fix.py).
-        from datetime import date
-
         from app.coach import plan_fix
 
         if fix := plan_fix.find(plan, diff, result, c.catalog, today=date.today()):
@@ -233,7 +233,8 @@ def adapt_apply(
         })
     try:
         result = plan_service.apply_diff_versioned(
-            c.repo, c.catalog, plan_id, diff, expected_version=req.expected_version
+            c.repo, c.catalog, plan_id, diff, expected_version=req.expected_version,
+            today=date.today(),
         )
     except PlanNotFoundError as exc:
         raise HTTPException(404, "plan not found") from exc

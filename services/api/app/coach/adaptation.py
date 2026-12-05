@@ -245,11 +245,12 @@ def lost_sessions(before: Plan, after: Plan) -> list[str]:
     return [s.id for s in before.all_sessions() if s.id not in kept]
 
 
-def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog) -> DiffResult:
+def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, *,
+                       today: date | None = None) -> DiffResult:
     """Apply the diff to a copy, re-validate, and accept only if it introduces no *new* hard
     safety issue (DESIGN §7: a local edit can't blow up the week's volume/recovery). Issues
     already present in the base plan don't count against the diff."""
-    before = set(safety.validate_plan(plan, catalog))
+    before = set(safety.validate_plan(plan, catalog, today=today))
     candidate = apply_diff(plan, diff, catalog)
     lost = lost_sessions(plan, candidate)
     if lost:
@@ -258,7 +259,7 @@ def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog) -> 
         logger.warning("plan change lost sessions %s; refused", lost)
         return DiffResult(plan=plan, diff=diff, applied=False,
                           rejected_reason="the change would lose a workout")
-    after = safety.validate_plan(candidate, catalog)
+    after = safety.validate_plan(candidate, catalog, today=today)
     new_issues = [i for i in after if i not in before]
     if new_issues:
         return DiffResult(

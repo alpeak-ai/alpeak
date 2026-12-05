@@ -211,7 +211,7 @@ def _move(c, plan_id: str, session_id: str, new_date) -> tuple[Plan, str]:
         return plan, ""
     try:
         result = plan_service.apply_diff_versioned(
-            c.repo, c.catalog, plan_id, move.diff, expected_version=plan.version)
+            c.repo, c.catalog, plan_id, move.diff, expected_version=plan.version, today=today)
     except PlanNotFoundError as exc:
         raise HTTPException(404, "plan not found") from exc
     if result.conflict:

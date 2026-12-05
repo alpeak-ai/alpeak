@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { parseDecimal } from '../i18n'
+import { undoChange } from '../api'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
 import {
@@ -120,7 +121,18 @@ export function useMoveWorkout(): (session: Session, date: string) => Promise<bo
       if (r.plan) replacePlan(r.plan)
       const day = date === isoDay() ? t`Moved to today` : t`Moved to ${fmtDay(date)}`
       // A short date can end on its own full stop ("mar. 8 déc."): one stop, then the note.
-      toast(r.note ? `${day.replace(/\.$/, '')}. ${r.note}` : day)
+      const text = r.note ? `${day.replace(/\.$/, '')}. ${r.note}` : day
+      const version = r.undo_version
+      const planId = plan.id
+      // Other workouts moved too: one tap puts the plan back as it was.
+      toast(text, 'ok', version == null ? undefined : {
+        label: t`Undo`,
+        run: () => {
+          undoChange(planId, version)
+            .then((p) => { replacePlan(p); toast(t`Undone`) })
+            .catch((e) => toast(errMsg(e), 'error'))
+        },
+      })
       void reloadPlan()
       return true
     } catch (e) {

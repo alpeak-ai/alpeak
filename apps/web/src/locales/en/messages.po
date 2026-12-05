@@ -4057,11 +4057,13 @@ msgstr "Under Level, pick what you can already do, so your workouts start at the
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
+#: src/components/SessionSheets.tsx
 msgid "Undo"
 msgstr "Undo"
 
 #: src/components/Coach.tsx
 #: src/components/Plan.tsx
+#: src/components/SessionSheets.tsx
 msgid "Undone"
 msgstr "Undone"
 

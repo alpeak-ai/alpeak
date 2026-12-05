@@ -441,13 +441,14 @@ export async function getLatestSyncJob(): Promise<SyncJob | null> {
 }
 
 /** Put a workout on the day the athlete picked; the rest of the plan follows. `note` says
- *  in plain words what else moved ("" when nothing did). A server from before `/move`
+ *  in plain words what else moved ("" when nothing did); `undo_version`, when other
+ *  workouts moved, lets `undoChange` put it all back. A server from before `/move`
  *  (404 with no detail) gets the older reschedule call, so the app works next to it. */
 export async function moveWorkout(
   planId: string,
   sessionId: string,
   newDate: string,
-): Promise<{ plan: Plan | null; note: string }> {
+): Promise<{ plan: Plan | null; note: string; undo_version?: number | null }> {
   const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/move`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -460,7 +461,7 @@ export async function moveWorkout(
       return { plan: null, note: '' }
     }
   }
-  return json<{ plan: Plan; note: string }>(res)
+  return json<{ plan: Plan; note: string; undo_version?: number | null }>(res)
 }
 
 /** Reschedule a session to a new date. Returns the updated session. */

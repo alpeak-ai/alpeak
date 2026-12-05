@@ -190,9 +190,11 @@ def set_status(
     return session  # type: ignore[return-value]
 
 
-def _move(c, plan_id: str, session_id: str, new_date) -> tuple[Plan, str]:
+def _move(c, plan_id: str, session_id: str, new_date, user_id: str
+          ) -> tuple[Plan, str, int | None]:
     """Put a workout on the day the athlete picked, the rest of the plan following
-    (app/coach/session_move.py). Returns the stored plan and what else moved."""
+    (app/coach/session_move.py). Returns the stored plan, what else moved, and when other
+    workouts moved, the plan version Undo puts back (app/coach/change_commit.py)."""
     from datetime import date, timedelta
 
     from app.coach import session_move
@@ -210,7 +212,7 @@ def _move(c, plan_id: str, session_id: str, new_date) -> tuple[Plan, str]:
     except session_move.MoveRefused as exc:
         raise HTTPException(422, {"reason": "move_refused", "message": str(exc)}) from exc
     if not move.diff.ops:
-        return plan, ""
+        return plan, "", None
     try:
         result = plan_service.apply_diff_versioned(
             c.repo, c.catalog, plan_id, move.diff, expected_version=plan.version, today=today)
@@ -224,7 +226,16 @@ def _move(c, plan_id: str, session_id: str, new_date) -> tuple[Plan, str]:
 
         raise HTTPException(422, {"reason": "move_refused",
                                   "message": plan_fix.blocked_words(result.new_issues or [])})
-    return result.plan, move.note
+    if len(move.diff.ops) < 2:
+        return result.plan, move.note, None
+    # Other workouts moved too: saved like a coach change, so one tap puts it all back.
+    from app.coach import pending_proposal
+
+    user = c.repo.get_user_model(user_id)
+    pending_proposal.applied(user, plan_id, [op.rationale for op in move.diff.ops],
+                             before=plan, after_version=result.plan.version)
+    c.repo.save_user_model(user)
+    return result.plan, move.note, result.plan.version
 
 
 @router.post("/plans/{plan_id}/sessions/{session_id}/reschedule", response_model=Session)
@@ -240,7 +251,7 @@ def reschedule_session(
     move when the plan checks need them to."""
     c = get_container()
     _load_owned_plan(c, plan_id, user_id)
-    plan, _ = _move(c, plan_id, session_id, req.new_date)
+    plan, _, _ = _move(c, plan_id, session_id, req.new_date, user_id)
     return next(s for s in plan.all_sessions() if s.id == session_id)
 
 
@@ -258,8 +269,8 @@ def move_session(
     can't work is refused (422) with the reason and, when there is one, a day that does."""
     c = get_container()
     _load_owned_plan(c, plan_id, user_id)
-    plan, note = _move(c, plan_id, session_id, req.new_date)
-    return MoveOut(plan=plan, note=note)
+    plan, note, undo = _move(c, plan_id, session_id, req.new_date, user_id)
+    return MoveOut(plan=plan, note=note, undo_version=undo)
 
 
 class BestsOut(BaseModel):

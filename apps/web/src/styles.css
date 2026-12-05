@@ -623,6 +623,11 @@ h1, h2, h3, p { margin: 0; }
   animation: up 0.2s ease-out;
 }
 .toast.error { background: var(--danger); color: #fff; }
+.toast.has-action { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+.toast-action {
+  flex: none; padding: 6px 4px; border: 0; background: none;
+  color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -559,6 +559,8 @@ class MoveOut(BaseModel):
 
     plan: Plan
     note: str = ""
+    #: Set when other workouts moved too: POST /plans/{id}/undo?version= puts it all back.
+    undo_version: int | None = None
 
 
 # ChatResponse.plan_diff references AdaptPreviewOut defined above the request models;

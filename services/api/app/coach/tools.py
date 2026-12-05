@@ -1205,6 +1205,13 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         if fix is not None:
             refused_issues = list(result.new_issues or [])
             diff, result = fix.diff, fix.result
+    moved_up = None
+    if diff.ops and result.applied:
+        # A workout done before its week: the ones after it move up (app/coach/move_up.py).
+        from app.coach import move_up
+
+        if (moved_up := move_up.extend(plan, diff, ctx.catalog, today=date.today())):
+            diff, result = moved_up.diff, moved_up.result
     from app.coach import session_length
 
     # Read from the plan with the change applied: the same estimate the workout shows.
@@ -1247,6 +1254,11 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
 
     out["summary"] = card_summary.lines(
         out["ops"], lengths, card_summary.upcoming_workouts(plan, date.today()))
+    if moved_up is not None:
+        out["note"] += (f" The workouts after it each move up a training day so no week is "
+                        f"left short ({moved_up.moved} moved): say so in one short sentence "
+                        f"(`moved_up`), without listing them.")
+        out["moved_up"] = moved_up.note
     if fix is not None:
         # What is different from the ask, in the athlete's language (`adjusted`), and for
         # the model: the reply says it in a sentence, the checks' own words never.

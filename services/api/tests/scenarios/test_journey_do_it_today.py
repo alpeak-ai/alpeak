@@ -30,6 +30,15 @@ def test_do_next_week_s_first_workout_today(scenario):
     assert len(s.sessions(out["plan"])) == len(s.sessions(plan))
     stored = s.plan(plan["id"])
     assert next(x for x in s.sessions(stored) if x["id"] == first["id"])["date"] == today.isoformat()
+    if out.get("undo_version") is not None:
+        # The next workouts moved up a training day (app/coach/move_up.py): one tap on the
+        # toast's Undo puts every one of them back.
+        assert out["note"]
+        u = s.client.post(f"/plans/{plan['id']}/undo",
+                          params={"version": out["undo_version"]})
+        assert u.status_code == 200, u.text
+        back = {x["id"]: x["date"] for x in s.sessions(s.plan(plan["id"]))}
+        assert back == {x["id"]: x["date"] for x in s.sessions(plan)}
 
 
 def test_a_past_day_is_refused_with_words_to_read(scenario):

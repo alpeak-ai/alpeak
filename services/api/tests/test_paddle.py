@@ -454,3 +454,71 @@ def test_the_pay_page_config_is_public_and_holds_no_secret(app_client):
 def test_an_unknown_paddle_environment_is_refused():
     with pytest.raises(ValueError):
         PaddleProvider(Settings(billing_provider="paddle", paddle_environment="production"))
+
+
+# --- 7. refunds (refund policy: 14 days after any payment) -------------------------------
+
+
+def _adjustment(status: str, *, sub: str | None, txn: str, action: str = "refund",
+                kind: str = "full") -> dict:
+    return {"id": "adj_1", "action": action, "type": kind, "status": status,
+            "transaction_id": txn, "subscription_id": sub, "customer_id": "ctm_1"}
+
+
+def test_a_refunded_offer_ends_once_paddle_approves_it(app_client, issuer):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "liv")
+    repo = get_container().repo
+    m = repo.get_membership(uid)
+    m.trial_ends_at = datetime.now(UTC) - timedelta(days=1)
+    repo.save_membership(m)
+    bought = {"id": "txn_p", "status": "completed", "subscription_id": None,
+              "customer_id": "ctm_1", "custom_data": _custom(uid, "months_6"),
+              "items": [{"price": {"id": "pri_6"}, "quantity": 1}]}
+    assert _post(app_client, _event("evt_60", "transaction.completed", bought)).json()["applied"]
+    assert _tier(app_client, h) == "coach"
+    # Asked for, not yet approved; then only part of it: Coach stays.
+    assert not _post(app_client, _event("evt_61", "adjustment.created",
+                                        _adjustment("pending_approval", sub=None, txn="txn_p"))).json()["applied"]
+    assert not _post(app_client, _event("evt_62", "adjustment.created",
+                                        _adjustment("approved", sub=None, txn="txn_p", kind="partial"))).json()["applied"]
+    assert _tier(app_client, h) == "coach"
+    # Approved in full: the six months end now, though the refund names only the purchase.
+    assert _post(app_client, _event("evt_63", "adjustment.updated",
+                                    _adjustment("approved", sub=None, txn="txn_p"))).json()["applied"]
+    assert _tier(app_client, h) == "free"
+
+
+def test_a_refunded_monthly_payment_ends_coach_and_cancels_at_paddle(app_client, issuer, paddle):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "max")
+    repo = get_container().repo
+    m = repo.get_membership(uid)
+    m.trial_ends_at = datetime.now(UTC) - timedelta(days=1)
+    repo.save_membership(m)
+    t0 = datetime.now(UTC) - timedelta(minutes=5)
+    _post(app_client, _event("evt_70", "subscription.created",
+                             _subscription(uid, "active", t0 + timedelta(days=30)), t0))
+    assert _tier(app_client, h) == "coach"
+    # Paddle down: nothing is stored, Paddle sends the event again later.
+    paddle.fail = True
+    refund = _event("evt_71", "adjustment.updated",
+                    _adjustment("approved", sub="sub_1", txn="txn_r"), t0 + timedelta(minutes=1))
+    assert _post(app_client, refund).status_code == 502
+    assert _tier(app_client, h) == "coach"
+    paddle.fail = False
+    assert _post(app_client, refund).json()["applied"]
+    assert ("/subscriptions/sub_1/cancel", f"Bearer {API_KEY}",
+            {"effective_from": "immediately"}) in paddle.calls
+    assert repo.get_subscription(uid).state is SubscriptionState.cancelled
+    assert _tier(app_client, h) == "free"
+    # Paddle's own "canceled" that follows keeps it ended.
+    cancelled = {**_subscription(uid, "canceled"), "current_billing_period": None}
+    _post(app_client, _event("evt_72", "subscription.canceled", cancelled, t0 + timedelta(minutes=2)))
+    assert _tier(app_client, h) == "free"
+    # The refund delivered again: no second cancel.
+    calls = len(paddle.calls)
+    assert _post(app_client, refund).json()["applied"] is False
+    assert len(paddle.calls) == calls

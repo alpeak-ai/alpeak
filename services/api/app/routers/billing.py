@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel
@@ -26,6 +26,11 @@ from pydantic import BaseModel
 from app import billing, i18n
 from app.auth import get_user_id
 from app.container import get_container
+from app.models import SubscriptionState
+
+if TYPE_CHECKING:
+    from app.billing.paddle import PaddleProvider
+    from app.data.repository import Repository
 
 logger = logging.getLogger("ai-gym-coach.billing")
 
@@ -150,8 +155,30 @@ async def paddle_webhook(
     except ValueError:
         raise HTTPException(status_code=400, detail={"reason": "bad_body"}) from None
     update = p.parse(event) if isinstance(event, dict) else None
+    if update is not None and update.cancel_at_provider:
+        _cancel_refunded(c.repo, p, update)
     applied = update is not None and billing.apply(c.repo, update)
     return {"ok": True, "applied": applied}
+
+
+def _cancel_refunded(repo: Repository, p: PaddleProvider, update: billing.BillingUpdate) -> None:
+    """A refunded monthly payment: cancel the subscription at Paddle before storing the
+    refund, so nothing renews. If Paddle can't be reached, answer 502 and Paddle sends the
+    event again later."""
+    from app.billing.paddle import PaddleError
+
+    if repo.get_billing_event(update.provider, update.event_id) is not None:
+        return
+    sub = next((s for s in repo.list_subscriptions()
+                if s.provider == update.provider and s.subscription_id == update.subscription_id),
+               None)
+    if sub is None or sub.state is SubscriptionState.cancelled:
+        return
+    try:
+        p.cancel(sub)
+    except PaddleError as exc:
+        logger.warning("a refunded subscription could not be cancelled at Paddle: %s", exc)
+        raise HTTPException(status_code=502, detail={"reason": "provider_unreachable"}) from None
 
 
 @router.post("/billing/webhooks/revenuecat")

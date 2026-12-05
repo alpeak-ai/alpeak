@@ -155,7 +155,7 @@ def provider(settings: Settings) -> BillingProvider | None:
 class UpdateKind(str, Enum):
     subscription = "subscription"  # created or changed: state, period end
     pass_bought = "pass_bought"  # a fixed offer (`months` long) was paid
-    pass_refunded = "pass_refunded"  # the store refunded a fixed offer: it ends now
+    pass_refunded = "pass_refunded"  # the money for a fixed offer went back: it ends now
 
 
 @dataclass(frozen=True)
@@ -175,11 +175,18 @@ class BillingUpdate:
     order_id: str = ""
     months: int = 0  # a fixed offer's length
     occurred_at: datetime | None = None
+    # A refunded subscription payment: the provider must cancel the subscription too, so
+    # nothing more is charged (the webhook does that before storing the update).
+    cancel_at_provider: bool = False
 
 
 def _owner_of(repo: Repository, update: BillingUpdate) -> str | None:
     if update.user_id:
         return update.user_id
+    if update.kind is UpdateKind.pass_refunded and update.order_id:
+        for p in repo.list_passes():
+            if p.provider == update.provider and p.order_id == update.order_id:
+                return p.user_id
     if update.subscription_id:
         subs = (repo.list_store_subscriptions() if update.provider in STORES
                 else repo.list_subscriptions())

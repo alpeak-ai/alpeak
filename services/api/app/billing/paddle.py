@@ -17,7 +17,11 @@ pays the owner out. What we do with it:
   during a secret rotation). Unsigned, wrongly signed or stale (over `MAX_AGE_SECONDS`)
   deliveries are refused. Subscription events become a `BillingUpdate` with the state and
   the end of the paid month; a completed transaction for a fixed offer becomes a pass of
-  that many months. Paddle
+  that many months. A refund (or chargeback) of a whole payment, once Paddle approves it
+  (`adjustment.created`/`.updated`, status approved), ends what it paid for: a fixed offer
+  ends now; a monthly payment ends Coach now and the subscription is cancelled at Paddle,
+  so nothing renews (refund policy, apps/web/public/refunds.html). A partial refund is a
+  goodwill gesture and changes nothing. Paddle
   may deliver late, twice or out of order: `apply()` skips repeats by event id and older
   news by `occurred_at`.
 * **Manage** (`manage_url`): a one-time link to Paddle's customer page for this
@@ -38,7 +42,7 @@ import hashlib
 import hmac
 import logging
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -51,6 +55,8 @@ logger = logging.getLogger("ai-gym-coach.billing.paddle")
 
 NAME = "paddle"
 BASE_URLS = {"sandbox": "https://sandbox-api.paddle.com", "live": "https://api.paddle.com"}
+# Adjustments that mean the money for a whole payment went back to the buyer.
+REFUND_ACTIONS = {"refund", "chargeback"}
 # Paddle's own SDKs refuse a signature older than this.
 MAX_AGE_SECONDS = 300
 TIMEOUT_SECONDS = 10.0
@@ -231,6 +237,8 @@ class PaddleProvider:
                 customer_id=str(data.get("customer_id") or ""),
                 subscription_id=str(data.get("id") or ""), state=state,
                 current_period_end=_when(period.get("ends_at")), occurred_at=occurred)
+        if kind in ("adjustment.created", "adjustment.updated"):
+            return self._refund(event_id, data, occurred)
         if (kind == "transaction.completed" and not data.get("subscription_id")
                 and user_id and bought in OFFERS and self._paid_for(data, bought)):
             return BillingUpdate(
@@ -239,6 +247,27 @@ class PaddleProvider:
                 order_id=str(data.get("id") or ""), months=OFFERS[bought],
                 occurred_at=occurred)
         return None
+
+    def _refund(self, event_id: str, data: dict[str, Any],
+                occurred: datetime | None) -> BillingUpdate | None:
+        """A whole payment refunded and approved: what it paid for ends now."""
+        if (data.get("action") not in REFUND_ACTIONS or data.get("type") != "full"
+                or data.get("status") != "approved"):
+            return None
+        sub_id = str(data.get("subscription_id") or "")
+        customer = str(data.get("customer_id") or "")
+        if sub_id:
+            return BillingUpdate(
+                provider=NAME, event_id=event_id, kind=UpdateKind.subscription,
+                customer_id=customer, subscription_id=sub_id,
+                state=SubscriptionState.cancelled,
+                current_period_end=occurred or datetime.now(UTC), occurred_at=occurred,
+                cancel_at_provider=True)
+        order = str(data.get("transaction_id") or "")
+        if not order:
+            return None
+        return BillingUpdate(provider=NAME, event_id=event_id, kind=UpdateKind.pass_refunded,
+                             customer_id=customer, order_id=order, occurred_at=occurred)
 
 
 def _when(value: Any) -> datetime | None:

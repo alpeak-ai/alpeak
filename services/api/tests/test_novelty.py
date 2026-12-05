@@ -108,6 +108,22 @@ def test_a_stalled_main_lift_gets_a_real_variation_with_its_reason():
     assert others == [[i for i in ids if i != old.id] for ids in _week1(first)]
 
 
+def test_a_stuck_or_long_run_lift_never_moves_to_an_easier_version():
+    """A variation is a fresh challenge, never a step back: a stuck incline push-up doesn't
+    become a wall push-up, nor a bodyweight squat a sit-to-stand (novelty.stalled.v1)."""
+    user = _user(goals=["general_fitness"], experience_level="beginner", equipment=["body only"],
+                 novelty_appetite="high")
+    first = _plan(user, START)
+    first = _log(first, flat={p.exercise_id for s in first.all_sessions() for p in s.prescriptions})
+    second = _plan(user, START + timedelta(weeks=5), novelty.history_for([first], user, CATALOG))
+    entries = [e for e in second.blocks[0].novelty if e.replaces_id]
+    assert entries, "the stuck lifts should get variations"
+    for e in entries:
+        new, old = CATALOG.get(e.exercise_id), CATALOG.get(e.replaces_id)
+        assert new is not None and old is not None
+        assert not capability.harder_than(old, new), f"{old.name} -> easier {new.name}"
+
+
 def test_the_budget_caps_chosen_changes_by_novelty_appetite():
     user = _user()
     flat = {ids[0] for ids in _week1(_plan(user, START))}  # every session's main lift

@@ -1741,7 +1741,7 @@ msgstr "Voici mes réponses"
 
 #: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
-msgstr ""
+msgstr "Voici ce que je vous propose."
 
 #: src/components/WhySheet.tsx
 msgid "Hide evidence"
@@ -3238,7 +3238,7 @@ msgstr "Enregistrer les plafonds"
 
 #: src/components/GuestSetup.tsx
 msgid "Save my plan"
-msgstr ""
+msgstr "Garder mon programme"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx

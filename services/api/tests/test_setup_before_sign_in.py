@@ -68,7 +68,8 @@ def test_oversized_answers_are_refused():
 
 def test_the_preview_is_what_the_signed_in_recap_says():
     """The answers kept on the device are sent signed in as a normal `form` tap: the
-    programme shown before sign-in is the one the member gets."""
+    programme shown before sign-in is the one the member gets (held, so the server shows
+    what it would build instead of building it)."""
 
     def check(client, issuer):
         member = {"Authorization": f"Bearer {issuer.token('member-new')}"}
@@ -78,7 +79,7 @@ def test_the_preview_is_what_the_signed_in_recap_says():
         preview = client.post("/setup/preview", json={"answers": ANSWERS,
                                                       "dumbbell_max_kg": 3}).json()["recap"]
         tap = {"message": "Here are my answers", "onboarding": {
-            "kind": "form", "answers": ANSWERS, "dumbbell_max_kg": 3}}
+            "kind": "form", "answers": ANSWERS, "dumbbell_max_kg": 3, "hold": True}}
         r = client.post("/chat", json=tap, headers=member)
         assert r.status_code == 200, r.text
         real = r.json()["recap"]

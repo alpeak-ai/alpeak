@@ -78,6 +78,13 @@ class AllowanceReachedError(LLMNotConfiguredError):
     of call. A kind of "no model": every caller's no-key path already handles it."""
 
 
+class NoConsentError(LLMNotConfiguredError):
+    """The acting person hasn't agreed to the current privacy notice (app.coach.consent),
+    or took their OK back: no model reads anything of theirs. A kind of "no model", like
+    the allowance: every caller's no-key path already handles it. A backstop under the
+    API's consent check (app.auth) and the scheduler's (app.scheduler)."""
+
+
 class LLMUnusableError(RuntimeError):
     """Raised when the model was called but its output couldn't be parsed/validated.
     Chat never falls back to a deterministic answer — no LLM answer, no chat answer."""
@@ -107,6 +114,7 @@ class LLMGateway:
         record_usage: Callable[[UsageEvent], object] | None = None,
         spend_guard: SpendGuard | None = None,
         on_failure: Callable[[str], object] | None = None,
+        consented: Callable[[str], bool] | None = None,
     ) -> None:
         self.settings = settings
         self._record_usage = record_usage
@@ -116,6 +124,9 @@ class LLMGateway:
         # raises to refuse it, else returns the release of that hold (the coaching
         # allowance, wired by the container).
         self._spend_guard = spend_guard
+        # Asked before every call with the acting person's id: may a model read their data
+        # (they agreed to the privacy notice)? Wired by the container.
+        self._consented = consented
 
     # ------------------------------------------------------------------ public
     def is_offline(self, feature: Feature | None = None) -> bool:
@@ -123,6 +134,10 @@ class LLMGateway:
         `feature` now (None = background work) — callers use this to pick their
         deterministic path *before* calling the gateway (DESIGN.md §2.9/§8)."""
         if self.settings.llm_offline:
+            return True
+        try:
+            self._refuse_without_consent()
+        except NoConsentError:
             return True
         if self._spend_guard is None:
             return False
@@ -133,6 +148,16 @@ class LLMGateway:
         if release is not None:
             release()
         return False
+
+    def _refuse_without_consent(self) -> None:
+        """Refuse a call made for someone who hasn't agreed to the privacy notice. Work
+        with no acting person (no one's data: research upkeep, tools) isn't asked."""
+        if self._consented is None or not has_current_user():
+            return
+        if not self._consented(current_user_id()):
+            logger.warning("model call refused: the acting person hasn't agreed to the "
+                           "privacy notice")
+            raise NoConsentError("no model call before the person agrees to the privacy notice")
 
     def _check_configured(
         self, feature: Feature, *, messages: list[dict], system: str | None,
@@ -146,6 +171,7 @@ class LLMGateway:
                 f"no API key configured for LLM_PROVIDER={provider!r} — set the matching "
                 "key env var (see README.md); there is no stub LLM"
             )
+        self._refuse_without_consent()
         if not has_current_user():
             # Work with no user set is metered to the single user (tenancy.current_user_id).
             logger.warning("model call with no acting user (feature=%s): metered to the "

@@ -34,6 +34,7 @@ class Container:
         self.gateway = LLMGateway(
             self.settings, record_usage=self._record_usage, spend_guard=self._spend_guard,
             on_failure=lambda user_id: self.turns.failed(user_id),
+            consented=self._consented,
         )
         self.memory = DefaultMemoryStore(self.repo, self.settings, gateway=self.gateway)
         self.garmin = GarminAdapter(self.settings, self.catalog)
@@ -70,6 +71,14 @@ class Container:
     def _record_usage(self, event: UsageEvent) -> None:
         self.repo.record_usage(event)
         allowance.record_spend(self.repo, event)
+
+    def _consented(self, user_id: str) -> bool:
+        """May a model read `user_id`'s data: they agreed to the current privacy notice,
+        or they're the one user of their own server (app.tenancy)."""
+        from app.coach.consent import has_consented
+        from app.tenancy import runs_own_server
+
+        return runs_own_server(user_id) or has_consented(self.repo, user_id)
 
     def _spend_guard(self, user_id: str, feature: Feature, cost_usd: float):
         return allowance.reserve(self.repo, self.settings, user_id, feature, cost_usd)

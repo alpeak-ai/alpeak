@@ -18,8 +18,15 @@ a payment provider's adapter verifies the provider's webhooks and turns each one
 * **Prices** (`prices()`): what the Plan screen shows before anyone buys, read from the
   provider (set there, not here) and kept an hour (`PRICES_TTL`). When the
   provider can't be reached the screen shows no amount; the checkout still shows it.
+* **Bought in the phone app** (`STORES`): Apple and Google sell the same things through
+  their own payment systems (their rules for apps). Their updates use the store's name as
+  `provider` and are kept next to the website's (`list_store_subscriptions`): someone can
+  pay on the website and in the app at once, and each counts. Fixed offers from a store
+  are passes like the website's.
 * **Deleting the account** (`forget()`): the provider is asked to cancel first, so nobody
-  is charged for an account that no longer exists; then our rows go.
+  is charged for an account that no longer exists; then our rows go. A store
+  subscription can only be cancelled by the person in their phone's settings (the app
+  says so before they delete).
 """
 
 from __future__ import annotations
@@ -44,6 +51,8 @@ OFF = ("", "none")
 MONTHLY = "monthly"
 OFFERS: dict[str, int] = {"months_3": 3, "months_6": 6, "months_12": 12}
 KINDS = (MONTHLY, *OFFERS)
+# Purchases made in the phone app: the store's name is the update's `provider`.
+STORES = ("app_store", "play_store")
 
 
 class BillingConfigError(ValueError):
@@ -146,6 +155,7 @@ def provider(settings: Settings) -> BillingProvider | None:
 class UpdateKind(str, Enum):
     subscription = "subscription"  # created or changed: state, period end
     pass_bought = "pass_bought"  # a fixed offer (`months` long) was paid
+    pass_refunded = "pass_refunded"  # the store refunded a fixed offer: it ends now
 
 
 @dataclass(frozen=True)
@@ -171,7 +181,9 @@ def _owner_of(repo: Repository, update: BillingUpdate) -> str | None:
     if update.user_id:
         return update.user_id
     if update.subscription_id:
-        for s in repo.list_subscriptions():
+        subs = (repo.list_store_subscriptions() if update.provider in STORES
+                else repo.list_subscriptions())
+        for s in subs:
             if s.provider == update.provider and s.subscription_id == update.subscription_id:
                 return s.user_id
     return None
@@ -197,6 +209,8 @@ def apply(repo: Repository, update: BillingUpdate, now: datetime | None = None) 
         _apply_subscription(repo, user_id, update, now)
     elif update.kind is UpdateKind.pass_bought:
         _apply_pass(repo, user_id, update, now)
+    elif update.kind is UpdateKind.pass_refunded:
+        _end_pass(repo, user_id, update, now)
     repo.save_billing_event(BillingEvent(
         provider=update.provider, event_id=update.event_id, kind=update.kind.value,
         user_id=user_id, received_at=now))
@@ -204,7 +218,12 @@ def apply(repo: Repository, update: BillingUpdate, now: datetime | None = None) 
 
 
 def _apply_subscription(repo: Repository, user_id: str, u: BillingUpdate, now: datetime) -> None:
-    sub = repo.get_subscription(user_id)
+    store = u.provider in STORES
+    if store:
+        sub = next((s for s in repo.list_store_subscriptions(user_id)
+                    if s.provider == u.provider and s.subscription_id == u.subscription_id), None)
+    else:
+        sub = repo.get_subscription(user_id)
     if sub is None or sub.subscription_id != u.subscription_id:
         sub = Subscription(user_id=user_id, provider=u.provider, customer_id=u.customer_id,
                            subscription_id=u.subscription_id, created_at=now)
@@ -225,7 +244,10 @@ def _apply_subscription(repo: Repository, user_id: str, u: BillingUpdate, now: d
     sub.customer_id = u.customer_id or sub.customer_id
     sub.current_period_end = u.current_period_end or sub.current_period_end
     sub.updated_at = now
-    repo.save_subscription(sub)
+    if store:
+        repo.save_store_subscription(sub)
+    else:
+        repo.save_subscription(sub)
 
 
 def _apply_pass(repo: Repository, user_id: str, u: BillingUpdate, now: datetime) -> None:
@@ -237,6 +259,26 @@ def _apply_pass(repo: Repository, user_id: str, u: BillingUpdate, now: datetime)
     repo.save_pass(CoachPass(user_id=user_id, provider=u.provider, order_id=u.order_id,
                              starts_at=start, ends_at=add_months(start, u.months),
                              months=u.months, created_at=now))
+
+
+def _end_pass(repo: Repository, user_id: str, u: BillingUpdate, now: datetime) -> None:
+    """A refunded fixed offer gives no more Coach: it ends now (or never starts), and the
+    offers queued after it move up by the time it no longer covers."""
+    passes = repo.list_passes(user_id)
+    gone = next((p for p in passes if p.order_id == u.order_id and p.provider == u.provider), None)
+    if gone is None:
+        return
+    start, end = _aware(gone.starts_at), _aware(gone.ends_at)
+    new_end = min(end, max(now, start))
+    removed = end - new_end
+    gone.ends_at = new_end
+    repo.save_pass(gone)
+    if removed > timedelta(0):
+        for p in passes:
+            if p is not gone and _aware(p.starts_at) >= end:
+                p.starts_at = _aware(p.starts_at) - removed
+                p.ends_at = _aware(p.ends_at) - removed
+                repo.save_pass(p)
 
 
 def add_months(start: datetime, months: int) -> datetime:
@@ -270,10 +312,19 @@ def pass_ends_at(repo: Repository, user_id: str, now: datetime) -> datetime | No
     return max(_aware(p.ends_at) for p in repo.list_passes(user_id))
 
 
+def store_subscription(repo: Repository, user_id: str, now: datetime) -> Subscription | None:
+    """The phone-app subscription that pays for `user_id` now (the latest when several
+    do), or None."""
+    paying = [s for s in repo.list_store_subscriptions(user_id) if subscription_pays(s, now)]
+    return paying[-1] if paying else None
+
+
 def pays(repo: Repository, user_id: str, now: datetime | None = None) -> bool:
-    """Is `user_id` on Coach because they paid (subscription or fixed offer)?"""
+    """Is `user_id` on Coach because they paid (subscription or fixed offer, on the
+    website or in the phone app)?"""
     now = now or datetime.now(UTC)
     return (subscription_pays(repo.get_subscription(user_id), now)
+            or store_subscription(repo, user_id, now) is not None
             or pass_ends_at(repo, user_id, now) is not None)
 
 
@@ -292,7 +343,12 @@ def forget(repo: Repository, settings: Settings, user_id: str) -> None:
         else:
             logger.warning("a deleted account's %s subscription could not be cancelled here",
                            sub.provider)
+    for s in repo.list_store_subscriptions(user_id):
+        if subscription_pays(s, now()) and s.state is not SubscriptionState.cancelled:
+            # Only the person can stop it, in their phone's settings.
+            logger.info("a deleted account still has a %s subscription", s.provider)
     repo.delete_subscription(user_id)
+    repo.delete_store_subscriptions(user_id)
     repo.delete_passes(user_id)
 
 

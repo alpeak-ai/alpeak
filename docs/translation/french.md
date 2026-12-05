@@ -10,17 +10,21 @@ Change a landing page in both languages at once: `site/test/links.test.mjs` fail
 French page loses a section its English twin has.
 
 Most of it is checked automatically: `services/api/tests/test_french_style.py` (glossary,
-"vous", apostrophes, placeholders, untranslated text, names that can't agree) and
+"tu", apostrophes, placeholders, untranslated text, names that can't agree) and
 `apps/web/e2e/french-layout.spec.ts` (French text that spills or gets cut off where the
 English fits). When a reader finds a new kind of slip, add a rule there so it can't come back.
 
 ## Voice
 
-- **"vous", always.** Never "tu".
+- **"tu", always, never "vous"**: in the app, the coach's replies, the emails and the
+  landing page (Thib, 2026-12-05). Alpeak talks to people at the gym, and a screen full of
+  "vous" reads stiff and formal. Imperatives in the singular ("Garde le dos plat",
+  "Assieds-toi", "Réessaie"), questions with "tu" ("As-tu déjà…", "Peux-tu…"), "ton/ta/tes".
+  The style test checks it.
 - **The coach says "je"; when it means the two of you, it says "on"** ("On reprend en
   douceur"), not "nous". "Nous" is for the company (privacy text, emails).
 - **Short and warm.** Translate what the sentence means, not word for word. "Good, you have
-  a base to build on" is "Bien, vous avez déjà une base", not "une base sur laquelle construire".
+  a base to build on" is "Bien, tu as déjà une base", not "une base sur laquelle construire".
 - **Plain words** (AGENTS.md rule 9) apply in French too: no "RIR", "1RM", "volume", "deload",
   "superset". Write "répétitions en réserve", "max sur une répétition", "séries par semaine",
   "semaine allégée", "enchaîné sans pause".
@@ -33,13 +37,13 @@ the public pages:
 - **Write the French from the idea, then check the facts against the English**, not the other
   way round. Keep what each section promises (prices, data, what the app does); headings,
   order of ideas and images can change.
-- **Short sentences, concrete verbs.** "Vous payez quand vous vous en servez", not "Un
+- **Short sentences, concrete verbs.** "Un mois sans t’en servir n’est pas facturé", not "Un
   abonnement de votre côté". If a phrase only makes sense because you know the English
   behind it ("dans votre poche", "taillé pour vous", "suit le rythme de votre vie"), rewrite it.
 - **No English triplets or slogans by default.** "Pas de pub, pas de revente, pas
   d’exception" once is fine; three in a row reads like a translated pitch.
-- **Talk like a person.** "Un coach dispo quand vous l’êtes", "Ça remplace un coach
-  personnel ?", "Trop facile ? On monte un peu la semaine prochaine."
+- **Talk like a person.** "Ça remplace un coach personnel ?", "Trop facile ? On monte un
+  peu la semaine prochaine."
 - **The coach is not a man**, and neither is a personal coach: no "le voir", "il" for the
   coach; name Alpeak or the programme, or say "un accompagnement en personne".
 - **Same words as the app**: "programme" (not "plan"), "matériel" (not "équipement"),

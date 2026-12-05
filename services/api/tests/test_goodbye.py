@@ -110,7 +110,7 @@ def test_the_reminder_is_in_the_persons_language(app_client, issuer, smtp):
     _away(uid, 83, now)
     goodbye.run(_c(), now)
     (msg,) = smtp.messages
-    assert msg["Subject"] == "Votre compte Alpeak sera supprimé le 8 décembre"
+    assert msg["Subject"] == "Ton compte Alpeak sera supprimé le 8 décembre"
 
 
 # --- 2. deleting --------------------------------------------------------------------------

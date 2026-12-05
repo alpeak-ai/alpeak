@@ -46,6 +46,6 @@ test('after switching to French, the workout details are in French too', async (
   await page.getByRole('button', { name: /^Détails/ }).first().click()
   const sheet = page.getByRole('dialog')
   // Weight tips and exercise names come from the server, in the language asked for.
-  await expect(sheet).toContainText(/Choisissez|Commencez|Tenez|répétitions/)
+  await expect(sheet).toContainText(/Choisis|Commence|Tiens|répétitions/)
   await expect(sheet).not.toContainText(/Pick a weight|Start at|Hold steady|reps in the tank|Barbell|Dumbbell|Cable Row/)
 })

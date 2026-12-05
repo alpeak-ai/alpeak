@@ -87,3 +87,18 @@ def test_the_workout_summary_names_new_bests_before_saving(scenario):
     # Someone else's plan is not found.
     assert s.client.post(f"/plans/nope/sessions/{later['id']}/bests",
                          json={"entries": []}).status_code == 404
+
+
+def test_weeks_in_a_row_counts_up_to_this_week_without_breaking_before_sunday():
+    """"5 weeks in a row" on Progress: Monday weeks with a workout, up to this one."""
+    from datetime import date, timedelta
+
+    from app.coach.progress import weeks_in_a_row
+
+    wed = date(2026, 12, 2)  # a Wednesday
+    mondays = [wed - timedelta(days=2, weeks=k) for k in range(1, 4)]  # last 3 weeks
+    assert weeks_in_a_row(set(mondays), wed) == 3  # not trained yet this week: still 3
+    assert weeks_in_a_row({*mondays, wed}, wed) == 4
+    gap = {mondays[0], mondays[2]}  # a week off in between
+    assert weeks_in_a_row(gap, wed) == 1
+    assert weeks_in_a_row(set(), wed) == 0

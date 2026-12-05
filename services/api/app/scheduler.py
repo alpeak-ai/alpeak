@@ -154,7 +154,7 @@ class BackgroundScheduler:
     def _check_in_for(self, user_id: str, today: date) -> None:
         """A plan that ended: the next one (app/coach/next_plan.py). Else the coach's
         check-in that's due for `user_id`'s current plan, if any."""
-        from app.coach import check_ins, next_plan
+        from app.coach import check_ins, missed_week, next_plan
 
         c = self.container
         plans = c.repo.list_plans(user_id)
@@ -162,6 +162,10 @@ class BackgroundScheduler:
             return
         user = c.repo.get_user_model(user_id)
         if next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today) is not None:
+            return
+        # A workout missed yesterday is moved first (app/coach/missed_week.py); its message
+        # is the coach's word for the day, so no check-in comes on top of it.
+        if missed_week.rearrange(c.repo, c.catalog, user, plans[-1], today) is not None:
             return
         check_ins.ask(c.repo, c.catalog, user, plans[-1], today)
 

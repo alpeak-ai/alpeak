@@ -144,6 +144,9 @@ class UserModel(Base):
     # The language they read the app in ("en", "fr"; app.i18n.SUPPORTED). None = not
     # chosen yet: requests then follow the app's Accept-Language, background work English.
     locale: str | None = None
+    # Workouts the coach already moved once after a miss (app/coach/missed_week.py): one
+    # missed again isn't moved again (the "missed" check-in asks about the days instead).
+    missed_moved: list[str] = Field(default_factory=list)
     # The first-open welcome (DESIGN.md §7): what the athlete picked ("connect" | "skip");
     # None = not shown yet. Remembered here so it doesn't come back on another device.
     welcome_choice: str | None = None

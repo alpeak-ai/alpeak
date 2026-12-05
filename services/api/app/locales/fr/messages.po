@@ -1266,6 +1266,26 @@ msgstr "Six mois. La moitié des gens qui s’inscrivent à la salle ont arrêt�
 msgid "A year. Only about 1 in 5 people who join a gym are still going after twelve months. You're one of them."
 msgstr "Un an. À peine 1 personne sur 5 qui s’inscrit à la salle y va encore au bout de douze mois. Tu en fais partie."
 
+#: app/coach/missed_week.py
+msgid "You missed {day}'s workout. No worries, life happens: I moved it to today."
+msgstr "Pas de séance {day} ? Pas grave, ça arrive : je l’ai décalée à aujourd’hui."
+
+#: app/coach/missed_week.py
+msgid "The rest of your week stays as it was."
+msgstr "Le reste de ta semaine ne change pas."
+
+#: app/coach/missed_week.py
+msgid "You missed {day}'s workout. No worries, life happens: I moved it to tomorrow."
+msgstr "Pas de séance {day} ? Pas grave, ça arrive : je l’ai décalée à demain."
+
+#: app/coach/missed_week.py
+msgid "You missed {day}'s workout. No worries, life happens: I moved it to {new_day}."
+msgstr "Pas de séance {day} ? Pas grave, ça arrive : je l’ai décalée à {new_day}."
+
+#: app/coach/missed_week.py
+msgid "Undo"
+msgstr "Annuler"
+
 #: app/coach/my_data.py
 msgid "You're the only one who runs this server. Make someone else an admin in Admin first, then you can delete your account."
 msgstr "Tu es la seule personne à gérer ce serveur. Rends d’abord quelqu’un d’autre admin dans Admin, puis tu pourras supprimer ton compte."

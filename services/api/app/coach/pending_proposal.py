@@ -102,11 +102,12 @@ def applied_note(user: UserModel, plan: Plan,
     if p.get("undone_at"):
         return ("The athlete tapped Undo on your last change, so the plan is back as it was "
                 f"before it: {changes} is NOT in the plan. Don't speak as if it were; a "
-                "follow-up about it is a new change on the plan as it is now.")
+                "follow-up about it is a new change on the plan as it is now. Bring it up only if "
+                "their message is about it.")
     return ("Your last change is saved in the plan: "
             f"{changes}. Don't make it again or speak as if it were still to come; a "
             "follow-up about it (another day, put it back, something else) is a new change on "
-            "the plan as it is now.")
+            "the plan as it is now. Bring it up only if their message is about it.")
 
 
 def _live_ops(user: UserModel, plan: Plan) -> list[dict]:

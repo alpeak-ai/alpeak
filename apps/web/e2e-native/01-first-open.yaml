@@ -1,7 +1,8 @@
-# First open (DESIGN.md): a clean install of the store app reaches the server,
-# shows the welcome, gets past it to the tabs, and Settings shows the version. Then a
-# restart keeps the athlete where they were (no welcome again). Text is what the athlete
-# sees, as in the browser tests (apps/web/e2e).
+# First open (DESIGN.md): a clean install of the store app reaches the server, shows
+# the welcome, and getting past it opens the setup's first question. Close and reopen
+# (same install): the welcome was answered, so the tabs come back with the "set up
+# your training" card, and Settings shows the version. Text is what the athlete sees,
+# as in the browser tests (apps/web/e2e).
 appId: ai.alpeak.app
 name: First open
 ---
@@ -16,6 +17,8 @@ name: First open
     visible: "Training that fits.*"
     timeout: 60000
 - takeScreenshot: 01-welcome
+# On a phone the health app (Health Connect / Apple Health) can be connected, so the
+# welcome offers it with "Skip for now"; with nothing to connect it says "Get started".
 - runFlow:
     when:
       visible: "Skip for now"
@@ -26,26 +29,25 @@ name: First open
       visible: "Get started"
     commands:
       - tapOn: "Get started"
-# Past the welcome the app opens the Coach's first onboarding question, under the tabs.
+# Setup is a full page of tap answers, starting with the goal.
 - extendedWaitUntil:
-    visible: "Coach"
+    visible: "What do you want from training.*"
     timeout: 20000
-- assertVisible: "Today"
+- takeScreenshot: 02-setup-first-question
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Let's set up your training"
+    timeout: 30000
+- assertNotVisible: "Training that fits.*"
 - assertVisible: "Plan"
+- assertVisible: "Coach"
 - assertVisible: "Profile"
-- takeScreenshot: 02-coach-onboarding
+- takeScreenshot: 03-reopened
 # The version sits at the bottom of the Settings tab.
 - tapOn: "Settings"
 - scrollUntilVisible:
     element: "Version.*"
     direction: DOWN
     timeout: 20000
-- takeScreenshot: 03-settings
-# Close and reopen (same install): the welcome was answered, so the tabs come straight back.
-- stopApp
-- launchApp
-- extendedWaitUntil:
-    visible: "Plan"
-    timeout: 30000
-- assertNotVisible: "Training that fits.*"
-- takeScreenshot: 04-reopened
+- takeScreenshot: 04-settings

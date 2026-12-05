@@ -1,6 +1,7 @@
-# A returning athlete with a plan: Today leads with the first workout, its details open
-# and close, Plan and Coach load, and (Android) the system back button walks back through
-# the tabs instead of dropping the app.
+# A returning athlete with a plan: the app opens on the plan with its short tour, Today
+# leads with the first workout and its details open, the plan survives a restart, Plan
+# and Coach load, and (Android) the system back button walks back through the tabs
+# instead of dropping the app.
 appId: ai.alpeak.app
 name: With a plan
 ---
@@ -10,18 +11,44 @@ name: With a plan
       MODE: plan
 - launchApp:
     clearState: true
-# Today's first card is the plan's first workout, with its Details button.
+# A new plan opens on the Plan tab with its tour; skip it.
+- extendedWaitUntil:
+    visible: "Skip|Details|Next week|Week of .*"
+    timeout: 60000
+- takeScreenshot: 10-plan-tour
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+# Today's first card is the plan's first workout, with its Details button. The tab tap
+# is repeated if it landed while the tour was still closing.
+- waitForAnimationToEnd:
+    timeout: 5000
+- repeat:
+    while:
+      notVisible: "Details"
+    times: 3
+    commands:
+      - tapOn: "Today"
+      - waitForAnimationToEnd:
+          timeout: 5000
 - extendedWaitUntil:
     visible: "Details"
-    timeout: 60000
-- assertVisible: "This week"
-- takeScreenshot: 10-today
-- tapOn: "Details"
-# The workout sheet opens, with its log button.
+    timeout: 20000
+# Today fills in as its cards load, which moves the buttons: wait until the last of them
+# (asking what to tell the coach) is there and the page has settled before tapping.
 - extendedWaitUntil:
-    visible: "Log workout"
+    visible: "Make the coach yours"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 11-today
+- tapOn: "Details"
+- extendedWaitUntil:
+    visible: "Why this workout\\?"
     timeout: 15000
-- takeScreenshot: 11-workout-details
+- takeScreenshot: 12-workout-details
 # Closing sheets is covered by the browser tests (the close button is an icon with no
 # text to find here): reopen the app, which also checks the plan survives a restart.
 - stopApp
@@ -33,17 +60,17 @@ name: With a plan
     text: "Plan"
     index: 0
 - extendedWaitUntil:
-    visible: "Week of .*|This week"
+    visible: "Week of .*|Next week|This week"
     timeout: 20000
-- takeScreenshot: 12-plan
+- takeScreenshot: 13-plan
 - tapOn: "Coach"
-# The chat history from onboarding loads; the test server has no model key, so the coach
+# The chat history from setup loads; the test server has no model key, so the coach
 # says it is offline (the same check as the browser tests).
 - extendedWaitUntil:
     visible: "Your plan is ready.*"
     timeout: 20000
 - assertVisible: "The coach is offline right now.*"
-- takeScreenshot: 13-coach
+- takeScreenshot: 14-coach
 # Android: back goes to the previous tab (Plan), it doesn't close the app.
 - runFlow:
     when:
@@ -51,6 +78,6 @@ name: With a plan
     commands:
       - back
       - extendedWaitUntil:
-          visible: "Week of .*|This week"
+          visible: "Week of .*|Next week|This week"
           timeout: 10000
-      - takeScreenshot: 14-back-to-plan
+      - takeScreenshot: 15-back-to-plan

@@ -417,7 +417,7 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
 .btn-mini, .proposal .row-end .btn-mini { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-weight: 700; font-size: 13px; }
 
 /* ---------- Prices ---------- */
-.prices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 820px; }
+.prices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .price { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 28px; }
 .price.main { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 20px 50px var(--shadow); }
 .price h3 { font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 14px; }
@@ -426,6 +426,7 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
 .price .alt-cur { color: var(--muted); font-size: 15px; margin: 8px 0 18px; }
 .price ul { margin: 0; padding: 18px 0 0; border-top: 1px solid var(--line); list-style: none; display: grid; gap: 10px; color: var(--muted); font-size: 15px; }
 @media (max-width: 960px) {
+  .prices { grid-template-columns: 1fr 1fr; }
   .science + .science { margin-top: 64px; }
   .science.flip > :first-child { order: 0; }
 }

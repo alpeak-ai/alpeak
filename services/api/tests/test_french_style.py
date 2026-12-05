@@ -23,6 +23,8 @@ WEB_PO = REPO / "apps" / "web" / "src" / "locales" / "fr" / "messages.po"
 SERVER_PO = LOCALES_DIR / "fr" / "messages.po"
 EXERCISES = LOCALES_DIR / "fr" / "exercises.json"
 LANDING_FR = REPO / "apps" / "web" / "public" / "welcome" / "fr"
+# French public pages outside the landing page (the refund policy).
+PUBLIC_FR = REPO / "apps" / "web" / "public" / "fr"
 
 # One word per idea. (pattern in the French, what to write instead)
 GLOSSARY: list[tuple[str, str]] = [
@@ -128,7 +130,7 @@ class _PageText(HTMLParser):
 def _landing_sentences() -> list[tuple[str, str, str]]:
     """(where, '', French) for the French landing pages and their scripts' words."""
     out: list[tuple[str, str, str]] = []
-    for page in sorted(LANDING_FR.glob("*.html")):
+    for page in sorted([*LANDING_FR.glob("*.html"), *PUBLIC_FR.glob("*.html")]):
         parser = _PageText()
         parser.feed(page.read_text(encoding="utf-8"))
         out += [(f"landing fr/{page.name}", "", t) for t in parser.texts]

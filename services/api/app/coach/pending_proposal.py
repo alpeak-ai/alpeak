@@ -58,8 +58,13 @@ def applied(user: UserModel, plan_id: str, changes: list[str]) -> None:
     }
 
 
-def applied_note(user: UserModel, plan: Plan) -> str | None:
-    """The context line for a card the athlete applied in the last day, or None."""
+def applied_note(user: UserModel, plan: Plan,
+                 last_coach_at: datetime | None = None) -> str | None:
+    """The context line for a card the athlete applied in the last day, or None.
+
+    Only for the athlete's first message after Apply (no coach reply since): after that
+    the plan summary shows the change, and a note that keeps coming back turned into a
+    reminder about the move tacked onto unrelated answers (live chat 2026-12-05)."""
     p = user.pending_proposal
     if not p or not p.get("applied_at") or p.get("plan_id") != plan.id:
         return None
@@ -69,11 +74,18 @@ def applied_note(user: UserModel, plan: Plan) -> str | None:
         return None
     if datetime.now(UTC) - at > TTL:
         return None
+    if last_coach_at is not None and _aware(last_coach_at) > at:
+        return None
     changes = "; ".join(p.get("changes") or []) or "the last proposal"
     return ("The athlete tapped Apply on your last proposal card, so it is in the plan now: "
             f"{changes}. Don't offer it again or speak as if it were still pending; a "
             "follow-up about it (another day, undo, something else) is a new change on the "
             "plan as it is now.")
+
+
+def _aware(t: datetime) -> datetime:
+    """Stored times may come back naive (SQLite): they are UTC."""
+    return t if t.tzinfo else t.replace(tzinfo=UTC)
 
 
 def _open_card_note(user: UserModel, plan: Plan) -> str | None:
@@ -251,14 +263,15 @@ def fold(
     return revised + rest_ops, revisions
 
 
-def context_note(user: UserModel, plan: Plan) -> str | None:
+def context_note(user: UserModel, plan: Plan,
+                 last_coach_at: datetime | None = None) -> str | None:
     """A working-set line naming the pending extra sessions, so a follow-up about them
     ("too hard", "make it shorter", "not Saturday") goes to propose_plan_change on their
     ids without a get_plan round trip first."""
     extras = extra_sessions(user, plan)
     reshaped = reshapes(user, plan)
     if not extras and not reshaped:
-        return applied_note(user, plan) or _open_card_note(user, plan)
+        return applied_note(user, plan, last_coach_at) or _open_card_note(user, plan)
     lines = [
         (
             "Proposal already on the athlete's screen, NOT applied yet (its extra sessions "

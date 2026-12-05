@@ -52,6 +52,9 @@ writeFileSync(join(out, 'privacypolicy.html'), privacy);
 let terms = readFileSync(join(pub, 'terms.html'), 'utf8');
 terms = terms.replace('href="/about.html"', 'href="/"');
 writeFileSync(join(out, 'terms.html'), terms);
+// Refund policy, English at the root and French in fr/ (Paddle asks for one on the site).
+cpSync(join(pub, 'refunds.html'), join(out, 'refunds.html'));
+cpSync(join(pub, 'fr', 'refunds.html'), join(out, 'fr', 'refunds.html'));
 for (const f of ['icon.svg', 'apple-touch-icon.png', 'icon-192.png']) cpSync(join(pub, f), join(out, f));
 
 // With Turnstile on, its script, check calls and challenge frame come from Cloudflare.

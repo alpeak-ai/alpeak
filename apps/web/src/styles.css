@@ -1346,3 +1346,7 @@ h1, h2, h3, p { margin: 0; }
 .pg-spark { width: 68px; height: 26px; flex: none; }
 .pg-spark polyline { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pg-spark circle { fill: var(--accent); }
+
+/* Setup before signing in: the sign-in buttons under the programme. */
+.guest-save { display: grid; gap: 12px; padding-bottom: 8px; }
+.guest-save p { margin: 0 0 4px; line-height: 1.45; }

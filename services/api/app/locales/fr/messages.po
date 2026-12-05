@@ -1063,35 +1063,35 @@ msgstr "{lift} : le programme n’a pas encore commencé."
 
 #: app/coach/goal_copy.py
 msgid "you practise every main lift about twice a week, plenty to keep getting stronger on limited time"
-msgstr "tu travailles chaque mouvement principal environ deux fois par semaine, largement assez pour continuer à gagner en force avec peu de temps"
+msgstr "tu refais chaque grand mouvement deux fois par semaine, de quoi continuer à progresser sans y passer tes journées"
 
 #: app/coach/goal_copy.py
 msgid "each muscle gets trained about twice a week, the sweet spot for building muscle on limited time"
-msgstr "chaque muscle est travaillé environ deux fois par semaine, l’idéal pour prendre du muscle avec peu de temps"
+msgstr "chaque muscle travaille deux fois par semaine, le bon rythme pour prendre du muscle quand on a peu de temps"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets worked about twice a week, so what comes off is fat, not muscle"
-msgstr "chaque muscle est sollicité environ deux fois par semaine, pour que ce que tu perds soit du gras, pas du muscle"
+msgstr "chaque muscle travaille deux fois par semaine : tu perds du gras, pas du muscle"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets trained about twice a week, which builds all-round fitness without eating your whole week"
-msgstr "chaque muscle est travaillé environ deux fois par semaine, ce qui développe une forme complète sans prendre toute ta semaine"
+msgstr "chaque muscle travaille deux fois par semaine, de quoi gagner en forme sans y consacrer toute ta semaine"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets worked about twice a week, enough to keep everyday things easy without wearing you out"
-msgstr "chaque muscle est sollicité environ deux fois par semaine, assez pour garder les gestes du quotidien faciles sans t’épuiser"
+msgstr "chaque muscle travaille deux fois par semaine, assez pour rester à l’aise au quotidien sans t’épuiser"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets worked about twice a week at a comfortable effort, so you rebuild steadily around life with a baby"
-msgstr "chaque muscle est sollicité environ deux fois par semaine à un effort confortable, pour te reconstruire peu à peu au rythme de la vie avec un bébé"
+msgstr "chaque muscle travaille deux fois par semaine, sans forcer, pour retrouver la forme à ton rythme avec bébé"
 
 #: app/coach/goal_copy.py
 msgid "an upper/lower split means"
-msgstr "un découpage haut/bas du corps signifie que"
+msgstr "en alternant haut et bas du corps,"
 
 #: app/coach/goal_copy.py
 msgid "with {days} days a week, full-body sessions mean"
-msgstr "avec {days} jours par semaine, des séances corps entier signifient que"
+msgstr "avec {days} jours par semaine de séances pour tout le corps,"
 
 #: app/coach/goodbye.py
 msgid "Your Alpeak account will be deleted on {day}"
@@ -1554,11 +1554,11 @@ msgstr "Non renseigné"
 
 #: app/coach/onboarding.py
 msgid "{weeks} weeks, push, pull and legs workouts, the last week lighter"
-msgstr "{weeks} semaines, séances poussée, tirage et jambes, dernière semaine allégée"
+msgstr "{weeks} semaines de séances poussée, tirage et jambes, la dernière plus légère"
 
 #: app/coach/onboarding.py
 msgid "Push, pull and legs days on your {days} days mean"
-msgstr "Des séances poussée, tirage et jambes sur tes {days} jours font que"
+msgstr "En poussée, tirage et jambes sur tes {days} jours,"
 
 #: app/coach/onboarding.py
 msgid "Push, pull and legs on 4 days trains your legs twice a week and the rest once. Upper-body and lower-body days would train everything twice."
@@ -1602,19 +1602,19 @@ msgstr "haltères jusqu’à {kg} kg"
 
 #: app/coach/onboarding.py
 msgid "{weeks} weeks, upper-body and lower-body workouts, the last week lighter"
-msgstr "{weeks} semaines, séances haut du corps et bas du corps, dernière semaine allégée"
+msgstr "{weeks} semaines en alternant haut et bas du corps, la dernière plus légère"
 
 #: app/coach/onboarding.py
 msgid "{weeks} weeks, whole-body workouts, the last week lighter"
-msgstr "{weeks} semaines, séances corps entier, dernière semaine allégée"
+msgstr "{weeks} semaines de séances pour tout le corps, la dernière plus légère"
 
 #: app/coach/onboarding.py
 msgid "Upper-body and lower-body days on your {days} days mean"
-msgstr "Des séances haut du corps et bas du corps sur tes {days} jours font que"
+msgstr "En alternant haut et bas du corps sur tes {days} jours,"
 
 #: app/coach/onboarding.py
 msgid "Whole-body workouts on your {days} days mean"
-msgstr "Des séances corps entier sur tes {days} jours font que"
+msgstr "Avec des séances pour tout le corps sur tes {days} jours,"
 
 #: app/coach/onboarding.py
 msgid "Your plan"
@@ -3800,17 +3800,17 @@ msgstr "Synchronisation du jour terminée"
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built for strength: main lifts go heavy for fewer reps, with long rests."
-msgstr "Pensé pour la force : les exercices principaux se font lourd, avec peu de répétitions et de longs repos."
+msgstr "Objectif force : des charges lourdes sur les grands mouvements, peu de répétitions et de longues pauses."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built for muscle: moderate reps with sets ending close to failure."
-msgstr "Pensé pour prendre du muscle : un nombre de répétitions modéré, avec des séries menées près de l’échec."
+msgstr "Objectif muscle : un nombre de répétitions moyen, et des séries poussées presque jusqu’au bout."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built for general fitness: lighter loads, more reps and shorter rests."
-msgstr "Pensé pour la forme générale : des charges plus légères, plus de répétitions et des repos plus courts."
+msgstr "Objectif forme : des charges plus légères, plus de répétitions et des pauses plus courtes."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

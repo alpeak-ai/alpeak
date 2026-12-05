@@ -10,6 +10,9 @@ import { Icon } from './ui/Icon'
 import { OptionsCard, withOption } from './EventCards'
 import { RuleSheet } from './WhySheet'
 import { PastRecap } from './PastRecap'
+import { Figure } from '../figure/Figure'
+import { MOVEMENTS } from '../figure/movements'
+import { clearPendingSetup, readPendingSetup } from '../pendingSetup'
 import { screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
@@ -107,6 +110,9 @@ export function Coach({ active = true }: { active?: boolean }) {
   const [typingSetup, setTypingSetup] = useState(false)
   // Between the flow's answers and the words sent after them: the flow stays closed.
   const [finishing, setFinishing] = useState(false)
+  // Setup answered before signing in (GuestSetup), being sent now that the account exists.
+  const [resuming, setResuming] = useState(() => readPendingSetup() !== null)
+  const resumed = useRef(false)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   // What the wait is for: a typed message (the coach model works on it), a tap, a build.
@@ -373,6 +379,49 @@ export function Coach({ active = true }: { active?: boolean }) {
     void tap({ kind: 'answer', step: q.step, values }, labels.join(', '))
   }
 
+  // Setup answered before signing in (GuestSetup): its answers go in as the setup flow's
+  // would, and the plan is built from them (landing on Today, as the flow does). Their own
+  // words go to the coach first. An account that already has a plan or answers keeps them:
+  // the device's copy is dropped.
+  useEffect(() => {
+    if (!resuming || resumed.current || !messagesLoaded || offline || (!plan && !ob)) return
+    resumed.current = true
+    const p = readPendingSetup()
+    if (!p || plan || (ob?.answered ?? 0) > 0 || !(ob?.form ?? []).length) {
+      clearPendingSetup()
+      setResuming(false)
+      return
+    }
+    void (async () => {
+      setWaiting('build')
+      const at = new Date().toISOString()
+      const label = t`Here are my answers`
+      try {
+        const res = await chat(label, convo, { kind: 'form', answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, hold: !!p.note })
+        clearPendingSetup()
+        setMessages((m) => [...m, { role: 'assistant', text: `${i18n._(WELCOME)} ${i18n._(FORM_INTRO)}`, at }, { role: 'user', text: label, at }])
+        landed(res)
+        // Answers in: the first-open welcome is behind them (the server says so too).
+        setOb((cur) => (cur ? { ...cur, welcome: false } : cur))
+        if (res.created_plan) return
+        setResuming(false)
+        setWaiting(null)
+        if (p.note) {
+          const said = await send(p.note)
+          // The coach couldn't read them (offline): the plan is built from the answers anyway.
+          if (!said || (said.recap && !said.created_plan)) await tap({ kind: 'build' }, '')
+        } else if (res.recap) await tap({ kind: 'build' }, '')
+      } catch (e) {
+        toast(offline ? t`You're offline. Try again when connected.` : errMsg(e), 'error')
+        void reloadOnboarding()
+      } finally {
+        setResuming(false)
+        setWaiting(null)
+      }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resuming, messagesLoaded, offline, plan, ob])
+
   /** Undo the change a card shows: the plan goes back to how it was before it. */
   async function undo(i: number) {
     const msg = messages[i]
@@ -459,6 +508,22 @@ export function Coach({ active = true }: { active?: boolean }) {
             ? t`The coach is offline right now. Tap an answer instead.`
             : t`The coach is offline right now. You can still log workouts.`
           : null
+
+  if (resuming) {
+    return (
+      <div className="coach setup-mode">
+        <div className="welcome" data-testid="setup-saving" aria-busy="true">
+          <div className="welcome-card">
+            <div className="welcome-figure"><Figure movement={MOVEMENTS.goblet_squat} bare /></div>
+            <p className="welcome-coach">
+              <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
+              <span>{status ?? t`Building your plan`}…</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   if (showFlow) {
     return (

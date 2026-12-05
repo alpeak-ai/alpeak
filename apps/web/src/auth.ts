@@ -45,6 +45,7 @@ let onSignedOut: (() => void) | null = null
 let onSignedIn: (() => void) | null = null
 let options: SignInOption[] = []
 let emails = false
+let previewGuest = false
 
 function readCachedConfig(): AuthConfig | null {
   try {
@@ -68,14 +69,18 @@ async function loadConfig(): Promise<AuthConfig> {
   }
 }
 
-export type AuthState = { mode: 'token' } | { mode: 'oidc'; signedIn: boolean }
+/** `guest`: a preview not "signed in" yet as its throwaway member (testMember.ts). */
+export type AuthState = { mode: 'token'; guest?: boolean } | { mode: 'oidc'; signedIn: boolean }
 
 /** Start auth: finish a sign-in redirect if this is one, then report the state. */
 export async function initAuth(): Promise<AuthState> {
   const cfg = await loadConfig()
   if (cfg.mode !== 'oidc' || !cfg.issuer || !cfg.client_id) {
-    await startNewMember(!!cfg.new_member)
-    return { mode: 'token' }
+    // A preview opens like the real app for someone new: setup first, and "signing in"
+    // at the end starts its throwaway member (signIn below).
+    previewGuest = !!cfg.new_member && !wantsOwner()
+    if (!previewGuest) setTestMember(null)
+    return previewGuest && !testMemberId() ? { mode: 'token', guest: true } : { mode: 'token' }
   }
   emails = !!cfg.emails
   options = (cfg.sign_in_options ?? []).filter((o) => o.kind === 'apple' || o.kind === 'google')
@@ -154,20 +159,20 @@ export async function initAuth(): Promise<AuthState> {
   return { mode: 'oidc', signedIn }
 }
 
-/** A preview opens as a fresh new member (testMember.ts): ask for one when there is
- *  none yet. Without the preview's say-so (or with `?as=owner`), none is used. */
-async function startNewMember(newMember: boolean): Promise<void> {
-  if (!newMember || wantsOwner()) {
-    setTestMember(null)
-    return
-  }
+/** A preview's "sign in": a fresh throwaway member (testMember.ts) when there is none
+ *  yet. Fails like a sign-in page that can't be reached. */
+async function startNewMember(): Promise<void> {
   if (testMemberId()) return
-  try {
-    const res = await retryingFetch(`${API_URL}/admin/test-member`, { method: 'POST' })
-    if (!res.ok) return
-    setTestMember(((await res.json()) as { user_id: string }).user_id)
-    await forgetOtherAccounts()
-  } catch { /* offline: open as the owner this time */ }
+  const res = await retryingFetch(`${API_URL}/admin/test-member`, { method: 'POST' })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  setTestMember(((await res.json()) as { user_id: string }).user_id)
+  await forgetOtherAccounts()
+}
+
+/** Whether this app has sign-in to offer someone signed out: an account server, or a
+ *  preview standing in for one. */
+export function canSignIn(): boolean {
+  return manager !== null || previewGuest
 }
 
 /** The bearer token for API calls, or null (token mode: the proxy adds one). */
@@ -200,6 +205,11 @@ export function signInOptions(): SignInOption[] {
 /** Open the provider's sign-in page; with `idpId`, skip it and go straight to that
  *  provider (Apple, Google). ZITADEL reads the choice from a reserved scope. */
 export async function signIn(idpId?: string): Promise<void> {
+  if (!manager && previewGuest) {
+    await startNewMember()
+    onSignedIn?.()
+    return
+  }
   if (!manager) return
   const scope = idpId ? `${BASE_SCOPE} urn:zitadel:iam:org:idp:id:${idpId}` : undefined
   if (isNative) {

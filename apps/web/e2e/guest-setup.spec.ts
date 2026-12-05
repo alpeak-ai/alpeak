@@ -1,0 +1,79 @@
+/** Setup before signing in: someone new answers the questions and sees their plan with no
+ *  account, then signs in at the end to save it. The browser tests run without account
+ *  sign-in, so they open the app as a PR preview does (`new_member`): "signing in" there
+ *  starts the preview's throwaway member, through the same screens. */
+import { expect, fillSetupFlow, test, type Page } from './fixtures'
+
+async function asNewcomer(page: Page): Promise<{ coachCalls: () => number }> {
+  await page.route('**/auth/config', (route) =>
+    route.fulfill({ json: { mode: 'token', issuer: '', client_id: '', new_member: true } }))
+  let calls = 0
+  let signedIn = false
+  page.on('request', (r) => {
+    if (r.url().includes('/admin/test-member') && r.method() === 'POST') signedIn = true
+    if (!signedIn && /\/(chat|onboarding)(\/|$|\?)/.test(new URL(r.url()).pathname)) calls++
+  })
+  return { coachCalls: () => calls }
+}
+
+/** Signed in, the privacy question comes before anything is sent (asked of everyone). */
+async function agree(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { name: 'Before we start' })).toBeVisible()
+  await page.getByRole('checkbox', { name: /I agree/ }).check()
+  await page.getByRole('checkbox', { name: "I'm 18 or older." }).check()
+  await page.getByRole('button', { name: 'Continue' }).click()
+}
+
+async function toThePlan(page: Page): Promise<void> {
+  await page.goto('/')
+  await expect(page.getByTestId('welcome')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'I already have an account' })).toBeVisible()
+  await page.getByRole('button', { name: 'Get started' }).click()
+  await fillSetupFlow(page)
+  await expect(page.getByTestId('setup-reveal')).toBeVisible()
+}
+
+test('a newcomer sees their plan before signing in, then signs in to build it', async ({ page }) => {
+  const { coachCalls } = await asNewcomer(page)
+  await toThePlan(page)
+  const reveal = page.getByTestId('setup-reveal')
+  // The real plan line from the server ("8 weeks, whole-body workouts, …").
+  await expect(reveal.getByRole('heading', { level: 1 })).toHaveText(/^\d+ weeks, /)
+  // No settings, no account, no coach before signing in.
+  await expect(reveal.getByRole('button', { name: 'Settings' })).toHaveCount(0)
+  expect(coachCalls()).toBe(0)
+
+  await reveal.getByRole('button', { name: 'Save my plan' }).click()
+  const save = page.getByRole('dialog', { name: 'Save your plan' })
+  await expect(save).toBeVisible()
+  await save.getByRole('button', { name: 'Sign in' }).click()
+  await agree(page)
+
+  // Signed in: the answers go in and the plan is built, straight to Today.
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
+  await expect(page.getByTestId('welcome')).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+})
+
+test('answers survive a reload before signing in, and can be changed', async ({ page }) => {
+  await asNewcomer(page)
+  await toThePlan(page)
+  await page.reload()
+  const reveal = page.getByTestId('setup-reveal')
+  await expect(reveal).toBeVisible()
+  await reveal.getByRole('button', { name: 'Change answers' }).click()
+  const flow = page.getByTestId('setup-flow')
+  await expect(flow).toHaveAttribute('data-screen', 'goal')
+  // What they picked is still picked.
+  await expect(flow.locator('[aria-checked="true"], [aria-pressed="true"]').first()).toBeVisible()
+})
+
+test('someone who signed in here before gets the sign-in screen, with setup one tap away', async ({ page }) => {
+  await asNewcomer(page)
+  await page.addInitScript(() => localStorage.setItem('coach.signed-in-before', '1'))
+  await page.goto('/')
+  await expect(page.getByText('Sign in to pick up where you left off.')).toBeVisible()
+  await page.getByRole('button', { name: 'New here? Start with a few questions' }).click()
+  await expect(page.getByTestId('welcome')).toBeVisible()
+})

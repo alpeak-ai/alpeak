@@ -6,6 +6,7 @@
  *  sent under another. Signing out removes both (auth.ts). */
 import { accountId } from './auth'
 import { clearQueue, dropOtherAccountsLogs } from './offlineQueue'
+import { clearPendingSetup } from './pendingSetup'
 import type { Plan } from './types'
 
 const PLAN_CACHE = 'coach.plan'
@@ -36,6 +37,7 @@ export function writeCachedPlan(plan: Plan | null): void {
 /** Forget this account's data on the device (sign-out, account deletion, wipe). */
 export async function forgetLocalData(): Promise<void> {
   writeCachedPlan(null)
+  clearPendingSetup()
   await clearQueue().catch(() => { /* no IndexedDB (private mode): nothing stored */ })
 }
 

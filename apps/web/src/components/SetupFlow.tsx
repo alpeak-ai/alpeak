@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import type { OnboardingQuestion } from '../types'
 import { Icon } from './ui/Icon'
 import type { MessageDescriptor } from '@lingui/core'
@@ -61,11 +61,16 @@ const AREAS: [string, MessageDescriptor][] = [
  *  of text). Big tiles and plain choices, a progress bar, Back; a screen with a single
  *  question moves on as soon as it is answered. The last screen hands back to the coach.
  *  `start`: the screen to open on (a recap line reopens its question). */
-export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType }: {
+export function SetupFlow({ questions, busy, start = 0, reopen = 0, onDone, onClose, onType, corner = <SettingsLink /> }: {
   questions: OnboardingQuestion[]; busy: boolean; start?: number
+  /** Bumped to show `start` again in a flow kept open (setup before signing in keeps its
+   *  answers while the programme is on screen). */
+  reopen?: number
   onDone: (a: SetupAnswers) => void; onClose?: () => void
   /** "Tell the coach in my own words": back to the chat, to type it all instead. */
   onType?: () => void
+  /** Top right: Settings once signed in; nothing before. */
+  corner?: ReactNode
 }) {
   const byStep = useMemo(() => Object.fromEntries(questions.map((q) => [q.step, q])), [questions])
   const screens = useMemo(() => SCREENS.filter((s) => s.steps.some((k) => byStep[k])), [byStep])
@@ -86,6 +91,7 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
   const bodyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => () => { if (advance.current) window.clearTimeout(advance.current) }, [])
+  useEffect(() => { if (reopen) setAt(Math.min(start, Math.max(0, screens.length - 1))) }, [reopen]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     bodyRef.current?.scrollTo?.({ top: 0 })
     // Moved by hand (Back, Continue): a pending move-on is dropped.
@@ -233,7 +239,7 @@ export function SetupFlow({ questions, busy, start = 0, onDone, onClose, onType 
           aria-valuenow={at + 1} aria-label={t`Step ${at + 1} of ${screens.length}`}>
           {screens.map((x, i) => <i key={x.id} className={i <= at ? 'on' : ''} />)}
         </div>
-        <SettingsLink />
+        {corner ?? <span className="flow-back placeholder" />}
       </div>
 
       <div className="flow-body" ref={bodyRef} key={s.id}>

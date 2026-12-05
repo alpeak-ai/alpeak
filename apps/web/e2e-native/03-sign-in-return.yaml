@@ -12,8 +12,9 @@ name: Sign-in return link
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Details"
+    visible: "Skip"
     timeout: 60000
+- tapOn: "Skip"
 - stopApp
 - openLink: "ai.alpeak.app:/auth/signed-out"
 - runFlow:

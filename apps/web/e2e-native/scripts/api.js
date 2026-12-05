@@ -17,8 +17,8 @@ function call(method, path, body) {
 call('POST', '/debug/wipe')
 
 if (MODE === 'plan') {
-  // Past the welcome and through onboarding with the first tap answer (multi-picks keep
-  // their suggestion), then "Build my plan": the same taps the app sends, no model needed.
+  // Past the welcome and through setup with the first tap answer (multi-picks keep their
+  // suggestion): the same taps the app sends, no model needed.
   call('POST', '/onboarding/welcome', { choice: 'skip' })
   var conversation = null
   for (var i = 0; i < 20; i++) {
@@ -38,10 +38,8 @@ if (MODE === 'plan') {
     })
     conversation = r.conversation_id
   }
-  var built = call('POST', '/chat', {
-    message: 'Build my plan', conversation_id: conversation, onboarding: { kind: 'build' },
-  })
-  if (!built.created_plan) throw new Error('no plan was built: ' + JSON.stringify(built))
+  // Setup builds the plan with its last answer.
+  if (!call('GET', '/plans').length) throw new Error('no plan was built')
   output.seeded = 'plan'
 } else {
   output.seeded = 'fresh'

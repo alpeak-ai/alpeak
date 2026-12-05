@@ -39,7 +39,9 @@ if (MODE === 'plan') {
     conversation = r.conversation_id
   }
   // Setup builds the plan with its last answer.
-  if (!call('GET', '/plans').length) throw new Error('no plan was built')
+  // JSON.parse, not Maestro's json(): its arrays have no .length.
+  var plans = JSON.parse(http.get(API + '/plans', { headers: H }).body)
+  if (!(plans.length > 0)) throw new Error('no plan was built')
   output.seeded = 'plan'
 } else {
   output.seeded = 'fresh'

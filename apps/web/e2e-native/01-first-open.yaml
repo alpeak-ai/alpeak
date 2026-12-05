@@ -1,5 +1,5 @@
 # First open (DESIGN.md): a clean install of the store app reaches the server, shows
-# the welcome, and "Get started" opens the setup's first question. Close and reopen
+# the welcome, and getting past it opens the setup's first question. Close and reopen
 # (same install): the welcome was answered, so the tabs come back with the "set up
 # your training" card, and Settings shows the version. Text is what the athlete sees,
 # as in the browser tests (apps/web/e2e).
@@ -17,7 +17,18 @@ name: First open
     visible: "Training that fits.*"
     timeout: 60000
 - takeScreenshot: 01-welcome
-- tapOn: "Get started"
+# On a phone the health app (Health Connect / Apple Health) can be connected, so the
+# welcome offers it with "Skip for now"; with nothing to connect it says "Get started".
+- runFlow:
+    when:
+      visible: "Skip for now"
+    commands:
+      - tapOn: "Skip for now"
+- runFlow:
+    when:
+      visible: "Get started"
+    commands:
+      - tapOn: "Get started"
 # Setup is a full page of tap answers, starting with the goal.
 - extendedWaitUntil:
     visible: "What do you want from training.*"

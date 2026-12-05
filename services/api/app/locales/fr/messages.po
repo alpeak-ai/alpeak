@@ -1063,35 +1063,35 @@ msgstr "{lift} : le programme n’a pas encore commencé."
 
 #: app/coach/goal_copy.py
 msgid "you practise every main lift about twice a week, plenty to keep getting stronger on limited time"
-msgstr "vous travaillez chaque mouvement principal environ deux fois par semaine, largement assez pour continuer à gagner en force avec peu de temps"
+msgstr "vous refaites chaque grand mouvement deux fois par semaine, de quoi continuer à progresser sans y passer vos journées"
 
 #: app/coach/goal_copy.py
 msgid "each muscle gets trained about twice a week, the sweet spot for building muscle on limited time"
-msgstr "chaque muscle est travaillé environ deux fois par semaine, l’idéal pour prendre du muscle avec peu de temps"
+msgstr "chaque muscle travaille deux fois par semaine, le bon rythme pour prendre du muscle quand on a peu de temps"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets worked about twice a week, so what comes off is fat, not muscle"
-msgstr "chaque muscle est sollicité environ deux fois par semaine, pour que ce que vous perdez soit du gras, pas du muscle"
+msgstr "chaque muscle travaille deux fois par semaine : vous perdez du gras, pas du muscle"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets trained about twice a week, which builds all-round fitness without eating your whole week"
-msgstr "chaque muscle est travaillé environ deux fois par semaine, ce qui développe une forme complète sans prendre toute votre semaine"
+msgstr "chaque muscle travaille deux fois par semaine, de quoi gagner en forme sans y consacrer toute votre semaine"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets worked about twice a week, enough to keep everyday things easy without wearing you out"
-msgstr "chaque muscle est sollicité environ deux fois par semaine, assez pour garder les gestes du quotidien faciles sans vous épuiser"
+msgstr "chaque muscle travaille deux fois par semaine, assez pour rester à l’aise au quotidien sans vous épuiser"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets worked about twice a week at a comfortable effort, so you rebuild steadily around life with a baby"
-msgstr "chaque muscle est sollicité environ deux fois par semaine à un effort confortable, pour vous reconstruire peu à peu au rythme de la vie avec un bébé"
+msgstr "chaque muscle travaille deux fois par semaine, sans forcer, pour retrouver la forme à votre rythme avec bébé"
 
 #: app/coach/goal_copy.py
 msgid "an upper/lower split means"
-msgstr "un découpage haut/bas du corps signifie que"
+msgstr "en alternant haut et bas du corps,"
 
 #: app/coach/goal_copy.py
 msgid "with {days} days a week, full-body sessions mean"
-msgstr "avec {days} jours par semaine, des séances corps entier signifient que"
+msgstr "avec {days} jours par semaine de séances pour tout le corps,"
 
 #: app/coach/goodbye.py
 msgid "Your Alpeak account will be deleted on {day}"
@@ -1554,11 +1554,11 @@ msgstr "Non renseigné"
 
 #: app/coach/onboarding.py
 msgid "{weeks} weeks, push, pull and legs workouts, the last week lighter"
-msgstr "{weeks} semaines, séances poussée, tirage et jambes, dernière semaine allégée"
+msgstr "{weeks} semaines de séances poussée, tirage et jambes, la dernière plus légère"
 
 #: app/coach/onboarding.py
 msgid "Push, pull and legs days on your {days} days mean"
-msgstr "Des séances poussée, tirage et jambes sur vos {days} jours font que"
+msgstr "En poussée, tirage et jambes sur vos {days} jours,"
 
 #: app/coach/onboarding.py
 msgid "Push, pull and legs on 4 days trains your legs twice a week and the rest once. Upper-body and lower-body days would train everything twice."
@@ -1602,19 +1602,19 @@ msgstr "haltères jusqu’à {kg} kg"
 
 #: app/coach/onboarding.py
 msgid "{weeks} weeks, upper-body and lower-body workouts, the last week lighter"
-msgstr "{weeks} semaines, séances haut du corps et bas du corps, dernière semaine allégée"
+msgstr "{weeks} semaines en alternant haut et bas du corps, la dernière plus légère"
 
 #: app/coach/onboarding.py
 msgid "{weeks} weeks, whole-body workouts, the last week lighter"
-msgstr "{weeks} semaines, séances corps entier, dernière semaine allégée"
+msgstr "{weeks} semaines de séances pour tout le corps, la dernière plus légère"
 
 #: app/coach/onboarding.py
 msgid "Upper-body and lower-body days on your {days} days mean"
-msgstr "Des séances haut du corps et bas du corps sur vos {days} jours font que"
+msgstr "En alternant haut et bas du corps sur vos {days} jours,"
 
 #: app/coach/onboarding.py
 msgid "Whole-body workouts on your {days} days mean"
-msgstr "Des séances corps entier sur vos {days} jours font que"
+msgstr "Avec des séances pour tout le corps sur vos {days} jours,"
 
 #: app/coach/onboarding.py
 msgid "Your plan"
@@ -1943,11 +1943,6 @@ msgstr "Non modifié : {note}"
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
-msgid "Nothing changes until you tap **Apply**."
-msgstr "Rien ne change tant que vous n’appuyez pas sur **Appliquer**."
-
-#: app/coach/orchestrator.py
-#: app/coach/reply_guard.py
 msgid "Could you tell me again what you'd like, in a few words?"
 msgstr "Pouvez-vous me redire ce que vous souhaitez, en quelques mots ?"
 
@@ -1969,8 +1964,8 @@ msgid "The workouts keep your muscle while the fat comes off. The fat itself com
 msgstr "Les séances préservent vos muscles pendant que vous perdez du gras. Le gras, lui, part surtout en mangeant un peu moins et en bougeant plus chaque jour : visez environ {weekly_minutes} minutes de marche rapide par semaine pour commencer, puis montez vers {goal_minutes} à {goal_minutes_high}. Le cardio en fin de séance compte."
 
 #: app/coach/orchestrator.py
-msgid "I've updated the proposal: {changes}."
-msgstr "J’ai mis à jour la proposition : {changes}."
+msgid "Done: {changes}."
+msgstr "C’est fait : {changes}."
 
 #: app/coach/orchestrator.py
 msgid "it"
@@ -1981,16 +1976,17 @@ msgid "I've put it on each of the {weeks} weeks left in this plan."
 msgstr "Je l’ai ajouté à chacune des {weeks} semaines restantes de ce programme."
 
 #: app/coach/orchestrator.py
-msgid "Here is one way to fit the week around it."
-msgstr "Voici une façon de réorganiser la semaine."
+msgid "I've fitted your week around it: {option}."
+msgstr "J’ai réorganisé votre semaine en conséquence : {option}."
 
 #: app/coach/orchestrator.py
-msgid "Here are {count} ways to fit the week around it."
-msgstr "Voici {count} façons de réorganiser la semaine."
+msgid "Your week works as it is."
+msgstr "Votre semaine peut rester telle quelle."
 
 #: app/coach/orchestrator.py
-msgid "Here's what I can propose: see the card below."
-msgstr "Voici ce que je peux proposer : voir la carte ci-dessous."
+#: app/coach/reply_guard.py
+msgid "Done: the card below shows what changed."
+msgstr "C’est fait : le détail est juste en dessous."
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
@@ -2000,6 +1996,10 @@ msgstr "Ce qui n’a pas marché : {why}."
 #: app/coach/orchestrator.py
 msgid "Tell me a bit more about your training."
 msgstr "Parlez-moi un peu plus de votre entraînement."
+
+#: app/coach/orchestrator.py
+msgid "Sorry, I couldn't save that change, so your plan is as it was. Could you ask me again?"
+msgstr "Désolé, je n’ai pas pu enregistrer ce changement : votre programme n’a pas bougé. Pouvez-vous me le redemander ?"
 
 #: app/coach/orchestrator.py
 msgid "First workout: **{when}**, {n} exercises, about {minutes} minutes."
@@ -2030,16 +2030,8 @@ msgid "{count} extra {focus} sessions, on {days}"
 msgstr "{count} séances {focus} en plus, le {days}"
 
 #: app/coach/orchestrator.py
-msgid "Here's what I'd change: {changes}."
-msgstr "Voici ce que je changerais : {changes}."
-
-#: app/coach/orchestrator.py
-msgid "I'd go with: {option}."
-msgstr "Je choisirais : {option}."
-
-#: app/coach/orchestrator.py
-msgid "Nothing changes until you tap **Apply** on the one you want."
-msgstr "Rien ne change tant que vous n’appuyez pas sur **Appliquer** sur celle que vous voulez."
+msgid "If another way on the card suits you better, tap it."
+msgstr "Si une autre solution vous arrange mieux, touchez-la ci-dessous."
 
 #: app/coach/orchestrator.py
 msgid "Nothing in the plan needs to change."
@@ -2313,8 +2305,8 @@ msgid "Sorry, my answer got lost on the way. Could you ask me that again?"
 msgstr "Désolé, ma réponse s’est perdue en route. Pouvez-vous reposer votre question ?"
 
 #: app/coach/reply_guard.py
-msgid "Sorry, I couldn't turn that into a proposal, so there's nothing to apply and your plan hasn't changed."
-msgstr "Désolé, je n’ai pas pu en faire une proposition : il n’y a donc rien à appliquer et votre programme n’a pas changé."
+msgid "Sorry, I couldn't make that change, so your plan hasn't changed."
+msgstr "Désolé, je n’ai pas pu faire ce changement : votre programme n’a pas bougé."
 
 #: app/coach/reply_guard.py
 msgid "your lower back"
@@ -2377,10 +2369,6 @@ msgid "your legs"
 msgstr "les jambes"
 
 #: app/coach/reply_guard.py
-msgid "Here's what I'd change. Nothing changes until you tap **Apply**."
-msgstr "Voici ce que je changerais. Rien ne change tant que vous n’appuyez pas sur **Appliquer**."
-
-#: app/coach/reply_guard.py
 msgid "Tell me what matters most to you here and I'll find another way."
 msgstr "Dites-moi ce qui compte le plus pour vous ici, et je trouverai une autre solution."
 
@@ -2431,10 +2419,6 @@ msgstr "Non retenu ({day}) : {exercise} ({why})"
 #: app/coach/reply_guard.py
 msgid "left out {exercise}: {why}"
 msgstr "Non retenu : {exercise} ({why})"
-
-#: app/coach/reply_guard.py
-msgid "The earlier proposal is still there, unchanged, if you want to apply it."
-msgstr "La proposition précédente est toujours là, inchangée, si vous voulez l’appliquer."
 
 #: app/coach/reply_guard.py
 msgid "these fit instead: {exercises}"
@@ -3675,6 +3659,10 @@ msgstr "Ce changement est illisible."
 msgid "That change can't be applied. Ask your coach for another option."
 msgstr "Ce changement ne peut pas être appliqué. Demandez une autre option à votre coach."
 
+#: app/routers/adapt.py
+msgid "Your plan has changed since. Ask your coach to change it back."
+msgstr "Votre programme a changé entre-temps. Demandez à votre coach de revenir en arrière."
+
 #: app/routers/billing.py
 msgid "Payments aren't available right now. Please try again in a few minutes."
 msgstr "Les paiements ne sont pas disponibles pour le moment. Réessayez dans quelques minutes."
@@ -3816,17 +3804,17 @@ msgstr "Synchronisation du jour terminée"
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built for strength: main lifts go heavy for fewer reps, with long rests."
-msgstr "Pensé pour la force : les exercices principaux se font lourd, avec peu de répétitions et de longs repos."
+msgstr "Objectif force : des charges lourdes sur les grands mouvements, peu de répétitions et de longues pauses."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built for muscle: moderate reps with sets ending close to failure."
-msgstr "Pensé pour prendre du muscle : un nombre de répétitions modéré, avec des séries menées près de l’échec."
+msgstr "Objectif muscle : un nombre de répétitions moyen, et des séries poussées presque jusqu’au bout."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built for general fitness: lighter loads, more reps and shorter rests."
-msgstr "Pensé pour la forme générale : des charges plus légères, plus de répétitions et des repos plus courts."
+msgstr "Objectif forme : des charges plus légères, plus de répétitions et des pauses plus courtes."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

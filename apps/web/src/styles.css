@@ -471,6 +471,9 @@ h1, h2, h3, p { margin: 0; }
 @keyframes blink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
 .diff { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--surface-2); }
 .diff-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-text); }
+.diff-head .diff-undo { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 600; }
+.diff.undone .diff-head { color: var(--muted); }
+.diff.undone > :not(.diff-head), .ops.undone { opacity: 0.5; text-decoration: line-through; }
 .diff-why { margin-top: 6px; font-size: 14px; }
 .diff-time { margin-top: 8px; font-size: 13px; color: var(--warn); display: flex; align-items: center; gap: 6px; }
 .diff .row-end { margin-top: 10px; }

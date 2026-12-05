@@ -46,7 +46,7 @@ def test_variants_old_entries_and_hand_written_ones():
     old = Why(rule=w.rule, kind=w.kind, text=w.text, facts=w.facts)  # no variant saved
     by_hand = Why(rule=w.rule, kind=w.kind, text="Built around your race.", facts={})
     with i18n.use("fr"):
-        assert w.model_dump()["text"].startswith("Pensé pour la force")
+        assert w.model_dump()["text"].startswith("Objectif force")
         assert old.model_dump()["text"] == w.model_dump()["text"]
         assert by_hand.model_dump()["text"] == "Built around your race."
     weekdays = next(r for r in rulebook.get().rules if isinstance(r.why, str) and "{weekdays}" in r.why)

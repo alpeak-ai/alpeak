@@ -187,7 +187,7 @@ def test_coach_names_days_and_the_dates_come_out_right(scenario):
         assert f"**{d.strftime('%A')} {d.day} {d.strftime('%b')}**" in reply, reply
     wrong = tomorrow + timedelta(days=1)
     assert not re.search(rf"{tomorrow.strftime('%A')} {wrong.day}\b", reply), reply
-    assert "tap **Apply**" in reply and "apply it" not in reply.lower()
+    assert reply.count("Done: ") == 1 and "apply" not in reply.lower()
     assert "Logged your workout" in reply
     # The card lists the sessions' exercises; the reply doesn't repeat them.
     log_names = {e["exercise"] for e in log["logged"]}

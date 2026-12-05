@@ -74,7 +74,7 @@ test('telling the coach something first signs in, then opens the chat with it st
   await toThePlan(page)
   await page.getByTestId('setup-reveal').getByRole('button', { name: 'Exercises I like' }).click()
   const save = page.getByRole('dialog', { name: 'Save your plan' })
-  await expect(save.getByText('Sign in to talk to your coach. Your answers come with you.')).toBeVisible()
+  await expect(save.getByText('Sign in to talk to your coach. Your answers come with you. No credit card needed.')).toBeVisible()
   await save.getByRole('button', { name: 'Sign in' }).click()
   await agree(page)
   await expect(page).toHaveURL(/\/coach$/)

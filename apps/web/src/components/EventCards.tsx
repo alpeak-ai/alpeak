@@ -25,23 +25,29 @@ function intensityWord(i: string): string {
   return ({ easy: t`easy`, moderate: t`moderate`, hard: t`hard` } as Record<string, string>)[i] ?? i
 }
 
-/** The card for a planned event: the ways to fit the week around it, best first. The
- *  athlete picks one (the recommended one by default) and applies it. */
-export function OptionsCard({ preview, picked, onPick, busy, applied, conflict, onApply, onDismiss }: {
+/** The card for a planned event: the ways to fit the week around it, best first. The way
+ *  that is in the plan (`picked`: the best one, saved straight away) is lit; tapping
+ *  another one switches to it, and Undo puts the week back as it was. */
+export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, onClose }: {
   preview: AdaptPreview
-  picked: number
+  /** The option in the plan now; null when none is (undone, or nothing saved yet). */
+  picked: number | null
   onPick: (i: number) => void
   busy: boolean
-  applied?: boolean
   conflict?: boolean
-  onApply: () => void
-  onDismiss: () => void
+  onUndo?: () => void
+  onClose?: () => void
 }) {
   const options = preview.options ?? []
   const ev = preview.event
   return (
     <div className="diff" data-testid="event-options-card">
-      <div className="diff-head"><Icon name="plan" size={16} /> {ev ? t`Around ${ev.activity.toLowerCase()}` : t`Fit the week`}</div>
+      <div className="diff-head">
+        <Icon name="plan" size={16} /> {ev ? t`Around ${ev.activity.toLowerCase()}` : t`Fit the week`}
+        {onUndo && picked !== null && options[picked]?.ops.length > 0 && (
+          <button className="btn ghost small diff-undo" disabled={busy} onClick={onUndo}><Trans>Undo</Trans></button>
+        )}
+      </div>
       {ev && <p className="diff-why">{eventWhen(ev)} · {eventMeta(ev)}{ev.series ? ' · ' + t`every week` : ''}</p>}
       {options.length === 0 ? (
         <p className="diff-why">{preview.note}</p>
@@ -53,7 +59,7 @@ export function OptionsCard({ preview, picked, onPick, busy, applied, conflict, 
                 role="radio"
                 aria-checked={picked === j}
                 className={`option${picked === j ? ' on' : ''}`}
-                disabled={busy || applied}
+                disabled={busy}
                 onClick={() => onPick(j)}
               >
                 <span className="option-dot" aria-hidden />
@@ -69,18 +75,10 @@ export function OptionsCard({ preview, picked, onPick, busy, applied, conflict, 
           ))}
         </ul>
       )}
-      {applied ? (
-        <p className="ok-text"><Icon name="check" size={14} /> <Trans>Applied</Trans></p>
-      ) : conflict ? (
-        <p className="error-text"><Trans>The plan changed since this card. Ask again.</Trans></p>
-      ) : options.length > 0 ? (
+      {conflict && <p className="error-text"><Trans>The plan changed since this card. Ask again.</Trans></p>}
+      {onClose && (
         <div className="row-end">
-          <button className="btn ghost small" onClick={onDismiss}><Trans>Keep the plan</Trans></button>
-          <button className="btn primary small" disabled={busy} onClick={onApply}><Trans>Apply</Trans></button>
-        </div>
-      ) : (
-        <div className="row-end">
-          <button className="btn ghost small" onClick={onDismiss}><Trans>Close</Trans></button>
+          <button className="btn ghost small" onClick={onClose}><Trans>Close</Trans></button>
         </div>
       )}
     </div>

@@ -34,14 +34,15 @@ LOG = {"date": "2026-12-01", "logged": [{"exercise": "Squat"}], "unrecognised": 
 def test_the_extra_session_reply_is_in_french():
     english = _schedule_reply(PREVIEW, [LOG])
     assert english.startswith("Logged your workout from **Tuesday 1 Dec**: Squat.")
-    assert "Here's what I'd change: two extra upper body sessions, on **Thursday 3 Dec** and " \
+    assert "Done: two extra upper body sessions, on **Thursday 3 Dec** and " \
            "**Saturday 5 Dec**." in english
     with i18n.use("fr"):
         reply = _schedule_reply(PREVIEW, [LOG])
     assert reply.startswith("Séance du **mar. 1 déc.** enregistrée : Squat.")
     assert "Je n’ai pas pu associer Zumba" in reply
     assert "deux séances haut du corps en plus, le **jeu. 3 déc.** et **sam. 5 déc.**" in reply
-    assert "**Appliquer**" in reply and "tap" not in reply
+    assert "C’est fait : deux séances" in reply
+    assert "Appliquer" not in reply and "tap" not in reply
 
 
 def test_a_change_that_cant_be_made_is_said_in_french():
@@ -65,7 +66,8 @@ def test_the_event_reply_is_in_french():
     with i18n.use("fr"):
         reply = _event_reply(out, "")
     assert reply.startswith("C’est noté : **escalade mar. 1 déc.**. Je l’ai ajouté à chacune des 3 semaines")
-    assert "Voici deux façons" in reply and "Je choisirais : déplacer le bas du corps" in reply
+    assert "J’ai réorganisé votre semaine en conséquence : déplacer le bas du corps" in reply
+    assert "Si une autre solution vous arrange mieux" in reply
 
 
 @pytest.fixture

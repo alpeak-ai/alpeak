@@ -662,17 +662,6 @@ msgstr "Une gêne ou une blessure à prendre en compte ?"
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Tout ce que vous dites au coach façonne votre programme, dès maintenant et chaque semaine ensuite."
 
-#: src/components/Coach.tsx
-#: src/components/EventCards.tsx
-msgid "Applied"
-msgstr "Appliqué"
-
-#: src/components/Coach.tsx
-#: src/components/EventCards.tsx
-#: src/components/Plan.tsx
-msgid "Apply"
-msgstr "Appliquer"
-
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "Applications connectées"
@@ -1268,8 +1257,6 @@ msgstr "Je n’aime pas"
 msgid "Dislikes"
 msgstr "N’aime pas"
 
-#: src/components/Coach.tsx
-#: src/components/Plan.tsx
 #: src/components/SyncBar.tsx
 msgid "Dismiss"
 msgstr "Ignorer"
@@ -2022,10 +2009,6 @@ msgstr "Gardez au moins un type de matériel"
 msgid "Keep in mind"
 msgstr "À garder en tête"
 
-#: src/components/EventCards.tsx
-msgid "Keep the plan"
-msgstr "Garder le programme"
-
 #: src/components/ProfileCards.tsx
 msgid "Kettlebells"
 msgstr "Kettlebells"
@@ -2492,7 +2475,7 @@ msgstr "Nouveaux exercices"
 
 #: src/components/SignIn.tsx
 msgid "New here? Start with a few questions"
-msgstr "Première fois ? Commencez par quelques questions"
+msgstr "Pas encore de compte ? Répondez à quelques questions"
 
 #: src/components/NoveltyCard.tsx
 #: src/components/WhySheet.tsx
@@ -3004,10 +2987,6 @@ msgstr "Bilan des progrès"
 msgid "Progression"
 msgstr "Progression"
 
-#: src/components/Coach.tsx
-msgid "Proposed change"
-msgstr "Changement proposé"
-
 #: src/lib/plan.ts
 msgid "Pull"
 msgstr "Tirage"
@@ -3266,7 +3245,7 @@ msgstr "Enregistrer la séance"
 
 #: src/components/GuestSetup.tsx
 msgid "Save your plan"
-msgstr "Enregistrez votre programme"
+msgstr "Gardez votre programme"
 
 #: src/components/KnownWeights.tsx
 #: src/components/ProfileCards.tsx
@@ -3468,16 +3447,16 @@ msgid "Sign in again"
 msgstr "Se reconnecter"
 
 #: src/components/GuestSetup.tsx
-msgid "Sign in and your coach builds it right away, ready on any device."
-msgstr "Connectez-vous et votre coach le construit tout de suite. Vous le retrouvez sur tous vos appareils."
+msgid "Sign in and your coach builds it right away, ready on any device. No credit card needed."
+msgstr "Connectez-vous et votre coach le prépare tout de suite, sur tous vos appareils. Sans carte bancaire."
 
 #: src/components/SignIn.tsx
 msgid "Sign in to pick up where you left off."
 msgstr "Connectez-vous pour reprendre là où vous en étiez."
 
 #: src/components/GuestSetup.tsx
-msgid "Sign in to talk to your coach. Your answers come with you."
-msgstr "Connectez-vous pour parler à votre coach. Vos réponses vous suivent."
+msgid "Sign in to talk to your coach. Your answers come with you. No credit card needed."
+msgstr "Connectez-vous pour parler à votre coach, vos réponses sont gardées. Sans carte bancaire."
 
 #: src/components/SignIn.tsx
 msgid "Sign in with email"
@@ -3842,10 +3821,6 @@ msgstr "La plus difficile que vous puissiez faire avec une bonne technique."
 msgid "The plan changed since this card. Ask again."
 msgstr "Le programme a changé depuis cette carte. Redemandez."
 
-#: src/components/Coach.tsx
-msgid "The plan changed since this proposal. Ask again."
-msgstr "Le programme a changé depuis cette proposition. Redemandez."
-
 #. placeholder {0}: fmtDay(session.date)
 #: src/components/SessionSheets.tsx
 msgid "The sets you entered for {0} are removed from your history and profile. What your watch recorded stays."
@@ -4035,6 +4010,17 @@ msgstr "Indisponible"
 #: src/components/TabHint.tsx
 msgid "Under Level, pick what you can already do, so your workouts start at the right step."
 msgstr "Sous Niveau, indiquez ce que vous savez déjà faire, pour que vos séances démarrent au bon niveau."
+
+#: src/components/Coach.tsx
+#: src/components/EventCards.tsx
+#: src/components/Plan.tsx
+msgid "Undo"
+msgstr "Annuler"
+
+#: src/components/Coach.tsx
+#: src/components/Plan.tsx
+msgid "Undone"
+msgstr "Annulé"
 
 #: src/components/Coach.tsx
 msgid "Units"
@@ -4570,6 +4556,10 @@ msgstr "Votre programme et vos réponses de configuration sont effacés, et le c
 #: src/api.ts
 msgid "Your plan changed in the meantime. Try again."
 msgstr "Votre programme a changé entre-temps. Réessayez."
+
+#: src/api.ts
+msgid "Your plan has changed since. Ask your coach to change it back."
+msgstr "Votre programme a changé entre-temps. Demandez à votre coach de revenir en arrière."
 
 #: src/components/Coach.tsx
 msgid "Your plan is ready"

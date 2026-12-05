@@ -126,8 +126,8 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
         <Sheet title={t`Save your plan`} onClose={() => setSaving(null)}>
           <div className="guest-save" data-testid="guest-save">
             <p className="muted">{saving.then === 'build'
-              ? t`Sign in and your coach builds it right away, ready on any device.`
-              : t`Sign in to talk to your coach. Your answers come with you.`}</p>
+              ? t`Sign in and your coach builds it right away, ready on any device. No credit card needed.`
+              : t`Sign in to talk to your coach. Your answers come with you. No credit card needed.`}</p>
             <SignInButtons />
           </div>
         </Sheet>

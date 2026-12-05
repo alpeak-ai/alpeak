@@ -354,6 +354,20 @@ export async function adaptApply(
   return json<Plan>(res)
 }
 
+/** Undo the last change saved to the plan (a coach change, or a card's option): the plan
+ *  as it was before it. 409 → `UndoRefusedError` (the plan changed since). */
+export async function undoChange(planId: string, version?: number | null): Promise<Plan> {
+  const q = version != null ? `?version=${version}` : ''
+  const res = await apiFetch(`${API_URL}/plans/${planId}/undo${q}`, { method: 'POST' })
+  if (res.status === 409) {
+    const body = await res.json().catch(() => null)
+    throw new UndoRefusedError(body?.detail?.message ?? t`Your plan has changed since. Ask your coach to change it back.`)
+  }
+  return json<Plan>(res)
+}
+
+export class UndoRefusedError extends Error {}
+
 export async function getLearnings(): Promise<Learning[]> {
   return json<Learning[]>(await apiFetch(`${API_URL}/learnings`))
 }

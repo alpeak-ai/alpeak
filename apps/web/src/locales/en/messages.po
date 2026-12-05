@@ -662,17 +662,6 @@ msgstr "Anything to work around?"
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Anything you tell the coach shapes your plan, now and every week after."
 
-#: src/components/Coach.tsx
-#: src/components/EventCards.tsx
-msgid "Applied"
-msgstr "Applied"
-
-#: src/components/Coach.tsx
-#: src/components/EventCards.tsx
-#: src/components/Plan.tsx
-msgid "Apply"
-msgstr "Apply"
-
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "Apps you connect"
@@ -1268,8 +1257,6 @@ msgstr "Disliked"
 msgid "Dislikes"
 msgstr "Dislikes"
 
-#: src/components/Coach.tsx
-#: src/components/Plan.tsx
 #: src/components/SyncBar.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
@@ -2021,10 +2008,6 @@ msgstr "Keep at least one kind of equipment"
 #: src/components/ProfileCards.tsx
 msgid "Keep in mind"
 msgstr "Keep in mind"
-
-#: src/components/EventCards.tsx
-msgid "Keep the plan"
-msgstr "Keep the plan"
 
 #: src/components/ProfileCards.tsx
 msgid "Kettlebells"
@@ -3004,10 +2987,6 @@ msgstr "Progress review"
 msgid "Progression"
 msgstr "Progression"
 
-#: src/components/Coach.tsx
-msgid "Proposed change"
-msgstr "Proposed change"
-
 #: src/lib/plan.ts
 msgid "Pull"
 msgstr "Pull"
@@ -3468,16 +3447,16 @@ msgid "Sign in again"
 msgstr "Sign in again"
 
 #: src/components/GuestSetup.tsx
-msgid "Sign in and your coach builds it right away, ready on any device."
-msgstr "Sign in and your coach builds it right away, ready on any device."
+msgid "Sign in and your coach builds it right away, ready on any device. No credit card needed."
+msgstr "Sign in and your coach builds it right away, ready on any device. No credit card needed."
 
 #: src/components/SignIn.tsx
 msgid "Sign in to pick up where you left off."
 msgstr "Sign in to pick up where you left off."
 
 #: src/components/GuestSetup.tsx
-msgid "Sign in to talk to your coach. Your answers come with you."
-msgstr "Sign in to talk to your coach. Your answers come with you."
+msgid "Sign in to talk to your coach. Your answers come with you. No credit card needed."
+msgstr "Sign in to talk to your coach. Your answers come with you. No credit card needed."
 
 #: src/components/SignIn.tsx
 msgid "Sign in with email"
@@ -3842,10 +3821,6 @@ msgstr "The hardest one you can do with good form."
 msgid "The plan changed since this card. Ask again."
 msgstr "The plan changed since this card. Ask again."
 
-#: src/components/Coach.tsx
-msgid "The plan changed since this proposal. Ask again."
-msgstr "The plan changed since this proposal. Ask again."
-
 #. placeholder {0}: fmtDay(session.date)
 #: src/components/SessionSheets.tsx
 msgid "The sets you entered for {0} are removed from your history and profile. What your watch recorded stays."
@@ -4035,6 +4010,17 @@ msgstr "Unavailable"
 #: src/components/TabHint.tsx
 msgid "Under Level, pick what you can already do, so your workouts start at the right step."
 msgstr "Under Level, pick what you can already do, so your workouts start at the right step."
+
+#: src/components/Coach.tsx
+#: src/components/EventCards.tsx
+#: src/components/Plan.tsx
+msgid "Undo"
+msgstr "Undo"
+
+#: src/components/Coach.tsx
+#: src/components/Plan.tsx
+msgid "Undone"
+msgstr "Undone"
 
 #: src/components/Coach.tsx
 msgid "Units"
@@ -4570,6 +4556,10 @@ msgstr "Your plan and your setup answers are cleared, and the coach asks the que
 #: src/api.ts
 msgid "Your plan changed in the meantime. Try again."
 msgstr "Your plan changed in the meantime. Try again."
+
+#: src/api.ts
+msgid "Your plan has changed since. Ask your coach to change it back."
+msgstr "Your plan has changed since. Ask your coach to change it back."
 
 #: src/components/Coach.tsx
 msgid "Your plan is ready"

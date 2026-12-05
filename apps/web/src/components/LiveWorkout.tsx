@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
-import type { Prescription, Session } from '../types'
+import type { ActualEntry, Prescription, Session } from '../types'
+import { sessionBests } from '../api'
 import { focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { Figure } from '../figure/Figure'
@@ -101,6 +102,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const [after, setAfter] = useState<Step | null>(null)
   const [now, setNow] = useState(Date.now())
   const [summary, setSummary] = useState(false)
+  /** The summary's new bests (prescription ids); null until known, or when it can't ask. */
+  const [bests, setBests] = useState<string[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
@@ -124,6 +127,16 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     buzzed.current = true
     try { navigator.vibrate?.([200, 100, 200]) } catch { /* not supported */ }
   }, [rest, now])
+
+  // The summary asks which of today's sets are new bests, as they will be saved.
+  useEffect(() => {
+    setBests(null)
+    if (!summary || !plan || offline) return
+    let live = true
+    sessionBests(plan.id, session.id, entriesOf()).then((b) => live && setBests(b)).catch(() => {})
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summary])
 
   if (!plan) return null
   if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} />
@@ -207,10 +220,9 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     setStep(j)
   }
 
-  async function save() {
-    if (!plan) return
-    setBusy(true)
-    const entries = list.flatMap((x) => {
+  /** What is saved: per exercise, the sets done and the heaviest one's reps and weight. */
+  function entriesOf(): ActualEntry[] {
+    return list.flatMap((x) => {
       const doneRows = (sets[x.id] ?? []).filter((r) => r.done)
       if (!doneRows.length) return []
       const top = doneRows.reduce((a, b) => ((num(b.kg) ?? 0) > (num(a.kg) ?? 0) ? b : a))
@@ -224,6 +236,12 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
         rpe: f ? 10 - LEFT[f] : null,
       }]
     })
+  }
+
+  async function save() {
+    if (!plan) return
+    setBusy(true)
+    const entries = entriesOf()
     try {
       const r = await saveLog(plan.id, session, entries, offline)
       replacePlan(patchSession(plan, session.id, { status: 'done' }))
@@ -289,8 +307,16 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
           <div className="live-stats">
             <div><b>{elapsed}</b><small>{t`time`}</small></div>
             <div><b>{doneSets}/{allSets}</b><small>{t`sets`}</small></div>
-            <div><b>{better.length}</b><small>{t`heavier than last time`}</small></div>
+            {bests
+              ? <div><b>{bests.length}</b><small>{plural(bests.length, { one: 'new best', other: 'new bests' })}</small></div>
+              : <div><b>{better.length}</b><small>{t`heavier than last time`}</small></div>}
           </div>
+          {!!bests?.length && (
+            <p className="live-bests" data-testid="live-bests">
+              <Icon name="bolt" size={16} />
+              <span>{list.filter((x) => bests.includes(x.id)).map((x) => x.display_name).join(', ')}</span>
+            </p>
+          )}
           {last && !feel[last.id] && feelAsk(last)}
           <p className="live-coach">
             <span className="live-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>

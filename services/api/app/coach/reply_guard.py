@@ -71,19 +71,17 @@ ACTION_TOOLS = frozenset({"log_session", "log_extra_workout", "clear_limitation"
                           "record_exercise_preference"})
 
 NUDGE = (
-    "[app] Your reply says the plan or the proposal changed, but no propose_plan_change "
-    "succeeded this turn, so the athlete sees no card and has nothing to apply. Call "
-    "propose_plan_change now with that change (find_exercises gives real exercise names; "
-    "the ids of sessions that are only proposed are in the note about the proposal on the "
-    "athlete's screen). If part of it can't be expressed as exercises with sets and reps, "
+    "[app] Your reply says the plan changed, but no propose_plan_change succeeded this "
+    "turn, so nothing changed. Call "
+    "propose_plan_change now with that change (find_exercises gives real exercise names). "
+    "If part of it can't be expressed as exercises with sets and reps, "
     "propose the rest and say plainly what you left out. If you did not mean to change "
     "anything, answer again without saying that you did."
 )
 
 #: The athlete asked for a plan change and the reply came with no card and no action.
 ASKED_NUDGE = (
-    "[app] The athlete asked you to change their plan, and your reply comes with no card, "
-    "so nothing changes. Call propose_plan_change now with the change they asked for "
+    "[app] The athlete asked you to change their plan, and nothing changed this turn. Call propose_plan_change now with the change they asked for "
     "(find_exercises gives real exercise names; keep any sore or hurt area out of it). "
     "If you need one detail from them first, ask one short question instead. If it can't "
     "be done as asked, propose the closest change that works and say why in one line. "
@@ -113,6 +111,7 @@ def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
     - "replace": it still claims a change with no card: send `unbacked_reply` instead;
     - "blocked_nudge" / "blocked_replace": the same for a reply that says "tap Apply" on a
       card that can't be applied (live run 2026-11-28, timed core finisher);
+    - "apply_nudge": the reply asks them to tap Apply, but the change is saved with it;
     - "left_out_nudge": the card leaves out a step the athlete named in this message
       (`named_but_unchanged`): one more round to include it, then the card stands;
     - "checks_nudge" / "checks_replace": the reply quotes the plan checks or an ISO date."""
@@ -125,6 +124,9 @@ def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
         return "blocked_replace" if _APPLY.search(reply) or quotes_checks(reply) else "accept"
     if has_card and card_applicable and left_out and not nudged:
         return "left_out_nudge"
+    if has_card and card_applicable and _APPLY.search(reply):
+        # The change is saved with this reply: there is nothing to tap.
+        return "checks_replace" if nudged else "apply_nudge"
     if quotes_checks(reply):
         return "checks_replace" if nudged else "checks_nudge"
     if has_card or not claims_change(reply, acted):
@@ -138,12 +140,18 @@ BLOCKED_NUDGE = (
     "Propose a version that passes and still gives them what they want (another day, also "
     "moving the next workout, fewer sets, a different exercise). If nothing fits, tell them "
     "in one plain sentence why (blocked_why) and offer two concrete options. Never quote the "
-    "checks, their numbers or ISO dates, and don't mention a card or Apply."
+    "checks, their numbers or ISO dates, and don't say anything changed."
+)
+
+APPLY_NUDGE = (
+    "[app] Your reply asks the athlete to apply or confirm the change, but it is saved "
+    "when you reply: there is nothing to tap. Rewrite it: what you changed, as done, and "
+    "why, in one or two short sentences."
 )
 
 CHECKS_NUDGE = (
     "[app] Your reply repeats the plan checks' own words or an ISO date. The athlete must "
-    "never see those. Rewrite it in plain words, in their language: what you propose and, "
+    "never see those. Rewrite it in plain words, in their language: what you changed and, "
     "in one short sentence, why."
 )
 
@@ -151,11 +159,10 @@ CHECKS_NUDGE = (
 def checks_reply(out: dict | None) -> str:
     """What replaces a reply that still quotes the checks after one more round."""
     if out and out.get("applicable") and out.get("adjusted"):
-        return out["adjusted"] + "\n\n" + i18n._(
-            "Nothing changes until you tap **Apply**.")
+        return out["adjusted"]
     if out and not out.get("applicable"):
         return blocked_reply(out)
-    return i18n._("Here's what I'd change. Nothing changes until you tap **Apply**.") if out \
+    return i18n._("Done: the card below shows what changed.") if out \
         else i18n._("Sorry, my answer got lost on the way. Could you ask me that again?")
 
 
@@ -170,6 +177,11 @@ _CHECK_WORDS = re.compile(
 )
 
 
+def mentions_apply(reply: str) -> bool:
+    """Whether a reply tells the athlete to tap Apply (there is no such button)."""
+    return bool(_APPLY.search(reply))
+
+
 def quotes_checks(reply: str) -> bool:
     """Whether a reply repeats the plan checks' words or an ISO date."""
     return bool(_CHECK_WORDS.search(reply))
@@ -177,7 +189,7 @@ def quotes_checks(reply: str) -> bool:
 
 def left_out_nudge(lines: list[str]) -> str:
     """The extra round for a card that leaves out a step the athlete named."""
-    return ("[app] Before the athlete sees your card: it leaves out something they named "
+    return ("[app] Before this change is saved: it leaves out something they named "
             "in this message. " + " ".join(lines) + " Call propose_plan_change again with "
             "the whole change they described, then answer.")
 
@@ -192,15 +204,13 @@ def blocked_reply(out: dict) -> str:
     return why + " " + i18n._("Tell me what matters most to you here and I'll find another way.")
 
 
-def unbacked_reply(failures: list[dict], pending: bool) -> str:
-    """The honest reply when the coach described a change it never proposed."""
-    text = i18n._("Sorry, I couldn't turn that into a proposal, so there's nothing to apply and your plan "
-                  "hasn't changed.")
+def unbacked_reply(failures: list[dict], pending: bool = False) -> str:
+    """The honest reply when the coach described a change it never made. (`pending` is
+    no longer used: a change is saved in the turn it is made, so none waits on screen.)"""
+    text = i18n._("Sorry, I couldn't make that change, so your plan hasn't changed.")
     why = failure_reason(failures)
     if why:
         text += " " + i18n._("What went wrong: {why}.", why=why)
-    if pending:
-        text += " " + i18n._("The earlier proposal is still there, unchanged, if you want to apply it.")
     text += " " + i18n._("Could you tell me again what you'd like, in a few words?")
     # Parsed into the chips by quick_replies.split_trailer, like a model's own trailer.
     return text + "\nQuick replies: " + i18n._("Show me the plan") + " | " + i18n._("Never mind")

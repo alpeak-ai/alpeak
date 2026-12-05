@@ -229,8 +229,8 @@ export interface ChatResponse {
   plan_id: string | null
   created_plan: boolean
   usage: Usage
-  /** A tool-driven plan proposal (validated on a copy, NOT yet persisted) — the
-   *  client previews it and commits via adaptApply (version-checked). */
+  /** The plan change the coach made with this reply: checked and saved already
+   *  (`applied`), shown as a card with Undo. */
   plan_diff: AdaptPreview | null
   /** Curated Knowledge Pack entries the reply cites, numbered as its [n] markers. */
   citations: Citation[]
@@ -446,6 +446,9 @@ export interface AdaptPreview {
   /** A change to several workouts: the few lines the card leads with (what, where, time);
    *  each workout's rows open on demand. Empty for one workout. */
   summary?: string[]
+  /** Saved in the plan already (coach changes are made, not offered); `expected_version`
+   *  is then the plan's version after it. POST /plans/{id}/undo puts it back. */
+  applied?: boolean
 }
 
 export interface OverTime {

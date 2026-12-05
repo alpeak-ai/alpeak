@@ -251,8 +251,11 @@ def test_the_event_reply_comes_from_the_tool_result():
     ]}
     reply = _event_reply(out, "Great plan! See you Thursday. Fuel up well before you climb.")
     assert reply.startswith("Noted: **bouldering Tue 1 Dec")
-    assert "two ways" in reply and "move Tuesday's lower body to Wednesday" in reply
-    assert "Thursday" not in reply.split("Apply")[-1]  # the model's dated sentence is dropped
+    # The best way is saved with the reply (no Apply step); the card offers the other.
+    assert "I've fitted your week around it: move Tuesday's lower body to Wednesday." in reply
+    assert "If another way on the card suits you better, tap it." in reply
+    assert "Apply" not in reply
+    assert "See you Thursday" not in reply  # the model's dated sentence is dropped
     assert "Fuel up well" in reply
 
 

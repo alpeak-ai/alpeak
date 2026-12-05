@@ -1,5 +1,4 @@
-// Seeds the test API the app talks to (Maestro runScript, GraalJS: `http`, `json`,
-// `output`). API_URL is passed with `maestro test -e API_URL=...` and is the address the
+// Seeds the test API the app talks to (Maestro runScript, GraalJS: `http`, `output`). API_URL is passed with `maestro test -e API_URL=...` and is the address the
 // machine running Maestro uses (localhost), not the one inside the emulator.
 var API = API_URL
 var H = { 'Content-Type': 'application/json' }
@@ -10,7 +9,9 @@ function call(method, path, body) {
   if (method !== 'GET') opts.body = JSON.stringify(body === undefined ? {} : body)
   var res = method === 'GET' ? http.get(API + path, opts) : http.post(API + path, opts)
   if (res.status >= 300) throw new Error(method + ' ' + path + ' -> ' + res.status + ': ' + res.body)
-  return json(res.body)
+  // JSON.parse, not Maestro's json(): its arrays have no .length (the setup answers
+  // read the multi-pick suggestions from one).
+  return JSON.parse(res.body)
 }
 
 // A brand-new athlete every flow: the app's own wipe endpoint, as in the browser tests.
@@ -39,9 +40,7 @@ if (MODE === 'plan') {
     conversation = r.conversation_id
   }
   // Setup builds the plan with its last answer.
-  // JSON.parse, not Maestro's json(): its arrays have no .length.
-  var plans = JSON.parse(http.get(API + '/plans', { headers: H }).body)
-  if (!(plans.length > 0)) throw new Error('no plan was built')
+  if (!(call('GET', '/plans').length > 0)) throw new Error('no plan was built')
   output.seeded = 'plan'
 } else {
   output.seeded = 'fresh'

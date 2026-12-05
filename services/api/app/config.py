@@ -193,6 +193,11 @@ class Settings(BaseSettings):
     paddle_price_12_months: str = ""
     # Paddle's API address; empty = the one for `paddle_environment`. Only tests set it.
     paddle_api_url: str = ""
+    # Purchases in the phone app (Apple and Google, app/billing/revenuecat.py): RevenueCat
+    # sends what the stores tell it to POST /billing/webhooks/revenuecat with this value as
+    # its Authorization header (set the same in RevenueCat's webhook settings). Empty: the
+    # phone app sells nothing. Independent of BILLING_PROVIDER (the website's).
+    revenuecat_webhook_secret: str = ""
     # Email (app.mail): the few emails the app sends (the reminder before an account unused
     # for three months is deleted). Plain SMTP, so any provider works (an Infomaniak
     # mailbox, Scaleway TEM, Postmark...). Empty SMTP_HOST: no email at all, and nothing

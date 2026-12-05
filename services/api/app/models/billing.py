@@ -40,6 +40,12 @@ class Subscription(Base):
     updated_at: datetime = Field(default_factory=utcnow)
 
 
+def store_key(sub: Subscription) -> str:
+    """A store subscription's own key: the store and its id there (one person can hold
+    several, e.g. one at Apple and one at Google)."""
+    return f"{sub.provider}:{sub.subscription_id}"
+
+
 class CoachPass(Base):
     """A fixed offer (3, 6 or 12 months paid once): Coach from `starts_at` to `ends_at`,
     never renews. Stored passes from before fixed offers were one month long."""

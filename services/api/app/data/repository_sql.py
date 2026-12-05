@@ -54,6 +54,7 @@ from app.models import (
     UserRole,
     WaitlistEntry,
 )
+from app.models.billing import store_key
 from app.tenancy import conversation_belongs_to, conversation_key, has_bare_keys
 
 logger = logging.getLogger(__name__)
@@ -146,6 +147,10 @@ class _DocumentRepository:
             f"CREATE TABLE IF NOT EXISTS last_use (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS subscriptions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             (
+                "CREATE TABLE IF NOT EXISTS store_subscriptions "
+                f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, doc {d} NOT NULL)"
+            ),
+            (
                 "CREATE TABLE IF NOT EXISTS coach_passes "
                 f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, doc {d} NOT NULL)"
             ),
@@ -157,6 +162,7 @@ class _DocumentRepository:
             f"CREATE TABLE IF NOT EXISTS admin_actions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             "CREATE INDEX IF NOT EXISTS ix_accounts_user ON accounts(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_coach_passes_user ON coach_passes(user_id)",
+            "CREATE INDEX IF NOT EXISTS ix_store_subscriptions_user ON store_subscriptions(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_learnings_user ON learnings(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_traits_user ON traits(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_plans_user ON plans(user_id)",
@@ -739,6 +745,35 @@ class _DocumentRepository:
             rows = self._execute(self._sql("SELECT doc FROM subscriptions")).fetchall()
         subs = [Subscription.model_validate_json(_text(r[0])) for r in rows]
         return sorted(subs, key=lambda s: s.created_at)
+
+    def list_store_subscriptions(self, user_id: str | None = None) -> list[Subscription]:
+        with self._lock:
+            if user_id is None:
+                rows = self._execute(self._sql("SELECT doc FROM store_subscriptions")).fetchall()
+            else:
+                rows = self._execute(
+                    self._sql("SELECT doc FROM store_subscriptions WHERE user_id = ?"), (user_id,)
+                ).fetchall()
+        subs = [Subscription.model_validate_json(_text(r[0])) for r in rows]
+        return sorted(subs, key=lambda s: s.created_at)
+
+    def save_store_subscription(self, sub: Subscription) -> Subscription:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO store_subscriptions (pk, user_id, doc) VALUES (?, ?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (store_key(sub), sub.user_id, _dump(sub)),
+            )
+            self._commit()
+        return sub
+
+    def delete_store_subscriptions(self, user_id: str) -> None:
+        with self._lock:
+            self._execute(
+                self._sql("DELETE FROM store_subscriptions WHERE user_id = ?"), (user_id,))
+            self._commit()
 
     def list_passes(self, user_id: str) -> list[CoachPass]:
         with self._lock:

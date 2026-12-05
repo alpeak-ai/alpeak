@@ -35,6 +35,7 @@ from app.models import (
     UserRole,
     WaitlistEntry,
 )
+from app.models.billing import store_key
 from app.models.readiness import ReadinessEntry
 from app.tenancy import conversation_belongs_to
 
@@ -162,6 +163,16 @@ class Repository(Protocol):
 
     def list_subscriptions(self) -> list[Subscription]: ...
 
+    def list_store_subscriptions(self, user_id: str | None = None) -> list[Subscription]:
+        """Subscriptions bought in the phone app through Apple or Google, oldest first:
+        a person's own, or everyone's with no `user_id`. Several per person can exist (one
+        per store, or a new one after the old ended), unlike the website's one."""
+        ...
+
+    def save_store_subscription(self, sub: Subscription) -> Subscription: ...
+
+    def delete_store_subscriptions(self, user_id: str) -> None: ...
+
     def list_passes(self, user_id: str) -> list[CoachPass]:
         """A person's one-month passes, oldest first."""
         ...
@@ -271,6 +282,7 @@ class InMemoryRepository:
         self._memberships: dict[str, Membership] = {}
         self._last_use: dict[str, LastUse] = {}
         self._subscriptions: dict[str, Subscription] = {}
+        self._store_subscriptions: dict[str, Subscription] = {}
         self._passes: dict[str, CoachPass] = {}
         self._billing_events: dict[tuple[str, str], BillingEvent] = {}
         self._allowance_config: AllowanceConfig | None = None
@@ -541,6 +553,18 @@ class InMemoryRepository:
 
     def list_subscriptions(self) -> list[Subscription]:
         return sorted(self._subscriptions.values(), key=lambda s: s.created_at)
+
+    def list_store_subscriptions(self, user_id: str | None = None) -> list[Subscription]:
+        return sorted((s for s in self._store_subscriptions.values()
+                       if user_id is None or s.user_id == user_id), key=lambda s: s.created_at)
+
+    def save_store_subscription(self, sub: Subscription) -> Subscription:
+        self._store_subscriptions[store_key(sub)] = sub
+        return sub
+
+    def delete_store_subscriptions(self, user_id: str) -> None:
+        self._store_subscriptions = {k: s for k, s in self._store_subscriptions.items()
+                                     if s.user_id != user_id}
 
     def list_passes(self, user_id: str) -> list[CoachPass]:
         return sorted((p for p in self._passes.values() if p.user_id == user_id),

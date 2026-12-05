@@ -7,15 +7,18 @@ import {
   downloadMyData,
   createProfileTrait,
   deleteCoachNote,
+  getAccountSettings,
   getConversationsJson,
   getHealthDetails,
   getMe,
   rejectProfileTrait,
   restartOnboarding,
+  saveAccountSettings,
   startAsNewMember,
   wipeUserData,
   withdrawConsent,
 } from '../api'
+import type { AccountSettings } from '../api'
 import { signedOut, signInEnabled, signOut } from '../auth'
 import { currentLocale, intlLocale, LANGUAGE_NAMES, PREVIEW, SHIPPED } from '../i18n'
 import { chooseLocale } from '../i18n/account'
@@ -243,6 +246,7 @@ export function Settings() {
           <span className="grow"><Trans>Your data</Trans></span>
           <Icon name="chevron" size={16} />
         </button>
+        <CoachEmailsRow />
         {languages.length > 1 && (
           <button className="setting" onClick={() => setSheet('language')}>
             <span className="grow"><Trans>Language</Trans></span>
@@ -317,6 +321,31 @@ export function Settings() {
         <MembershipSheet initial={membership} paid={paid} onClose={() => { setSheet(null); void reloadMembership() }} />
       )}
     </div>
+  )
+}
+
+/** "Emails from your coach: On/Off", a tap switches it. Only where the server sends email. */
+function CoachEmailsRow() {
+  const { toast, offline } = useStore()
+  const [s, setS] = useState<AccountSettings | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    let live = true
+    getAccountSettings().then((r) => { if (live) setS(r) }).catch(() => {})
+    return () => { live = false }
+  }, [])
+  if (!s?.sends_email) return null
+  const on = s.coach_emails !== false
+  return (
+    <button className="setting" role="switch" aria-checked={on} disabled={busy || offline} data-testid="coach-emails"
+      onClick={async () => {
+        setBusy(true)
+        try { setS(await saveAccountSettings({ coach_emails: !on })) } catch (e) { toast(errMsg(e), 'error') }
+        setBusy(false)
+      }}>
+      <span className="grow"><Trans>Emails from your coach</Trans></span>
+      <span className="muted">{on ? t`On` : t`Off`}</span>
+    </button>
   )
 }
 

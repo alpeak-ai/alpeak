@@ -833,7 +833,14 @@ export async function restartOnboarding(): Promise<OnboardingState> {
 }
 
 /** The person's saved settings: the language they read the app in (null = not chosen). */
-export type AccountSettings = { locale: string | null; supported: string[] }
+export type AccountSettings = {
+  locale: string | null
+  supported: string[]
+  /** Emails from the coach (the next-workout email after 10 days away). */
+  coach_emails?: boolean
+  /** This server sends email: the setting means something. */
+  sends_email?: boolean
+}
 
 /** GET /me/settings. */
 export async function getAccountSettings(): Promise<AccountSettings> {
@@ -841,7 +848,7 @@ export async function getAccountSettings(): Promise<AccountSettings> {
 }
 
 /** PUT /me/settings. */
-export async function saveAccountSettings(body: { locale: string | null }): Promise<AccountSettings> {
+export async function saveAccountSettings(body: { locale?: string | null; coach_emails?: boolean }): Promise<AccountSettings> {
   return json<AccountSettings>(await apiFetch(`${API_URL}/me/settings`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }))

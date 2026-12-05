@@ -742,6 +742,26 @@ msgstr "Une série de plus sur le premier exercice de chaque séance jusqu’à 
 msgid "One set fewer on the smaller exercises for the rest of this plan, so the workouts are shorter."
 msgstr "Une série de moins sur les petits exercices jusqu’à la fin de ce programme, pour des séances plus courtes."
 
+#: app/coach/comeback_mail.py
+msgid "Your next workout is ready"
+msgstr "Ta prochaine séance t’attend"
+
+#: app/coach/comeback_mail.py
+msgid "It's been {n} days since you last opened Alpeak. No worries, life gets busy."
+msgstr "Ça fait {n} jours que tu n’as pas ouvert Alpeak. Pas grave, on a tous des semaines chargées."
+
+#: app/coach/comeback_mail.py
+msgid "Your next workout is {focus}, on {day}. If your days have changed, or you'd rather start back lighter, tell me in one sentence and I'll rework the week."
+msgstr "Ta prochaine séance ({focus}) est prévue le {day}. Si tes jours ont changé, ou si tu préfères reprendre en douceur, dis-le-moi en une phrase et je réorganise ta semaine."
+
+#: app/coach/comeback_mail.py
+msgid "You're getting this email because you train with Alpeak. To stop these emails, turn off Emails from your coach in Settings."
+msgstr "Tu reçois cet e-mail parce que tu t’entraînes avec Alpeak. Pour ne plus en recevoir, désactive « E-mails de ton coach » dans Réglages."
+
+#: app/coach/comeback_mail.py
+msgid "Pick up where you left off"
+msgstr "Reprendre là où tu t’es arrêté"
+
 #: app/coach/confirm_questions.py
 #: app/coach/onboarding.py
 msgid "dumbbells"

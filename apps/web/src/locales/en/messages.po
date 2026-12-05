@@ -384,6 +384,10 @@ msgstr "{v}% of your best single"
 msgid "{wDone}/{0} done"
 msgstr "{wDone}/{0} done"
 
+#: src/components/Today.tsx
+msgid "{weekday}'s workout"
+msgstr "{weekday}'s workout"
+
 #: src/lib/plan.ts
 msgid "/side"
 msgstr "/side"

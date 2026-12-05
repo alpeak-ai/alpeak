@@ -35,3 +35,33 @@ test('the next workout moves to today from Today\'s card, then starts', async ({
   expect(sessionsOf(stored).find((s) => s.id === second.id)?.date).toBe(today)
 })
 
+
+const dayAfter = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
+test('a workout missed in the last few days is offered for today, not left behind', async ({ page }) => {
+  await onboard(page)
+  const plan: PlanShape = (await (await page.request.get(`${API_URL}/plans`)).json())[0]
+  const all = sessionsOf(plan)
+  // A workout followed by a free day: on that day it was missed (never logged or skipped).
+  const i = all.findIndex((s, k) => k + 1 < all.length && all[k + 1].date > dayAfter(s.date))
+  expect(i).toBeGreaterThanOrEqual(0)
+  const missed = all[i]
+  const today = dayAfter(missed.date)
+  await page.clock.install({ time: new Date(`${today}T09:00:00+01:00`) })
+  await page.clock.resume()
+  await page.reload()
+  await tab(page, 'Today').click()
+
+  const weekday = new Date(`${missed.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })
+  await expect(page.getByText(`${weekday}'s workout`)).toBeVisible()
+  await page.getByRole('button', { name: 'Do it today' }).click()
+
+  await expect(page.getByText('Moved to today')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
+  const stored: PlanShape = await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()
+  expect(sessionsOf(stored).find((s) => s.id === missed.id)?.date).toBe(today)
+})

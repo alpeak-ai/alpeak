@@ -258,6 +258,10 @@ msgid "{months} months"
 msgstr "{months} months"
 
 #: src/components/Membership.tsx
+msgid "{months} months · {price}"
+msgstr "{months} months · {price}"
+
+#: src/components/Membership.tsx
 msgid "{months} months · {total}"
 msgstr "{months} months · {total}"
 
@@ -466,8 +470,8 @@ msgid "A few quick questions, mostly taps. About two minutes."
 msgstr "A few quick questions, mostly taps. About two minutes."
 
 #: src/components/Consent.tsx
-msgid "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach, Paddle.com sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
-msgstr "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach, Paddle.com sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
+msgid "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach, Paddle.com sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
+msgstr "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach, Paddle.com sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
 
 #: src/components/setupCoach.ts
 msgid "A full gym: every exercise is on the table."
@@ -865,6 +869,10 @@ msgstr "Building your plan, adjusting it as you train and answering your questio
 msgid "burpees"
 msgstr "burpees"
 
+#: src/components/Membership.tsx
+msgid "Buy"
+msgstr "Buy"
+
 #: src/components/ProfileCards.tsx
 msgid "Cables"
 msgstr "Cables"
@@ -924,6 +932,14 @@ msgstr "Change {0}"
 #: src/components/GuestSetup.tsx
 msgid "Change answers"
 msgstr "Change answers"
+
+#: src/components/Membership.tsx
+msgid "Change or cancel in Google Play"
+msgstr "Change or cancel in Google Play"
+
+#: src/components/Membership.tsx
+msgid "Change or cancel in the App Store"
+msgstr "Change or cancel in the App Store"
 
 #: src/components/WhySheet.tsx
 msgid "Changed since"
@@ -1955,8 +1971,8 @@ msgid "in place of {0}"
 msgstr "in place of {0}"
 
 #: src/components/Consent.tsx
-msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels your membership; Paddle keeps the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
-msgstr "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels your membership; Paddle keeps the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
+msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Paddle, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
+msgstr "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Paddle, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
@@ -2396,6 +2412,10 @@ msgstr "Monthly"
 #: src/components/Membership.tsx
 msgid "Monthly · {monthly} a month"
 msgstr "Monthly · {monthly} a month"
+
+#: src/components/Membership.tsx
+msgid "Monthly · {price} a month"
+msgstr "Monthly · {price} a month"
 
 #. placeholder {0}: b.spent_usd.toFixed(2)
 #. placeholder {1}: b.monthly_budget_usd.toFixed(0)
@@ -2884,6 +2904,10 @@ msgid "Pay once, never renews."
 msgstr "Pay once, never renews."
 
 #: src/components/Membership.tsx
+msgid "Paying means you agree to the <0>terms</0> and the <1>privacy notice</1>."
+msgstr "Paying means you agree to the <0>terms</0> and the <1>privacy notice</1>."
+
+#: src/components/Membership.tsx
 msgid "Paying means you agree to the <0>terms</0>."
 msgstr "Paying means you agree to the <0>terms</0>."
 
@@ -3214,6 +3238,10 @@ msgstr "Rest day."
 #: src/lib/traits.ts
 msgid "Resting HR"
 msgstr "Resting HR"
+
+#: src/components/Membership.tsx
+msgid "Restore purchases"
+msgstr "Restore purchases"
 
 #: src/components/Today.tsx
 msgid "Resume workout"
@@ -3703,6 +3731,10 @@ msgstr "Strength"
 msgid "Stress"
 msgstr "Stress"
 
+#: src/components/Membership.tsx
+msgid "Subscribe"
+msgstr "Subscribe"
+
 #: src/components/SwapSheet.tsx
 msgid "Swap {name}"
 msgstr "Swap {name}"
@@ -3835,6 +3867,10 @@ msgstr "That weight looks off."
 #: src/components/Consent.tsx
 msgid "The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it."
 msgstr "The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it."
+
+#: src/components/Membership.tsx
+msgid "the App Store"
+msgstr "the App Store"
 
 #: src/api.ts
 msgid "The coach is offline right now."
@@ -4569,6 +4605,10 @@ msgstr "Your goal, your week, your equipment…"
 #: src/components/Tour.tsx
 msgid "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
 msgstr "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
+
+#: src/components/Membership.tsx
+msgid "Your last payment didn't go through. Update it in {store} to keep Coach."
+msgstr "Your last payment didn't go through. Update it in {store} to keep Coach."
 
 #: src/components/Membership.tsx
 msgid "Your last payment didn't go through. Update your card to keep Coach."

@@ -877,6 +877,11 @@ export interface Membership {
   subscription: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null } | null
   pass_ends_on: string | null
   prices: Partial<Record<'monthly' | 'months_3' | 'months_6' | 'months_12', { amount_minor: number; currency: string }>>
+  /** A subscription bought in the phone app (Apple or Google) that pays now. Older
+   *  servers don't send it. */
+  store_subscription?: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null; store: 'app_store' | 'play_store' | string } | null
+  /** The id the phone app buys under; '' (or missing) while the app sells nothing. */
+  store_user_id?: string
 }
 
 /** GET /progress (app.coach.progress). Every number is what was lifted, never a target. */

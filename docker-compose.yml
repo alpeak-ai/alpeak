@@ -43,7 +43,8 @@
 #     (sandbox|live), PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_CLIENT_TOKEN,
 #     PADDLE_PRICE_MONTHLY, PADDLE_PRICE_3_MONTHS, PADDLE_PRICE_6_MONTHS,
 #     PADDLE_PRICE_12_MONTHS - see services/api/.env.example.
-#   REVENUECAT_WEBHOOK_SECRET (default: empty = the phone app sells nothing).
+#   REVENUECAT_WEBHOOK_SECRET, REVENUECAT_APPLE_KEY, REVENUECAT_GOOGLE_KEY (default: empty =
+#     the phone app sells nothing).
 #
 # Access via Tailscale: The services are only accessible on your Tailscale network.
 # Locally: `docker compose up --build`
@@ -169,6 +170,8 @@ services:
       PADDLE_PRICE_6_MONTHS: ${PADDLE_PRICE_6_MONTHS:-}
       PADDLE_PRICE_12_MONTHS: ${PADDLE_PRICE_12_MONTHS:-}
       REVENUECAT_WEBHOOK_SECRET: ${REVENUECAT_WEBHOOK_SECRET:-}
+      REVENUECAT_APPLE_KEY: ${REVENUECAT_APPLE_KEY:-}
+      REVENUECAT_GOOGLE_KEY: ${REVENUECAT_GOOGLE_KEY:-}
       # Email (app.mail): off unless SMTP_HOST is set.
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}

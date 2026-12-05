@@ -46,3 +46,14 @@ def test_the_seller_is_named_where_people_pay():
     assert "Paddle.com sells the membership on our behalf" in PRIVACY
     membership = (ROOT / "apps/web/src/components/Membership.tsx").read_text()
     assert 'href="/terms.html"' in membership
+
+
+def test_the_stores_are_named_for_what_is_bought_in_the_phone_app():
+    from app.billing import revenuecat
+
+    assert set(revenuecat.STORE_NAMES.values()) == {"app_store", "play_store"}
+    assert "Apple (App Store) or Google (Google Play) sell the membership instead" in TERMS
+    assert "only the App Store or Google Play can cancel it" in TERMS
+    assert "RevenueCat checks the purchase with them" in PRIVACY
+    membership = (ROOT / "apps/web/src/components/Membership.tsx").read_text()
+    assert 'href="/privacypolicy.html"' in membership and "Restore purchases" in membership

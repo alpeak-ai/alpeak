@@ -446,7 +446,8 @@ def test_an_account_is_not_deleted_while_paddle_cannot_cancel(app_client, issuer
 def test_the_pay_page_config_is_public_and_holds_no_secret(app_client):
     cfg = app_client.get("/billing/config").json()
     assert cfg == {"payments": True, "provider": "paddle", "environment": "sandbox",
-                   "client_token": "test_client_token"}
+                   "client_token": "test_client_token",
+                   "store_keys": {"ios": "", "android": ""}}
     assert API_KEY not in json.dumps(cfg) and SECRET not in json.dumps(cfg)
 
 

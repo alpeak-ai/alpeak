@@ -1,7 +1,8 @@
 """Payments (app.billing): start a purchase, manage it, and the provider's webhooks.
 
-* GET /billing/config — public: whether this server takes payments, and what the pay page
-  needs to open the provider's checkout (environment and the public client-side token).
+* GET /billing/config — public: whether this server takes payments, what the pay page
+  needs to open the provider's checkout (environment and the public client-side token),
+  and the phone app's public RevenueCat keys (empty while the app sells nothing).
 * POST /billing/checkout — start buying the monthly subscription or the one-month pass;
   answers the address of our pay page for it. 404 while payments are off.
 * GET /billing/manage — a one-time link to the provider's page for the person's
@@ -33,24 +34,35 @@ router = APIRouter()
 _ = i18n._
 
 
+class StoreKeysOut(BaseModel):
+    ios: str = ""
+    android: str = ""
+
+
 class BillingConfigOut(BaseModel):
     payments: bool
     provider: str = ""
     environment: str = ""
     client_token: str = ""
+    # The phone app's buying (RevenueCat's public SDK key per platform); empty = none there.
+    store_keys: StoreKeysOut = StoreKeysOut()
 
 
 @router.get("/billing/config", response_model=BillingConfigOut)
 def billing_config() -> BillingConfigOut:
+    from app.billing import revenuecat
+
     s = get_container().settings
+    keys = StoreKeysOut(ios=s.revenuecat_apple_key, android=s.revenuecat_google_key) \
+        if revenuecat.enabled(s) else StoreKeysOut()
     name = billing.provider_name(s)
     if name != "paddle":
-        return BillingConfigOut(payments=bool(name), provider=name)
+        return BillingConfigOut(payments=bool(name), provider=name, store_keys=keys)
     from app.billing.paddle import PaddleProvider
 
     p = PaddleProvider(s)
     return BillingConfigOut(payments=True, provider=name, environment=p.environment,
-                            client_token=p.client_token)
+                            client_token=p.client_token, store_keys=keys)
 
 
 class CheckoutIn(BaseModel):

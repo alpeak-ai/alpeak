@@ -554,6 +554,12 @@ export async function getMembership(): Promise<Membership> {
   return json<Membership>(await apiFetch(`${API_URL}/me/plan`))
 }
 
+/** GET /billing/config (public): what this server sells and the phone app's public
+ *  RevenueCat keys (empty where the app sells nothing). */
+export async function getBillingConfig(): Promise<{ payments: boolean; store_keys?: { ios: string; android: string } }> {
+  return json(await apiFetch(`${API_URL}/billing/config`))
+}
+
 /** POST /billing/checkout: our pay page's address for buying `kind`. */
 export async function startCheckout(kind: 'monthly' | 'months_3' | 'months_6' | 'months_12'): Promise<string> {
   const res = await json<{ pay_url: string }>(await apiFetch(`${API_URL}/billing/checkout`, {

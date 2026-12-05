@@ -161,6 +161,9 @@ class PlanOut(BaseModel):
     pass_ends_on: str | None = None
     # A subscription bought in the phone app that pays now (next to any website one).
     store_subscription: SubscriptionOut | None = None
+    # The id the phone app buys under (RevenueCat's App User ID), so a store purchase
+    # reaches this person; "" while the app sells nothing.
+    store_user_id: str = ""
     prices: dict[str, PriceOut] = {}  # "monthly", "months_3", "months_6", "months_12"
 
 
@@ -169,6 +172,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
     from datetime import UTC, datetime
 
     from app import billing
+    from app.billing import revenuecat
     from app.coach import allowance
 
     c = get_container()
@@ -185,6 +189,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
             current_period_end=(sub.current_period_end.isoformat()
                                 if sub.current_period_end else None)),
         pass_ends_on=pass_end.date().isoformat() if pass_end else None,
+        store_user_id=user_id if revenuecat.enabled(c.settings) else "",
         store_subscription=None if store is None else SubscriptionOut(
             state=store.state.value, store=store.provider,
             current_period_end=(store.current_period_end.isoformat()

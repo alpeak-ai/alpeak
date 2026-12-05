@@ -445,3 +445,4 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
 .price.main .save { background: var(--accent); color: var(--accent-fg); }
 .price .alt-cur s { color: var(--dim); margin-left: 4px; }
 .price ul li:first-child { color: var(--fg); font-weight: 650; }
+.panel .proposal .change-row { grid-template-columns: 64px 1fr; }

@@ -5,7 +5,9 @@
  *  sells nothing. Buying goes through the provider's checkout page (Stripe) and comes
  *  back to /settings?paid=1, where this sheet
  *  opens again and waits for the payment to land (the provider tells our server a few
- *  seconds later). In the phone app the same things are bought through the phone's store
+ *  seconds later). Once it has, the sheet thanks them, says what they bought and until
+ *  when, and offers what Coach is for: telling the coach what they want next (typed in
+ *  the Coach's message box for them to finish), and their next workout. In the phone app the same things are bought through the phone's store
  *  (store rules: storePurchases.ts), at the store's prices, with Restore and a way to the
  *  store's own page to change or cancel; where the server sells nothing in the app, the
  *  sheet shows what the person has and nothing to buy. */
@@ -16,6 +18,7 @@ import { t } from '@lingui/core/macro'
 import { getManageUrl, getMembership, startCheckout } from '../api'
 import { intlLocale } from '../i18n'
 import { errMsg } from '../lib/sessionOps'
+import { focusLabel, isoDay, nextSession, relDay, todaySession } from '../lib/plan'
 import { isNative } from '../native'
 import { useStore } from '../store'
 import {
@@ -52,7 +55,9 @@ export function useMembership(): [Membership | null, () => Promise<Membership | 
 function day(iso: string | null): string {
   if (!iso) return ''
   const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso)
-  return d.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
+  // A long month: a short one ends with a dot in French ("5 janv."), which then
+  // doubles the sentence's own full stop.
+  return d.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' })
 }
 
 function money(p: { amount_minor: number; currency: string } | undefined, months = 1): string {
@@ -126,6 +131,34 @@ function statusLine(m: Membership): string {
   return t`Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need Coach.`
 }
 
+/** Just paid: thanks, what they bought, and what to do with it. */
+function Welcome({ m, onDone }: { m: Membership; onDone: () => void }) {
+  const { plan, setTab, setCoachStarter } = useStore()
+  const today = isoDay()
+  const s = plan ? (todaySession(plan, today) ?? nextSession(plan, today)) : null
+  const focus = s ? focusLabel(s.focus) : ''
+  const when = s ? relDay(s.date, today) : ''
+  return (
+    <div className="paid-welcome" data-testid="paid-welcome">
+      <span className="paid-check" aria-hidden><Icon name="check" size={22} /></span>
+      <h3 className="paid-title">{t`Thanks for joining!`}</h3>
+      <p className="detail">{statusLine(m)}</p>
+      <button className="btn primary block" onClick={() => {
+        setCoachStarter(t`Over the next few weeks, I'd like to `)
+        onDone()
+        setTab('coach')
+      }}>
+        {t`Tell your coach what you want next`}
+      </button>
+      {s && (
+        <button className="btn block paid-workout" onClick={() => { onDone(); setTab('today') }}>
+          {s.date === today ? t`Today's workout: ${focus}` : t`Next workout: ${when}, ${focus}`}
+        </button>
+      )}
+    </div>
+  )
+}
+
 export function MembershipSheet({ initial, paid, onClose }: {
   initial: Membership
   paid: boolean
@@ -136,6 +169,8 @@ export function MembershipSheet({ initial, paid, onClose }: {
   const [kind, setKind] = useState<Kind>(initial.pass_ends_on ? 'months_3' : 'monthly')
   const [busy, setBusy] = useState(false)
   const [waiting, setWaiting] = useState(paid)
+  // The purchase just landed: show the thanks instead of the usual sheet.
+  const [welcome, setWelcome] = useState(false)
 
   // Back from paying: the provider tells our server a few seconds later.
   useEffect(() => {
@@ -148,7 +183,10 @@ export function MembershipSheet({ initial, paid, onClose }: {
           const next = await getMembership()
           if (stop) return
           setM(next)
-          if (next.tier === 'coach') break
+          if (next.tier === 'coach') {
+            setWelcome(true)
+            break
+          }
         } catch { /* try again */ }
       }
       if (!stop) {
@@ -212,14 +250,17 @@ export function MembershipSheet({ initial, paid, onClose }: {
   const picked = store?.find((o) => o.kind === kind) ?? null
 
   /** After the store took the money, our server hears from RevenueCat in a few seconds. */
-  async function waitForCoach() {
+  async function waitForCoach(restoring = false) {
     setWaiting(true)
     for (let i = 0; i < 15; i++) {
       await new Promise((r) => setTimeout(r, 2000))
       try {
         const next = await getMembership()
         setM(next)
-        if (next.tier === 'coach') break
+        if (next.tier === 'coach') {
+          if (!restoring) setWelcome(true)
+          break
+        }
       } catch { /* try again */ }
     }
     setWaiting(false)
@@ -242,7 +283,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
     setBusy(true)
     try {
       await restoreStorePurchases()
-      await waitForCoach()
+      await waitForCoach(true)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -270,6 +311,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
 
   return (
     <Sheet title={t`Membership`} onClose={onClose}>
+      {welcome && !waiting ? <Welcome m={m} onDone={onClose} /> : <>
       <p className="detail" data-testid="membership-status">
         {waiting && m.tier !== 'coach' ? t`Thanks! Your payment is going through. This takes a few seconds.` : statusLine(m)}
       </p>
@@ -350,6 +392,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
           </button>
         </div>
       )}
+      </>}
     </Sheet>
   )
 }

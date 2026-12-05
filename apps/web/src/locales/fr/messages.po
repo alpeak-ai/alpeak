@@ -2581,6 +2581,10 @@ msgstr "Prochaine séance : **{0}**, {1}. Comment te sens-tu ?"
 msgid "Next week"
 msgstr "La semaine prochaine"
 
+#: src/components/Membership.tsx
+msgid "Next workout: {when}, {focus}"
+msgstr "Prochaine séance : {when}, {focus}"
+
 #: src/components/Integrations.tsx
 msgid "Next, Health Connect asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Ensuite, Health Connect te demande quoi partager. Les séances et le sommeil comptent le plus ; la fréquence cardiaque aide le coach à juger ta récupération."
@@ -2884,6 +2888,10 @@ msgstr "Autres objectifs"
 #: src/components/MakeItYours.tsx
 msgid "Other sports I do"
 msgstr "Mes autres sports"
+
+#: src/components/Membership.tsx
+msgid "Over the next few weeks, I'd like to "
+msgstr "Dans les prochaines semaines, j’aimerais "
 
 #: src/components/WhySheet.tsx
 msgid "Pain"
@@ -3842,10 +3850,18 @@ msgstr "Dis-m’en plus"
 msgid "Tell me what you want from training"
 msgstr "Dis-moi ce que tu attends de l’entraînement"
 
+#: src/components/Membership.tsx
+msgid "Tell your coach what you want next"
+msgstr "Dis à ton coach ce que tu veux pour la suite"
+
 #. placeholder {0}: p.tempo
 #: src/components/SessionSheets.tsx
 msgid "tempo {0}"
 msgstr "tempo {0}"
+
+#: src/components/Membership.tsx
+msgid "Thanks for joining!"
+msgstr "Merci de nous rejoindre !"
 
 #: src/components/Consent.tsx
 msgid "Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. Open the app again later to start."
@@ -3979,6 +3995,10 @@ msgstr "Aujourd’hui"
 #: src/components/Admin.tsx
 msgid "Today {0} of {1}"
 msgstr "Aujourd’hui {0} sur {1}"
+
+#: src/components/Membership.tsx
+msgid "Today's workout: {focus}"
+msgstr "Séance du jour : {focus}"
 
 #: src/lib/plan.ts
 msgid "Tomorrow"

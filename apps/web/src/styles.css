@@ -915,6 +915,15 @@ h1, h2, h3, p { margin: 0; }
 }
 .yours-starter svg { color: var(--accent-text); }
 .yours-starter:disabled { opacity: 0.5; cursor: default; }
+/* Membership, just paid: thanks, what they bought, what next. */
+.paid-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 4px 0 2px; }
+.paid-check {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+  border-radius: 999px; background: var(--accent-soft, var(--surface-2)); color: var(--accent-text);
+}
+.paid-title { margin: 6px 0 0; font-size: 20px; }
+.paid-welcome .detail { margin: 0 0 12px; }
+.paid-welcome .btn { margin-top: 4px; }
 .recap .btn.recap-edit { margin-top: 4px; height: 38px; color: var(--accent-text); font-size: 14px; }
 /* The setup flow: one screen at a time, full tab (Coach, before the first plan) */
 .coach.setup-mode { background: var(--bg); }

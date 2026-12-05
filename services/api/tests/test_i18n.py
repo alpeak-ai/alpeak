@@ -109,7 +109,8 @@ def client() -> Iterator[TestClient]:
 
 
 def test_the_saved_language(client):
-    assert client.get("/me/settings", headers=OWNER).json() == {"locale": None, "supported": ["en", "fr"]}
+    assert client.get("/me/settings", headers=OWNER).json() == {"locale": None, "supported": ["en", "fr"],
+                                                                  "coach_emails": True, "sends_email": False}
     r = client.put("/me/settings", json={"locale": "fr-CH"}, headers=OWNER)
     assert r.status_code == 200 and r.json()["locale"] == "fr"
     assert client.get("/me/settings", headers=OWNER).json()["locale"] == "fr"

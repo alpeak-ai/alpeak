@@ -95,16 +95,30 @@ class SettingsOut(BaseModel):
     # The language they read the app in; None = not chosen yet (app.i18n).
     locale: str | None = None
     supported: list[str]
+    # Emails from the coach (app/coach/comeback_mail.py), and whether this server sends
+    # email at all (no setting to show when it doesn't).
+    coach_emails: bool = True
+    sends_email: bool = False
 
 
 class SettingsIn(BaseModel):
+    """Only the fields sent change (an older app sends just the language)."""
+
     locale: str | None = None
+    coach_emails: bool | None = None
+
+
+def _sends_email() -> bool:
+    from app import mail
+
+    return mail.enabled(get_container().settings)
 
 
 @router.get("/me/settings", response_model=SettingsOut)
 def get_settings_(user_id: str = Depends(get_user_id)) -> SettingsOut:
     user = get_container().repo.get_user_model(user_id)
-    return SettingsOut(locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED))
+    return SettingsOut(locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED),
+                       coach_emails=user.coach_emails, sends_email=_sends_email())
 
 
 @router.put("/me/settings", response_model=SettingsOut)
@@ -114,9 +128,13 @@ def save_settings(body: SettingsIn, user_id: str = Depends(get_user_id)) -> Sett
         raise HTTPException(status_code=422, detail=i18n._("That language isn't available yet."))
     repo = get_container().repo
     user = repo.get_user_model(user_id)
-    user.locale = locale
+    if "locale" in body.model_fields_set:
+        user.locale = locale
+    if body.coach_emails is not None:
+        user.coach_emails = body.coach_emails
     repo.save_user_model(user)
-    return SettingsOut(locale=locale, supported=list(i18n.SUPPORTED))
+    return SettingsOut(locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED),
+                       coach_emails=user.coach_emails, sends_email=_sends_email())
 
 
 class SubscriptionOut(BaseModel):

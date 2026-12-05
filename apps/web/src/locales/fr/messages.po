@@ -1392,6 +1392,10 @@ msgstr "E-mail"
 msgid "Email isn't set up on the server, so people you let in or invite won't hear about it."
 msgstr "L’e-mail n’est pas configuré sur le serveur : les personnes que tu fais entrer ou invites ne seront pas prévenues."
 
+#: src/components/You.tsx
+msgid "Emails from your coach"
+msgstr "E-mails de ton coach"
+
 #: src/components/ProfileCards.tsx
 msgid "Endurance"
 msgstr "Endurance"
@@ -2740,6 +2744,10 @@ msgid "of"
 msgstr "sur"
 
 #: src/components/You.tsx
+msgid "Off"
+msgstr "Désactivés"
+
+#: src/components/You.tsx
 msgid "Offline"
 msgstr "Hors ligne"
 
@@ -2750,6 +2758,10 @@ msgstr "Hors ligne. Coach indisponible."
 #: src/components/Plan.tsx
 msgid "Offline. Showing the saved plan; logs are queued."
 msgstr "Hors ligne. Programme enregistré affiché ; les enregistrements sont en attente."
+
+#: src/components/You.tsx
+msgid "On"
+msgstr "Activés"
 
 #: src/components/Forecast.tsx
 msgid "On track"

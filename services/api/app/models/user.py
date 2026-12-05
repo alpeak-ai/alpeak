@@ -144,6 +144,10 @@ class UserModel(Base):
     # The language they read the app in ("en", "fr"; app.i18n.SUPPORTED). None = not
     # chosen yet: requests then follow the app's Accept-Language, background work English.
     locale: str | None = None
+    # Emails from the coach (app/coach/comeback_mail.py); off in Settings.
+    coach_emails: bool = True
+    # When the "your next workout is ready" email last went out: once per time away.
+    comeback_mail_at: datetime | None = None
     # The first-open welcome (DESIGN.md §7): what the athlete picked ("connect" | "skip");
     # None = not shown yet. Remembered here so it doesn't come back on another device.
     welcome_choice: str | None = None

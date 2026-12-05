@@ -1392,6 +1392,10 @@ msgstr "Email"
 msgid "Email isn't set up on the server, so people you let in or invite won't hear about it."
 msgstr "Email isn't set up on the server, so people you let in or invite won't hear about it."
 
+#: src/components/You.tsx
+msgid "Emails from your coach"
+msgstr "Emails from your coach"
+
 #: src/components/ProfileCards.tsx
 msgid "Endurance"
 msgstr "Endurance"
@@ -2740,6 +2744,10 @@ msgid "of"
 msgstr "of"
 
 #: src/components/You.tsx
+msgid "Off"
+msgstr "Off"
+
+#: src/components/You.tsx
 msgid "Offline"
 msgstr "Offline"
 
@@ -2750,6 +2758,10 @@ msgstr "Offline. Coach unavailable."
 #: src/components/Plan.tsx
 msgid "Offline. Showing the saved plan; logs are queued."
 msgstr "Offline. Showing the saved plan; logs are queued."
+
+#: src/components/You.tsx
+msgid "On"
+msgstr "On"
 
 #: src/components/Forecast.tsx
 msgid "On track"

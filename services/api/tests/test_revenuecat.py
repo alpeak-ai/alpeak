@@ -239,3 +239,25 @@ def test_a_body_that_isnt_json_is_refused(app_client):
     res = app_client.post("/billing/webhooks/revenuecat", content=b"not json",
                           headers={"Authorization": SECRET})
     assert res.status_code == 400
+
+
+# --- 5. what the phone app reads --------------------------------------------------------
+
+
+def test_the_app_reads_the_public_keys_and_the_id_it_buys_under(issuer):
+    env = {"REVENUECAT_WEBHOOK_SECRET": SECRET, "REVENUECAT_APPLE_KEY": "appl_public",
+           "REVENUECAT_GOOGLE_KEY": "goog_public"}
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=env):
+        uid, h = _member(client, issuer, "gus")
+        cfg = client.get("/billing/config").json()
+        assert cfg["store_keys"] == {"ios": "appl_public", "android": "goog_public"}
+        assert SECRET not in json.dumps(cfg)
+        assert _plan(client, h)["store_user_id"] == uid
+
+
+def test_without_the_webhook_the_app_gets_no_keys(issuer):
+    env = {"REVENUECAT_APPLE_KEY": "appl_public", "REVENUECAT_GOOGLE_KEY": "goog_public"}
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=env):
+        _, h = _member(client, issuer, "hal")
+        assert client.get("/billing/config").json()["store_keys"] == {"ios": "", "android": ""}
+        assert _plan(client, h)["store_user_id"] == ""

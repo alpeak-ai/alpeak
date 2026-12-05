@@ -258,6 +258,10 @@ msgid "{months} months"
 msgstr "{months} mois"
 
 #: src/components/Membership.tsx
+msgid "{months} months · {price}"
+msgstr "{months} mois · {price}"
+
+#: src/components/Membership.tsx
 msgid "{months} months · {total}"
 msgstr "{months} mois · {total}"
 
@@ -865,6 +869,10 @@ msgstr "Construire ton programme, l’ajuster au fil de tes entraînements et r�
 msgid "burpees"
 msgstr "burpees"
 
+#: src/components/Membership.tsx
+msgid "Buy"
+msgstr "Acheter"
+
 #: src/components/ProfileCards.tsx
 msgid "Cables"
 msgstr "Poulies"
@@ -924,6 +932,14 @@ msgstr "Modifier {0}"
 #: src/components/GuestSetup.tsx
 msgid "Change answers"
 msgstr "Modifier les réponses"
+
+#: src/components/Membership.tsx
+msgid "Change or cancel in Google Play"
+msgstr "Modifier ou résilier dans Google Play"
+
+#: src/components/Membership.tsx
+msgid "Change or cancel in the App Store"
+msgstr "Modifier ou résilier dans l’App Store"
 
 #: src/components/WhySheet.tsx
 msgid "Changed since"
@@ -2397,6 +2413,10 @@ msgstr "Mensuel"
 msgid "Monthly · {monthly} a month"
 msgstr "Mensuel · {monthly} par mois"
 
+#: src/components/Membership.tsx
+msgid "Monthly · {price} a month"
+msgstr "Mensuel · {price} par mois"
+
 #. placeholder {0}: b.spent_usd.toFixed(2)
 #. placeholder {1}: b.monthly_budget_usd.toFixed(0)
 #: src/components/Coach.tsx
@@ -2884,6 +2904,10 @@ msgid "Pay once, never renews."
 msgstr "Un seul paiement, sans renouvellement."
 
 #: src/components/Membership.tsx
+msgid "Paying means you agree to the <0>terms</0> and the <1>privacy notice</1>."
+msgstr "En payant, tu acceptes les <0>conditions</0> et la <1>politique de confidentialité</1>."
+
+#: src/components/Membership.tsx
 msgid "Paying means you agree to the <0>terms</0>."
 msgstr "En payant, tu acceptes les <0>conditions</0>."
 
@@ -3214,6 +3238,10 @@ msgstr "Jour de repos."
 #: src/lib/traits.ts
 msgid "Resting HR"
 msgstr "FC au repos"
+
+#: src/components/Membership.tsx
+msgid "Restore purchases"
+msgstr "Restaurer mes achats"
 
 #: src/components/Today.tsx
 msgid "Resume workout"
@@ -3703,6 +3731,10 @@ msgstr "Force"
 msgid "Stress"
 msgstr "Stress"
 
+#: src/components/Membership.tsx
+msgid "Subscribe"
+msgstr "M’abonner"
+
 #: src/components/SwapSheet.tsx
 msgid "Swap {name}"
 msgstr "Remplacer {name}"
@@ -3835,6 +3867,10 @@ msgstr "Ce poids semble incorrect."
 #: src/components/Consent.tsx
 msgid "The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it."
 msgstr "L’IA n’a jamais ton nom, ton e-mail ni les détails de ton compte. Tes données ne servent pas à entraîner l’IA, ni chez nous ni chez le service d’IA, géré par une entreprise européenne. Elles servent uniquement à te répondre. Le service d’IA peut garder une requête jusqu’à 30 jours pour détecter les abus, puis la supprime."
+
+#: src/components/Membership.tsx
+msgid "the App Store"
+msgstr "l’App Store"
 
 #: src/api.ts
 msgid "The coach is offline right now."
@@ -4569,6 +4605,10 @@ msgstr "Ton objectif, ta semaine, ton matériel…"
 #: src/components/Tour.tsx
 msgid "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
 msgstr "Tes objectifs, ton planning, ton matériel et ce qu’il faut prendre en compte. Sous Niveau, choisis ce que tu sais déjà faire, comme les pompes ou les tractions, pour que tes séances démarrent au bon niveau."
+
+#: src/components/Membership.tsx
+msgid "Your last payment didn't go through. Update it in {store} to keep Coach."
+msgstr "Ton dernier paiement n’est pas passé. Mets-le à jour dans {store} pour garder Coach."
 
 #: src/components/Membership.tsx
 msgid "Your last payment didn't go through. Update your card to keep Coach."

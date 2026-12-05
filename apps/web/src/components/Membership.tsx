@@ -5,8 +5,10 @@
  *  sells nothing. Buying goes through our
  *  own /pay page (Paddle's checkout) and comes back to /settings?paid=1, where this sheet
  *  opens again and waits for the payment to land (the provider tells our server a few
- *  seconds later). In the phone app nothing is sold: store rules allow purchases there
- *  only through the store, so the sheet shows what the person has and nothing to buy. */
+ *  seconds later). In the phone app the same things are bought through the phone's store
+ *  (store rules: storePurchases.ts), at the store's prices, with Restore and a way to the
+ *  store's own page to change or cancel; where the server sells nothing in the app, the
+ *  sheet shows what the person has and nothing to buy. */
 import { useCallback, useEffect, useState } from 'react'
 import { Trans } from '@lingui/react/macro'
 import { t } from '@lingui/core/macro'
@@ -16,6 +18,10 @@ import { intlLocale } from '../i18n'
 import { errMsg } from '../lib/sessionOps'
 import { isNative } from '../native'
 import { useStore } from '../store'
+import {
+  buyInStore, openStoreSubscriptions, readyToSell, restoreStorePurchases, storeOptions,
+  thisStore, type StoreOption,
+} from '../storePurchases'
 import type { Membership } from '../types'
 import type { Conn } from './Integrations'
 import { Icon } from './ui/Icon'
@@ -59,9 +65,19 @@ function money(p: { amount_minor: number; currency: string } | undefined, months
   }).format(amount / 100)
 }
 
+/** The subscription that counts: the website's, else one bought in the phone app. */
+function currentSub(m: Membership) {
+  return m.subscription ?? m.store_subscription ?? null
+}
+
+/** The store's name, as people know it. */
+function storeName(store: string | undefined): string {
+  return store === 'play_store' ? 'Google Play' : t`the App Store`
+}
+
 /** Paying now: a live subscription, or a cancelled one whose paid month still runs. */
 function subscribed(m: Membership): boolean {
-  const s = m.subscription
+  const s = currentSub(m)
   return !!s && (s.state === 'active' || s.state === 'past_due' || s.state === 'paused'
     || (s.state === 'cancelled' && m.tier === 'coach' && !m.pass_ends_on))
 }
@@ -73,7 +89,7 @@ function included(m: Membership): boolean {
 
 /** The short status on the Settings row. */
 export function membershipBadge(m: Membership): [Conn, string] {
-  const s = m.subscription
+  const s = currentSub(m)
   if (s?.state === 'past_due') return ['error', t`Payment problem`]
   if (s?.state === 'paused') return ['warn', t`Paused`]
   if (included(m)) return ['ok', t`Included`]
@@ -84,9 +100,13 @@ export function membershipBadge(m: Membership): [Conn, string] {
 
 /** One sentence: what the person has right now. */
 function statusLine(m: Membership): string {
-  const s = m.subscription
+  const s = currentSub(m)
   const next = day(s?.current_period_end ?? null)
   if (included(m)) return t`Coach is included for you. There's nothing to pay.`
+  if (s?.state === 'past_due' && !m.subscription && m.store_subscription) {
+    const store = storeName(m.store_subscription.store)
+    return t`Your last payment didn't go through. Update it in ${store} to keep Coach.`
+  }
   if (s?.state === 'past_due') return t`Your last payment didn't go through. Update your card to keep Coach.`
   if (s?.state === 'paused') return t`Your membership is paused. Nothing is charged while it is.`
   if (s?.state === 'active') return next ? t`Coach, every month. Next payment on ${next}.` : t`Coach, every month.`
@@ -142,6 +162,22 @@ export function MembershipSheet({ initial, paid, onClose }: {
   const live = subscribed(m)
   const onPass = !!m.pass_ends_on
   const canBuy = !isNative && !live && !included(m)
+  // The phone app: the store's options, once RevenueCat has them (none = nothing sold here).
+  const [store, setStore] = useState<StoreOption[] | null>(null)
+  useEffect(() => {
+    if (!isNative || !m.store_user_id) return
+    let stop = false
+    void (async () => {
+      try {
+        if (await readyToSell(m.store_user_id ?? '') && !stop) setStore(await storeOptions())
+      } catch {
+        if (!stop) setStore([])
+      }
+    })()
+    return () => { stop = true }
+  }, [m.store_user_id])
+  const storeOn = isNative && store !== null && store.length > 0
+  const canBuyInStore = storeOn && !live && !included(m)
   const monthly = money(m.prices.monthly)
   const options: { kind: Kind; title: string; sub: string }[] = [
     ...(onPass ? [] : [{
@@ -170,6 +206,55 @@ export function MembershipSheet({ initial, paid, onClose }: {
     } catch (e) {
       toast(errMsg(e), 'error')
       setBusy(false)
+    }
+  }
+
+  const picked = store?.find((o) => o.kind === kind) ?? null
+
+  /** After the store took the money, our server hears from RevenueCat in a few seconds. */
+  async function waitForCoach() {
+    setWaiting(true)
+    for (let i = 0; i < 15; i++) {
+      await new Promise((r) => setTimeout(r, 2000))
+      try {
+        const next = await getMembership()
+        setM(next)
+        if (next.tier === 'coach') break
+      } catch { /* try again */ }
+    }
+    setWaiting(false)
+    void reloadStatus()
+  }
+
+  async function buyHere() {
+    if (!picked) return
+    setBusy(true)
+    try {
+      if (await buyInStore(picked)) await waitForCoach()
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function restore() {
+    setBusy(true)
+    try {
+      await restoreStorePurchases()
+      await waitForCoach()
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function manageInStore() {
+    try {
+      await openStoreSubscriptions()
+    } catch (e) {
+      toast(errMsg(e), 'error')
     }
   }
 
@@ -211,6 +296,52 @@ export function MembershipSheet({ initial, paid, onClose }: {
             <Trans>Paying means you agree to the <a href="/terms.html" target="_blank" rel="noopener">terms</a>.</Trans>
           </p>
         </>
+      )}
+      {canBuyInStore && !waiting && store && (
+        <>
+          <ul className="options" role="radiogroup" aria-label={t`Ways to pay`}>
+            {store.filter((o) => !(onPass && o.kind === 'monthly')).map((o) => {
+              const months = OFFERS.find((x) => x.kind === o.kind)?.months ?? 1
+              const price = o.price
+              const title = o.kind === 'monthly' ? t`Monthly · ${price} a month` : t`${months} months · ${price}`
+              const each = months > 1 ? money({ amount_minor: Math.round(o.amount * 100), currency: o.currency }, months) : ''
+              const sub = o.kind === 'monthly'
+                ? t`Renews every month. Cancel any time.`
+                : onPass ? t`Starts when yours ends. Pay once, never renews.`
+                  : each ? t`${each} a month. Pay once, never renews.` : t`Pay once, never renews.`
+              return (
+                <li key={o.kind}>
+                  <button className={`option${kind === o.kind ? ' on' : ''}`} role="radio"
+                    aria-checked={kind === o.kind} onClick={() => setKind(o.kind)}>
+                    <span className="option-dot" aria-hidden />
+                    <span className="option-body">
+                      <span className="option-title">{title}</span>
+                      <span className="option-sub">{sub}</span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          <button className="btn primary block membership-buy" disabled={busy || offline || !picked} onClick={() => { void buyHere() }}>
+            {busy ? t`Opening…` : kind === 'monthly' ? t`Subscribe` : t`Buy`}
+          </button>
+          <p className="detail membership-terms">
+            <Trans>Paying means you agree to the <a href="/terms.html" target="_blank" rel="noopener">terms</a> and the <a href="/privacypolicy.html" target="_blank" rel="noopener">privacy notice</a>.</Trans>
+          </p>
+        </>
+      )}
+      {storeOn && !included(m) && (
+        <div className="action-list membership-manage">
+          {m.store_subscription && m.store_subscription.store === thisStore() && m.store_subscription.state !== 'cancelled' && (
+            <button className="action-row" disabled={busy || offline} onClick={() => { void manageInStore() }}>
+              {m.store_subscription.store === 'play_store' ? t`Change or cancel in Google Play` : t`Change or cancel in the App Store`}
+            </button>
+          )}
+          <button className="action-row" disabled={busy || offline} onClick={() => { void restore() }}>
+            <Trans>Restore purchases</Trans>
+          </button>
+        </div>
       )}
       {!isNative && m.subscription && m.subscription.state !== 'cancelled' && (
         <div className="action-list membership-manage">

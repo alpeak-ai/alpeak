@@ -198,6 +198,11 @@ class Settings(BaseSettings):
     # its Authorization header (set the same in RevenueCat's webhook settings). Empty: the
     # phone app sells nothing. Independent of BILLING_PROVIDER (the website's).
     revenuecat_webhook_secret: str = ""
+    # RevenueCat's public SDK keys (Project settings > API keys: the Apple App Store and
+    # Google Play ones). Public by design: the phone app reads them from /billing/config to
+    # show the store's prices and buy. Empty: no buying in the app on that platform.
+    revenuecat_apple_key: str = ""
+    revenuecat_google_key: str = ""
     # Email (app.mail): the few emails the app sends (the reminder before an account unused
     # for three months is deleted). Plain SMTP, so any provider works (an Infomaniak
     # mailbox, Scaleway TEM, Postmark...). Empty SMTP_HOST: no email at all, and nothing

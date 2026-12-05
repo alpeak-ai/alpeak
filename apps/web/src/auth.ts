@@ -264,6 +264,8 @@ export async function signOut(): Promise<void> {
   current = null
   await manager.removeUser()
   if (isNative) {
+    // Purchases made after this belong to whoever signs in next.
+    await within(import('./storePurchases').then((m) => m.forgetStoreUser()), 3000)
     // Signed out here already; also end the provider session so the next sign-in asks
     // again. A closed sheet or no connection leaves only that provider session behind.
     try {

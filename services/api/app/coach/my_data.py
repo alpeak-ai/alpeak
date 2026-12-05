@@ -210,7 +210,7 @@ def delete_account(c, user_id: str) -> bool:
 
     try:
         billing.forget(c.repo, c.settings, user_id)
-    except RuntimeError as exc:  # a provider error (PaddleError): nothing was deleted yet
+    except RuntimeError as exc:  # a provider error (StripeError): nothing was deleted yet
         logger.warning("an account delete stopped: the membership couldn't be cancelled (%s)",
                        type(exc).__name__)
         raise MembershipNotCancelledError(i18n._(

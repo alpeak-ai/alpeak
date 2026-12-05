@@ -93,10 +93,10 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,woff2,svg,png}'],
           navigateFallback: '/index.html',
           // Static pages next to the app (the /welcome landing page, about, privacy
-          // policy, the /pay checkout) are plain HTML, not app routes; /api/ addresses
-          // opened in the address bar (downloads, webhooks) must reach the server.
-          // Workbox tests these against path + query, so "/pay?_ptxn=…" must match too.
-          navigateFallbackDenylist: [/^\/welcome/, /\.html(\?|$)/, /^\/pay(\?|$)/, /^\/api\//],
+          // policy, terms) are plain HTML, not app routes; /api/ addresses opened in the
+          // address bar (downloads, webhooks) must reach the server. Workbox tests these
+          // against path + query, so "/terms.html?x" must match too.
+          navigateFallbackDenylist: [/^\/welcome/, /\.html(\?|$)/, /^\/api\//],
         },
       }),
     ],

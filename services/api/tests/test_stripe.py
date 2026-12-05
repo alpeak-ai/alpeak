@@ -1,0 +1,566 @@
+"""Stripe as the payment provider (app/billing/stripe.py, app/routers/billing.py).
+
+No mocks: the real app with account sign-in against a local OIDC issuer, and a local
+stand-in for Stripe's API served over real HTTP (`StripeApi`) that answers the calls we
+make the way Stripe's API reference describes (form-encoded requests, JSON answers).
+Webhooks are signed exactly as Stripe signs them (HMAC-SHA256 of "t.raw body" with the
+endpoint secret).
+
+Pinned:
+1. starting a purchase creates a Checkout Session with Managed Payments on, carrying our
+   user id (set by the server), and answers Stripe's checkout address; a second
+   subscription is refused; payments off = 404;
+2. only correctly signed, fresh webhooks change anything; a rotated secret's second v1 is
+   accepted;
+3. a subscription's events make the person Coach, unpaid drops them to Free, a cancel
+   keeps the paid month; events arriving out of order or twice change nothing;
+4. a paid 3, 6 or 12-month checkout gives that many calendar months, and a second one
+   starts when the first ends; a subscription's checkout doesn't count as an offer;
+5. a full refund ends what it paid for (an offer now; a monthly payment ends Coach now and
+   cancels at Stripe first); a partial refund changes nothing;
+6. the manage link comes from Stripe's customer portal; deleting the account cancels at
+   Stripe first;
+7. the public config holds no secret.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import threading
+import time
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qsl, urlsplit
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.billing.stripe import API_VERSION, StripeProvider, form
+from app.config import Settings
+from app.models import JoinMode, SubscriptionState
+from tests.test_auth_oidc import Issuer, signed_in_client
+
+SECRET = "whsec_test_secret"
+API_KEY = "rk_test_apikey"
+PUBLIC = "https://app.example.test"
+
+
+class StripeApi:
+    """The few Stripe API calls we make, over real HTTP."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str, dict[str, str]]] = []
+        self.versions: set[str] = set()
+        self.fail = False  # answer every call with a 500
+        api = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def _record(self, method: str) -> tuple[str, dict[str, str]] | None:
+                length = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(length).decode() if length else ""
+                parts = urlsplit(self.path)
+                body = dict(parse_qsl(raw or parts.query))
+                api.calls.append((f"{method} {parts.path}", self.headers.get("Authorization", ""),
+                                  body))
+                api.versions.add(self.headers.get("Stripe-Version", ""))
+                if api.fail:
+                    self._send(500, {"error": {"type": "api_error"}})
+                    return None
+                if self.headers.get("Authorization") != f"Bearer {API_KEY}":
+                    self._send(401, {"error": {"type": "invalid_request_error"}})
+                    return None
+                return parts.path, body
+
+            def do_POST(self):
+                got = self._record("POST")
+                if got is None:
+                    return
+                path, _ = got
+                if path == "/v1/checkout/sessions":
+                    return self._send(200, {"id": "cs_test_1", "object": "checkout.session",
+                                            "url": "https://checkout.stripe.com/c/pay/cs_test_1"})
+                if path == "/v1/billing_portal/sessions":
+                    return self._send(200, {"id": "bps_1",
+                                            "url": "https://billing.stripe.com/p/session/test_1"})
+                return self._send(404, {"error": {"type": "invalid_request_error"}})
+
+            def do_DELETE(self):
+                got = self._record("DELETE")
+                if got is None:
+                    return
+                if got[0].startswith("/v1/subscriptions/"):
+                    return self._send(200, {"id": got[0].rsplit("/", 1)[1], "status": "canceled"})
+                return self._send(404, {"error": {"type": "invalid_request_error"}})
+
+            def do_GET(self):
+                got = self._record("GET")
+                if got is None:
+                    return
+                amounts = {"/v1/prices/price_monthly": 800, "/v1/prices/price_3": 2100,
+                           "/v1/prices/price_6": 3600, "/v1/prices/price_12": 6000}
+                if got[0] in amounts:
+                    return self._send(200, {"id": got[0].rsplit("/", 1)[1], "object": "price",
+                                            "unit_amount": amounts[got[0]], "currency": "eur"})
+                return self._send(404, {"error": {"type": "invalid_request_error"}})
+
+            def _send(self, code: int, body: dict) -> None:
+                raw = json.dumps(body).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def log_message(self, *args) -> None:
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def _sign(raw: bytes, ts: int | None = None, secret: str = SECRET) -> str:
+    ts = int(time.time()) if ts is None else ts
+    v1 = hmac.new(secret.encode(), f"{ts}.".encode() + raw, hashlib.sha256).hexdigest()
+    return f"t={ts},v1={v1}"
+
+
+def _event(event_id: str, event_type: str, obj: dict, occurred: datetime | None = None) -> dict:
+    return {"id": event_id, "object": "event", "type": event_type, "api_version": API_VERSION,
+            "created": int((occurred or datetime.now(UTC)).timestamp()),
+            "data": {"object": obj}}
+
+
+def _subscription(uid: str | None, status: str, ends: datetime | None = None,
+                  sub_id: str = "sub_1") -> dict:
+    item = {"id": "si_1", "object": "subscription_item"}
+    if ends is not None:
+        item["current_period_end"] = int(ends.timestamp())
+    return {"id": sub_id, "object": "subscription", "status": status, "customer": "cus_1",
+            "metadata": {} if uid is None else {"user_id": uid, "kind": "monthly"},
+            "items": {"object": "list", "data": [item]}}
+
+
+def _offer_checkout(uid: str, kind: str, pi: str = "pi_1", paid: str = "paid") -> dict:
+    return {"id": "cs_" + pi, "object": "checkout.session", "mode": "payment",
+            "payment_status": paid, "payment_intent": pi, "customer": None,
+            "client_reference_id": uid, "metadata": {"user_id": uid, "kind": kind}}
+
+
+def _charge(pi: str, customer: str | None, refunded: bool, amount_refunded: int = 800) -> dict:
+    return {"id": "ch_" + pi, "object": "charge", "amount": 800, "payment_intent": pi,
+            "customer": customer, "refunded": refunded, "amount_refunded": amount_refunded}
+
+
+@pytest.fixture
+def stripe() -> Iterator[StripeApi]:
+    api = StripeApi()
+    yield api
+    api.close()
+
+
+@pytest.fixture
+def issuer() -> Iterator[Issuer]:
+    iss = Issuer()
+    yield iss
+    iss.close()
+
+
+def _env(stripe: StripeApi) -> dict[str, str]:
+    return {
+        "BILLING_PROVIDER": "stripe", "STRIPE_API_KEY": API_KEY, "STRIPE_WEBHOOK_SECRET": SECRET,
+        "STRIPE_PRICE_MONTHLY": "price_monthly", "STRIPE_PRICE_3_MONTHS": "price_3",
+        "STRIPE_PRICE_6_MONTHS": "price_6", "STRIPE_PRICE_12_MONTHS": "price_12",
+        "STRIPE_API_URL": stripe.url, "PUBLIC_URL": PUBLIC,
+    }
+
+
+@pytest.fixture
+def app_client(issuer, stripe) -> Iterator[TestClient]:
+    yield from signed_in_client(issuer, admin_token=issuer.admin_token, join=JoinMode.anyone,
+                                extra_env=_env(stripe))
+
+
+def _member(client: TestClient, issuer: Issuer, sub: str) -> tuple[str, dict[str, str]]:
+    from app.container import get_container
+
+    h = {"Authorization": f"Bearer {issuer.token(sub)}"}
+    client.get("/auth/me", headers=h)
+    version = client.get("/me/consent", headers=h).json()["version"]
+    client.post("/me/consent", json={"version": version, "adult": True}, headers=h)
+    (acct,) = [a for a in get_container().repo.list_accounts() if a.subject.endswith(f"|{sub}")]
+    return acct.user_id, h
+
+
+def _end_trial(uid: str) -> None:
+    from app.container import get_container
+
+    repo = get_container().repo
+    m = repo.get_membership(uid)
+    m.trial_ends_at = datetime.now(UTC) - timedelta(days=1)
+    repo.save_membership(m)
+
+
+def _post(client: TestClient, event: dict, signature: str | None = None):
+    raw = json.dumps(event).encode()
+    headers = {"Content-Type": "application/json"}
+    headers["Stripe-Signature"] = signature if signature is not None else _sign(raw)
+    return client.post("/billing/webhooks/stripe", content=raw, headers=headers)
+
+
+def _tier(client: TestClient, h: dict[str, str]) -> str:
+    return client.get("/me/plan", headers=h).json()["tier"]
+
+
+# --- 1. starting a purchase ---------------------------------------------------------------
+
+
+def test_starting_a_purchase_creates_a_managed_checkout_for_this_person(app_client, issuer, stripe):
+    uid, h = _member(app_client, issuer, "amy")
+    res = app_client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
+    assert res.status_code == 200, res.text
+    assert res.json() == {"pay_url": "https://checkout.stripe.com/c/pay/cs_test_1"}
+    path, auth, body = stripe.calls[-1]
+    assert path == "POST /v1/checkout/sessions" and auth == f"Bearer {API_KEY}"
+    assert body == {
+        "mode": "subscription", "line_items[0][price]": "price_monthly",
+        "line_items[0][quantity]": "1", "managed_payments[enabled]": "true",
+        "client_reference_id": uid, "metadata[user_id]": uid, "metadata[kind]": "monthly",
+        "subscription_data[metadata][user_id]": uid,
+        "subscription_data[metadata][kind]": "monthly",
+        "success_url": f"{PUBLIC}/settings?paid=1", "cancel_url": f"{PUBLIC}/settings",
+    }
+    for kind, price in (("months_3", "price_3"), ("months_6", "price_6"),
+                        ("months_12", "price_12")):
+        app_client.post("/billing/checkout", json={"kind": kind}, headers=h)
+        body = stripe.calls[-1][2]
+        assert body["mode"] == "payment" and body["line_items[0][price]"] == price
+        assert body["metadata[user_id]"] == uid and body["metadata[kind]"] == kind
+        assert body["payment_intent_data[metadata][user_id]"] == uid
+        assert body["managed_payments[enabled]"] == "true"
+    assert stripe.versions == {API_VERSION}
+    assert app_client.post("/billing/checkout", json={"kind": "lifetime"},
+                           headers=h).status_code == 422
+
+
+def test_a_second_subscription_is_refused(app_client, issuer):
+    uid, h = _member(app_client, issuer, "ben")
+    assert _post(app_client, _event("evt_1", "customer.subscription.created", _subscription(
+        uid, "active", datetime.now(UTC) + timedelta(days=30)))).status_code == 200
+    res = app_client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
+    assert res.status_code == 409 and res.json()["detail"]["reason"] == "already_subscribed"
+
+
+@pytest.mark.logged_errors_expected
+def test_stripe_refusing_the_call_is_a_plain_message(issuer, stripe):
+    env = {**_env(stripe), "STRIPE_API_KEY": "rk_test_wrong"}
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=env):
+        _, h = _member(client, issuer, "cat")
+        res = client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
+        assert res.status_code == 502
+        assert res.json()["detail"]["reason"] == "payments_unavailable"
+
+
+def test_with_payments_off_there_is_nothing_to_buy(issuer):
+    for client in signed_in_client(issuer, join=JoinMode.anyone):
+        _, h = _member(client, issuer, "dan")
+        assert client.post("/billing/checkout", json={"kind": "monthly"},
+                           headers=h).status_code == 404
+        assert client.get("/billing/config").json()["payments"] is False
+        assert client.post("/billing/webhooks/stripe", content=b"{}").status_code == 404
+
+
+def test_the_plan_shows_the_prices_stripe_has_and_keeps_them_an_hour(app_client, issuer, stripe):
+    _, h = _member(app_client, issuer, "pia")
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["payments"] is True
+    assert plan["prices"] == {"monthly": {"amount_minor": 800, "currency": "EUR"},
+                              "months_3": {"amount_minor": 2100, "currency": "EUR"},
+                              "months_6": {"amount_minor": 3600, "currency": "EUR"},
+                              "months_12": {"amount_minor": 6000, "currency": "EUR"}}
+    asked = [c for c in stripe.calls if c[0].startswith("GET /v1/prices/")]
+    assert len(asked) == 4 and all(c[1] == f"Bearer {API_KEY}" for c in asked)
+    app_client.get("/me/plan", headers=h)
+    assert len([c for c in stripe.calls if c[0].startswith("GET /v1/prices/")]) == 4
+
+
+def test_without_stripe_the_plan_still_answers_with_no_prices(issuer, stripe):
+    env = {**_env(stripe), "STRIPE_API_KEY": "rk_test_wrong"}
+    for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=env):
+        _, h = _member(client, issuer, "quinn")
+        res = client.get("/me/plan", headers=h)
+        assert res.status_code == 200
+        assert res.json()["payments"] is True and res.json()["prices"] == {}
+
+
+def test_form_encoding_matches_stripes():
+    assert form({"a": 1, "b": {"c": True, "d": [{"e": "x"}, "y"]}, "n": None}) == [
+        ("a", "1"), ("b[c]", "true"), ("b[d][0][e]", "x"), ("b[d][1]", "y")]
+
+
+# --- 2. signatures ------------------------------------------------------------------------
+
+
+def test_only_signed_fresh_webhooks_are_accepted(app_client, issuer):
+    uid, h = _member(app_client, issuer, "eve")
+    event = _event("evt_2", "customer.subscription.created", _subscription(uid, "active"))
+    raw = json.dumps(event).encode()
+    assert _post(app_client, event, signature="").status_code == 400
+    assert _post(app_client, event, signature=_sign(raw, secret="wrong")).status_code == 400
+    assert _post(app_client, event, signature=_sign(raw, ts=int(time.time()) - 3600)).status_code == 400
+    # The body was changed after signing.
+    other = json.dumps({**event, "id": "evt_x"}).encode()
+    assert app_client.post("/billing/webhooks/stripe", content=other,
+                           headers={"Stripe-Signature": _sign(raw)}).status_code == 400
+    assert _tier(app_client, h) == "trial"
+    # During a secret rotation Stripe sends two v1 values: the right one may come second.
+    good = _sign(raw)
+    ts, v1 = good.split(",")
+    assert _post(app_client, event, signature=f"{ts},v1=deadbeef,{v1}").status_code == 200
+    assert _tier(app_client, h) == "coach"
+
+
+def test_signature_check_without_a_secret_refuses_everything():
+    p = StripeProvider(Settings(billing_provider="stripe", stripe_webhook_secret=""))
+    assert not p.verify(_sign(b"{}"), b"{}")
+
+
+# --- 3. subscription life ------------------------------------------------------------------
+
+
+def test_a_subscription_from_checkout_to_unpaid_and_cancel(app_client, issuer):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "fay")
+    _end_trial(uid)
+    t0 = datetime.now(UTC).replace(microsecond=0)
+    ends = t0 + timedelta(days=30)
+    assert _post(app_client, _event("evt_10", "customer.subscription.created",
+                                    _subscription(uid, "active", ends), t0)).json()["applied"]
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["tier"] == "coach" and plan["subscription"]["state"] == "active"
+    # Every retry failed: Free until a payment goes through.
+    _post(app_client, _event("evt_11", "customer.subscription.updated",
+                             _subscription(uid, "unpaid", ends), t0 + timedelta(seconds=10)))
+    assert _tier(app_client, h) == "free"
+    # An older "updated" arriving late changes nothing.
+    _post(app_client, _event("evt_09", "customer.subscription.updated",
+                             _subscription(uid, "active", ends), t0 + timedelta(seconds=5)))
+    assert get_container().repo.get_subscription(uid).state is SubscriptionState.paused
+    # Paid again, then cancelled: Coach until the end of the paid month.
+    _post(app_client, _event("evt_12", "customer.subscription.updated",
+                             _subscription(uid, "active", ends), t0 + timedelta(seconds=20)))
+    assert _tier(app_client, h) == "coach"
+    cancelled = _subscription(uid, "canceled", ends)
+    _post(app_client, _event("evt_13", "customer.subscription.deleted", cancelled,
+                             t0 + timedelta(seconds=30)))
+    sub = get_container().repo.get_subscription(uid)
+    assert sub.state is SubscriptionState.cancelled
+    assert sub.current_period_end.replace(tzinfo=UTC) == ends
+    assert _tier(app_client, h) == "coach"
+    # The same delivery again: nothing new.
+    assert _post(app_client, _event("evt_13", "customer.subscription.deleted", cancelled,
+                                    t0 + timedelta(seconds=30))).json()["applied"] is False
+
+
+def test_an_incomplete_first_payment_changes_nothing(app_client, issuer):
+    uid, h = _member(app_client, issuer, "gil")
+    _end_trial(uid)
+    assert _post(app_client, _event("evt_14", "customer.subscription.created",
+                                    _subscription(uid, "incomplete"))).json()["applied"] is False
+    assert _tier(app_client, h) == "free"
+
+
+def test_later_events_without_metadata_find_their_person(app_client, issuer):
+    uid, h = _member(app_client, issuer, "gus")
+    _post(app_client, _event("evt_20", "customer.subscription.created", _subscription(uid, "active")))
+    later = _subscription(None, "past_due")
+    assert _post(app_client, _event("evt_21", "customer.subscription.updated", later)).json()["applied"]
+    assert app_client.get("/me/plan", headers=h).json()["subscription"]["state"] == "past_due"
+
+
+def test_the_paid_month_is_read_from_the_subscription_on_older_api_versions():
+    p = StripeProvider(Settings(billing_provider="stripe"))
+    ends = datetime(2027, 1, 5, tzinfo=UTC)
+    old = {**_subscription("u1", "active"), "items": {"data": []},
+           "current_period_end": int(ends.timestamp())}
+    update = p.parse(_event("evt_22", "customer.subscription.updated", old))
+    assert update is not None and update.current_period_end == ends
+
+
+# --- 4. fixed offers -----------------------------------------------------------------------
+
+
+def test_a_paid_offer_gives_its_months_and_a_second_one_follows(app_client, issuer):
+    from app.billing import add_months
+
+    uid, h = _member(app_client, issuer, "hal")
+    # A subscription's checkout is not an offer (its subscription events count instead).
+    sub_checkout = {**_offer_checkout(uid, "monthly", "pi_s"), "mode": "subscription",
+                    "payment_intent": None, "subscription": "sub_1"}
+    assert _post(app_client, _event("evt_30", "checkout.session.completed",
+                                    sub_checkout)).json()["applied"] is False
+    # Not paid yet (a slower payment method): nothing until it succeeds.
+    waiting = _offer_checkout(uid, "months_3", "pi_3", paid="unpaid")
+    assert _post(app_client, _event("evt_31", "checkout.session.completed",
+                                    waiting)).json()["applied"] is False
+    now = datetime.now(UTC)
+    assert _post(app_client, _event("evt_32", "checkout.session.async_payment_succeeded",
+                                    _offer_checkout(uid, "months_3", "pi_3"))).json()["applied"]
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["tier"] == "coach"
+    assert plan["pass_ends_on"] == add_months(now, 3).date().isoformat()
+    # A year bought on top starts when the three months end.
+    assert _post(app_client, _event("evt_33", "checkout.session.completed",
+                                    _offer_checkout(uid, "months_12", "pi_12"))).json()["applied"]
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["pass_ends_on"] == add_months(add_months(now, 3), 12).date().isoformat()
+
+
+def test_a_checkout_without_our_metadata_gives_nothing(app_client, issuer):
+    """A payment link made by hand in the Dashboard names nobody."""
+    uid, h = _member(app_client, issuer, "ivy")
+    _end_trial(uid)
+    bare = {**_offer_checkout(uid, "months_12", "pi_x"), "metadata": {}}
+    assert _post(app_client, _event("evt_40", "checkout.session.completed",
+                                    bare)).json()["applied"] is False
+    odd = {**_offer_checkout(uid, "months_12", "pi_y"),
+           "metadata": {"user_id": uid, "kind": "lifetime"}}
+    assert _post(app_client, _event("evt_41", "checkout.session.completed",
+                                    odd)).json()["applied"] is False
+    assert _tier(app_client, h) == "free"
+
+
+# --- 5. refunds ----------------------------------------------------------------------------
+
+
+def test_a_refunded_offer_ends_now_and_the_next_one_moves_up(app_client, issuer):
+    from app.billing import add_months
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "jay")
+    _end_trial(uid)
+    now = datetime.now(UTC)
+    _post(app_client, _event("evt_50", "checkout.session.completed",
+                             _offer_checkout(uid, "months_3", "pi_a")))
+    _post(app_client, _event("evt_51", "checkout.session.completed",
+                             _offer_checkout(uid, "months_6", "pi_b")))
+    # A partial refund is a goodwill gesture: nothing changes.
+    assert _post(app_client, _event("evt_52", "charge.refunded", _charge(
+        "pi_a", None, refunded=False, amount_refunded=200))).json()["applied"] is False
+    assert app_client.get("/me/plan", headers=h).json()["pass_ends_on"] == \
+        add_months(add_months(now, 3), 6).date().isoformat()
+    # The whole of the 3 months back: they end now, the 6 months start now.
+    assert _post(app_client, _event("evt_53", "charge.refunded",
+                                    _charge("pi_a", None, refunded=True))).json()["applied"]
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["tier"] == "coach"
+    # The 6 months move up by the time the 3 months no longer cover (in days, so the
+    # end can differ from 6 calendar months from now by a day or two).
+    ends = datetime.fromisoformat(plan["pass_ends_on"]).date()
+    assert abs((ends - add_months(now, 6).date()).days) <= 3
+    # Then the 6 months back too: Free.
+    assert _post(app_client, _event("evt_54", "charge.refunded",
+                                    _charge("pi_b", None, refunded=True))).json()["applied"]
+    assert _tier(app_client, h) == "free"
+    assert get_container().repo.get_subscription(uid) is None
+
+
+def test_a_refunded_monthly_payment_ends_coach_and_cancels_at_stripe(app_client, issuer, stripe):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "kay")
+    _end_trial(uid)
+    _post(app_client, _event("evt_60", "customer.subscription.created", _subscription(
+        uid, "active", datetime.now(UTC) + timedelta(days=30))))
+    assert _tier(app_client, h) == "coach"
+    res = _post(app_client, _event("evt_61", "charge.refunded",
+                                   _charge("pi_inv", "cus_1", refunded=True)))
+    assert res.json()["applied"]
+    assert ("DELETE /v1/subscriptions/sub_1", f"Bearer {API_KEY}", {}) in stripe.calls
+    sub = get_container().repo.get_subscription(uid)
+    assert sub.state is SubscriptionState.cancelled
+    assert _tier(app_client, h) == "free"
+    # Stripe's own news of the cancel arrives after: still Free.
+    _post(app_client, _event("evt_62", "customer.subscription.deleted",
+                             _subscription(uid, "canceled", datetime.now(UTC) + timedelta(days=30)),
+                             datetime.now(UTC) - timedelta(seconds=5)))
+    assert _tier(app_client, h) == "free"
+
+
+def test_a_refund_stripe_cannot_cancel_yet_is_retried(app_client, issuer, stripe):
+    from app.container import get_container
+
+    uid, _ = _member(app_client, issuer, "lou")
+    _post(app_client, _event("evt_70", "customer.subscription.created",
+                             _subscription(uid, "active", datetime.now(UTC) + timedelta(days=30))))
+    stripe.fail = True
+    event = _event("evt_71", "charge.refunded", _charge("pi_inv", "cus_1", refunded=True))
+    assert _post(app_client, event).status_code == 502
+    assert get_container().repo.get_subscription(uid).state is SubscriptionState.active
+    stripe.fail = False
+    assert _post(app_client, event).json()["applied"]
+    assert get_container().repo.get_subscription(uid).state is SubscriptionState.cancelled
+
+
+def test_a_refund_naming_nobody_we_know_changes_nothing(app_client):
+    assert _post(app_client, _event("evt_80", "charge.refunded",
+                                    _charge("pi_zz", "cus_zz", refunded=True))).json() == {
+        "ok": True, "applied": False}
+
+
+# --- 6. manage and delete -----------------------------------------------------------------
+
+
+def test_the_manage_link_comes_from_stripes_customer_portal(app_client, issuer, stripe):
+    uid, h = _member(app_client, issuer, "ida")
+    assert app_client.get("/billing/manage", headers=h).status_code == 404
+    _post(app_client, _event("evt_90", "customer.subscription.created", _subscription(uid, "active")))
+    res = app_client.get("/billing/manage", headers=h)
+    assert res.json()["url"] == "https://billing.stripe.com/p/session/test_1"
+    assert stripe.calls[-1][0] == "POST /v1/billing_portal/sessions"
+    assert stripe.calls[-1][2] == {"customer": "cus_1", "return_url": f"{PUBLIC}/settings"}
+
+
+def test_deleting_the_account_cancels_at_stripe_first(app_client, issuer, stripe):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "jon")
+    _post(app_client, _event("evt_91", "customer.subscription.created", _subscription(uid, "active")))
+    assert app_client.delete("/me", headers=h).status_code == 200
+    assert ("DELETE /v1/subscriptions/sub_1", f"Bearer {API_KEY}", {}) in stripe.calls
+    assert get_container().repo.get_subscription(uid) is None
+
+
+def test_an_account_is_not_deleted_while_stripe_cannot_cancel(app_client, issuer, stripe):
+    """Stripe down: the membership can't be cancelled, so the account stays (nobody is
+    charged for an account that is gone) and the person is told to try again."""
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "kim")
+    _post(app_client, _event("evt_92", "customer.subscription.created", _subscription(uid, "active")))
+    stripe.fail = True
+    res = app_client.delete("/me", headers=h)
+    assert res.status_code == 502 and res.json()["detail"]["reason"] == "payments_unavailable"
+    assert "try again" in res.json()["detail"]["message"]
+    assert get_container().repo.get_subscription(uid) is not None
+    assert app_client.get("/auth/me", headers=h).status_code == 200  # still their account
+    stripe.fail = False
+    assert app_client.delete("/me", headers=h).status_code == 200
+
+
+# --- 7. public config -----------------------------------------------------------------------
+
+
+def test_the_public_config_holds_no_secret(app_client):
+    cfg = app_client.get("/billing/config").json()
+    assert cfg == {"payments": True, "provider": "stripe",
+                   "store_keys": {"ios": "", "android": ""}}
+    assert API_KEY not in json.dumps(cfg) and SECRET not in json.dumps(cfg)

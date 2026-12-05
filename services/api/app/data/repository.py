@@ -173,8 +173,9 @@ class Repository(Protocol):
 
     def delete_store_subscriptions(self, user_id: str) -> None: ...
 
-    def list_passes(self, user_id: str) -> list[CoachPass]:
-        """A person's one-month passes, oldest first."""
+    def list_passes(self, user_id: str | None = None) -> list[CoachPass]:
+        """A person's fixed offers (3, 6 or 12 months), oldest first; everyone's with no
+        `user_id` (a refund names only the purchase)."""
         ...
 
     def save_pass(self, coach_pass: CoachPass) -> CoachPass: ...
@@ -566,8 +567,8 @@ class InMemoryRepository:
         self._store_subscriptions = {k: s for k, s in self._store_subscriptions.items()
                                      if s.user_id != user_id}
 
-    def list_passes(self, user_id: str) -> list[CoachPass]:
-        return sorted((p for p in self._passes.values() if p.user_id == user_id),
+    def list_passes(self, user_id: str | None = None) -> list[CoachPass]:
+        return sorted((p for p in self._passes.values() if user_id is None or p.user_id == user_id),
                       key=lambda p: p.created_at)
 
     def save_pass(self, coach_pass: CoachPass) -> CoachPass:

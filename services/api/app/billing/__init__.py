@@ -8,8 +8,8 @@ a payment provider's adapter verifies the provider's webhooks and turns each one
 * **The switch.** `BILLING_PROVIDER` unset or "none": no payments at all (`enabled()` is
   False), nothing is ever stored here, and an admin gives plans by hand as before.
   Self-hosted servers stay this way unless their owner wants to charge with their own
-  provider account. Provider adapters plug in by name (`PROVIDERS`): "paddle"
-  (app.billing.paddle).
+  provider account. Provider adapters plug in by name (`PROVIDERS`): "stripe"
+  (app.billing.stripe, with Managed Payments: Stripe is the seller).
 * **The tier rule** (`pays()`, read by app.coach.allowance): Coach while a subscription
   is active or past due (the provider is retrying a failed renewal), while a cancelled
   one's paid month lasts, or while a fixed offer runs (3, 6 or 12 months paid once, never
@@ -66,8 +66,8 @@ class BillingProvider(Protocol):
     name: str
 
     def create_checkout(self, user_id: str, kind: str) -> str:
-        """Start a purchase of `kind` (one of `KINDS`) for `user_id`; returns the
-        provider's id for it, which our pay page opens."""
+        """Start a purchase of `kind` (one of `KINDS`) for `user_id`; returns the address
+        of the provider's checkout page, where the app sends the person."""
         ...
 
     def manage_url(self, sub: Subscription) -> str:
@@ -81,7 +81,7 @@ class BillingProvider(Protocol):
 
     def prices(self) -> dict[str, Price]:
         """The price of each thing on sale (`KINDS`) as the provider has it.
-        Raises a RuntimeError (e.g. PaddleError) when the provider can't answer."""
+        Raises a RuntimeError (e.g. StripeError) when the provider can't answer."""
         ...
 
 
@@ -102,29 +102,29 @@ def prices(settings: Settings, now: datetime | None = None) -> dict[str, Price]:
     if p is None:
         return {}
     now = now or datetime.now(UTC)
-    key = (p.name, settings.paddle_environment, settings.paddle_api_url,
-           settings.paddle_price_monthly, settings.paddle_price_3_months,
-           settings.paddle_price_6_months, settings.paddle_price_12_months)
+    key = (p.name, settings.stripe_api_url, settings.stripe_price_monthly,
+           settings.stripe_price_3_months, settings.stripe_price_6_months,
+           settings.stripe_price_12_months)
     hit = _price_cache.get(key)
     if hit is not None and now - hit[0] < PRICES_TTL:
         return hit[1]
     try:
         found = p.prices()
-    except RuntimeError as exc:  # a provider error (PaddleError): no amount shown
+    except RuntimeError as exc:  # a provider error (StripeError): no amount shown
         logger.warning("reading prices from %s failed: %s", p.name, exc)
         return {}
     _price_cache[key] = (now, found)
     return found
 
 
-def _paddle(settings: Settings) -> BillingProvider:
-    from app.billing.paddle import PaddleProvider
+def _stripe(settings: Settings) -> BillingProvider:
+    from app.billing.stripe import StripeProvider
 
-    return PaddleProvider(settings)
+    return StripeProvider(settings)
 
 
 # Adapters by `BILLING_PROVIDER` name: a factory taking the settings.
-PROVIDERS: dict[str, Callable[[Settings], BillingProvider]] = {"paddle": _paddle}
+PROVIDERS: dict[str, Callable[[Settings], BillingProvider]] = {"stripe": _stripe}
 
 
 def provider_name(settings: Settings) -> str:
@@ -156,6 +156,11 @@ class UpdateKind(str, Enum):
     subscription = "subscription"  # created or changed: state, period end
     pass_bought = "pass_bought"  # a fixed offer (`months` long) was paid
     pass_refunded = "pass_refunded"  # the store refunded a fixed offer: it ends now
+    # A website payment went back in full (refund policy): the fixed offer it paid for
+    # (`order_id`) ends now, or else the subscription of the customer who paid
+    # (`customer_id`) ends now. The webhook cancels that subscription at the provider
+    # first (`refunded_subscription`), so nothing renews.
+    refunded = "refunded"
 
 
 @dataclass(frozen=True)
@@ -177,9 +182,31 @@ class BillingUpdate:
     occurred_at: datetime | None = None
 
 
+def refunded_pass(repo: Repository, update: BillingUpdate) -> CoachPass | None:
+    """The fixed offer a refund paid for, if it was one."""
+    if not update.order_id:
+        return None
+    return next((p for p in repo.list_passes()
+                 if p.provider == update.provider and p.order_id == update.order_id), None)
+
+
+def refunded_subscription(repo: Repository, update: BillingUpdate) -> Subscription | None:
+    """The website subscription a refund ends: when the refunded payment wasn't for a
+    fixed offer, the subscription of the customer who paid it."""
+    if update.kind is not UpdateKind.refunded or refunded_pass(repo, update) is not None:
+        return None
+    if not update.customer_id:
+        return None
+    return next((s for s in repo.list_subscriptions()
+                 if s.provider == update.provider and s.customer_id == update.customer_id), None)
+
+
 def _owner_of(repo: Repository, update: BillingUpdate) -> str | None:
     if update.user_id:
         return update.user_id
+    if update.kind is UpdateKind.refunded:
+        found = refunded_pass(repo, update) or refunded_subscription(repo, update)
+        return found.user_id if found is not None else None
     if update.subscription_id:
         subs = (repo.list_store_subscriptions() if update.provider in STORES
                 else repo.list_subscriptions())
@@ -211,6 +238,8 @@ def apply(repo: Repository, update: BillingUpdate, now: datetime | None = None) 
         _apply_pass(repo, user_id, update, now)
     elif update.kind is UpdateKind.pass_refunded:
         _end_pass(repo, user_id, update, now)
+    elif update.kind is UpdateKind.refunded:
+        _apply_refund(repo, user_id, update, now)
     repo.save_billing_event(BillingEvent(
         provider=update.provider, event_id=update.event_id, kind=update.kind.value,
         user_id=user_id, received_at=now))
@@ -279,6 +308,23 @@ def _end_pass(repo: Repository, user_id: str, u: BillingUpdate, now: datetime) -
                 p.starts_at = _aware(p.starts_at) - removed
                 p.ends_at = _aware(p.ends_at) - removed
                 repo.save_pass(p)
+
+
+def _apply_refund(repo: Repository, user_id: str, u: BillingUpdate, now: datetime) -> None:
+    """A whole payment went back: what it paid for ends now."""
+    if refunded_pass(repo, u) is not None:
+        _end_pass(repo, user_id, u, now)
+        return
+    sub = refunded_subscription(repo, u)
+    if sub is None:
+        return
+    sub.state = SubscriptionState.cancelled
+    sub.cancelled_at = sub.cancelled_at or now
+    sub.current_period_end = now
+    sub.updated_at = now
+    if u.occurred_at is not None:
+        sub.last_event_at = u.occurred_at
+    repo.save_subscription(sub)
 
 
 def add_months(start: datetime, months: int) -> datetime:

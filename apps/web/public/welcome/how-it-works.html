@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#0f161b" media="(prefers-color-scheme: dark)">
   <title>How it works · Alpeak</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e5e74'/%3E%3Cpath d='M22 72 L50 28 L78 72' fill='none' stroke='%23fff' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M35.5 55 L64.5 55' stroke='%23fff' stroke-width='6.5' stroke-linecap='round'/%3E%3C/svg%3E">
-  <meta name="description" content="How Alpeak works and what it does for you: a plan that bends with your life, a coach you can talk to, and workouts that fit what you have.">
+  <meta name="description" content="A peak under the hood: the training research behind every workout, the checks that keep the AI safe, and how each week adapts to the last.">
   <meta property="og:title" content="How it works · Alpeak">
-  <meta property="og:description" content="How Alpeak works and what it does for you: a plan that bends with your life, a coach you can talk to, and workouts that fit what you have.">
+  <meta property="og:description" content="A peak under the hood: the training research behind every workout, the checks that keep the AI safe, and how each week adapts to the last.">
   <link rel="alternate" hreflang="en" href="how-it-works.html">
   <link rel="alternate" hreflang="fr" href="fr/how-it-works.html">
   <link rel="stylesheet" href="site.css">
@@ -27,7 +27,6 @@
       </a>
       <nav aria-label="Sections">
         <a href="how-it-works.html" aria-current="page">How it works</a>
-        <a href="./#science">The method</a>
         <a href="pricing.html">Pricing</a>
       </nav>
       <a class="lang" href="fr/how-it-works.html" hreflang="fr" lang="fr" data-lang="fr" title="Version française">FR</a>
@@ -40,71 +39,83 @@
     <section class="page-hero">
       <div class="wrap">
         <div class="kicker">How it works</div>
-        <h1>From first chat to first workout <em>in five minutes.</em></h1>
-        <p class="lead">No forms, no spreadsheets. You talk, you train, it keeps up.</p>
+        <h1>Take a peak <em>under the hood.</em></h1>
+        <p class="lead">You talk to the coach in plain words. Behind it, a rule book drawn from training research plans your workouts, and code checks every change before it reaches you.</p>
       </div>
     </section>
 
-    <section>
-      <div class="wrap">
-        <div class="steps">
-          <div class="step">
-            <h3>Tell it what you're after</h3>
-            <p>A short chat about your goal, the days you can train, what you have at hand and anything that hurts.</p>
-            <div class="quote">"<b>Three days a week, a pair of dumbbells at home, and I want my back to stop aching.</b>"</div>
-          </div>
-          <div class="step">
-            <h3>Train with a real plan</h3>
-            <p>Every workout has the exercises, sets, reps and rest worked out for you, right on your phone.</p>
-            <div class="quote">Today: <b>Full body, 40 min</b>, 6 exercises, rest timer included.</div>
-          </div>
-          <div class="step">
-            <h3>It adjusts as you go</h3>
-            <p>Log your workout in a few taps, or let your fitness app fill it in. Next week reflects what really happened, not what was planned.</p>
-            <div class="quote">That felt easy? <b>A little more next week.</b></div>
+    <section id="research">
+      <div class="wrap science">
+        <div>
+          <div class="kicker">The research</div>
+          <h2>Every workout has a reason.</h2>
+          <p style="color:var(--muted);font-size:18px;margin:0">Sets, reps, rest, how fast the weight goes up, when an easier week comes: each follows a rule from published training research.</p>
+          <ul>
+            <li><div><b>Sourced</b><span>Every rule names the studies behind it and how strong the evidence is.</span></div></li>
+            <li><div><b>Kept up to date</b><span>Each month, new studies are screened, and the rules change when the evidence does.</span></div></li>
+            <li><div><b>Fitted to you</b><span>The research gives a range. Your goal, your level and how you respond pick the number, down to how many weeks a programme lasts.</span></div></li>
+            <li><div><b>Open</b><span>Tap Why on any exercise for the reason in plain words. The rule book is part of the open-source code.</span></div></li>
+          </ul>
+        </div>
+        <div class="panel" aria-label="Example: why an exercise is in your workout">
+          <div class="panel-h"><strong>Goblet squat · 3 × 10</strong><span>Why?</span></div>
+          <ul class="why">
+            <li><b>Order</b><span>Your main leg exercise, so it comes first, while you're fresh.</span></li>
+            <li><b>Effort</b><span>Stop with two reps left in the tank: enough to build strength, without grinding.</span></li>
+            <li><b>Weight</b><span>Every set felt right last week, so it's 2 kg more today.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="safety" class="alt">
+      <div class="wrap science flip">
+        <div>
+          <div class="kicker">The safety net</div>
+          <h2>The AI talks. Code keeps it safe.</h2>
+          <p style="color:var(--muted);font-size:18px;margin:0">The AI understands what you say and suggests changes. It can't change your programme on its own: every change goes through fixed checks first.</p>
+          <ul>
+            <li><div><b>Hard limits</b><span>Recovery between hard days for the same muscles, how fast the weight goes up, the time you have, your injuries and the exercises you've ruled out.</span></div></li>
+            <li><div><b>A no comes with a yes</b><span>When a change breaks a rule, you get a version that works instead.</span></div></li>
+            <li><div><b>You decide</b><span>Every change is shown first and only happens when you apply it.</span></div></li>
+            <li><div><b>Knows its limits</b><span>Signs that need a doctor, like chest pain or fainting, pause your programme before any AI answers. It never advises on drugs, doses or crash diets.</span></div></li>
+          </ul>
+        </div>
+        <div class="panel" aria-label="Example: a change the checks turn into a safe one">
+          <div class="bubble me">Can I do legs again tomorrow?</div>
+          <div class="bubble">Your legs need two days after today. Tomorrow can be upper body, and legs move to Friday.</div>
+          <div class="proposal">
+            <div class="change-h">Proposed change</div>
+            <div class="change-row"><span>Thu</span><s>Rest</s><b>Upper body · 35 min</b></div>
+            <div class="change-row"><span>Fri</span><s>Upper body</s><b>Lower body</b></div>
+            <div class="row-end"><span>Nothing moves without your OK.</span><span class="btn-mini">Apply</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="alt">
-      <div class="wrap">
-        <div class="sec-head">
-          <div class="kicker">What you get</div>
-          <h2>A coach that pays attention. Every single week.</h2>
-          <p>Planning and coaching tailored to you, there whenever you need it: on the way to work, in a hotel room, or at 6 am before the kids wake up.</p>
+    <section id="week">
+      <div class="wrap science">
+        <div>
+          <div class="kicker">Your week</div>
+          <h2>Each week builds on the last.</h2>
+          <p style="color:var(--muted);font-size:18px;margin:0">Next week isn't fixed in advance. It's worked out from what really happened.</p>
+          <ul>
+            <li><div><b>What you did</b><span>Weights lifted and how hard they felt. Too easy, a bit more. Too hard, a bit less.</span></div></li>
+            <li><div><b>What you said</b><span>A trip, a sore knee, a short night: the days are rearranged around it. Nothing you tell it is ignored.</span></div></li>
+            <li><div><b>What you missed</b><span>A skipped workout is moved or dropped, never piled onto the next day.</span></div></li>
+            <li><div><b>What you thought</b><span>At the end of each programme it asks how it went and what you liked, and builds the next one from your answers.</span></div></li>
+          </ul>
         </div>
-        <div class="features">
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
-            <h3>A plan that bends with your life</h3>
-            <p>Travel, a busy week, a weekend away? Tell the coach and the plan moves around it. Missed days don't wreck anything.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-            <h3>Talk to it like a coach</h3>
-            <p>"Something easier on my knees." "I only have 30 minutes." "No equipment today." It shows you the change first, and you decide.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
-            <h3>Works with what you have</h3>
-            <p>Your phone is all you need: log a workout in a few taps. Coming with the phone app: bring in the workouts and sleep already in Apple Health or Health Connect, so there's less to type.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h4v-6h4V9h4V4h4"/></svg></div>
-            <h3>Starts where you are</h3>
-            <p>No one-size-fits-all template. It starts from your level, then learns what suits you from your first workouts.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></div>
-            <h3>Knows when to ease off</h3>
-            <p>Short night, sore knee, rough week: it swaps exercises and lightens the day so you keep going without getting hurt.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></div>
-            <h3>Always tells you why</h3>
-            <p>Tap any exercise to see why it's there and what it's for. Nothing is a mystery.</p>
-          </div>
+        <div class="panel" aria-label="Example: how this week's work is spread">
+          <div class="panel-h"><strong>This week's balance</strong><span>Week of 24 Nov</span></div>
+          <div class="bar"><span>Legs</span><span class="track"><span class="fill" style="width:74%"></span></span><span class="n num">On track</span></div>
+          <div class="bar"><span>Back</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="n num">On track</span></div>
+          <div class="bar"><span>Chest</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="n num">On track</span></div>
+          <div class="bar"><span>Shoulders</span><span class="track"><span class="fill" style="width:62%"></span></span><span class="n num">On track</span></div>
+          <div class="bar"><span>Hips</span><span class="track"><span class="fill low" style="width:32%"></span></span><span class="n num">Behind</span></div>
+          <div class="bar"><span>Core</span><span class="track"><span class="fill" style="width:68%"></span></span><span class="n num">On track</span></div>
+          <div class="panel-note"><b>Hips are a little behind.</b> Next week adds glute bridges on Thursday.</div>
         </div>
       </div>
     </section>
@@ -112,8 +123,8 @@
     <section class="cta">
       <div class="wrap">
         <div class="cta-box">
-          <h2>Ready when you are.</h2>
-          <p>Join the waitlist for the private beta. We'll email you when your invite is ready.</p>
+          <h2>See it for yourself.</h2>
+          <p>Every invite comes with 30 days free. We'll email you when yours is ready.</p>
           <a class="btn primary" href="./#join">Join the waitlist</a>
         </div>
       </div>

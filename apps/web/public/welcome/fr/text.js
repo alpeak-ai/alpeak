@@ -11,13 +11,13 @@
 
   window.ALPEAK_TEXT = {
     signup: {
-      invalid: 'Saisissez une adresse e-mail valide.',
-      tooMany: 'Trop d’essais. Réessayez dans un moment.',
-      later: 'Réessayez un peu plus tard.',
-      ourSide: 'Un problème est survenu de notre côté. Réessayez un peu plus tard.',
-      offline: 'Impossible de nous joindre. Vérifiez votre connexion et réessayez.',
-      robot: 'Nous n’avons pas pu vérifier que vous n’êtes pas un robot. Réessayez.',
-      busy: 'Les inscriptions sont momentanément indisponibles. Réessayez dans quelques jours.'
+      invalid: 'Saisis une adresse e-mail valide.',
+      tooMany: 'Trop d’essais. Réessaie dans un moment.',
+      later: 'Réessaie un peu plus tard.',
+      ourSide: 'Un problème est survenu de notre côté. Réessaie un peu plus tard.',
+      offline: 'Impossible de nous joindre. Vérifie ta connexion et réessaie.',
+      robot: 'Impossible de vérifier que tu n’es pas un robot. Réessaie.',
+      busy: 'Les inscriptions sont momentanément indisponibles. Réessaie dans quelques jours.'
     },
     demo: {
       names: { mon: 'Lundi', tue: 'Mardi', wed: 'Mercredi', thu: 'Jeudi', fri: 'Vendredi', sat: 'Samedi', sun: 'Dimanche' },
@@ -29,7 +29,7 @@
       },
       ui: {
         monday: 'Lundi', morning: '{day} matin', proposed: 'Changement proposé',
-        waits: 'Rien ne bouge sans votre accord.', apply: 'Appliquer', applied: 'Appliqué ✓',
+        waits: 'Rien ne bouge sans ton accord.', apply: 'Appliquer', applied: 'Appliqué ✓',
         again: 'Rejouer', workouts: function (n) { return n + (n > 1 ? ' séances' : ' séance'); }
       },
       scenarios: {
@@ -40,7 +40,7 @@
           done: 'C’est fait. Bon voyage !',
           options: [
             { id: 'nothing', label: 'Rien', ask: 'Je suis en déplacement de mardi à jeudi. Pas de salle de sport à l’hôtel.',
-              reply: 'OK. Mercredi, je vous prévois 25 minutes à l’hôtel : pompes, rowing avec votre sac à dos, squats bulgares et gainage. Mêmes muscles, zéro matériel.',
+              reply: 'OK. Mercredi, je te prévois 25 minutes à l’hôtel : pompes, rowing avec ton sac à dos, squats bulgares et gainage. Mêmes muscles, zéro matériel.',
               plan: { tue: TRIP, wed: { t: 'Séance à l’hôtel', m: '25 min · sans matériel' }, thu: TRIP },
               after: 'wed', said: LATE,
               afterReply: 'Alors on fait court : 15 minutes, pompes, squats bulgares et gainage, c’est tout. Vendredi ne bouge pas.',
@@ -61,12 +61,12 @@
         },
         bouldering: {
           label: 'Par exemple : une sortie escalade entre amis le',
-          group: 'Choisissez le jour',
+          group: 'Choisis le jour',
           first: 'wed',
           done: 'C’est fait. Bonne grimpe !',
           options: [
             { id: 'tue', label: 'Mar.', ask: 'Je vais grimper avec des potes mardi.',
-              reply: 'Bonne idée ! Le haut du corps tombe le lendemain : je le garde, mais sans le rowing lourd. Vos avant-bras vont avoir besoin de souffler.',
+              reply: 'Bonne idée ! Le haut du corps tombe le lendemain : je le garde, mais sans le rowing lourd. Tes avant-bras vont avoir besoin de souffler.',
               plan: { tue: CLIMB, wed: { t: 'Haut du corps', m: '45 min · tirages plus légers' } },
               after: 'wed', said: TOAST, afterReply: CLIMB_AFTER,
               afterPlan: { wed: { t: 'Haut du corps', m: '40 min · développés et gainage' } } },
@@ -76,16 +76,16 @@
               after: 'thu', said: TOAST, afterReply: CLIMB_AFTER,
               afterPlan: { thu: { t: 'Haut du corps', m: '40 min · développés et gainage' } } },
             { id: 'thu', label: 'Jeu.', ask: 'Je vais grimper avec des potes jeudi.',
-              reply: 'Bonne idée ! Je garde le haut du corps mercredi, mais sans rowing lourd, pour que vous ayez des bras frais jeudi.',
+              reply: 'Bonne idée ! Je garde le haut du corps mercredi, mais sans rowing lourd, pour que tu aies des bras frais jeudi.',
               plan: { wed: { t: 'Haut du corps', m: '40 min · sans rowing lourd' }, thu: CLIMB },
               after: 'fri', said: TOAST,
-              afterReply: 'Ça tombe bien, aujourd’hui c’est jambes. Je remplace le soulevé de terre par du hip thrust, pour laisser vos mains tranquilles.',
+              afterReply: 'Ça tombe bien, aujourd’hui c’est jambes. Je remplace le soulevé de terre par du hip thrust, pour laisser tes mains tranquilles.',
               afterPlan: { fri: { t: 'Bas du corps', m: '45 min · mains au repos' } } },
             { id: 'sat', label: 'Sam.', ask: 'Je vais grimper avec des potes samedi.',
               reply: 'Bonne idée ! Rien à déplacer : les jambes du vendredi ne gêneront pas, et dimanche reste un jour de repos.',
               plan: { sat: CLIMB },
               after: 'sun', said: TOAST,
-              afterReply: 'C’est fait pour ça, un dimanche. Lundi, c’est jambes : vos bras ont encore un jour de répit. Rien à changer.',
+              afterReply: 'C’est fait pour ça, un dimanche. Lundi, c’est jambes : tes bras ont encore un jour de répit. Rien à changer.',
               afterPlan: {} }
           ]
         }

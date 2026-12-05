@@ -16,7 +16,8 @@ English fits). When a reader finds a new kind of slip, add a rule there so it ca
 
 ## Voice
 
-- **"vous", always.** Never "tu".
+- **The app says "vous", always.** Never "tu". The landing page is the exception: it says
+  "tu", never "vous" (see "The landing page" below).
 - **The coach says "je"; when it means the two of you, it says "on"** ("On reprend en
   douceur"), not "nous". "Nous" is for the company (privacy text, emails).
 - **Short and warm.** Translate what the sentence means, not word for word. "Good, you have
@@ -30,16 +31,18 @@ English fits). When a reader finds a new kind of slip, add a rule there so it ca
 Marketing copy translated sentence by sentence reads as a translation, however correct. For
 the public pages:
 
+- **"tu", never "vous".** The site speaks to a young, fitness audience, and a page full of
+  "vous" reads stiff. "Préviens le coach", "Ton programme", "On t’écrit". The style test checks it.
 - **Write the French from the idea, then check the facts against the English**, not the other
   way round. Keep what each section promises (prices, data, what the app does); headings,
   order of ideas and images can change.
-- **Short sentences, concrete verbs.** "Vous payez quand vous vous en servez", not "Un
+- **Short sentences, concrete verbs.** "Un mois sans t’en servir n’est pas facturé", not "Un
   abonnement de votre côté". If a phrase only makes sense because you know the English
   behind it ("dans votre poche", "taillé pour vous", "suit le rythme de votre vie"), rewrite it.
 - **No English triplets or slogans by default.** "Pas de pub, pas de revente, pas
   d’exception" once is fine; three in a row reads like a translated pitch.
-- **Talk like a person.** "Un coach dispo quand vous l’êtes", "Ça remplace un coach
-  personnel ?", "Trop facile ? On monte un peu la semaine prochaine."
+- **Talk like a person.** "Ça remplace un coach personnel ?", "Trop facile ? On monte un
+  peu la semaine prochaine."
 - **The coach is not a man**, and neither is a personal coach: no "le voir", "il" for the
   coach; name Alpeak or the programme, or say "un accompagnement en personne".
 - **Same words as the app**: "programme" (not "plan"), "matériel" (not "équipement"),

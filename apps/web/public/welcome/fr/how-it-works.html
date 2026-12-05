@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#0f161b" media="(prefers-color-scheme: dark)">
   <title>Comment ça marche · Alpeak</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230e5e74'/%3E%3Cpath d='M22 72 L50 28 L78 72' fill='none' stroke='%23fff' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M35.5 55 L64.5 55' stroke='%23fff' stroke-width='6.5' stroke-linecap='round'/%3E%3C/svg%3E">
-  <meta name="description" content="Comment fonctionne Alpeak : une courte discussion, un programme prêt sur votre téléphone, et des ajustements chaque semaine selon ce que vous avez vraiment fait.">
+  <meta name="description" content="Un coup d’œil sous le capot : la recherche derrière chaque séance, les garde-fous autour de l’IA, et comment chaque semaine s’adapte à la précédente.">
   <meta property="og:title" content="Comment ça marche · Alpeak">
-  <meta property="og:description" content="Comment fonctionne Alpeak : une courte discussion, un programme prêt sur votre téléphone, et des ajustements chaque semaine selon ce que vous avez vraiment fait.">
+  <meta property="og:description" content="Un coup d’œil sous le capot : la recherche derrière chaque séance, les garde-fous autour de l’IA, et comment chaque semaine s’adapte à la précédente.">
   <link rel="alternate" hreflang="en" href="../how-it-works.html">
   <link rel="alternate" hreflang="fr" href="how-it-works.html">
   <link rel="stylesheet" href="../site.css">
@@ -27,7 +27,6 @@
       </a>
       <nav aria-label="Rubriques">
         <a href="how-it-works.html" aria-current="page">Comment ça marche</a>
-        <a href="./#science">La méthode</a>
         <a href="pricing.html">Tarifs</a>
       </nav>
       <a class="lang" href="../how-it-works.html" hreflang="en" lang="en" data-lang="en" title="English version">EN</a>
@@ -40,71 +39,83 @@
     <section class="page-hero">
       <div class="wrap">
         <div class="kicker">Comment ça marche</div>
-        <h1>Cinq minutes pour démarrer. <em>Ensuite, tout s’adapte.</em></h1>
-        <p class="lead">Pas de formulaire à rallonge. Vous dites ce que vous voulez, vous vous entraînez, et le programme suit.</p>
+        <h1>Un coup d’œil <em>sous le capot.</em></h1>
+        <p class="lead">Tu parles au coach normalement. Derrière, des règles tirées de la recherche construisent tes séances, et du code vérifie chaque changement avant qu’il arrive dans ton programme.</p>
       </div>
     </section>
 
-    <section>
-      <div class="wrap">
-        <div class="steps">
-          <div class="step">
-            <h3>Dites ce que vous voulez</h3>
-            <p>Une courte discussion : votre objectif, vos jours disponibles, votre matériel et ce qui vous fait mal.</p>
-            <div class="quote">« <b>Trois séances par semaine, deux haltères à la maison, et j’aimerais ne plus avoir mal au dos.</b> »</div>
-          </div>
-          <div class="step">
-            <h3>Entraînez-vous</h3>
-            <p>Chaque séance est prête sur votre téléphone : exercices, séries, répétitions et temps de repos.</p>
-            <div class="quote">Aujourd’hui : <b>Corps entier, 40 min</b>, 6 exercices, minuteur de repos inclus.</div>
-          </div>
-          <div class="step">
-            <h3>Le programme s’ajuste</h3>
-            <p>Enregistrez votre séance en quelques gestes, ou laissez votre application de sport s’en charger. La semaine suivante tient compte de ce que vous avez vraiment fait.</p>
-            <div class="quote">Trop facile ? <b>On monte un peu la semaine prochaine.</b></div>
+    <section id="research">
+      <div class="wrap science">
+        <div>
+          <div class="kicker">La recherche</div>
+          <h2>Chaque séance a ses raisons.</h2>
+          <p style="color:var(--muted);font-size:18px;margin:0">Séries, répétitions, repos, progression des charges, semaines allégées : tout suit des règles tirées d’études publiées.</p>
+          <ul>
+            <li><div><b>Sourcé</b><span>Chaque règle cite les études qui la fondent, et dit à quel point les preuves sont solides.</span></div></li>
+            <li><div><b>Tenu à jour</b><span>Chaque mois, les nouvelles études sont passées en revue, et les règles changent quand les preuves changent.</span></div></li>
+            <li><div><b>Ajusté à toi</b><span>La recherche donne une fourchette. Ton objectif, ton niveau et ta façon de progresser fixent le chiffre, jusqu’à la durée du programme.</span></div></li>
+            <li><div><b>Transparent</b><span>Touche « Pourquoi ? » sur un exercice pour avoir l’explication, en clair. Les règles font partie du code open source.</span></div></li>
+          </ul>
+        </div>
+        <div class="panel" aria-label="Exemple : pourquoi un exercice est dans ta séance">
+          <div class="panel-h"><strong>Squat goblet · 3 × 10</strong><span>Pourquoi ?</span></div>
+          <ul class="why">
+            <li><b>Ordre</b><span>Ton exercice principal pour les jambes : il passe en début de séance, tant que l’énergie est là.</span></li>
+            <li><b>Effort</b><span>Arrête-toi deux répétitions avant de ne plus pouvoir : assez pour gagner en force, sans t’épuiser.</span></li>
+            <li><b>Charge</b><span>Toutes tes séries étaient bonnes la semaine dernière : 2 kg de plus aujourd’hui.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="safety" class="alt">
+      <div class="wrap science flip">
+        <div>
+          <div class="kicker">Les garde-fous</div>
+          <h2>L’IA parle. Le code veille.</h2>
+          <p style="color:var(--muted);font-size:18px;margin:0">L’IA comprend ce que tu dis et propose des changements. Elle ne peut rien modifier seule : chaque changement passe d’abord par des vérifications fixes.</p>
+          <ul>
+            <li><div><b>Des limites strictes</b><span>La récupération entre deux grosses séances des mêmes muscles, la progression des charges, le temps dont tu disposes, tes blessures et les exercices que tu as écartés.</span></div></li>
+            <li><div><b>Un refus, une solution</b><span>Si un changement enfreint une règle, tu reçois une version qui fonctionne.</span></div></li>
+            <li><div><b>Tu as le dernier mot</b><span>Chaque changement s’affiche d’abord et ne s’applique que si tu le valides.</span></div></li>
+            <li><div><b>Connaît ses limites</b><span>Les signes qui demandent un médecin, comme une douleur dans la poitrine ou un malaise, mettent ton programme en pause avant toute réponse de l’IA. Jamais de conseils sur les médicaments, les produits dopants ou les régimes extrêmes.</span></div></li>
+          </ul>
+        </div>
+        <div class="panel" aria-label="Exemple : un changement refusé qui devient une version sûre">
+          <div class="bubble me">Je peux refaire jambes demain ?</div>
+          <div class="bubble">Tes jambes ont besoin de deux jours après aujourd’hui. Demain, on peut faire le haut du corps, et les jambes passent à vendredi.</div>
+          <div class="proposal">
+            <div class="change-h">Changement proposé</div>
+            <div class="change-row"><span>Jeu.</span><s>Repos</s><b>Haut du corps · 35 min</b></div>
+            <div class="change-row"><span>Ven.</span><s>Haut du corps</s><b>Bas du corps</b></div>
+            <div class="row-end"><span>Rien ne bouge sans ton accord.</span><span class="btn-mini">Appliquer</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="alt">
-      <div class="wrap">
-        <div class="sec-head">
-          <div class="kicker">Au quotidien</div>
-          <h2>Un coach attentif, semaine après semaine.</h2>
-          <p>Disponible quand vous en avez besoin : dans le train, dans une chambre d’hôtel ou à 6 h, avant que les enfants se lèvent.</p>
+    <section id="week">
+      <div class="wrap science">
+        <div>
+          <div class="kicker">Ta semaine</div>
+          <h2>Chaque semaine part de la précédente.</h2>
+          <p style="color:var(--muted);font-size:18px;margin:0">La semaine prochaine n’est pas écrite d’avance. Elle se construit à partir de ce qui s’est vraiment passé.</p>
+          <ul>
+            <li><div><b>Ce que tu as fait</b><span>Les charges soulevées et ton ressenti. Trop facile, on monte un peu. Trop dur, on baisse un peu.</span></div></li>
+            <li><div><b>Ce que tu as dit</b><span>Un déplacement, un genou qui tire, une nuit courte : les jours se réorganisent autour. Rien de ce que tu dis n’est ignoré.</span></div></li>
+            <li><div><b>Ce que tu as manqué</b><span>Une séance sautée est déplacée ou abandonnée, jamais empilée sur le lendemain.</span></div></li>
+            <li><div><b>Ce que tu en as pensé</b><span>À la fin de chaque programme, Alpeak te demande comment ça s’est passé et ce que tu as aimé, puis construit le suivant à partir de tes réponses.</span></div></li>
+          </ul>
         </div>
-        <div class="features">
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
-            <h3>Un programme qui suit vos imprévus</h3>
-            <p>Un voyage, une grosse semaine, un week-end loin de chez vous ? Prévenez le coach, le programme s’organise autour. Une séance ratée ne remet rien en cause.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-            <h3>Parlez-lui normalement</h3>
-            <p>« Quelque chose de plus doux pour mes genoux. » « J’ai 30 minutes. » « Pas de matériel aujourd’hui. » Vous voyez le changement avant qu’il soit appliqué, et c’est vous qui validez.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
-            <h3>Votre téléphone suffit</h3>
-            <p>Une séance s’enregistre en quelques gestes. Bientôt, avec l’application mobile : vos séances et votre sommeil repris depuis Apple Santé ou Health Connect, pour avoir moins à saisir.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h4v-6h4V9h4V4h4"/></svg></div>
-            <h3>Adapté à votre niveau</h3>
-            <p>Pas de programme générique. Alpeak part de votre niveau, puis apprend ce qui vous convient au fil des séances.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></div>
-            <h3>Sait lever le pied</h3>
-            <p>Nuit courte, genou douloureux, semaine chargée : les exercices changent et la séance s’allège, pour continuer sans vous blesser.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></div>
-            <h3>Toujours expliqué</h3>
-            <p>Touchez un exercice pour savoir pourquoi il est là et à quoi il sert.</p>
-          </div>
+        <div class="panel" aria-label="Exemple : la répartition du travail de la semaine">
+          <div class="panel-h"><strong>L’équilibre de la semaine</strong><span>Semaine du 24 nov.</span></div>
+          <div class="bar"><span>Jambes</span><span class="track"><span class="fill" style="width:74%"></span></span><span class="n num">Bien</span></div>
+          <div class="bar"><span>Dos</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="n num">Bien</span></div>
+          <div class="bar"><span>Pectoraux</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="n num">Bien</span></div>
+          <div class="bar"><span>Épaules</span><span class="track"><span class="fill" style="width:62%"></span></span><span class="n num">Bien</span></div>
+          <div class="bar"><span>Hanches</span><span class="track"><span class="fill low" style="width:32%"></span></span><span class="n num">En retard</span></div>
+          <div class="bar"><span>Abdos</span><span class="track"><span class="fill" style="width:68%"></span></span><span class="n num">Bien</span></div>
+          <div class="panel-note"><b>Les hanches sont un peu en retard.</b> Des ponts fessiers s’ajoutent jeudi prochain.</div>
         </div>
       </div>
     </section>
@@ -112,8 +123,8 @@
     <section class="cta">
       <div class="wrap">
         <div class="cta-box">
-          <h2>On commence quand vous voulez.</h2>
-          <p>Inscrivez-vous sur la liste d’attente de la bêta privée. Nous vous écrirons dès que votre invitation sera prête.</p>
+          <h2>Le mieux, c’est de voir par toi-même.</h2>
+          <p>Chaque invitation donne 30 jours gratuits. On t’écrit dès que la tienne est prête.</p>
           <a class="btn primary" href="./#join">Rejoindre la liste d’attente</a>
         </div>
       </div>

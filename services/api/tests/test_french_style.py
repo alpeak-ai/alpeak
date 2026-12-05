@@ -45,17 +45,19 @@ GLOSSARY: list[tuple[str, str]] = [
 # English turns of phrase that read as translated (docs/translation/french.md, "The landing
 # page"). (pattern, why)
 CALQUES: list[tuple[str, str]] = [
-    (r"(?i)taillée?s? pour vous", "« tailored to you »: say what it adapts to"),
-    (r"(?i)dans votre poche", "« in your pocket »: « toujours à portée de main », « sur votre téléphone »"),
-    (r"(?i)suit le rythme de votre vie", "« keeps up with your life »"),
+    (r"(?i)taillée?s? pour (vous|toi)", "« tailored to you »: say what it adapts to"),
+    (r"(?i)dans (votre|ta) poche", "« in your pocket »: « toujours à portée de main », « sur ton téléphone »"),
+    (r"(?i)suit le rythme de (votre|ta) vie", "« keeps up with your life »"),
     (r"(?i)en chair et en os", "and it makes the coach a man: « un accompagnement en personne »"),
     (r"(?i)vos questions, nos réponses", "cliché: « Questions fréquentes »"),
     (r"(?i)écrite? pour être lue?", "« written to be read »"),
     (r"(?i)pas fan (de|des)", "« not a fan of »"),
-    (r"(?i)de votre côté", "« on your side »"),
+    (r"(?i)de (votre|ton) côté", "« on your side »"),
 ]
 
-# "vous" everywhere: never "tu".
+# The app says "vous", never "tu". The landing page says "tu", never "vous" (Thib 2026-12-05:
+# a young, fitness audience, and a page full of "vous" reads stiff).
+VOUVOIEMENT = re.compile(r"(?<!\w)(vous|votre|vos)(?!\w)", re.IGNORECASE)
 TUTOIEMENT = re.compile(r"(?<!\w)(tu|toi|ton|tes|te|t’)(?!\w)", re.IGNORECASE)
 
 # A name slotted in front of a participle can't agree with it ("{exercise} rendu", but
@@ -169,8 +171,14 @@ def test_no_translated_turns_of_phrase() -> None:
     _report(problems)
 
 
-def test_it_says_vous() -> None:
-    _report([f"[{w}] tutoiement: {fr!r}" for w, _en, fr in SENTENCES if TUTOIEMENT.search(fr)])
+def test_the_app_says_vous() -> None:
+    _report([f"[{w}] tutoiement: {fr!r}" for w, _en, fr in SENTENCES
+             if not w.startswith("landing") and TUTOIEMENT.search(fr)])
+
+
+def test_the_landing_page_says_tu() -> None:
+    _report([f"[{w}] vouvoiement: {fr!r}" for w, _en, fr in SENTENCES
+             if w.startswith("landing") and VOUVOIEMENT.search(fr)])
 
 
 def test_apostrophes_are_typographic() -> None:

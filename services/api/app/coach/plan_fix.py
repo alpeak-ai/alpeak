@@ -137,11 +137,12 @@ def find(plan: Plan, diff: PlanDiff, refused: adaptation.DiffResult,
             fix = _another_day(plan, diff, moves[0], catalog, today, issues)
         if fix is not None:
             return fix
-    return _fewer_sets(plan, diff, catalog, issues)
+    return _fewer_sets(plan, diff, catalog, issues, today)
 
 
-def _valid(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog) -> adaptation.DiffResult | None:
-    result = adaptation.validate_and_apply(plan, diff, catalog)
+def _valid(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, today: date
+           ) -> adaptation.DiffResult | None:
+    result = adaptation.validate_and_apply(plan, diff, catalog, today=today)
     return result if result.applied else None
 
 
@@ -247,7 +248,7 @@ def _make_room(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, today: date
                                         new_date=d, rationale=_move_rationale(s, d)))
                     moved_days.append((s.date, d))
         candidate = _with(diff, [*diff.ops, *extra])
-        if (result := _valid(plan, candidate, catalog)) is not None:
+        if (result := _valid(plan, candidate, catalog, today)) is not None:
             return candidate, result, moved_days
     return None
 
@@ -302,7 +303,7 @@ def _another_day(plan: Plan, diff: PlanDiff, move: DiffOp, catalog: ExerciseCata
         op = move.model_copy(update={"new_date": d, "rationale": _move_rationale(session, d)})
         free.append((d, _with(diff, [op if o is move else o for o in diff.ops])))
     for d, candidate in free:
-        if (result := _valid(plan, candidate, catalog)) is None:
+        if (result := _valid(plan, candidate, catalog, today)) is None:
             continue
         words = sentence(i18n._(
             "Moving it to {day} would mean {why}, so I've put it on {new_day} instead.",
@@ -332,7 +333,7 @@ MAX_NAMED_TRIMS = 3
 
 
 def _fewer_sets(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog,
-                issues: list) -> Fix | None:
+                issues: list, today: date) -> Fix | None:
     """The same change with fewer sets on what it adds, one set at a time, the biggest
     first, never below `adaptation.MIN_SETS` (nor below what the workout had)."""
     if not any(getattr(i, "kind", None) in ("weekly", "jump", "session_sets") for i in issues):
@@ -362,7 +363,7 @@ def _fewer_sets(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog,
         else:
             op.sets_delta -= 1
         candidate = _with(diff, ops)
-        result = _valid(plan, candidate, catalog)
+        result = _valid(plan, candidate, catalog, today)
         if result is None:
             continue
         # One line per exercise, and none when the card lists many (live 2026-11-30: a

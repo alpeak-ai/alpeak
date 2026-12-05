@@ -539,11 +539,49 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
                for s in rest if s.prescriptions and s.prescriptions[0].sets < 5]
         return ops, i18n._("One more set on the first exercise of each workout for the rest "
                            "of this plan, since it felt too easy.") if ops else ""
+    if answer.get("schedule") == "busy_spell":
+        return _busy_spell(plan, catalog, today)
     if answer.get("time_fit") == "too_long" or answer.get("schedule") == "shorter":
         ops = fewer_sets(rest, first=False)
         return ops, i18n._("One set fewer on the smaller exercises for the rest of this plan, "
                            "so the workouts are shorter.") if ops else ""
     return [], ""
+
+
+def _busy_spell(plan: Plan, catalog: ExerciseCatalog, today: date) -> tuple[list, str]:
+    """A busy spell (maintenance.busy_weeks.v1): for the next few days each workout keeps
+    its multi-joint lifts at their weights, a couple of sets each, and drops the smaller
+    exercises and finishers. Heavy enough to keep strength, short enough to fit; the plan
+    carries on as built after it."""
+    from app import rulebook
+    from app.models import DiffOp, DiffOpType
+
+    then = rulebook.get().rule("maintenance.busy_weeks.v1").then
+    days, keep_sets = int(then["days"]), int(then["keep_sets"])
+    ops = []
+    for s in _ahead(plan, today, days=days):
+        kept = []
+        for p in s.prescriptions:
+            ex = catalog.get(p.exercise_id)
+            if ex is None or ex.category in _FINISHERS or ex.mechanic != "compound":
+                continue
+            kept.append(p.model_copy(update={"sets": min(p.sets, keep_sets)}))
+        if not kept and s.prescriptions:
+            first = s.prescriptions[0]
+            kept = [first.model_copy(update={"sets": min(first.sets, keep_sets)})]
+        same = len(kept) == len(s.prescriptions) and all(
+            k.sets == p.sets for k, p in zip(kept, s.prescriptions, strict=True))
+        if kept and not same:
+            ops.append(DiffOp(op=DiffOpType.set_exercises, session_id=s.id,
+                              new_prescriptions=kept))
+    if not ops:
+        return [], ""
+    return ops, i18n.ngettext(
+        "Busy spell: for the next week, just the main lifts, {sets} sets each at your usual "
+        "weights. That's enough to keep your strength, then your full workouts pick up again.",
+        "Busy spell: for the next {n} weeks, just the main lifts, {sets} sets each at your usual "
+        "weights. That's enough to keep your strength, then your full workouts pick up again.",
+        max(1, days // 7), sets=keep_sets)
 
 
 def to_offer(plan: Plan | None, catalog: ExerciseCatalog, today: date

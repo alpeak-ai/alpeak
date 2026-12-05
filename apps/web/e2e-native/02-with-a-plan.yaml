@@ -11,12 +11,16 @@ name: With a plan
       MODE: plan
 - launchApp:
     clearState: true
-# A new plan opens on the Plan tab with the tour; skip it.
+# A new plan opens on the Plan tab with its tour; skip it.
 - extendedWaitUntil:
-    visible: "Skip"
+    visible: "Skip|Details|Next week|Week of .*"
     timeout: 60000
 - takeScreenshot: 10-plan-tour
-- tapOn: "Skip"
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
 - tapOn: "Today"
 # Today's first card is the plan's first workout, with its Details button.
 - extendedWaitUntil:

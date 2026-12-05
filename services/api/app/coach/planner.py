@@ -1455,6 +1455,8 @@ def _novelty_swaps(probes: list[tuple[str, list[Prescription]]], catalog: Exerci
                 return False
             if old.force and c.force and c.force != old.force:
                 return False  # a rear-delt fly is no variation of an overhead press
+            if capability.harder_than(old, c):
+                return False  # a fresh challenge, never an easier rung of the same skill
             if not constraints.allows(c) or not c.primary_muscles or not _a_variation(c, old):
                 return False
             return all(day not in DAY_MUSCLES or set(c.primary_muscles) <= DAY_MUSCLES[day]

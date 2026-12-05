@@ -14,6 +14,8 @@ import type {
   ChatStatus,
   CoachNote,
   OnboardingInput,
+  OnboardingQuestion,
+  OnboardingRecap,
   OnboardingState,
   ForecastReport,
   Health,
@@ -183,6 +185,22 @@ export async function getOnboarding(): Promise<OnboardingState> {
   return json<OnboardingState>(await apiFetch(`${API_URL}/onboarding`))
 }
 
+
+/** GET /setup/questions — public: the setup questions, for setup before signing in. */
+export async function getSetupQuestions(): Promise<OnboardingQuestion[]> {
+  return (await json<{ form: OnboardingQuestion[] }>(await apiFetch(`${API_URL}/setup/questions`))).form
+}
+
+/** POST /setup/preview — public: the programme these answers would build (null until
+ *  every question it needs is answered). Nothing is stored. */
+export async function previewSetup(answers: Record<string, string[]>, dumbbellMaxKg?: number): Promise<OnboardingRecap | null> {
+  const res = await apiFetch(`${API_URL}/setup/preview`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers, dumbbell_max_kg: dumbbellMaxKg ?? null }),
+  })
+  return (await json<{ recap: OnboardingRecap | null }>(res)).recap
+}
 
 /** GET /healthz — app version, LLM provider + keyless flag, database connectivity. */
 export async function getHealth(): Promise<Health> {

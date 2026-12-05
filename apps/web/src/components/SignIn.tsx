@@ -1,27 +1,38 @@
 import { useEffect, useState, type ReactNode } from 'react'
 
 import {
-  initAuth, setSignedInHandler, setSignedOutHandler, signIn, signInOptions, type SignInOption,
+  canSignIn, initAuth, setSignedInHandler, setSignedOutHandler, signIn, signInOptions, type SignInOption,
 } from '../auth'
+import { markSignedIn, readPendingSetup, signedInBefore } from '../pendingSetup'
+import { GuestSetup } from './GuestSetup'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 type Gate = 'loading' | 'signed-in' | 'signed-out'
 
-/** Shows the app once the visitor is signed in (or the deployment has no sign-in), else
- *  the one-tap sign-in screen. */
+/** Shows the app once the visitor is signed in (or the deployment has no sign-in). Signed
+ *  out, someone new goes through setup first and signs in at the end, to save their
+ *  programme (GuestSetup); someone who has signed in on this device before gets the
+ *  sign-in screen, with a way into setup. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const [gate, setGate] = useState<Gate>('loading')
   useEffect(() => {
     setSignedOutHandler(() => setGate('signed-out'))
     setSignedInHandler(() => setGate('signed-in'))
     initAuth()
-      .then((s) => setGate(s.mode === 'token' || s.signedIn ? 'signed-in' : 'signed-out'))
+      .then((s) => setGate(s.mode === 'token' ? (s.guest ? 'signed-out' : 'signed-in') : s.signedIn ? 'signed-in' : 'signed-out'))
       .catch(() => setGate('signed-out'))
   }, [])
+  useEffect(() => { if (gate === 'signed-in' && canSignIn()) markSignedIn() }, [gate])
   if (gate === 'loading') return <div className="signin-screen" aria-busy="true" />
-  if (gate === 'signed-out') return <SignInScreen />
+  if (gate === 'signed-out') return <SignedOut />
   return <>{children}</>
+}
+
+function SignedOut() {
+  const [setup, setSetup] = useState(() => readPendingSetup() !== null || !signedInBefore())
+  if (setup) return <GuestSetup onSignIn={() => setSetup(false)} />
+  return <SignInScreen onNew={() => setSetup(true)} />
 }
 
 const PROVIDER_LABEL = (): Record<SignInOption['kind'], string> => ({
@@ -29,7 +40,8 @@ const PROVIDER_LABEL = (): Record<SignInOption['kind'], string> => ({
   google: t`Continue with Google`,
 })
 
-function SignInScreen() {
+/** The sign-in buttons: each one-tap provider, then email. */
+export function SignInButtons() {
   // Which button is opening its page ('' = the general one), null = none.
   const [busy, setBusy] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -43,29 +55,38 @@ function SignInScreen() {
     })
   }
   return (
+    <>
+      {options.map((o) => (
+        <button
+          key={o.kind}
+          className={`btn block signin-provider signin-${o.kind}`}
+          onClick={() => go(o.idp_id)}
+          disabled={busy !== null}
+        >
+          <ProviderMark kind={o.kind} />
+          {busy === o.idp_id ? t`Opening sign-in…` : PROVIDER_LABEL()[o.kind]}
+        </button>
+      ))}
+      <button
+        className={`btn block ${options.length ? 'secondary' : 'primary'}`}
+        onClick={() => go()}
+        disabled={busy !== null}
+      >
+        {busy === '' ? t`Opening sign-in…` : options.length ? t`Sign in with email` : t`Sign in`}
+      </button>
+      {failed && <p className="signin-error"><Trans>Couldn't reach the sign-in page. Check your connection and try again.</Trans></p>}
+    </>
+  )
+}
+
+function SignInScreen({ onNew }: { onNew: () => void }) {
+  return (
     <main className="signin-screen">
       <div className="signin-card">
         <h1 className="welcome-title"><Trans>Training that fits <strong>you</strong></Trans></h1>
-        <p className="muted"><Trans>Sign in to get started or pick up where you left off.</Trans></p>
-        {options.map((o) => (
-          <button
-            key={o.kind}
-            className={`btn block signin-provider signin-${o.kind}`}
-            onClick={() => go(o.idp_id)}
-            disabled={busy !== null}
-          >
-            <ProviderMark kind={o.kind} />
-            {busy === o.idp_id ? t`Opening sign-in…` : PROVIDER_LABEL()[o.kind]}
-          </button>
-        ))}
-        <button
-          className={`btn block ${options.length ? 'secondary' : 'primary'}`}
-          onClick={() => go()}
-          disabled={busy !== null}
-        >
-          {busy === '' ? t`Opening sign-in…` : options.length ? t`Sign in with email` : t`Sign in`}
-        </button>
-        {failed && <p className="signin-error"><Trans>Couldn't reach the sign-in page. Check your connection and try again.</Trans></p>}
+        <p className="muted"><Trans>Sign in to pick up where you left off.</Trans></p>
+        <SignInButtons />
+        <button className="link-btn" onClick={onNew}><Trans>New here? Start with a few questions</Trans></button>
       </div>
     </main>
   )

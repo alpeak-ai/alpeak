@@ -148,7 +148,7 @@ export async function fillSetupFlow(
     const finish = flow.getByRole('button', { name: 'Finish' })
     if (await finish.isVisible()) {
       await finish.click()
-      await expect(flow).toHaveCount(0)
+      await expect(flow).toBeHidden()
       return
     }
     await flow.getByRole('button', { name: 'Continue' }).click()

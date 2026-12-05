@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { adaptApply, BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, PlanConflictError } from '../api'
 import { useStore, withStored } from '../store'
 import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput, OnboardingQuestion, OnboardingRecap, QuickReply, Session } from '../types'
@@ -10,6 +10,9 @@ import { Icon } from './ui/Icon'
 import { OptionsCard, withOption } from './EventCards'
 import { RuleSheet } from './WhySheet'
 import { PastRecap } from './PastRecap'
+import { Figure } from '../figure/Figure'
+import { MOVEMENTS } from '../figure/movements'
+import { clearPendingSetup, readPendingSetup } from '../pendingSetup'
 import { SCREENS, screenOf, SettingsLink, SetupFlow, type SetupAnswers } from './SetupFlow'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
@@ -109,6 +112,9 @@ export function Coach({ active = true }: { active?: boolean }) {
   // From the plan reveal, "Make the coach yours" or a typed word: the chat, with the recap
   // card, so they can tell the coach more before building.
   const [talking, setTalking] = useState(false)
+  // Setup answered before signing in (GuestSetup), being sent now that the account exists.
+  const [resuming, setResuming] = useState(() => readPendingSetup() !== null)
+  const resumed = useRef(false)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   // What the wait is for: a typed message (the coach model works on it), a tap, a build.
@@ -353,6 +359,61 @@ export function Coach({ active = true }: { active?: boolean }) {
     void tap({ kind: 'answer', step: q.step, values }, labels.join(', '))
   }
 
+  // Setup answered before signing in: its answers go in as the setup flow's would, then
+  // the programme is built and Today opens on it, as Build does. Their own words, or a
+  // "Make the coach yours" tap, open the chat instead (the coach's answer is to be seen).
+  // An account that already has a plan or answers keeps them: the device's copy is dropped.
+  useEffect(() => {
+    if (!resuming || resumed.current || !messagesLoaded || offline || (!plan && !ob)) return
+    resumed.current = true
+    const p = readPendingSetup()
+    if (!p || plan || (ob?.answered ?? 0) > 0 || !(ob?.form ?? []).length) {
+      clearPendingSetup()
+      setResuming(false)
+      return
+    }
+    void (async () => {
+      setWaiting('build')
+      const at = new Date().toISOString()
+      const label = t`Here are my answers`
+      try {
+        const res = await chat(label, convo, { kind: 'form', answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg })
+        clearPendingSetup()
+        setMessages((m) => [...m, { role: 'assistant', text: `${i18n._(WELCOME)} ${i18n._(FORM_INTRO)}`, at }, { role: 'user', text: label, at }])
+        landed(res)
+        // Answers in: the first-open welcome is behind them (the server says so too).
+        setOb((cur) => (cur ? { ...cur, welcome: false } : cur))
+        if (p.note || p.then === 'talk' || !res.recap) {
+          setTalking(true)
+          setResuming(false)
+          setWaiting(null)
+          if (p.note) await send(p.note)
+          else if (p.starter) {
+            setInput(p.starter)
+            requestAnimationFrame(() => {
+              const ta = taRef.current
+              if (ta) { ta.focus(); ta.setSelectionRange(p.starter!.length, p.starter!.length) }
+            })
+          }
+          return
+        }
+        const build = res.recap.build_label
+        setMessages((m) => [...m, { role: 'user', text: build, at: new Date().toISOString() }])
+        const b = await chat(build, res.conversation_id, { kind: 'build' })
+        landed(b)
+        if (b.created_plan) { skipTour(); setTab('today'); window.scrollTo({ top: 0 }) }
+      } catch (e) {
+        // The answers are kept (sent or not): the programme screen shows with Build.
+        toast(offline ? t`You're offline. Try again when connected.` : errMsg(e), 'error')
+        void reloadOnboarding()
+      } finally {
+        setResuming(false)
+        setWaiting(null)
+      }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resuming, messagesLoaded, offline, plan, ob])
+
   async function apply(i: number) {
     const msg = messages[i]
     if (!msg?.planDiff || busy) return
@@ -421,6 +482,22 @@ export function Coach({ active = true }: { active?: boolean }) {
             ? t`The coach is offline right now. Tap an answer instead.`
             : t`The coach is offline right now. You can still log workouts.`
           : null
+
+  if (resuming) {
+    return (
+      <div className="coach setup-mode">
+        <div className="welcome" data-testid="setup-saving" aria-busy="true">
+          <div className="welcome-card">
+            <div className="welcome-figure"><Figure movement={MOVEMENTS.goblet_squat} bare /></div>
+            <p className="welcome-coach">
+              <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
+              <span>{status ?? t`Building your plan`}…</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   if (showFlow) {
     return (
@@ -828,9 +905,11 @@ function RecapCard({ recap, busy, onItem, onEdit, onBuild, onStarter }: {
 /** The plan, full screen, once setup is answered: what it is and why, a way to tell the
  *  coach more (it shapes this plan and every one after), and Build. The answers themselves
  *  aren't listed again: they were just tapped, and Profile keeps them. */
-function SetupReveal({ recap, busy, building, onBack, onEdit, onBuild, onStarter, onTalk }: {
+export function SetupReveal({ recap, busy, building, onBack, onEdit, onBuild, onStarter, onTalk, corner = <SettingsLink /> }: {
   recap: OnboardingRecap; busy: boolean; building: boolean; onBack: () => void; onEdit: () => void
   onBuild: () => void; onStarter: (text: string) => void; onTalk: () => void
+  /** Top right: Settings once signed in; nothing before. */
+  corner?: ReactNode
 }) {
   const plan = recap.plan.replace(/^\w/, (x) => x.toUpperCase())
   return (
@@ -838,7 +917,7 @@ function SetupReveal({ recap, busy, building, onBack, onEdit, onBuild, onStarter
       <div className="flow-top">
         <button className="flow-back" aria-label={t`Back`} disabled={busy} onClick={onBack}><Icon name="back" /></button>
         <div className="flow-progress" aria-hidden="true">{SCREEN_IDS.map((id) => <i key={id} className="on" />)}</div>
-        <SettingsLink />
+        {corner ?? <span className="flow-back placeholder" />}
       </div>
       <div className="flow-body">
         <p className="flow-coach">

@@ -882,6 +882,10 @@ msgstr "Can you add a workout today?"
 msgid "Can't load this right now. Try again when you're online."
 msgstr "Can't load this right now. Try again when you're online."
 
+#: src/components/GuestSetup.tsx
+msgid "Can't reach Alpeak"
+msgstr "Can't reach Alpeak"
+
 #: src/components/EventCards.tsx
 msgid "Can't train"
 msgstr "Can't train"
@@ -932,6 +936,10 @@ msgstr "Check again"
 #: src/components/Today.tsx
 msgid "Check in"
 msgstr "Check in"
+
+#: src/components/GuestSetup.tsx
+msgid "Check your connection and try again."
+msgstr "Check your connection and try again."
 
 #: src/components/Today.tsx
 msgid "Check-in saved"
@@ -1598,6 +1606,7 @@ msgstr "Full gym"
 msgid "General fitness"
 msgstr "General fitness"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
 msgid "Get started"
 msgstr "Get started"
@@ -1893,6 +1902,10 @@ msgstr "HRV readiness"
 msgid "I agree that my training and health data, including from apps I connect, is used by AI to coach me."
 msgstr "I agree that my training and health data, including from apps I connect, is used by AI to coach me."
 
+#: src/components/GuestSetup.tsx
+msgid "I already have an account"
+msgstr "I already have an account"
+
 #: src/components/Today.tsx
 msgid "I trained on {long} but it isn't logged. Can you help me log it?"
 msgstr "I trained on {long} but it isn't logged. Can you help me log it?"
@@ -1913,6 +1926,7 @@ msgstr "I'll start a little gentler and end each workout with some balance work.
 msgid "I'm 18 or older."
 msgstr "I'm 18 or older."
 
+#: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
 msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
 msgstr "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
@@ -2176,6 +2190,10 @@ msgstr "Likes {0}"
 #: src/components/ProfileCards.tsx
 msgid "Limitations"
 msgstr "Limitations"
+
+#: src/components/GuestSetup.tsx
+msgid "Loading"
+msgstr "Loading"
 
 #: src/components/Coach.tsx
 msgid "Loading earlier messages"
@@ -2471,6 +2489,10 @@ msgstr "New date"
 #: src/components/ProfileCards.tsx
 msgid "New exercises"
 msgstr "New exercises"
+
+#: src/components/SignIn.tsx
+msgid "New here? Start with a few questions"
+msgstr "New here? Start with a few questions"
 
 #: src/components/NoveltyCard.tsx
 #: src/components/WhySheet.tsx
@@ -3242,6 +3264,10 @@ msgstr "Save caps"
 msgid "Save workout"
 msgstr "Save workout"
 
+#: src/components/GuestSetup.tsx
+msgid "Save your plan"
+msgstr "Save your plan"
+
 #: src/components/KnownWeights.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/You.tsx
@@ -3441,9 +3467,17 @@ msgstr "Sign in"
 msgid "Sign in again"
 msgstr "Sign in again"
 
+#: src/components/GuestSetup.tsx
+msgid "Sign in and your coach builds it right away, ready on any device."
+msgstr "Sign in and your coach builds it right away, ready on any device."
+
 #: src/components/SignIn.tsx
-msgid "Sign in to get started or pick up where you left off."
-msgstr "Sign in to get started or pick up where you left off."
+msgid "Sign in to pick up where you left off."
+msgstr "Sign in to pick up where you left off."
+
+#: src/components/GuestSetup.tsx
+msgid "Sign in to talk to your coach. Your answers come with you."
+msgstr "Sign in to talk to your coach. Your answers come with you."
 
 #: src/components/SignIn.tsx
 msgid "Sign in with email"
@@ -3934,6 +3968,7 @@ msgstr "Training days"
 msgid "Training history"
 msgstr "Training history"
 
+#: src/components/GuestSetup.tsx
 #: src/components/SignIn.tsx
 #: src/components/Welcome.tsx
 msgid "Training that fits <0>you</0>"
@@ -3979,6 +4014,7 @@ msgstr "Trial restarted for {name}"
 msgid "triceps"
 msgstr "triceps"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Integrations.tsx
 #: src/components/SyncBar.tsx
 msgid "Try again"

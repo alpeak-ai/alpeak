@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
@@ -15,6 +15,7 @@ import { SyncBar } from './components/SyncBar'
 import { Welcome } from './components/Welcome'
 import { Tour } from './components/Tour'
 import { TabHint } from './components/TabHint'
+import { readPendingSetup } from './pendingSetup'
 
 const TABS: { id: Tab; label: MessageDescriptor; icon: string }[] = [
   { id: 'today', label: msg`Today`, icon: 'today' },
@@ -37,13 +38,17 @@ export function App() {
 function Shell() {
   const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen } = useStore()
   const { _ } = useLingui()
+  // Setup answered before signing in (GuestSetup): no welcome (answering it is what the
+  // welcome leads to), the coach sends it (Coach.tsx).
+  const pending = useRef(readPendingSetup() !== null)
+  useEffect(() => { if (pending.current) setTab('coach') }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // Until the plan and (without one) where onboarding stands are both known, show
   // nothing: neither Today's empty state nor the welcome flashes first.
   if (!plan && !offline && (!planLoaded || onboarding === null)) {
     return <div className="signin-screen" aria-busy="true" aria-label="Loading" />
   }
   // First open: the welcome comes before the tabs until the athlete connects or skips.
-  if (planLoaded && !plan && onboarding?.welcome) {
+  if (planLoaded && !plan && onboarding?.welcome && readPendingSetup() === null) {
     return (
       <div className="app welcome-app">
         <Welcome />

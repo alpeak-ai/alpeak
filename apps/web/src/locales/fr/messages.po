@@ -882,6 +882,10 @@ msgstr "Pouvez-vous ajouter une séance aujourd’hui ?"
 msgid "Can't load this right now. Try again when you're online."
 msgstr "Impossible de charger ceci pour le moment. Réessayez une fois en ligne."
 
+#: src/components/GuestSetup.tsx
+msgid "Can't reach Alpeak"
+msgstr "Impossible de joindre Alpeak"
+
 #: src/components/EventCards.tsx
 msgid "Can't train"
 msgstr "Indisponible"
@@ -932,6 +936,10 @@ msgstr "Vérifier à nouveau"
 #: src/components/Today.tsx
 msgid "Check in"
 msgstr "Faire le point"
+
+#: src/components/GuestSetup.tsx
+msgid "Check your connection and try again."
+msgstr "Vérifiez votre connexion et réessayez."
 
 #: src/components/Today.tsx
 msgid "Check-in saved"
@@ -1598,6 +1606,7 @@ msgstr "Salle de sport complète"
 msgid "General fitness"
 msgstr "Forme générale"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
 msgid "Get started"
 msgstr "Commencer"
@@ -1893,6 +1902,10 @@ msgstr "Disponibilité selon la VFC"
 msgid "I agree that my training and health data, including from apps I connect, is used by AI to coach me."
 msgstr "J’accepte que mes données d’entraînement et de santé, y compris celles des applications que je connecte, soient utilisées par l’IA pour me coacher."
 
+#: src/components/GuestSetup.tsx
+msgid "I already have an account"
+msgstr "J’ai déjà un compte"
+
 #: src/components/Today.tsx
 msgid "I trained on {long} but it isn't logged. Can you help me log it?"
 msgstr "J’ai fait une séance le {long}, mais elle n’est pas enregistrée. Pouvez-vous m’aider à l’enregistrer ?"
@@ -1913,6 +1926,7 @@ msgstr "Je commencerai un peu plus doucement, et chaque séance se terminera par
 msgid "I'm 18 or older."
 msgstr "J’ai 18 ans ou plus."
 
+#: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
 msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
 msgstr "Je suis votre coach. Parlez-moi un peu de vous : je construis vos séances autour de votre semaine, puis je les ajuste au fil de l’eau."
@@ -2176,6 +2190,10 @@ msgstr "Aime {0}"
 #: src/components/ProfileCards.tsx
 msgid "Limitations"
 msgstr "Limitations"
+
+#: src/components/GuestSetup.tsx
+msgid "Loading"
+msgstr "Chargement"
 
 #: src/components/Coach.tsx
 msgid "Loading earlier messages"
@@ -2471,6 +2489,10 @@ msgstr "Nouvelle date"
 #: src/components/ProfileCards.tsx
 msgid "New exercises"
 msgstr "Nouveaux exercices"
+
+#: src/components/SignIn.tsx
+msgid "New here? Start with a few questions"
+msgstr "Première fois ? Commencez par quelques questions"
 
 #: src/components/NoveltyCard.tsx
 #: src/components/WhySheet.tsx
@@ -3242,6 +3264,10 @@ msgstr "Enregistrer les plafonds"
 msgid "Save workout"
 msgstr "Enregistrer la séance"
 
+#: src/components/GuestSetup.tsx
+msgid "Save your plan"
+msgstr "Enregistrez votre programme"
+
 #: src/components/KnownWeights.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/You.tsx
@@ -3441,9 +3467,17 @@ msgstr "Se connecter"
 msgid "Sign in again"
 msgstr "Se reconnecter"
 
+#: src/components/GuestSetup.tsx
+msgid "Sign in and your coach builds it right away, ready on any device."
+msgstr "Connectez-vous et votre coach le construit tout de suite. Vous le retrouvez sur tous vos appareils."
+
 #: src/components/SignIn.tsx
-msgid "Sign in to get started or pick up where you left off."
-msgstr "Connectez-vous pour commencer ou reprendre là où vous en étiez."
+msgid "Sign in to pick up where you left off."
+msgstr "Connectez-vous pour reprendre là où vous en étiez."
+
+#: src/components/GuestSetup.tsx
+msgid "Sign in to talk to your coach. Your answers come with you."
+msgstr "Connectez-vous pour parler à votre coach. Vos réponses vous suivent."
 
 #: src/components/SignIn.tsx
 msgid "Sign in with email"
@@ -3934,6 +3968,7 @@ msgstr "Jours d’entraînement"
 msgid "Training history"
 msgstr "Historique d’entraînement"
 
+#: src/components/GuestSetup.tsx
 #: src/components/SignIn.tsx
 #: src/components/Welcome.tsx
 msgid "Training that fits <0>you</0>"
@@ -3979,6 +4014,7 @@ msgstr "Essai relancé pour {name}"
 msgid "triceps"
 msgstr "triceps"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Integrations.tsx
 #: src/components/SyncBar.tsx
 msgid "Try again"

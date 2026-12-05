@@ -110,7 +110,7 @@ interface Store {
   /** Where onboarding stands (no plan yet): the question now, the recap card, how many
    *  answers are in, and whether to show the welcome. Null until loaded / with a plan. */
   onboarding: OnboardingState | null
-  setOnboarding: (s: OnboardingState | null) => void
+  setOnboarding: React.Dispatch<React.SetStateAction<OnboardingState | null>>
   reloadOnboarding: () => Promise<void>
   /** The first-run tour of the tabs is showing: opened once a plan exists (until finished
    *  or skipped, remembered on the server), or replayed from Settings. */

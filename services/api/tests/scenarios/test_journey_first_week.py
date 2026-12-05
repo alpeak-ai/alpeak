@@ -178,7 +178,7 @@ def test_any_day_works_starts_today_on_a_first_plan(today, firsts):
     assert all(s.date.weekday() in (0, 2, 4) for s in later.all_sessions())
 
 
-def test_building_from_the_recap_starts_today_on_a_chosen_day_and_offers_today(scenario):
+def test_the_plan_built_from_setup_starts_today_on_a_chosen_day_and_offers_today(scenario):
     s: Scenario = scenario("steady_intermediate")
     today = date.today()
     days = sorted({today.weekday(), (today.weekday() + 2) % 7, (today.weekday() + 4) % 7})
@@ -188,16 +188,13 @@ def test_building_from_the_recap_starts_today_on_a_chosen_day_and_offers_today(s
         "training_days": tuple(WEEKDAYS[d].lower() for d in days),
         "session_minutes": ("45",), "equipment": ("full_gym",), "injuries": ("none",),
     }
+    built: dict = {}
     for _ in range(14):
         q = s.onboarding()["question"]
         if q is None:
             break
-        s.tap(q["step"], *answers[q["step"]])
-    recap = s.onboarding()["recap"]
-    items = {i["step"]: i["value"] for i in recap["items"]}
-    assert (items["age"], items["sex"]) == ("60 to 69", "Female")
-
-    built = s.build_from_recap()
+        built = s.tap(q["step"], *answers[q["step"]])
+    # The last answer builds the plan: no recap to confirm.
     assert built["created_plan"] is True
     assert "First workout: **today**" in built["reply"]
     assert built["quick_replies"][0] == {"label": "See my first workout", "action": "open_today",

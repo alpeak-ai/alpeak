@@ -4,10 +4,9 @@ import { Trans } from '@lingui/react/macro'
 import { getSetupQuestions, previewSetup } from '../api'
 import { Figure } from '../figure/Figure'
 import { MOVEMENTS } from '../figure/movements'
-import { readPendingSetup, savePendingSetup, type PendingSetup } from '../pendingSetup'
+import { readPendingSetup, savePendingSetup } from '../pendingSetup'
 import type { OnboardingQuestion, OnboardingRecap } from '../types'
-import { SetupReveal } from './Coach'
-import { screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
+import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
@@ -30,7 +29,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
   const [attempt, setAttempt] = useState(0)
   const [start, setStart] = useState(0)
   const [reopen, setReopen] = useState(0)
-  const [saving, setSaving] = useState<Pick<PendingSetup, 'then' | 'starter'> | null>(null)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     setFailed(false)
@@ -57,13 +56,8 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
   const done = (a: SetupAnswers) => {
     setAnswers(a)
     setRecap(null)
-    savePendingSetup({ ...a, then: 'build' })
+    savePendingSetup(a)
     setStage('reveal')
-  }
-  const save = (then: PendingSetup['then'], starter?: string) => {
-    if (!answers) return
-    savePendingSetup({ ...answers, then, starter })
-    setSaving({ then, starter })
   }
   const edit = (screen: number) => { setStart(screen); setReopen((n) => n + 1); setStage('flow') }
 
@@ -114,24 +108,50 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
         {stage === 'reveal' && (
           <div className="coach setup-mode">
             {recap ? (
-              <SetupReveal recap={recap} busy={false} building={false} corner={null}
-                onBack={() => edit(screenOf('injuries'))} onEdit={() => edit(0)}
-                onBuild={() => save('build')} onStarter={(text) => save('talk', text)}
-                onTalk={() => save('talk')} />
+              <GuestPlan recap={recap} onBack={() => edit(screenOf('injuries'))} onEdit={() => edit(0)}
+                onSave={() => setSaving(true)} />
             ) : <div className="signin-screen" aria-busy="true" aria-label={t`Loading`} />}
           </div>
         )}
       </main>
       {saving && (
-        <Sheet title={t`Save your plan`} onClose={() => setSaving(null)}>
+        <Sheet title={t`Save your plan`} onClose={() => setSaving(false)}>
           <div className="guest-save" data-testid="guest-save">
-            <p className="muted">{saving.then === 'build'
-              ? t`Sign in and your coach builds it right away, ready on any device. No credit card needed.`
-              : t`Sign in to talk to your coach. Your answers come with you. No credit card needed.`}</p>
+            <p className="muted">{t`Sign in and your coach builds it right away, ready on any device. No credit card needed.`}</p>
             <SignInButtons />
           </div>
         </Sheet>
       )}
+    </div>
+  )
+}
+
+/** The plan they'd get, before signing in: what it is and why, and one button, to save it
+ *  (signing in). Nothing is built until then. */
+function GuestPlan({ recap, onBack, onEdit, onSave }: {
+  recap: OnboardingRecap; onBack: () => void; onEdit: () => void; onSave: () => void
+}) {
+  const plan = recap.plan.replace(/^\w/, (x) => x.toUpperCase())
+  return (
+    <div className="flow reveal" data-testid="setup-reveal">
+      <div className="flow-top">
+        <button className="flow-back" aria-label={t`Back`} onClick={onBack}><Icon name="back" /></button>
+        <div className="flow-progress" aria-hidden="true">{SCREENS.map((s) => <i key={s.id} className="on" />)}</div>
+        <span className="flow-back placeholder" />
+      </div>
+      <div className="flow-body">
+        <p className="flow-coach">
+          <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
+          <span>{t`Here's what I'd build for you.`}</span>
+        </p>
+        <p className="flow-eyebrow">{recap.title}</p>
+        <h1 className="flow-title">{plan}</h1>
+        <p className="flow-sub">{recap.why}</p>
+      </div>
+      <div className="flow-foot">
+        <button className="btn primary block flow-next" onClick={onSave}>{t`Save my plan`}</button>
+        <button className="flow-link small center" onClick={onEdit}>{t`Change answers`}</button>
+      </div>
     </div>
   )
 }

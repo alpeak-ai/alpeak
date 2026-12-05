@@ -9,10 +9,6 @@ export interface PendingSetup {
   dumbbell_max_kg?: number
   /** Their own words (a goal of their own, what hurts): sent to the coach after sign-in. */
   note: string
-  /** What they tapped on the programme screen: build it, or tell the coach something
-   *  first (the starter's words go in the message box). */
-  then: 'build' | 'talk'
-  starter?: string
   at: number
 }
 
@@ -32,8 +28,7 @@ export function readPendingSetup(): PendingSetup | null {
       return null
     }
     return {
-      answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, note: p.note ?? '',
-      then: p.then === 'talk' ? 'talk' : 'build', starter: p.starter, at: p.at,
+      answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, note: p.note ?? '', at: p.at,
     }
   } catch {
     return null

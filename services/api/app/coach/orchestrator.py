@@ -90,11 +90,6 @@ _CONFIRM = (
     "oui", "ouais", "d'accord", "parfait", "ça me va", "ca me va", "c'est bon", "allez-y",
     "allons-y", "vas-y", "c'est parti", "on y va", "construisez-le", "construis-le", "créez-le",
 )
-_PLAN_REQUEST = (
-    "come up with a plan", "make a plan", "create a plan", "build a plan", "give me a plan",
-    "help me plan", "design a plan", "a plan", "build my plan", "make my plan",
-    "un plan", "mon plan", "un programme", "mon programme",
-)
 # "Build it" at the recap card, said in a few words (typed instead of the button).
 _BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan", "make the plan",
               "construire mon plan", "construisez mon plan", "construis mon plan",
@@ -113,15 +108,6 @@ _LONGEST_TYPED_TAP_WORDS = 16
 # "Looks right" at the history confirm, typed instead of tapped.
 _LOOKS_RIGHT = ("looks right", "right", "correct", "that's right", "thats right", "spot on",
                 "exactly", "accurate", "c'est juste", "c'est ça", "exact", "c'est correct")
-# A request for a brand-new plan (as opposed to editing the one we already built). These win
-# over the generic edit detection so "start over" / "new plan" still regenerates.
-_NEW_PLAN_REQUEST = (
-    "new plan", "start over", "start again", "from scratch", "rebuild", "regenerate",
-    "different plan", "another plan",
-    "nouveau plan", "recommencer", "repartir de zéro", "de zéro", "autre plan",
-    "nouveau programme", "autre programme",
-)
-
 # The always-on science-based system prompt (non-negotiable coaching principles that
 # constrain every plan).
 SCIENCE_CORE = (
@@ -666,7 +652,7 @@ class Orchestrator:
         from app.coach import setup_turn
 
         user_id = user.user_id
-        awaiting_confirmation = awaiting
+        del awaiting  # every answer in now builds, recap or not (kept for callers)
         changed = False
         if flags is None:
             said = heard.quoted(turn.heard, message)
@@ -696,16 +682,11 @@ class Orchestrator:
         # let's get started!" went to the model, which answered "Done, your plan is set"
         # with no plan built): a confirm or build phrase, or the model reading approval
         # in a message that changed no answer.
-        approved = awaiting_confirmation and (
-            _matches(message, _CONFIRM) or _matches(message, _BUILD_NOW)
-            or (turn.build_now and not filled)
-        )
-        wants = new_plan or _matches(message, _NEW_PLAN_REQUEST) \
-            or _matches(message, _PLAN_REQUEST)
-        if onboarding.complete(user, inputs) and (wants or approved):
-            # Build only on an explicit request or confirmation of the recap — never
-            # silently the moment the last answer lands, and never because the model
-            # 'decided' to. The deterministic Planner owns all the numbers.
+        if onboarding.complete(user, inputs):
+            # Every answer is in: the plan is built now, with no recap to confirm (asking
+            # them to check it reads as an app unsure it works). Their
+            # words this turn are already kept, so the plan and its tailoring read them.
+            # The deterministic Planner owns all the numbers.
             self.repo.save_user_model(user)
             return self._build_first_plan(user, conversation_id, flags=flags)
 
@@ -956,13 +937,15 @@ class Orchestrator:
             done = onboarding.complete(user, onboarding.prepare(self.repo, user))
             # The coach takes over from the setup flow: anything else, or a question,
             # before the plan is built.
-            lead = (i18n._("Thanks, that's everything I need. Is there anything else you'd like "
-                           "to add, like other sports you do, or anything you'd like to ask "
-                           "before I build your plan?") if applied and done
-                    else i18n._("Thanks.") if applied else "")
+            lead = i18n._("Thanks.") if applied and not done else ""
         else:
             lead = onboarding.apply_answer(self.repo, user, tap.step or "", tap.values) or ""
         inputs = onboarding.prepare(self.repo, user)
+        if tap.kind != "ask" and not tap.hold and onboarding.complete(user, inputs):
+            # The last answer is in: build now, no recap to confirm. `hold`: their own
+            # words follow as a message, and that message builds once the coach has read it.
+            self.repo.save_user_model(user)
+            return self._build_first_plan(user, conversation_id)
         return self._onboarding_reply(
             user, conversation_id, lead, inputs, usage=UsageOut(feature=Feature.intake.value)
         )
@@ -1121,7 +1104,7 @@ class Orchestrator:
             if why not in final:
                 final = (final.rstrip() + "\n\n" + why).strip()
         if preview is not None and preview.ops and preview.applicable and not preview.applied:
-            # The change is made, not offered (Thib, 2026-12-05: no Apply step). It passed
+            # The change is made, not offered (no Apply step). It passed
             # the plan checks on a copy; it is checked again as it is saved, and the card
             # carries Undo (app/coach/change_commit.py).
             with timing.step("commit"):

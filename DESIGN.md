@@ -413,9 +413,10 @@ Wed and Fri, … Right?" — *Looks right* records them as declared, *Change som
 only the picked items), replacing the Phase A summary during onboarding. History that lands
 after a question was answered only adds what the questions didn't cover; a real conflict
 (said 5 days, the data shows 2) is one question. Injuries count as answered only by an
-explicit answer, never by keywords. When everything is in, a recap card lists the answers (each reopens its
-question) with one "Build my plan" button; the Planner builds the plan with no rephrasing
-call, and the app opens Today with "Your first workout: today / Wednesday" on top (the
+explicit answer, never by keywords. When the last answer is in, the plan is built right
+away, with no recap to confirm: a confirm step reads as an app unsure of itself. The setup flow's own words (an injury, another sport) follow its answers as
+a message; its tap carries `hold`, and that message builds once the coach has read it.
+The Planner builds the plan with no rephrasing call, and the app opens Today with "Your first workout: today / Wednesday" on top (the
 plan-ready message keeps *See my first workout*). The first plan starts this week: the
 chosen days still ahead become a short lead-in week before the block's first Monday
 (schedule.start_this_week.v1). Age shapes the plan modestly and on the trace: from 60 an

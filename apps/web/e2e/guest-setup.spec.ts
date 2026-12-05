@@ -43,7 +43,7 @@ test('a newcomer sees their plan before signing in, then signs in to build it', 
   await expect(reveal.getByRole('button', { name: 'Settings' })).toHaveCount(0)
   expect(coachCalls()).toBe(0)
 
-  await reveal.getByRole('button', { name: 'Build my plan' }).click()
+  await reveal.getByRole('button', { name: 'Save my plan' }).click()
   const save = page.getByRole('dialog', { name: 'Save your plan' })
   await expect(save).toBeVisible()
   await save.getByRole('button', { name: 'Sign in' }).click()
@@ -67,19 +67,6 @@ test('answers survive a reload before signing in, and can be changed', async ({ 
   await expect(flow).toHaveAttribute('data-screen', 'goal')
   // What they picked is still picked.
   await expect(flow.locator('[aria-checked="true"], [aria-pressed="true"]').first()).toBeVisible()
-})
-
-test('telling the coach something first signs in, then opens the chat with it started', async ({ page }) => {
-  await asNewcomer(page)
-  await toThePlan(page)
-  await page.getByTestId('setup-reveal').getByRole('button', { name: 'Exercises I like' }).click()
-  const save = page.getByRole('dialog', { name: 'Save your plan' })
-  await expect(save.getByText('Sign in to talk to your coach. Your answers come with you. No credit card needed.')).toBeVisible()
-  await save.getByRole('button', { name: 'Sign in' }).click()
-  await agree(page)
-  await expect(page).toHaveURL(/\/coach$/)
-  await expect(page.getByRole('textbox').last()).toHaveValue(/^Exercises I like: $/)
-  await expect(page.getByTestId('recap-card')).toBeVisible()
 })
 
 test('someone who signed in here before gets the sign-in screen, with setup one tap away', async ({ page }) => {

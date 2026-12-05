@@ -380,12 +380,12 @@ msgid "<0>Never sold, never used for ads.</0> It's used only to coach you."
 msgstr "<0>Never sold, never used for ads.</0> It's used only to coach you."
 
 #: src/components/Consent.tsx
-msgid "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
-msgstr "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
+msgid "<0>Stop, download or delete your data</0> any time in Settings → Your data."
+msgstr "<0>Stop, download or delete your data</0> any time in Settings → Your data."
 
 #: src/components/Consent.tsx
-msgid "<0>You're in control.</0> Stop, download or delete your data any time in Settings → Your data."
-msgstr "<0>You're in control.</0> Stop, download or delete your data any time in Settings → Your data."
+msgid "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
+msgstr "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
 
 #. placeholder {0}: session.estimated_minutes
 #: src/components/SessionSheets.tsx
@@ -619,8 +619,8 @@ msgid "Already know a weight you can manage for a few clean reps? Add it and how
 msgstr "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
 
 #: src/components/Consent.tsx
-msgid "An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them."
-msgstr "An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them."
+msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
+msgstr "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
 
 #: src/components/SetupFlow.tsx
 msgid "An injury, a sore spot, a health condition."
@@ -658,7 +658,7 @@ msgstr "Anything else the coach picks up shows here."
 msgid "Anything to work around?"
 msgstr "Anything to work around?"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Anything you tell the coach shapes your plan, now and every week after."
 
@@ -701,6 +701,7 @@ msgid "Avoids {0}"
 msgstr "Avoids {0}"
 
 #: src/components/Coach.tsx
+#: src/components/GuestSetup.tsx
 #: src/components/LiveWorkout.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/Tour.tsx
@@ -839,10 +840,6 @@ msgstr "Building your plan"
 msgid "Building your plan, adjusting it as you train and answering your questions. Your data is never sold or used for ads."
 msgstr "Building your plan, adjusting it as you train and answering your questions. Your data is never sold or used for ads."
 
-#: src/components/Coach.tsx
-msgid "Building your plan…"
-msgstr "Building your plan…"
-
 #: src/components/ProfileCards.tsx
 msgid "burpees"
 msgstr "burpees"
@@ -903,6 +900,7 @@ msgid "Change {0}"
 msgstr "Change {0}"
 
 #: src/components/Coach.tsx
+#: src/components/GuestSetup.tsx
 msgid "Change answers"
 msgstr "Change answers"
 
@@ -1432,11 +1430,11 @@ msgstr "Exercise or movement"
 msgid "Exercises"
 msgstr "Exercises"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Exercises I avoid"
 msgstr "Exercises I avoid"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Exercises I like"
 msgstr "Exercises I like"
 
@@ -1741,7 +1739,7 @@ msgstr "Height, inches"
 msgid "Here are my answers"
 msgstr "Here are my answers"
 
-#: src/components/Coach.tsx
+#: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
 msgstr "Here's what I'd build for you."
 
@@ -1822,7 +1820,7 @@ msgstr "How hard"
 msgid "How hard to push"
 msgstr "How hard to push"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "How I like to be coached"
 msgstr "How I like to be coached"
 
@@ -2277,7 +2275,7 @@ msgstr "Main goal"
 msgid "Make admin"
 msgstr "Make admin"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Make the coach yours"
 msgstr "Make the coach yours"
 
@@ -2810,7 +2808,7 @@ msgstr "Other details"
 msgid "Other goals"
 msgstr "Other goals"
 
-#: src/components/Coach.tsx
+#: src/components/MakeItYours.tsx
 msgid "Other sports I do"
 msgstr "Other sports I do"
 
@@ -3238,6 +3236,10 @@ msgstr "Save and next"
 msgid "Save caps"
 msgstr "Save caps"
 
+#: src/components/GuestSetup.tsx
+msgid "Save my plan"
+msgstr "Save my plan"
+
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
 msgid "Save workout"
@@ -3454,10 +3456,6 @@ msgstr "Sign in and your coach builds it right away, ready on any device. No cre
 msgid "Sign in to pick up where you left off."
 msgstr "Sign in to pick up where you left off."
 
-#: src/components/GuestSetup.tsx
-msgid "Sign in to talk to your coach. Your answers come with you. No credit card needed."
-msgstr "Sign in to talk to your coach. Your answers come with you. No credit card needed."
-
 #: src/components/SignIn.tsx
 msgid "Sign in with email"
 msgstr "Sign in with email"
@@ -3525,10 +3523,6 @@ msgstr "Slow"
 #: src/components/SetupFlow.tsx
 msgid "So the first weeks feel right, not too easy or too hard."
 msgstr "So the first weeks feel right, not too easy or too hard."
-
-#: src/components/Coach.tsx
-msgid "Something else"
-msgstr "Something else"
 
 #: src/components/SetupFlow.tsx
 msgid "Something to work around: {named}."
@@ -3838,10 +3832,6 @@ msgstr "Thinking it over"
 #: src/components/SessionSheets.tsx
 msgid "This can't be undone."
 msgstr "This can't be undone."
-
-#: src/components/Consent.tsx
-msgid "This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
-msgstr "This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
 
 #: src/components/Admin.tsx
 msgid "this month"
@@ -4429,6 +4419,10 @@ msgstr "Yesterday"
 #: src/lib/traits.ts
 msgid "You"
 msgstr "You"
+
+#: src/components/Consent.tsx
+msgid "You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
+msgstr "You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
 
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx

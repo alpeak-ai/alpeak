@@ -2054,10 +2054,6 @@ msgstr "Je l’ai aussi adapté à ce que vous avez demandé :"
 msgid "Your plan is already built."
 msgstr "Votre programme est déjà construit."
 
-#: app/coach/orchestrator.py
-msgid "Thanks, that's everything I need. Is there anything else you'd like to add, like other sports you do, or anything you'd like to ask before I build your plan?"
-msgstr "Merci, j’ai tout ce qu’il me faut. Voulez-vous ajouter autre chose, comme d’autres sports que vous pratiquez, ou poser une question avant que je construise votre programme ?"
-
 #: app/coach/output_guard.py
 msgid "I can't advise on medication, supplements or performance drugs, or on doses of anything. A doctor or pharmacist is the right person for that. I'm happy to help with your training, though."
 msgstr "Je ne peux pas vous conseiller sur des médicaments, des compléments ou des produits dopants, ni sur des doses de quoi que ce soit. Un médecin ou un pharmacien est la bonne personne pour cela. Je reste à votre disposition pour votre entraînement."

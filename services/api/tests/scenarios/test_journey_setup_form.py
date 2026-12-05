@@ -3,6 +3,7 @@
 From the first outside tester's setup (2026-11-29): eleven questions one message at a
 time, kit limited to one place, "Prefer not to say" read back as "Not said". Through the real API,
 as the web's setup card sends it: one tap with every answer, then their own words.
+The plan is built as soon as every answer is in, with nothing to confirm.
 """
 
 from __future__ import annotations
@@ -29,7 +30,9 @@ def _submit(s: Scenario, answers: dict, **extra) -> dict:
     return body
 
 
-def test_one_card_reaches_the_recap_and_a_plan_with_no_model(scenario):
+def test_one_card_builds_the_plan_with_no_model_and_no_recap_to_confirm(scenario):
+    """Every answer on the card is in: the plan is built on that tap, with no "here's what
+    I'd build" step to confirm."""
     s: Scenario = scenario("home_light_kit")
     first = s.onboarding()
     form = first["form"]
@@ -38,37 +41,49 @@ def test_one_card_reaches_the_recap_and_a_plan_with_no_model(scenario):
     goals = [c["value"] for c in form[0]["choices"]]
     assert "after_baby" not in goals and "get_back" in goals and "other" in goals
 
-    body = _submit(s, ANSWERS, dumbbell_max_kg=3)
-    assert body["question"] is None
-    assert body["reply"].startswith("Thanks, that's everything I need.")
-    # The coach takes over: anything else to add or ask before the plan is built.
-    assert "anything else" in body["reply"] and "ask" in body["reply"]
+    built = _submit(s, ANSWERS, dumbbell_max_kg=3)
+    assert built["created_plan"] and built["plan_id"]
+    assert built["question"] is None and built["recap"] is None
+    assert built["reply"].startswith("Your plan is ready")
+    assert "anything else" not in built["reply"]
+    assert s.onboarding()["has_plan"] is True
+
+    # The answers are stored once: one message from them, one reply, nothing asked again.
+    mine = [m for m in s.coach_messages() if m["role"] == "user"]
+    assert [m["content"] for m in mine] == ["Here are my answers"]
+    profile = s.client.get("/profile").json()
+    assert profile is not None
+    assert s.client.get("/usage").json()["event_count"] == 0  # no model call was made
+
+
+def test_words_after_the_card_hold_the_build_and_the_answers_are_kept(scenario):
+    """`hold`: their own words follow as a message (the coach reads them, then builds), so
+    the card's tap keeps the answers without building. Reopening the flow and sending the
+    card again replaces them."""
+    s: Scenario = scenario("home_light_kit")
+    s.onboarding()
+    body = _submit(s, ANSWERS, dumbbell_max_kg=3, hold=True)
+    assert not body.get("created_plan") and body["question"] is None
     recap = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert recap["equipment"] == "Bands and dumbbells up to 3 kg"
     assert recap["sex"] == "Prefer not to say"
     assert recap["body"] == "172 cm, 81.5 kg"
 
-    # The answers are stored once: one message from them, one reply, nothing asked again.
-    mine = [m for m in s.coach_messages() if m["role"] == "user"]
-    assert [m["content"] for m in mine] == ["Here are my answers"]
-
-    # Reopening from the recap brings back the card with every answer picked.
+    # Reopening a step brings back the card with every answer picked.
     again = s.tap("goal", kind="ask")
     picked = {q["step"]: q["preselected"] for q in s.onboarding()["form"]}
     assert picked["kit"] == ["dumbbells", "bands"] and picked["sex"] == ["unsaid"]
     assert again["question"]["step"] == "goal"
-    _submit(s, {**ANSWERS, "goal": ["get_fitter"]}, dumbbell_max_kg=3)
 
-    # The setup flow reopened from the recap sends the whole form again, with no "ask".
-    edited = _submit(s, {**ANSWERS, "goal": ["build_muscle"]}, dumbbell_max_kg=8)
+    edited = _submit(s, {**ANSWERS, "goal": ["build_muscle"]}, dumbbell_max_kg=8, hold=True)
     recap = {i["step"]: i["value"] for i in edited["recap"]["items"]}
     assert recap["goal"] == "Build muscle"
     assert recap["equipment"] == "Bands and dumbbells up to 8 kg"
 
     built = s.build_from_recap()
     _assert_plain(built)
-    assert built.get("plan_id") or "plan" in built["reply"].lower()
-    assert s.client.get("/usage").json()["event_count"] == 0  # no model call was made
+    assert built["created_plan"]
+    assert s.client.get("/usage").json()["event_count"] == 0
 
 
 def test_a_half_filled_card_asks_only_what_is_left(scenario):
@@ -86,7 +101,7 @@ def test_tapped_body_areas_are_planned_around_with_no_model(scenario):
     s: Scenario = scenario("home_light_kit")
     s.onboarding()
     body = _submit(s, {**ANSWERS, "injuries": ["knee", "lower back", "not a body part"]},
-                   dumbbell_max_kg=3)
+                   dumbbell_max_kg=3, hold=True)
     assert body["question"] is None
     recap = {i["step"]: i["value"] for i in body["recap"]["items"]}
     assert recap["injuries"] == "Knee and lower back"

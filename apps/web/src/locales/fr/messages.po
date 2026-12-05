@@ -1948,6 +1948,10 @@ msgstr "Je ne choisirai que des exercices faisables avec ton matériel."
 msgid "I'll start a little gentler and end each workout with some balance work."
 msgstr "Je commencerai un peu plus doucement, et chaque séance se terminera par un peu d’équilibre."
 
+#: src/components/GuestSetup.tsx
+msgid "I'm 18 or older, and I agree that AI uses my training and health data to coach me."
+msgstr "J’ai 18 ans ou plus, et j’accepte que l’IA utilise mes données d’entraînement et de santé pour me coacher."
+
 #: src/components/Consent.tsx
 msgid "I'm 18 or older."
 msgstr "J’ai 18 ans ou plus."
@@ -2511,6 +2515,10 @@ msgstr "Jamais {0}"
 msgid "Never given, even if you ask. \"Squat\" rules out every squat."
 msgstr "Jamais proposé, même si tu le demandes. « Squat » exclut tous les squats."
 
+#: src/components/GuestSetup.tsx
+msgid "Never sold, never used to train AI."
+msgstr "Tes données ne sont jamais vendues et ne servent jamais à entraîner une IA."
+
 #: src/components/Coach.tsx
 #: src/components/Today.tsx
 msgid "New"
@@ -3031,6 +3039,7 @@ msgid "Preparing…"
 msgstr "Préparation…"
 
 #: src/components/Consent.tsx
+#: src/components/GuestSetup.tsx
 #: src/components/You.tsx
 msgid "Privacy notice"
 msgstr "Politique de confidentialité"

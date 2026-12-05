@@ -1361,3 +1361,5 @@ h1, h2, h3, p { margin: 0; }
 /* Setup before signing in: the sign-in buttons under the programme. */
 .guest-save { display: grid; gap: 12px; padding-bottom: 8px; }
 .guest-save p { margin: 0 0 4px; line-height: 1.45; }
+.guest-save .fine { font-size: 13.5px; }
+.guest-save .consent-check { margin-top: 4px; }

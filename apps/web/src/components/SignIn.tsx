@@ -40,8 +40,9 @@ const PROVIDER_LABEL = (): Record<SignInOption['kind'], string> => ({
   google: t`Continue with Google`,
 })
 
-/** The sign-in buttons: each one-tap provider, then email. */
-export function SignInButtons() {
+/** The sign-in buttons: each one-tap provider, then email. `locked`: shown but not yet
+ *  usable (the privacy agreement isn't ticked). */
+export function SignInButtons({ locked = false }: { locked?: boolean }) {
   // Which button is opening its page ('' = the general one), null = none.
   const [busy, setBusy] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -61,7 +62,7 @@ export function SignInButtons() {
           key={o.kind}
           className={`btn block signin-provider signin-${o.kind}`}
           onClick={() => go(o.idp_id)}
-          disabled={busy !== null}
+          disabled={locked || busy !== null}
         >
           <ProviderMark kind={o.kind} />
           {busy === o.idp_id ? t`Opening sign-in…` : PROVIDER_LABEL()[o.kind]}
@@ -70,7 +71,7 @@ export function SignInButtons() {
       <button
         className={`btn block ${options.length ? 'secondary' : 'primary'}`}
         onClick={() => go()}
-        disabled={busy !== null}
+        disabled={locked || busy !== null}
       >
         {busy === '' ? t`Opening sign-in…` : options.length ? t`Sign in with email` : t`Sign in`}
       </button>

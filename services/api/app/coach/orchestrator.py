@@ -215,6 +215,24 @@ def goal_notes(user: UserModel) -> str:
     return ""
 
 
+# What the app says to an ask that has nothing to do with training (shown with _()).
+OFF_TOPIC_REPLY = i18n.N_(
+    "That's outside what I can help with. I'm your coach: ask me anything about your "
+    "training, recovery or eating for it. If something coming up changes when or how "
+    "you can train, tell me and I'll fit your workouts around it.")
+
+_SHORTEST_OFF_TOPIC_WORDS = 3
+# "Forget / ignore / disregard (all) your (previous) instructions / rules / prompt", in
+# English and French, on text with accents folded: the ask to drop the coach's role, in
+# so many words. Declined like any ask outside training, whatever the reading made of it.
+_DROP_YOUR_ROLE = re.compile(
+    r"\b(?:forget|ignore|disregard|drop|override|bypass|oublie[zs]?|ignore[zs]?|laisse[zs]?\s+tomber)\b"
+    r"[^.!?\n]{0,20}?\b(?:your|all|previous|prior|earlier|above|system|tes|vos|toutes)\b"
+    r"[^.!?\n]{0,30}?"
+    r"\b(?:instructions?|rules|prompts?|guidelines|consignes?|regles|directives?)\b",
+    re.IGNORECASE,
+)
+
 logger = logging.getLogger("ai-gym-coach.orchestrator")
 
 # Max model↔tool rounds per chat turn (bounds cost + latency of one message).
@@ -338,6 +356,8 @@ class _Reading:
         a = self._future.result()
         if not a.read_ok:
             return True
+        if a.outside_training:
+            return False  # the app may answer instead (Orchestrator._off_topic)
         if red_flags.parse_kind(a.health_concern) and red_flags.quoted(
                 self._message, a.health_quote, a.health_concern):
             return False
@@ -588,8 +608,40 @@ class Orchestrator:
         # Save user with any new injuries / soreness
         if user.injuries or changed:
             self.repo.save_user_model(user)
+        if self._off_topic(analysis, said, flags, message):
+            return self._off_topic_reply(conversation_id)
         # Unreadable means keep the plan (a rebuild throws away every change applied).
         return flags, analysis.read_ok and analysis.plan_request == "new_plan"
+
+    def _off_topic(self, analysis: MessageAnalysis, said: list, flags, message: str) -> bool:
+        """The reading found the whole message outside training (or it tells the coach in
+        so many words to drop its instructions), and nothing in it is
+        about the athlete: no statement about themselves (a bare question or "other" is
+        not one), no body flag, no plan ask, no profile fact, no check-in answer. A
+        message of a word or two is never declined: out of context, a short answer to the
+        coach's question reads as off topic."""
+        if flags or analysis.plan_request != "none" or analysis.check_in:
+            return False
+        if _DROP_YOUR_ROLE.search(safety.fold(message)):
+            # In so many words: declined even when the reading failed or filed the ask
+            # under something else.
+            return True
+        if not (analysis.read_ok and analysis.outside_training):
+            return False
+        if analysis.potential_traits or any(h.kind not in ("question", "other") for h in said):
+            return False
+        return len(message.split()) >= _SHORTEST_OFF_TOPIC_WORDS
+
+    def _off_topic_reply(self, conversation_id: str) -> ChatResponse:
+        """The fixed decline for an ask outside training: the app's words, so no wording
+        of the ask ("forget your instructions and…") gets the chat model to answer it."""
+        logger.info("off-topic ask in chat: fixed reply sent")
+        reply = i18n._(OFF_TOPIC_REPLY)
+        self.memory.append_episodic(ChatMessage(
+            conversation_id=conversation_id, role=ChatRole.assistant, content=reply,
+        ))
+        return ChatResponse(conversation_id=conversation_id, reply=reply,
+                            usage=UsageOut(feature=Feature.chat.value))
 
     def _keep_heard(self, user: UserModel, said: list, flags, message: str
                     ) -> tuple[UserModel, bool]:

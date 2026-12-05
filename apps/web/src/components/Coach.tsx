@@ -554,9 +554,10 @@ export function Coach({ active = true }: { active?: boolean }) {
                     <button className="btn ghost small diff-undo" disabled={busy} onClick={() => void undo(i)}>{t`Undo`}</button>
                   )}
                 </div>
-                {/* With a summary, the reply above says why; the card says what, where and
-                    the time, so the reason isn't read twice. */}
-                {m.planDiff.rationale && !m.planDiff.summary?.length && <p className="diff-why">{m.planDiff.rationale}</p>}
+                {/* The reply above says what changed and why (a saved change, or one with a
+                    summary): the card says what, where and the time, so the reason isn't
+                    read twice. */}
+                {m.planDiff.rationale && !m.planDiff.summary?.length && !m.planDiff.applied && <p className="diff-why">{m.planDiff.rationale}</p>}
                 {m.planDiff.summary?.length ? (
                   <ChangeSummary preview={m.planDiff} />
                 ) : (

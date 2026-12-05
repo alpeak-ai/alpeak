@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
-import { adaptApply, BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, PlanConflictError } from '../api'
+import { adaptApply, BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, PlanConflictError, undoChange } from '../api'
 import { useStore, withStored } from '../store'
 import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput, OnboardingQuestion, OnboardingRecap, QuickReply, Session } from '../types'
 import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme } from '../lib/plan'
@@ -22,13 +22,15 @@ export interface Msg {
   at?: string
   role: 'user' | 'assistant'
   text: string
-  /** A tool-driven plan proposal shown as a preview card (chat → plan-diff → apply). */
+  /** The plan change the coach made with this reply (saved already: no Apply step), shown
+   *  as a card with Undo. An event card's other ways can be picked instead. */
   planDiff?: AdaptPreview
   /** Curated sources the reply cites ([n] markers in `text`). */
   citations?: Citation[]
-  appliedVersion?: number
   conflict?: boolean
   dismissed?: boolean
+  /** The card's change was undone (Undo): the plan is back as it was. */
+  undone?: boolean
   /** Suggested replies to this message (contextual chips above the composer). */
   quickReplies?: QuickReply[]
   /** On a planned-event card: the option the athlete picked (default: the recommended). */
@@ -55,9 +57,9 @@ export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean): QuickR
     return [{ label: t`See my first workout`, action: 'open_today' }]
   }
   if (last?.role === 'assistant' && last.quickReplies?.length) {
-    const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.appliedVersion && !last.conflict
-    // Chips about the card (and card actions from older replies) only while it is open:
-    // "Pick another day" after Apply made no sense.
+    const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.undone && !last.conflict
+    // Chips about the change (and card actions from older replies) only while it stands:
+    // "Pick another day" after Undo makes no sense.
     const chips = last.quickReplies.filter((q) => (!q.card && q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
     if (chips.length) return chips
   }
@@ -272,6 +274,8 @@ export function Coach({ active = true }: { active?: boolean }) {
       reasons: res.reasons?.length ? res.reasons : undefined,
     }
     setMessages((m) => withStored(m, reply, res.messages))
+    // The coach's change is in the plan already: Today and Plan show it now.
+    if (res.plan_diff?.applied) void reloadPlan()
     if (res.created_plan) {
       setOb(null)
       void reloadPlan()
@@ -353,22 +357,42 @@ export function Coach({ active = true }: { active?: boolean }) {
     void tap({ kind: 'answer', step: q.step, values }, labels.join(', '))
   }
 
-  async function apply(i: number) {
+  /** Undo the change a card shows: the plan goes back to how it was before it. */
+  async function undo(i: number) {
     const msg = messages[i]
     if (!msg?.planDiff || busy) return
     setBusy(true)
     try {
-      const best = Math.max(0, (msg.planDiff.options ?? []).findIndex((o) => o.recommended))
-      const diff = withOption(msg.planDiff, msg.picked ?? best)
-      const p = await adaptApply(diff.plan_id, diff, diff.expected_version)
-      replacePlan(p)
-      setMessages((m) => m.map((x, k) => (k === i ? { ...x, appliedVersion: p.version, conflict: false } : x)))
-      toast(t`Plan updated`)
+      replacePlan(await undoChange(msg.planDiff.plan_id, msg.planDiff.expected_version))
+      setMessages((m) => m.map((x, k) => (k === i ? { ...x, undone: true } : x)))
+    } catch (e) {
+      toast(errMsg(e), 'error')
+      void reloadPlan()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** An event card: another way to fit the week instead of the one the coach saved (or
+   *  the first one, on a card from before changes were saved straight away). */
+  async function pickOption(i: number, j: number) {
+    const msg = messages[i]
+    if (!msg?.planDiff || busy) return
+    const best = Math.max(0, (msg.planDiff.options ?? []).findIndex((o) => o.recommended))
+    const current = msg.undone || !msg.planDiff.applied ? null : (msg.picked ?? best)
+    if (j === current) return
+    setBusy(true)
+    try {
+      const base = current === null ? null : await undoChange(msg.planDiff.plan_id, msg.planDiff.expected_version)
+      const diff = withOption(msg.planDiff, j)
+      const p = diff.ops.length ? await adaptApply(diff.plan_id, diff, base?.version ?? plan?.version ?? null) : base
+      if (p) replacePlan(p)
+      setMessages((m) => m.map((x, k) => (k === i ? { ...x, picked: j, undone: false, conflict: false, planDiff: x.planDiff && { ...x.planDiff, applied: true, expected_version: p?.version ?? x.planDiff.expected_version } } : x)))
     } catch (e) {
       if (e instanceof PlanConflictError) {
         setMessages((m) => m.map((x, k) => (k === i ? { ...x, conflict: true } : x)))
-        void reloadPlan()
       } else toast(errMsg(e), 'error')
+      void reloadPlan()
     } finally {
       setBusy(false)
     }
@@ -400,10 +424,8 @@ export function Coach({ active = true }: { active?: boolean }) {
   // "See my first workout", Sync.
   const shownChips = paused ? chips.filter((q) => q.action === 'open_today' || q.action === 'sync') : chips
   function tapChip(q: QuickReply) {
-    const i = messages.length - 1
-    if (q.action === 'apply') void apply(i)
-    else if (q.action === 'dismiss') setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, dismissed: true } : x)))
-    else if (q.action === 'sync') void startSync('sync', plan?.id)
+    if (q.action === 'apply' || q.action === 'dismiss') return // older replies: changes are saved now
+    if (q.action === 'sync') void startSync('sync', plan?.id)
     else if (q.action === 'open_today') { setTab('today'); window.scrollTo({ top: 0 }) }
     else void send(q.label)
   }
@@ -515,20 +537,23 @@ export function Coach({ active = true }: { active?: boolean }) {
             {m.planDiff && !m.dismissed && (m.planDiff.options?.length ?? 0) > 0 && (
               <OptionsCard
                 preview={m.planDiff}
-                picked={m.picked ?? Math.max(0, (m.planDiff.options ?? []).findIndex((o) => o.recommended))}
-                onPick={(j) => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, picked: j } : x)))}
+                picked={m.undone || !m.planDiff.applied ? null : m.picked ?? Math.max(0, (m.planDiff.options ?? []).findIndex((o) => o.recommended))}
+                onPick={(j) => void pickOption(i, j)}
                 busy={busy}
-                applied={!!m.appliedVersion}
                 conflict={m.conflict}
-                onApply={() => void apply(i)}
-                onDismiss={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, dismissed: true } : x)))}
+                onUndo={m.planDiff.applied && !m.undone && plan?.version === m.planDiff.expected_version ? () => void undo(i) : undefined}
               />
             )}
             {/* A change that can't be applied is never shown: the reply says why and what
                 else works (the plan checks' own words are for the coach, not the athlete). */}
             {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && m.planDiff.applicable && (
-              <div className="diff" data-testid="plan-diff-card">
-                <div className="diff-head"><Icon name="bolt" size={16} /> {t`Proposed change`}</div>
+              <div className={`diff${m.undone ? ' undone' : ''}`} data-testid="plan-diff-card">
+                <div className="diff-head">
+                  <Icon name={m.undone ? 'bolt' : 'check'} size={16} /> {m.undone ? t`Undone` : t`Plan updated`}
+                  {!m.undone && plan?.version === m.planDiff.expected_version && (
+                    <button className="btn ghost small diff-undo" disabled={busy} onClick={() => void undo(i)}>{t`Undo`}</button>
+                  )}
+                </div>
                 {/* With a summary, the reply above says why; the card says what, where and
                     the time, so the reason isn't read twice. */}
                 {m.planDiff.rationale && !m.planDiff.summary?.length && <p className="diff-why">{m.planDiff.rationale}</p>}
@@ -544,21 +569,6 @@ export function Coach({ active = true }: { active?: boolean }) {
                     <Icon name="clock" size={14} /> {t`${o.day.split(' ')[0]}: about ${o.minutes} min, over your usual ${o.window_minutes}`}
                   </p>
                 ))}
-                {m.appliedVersion ? (
-                  <p className="ok-text"><Icon name="check" size={14} /> {t`Applied`}</p>
-                ) : m.conflict ? (
-                  <p className="error-text">{t`The plan changed since this proposal. Ask again.`}</p>
-                ) : (
-                  <div className="row-end">
-                    <button
-                      className="btn ghost small"
-                      onClick={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, dismissed: true } : x)))}
-                    >
-                      {t`Dismiss`}
-                    </button>
-                    <button className="btn primary small" disabled={busy} onClick={() => void apply(i)}>{t`Apply`}</button>
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -609,7 +619,7 @@ export function Coach({ active = true }: { active?: boolean }) {
         {!busy && !input && shownChips.length > 0 && (
           <div className="quick" data-testid="quick-replies">
             {shownChips.map((q) => (
-              <button key={`${q.action}:${q.label}`} className={`chip wide${q.action === 'apply' ? ' on' : ''}`} onClick={() => tapChip(q)}>
+              <button key={`${q.action}:${q.label}`} className="chip wide" onClick={() => tapChip(q)}>
                 {q.label}
               </button>
             ))}

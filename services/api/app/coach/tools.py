@@ -381,8 +381,10 @@ TOOLS: list[ToolSpec] = [
         "remove; swap (swap_to = catalog name); ease / harder (RIR by one); skip_session; "
         "move; add_session (a one-off extra workout). Timed work uses work_seconds, not "
         "reps. The server screens every exercise for the athlete, fills numbers you leave "
-        "out, validates the whole plan and returns a preview with an Apply button; when "
-        "`dropped` or `new_issues` say what didn't pass, adjust and propose again. Never "
+        "out and validates the whole plan; a change that passes is saved to the plan when "
+        "you reply (no confirm step; the athlete can undo it). When `dropped` or "
+        "`new_issues` say what didn't pass, adjust and propose again. Put the whole change "
+        "in one call: a later call this turn replaces it. Never "
         "invent ids. `rationale` is the card's one line of why, to the athlete as 'you', in "
         "their terms (\"You prefer dumbbells, so the barbell lifts become dumbbell ones.\"): "
         "never 'the athlete', quotes around names, the app's workings (catalog, ids, tools, "
@@ -452,8 +454,8 @@ TOOLS: list[ToolSpec] = [
         "unavailable=true). Days they still train, whatever changes (equipment, place, "
         "time), are no event: change those workouts with propose_plan_change instead. Give the day as they said it; the server works out the dates, "
         "saves the event, and returns 2-3 scored ways to fit the week around it (sets kept, "
-        "48 h recovery for the muscles it loads, how much moves), best first, on one card "
-        "with Apply. Don't move sessions yourself for an event; don't restate the options.",
+        "48 h recovery for the muscles it loads, how much moves), best first; the best one is "
+        "saved when you reply and the card offers the others. Don't move sessions yourself for an event; don't restate the options.",
         PlanEventArgs,
     ),
     ToolSpec(
@@ -521,7 +523,7 @@ class ToolContext:
     dislikes_checked: bool = False
 
 
-# Tools that change something at once, with no Apply card. One turn
+# Tools that write at once, during the turn (a plan change is saved when the turn ends). One turn
 # may run at most MAX_WRITES_PER_TURN of them; injected or runaway turns can't rewrite a
 # whole history.
 SIDE_EFFECT_TOOLS = frozenset({
@@ -1232,9 +1234,11 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         "summary": [],
         "revised": revised,
         "note": (
-            "preview only — nothing changed yet. The user sees it with an Apply button; "
-            "tell them to tap Apply (don't ask them to type 'apply it')."
-            + (" It replaces the proposal they had on screen." if revised else "")
+            "This change is saved to the plan when you reply (no confirm step; the athlete "
+            "sees it on a card with Undo). Say what you changed in one or two short "
+            "sentences, as done; don't list what the card shows, and never ask them to "
+            "apply or confirm it."
+            + (" It replaces your earlier version of this change." if revised else "")
             if diff.ops else "no valid change — see `dropped` for why"
         ),
     }
@@ -1497,7 +1501,8 @@ def for_model(name: str, out: dict) -> dict:
                 + " (" + "; ".join(o.get("summary") or []) + ")"
                 for o in out.get("options") or []
             ],
-            "card": "shown to the athlete with Apply; don't restate it" if out.get("options")
+            "card": "the recommended way is saved when you reply; the card offers the others. "
+            "Don't restate them" if out.get("options")
             else "none",
         }
     if name != "propose_plan_change" or not out.get("ok"):
@@ -1722,7 +1727,7 @@ def _tool_log_extra_workout(args: dict, ctx: ToolContext) -> dict:
             {"name": n, "did_you_mean": ad_hoc.suggestions(ctx.catalog, n)} for n in unresolved
         ],
         "date_note": fixed,
-        "note": "saved (no Apply needed). Sets the athlete didn't give count as "
+        "note": "saved. Sets the athlete didn't give count as "
         f"{ad_hoc.ASSUMED_SETS} for weekly volume.",
     }
 
@@ -1978,7 +1983,7 @@ def _tool_correct_logged_workout(args: dict, ctx: ToolContext) -> dict:
         "day": athlete_state.session_day(fresh).strftime("%A %d %b"),
         "exercise": fixed.display_name,
         "logged": athlete_state._did(fixed.actuals) if fixed.actuals else "not done",
-        "note": "saved (no Apply needed); deleting the session's log undoes it",
+        "note": "saved; deleting the session's log undoes it",
     }
     if fixed.planned_display_name:
         out["instead_of"] = fixed.planned_display_name
@@ -1991,8 +1996,8 @@ def _tool_correct_logged_workout(args: dict, ctx: ToolContext) -> dict:
         if upcoming:
             out["upcoming_with_planned"] = upcoming
             out["next"] = ("the next sessions still have " + planned_name + ": call "
-                           "propose_plan_change now (swap, apply_to='rest_of_block') so they "
-                           "get a card to apply; don't ask in words first")
+                           "propose_plan_change now (swap, apply_to='rest_of_block') to change "
+                           "them too; don't ask in words first")
     return out
 
 
@@ -2011,10 +2016,10 @@ def _tool_record_exercise_preference(args: dict, ctx: ToolContext) -> dict:
         upcoming = log_correction.upcoming_with(plan, saved["avoided"], date.today())
         if upcoming:
             out["upcoming_with_avoided"] = upcoming
-            # A card is the offer: asking "want me to swap it?" in words left the athlete
-            # with nothing to tap (live evals, 2026-12-03).
+            # Make the change: asking "want me to swap it?" in words left the athlete
+            # with nothing done (live evals, 2026-12-03).
             out["next"] = ("upcoming sessions still have it: call propose_plan_change now "
-                           "(swap, apply_to='rest_of_block') so they get a card to apply; "
+                           "(swap, apply_to='rest_of_block') to change them too; "
                            "don't ask in words first")
     return out
 

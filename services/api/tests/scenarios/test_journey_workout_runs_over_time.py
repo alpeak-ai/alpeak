@@ -115,9 +115,6 @@ def test_too_long_drop_something_else_keeps_what_the_card_added(scenario):
     """Live eval 0.37.0: after "too long, drop something else" the revised card was
     worked out on the plan without the curls, so it dropped the row *and* lost the curls
     ("now about 20 minutes")."""
-    from app.coach import pending_proposal
-    from app.models.user import SINGLE_USER_ID
-
     s: Scenario = scenario("upper_body_gym_goer")
     plan, nxt = _setup(s)
     curl = _names(s, "biceps")
@@ -129,8 +126,6 @@ def test_too_long_drop_something_else_keeps_what_the_card_added(scenario):
     seen = s.coach_tool("get_plan", {})
     (shown,) = [x for x in seen["upcoming"]["sessions"] if x["session_id"] == nxt["id"]]
     assert shown.get("pending") and curl in [p["exercise"] for p in shown["prescriptions"]]
-    user = s.container.repo.get_user_model(SINGLE_USER_ID)
-    assert curl in (pending_proposal.context_note(user, s.container.repo.get_plan(plan["id"])) or "")
 
     second = s.coach_tool("propose_plan_change", {"ops": [
         {"action": "remove", "prescription_id": drop["prescription_id"]},

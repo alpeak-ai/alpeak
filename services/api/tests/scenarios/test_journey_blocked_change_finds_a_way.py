@@ -86,8 +86,8 @@ def test_the_move_keeps_tomorrow_and_moves_the_next_workouts(scenario):
     assert "reviendrait à travailler les mêmes muscles deux jours de suite" in out["adjusted"]
     assert "j’ai donc aussi décalé la séance du " in out["adjusted"]
     seen = _athlete_sees(out)
-    assert seen.startswith(out["adjusted"] + "\n\nRien ne change tant que vous n’appuyez pas "
-                                              "sur **Appliquer**.")
+    assert seen.startswith(out["adjusted"])
+    assert "Appliquer" not in seen  # saved with the reply: nothing to tap
     assert all(op["rationale"].startswith("Déplacer la séance ") for op in out["ops"])
     assert not ISO.search(seen) and not any(w in seen for w in CHECK_WORDS), seen
     assert not reply_guard.quotes_checks(seen)
@@ -275,18 +275,19 @@ def test_after_apply_the_coach_knows_the_change_is_in_the_plan(scenario):
 
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
     before = pending_proposal.context_note(user, _plan(s, plan_id))
-    assert before is None or "tapped Apply" not in before
+    assert before is None or "saved in the plan" not in before
     assert s.apply(plan_id, out).status_code == 200
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
     note = pending_proposal.context_note(user, _plan(s, plan_id))
-    assert note is not None and note.startswith("The athlete tapped Apply on your last proposal")
+    assert note is not None and note.startswith("Your last change is saved in the plan")
     assert "Move full body from Monday 30 Nov to Tuesday 1 Dec" in note or "Move full body from" in note
     assert pending_proposal.extra_sessions(user, _plan(s, plan_id)) == []
 
 
-def test_while_the_card_is_open_the_coach_reads_follow_ups_against_it(scenario):
-    """"Another day instead" with the move card still open is about that card: the coach's
-    context names what it does and says to ask which day, not to keep the plan."""
+def test_a_change_never_saved_is_forgotten_by_the_next_turn(scenario):
+    """A change is saved with the reply of the turn that made it (no Apply step since
+    2026-12-05). One still pending when the next turn starts was never saved (that turn
+    failed): the coach doesn't read it as on screen, and it is forgotten."""
     from app.coach import pending_proposal
     from app.models.user import SINGLE_USER_ID
 
@@ -295,7 +296,6 @@ def test_while_the_card_is_open_the_coach_reads_follow_ups_against_it(scenario):
     plan_id, today_id, _ = today_then_day_after(s)
     _move_tomorrow(s, today_id, locale="en")
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
-    note = pending_proposal.context_note(user, _plan(s, plan_id))
-    assert note is not None and note.startswith("Proposal card on the athlete's screen, NOT applied")
-    assert "Move full body from Monday" in note or "Move full body from" in note
-    assert "ask which day suits them" in note
+    assert user.pending_proposal is not None
+    assert pending_proposal.context_note(user, _plan(s, plan_id)) is None
+    assert user.pending_proposal is None

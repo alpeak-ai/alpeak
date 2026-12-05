@@ -253,9 +253,31 @@ def adapt_apply(
         )
     user = c.repo.get_user_model(user_id)
     # The proposal is in the plan now, and the coach's next turn knows it was applied.
-    pending_proposal.applied(user, plan_id, [op.rationale for op in diff.ops])
+    pending_proposal.applied(user, plan_id, [op.rationale for op in diff.ops],
+                             before=plan, after_version=result.plan.version)
     c.repo.save_user_model(user)
     return result.plan
+
+
+@router.post("/plans/{plan_id}/undo", response_model=Plan)
+def undo_last_change(plan_id: str, version: int | None = None,
+                     user_id: str = Depends(get_user_id)) -> Plan:
+    """Put the plan back as it was before the coach's last change (the Undo on its card;
+    `version`: the plan version the card's change left). 409 when the plan changed since
+    (a logged workout, another change): the coach can still change it back in chat."""
+    from app.coach import change_commit
+
+    c = get_container()
+    plan = c.repo.get_plan(plan_id)
+    if plan is None or plan.user_id != user_id:
+        raise HTTPException(404, "plan not found")
+    try:
+        return change_commit.undo(c.repo, user_id, plan_id, version)
+    except change_commit.UndoError as exc:
+        raise HTTPException(409, {
+            "reason": f"undo_{exc.reason}",
+            "message": i18n._("Your plan has changed since. Ask your coach to change it back."),
+        }) from exc
 
 
 @router.post("/crystallize", response_model=list[LearningOut])

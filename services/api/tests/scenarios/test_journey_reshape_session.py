@@ -97,7 +97,7 @@ def test_more_arms_and_shoulders_on_a_proposed_session_adds_direct_work(scenario
     assert "added" in revision and curl in revision and "removed" in revision
 
     reply = _schedule_reply(revised, [])
-    assert "updated the proposal" in reply and curl in reply
+    assert reply.startswith("Done: ") and curl in reply and "Apply" not in reply
 
     assert s.apply(plan["id"], revised).status_code == 200
     (applied,) = [x for x in s.sessions(s.plan(plan["id"])) if x["id"] == thursday["id"]]

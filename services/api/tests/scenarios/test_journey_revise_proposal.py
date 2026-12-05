@@ -56,9 +56,6 @@ def test_swapping_an_exercise_in_a_proposed_session_revises_the_card(scenario):
     (pending,) = [x for x in seen["upcoming"]["sessions"] if x["session_id"] == thursday["id"]]
     assert pending["pending"]
     assert target["id"] in {p["prescription_id"] for p in pending["prescriptions"]}
-    note = context_note(_user(s), Plan.model_validate(s.plan(plan["id"])))
-    assert note is not None and target["id"] in note and "NOT applied" in note
-
     # "That one is too hard": a swap on the proposed session's prescription.
     revised = s.coach_tool("propose_plan_change", {"ops": [
         {"action": "swap", "session_id": thursday["id"], "prescription_id": target["id"]},
@@ -76,8 +73,8 @@ def test_swapping_an_exercise_in_a_proposed_session_revises_the_card(scenario):
     assert revised["revised"] and target["display_name"] in revised["revised"][0]
 
     reply = _schedule_reply(revised, [])
-    assert "updated the proposal" in reply and target["display_name"] in reply
-    assert "tap **Apply**" in reply
+    assert reply.startswith("Done: ") and target["display_name"] in reply
+    assert "Apply" not in reply
     card = AdaptPreviewOut(**{k: v for k, v in revised.items() if k in AdaptPreviewOut.model_fields})
     chips = quick_replies.build(model_labels=[], plan_diff=card)
     assert [(c.action, c.card) for c in chips] == [("send", True)]
@@ -127,8 +124,7 @@ def test_a_proposal_goes_stale_once_the_plan_changes(scenario):
     seen = s.coach_tool("get_plan", {})
     assert not any("pending" in x for x in seen["upcoming"]["sessions"])
     note = context_note(_user(s), Plan.model_validate(s.plan(plan["id"])))
-    assert note is not None and note.startswith("The athlete tapped Apply")
-    assert "NOT applied" not in note
+    assert note is not None and note.startswith("Your last change is saved in the plan")
 
 
 def test_extra_sessions_never_prescribe_expert_skills_to_an_intermediate(scenario):

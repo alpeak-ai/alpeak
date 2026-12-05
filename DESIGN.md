@@ -535,25 +535,33 @@ resolved silently.
   them ("thursday", "yesterday") and the server resolves dates in code (a weekday beats a
   miscounted ISO date); the chat context carries today's weekday, a two-week calendar,
   when the block starts and the next sessions. When a turn proposes adding/moving days,
-  the reply is written from the proposal (dates, exercises, "tap Apply"), not by the
-  model. Extra sessions build around recent training: patterns trained in the last two
+  the reply is written from the change (dates, exercises), not by the model. Extra sessions build around recent training: patterns trained in the last two
   days go last, no exercise from the last four days (or the next two) repeats, the
   athlete's own plan lifts come first, and a full-body extra has at most two lower-body
   patterns. Expert-level catalog skills (one-arm chin-up…) are only picked for advanced
   lifters, here and in the planner, and a swap's own pick is never harder than the lift it
   replaces.
-- **Pending proposal** (`app/coach/pending_proposal.py`) — the last applicable proposal the
-  coach showed is kept on the user until it is applied (or a new plan replaces the plan,
-  or 24 h pass). Other writes to the plan (a Garmin pull, a logged workout) don't drop it.
-  Its extra sessions aren't in the plan until Apply, so they are laid over the plan for
-  `get_plan`, the working set and the disposer: "that exercise is too hard", "make Thursday
-  upper body", "skip Saturday" revise the proposal and the athlete gets a new card. A tool
-  loop that runs out of rounds says what went wrong; it never promises to get back later.
+- **Changes are made, not offered** (`app/coach/change_commit.py`, since 2026-12-05) — a
+  change the coach makes in a chat turn is saved with its reply: no Apply step. It went
+  through the screens and `validate_and_apply` on a copy when proposed, and is checked
+  again as it is saved (compare-and-set on the plan version; a concurrent write means it
+  is re-checked on the plan as it is now, never forced). A change the checks refuse is
+  never saved: the coach finds a version that passes (`plan_fix`) or says why in plain
+  words. The card says "Plan updated" and carries Undo: `POST /plans/{id}/undo?version=`
+  puts back the plan as it was before that change (kept compressed on the user), only
+  while nothing else has changed the plan since. An event's best way to fit the week is
+  saved the same way and its card offers the others; the progress review too.
+- **Pending proposal** (`app/coach/pending_proposal.py`) — within a turn, the change the
+  coach is making is kept on the user so the model can revise it before replying (its
+  extra sessions are laid over the plan for `get_plan` and the disposer). The next turn's
+  context says what the last change did (or that it was undone). A tool loop that runs out
+  of rounds says what went wrong; it never promises to get back later.
 - **No change without a card** (`app/coach/reply_guard.py`) — a proposal exists only as a
-  card. A reply that says the plan or the proposal changed ("I've updated the proposal…",
-  "tap Apply") while no propose_plan_change succeeded that turn gets one more round to
+  card. A reply that says the plan changed ("I've updated your plan…") while no
+  propose_plan_change succeeded that turn gets one more round to
   propose it; if the model still answers in prose, the reply is replaced by an honest
-  "nothing changed" (with what went wrong).
+  "nothing changed" (with what went wrong). A reply that asks the athlete to tap Apply is
+  rewritten (there is nothing to tap).
 - **Stated preferences** — "I prefer dumbbells or machines over barbells" is saved as a
   declared `preferred_equipment` trait (only what is preferred, not what it is preferred
   over), read deterministically from the message as well as by the analyzer. The planner
@@ -1040,8 +1048,9 @@ Regenerating the catalog (fetch upstream → re-enrich seed) is a dev workflow �
   the only place rest shows: rest between sets and before the next exercise, intensity, tempo,
   estimated minutes, and the rest the watch recorded. Plan menu: review progress (adapt preview/apply), send plan to Garmin, import from
   Garmin (ingest + pull), shift schedule (`POST /plans/{id}/slide`).
-- **Coach** — the single interaction surface for coaching; replies render markdown; plan-diff
-  proposals render as preview cards (apply is version-checked → 409 shows "plan changed");
+- **Coach** — the single interaction surface for coaching; replies render markdown; a plan
+  change renders as a "Plan updated" card with Undo (refused with a plain line once the
+  plan changed since);
   a thin status line for "coach offline" (no key / network) and "budget reached" (429). On open
   it loads the main conversation (`GET /chat/messages`), so coach-initiated messages — the
   post-pull review and the Garmin analysis-done notice — appear in the thread.

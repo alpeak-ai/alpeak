@@ -30,7 +30,8 @@ from app.models.user import MIN_AGE
 # months away (since removed).
 # 2026-12-05.1: the coach makes the changes you ask for (no approve step), each one undoable.
 # 2026-12-05.2: no more deletion after three months away; data stays until you delete it.
-CURRENT_VERSION = "2026-12-05.2"
+# 2026-12-05.3: paying in the phone app (Apple or Google sell it, RevenueCat checks it).
+CURRENT_VERSION = "2026-12-05.3"
 WITHDRAWN = "withdrawn"
 
 # Reachable before consenting (exact paths, or prefixes ending in "/").

@@ -16,7 +16,7 @@ from app import i18n
 #: How the model is told each language, with the house style for it.
 _LANGUAGES = {
     "fr": ("French", (
-        'Address the athlete as "vous", as the app does. Write natural, everyday French, as a '
+        'Address the athlete as "tu", as the app does (never "vous"). Write natural, everyday French, as a '
         "French-speaking coach would say it, never a word-for-word translation of English: "
         'say "on" for the two of you, "semaine allégée" (not "semaine plus légère"), '
         '"fourchette de répétitions", "répétitions en réserve", "max sur une répétition", '
@@ -53,7 +53,7 @@ def _agreement(lang: str) -> str:
     if form == "male":
         return " The athlete is a man: words about him take the masculine (fatigué, prêt)."
     return (" You don't know the athlete's sex: prefer wording without gender "
-            '("vous avez des courbatures" rather than "vous êtes courbaturé").')
+            '("tu as des courbatures" rather than "tu es courbaturé").')
 
 
 def add(system: str) -> str:

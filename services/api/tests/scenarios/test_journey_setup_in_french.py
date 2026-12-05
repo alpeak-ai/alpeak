@@ -23,7 +23,7 @@ def _french(s: Scenario) -> Scenario:
 def test_the_setup_card_recap_and_plan_message_are_in_french(scenario):
     s = _french(scenario("home_light_kit"))
     form = {q["step"]: q for q in s.onboarding()["form"]}
-    assert form["goal"]["text"] == "Qu’attendez-vous de l’entraînement en ce moment ?"
+    assert form["goal"]["text"] == "Qu’attends-tu de l’entraînement en ce moment ?"
     labels = {c["value"]: c["label"] for c in form["goal"]["choices"]}
     assert labels["build_muscle"] == "Prendre du muscle" and labels["get_back"] == "Retrouver la forme"
     days = [c["label"] for c in form["training_days"]["choices"]]
@@ -38,7 +38,7 @@ def test_the_setup_card_recap_and_plan_message_are_in_french(scenario):
     assert r.status_code == 200, r.text
     body = r.json()
     recap = body["recap"]
-    assert recap["title"] == "Votre programme" and recap["build_label"] == "Construire mon programme"
+    assert recap["title"] == "Ton programme" and recap["build_label"] == "Construire mon programme"
     items = {i["step"]: (i["label"], i["value"]) for i in recap["items"]}
     assert items["equipment"] == ("Matériel", "Élastiques et haltères jusqu’à 3 kg")
     assert items["sex"] == ("Sexe", "Je préfère ne pas le dire")
@@ -47,14 +47,14 @@ def test_the_setup_card_recap_and_plan_message_are_in_french(scenario):
     assert "**Your plan**" in stored[-1]
 
     built = s.build_from_recap()
-    assert built["reply"].startswith("Votre programme est prêt : ")
+    assert built["reply"].startswith("Ton programme est prêt : ")
     assert "Première séance" in built["reply"]
 
 
 def test_tapping_through_the_questions_answers_in_french(scenario):
     s = _french(scenario("steady_intermediate"))
     q = s.onboarding()["question"]
-    assert q["step"] == "goal" and q["text"].startswith("Qu’attendez-vous")
+    assert q["step"] == "goal" and q["text"].startswith("Qu’attends-tu")
     body = s.tap("goal", "build_muscle")
     assert body["reply"].startswith("Prendre du muscle, c’est noté.")
-    assert body["question"]["text"] == "Avez-vous déjà fait de la musculation ?"
+    assert body["question"]["text"] == "As-tu déjà fait de la musculation ?"

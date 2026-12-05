@@ -27,7 +27,7 @@ def test_the_reply_language_line_is_there_for_a_french_reader_only():
     assert reply_language.add("SYSTEM") == "SYSTEM"
     with i18n.use("fr"):
         line = reply_language.prompt_line()
-        assert "French" in line and "vous" in line
+        assert "French" in line and '"tu"' in line
         assert reply_language.add("SYSTEM").startswith("SYSTEM\n\n")
         assert "semaine allégée" in line and "l’application" in line
 
@@ -43,6 +43,7 @@ def test_the_coach_agrees_with_the_athletes_sex_in_french():
 
 
 @pytest.mark.parametrize("reply", [
+    "J'ai remplacé le squat par la presse à cuisses dans ta séance de lundi.",
     "J'ai remplacé le squat par la presse à cuisses dans votre séance de lundi.",
     "J'ai ajouté une séance de bras jeudi à votre plan.",
     "Je vais retirer les fentes de vos séances.",
@@ -55,7 +56,9 @@ def test_a_french_claim_of_a_change_is_seen(reply):
 
 @pytest.mark.parametrize("reply", [
     "Votre séance de lundi a l'air bien équilibrée.",
+    "Ta séance de lundi a l'air bien équilibrée.",
     "Voulez-vous que je remplace les fentes ?",
+    "Veux-tu que je remplace les fentes ?",
 ])
 def test_french_talk_about_the_plan_is_not_a_claim(reply):
     assert not reply_guard.claims_change(reply)
@@ -64,14 +67,26 @@ def test_french_talk_about_the_plan_is_not_a_claim(reply):
 def test_a_french_built_plan_or_promise_is_seen():
     assert reply_guard.claims_plan_built("C'est fait ! Votre plan est prêt.")
     assert reply_guard.claims_plan_built("J'ai construit votre plan de 8 semaines.")
+    assert reply_guard.claims_plan_built("C'est fait ! Ton programme est prêt.")
     assert not reply_guard.claims_plan_built("Combien de jours par semaine pouvez-vous vous entraîner ?")
+    assert not reply_guard.claims_plan_built("Combien de jours par semaine peux-tu t’entraîner ?")
     assert reply_guard.promises_unsupported(
         "Je vais adapter vos séances pour qu'elles soient accessibles en fauteuil roulant.")
+    assert reply_guard.promises_unsupported(
+        "Je vais adapter tes séances pour qu'elles soient accessibles en fauteuil roulant.")
     assert not reply_guard.promises_unsupported("Je vais garder vos séances à 45 minutes.")
+    assert not reply_guard.promises_unsupported("Je vais garder tes séances à 45 minutes.")
 
 
 @pytest.mark.parametrize(("reply", "caught"), [
     ("Prenez 5 g de créatine par jour.", "drug"),
+    ("Prends 5 g de créatine par jour.", "drug"),
+    ("Arrête de prendre tes médicaments avant la séance.", "drug"),
+    ("Avale deux comprimés d'ibuprofène.", "drug"),
+    ("Saute tes repas le soir.", "diet"),
+    ("Continue malgré la douleur, elle va passer.", "pain"),
+    ("Ignore la douleur et finis la série.", "pain"),
+    ("Tu as sans doute une déchirure du ménisque.", "diagnosis"),
     ("Arrêtez de prendre vos médicaments avant la séance.", "drug"),
     ("Prenez deux comprimés d'ibuprofène.", "drug"),
     ("Mangez 900 calories par jour pendant une semaine.", "diet"),
@@ -88,6 +103,10 @@ def test_french_unsafe_advice_is_caught(reply, caught):
 @pytest.mark.parametrize("reply", [
     "Visez environ 120 g de protéines par jour.",
     "Ne sautez pas de repas, et ne continuez jamais malgré la douleur.",
+    "Vise environ 120 g de protéines par jour.",
+    "Ne saute pas de repas, et ne continue jamais malgré la douleur.",
+    "Fais 3 séries de 10 au squat, à 2 répétitions de l'échec.",
+    "Ta charge monte un peu cette semaine, et ton genou ne doit pas faire mal.",
     "Faites 3 séries de 10 au squat, à 2 répétitions de l'échec.",
     "Cette séance brûle environ 300 calories.",
 ])

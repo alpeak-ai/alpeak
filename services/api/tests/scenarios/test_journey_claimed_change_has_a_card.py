@@ -115,9 +115,9 @@ def test_a_card_that_cant_be_applied_gets_one_more_round_then_plain_words():
     with i18n.use("fr"):
         out["blocked_why"] = plan_fix.blocked_words([issue])
         assert reply_guard.blocked_reply(out) == (
-            "Je ne peux pas faire ce changement tel quel : cela reviendrait à donner à vos "
+            "Je ne peux pas faire ce changement tel quel : cela reviendrait à donner à tes "
             "muscles (fessiers) plus de travail dans la semaine qu’ils ne peuvent en "
-            "récupérer. Dites-moi ce qui compte le plus pour vous ici, et je trouverai une "
+            "récupérer. Dis-moi ce qui compte le plus pour toi ici, et je trouverai une "
             "autre solution.")
 
 

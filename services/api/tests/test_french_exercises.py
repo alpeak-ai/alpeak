@@ -45,11 +45,11 @@ def client() -> Iterator[TestClient]:
 
 def test_the_how_to_is_in_french(client):
     fr = client.get("/exercises/sit_to_stand", headers={**OWNER, "Accept-Language": "fr"}).json()
-    assert fr["name"] == "Assis-debout" and fr["steps"][0].startswith("Asseyez-vous")
+    assert fr["name"] == "Assis-debout" and fr["steps"][0].startswith("Assieds-toi")
     en = client.get("/exercises/sit_to_stand", headers=OWNER).json()
     assert en["steps"][0].startswith("Sit near the front")
     cue = client.get("/exercises/goblet_squat", headers={**OWNER, "Accept-Language": "fr"}).json()["cue"]
-    assert cue == "Gardez la charge près de la poitrine."
+    assert cue == "Garde la charge près de la poitrine."
 
 
 def test_the_mistake_and_where_to_feel_it_are_in_the_readers_language(client):

@@ -49,8 +49,8 @@ def test_a_change_that_cant_be_made_is_said_in_french():
     with i18n.use("fr"):
         reply = _schedule_reply({"applicable": False}, [])
         assert reply == ("Je ne peux pas faire ce changement tel quel : cela reviendrait à en "
-                         "demander plus à votre corps que ce qui est prudent cette semaine.\n\n"
-                         "Dites-moi quel jour vous arrange, ou s’il faut la sauter "
+                         "demander plus à ton corps que ce qui est prudent cette semaine.\n\n"
+                         "Dis-moi quel jour t’arrange, ou s’il faut la sauter "
                          "cette semaine, et je réorganise le reste de la semaine.")
         stuck = _out_of_rounds_reply(None, [])
         assert stuck.startswith("Désolé, je n’ai pas réussi")
@@ -66,8 +66,8 @@ def test_the_event_reply_is_in_french():
     with i18n.use("fr"):
         reply = _event_reply(out, "")
     assert reply.startswith("C’est noté : **escalade mar. 1 déc.**. Je l’ai ajouté à chacune des 3 semaines")
-    assert "J’ai réorganisé votre semaine en conséquence : déplacer le bas du corps" in reply
-    assert "Si une autre solution vous arrange mieux" in reply
+    assert "J’ai réorganisé ta semaine en conséquence : déplacer le bas du corps" in reply
+    assert "Si une autre solution t’arrange mieux" in reply
 
 
 @pytest.fixture

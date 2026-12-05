@@ -10,7 +10,7 @@ import { Icon } from './ui/Icon'
 import { OptionsCard, withOption } from './EventCards'
 import { RuleSheet } from './WhySheet'
 import { PastRecap } from './PastRecap'
-import { SCREENS, screenOf, SettingsLink, SetupFlow, type SetupAnswers } from './SetupFlow'
+import { screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 import { i18n, intlLocale } from '../i18n'
@@ -78,7 +78,6 @@ export function dayLabel(at: string | undefined, today = isoDay()): string {
 /** The stored recap message starts its card text here: the card replaces it on screen.
  *  A marker, never shown: it stays English in every language. */
 const RECAP_MARK = '**Your plan**'
-const SCREEN_IDS = SCREENS.map((x) => x.id)
 const WELCOME = msg`Let's set up your training.`
 /** The setup's opening line (the server stores the same line with the flow's answers). */
 const FORM_INTRO = msg`A few quick questions first.`
@@ -91,7 +90,7 @@ const NEAR_BOTTOM = 120
 export function Coach({ active = true }: { active?: boolean }) {
   const {
     messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, plan, chatStatus, offline,
-    coachDraft, setCoachDraft, reloadPlan, reloadStatus, reloadProfile, replacePlan, toast, setTab, openSection, startSync,
+    coachDraft, setCoachDraft, coachStarter, setCoachStarter, reloadPlan, reloadStatus, reloadProfile, replacePlan, toast, setTab, openSection, startSync,
     onboarding: ob, setOnboarding: setOb, reloadOnboarding, skipTour,
   } = useStore()
   // Onboarding (no plan yet): the question the coach asks now with its own tap answers, or
@@ -108,9 +107,6 @@ export function Coach({ active = true }: { active?: boolean }) {
   const [typingSetup, setTypingSetup] = useState(false)
   // Between the flow's answers and the words sent after them: the flow stays closed.
   const [finishing, setFinishing] = useState(false)
-  // From the plan reveal, "Make the coach yours" or a typed word: the chat, with the recap
-  // card, so they can tell the coach more before building.
-  const [talking, setTalking] = useState(false)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   // What the wait is for: a typed message (the coach model works on it), a tap, a build.
@@ -230,9 +226,22 @@ export function Coach({ active = true }: { active?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [coachDraft, messagesLoaded])
 
-  async function send(override?: string) {
+  // A sentence started on Today ("Make the coach yours"): in the box, for them to finish.
+  useEffect(() => {
+    if (!coachStarter || !active) return
+    const text = coachStarter
+    setCoachStarter(null)
+    setInput(text)
+    requestAnimationFrame(() => {
+      const ta = taRef.current
+      if (ta) { ta.focus(); ta.setSelectionRange(text.length, text.length) }
+    })
+  }, [coachStarter, active, setCoachStarter])
+
+  /** Send a typed message; the coach's answer, or null when it didn't get one. */
+  async function send(override?: string): Promise<ChatResponse | null> {
     const text = (override ?? input).trim()
-    if (!text || busy || paused) return
+    if (!text || busy || paused) return null
     setInput('')
     if (taRef.current) taRef.current.style.height = ''
     setBusy(true)
@@ -242,12 +251,13 @@ export function Coach({ active = true }: { active?: boolean }) {
       const res = await chat(text, convo)
       landed(res)
       void reloadStatus()
+      return res
     } catch (e) {
       if (e instanceof CoachOfflineError && onboarding) {
         // Typed text needs the coach; the taps don't. Say so in the thread, keep going.
         setMessages((m) => [...m, { role: 'assistant', at: new Date().toISOString(), text: e.message }])
         void reloadStatus()
-        return
+        return null
       }
       if (e instanceof BudgetReachedError) { setBudgetHit(true); setBudgetMsg(e.detail.message ?? '') }
       else if (e instanceof CoachOfflineError) void reloadStatus()
@@ -255,6 +265,7 @@ export function Coach({ active = true }: { active?: boolean }) {
       // Put the unsent text back so nothing is lost.
       setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === text ? m.slice(0, -1) : m))
       setInput(text)
+      return null
     } finally {
       setBusy(false)
       setWaiting(null)
@@ -279,6 +290,9 @@ export function Coach({ active = true }: { active?: boolean }) {
     if (res.created_plan) {
       setOb(null)
       void reloadPlan()
+      // The first plan lands on Today: the first workout, ready to start (today when today
+      // is one of their days). No tour: each tab says what it's for the first time it opens.
+      if (!plan) { skipTour(); setTab('today'); window.scrollTo({ top: 0 }) }
     } else if (res.question || res.recap) {
       setOb({ ...(ob ?? {}), question: res.question ?? null, recap: res.recap ?? null, has_plan: false })
       void reloadOnboarding() // the answered count, for Today
@@ -290,18 +304,15 @@ export function Coach({ active = true }: { active?: boolean }) {
   async function tap(input: OnboardingInput, label: string) {
     if (busy || tapsPaused) return
     setBusy(true)
-    setWaiting(input.kind === 'build' ? 'build' : 'tap')
+    // The last answers build the plan (a form with nothing held back builds it too).
+    setWaiting(input.kind === 'build' || (input.kind === 'form' && !input.hold) ? 'build' : 'tap')
     const at = new Date().toISOString()
     // The opening question was only drawn (the server stores it with this first answer).
     const intro = input.kind === 'form' ? i18n._(FORM_INTRO) : question?.text
-    const opening: Msg[] = messages.length || !question ? [] : [{ role: 'assistant', text: `${i18n._(WELCOME)} ${intro}`, at }]
-    setMessages((m) => [...m, ...opening, { role: 'user', text: label, at }])
+    const opening: Msg[] = messages.length || !question || input.kind === 'build' ? [] : [{ role: 'assistant', text: `${i18n._(WELCOME)} ${intro}`, at }]
+    setMessages((m) => [...m, ...opening, ...(label ? [{ role: 'user' as const, text: label, at }] : [])])
     try {
-      const res = await chat(label, convo, input)
-      landed(res)
-      // "Build my plan" lands on Today: the first workout, ready to start (today when today
-      // is one of their days). No tour: each tab says what it's for the first time it opens.
-      if (input.kind === 'build' && res.created_plan) { skipTour(); setTab('today'); window.scrollTo({ top: 0 }) }
+      landed(await chat(label, convo, input))
     } catch (e) {
       setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === label ? m.slice(0, -1) : m))
       toast(offline ? t`You're offline. Try again when connected.` : errMsg(e), 'error')
@@ -335,15 +346,20 @@ export function Coach({ active = true }: { active?: boolean }) {
     void tap({ kind: 'answer', step: q.step, values: [value] }, c.label)
   }
 
-  /** The setup flow's Finish: its answers in one go (no model), then anything they typed
-   *  as a message the coach reads. */
+  /** The setup flow's Finish: its answers in one go (no model), and the plan is built.
+   *  Anything they typed goes to the coach first, and that message builds the plan once
+   *  the coach has read it (the form's tap holds the build). */
   async function finishForm(a: SetupAnswers) {
     setEditing(null)
     setFinishing(true)
     try {
-      await tap({ kind: 'form', answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg }, t`Here are my answers`)
-      // Their own words (what hurts, a goal of their own): the chat, to see the coach's answer.
-      if (a.note) { setTalking(true); await send(a.note) }
+      await tap({ kind: 'form', answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg, hold: !!a.note }, t`Here are my answers`)
+      if (a.note) {
+        const res = await send(a.note)
+        // The coach couldn't read them (offline): the plan is built anyway from the
+        // answers (a tapped body area is one), and their words stay in the thread.
+        if (!res || (res.recap && !res.created_plan)) await tap({ kind: 'build' }, '')
+      }
     } finally {
       setFinishing(false)
     }
@@ -456,29 +472,6 @@ export function Coach({ active = true }: { active?: boolean }) {
     )
   }
 
-  const starter = (text: string) => {
-    setTalking(true)
-    setInput(text)
-    requestAnimationFrame(() => {
-      const ta = taRef.current
-      if (ta) { ta.focus(); ta.setSelectionRange(text.length, text.length) }
-    })
-  }
-
-  // Everything answered: the plan, full screen, before it is built (no chat list of the
-  // answers they just tapped). Talking to the coach first opens the chat with the card.
-  if (recap && onboarding && editing === null && !talking && !typingSetup && !finishing) {
-    return (
-      <div className="coach setup-mode">
-        {statusText && reason === 'offline' && <div className="coach-status" data-testid="coach-offline">{statusText}</div>}
-        <SetupReveal recap={recap} busy={busy || tapsPaused} building={waiting === 'build'}
-          onBack={() => setEditing(screenOf('injuries'))} onEdit={() => setEditing(0)}
-          onBuild={() => void tap({ kind: 'build' }, recap.build_label)}
-          onStarter={starter} onTalk={() => { setTalking(true); requestAnimationFrame(() => taRef.current?.focus()) }} />
-      </div>
-    )
-  }
-
   return (
     <div className="coach">
       <header className="coach-head">
@@ -502,14 +495,13 @@ export function Coach({ active = true }: { active?: boolean }) {
                   </>
                 : <Markdown text={m.text} />
               : <p>{m.text}</p>}
-            {i === recapAt && recap && (
+            {i === recapAt && recap && !finishing && (
               <RecapCard
                 recap={recap}
                 busy={busy || tapsPaused}
                 onItem={(step) => setEditing(screenOf(step))}
                 onEdit={() => setEditing(0)}
                 onBuild={() => void tap({ kind: 'build' }, recap.build_label)}
-                onStarter={starter}
               />
             )}
             {m.citations && (
@@ -783,20 +775,11 @@ function BodyFields({ label, onSave, onBack }: {
   )
 }
 
-/** Every answer on one card: each line reopens its question; one button builds the plan. */
-/** What the athlete can tell the coach beyond the setup answers: each one starts a
- *  sentence in the message box for them to finish (shaping the coach
- *  is what sets the app apart, so it can't hide in a line above the summary). */
-const STARTERS: { icon: string; label: MessageDescriptor }[] = [
-  { icon: 'run', label: msg`Other sports I do` },
-  { icon: 'heart', label: msg`Exercises I like` },
-  { icon: 'close', label: msg`Exercises I avoid` },
-  { icon: 'coach', label: msg`How I like to be coached` },
-]
-
-function RecapCard({ recap, busy, onItem, onEdit, onBuild, onStarter }: {
+/** Every answer on one card: each line reopens its question; one button builds the plan.
+ *  Only when the build was held for their words and didn't happen (the coach was busy):
+ *  the last answer builds the plan by itself. */
+function RecapCard({ recap, busy, onItem, onEdit, onBuild }: {
   recap: OnboardingRecap; busy: boolean; onItem: (step: string, label: string) => void; onEdit: () => void; onBuild: () => void
-  onStarter: (text: string) => void
 }) {
   return (
     <div className="diff recap" data-testid="recap-card">
@@ -814,77 +797,8 @@ function RecapCard({ recap, busy, onItem, onEdit, onBuild, onStarter }: {
       </ul>
       <p className="recap-plan">{recap.plan}</p>
       <p className="diff-why"><em>{t`Why:`}</em> {recap.why}</p>
-      <section className="yours" data-testid="make-it-yours" aria-labelledby="yours-title">
-        <h2 id="yours-title" className="yours-title">{t`Make the coach yours`}</h2>
-        <p className="yours-sub">{t`Anything you tell the coach shapes your plan, now and every week after.`}</p>
-        <div className="yours-starters">
-          {STARTERS.map((st) => {
-            const label = i18n._(st.label)
-            // French puts a space before the colon.
-            const text = `${label}${i18n.locale.startsWith('fr') ? ' : ' : ': '}`
-            return (
-              <button key={st.icon} className="yours-starter" disabled={busy} onClick={() => onStarter(text)}>
-                <Icon name={st.icon} size={16} /> {label}
-              </button>
-            )
-          })}
-        </div>
-      </section>
       <button className="btn primary block" disabled={busy} onClick={onBuild}>{recap.build_label}</button>
       <button className="btn ghost block recap-edit" disabled={busy} onClick={onEdit}>{t`Change answers`}</button>
-    </div>
-  )
-}
-
-/** The plan, full screen, once setup is answered: what it is and why, a way to tell the
- *  coach more (it shapes this plan and every one after), and Build. The answers themselves
- *  aren't listed again: they were just tapped, and Profile keeps them. */
-function SetupReveal({ recap, busy, building, onBack, onEdit, onBuild, onStarter, onTalk }: {
-  recap: OnboardingRecap; busy: boolean; building: boolean; onBack: () => void; onEdit: () => void
-  onBuild: () => void; onStarter: (text: string) => void; onTalk: () => void
-}) {
-  const plan = recap.plan.replace(/^\w/, (x) => x.toUpperCase())
-  return (
-    <div className="flow reveal" data-testid="setup-reveal">
-      <div className="flow-top">
-        <button className="flow-back" aria-label={t`Back`} disabled={busy} onClick={onBack}><Icon name="back" /></button>
-        <div className="flow-progress" aria-hidden="true">{SCREEN_IDS.map((id) => <i key={id} className="on" />)}</div>
-        <SettingsLink />
-      </div>
-      <div className="flow-body">
-        <p className="flow-coach">
-          <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-          <span>{t`Here's what I'd build for you.`}</span>
-        </p>
-        <p className="flow-eyebrow">{recap.title}</p>
-        <h1 className="flow-title">{plan}</h1>
-        <p className="flow-sub">{recap.why}</p>
-        <section className="yours" data-testid="make-it-yours" aria-labelledby="yours-title">
-          <h2 id="yours-title" className="yours-title">{t`Make the coach yours`}</h2>
-          <p className="yours-sub">{t`Anything you tell the coach shapes your plan, now and every week after.`}</p>
-          <div className="yours-starters">
-            {STARTERS.map((st) => {
-              const label = i18n._(st.label)
-              // French puts a space before the colon.
-              const text = `${label}${i18n.locale.startsWith('fr') ? ' : ' : ': '}`
-              return (
-                <button key={st.icon} className="yours-starter" disabled={busy} onClick={() => onStarter(text)}>
-                  <Icon name={st.icon} size={16} /> {label}
-                </button>
-              )
-            })}
-            <button className="yours-starter" disabled={busy} onClick={onTalk}>
-              <Icon name="coach" size={16} /> {t`Something else`}
-            </button>
-          </div>
-        </section>
-      </div>
-      <div className="flow-foot">
-        <button className="btn primary block flow-next" disabled={busy} onClick={onBuild}>
-          {building ? t`Building your plan…` : recap.build_label}
-        </button>
-        <button className="flow-link small center" disabled={busy} onClick={onEdit}>{t`Change answers`}</button>
-      </div>
     </div>
   )
 }

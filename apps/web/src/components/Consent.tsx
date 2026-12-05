@@ -124,7 +124,7 @@ function ConsentScreen({ version, onDone }: { version: string; onDone: () => voi
         <ul className="consent-points">
           <li><Trans><strong>The AI never gets your name or email, and your data never trains AI.</strong> It reads your training, health data and chat to write your coach's replies and plan changes.</Trans></li>
           <li><Trans><strong>Never sold, never used for ads.</strong> It's used only to coach you.</Trans></li>
-          <li><Trans><strong>You're in control.</strong> Stop, download or delete your data any time in Settings → Your data.</Trans></li>
+          <li><Trans><strong>Stop, download or delete your data</strong> any time in Settings → Your data.</Trans></li>
         </ul>
         <button className="link-btn" onClick={() => setNotice(true)}><Trans>Read the privacy notice</Trans></button>
         <label className="consent-check">
@@ -160,9 +160,9 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
     <Sheet title={t`Privacy notice`} onClose={onClose}>
       <div className="privacy-notice">
         <h3><Trans>How AI is used</Trans></h3>
-        <p><Trans>An AI service writes your coach's replies, suggests changes to your plan, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments, which pass the same safety checks and are listed for you straight away. After that, the AI's changes reach your plan only when you approve them.</Trans></p>
+        <p><Trans>An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it.</Trans></p>
         <p><Trans>The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it.</Trans></p>
-        <p><Trans>This happens only with your OK. You can take it back any time in Settings → Your data: the app then stops using your data, AI included, until you agree again.</Trans></p>
+        <p><Trans>You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again.</Trans></p>
         <h3><Trans>What the app keeps</Trans></h3>
         <p><Trans>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay for Coach, also which membership you have, never your card details.</Trans></p>
         <h3><Trans>What it's for</Trans></h3>
@@ -187,7 +187,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
 const PRIVACY = {
   // The version people agree to: the same as app/coach/consent.py CURRENT_VERSION and
   // public/privacypolicy.html (tests/test_consent_version.py keeps them in step).
-  version: '2026-12-03.1',
+  version: '2026-12-05.1',
   controller: 'Thibault Jeandet',
   contact: 'info@alpeak.ai',
 }

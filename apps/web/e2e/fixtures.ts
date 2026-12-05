@@ -44,34 +44,28 @@ export const test = base.extend<{ fresh: void; hintsSeen: boolean; csp: { allowB
 export { expect }
 export type { Page } from '@playwright/test'
 
-/** Tap through onboarding in the Coach tab, down to "Build my plan" on the plan reveal
- *  (which lands on Today, the first workout, with no tour). Taps need no model, so this
- *  works keyless. It answers whatever question is on screen with its first tap answer
- *  (multi-picks keep their suggested days), so new or reordered questions don't break it. */
-export async function onboard(
-  page: Page,
-  { beforeBuild }: { beforeBuild?: () => Promise<void> } = {},
-): Promise<void> {
+/** Tap through onboarding in the Coach tab: the last answer builds the plan, which lands
+ *  on Today (the first workout, with no tour). Taps need no model, so this works keyless.
+ *  It answers whatever question is on screen with its first tap answer (multi-picks keep
+ *  their suggested days), so new or reordered questions don't break it. */
+export async function onboard(page: Page): Promise<void> {
   await page.goto('/coach')
   await skipWelcome(page)
-  const build = page.getByRole('button', { name: 'Build my plan' })
   const chips = page.getByTestId('onboarding-chips')
   const flow = page.getByTestId('setup-flow')
+  const today = page.getByText(/^(Your first workout: |Next · )/)
   for (let step = 0; step < 15; step++) {
-    await expect(build.or(chips).or(flow).first()).toBeVisible()
+    await expect(today.or(chips).or(flow).first()).toBeVisible()
+    if (await today.isVisible()) {
+      // Lands on Today: the first workout, ready. No tour of the tabs.
+      await expect(page).toHaveURL(/\/$/)
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      return
+    }
     if (await flow.isVisible()) {
       await fillSetupFlow(page)
       await expect(flow).toHaveCount(0)
       continue
-    }
-    if (await build.isVisible()) {
-      await beforeBuild?.()
-      await build.click()
-      // Build lands on Today: the first workout, ready. No tour of the tabs.
-      await expect(page).toHaveURL(/\/$/)
-      await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
-      await expect(page.getByRole('dialog')).toHaveCount(0)
-      return
     }
     const question = await chips.getAttribute('aria-label')
     const toggles = chips.getByRole('group').getByRole('button')
@@ -84,20 +78,26 @@ export async function onboard(
       // A typed answer ("Something else") or one with its own input ("Add them") answers nothing by itself.
       await chips.locator('button:not([data-keyboard]):not([data-opens])').first().click()
     }
-    // The next question (or the recap) replaces this one.
+    // The next question (or Today, once built) replaces this one.
     await expect(page.getByTestId('onboarding-chips').and(page.getByLabel(question ?? '', { exact: true })))
       .toHaveCount(0)
   }
-  throw new Error('onboarding never reached the recap card')
+  throw new Error('onboarding never built the plan')
 }
 
-/** From the plan reveal (setup answered, plan not built), open the chat with the recap
- *  card: the answers listed, each one a button to change it. */
-export async function talkFirst(page: Page): Promise<void> {
-  const reveal = page.getByTestId('setup-reveal')
-  await expect(reveal).toBeVisible()
-  await reveal.getByRole('button', { name: 'Something else' }).click()
-  await expect(page.getByTestId('recap-card')).toBeVisible()
+/** The coach shows as up (keyless runs have no model, so the message box is off): the
+ *  real status with `available` set. A message sent then gets the API's real answer. */
+export async function coachShowsUp(page: Page): Promise<void> {
+  await page.route(/\/chat\/status$/, async (route) => {
+    const res = await route.fetch()
+    await route.fulfill({ response: res, json: { ...(await res.json()), available: true, reason: 'ok', llm_offline: false } })
+  })
+}
+
+/** The setup flow's answers, as its Finish sends them (POST /chat, kind "form"). */
+export function formSent(page: Page): Promise<{ answers: Record<string, string[]>; dumbbell_max_kg?: number; hold?: boolean }> {
+  return page.waitForRequest((r) => r.url().endsWith('/chat') && r.method() === 'POST'
+    && r.postDataJSON()?.onboarding?.kind === 'form').then((r) => r.postDataJSON().onboarding)
 }
 
 /** Walk the setup flow to its end: on each screen, every question with nothing picked
@@ -164,7 +164,7 @@ export async function skipWelcome(page: Page): Promise<void> {
   const skip = page.getByRole('button', { name: /^(Skip for now|Get started)$/ })
   const nav = page.getByRole('navigation', { name: 'Main' })
   // Setup takes the whole screen (no tabs) until the plan is built.
-  const setup = page.getByTestId('setup-flow').or(page.getByTestId('setup-reveal'))
+  const setup = page.getByTestId('setup-flow')
   // Coach stays mounted (hidden) on other tabs: only what shows counts.
   await expect(skip.or(nav).or(setup).filter({ visible: true }).first()).toBeVisible()
   if (await skip.isVisible()) {

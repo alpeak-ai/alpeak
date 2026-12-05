@@ -60,8 +60,11 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
    "lighter week" not "deload", "weekly sets" not "volume", "reps left in the tank" not
    "RIR"/"RPE", "heaviest single rep" not "1RM"/"e1RM", "smaller exercises" not
    "accessories"/"isolation", "done back to back" not "superset", "harder version" not
-   "progression/regression". Code names can stay; only the words shown change. New copy
-   is checked against this before a PR opens.
+   "progression/regression". Code names can stay; only the words shown change. No
+   approval or reassurance lines either ("nothing moves without your OK", "you're in
+   control", "tap Apply to confirm"): the app does what it's asked and says what it did,
+   and a change can be undone (`tests/test_plain_words.py`). New copy is checked against
+   this before a PR opens.
 10. **No third-party content without the project owner's explicit approval:**
     images, icons, fonts, audio, video, text (how-tos, descriptions, translations), datasets
     and copied code snippets made by someone else need the owner's yes *before* they go in, with

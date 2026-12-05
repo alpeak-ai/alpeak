@@ -1,7 +1,6 @@
 """Journey — the coach makes the change; there is no Apply step (DESIGN.md §7, §8).
 
-Thib, 2026-12-05: "either the app works and does what I ask, in which case I don't need to
-validate it, or it doesn't and I'm not going to use it." A change the coach proposes in a
+A change the coach proposes in a
 chat turn is saved with its reply (app/coach/change_commit.py), still through the plan
 checks and the version check, and its card carries Undo, which puts the plan back exactly
 while nothing else has changed it.

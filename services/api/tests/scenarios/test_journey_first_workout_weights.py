@@ -43,11 +43,10 @@ TAPS: list[tuple[str, tuple[str, ...]]] = [
 
 
 def _new_athlete(s: Scenario) -> tuple[str, dict]:
-    """Tap through onboarding (no model) and build: (plan id, the reply)."""
+    """Tap through onboarding (no model), which builds: (plan id, the reply)."""
     s.onboarding()
     for step, values in TAPS:
-        s.tap(step, *values)
-    built = s.build_from_recap()
+        built = s.tap(step, *values)  # the last answer builds the plan
     assert built["created_plan"] is True, built
     return built["plan_id"], built
 

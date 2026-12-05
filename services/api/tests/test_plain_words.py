@@ -42,3 +42,27 @@ def test_setup_questions_and_answers_are_plain():
     words = [s.text for s in onboarding.STEPS] + [onboarding.KIT_STEP.text]
     words += [c.label for s in (*onboarding.STEPS, onboarding.KIT_STEP) for c in s.choices]
     assert not [w for w in words if JARGON.search(w)]
+
+
+#: Approval and reassurance lines ("nothing moves without your OK", "you're in control"):
+#: they read as patronizing, and as an app unsure it works. The app does what it is asked
+#: and says what it did; a change has Undo (AGENTS.md rule 9).
+REASSURANCE = re.compile(
+    r"\b(your OK|you're in control|you stay in control|in charge|only when you approve|"
+    r"until you (approve|apply|confirm)|nothing (moves|changes) (until|without)|"
+    r"tap Apply|don't worry)\b",
+    re.IGNORECASE,
+)
+CATALOGS = [
+    Path(__file__).resolve().parents[1] / "app" / "locales" / "fr" / "messages.po",
+    Path(__file__).resolve().parents[3] / "apps" / "web" / "src" / "locales" / "en" / "messages.po",
+]
+
+
+def test_no_approval_or_reassurance_lines_anywhere_the_athlete_reads():
+    found = []
+    for po in CATALOGS:
+        text = po.read_text(encoding="utf-8")
+        found += [m for m in re.findall(r'^msgid "(.*)"$', text, re.MULTILINE)
+                  if REASSURANCE.search(m)]
+    assert not found, found

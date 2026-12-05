@@ -120,7 +120,6 @@ class BackgroundScheduler:
         today = now.date()
         state = self._state()
         self._run_test_member_sweep(now)
-        self._run_fair_pricing(now)
         # Pull once per day at the configured hour — or shortly after startup when this
         # deployment has never synced, so a fresh deployment shows Garmin data
         # immediately instead of waiting for 6am.
@@ -139,7 +138,6 @@ class BackgroundScheduler:
         # failing provider is retried tomorrow, not hourly.
         if state.last_synthesis_check_day != today and now.hour >= _PULL_HOUR:
             self._mark(last_synthesis_check_day=today)
-            self._run_goodbyes(now)
             self._run_identity_deletions()
             self._run_join_upkeep()
             self._run_periodic_synthesis()
@@ -453,26 +451,6 @@ class BackgroundScheduler:
             return
         if pending:
             logger.warning("%d deleted account(s) still have a sign-in at the provider", pending)
-
-    def _run_goodbyes(self, now: datetime) -> None:
-        """Once a day: the reminder a week before an account unused for three months is
-        deleted, and the deletion (app.coach.goodbye)."""
-        from app.coach import goodbye
-
-        try:
-            goodbye.run(self.container, now)
-        except Exception:
-            logger.exception("the three-month goodbye failed")
-
-    def _run_fair_pricing(self, now: datetime) -> None:
-        """Every hour: pause memberships unused for a month, refund the unused month,
-        resume them for people who came back (app.billing.fair)."""
-        from app.billing import fair
-
-        try:
-            fair.upkeep(self.container.repo, self.container.settings, now)
-        except Exception:
-            logger.exception("fair-pricing upkeep failed")
 
     def _run_test_member_sweep(self, now: datetime) -> None:
         """Erase the admins' throwaway test members once their day is up."""

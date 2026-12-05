@@ -51,7 +51,7 @@ def billing_config() -> BillingConfigOut:
 
 
 class CheckoutIn(BaseModel):
-    kind: Literal["monthly", "pass"]
+    kind: Literal["monthly", "months_3", "months_6", "months_12"]
 
 
 class CheckoutOut(BaseModel):

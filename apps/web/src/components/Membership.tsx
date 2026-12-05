@@ -1,5 +1,5 @@
 /** Settings → Membership: what the person has now (trial, Coach, Free), and buying the
- *  monthly membership or one month (payments plan, PR 4; services/api app.billing).
+ *  monthly membership or a fixed 3, 6 or 12 months paid once (services/api app.billing).
  *
  *  Hidden on servers that take no payments. On Included (given in Admin) it says so and
  *  sells nothing. Buying goes through our
@@ -21,7 +21,11 @@ import type { Conn } from './Integrations'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 
-type Kind = 'monthly' | 'pass'
+type Kind = 'monthly' | 'months_3' | 'months_6' | 'months_12'
+
+const OFFERS: { kind: Kind; months: number }[] = [
+  { kind: 'months_3', months: 3 }, { kind: 'months_6', months: 6 }, { kind: 'months_12', months: 12 },
+]
 
 /** The person's membership, null until loaded (or when it can't be read). */
 export function useMembership(): [Membership | null, () => Promise<Membership | null>] {
@@ -45,13 +49,14 @@ function day(iso: string | null): string {
   return d.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
 }
 
-function money(p: { amount_minor: number; currency: string } | undefined): string {
+function money(p: { amount_minor: number; currency: string } | undefined, months = 1): string {
   if (!p) return ''
-  const whole = p.amount_minor % 100 === 0
+  const amount = Math.round(p.amount_minor / months)
+  const whole = amount % 100 === 0
   return new Intl.NumberFormat(intlLocale(), {
     style: 'currency', currency: p.currency,
     minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2,
-  }).format(p.amount_minor / 100)
+  }).format(amount / 100)
 }
 
 /** Paying now: a live subscription, or a cancelled one whose paid month still runs. */
@@ -83,9 +88,6 @@ function statusLine(m: Membership): string {
   const next = day(s?.current_period_end ?? null)
   if (included(m)) return t`Coach is included for you. There's nothing to pay.`
   if (s?.state === 'past_due') return t`Your last payment didn't go through. Update your card to keep Coach.`
-  if (s?.state === 'paused' && s.paused_while_away) {
-    return t`Paused because you didn't use the app for a month. Nothing is charged, and it starts again by itself when you're back.`
-  }
   if (s?.state === 'paused') return t`Your membership is paused. Nothing is charged while it is.`
   if (s?.state === 'active') return next ? t`Coach, every month. Next payment on ${next}.` : t`Coach, every month.`
   if (s?.state === 'cancelled' && m.tier === 'coach' && !m.pass_ends_on && next) {
@@ -111,7 +113,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
 }) {
   const { offline, toast, reloadStatus } = useStore()
   const [m, setM] = useState(initial)
-  const [kind, setKind] = useState<Kind>(initial.pass_ends_on ? 'pass' : 'monthly')
+  const [kind, setKind] = useState<Kind>(initial.pass_ends_on ? 'months_3' : 'monthly')
   const [busy, setBusy] = useState(false)
   const [waiting, setWaiting] = useState(paid)
 
@@ -141,18 +143,24 @@ export function MembershipSheet({ initial, paid, onClose }: {
   const onPass = !!m.pass_ends_on
   const canBuy = !isNative && !live && !included(m)
   const monthly = money(m.prices.monthly)
-  const once = money(m.prices.pass)
   const options: { kind: Kind; title: string; sub: string }[] = [
     ...(onPass ? [] : [{
       kind: 'monthly' as Kind,
       title: monthly ? t`Monthly · ${monthly} a month` : t`Monthly`,
-      sub: t`Renews every month, but never for a month you don't use. Cancel any time.`,
+      sub: t`Renews every month. Cancel any time.`,
     }]),
-    {
-      kind: 'pass',
-      title: once ? t`One month · ${once}` : t`One month`,
-      sub: onPass ? t`Adds a month after the one you have. Never renews.` : t`Pay once. Never renews.`,
-    },
+    // An offer shows once the server has its price (unset on this server = not on sale).
+    ...OFFERS.filter(({ kind: k }) => m.prices[k]).map(({ kind: k, months }) => {
+      const total = money(m.prices[k])
+      const each = money(m.prices[k], months)
+      return {
+        kind: k,
+        title: total ? t`${months} months · ${total}` : t`${months} months`,
+        sub: onPass
+          ? t`Starts when yours ends. Pay once, never renews.`
+          : each ? t`${each} a month. Pay once, never renews.` : t`Pay once, never renews.`,
+      }
+    }),
   ]
 
   async function buy() {

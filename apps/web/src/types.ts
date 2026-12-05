@@ -870,9 +870,9 @@ export interface Membership {
   payments: boolean
   tier: 'included' | 'owner' | 'trial' | 'coach' | 'free' | string
   trial_ends_on: string | null
-  subscription: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null; paused_while_away?: boolean } | null
+  subscription: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null } | null
   pass_ends_on: string | null
-  prices: Partial<Record<'monthly' | 'pass', { amount_minor: number; currency: string }>>
+  prices: Partial<Record<'monthly' | 'months_3' | 'months_6' | 'months_12', { amount_minor: number; currency: string }>>
 }
 
 /** GET /progress (app.coach.progress). Every number is what was lifted, never a target. */

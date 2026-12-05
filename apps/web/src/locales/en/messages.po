@@ -183,6 +183,10 @@ msgstr "{done, plural, one {# workout done this week.} other {# workouts done th
 msgid "{done} of {planned} done"
 msgstr "{done} of {planned} done"
 
+#: src/components/Membership.tsx
+msgid "{each} a month. Pay once, never renews."
+msgstr "{each} a month. Pay once, never renews."
+
 #: src/components/Admin.tsx
 msgid "{failed} invitation emails didn't go out. Try again in a moment."
 msgstr "{failed} invitation emails didn't go out. Try again in a moment."
@@ -243,6 +247,14 @@ msgstr "{memberCount} of {0} members"
 #: src/components/EventCards.tsx
 msgid "{minutes} min"
 msgstr "{minutes} min"
+
+#: src/components/Membership.tsx
+msgid "{months} months"
+msgstr "{months} months"
+
+#: src/components/Membership.tsx
+msgid "{months} months · {total}"
+msgstr "{months} months · {total}"
 
 #: src/components/Today.tsx
 msgid "{n, plural, one {# exercise} other {# exercises}}"
@@ -543,10 +555,6 @@ msgstr "added when logged"
 msgid "Address or domain"
 msgstr "Address or domain"
 
-#: src/components/Membership.tsx
-msgid "Adds a month after the one you have. Never renews."
-msgstr "Adds a month after the one you have. Never renews."
-
 #: src/lib/muscles.ts
 msgid "adductors"
 msgstr "adductors"
@@ -670,10 +678,6 @@ msgstr "Apps you connect"
 #: src/components/EventCards.tsx
 msgid "Around {0}"
 msgstr "Around {0}"
-
-#: src/components/Consent.tsx
-msgid "As long as you use the app. Chat messages older than 90 days are summed up and removed; your most recent messages always stay. If you don't use the app for three months, we delete your account and your data, and cancel your membership. A week before, we email you a link to download your data and a link to keep your account."
-msgstr "As long as you use the app. Chat messages older than 90 days are summed up and removed; your most recent messages always stay. If you don't use the app for three months, we delete your account and your data, and cancel your membership. A week before, we email you a link to download your data and a link to keep your account."
 
 #: src/components/Tour.tsx
 msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach suggests changes and you choose what to keep."
@@ -2723,14 +2727,6 @@ msgstr "On track"
 msgid "On watch"
 msgstr "On watch"
 
-#: src/components/Membership.tsx
-msgid "One month"
-msgstr "One month"
-
-#: src/components/Membership.tsx
-msgid "One month · {once}"
-msgstr "One month · {once}"
-
 #: src/components/ProfileCards.tsx
 msgid "One or two new exercises every few weeks, each with a reason."
 msgstr "One or two new exercises every few weeks, each with a reason."
@@ -2835,12 +2831,8 @@ msgid "Paused"
 msgstr "Paused"
 
 #: src/components/Membership.tsx
-msgid "Paused because you didn't use the app for a month. Nothing is charged, and it starts again by itself when you're back."
-msgstr "Paused because you didn't use the app for a month. Nothing is charged, and it starts again by itself when you're back."
-
-#: src/components/Membership.tsx
-msgid "Pay once. Never renews."
-msgstr "Pay once. Never renews."
+msgid "Pay once, never renews."
+msgstr "Pay once, never renews."
 
 #: src/components/Membership.tsx
 msgid "Paying means you agree to the <0>terms</0>."
@@ -3105,8 +3097,8 @@ msgid "Renews {renews}."
 msgstr "Renews {renews}."
 
 #: src/components/Membership.tsx
-msgid "Renews every month, but never for a month you don't use. Cancel any time."
-msgstr "Renews every month, but never for a month you don't use. Cancel any time."
+msgid "Renews every month. Cancel any time."
+msgstr "Renews every month. Cancel any time."
 
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
@@ -3614,6 +3606,10 @@ msgstr "Starting…"
 msgid "Starts soon"
 msgstr "Starts soon"
 
+#: src/components/Membership.tsx
+msgid "Starts when yours ends. Pay once, never renews."
+msgstr "Starts when yours ends. Pay once, never renews."
+
 #: src/components/ProfileCards.tsx
 msgid "Stays well inside what you can do."
 msgstr "Stays well inside what you can do."
@@ -4023,6 +4019,10 @@ msgstr "Unknown error"
 #: src/components/EventCards.tsx
 msgid "Until"
 msgstr "Until"
+
+#: src/components/Consent.tsx
+msgid "Until you delete your account, which you can do any time. Chat messages older than 90 days are summed up and removed; your most recent messages always stay."
+msgstr "Until you delete your account, which you can do any time. Chat messages older than 90 days are summed up and removed; your most recent messages always stay."
 
 #: src/components/Today.tsx
 msgid "Up next"

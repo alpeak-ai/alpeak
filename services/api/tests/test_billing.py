@@ -7,7 +7,7 @@ Pinned:
    stops the start;
 2. a subscription that is on (or retrying a failed renewal) makes the person Coach; a
    paused one doesn't; a cancelled one lasts to the end of the paid month;
-3. a one-month pass gives 30 days of Coach; a second one extends it; the same purchase
+3. a fixed offer gives its months of Coach; a second one extends it; the same purchase
    twice adds nothing;
 4. each provider event applies once; events about a known subscription find their person;
 5. deleting the account drops the rows, and a late event doesn't bring them back.
@@ -108,25 +108,28 @@ def test_the_owners_hand_grant_still_works_without_payments():
 # --- 3. passes ----------------------------------------------------------------------------
 
 
-def test_a_pass_gives_thirty_days_and_a_second_one_extends_it():
+def test_a_fixed_offer_gives_its_months_and_a_second_one_extends_it():
     repo = InMemoryRepository()
     _expired_trial(repo)
 
-    def bought(event: str, order: str, at: datetime) -> bool:
+    def bought(event: str, order: str, months: int, at: datetime) -> bool:
         return billing.apply(repo, BillingUpdate(provider=P, event_id=event, user_id="u1",
-                                                 kind=UpdateKind.pass_bought, order_id=order), at)
+                                                 kind=UpdateKind.pass_bought, order_id=order,
+                                                 months=months), at)
 
-    assert bought("p1", "ord_1", NOW)
+    three = billing.add_months(NOW, 3)
+    assert bought("p1", "ord_1", 3, NOW)
     assert _tier(repo) is Tier.coach
-    assert billing.pass_ends_at(repo, "u1", NOW) == NOW + timedelta(days=30)
-    # Same purchase, new delivery id: still one pass.
-    bought("p1-again", "ord_1", NOW)
+    assert billing.pass_ends_at(repo, "u1", NOW) == three
+    # Same purchase, new delivery id: still one.
+    bought("p1-again", "ord_1", 3, NOW)
     assert len(repo.list_passes("u1")) == 1
-    # A second pass bought on day 20 starts when the first ends.
-    bought("p2", "ord_2", NOW + timedelta(days=20))
-    assert billing.pass_ends_at(repo, "u1", NOW + timedelta(days=20)) == NOW + timedelta(days=60)
-    assert _tier(repo, now=NOW + timedelta(days=45)) is Tier.coach
-    assert _tier(repo, now=NOW + timedelta(days=61)) is Tier.free
+    # Six more months bought a month in start when the three end.
+    bought("p2", "ord_2", 6, NOW + timedelta(days=30))
+    nine = billing.add_months(three, 6)
+    assert billing.pass_ends_at(repo, "u1", NOW + timedelta(days=30)) == nine
+    assert _tier(repo, now=three + timedelta(days=1)) is Tier.coach
+    assert _tier(repo, now=nine + timedelta(days=1)) is Tier.free
 
 
 # --- 4. events ----------------------------------------------------------------------------

@@ -415,18 +415,11 @@ def _authenticate(request: Request, authorization: str | None) -> str:
                 raise HTTPException(
                     status_code=exc.status_code, detail=exc.detail(), headers=exc.headers(),
                 ) from exc
-        # The person used the app (fair pricing: a month away pauses syncing and the
-        # membership; coming back starts them again).
+        # The person used the app (a month away pauses background syncing; coming back
+        # starts it again).
         from app.coach import use_clock
 
-        if use_clock.touch(repo, user_id, path):
-            from app import billing
-
-            settings = get_container().settings
-            if billing.enabled(settings):
-                from app.billing import fair
-
-                fair.on_return(repo, settings, user_id)
+        use_clock.touch(repo, user_id, path)
     return user_id
 
 

@@ -40,16 +40,10 @@ class Membership(Base):
 class LastUse(Base):
     """When the person last used the app themselves: opened it, logged, chatted
     (app.coach.use_clock). Background work (syncs, uploads the phone makes on its own, the
-    coach's own jobs) never moves it. Fair pricing reads it: a month without use pauses
-    syncing, and later a paid plan."""
+    coach's own jobs) never moves it. A month without use pauses background syncing."""
 
     user_id: str
     at: datetime = Field(default_factory=utcnow)
-    # The three-month goodbye (app.coach.goodbye): when the reminder that the account will
-    # be deleted was sent, and when the person tapped "keep my data" (the goodbye clock
-    # then counts from there). A visit writes a fresh clock, which clears both.
-    goodbye_sent_at: datetime | None = None
-    kept_at: datetime | None = None
 
 
 class AllowanceConfig(Base):

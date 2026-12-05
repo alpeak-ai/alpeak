@@ -183,6 +183,10 @@ msgstr "{done, plural, one {# séance faite cette semaine.} other {# séances fa
 msgid "{done} of {planned} done"
 msgstr "{done} sur {planned} faites"
 
+#: src/components/Membership.tsx
+msgid "{each} a month. Pay once, never renews."
+msgstr "Soit {each} par mois. Un seul paiement, sans renouvellement."
+
 #: src/components/Admin.tsx
 msgid "{failed} invitation emails didn't go out. Try again in a moment."
 msgstr "{failed} e-mails d’invitation ne sont pas partis. Réessaie dans un instant."
@@ -243,6 +247,14 @@ msgstr "{memberCount} membres sur {0}"
 #: src/components/EventCards.tsx
 msgid "{minutes} min"
 msgstr "{minutes} min"
+
+#: src/components/Membership.tsx
+msgid "{months} months"
+msgstr "{months} mois"
+
+#: src/components/Membership.tsx
+msgid "{months} months · {total}"
+msgstr "{months} mois · {total}"
 
 #: src/components/Today.tsx
 msgid "{n, plural, one {# exercise} other {# exercises}}"
@@ -543,10 +555,6 @@ msgstr "ajouté lors de l’enregistrement"
 msgid "Address or domain"
 msgstr "Adresse ou domaine"
 
-#: src/components/Membership.tsx
-msgid "Adds a month after the one you have. Never renews."
-msgstr "S’ajoute après le mois en cours. Ne se renouvelle jamais."
-
 #: src/lib/muscles.ts
 msgid "adductors"
 msgstr "adducteurs"
@@ -670,10 +678,6 @@ msgstr "Applications connectées"
 #: src/components/EventCards.tsx
 msgid "Around {0}"
 msgstr "Environ {0}"
-
-#: src/components/Consent.tsx
-msgid "As long as you use the app. Chat messages older than 90 days are summed up and removed; your most recent messages always stay. If you don't use the app for three months, we delete your account and your data, and cancel your membership. A week before, we email you a link to download your data and a link to keep your account."
-msgstr "Tant que tu utilises l’application. Les messages de chat de plus de 90 jours sont résumés puis supprimés ; tes messages les plus récents restent toujours. Si tu n’utilises pas l’application pendant trois mois, nous supprimons ton compte et tes données, et résilions ta formule. Une semaine avant, nous t’envoyons par e-mail un lien pour télécharger tes données et un lien pour garder ton compte."
 
 #: src/components/Tour.tsx
 msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach suggests changes and you choose what to keep."
@@ -2723,14 +2727,6 @@ msgstr "Dans les temps"
 msgid "On watch"
 msgstr "Sur la montre"
 
-#: src/components/Membership.tsx
-msgid "One month"
-msgstr "Un mois"
-
-#: src/components/Membership.tsx
-msgid "One month · {once}"
-msgstr "Un mois · {once}"
-
 #: src/components/ProfileCards.tsx
 msgid "One or two new exercises every few weeks, each with a reason."
 msgstr "Un ou deux nouveaux exercices toutes les deux ou trois semaines, chacun avec une raison."
@@ -2835,12 +2831,8 @@ msgid "Paused"
 msgstr "En pause"
 
 #: src/components/Membership.tsx
-msgid "Paused because you didn't use the app for a month. Nothing is charged, and it starts again by itself when you're back."
-msgstr "En pause car tu n’as pas utilisé l’application pendant un mois. Rien n’est facturé, et il reprend tout seul à ton retour."
-
-#: src/components/Membership.tsx
-msgid "Pay once. Never renews."
-msgstr "Un seul paiement. Ne se renouvelle jamais."
+msgid "Pay once, never renews."
+msgstr "Un seul paiement, sans renouvellement."
 
 #: src/components/Membership.tsx
 msgid "Paying means you agree to the <0>terms</0>."
@@ -3105,8 +3097,8 @@ msgid "Renews {renews}."
 msgstr "Renouvellement le {renews}."
 
 #: src/components/Membership.tsx
-msgid "Renews every month, but never for a month you don't use. Cancel any time."
-msgstr "Se renouvelle chaque mois, mais jamais pour un mois que tu n’utilises pas. Résiliable à tout moment."
+msgid "Renews every month. Cancel any time."
+msgstr "Se renouvelle chaque mois. Résiliable à tout moment."
 
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
@@ -3614,6 +3606,10 @@ msgstr "Démarrage…"
 msgid "Starts soon"
 msgstr "Bientôt"
 
+#: src/components/Membership.tsx
+msgid "Starts when yours ends. Pay once, never renews."
+msgstr "Prend le relais à la fin de ta formule actuelle. Un seul paiement, sans renouvellement."
+
 #: src/components/ProfileCards.tsx
 msgid "Stays well inside what you can do."
 msgstr "Reste bien en dessous de tes limites."
@@ -4023,6 +4019,10 @@ msgstr "Erreur inconnue"
 #: src/components/EventCards.tsx
 msgid "Until"
 msgstr "Jusqu’au"
+
+#: src/components/Consent.tsx
+msgid "Until you delete your account, which you can do any time. Chat messages older than 90 days are summed up and removed; your most recent messages always stay."
+msgstr "Jusqu’à ce que tu supprimes ton compte, ce que tu peux faire à tout moment. Les messages de chat de plus de 90 jours sont résumés puis supprimés ; tes messages les plus récents restent toujours."
 
 #: src/components/Today.tsx
 msgid "Up next"

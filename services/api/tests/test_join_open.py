@@ -2,7 +2,7 @@
 joining emails (app.coach.access, app.coach.join_mail).
 
 Real app, real OIDC sign-in (tests/test_auth_oidc.py), real SMTP to a small local server
-(tests/test_goodbye.py). Pinned:
+(tests/smtp_server.py). Pinned:
 
 1. "anyone" mode stops at the total cap as well as the daily one; past either, people wait
    and the daily upkeep lets them in (and emails them) once there is room;
@@ -23,8 +23,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.models import Access, JoinConfig, JoinMode, WaitlistEntry
+from tests.smtp_server import SmtpServer
+from tests.smtp_server import smtp_env as _env
 from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
-from tests.test_goodbye import SmtpServer, _env
 
 
 @pytest.fixture

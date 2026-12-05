@@ -1,7 +1,7 @@
 """Sending email (payments plan, PR 6): plain SMTP, off unless SMTP_HOST is set.
 
-The app sends very few emails: today only the reminder a week before an account unused
-for three months is deleted (app.coach.goodbye). Plain SMTP keeps the provider a setting
+The app sends very few emails (the joining emails, app.coach.join_mail; alerts to the
+operator, app.alerts). Plain SMTP keeps the provider a setting
 (an Infomaniak mailbox, Scaleway TEM, Postmark...): nothing here knows which one. Emails
 are plain text (the joining emails add an HTML version, app.coach.join_mail), in the
 person's language, with no tracking.

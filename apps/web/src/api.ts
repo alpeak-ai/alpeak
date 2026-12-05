@@ -536,7 +536,7 @@ export async function getMembership(): Promise<Membership> {
 }
 
 /** POST /billing/checkout: our pay page's address for buying `kind`. */
-export async function startCheckout(kind: 'monthly' | 'pass'): Promise<string> {
+export async function startCheckout(kind: 'monthly' | 'months_3' | 'months_6' | 'months_12'): Promise<string> {
   const res = await json<{ pay_url: string }>(await apiFetch(`${API_URL}/billing/checkout`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind }),
   }))

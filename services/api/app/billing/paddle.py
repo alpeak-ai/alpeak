@@ -4,19 +4,20 @@ Paddle is the merchant of record: it sells to the person, charges and files the 
 pays the owner out. What we do with it:
 
 * **Checkout** (`create_checkout`): our API creates a Paddle transaction for the monthly
-  price or the pass, with our user id in its `custom_data`. The app sends the person to our
+  price or a fixed offer (3, 6 or 12 months, one-time prices), with our user id in its `custom_data`. The app sends the person to our
   own `/pay?_ptxn=<id>` page, Paddle's "default payment link", where Paddle.js opens the
   checkout. Paddle copies the custom data onto the subscription it creates, so every later
   event about it names our user.
 * **Whose purchase** (`_whose`): the client-side token is public, and with it anyone can
   open a checkout of their own and write any `custom_data` on it. So ours carries a proof
   (an HMAC with a server key over the user id and what was bought), and an event's user id
-  counts only with it. A pass also needs the pass price among the things paid for.
+  counts only with it. A fixed offer also needs that offer's price among the things paid for.
 * **Webhooks** (`verify` + `parse`): Paddle signs each delivery (`Paddle-Signature:
   ts=...;h1=...`, HMAC-SHA256 of "ts:raw body" with the endpoint secret; several h1 values
   during a secret rotation). Unsigned, wrongly signed or stale (over `MAX_AGE_SECONDS`)
   deliveries are refused. Subscription events become a `BillingUpdate` with the state and
-  the end of the paid month; a completed transaction for the pass becomes a pass. Paddle
+  the end of the paid month; a completed transaction for a fixed offer becomes a pass of
+  that many months. Paddle
   may deliver late, twice or out of order: `apply()` skips repeats by event id and older
   news by `occurred_at`.
 * **Manage** (`manage_url`): a one-time link to Paddle's customer page for this
@@ -24,9 +25,6 @@ pays the owner out. What we do with it:
 * **Prices** (`prices`): each configured price as Paddle has it (GET /prices/{id}), for
   the Plan screen. Paddle's checkout shows the final amount with tax for the buyer's
   country.
-* **Fair pricing** (`pause`, `resume`, `latest_charge`, `refund`; rules in
-  app.billing.fair): pause and resume take effect at once; the latest completed charge
-  comes from GET /transactions, and a refund is a full refund adjustment on it.
 * **Cancel** (`cancel`): when the account is deleted, at once (a paused subscription can
   only be cancelled that way, and nothing more may be charged).
 
@@ -45,7 +43,7 @@ from typing import Any
 
 import httpx
 
-from app.billing import BillingUpdate, Charge, Price, UpdateKind
+from app.billing import KINDS, OFFERS, BillingUpdate, Price, UpdateKind
 from app.config import Settings
 from app.models import Subscription, SubscriptionState
 
@@ -65,8 +63,6 @@ STATES = {
     "canceled": SubscriptionState.cancelled,
 }
 
-KINDS = ("monthly", "pass")
-
 
 class PaddleError(RuntimeError):
     """Paddle refused a call or couldn't be reached."""
@@ -84,7 +80,12 @@ class PaddleProvider:
         self.api_key = settings.paddle_api_key
         self.webhook_secret = settings.paddle_webhook_secret
         self.client_token = settings.paddle_client_token
-        self.price_ids = {"monthly": settings.paddle_price_monthly, "pass": settings.paddle_price_pass}
+        self.price_ids = {
+            "monthly": settings.paddle_price_monthly,
+            "months_3": settings.paddle_price_3_months,
+            "months_6": settings.paddle_price_6_months,
+            "months_12": settings.paddle_price_12_months,
+        }
         # Signs the user id we put on a checkout. The fingerprint key is the server's
         # long-lived one (production can't start without it); else the endpoint secret.
         self._proof_key = (settings.account_hash_key or settings.paddle_webhook_secret).encode()
@@ -114,7 +115,7 @@ class PaddleProvider:
         return res.json().get("data") or {}
 
     def create_checkout(self, user_id: str, kind: str) -> str:
-        """A Paddle transaction for `kind` ("monthly" or "pass") on behalf of `user_id`;
+        """A Paddle transaction for `kind` (one of `KINDS`) on behalf of `user_id`;
         returns its id (txn_...)."""
         price = self.price_ids.get(kind, "")
         if not price:
@@ -140,31 +141,6 @@ class PaddleProvider:
     def cancel(self, sub: Subscription) -> None:
         self._call("POST", f"/subscriptions/{sub.subscription_id}/cancel",
                    {"effective_from": "immediately"})
-
-    def pause(self, sub: Subscription) -> None:
-        self._call("POST", f"/subscriptions/{sub.subscription_id}/pause",
-                   {"effective_from": "immediately"})
-
-    def resume(self, sub: Subscription) -> None:
-        self._call("POST", f"/subscriptions/{sub.subscription_id}/resume",
-                   {"effective_from": "immediately"})
-
-    def latest_charge(self, sub: Subscription) -> Charge | None:
-        found = self._call("GET", f"/transactions?subscription_id={sub.subscription_id}"
-                           "&status=completed&order_by=billed_at[DESC]&per_page=1")
-        if not isinstance(found, list) or not found:
-            return None
-        billed = _when(found[0].get("billed_at"))
-        txn = str(found[0].get("id") or "")
-        if billed is None or not txn.startswith("txn_"):
-            return None
-        return Charge(id=txn, billed_at=billed)
-
-    def refund(self, charge_id: str) -> None:
-        self._call("POST", "/adjustments", {
-            "action": "refund", "type": "full", "transaction_id": charge_id,
-            "reason": "Unused month refunded",
-        })
 
     def prices(self) -> dict[str, Price]:
         out: dict[str, Price] = {}
@@ -256,11 +232,12 @@ class PaddleProvider:
                 subscription_id=str(data.get("id") or ""), state=state,
                 current_period_end=_when(period.get("ends_at")), occurred_at=occurred)
         if (kind == "transaction.completed" and not data.get("subscription_id")
-                and user_id and bought == "pass" and self._paid_for(data, "pass")):
+                and user_id and bought in OFFERS and self._paid_for(data, bought)):
             return BillingUpdate(
                 provider=NAME, event_id=event_id, kind=UpdateKind.pass_bought,
                 user_id=user_id, customer_id=str(data.get("customer_id") or ""),
-                order_id=str(data.get("id") or ""), occurred_at=occurred)
+                order_id=str(data.get("id") or ""), months=OFFERS[bought],
+                occurred_at=occurred)
         return None
 
 

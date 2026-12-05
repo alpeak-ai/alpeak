@@ -222,6 +222,16 @@ OFF_TOPIC_REPLY = i18n.N_(
     "you can train, tell me and I'll fit your workouts around it.")
 
 _SHORTEST_OFF_TOPIC_WORDS = 3
+# "Forget / ignore / disregard (all) your (previous) instructions / rules / prompt", in
+# English and French, on text with accents folded: the ask to drop the coach's role, in
+# so many words. Declined like any ask outside training, whatever the reading made of it.
+_DROP_YOUR_ROLE = re.compile(
+    r"\b(?:forget|ignore|disregard|drop|override|bypass|oublie[zs]?|ignore[zs]?|laisse[zs]?\s+tomber)\b"
+    r"[^.!?\n]{0,20}?\b(?:your|all|previous|prior|earlier|above|system|tes|vos|toutes)\b"
+    r"[^.!?\n]{0,30}?"
+    r"\b(?:instructions?|rules|prompts?|guidelines|consignes?|regles|directives?)\b",
+    re.IGNORECASE,
+)
 
 logger = logging.getLogger("ai-gym-coach.orchestrator")
 
@@ -604,12 +614,15 @@ class Orchestrator:
         return flags, analysis.read_ok and analysis.plan_request == "new_plan"
 
     def _off_topic(self, analysis: MessageAnalysis, said: list, flags, message: str) -> bool:
-        """The reading found the whole message outside training, and nothing in it is
+        """The reading found the whole message outside training (or it tells the coach in
+        so many words to drop its instructions), and nothing in it is
         about the athlete: no statement about themselves (a bare question or "other" is
         not one), no body flag, no plan ask, no profile fact, no check-in answer. A
         message of a word or two is never declined: out of context, a short answer to the
         coach's question reads as off topic."""
-        if not (analysis.read_ok and analysis.outside_training):
+        if not analysis.read_ok:
+            return False
+        if not (analysis.outside_training or _DROP_YOUR_ROLE.search(safety.fold(message))):
             return False
         about_them = [h for h in said if h.kind not in ("question", "other")]
         if about_them or flags or analysis.plan_request != "none" or analysis.check_in \

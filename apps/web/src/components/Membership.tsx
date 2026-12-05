@@ -149,7 +149,8 @@ export function MembershipSheet({ initial, paid, onClose }: {
       title: monthly ? t`Monthly · ${monthly} a month` : t`Monthly`,
       sub: t`Renews every month. Cancel any time.`,
     }]),
-    ...OFFERS.map(({ kind: k, months }) => {
+    // An offer shows once the server has its price (unset on this server = not on sale).
+    ...OFFERS.filter(({ kind: k }) => m.prices[k]).map(({ kind: k, months }) => {
       const total = money(m.prices[k])
       const each = money(m.prices[k], months)
       return {

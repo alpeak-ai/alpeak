@@ -96,8 +96,8 @@ msgid "Add a {focus} session on {day}"
 msgstr "Ajouter une séance {focus} le {day}"
 
 #: app/coach/adaptation.py
+#: app/coach/move_up.py
 #: app/coach/plan_fix.py
-#: app/coach/rescheduler.py
 msgid "Move {focus} from {day} to {new_day}"
 msgstr "Déplacer la séance {focus} du {day} au {new_day}"
 
@@ -1305,6 +1305,10 @@ msgstr "Pas de séance {day} ? Pas grave, ça arrive : je l’ai décalée à {n
 #: app/coach/missed_week.py
 msgid "Undo"
 msgstr "Annuler"
+
+#: app/coach/move_up.py
+msgid "Your next workouts move up so every week stays full."
+msgstr "Tes prochaines séances avancent pour que chaque semaine reste complète."
 
 #: app/coach/my_data.py
 msgid "You're the only one who runs this server. Make someone else an admin in Admin first, then you can delete your account."

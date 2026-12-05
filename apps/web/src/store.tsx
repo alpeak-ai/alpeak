@@ -69,7 +69,9 @@ function toMsgs(history: ChatMessageOut[]): Msg[] {
       ...(m.quick_replies?.length ? { quickReplies: m.quick_replies } : {}),
     }))
 }
-export interface Toast { id: number; text: string; kind: 'ok' | 'error' | 'info' }
+/** `action`: one button on the toast (Undo after a change that moved other workouts). */
+export interface ToastAction { label: string; run: () => void }
+export interface Toast { id: number; text: string; kind: 'ok' | 'error' | 'info'; action?: ToastAction }
 
 interface Store {
   tab: Tab
@@ -128,7 +130,7 @@ interface Store {
   reloadStatus: () => Promise<void>
   refreshPending: () => Promise<void>
   replacePlan: (p: Plan) => void
-  toast: (text: string, kind?: Toast['kind']) => void
+  toast: (text: string, kind?: Toast['kind'], action?: ToastAction) => void
   toasts: Toast[]
   /** The sync the UI is following (running, or just finished), else null. */
   syncJob: SyncJob | null
@@ -223,10 +225,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planKey])
 
-  const toast = useCallback((text: string, kind: Toast['kind'] = 'ok') => {
+  const toast = useCallback((text: string, kind: Toast['kind'] = 'ok', action?: ToastAction) => {
     const id = ++toastId.current
-    setToasts((t) => [...t.slice(-2), { id, text, kind }])
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), kind === 'error' ? 5000 : 2600)
+    setToasts((t) => [...t.slice(-2), { id, text, kind, action }])
+    // Long enough to read a second sentence and reach the button.
+    const ms = action ? 8000 : kind === 'error' ? 5000 : 2600
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), ms)
   }, [])
 
   const replacePlan = useCallback((p: Plan) => {

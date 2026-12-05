@@ -4057,11 +4057,13 @@ msgstr "Sous Niveau, indique ce que tu sais déjà faire, pour que tes séances 
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
+#: src/components/SessionSheets.tsx
 msgid "Undo"
 msgstr "Annuler"
 
 #: src/components/Coach.tsx
 #: src/components/Plan.tsx
+#: src/components/SessionSheets.tsx
 msgid "Undone"
 msgstr "Annulé"
 

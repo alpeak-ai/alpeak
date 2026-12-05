@@ -8,6 +8,8 @@ The athlete picked the day, so the workout goes there or nowhere:
 * the move goes through `adaptation.validate_and_apply`, the single verdict, like any change;
 * when the checks refuse it as it is, `plan_fix.find` may keep the day by also moving other
   workouts of those weeks: that is applied, and the athlete reads which ones moved;
+* a workout done before its week (next Tuesday's on Saturday) has the ones after it move
+  up a training day, so no week is left short (`move_up`);
 * a fix that would put the workout on another day is not applied (they picked the day):
   they read why that day doesn't work and, when there is one, the nearest day that does.
 
@@ -20,7 +22,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from app import i18n, i18n_content
-from app.coach import ad_hoc, adaptation, plan_fix
+from app.coach import ad_hoc, adaptation, move_up, plan_fix
 from app.data.exercise_db import ExerciseCatalog
 from app.models import Plan, SessionStatus
 from app.models.diff import DiffOp, DiffOpType, PlanDiff
@@ -85,6 +87,8 @@ def plan_move(plan: Plan, session_id: str, day: date, catalog: ExerciseCatalog, 
     diff = PlanDiff(ops=ops, scope="session")
     result = adaptation.validate_and_apply(plan, diff, catalog, today=today)
     if result.applied:
+        if other is None and (up := move_up.extend(plan, diff, catalog, today=today)):
+            return Move(diff=up.diff, note=up.note)
         return Move(diff=diff, note=swapped)
     if result.conflict:
         raise MoveRefused(i18n._("Your plan just changed. Try again."))

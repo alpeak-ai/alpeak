@@ -47,6 +47,7 @@ from app.models import (
     Prescription,
     Session,
     SessionStatus,
+    Week,
     utcnow,
 )
 
@@ -219,9 +220,16 @@ def _apply_moves(out: Plan, moves: list[DiffOp], catalog: ExerciseCatalog | None
              if s is not None]
     from app.coach import lighter_day
 
+    def _week(day: date) -> Week | None:
+        return next((w for m, w in weeks if m == ad_hoc.monday(day)), None)
+
+    # Sessions landing in a plan week first: one going before the plan reads where the plan
+    # starts from the sessions in it, so they must be back in (every workout moving up a day
+    # after one done early leaves none behind).
+    moved.sort(key=lambda s: _week(ok[s.id]) is None)
     for s in moved:
         s.date = ok[s.id]
-        week = next((w for m, w in weeks if m == ad_hoc.monday(s.date)), None)
+        week = _week(s.date)
         if out.lighter_weekdays:
             # A tired weekday stays lighter whatever lands on it (lighter_day.py).
             lighter_day.follow(s, out.lighter_weekdays, catalog,

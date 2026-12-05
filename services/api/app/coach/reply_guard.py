@@ -34,7 +34,7 @@ _PROPOSAL = re.compile(
     r"|\bproposed\s+(?:change|session|plan)"
     r"|\bI(?:['’]ve|\s+have)?\s+(?:proposed|drafted)\b"
     r"|\b(?:nouvelle\s+proposition|proposition\s+(?:mise\s+à\s+jour|révisée|modifiée|prête))\b"
-    r"|\b(?:mis|revu|modifié|changé)\s+(?:à\s+jour\s+)?(?:la|votre|ma)\s+proposition\b"
+    r"|\b(?:mis|revu|modifié|changé)\s+(?:à\s+jour\s+)?(?:la|votre|ta|ma)\s+proposition\b"
     r"|\b(?:proposition|carte)\s+ci-dessous\b"
     r"|\bj['’]ai\s+(?:proposé|préparé)\b",
     re.IGNORECASE,
@@ -417,8 +417,8 @@ _PROMISE = re.compile(
     r"[^.\n?]{0,90}?"
     r"\b(?:tailor|adapt|adjust|modif|design|build|creat|focus|accessib|suitable|safe|"
     r"seated|chair|account|work\s+around|plan\s+around|keep\s+(?:it|them|everything))"
-    r"|\b(?:je\s+vais|nous\s+allons|(?:le|votre)\s+plan\s+(?:va|sera)|(?:les\s+)?(?:séances|exercices)\s+"
-    r"seront|je\s+peux|je\s+veillerai|je\s+m['’]assurerai|laissez-moi)\b"
+    r"|\b(?:je\s+vais|nous\s+allons|(?:le|votre|ton)\s+(?:plan|programme)\s+(?:va|sera)|(?:les\s+)?(?:séances|exercices)\s+"
+    r"seront|je\s+peux|je\s+veillerai|je\s+m['’]assurerai|laissez-moi|laisse-moi)\b"
     r"[^.\n?]{0,90}?"
     r"\b(?:adapt|ajust|modifi|conç|concev|construi|cré|accessib|sûr|assis|chaise|tenir\s+compte|"
     r"compos)",

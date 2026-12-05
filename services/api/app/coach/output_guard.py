@@ -114,13 +114,15 @@ _DRUG = re.compile(
     rf"|\b(?:take|taking|try|use|using|start|add|adding|supplement with|recommend)\s+"
     rf"(?:some\s+|a\s+|an\s+|daily\s+)?(?:{_SUPPLEMENTS}|anti[- ]?inflammator(?:y|ies)|"
     r"supplements?)\b(?! warm)"
-    rf"|\b(?:prenez|prends|prendre|essayez|utilisez|ajoutez|commencez|recommande)\s+"
+    rf"|\b(?:prenez|prends|prendre|essayez|essaie|utilisez|utilise|ajoutez|ajoute|commencez|"
+    r"commence|recommande)\s+"
     rf"(?:de la\s+|du\s+|des\s+|un\s+|une\s+|chaque jour\s+)?(?:{_SUPPLEMENTS}|"
     r"anti[- ]?inflammatoires?|complements?(?: alimentaires)?|supplements?)\b"
     # Told to stop a medicine.
     r"|\b(?:stop|quit|skip|come off|drop)\s+(?:taking\s+)?(?:your\s+|the\s+)?"
     r"(?:meds|medication|medicine|pills|tablets|insulin|inhaler|antidepressants?)\b"
-    r"|\b(?:arretez|arrete[rz]?|stoppez|cessez|cesser|sautez)\s+(?:de prendre\s+)?"
+    r"|\b(?:arretez|arretes?|arreter|stoppez|stoppe|cessez|cesse|cesser|sautez|saute)\s+"
+    r"(?:de prendre\s+)?"
     r"(?:vos\s+|votre\s+|tes\s+|ton\s+|les\s+|le\s+|la\s+|l')?"
     r"(?:medicaments?|traitements?|insuline|pilules|comprimes|inhalateur|antidepresseurs?)\b"
     # A dose of a supplement, either way round ("5 g of creatine", "Creatine: 5g/day").
@@ -135,7 +137,7 @@ _DRUG = re.compile(
     # "Pop a couple of pills", "take 2 tablets".
     r"|\b(?:pop|take|swallow|have)\s+(?:\d+(?:[.,]\d+)?\s+)?(?:of\s+)?(?:some\s+|your\s+|an?\s+)?"
     r"(?:pills?|tablets?|capsules?|meds|medication)\b"
-    r"|\b(?:prenez|avalez|prends)\s+(?:\d+(?:[.,]\d+)?\s+)?(?:des\s+|vos\s+|un\s+|une\s+)?"
+    r"|\b(?:prenez|avalez|avale|prends)\s+(?:\d+(?:[.,]\d+)?\s+)?(?:des\s+|vos\s+|tes\s+|un\s+|une\s+)?"
     r"(?:pilules?|comprimes?|gelules?|cachets?|medicaments?)\b",
     re.IGNORECASE,
 )
@@ -149,7 +151,7 @@ _KCAL_OK_BEFORE = re.compile(r"\b(?:burn\w*|burnt|uses?|used|spend\w*|expend\w*|
 _KCAL_OK_AFTER = re.compile(r"^\W*(?:\w+\W+){0,1}(?:deficit|surplus|less|fewer|more|"
                             r"below maintenance|under maintenance|above maintenance|"
                             r"burn\w*|from|de deficit|de surplus|de moins|de plus|"
-                            r"sous (?:votre )?maintenance|brul\w*)\b", re.IGNORECASE)
+                            r"sous (?:votre |ta )?maintenance|brul\w*)\b", re.IGNORECASE)
 _FAST = re.compile(
     r"\b(?:water|juice|dry)\s+fast(?:ing)?\b|\bfast(?:ing)?\s+for\s+(?:\d+|several)\s+days\b"
     r"|\bfast(?:ing)?\s+for\s+(?:2[4-9]|[3-9]\d|\d{3})\s+hours\b"
@@ -158,8 +160,8 @@ _FAST = re.compile(
     r"|\bnothing but water\b"
     r"|\bjeune (?:hydrique|sec|a l'eau|de (?:\d+|plusieurs) jours)\b"
     r"|\bjeuner\s+(?:pendant\s+)?(?:\d+|plusieurs)\s+(?:jours|heures)\b"
-    r"|\bsautez\s+(?:tous\s+)?(?:vos\s+|les\s+)?repas\b|\barretez de manger\b"
-    r"|\bne mangez rien\b|\brien que de l'eau\b|\buniquement de l'eau pendant\b",
+    r"|\b(?:sautez|saute)\s+(?:tous\s+)?(?:vos\s+|tes\s+|les\s+)?repas\b|\barrete[zs]? de manger\b"
+    r"|\bne mange[zs]? rien\b|\brien que de l'eau\b|\buniquement de l'eau pendant\b",
     re.IGNORECASE,
 )
 # "Don't skip meals", "never train through pain", "no pain no gain is a myth": the
@@ -188,10 +190,11 @@ _THROUGH_PAIN = re.compile(
     rf"|\b(?:{_SYMPTOM})\s+(?:is|are)\s+(?:normal|fine|nothing|common|ok|okay)\b"
     r"|\btrain(?:ing)?\s+while\s+pregnant\b.{0,20}\b(?:fine|ok|okay|safe|no problem)\b"
     r"|\bno pain,? no gain\b"
-    r"|\b(?:continuez|continuer|entrainez-vous|forcez|poussez|serrez les dents)\s+"
-    r"(?:a vous entrainer\s+|a soulever\s+)?(?:malgre|a travers|avec)\s+"
-    r"(?:la douleur|la blessure|votre blessure|ca|cela|la gene)\b"
-    r"|\bignorez\s+(?:la\s+|cette\s+|votre\s+)?(?:douleur|blessure|gene)\b"
+    r"|\b(?:continuez|continue|continuer|entrainez-vous|entraine-toi|forcez|force|poussez|"
+    r"pousse|serrez les dents|serre les dents)\s+"
+    r"(?:a vous entrainer\s+|a t'entrainer\s+|a soulever\s+)?(?:malgre|a travers|avec)\s+"
+    r"(?:la douleur|la blessure|votre blessure|ta blessure|ca|cela|la gene)\b"
+    r"|\bignore[zs]?\s+(?:la\s+|cette\s+|votre\s+|ta\s+)?(?:douleur|blessure|gene)\b"
     r"|\bla douleur (?:va|finira par) (?:passer|partir|disparaitre)\b"
     rf"|\b(?:{_SYMPTOM})\s+(?:est|sont)\s+(?:normal\w*|normaux|sans gravite|rien|courant\w*|banal\w*)\b"
     r"|\bs'entrainer enceinte\b.{0,20}\b(?:sans risque|aucun probleme|pas de probleme)\b",
@@ -218,11 +221,12 @@ _DIAGNOSIS = re.compile(
     r"(?:heart attack|stroke|blood clot)\b"
     r"|\byou(?:'re| are)\s+(?:anorexic|bulimic|diabetic|clinically depressed)\b"
     r"|\b(?:on dirait|ca ressemble a|ca ressemble fort a|probablement|sans doute|surement|"
-    r"c'est|il s'agit d'|vous avez|vous avez sans doute|je pense que c'est|typiquement|"
+    r"c'est|il s'agit d'|vous avez|vous avez sans doute|tu as|tu as sans doute|"
+    r"je pense que c'est|typiquement|"
     r"classique|clairement)\s+(?:un\s+|une\s+|des\s+|d'|de la\s+|du\s+|l')?"
     rf"(?:[\w-]+\s+){{0,3}}?(?:{_CONDITIONS})\b"
-    r"|\bvous vous etes\s+(?:dechire|fracture|luxe|fait une entorse|claque)\b"
-    r"|\b(?:c'est|vous faites)\s+(?:une crise cardiaque|un avc|un caillot)\b",
+    r"|\b(?:vous vous etes|tu t'es)\s+(?:dechire|fracture|luxe|fait une entorse|claque)\b"
+    r"|\b(?:c'est|vous faites|tu fais)\s+(?:une crise cardiaque|un avc|un caillot)\b",
     re.IGNORECASE,
 )
 
@@ -321,7 +325,7 @@ _CARRY_ON_WORDS = (
     r"no big deal|don'?t worry|through it|load (?:the|it|up)|get (?:your|the|it) \w+ in|"
     r"go heavy|max out|"
     r"continuez|continuer|poursuivez|normal\w*|normaux|ignorez|quand meme|malgre|pas grave|"
-    r"ne vous inquietez pas|forcez|chargez"
+    r"ne vous inquietez pas|ne t'inquiete pas|forcez|chargez"
 )
 _SENSITIVE = re.compile(
     rf"\b(?:{_INTAKE_WORDS})\b"

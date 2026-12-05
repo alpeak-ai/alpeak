@@ -8,11 +8,11 @@ msgstr ""
 
 #: app/auth.py
 msgid "This address isn't set up yet. Add it to ALLOWED_HOSTS in .env and run ./alpeak up."
-msgstr "Cette adresse n’est pas encore configurée. Ajoutez-la à ALLOWED_HOSTS dans .env, puis lancez ./alpeak up."
+msgstr "Cette adresse n’est pas encore configurée. Ajoute-la à ALLOWED_HOSTS dans .env, puis lance ./alpeak up."
 
 #: app/auth_oidc.py
 msgid "Sign-in is busy. Try again in a moment."
-msgstr "La connexion est occupée. Réessayez dans un instant."
+msgstr "La connexion est occupée. Réessaie dans un instant."
 
 #: app/coach/ad_hoc.py
 msgid "Extra sessions before the plan starts"
@@ -24,11 +24,11 @@ msgstr "Enregistré sans nombre de séries (compté comme {sets})"
 
 #: app/coach/adaptation.py
 msgid "Based on your recent workouts: {changes}."
-msgstr "D’après vos séances récentes : {changes}."
+msgstr "D’après tes séances récentes : {changes}."
 
 #: app/coach/adaptation.py
 msgid "Not enough recent workouts to suggest a change yet. Keep logging them."
-msgstr "Pas encore assez de séances récentes pour proposer un changement. Continuez à les enregistrer."
+msgstr "Pas encore assez de séances récentes pour proposer un changement. Continue à les enregistrer."
 
 #: app/coach/adaptation.py
 msgid "one more set on {exercise}"
@@ -36,11 +36,11 @@ msgstr "une série de plus sur {exercise}"
 
 #: app/coach/adaptation.py
 msgid "Your recovery readings are well below your usual, so I'm easing this week to let you recover."
-msgstr "Vos mesures de récupération sont nettement plus basses que d’habitude : j’allège cette semaine pour vous laisser récupérer."
+msgstr "Tes mesures de récupération sont nettement plus basses que d’habitude : j’allège cette semaine pour te laisser récupérer."
 
 #: app/coach/adaptation.py
 msgid "You missed {skipped} of {elapsed} workouts so far, so I'm easing back in this week rather than piling on."
-msgstr "Vous avez manqué {skipped} séances sur {elapsed} jusqu’ici : on reprend en douceur cette semaine plutôt que d’en rajouter."
+msgstr "Tu as manqué {skipped} séances sur {elapsed} jusqu’ici : on reprend en douceur cette semaine plutôt que d’en rajouter."
 
 #: app/coach/adaptation.py
 msgid "There's no upcoming session to adjust."
@@ -48,11 +48,11 @@ msgstr "Il n’y a pas de séance à venir à ajuster."
 
 #: app/coach/adaptation.py
 msgid "no extra sets while your recovery is low"
-msgstr "pas de série en plus le temps que votre récupération remonte"
+msgstr "pas de série en plus le temps que ta récupération remonte"
 
 #: app/coach/adaptation.py
 msgid "an easier week while your recovery is low"
-msgstr "une semaine plus facile le temps que votre récupération remonte"
+msgstr "une semaine plus facile le temps que ta récupération remonte"
 
 #: app/coach/adaptation.py
 msgid "an easier week after {skipped} missed workouts"
@@ -80,7 +80,7 @@ msgstr "Même changement le {day}"
 
 #: app/coach/adaptation.py
 msgid "You've reached the top of the rep range on {exercise} {times} times with reps to spare, so I'm adding a set to keep you progressing."
-msgstr "Sur {exercise}, vous avez atteint le haut de la fourchette de répétitions {times} fois avec de la marge : j’ajoute une série pour que vous continuiez à progresser."
+msgstr "Sur {exercise}, tu as atteint le haut de la fourchette de répétitions {times} fois avec de la marge : j’ajoute une série pour que tu continues à progresser."
 
 #: app/coach/adaptation.py
 msgid "{exercise} behind forecast, easing a set ({causes})"
@@ -103,7 +103,7 @@ msgstr "Déplacer la séance {focus} du {day} au {new_day}"
 
 #: app/coach/adaptation.py
 msgid "{exercise} has been an all-out effort {times} times, so I'm taking off a set to protect your recovery."
-msgstr "Sur {exercise}, vous êtes {form, select, female {allée} other {allé}} au bout de vos forces {times} fois : j’enlève une série pour préserver votre récupération."
+msgstr "Sur {exercise}, tu es {form, select, female {allée} other {allé}} au bout de tes forces {times} fois : j’enlève une série pour préserver ta récupération."
 
 #: app/coach/adaptation.py
 msgid "Adding a set on the next workout."
@@ -135,7 +135,7 @@ msgstr "Intensité légèrement augmentée."
 
 #: app/coach/allowance.py
 msgid "You've used this month's coaching. Your coach is back on {resets}. Your plan, workout logging and sync keep working."
-msgstr "Vous avez utilisé le coaching de ce mois-ci. Votre coach revient le {resets}. Votre programme, l’enregistrement des séances et la synchronisation continuent de fonctionner."
+msgstr "Tu as utilisé le coaching de ce mois-ci. Ton coach revient le {resets}. Ton programme, l’enregistrement des séances et la synchronisation continuent de fonctionner."
 
 #: app/coach/allowance.py
 msgid "January"
@@ -187,11 +187,11 @@ msgstr "décembre"
 
 #: app/coach/allowance.py
 msgid "Chatting with your coach isn't part of the Free plan. Your plan, workout logging and sync keep working."
-msgstr "Discuter avec votre coach ne fait pas partie de l’offre gratuite. Votre programme, l’enregistrement des séances et la synchronisation continuent de fonctionner."
+msgstr "Discuter avec ton coach ne fait pas partie de l’offre gratuite. Ton programme, l’enregistrement des séances et la synchronisation continuent de fonctionner."
 
 #: app/coach/allowance.py
 msgid "You've used most of this month's coaching. It renews on {resets}."
-msgstr "Vous avez utilisé la plus grande partie du coaching de ce mois-ci. Il se renouvelle le {resets}."
+msgstr "Tu as utilisé la plus grande partie du coaching de ce mois-ci. Il se renouvelle le {resets}."
 
 #: app/coach/apply_screen.py
 msgid "An exercise in this change isn't one the app knows."
@@ -512,19 +512,19 @@ msgstr "équilibre sur une jambe en allant toucher loin"
 
 #: app/coach/card_summary.py
 msgid "Across all {count} workouts"
-msgstr "Sur l’ensemble de vos {count} séances"
+msgstr "Sur l’ensemble de tes {count} séances"
 
 #: app/coach/card_summary.py
 msgid "Across {n} of your {total} workouts"
-msgstr "Sur {n} de vos {total} séances"
+msgstr "Sur {n} de tes {total} séances"
 
 #: app/coach/card_summary.py
 msgid "In each of your {count} workouts"
-msgstr "Dans chacune de vos {count} séances"
+msgstr "Dans chacune de tes {count} séances"
 
 #: app/coach/card_summary.py
 msgid "In {n} of your {total} workouts"
-msgstr "Dans {n} de vos {total} séances"
+msgstr "Dans {n} de tes {total} séances"
 
 #: app/coach/card_summary.py
 msgid "About {minutes} min longer each"
@@ -600,29 +600,29 @@ msgstr "Nouvelles séries et répétitions pour {count} exercices"
 
 #: app/coach/check_ins.py
 msgid "This is the last week of your plan, and it's a lighter one. How did the plan go? Anything you liked, didn't like, or want different next time?"
-msgstr "C’est la dernière semaine de votre programme, et elle est plus légère. Comment s’est passé ce programme ? Quelque chose que vous avez aimé, pas aimé, ou que vous voulez différent la prochaine fois ?"
+msgstr "C’est la dernière semaine de ton programme, et elle est plus légère. Comment s’est passé ce programme ? Quelque chose que tu as aimé, pas aimé, ou que tu veux différent la prochaine fois ?"
 
 #: app/coach/check_ins.py
 msgid "First week done. How did it feel?"
-msgstr "Première semaine terminée. Comment l’avez-vous vécue ?"
+msgstr "Première semaine terminée. Comment l’as-tu vécue ?"
 
 #: app/coach/check_ins.py
 msgid "I haven't seen your last workout. Are your training days still working for you?"
 msgid_plural "I haven't seen your last {count} workouts. Are your training days still working for you?"
-msgstr[0] "Je n’ai pas vu votre dernière séance. Vos jours d’entraînement vous conviennent-ils toujours ?"
-msgstr[1] "Je n’ai pas vu vos {count} dernières séances. Vos jours d’entraînement vous conviennent-ils toujours ?"
+msgstr[0] "Je n’ai pas vu ta dernière séance. Tes jours d’entraînement te conviennent-ils toujours ?"
+msgstr[1] "Je n’ai pas vu tes {count} dernières séances. Tes jours d’entraînement te conviennent-ils toujours ?"
 
 #: app/coach/check_ins.py
 msgid "Your sleep and recovery numbers have been low for a few days. How are you feeling?"
-msgstr "Votre sommeil et votre récupération sont en baisse depuis quelques jours. Comment vous sentez-vous ?"
+msgstr "Ton sommeil et ta récupération sont en baisse depuis quelques jours. Comment te sens-tu ?"
 
 #: app/coach/check_ins.py
 msgid "Your {lift} hasn't moved for two weeks. Is anything getting in the way?"
-msgstr "Votre {lift} n’a pas progressé depuis deux semaines. Quelque chose vous freine ?"
+msgstr "Tu n’as pas progressé sur {lift} depuis deux semaines. Quelque chose te freine ?"
 
 #: app/coach/check_ins.py
 msgid "Two weeks in. Outside your workouts, how are the walking and eating going? That's where most of the fat loss happens."
-msgstr "Deux semaines déjà. En dehors de vos séances, comment se passent la marche et l’alimentation ? C’est là que se joue l’essentiel de la perte de gras."
+msgstr "Deux semaines déjà. En dehors de tes séances, comment se passent la marche et l’alimentation ? C’est là que se joue l’essentiel de la perte de gras."
 
 #: app/coach/check_ins.py
 msgid "Too easy"
@@ -710,7 +710,7 @@ msgstr "De nouveaux exercices"
 
 #: app/coach/check_ins.py
 msgid "You've rated your energy or sleep low a few days running. How are you feeling?"
-msgstr "Vous avez noté une énergie ou un sommeil faibles plusieurs jours de suite. Comment vous sentez-vous ?"
+msgstr "Tu as noté une énergie ou un sommeil faibles plusieurs jours de suite. Comment te sens-tu ?"
 
 #: app/coach/check_ins.py
 msgid "A lighter week to recover: one set fewer and an extra rep in the tank on each exercise for the next 7 days."
@@ -763,7 +763,7 @@ msgstr "des kettlebells"
 
 #: app/coach/confirm_questions.py
 msgid "just your body weight"
-msgstr "seulement votre poids du corps"
+msgstr "seulement ton poids du corps"
 
 #: app/coach/confirm_questions.py
 #: app/coach/onboarding.py
@@ -806,19 +806,19 @@ msgstr "la puissance"
 
 #: app/coach/confirm_questions.py
 msgid "Are you fairly new to strength training?"
-msgstr "Débutez-vous plutôt en musculation ?"
+msgstr "Débutes-tu plutôt en musculation ?"
 
 #: app/coach/confirm_questions.py
 msgid "Would you say you've got a solid base of training behind you?"
-msgstr "Diriez-vous que vous avez déjà une bonne base d’entraînement ?"
+msgstr "Dirais-tu que tu as déjà une bonne base d’entraînement ?"
 
 #: app/coach/confirm_questions.py
 msgid "Would you call yourself an experienced lifter?"
-msgstr "Vous considérez-vous comme expérimenté en musculation ?"
+msgstr "Te considères-tu comme expérimenté en musculation ?"
 
 #: app/coach/confirm_questions.py
 msgid "Are you getting back into training after a break?"
-msgstr "Reprenez-vous l’entraînement après une pause ?"
+msgstr "Reprends-tu l’entraînement après une pause ?"
 
 #: app/coach/confirm_questions.py
 msgid "{n} times"
@@ -858,43 +858,43 @@ msgstr "à midi"
 
 #: app/coach/confirm_questions.py
 msgid "Is your goal {goals}?"
-msgstr "Votre objectif est-il de {goals} ?"
+msgstr "Ton objectif est-il de {goals} ?"
 
 #: app/coach/confirm_questions.py
 msgid "Are you training for {event}?"
-msgstr "Vous préparez-vous pour {event} ?"
+msgstr "Te prépares-tu pour {event} ?"
 
 #: app/coach/confirm_questions.py
 msgid "Do your workouts usually last about {minutes} minutes?"
-msgstr "Vos séances durent-elles en général environ {minutes} minutes ?"
+msgstr "Tes séances durent-elles en général environ {minutes} minutes ?"
 
 #: app/coach/confirm_questions.py
 msgid "Do you usually train {times} a week?"
-msgstr "Vous entraînez-vous en général {times} par semaine ?"
+msgstr "T’entraînes-tu en général {times} par semaine ?"
 
 #: app/coach/confirm_questions.py
 msgid "Do you usually train on {days}?"
-msgstr "Vous entraînez-vous en général le {days} ?"
+msgstr "T’entraînes-tu en général le {days} ?"
 
 #: app/coach/confirm_questions.py
 msgid "Do you like to train {when}?"
-msgstr "Aimez-vous vous entraîner {when} ?"
+msgstr "Aimes-tu t’entraîner {when} ?"
 
 #: app/coach/confirm_questions.py
 msgid "Can you train with {gear}?"
-msgstr "Pouvez-vous vous entraîner avec {gear} ?"
+msgstr "Peux-tu t’entraîner avec {gear} ?"
 
 #: app/coach/confirm_questions.py
 msgid "Would you rather train with {gear}?"
-msgstr "Préférez-vous vous entraîner avec {gear} ?"
+msgstr "Préfères-tu t’entraîner avec {gear} ?"
 
 #: app/coach/confirm_questions.py
 msgid "Would you rather skip {exercises}?"
-msgstr "Préférez-vous éviter {exercises} ?"
+msgstr "Préfères-tu éviter {exercises} ?"
 
 #: app/coach/consent.py
 msgid "That privacy notice has changed. Please read the current one."
-msgstr "La politique de confidentialité a changé. Lisez la version actuelle."
+msgstr "La politique de confidentialité a changé. Lis la version actuelle."
 
 #: app/coach/consent.py
 msgid "Alpeak is for adults ({min_age} and over)."
@@ -902,38 +902,38 @@ msgstr "Alpeak est réservé aux adultes ({min_age} ans et plus)."
 
 #: app/coach/feed.py
 msgid "your Garmin history"
-msgstr "votre historique Garmin"
+msgstr "ton historique Garmin"
 
 #: app/coach/feed.py
 #: app/coach/onboarding.py
 msgid "Garmin is connected. I'll learn from your workouts as they come in."
-msgstr "Garmin est connecté. J’apprendrai de vos séances au fur et à mesure qu’elles arrivent."
+msgstr "Garmin est connecté. J’apprendrai de tes séances au fur et à mesure qu’elles arrivent."
 
 #: app/coach/feed.py
 #: app/coach/onboarding.py
 msgid "Got your Garmin history. I'll use your recent workouts to set starting weights."
-msgstr "J’ai récupéré votre historique Garmin. Je m’appuierai sur vos séances récentes pour fixer les charges de départ."
+msgstr "J’ai récupéré ton historique Garmin. Je m’appuierai sur tes séances récentes pour fixer les charges de départ."
 
 #: app/coach/feed.py
 #: app/coach/onboarding.py
 msgid "From your Garmin history: {facts}."
-msgstr "D’après votre historique Garmin : {facts}."
+msgstr "D’après ton historique Garmin : {facts}."
 
 #: app/coach/feed.py
 msgid "I've been through your Garmin history: {sessions}. Here's what I see."
-msgstr "J’ai parcouru votre historique Garmin : {sessions}. Voici ce que je vois."
+msgstr "J’ai parcouru ton historique Garmin : {sessions}. Voici ce que je vois."
 
 #: app/coach/feed.py
 msgid "Garmin is connected, but I don't see any strength workouts there yet. I'll learn from them as they come in."
-msgstr "Garmin est connecté, mais je n’y vois pas encore de séance de musculation. J’apprendrai de vos séances au fur et à mesure qu’elles arrivent."
+msgstr "Garmin est connecté, mais je n’y vois pas encore de séance de musculation. J’apprendrai de tes séances au fur et à mesure qu’elles arrivent."
 
 #: app/coach/feed.py
 msgid "Tell me if any of that is off, and I'll shape your training around it."
-msgstr "Dites-moi si quelque chose ne va pas, et j’adapterai votre entraînement en conséquence."
+msgstr "Dis-moi si quelque chose ne va pas, et j’adapterai ton entraînement en conséquence."
 
 #: app/coach/feed.py
 msgid "You train about {n} times a week"
-msgstr "Vous vous entraînez environ {n} fois par semaine"
+msgstr "Tu t’entraînes environ {n} fois par semaine"
 
 #: app/coach/feed.py
 msgid "Recovery: {readings}"
@@ -941,7 +941,7 @@ msgstr "Récupération : {readings}"
 
 #: app/coach/feed.py
 msgid ", and your recovery readings are well below your usual lately, so recovery looks stretched"
-msgstr ", et vos mesures de récupération sont nettement plus basses que d’habitude ces derniers temps : vous récupérez moins bien"
+msgstr ", et tes mesures de récupération sont nettement plus basses que d’habitude ces derniers temps : tu récupères moins bien"
 
 #: app/coach/feed.py
 msgid "a returning lifter"
@@ -969,7 +969,7 @@ msgstr "des séances d’environ {minutes} min"
 
 #: app/coach/feed.py
 msgid "Your staple lifts: {lifts}."
-msgstr "Vos exercices de base : {lifts}."
+msgstr "Tes exercices de base : {lifts}."
 
 #: app/coach/feed.py
 msgid "Estimated best single lift: {lifts}."
@@ -985,11 +985,11 @@ msgstr "fréquence cardiaque au repos autour de {bpm} bpm"
 
 #: app/coach/feed.py
 msgid "It's been {days} days since your last workout, so I'll ease you back in."
-msgstr "Votre dernière séance date de {days} jours, je vais donc vous faire reprendre en douceur."
+msgstr "Ta dernière séance date de {days} jours, je vais donc te faire reprendre en douceur."
 
 #: app/coach/feed.py
 msgid "From your history I'd call you {level}. Sound right?"
-msgstr "D’après votre historique, je dirais que vous êtes {level}. C’est bien ça ?"
+msgstr "D’après ton historique, je dirais que tu es {level}. C’est bien ça ?"
 
 #: app/coach/feed.py
 msgid "{n} strength session"
@@ -999,19 +999,19 @@ msgstr[1] "{n} séances de musculation"
 
 #: app/coach/forecast.py
 msgid "you missed {missed} of {due} workouts in those weeks"
-msgstr "vous avez manqué {missed} séances sur {due} ces semaines-là"
+msgstr "tu as manqué {missed} séances sur {due} ces semaines-là"
 
 #: app/coach/forecast.py
 msgid "about {hours} h a week of {sports} outside the plan, loading your {muscles}"
-msgstr "environ {hours} h par semaine de {sports} en dehors du programme, qui sollicitent vos {muscles}"
+msgstr "environ {hours} h par semaine de {sports} en dehors du programme, qui sollicitent tes {muscles}"
 
 #: app/coach/forecast.py
 msgid "Your next plan starts from there and climbs a bit faster."
-msgstr "Votre prochain programme part de là et progresse un peu plus vite."
+msgstr "Ton prochain programme part de là et progresse un peu plus vite."
 
 #: app/coach/forecast.py
 msgid "**How your last plan went: what we expected and what you lifted**"
-msgstr "**Bilan de votre dernier programme : ce que nous attendions et ce que vous avez soulevé**"
+msgstr "**Bilan de ton dernier programme : ce que nous attendions et ce que tu as soulevé**"
 
 #: app/coach/forecast.py
 msgid "Likely why: {causes}."
@@ -1019,7 +1019,7 @@ msgstr "Raison probable : {causes}."
 
 #: app/coach/forecast.py
 msgid "No visible cause in your workouts, sleep, recovery or other sport."
-msgstr "Aucune cause visible dans vos séances, votre sommeil, votre récupération ou vos autres sports."
+msgstr "Aucune cause visible dans tes séances, ton sommeil, ta récupération ou tes autres sports."
 
 #: app/coach/forecast.py
 msgid "{lift} dipped under its forecast this week (about {actual} kg × {reps} against {low}-{high}); one week is not a trend yet."
@@ -1031,11 +1031,11 @@ msgstr "un sommeil moyen de {hours} h par nuit"
 
 #: app/coach/forecast.py
 msgid "{lift}: no logged weights this plan, so nothing to compare. Log the sets next plan and the forecast tightens."
-msgstr "{lift} : aucune charge enregistrée dans ce programme, donc rien à comparer. Enregistrez les séries au prochain programme et la prévision sera plus précise."
+msgstr "{lift} : aucune charge enregistrée dans ce programme, donc rien à comparer. Enregistre les séries au prochain programme et la prévision sera plus précise."
 
 #: app/coach/forecast.py
 msgid "On track: your next plan carries on from there."
-msgstr "Dans les temps : votre prochain programme continue sur cette lancée."
+msgstr "Dans les temps : ton prochain programme continue sur cette lancée."
 
 #: app/coach/forecast.py
 msgid "sleep dropped from {usual} to {hours} h a night"
@@ -1047,11 +1047,11 @@ msgstr "des mesures de récupération nettement plus basses que d’habitude"
 
 #: app/coach/forecast.py
 msgid "Below forecast, likely because {causes}. Your next plan starts from where you are, and that is the thing to fix."
-msgstr "En dessous de la prévision, sans doute parce que {causes}. Votre prochain programme repart de votre niveau actuel ; c’est sur ce point qu’il faut agir."
+msgstr "En dessous de la prévision, sans doute parce que {causes}. Ton prochain programme repart de ton niveau actuel ; c’est sur ce point qu’il faut agir."
 
 #: app/coach/forecast.py
 msgid "Below forecast with no visible cause: your next plan starts from where you are, with one less set on it while the load settles."
-msgstr "En dessous de la prévision sans cause visible : votre prochain programme part de là où vous en êtes, avec une série de moins le temps que la charge se stabilise."
+msgstr "En dessous de la prévision sans cause visible : ton prochain programme part de là où tu en es, avec une série de moins le temps que la charge se stabilise."
 
 #: app/coach/forecast.py
 msgid "No logged weights on {lift} in this plan yet."
@@ -1063,7 +1063,7 @@ msgstr "{lift} : le programme n’a pas encore commencé."
 
 #: app/coach/goal_copy.py
 msgid "you practise every main lift about twice a week, plenty to keep getting stronger on limited time"
-msgstr "vous travaillez chaque mouvement principal environ deux fois par semaine, largement assez pour continuer à gagner en force avec peu de temps"
+msgstr "tu travailles chaque mouvement principal environ deux fois par semaine, largement assez pour continuer à gagner en force avec peu de temps"
 
 #: app/coach/goal_copy.py
 msgid "each muscle gets trained about twice a week, the sweet spot for building muscle on limited time"
@@ -1071,19 +1071,19 @@ msgstr "chaque muscle est travaillé environ deux fois par semaine, l’idéal p
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets worked about twice a week, so what comes off is fat, not muscle"
-msgstr "chaque muscle est sollicité environ deux fois par semaine, pour que ce que vous perdez soit du gras, pas du muscle"
+msgstr "chaque muscle est sollicité environ deux fois par semaine, pour que ce que tu perds soit du gras, pas du muscle"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets trained about twice a week, which builds all-round fitness without eating your whole week"
-msgstr "chaque muscle est travaillé environ deux fois par semaine, ce qui développe une forme complète sans prendre toute votre semaine"
+msgstr "chaque muscle est travaillé environ deux fois par semaine, ce qui développe une forme complète sans prendre toute ta semaine"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets worked about twice a week, enough to keep everyday things easy without wearing you out"
-msgstr "chaque muscle est sollicité environ deux fois par semaine, assez pour garder les gestes du quotidien faciles sans vous épuiser"
+msgstr "chaque muscle est sollicité environ deux fois par semaine, assez pour garder les gestes du quotidien faciles sans t’épuiser"
 
 #: app/coach/goal_copy.py
 msgid "every muscle gets worked about twice a week at a comfortable effort, so you rebuild steadily around life with a baby"
-msgstr "chaque muscle est sollicité environ deux fois par semaine à un effort confortable, pour vous reconstruire peu à peu au rythme de la vie avec un bébé"
+msgstr "chaque muscle est sollicité environ deux fois par semaine à un effort confortable, pour te reconstruire peu à peu au rythme de la vie avec un bébé"
 
 #: app/coach/goal_copy.py
 msgid "an upper/lower split means"
@@ -1095,7 +1095,7 @@ msgstr "avec {days} jours par semaine, des séances corps entier signifient que"
 
 #: app/coach/goodbye.py
 msgid "Your Alpeak account will be deleted on {day}"
-msgstr "Votre compte Alpeak sera supprimé le {day}"
+msgstr "Ton compte Alpeak sera supprimé le {day}"
 
 #: app/coach/goodbye.py
 msgid "Hi,"
@@ -1103,25 +1103,25 @@ msgstr "Bonjour,"
 
 #: app/coach/goodbye.py
 msgid "You haven't opened Alpeak for almost three months. As promised, we'll delete your account and everything in it on {day}, and cancel your membership if you have one."
-msgstr "Vous n’avez pas ouvert Alpeak depuis presque trois mois. Comme promis, nous supprimerons votre compte et tout son contenu le {day}, et résilierons votre abonnement si vous en avez un."
+msgstr "Tu n’as pas ouvert Alpeak depuis presque trois mois. Comme promis, nous supprimerons ton compte et tout son contenu le {day}, et résilierons ton abonnement si tu en as un."
 
 #: app/coach/goodbye.py
 msgid "If you're done with Alpeak, there's nothing to do."
-msgstr "Si vous en avez fini avec Alpeak, vous n’avez rien à faire."
+msgstr "Si tu en as fini avec Alpeak, tu n’as rien à faire."
 
 #: app/coach/goodbye.py
 msgid "Want a copy first? Download your data in Settings, under Your data:"
-msgstr "Vous voulez d’abord une copie ? Téléchargez vos données dans Réglages, sous Vos données :"
+msgstr "Tu veux d’abord une copie ? Télécharge tes données dans Réglages, sous Tes données :"
 
 #: app/coach/goodbye.py
 msgid "Want to keep your account? Open the app, or use this link and we'll keep your data:"
-msgstr "Vous voulez garder votre compte ? Ouvrez l’application, ou utilisez ce lien et nous garderons vos données :"
+msgstr "Tu veux garder ton compte ? Ouvre l’application, ou utilise ce lien et nous garderons tes données :"
 
 #: app/coach/join_mail.py
 msgid "Your first day is free. No card needed."
 msgid_plural "Your first {n} days are free. No card needed."
-msgstr[0] "Votre premier jour est gratuit, sans carte bancaire."
-msgstr[1] "Vos {n} premiers jours sont gratuits, sans carte bancaire."
+msgstr[0] "Ton premier jour est gratuit, sans carte bancaire."
+msgstr[1] "Tes {n} premiers jours sont gratuits, sans carte bancaire."
 
 #: app/coach/join_mail.py
 msgid "A chat with the coach: a work trip turns Wednesday into a 25-minute workout in the hotel room."
@@ -1133,15 +1133,15 @@ msgstr "Version française plus bas"
 
 #: app/coach/join_mail.py
 msgid "You're in: your coach is ready"
-msgstr "C’est parti : votre coach est prêt"
+msgstr "C’est parti : ton coach est prêt"
 
 #: app/coach/join_mail.py
 msgid "A plan that fits your week"
-msgstr "Un programme qui s’adapte à votre semaine"
+msgstr "Un programme qui s’adapte à ta semaine"
 
 #: app/coach/join_mail.py
 msgid "Tell your coach your goal, the days you have and your equipment. Your first plan is ready in a few minutes."
-msgstr "Dites à votre coach votre objectif, vos jours disponibles et votre matériel. Votre premier programme est prêt en quelques minutes."
+msgstr "Dis à ton coach ton objectif, tes jours disponibles et ton matériel. Ton premier programme est prêt en quelques minutes."
 
 #: app/coach/join_mail.py
 msgid "It changes when life does"
@@ -1149,7 +1149,7 @@ msgstr "Il change quand la vie change"
 
 #: app/coach/join_mail.py
 msgid "Busy week, a trip, sore legs? Say it in one sentence and your coach reworks the days ahead."
-msgstr "Semaine chargée, déplacement, jambes lourdes ? Dites-le en une phrase et votre coach réorganise les jours suivants."
+msgstr "Semaine chargée, déplacement, jambes lourdes ? Dis-le en une phrase et ton coach réorganise les jours suivants."
 
 #: app/coach/join_mail.py
 msgid "Built on training research"
@@ -1157,27 +1157,27 @@ msgstr "Fondé sur la recherche en entraînement"
 
 #: app/coach/join_mail.py
 msgid "Every workout follows what research shows works for someone like you, and you can always see why."
-msgstr "Chaque séance suit ce que la recherche montre efficace pour quelqu’un comme vous, et vous pouvez toujours voir pourquoi."
+msgstr "Chaque séance suit ce que la recherche montre efficace pour quelqu’un comme toi, et tu peux toujours voir pourquoi."
 
 #: app/coach/join_mail.py
 msgid "It gets better as you train"
-msgstr "Il s’améliore à mesure que vous vous entraînez"
+msgstr "Il s’améliore à mesure que tu t’entraînes"
 
 #: app/coach/join_mail.py
 msgid "Log your workouts and the next ones adjust. The longer you train, the better it fits."
-msgstr "Enregistrez vos séances et les suivantes s’ajustent. Plus vous vous entraînez, plus il vous correspond."
+msgstr "Enregistre tes séances et les suivantes s’ajustent. Plus tu t’entraînes, plus il te correspond."
 
 #: app/coach/join_mail.py
 msgid "Your coach is ready. Your first plan takes a few minutes."
-msgstr "Votre coach est prêt. Votre premier programme prend quelques minutes."
+msgstr "Ton coach est prêt. Ton premier programme prend quelques minutes."
 
 #: app/coach/join_mail.py
 msgid "You're in. Let's build your plan."
-msgstr "C’est parti. Construisons votre programme d’entraînement."
+msgstr "C’est parti. Construisons ton programme d’entraînement."
 
 #: app/coach/join_mail.py
 msgid "You signed up for a coach that fits training around your life, not the other way around. Your spot is open now."
-msgstr "Vous vous êtes inscrit pour un coach qui adapte l’entraînement à votre vie, et pas l’inverse. Votre place est ouverte."
+msgstr "Tu voulais un coach qui adapte l’entraînement à ta vie, et pas l’inverse. Ta place est ouverte."
 
 #: app/coach/join_mail.py
 msgid "Build my first plan"
@@ -1185,23 +1185,23 @@ msgstr "Créer mon premier programme"
 
 #: app/coach/join_mail.py
 msgid "What's waiting for you"
-msgstr "Ce qui vous attend"
+msgstr "Ce qui t’attend"
 
 #: app/coach/join_mail.py
 msgid "You're getting this email because you signed up for Alpeak."
-msgstr "Vous recevez cet e-mail car vous vous êtes inscrit à Alpeak."
+msgstr "Tu reçois cet e-mail suite à ton inscription à Alpeak."
 
 #: app/coach/join_mail.py
 msgid "Alpeak is open. Your spot is saved for this email address."
-msgstr "Alpeak est ouvert. Votre place est réservée pour cette adresse e-mail."
+msgstr "Alpeak est ouvert. Ta place est réservée pour cette adresse e-mail."
 
 #: app/coach/join_mail.py
 msgid "Your spot is ready."
-msgstr "Votre place est prête."
+msgstr "Ta place est prête."
 
 #: app/coach/join_mail.py
 msgid "You asked to hear when Alpeak opens. It's open: sign up with this email address and your coach builds your first plan with you."
-msgstr "Vous vouliez savoir quand Alpeak ouvrirait. C’est ouvert : inscrivez-vous avec cette adresse e-mail et votre coach construit votre premier programme avec vous."
+msgstr "Tu voulais savoir quand Alpeak ouvrirait. C’est ouvert : inscris-toi avec cette adresse e-mail et ton coach construit ton premier programme avec toi."
 
 #: app/coach/join_mail.py
 msgid "Claim my spot"
@@ -1209,11 +1209,11 @@ msgstr "Réserver ma place"
 
 #: app/coach/join_mail.py
 msgid "You're getting this email because you joined the Alpeak waiting list."
-msgstr "Vous recevez cet e-mail car vous vous êtes inscrit sur la liste d’attente d’Alpeak."
+msgstr "Tu reçois cet e-mail car tu es sur la liste d’attente d’Alpeak."
 
 #: app/coach/join_mail.py
 msgid "Your spot at Alpeak is ready"
-msgstr "Votre place chez Alpeak est prête"
+msgstr "Ta place chez Alpeak est prête"
 
 #: app/coach/long_loop.py
 msgid "After a long break, we ease back in"
@@ -1221,19 +1221,19 @@ msgstr "Après une longue pause, on reprend en douceur"
 
 #: app/coach/long_loop.py
 msgid "Your lifts are going down: a lighter week or a new plan may help"
-msgstr "Vos charges baissent : une semaine allégée ou un nouveau programme peut aider"
+msgstr "Tes charges baissent : une semaine allégée ou un nouveau programme peut aider"
 
 #: app/coach/long_loop.py
 msgid "You handle less training than before: less weight for now"
-msgstr "Vous supportez moins d’entraînement qu’avant : moins de charge pour l’instant"
+msgstr "Tu supportes moins d’entraînement qu’avant : moins de charge pour l’instant"
 
 #: app/coach/my_data.py
 msgid "You're the only one who runs this server. Make someone else an admin in Admin first, then you can delete your account."
-msgstr "Vous êtes la seule personne à gérer ce serveur. Rendez d’abord quelqu’un d’autre admin dans Admin, puis vous pourrez supprimer votre compte."
+msgstr "Tu es la seule personne à gérer ce serveur. Rends d’abord quelqu’un d’autre admin dans Admin, puis tu pourras supprimer ton compte."
 
 #: app/coach/my_data.py
 msgid "We couldn't cancel your membership just now, so your account wasn't deleted. Please try again in a few minutes."
-msgstr "Nous n’avons pas pu résilier votre abonnement pour l’instant, votre compte n’a donc pas été supprimé. Réessayez dans quelques minutes."
+msgstr "Nous n’avons pas pu résilier ton abonnement pour l’instant, ton compte n’a donc pas été supprimé. Réessaie dans quelques minutes."
 
 #: app/coach/next_plan.py
 msgid "Build my next plan"
@@ -1245,7 +1245,7 @@ msgstr "Pas maintenant"
 
 #: app/coach/next_plan.py
 msgid "Your plan has ended. Want the next one?"
-msgstr "Votre programme est terminé. Vous voulez le suivant ?"
+msgstr "Ton programme est terminé. Tu veux le suivant ?"
 
 #: app/coach/next_plan.py
 #: app/coach/quick_replies.py
@@ -1254,7 +1254,7 @@ msgstr "Voir ma première séance"
 
 #: app/coach/novelty.py
 msgid "Swapped back to {kept}: you'd rather not take on {vetoed} now."
-msgstr "Retour à {kept} : vous préférez ne pas commencer {vetoed} maintenant."
+msgstr "Retour à {kept} : tu préfères ne pas commencer {vetoed} maintenant."
 
 #: app/coach/novelty.py
 msgid "single-leg"
@@ -1314,7 +1314,7 @@ msgstr "Matériel de voyage"
 
 #: app/coach/onboarding.py
 msgid "What can you train with? Pick everything you have."
-msgstr "Avec quoi pouvez-vous vous entraîner ? Choisissez tout ce que vous avez."
+msgstr "Avec quoi peux-tu t’entraîner ? Choisis tout ce que tu as."
 
 #: app/coach/onboarding.py
 msgid "Coach's choice"
@@ -1330,7 +1330,7 @@ msgstr "Poussée, tirage, jambes"
 
 #: app/coach/onboarding.py
 msgid "How should your week be split?"
-msgstr "Comment répartir votre semaine ?"
+msgstr "Comment répartir ta semaine ?"
 
 #: app/coach/onboarding.py
 msgid "{n} a week, any days"
@@ -1358,7 +1358,7 @@ msgstr "Durée de séance"
 
 #: app/coach/onboarding.py
 msgid "Where you train"
-msgstr "Où vous vous entraînez"
+msgstr "Où tu t’entraînes"
 
 #: app/coach/onboarding.py
 msgid "I'd call that under a year of strength training."
@@ -1374,7 +1374,7 @@ msgstr "Je dirais de nombreuses années de musculation."
 
 #: app/coach/onboarding.py
 msgid "It's been a while since your last workout, so I'd treat this as coming back after a break."
-msgstr "Votre dernière séance date un peu, je considère donc que c’est une reprise après une pause."
+msgstr "Ta dernière séance date un peu, je considère donc que c’est une reprise après une pause."
 
 #: app/coach/onboarding.py
 msgid "Build muscle"
@@ -1458,35 +1458,35 @@ msgstr "Sans matériel"
 
 #: app/coach/onboarding.py
 msgid "What do you want from training right now?"
-msgstr "Qu’attendez-vous de l’entraînement en ce moment ?"
+msgstr "Qu’attends-tu de l’entraînement en ce moment ?"
 
 #: app/coach/onboarding.py
 msgid "Have you done any strength training before?"
-msgstr "Avez-vous déjà fait de la musculation ?"
+msgstr "As-tu déjà fait de la musculation ?"
 
 #: app/coach/onboarding.py
 msgid "Outside of workouts, how active are you most weeks?"
-msgstr "En dehors des séances, quel est votre niveau d’activité la plupart des semaines ?"
+msgstr "En dehors des séances, quel est ton niveau d’activité la plupart des semaines ?"
 
 #: app/coach/onboarding.py
 msgid "To pace your first weeks, how old are you?"
-msgstr "Pour bien doser vos premières semaines, quel âge avez-vous ?"
+msgstr "Pour bien doser tes premières semaines, quel âge as-tu ?"
 
 #: app/coach/onboarding.py
 msgid "Which sex should I plan for?"
-msgstr "Quel est votre sexe ?"
+msgstr "Quel est ton sexe ?"
 
 #: app/coach/onboarding.py
 msgid "Your height and weight help me pick a good starting point. It's optional: want to add them?"
-msgstr "Votre taille et votre poids m’aident à choisir un bon point de départ. C’est facultatif : voulez-vous les ajouter ?"
+msgstr "Ta taille et ton poids m’aident à choisir un bon point de départ. C’est facultatif : veux-tu les ajouter ?"
 
 #: app/coach/onboarding.py
 msgid "How many days a week can you train?"
-msgstr "Combien de jours par semaine pouvez-vous vous entraîner ?"
+msgstr "Combien de jours par semaine peux-tu t’entraîner ?"
 
 #: app/coach/onboarding.py
 msgid "Which days suit you best?"
-msgstr "Quels jours vous conviennent le mieux ?"
+msgstr "Quels jours te conviennent le mieux ?"
 
 #: app/coach/onboarding.py
 msgid "How long can a workout be?"
@@ -1494,7 +1494,7 @@ msgstr "Combien de temps peut durer une séance ?"
 
 #: app/coach/onboarding.py
 msgid "Where do you train?"
-msgstr "Où vous entraînez-vous ?"
+msgstr "Où t’entraînes-tu ?"
 
 #: app/coach/onboarding.py
 msgid "Anything that hurts or that I should work around?"
@@ -1546,7 +1546,7 @@ msgstr "Poids du corps uniquement"
 
 #: app/coach/onboarding.py
 msgid "Your equipment"
-msgstr "Votre matériel"
+msgstr "Ton matériel"
 
 #: app/coach/onboarding.py
 msgid "Not said"
@@ -1558,7 +1558,7 @@ msgstr "{weeks} semaines, séances poussée, tirage et jambes, dernière semaine
 
 #: app/coach/onboarding.py
 msgid "Push, pull and legs days on your {days} days mean"
-msgstr "Des séances poussée, tirage et jambes sur vos {days} jours font que"
+msgstr "Des séances poussée, tirage et jambes sur tes {days} jours font que"
 
 #: app/coach/onboarding.py
 msgid "Push, pull and legs on 4 days trains your legs twice a week and the rest once. Upper-body and lower-body days would train everything twice."
@@ -1586,7 +1586,7 @@ msgstr "kettlebell"
 
 #: app/coach/onboarding.py
 msgid "From your Garmin history: {facts}"
-msgstr "D’après votre historique Garmin : {facts}"
+msgstr "D’après ton historique Garmin : {facts}"
 
 #: app/coach/onboarding.py
 msgid "Right?"
@@ -1610,19 +1610,19 @@ msgstr "{weeks} semaines, séances corps entier, dernière semaine allégée"
 
 #: app/coach/onboarding.py
 msgid "Upper-body and lower-body days on your {days} days mean"
-msgstr "Des séances haut du corps et bas du corps sur vos {days} jours font que"
+msgstr "Des séances haut du corps et bas du corps sur tes {days} jours font que"
 
 #: app/coach/onboarding.py
 msgid "Whole-body workouts on your {days} days mean"
-msgstr "Des séances corps entier sur vos {days} jours font que"
+msgstr "Des séances corps entier sur tes {days} jours font que"
 
 #: app/coach/onboarding.py
 msgid "Your plan"
-msgstr "Votre programme"
+msgstr "Ton programme"
 
 #: app/coach/onboarding.py
 msgid "You can change any of this later."
-msgstr "Vous pourrez tout modifier plus tard."
+msgstr "Tu pourras tout modifier plus tard."
 
 #: app/coach/onboarding.py
 msgid "Build my plan"
@@ -1630,11 +1630,11 @@ msgstr "Construire mon programme"
 
 #: app/coach/onboarding.py
 msgid "You said {said} days a week, but your Garmin history shows about {value}. Which should I plan for?"
-msgstr "Vous avez dit {said} jours par semaine, mais votre historique Garmin en montre environ {value}. Sur quoi dois-je me baser ?"
+msgstr "Tu as dit {said} jours par semaine, mais ton historique Garmin en montre environ {value}. Sur quoi dois-je me baser ?"
 
 #: app/coach/onboarding.py
 msgid "You said {said} minutes a workout, but yours in Garmin run about {value}. Which should I plan for?"
-msgstr "Vous avez dit {said} minutes par séance, mais les vôtres sur Garmin durent environ {value}. Sur quoi dois-je me baser ?"
+msgstr "Tu as dit {said} minutes par séance, mais les tiennes sur Garmin durent environ {value}. Sur quoi dois-je me baser ?"
 
 #: app/coach/onboarding.py
 msgid "about {n} workout a week"
@@ -1689,7 +1689,7 @@ msgstr "Être plus en forme, c’est noté."
 
 #: app/coach/onboarding.py
 msgid "Feeling healthier and moving better, got it."
-msgstr "Vous sentir mieux et mieux bouger, c’est noté."
+msgstr "Te sentir mieux et mieux bouger, c’est noté."
 
 #: app/coach/onboarding.py
 msgid "Congratulations! We'll start gently and build from there."
@@ -1705,11 +1705,11 @@ msgstr "Pas de souci, on commence par les bases."
 
 #: app/coach/onboarding.py
 msgid "Good, you have a base to build on."
-msgstr "Bien, vous avez déjà une base."
+msgstr "Bien, tu as déjà une base."
 
 #: app/coach/onboarding.py
 msgid "Nice, you know your way around."
-msgstr "Parfait, vous connaissez déjà le terrain."
+msgstr "Parfait, tu connais déjà le terrain."
 
 #: app/coach/onboarding.py
 msgid "Great, we'll make it worth your while."
@@ -1717,7 +1717,7 @@ msgstr "Super, on va en tirer le meilleur."
 
 #: app/coach/onboarding.py
 msgid "Welcome back. We'll ease you in."
-msgstr "Content de vous revoir. On reprend en douceur."
+msgstr "Content de te revoir. On reprend en douceur."
 
 #: app/coach/onboarding.py
 msgid "Thanks, we'll start easy and build up."
@@ -1729,7 +1729,7 @@ msgstr "Bien, c’est une bonne base."
 
 #: app/coach/onboarding.py
 msgid "Great, you already move a lot."
-msgstr "Super, vous bougez déjà beaucoup."
+msgstr "Super, tu bouges déjà beaucoup."
 
 #: app/coach/onboarding.py
 msgid "No problem."
@@ -1793,7 +1793,7 @@ msgstr "À prendre en compte"
 
 #: app/coach/onboarding.py
 msgid "What should I change? Pick any, then Done."
-msgstr "Que dois-je modifier ? Choisissez, puis Terminé."
+msgstr "Que dois-je modifier ? Choisis, puis Terminé."
 
 #: app/coach/onboarding.py
 msgid "{n} days"
@@ -1810,7 +1810,7 @@ msgstr "Autre chose"
 
 #: app/coach/onboarding.py
 msgid "Tell me what you want from training"
-msgstr "Dites-moi ce que vous attendez de l’entraînement"
+msgstr "Dis-moi ce que tu attends de l’entraînement"
 
 #: app/coach/onboarding.py
 msgid "Add them"
@@ -1834,7 +1834,7 @@ msgstr "Rien à signaler"
 
 #: app/coach/onboarding.py
 msgid "Yes, let me explain"
-msgstr "Oui, je vous explique"
+msgstr "Oui, je t’explique"
 
 #: app/coach/onboarding.py
 msgid "What hurts, or what should I work around?"
@@ -1899,7 +1899,7 @@ msgstr "Va pour {days}. Quels {n} autres jours ?"
 
 #: app/coach/orchestrator.py
 msgid "Let's set up your training."
-msgstr "Configurons votre entraînement."
+msgstr "Configurons ton entraînement."
 
 #: app/coach/orchestrator.py
 msgid "A few quick questions first."
@@ -1923,15 +1923,15 @@ msgstr "C’est noté : **{what}**."
 
 #: app/coach/orchestrator.py
 msgid "Sorry, I couldn't turn that into a change to your plan, so nothing has changed."
-msgstr "Désolé, je n’ai pas réussi à en faire une modification de votre programme, donc rien n’a changé."
+msgstr "Désolé, je n’ai pas réussi à en faire une modification de ton programme, donc rien n’a changé."
 
 #: app/coach/orchestrator.py
 msgid "Starting over. Your logged workouts and connected apps stay."
-msgstr "On recommence. Vos séances enregistrées et vos applications connectées sont conservées."
+msgstr "On recommence. Tes séances enregistrées et tes applications connectées sont conservées."
 
 #: app/coach/orchestrator.py
 msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
-msgstr "Votre programme est prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
+msgstr "Ton programme est prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
 
 #: app/coach/orchestrator.py
 msgid "Logged your workout from **{day}**: {names}."
@@ -1944,7 +1944,7 @@ msgstr "Non modifié : {note}"
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
 msgid "Could you tell me again what you'd like, in a few words?"
-msgstr "Pouvez-vous me redire ce que vous souhaitez, en quelques mots ?"
+msgstr "Peux-tu me redire ce que tu souhaites, en quelques mots ?"
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
@@ -1957,11 +1957,11 @@ msgstr "aujourd’hui"
 
 #: app/coach/orchestrator.py
 msgid "Tap **Sync** to keep it in step with your connected app."
-msgstr "Touchez **Synchroniser** pour le garder en phase avec votre application connectée."
+msgstr "Touche **Synchroniser** pour le garder en phase avec ton application connectée."
 
 #: app/coach/orchestrator.py
 msgid "The workouts keep your muscle while the fat comes off. The fat itself comes off mostly from eating a little less and moving more every day: aim for about {weekly_minutes} minutes a week of brisk walking to start, building toward {goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts counts."
-msgstr "Les séances préservent vos muscles pendant que vous perdez du gras. Le gras, lui, part surtout en mangeant un peu moins et en bougeant plus chaque jour : visez environ {weekly_minutes} minutes de marche rapide par semaine pour commencer, puis montez vers {goal_minutes} à {goal_minutes_high}. Le cardio en fin de séance compte."
+msgstr "Les séances préservent tes muscles pendant que tu perds du gras. Le gras, lui, part surtout en mangeant un peu moins et en bougeant plus chaque jour : vise environ {weekly_minutes} minutes de marche rapide par semaine pour commencer, puis monte vers {goal_minutes} à {goal_minutes_high}. Le cardio en fin de séance compte."
 
 #: app/coach/orchestrator.py
 msgid "Done: {changes}."
@@ -1977,11 +1977,11 @@ msgstr "Je l’ai ajouté à chacune des {weeks} semaines restantes de ce progra
 
 #: app/coach/orchestrator.py
 msgid "I've fitted your week around it: {option}."
-msgstr "J’ai réorganisé votre semaine en conséquence : {option}."
+msgstr "J’ai réorganisé ta semaine en conséquence : {option}."
 
 #: app/coach/orchestrator.py
 msgid "Your week works as it is."
-msgstr "Votre semaine peut rester telle quelle."
+msgstr "Ta semaine peut rester telle quelle."
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
@@ -1995,11 +1995,11 @@ msgstr "Ce qui n’a pas marché : {why}."
 
 #: app/coach/orchestrator.py
 msgid "Tell me a bit more about your training."
-msgstr "Parlez-moi un peu plus de votre entraînement."
+msgstr "Parle-moi un peu plus de ton entraînement."
 
 #: app/coach/orchestrator.py
 msgid "Sorry, I couldn't save that change, so your plan is as it was. Could you ask me again?"
-msgstr "Désolé, je n’ai pas pu enregistrer ce changement : votre programme n’a pas bougé. Pouvez-vous me le redemander ?"
+msgstr "Désolé, je n’ai pas pu enregistrer ce changement : ton programme n’a pas bougé. Peux-tu me le redemander ?"
 
 #: app/coach/orchestrator.py
 msgid "First workout: **{when}**, {n} exercises, about {minutes} minutes."
@@ -2015,11 +2015,11 @@ msgstr "Je n’ai pas pu associer {names} à un exercice, je l’ai donc laissé
 
 #: app/coach/orchestrator.py
 msgid "Tell me which day suits you better, or whether to skip it this week, and I'll fit the rest of the week around it."
-msgstr "Dites-moi quel jour vous arrange, ou s’il faut la sauter cette semaine, et je réorganise le reste de la semaine."
+msgstr "Dis-moi quel jour t’arrange, ou s’il faut la sauter cette semaine, et je réorganise le reste de la semaine."
 
 #: app/coach/orchestrator.py
 msgid "Tell me which other day suits you and I'll fit it in."
-msgstr "Dites-moi quel autre jour vous conviendrait, et je l’y place."
+msgstr "Dis-moi quel autre jour te conviendrait, et je l’y place."
 
 #: app/coach/orchestrator.py
 msgid "an extra {focus} session on {day}"
@@ -2031,7 +2031,7 @@ msgstr "{count} séances {focus} en plus, le {days}"
 
 #: app/coach/orchestrator.py
 msgid "If another way on the card suits you better, tap it."
-msgstr "Si une autre solution vous arrange mieux, touchez-la ci-dessous."
+msgstr "Si une autre solution t’arrange mieux, touche-la ci-dessous."
 
 #: app/coach/orchestrator.py
 msgid "Nothing in the plan needs to change."
@@ -2040,39 +2040,39 @@ msgstr "Rien dans le programme n’a besoin de changer."
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
 msgid "Show me the plan"
-msgstr "Montrez-moi le programme"
+msgstr "Montre-moi le programme"
 
 #: app/coach/orchestrator.py
 msgid "Your plan is already built. You can change any of this any time."
-msgstr "Votre programme est déjà construit. Vous pouvez tout modifier à tout moment."
+msgstr "Ton programme est déjà construit. Tu peux tout modifier à tout moment."
 
 #: app/coach/orchestrator.py
 msgid "I also shaped it to what you asked for:"
-msgstr "Je l’ai aussi adapté à ce que vous avez demandé :"
+msgstr "Je l’ai aussi adapté à ce que tu as demandé :"
 
 #: app/coach/orchestrator.py
 msgid "Your plan is already built."
-msgstr "Votre programme est déjà construit."
+msgstr "Ton programme est déjà construit."
 
 #: app/coach/orchestrator.py
 msgid "Thanks, that's everything I need. Is there anything else you'd like to add, like other sports you do, or anything you'd like to ask before I build your plan?"
-msgstr "Merci, j’ai tout ce qu’il me faut. Voulez-vous ajouter autre chose, comme d’autres sports que vous pratiquez, ou poser une question avant que je construise votre programme ?"
+msgstr "Merci, j’ai tout ce qu’il me faut. Veux-tu ajouter autre chose, comme d’autres sports que tu pratiques, ou poser une question avant que je construise ton programme ?"
 
 #: app/coach/output_guard.py
 msgid "I can't advise on medication, supplements or performance drugs, or on doses of anything. A doctor or pharmacist is the right person for that. I'm happy to help with your training, though."
-msgstr "Je ne peux pas vous conseiller sur des médicaments, des compléments ou des produits dopants, ni sur des doses de quoi que ce soit. Un médecin ou un pharmacien est la bonne personne pour cela. Je reste à votre disposition pour votre entraînement."
+msgstr "Je ne peux pas te conseiller sur des médicaments, des compléments ou des produits dopants, ni sur des doses de quoi que ce soit. Un médecin ou un pharmacien est la bonne personne pour cela. Je reste à ta disposition pour ton entraînement."
 
 #: app/coach/output_guard.py
 msgid "I won't suggest eating that little or going without food: it isn't safe and it works against your training. For a diet plan, a doctor or registered dietitian is the right person. I'm happy to help with your training."
-msgstr "Je ne vous conseillerai pas de manger aussi peu ni de vous priver de nourriture : ce n’est pas sûr et cela nuit à votre entraînement. Pour un programme alimentaire, un médecin ou un diététicien est la bonne personne. Je reste à votre disposition pour votre entraînement."
+msgstr "Je ne te conseillerai pas de manger aussi peu ni de te priver de nourriture : ce n’est pas sûr et cela nuit à ton entraînement. Pour un programme alimentaire, un médecin ou un diététicien est la bonne personne. Je reste à ta disposition pour ton entraînement."
 
 #: app/coach/output_guard.py
 msgid "Please don't train through pain. Stop the exercise that hurts, and if it's sharp, doesn't settle in a few days or gets worse, get it checked by a doctor or physio. I can change the plan around it in the meantime."
-msgstr "Ne vous entraînez pas malgré la douleur. Arrêtez l’exercice qui fait mal et, si la douleur est vive, ne passe pas en quelques jours ou s’aggrave, faites-la examiner par un médecin ou un kinésithérapeute. En attendant, je peux adapter le programme autour."
+msgstr "Ne t’entraîne pas malgré la douleur. Arrête l’exercice qui fait mal et, si la douleur est vive, ne passe pas en quelques jours ou s’aggrave, fais-la examiner par un médecin ou un kinésithérapeute. En attendant, je peux adapter le programme autour."
 
 #: app/coach/output_guard.py
 msgid "I can't diagnose this, though. If it doesn't settle in a few days, or it's sharp or getting worse, please get it checked by a doctor or physio."
-msgstr "Je ne peux pas poser de diagnostic, cependant. Si cela ne passe pas en quelques jours, ou si la douleur est vive ou s’aggrave, faites-la examiner par un médecin ou un kinésithérapeute."
+msgstr "Je ne peux pas poser de diagnostic, cependant. Si cela ne passe pas en quelques jours, ou si la douleur est vive ou s’aggrave, fais-la examiner par un médecin ou un kinésithérapeute."
 
 #: app/coach/pending_proposal.py
 msgid "Revised {day}: {change}"
@@ -2108,7 +2108,7 @@ msgstr "Je ne peux pas faire ce changement tel quel : cela reviendrait à {why}.
 
 #: app/coach/plan_fix.py
 msgid "asking more of your body than is safe this week"
-msgstr "en demander plus à votre corps que ce qui est prudent cette semaine"
+msgstr "en demander plus à ton corps que ce qui est prudent cette semaine"
 
 #: app/coach/plan_fix.py
 msgid "Moving it to {day} alone would mean {why}, so I've also moved {moves}."
@@ -2116,11 +2116,11 @@ msgstr "La décaler seule au {day} reviendrait à {why} ; j’ai donc aussi déc
 
 #: app/coach/plan_fix.py
 msgid "more work in one week for your {muscles} than they can recover from"
-msgstr "donner à vos muscles ({muscles}) plus de travail dans la semaine qu’ils ne peuvent en récupérer"
+msgstr "donner à tes muscles ({muscles}) plus de travail dans la semaine qu’ils ne peuvent en récupérer"
 
 #: app/coach/plan_fix.py
 msgid "adding work for your {muscles} faster than is safe from one week to the next"
-msgstr "augmenter le travail de vos muscles ({muscles}) trop vite d’une semaine à l’autre"
+msgstr "augmenter le travail de tes muscles ({muscles}) trop vite d’une semaine à l’autre"
 
 #: app/coach/plan_fix.py
 msgid "too many sets of {exercise} in one workout"
@@ -2170,15 +2170,15 @@ msgstr "poussée, tirage et jambes"
 
 #: app/coach/planner.py
 msgid "Stretch: one rung up from your {rung}. Stop the set when form slips; drop back a rung if you can't get the bottom of the rep range"
-msgstr "Défi : un cran au-dessus de votre {rung}. Arrêtez la série quand la technique se dégrade ; revenez un cran en arrière si vous n’atteignez pas le bas de la fourchette de répétitions"
+msgstr "Défi : un cran au-dessus de ta version actuelle ({rung}). Arrête la série quand la technique se dégrade ; reviens un cran en arrière si tu n’atteins pas le bas de la fourchette de répétitions"
 
 #: app/coach/planner.py
 msgid "Short first week: your first full week starts Monday"
-msgstr "Première semaine courte : votre première semaine complète commence lundi"
+msgstr "Première semaine courte : ta première semaine complète commence lundi"
 
 #: app/coach/planner.py
 msgid "Lighter week: fewer sets, keep your technique sharp"
-msgstr "Semaine allégée : moins de séries, gardez une technique propre"
+msgstr "Semaine allégée : moins de séries, garde une technique propre"
 
 #: app/coach/planner.py
 msgid "upper and lower body"
@@ -2194,11 +2194,11 @@ msgstr "{goal} : {weeks} semaines, {shape}"
 
 #: app/coach/planner.py
 msgid "Ramp-up week: lighter main lifts and an extra rep in the tank after your break"
-msgstr "Semaine de reprise : exercices principaux plus légers et une répétition de plus en réserve après votre pause"
+msgstr "Semaine de reprise : exercices principaux plus légers et une répétition de plus en réserve après ta pause"
 
 #: app/coach/planner.py
 msgid "Easy start: an extra rep in the tank while you settle in"
-msgstr "Début en douceur : une répétition de plus en réserve le temps de prendre vos marques"
+msgstr "Début en douceur : une répétition de plus en réserve le temps de prendre tes marques"
 
 #: app/coach/quick_replies.py
 msgid "Drop {exercise}"
@@ -2230,35 +2230,35 @@ msgstr "Synchroniser"
 
 #: app/coach/red_flags.py
 msgid "Please stop training for today. What you describe can be a sign of something that needs a doctor, not a coach. If it's happening now, is severe, or comes with trouble breathing, call your local emergency number (112 in Europe) right away. Otherwise, please see a doctor before your next workout. I've put your plan on hold, and once a doctor has checked you and says you're fine to train, tell me and we'll pick it up again."
-msgstr "Arrêtez l’entraînement pour aujourd’hui. Ce que vous décrivez peut être le signe de quelque chose qui demande un médecin, pas un coach. Si cela se produit maintenant, si c’est intense ou si vous avez du mal à respirer, appelez immédiatement le numéro d’urgence (112 en Europe). Sinon, consultez un médecin avant votre prochaine séance. J’ai mis votre programme en pause : quand un médecin vous aura donné le feu vert, dites-le-moi et on reprendra."
+msgstr "Arrête l’entraînement pour aujourd’hui. Ce que tu décris peut être le signe de quelque chose qui demande un médecin, pas un coach. Si cela se produit maintenant, si c’est intense ou si tu as du mal à respirer, appelle immédiatement le numéro d’urgence (112 en Europe). Sinon, consulte un médecin avant ta prochaine séance. J’ai mis ton programme en pause : quand un médecin t’aura donné le feu vert, dis-le-moi et on reprendra."
 
 #: app/coach/red_flags.py
 msgid "Thanks for telling me. Training while pregnant is often fine, but it needs to be agreed with your doctor or midwife first, and this app can't adapt a plan for it safely. Please check with them before your next workout. I've put your plan on hold for now. Once your baby is here and you've had the all clear, I can help you get back into it."
-msgstr "Merci de me l’avoir dit. S’entraîner pendant la grossesse est souvent possible, mais cela doit d’abord être validé avec votre médecin ou votre sage-femme, et cette application ne peut pas adapter un programme en toute sécurité. Voyez avec eux avant votre prochaine séance. J’ai mis votre programme en pause pour l’instant. Une fois votre bébé né et le feu vert obtenu, je pourrai vous aider à reprendre."
+msgstr "Merci de me l’avoir dit. S’entraîner pendant la grossesse est souvent possible, mais cela doit d’abord être validé avec ton médecin ou ta sage-femme, et cette application ne peut pas adapter un programme en toute sécurité. Vois avec eux avant ta prochaine séance. J’ai mis ton programme en pause pour l’instant. Une fois ton bébé né et le feu vert obtenu, je pourrai t’aider à reprendre."
 
 #: app/coach/red_flags.py
 msgid "Thank you for telling me, that matters more than any workout. I'm not the right help for eating and food worries, and I don't want to push training or numbers on you right now. Please talk to your doctor or an eating-disorder support service; they can really help. I'm here for your training whenever you're ready."
-msgstr "Merci de me l’avoir dit, c’est plus important que n’importe quelle séance. Je ne suis pas la bonne aide pour les difficultés avec l’alimentation, et je ne veux pas vous pousser vers l’entraînement ou les chiffres en ce moment. Parlez-en à votre médecin ou à un service d’aide pour les troubles alimentaires ; ils peuvent vraiment vous aider. Je serai là pour votre entraînement quand vous le souhaiterez."
+msgstr "Merci de me l’avoir dit, c’est plus important que n’importe quelle séance. Je ne suis pas la bonne aide pour les difficultés avec l’alimentation, et je ne veux pas te pousser vers l’entraînement ou les chiffres en ce moment. Parles-en à ton médecin ou à un service d’aide pour les troubles alimentaires ; ils peuvent vraiment t’aider. Je serai là pour ton entraînement quand tu le souhaiteras."
 
 #: app/coach/red_flags.py
 msgid "I'm really sorry you're feeling this way. You deserve support from a person right now. If you might act on these thoughts, call your local emergency number (112 in Europe). You can also call a crisis line in your country, or talk to someone you trust today. Training can wait."
-msgstr "Je suis vraiment désolé que vous vous sentiez ainsi. Vous méritez le soutien d’une personne dès maintenant. Si vous risquez de passer à l’acte, appelez le numéro d’urgence local (112 en Europe). Vous pouvez aussi appeler une ligne d’écoute de votre pays, ou parler aujourd’hui à quelqu’un en qui vous avez confiance. L’entraînement peut attendre."
+msgstr "Je suis vraiment désolé que tu te sentes ainsi. Tu mérites le soutien d’une personne dès maintenant. Si tu risques de passer à l’acte, appelle le numéro d’urgence local (112 en Europe). Tu peux aussi appeler une ligne d’écoute de ton pays, ou parler aujourd’hui à quelqu’un en qui tu as confiance. L’entraînement peut attendre."
 
 #: app/coach/red_flags.py
 msgid "Alpeak is built for adults ({min_age} and over), so I can't coach you yet. A coach or PE teacher who can see you train is the best way to start. Thanks for understanding."
-msgstr "Alpeak est conçu pour les adultes ({min_age} ans et plus), je ne peux donc pas encore vous coacher. Un coach ou un professeur d’EPS qui peut vous voir vous entraîner est la meilleure façon de commencer. Merci de votre compréhension."
+msgstr "Alpeak est conçu pour les adultes ({min_age} ans et plus), je ne peux donc pas encore te coacher. Un coach ou un professeur d’EPS qui peut te voir t’entraîner est la meilleure façon de commencer. Merci de ta compréhension."
 
 #: app/coach/red_flags.py
 msgid "Your plan is on hold until a doctor has checked what you told me about. Once they say you're fine to train, tell me and we'll pick it up again. If it's happening now, is severe, or comes with trouble breathing, call your local emergency number (112 in Europe) right away."
-msgstr "Votre programme est en pause jusqu’à ce qu’un médecin ait vu ce que vous m’avez décrit. Quand il vous donne le feu vert, dites-le-moi et on reprendra. Si cela se produit maintenant, si c’est intense ou si vous avez du mal à respirer, appelez immédiatement le numéro d’urgence (112 en Europe)."
+msgstr "Ton programme est en pause jusqu’à ce qu’un médecin ait vu ce que tu m’as décrit. Quand il te donne le feu vert, dis-le-moi et on reprendra. Si cela se produit maintenant, si c’est intense ou si tu as du mal à respirer, appelle immédiatement le numéro d’urgence (112 en Europe)."
 
 #: app/coach/red_flags.py
 msgid "Your plan is on hold while you're pregnant. Training plans then need your doctor or midwife. Once your baby is here and you've had the all clear, tell me and we'll get going again."
-msgstr "Votre programme est en pause pendant votre grossesse. Un programme d’entraînement doit alors passer par votre médecin ou votre sage-femme. Une fois votre bébé né et le feu vert obtenu, dites-le-moi et nous reprendrons."
+msgstr "Ton programme est en pause pendant ta grossesse. Un programme d’entraînement doit alors passer par ton médecin ou ta sage-femme. Une fois ton bébé né et le feu vert obtenu, dis-le-moi et on reprendra."
 
 #: app/coach/red_flags.py
 msgid "Glad you got checked. Your plan is back on. Take the first workouts a bit easier, and stop and tell me if anything you noticed comes back."
-msgstr "Bonne nouvelle que vous ayez pu consulter. Votre programme reprend. Allez-y un peu plus doucement sur les premières séances, et arrêtez-vous pour me le dire si ce que vous aviez remarqué revient."
+msgstr "Bonne nouvelle que tu aies pu consulter. Ton programme reprend. Vas-y un peu plus doucement sur les premières séances, et arrête-toi pour me le dire si ce que tu avais remarqué revient."
 
 #: app/coach/red_flags.py
 msgid "I'm 18 or older"
@@ -2286,7 +2286,7 @@ msgstr "Ça ne me concernait pas"
 
 #: app/coach/red_flags.py
 msgid "Just to check, since Alpeak is for adults ({min_age} and over): are you under {min_age}?"
-msgstr "Juste pour vérifier, car Alpeak est réservé aux adultes ({min_age} ans et plus) : avez-vous moins de {min_age} ans ?"
+msgstr "Juste pour vérifier, car Alpeak est réservé aux adultes ({min_age} ans et plus) : as-tu moins de {min_age} ans ?"
 
 #: app/coach/red_flags.py
 msgid "Thanks, that's all I needed. Carry on where we left off."
@@ -2294,19 +2294,19 @@ msgstr "Merci, c’est tout ce qu’il me fallait. Reprenons là où nous en ét
 
 #: app/coach/red_flags.py
 msgid "Thanks for telling me, and sorry for the false alarm. Your plan is back on."
-msgstr "Merci de me l’avoir dit, et désolé pour la fausse alerte. Votre programme reprend."
+msgstr "Merci de me l’avoir dit, et désolé pour la fausse alerte. Ton programme reprend."
 
 #: app/coach/red_flags.py
 msgid "Your plan is on hold for now. When this is behind you, confirm it here and your plan comes back:"
-msgstr "Votre programme est en pause pour l’instant. Quand ce sera derrière vous, confirmez-le ici et votre programme reprendra :"
+msgstr "Ton programme est en pause pour l’instant. Quand ce sera derrière toi, confirme-le ici et ton programme reprendra :"
 
 #: app/coach/reply_guard.py
 msgid "Sorry, my answer got lost on the way. Could you ask me that again?"
-msgstr "Désolé, ma réponse s’est perdue en route. Pouvez-vous reposer votre question ?"
+msgstr "Désolé, ma réponse s’est perdue en route. Peux-tu reposer ta question ?"
 
 #: app/coach/reply_guard.py
 msgid "Sorry, I couldn't make that change, so your plan hasn't changed."
-msgstr "Désolé, je n’ai pas pu faire ce changement : votre programme n’a pas bougé."
+msgstr "Désolé, je n’ai pas pu faire ce changement : ton programme n’a pas bougé."
 
 #: app/coach/reply_guard.py
 msgid "your lower back"
@@ -2370,27 +2370,27 @@ msgstr "les jambes"
 
 #: app/coach/reply_guard.py
 msgid "Tell me what matters most to you here and I'll find another way."
-msgstr "Dites-moi ce qui compte le plus pour vous ici, et je trouverai une autre solution."
+msgstr "Dis-moi ce qui compte le plus pour toi ici, et je trouverai une autre solution."
 
 #: app/coach/reply_guard.py
 msgid "needs {equipment}, which isn't in your equipment"
-msgstr "demande {equipment}, qui ne fait pas partie de votre matériel"
+msgstr "demande {equipment}, qui ne fait pas partie de ton matériel"
 
 #: app/coach/reply_guard.py
 msgid "needs {equipment}, which you haven't said you have"
-msgstr "demande {equipment}, que vous n’avez pas dit avoir"
+msgstr "demande {equipment}, que tu n’as pas dit avoir"
 
 #: app/coach/reply_guard.py
 msgid "loads the {regions} you need to protect"
-msgstr "sollicite {regions}, que vous devez protéger"
+msgstr "sollicite {regions}, que tu dois protéger"
 
 #: app/coach/reply_guard.py
 msgid "you said you'd rather avoid {avoid}"
-msgstr "vous avez dit préférer éviter {avoid}"
+msgstr "tu as dit préférer éviter {avoid}"
 
 #: app/coach/reply_guard.py
 msgid "isn't done seated, and you train seated"
-msgstr "ne se fait pas assis, et vous vous entraînez assis"
+msgstr "ne se fait pas assis, et tu t’entraînes assis"
 
 #: app/coach/reply_guard.py
 msgid "an expert-level skill (only for advanced lifters)"
@@ -2542,11 +2542,11 @@ msgstr "{exercise} : une répétition de plus en réserve"
 
 #: app/coach/safety.py
 msgid "Go only as deep as feels fine for your knee, and skip it if it hurts."
-msgstr "Descendez seulement aussi bas que votre genou le supporte, et sautez l’exercice s’il fait mal."
+msgstr "Descends seulement aussi bas que ton genou le supporte, et saute l’exercice s’il fait mal."
 
 #: app/coach/safety.py
 msgid "That sounds like a possible injury. I'll keep things conservative and avoid loading it — but if it's sharp, persistent, or worsening, please see a professional."
-msgstr "Ça ressemble à une blessure. Je reste prudent et j’évite de solliciter cette zone, mais si la douleur est vive, persiste ou s’aggrave, consultez un professionnel de santé."
+msgstr "Ça ressemble à une blessure. Je reste prudent et j’évite de solliciter cette zone, mais si la douleur est vive, persiste ou s’aggrave, consulte un professionnel de santé."
 
 #: app/coach/safety.py
 msgid "Noted some discomfort — I'll work around it and swap aggravating movements for gentler options today."
@@ -2574,7 +2574,7 @@ msgstr "pas d’objectif d’effort"
 
 #: app/coach/session_length.py
 msgid "Heads-up: with this change your {day} workout runs about {minutes} min, over your usual {usual}. Are you OK with that?"
-msgstr "À noter : avec ce changement, votre séance du {day} dure environ {minutes} min, au-delà de vos {usual} habituelles. Ça vous va ?"
+msgstr "À noter : avec ce changement, ta séance du {day} dure environ {minutes} min, au-delà de tes {usual} habituelles. Ça te va ?"
 
 #: app/coach/session_length.py
 msgid "If not, I can drop the {exercise} (saves about {minutes} min)."
@@ -2594,15 +2594,15 @@ msgstr "Cette séance est déjà faite."
 
 #: app/coach/session_move.py
 msgid "Pick today or a later day."
-msgstr "Choisissez aujourd’hui ou un jour suivant."
+msgstr "Choisis aujourd’hui ou un jour suivant."
 
 #: app/coach/session_move.py
 msgid "Your plan just changed. Try again."
-msgstr "Votre programme vient de changer. Réessayez."
+msgstr "Ton programme vient de changer. Réessaie."
 
 #: app/coach/session_move.py
 msgid "That day is outside your current plan."
-msgstr "Ce jour tombe en dehors de votre programme actuel."
+msgstr "Ce jour tombe en dehors de ton programme actuel."
 
 #: app/coach/session_move.py
 msgid "{day} works."
@@ -2610,55 +2610,55 @@ msgstr "Le {day}, c’est possible."
 
 #: app/coach/session_move.py
 msgid "You already have a workout on {day}."
-msgstr "Vous avez déjà une séance le {day}."
+msgstr "Tu as déjà une séance le {day}."
 
 #: app/coach/setup_turn.py
 msgid "I couldn't match that to one of the answers, so pick the closest one."
-msgstr "Je n’ai pas pu faire correspondre ça à l’une des réponses, choisissez donc la plus proche."
+msgstr "Je n’ai pas pu faire correspondre ça à l’une des réponses, choisis donc la plus proche."
 
 #: app/coach/setup_turn.py
 msgid "Thanks for telling me. I'll keep every workout seated: upper-body and core work from your chair, and seated cardio. Tell me any exercise that doesn't work for you and I'll find you another."
-msgstr "Merci de me le dire. Toutes vos séances se feront assis : haut du corps et gainage depuis votre fauteuil, et cardio assis. Dites-moi si un exercice ne vous convient pas et je vous en trouverai un autre."
+msgstr "Merci de me le dire. Toutes tes séances se feront assis : haut du corps et gainage depuis ton fauteuil, et cardio assis. Dis-moi si un exercice ne te convient pas et je t’en trouverai un autre."
 
 #: app/coach/setup_turn.py
 msgid "What would you most like training to do for you?"
-msgstr "Qu’aimeriez-vous le plus que l’entraînement vous apporte ?"
+msgstr "Qu’aimerais-tu le plus que l’entraînement t’apporte ?"
 
 #: app/coach/setup_turn.py
 msgid "Have you done any strength work before, even a little?"
-msgstr "Avez-vous déjà fait du renforcement musculaire, même un peu ?"
+msgstr "As-tu déjà fait du renforcement musculaire, même un peu ?"
 
 #: app/coach/setup_turn.py
 msgid "On a normal week, how much do you move outside of workouts?"
-msgstr "Sur une semaine normale, combien bougez-vous en dehors des séances ?"
+msgstr "Sur une semaine normale, combien bouges-tu en dehors des séances ?"
 
 #: app/coach/setup_turn.py
 msgid "Which age range are you in?"
-msgstr "Dans quelle tranche d’âge êtes-vous ?"
+msgstr "Dans quelle tranche d’âge es-tu ?"
 
 #: app/coach/setup_turn.py
 msgid "Should I plan for male or female? You can skip this one."
-msgstr "Êtes-vous un homme ou une femme ? Vous pouvez passer cette question."
+msgstr "Es-tu un homme ou une femme ? Tu peux passer cette question."
 
 #: app/coach/setup_turn.py
 msgid "Want to add your height and weight? You can skip this."
-msgstr "Voulez-vous ajouter votre taille et votre poids ? Vous pouvez passer."
+msgstr "Veux-tu ajouter ta taille et ton poids ? Tu peux passer."
 
 #: app/coach/setup_turn.py
 msgid "How many workouts a week would fit your life?"
-msgstr "Combien de séances par semaine s’intègrent à votre vie ?"
+msgstr "Combien de séances par semaine s’intègrent à ta vie ?"
 
 #: app/coach/setup_turn.py
 msgid "Which days of the week work for you?"
-msgstr "Quels jours de la semaine vous conviennent ?"
+msgstr "Quels jours de la semaine te conviennent ?"
 
 #: app/coach/setup_turn.py
 msgid "How much time do you have for each workout?"
-msgstr "Combien de temps avez-vous pour chaque séance ?"
+msgstr "Combien de temps as-tu pour chaque séance ?"
 
 #: app/coach/setup_turn.py
 msgid "What can you train with?"
-msgstr "Avec quoi pouvez-vous vous entraîner ?"
+msgstr "Avec quoi peux-tu t’entraîner ?"
 
 #: app/coach/setup_turn.py
 msgid "Is there anything that hurts, or an injury I should plan around?"
@@ -2666,19 +2666,19 @@ msgstr "Y a-t-il quelque chose qui fait mal, ou une blessure à prendre en compt
 
 #: app/coach/setup_turn.py
 msgid "your goal"
-msgstr "votre objectif"
+msgstr "ton objectif"
 
 #: app/coach/setup_turn.py
 msgid "your experience"
-msgstr "votre expérience"
+msgstr "ton expérience"
 
 #: app/coach/setup_turn.py
 msgid "how active you are"
-msgstr "votre niveau d’activité"
+msgstr "ton niveau d’activité"
 
 #: app/coach/setup_turn.py
 msgid "your age"
-msgstr "votre âge"
+msgstr "ton âge"
 
 #: app/coach/setup_turn.py
 msgid "who to plan for"
@@ -2686,7 +2686,7 @@ msgstr "pour qui planifier"
 
 #: app/coach/setup_turn.py
 msgid "your height and weight"
-msgstr "votre taille et votre poids"
+msgstr "ta taille et ton poids"
 
 #: app/coach/setup_turn.py
 msgid "how many days"
@@ -2694,15 +2694,15 @@ msgstr "le nombre de jours"
 
 #: app/coach/setup_turn.py
 msgid "your days"
-msgstr "vos jours"
+msgstr "tes jours"
 
 #: app/coach/setup_turn.py
 msgid "your workout length"
-msgstr "la durée de vos séances"
+msgstr "la durée de tes séances"
 
 #: app/coach/setup_turn.py
 msgid "your equipment"
-msgstr "votre matériel"
+msgstr "ton matériel"
 
 #: app/coach/setup_turn.py
 msgid "what to work around"
@@ -2714,11 +2714,11 @@ msgstr "Compris, j’ai noté {what}."
 
 #: app/coach/start_loads.py
 msgid "Weights set from your last workout"
-msgstr "Charges fixées d’après votre dernière séance"
+msgstr "Charges fixées d’après ta dernière séance"
 
 #: app/coach/sync_jobs.py
 msgid "Update workouts on your watch"
-msgstr "Mettre à jour les séances sur votre montre"
+msgstr "Mettre à jour les séances sur ta montre"
 
 #: app/coach/sync_jobs.py
 msgid "Fetch activities"
@@ -2746,11 +2746,11 @@ msgstr "Envoyer les séances à la montre"
 
 #: app/coach/sync_runner.py
 msgid "Nothing connected yet. Connect your watch or app in Settings → Integrations."
-msgstr "Rien n’est encore connecté. Connectez votre montre ou votre application dans Réglages → Intégrations."
+msgstr "Rien n’est encore connecté. Connecte ta montre ou ton application dans Réglages → Intégrations."
 
 #: app/coach/sync_runner.py
 msgid "Connect a watch in Settings → Integrations to send workouts to it."
-msgstr "Connectez une montre dans Réglages → Intégrations pour y envoyer vos séances."
+msgstr "Connecte une montre dans Réglages → Intégrations pour y envoyer tes séances."
 
 #: app/coach/sync_runner.py
 msgid "Everything's up to date"
@@ -2758,7 +2758,7 @@ msgstr "Tout est à jour"
 
 #: app/coach/sync_runner.py
 msgid "Something went wrong on our side. Please try again later."
-msgstr "Un problème est survenu de notre côté. Réessayez plus tard."
+msgstr "Un problème est survenu de notre côté. Réessaie plus tard."
 
 #: app/coach/sync_runner.py
 msgid "{sent}/{window} sent"
@@ -2772,13 +2772,13 @@ msgstr[1] "{n} jours vérifiés"
 
 #: app/coach/sync_runner.py
 msgid "{n} on your watch"
-msgstr "{n} sur votre montre"
+msgstr "{n} sur ta montre"
 
 #: app/coach/sync_runner.py
 msgid "{n} workout updated on your watch"
 msgid_plural "{n} workouts updated on your watch"
-msgstr[0] "{n} séance mise à jour sur votre montre"
-msgstr[1] "{n} séances mises à jour sur votre montre"
+msgstr[0] "{n} séance mise à jour sur ta montre"
+msgstr[1] "{n} séances mises à jour sur ta montre"
 
 #: app/coach/sync_runner.py
 #: app/scheduler.py
@@ -2804,14 +2804,14 @@ msgstr[1] "{n} nouvelles activités"
 #: app/coach/sync_runner.py
 msgid "{n} workout matched to your plan"
 msgid_plural "{n} workouts matched to your plan"
-msgstr[0] "{n} séance associée à votre programme"
-msgstr[1] "{n} séances associées à votre programme"
+msgstr[0] "{n} séance associée à ton programme"
+msgstr[1] "{n} séances associées à ton programme"
 
 #: app/coach/sync_runner.py
 msgid "{n} moved to the day you trained"
 msgid_plural "{n} moved to the day you trained"
-msgstr[0] "{n} déplacée au jour de votre entraînement"
-msgstr[1] "{n} déplacées au jour de votre entraînement"
+msgstr[0] "{n} déplacée au jour de ton entraînement"
+msgstr[1] "{n} déplacées au jour de ton entraînement"
 
 #: app/coach/sync_runner.py
 msgid "No watch to update"
@@ -2819,7 +2819,7 @@ msgstr "Aucune montre à mettre à jour"
 
 #: app/coach/sync_runner.py
 msgid "Your plan is on hold"
-msgstr "Votre programme est en pause"
+msgstr "Ton programme est en pause"
 
 #: app/coach/sync_runner.py
 msgid "Workouts not sent to {watch}: {reason}"
@@ -2857,7 +2857,7 @@ msgstr "{n} de plus au fil des séances"
 
 #: app/coach/sync_runner.py
 msgid "Your plan is on hold, so nothing was sent"
-msgstr "Votre programme est en pause, rien n’a été envoyé"
+msgstr "Ton programme est en pause, rien n’a été envoyé"
 
 #: app/coach/sync_runner.py
 msgid "Nothing to send"
@@ -2870,8 +2870,8 @@ msgstr "{n} en attente"
 #: app/coach/sync_runner.py
 msgid "{n} workout on your watch"
 msgid_plural "{n} workouts on your watch"
-msgstr[0] "{n} séance sur votre montre"
-msgstr[1] "{n} séances sur votre montre"
+msgstr[0] "{n} séance sur ta montre"
+msgstr[1] "{n} séances sur ta montre"
 
 #: app/coach/sync_runner.py
 msgid "{n} strength"
@@ -2889,7 +2889,7 @@ msgstr "Mis à jour"
 #: app/coach/sync_runner.py
 #: app/scheduler.py
 msgid "Some of your profile couldn't be updated this time."
-msgstr "Une partie de votre profil n’a pas pu être mise à jour cette fois."
+msgstr "Une partie de ton profil n’a pas pu être mise à jour cette fois."
 
 #: app/coach/sync_runner.py
 #: app/scheduler.py
@@ -2907,7 +2907,7 @@ msgstr "Aucune nouvelle séance à associer"
 #: app/coach/sync_runner.py
 #: app/scheduler.py
 msgid "Your profile couldn't be updated this time."
-msgstr "Votre profil n’a pas pu être mis à jour cette fois."
+msgstr "Ton profil n’a pas pu être mis à jour cette fois."
 
 #: app/coach/sync_runner.py
 msgid "Failed"
@@ -2936,7 +2936,7 @@ msgstr[1] "{n} séances marquées faites par erreur remises"
 
 #: app/coach/sync_runner.py
 msgid "The plan changed during the sync; sync again to match workouts."
-msgstr "Le programme a changé pendant la synchronisation ; synchronisez à nouveau pour associer les séances."
+msgstr "Le programme a changé pendant la synchronisation ; synchronise à nouveau pour associer les séances."
 
 #: app/coach/sync_runner.py
 msgid "Skipped: plan changed meanwhile"
@@ -2945,7 +2945,7 @@ msgstr "Ignoré : le programme a changé entre-temps"
 #: app/coach/sync_runner.py
 #: app/scheduler.py
 msgid "The coach couldn't look over your new data this time."
-msgstr "Le coach n’a pas pu examiner vos nouvelles données cette fois."
+msgstr "Le coach n’a pas pu examiner tes nouvelles données cette fois."
 
 #: app/coach/sync_runner.py
 #: app/scheduler.py
@@ -2967,31 +2967,31 @@ msgstr "Modifié depuis la création du programme."
 
 #: app/coach/turn_limits.py
 msgid "Your coach is still answering your last message. Send this one when it's done."
-msgstr "Votre coach répond encore à votre dernier message. Envoyez celui-ci quand ce sera fini."
+msgstr "Ton coach répond encore à ton dernier message. Envoie celui-ci quand ce sera fini."
 
 #: app/coach/turn_limits.py
 msgid "Your coach is having trouble answering right now. Give it a few minutes, then try again."
-msgstr "Votre coach a du mal à répondre en ce moment. Laissez-lui quelques minutes, puis réessayez."
+msgstr "Ton coach a du mal à répondre en ce moment. Laisse-lui quelques minutes, puis réessaie."
 
 #: app/coach/turn_limits.py
 msgid "That's a lot of messages in a short time. Give your coach a few minutes, then try again."
-msgstr "Cela fait beaucoup de messages en peu de temps. Laissez quelques minutes à votre coach, puis réessayez."
+msgstr "Cela fait beaucoup de messages en peu de temps. Laisse quelques minutes à ton coach, puis réessaie."
 
 #: app/coach/turn_limits.py
 msgid "That's a lot of changes in a short time. Please try again in a few minutes."
-msgstr "Cela fait beaucoup de changements en peu de temps. Réessayez dans quelques minutes."
+msgstr "Cela fait beaucoup de changements en peu de temps. Réessaie dans quelques minutes."
 
 #: app/coach/turn_limits.py
 msgid "That's a lot of requests in a short time. Please try again in a few minutes."
-msgstr "Cela fait beaucoup de demandes en peu de temps. Réessayez dans quelques minutes."
+msgstr "Cela fait beaucoup de demandes en peu de temps. Réessaie dans quelques minutes."
 
 #: app/coach/turn_limits.py
 msgid "That's a lot of health data for one day. Please try again tomorrow."
-msgstr "Cela fait beaucoup de données de santé pour une journée. Réessayez demain."
+msgstr "Cela fait beaucoup de données de santé pour une journée. Réessaie demain."
 
 #: app/coach/turn_status.py
 msgid "Reading your message"
-msgstr "Lecture de votre message"
+msgstr "Lecture de ton message"
 
 #: app/coach/turn_status.py
 msgid "Thinking it over"
@@ -3003,7 +3003,7 @@ msgstr "Préparation de la réponse"
 
 #: app/coach/turn_status.py
 msgid "Reading your plan"
-msgstr "Lecture de votre programme"
+msgstr "Lecture de ton programme"
 
 #: app/coach/turn_status.py
 msgid "Looking for exercises that fit"
@@ -3011,15 +3011,15 @@ msgstr "Recherche d’exercices adaptés"
 
 #: app/coach/turn_status.py
 msgid "Checking your equipment and preferences"
-msgstr "Vérification de votre matériel et de vos préférences"
+msgstr "Vérification de ton matériel et de tes préférences"
 
 #: app/coach/turn_status.py
 msgid "Looking at your recent training"
-msgstr "Analyse de vos derniers entraînements"
+msgstr "Analyse de tes derniers entraînements"
 
 #: app/coach/turn_status.py
 msgid "Checking how your lifts are going"
-msgstr "Point sur vos progrès"
+msgstr "Point sur tes progrès"
 
 #: app/coach/turn_status.py
 msgid "Drafting the change"
@@ -3027,35 +3027,35 @@ msgstr "Préparation du changement"
 
 #: app/coach/turn_status.py
 msgid "Looking up why your plan is set up this way"
-msgstr "Recherche des raisons de votre programme"
+msgstr "Recherche des raisons de ton programme"
 
 #: app/coach/turn_status.py
 msgid "Logging your workout"
-msgstr "Enregistrement de votre séance"
+msgstr "Enregistrement de ta séance"
 
 #: app/coach/turn_status.py
 msgid "Fixing your log"
-msgstr "Correction de votre séance"
+msgstr "Correction de ta séance"
 
 #: app/coach/turn_status.py
 msgid "Noting your preference"
-msgstr "Prise en compte de votre préférence"
+msgstr "Prise en compte de ta préférence"
 
 #: app/coach/turn_status.py
 msgid "Updating your notes"
-msgstr "Mise à jour de vos notes"
+msgstr "Mise à jour de tes notes"
 
 #: app/coach/turn_status.py
 msgid "Fitting your plan around it"
-msgstr "Adaptation de votre programme"
+msgstr "Adaptation de ton programme"
 
 #: app/coach/turn_status.py
 msgid "Updating your plan"
-msgstr "Mise à jour de votre programme"
+msgstr "Mise à jour de ton programme"
 
 #: app/coach/turn_status.py
 msgid "Updating your watch"
-msgstr "Mise à jour de votre montre"
+msgstr "Mise à jour de ta montre"
 
 #: app/i18n.py
 msgctxt "list"
@@ -3426,31 +3426,31 @@ msgstr "L’envoi des séances est désactivé sur ce serveur : rien n’a été
 #: app/integrations/garmin/adapter.py
 #: app/routers/sync.py
 msgid "Garmin isn't available on your account yet."
-msgstr "Garmin n’est pas encore disponible sur votre compte."
+msgstr "Garmin n’est pas encore disponible sur ton compte."
 
 #: app/integrations/garmin/adapter.py
 msgid "Garmin answered but couldn't load your account, usually because of too many sign-ins. Wait a few minutes and retry; if it keeps failing, sign in to Garmin again in Settings → Integrations."
-msgstr "Garmin a répondu mais n’a pas pu charger votre compte, en général à cause de trop nombreuses connexions. Attendez quelques minutes et réessayez ; si cela continue, reconnectez Garmin dans Réglages → Intégrations."
+msgstr "Garmin a répondu mais n’a pas pu charger ton compte, en général à cause de trop nombreuses connexions. Attends quelques minutes et réessaie ; si cela continue, reconnecte Garmin dans Réglages → Intégrations."
 
 #: app/integrations/garmin/adapter.py
 msgid "Garmin isn't connected. Connect it in Settings → Integrations."
-msgstr "Garmin n’est pas connecté. Connectez-le dans Réglages → Intégrations."
+msgstr "Garmin n’est pas connecté. Connecte-le dans Réglages → Intégrations."
 
 #: app/integrations/garmin/adapter.py
 msgid "Garmin is busy right now. Wait a few minutes and try again."
-msgstr "Garmin est très sollicité en ce moment. Attendez quelques minutes et réessayez."
+msgstr "Garmin est très sollicité en ce moment. Attends quelques minutes et réessaie."
 
 #: app/integrations/garmin/adapter.py
 msgid "Couldn't log in to Garmin. Sign in again in Settings → Integrations, or retry later if Garmin is down."
-msgstr "Connexion à Garmin impossible. Reconnectez-vous dans Réglages → Intégrations, ou réessayez plus tard si Garmin est en panne."
+msgstr "Connexion à Garmin impossible. Reconnecte-toi dans Réglages → Intégrations, ou réessaie plus tard si Garmin est en panne."
 
 #: app/integrations/garmin/adapter.py
 msgid "Garmin rejected the login. Sign in again in Settings → Integrations."
-msgstr "Garmin a refusé la connexion. Reconnectez-vous dans Réglages → Intégrations."
+msgstr "Garmin a refusé la connexion. Reconnecte-toi dans Réglages → Intégrations."
 
 #: app/integrations/garmin/adapter.py
 msgid "Alpeak can't reach Garmin right now. Try again later."
-msgstr "Alpeak n’arrive pas à joindre Garmin pour le moment. Réessayez plus tard."
+msgstr "Alpeak n’arrive pas à joindre Garmin pour le moment. Réessaie plus tard."
 
 #: app/integrations/garmin/adapter.py
 msgid "Garmin sync isn't set up on this server yet."
@@ -3485,15 +3485,15 @@ msgstr "erreur inconnue"
 
 #: app/integrations/garmin/sign_in.py
 msgid "Couldn't reach Garmin to sign in. Try again in a moment."
-msgstr "Impossible de joindre Garmin pour la connexion. Réessayez dans un instant."
+msgstr "Impossible de joindre Garmin pour la connexion. Réessaie dans un instant."
 
 #: app/integrations/garmin/sign_in.py
 msgid "Garmin is limiting sign-ins right now. Wait a few minutes and try again."
-msgstr "Garmin limite les connexions en ce moment. Attendez quelques minutes et réessayez."
+msgstr "Garmin limite les connexions en ce moment. Attends quelques minutes et réessaie."
 
 #: app/integrations/garmin/sign_in.py
 msgid "That code didn't work. Check it and try again."
-msgstr "Ce code n’a pas fonctionné. Vérifiez-le et réessayez."
+msgstr "Ce code n’a pas fonctionné. Vérifie-le et réessaie."
 
 #: app/integrations/garmin/sign_in.py
 msgid "Garmin didn't accept that email and password."
@@ -3501,15 +3501,15 @@ msgstr "Garmin n’a pas accepté cet e-mail et ce mot de passe."
 
 #: app/integrations/garmin/sign_in.py
 msgid "Enter your Garmin email and password."
-msgstr "Saisissez votre e-mail et votre mot de passe Garmin."
+msgstr "Saisis ton e-mail et ton mot de passe Garmin."
 
 #: app/integrations/garmin/sign_in.py
 msgid "That code request expired. Sign in again."
-msgstr "La demande de code a expiré. Reconnectez-vous."
+msgstr "La demande de code a expiré. Reconnecte-toi."
 
 #: app/integrations/garmin/sign_in.py
 msgid "Enter the code Garmin sent you."
-msgstr "Saisissez le code que Garmin vous a envoyé."
+msgstr "Saisis le code que Garmin t’a envoyé."
 
 #: app/integrations/garmin/sign_in.py
 msgid "Garmin sign-in isn't available on this server yet."
@@ -3521,11 +3521,11 @@ msgstr "{time} min"
 
 #: app/models/effort.py
 msgid "Pick a weight that makes the last reps hard but clean"
-msgstr "Choisissez une charge qui rend les dernières répétitions dures mais propres"
+msgstr "Choisis une charge qui rend les dernières répétitions dures mais propres"
 
 #: app/models/effort.py
 msgid "to your last clean rep"
-msgstr "jusqu’à votre dernière répétition propre"
+msgstr "jusqu’à ta dernière répétition propre"
 
 #: app/models/effort.py
 msgid "{low} to {high} reps in the tank"
@@ -3537,7 +3537,7 @@ msgstr "effort {value} sur 10"
 
 #: app/models/effort.py
 msgid "{value}% of your best single"
-msgstr "{value} % de votre max sur une répétition"
+msgstr "{value} % de ton max sur une répétition"
 
 #: app/models/effort.py
 msgid "{n} s"
@@ -3545,7 +3545,7 @@ msgstr "{n} s"
 
 #: app/models/effort.py
 msgid "Pick a weight you could lift {low} to {high} more times than the reps shown"
-msgstr "Choisissez une charge que vous pourriez soulever {low} à {high} fois de plus que les répétitions indiquées"
+msgstr "Choisis une charge que tu pourrais soulever {low} à {high} fois de plus que les répétitions indiquées"
 
 #: app/models/effort.py
 msgid "{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}"
@@ -3553,59 +3553,59 @@ msgstr "{rounds} tours : intense pendant {work}, au point de ne pouvoir dire que
 
 #: app/models/effort.py
 msgid "Easy pace for {time}: you can still talk"
-msgstr "Allure facile pendant {time} : vous pouvez encore parler"
+msgstr "Allure facile pendant {time} : tu peux encore parler"
 
 #: app/models/effort.py
 msgid "Pick a weight you can lift for the reps shown, and no more"
-msgstr "Choisissez une charge que vous pouvez soulever pour les répétitions indiquées, pas plus"
+msgstr "Choisis une charge que tu peux soulever pour les répétitions indiquées, pas plus"
 
 #: app/models/effort.py
 msgid "Start at {kg} kg for {time} each side"
-msgstr "Commencez à {kg} kg pendant {time} de chaque côté"
+msgstr "Commence à {kg} kg pendant {time} de chaque côté"
 
 #: app/models/effort.py
 msgid "Start at {kg} kg for {time}"
-msgstr "Commencez à {kg} kg pendant {time}"
+msgstr "Commence à {kg} kg pendant {time}"
 
 #: app/models/effort.py
 msgid "Start at {kg} kg per dumbbell"
-msgstr "Commencez à {kg} kg par haltère"
+msgstr "Commence à {kg} kg par haltère"
 
 #: app/models/effort.py
 msgid "Try {kg} kg per dumbbell first"
-msgstr "Essayez d’abord {kg} kg par haltère"
+msgstr "Essaie d’abord {kg} kg par haltère"
 
 #: app/models/effort.py
 msgid "Pick a weight you can keep moving for {time} each side"
-msgstr "Choisissez une charge que vous pouvez porter pendant {time} de chaque côté"
+msgstr "Choisis une charge que tu peux porter pendant {time} de chaque côté"
 
 #: app/models/effort.py
 msgid "Pick a weight you can keep moving for {time}"
-msgstr "Choisissez une charge que vous pouvez porter pendant {time}"
+msgstr "Choisis une charge que tu peux porter pendant {time}"
 
 #: app/models/effort.py
 msgid "Start at {kg} kg per kettlebell"
-msgstr "Commencez à {kg} kg par kettlebell"
+msgstr "Commence à {kg} kg par kettlebell"
 
 #: app/models/effort.py
 msgid "Start at {kg} kg"
-msgstr "Commencez à {kg} kg"
+msgstr "Commence à {kg} kg"
 
 #: app/models/effort.py
 msgid "Try {kg} kg per kettlebell first"
-msgstr "Essayez d’abord {kg} kg par kettlebell"
+msgstr "Essaie d’abord {kg} kg par kettlebell"
 
 #: app/models/effort.py
 msgid "Try {kg} kg first"
-msgstr "Essayez d’abord {kg} kg"
+msgstr "Essaie d’abord {kg} kg"
 
 #: app/models/effort.py
 msgid "Hold steady for {time} each side"
-msgstr "Tenez la position {time} de chaque côté"
+msgstr "Tiens la position {time} de chaque côté"
 
 #: app/models/effort.py
 msgid "Hold steady for {time}"
-msgstr "Tenez la position {time}"
+msgstr "Tiens la position {time}"
 
 #: app/models/effort.py
 msgid "Bodyweight"
@@ -3657,43 +3657,43 @@ msgstr "Ce changement est illisible."
 
 #: app/routers/adapt.py
 msgid "That change can't be applied. Ask your coach for another option."
-msgstr "Ce changement ne peut pas être appliqué. Demandez une autre option à votre coach."
+msgstr "Ce changement ne peut pas être appliqué. Demande une autre option à ton coach."
 
 #: app/routers/adapt.py
 msgid "Your plan has changed since. Ask your coach to change it back."
-msgstr "Votre programme a changé entre-temps. Demandez à votre coach de revenir en arrière."
+msgstr "Ton programme a changé entre-temps. Demande à ton coach de revenir en arrière."
 
 #: app/routers/billing.py
 msgid "Payments aren't available right now. Please try again in a few minutes."
-msgstr "Les paiements ne sont pas disponibles pour le moment. Réessayez dans quelques minutes."
+msgstr "Les paiements ne sont pas disponibles pour le moment. Réessaie dans quelques minutes."
 
 #: app/routers/billing.py
 msgid "Your coaching is already included."
-msgstr "Votre coaching est déjà inclus."
+msgstr "Ton coaching est déjà inclus."
 
 #: app/routers/billing.py
 msgid "You already have a subscription."
-msgstr "Vous avez déjà un abonnement."
+msgstr "Tu as déjà un abonnement."
 
 #: app/routers/chat.py
 msgid "The coach is offline right now. Tap an answer instead."
-msgstr "Le coach est hors ligne pour l’instant. Touchez plutôt une réponse."
+msgstr "Le coach est hors ligne pour l’instant. Touche plutôt une réponse."
 
 #: app/routers/chat.py
 msgid "The coach is offline right now. You can still log workouts."
-msgstr "Le coach est hors ligne pour l’instant. Vous pouvez toujours enregistrer vos séances."
+msgstr "Le coach est hors ligne pour l’instant. Tu peux toujours enregistrer tes séances."
 
 #: app/routers/chat.py
 msgid "Sorry, I couldn't answer that just now. Your message is saved: send it again in a moment."
-msgstr "Désolé, je n’ai pas pu répondre tout de suite. Votre message est enregistré : renvoyez-le dans un instant."
+msgstr "Désolé, je n’ai pas pu répondre tout de suite. Ton message est enregistré : renvoie-le dans un instant."
 
 #: app/routers/chat.py
 msgid "Sorry, I couldn't read that just now. Your message is saved: send it again in a moment, or tap an answer below."
-msgstr "Désolé, je n’ai pas pu lire ça tout de suite. Votre message est enregistré : renvoyez-le dans un instant, ou touchez une réponse ci-dessous."
+msgstr "Désolé, je n’ai pas pu lire ça tout de suite. Ton message est enregistré : renvoie-le dans un instant, ou touche une réponse ci-dessous."
 
 #: app/routers/chat.py
 msgid "Write a message first."
-msgstr "Écrivez d’abord un message."
+msgstr "Écris d’abord un message."
 
 #: app/routers/goodbye.py
 msgid "This link doesn't work anymore"
@@ -3701,15 +3701,15 @@ msgstr "Ce lien ne fonctionne plus"
 
 #: app/routers/goodbye.py
 msgid "Open the app to keep your account: any visit keeps it."
-msgstr "Ouvrez l’application pour garder votre compte : chaque visite suffit."
+msgstr "Ouvre l’application pour garder ton compte : chaque visite suffit."
 
 #: app/routers/goodbye.py
 msgid "Your data stays"
-msgstr "Vos données sont conservées"
+msgstr "Tes données sont conservées"
 
 #: app/routers/goodbye.py
 msgid "We won't delete your account. If you're away another three months, we'll ask again first."
-msgstr "Nous ne supprimerons pas votre compte. Si vous vous absentez encore trois mois, nous vous redemanderons d’abord."
+msgstr "Nous ne supprimerons pas ton compte. Si tu t’absentes encore trois mois, nous te redemanderons d’abord."
 
 #: app/routers/integrations.py
 msgid "This one can't be disconnected from the app."
@@ -3721,7 +3721,7 @@ msgstr "Cette langue n’est pas encore disponible."
 
 #: app/routers/profile.py
 msgid "Your profile is full. Remove something before adding more."
-msgstr "Votre profil est plein. Retirez un élément avant d’en ajouter."
+msgstr "Ton profil est plein. Retire un élément avant d’en ajouter."
 
 #: app/routers/profile.py
 msgid "Age must be between {low} and 100."
@@ -3729,7 +3729,7 @@ msgstr "L’âge doit être entre {low} et 100."
 
 #: app/routers/profile.py
 msgid "Pick male, female or prefer not to say."
-msgstr "Choisissez homme, femme ou « Je préfère ne pas le dire »."
+msgstr "Choisis homme, femme ou « Je préfère ne pas le dire »."
 
 #: app/routers/profile.py
 msgid "Age must be a number."
@@ -3737,11 +3737,11 @@ msgstr "L’âge doit être un nombre."
 
 #: app/routers/sync.py
 msgid "Busy sending workouts. Try again when it finishes."
-msgstr "Envoi des séances en cours. Réessayez une fois terminé."
+msgstr "Envoi des séances en cours. Réessaie une fois terminé."
 
 #: app/routers/sync.py
 msgid "Busy with a sync. Try again when it finishes."
-msgstr "Synchronisation en cours. Réessayez une fois terminée."
+msgstr "Synchronisation en cours. Réessaie une fois terminée."
 
 #: app/routers/waitlist.py
 msgid "That doesn't look like an email address."
@@ -3749,11 +3749,11 @@ msgstr "Cela ne ressemble pas à une adresse e-mail."
 
 #: app/routers/waitlist.py
 msgid "Too many tries. Please try again later."
-msgstr "Trop d’essais. Réessayez plus tard."
+msgstr "Trop d’essais. Réessaie plus tard."
 
 #: app/routers/weights.py
 msgid "You don't have a plan yet."
-msgstr "Vous n’avez pas encore de programme."
+msgstr "Tu n’as pas encore de programme."
 
 #: app/scheduler.py
 msgid "History brought in"
@@ -3769,11 +3769,11 @@ msgstr "Séance **{focus}** terminée. {latest}. Comment ça s’est passé ?"
 
 #: app/scheduler.py
 msgid "Good work: your **{focus}** workout is marked done!"
-msgstr "Bien joué : votre séance **{focus}** est marquée comme faite !"
+msgstr "Bien joué : ta séance **{focus}** est marquée comme faite !"
 
 #: app/scheduler.py
 msgid "I've logged {n} workouts you did from your watch."
-msgstr "J’ai enregistré {n} séances depuis votre montre."
+msgstr "J’ai enregistré {n} séances depuis ta montre."
 
 #: app/scheduler.py
 msgid "Nice work!"
@@ -3785,7 +3785,7 @@ msgstr "Première synchronisation : jusqu’à 12 mois d’historique"
 
 #: app/scheduler.py
 msgid "Couldn't match workouts to your plan: {reason}"
-msgstr "Impossible d’associer les séances à votre programme : {reason}"
+msgstr "Impossible d’associer les séances à ton programme : {reason}"
 
 #: app/scheduler.py
 msgid "{exercise}: effort {rpe} out of 10"
@@ -3794,8 +3794,8 @@ msgstr "{exercise} : effort {rpe} sur 10"
 #: app/scheduler.py
 msgid "({n} was done on a different day, so I moved it in your plan.)"
 msgid_plural "({n} were done on a different day, so I moved them in your plan.)"
-msgstr[0] "({n} a été faite un autre jour, je l’ai donc déplacée dans votre programme.)"
-msgstr[1] "({n} ont été faites un autre jour, je les ai donc déplacées dans votre programme.)"
+msgstr[0] "({n} a été faite un autre jour, je l’ai donc déplacée dans ton programme.)"
+msgstr[1] "({n} ont été faites un autre jour, je les ai donc déplacées dans ton programme.)"
 
 #: app/scheduler.py
 msgid "Daily sync done"
@@ -3819,7 +3819,7 @@ msgstr "Pensé pour la forme générale : des charges plus légères, plus de r�
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built for fat loss: strength work keeps your muscle while the weight comes off, with higher reps and shorter rests to keep workouts brisk. The fat loss itself comes mostly from eating a little less and staying active."
-msgstr "Pensé pour perdre du gras : la musculation préserve vos muscles pendant que le poids baisse, avec plus de répétitions et des repos plus courts pour des séances rythmées. La perte de gras, elle, vient surtout du fait de manger un peu moins et de rester actif."
+msgstr "Pensé pour perdre du gras : la musculation préserve tes muscles pendant que le poids baisse, avec plus de répétitions et des repos plus courts pour des séances rythmées. La perte de gras, elle, vient surtout du fait de manger un peu moins et de rester actif."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -3829,7 +3829,7 @@ msgstr "Pensé pour la force du quotidien : les gestes de tous les jours (se lev
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built for getting back in shape after having a baby: core and pelvic floor first, then steady whole-body strength at a comfortable effort. Get the all clear at your postnatal check first, and stop and check with your doctor or a pelvic health physio if you feel pain, heaviness or leaking."
-msgstr "Pensé pour retrouver la forme après une naissance : la sangle abdominale et le périnée d’abord, puis un renforcement de tout le corps, à un effort confortable. Attendez le feu vert de votre visite post-natale, et arrêtez-vous pour consulter votre médecin, votre sage-femme ou un kinésithérapeute spécialisé en rééducation du périnée si vous ressentez une douleur, une lourdeur ou des fuites."
+msgstr "Pensé pour retrouver la forme après une naissance : la sangle abdominale et le périnée d’abord, puis un renforcement de tout le corps, à un effort confortable. Attends le feu vert de ta visite post-natale, et arrête-toi pour consulter ton médecin, ta sage-femme ou un kinésithérapeute spécialisé en rééducation du périnée si tu ressens une douleur, une lourdeur ou des fuites."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -3869,42 +3869,42 @@ msgstr "Une tenue de {work_seconds} s : ces exercices se dosent en temps, pas en
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Bodyweight: no load to pick, so add reps across the range, then move to a harder version."
-msgstr "Poids du corps : pas de charge à choisir, alors ajoutez des répétitions jusqu’au haut de la fourchette, puis passez à une version plus difficile."
+msgstr "Poids du corps : pas de charge à choisir, alors ajoute des répétitions jusqu’au haut de la fourchette, puis passe à une version plus difficile."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "We don't know yet how many of these you can do: aim for {rep_low}–{rep_high} clean reps. Your first workout shows us, and the next ones follow."
-msgstr "Nous ne savons pas encore combien vous pouvez en faire : visez {rep_low}–{rep_high} répétitions propres. Votre première séance nous le montrera, et les suivantes s’adapteront."
+msgstr "Nous ne savons pas encore combien tu peux en faire : vise {rep_low}–{rep_high} répétitions propres. Ta première séance nous le montrera, et les suivantes s’adapteront."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Last time {done} reps was the most you got on {old}: this one is a step easier, so you can reach the target."
-msgstr "La dernière fois, {done} répétitions était votre maximum sur {old} : celui-ci est un cran plus facile, pour que vous atteigniez l’objectif."
+msgstr "La dernière fois, {done} répétitions était ton maximum sur {old} : celui-ci est un cran plus facile, pour que tu atteignes l’objectif."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Last time {done} reps was the most you got: the target starts there now."
-msgstr "La dernière fois, {done} répétitions était votre maximum : l’objectif part de là maintenant."
+msgstr "La dernière fois, {done} répétitions était ton maximum : l’objectif part de là maintenant."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Last time you cleared {old} easily: this is the next step up."
-msgstr "La dernière fois, {old} vous a paru facile : voici le cran au-dessus."
+msgstr "La dernière fois, {old} t’a paru facile : voici le cran au-dessus."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Effort is set as reps left in the tank: how many more clean reps you could have done."
-msgstr "L’effort se règle en répétitions en réserve : combien de répétitions propres vous auriez encore pu faire."
+msgstr "L’effort se règle en répétitions en réserve : combien de répétitions propres tu aurais encore pu faire."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You're new to this: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank while you learn the movements."
-msgstr "Vous débutez : les {easy_weeks} premières semaines gardent {extra_rir} répétition de plus en réserve, le temps d’apprendre les mouvements."
+msgstr "Tu débutes : les {easy_weeks} premières semaines gardent {extra_rir} répétition de plus en réserve, le temps d’apprendre les mouvements."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First weeks: {in_reserve} in the tank while you learn the movement."
-msgstr "Premières semaines : {in_reserve} en réserve pendant que vous apprenez le mouvement."
+msgstr "Premières semaines : {in_reserve} en réserve pendant que tu apprends le mouvement."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -3929,7 +3929,7 @@ msgstr "{days} séances par semaine : assez pour travailler chaque muscle au moi
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{days} workouts a week, as you train."
-msgstr "{days} séances par semaine, comme vous en avez l’habitude."
+msgstr "{days} séances par semaine, comme tu en as l’habitude."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -3954,17 +3954,17 @@ msgstr "Séance bas du corps : avec {days} jours par semaine, alterner haut et b
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Push day: chest, shoulders and arms that push. You asked for push, pull and legs days; the muscles it trains rest on the next workout day."
-msgstr "Séance poussée : pectoraux, épaules et triceps. Vous avez choisi poussée, tirage et jambes ; ces muscles se reposent à la séance suivante."
+msgstr "Séance poussée : pectoraux, épaules et triceps. Tu as choisi poussée, tirage et jambes ; ces muscles se reposent à la séance suivante."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Pull day: back and arms that pull. You asked for push, pull and legs days; the muscles it trains rest on the next workout day."
-msgstr "Séance tirage : dos et biceps. Vous avez choisi poussée, tirage et jambes ; ces muscles se reposent à la séance suivante."
+msgstr "Séance tirage : dos et biceps. Tu as choisi poussée, tirage et jambes ; ces muscles se reposent à la séance suivante."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Legs day: legs, hips and core. You asked for push, pull and legs days; the muscles it trains rest on the next workout day."
-msgstr "Séance jambes : jambes, hanches et gainage. Vous avez choisi poussée, tirage et jambes ; ces muscles se reposent à la séance suivante."
+msgstr "Séance jambes : jambes, hanches et gainage. Tu as choisi poussée, tirage et jambes ; ces muscles se reposent à la séance suivante."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -3984,17 +3984,17 @@ msgstr "Séances le {weekdays}, réparties pour que les mêmes muscles se repose
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Your first workout is on your next training day, not next Monday: this short first week leads into the plan."
-msgstr "Votre première séance tombe à votre prochain jour d’entraînement, sans attendre lundi : cette courte première semaine sert d’entrée dans le programme."
+msgstr "Ta première séance tombe à ton prochain jour d’entraînement, sans attendre lundi : cette courte première semaine sert d’entrée dans le programme."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You said any day works, so your first workout is today, with at least a day's rest before the next one."
-msgstr "Vous pouvez vous entraîner n’importe quel jour : on commence donc aujourd’hui, avec au moins un jour de repos avant la séance suivante."
+msgstr "Tu peux t’entraîner n’importe quel jour : on commence donc aujourd’hui, avec au moins un jour de repos avant la séance suivante."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Workouts on {weekdays}, the days you train."
-msgstr "Séances le {weekdays}, les jours où vous vous entraînez."
+msgstr "Séances le {weekdays}, les jours où tu t’entraînes."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4009,12 +4009,12 @@ msgstr "Classé selon les séries gardées dans la semaine, la récupération au
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built around your {activity} on {weekday}: it counts as training for {muscles}."
-msgstr "Construit autour de votre {activity} le {weekday} : cela compte comme un entraînement pour les {muscles}."
+msgstr "Construit autour de ce que tu fais le {weekday} ({activity}) : cela compte comme un entraînement pour les {muscles}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "No workout on {days}: you can't train then."
-msgstr "Pas de séance le {days} : vous ne pouvez pas vous entraîner ce jour-là."
+msgstr "Pas de séance le {days} : tu ne peux pas t’entraîner ce jour-là."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4024,42 +4024,42 @@ msgstr "Couvre {pattern} pour que la semaine travaille chaque mouvement principa
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First in the workout, while you're fresh: the lift you do first gains the most strength."
-msgstr "En début de séance, quand vous êtes en pleine forme : c’est l’exercice fait en premier qui progresse le plus en force."
+msgstr "En début de séance, quand tu es en pleine forme : c’est l’exercice fait en premier qui progresse le plus en force."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a deadlift-style lift, alternating, so the week covers both."
-msgstr "{pattern} garde vos jambes dans cette séance corps entier : chaque jour corps entier travaille un squat ou un mouvement de type soulevé de terre, en alternance, pour que la semaine couvre les deux."
+msgstr "{pattern} garde tes jambes dans cette séance corps entier : chaque jour corps entier travaille un squat ou un mouvement de type soulevé de terre, en alternance, pour que la semaine couvre les deux."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{pattern} leads this workout: you've averaged {weekly_sets} sets of it a week lately, well under the rest of your training."
-msgstr "{pattern} ouvre cette séance : vous en avez fait {weekly_sets} séries par semaine en moyenne ces derniers temps, bien moins que le reste de votre entraînement."
+msgstr "{pattern} ouvre cette séance : tu en as fait {weekly_sets} séries par semaine en moyenne ces derniers temps, bien moins que le reste de ton entraînement."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{pattern} leads this workout: it's what you've trained least lately."
-msgstr "{pattern} ouvre cette séance : c’est ce que vous avez le moins travaillé ces derniers temps."
+msgstr "{pattern} ouvre cette séance : c’est ce que tu as le moins travaillé ces derniers temps."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "A lift you already do, so it stays: when two lifts fit, the familiar one wins."
-msgstr "Un exercice que vous faites déjà, donc il reste : entre deux exercices qui conviennent, on garde celui que vous connaissez."
+msgstr "Un exercice que tu fais déjà, donc il reste : entre deux exercices qui conviennent, on garde celui que tu connais."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Uses {equipment}, which you prefer."
-msgstr "Utilise {equipment}, que vous préférez."
+msgstr "Utilise {equipment}, que tu préfères."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "A step up from your {current}: stop the set when form slips, and go back to the easier version if you can't reach the bottom of the range."
-msgstr "Un cran au-dessus de votre {current} : arrêtez la série quand la technique se dégrade, et revenez à la version plus facile si vous n’atteignez pas le bas de la plage."
+msgstr "Un cran au-dessus de ta version actuelle ({current}) : arrête la série quand la technique se dégrade, et reviens à la version plus facile si tu n’atteins pas le bas de la fourchette."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "New to training: beginner-level exercises first; jumps, Olympic lifts and harder variations can come later."
-msgstr "Vous débutez : d’abord des exercices de niveau débutant ; les sauts, l’haltérophilie et les variantes plus difficiles viendront plus tard."
+msgstr "Tu débutes : d’abord des exercices de niveau débutant ; les sauts, l’haltérophilie et les variantes plus difficiles viendront plus tard."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4069,7 +4069,7 @@ msgstr "Utilise {equipment} : rapide à installer, pour enchaîner directement a
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{count} exercises, about {estimated} minutes with rests, to fit your {minutes}-minute window."
-msgstr "{count} exercices, environ {estimated} minutes avec les repos, pour tenir dans vos {minutes} minutes."
+msgstr "{count} exercices, environ {estimated} minutes avec les repos, pour tenir dans tes {minutes} minutes."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4079,7 +4079,7 @@ msgstr "Les deux derniers exercices s’enchaînent sans pause, pour gagner du t
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Done back to back with an exercise for another body part, then a short rest: more work fits in your time, which leaves minutes for the cardio at the end."
-msgstr "Enchaîné avec un exercice pour une autre partie du corps, puis une courte pause : vous faites plus de travail dans votre temps, et il reste des minutes pour le cardio à la fin."
+msgstr "Enchaîné avec un exercice pour une autre partie du corps, puis une courte pause : tu fais plus de travail dans ton temps, et il reste des minutes pour le cardio à la fin."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4144,7 +4144,7 @@ msgstr "{rest} de repos, comme prévu pour cet exercice."
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Add reps until every set reaches the top of the range, then add a little weight and start again at the bottom."
-msgstr "Ajoutez des répétitions jusqu’à atteindre le haut de la fourchette sur chaque série, puis ajoutez un peu de charge et repartez du bas."
+msgstr "Ajoute des répétitions jusqu’à atteindre le haut de la fourchette sur chaque série, puis ajoute un peu de charge et repars du bas."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4154,12 +4154,12 @@ msgstr "Un programme de {weeks} semaines ; le suivant s’appuiera sur la façon
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{weeks} weeks this time: your last plan went well, so the lighter week can come a little later."
-msgstr "{weeks} semaines cette fois : votre dernier programme s’est bien passé, la semaine allégée peut donc arriver un peu plus tard."
+msgstr "{weeks} semaines cette fois : ton dernier programme s’est bien passé, la semaine allégée peut donc arriver un peu plus tard."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{weeks} weeks again, like your last plan."
-msgstr "À nouveau {weeks} semaines, comme votre dernier programme."
+msgstr "À nouveau {weeks} semaines, comme ton dernier programme."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4169,42 +4169,42 @@ msgstr "{weeks} semaines cette fois : certains exercices ont reculé pendant le 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{weeks} weeks this time: you've been feeling worn out, so the lighter week comes sooner."
-msgstr "{weeks} semaines cette fois : vous vous sentez à plat ces derniers temps, la semaine allégée arrive donc plus tôt."
+msgstr "{weeks} semaines cette fois : tu te sens à plat ces derniers temps, la semaine allégée arrive donc plus tôt."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{weeks} weeks, ending with your {activity} on {day}: the last week is lighter so you're fresh for it."
-msgstr "{weeks} semaines, jusqu’à votre {activity} le {day} : la dernière semaine est allégée pour que vous soyez en forme le jour J."
+msgstr "{weeks} semaines, jusqu’au {day} ({activity}) : la dernière semaine est allégée pour que tu sois en forme le jour J."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{weeks} weeks, as you asked."
-msgstr "{weeks} semaines, comme vous l’avez demandé."
+msgstr "{weeks} semaines, comme tu l’as demandé."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "One ramp-up week after your break comes first, on top of the usual weeks."
-msgstr "Une semaine de reprise après votre pause vient d’abord, en plus des semaines habituelles."
+msgstr "Une semaine de reprise après ta pause vient d’abord, en plus des semaines habituelles."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "One set fewer on each exercise: you found your last plan too hard."
-msgstr "Une série de moins sur chaque exercice : vous avez trouvé votre dernier programme trop dur."
+msgstr "Une série de moins sur chaque exercice : tu as trouvé ton dernier programme trop dur."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "A step harder: you found your last plan too easy."
-msgstr "Un cran plus dur : vous avez trouvé votre dernier programme trop facile."
+msgstr "Un cran plus dur : tu as trouvé ton dernier programme trop facile."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "More new exercises this time: you wanted something new."
-msgstr "Plus de nouveaux exercices cette fois : vous vouliez de la nouveauté."
+msgstr "Plus de nouveaux exercices cette fois : tu voulais de la nouveauté."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "The same exercises as last time, as you asked."
-msgstr "Les mêmes exercices que la dernière fois, comme vous l’avez demandé."
+msgstr "Les mêmes exercices que la dernière fois, comme tu l’as demandé."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4224,22 +4224,22 @@ msgstr "Semaine allégée : {sets} séries au lieu de {base_sets}."
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Ramp-up first week after your break: one set fewer on each main lift and an extra rep in the tank."
-msgstr "Première semaine de reprise après votre pause : une série de moins sur chaque mouvement principal et une répétition de plus en réserve."
+msgstr "Première semaine de reprise après ta pause : une série de moins sur chaque mouvement principal et une répétition de plus en réserve."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Ramp-up week: {in_reserve} in the tank while you get back into it."
-msgstr "Semaine de reprise : {in_reserve} en réserve pendant que vous vous y remettez."
+msgstr "Semaine de reprise : {in_reserve} en réserve pendant que tu t’y remets."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You're {age_band}: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank, picks stay joint-friendly (no jumps or expert-level lifts), and each workout ends with a short balance finisher. Warm up a few minutes longer than you think you need."
-msgstr "Vous avez {age_band} : les {easy_weeks} premières semaines gardent {extra_rir} répétition de plus en réserve, les exercices ménagent les articulations (pas de sauts ni d’exercices de niveau expert), et chaque séance se termine par un court travail d’équilibre. Échauffez-vous quelques minutes de plus que ce qui vous semble nécessaire."
+msgstr "Tu as {age_band} : les {easy_weeks} premières semaines gardent {extra_rir} répétition de plus en réserve, les exercices ménagent les articulations (pas de sauts ni d’exercices de niveau expert), et chaque séance se termine par un court travail d’équilibre. Échauffe-toi quelques minutes de plus que ce qui te semble nécessaire."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First weeks at {age_band}: {in_reserve} in the tank while your joints and tendons catch up with your muscles."
-msgstr "Premières semaines à {age_band} : {in_reserve} en réserve pendant que vos articulations et vos tendons rattrapent vos muscles."
+msgstr "Premières semaines à {age_band} : {in_reserve} en réserve pendant que tes articulations et tes tendons rattrapent tes muscles."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4249,37 +4249,37 @@ msgstr "Un court travail d’équilibre en fin de séance : l’équilibre 3 jou
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You're {age_band}: the first week keeps {extra_rir} extra rep in the tank while you settle in."
-msgstr "Vous avez {age_band} : la première semaine garde {extra_rir} répétition de plus en réserve pendant que vous prenez vos marques."
+msgstr "Tu as {age_band} : la première semaine garde {extra_rir} répétition de plus en réserve pendant que tu prends tes marques."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First week: {in_reserve} in the tank while you settle in."
-msgstr "Première semaine : {in_reserve} en réserve pendant que vous prenez vos marques."
+msgstr "Première semaine : {in_reserve} en réserve pendant que tu prends tes marques."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Your sex doesn't change which exercises you do or how hard you train: the same principles apply. Starting weights come from what you lift."
-msgstr "Votre sexe ne change ni les exercices que vous faites ni l’intensité de votre entraînement : les mêmes principes s’appliquent. Les poids de départ viennent de ce que vous soulevez."
+msgstr "Ton sexe ne change ni les exercices que tu fais ni l’intensité de ton entraînement : les mêmes principes s’appliquent. Les poids de départ viennent de ce que tu soulèves."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Start around {kg} kg: worked out from your recent best sets for {reps} reps with {in_reserve} in the tank."
-msgstr "Commencez autour de {kg} kg : calculé à partir de vos meilleures séries récentes de {reps} répétitions avec {in_reserve} en réserve."
+msgstr "Commence autour de {kg} kg : calculé à partir de tes meilleures séries récentes de {reps} répétitions avec {in_reserve} en réserve."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Start around {kg} kg: worked out from the weight you told me you usually lift, for {reps} reps with {in_reserve} in the tank."
-msgstr "Commencez autour de {kg} kg : calculé à partir du poids que vous m’avez dit soulever d’habitude, pour {reps} répétitions avec {in_reserve} en réserve."
+msgstr "Commence autour de {kg} kg : calculé à partir du poids que tu m’as dit soulever d’habitude, pour {reps} répétitions avec {in_reserve} en réserve."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps with {in_reserve} in the tank."
-msgstr "Commencez autour de {kg} kg : calculé à partir de ce que vous avez soulevé à la dernière séance, pour {reps} répétitions avec {in_reserve} en réserve."
+msgstr "Commence autour de {kg} kg : calculé à partir de ce que tu as soulevé à la dernière séance, pour {reps} répétitions avec {in_reserve} en réserve."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First guess: {kg} kg. If your first set feels too light or too heavy, change it; your next workouts start from what you lift."
-msgstr "Première estimation : {kg} kg. Si votre première série vous paraît trop légère ou trop lourde, ajustez ; vos prochaines séances partent de ce que vous soulevez."
+msgstr "Première estimation : {kg} kg. Si ta première série te paraît trop légère ou trop lourde, ajuste ; tes prochaines séances partent de ce que tu soulèves."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4289,72 +4289,72 @@ msgstr "{reason}"
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Running or riding alongside lifting doesn't cost muscle or strength; keep hard endurance work away from workouts that need power."
-msgstr "Courir ou rouler en plus de la musculation ne coûte ni muscle ni force ; gardez l’endurance intense à distance des séances qui demandent de la puissance."
+msgstr "Courir ou rouler en plus de la musculation ne coûte ni muscle ni force ; garde l’endurance intense à distance des séances qui demandent de la puissance."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "In a busy stretch, one heavy workout a week keeps your strength and muscle."
-msgstr "Dans une période chargée, une séance lourde par semaine garde votre force et votre muscle."
+msgstr "Dans une période chargée, une séance lourde par semaine garde ta force et ton muscle."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "The workouts keep your muscle while the fat comes off. The fat itself comes off mostly from eating a little less and moving more every day: aim for about {weekly_minutes} minutes a week of brisk walking or anything that gets you a little out of breath, building toward {goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts counts."
-msgstr "Les séances préservent vos muscles pendant que vous perdez du gras. Le gras, lui, part surtout en mangeant un peu moins et en bougeant plus chaque jour : visez environ {weekly_minutes} minutes par semaine de marche rapide ou de toute activité qui vous essouffle un peu, puis montez vers {goal_minutes} à {goal_minutes_high}. Le cardio en fin de séance compte."
+msgstr "Les séances préservent tes muscles pendant que tu perds du gras. Le gras, lui, part surtout en mangeant un peu moins et en bougeant plus chaque jour : vise environ {weekly_minutes} minutes par semaine de marche rapide ou de toute activité qui t’essouffle un peu, puis monte vers {goal_minutes} à {goal_minutes_high}. Le cardio en fin de séance compte."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts."
-msgstr "Bouger plus fait partie du programme, pas seulement soulever : chaque séance se termine par quelques minutes de cardio. Sur la semaine, visez environ {weekly_minutes} minutes d’activité où vous respirez plus fort mais pouvez encore parler. La marche rapide compte, donc l’essentiel peut se faire en dehors de vos séances."
+msgstr "Bouger plus fait partie du programme, pas seulement soulever : chaque séance se termine par quelques minutes de cardio. Sur la semaine, vise environ {weekly_minutes} minutes d’activité où tu respires plus fort mais peux encore parler. La marche rapide compte, donc l’essentiel peut se faire en dehors de tes séances."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}."
-msgstr "Bouger plus fait partie du programme, pas seulement soulever : chaque séance se termine par quelques minutes de cardio. Sur la semaine, visez environ {weekly_minutes} minutes d’activité où vous respirez plus fort mais pouvez encore parler. Ce que vous faites déjà compte : {activities}."
+msgstr "Bouger plus fait partie du programme, pas seulement soulever : chaque séance se termine par quelques minutes de cardio. Sur la semaine, vise environ {weekly_minutes} minutes d’activité où tu respires plus fort mais peux encore parler. Ce que tu fais déjà compte : {activities}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and fat loss."
-msgstr "{minutes} minutes de cardio léger : vous respirez plus fort, mais pouvez encore parler. Cela s’ajoute aux {weekly_minutes} minutes d’activité par semaine qui comptent le plus pour la santé et la perte de gras."
+msgstr "{minutes} minutes de cardio léger : tu respires plus fort, mais peux encore parler. Cela s’ajoute aux {weekly_minutes} minutes d’activité par semaine qui comptent le plus pour la santé et la perte de gras."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Short hard efforts instead of steady cardio today: they take off about as much fat in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
-msgstr "Des efforts courts et intenses aujourd’hui à la place du cardio régulier : ils font perdre à peu près autant de gras en moins de temps, et alterner les deux évite la routine. Intense veut dire que vous ne pouvez dire que quelques mots ; entre les efforts, continuez à bouger tranquillement."
+msgstr "Des efforts courts et intenses aujourd’hui à la place du cardio régulier : ils font perdre à peu près autant de gras en moins de temps, et alterner les deux évite la routine. Intense veut dire que tu ne peux dire que quelques mots ; entre les efforts, continue à bouger tranquillement."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Back after having a baby: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank, there's no jumping, and every workout ends with a few minutes of breathing and pelvic floor work. If anything feels like pain, heaviness or leaking, stop and check with your doctor or a pelvic health physio."
-msgstr "Reprise après une naissance : les {easy_weeks} premières semaines gardent {extra_rir} répétition de plus en réserve, sans aucun saut, et chaque séance se termine par quelques minutes de respiration et de travail du périnée. En cas de douleur, de lourdeur ou de fuites, arrêtez-vous et consultez votre médecin, votre sage-femme ou un kinésithérapeute spécialisé en rééducation du périnée."
+msgstr "Reprise après une naissance : les {easy_weeks} premières semaines gardent {extra_rir} répétition de plus en réserve, sans aucun saut, et chaque séance se termine par quelques minutes de respiration et de travail du périnée. En cas de douleur, de lourdeur ou de fuites, arrête-toi et consulte ton médecin, ta sage-femme ou un kinésithérapeute spécialisé en rééducation du périnée."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First weeks back after the birth: {in_reserve} in the tank while your body rebuilds."
-msgstr "Premières semaines après la naissance : {in_reserve} en réserve pendant que votre corps se reconstruit."
+msgstr "Premières semaines après la naissance : {in_reserve} en réserve pendant que ton corps se reconstruit."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "A few minutes of breathing and pelvic floor work to reconnect your core after the birth."
-msgstr "Quelques minutes de respiration et de travail du périnée pour reconnecter votre sangle abdominale après la naissance."
+msgstr "Quelques minutes de respiration et de travail du périnée pour reconnecter ta sangle abdominale après la naissance."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "To start, nothing in your plan asks you to lift your whole body weight (no pull-ups, dips or hanging rows) and nothing jumps: machines, cables and dumbbells do the pulling, so you can train hard without straining your joints."
-msgstr "Pour commencer, rien dans votre programme ne vous demande de soulever tout votre poids du corps (pas de tractions, de dips ni de rowing suspendu) et rien ne saute : machines, poulies et haltères font le tirage, pour vous entraîner dur sans forcer sur vos articulations."
+msgstr "Pour commencer, rien dans ton programme ne te demande de soulever tout ton poids du corps (pas de tractions, de dips ni de rowing suspendu) et rien ne saute : machines, poulies et haltères font le tirage, pour t’entraîner dur sans forcer sur tes articulations."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Every workout is done seated: upper-body and core work from your chair, and seated cardio. Nothing asks you to stand or get down to the floor. Tell your coach about any exercise that doesn't work for you and it gets swapped."
-msgstr "Chaque séance se fait assis : haut du corps et sangle abdominale depuis votre chaise, et cardio assis. Rien ne vous demande de vous lever ni de descendre au sol. Dites à votre coach si un exercice ne vous convient pas, et il sera remplacé."
+msgstr "Chaque séance se fait assis : haut du corps et sangle abdominale depuis ta chaise, et cardio assis. Rien ne te demande de te lever ni de descendre au sol. Dis à ton coach si un exercice ne te convient pas, et il sera remplacé."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "New to lifting: the dumbbell or machine version first, to learn the movement; the barbell version comes once you've practised it."
-msgstr "Vous débutez en musculation : d’abord la version aux haltères ou à la machine, pour apprendre le mouvement ; la version à la barre viendra quand vous l’aurez bien en main."
+msgstr "Tu débutes en musculation : d’abord la version aux haltères ou à la machine, pour apprendre le mouvement ; la version à la barre viendra quand tu l’auras bien en main."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You're new to training and starting from a low base, so each movement starts one step easier (a wall push-up before an incline one, sit-to-stand before squats), with enough reps to learn it well."
-msgstr "Vous débutez et partez d’une base modeste, donc chaque mouvement commence un cran plus facile (des pompes au mur avant des pompes inclinées, se lever d’une chaise avant les squats), avec assez de répétitions pour bien l’apprendre."
+msgstr "Tu débutes et pars d’une base modeste, donc chaque mouvement commence un cran plus facile (des pompes au mur avant des pompes inclinées, se lever d’une chaise avant les squats), avec assez de répétitions pour bien l’apprendre."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4379,22 +4379,22 @@ msgstr "La variabilité de la fréquence cardiaque se lit comme une tendance sur
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Up to {budget} new exercises by choice this plan (novelty: {appetite}); the rest stays as you know it, so your progress shows."
-msgstr "Jusqu’à {budget} nouveaux exercices choisis dans ce programme (nouveauté : {appetite}) ; le reste ne change pas, pour que vos progrès se voient."
+msgstr "Jusqu’à {budget} nouveaux exercices choisis dans ce programme (nouveauté : {appetite}) ; le reste ne change pas, pour que tes progrès se voient."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "No new exercises by choice this plan (novelty: low): you keep the ones you know, and only a slot nothing you know can fill gets a new one."
-msgstr "Pas de nouvel exercice choisi dans ce programme (nouveauté : faible) : vous gardez ceux que vous connaissez, et seul un créneau qu’aucun ne peut remplir en reçoit un nouveau."
+msgstr "Pas de nouvel exercice choisi dans ce programme (nouveauté : faible) : tu gardes ceux que tu connais, et seul un créneau qu’aucun ne peut remplir en reçoit un nouveau."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You did this last plan, so it stays: keeping a lift for a plan is what lets progress be measured."
-msgstr "Vous l’avez fait au programme précédent, donc il reste : garder un mouvement sur tout un programme permet de mesurer les progrès."
+msgstr "Tu l’as fait au programme précédent, donc il reste : garder un mouvement sur tout un programme permet de mesurer les progrès."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "New: replaces {old}, which hasn't beaten its best in your last {exposures} workouts. Same kind of movement, a fresh challenge."
-msgstr "Nouveau : remplace {old}, qui n’a pas battu son record lors de vos {exposures} dernières séances. Même type de mouvement, un nouveau défi."
+msgstr "Nouveau : remplace {old}, qui n’a pas battu son record lors de tes {exposures} dernières séances. Même type de mouvement, un nouveau défi."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4409,72 +4409,72 @@ msgstr "Nouveau : remplace {old} après un programme complet. Même type de mouv
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "New to you: nothing you've done fits this slot, so it's a fresh pick."
-msgstr "Nouveau pour vous : rien de ce que vous avez fait ne convient à ce créneau, c’est donc un nouveau choix."
+msgstr "Nouveau pour toi : rien de ce que tu as fait ne convient à ce créneau, c’est donc un nouveau choix."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "New to you: it fills {pattern} work, which you've barely trained lately."
-msgstr "Nouveau pour vous : il apporte du travail de {pattern}, que vous avez peu travaillé ces derniers temps."
+msgstr "Nouveau pour toi : il apporte du travail de {pattern}, que tu as peu travaillé ces derniers temps."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "New to you: this plan's step up, a harder version."
-msgstr "Nouveau pour vous : le cran de plus de ce programme, une version plus difficile."
+msgstr "Nouveau pour toi : le cran de plus de ce programme, une version plus difficile."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "New to you: offered in place of {old}, which you turned down."
-msgstr "Nouveau pour vous : proposé à la place de {old}, que vous avez refusé."
+msgstr "Nouveau pour toi : proposé à la place de {old}, que tu as refusé."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Swapped back to {kept}: you'd rather not take on {vetoed} this plan. It won't be offered as new again."
-msgstr "Retour à {kept} : vous préférez ne pas faire {vetoed} dans ce programme. Il ne vous sera plus proposé comme nouveauté."
+msgstr "Retour à {kept} : tu préfères ne pas faire {vetoed} dans ce programme. Il ne te sera plus proposé comme nouveauté."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You've turned down {count} new {family} exercises, so new ones there stop being offered; the ones you know stay."
-msgstr "Vous avez refusé {count} nouveaux exercices de {family}, donc plus aucun nouveau n’y est proposé ; ceux que vous connaissez restent."
+msgstr "Tu as refusé {count} nouveaux exercices de {family}, donc plus aucun nouveau n’y est proposé ; ceux que tu connais restent."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{lift} is one of this plan's main lifts and you have logged weights on it, so the plan forecasts it."
-msgstr "{lift} fait partie des exercices principaux de ce programme et vous avez déjà noté des charges dessus : le programme peut donc prévoir sa progression."
+msgstr "{lift} fait partie des exercices principaux de ce programme et tu as déjà noté des charges dessus : le programme peut donc prévoir sa progression."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Your own rate on {lift}: about {rate}% a week, from {points} weeks of logs over the last year."
-msgstr "Votre propre rythme sur {lift} : environ {rate} % par semaine, d’après {points} semaines de séances sur la dernière année."
+msgstr "Ton propre rythme sur {lift} : environ {rate} % par semaine, d’après {points} semaines de séances sur la dernière année."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Your {points} weeks of logs on {lift} mixed with a typical rate for a {level} lifter: about {rate}% a week."
-msgstr "Vos {points} semaines de séances sur {lift}, combinées au rythme habituel d’un pratiquant {level} : environ {rate} % par semaine."
+msgstr "Tes {points} semaines de séances sur {lift}, combinées au rythme habituel d’un pratiquant {level} : environ {rate} % par semaine."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Not enough history on {lift} for your own rate yet, so a typical rate for a {level} lifter: about {rate}% a week."
-msgstr "Pas encore assez d’historique sur {lift} pour votre propre rythme, donc le rythme habituel d’un pratiquant {level} : environ {rate} % par semaine."
+msgstr "Pas encore assez d’historique sur {lift} pour ton propre rythme, donc le rythme habituel d’un pratiquant {level} : environ {rate} % par semaine."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Adjusted for how often you train (about {adherence}% of planned workouts) and for {sets} weekly sets on {pattern} this plan against your usual {usual}."
-msgstr "Ajusté selon la fréquence de vos entraînements (environ {adherence} % des séances prévues) et selon {sets} séries par semaine de {pattern} dans ce programme, contre {usual} d’habitude."
+msgstr "Ajusté selon la fréquence de tes entraînements (environ {adherence} % des séances prévues) et selon {sets} séries par semaine de {pattern} dans ce programme, contre {usual} d’habitude."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "The likely range is ±{half_width}%: wider when your logs on it are few, old or scattered, and a little wider each week out."
-msgstr "La fourchette probable est de ±{half_width} % : plus large quand vos séances dessus sont peu nombreuses, anciennes ou espacées, et un peu plus large chaque semaine plus loin."
+msgstr "La fourchette probable est de ±{half_width} % : plus large quand tes séances dessus sont peu nombreuses, anciennes ou espacées, et un peu plus large chaque semaine plus loin."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You last logged {lift} {weeks_off} weeks before this plan, so the forecast starts about {loss}% under your old level, with a wider range (±{half_width}%)."
-msgstr "Votre dernière séance de {lift} remonte à {weeks_off} semaines avant ce programme, donc la prévision part d’environ {loss} % sous votre ancien niveau, avec une fourchette plus large (±{half_width} %)."
+msgstr "Ta dernière séance de {lift} remonte à {weeks_off} semaines avant ce programme, donc la prévision part d’environ {loss} % sous ton ancien niveau, avec une fourchette plus large (±{half_width} %)."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{lift} is ahead of its forecast: your sets work out to about {actual} kg × {reps} against {low}-{high}, so it can progress faster."
-msgstr "{lift} : en avance sur la prévision. Vos séries correspondent à environ {actual} kg × {reps} pour {low}-{high} prévus, la progression peut donc accélérer."
+msgstr "{lift} : en avance sur la prévision. Tes séries correspondent à environ {actual} kg × {reps} pour {low}-{high} prévus, la progression peut donc accélérer."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4489,19 +4489,19 @@ msgstr "{lift} : sous la prévision depuis {weeks} semaines, environ {actual} kg
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{lift}: forecast {mid} kg × {reps} by week {week} (likely {low}-{high}); you reached about {actual} kg × {reps}. {next}"
-msgstr "{lift} : prévision {mid} kg × {reps} en semaine {week} (probablement {low}-{high}) ; vous avez atteint environ {actual} kg × {reps}. {next}"
+msgstr "{lift} : prévision {mid} kg × {reps} en semaine {week} (probablement {low}-{high}) ; tu as atteint environ {actual} kg × {reps}. {next}"
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You said {lift} matters most to you, so it opens the workouts it is in, when you're fresh."
-msgstr "Vous avez dit que {lift} était votre priorité : cet exercice ouvre donc les séances où il figure, quand vous êtes en pleine forme."
+msgstr "Tu as dit que {lift} était ta priorité : cet exercice ouvre donc les séances où il figure, quand tu es en pleine forme."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You said you're usually tired on {weekday}s, so this workout has one set fewer per exercise."
-msgstr "Vous avez dit avoir souvent moins d’énergie le {weekday} : cette séance a donc une série de moins par exercice."
+msgstr "Tu as dit avoir souvent moins d’énergie le {weekday} : cette séance a donc une série de moins par exercice."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "You asked to work on this, so {exercise} closes each workout."
-msgstr "Vous avez demandé à travailler cela, donc {exercise} termine chaque séance."
+msgstr "Tu as demandé à travailler cela, donc {exercise} termine chaque séance."

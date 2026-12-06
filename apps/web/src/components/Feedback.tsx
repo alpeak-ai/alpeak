@@ -47,7 +47,6 @@ export function FeedbackSheet({ where, onClose }: { where: FeedbackWhere; onClos
     setBusy(true)
     try {
       await sendFeedback({ rating: r, text: words, where })
-      toast(t`Thanks!`)
       onClose()
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), 'error')

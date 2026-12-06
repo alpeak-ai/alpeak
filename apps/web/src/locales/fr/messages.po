@@ -31,6 +31,11 @@ msgstr "{0, plural, one {# exercice} other {# exercices}}"
 msgid "{0, plural, one {# issue} other {# issues}}"
 msgstr "{0, plural, one {# problème} other {# problèmes}}"
 
+#. placeholder {0}: Math.round(n)
+#: src/components/Progress.tsx
+msgid "{0, plural, one {# rep} other {# reps}}"
+msgstr "{0, plural, one {# rép.} other {# rép.}}"
+
 #. placeholder {0}: sumSets(s)
 #: src/components/Today.tsx
 msgid "{0, plural, one {# set} other {# sets}}"
@@ -83,6 +88,11 @@ msgstr "{0} déconnecté"
 #: src/components/Progress.tsx
 msgid "{0} is up {kg} kg since {since}."
 msgstr "{0} : +{kg} kg depuis le {since}."
+
+#. placeholder {0}: kg(n)
+#: src/components/Progress.tsx
+msgid "{0} kg"
+msgstr ""
 
 #. placeholder {0}: formatNumber(num(nRow.kg) ?? 0)
 #. placeholder {0}: formatNumber(num(r.kg) ?? 0)
@@ -223,6 +233,10 @@ msgstr "{first} à {last}"
 #: src/components/Today.tsx
 msgid "{focus} details"
 msgstr "Détails {focus}"
+
+#: src/components/Progress.tsx
+msgid "{gain, plural, one {+# rep} other {+# reps}}"
+msgstr "{gain, plural, one {+# rép.} other {+# rép.}}"
 
 #: src/components/Integrations.tsx
 msgid "{h}h ago"
@@ -428,6 +442,11 @@ msgstr "Séance de {weekday}"
 #: src/lib/plan.ts
 msgid "/side"
 msgstr "/côté"
+
+#. placeholder {0}: kg(gain)
+#: src/components/Progress.tsx
+msgid "+{0} kg"
+msgstr "+{0} kg"
 
 #: src/components/Progress.tsx
 msgid "+{kg} kg"
@@ -1262,6 +1281,10 @@ msgstr "Personnalisé"
 #: src/components/EventCards.tsx
 msgid "Day"
 msgstr "Jour"
+
+#: src/components/Progress.tsx
+msgid "Day one vs now"
+msgstr "Premier jour vs aujourd’hui"
 
 #: src/components/SetupFlow.tsx
 msgid "Day to day"
@@ -2894,6 +2917,7 @@ msgid "now"
 msgstr "maintenant"
 
 #: src/components/Plan.tsx
+#: src/components/Progress.tsx
 msgid "Now"
 msgstr "Maintenant"
 

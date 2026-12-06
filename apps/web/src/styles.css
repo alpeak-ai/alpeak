@@ -1439,6 +1439,17 @@ h1, h2, h3 { text-wrap: balance; }
 .reveal-thumbs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .reveal-thumbs .wo-thumb { width: 44px; height: 38px; }
 .reveal-why { font-size: 14px; }
+/* Progress: day one's best set against the best now, the number rolling up as it opens. */
+.pg-dayone ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.pg-dayone li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name gain" "then now"; gap: 2px 12px; align-items: end; padding: 10px 0; border-top: 1px solid var(--line); }
+.pg-dayone li:first-child { border-top: 0; }
+.pg-dayone .pg-name { grid-area: name; font-weight: 650; }
+.pg-then, .pg-now { display: flex; flex-direction: column; gap: 1px; }
+.pg-then { grid-area: then; color: var(--muted); }
+.pg-now { grid-area: now; align-items: flex-end; }
+.pg-now b { font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.pg-now .pg-reps { font-size: 15px; font-weight: 600; color: var(--muted); }
+.pg-gain { grid-area: gain; justify-self: end; font-size: 13px; font-weight: 700; color: var(--ok); }
 /* Plan: the weeks as a mountain ridge, climbed so far in full colour, the summit flagged,
    a dot where you are now. Tap a week to open it. */
 .ridge { position: relative; margin: 4px 0 16px; }

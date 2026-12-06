@@ -4171,6 +4171,7 @@ msgstr "Sous Niveau, indique ce que tu sais déjà faire, pour que tes séances 
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
 msgid "Undo"
 msgstr "Annuler"
 

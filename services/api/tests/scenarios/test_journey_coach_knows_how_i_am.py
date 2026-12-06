@@ -207,3 +207,34 @@ def test_a_pain_report_never_clears_that_limitation(scenario, said):
     # Pain somewhere else, or the knee is fine: clearing works.
     assert s.coach_tool("clear_limitation", {"region": "knee"},
                         message="my knee doesn't hurt any more")["ok"]
+
+
+def test_a_rough_check_in_lightens_todays_workout_and_undo_puts_it_back(scenario):
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    plan_id = s.build_plan(started_weeks_ago=1)["id"]
+    repo, today = s.container.repo, date.today()
+    plan = repo.get_plan(plan_id)
+    assert plan is not None
+    ahead = sorted((x for x in plan.all_sessions() if x.date >= today), key=lambda x: x.date)
+    if ahead[0].date != today:
+        ahead[0].date = today  # the athlete trains today
+        repo.save_plan(plan)
+    before = s.plan(plan_id)
+
+    r = s.client.post("/readiness", json={"day": today.isoformat(), "sleep": 1, "energy": 2})
+    assert r.status_code == 200, r.text
+    eased = r.json()["eased"]
+    assert eased["note"].startswith("Rough day")
+    todays = next(x for x in s.sessions(eased["plan"]) if x["date"] == today.isoformat())
+    was = next(x for x in s.sessions(before) if x["id"] == todays["id"])
+    assert sum(p["sets"] for p in todays["prescriptions"]) < sum(
+        p["sets"] for p in was["prescriptions"])
+
+    back = s.client.post(f"/plans/{plan_id}/undo?version={eased['undo_version']}")
+    assert back.status_code == 200, back.text
+    again = next(x for x in s.sessions(back.json()) if x["id"] == todays["id"])
+    assert again["prescriptions"] == was["prescriptions"]
+    # Checking in again the same day leaves the workout alone.
+    r = s.client.post("/readiness", json={"day": today.isoformat(), "sleep": 1, "energy": 1})
+    assert r.json()["eased"] is None

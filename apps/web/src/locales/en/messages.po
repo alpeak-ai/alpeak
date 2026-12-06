@@ -4171,6 +4171,7 @@ msgstr "Under Level, pick what you can already do, so your workouts start at the
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
 msgid "Undo"
 msgstr "Undo"
 

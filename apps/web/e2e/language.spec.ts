@@ -1,13 +1,16 @@
-/** The language the app is in (translation plan PR 1): picked in Settings, applied at
- *  once, kept across a reload, and sent with every API call so server text matches. The
- *  e2e runs as the owner, who also sees languages still being translated. */
+/** The language the app is in (translation plan PR 1): applied at once, kept across a
+ *  reload, and sent with every API call so server text matches. The e2e runs as the
+ *  admin: a language still being translated is picked on the Admin page (Settings looks
+ *  the same as a member's, which has no Language row until a second language ships). */
 import { API_URL } from './env'
-import { expect, onboard, tab, test } from './fixtures'
+import { expect, onboard, pickPreviewLanguage, tab, test } from './fixtures'
 
 test('picking French switches the app, survives a reload and asks the server in French', async ({ page }) => {
   await onboard(page)
   await tab(page, 'Settings').click()
-  await page.getByRole('button', { name: /^Language/ }).click()
+  await expect(page.getByRole('button', { name: /^Language/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Admin', exact: true }).click()
+  await page.getByRole('button', { name: 'Languages being translated' }).click()
   const sheet = page.getByRole('dialog', { name: 'Language' })
   await expect(sheet.getByRole('button', { name: /English/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(sheet.getByRole('button', { name: /Français/ })).toHaveText('Français')
@@ -15,6 +18,7 @@ test('picking French switches the app, survives a reload and asks the server in 
   const asked = page.waitForRequest((r) => r.url().includes('/me/settings') && r.method() === 'PUT')
   await sheet.getByRole('button', { name: /Français/ }).click()
   expect((await asked).postDataJSON()).toEqual({ locale: 'fr' })
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Réglages', exact: true }).click()
 
   await expect(page.getByRole('heading', { name: 'Réglages', level: 1 })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Aujourd’hui' })).toBeVisible()
@@ -26,8 +30,7 @@ test('picking French switches the app, survives a reload and asks the server in 
   await expect(page.getByRole('heading', { name: 'Réglages', level: 1 })).toBeVisible()
 
   // And back.
-  await page.getByRole('button', { name: /^Langue/ }).click()
-  await page.getByRole('dialog').getByRole('button', { name: /English/ }).click()
+  await pickPreviewLanguage(page, 'English')
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
 })
 
@@ -37,9 +40,7 @@ test('after switching to French, the workout details are in French too', async (
   await tab(page, 'Today').click()
   await expect(page.getByRole('button', { name: /details$/ }).first()).toBeVisible()
 
-  await tab(page, 'Settings').click()
-  await page.getByRole('button', { name: /^Language/ }).click()
-  await page.getByRole('dialog', { name: 'Language' }).getByRole('button', { name: /Français/ }).click()
+  await pickPreviewLanguage(page, 'Français')
   await expect(page.getByRole('heading', { name: 'Réglages', level: 1 })).toBeVisible()
 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Aujourd’hui' }).click()

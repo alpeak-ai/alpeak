@@ -8,24 +8,20 @@ import {
   createProfileTrait,
   deleteCoachNote,
   getAccountSettings,
-  getConversationsJson,
-  getHealthDetails,
   getMe,
   rejectProfileTrait,
   restartOnboarding,
   saveAccountSettings,
   startAsNewMember,
-  wipeUserData,
   withdrawConsent,
 } from '../api'
 import type { AccountSettings } from '../api'
 import { signedOut, signInEnabled, signOut } from '../auth'
-import { currentLocale, intlLocale, LANGUAGE_NAMES, PREVIEW, SHIPPED } from '../i18n'
-import { chooseLocale } from '../i18n/account'
+import { currentLocale, intlLocale, LANGUAGE_NAMES, SHIPPED } from '../i18n'
 import { forgetLocalData } from '../localData'
 import { useStore } from '../store'
 import { testMemberId } from '../testMember'
-import type { HealthDetails, ProfileTrait, RungInfo } from '../types'
+import type { ProfileTrait, RungInfo } from '../types'
 import { confirmQuestion, GROUP_ORDER, groupLabel, provenance, traitGroup, traitLabel, traitValue } from '../lib/traits'
 import { ValueEditor, draftValid } from './ValueEditor'
 import { ProfileCards, sectionTitle } from './ProfileCards'
@@ -35,9 +31,9 @@ import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { IntegrationsSheet, integrationsBadge } from './Integrations'
 import { AdminPage } from './Admin'
+import { LanguageSheet } from './LanguageSheet'
 import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
-import type { Conn } from './Integrations'
 import { t } from '@lingui/core/macro'
 
 /** Parse a typed value: a number, a comma-separated list ("barbell, dumbbells"), else text. */
@@ -206,16 +202,16 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'coach' | 'integrations' | 'dev' | 'restart' | 'data' | 'language' | 'membership'
+type SettingsSheet = 'integrations' | 'restart' | 'data' | 'language' | 'membership'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
-  const { usage, health, plan, startTour, offline, toast, section, openSettings } = useStore()
+  const { health, plan, startTour, offline, toast, section, openSettings } = useStore()
   const [sheet, setSheet] = useState<SettingsSheet | null>(null)
   const conn = useConn()
+  // An admin sees Settings exactly as a member does: every admin tool is on the Admin
+  // page, and this one row (at the very end) is the way there.
   const admin = useIsAdmin()
-  const details = useHealthDetails(admin)
-  const languages = admin ? [...SHIPPED, ...PREVIEW] : SHIPPED
   const [membership, reloadMembership] = useMembership()
   // Back from the pay page (/settings?paid=1): open Membership, which waits for the payment.
   const [paid] = useState(() => new URLSearchParams(window.location.search).get('paid') === '1')
@@ -247,7 +243,7 @@ export function Settings() {
           <Icon name="chevron" size={16} />
         </button>
         <CoachEmailsRow />
-        {languages.length > 1 && (
+        {SHIPPED.length > 1 && (
           <button className="setting" onClick={() => setSheet('language')}>
             <span className="grow"><Trans>Language</Trans></span>
             <span className="muted">{LANGUAGE_NAMES[currentLocale()] ?? currentLocale()}</span>
@@ -277,32 +273,13 @@ export function Settings() {
             <span className="grow"><Trans>Sign out</Trans></span>
           </button>
         )}
-      </section>
-
-      {admin && (
-        <section className="card settings-card">
-          <div className="card-head"><h3>Server</h3></div>
+        {admin && (
           <button className="setting" onClick={() => openSettings('admin')}>
-            <span className="grow">Admin</span>
+            <span className="grow"><Trans>Admin</Trans></span>
             <Icon name="chevron" size={16} />
           </button>
-          <button className="setting" onClick={() => setSheet('coach')}>
-            <span className="grow">Coach model</span>
-            <span className={`badge ${conn.coach[0]}`}>{conn.coach[1]}</span>
-            <Icon name="chevron" size={16} />
-          </button>
-          <div className="setting static">
-            <span className="grow">Usage this month</span>
-            <span className="muted num">{usage ? `$${usage.month_usd.toFixed(2)}` : '—'}</span>
-          </div>
-          {details?.debug_routes && (
-            <button className="setting" onClick={() => setSheet('dev')}>
-              <span className="grow">Developer</span>
-              <Icon name="chevron" size={16} />
-            </button>
-          )}
-        </section>
-      )}
+        )}
+      </section>
 
       <p className="version">
         <Trans>Version {__APP_VERSION__}</Trans>
@@ -311,12 +288,10 @@ export function Settings() {
         )}
       </p>
 
-      {sheet === 'coach' && <CoachStatusSheet details={details} onClose={() => setSheet(null)} />}
       {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} />}
-      {sheet === 'dev' && <DevSheet onClose={() => setSheet(null)} />}
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
-      {sheet === 'language' && <LanguageSheet languages={languages} onClose={() => setSheet(null)} />}
+      {sheet === 'language' && <LanguageSheet languages={SHIPPED} onClose={() => setSheet(null)} />}
       {sheet === 'membership' && membership && (
         <MembershipSheet initial={membership} paid={paid} onClose={() => { setSheet(null); void reloadMembership() }} />
       )}
@@ -346,36 +321,6 @@ function CoachEmailsRow() {
       <span className="grow"><Trans>Emails from your coach</Trans></span>
       <span className="muted">{on ? t`On` : t`Off`}</span>
     </button>
-  )
-}
-
-/** Pick the language the app is in. A language still being translated (admins only)
- *  is marked, since parts of the app stay in English. */
-function LanguageSheet({ languages, onClose }: { languages: string[]; onClose: () => void }) {
-  const [busy, setBusy] = useState(false)
-  const current = currentLocale()
-  return (
-    <Sheet title={t`Language`} onClose={onClose}>
-      <div className="settings-card">
-        {languages.map((lang) => (
-          <button
-            key={lang}
-            className="setting"
-            aria-pressed={lang === current}
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true)
-              await chooseLocale(lang)
-              setBusy(false)
-              onClose()
-            }}
-          >
-            <span className="grow" lang={lang}>{LANGUAGE_NAMES[lang] ?? lang}</span>
-            {lang === current && <Icon name="check" size={16} />}
-          </button>
-        ))}
-      </div>
-    </Sheet>
   )
 }
 
@@ -440,29 +385,8 @@ function AddSheet({ busy, onClose, onAdd }: { busy: boolean; onClose: () => void
 }
 
 function useConn() {
-  const { chatStatus, integrations, offline } = useStore()
-  const coach: [Conn, string] = offline
-    ? ['error', t`Offline`]
-    : !chatStatus
-      ? ['unknown', '—']
-      : chatStatus.reason === 'ok'
-        ? ['ok', t`Connected`]
-        : chatStatus.reason === 'budget_reached'
-          ? ['warn', t`Paused`]
-          : chatStatus.reason === 'not_included'
-            ? ['warn', t`Not on Free`]
-          : ['error', t`No API key`]
-  return { coach, integrations: integrationsBadge(integrations) }
-}
-
-/** An admin's view of the server's setup (null until loaded, or for anyone else). */
-function useHealthDetails(admin: boolean): HealthDetails | null {
-  const [details, setDetails] = useState<HealthDetails | null>(null)
-  useEffect(() => {
-    if (!admin) return
-    getHealthDetails().then(setDetails).catch(() => setDetails(null))
-  }, [admin])
-  return details
+  const { integrations } = useStore()
+  return { integrations: integrationsBadge(integrations) }
 }
 
 /** Does this person run the server (an admin)? Without sign-in the server has one user,
@@ -514,63 +438,6 @@ function CoachingThisMonth() {
   )
 }
 
-function Rows({ rows }: { rows: [string, string, Conn?][] }) {
-  return (
-    <dl className="meta">
-      {rows.map(([k, v, s]) => (
-        <div key={k}><dt>{k}</dt><dd className={s ?? ''}>{v}</dd></div>
-      ))}
-    </dl>
-  )
-}
-
-const PROVIDER_NAMES: Record<string, string> = {
-  mistral: 'Mistral', anthropic: 'Anthropic', google: 'Google', openai_compatible: 'OpenAI-compatible server',
-}
-
-/** "Mistral · api.eu.mistral.ai": the company the calls go to, and the address. */
-function servedBy(h: HealthDetails): string {
-  const name = PROVIDER_NAMES[h.llm_provider] ?? h.llm_provider
-  return h.llm_host ? `${name} · ${h.llm_host}` : name
-}
-
-const MODEL_NAMES: Record<string, string> = {
-  'deepseek-v4-1-flash-1017': 'DeepSeek V4.1 Flash',
-  'mistral-large-latest': 'Mistral Large',
-  'mistral-small-latest': 'Mistral Small',
-}
-
-/** Most spent first, e.g. "Mistral Large $0.08 · Mistral Small $0.04". */
-function spendByModel(byModel: Record<string, number>): string {
-  const rows = Object.entries(byModel).sort((a, b) => b[1] - a[1])
-  return rows.map(([m, usd]) => `${MODEL_NAMES[m] ?? m} $${usd.toFixed(2)}`).join(' · ') || '—'
-}
-
-function CoachStatusSheet({ details, onClose }: { details: HealthDetails | null; onClose: () => void }) {
-  const { chatStatus, usage } = useStore()
-  const health = details
-  // Spend is for admins to see; the server sends members no dollars.
-  const admin = useIsAdmin()
-  const b = chatStatus?.budget
-  return (
-    <Sheet title="Coach model" onClose={onClose}>
-      <Rows rows={[
-        // What runs now, from the server's routing (the usage history below can still
-        // list models the coach no longer uses).
-        ...(health?.llm_models ?? []).map(m => [m.job, m.name] as [string, string]),
-        ['Served by', health ? servedBy(health) : '—'],
-        ['API key', chatStatus ? (chatStatus.llm_offline ? 'Not set' : 'Set') : '—', chatStatus ? (chatStatus.llm_offline ? 'error' : 'ok') : undefined],
-        ...(admin ? [
-          ['Budget', b ? (b.monthly_budget_usd > 0 ? `$${b.spent_usd.toFixed(2)} of $${b.monthly_budget_usd.toFixed(2)}` : `$${b.spent_usd.toFixed(2)} · no cap`) : '—', b?.reached ? 'warn' : undefined],
-          ['Your calls (all time)', usage ? String(usage.event_count) : '—'],
-          ['Your spend (all time)', usage ? `$${usage.total_usd.toFixed(2)}` : '—'],
-          ['Your spend by model', usage ? spendByModel(usage.by_model) : '—'],
-        ] as [string, string, Conn?][] : []),
-        ['Database', health ? health.database + (health.database_error ? `: ${health.database_error}` : '') : '—', health ? (health.database === 'ok' ? 'ok' : 'error') : undefined],
-      ]} />
-    </Sheet>
-  )
-}
 
 /** Start over: the plan and the setup answers go, the coach asks the questions again.
  *  Logged workouts and connected apps stay. */
@@ -670,48 +537,6 @@ function MyDataSheet({ onClose }: { onClose: () => void }) {
           </div>
         </>
       )}
-    </Sheet>
-  )
-}
-
-function DevSheet({ onClose }: { onClose: () => void }) {
-  const { toast } = useStore()
-  const [confirmWipe, setConfirmWipe] = useState(false)
-  const [busy, setBusy] = useState(false)
-  return (
-    <Sheet title="Developer" onClose={onClose}>
-      <div className="action-list">
-        <button className="action-row" onClick={async () => {
-          try {
-            const data = await getConversationsJson()
-            await navigator.clipboard.writeText(JSON.stringify(data, null, 2))
-            toast('Conversations copied')
-          } catch (e) {
-            toast(errMsg(e), 'error')
-          }
-        }}>
-          Copy conversations as JSON
-        </button>
-        <button className="action-row danger" disabled={busy} onClick={async () => {
-          if (!confirmWipe) {
-            setConfirmWipe(true)
-            setTimeout(() => setConfirmWipe(false), 5000)
-            return
-          }
-          setBusy(true)
-          try {
-            await wipeUserData()
-            await forgetLocalData()
-            try { localStorage.clear() } catch { /* ignore */ }
-            window.location.reload()
-          } catch (e) {
-            toast(errMsg(e), 'error')
-            setBusy(false)
-          }
-        }}>
-          {busy ? 'Wiping…' : confirmWipe ? 'Tap again to wipe all data' : 'Wipe all data'}
-        </button>
-      </div>
     </Sheet>
   )
 }

@@ -10,12 +10,15 @@ Real app, real OIDC sign-in (tests/test_auth_oidc.py), real SMTP to a small loca
 3. inviting a waiting-list address emails it (English and French) and its first sign-in
    gets in past the caps; the entry goes once they're an account;
 4. a failed invitation email leaves the address uninvited, so trying again sends it;
-5. an older web app saving the join settings without the total cap keeps the stored one.
+5. an older web app saving the join settings without the total cap keeps the stored one;
+6. open sign-ups: someone in straight away gets a welcome (not "you're in", not on an
+   invite), and every joining email ends with the Admin page's personal note when set.
 """
 
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 
@@ -73,6 +76,16 @@ def _html(msg) -> str:
     return msg.get_body(("html",)).get_content()
 
 
+def _wait_for(smtp: SmtpServer, n: int) -> list:
+    """The welcome goes out off the sign-in request: give it a moment."""
+    for _ in range(100):
+        if len(smtp.messages) >= n:
+            break
+        time.sleep(0.05)
+    assert len(smtp.messages) == n
+    return smtp.messages
+
+
 def _state(uid: str) -> Access:
     (acct,) = _repo().accounts_for_user(uid)
     return acct.access
@@ -93,6 +106,9 @@ def test_anyone_mode_stops_at_the_total_cap_and_upkeep_fills_freed_room(app_clie
     b = _sign_in(app_client, issuer, "b", "b@example.com")
     c = _sign_in(app_client, issuer, "c", "c@example.com")
     assert [_state(u) for u in (a, b, c)] == [Access.active, Access.active, Access.waiting]
+    welcomed = _wait_for(smtp, 2)  # a and b got straight in; c waits, so no email yet
+    assert sorted(m["To"] for m in welcomed) == ["a@example.com", "b@example.com"]
+    smtp.messages.clear()
     join = app_client.get("/admin/join", headers=owner).json()
     assert join["members"] == 3 and join["max_members"] == 3 and join["waiting"] == 1
     assert join["mail"] is True
@@ -269,3 +285,80 @@ def test_the_joining_emails_tell_the_new_year_offer_until_31_january():
     with use("fr"):
         assert "si tu t’inscris d’ici le 31 janvier." in join_mail.invite_content(
             30, date(2027, 1, 10)).lead
+
+
+# --- 6. open sign-ups and the personal note ------------------------------------------------
+
+
+NOTE = {"en": "I made Alpeak for weeks that never go to plan.\n\nTell me how it goes: just reply.",
+        "fr": "J’ai créé Alpeak pour les semaines qui ne se passent jamais comme prévu.",
+        "by": "Thib"}
+
+
+def test_an_open_sign_up_gets_a_welcome_in_its_language_with_the_note(app_client, issuer, smtp):
+    owner = _h(issuer, OWNER_SUB)
+    assert app_client.put("/admin/welcome-note", json=NOTE, headers=owner).json() == NOTE
+    _repo().save_join_config(JoinConfig(mode=JoinMode.anyone, daily_new_members=100,
+                                        max_members=0, welcome_note=_repo().get_join_config()
+                                        .welcome_note, welcome_note_by="Thib"))
+    issuer.email = "ana@example.com"
+    app_client.get("/auth/me", headers={**_h(issuer, "ana"), "Accept-Language": "fr"})
+    (msg,) = _wait_for(smtp, 1)
+    assert msg["To"] == "ana@example.com" and msg["Subject"] == "Bienvenue sur Alpeak"
+    body = _text(msg)
+    assert "Bienvenue sur Alpeak !" in body and "Ouvrir Alpeak" in body
+    assert "ta place" not in body  # no waiting list wording when nobody waited
+    assert body.index(NOTE["fr"]) < body.index("Thib") < body.index("Tu reçois")
+    page = _html(msg)
+    assert "J’ai créé Alpeak" in page and ">Thib</p>" in page and "hero-fr.jpg" in page
+    # A second sign-in sends nothing more.
+    app_client.get("/auth/me", headers=_h(issuer, "ana"))
+    time.sleep(0.3)
+    assert len(smtp.messages) == 1
+
+
+def test_no_welcome_for_the_invited_or_the_waiting(app_client, issuer, smtp):
+    owner = _h(issuer, OWNER_SUB)
+    _repo().add_waitlist_entry(WaitlistEntry(email="ivo@example.com"))
+    app_client.post("/admin/waitlist/invite", json={"emails": ["ivo@example.com"]}, headers=owner)
+    _wait_for(smtp, 1)  # the invitation
+    _sign_in(app_client, issuer, "ivo", "ivo@example.com")  # in, already invited
+    _sign_in(app_client, issuer, "wes", "wes@example.com")  # invite only: waits
+    time.sleep(0.3)
+    assert len(smtp.messages) == 1
+
+
+def test_the_note_ends_the_you_re_in_and_invitation_emails_too(app_client, issuer, smtp):
+    owner = _h(issuer, OWNER_SUB)
+    app_client.put("/admin/welcome-note", json=NOTE, headers=owner)
+    uid = _sign_in(app_client, issuer, "liv", "liv@example.com")
+    app_client.post(f"/admin/members/{uid}/let-in", headers=owner)
+    (msg,) = _wait_for(smtp, 1)
+    assert "Tell me how it goes: just reply.\n\nThib" in _text(msg).replace("\r", "")
+    smtp.messages.clear()
+    _repo().add_waitlist_entry(WaitlistEntry(email="noa@example.com"))
+    app_client.post("/admin/waitlist/invite", json={"emails": ["noa@example.com"]}, headers=owner)
+    (msg,) = _wait_for(smtp, 1)
+    body = _text(msg)
+    assert NOTE["en"].split("\n")[0] in body and NOTE["fr"] in body
+
+
+def test_no_note_until_one_is_set_and_join_settings_keep_it(app_client, issuer, smtp):
+    owner = _h(issuer, OWNER_SUB)
+    assert app_client.get("/admin/welcome-note", headers=owner).json() == {"en": "", "fr": "", "by": ""}
+    uid = _sign_in(app_client, issuer, "pia", "pia@example.com")
+    app_client.post(f"/admin/members/{uid}/let-in", headers=owner)
+    (msg,) = _wait_for(smtp, 1)
+    assert "border-top:1px solid #dde6ea;padding-top:24px" not in _html(msg)
+    app_client.put("/admin/welcome-note", json=NOTE, headers=owner)
+    app_client.put("/admin/join", json={"mode": "anyone", "daily_new_members": 7}, headers=owner)
+    assert app_client.get("/admin/welcome-note", headers=owner).json() == NOTE
+    # Blank words clear it.
+    out = app_client.put("/admin/welcome-note", json={"en": "  ", "fr": "", "by": ""},
+                         headers=owner).json()
+    assert out == {"en": "", "fr": "", "by": ""}
+
+
+def test_only_admins_set_the_note(app_client, issuer):
+    res = app_client.put("/admin/welcome-note", json=NOTE, headers=_h(issuer, "someone"))
+    assert res.status_code == 403

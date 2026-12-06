@@ -1050,6 +1050,16 @@ h1, h2, h3 { text-wrap: balance; }
 .signin-card h1 { margin: 0; font-size: 28px; }
 .signin-card p { margin: 0; }
 .signin-error { color: var(--danger); font-size: 14px; }
+/* Our own sign-in screen (LoginPage): email, then the code. */
+.login-page .signin-card { text-align: left; }
+.login-page .signin-card h1 { text-align: left; }
+.login-form { display: grid; gap: 4px; }
+.login-form .field { margin-bottom: 10px; }
+.login-form .field input { width: 100%; box-sizing: border-box; font-size: 16px; }
+.login-code { font-size: 26px !important; letter-spacing: 0.3em; text-align: center; height: 56px !important; }
+.login-or { text-align: center; font-size: 14px; }
+.login-links { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.login-wait { height: 120px; }
 .signin-provider { gap: 10px; }
 .signin-mark { width: 20px; height: 20px; flex: none; }
 /* Apple's and Google's button guidelines: Apple black (white in dark mode), Google white

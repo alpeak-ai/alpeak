@@ -1,0 +1,252 @@
+"""Alpeak's own sign-in screen (app.own_login, app.routers.login), against a ZITADEL that
+speaks the real v2 APIs over HTTP (tests/fake_zitadel.py) and real SMTP.
+
+Pinned:
+1. an address gets a 6-digit code in an Alpeak email, in the reader's language;
+2. the right code finishes the sign-in: a new address becomes a verified ZITADEL user with
+   the email-code method; an existing one keeps its user (its email marked verified and the
+   method added when missing); a wrong code says how many tries are left, then stops;
+3. a code works once, only for the sign-in it was sent for, and only for 10 minutes;
+4. codes are limited per address; answers never tell whether an address has an account;
+5. Google: a linked account signs in; an unlinked one with a verified email is linked to
+   the user with that email, or makes one; an unverified email is refused;
+6. the screen learns the address and the provider the app asked for; an unknown sign-in is
+   "expired"; ZITADEL down is "unavailable".
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from collections.abc import Iterator
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import own_login
+from tests.fake_zitadel import TOKEN, FakeZitadel
+from tests.smtp_server import SmtpServer
+from tests.smtp_server import smtp_env as _env
+from tests.test_auth_oidc import Issuer, signed_in_client
+
+GOOGLE = "google-idp"
+
+
+@pytest.fixture
+def zitadel() -> Iterator[FakeZitadel]:
+    z = FakeZitadel()
+    yield z
+    z.close()
+
+
+@pytest.fixture
+def smtp() -> Iterator[SmtpServer]:
+    s = SmtpServer()
+    yield s
+    s.close()
+
+
+@pytest.fixture
+def client(zitadel, smtp) -> Iterator[TestClient]:
+    own_login.reset_limits()
+    iss = Issuer()
+    env = {**_env(smtp), "OIDC_ISSUER": zitadel.url, "OIDC_GOOGLE_IDP_ID": GOOGLE}
+    yield from signed_in_client(iss, admin_token=TOKEN, extra_env=env)
+    iss.close()
+
+
+def _code(smtp: SmtpServer) -> str:
+    found = re.search(r"\b(\d{6})\b", smtp.messages[-1]["Subject"])
+    assert found
+    return found.group(1)
+
+
+def _send(client, rid: str, email: str, lang: str = "en"):
+    return client.post(f"/auth/login/{rid}/code", json={"email": email},
+                       headers={"Accept-Language": lang})
+
+
+# --- 1, 2. codes and finishing -------------------------------------------------------------
+
+
+def test_a_new_address_signs_up_with_a_code(client, zitadel, smtp):
+    rid = zitadel.new_request()
+    state = _send(client, rid, "New@Example.com", "fr").json()["state"]
+    (msg,) = smtp.messages
+    assert msg["To"] == "new@example.com"
+    assert re.fullmatch(r"\d{6} est ton code Alpeak", msg["Subject"])
+    page = msg.get_body(("html",)).get_content()
+    assert "Voici ton code" in page and 'lang="fr"' in page
+    code = _code(smtp)
+
+    out = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": code}).json()
+    assert out == {"callback_url": f"https://app.test/auth/callback?code=c-{rid}"}
+    uid, user = zitadel.user_by_email("new@example.com")
+    assert user["verified"] and user["otp"] and zitadel.finished[rid] == uid
+
+
+def test_an_existing_user_keeps_their_account(client, zitadel, smtp):
+    uid = zitadel.add_user("old@example.com", verified=False, otp=False)
+    rid = zitadel.new_request()
+    state = _send(client, rid, "old@example.com").json()["state"]
+    assert re.fullmatch(r"\d{6} is your Alpeak code", smtp.messages[0]["Subject"])
+    client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": _code(smtp)})
+    assert len(zitadel.users) == 1 and zitadel.finished[rid] == uid
+    assert zitadel.users[uid]["verified"] and zitadel.users[uid]["otp"]
+    # Again later: the method is already there; still fine.
+    rid2 = zitadel.new_request()
+    state = _send(client, rid2, "old@example.com").json()["state"]
+    assert client.post(f"/auth/login/{rid2}/verify",
+                       json={"state": state, "code": _code(smtp)}).status_code == 200
+
+
+def test_a_wrong_code_counts_down_then_stops(client, zitadel, smtp):
+    rid = zitadel.new_request()
+    state = _send(client, rid, "a@example.com").json()["state"]
+    good = _code(smtp)
+    bad = f"{(int(good) + 1) % 10**6:06d}"
+    lefts = []
+    for _ in range(4):
+        res = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": bad})
+        assert res.status_code == 400 and res.json()["detail"] == "wrong_code"
+        lefts.append(res.json()["left"])
+    assert lefts == [4, 3, 2, 1]
+    res = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": bad})
+    assert res.status_code == 429
+    # Even the right code is no good now.
+    res = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": good})
+    assert res.status_code == 429 and rid not in zitadel.finished
+
+
+def test_a_blocked_user_is_refused(client, zitadel, smtp):
+    zitadel.add_user("x@example.com", state="USER_STATE_LOCKED")
+    rid = zitadel.new_request()
+    state = _send(client, rid, "x@example.com").json()["state"]
+    res = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": _code(smtp)})
+    assert res.status_code == 403 and rid not in zitadel.finished
+
+
+# --- 3. once, for that sign-in, for 10 minutes ---------------------------------------------
+
+
+def test_a_code_works_once_and_only_for_its_sign_in(client, zitadel, smtp):
+    rid, other = zitadel.new_request(), zitadel.new_request()
+    state = _send(client, rid, "b@example.com").json()["state"]
+    code = _code(smtp)
+    res = client.post(f"/auth/login/{other}/verify", json={"state": state, "code": code})
+    assert res.status_code == 410
+    assert client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": code}).status_code == 200
+    again = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": code})
+    assert again.status_code == 429
+    tampered = client.post(f"/auth/login/{rid}/verify", json={"state": state[:-4] + "AAAA", "code": code})
+    assert tampered.status_code == 410
+
+
+def test_a_code_expires_after_ten_minutes():
+    from app.config import Settings
+
+    s = Settings(oidc_admin_token="t" * 32, account_hash_key="k" * 32)
+    own_login.reset_limits()
+    now = time.time()
+    state, code = own_login.send_code(s, "R", "c@example.com", "1.2.3.4", now=now)
+    with pytest.raises(own_login.LoginError) as err:
+        own_login.check_code(s, "R", state, code, now=now + own_login.CODE_TTL_S + 1)
+    assert err.value.kind == "expired"
+    assert own_login.check_code(s, "R", state, code, now=now + 60) == "c@example.com"
+
+
+# --- 4. limits, and no telling who has an account -------------------------------------------
+
+
+def test_codes_are_limited_per_address(client, zitadel, smtp):
+    rid = zitadel.new_request()
+    for _ in range(own_login.CODES_PER_ADDRESS_HOUR):
+        assert _send(client, rid, "d@example.com").status_code == 200
+    assert _send(client, rid, "d@example.com").status_code == 429
+    assert _send(client, rid, "e@example.com").status_code == 200  # someone else is fine
+
+
+def test_known_and_unknown_addresses_look_the_same(client, zitadel, smtp):
+    zitadel.add_user("known@example.com", otp=True)
+    rid = zitadel.new_request()
+    a = _send(client, rid, "known@example.com")
+    b = _send(client, rid, "nobody@example.com")
+    assert a.status_code == b.status_code == 200 and set(a.json()) == set(b.json()) == {"state"}
+    # Nothing reached ZITADEL yet: the address is looked up only after the code.
+    assert not [c for c in zitadel.calls if c[1] == "/v2/users"]
+
+
+def test_a_bad_address_is_refused(client, zitadel):
+    rid = zitadel.new_request()
+    assert _send(client, rid, "not an address").status_code == 422
+
+
+# --- 5. Google ------------------------------------------------------------------------------
+
+
+def test_google_start_goes_to_google_and_back_to_the_screen(client, zitadel):
+    rid = zitadel.new_request()
+    out = client.post(f"/auth/login/{rid}/idp", json={"idp_id": GOOGLE}).json()
+    assert out["auth_url"].startswith("https://accounts.google.test/")
+    urls = zitadel.last_intent_urls
+    assert urls["successUrl"] == f"https://app.alpeak.test/auth/login?authRequest={rid}&idp=done"
+    assert urls["failureUrl"].endswith("&idp=failed")
+    # Only the providers this server offers.
+    assert client.post(f"/auth/login/{rid}/idp", json={"idp_id": "other"}).status_code == 403
+
+
+def test_a_linked_google_account_signs_in(client, zitadel):
+    uid = zitadel.add_user("g@example.com", otp=False)
+    iid, tok = zitadel.add_intent("google-1", "g@example.com", linked_to=uid)
+    rid = zitadel.new_request()
+    out = client.post(f"/auth/login/{rid}/idp/done", json={"intent_id": iid, "intent_token": tok})
+    assert out.status_code == 200 and zitadel.finished[rid] == uid
+
+
+def test_an_unlinked_google_account_joins_the_user_with_its_email(client, zitadel):
+    uid = zitadel.add_user("h@example.com", verified=False)
+    iid, tok = zitadel.add_intent("google-2", "h@example.com")
+    rid = zitadel.new_request()
+    out = client.post(f"/auth/login/{rid}/idp/done", json={"intent_id": iid, "intent_token": tok})
+    assert out.status_code == 200 and zitadel.finished[rid] == uid
+    user = zitadel.users[uid]
+    assert user["verified"] and user["links"][0]["userId"] == "google-2"
+    assert len(zitadel.users) == 1
+
+
+def test_a_new_google_account_makes_its_user(client, zitadel):
+    iid, tok = zitadel.add_intent("google-3", "fresh@example.com")
+    rid = zitadel.new_request()
+    out = client.post(f"/auth/login/{rid}/idp/done", json={"intent_id": iid, "intent_token": tok})
+    assert out.status_code == 200
+    uid, user = zitadel.user_by_email("fresh@example.com")
+    assert user["verified"] and zitadel.finished[rid] == uid
+
+
+def test_a_google_account_without_a_verified_email_is_refused(client, zitadel):
+    iid, tok = zitadel.add_intent("google-4", "unv@example.com", verified=False)
+    rid = zitadel.new_request()
+    out = client.post(f"/auth/login/{rid}/idp/done", json={"intent_id": iid, "intent_token": tok})
+    assert out.status_code == 403 and not zitadel.users
+
+
+# --- 6. what the screen learns; failures ----------------------------------------------------
+
+
+def test_the_screen_learns_the_address_and_the_provider_asked_for(client, zitadel):
+    rid = zitadel.new_request(scope=["openid", f"urn:zitadel:iam:org:idp:id:{GOOGLE}"],
+                              login_hint="z@example.com")
+    out = client.get(f"/auth/login/{rid}").json()
+    assert out == {"login_hint": "z@example.com", "idp_id": GOOGLE, "google_idp_id": GOOGLE,
+                   "apple_idp_id": ""}
+    res = client.get("/auth/login/V2_unknown")
+    assert res.status_code == 410 and res.json()["detail"] == "expired"
+
+
+def test_zitadel_down_is_unavailable(client, zitadel, smtp):
+    rid = zitadel.new_request()
+    state = _send(client, rid, "f@example.com").json()["state"]
+    zitadel.down = True
+    res = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": _code(smtp)})
+    assert res.status_code == 503 and res.json()["detail"] == "unavailable"
+    assert client.get(f"/auth/login/{rid}").status_code == 503

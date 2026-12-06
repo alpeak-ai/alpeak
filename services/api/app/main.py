@@ -31,6 +31,7 @@ from app.routers import (
     integrations,
     knowledge,
     log,
+    login,
     me,
     plans,
     profile,
@@ -112,7 +113,7 @@ def create_app() -> FastAPI:
     modules = [
         health, chat, plans, sync, usage, log, adapt, readiness, profile, knowledge,
         rulebook, events, forecast, integrations, auth, admin, me, weights, waitlist, gifts,
-        billing, progress, setup, feedback,
+        billing, progress, setup, feedback, login,
     ]
     if dev:
         modules.append(debug)  # wipe / raw dumps: dev and tests only (DEV_ENVS)

@@ -1,6 +1,6 @@
 /** Winter: from 1 December to 6 January a little snow settles on the A of the Alpeak mark, then
  *  it goes back to normal on its own. Same window and drawing as the public pages
- *  (public/welcome/snow.js). `?season=winter` or `?season=off` forces it, for previews. */
+ *  (the public site draws the same snow). `?season=winter` or `?season=off` forces it, for previews. */
 export function isWinter(now: Date = new Date(), search: string = typeof location === 'undefined' ? '' : location.search): boolean {
   const forced = /[?&]season=(winter|off)\b/.exec(search)?.[1]
   if (forced) return forced === 'winter'

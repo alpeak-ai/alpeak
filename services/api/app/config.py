@@ -85,7 +85,7 @@ class Settings(BaseSettings):
     oidc_apple_idp_id: str = ""
     oidc_google_idp_id: str = ""
 
-    # The public landing page's waitlist on Cloudflare (site/functions/api/waitlist.js):
+    # The hosted service's waitlist on its public website (Cloudflare):
     # Admin pulls new sign-ups from here into the app and then removes them there. The app
     # only calls out; nothing on this server is exposed. Empty URL = local list only.
     waitlist_remote_url: str = ""  # e.g. https://alpeak.ai/api/waitlist

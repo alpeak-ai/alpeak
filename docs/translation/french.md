@@ -4,10 +4,9 @@ The app's French should read as if a French-speaking coach wrote it, not as a tr
 Write for someone at the gym, phone in hand, between two sets. This guide covers the server
 catalog (`services/api/app/locales/fr/messages.po`), the web catalog
 (`apps/web/src/locales/fr/messages.po`), the exercise names and how-tos
-(`services/api/app/locales/fr/exercises.json`) and the French landing page
-(`apps/web/public/welcome/fr/`, with the demo's and sign-up form's words in `fr/text.js`).
-Change a landing page in both languages at once: `site/test/links.test.mjs` fails when a
-French page loses a section its English twin has.
+(`services/api/app/locales/fr/exercises.json`) and the French public pages
+(`apps/web/public/fr/`). The hosted service's website follows the same rules; it lives with
+the hosting setup, and its CI runs the same checks on its French pages.
 
 Most of it is checked automatically: `services/api/tests/test_french_style.py` (glossary,
 "tu", apostrophes, placeholders, untranslated text, names that can't agree) and

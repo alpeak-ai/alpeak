@@ -50,7 +50,7 @@ logger = logging.getLogger("ai-gym-coach.waitlist")
 # Plain addresses only: letters, digits and . _ % + - before the @, a dotted domain after.
 # Nothing markup-shaped, and no leading = + - @ (how a spreadsheet formula starts), since
 # "Copy all addresses" pastes these into other tools. Real proof comes with the invite.
-# Kept in step with site/functions/api/waitlist.js.
+# Kept in step with the public website's waitlist function.
 _EMAIL = re.compile(r"^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$")
 MAX_ENTRIES = 5000  # far above any beta; stops a script from filling the disk
 PER_HOUR = 300  # new addresses an hour, from everyone together

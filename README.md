@@ -95,7 +95,6 @@ services/api/          the API (FastAPI)
   app/data/            storage (memory, SQLite, Postgres)
 apps/web/              the web app, plus ios/ and android/ phone shells (Capacitor)
 packages/exercise-db/  the exercise catalog and its build scripts
-site/                  the public website
 deploy/                Compose files, backups (./alpeak runs them)
 docs/                  self-hosting, sign-in, backups, cost limits, security, the rule book
 ```

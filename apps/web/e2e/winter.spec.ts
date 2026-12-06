@@ -39,15 +39,3 @@ test('with reduced motion the snow is just there, nothing falls', async ({ page 
   const anim = await page.locator('.brand .snow-peak').evaluate((el) => getComputedStyle(el).animationName)
   expect(anim).toBe('none')
 })
-
-test('the public pages show the snow in winter only', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-12-15T10:00:00'))
-  for (const path of ['/welcome/index.html', '/welcome/fr/index.html', '/welcome/self-host.html']) {
-    await page.goto(path)
-    await expect(page.locator('.logo-mark .snow-peak')).toHaveCount(1)
-  }
-  await page.clock.setFixedTime(new Date('2027-03-01T10:00:00'))
-  await page.goto('/welcome/index.html')
-  await expect(page.locator('.logo-mark svg')).toBeVisible()
-  await expect(page.locator('.logo-mark .snow-peak')).toHaveCount(0)
-})

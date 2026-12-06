@@ -92,11 +92,11 @@ export default defineConfig(({ mode }) => {
           // The heading font ships with the app so it also works offline.
           globPatterns: ['**/*.{js,css,html,woff2,svg,png}'],
           navigateFallback: '/index.html',
-          // Static pages next to the app (the /welcome landing page, about, privacy
+          // Static pages next to the app (about, privacy
           // policy, terms) are plain HTML, not app routes; /api/ addresses opened in the
           // address bar (downloads, webhooks) must reach the server. Workbox tests these
           // against path + query, so "/terms.html?x" must match too.
-          navigateFallbackDenylist: [/^\/welcome/, /\.html(\?|$)/, /^\/api\//],
+          navigateFallbackDenylist: [/\.html(\?|$)/, /^\/api\//],
         },
       }),
     ],

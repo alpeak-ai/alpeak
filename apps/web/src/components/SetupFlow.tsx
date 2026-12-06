@@ -14,7 +14,12 @@ export interface SetupAnswers {
   answers: Record<string, string[]>
   dumbbell_max_kg?: number
   note: string
+  /** What they typed, as typed: a goal of their own, what to work around (the flow shows
+   *  it again when reopened after a reload). */
+  words?: SetupWords
 }
+
+export interface SetupWords { goal?: string; care?: string }
 
 const ANY = 'any'
 const HEIGHT_CM = [120, 230]
@@ -79,8 +84,10 @@ const AREAS: [string, MessageDescriptor][] = [
  *  of text). Big tiles and plain choices, a progress bar, Back; a screen with a single
  *  question moves on as soon as it is answered. The last screen hands back to the coach.
  *  `start`: the screen to open on (a recap line reopens its question). */
-export function SetupFlow({ questions, busy, start = 0, reopen = 0, onDone, onClose, onType, corner = <SettingsLink /> }: {
+export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDone, onClose, onType, corner = <SettingsLink /> }: {
   questions: OnboardingQuestion[]; busy: boolean; start?: number
+  /** What they had typed, to show again (setup before signing in, after a reload). */
+  words?: SetupWords
   /** Bumped to show `start` again in a flow kept open (setup before signing in keeps its
    *  answers while the programme is on screen). */
   reopen?: number
@@ -93,11 +100,16 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, onDone, onCl
   const byStep = useMemo(() => Object.fromEntries(questions.map((q) => [q.step, q])), [questions])
   const screens = useMemo(() => SCREENS.filter((s) => s.steps.some((k) => byStep[k])), [byStep])
   const [at, setAt] = useState(Math.min(start, Math.max(0, screens.length - 1)))
+  // Body areas tapped earlier come back as the answer's values ("knee"): shown again as
+  // "Yes" with those areas picked.
+  const tappedAreas = (byStep.injuries?.preselected ?? [])
+    .map((v) => AREAS.find(([a]) => a.toLowerCase() === v)?.[0]).filter((a): a is string => !!a)
   const [picked, setPicked] = useState<Record<string, string[]>>(() =>
-    Object.fromEntries(questions.map((q) => [q.step, q.preselected ?? []])))
-  const [goalText, setGoalText] = useState('')
-  const [areas, setAreas] = useState<string[]>([])
-  const [careText, setCareText] = useState('')
+    Object.fromEntries(questions.map((q) => [q.step,
+      q.step === 'injuries' && tappedAreas.length ? ['explain'] : q.preselected ?? []])))
+  const [goalText, setGoalText] = useState(words?.goal ?? '')
+  const [areas, setAreas] = useState<string[]>(tappedAreas)
+  const [careText, setCareText] = useState(words?.care ?? '')
   const [imperial, setImperial] = useState(() => typeof navigator !== 'undefined' && /^en-(US|LR|MM)$/i.test(navigator.language))
   const [cm, setCm] = useState('')
   const [kg, setKg] = useState('')
@@ -238,6 +250,10 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, onDone, onCl
       answers,
       dumbbell_max_kg: dumbbells && dbVal !== null && !dbBad ? dbVal : undefined,
       note: notes.join('\n'),
+      words: {
+        goal: get('goal')[0] === 'other' ? goalText.trim() : undefined,
+        care: careYes ? careText.trim() || undefined : undefined,
+      },
     })
   }
 

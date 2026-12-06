@@ -26,12 +26,17 @@ test('the first workout gives every exercise a weight or a cue, never "RIR"', as
   // Nothing measured yet: weighted lifts get a light first guess to try, with the effort.
   await expect(sheet.getByText(/^Try \d+(\.\d+)? kg( per (dumbbell|kettlebell))? first · \d to \d reps in the tank$/).first()).toBeVisible()
   await expect(sheet).not.toContainText(/\bRIR\b|\bRPE\b|e1RM/)
-  await expect(sheet.getByRole('button', { name: 'Log workout' })).toBeVisible()
+  // Logged from here when it's today's; otherwise it can move to today (the first workout
+  // is on the next training day, so which one shows depends on the weekday the test runs).
+  await expect(sheet.getByRole('button', { name: /^(Log workout|Do it today)$/ })).toBeVisible()
 })
 
 test('"Set starting weights" sets the starting weight on the first workout', async ({ page }) => {
-  // The link sits on the first-workout card on Today.
-  await page.getByRole('button', { name: 'Set starting weights' }).first().click()
+  // Every row already has a first guess to try, so Today's card doesn't ask: the link is
+  // in the workout's details.
+  await expect(page.getByRole('button', { name: 'Set starting weights' })).toHaveCount(0)
+  await page.getByRole('button', { name: /details$/ }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Set starting weights' }).click()
   const sheet = page.getByRole('dialog', { name: 'Starting weights' })
   await expect(sheet).toBeVisible()
   const save = sheet.getByRole('button', { name: 'Set my starting weights' })
@@ -43,10 +48,9 @@ test('"Set starting weights" sets the starting weight on the first workout', asy
   await sheet.getByRole('textbox', { name: `${lift} reps` }).fill('8')
   await save.click()
   await expect(page.getByText('Starting weights set for your next workouts')).toBeVisible()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(sheet).toHaveCount(0)
 
-  // The workout now says where to start on that lift.
-  await page.getByRole('button', { name: /details$/ }).first().click()
+  // The workout, still open, now says where to start on that lift.
   const workout = page.getByRole('dialog')
   const row = workout.locator('.wo-ex').filter({ hasText: lift }).first()
   await expect(row.locator('.wo-cue')).toHaveText(/^Start at \d+(\.\d+)? kg/)

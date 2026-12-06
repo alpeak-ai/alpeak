@@ -67,6 +67,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 button:disabled { cursor: default; opacity: 0.45; }
 :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 h1, h2, h3, p { margin: 0; }
+/* No lone last word on a heading ("Training that fits / you"). */
+h1, h2, h3 { text-wrap: balance; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .dim { color: var(--dim); }
@@ -187,7 +189,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Stats */
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .stat {
   display: flex; flex-direction: column; gap: 2px;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -1096,6 +1098,15 @@ h1, h2, h3, p { margin: 0; }
   min-height: 100dvh; display: grid; place-items: center; background: var(--bg);
   padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
 }
+/* Switching language before signing in (GuestSetup): the other languages' short names. */
+.lang-switch { display: flex; gap: 2px; flex: none; min-width: 40px; justify-content: flex-end; }
+.lang-switch-btn {
+  min-width: 40px; height: 40px; padding: 0 10px; border-radius: 20px; background: var(--surface-2);
+  color: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: 0.04em;
+}
+.lang-switch-btn:hover { color: var(--fg); }
+.welcome { position: relative; }
+.welcome-lang { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; }
 .welcome-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .welcome-mark {
   width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
@@ -1309,7 +1320,7 @@ h1, h2, h3, p { margin: 0; }
 .live-summary-ask, [data-testid="live-summary"] .live-ask { margin: 4px 0 16px; }
 [data-testid="live-summary"] .live-ask-row button { background: var(--surface-2); color: var(--fg); }
 [data-testid="live-summary"] .live-ask-row button.on { background: var(--accent); color: var(--accent-fg); }
-.live-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 16px; }
+.live-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 14px 0 16px; }
 .live-stats div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 8px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
 .live-stats b { font-family: var(--font-display); font-size: 24px; font-variant-numeric: tabular-nums; }
 .live-stats small { color: var(--muted); font-size: 12.5px; line-height: 1.25; }
@@ -1376,3 +1387,23 @@ h1, h2, h3, p { margin: 0; }
 .guest-save p { margin: 0 0 4px; line-height: 1.45; }
 .guest-save .fine { font-size: 13.5px; }
 .guest-save .consent-check { margin-top: 4px; }
+
+/* Workout summary: lifts done for the first time, with today's best set to beat. */
+.live-start { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 6px; margin: 0 0 14px; }
+.live-start h2 { font-size: 16px; font-weight: 700; }
+.live-start h2 { margin-bottom: 4px; }
+.live-start ul { list-style: none; margin: 0; padding: 0; }
+.live-start li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.live-start li:first-child { border-top: 0; }
+.live-start li b { font-weight: 650; white-space: nowrap; }
+/* The plan screen after setup: the first week, day by day, with a still of each exercise. */
+.reveal-week { margin: 18px 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.reveal-week-title { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding: 14px 16px 4px; }
+.reveal-week ul { list-style: none; margin: 0; padding: 0; }
+.reveal-day { display: flex; gap: 14px; padding: 12px 16px; align-items: flex-start; }
+.reveal-day + .reveal-day { border-top: 1px solid var(--line); }
+.reveal-day .srow-date { padding-top: 2px; }
+.reveal-day-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.reveal-thumbs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.reveal-thumbs .wo-thumb { width: 44px; height: 38px; }
+.reveal-why { font-size: 14px; }

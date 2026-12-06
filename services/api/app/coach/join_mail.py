@@ -123,8 +123,8 @@ def _season(lead: str, today: date | None, invite: bool = False) -> str:
         out += " " + _("Pick the day you want to start: Monday {day} January works.",
                        day=monday.day)
     if OFFER_FROM <= today <= OFFER_LAST_DAY:
-        out += " " + (_("New Year offer: CHF 5 a month for your first 3 months. Sign up by "
-                        "31 January.")
+        out += " " + (_("New Year offer: CHF 5 a month for your first 3 months, if you sign "
+                        "up by 31 January.")
                       if invite else
                       _("New Year offer: CHF 5 a month for your first 3 months."))
     return out

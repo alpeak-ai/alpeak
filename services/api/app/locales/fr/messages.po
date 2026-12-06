@@ -1374,8 +1374,8 @@ msgid "You're getting this email because you joined the Alpeak waiting list."
 msgstr "Tu reçois cet e-mail car tu es sur la liste d’attente d’Alpeak."
 
 #: app/coach/join_mail.py
-msgid "New Year offer: CHF 5 a month for your first 3 months. Sign up by 31 January."
-msgstr "Offre du Nouvel An : 5 CHF par mois les 3 premiers mois. Inscris-toi d’ici le 31 janvier."
+msgid "New Year offer: CHF 5 a month for your first 3 months, if you sign up by 31 January."
+msgstr "Offre du Nouvel An : 5 CHF par mois les 3 premiers mois, si tu t’inscris d’ici le 31 janvier."
 
 #: app/coach/join_mail.py
 msgid "New Year offer: CHF 5 a month for your first 3 months."

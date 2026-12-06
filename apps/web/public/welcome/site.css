@@ -480,3 +480,9 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
 
 .season.offer { margin: 14px 0 0; font-size: 14px; }
 .price .season.offer { margin: 0 0 14px; }
+.season.tag { margin: 0 0 12px; padding: 4px 10px; font-size: 13px; }
+.price .amount s { color: var(--dim); font-weight: 600; font-size: .6em; text-decoration-thickness: 2px; margin-right: 4px; }
+.price .offer-note { margin: -12px 0 20px; font-size: 14px; color: var(--muted); }
+.season-hide[hidden] { display: none; }
+.price div.season { display: block; margin: 0; padding: 0; background: none; max-width: none; font-weight: inherit; font-size: inherit; line-height: inherit; }
+.price div.season[hidden] { display: none; }

@@ -275,9 +275,11 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
           const rounds = Math.max(...block.map((p) => p.sets))
           const blockRest = superset ? restLine(block, after) : null
           return (
-            <li key={last.id} className="wo-block">
-              {block.length > 2 && <p className="wo-meta num"><Trans>Circuit · {rounds} rounds</Trans></p>}
-              {block.map((p, i) => {
+            <li key={last.id} className={superset ? 'wo-block paired' : 'wo-block'}>
+              {block.length > 2
+                ? <p className="wo-meta num"><Trans>Circuit · {rounds} rounds</Trans></p>
+                : superset && <p className="wo-meta"><Trans>Done back to back</Trans></p>}
+              {block.map((p) => {
                 const prev = plan ? lastLoadFor(plan, p.display_name, session.date) : null
                 const cue = liftCue(p)
                 const meta = [
@@ -295,7 +297,6 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                       <span className="wo-main">
                         <span className="wo-line">
                           <span className="ex-name">
-                            {superset && <span className="ss">{`${p.superset_group}${i + 1}`}</span>}
                             <span className="ex-title">{p.display_name}</span>
                           </span>
                           <span className="ex-scheme num">{scheme(p)}</span>

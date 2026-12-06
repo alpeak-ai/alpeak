@@ -19,7 +19,7 @@ import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { eventMeta } from './EventCards'
-import { LIFT_LABEL } from './Forecast'
+import { LIFT_LABEL, showsStatus } from './Forecast'
 import { ProgressCard } from './Progress'
 import { MakeItYours } from './MakeItYours'
 import { msg, plural, t } from '@lingui/core/macro'
@@ -280,8 +280,12 @@ function UpNext({ today, next, pickUp = null, first = false, onLog, onStart, onM
         {isToday && !done ? (
           <>
             {/* Trained already: log it after the fact. Otherwise the workout runs live. */}
-            <button className="btn secondary" onClick={() => onLog(s)}><Trans>Log workout</Trans></button>
-            <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id) ? t`Resume workout` : t`Start workout`}</button>
+            {/* Side by side on a phone: short words in every language (French "Commencer",
+                not "Commencer la séance" on two lines). */}
+            <button className="btn secondary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'Log workout' })}</button>
+            <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id)
+              ? t({ context: 'workout card button', message: 'Resume workout' })
+              : t({ context: 'workout card button', message: 'Start workout' })}</button>
           </>
         ) : (
           <>
@@ -352,7 +356,7 @@ function LiftsCard({ planId, version, week, onOpen }: { planId: string; version:
             <div className="lift-row" key={f.exercise_id}>
               <span className="lift-name">{f.display_name}</span>
               <span className="lift-target num muted">{w && !w.deload ? `${w.weight_mid} kg × ${f.reps}` : t`Lighter week`}</span>
-              {st && <span className={`pill ${tone}`}>{i18n._(LIFT_LABEL[st.status])}</span>}
+              {showsStatus(st) && <span className={`pill ${tone}`}>{i18n._(LIFT_LABEL[st.status])}</span>}
             </div>
           )
         })}
@@ -430,9 +434,8 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
         const a = lastActual(p)
         const prev = plan && !a ? lastLoadFor(plan, p.display_name, session.date) : null
         return (
-          <li key={p.id}>
+          <li key={p.id} className={p.superset_group ? 'paired' : undefined} title={p.superset_group ? t`Done back to back` : undefined}>
             <span className="ex-name">
-              {p.superset_group && <span className="ss">{p.superset_group}</span>}
               {p.display_name}
               {isNew(plan, p.exercise_id) && <span className="pill new"><Trans>New</Trans></span>}
             </span>

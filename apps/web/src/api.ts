@@ -285,6 +285,8 @@ export async function getUsage(): Promise<UsageSummary> {
 export interface SessionBests {
   /** Prescription ids whose set is a new best. */
   bests: string[]
+  /** Prescription ids whose lift was never done before: today's set is the one to beat. */
+  firsts?: string[]
   /** One line on the days people usually give up, when this workout is past one. */
   milestone?: string | null
 }

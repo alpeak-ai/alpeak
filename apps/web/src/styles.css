@@ -1385,3 +1385,12 @@ h1, h2, h3 { text-wrap: balance; }
 .guest-save p { margin: 0 0 4px; line-height: 1.45; }
 .guest-save .fine { font-size: 13.5px; }
 .guest-save .consent-check { margin-top: 4px; }
+
+/* Workout summary: lifts done for the first time, with today's best set to beat. */
+.live-start { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 6px; margin: 0 0 14px; }
+.live-start h2 { font-size: 16px; font-weight: 700; }
+.live-start h2 { margin-bottom: 4px; }
+.live-start ul { list-style: none; margin: 0; padding: 0; }
+.live-start li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.live-start li:first-child { border-top: 0; }
+.live-start li b { font-weight: 650; white-space: nowrap; }

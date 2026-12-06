@@ -543,8 +543,8 @@ msgid "A few quick questions, mostly taps. About two minutes."
 msgstr "A few quick questions, mostly taps. About two minutes."
 
 #: src/components/Consent.tsx
-msgid "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach on the website, Link, Stripe's payment service, sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
-msgstr "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach on the website, Link, Stripe's payment service, sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
+msgid "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay on the website, Link, Stripe's payment service, sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
+msgstr "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay on the website, Link, Stripe's payment service, sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
 
 #: src/components/GiftPage.tsx
 msgid "A few words (optional)"
@@ -1030,10 +1030,6 @@ msgstr "Cancel"
 msgid "Caps saved"
 msgstr "Caps saved"
 
-#: src/components/Membership.tsx
-msgid "Card, receipts or cancel"
-msgstr "Card, receipts or cancel"
-
 #: src/lib/plan.ts
 msgid "Cardio"
 msgstr "Cardio"
@@ -1125,7 +1121,6 @@ msgstr "Close"
 #: src/App.tsx
 #: src/components/Admin.tsx
 #: src/components/Coach.tsx
-#: src/components/Membership.tsx
 #: src/lib/traits.ts
 msgid "Coach"
 msgstr "Coach"
@@ -1133,10 +1128,6 @@ msgstr "Coach"
 #: src/components/Admin.tsx
 msgid "Coach allowance"
 msgstr "Coach allowance"
-
-#: src/components/Membership.tsx
-msgid "Coach is included for you. There's nothing to pay."
-msgstr "Coach is included for you. There's nothing to pay."
 
 #: src/components/Admin.tsx
 msgid "Coach is now included for {name}"
@@ -1157,18 +1148,6 @@ msgstr "Coach offline"
 #: src/components/AdminInsights.tsx
 msgid "Coach tab"
 msgstr "Coach tab"
-
-#: src/components/Membership.tsx
-msgid "Coach until {until}. It won't renew."
-msgstr "Coach until {until}. It won't renew."
-
-#: src/components/Membership.tsx
-msgid "Coach, every month."
-msgstr "Coach, every month."
-
-#: src/components/Membership.tsx
-msgid "Coach, every month. Next payment on {next}."
-msgstr "Coach, every month. Next payment on {next}."
 
 #: src/components/Admin.tsx
 msgid "Coach, included"
@@ -1213,6 +1192,10 @@ msgstr "Confirm your email first"
 #: src/components/You.tsx
 msgid "Confirmed"
 msgstr "Confirmed"
+
+#: src/components/Membership.tsx
+msgid "Confirming your payment…"
+msgstr "Confirming your payment…"
 
 #: src/components/Integrations.tsx
 msgid "Connect"
@@ -2616,6 +2599,10 @@ msgstr "Make the coach yours"
 msgid "Male"
 msgstr "Male"
 
+#: src/components/Membership.tsx
+msgid "Manage membership"
+msgstr "Manage membership"
+
 #: src/components/setupCoach.ts
 msgid "Many years in: harder versions and more work from the start."
 msgstr "Many years in: harder versions and more work from the start."
@@ -2623,6 +2610,10 @@ msgstr "Many years in: harder versions and more work from the start."
 #: src/components/Admin.tsx
 msgid "member"
 msgstr "member"
+
+#: src/components/Membership.tsx
+msgid "Member"
+msgstr "Member"
 
 #: src/components/Admin.tsx
 msgid "members"
@@ -2708,6 +2699,14 @@ msgstr "Monthly · {price} a month"
 #: src/components/Coach.tsx
 msgid "Monthly coach budget reached."
 msgstr "Monthly coach budget reached."
+
+#: src/components/Membership.tsx
+msgid "Monthly membership."
+msgstr "Monthly membership."
+
+#: src/components/Membership.tsx
+msgid "Monthly membership. Next payment on {next}."
+msgstr "Monthly membership. Next payment on {next}."
 
 #: src/components/LiveWorkout.tsx
 msgid "More reps"
@@ -3100,8 +3099,8 @@ msgid "Only people you let in can join"
 msgstr "Only people you let in can join"
 
 #: src/components/Consent.tsx
-msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay for Coach, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
-msgstr "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay for Coach, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
+msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
+msgstr "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
 
 #: src/components/Today.tsx
 msgid "Open coach"
@@ -4249,10 +4248,6 @@ msgstr "Thanks for signing up. Alpeak is opening to a few people at a time, and 
 msgid "Thanks!"
 msgstr "Thanks!"
 
-#: src/components/Membership.tsx
-msgid "Thanks! Your payment is going through. This takes a few seconds."
-msgstr "Thanks! Your payment is going through. This takes a few seconds."
-
 #: src/components/Consent.tsx
 msgid "That didn't work. Try again in a moment."
 msgstr "That didn't work. Try again in a moment."
@@ -5023,10 +5018,6 @@ msgstr "You can't use the app with this account right now. If you think that's a
 msgid "You have a base: we start just below what you can do and build from there."
 msgstr "You have a base: we start just below what you can do and build from there."
 
-#: src/components/Membership.tsx
-msgid "You have Coach."
-msgstr "You have Coach."
-
 #: src/components/setupCoach.ts
 msgid "You know your way around: real weights from the first week."
 msgstr "You know your way around: real weights from the first week."
@@ -5034,6 +5025,10 @@ msgstr "You know your way around: real weights from the first week."
 #: src/lib/traits.ts
 msgid "You told the coach this."
 msgstr "You told the coach this."
+
+#: src/components/Membership.tsx
+msgid "You're a member."
+msgstr "You're a member."
 
 #: src/components/Coach.tsx
 #: src/components/Welcome.tsx
@@ -5060,6 +5055,10 @@ msgstr "Your choices"
 #: src/components/Tour.tsx
 msgid "Your coach"
 msgstr "Your coach"
+
+#: src/components/Membership.tsx
+msgid "Your coach is ready for you."
+msgstr "Your coach is ready for you."
 
 #: src/components/Consent.tsx
 msgid "Your coach works from your workouts, health data like heart rate and sleep, and what you tell it. That's sensitive, so we ask first."
@@ -5090,8 +5089,8 @@ msgid "Your first workout: today"
 msgstr "Your first workout: today"
 
 #: src/components/Membership.tsx
-msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need Coach."
-msgstr "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need Coach."
+msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."
+msgstr "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."
 
 #: src/components/GiftPage.tsx
 msgid "Your gift is paid. We've emailed you a copy of the code, and it goes to them on the day you picked."
@@ -5110,12 +5109,12 @@ msgid "Your goals, schedule, equipment and anything to look after. Under Level, 
 msgstr "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
 
 #: src/components/Membership.tsx
-msgid "Your last payment didn't go through. Update it in {store} to keep Coach."
-msgstr "Your last payment didn't go through. Update it in {store} to keep Coach."
+msgid "Your last payment didn't go through. Update it in {store} to keep your membership."
+msgstr "Your last payment didn't go through. Update it in {store} to keep your membership."
 
 #: src/components/Membership.tsx
-msgid "Your last payment didn't go through. Update your card to keep Coach."
-msgstr "Your last payment didn't go through. Update your card to keep Coach."
+msgid "Your last payment didn't go through. Update your card to keep your membership."
+msgstr "Your last payment didn't go through. Update your card to keep your membership."
 
 #: src/components/Progress.tsx
 msgid "Your lifts"
@@ -5126,8 +5125,16 @@ msgid "Your logged workouts and connected apps stay."
 msgstr "Your logged workouts and connected apps stay."
 
 #: src/components/Membership.tsx
+msgid "Your membership is on us. There's nothing to pay."
+msgstr "Your membership is on us. There's nothing to pay."
+
+#: src/components/Membership.tsx
 msgid "Your membership is paused. Nothing is charged while it is."
 msgstr "Your membership is paused. Nothing is charged while it is."
+
+#: src/components/Membership.tsx
+msgid "Your membership runs until {until}. It won't renew."
+msgstr "Your membership runs until {until}. It won't renew."
 
 #: src/components/Tour.tsx
 msgid "Your next workout and your week at a glance. When you finish a workout, log it here and the next ones adjust."
@@ -5180,8 +5187,8 @@ msgid "Your starting line"
 msgstr "Your starting line"
 
 #: src/components/You.tsx
-msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan."
-msgstr "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan."
+msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need a membership."
+msgstr "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need a membership."
 
 #: src/components/SetupFlow.tsx
 msgid "Your week"

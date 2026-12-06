@@ -92,13 +92,19 @@ function included(m: Membership): boolean {
   return m.tier === 'included' || m.tier === 'owner'
 }
 
+/** The payment went through: paid (an admin's Included plan stays Included, so a test
+ *  purchase shows as the subscription or the months it bought). */
+function landed(m: Membership): boolean {
+  return m.tier === 'coach' || subscribed(m) || !!m.pass_ends_on
+}
+
 /** The short status on the Settings row. */
 export function membershipBadge(m: Membership): [Conn, string] {
   const s = currentSub(m)
   if (s?.state === 'past_due') return ['error', t`Payment problem`]
   if (s?.state === 'paused') return ['warn', t`Paused`]
   if (included(m)) return ['ok', t`Included`]
-  if (m.tier === 'coach') return ['ok', t`Coach`]
+  if (m.tier === 'coach') return ['ok', t`Member`]
   if (m.tier === 'trial') return ['ok', t`Free trial`]
   return ['unknown', t`Free`]
 }
@@ -112,28 +118,28 @@ function statusLine(m: Membership): string {
 function statusText(m: Membership): string {
   const s = currentSub(m)
   const next = day(s?.current_period_end ?? null)
-  if (included(m)) return t`Coach is included for you. There's nothing to pay.`
+  if (included(m) && !m.test_purchase) return t`Your membership is on us. There's nothing to pay.`
   if (s?.state === 'past_due' && !m.subscription && m.store_subscription) {
     const store = storeName(m.store_subscription.store)
-    return t`Your last payment didn't go through. Update it in ${store} to keep Coach.`
+    return t`Your last payment didn't go through. Update it in ${store} to keep your membership.`
   }
-  if (s?.state === 'past_due') return t`Your last payment didn't go through. Update your card to keep Coach.`
+  if (s?.state === 'past_due') return t`Your last payment didn't go through. Update your card to keep your membership.`
   if (s?.state === 'paused') return t`Your membership is paused. Nothing is charged while it is.`
-  if (s?.state === 'active') return next ? t`Coach, every month. Next payment on ${next}.` : t`Coach, every month.`
+  if (s?.state === 'active') return next ? t`Monthly membership. Next payment on ${next}.` : t`Monthly membership.`
   if (s?.state === 'cancelled' && m.tier === 'coach' && !m.pass_ends_on && next) {
     const until = next
-    return t`Coach until ${until}. It won't renew.`
+    return t`Your membership runs until ${until}. It won't renew.`
   }
   if (m.pass_ends_on) {
     const until = day(m.pass_ends_on)
-    return t`Coach until ${until}. It won't renew.`
+    return t`Your membership runs until ${until}. It won't renew.`
   }
-  if (m.tier === 'coach') return t`You have Coach.`
+  if (m.tier === 'coach') return t`You're a member.`
   if (m.tier === 'trial' && m.trial_ends_on) {
     const until = day(m.trial_ends_on)
     return t`Free trial until ${until}. No card needed until then.`
   }
-  return t`Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need Coach.`
+  return t`Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership.`
 }
 
 /** Just paid: thanks, what they bought, and what to do with it. */
@@ -143,11 +149,13 @@ function Welcome({ m, onDone }: { m: Membership; onDone: () => void }) {
   const s = plan ? (todaySession(plan, today) ?? nextSession(plan, today)) : null
   const focus = s ? focusLabel(s.focus) : ''
   const when = s ? relDay(s.date, today) : ''
+  const line = t`Your coach is ready for you.`
+  const ready = m.test_purchase ? t`${line} (test payment)` : line
   return (
     <div className="paid-welcome" data-testid="paid-welcome">
       <span className="paid-check" aria-hidden><Icon name="check" size={22} /></span>
       <h3 className="paid-title">{t`Thanks for joining!`}</h3>
-      <p className="detail">{statusLine(m)}</p>
+      <p className="detail">{ready}</p>
       <button className="btn primary block" onClick={() => {
         setCoachStarter(t`Over the next few weeks, I'd like to `)
         onDone()
@@ -188,7 +196,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
           const next = await getMembership()
           if (stop) return
           setM(next)
-          if (next.tier === 'coach') {
+          if (landed(next)) {
             setWelcome(true)
             break
           }
@@ -271,7 +279,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
       try {
         const next = await getMembership()
         setM(next)
-        if (next.tier === 'coach') {
+        if (landed(next)) {
           if (!restoring) setWelcome(true)
           break
         }
@@ -326,10 +334,12 @@ export function MembershipSheet({ initial, paid, onClose }: {
   return (
     <Sheet title={t`Membership`} onClose={onClose}>
       {welcome && !waiting ? <Welcome m={m} onDone={onClose} /> : <>
-      <p className="detail" data-testid="membership-status">
-        {waiting && m.tier !== 'coach' ? t`Thanks! Your payment is going through. This takes a few seconds.` : statusLine(m)}
-      </p>
-      {canBuy && !waiting && (
+      {waiting && !landed(m)
+        ? <p className="detail membership-waiting" data-testid="membership-status">
+            <span className="spinner" aria-hidden /> {t`Confirming your payment…`}
+          </p>
+        : <p className="detail" data-testid="membership-status">{statusLine(m)}</p>}
+      {canBuy && !waiting && options.length > 0 && (
         <>
           <ul className="options" role="radiogroup" aria-label={t`Ways to pay`}>
             {options.map((o) => (
@@ -387,7 +397,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
           </p>
         </>
       )}
-      {storeOn && !included(m) && (
+      {storeOn && !included(m) && !waiting && (
         <div className="action-list membership-manage">
           {m.store_subscription && m.store_subscription.store === thisStore() && m.store_subscription.state !== 'cancelled' && (
             <button className="action-row" disabled={busy || offline} onClick={() => { void manageInStore() }}>
@@ -400,11 +410,11 @@ export function MembershipSheet({ initial, paid, onClose }: {
         </div>
       )}
       {/* Coach included = nothing to manage, unless it's a test purchase to cancel. */}
-      {!isNative && m.subscription && m.subscription.state !== 'cancelled'
+      {!isNative && !waiting && m.subscription && m.subscription.state !== 'cancelled'
         && (!included(m) || m.test_purchase) && (
         <div className="action-list membership-manage">
           <button className="action-row" disabled={busy || offline} onClick={() => { void manage() }}>
-            <Trans>Card, receipts or cancel</Trans>
+            <Trans>Manage membership</Trans>
           </button>
         </div>
       )}

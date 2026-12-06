@@ -5,7 +5,7 @@ import { expect, fillSetupFlow, onboard, tab, test } from './fixtures'
 test('Start over warns, deletes everything and opens as a new member', async ({ page }) => {
   await onboard(page)
   await tab(page, 'Coach').click()
-  await expect(page.getByText('Here are my answers')).toHaveCount(1)
+  await expect(page.getByRole('log').getByText(/^Your plan is ready/)).toHaveCount(1)
 
   await tab(page, 'Settings').click()
   await page.getByRole('button', { name: /^Start over/ }).click()
@@ -21,8 +21,8 @@ test('Start over warns, deletes everything and opens as a new member', async ({ 
 
   await onboard(page)
   await tab(page, 'Coach').click()
-  // The old chat is gone: only this setup's answers.
-  await expect(page.getByText('Here are my answers')).toHaveCount(1)
+  // The old chat is gone: only this setup's plan.
+  await expect(page.getByRole('log').getByText(/^Your plan is ready/)).toHaveCount(1)
 })
 
 test('Reset plan keeps the chat and lands on Today with the new plan', async ({ page }) => {
@@ -38,5 +38,5 @@ test('Reset plan keeps the chat and lands on Today with the new plan', async ({ 
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
   await tab(page, 'Coach').click()
-  await expect(page.getByText('Here are my answers')).toHaveCount(2)
+  await expect(page.getByRole('log').getByText(/^Your plan is ready/)).toHaveCount(2)
 })

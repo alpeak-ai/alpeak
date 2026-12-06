@@ -104,6 +104,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const [summary, setSummary] = useState(false)
   /** The summary's new bests (prescription ids); null until known, or when it can't ask. */
   const [bests, setBests] = useState<string[] | null>(null)
+  /** Lifts never done before (prescription ids): the summary's "starting line". */
+  const [firsts, setFirsts] = useState<string[]>([])
   /** The summary's line on the days people usually give up (server's, true numbers). */
   const [milestone, setMilestone] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -133,12 +135,14 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   // The summary asks which of today's sets are new bests, as they will be saved.
   useEffect(() => {
     setBests(null)
+    setFirsts([])
     setMilestone(null)
     if (!summary || !plan || offline) return
     let live = true
     sessionBests(plan.id, session.id, entriesOf()).then((b) => {
       if (!live) return
       setBests(b.bests)
+      setFirsts(b.firsts ?? [])
       setMilestone(b.milestone ?? null)
     }).catch(() => {})
     return () => { live = false }
@@ -299,6 +303,15 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       const top = Math.max(0, ...(sets[x.id] ?? []).filter((r) => r.done).map((r) => num(r.kg) ?? 0))
       return prev != null && top > prev
     })
+    // Each first-time lift's best set today (heaviest, then most reps): next time's target.
+    const starting = list.filter((x) => firsts.includes(x.id)).flatMap((x) => {
+      const done = (sets[x.id] ?? []).filter((r) => r.done)
+      const top = [...done].sort((a, b) => (num(b.kg) ?? 0) - (num(a.kg) ?? 0) || (num(b.reps) ?? 0) - (num(a.reps) ?? 0))[0]
+      if (!top) return []
+      const kg = num(top.kg), reps = num(top.reps) ?? 0
+      return [{ x, line: kg ? t`${formatNumber(kg)} kg × ${reps}` : t`${reps} reps` }]
+    })
+    const allFirst = starting.length > 0 && starting.length === list.filter((x) => (sets[x.id] ?? []).some((r) => r.done) && !isTimed(x)).length
     const easy = list.filter((x) => feel[x.id] === 'easy').map((x) => x.display_name)
     const hard = list.filter((x) => feel[x.id] === 'hard').map((x) => x.display_name)
     const last = [...list].reverse().find((x) => (sets[x.id] ?? []).some((r) => r.done))
@@ -325,6 +338,16 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
               <span>{list.filter((x) => bests.includes(x.id)).map((x) => x.display_name).join(', ')}</span>
             </p>
           )}
+          {starting.length > 0 && (
+            <section className="live-start" aria-label={t`Your starting line`} data-testid="live-start">
+              <h2>{t`Your starting line`}</h2>
+              <ul>
+                {starting.map(({ x, line }) => (
+                  <li key={x.id}><span>{x.display_name}</span><b className="num">{line}</b></li>
+                ))}
+              </ul>
+            </section>
+          )}
           {milestone && (
             <p className="live-milestone" data-testid="live-milestone">
               <Icon name="mountain" size={16} />
@@ -334,7 +357,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
           {last && !feel[last.id] && feelAsk(last)}
           <p className="live-coach">
             <span className="live-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-            <span>{coachNote(easy, hard)}</span>
+            <span>{coachNote(easy, hard, allFirst)}</span>
           </p>
         </div>
         <div className="live-foot">
@@ -485,7 +508,7 @@ function weightStep(p: Prescription, kg: number): number {
 
 /** The coach's one line at the end: what it heard, in plain words. How it felt is saved
  *  with the log as reps left in the tank, which the next workouts' weights are set from. */
-function coachNote(easy: string[], hard: string[]): string {
+function coachNote(easy: string[], hard: string[], firstTime = false): string {
   if (easy.length && hard.length) {
     const e = easy.join(', ')
     const h = hard.join(', ')
@@ -499,5 +522,6 @@ function coachNote(easy: string[], hard: string[]): string {
     const h = hard.join(', ')
     return t`Noted: ${h} felt hard. Your next workouts take that into account.`
   }
+  if (firstTime) return t`Good start. Next time, we build on these numbers.`
   return t`Good work. Your next workouts build on today.`
 }

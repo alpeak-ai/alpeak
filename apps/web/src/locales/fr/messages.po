@@ -1559,9 +1559,17 @@ msgstr "E-mail"
 msgid "Email isn't set up on the server, so people you let in or invite won't hear about it."
 msgstr "L’e-mail n’est pas configuré sur le serveur : les personnes que tu fais entrer ou invites ne seront pas prévenues."
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "Email isn't set up on this server, so no welcome emails go out yet."
+msgstr "L’envoi d’emails n’est pas configuré sur ce serveur : aucun email de bienvenue ne part pour l’instant."
+
 #: src/components/You.tsx
 msgid "Emails from your coach"
 msgstr "E-mails de ton coach"
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "Ends every welcome and invitation email. Leave it empty for none."
+msgstr "À la fin de chaque email de bienvenue et d’invitation. Laisse vide pour ne rien ajouter."
 
 #: src/components/ProfileCards.tsx
 msgid "Endurance"
@@ -1570,6 +1578,10 @@ msgstr "Endurance"
 #: src/components/Today.tsx
 msgid "Energy"
 msgstr "Énergie"
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "English"
+msgstr "Anglais"
 
 #: src/components/ProfileCards.tsx
 #: src/components/SetupFlow.tsx
@@ -1749,6 +1761,10 @@ msgstr "Essai gratuit"
 #: src/components/Membership.tsx
 msgid "Free trial until {until}. No card needed until then."
 msgstr "Essai gratuit jusqu’au {until}. Aucune carte nécessaire d’ici là."
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "French"
+msgstr "Français"
 
 #: src/components/EventCards.tsx
 #: src/components/GiftPage.tsx
@@ -3000,6 +3016,14 @@ msgstr "Pas encore défini"
 msgid "Not yet"
 msgstr "Pas encore"
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "Note removed"
+msgstr "Note retirée"
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "Note saved"
+msgstr "Note enregistrée"
+
 #: src/components/LiveWorkout.tsx
 msgid "Noted: {e} felt easy, {h} felt hard. Your next workouts take that into account."
 msgstr "C’est noté : {e} trop facile, {h} trop dur. Tes prochaines séances en tiennent compte."
@@ -3633,6 +3657,10 @@ msgstr "Enregistrer les plafonds"
 msgid "Save my plan"
 msgstr "Garder mon programme"
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "Save note"
+msgstr "Enregistrer la note"
+
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
 msgid "Save workout"
@@ -3897,6 +3925,10 @@ msgstr "Connecte-toi avec ton compte {0}. Nous transmettons une seule fois ton m
 #: src/components/You.tsx
 msgid "Sign out"
 msgstr "Se déconnecter"
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "Signed"
+msgstr "Signé"
 
 #. placeholder {0}: daysAgo(w.since)
 #: src/components/Admin.tsx
@@ -5139,6 +5171,10 @@ msgstr "Ton abonnement court jusqu’au {until}. Il ne se renouvelle pas."
 #: src/components/Tour.tsx
 msgid "Your next workout and your week at a glance. When you finish a workout, log it here and the next ones adjust."
 msgstr "Ta prochaine séance et ta semaine d’un coup d’œil. Quand tu termines une séance, enregistre-la ici et les suivantes s’ajustent."
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "Your note in the welcome emails"
+msgstr "Ton mot dans les emails de bienvenue"
 
 #: src/components/ProfileCards.tsx
 msgid "Your pick"

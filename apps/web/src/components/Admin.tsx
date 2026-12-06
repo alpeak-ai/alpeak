@@ -12,6 +12,7 @@ import { LanguageSheet } from './LanguageSheet'
 import { useMembership } from './Membership'
 import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthDetails } from './ServerSheets'
 import { AdminFeedbackCard, AdminUseCard } from './AdminInsights'
+import { AdminWelcomeNoteCard } from './AdminWelcomeNote'
 
 /** The server's own tools, which used to sit in Settings: an admin's Settings looks
  *  exactly like a member's, so everything only an admin can see or do lives here. */
@@ -625,6 +626,8 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
           <span><Trans>Sell gifts (3, 6 or 12 months, at /gift)</Trans></span>
         </label>
       </section>
+
+      <AdminWelcomeNoteCard mail={!!join.mail} />
 
       <section className="card admin-card">
         <div className="admin-head">

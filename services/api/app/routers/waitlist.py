@@ -273,7 +273,7 @@ def invite(body: WaitlistInviteIn, admin: str = Depends(require_admin)) -> Waitl
         if entry.email not in wanted or entry.invited_at is not None:
             continue
         if mail_on:
-            if not join_mail.send_invite(c.settings, entry.email, days):
+            if not join_mail.send_invite(c.settings, entry.email, days, c.repo):
                 failed += 1
                 continue
             emailed += 1

@@ -1559,9 +1559,17 @@ msgstr "Email"
 msgid "Email isn't set up on the server, so people you let in or invite won't hear about it."
 msgstr "Email isn't set up on the server, so people you let in or invite won't hear about it."
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "Email isn't set up on this server, so no welcome emails go out yet."
+msgstr "Email isn't set up on this server, so no welcome emails go out yet."
+
 #: src/components/You.tsx
 msgid "Emails from your coach"
 msgstr "Emails from your coach"
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "Ends every welcome and invitation email. Leave it empty for none."
+msgstr "Ends every welcome and invitation email. Leave it empty for none."
 
 #: src/components/ProfileCards.tsx
 msgid "Endurance"
@@ -1570,6 +1578,10 @@ msgstr "Endurance"
 #: src/components/Today.tsx
 msgid "Energy"
 msgstr "Energy"
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "English"
+msgstr "English"
 
 #: src/components/ProfileCards.tsx
 #: src/components/SetupFlow.tsx
@@ -1749,6 +1761,10 @@ msgstr "Free trial"
 #: src/components/Membership.tsx
 msgid "Free trial until {until}. No card needed until then."
 msgstr "Free trial until {until}. No card needed until then."
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "French"
+msgstr "French"
 
 #: src/components/EventCards.tsx
 #: src/components/GiftPage.tsx
@@ -3000,6 +3016,14 @@ msgstr "Not set yet"
 msgid "Not yet"
 msgstr "Not yet"
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "Note removed"
+msgstr "Note removed"
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "Note saved"
+msgstr "Note saved"
+
 #: src/components/LiveWorkout.tsx
 msgid "Noted: {e} felt easy, {h} felt hard. Your next workouts take that into account."
 msgstr "Noted: {e} felt easy, {h} felt hard. Your next workouts take that into account."
@@ -3633,6 +3657,10 @@ msgstr "Save caps"
 msgid "Save my plan"
 msgstr "Save my plan"
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "Save note"
+msgstr "Save note"
+
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
 msgid "Save workout"
@@ -3897,6 +3925,10 @@ msgstr "Sign in with your {0} account. We pass your password on to {1} once to s
 #: src/components/You.tsx
 msgid "Sign out"
 msgstr "Sign out"
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "Signed"
+msgstr "Signed"
 
 #. placeholder {0}: daysAgo(w.since)
 #: src/components/Admin.tsx
@@ -5139,6 +5171,10 @@ msgstr "Your membership runs until {until}. It won't renew."
 #: src/components/Tour.tsx
 msgid "Your next workout and your week at a glance. When you finish a workout, log it here and the next ones adjust."
 msgstr "Your next workout and your week at a glance. When you finish a workout, log it here and the next ones adjust."
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "Your note in the welcome emails"
+msgstr "Your note in the welcome emails"
 
 #: src/components/ProfileCards.tsx
 msgid "Your pick"

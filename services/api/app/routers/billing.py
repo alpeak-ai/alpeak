@@ -159,7 +159,19 @@ async def stripe_webhook(
         event = json.loads(raw)
     except ValueError:
         raise HTTPException(status_code=400, detail={"reason": "bad_body"}) from None
+    if isinstance(event, dict) and (paid := p.gift_paid(event)) is not None:
+        # A gift (app/billing/gifts.py): nobody's purchase yet, stored with its code.
+        from app.billing import gifts
+
+        order, payment, buyer = paid
+        stored = gifts.record_paid(c.repo, c.settings, p.name, order, payment, buyer)
+        return {"ok": True, "applied": stored is not None}
     update = p.parse(event) if isinstance(event, dict) else None
+    if update is not None and update.kind is billing.UpdateKind.refunded and update.order_id:
+        from app.billing import gifts
+
+        if gifts.refunded(c.repo, p.name, update.order_id):
+            return {"ok": True, "applied": True}
     if update is not None and p.test and not _for_an_admin(c.repo, update):
         # The sandbox is not guarded like the live account (its keys sit in more hands):
         # what it says counts for admins only, so it can never give anyone else Coach.

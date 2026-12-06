@@ -6,6 +6,7 @@ from .chat import ChatMessage, ChatRole, ConversationSummary
 from .common import SINGLE_USER_ID, Base, Discipline, new_id, utcnow
 from .diff import DiffOp, DiffOpType, LoopType, PlanDiff
 from .exercise import Exercise, MovementPattern
+from .gift import Gift
 from .integration import ActivityKind, ActivitySummary, PerformedSet, RecoverySnapshot
 from .knowledge import (
     Citation,
@@ -138,6 +139,7 @@ __all__ = [
     "ExerciseOption",
     "ExperienceLevel",
     "Feature",
+    "Gift",
     "HealthMetric",
     "HealthSample",
     "InsightType",

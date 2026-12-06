@@ -88,6 +88,12 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   await rest.getByRole('button', { name: 'Finish' }).click()
   const summary = page.getByTestId('live-summary')
   await expect(summary.getByRole('heading', { name: 'Workout done' })).toBeVisible()
+  // The figure celebrates: arms up, then a jump (its hips leave their standing height).
+  const head = summary.locator('.live-cheer .fig-head')
+  await expect(head).toBeVisible()
+  const ys = new Set<string>()
+  for (let i = 0; i < 12; i++) { ys.add((await head.getAttribute('cy')) ?? ''); await page.waitForTimeout(250) }
+  expect(ys.size).toBeGreaterThan(1)
   await expect(summary.getByText(`Noted: ${name} felt easy.`, { exact: false })).toBeVisible()
   // A first workout has nothing to beat: what was lifted is the starting line, never "0 new bests".
   await expect(summary.getByTestId('live-start')).toContainText(name)

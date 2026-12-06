@@ -271,7 +271,7 @@ msgstr "{lift} : max sur une répétition (estimation)"
 
 #: src/lib/traits.ts
 msgid "{lift}: your usual weight"
-msgstr "{lift} : ta charge habituelle"
+msgstr "{lift} : ton poids habituel"
 
 #: src/components/Membership.tsx
 msgid "{line} (test payment)"
@@ -731,7 +731,7 @@ msgstr "Alpeak se met à jour. Réessaie dans quelques secondes."
 
 #: src/components/KnownWeights.tsx
 msgid "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
-msgstr "Tu connais déjà une charge que tu gères pour quelques répétitions propres ? Ajoute-la avec le nombre de répétitions. Laisse vide ce que tu ne sais pas : tu commenceras léger et les séances suivantes s’ajusteront selon tes sensations."
+msgstr "Tu connais déjà un poids que tu gères pour quelques répétitions propres ? Ajoute-le avec le nombre de répétitions. Laisse vide ce que tu ne sais pas : tu commenceras léger et les séances suivantes s’ajusteront selon tes sensations."
 
 #: src/components/Consent.tsx
 msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
@@ -970,7 +970,7 @@ msgstr "En créer une avec le coach"
 
 #: src/components/setupCoach.ts
 msgid "Building muscle: moderate weights, and the last reps of each set feel hard."
-msgstr "Prendre du muscle : des charges modérées, et les dernières répétitions de chaque série sont dures."
+msgstr "Prendre du muscle : des poids modérés, et les dernières répétitions de chaque série sont dures."
 
 #: src/components/Coach.tsx
 msgid "Building your plan"
@@ -2156,7 +2156,7 @@ msgstr "Répartition de la semaine"
 
 #: src/components/LiveWorkout.tsx
 msgid "How was that weight?"
-msgstr "Et cette charge ?"
+msgstr "Et ce poids ?"
 
 #: src/components/AdminInsights.tsx
 msgid "How-tos opened"
@@ -2472,7 +2472,7 @@ msgstr "Semaine allégée"
 
 #: src/components/Today.tsx
 msgid "Lighter week: easier loads, fresher by next week."
-msgstr "Semaine allégée : des charges plus faciles, pour être en forme la semaine suivante."
+msgstr "Semaine allégée : des poids plus légers, pour être en forme la semaine suivante."
 
 #: src/components/ProfileCards.tsx
 msgid "Liked"
@@ -2966,7 +2966,7 @@ msgstr "Aucune connexion"
 
 #: src/components/KnownWeights.tsx
 msgid "None of your exercises use weights."
-msgstr "Aucun de tes exercices n’utilise de charges."
+msgstr "Aucun de tes exercices n’utilise de poids."
 
 #: src/components/Integrations.tsx
 msgid "Not connected"
@@ -3231,7 +3231,7 @@ msgstr "Choisis {days} jours, ou N’importe quels jours."
 
 #: src/lib/plan.ts
 msgid "Pick a weight that makes the last reps hard"
-msgstr "Choisis une charge qui rend les dernières répétitions difficiles"
+msgstr "Choisis un poids qui rend les dernières répétitions difficiles"
 
 #: src/components/SetupFlow.tsx
 msgid "Pick everything you have."
@@ -3770,13 +3770,13 @@ msgstr "Défini d’après ce que tu as dit au coach."
 
 #: src/components/KnownWeights.tsx
 msgid "Set my starting weights"
-msgstr "Définir mes charges de départ"
+msgstr "Définir mes poids de départ"
 
 #: src/components/ProfileCards.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Set starting weights"
-msgstr "Définir les charges de départ"
+msgstr "Définir les poids de départ"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
@@ -4044,15 +4044,15 @@ msgstr "On recommence…"
 
 #: src/components/WhySheet.tsx
 msgid "Starting weight"
-msgstr "Charge de départ"
+msgstr "Poids de départ"
 
 #: src/components/KnownWeights.tsx
 msgid "Starting weights"
-msgstr "Charges de départ"
+msgstr "Poids de départ"
 
 #: src/components/KnownWeights.tsx
 msgid "Starting weights set for your next workouts"
-msgstr "Charges de départ définies pour tes prochaines séances"
+msgstr "Poids de départ fixés pour tes prochaines séances"
 
 #: src/components/SyncBar.tsx
 msgid "Starting…"
@@ -5029,7 +5029,7 @@ msgstr "Tu as Coach."
 
 #: src/components/setupCoach.ts
 msgid "You know your way around: real weights from the first week."
-msgstr "Tu as l’habitude : de vraies charges dès la première semaine."
+msgstr "Tu as l’habitude : de vrais poids dès la première semaine."
 
 #: src/lib/traits.ts
 msgid "You told the coach this."

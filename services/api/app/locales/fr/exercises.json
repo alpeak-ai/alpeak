@@ -16,7 +16,7 @@
       "Descends entre tes talons, coudes à l’intérieur des genoux, aussi bas que possible avec le dos plat.",
       "Pousse sur tout le pied pour te redresser."
     ],
-    "cue": "Garde la charge près de la poitrine.",
+    "cue": "Garde le poids près de la poitrine.",
     "mistake": "Décoller les talons du sol en bas du mouvement."
   },
   "leg_press": {
@@ -42,8 +42,8 @@
   "romanian_deadlift": {
     "name": "Soulevé de terre roumain",
     "steps": [
-      "Tiens-toi droit, la charge devant les cuisses, genoux légèrement fléchis.",
-      "Pousse les hanches en arrière et fais glisser la charge le long des jambes jusqu’à sentir un étirement derrière les cuisses.",
+      "Tiens-toi droit, le poids devant les cuisses, genoux légèrement fléchis.",
+      "Pousse les hanches en arrière et fais glisser le poids le long des jambes jusqu’à sentir un étirement derrière les cuisses.",
       "Serre les fessiers pour ramener les hanches vers l’avant et te redresser."
     ],
     "cue": "Garde le dos plat ; le mouvement se fait aux hanches, pas aux genoux.",
@@ -117,7 +117,7 @@
       "Laisse les bras se tendre lentement."
     ],
     "cue": "Garde la poitrine contre le coussin ; ne te penche pas en arrière.",
-    "mistake": "Laisser la charge tirer les bras d’un coup au retour."
+    "mistake": "Laisser le poids tirer les bras d’un coup au retour."
   },
   "pull_up": {
     "name": "Tractions pronation",
@@ -250,7 +250,7 @@
   "hip_thrust": {
     "name": "Hip thrust à la barre",
     "steps": [
-      "Assieds-toi, le haut du dos contre un banc, la charge sur les hanches, pieds à plat.",
+      "Assieds-toi, le haut du dos contre un banc, le poids sur les hanches, pieds à plat.",
       "Pousse sur les talons pour monter les hanches jusqu’à ce que le corps soit droit des épaules aux genoux.",
       "Serre les fessiers en haut, puis redescends en contrôlant."
     ],
@@ -285,7 +285,7 @@
       "Ouvre lentement les bras jusqu’à sentir un étirement, puis recommence."
     ],
     "cue": "Garde la même flexion des coudes tout du long.",
-    "mistake": "Prendre une charge si lourde que le mouvement devient un développé."
+    "mistake": "Prendre un poids si lourd que le mouvement devient un développé."
   },
   "overhead_press": {
     "name": "Développé militaire debout",
@@ -370,11 +370,11 @@
   "farmers_carry": {
     "name": "Marche du fermier",
     "steps": [
-      "Prends une charge lourde dans chaque main et tiens-toi droit.",
+      "Prends un poids lourd dans chaque main et tiens-toi droit.",
       "Marche à petits pas réguliers pendant le temps ou la distance prévus.",
-      "Repose les charges en gardant le dos plat."
+      "Repose les poids en gardant le dos plat."
     ],
-    "cue": "Épaules en arrière et basses ; ne laisse pas les charges te tirer sur le côté.",
+    "cue": "Épaules en arrière et basses ; ne laisse pas les poids te tirer sur le côté.",
     "mistake": "Avancer à petits pas pressés au lieu de marcher d’un pas ample et régulier."
   },
   "hanging_leg_raise": {
@@ -411,7 +411,7 @@
     "name": "Curl biceps aux haltères",
     "steps": [
       "Debout, un haltère dans chaque main, paumes vers l’avant.",
-      "Monte les charges vers les épaules, coudes le long du corps.",
+      "Monte les poids vers les épaules, coudes le long du corps.",
       "Redescends-les lentement jusqu’à avoir les bras tendus."
     ],
     "cue": "Ne te balance pas ; garde les coudes immobiles.",
@@ -435,7 +435,7 @@
       "Laisse les bras se tendre lentement."
     ],
     "cue": "Finis coudes hauts et omoplates serrées.",
-    "mistake": "Prendre trop de charge et se pencher en arrière pour tirer."
+    "mistake": "Prendre trop lourd et se pencher en arrière pour tirer."
   },
   "russian_twist": {
     "name": "Rotations russes",
@@ -798,12 +798,12 @@
   "ab_crunch_machine": {
     "name": "Crunch à la machine",
     "steps": [
-      "Règle le siège pour que les coussins reposent sur la poitrine ou les épaules et choisis une charge légère.",
+      "Règle le siège pour que les coussins reposent sur la poitrine ou les épaules et choisis un poids léger.",
       "Enroule la poitrine vers les hanches en contractant le ventre.",
-      "Remonte lentement jusqu’à ce que la charge touche presque."
+      "Remonte lentement jusqu’à ce que le poids touche presque."
     ],
     "cue": "Le mouvement vient du ventre, pas des bras qui tirent.",
-    "mistake": "Prendre une charge si lourde qu’on ne la bouge qu’à coups secs."
+    "mistake": "Prendre un poids si lourd qu’on ne le bouge qu’à coups secs."
   },
   "ab_roller": {
     "name": "Roue abdominale",
@@ -933,7 +933,7 @@
       "Redescends-le lentement, puis tire l’autre."
     ],
     "cue": "Garde le dos plat et immobile.",
-    "mistake": "Tourner le buste pour arracher la charge."
+    "mistake": "Tourner le buste pour arracher le poids."
   },
   "alternating_renegade_row": {
     "name": "Rowing renégat alterné",
@@ -952,7 +952,7 @@
       "Monte la barre vers le haut et l’avant jusqu’à ce que les bras pointent droit devant, au-delà de la tête.",
       "Redescends-la en contrôlant."
     ],
-    "cue": "Garde une charge légère ; c’est pour le haut du dos et les épaules.",
+    "cue": "Garde un poids léger ; c’est pour le haut du dos et les épaules.",
     "mistake": "Hausser les épaules en levant la barre."
   },
   "arnold_dumbbell_press": {
@@ -972,7 +972,7 @@
       "Balaie les bras sur les côtés puis au-dessus de la tête en un large arc, bras presque tendus.",
       "Ramène-les de la même façon jusqu’aux hanches."
     ],
-    "cue": "Prends des charges légères et va lentement.",
+    "cue": "Prends des poids légers et va lentement.",
     "mistake": "Plier les coudes, si bien que l’arc de cercle devient une flexion."
   },
   "atlas_stone_trainer": {
@@ -1192,7 +1192,7 @@
       "Descends lentement la barre vers le haut de la poitrine et le cou, coudes écartés.",
       "Repousse-la."
     ],
-    "cue": "Prends une charge légère et un partenaire ; cet exercice est risqué.",
+    "cue": "Prends un poids léger et un partenaire ; cet exercice est risqué.",
     "mistake": "Descendre la barre trop vite vers le cou."
   },
   "barbell_hack_squat": {
@@ -1283,7 +1283,7 @@
       "Redescends-les lentement."
     ],
     "cue": "Ne roule pas les épaules ; monte et descends droit.",
-    "mistake": "Prendre tellement de charge que le mouvement ne fait que quelques centimètres."
+    "mistake": "Prendre tellement lourd que le mouvement ne fait que quelques centimètres."
   },
   "barbell_shrug_behind_the_back": {
     "name": "Haussement d’épaules à la barre derrière le dos",
@@ -1303,7 +1303,7 @@
       "Remonte et penche-toi de l’autre côté."
     ],
     "cue": "Penche-toi bien sur le côté, pas vers l’avant.",
-    "mistake": "Prendre une charge trop lourde et se balancer pendant l’inclinaison."
+    "mistake": "Prendre un poids trop lourd et se balancer pendant l’inclinaison."
   },
   "barbell_side_split_squat": {
     "name": "Fente latérale à la barre",
@@ -1473,7 +1473,7 @@
       "Redescends-la lentement jusqu’aux bras tendus."
     ],
     "cue": "Garde le dos plat et immobile.",
-    "mistake": "Prendre une charge lourde et la monter avec tout le corps."
+    "mistake": "Prendre un poids lourd et le monter avec tout le corps."
   },
   "bent_over_dumbbell_rear_delt_raise_with_head_on_bench": {
     "name": "Oiseau aux haltères, front sur le banc",
@@ -1702,7 +1702,7 @@
       "Pousse-la juste au-dessus de la tête et descends-la derrière la nuque.",
       "Repousse-la au-dessus de la tête et descends-la devant. Continue."
     ],
-    "cue": "Prends une charge légère ; pousse juste assez haut pour passer la tête.",
+    "cue": "Prends un poids léger ; pousse juste assez haut pour passer la tête.",
     "mistake": "Hausser les épaules et aller trop vite, si bien que la barre vacille."
   },
   "butt_ups": {
@@ -1753,7 +1753,7 @@
       "Laisse-les remonter et s’écarter lentement."
     ],
     "cue": "Garde les coudes légèrement fléchis.",
-    "mistake": "Prendre trop de charge et se pencher pour pousser."
+    "mistake": "Prendre trop lourd et se pencher pour pousser."
   },
   "cable_deadlifts": {
     "name": "Soulevé de terre à la poulie",
@@ -1823,7 +1823,7 @@
       "Laisse-les remonter lentement."
     ],
     "cue": "Garde les coudes légèrement fléchis.",
-    "mistake": "Prendre trop de charge et hausser les épaules."
+    "mistake": "Prendre trop lourd et hausser les épaules."
   },
   "cable_judo_flip": {
     "name": "Projection de judo à la poulie",
@@ -1873,7 +1873,7 @@
       "Reviens lentement."
     ],
     "cue": "Serre les omoplates.",
-    "mistake": "Prendre trop de charge et se pencher en arrière pour tirer."
+    "mistake": "Prendre trop lourd et se pencher en arrière pour tirer."
   },
   "cable_reverse_crunch": {
     "name": "Crunch inversé à la poulie",
@@ -1979,7 +1979,7 @@
     "name": "Presse à mollets",
     "steps": [
       "Assieds-toi dans la machine à mollets, l’avant des pieds sur la plateforme.",
-      "Pousse avec les orteils pour monter la charge le plus loin possible.",
+      "Pousse avec les orteils pour monter le poids le plus loin possible.",
       "Laisse revenir les talons lentement."
     ],
     "cue": "Marque une pause en haut.",
@@ -2402,7 +2402,7 @@
       "Tourne les avant-bras vers le haut jusqu’à ce qu’ils pointent vers le plafond.",
       "Pousse au-dessus de la tête, puis refais le mouvement en sens inverse."
     ],
-    "cue": "Prends des charges légères.",
+    "cue": "Prends des poids légers.",
     "mistake": "Laisser les coudes descendre sous la hauteur des épaules pendant la rotation."
   },
   "deadlift_with_bands": {
@@ -2612,7 +2612,7 @@
       "Fléchis les genoux, pousse fort et passe sous les kettlebells en verrouillant les bras au-dessus de la tête.",
       "Redresse-toi, puis ramène-les aux épaules."
     ],
-    "cue": "Utilise les jambes pour déplacer la charge.",
+    "cue": "Utilise les jambes pour déplacer le poids.",
     "mistake": "Finir avec les bras au lieu de passer sous les kettlebells."
   },
   "double_kettlebell_push_press": {
@@ -2743,7 +2743,7 @@
       "Redescends-les lentement."
     ],
     "cue": "Serre les omoplates.",
-    "mistake": "Décoller la poitrine du banc pour tirer la charge par élan."
+    "mistake": "Décoller la poitrine du banc pour tirer le poids par élan."
   },
   "dumbbell_incline_shoulder_raise": {
     "name": "Élévation des épaules sur banc incliné aux haltères",
@@ -2773,7 +2773,7 @@
       "Redescends-le lentement. Fais toutes les répétitions, puis change de côté."
     ],
     "cue": "Garde le coude légèrement fléchi.",
-    "mistake": "Prendre une charge trop lourde et monter le bras par élan."
+    "mistake": "Prendre un poids trop lourd et monter le bras par élan."
   },
   "dumbbell_lying_pronation": {
     "name": "Pronation allongé à l’haltère",
@@ -2873,7 +2873,7 @@
       "Redescends lentement."
     ],
     "cue": "Garde les épaules basses.",
-    "mistake": "Monter les bras au-dessus des épaules avec une charge trop lourde."
+    "mistake": "Monter les bras au-dessus des épaules avec un poids trop lourd."
   },
   "dumbbell_seated_box_jump": {
     "name": "Saut sur box depuis la position assise, aux haltères",
@@ -3003,7 +3003,7 @@
       "Laisse-la repartir lentement."
     ],
     "cue": "Serre les omoplates.",
-    "mistake": "Balancer le buste d’avant en arrière pour déplacer la charge."
+    "mistake": "Balancer le buste d’avant en arrière pour déplacer le poids."
   },
   "exercise_ball_crunch": {
     "name": "Crunch sur ballon",
@@ -3073,7 +3073,7 @@
       "Continue sur la distance ou la durée prévue."
     ],
     "cue": "Reste droit, épaules en arrière.",
-    "mistake": "Faire des petits pas précipités qui font balancer les charges."
+    "mistake": "Faire des petits pas précipités qui font balancer les poids."
   },
   "fast_skipping": {
     "name": "Skipping rapide",
@@ -3092,7 +3092,7 @@
       "Laisse la barre rouler jusqu’au bout des doigts.",
       "Ramène-la dans la main en fléchissant les doigts."
     ],
-    "cue": "Prends une charge légère.",
+    "cue": "Prends un poids léger.",
     "mistake": "Décoller les avant-bras des cuisses pour aider la barre."
   },
   "flat_bench_cable_flyes": {
@@ -3292,7 +3292,7 @@
       "Monte-la en arc au-dessus de la poitrine puis derrière la tête.",
       "Ramène-la de la même façon."
     ],
-    "cue": "Prends une charge légère.",
+    "cue": "Prends un poids léger.",
     "mistake": "Cambrer le bas du dos quand la barre passe derrière la tête."
   },
   "front_squat_clean_grip": {
@@ -3662,7 +3662,7 @@
       "Ouvre les bras, puis tourne les paumes vers toi en les ramenant.",
       "Remets-toi en place et recommence."
     ],
-    "cue": "Prends une charge légère.",
+    "cue": "Prends un poids léger.",
     "mistake": "Plier trop les coudes, si bien que le mouvement devient un développé."
   },
   "incline_dumbbell_press": {
@@ -3772,7 +3772,7 @@
       "Lève les bras sur les côtés puis vers l’avant, à hauteur d’épaules, en un seul arc fluide.",
       "Redescends-les lentement le long du corps."
     ],
-    "cue": "Prends des charges légères et garde les coudes légèrement fléchis.",
+    "cue": "Prends des poids légers et garde les coudes légèrement fléchis.",
     "mistake": "Hausser les épaules quand les bras arrivent à hauteur d’épaules."
   },
   "isometric_chest_squeezes": {
@@ -3822,7 +3822,7 @@
       "Descends la barre vers le menton en fléchissant les coudes et en les avançant.",
       "Repousse-la."
     ],
-    "cue": "Prends une charge légère le temps d’apprendre.",
+    "cue": "Prends un poids léger le temps d’apprendre.",
     "mistake": "Laisser les coudes s’écarter quand la barre descend."
   },
   "jackknife_sit_up": {
@@ -4243,7 +4243,7 @@
       "Redescends lentement."
     ],
     "cue": "Marque une pause en haut.",
-    "mistake": "Lancer la charge vers le haut et la laisser retomber à la descente."
+    "mistake": "Lancer le poids vers le haut et le laisser retomber à la descente."
   },
   "leg_lift": {
     "name": "Élévation latérale de la jambe",
@@ -4403,7 +4403,7 @@
       "Redescends-les en les écartant lentement."
     ],
     "cue": "Garde les coudes légèrement fléchis.",
-    "mistake": "Prendre trop de charge et transformer le mouvement en élévation frontale."
+    "mistake": "Prendre trop lourd et transformer le mouvement en élévation frontale."
   },
   "low_cable_triceps_extension": {
     "name": "Extension triceps à la poulie basse",
@@ -4423,7 +4423,7 @@
       "Reviens lentement."
     ],
     "cue": "Serre le haut du dos.",
-    "mistake": "Balancer le buste d’avant en arrière pour déplacer la charge."
+    "mistake": "Balancer le buste d’avant en arrière pour déplacer le poids."
   },
   "lunge_pass_through": {
     "name": "Fente avec passage du kettlebell",
@@ -4543,7 +4543,7 @@
       "Redescends lentement."
     ],
     "cue": "Garde les hanches sur le coussin.",
-    "mistake": "Laisser la charge retomber au lieu de la descendre lentement."
+    "mistake": "Laisser le poids retomber au lieu de le descendre lentement."
   },
   "lying_machine_squat": {
     "name": "Squat allongé à la machine",
@@ -4573,7 +4573,7 @@
       "Redescends lentement."
     ],
     "cue": "Lève avec l’arrière des épaules.",
-    "mistake": "Prendre trop de charge et tirer avec le dos à la place."
+    "mistake": "Prendre trop lourd et tirer avec le dos à la place."
   },
   "lying_supine_dumbbell_curl": {
     "name": "Curl allongé sur le dos aux haltères",
@@ -4593,7 +4593,7 @@
       "Redescends lentement."
     ],
     "cue": "Serre les omoplates.",
-    "mistake": "Décoller la poitrine de l’appui pour arracher la charge."
+    "mistake": "Décoller la poitrine de l’appui pour arracher le poids."
   },
   "lying_triceps_press": {
     "name": "Barre au front",
@@ -4623,7 +4623,7 @@
       "Redescends lentement."
     ],
     "cue": "Garde le haut des bras sur le coussin.",
-    "mistake": "Décoller les fesses du siège pour lancer la charge."
+    "mistake": "Décoller les fesses du siège pour lancer le poids."
   },
   "machine_preacher_curls": {
     "name": "Curl pupitre à la machine",
@@ -4653,7 +4653,7 @@
       "Reviens lentement."
     ],
     "cue": "Seuls les avant-bras bougent.",
-    "mistake": "Prendre trop de charge et pousser avec tout le corps."
+    "mistake": "Prendre trop lourd et pousser avec tout le corps."
   },
   "medicine_ball_chest_pass": {
     "name": "Passe poitrine au médecine-ball",
@@ -4792,8 +4792,8 @@
       "Descends la barre vers le cou.",
       "Repousse-la."
     ],
-    "cue": "Prends une charge légère et un partenaire.",
-    "mistake": "Écarter les coudes et pousser une charge trop lourde."
+    "cue": "Prends un poids léger et un partenaire.",
+    "mistake": "Écarter les coudes et pousser un poids trop lourd."
   },
   "oblique_crunches": {
     "name": "Crunchs obliques",
@@ -4863,7 +4863,7 @@
       "Redescends lentement. Fais toutes les répétitions, puis change."
     ],
     "cue": "Garde le coude légèrement fléchi.",
-    "mistake": "Lancer l’haltère vers le haut avec une charge trop lourde."
+    "mistake": "Lancer l’haltère vers le haut avec un poids trop lourd."
   },
   "one_arm_kettlebell_clean": {
     "name": "Épaulé à un bras au kettlebell",
@@ -5203,7 +5203,7 @@
       "Redescends lentement."
     ],
     "cue": "Seul le poignet bouge.",
-    "mistake": "Prendre trop de charge et raccourcir le mouvement."
+    "mistake": "Prendre trop lourd et raccourcir le mouvement."
   },
   "palms_down_wrist_curl_over_a_bench": {
     "name": "Extension des poignets à la barre sur banc, paumes vers le bas",
@@ -5213,7 +5213,7 @@
       "Redescends lentement."
     ],
     "cue": "Seuls les poignets bougent.",
-    "mistake": "Prendre trop de charge et raccourcir le mouvement."
+    "mistake": "Prendre trop lourd et raccourcir le mouvement."
   },
   "palms_up_barbell_wrist_curl_over_a_bench": {
     "name": "Flexion des poignets à la barre sur banc, paumes vers le haut",
@@ -5393,7 +5393,7 @@
       "Redescends en marchant et recommence."
     ],
     "cue": "Pousse avec les jambes.",
-    "mistake": "Arrondir le dos en montant la charge sur chaque marche."
+    "mistake": "Arrondir le dos en montant le poids sur chaque marche."
   },
   "preacher_curl": {
     "name": "Curl pupitre",
@@ -5422,7 +5422,7 @@
       "Relève le buste en poussant la barre vers le haut.",
       "Redescends lentement."
     ],
-    "cue": "Prends une charge légère.",
+    "cue": "Prends un poids léger.",
     "mistake": "Coincer les pieds et tirer avec les hanches au lieu des abdos."
   },
   "prone_manual_hamstring": {
@@ -5512,7 +5512,7 @@
       "Fléchis les genoux et projette-la au-dessus de la tête.",
       "Ramène-la."
     ],
-    "cue": "Prends une charge légère.",
+    "cue": "Prends un poids léger.",
     "mistake": "Pousser la tête trop en avant et forcer sur la nuque."
   },
   "push_up_to_side_plank": {
@@ -5683,7 +5683,7 @@
       "Redescends lentement."
     ],
     "cue": "Serre les omoplates.",
-    "mistake": "Prendre trop de charge et plier les coudes pour tirer."
+    "mistake": "Prendre trop lourd et plier les coudes pour tirer."
   },
   "reverse_flyes_with_external_rotation": {
     "name": "Oiseau avec rotation externe",
@@ -5692,7 +5692,7 @@
       "Lève-les sur les côtés en les tournant pour que les pouces pointent vers le haut.",
       "Redescends lentement."
     ],
-    "cue": "Charges légères.",
+    "cue": "Poids légers.",
     "mistake": "Faire la rotation trop vite au lieu de tourner lentement les bras."
   },
   "reverse_grip_bent_over_rows": {
@@ -5953,7 +5953,7 @@
       "Laisse-la repartir lentement."
     ],
     "cue": "Serre les omoplates.",
-    "mistake": "Balancer le buste d’avant en arrière pour déplacer la charge."
+    "mistake": "Balancer le buste d’avant en arrière pour déplacer le poids."
   },
   "seated_cable_shoulder_press": {
     "name": "Développé épaules assis à la poulie",
@@ -6013,7 +6013,7 @@
       "Redescends lentement."
     ],
     "cue": "Seuls les poignets bougent.",
-    "mistake": "Prendre une charge si lourde que le mouvement devient minuscule."
+    "mistake": "Prendre un poids si lourd que le mouvement devient minuscule."
   },
   "seated_dumbbell_palms_up_wrist_curl": {
     "name": "Flexion des poignets assis aux haltères",
@@ -6053,16 +6053,16 @@
       "Redresse-toi."
     ],
     "cue": "Garde le dos plat.",
-    "mistake": "Mettre une charge trop lourde pour un mouvement aussi exigeant pour le dos."
+    "mistake": "Mettre un poids trop lourd pour un mouvement aussi exigeant pour le dos."
   },
   "seated_head_harness_neck_resistance": {
     "name": "Renforcement du cou au harnais, assis",
     "steps": [
-      "Assis, une charge légère accrochée à un harnais de tête.",
+      "Assis, un poids léger accroché à un harnais de tête.",
       "Relève la tête.",
       "Redescends lentement."
     ],
-    "cue": "Prends une charge très légère.",
+    "cue": "Prends un poids très léger.",
     "mistake": "Relever la tête d’un coup sec au lieu de bouger lentement."
   },
   "seated_leg_curl": {
@@ -6133,7 +6133,7 @@
       "Redescends lentement."
     ],
     "cue": "Seuls les poignets bougent.",
-    "mistake": "Mettre une charge trop lourde et ne bouger que de quelques centimètres."
+    "mistake": "Mettre un poids trop lourd et ne bouger que de quelques centimètres."
   },
   "seated_side_lateral_raise": {
     "name": "Élévation latérale assis",
@@ -6242,7 +6242,7 @@
       "Lève-les sur les côtés, ramène-les devant toi à hauteur d’épaules, puis redescends.",
       "Fais le chemin inverse à la répétition suivante."
     ],
-    "cue": "Charges légères.",
+    "cue": "Poids légers.",
     "mistake": "Laisser les haltères descendre sous les épaules pendant le passage vers l’avant."
   },
   "side_standing_long_jump": {
@@ -6353,7 +6353,7 @@
       "Redescends lentement. Fais toutes les répétitions, puis change."
     ],
     "cue": "Marque une pause en haut.",
-    "mistake": "Lancer la charge d’un coup de pied puis la laisser retomber."
+    "mistake": "Lancer le poids d’un coup de pied puis le laisser retomber."
   },
   "single_leg_stride_jump": {
     "name": "Saut d’impulsion sur une jambe",
@@ -6673,7 +6673,7 @@
       "Remonte. Fais toutes les répétitions, puis change."
     ],
     "cue": "Garde le genou avant au-dessus du pied.",
-    "mistake": "Placer les pieds trop près l’un de l’autre, ce qui charge le genou avant."
+    "mistake": "Placer les pieds trop près l’un de l’autre, ce qui met tout le poids sur le genou avant."
   },
   "snatch": {
     "name": "Arraché",
@@ -6748,7 +6748,7 @@
   "speed_box_squat": {
     "name": "Squat sur box rapide",
     "steps": [
-      "Installe un squat sur box avec une charge légère.",
+      "Installe un squat sur box avec un poids léger.",
       "Assieds-toi sur la box, puis remonte vite.",
       "Remets-toi en place et recommence."
     ],
@@ -6758,12 +6758,12 @@
   "speed_squats": {
     "name": "Squats rapides",
     "steps": [
-      "Installe un squat avec une charge légère.",
+      "Installe un squat avec un poids léger.",
       "Descends et remonte vite.",
       "Remets-toi en place et recommence."
     ],
     "cue": "Va vite.",
-    "mistake": "Mettre une charge trop lourde qui ralentit les répétitions."
+    "mistake": "Mettre un poids trop lourd qui ralentit les répétitions."
   },
   "spell_caster": {
     "name": "Lanceur de sorts",
@@ -6876,9 +6876,9 @@
     "mistake": "Précipiter le bas du mouvement et rebondir pour remonter."
   },
   "squat_with_plate_movers": {
-    "name": "Squat avec charges suspendues",
+    "name": "Squat avec poids suspendus",
     "steps": [
-      "Installe un squat avec des charges suspendues à des élastiques.",
+      "Installe un squat avec des poids suspendus à des élastiques.",
       "Descends en squat.",
       "Remonte."
     ],
@@ -6922,7 +6922,7 @@
       "Pousse-la au-dessus de la tête.",
       "Redescends-la derrière la nuque."
     ],
-    "cue": "Charge légère ; seulement si c’est confortable.",
+    "cue": "Poids léger ; seulement si c’est confortable.",
     "mistake": "Avancer la tête et descendre la barre trop bas."
   },
   "standing_bent_over_one_arm_dumbbell_triceps_extension": {
@@ -6962,7 +6962,7 @@
       "Pousse-la au-dessus de la tête et descends-la derrière, puis ramène-la devant.",
       "Continue en alternant."
     ],
-    "cue": "Charge légère.",
+    "cue": "Poids léger.",
     "mistake": "Monter la barre beaucoup plus haut que nécessaire entre l’avant et l’arrière."
   },
   "standing_cable_chest_press": {
@@ -7003,7 +7003,7 @@
       "Redescends lentement."
     ],
     "cue": "Marque une pause en haut.",
-    "mistake": "Plier les genoux pour faire rebondir la charge."
+    "mistake": "Plier les genoux pour faire rebondir le poids."
   },
   "standing_concentration_curl": {
     "name": "Curl concentré debout",
@@ -7052,7 +7052,7 @@
       "Lève-les devant toi jusqu’au-dessus de la tête, bras tendus.",
       "Redescends lentement."
     ],
-    "cue": "Charges légères.",
+    "cue": "Poids légers.",
     "mistake": "Cambrer le bas du dos quand les haltères passent au-dessus de la tête."
   },
   "standing_dumbbell_triceps_extension": {
@@ -7082,7 +7082,7 @@
       "Lève-la au-dessus de la tête, bras tendus.",
       "Redescends lentement."
     ],
-    "cue": "Charge légère.",
+    "cue": "Poids léger.",
     "mistake": "Cambrer le bas du dos quand la barre passe au-dessus de la tête."
   },
   "standing_inner_biceps_curl": {
@@ -7342,7 +7342,7 @@
       "Lève-la vers l’avant devant toi.",
       "Redescends lentement."
     ],
-    "cue": "Charge légère.",
+    "cue": "Poids léger.",
     "mistake": "Hausser les épaules pendant la montée de la barre."
   },
   "stride_jump_crossover": {
@@ -7483,7 +7483,7 @@
       "Redescends lentement."
     ],
     "cue": "Garde le dos plat.",
-    "mistake": "Se redresser et donner un coup de hanches pour monter la charge."
+    "mistake": "Se redresser et donner un coup de hanches pour monter le poids."
   },
   "tate_press": {
     "name": "Développé Tate",
@@ -7708,7 +7708,7 @@
   "weighted_ball_hyperextension": {
     "name": "Extension du dos lestée sur ballon",
     "steps": [
-      "Allonge-toi sur le ventre sur un ballon ou un banc à lombaires, une charge tenue contre la poitrine.",
+      "Allonge-toi sur le ventre sur un ballon ou un banc à lombaires, un poids tenu contre la poitrine.",
       "Descends le haut du corps.",
       "Remonte jusqu’à l’alignement."
     ],
@@ -7718,7 +7718,7 @@
   "weighted_ball_side_bend": {
     "name": "Flexion latérale lestée sur ballon",
     "steps": [
-      "Allonge-toi sur le côté sur un ballon de gym, une charge tenue contre la poitrine.",
+      "Allonge-toi sur le côté sur un ballon de gym, un poids tenu contre la poitrine.",
       "Relève le haut du corps sur le côté.",
       "Redescends. Fais toutes les répétitions, puis change."
     ],
@@ -7752,13 +7752,13 @@
       "Fléchis un peu les jambes et saute.",
       "Atterris en douceur et recommence."
     ],
-    "cue": "Prends une charge légère.",
+    "cue": "Prends un poids léger.",
     "mistake": "Atterrir jambes raides avec la barre qui rebondit sur le dos."
   },
   "weighted_pull_ups": {
     "name": "Tractions lestées",
     "steps": [
-      "Suspends-toi à une barre, une charge accrochée à une ceinture.",
+      "Suspends-toi à une barre, un poids accroché à une ceinture.",
       "Tire le menton au-dessus de la barre.",
       "Redescends lentement."
     ],
@@ -7768,7 +7768,7 @@
   "weighted_sissy_squat": {
     "name": "Sissy squat lesté",
     "steps": [
-      "Debout, une charge tenue contre la poitrine, l’autre main sur un appui.",
+      "Debout, un poids tenu contre la poitrine, l’autre main sur un appui.",
       "Penche-toi en arrière et avance les genoux en montant sur la pointe des pieds.",
       "Remonte."
     ],
@@ -7822,7 +7822,7 @@
       "Descends-la derrière la tête.",
       "Ramène-la au-dessus de la poitrine."
     ],
-    "cue": "Charge légère.",
+    "cue": "Poids léger.",
     "mistake": "Plier les coudes et transformer le mouvement en extension triceps."
   },
   "wide_grip_lat_pulldown": {
@@ -7899,7 +7899,7 @@
     "name": "Rouleau à poignets",
     "steps": [
       "Tiens le rouleau devant toi, bras tendus.",
-      "Enroule la corde pour monter la charge en tournant les poignets.",
+      "Enroule la corde pour monter le poids en tournant les poignets.",
       "Déroule-la lentement."
     ],
     "cue": "Garde les bras levés.",
@@ -7912,7 +7912,7 @@
       "Tourne les poignets d’avant en arrière.",
       "Continue."
     ],
-    "cue": "Charge légère.",
+    "cue": "Poids léger.",
     "mistake": "Précipiter les rotations en balançant les bras."
   },
   "yoke_walk": {

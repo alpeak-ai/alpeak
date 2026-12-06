@@ -7,7 +7,7 @@ import { errMsg } from '../lib/sessionOps'
 import { webHref } from '../lib/links'
 import { Markdown } from './ui/Markdown'
 import { Icon } from './ui/Icon'
-import { OptionsCard, withOption } from './EventCards'
+import { OptionsCard, openAwaySheet, withOption } from './EventCards'
 import { RuleSheet } from './WhySheet'
 import { PastRecap } from './PastRecap'
 import { Figure } from '../figure/Figure'
@@ -493,6 +493,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     if (q.action === 'apply' || q.action === 'dismiss') return // older replies: changes are saved now
     if (q.action === 'sync') void startSync('sync', plan?.id)
     else if (q.action === 'open_today') { setTab('today'); window.scrollTo({ top: 0 }) }
+    else if (q.action === 'open_away') { openAwaySheet(q.from, q.until); setTab('plan') }
     else if (q.action === 'undo') void undoMoved(q)
     else void send(q.label)
   }

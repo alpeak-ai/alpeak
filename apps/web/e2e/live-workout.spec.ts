@@ -50,12 +50,17 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
 
   // Reps are filled in from the plan, so a set is one tap.
   await expect(repsBox(live)).not.toHaveValue('')
+  const howTo = page.waitForResponse((r) => /\/exercises\/[^/?]+$/.test(new URL(r.url()).pathname))
   await live.getByRole('button', { name: 'Done', exact: true }).click()
 
   // The whole screen is the rest now, and it says what comes next.
   const rest = page.getByTestId('live-rest')
   await expect(rest).toBeVisible()
   await expect(rest.getByTestId('live-next')).toContainText(`${name} · set 2 of ${total}`)
+  // The coach's one line before the second set: where this exercise should be felt.
+  const tip = await (await howTo).json() as { feel: string | null }
+  if (tip.feel) await expect(rest.getByTestId('live-coach')).toHaveText(`Feel it in ${tip.feel}.`)
+  else await expect(rest.getByTestId('live-coach')).toHaveCount(0)
 
   // Leaving keeps the workout: it comes back where it was.
   await rest.getByRole('button', { name: 'Close' }).click()

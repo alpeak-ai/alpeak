@@ -895,6 +895,8 @@ export interface Membership {
   store_user_id?: string
   /** Admins where a Stripe sandbox is set up: checkout can be a test payment. */
   test_payments?: boolean
+  /** The New Year offer, while this person gets it: off the monthly price for `months`. */
+  offer?: { amount_off_minor: number; months: number; join_by: string } | null
   /** What the website membership was bought with is a test payment, not real money. */
   test_purchase?: boolean
 }

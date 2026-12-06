@@ -2481,6 +2481,10 @@ msgid "Monthly"
 msgstr "Mensuel"
 
 #: src/components/Membership.tsx
+msgid "Monthly · {low} a month for {offerMonths} months"
+msgstr "Mensuel · {low} par mois pendant {offerMonths} mois"
+
+#: src/components/Membership.tsx
 msgid "Monthly · {monthly} a month"
 msgstr "Mensuel · {monthly} par mois"
 
@@ -2621,6 +2625,10 @@ msgstr "Les nouvelles inscriptions attendent que tu les fasses entrer. Leur essa
 #: src/components/setupCoach.ts
 msgid "New to it: simple moves first, and each one shows you how it's done."
 msgstr "Tu débutes : d’abord des mouvements simples, chacun avec sa démonstration."
+
+#: src/components/Membership.tsx
+msgid "New Year price. Then {monthly} a month, cancel any time."
+msgstr "Prix du Nouvel An. Ensuite {monthly} par mois, résiliable à tout moment."
 
 #: src/components/LiveWorkout.tsx
 #: src/components/Tour.tsx

@@ -449,8 +449,9 @@ def holiday_window(today: date) -> tuple[date, date] | None:
 def _holidays(plan: Plan, today: date) -> dict | None:
     """Asked once a year, in mid-December, when the plan has workouts in the holidays."""
     window = holiday_window(today)
+    block = _block(plan)
     if window is None or any(c.kind == "holidays" and c.asked_on.year == today.year
-                             for c in (_block(plan).check_ins if _block(plan) else [])):
+                             for c in (block.check_ins if block else [])):
         return None
     start, end = window
     if not any(max(start, today) <= s.date <= end for s in _ahead(plan, today)):

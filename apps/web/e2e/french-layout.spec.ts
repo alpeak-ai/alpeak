@@ -4,7 +4,7 @@
  *  a layout that wraps. */
 import type { Page } from '@playwright/test'
 
-import { expect, onboard, pickPreviewLanguage, test } from './fixtures'
+import { expect, onboard, pickLanguage, test } from './fixtures'
 
 /** Elements whose text is wider than their box (spilling out, or cut off by an ellipsis),
  *  keyed by their place in the page so the two languages can be compared. */
@@ -51,7 +51,7 @@ test('French text fits wherever the English does', async ({ page }) => {
   await onboard(page)
   const english = await screens(page, ['Today', 'Plan', 'Coach', 'Profile', 'Settings'])
 
-  await pickPreviewLanguage(page, 'Français')
+  await pickLanguage(page, 'Français')
   await expect(page.getByRole('heading', { name: 'Réglages', level: 1 })).toBeVisible()
 
   const french = await screens(page, ['Aujourd’hui', 'Programme', 'Coach', 'Profil', 'Réglages'])

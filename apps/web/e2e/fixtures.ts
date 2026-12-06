@@ -180,11 +180,9 @@ export function tab(page: Page, name: 'Today' | 'Plan' | 'Coach' | 'Profile' | '
 
 /** Switch to a language still being translated: only admins get those, on the Admin
  *  page (Settings → Admin → Languages being translated). Ends back on Settings. */
-export async function pickPreviewLanguage(page: Page, language: 'Français' | 'English') {
+export async function pickLanguage(page: Page, language: 'Français' | 'English') {
   const fr = language === 'English'
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: fr ? 'Réglages' : 'Settings', exact: true }).click()
-  await page.getByRole('button', { name: 'Admin', exact: true }).click()
-  await page.getByRole('button', { name: fr ? 'Langues en cours de traduction' : 'Languages being translated' }).click()
+  await page.getByRole('button', { name: fr ? /^Langue/ : /^Language/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: new RegExp(language) }).click()
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: fr ? 'Settings' : 'Réglages', exact: true }).click()
 }

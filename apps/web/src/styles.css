@@ -918,7 +918,6 @@ h1, h2, h3 { text-wrap: balance; }
 .yours-starter svg { color: var(--accent-text); }
 .yours-starter:disabled { opacity: 0.5; cursor: default; }
 /* Membership: admins' test payment switch. */
-.membership-test { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; font-size: 14px; color: var(--muted); }
 /* Membership, just paid: thanks, what they bought, what next. */
 .paid-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 4px 0 2px; }
 .paid-check {
@@ -1415,3 +1414,16 @@ h1, h2, h3 { text-wrap: balance; }
 .live-cheer .fig { width: 150px; background: none; }
 .live-cheer .fig svg { width: 100%; height: auto; }
 .live-cheer .fig-floor { stroke-width: 3; }
+/* A rough check-in made today's workout lighter: the card settles in with a soft glow,
+   and says what changed. */
+.upnext.reshaped { animation: reshape 1.1s ease-out; }
+@keyframes reshape {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  30% { transform: scale(.985); }
+  60% { transform: scale(1.01); box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+}
+.eased-note { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft, var(--surface-2)); font-size: 14px; animation: eased-in .5s .35s both ease-out; }
+.eased-note .link { white-space: nowrap; }
+@keyframes eased-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .upnext.reshaped, .eased-note { animation: none; } }

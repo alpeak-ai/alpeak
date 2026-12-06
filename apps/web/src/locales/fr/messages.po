@@ -600,6 +600,7 @@ msgid "Adherence"
 msgstr "Assiduité"
 
 #: src/components/Admin.tsx
+#: src/components/You.tsx
 msgid "Admin"
 msgstr "Admin"
 
@@ -1042,6 +1043,10 @@ msgstr "Coach est maintenant inclus pour {name}"
 msgid "Coach is typing"
 msgstr "Le coach écrit"
 
+#: src/components/Admin.tsx
+msgid "Coach model"
+msgstr "Modèle du coach"
+
 #: src/components/Coach.tsx
 msgid "Coach offline"
 msgstr "Coach hors ligne"
@@ -1128,7 +1133,6 @@ msgid "Connect where your workouts and recovery come from. The coach uses all of
 msgstr "Connecte les sources de tes séances et de ta récupération. Le coach les utilise toutes."
 
 #: src/components/Integrations.tsx
-#: src/components/You.tsx
 msgid "Connected"
 msgstr "Connecté"
 
@@ -1290,6 +1294,10 @@ msgstr "Détails"
 #: src/lib/traits.ts
 msgid "Detraining"
 msgstr "Perte de niveau"
+
+#: src/components/Admin.tsx
+msgid "Developer"
+msgstr "Développeur"
 
 #: src/components/LiveWorkout.tsx
 msgid "Discard this workout"
@@ -2130,9 +2138,14 @@ msgstr "Type d’événement"
 msgid "Knee"
 msgstr "Genou"
 
+#: src/components/LanguageSheet.tsx
 #: src/components/You.tsx
 msgid "Language"
 msgstr "Langue"
+
+#: src/components/Admin.tsx
+msgid "Languages being translated"
+msgstr "Langues en cours de traduction"
 
 #: src/components/SessionSheets.tsx
 msgid "last {prev} kg"
@@ -2457,12 +2470,6 @@ msgstr "Mensuel · {monthly} par mois"
 msgid "Monthly · {price} a month"
 msgstr "Mensuel · {price} par mois"
 
-#. placeholder {0}: b.spent_usd.toFixed(2)
-#. placeholder {1}: b.monthly_budget_usd.toFixed(0)
-#: src/components/Coach.tsx
-msgid "Monthly coach budget reached (${0} / ${1})."
-msgstr "Budget mensuel du coach atteint ({0} $ / {1} $)."
-
 #: src/components/Coach.tsx
 msgid "Monthly coach budget reached."
 msgstr "Budget mensuel du coach atteint."
@@ -2636,10 +2643,6 @@ msgstr "Ensuite, ton iPhone te demande quoi partager. Les séances et le sommeil
 msgid "No"
 msgstr "Non"
 
-#: src/components/You.tsx
-msgid "No API key"
-msgstr "Pas de clé API"
-
 #: src/components/Admin.tsx
 msgid "no cap"
 msgstr "pas de plafond"
@@ -2739,10 +2742,6 @@ msgstr "Pas encore connu"
 msgid "Not now"
 msgstr "Pas maintenant"
 
-#: src/components/You.tsx
-msgid "Not on Free"
-msgstr "Pas inclus dans Gratuit"
-
 #: src/components/Integrations.tsx
 msgid "Not on this server"
 msgstr "Pas sur ce serveur"
@@ -2814,10 +2813,6 @@ msgstr "sur"
 #: src/components/You.tsx
 msgid "Off"
 msgstr "Désactivés"
-
-#: src/components/You.tsx
-msgid "Offline"
-msgstr "Hors ligne"
 
 #: src/components/Coach.tsx
 msgid "Offline. Coach unavailable."
@@ -2943,7 +2938,6 @@ msgstr "Mettre le compte en pause"
 
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
-#: src/components/You.tsx
 msgid "Paused"
 msgstr "En pause"
 
@@ -3444,6 +3438,10 @@ msgstr "Envoie ton programme"
 msgid "Sent, with issues"
 msgstr "Envoyé, avec des problèmes"
 
+#: src/components/Admin.tsx
+msgid "Server"
+msgstr "Serveur"
+
 #. placeholder {0}: health.version
 #: src/components/You.tsx
 msgid "server {0} (reload to update)"
@@ -3896,9 +3894,9 @@ msgstr "Dis à ton coach ce que tu veux pour la suite"
 msgid "tempo {0}"
 msgstr "tempo {0}"
 
-#: src/components/Membership.tsx
-msgid "Test payment (Stripe sandbox, use a test card)"
-msgstr "Paiement test (bac à sable Stripe, avec une carte de test)"
+#: src/components/Admin.tsx
+msgid "Test payment"
+msgstr "Paiement test"
 
 #: src/components/Membership.tsx
 msgid "Thanks for joining!"
@@ -4164,6 +4162,7 @@ msgstr "Sous Niveau, indique ce que tu sais déjà faire, pour que tes séances 
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
 msgid "Undo"
 msgstr "Annuler"
 

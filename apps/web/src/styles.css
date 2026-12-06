@@ -918,7 +918,6 @@ h1, h2, h3 { text-wrap: balance; }
 .yours-starter svg { color: var(--accent-text); }
 .yours-starter:disabled { opacity: 0.5; cursor: default; }
 /* Membership: admins' test payment switch. */
-.membership-test { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; font-size: 14px; color: var(--muted); }
 /* Membership, just paid: thanks, what they bought, what next. */
 .paid-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 4px 0 2px; }
 .paid-check {

@@ -514,14 +514,13 @@ export function Coach({ active = true }: { active?: boolean }) {
     }
   }
 
-  const b = chatStatus?.budget
   const statusText =
     reason === 'offline'
       ? t`Offline. Coach unavailable.`
       : reason === 'budget'
-        ? (budgetMsg || chatStatus?.allowance?.message ||
-           // The server's own cap (LLM_MONTHLY_BUDGET_USD): only admins get the dollars.
-           (b ? t`Monthly coach budget reached ($${b.spent_usd.toFixed(2)} / $${b.monthly_budget_usd.toFixed(0)}).` : t`Monthly coach budget reached.`))
+        // The server's own cap (LLM_MONTHLY_BUDGET_USD): the same words for everyone; the
+        // dollars are on the Admin page.
+        ? (budgetMsg || chatStatus?.allowance?.message || t`Monthly coach budget reached.`)
         : reason === 'nokey'
           ? onboarding
             ? t`The coach is offline right now. Tap an answer instead.`

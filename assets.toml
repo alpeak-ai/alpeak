@@ -23,12 +23,3 @@ paths = ["apps/web/public/email/hero-*.jpg"]
 origin = "own"
 what = "Picture in the joining emails (app.coach.join_mail): a coach chat and week drawn for them in our own styles (headings in Bricolage Grotesque, already approved below), English and French."
 
-
-[[asset]]
-paths = ["apps/web/public/welcome/bricolage-grotesque.woff2"]
-origin = "third-party"
-what = "Bricolage Grotesque font (headings), landing page copy; the app bundles the same font from @fontsource-variable/bricolage-grotesque."
-source = "https://github.com/ateliertriay/bricolage"
-licence = "OFL-1.1"
-licence_file = "LICENSES/OFL-1.1.txt"
-approved = "Thib, Snowfield look with Bricolage headings, PR #109 (2026-11-27)"

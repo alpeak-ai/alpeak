@@ -25,7 +25,7 @@ updates:
     groups:
       python: { patterns: ["*"], update-types: [minor, patch] }
   - package-ecosystem: npm
-    directories: [/apps/web, /site]
+    directories: [/apps/web]
     schedule: { interval: weekly, day: monday }
     open-pull-requests-limit: 3
     groups:

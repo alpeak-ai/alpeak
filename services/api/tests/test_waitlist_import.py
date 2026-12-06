@@ -1,8 +1,8 @@
 """The public landing page's sign-ups reach the app's waiting list.
 
 The landing page (alpeak.ai) runs on Cloudflare, keeps sign-ups there, and the app pulls
-them in when the owner opens the list in Admin (site/functions/api/waitlist.js; the real
-function is tested in site/test/). Here a small HTTP server on localhost speaks the same
+them in when the owner opens the list in Admin (the website's own waitlist function is
+tested where the website lives). Here a small HTTP server on localhost speaks the same
 protocol, so the app's real client goes over a real socket.
 
 1. Opening the list brings new sign-ups in, with their date, and empties them there.

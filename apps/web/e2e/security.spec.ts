@@ -2,8 +2,8 @@
 import { API_URL } from './env'
 import { expect, onboard, tab, test } from './fixtures'
 
-test('the app and the landing page are served with the security headers', async ({ page }) => {
-  for (const path of ['/', '/welcome/']) {
+test('the app is served with the security headers', async ({ page }) => {
+  for (const path of ['/']) {
     const res = await page.goto(path)
     const headers = res!.headers()
     const csp = headers['content-security-policy'] ?? ''
@@ -29,15 +29,6 @@ test('an inline script injected into the page does not run', async ({ page, csp 
     return w.injected === true
   })
   expect(ran).toBe(false)
-})
-
-test('the landing page script still runs under the policy', async ({ page }) => {
-  await page.goto('/welcome/')
-  const form = page.locator('form.waitlist').first()
-  await form.locator('input[type=email]').fill('not-an-address')
-  await form.locator('button[type=submit]').click()
-  // The form's own script (welcome/signup.js) checks the address before sending it.
-  await expect(form.getByText('Please enter a valid email address.')).toBeVisible()
 })
 
 test("another account's cached plan is never shown", async ({ page }) => {

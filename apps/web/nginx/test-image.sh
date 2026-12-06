@@ -32,7 +32,7 @@ lacks() { ! has "$1" "$2"; }
 
 # 1. Account sign-in, HSTS on.
 p=$(start web-oidc -e OIDC_ISSUER=https://auth.example.com -e HSTS_MAX_AGE=31536000)
-for path in / /index.html /sw.js /welcome/ /plan /api/healthz /missing.png; do
+for path in / /index.html /sw.js /privacypolicy.html /plan /api/healthz /missing.png; do
   h=$(headers "http://127.0.0.1:$p$path")
   check "$path has the policy" has "$h" "^content-security-policy: default-src 'self'; script-src 'self';"
   check "$path allows the sign-in provider" has "$h" "connect-src 'self' https://auth.example.com;"

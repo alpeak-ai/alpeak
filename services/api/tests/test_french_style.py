@@ -2,7 +2,8 @@
 "tu", typographic apostrophes, no word that breaks when a name is slotted in.
 
 It reads every French sentence the app shows: the server catalog, the web catalog, the
-exercise names and how-tos, and the French landing page (apps/web/public/welcome/fr). A failure names the sentence and the rule, so the fix is a
+exercise names and how-tos, the French public pages, and the website's French pages when
+FRENCH_LANDING_DIR points at them. A failure names the sentence and the rule, so the fix is a
 one-line change in a catalog. Add a rule here whenever a French reader finds a new kind of
 slip, so it can't come back.
 """
@@ -10,6 +11,7 @@ slip, so it can't come back.
 from __future__ import annotations
 
 import json
+import os
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -22,7 +24,9 @@ REPO = Path(__file__).resolve().parents[3]
 WEB_PO = REPO / "apps" / "web" / "src" / "locales" / "fr" / "messages.po"
 SERVER_PO = LOCALES_DIR / "fr" / "messages.po"
 EXERCISES = LOCALES_DIR / "fr" / "exercises.json"
-LANDING_FR = REPO / "apps" / "web" / "public" / "welcome" / "fr"
+# The public website's French pages live with the website (not in this repository); its CI
+# runs these checks on them by pointing FRENCH_LANDING_DIR at its fr/ folder.
+LANDING_FR = Path(os.environ["FRENCH_LANDING_DIR"]) if os.environ.get("FRENCH_LANDING_DIR") else None
 # French public pages outside the landing page (the refund policy).
 PUBLIC_FR = REPO / "apps" / "web" / "public" / "fr"
 
@@ -128,12 +132,15 @@ class _PageText(HTMLParser):
 
 
 def _landing_sentences() -> list[tuple[str, str, str]]:
-    """(where, '', French) for the French landing pages and their scripts' words."""
+    """(where, '', French) for the French public pages (and the website's, when given)."""
     out: list[tuple[str, str, str]] = []
-    for page in sorted([*LANDING_FR.glob("*.html"), *PUBLIC_FR.glob("*.html")]):
+    landing = sorted(LANDING_FR.glob("*.html")) if LANDING_FR else []
+    for page in [*landing, *sorted(PUBLIC_FR.glob("*.html"))]:
         parser = _PageText()
         parser.feed(page.read_text(encoding="utf-8"))
         out += [(f"landing fr/{page.name}", "", t) for t in parser.texts]
+    if LANDING_FR is None:
+        return out
     # fr/text.js quotes every string in '…' (French apostrophes are ’, so none inside).
     script = LANDING_FR / "text.js"
     code = "\n".join(
@@ -227,11 +234,13 @@ def test_the_landing_page_keeps_french_spacing() -> None:
     _report(problems)
 
 
-def test_the_landing_page_has_french_words() -> None:
+def test_the_french_pages_are_read() -> None:
     """The French pages are read at all (a moved folder would make every check pass)."""
-    landing = [fr for w, _en, fr in SENTENCES if w.startswith("landing")]
-    assert len(landing) > 150
-    assert any("liste d’attente" in fr for fr in landing)
+    pages = [fr for w, _en, fr in SENTENCES if w.startswith("landing")]
+    assert any("Remboursements" in fr for fr in pages)
+    if LANDING_FR is not None:  # the website's pages, when its CI points here
+        assert len(pages) > 150
+        assert any("liste d’attente" in fr for fr in pages)
 
 
 def test_form_select_is_well_formed() -> None:

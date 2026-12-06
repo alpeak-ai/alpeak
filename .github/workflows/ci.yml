@@ -88,9 +88,6 @@ jobs:
       - name: npm audit (apps/web)
         working-directory: apps/web
         run: npm ci && npm audit --audit-level=high
-      - name: npm audit (site)
-        working-directory: site
-        run: npm ci && npm audit --audit-level=high
 
   # Secrets must never land in the repo (it may go public). Scans the full history on
   # main and the PR's commits on a PR. gitleaks also runs in the local agent hook
@@ -209,27 +206,6 @@ jobs:
         run: |
           echo "browser test parts: $RESULT"
           test "$RESULT" = success
-
-  site:
-    name: Public site (site/, Cloudflare Pages + waitlist function, local)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: site/package-lock.json
-      - name: npm ci
-        working-directory: site
-        run: npm ci
-      # Builds the site from apps/web/public and runs it under `wrangler pages dev` with a
-      # local D1 database: the page, the privacy policy and the waitlist function.
-      - name: npm test
-        working-directory: site
-        run: npm test
 
   build:
     name: docker compose build

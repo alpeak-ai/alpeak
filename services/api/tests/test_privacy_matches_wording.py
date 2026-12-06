@@ -157,13 +157,6 @@ def test_a_signup_nobody_acted_on_is_not_kept_for_ever():
     assert [e.email for e in repo.list_waitlist()] == ["new@example.com"]
 
 
-# ------------------------------------------------------------------ L27
-def test_the_landing_page_says_what_it_loads():
-    page = (REPO / "apps/web/public/welcome/index.html").read_text()
-    assert "loads no trackers" not in page
-    assert "The one outside script is the check that keeps bots off" in page
-
-
 # ------------------------------------------------------------------ L34
 def test_error_reports_keep_only_the_type_of_an_outside_error():
     event = {"exception": {"values": [

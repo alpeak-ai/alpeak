@@ -13,9 +13,9 @@
  *  sheet shows what the person has and nothing to buy. */
 import { useCallback, useEffect, useState } from 'react'
 import { Trans } from '@lingui/react/macro'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 
-import { getManageUrl, getMembership, startCheckout } from '../api'
+import { getManageUrl, getMembership, redeemGift, startCheckout } from '../api'
 import { intlLocale } from '../i18n'
 import { errMsg } from '../lib/sessionOps'
 import { focusLabel, isoDay, nextSession, relDay, todaySession } from '../lib/plan'
@@ -408,8 +408,47 @@ export function MembershipSheet({ initial, paid, onClose }: {
           </button>
         </div>
       )}
+      {!waiting && <GiftCodeEntry onRedeemed={async () => { setM(await getMembership()); void reloadStatus() }} />}
       </>}
     </Sheet>
+  )
+}
+
+/** "Have a gift code?": type it to add its months (GiftPage sends people here too). */
+function GiftCodeEntry({ onRedeemed }: { onRedeemed: () => Promise<void> }) {
+  const { offline, toast } = useStore()
+  const [open, setOpen] = useState(false)
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function redeem() {
+    setBusy(true)
+    try {
+      const r = await redeemGift(code)
+      toast(plural(r.months, { one: 'Gift added: # month of Alpeak', other: 'Gift added: # months of Alpeak' }))
+      setCode('')
+      setOpen(false)
+      await onRedeemed()
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+  if (!open) {
+    return (
+      <div className="action-list membership-manage">
+        <button className="action-row" onClick={() => setOpen(true)}><Trans>Have a gift code?</Trans></button>
+      </div>
+    )
+  }
+  return (
+    <div className="membership-gift">
+      <label className="field"><span><Trans>Gift code</Trans></span>
+        <input value={code} autoCapitalize="characters" autoComplete="off" placeholder="XXXX-XXXX-XXXX"
+          onChange={(e) => setCode(e.target.value)} /></label>
+      <button className="btn secondary block" disabled={busy || offline || code.replace(/\W/g, '').length < 12}
+        onClick={() => { void redeem() }}>{busy ? t`Opening…` : t`Use code`}</button>
+    </div>
   )
 }
 

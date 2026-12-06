@@ -75,6 +75,8 @@ class JoinConfig(Base):
     mode: JoinMode = JoinMode.invite_only
     daily_new_members: int = Field(default=5, ge=0, le=1000)
     max_members: int = Field(default=100, ge=0, le=100_000)
+    # Gifts (app/billing/gifts.py) on sale: off until an admin turns them on.
+    gifts: bool = False
     updated_at: datetime = Field(default_factory=utcnow)
 
 
@@ -86,6 +88,7 @@ class SchedulerState(Base):
     last_pull_day: date | None = None
     last_synthesis_check_day: date | None = None
     last_check_in_day: date | None = None
+    last_evening_day: date | None = None
     updated_at: datetime = Field(default_factory=utcnow)
 
 

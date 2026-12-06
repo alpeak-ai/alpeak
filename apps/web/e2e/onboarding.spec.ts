@@ -236,7 +236,7 @@ test('a new plan\'s Today has "Make the coach yours", which starts a sentence fo
   await expect(box).toBeFocused()
 })
 
-type Weeks = { weeks: { sessions: { focus: string }[] }[] }
+type Weeks = { weeks: { sessions: { focus: string; date: string }[] }[] }
 
 test('from 4 days a week setup asks how to split the week, and push, pull, legs is built', async ({ page }) => {
   const flow = await open(page)
@@ -259,4 +259,23 @@ test('from 4 days a week setup asks how to split the week, and push, pull, legs 
   const plans = await (await page.request.get(`${API_URL}/plans`)).json()
   const focus = new Set(plans[0].blocks.flatMap((b: Weeks) => b.weeks.flatMap((w) => w.sessions.map((s) => s.focus))))
   expect([...focus].sort()).toEqual(['legs', 'pull', 'push'])
+})
+
+test('picking a later start day puts the first workout there', async ({ page }) => {
+  const flow = await open(page)
+  await fillSetupFlow(page, {
+    week: async (f) => {
+      const start = f.getByRole('radiogroup', { name: 'When to start' })
+      await expect(start.getByRole('radio', { name: 'As soon as I can' })).toHaveAttribute('aria-checked', 'true')
+      await start.getByRole('radio').nth(1).click() // next Monday
+    },
+  })
+  await expect(flow).toHaveCount(0)
+  await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
+  const now = new Date()
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (((8 - now.getDay()) % 7) || 7))
+  const iso = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`
+  const plans = await (await page.request.get(`${API_URL}/plans`)).json()
+  const days: string[] = plans[0].blocks.flatMap((b: Weeks) => b.weeks.flatMap((w) => w.sessions.map((s) => s.date)))
+  expect(days.sort()[0] >= iso).toBe(true)
 })

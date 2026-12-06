@@ -9,9 +9,17 @@ test('the owner chooses who can join, and the daily number of new members', asyn
   // Setup has no tabs: its Settings button opens Settings (and the tabs).
   await page.getByTestId('setup-flow').getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Settings' }).click()
+  // Settings looks the same as a member's: one Admin row is the only difference.
+  await expect(page.getByRole('heading', { name: 'Server' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Coach model/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Admin' }).click()
   await expect(page).toHaveURL(/\/settings\/admin$/)
   await expect(page.getByRole('heading', { name: 'Admin', level: 1 })).toBeVisible()
+  const server = page.getByTestId('admin-server')
+  await server.getByRole('button', { name: /^Coach model/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Coach model' })).toContainText('Your spend this month')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByTestId('admin-waitlist').getByText('Nobody is waiting.')).toBeVisible()
   await page.screenshot({ path: 'test-results/admin-page.png', fullPage: true })
   const join = page.getByTestId('admin-join')

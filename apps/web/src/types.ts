@@ -185,6 +185,8 @@ export interface PlannedEvent {
   /** Same id on every week of a weekly event. */
   series: string | null
   note: string | null
+  /** Away, still training: the equipment they'll have there ("body only" = none). */
+  equipment?: string[] | null
 }
 
 export interface PlannedEventIn {
@@ -195,11 +197,16 @@ export interface PlannedEventIn {
   intensity?: EventIntensity
   unavailable?: boolean
   every_week?: boolean
+  /** Away, still training: what they'll have there. */
+  kit?: AwayKit | null
 }
+
+export type AwayKit = 'nothing' | 'dumbbells' | 'hotel_gym' | 'bands'
+
 
 /** One way to fit the plan around an event, scored; apply it with its own ops. */
 export interface RescheduleOption {
-  kind: 'move' | 'ease' | 'skip' | 'keep'
+  kind: 'move' | 'ease' | 'skip' | 'keep' | 'away'
   label: string
   summary: string[]
   ops: Record<string, unknown>[]

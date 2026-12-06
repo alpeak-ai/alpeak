@@ -475,6 +475,7 @@ h1, h2, h3, p { margin: 0; }
 .diff.undone .diff-head { color: var(--muted); }
 .diff.undone > :not(.diff-head), .ops.undone { opacity: 0.5; text-decoration: line-through; }
 .diff-why { margin-top: 6px; font-size: 14px; }
+.away-days { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
 .diff-time { margin-top: 8px; font-size: 13px; color: var(--warn); display: flex; align-items: center; gap: 6px; }
 .diff .row-end { margin-top: 10px; }
 .diff-summary { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }

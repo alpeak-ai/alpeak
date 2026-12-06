@@ -316,13 +316,17 @@ def _muscles_for(presc: Prescription, catalog: ExerciseCatalog) -> list[str]:
 
 def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
                   loaded_only: bool = False,
-                  skip_skipped: bool = False) -> dict[int, dict[str, int]]:
+                  skip_skipped: bool = False,
+                  as_programmed: bool = False) -> dict[int, dict[str, int]]:
     """Hard sets per primary muscle per week. A set counts once per primary muscle the
     exercise trains (secondary muscles are intentionally not counted toward the landmark —
     the landmark literature is about direct/primary volume). `loaded_only` leaves out
     timed work (holds, intervals: `work_seconds`), for the progression check;
     `skip_skipped` leaves out skipped workouts (they train nothing). A workout moved into
-    another week counts in the week it was programmed for (`Session.counts_in_week`)."""
+    another week counts in the week it was programmed for (`Session.counts_in_week`).
+    `as_programmed` counts an exercise standing in for another while away (other
+    equipment for a few days, app/coach/away.py) as the one it replaces: the programme
+    is the same, done somewhere else, so coming back isn't a jump."""
     by_week: dict[int, dict[str, int]] = {}
     for block in plan.blocks:
         for week in block.weeks:
@@ -337,6 +341,12 @@ def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
                 counts = by_week.setdefault(week.index if home is None else home, {})
                 for p in session.prescriptions:
                     if loaded_only and p.work_seconds:
+                        continue
+                    if as_programmed and p.away_for:
+                        for ex_id, sets in p.away_for.items():
+                            src = p.model_copy(update={"exercise_id": ex_id})
+                            for muscle in _muscles_for(src, catalog):
+                                counts[muscle] = counts.get(muscle, 0) + sets
                         continue
                     for muscle in _muscles_for(p, catalog):
                         counts[muscle] = counts.get(muscle, 0) + p.sets
@@ -463,8 +473,9 @@ def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None, *,
         # overload the progression cap guards, so a finisher on one workout isn't a
         # "jump" (live run 2026-11-28: abdominals 9→15 refused a 3-round finisher).
         issues.extend(_progression_issues(
-            weekly_volume(plan, catalog, loaded_only=True),
-            weekly_volume(plan, catalog, loaded_only=True, skip_skipped=True)))
+            weekly_volume(plan, catalog, loaded_only=True, as_programmed=True),
+            weekly_volume(plan, catalog, loaded_only=True, skip_skipped=True,
+                          as_programmed=True)))
 
     return issues
 

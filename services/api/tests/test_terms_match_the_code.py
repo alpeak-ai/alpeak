@@ -21,13 +21,13 @@ REFUNDS_FR = (ROOT / "apps/web/public/fr/refunds.html").read_text()
 
 def test_the_trial_length_is_the_default_one():
     assert Settings().trial_days == 30
-    assert "30 days of Coach for free" in TERMS and "We don't ask for a card" in TERMS
+    assert "30-day free trial" in TERMS and "We don't ask for a card" in TERMS
 
 
 def test_the_offers_on_sale_are_the_ones_the_terms_describe():
     assert billing.KINDS == ("monthly", "months_3", "months_6", "months_12")
     assert billing.OFFERS == {"months_3": 3, "months_6": 6, "months_12": 12}
-    assert "Pay once for 3, 6 or 12 months of Coach" in TERMS and "It never renews" in TERMS
+    assert "Pay once for 3, 6 or 12 months" in TERMS and "It never renews" in TERMS
     assert "It renews every month until you cancel" in TERMS
 
 

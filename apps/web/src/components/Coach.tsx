@@ -7,7 +7,7 @@ import { errMsg } from '../lib/sessionOps'
 import { webHref } from '../lib/links'
 import { Markdown } from './ui/Markdown'
 import { Icon } from './ui/Icon'
-import { OptionsCard, withOption } from './EventCards'
+import { OptionsCard, openAwaySheet, withOption } from './EventCards'
 import { RuleSheet } from './WhySheet'
 import { PastRecap } from './PastRecap'
 import { Figure } from '../figure/Figure'
@@ -493,6 +493,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     if (q.action === 'apply' || q.action === 'dismiss') return // older replies: changes are saved now
     if (q.action === 'sync') void startSync('sync', plan?.id)
     else if (q.action === 'open_today') { setTab('today'); window.scrollTo({ top: 0 }) }
+    else if (q.action === 'open_away') { openAwaySheet(q.from, q.until); setTab('plan') }
     else if (q.action === 'undo') void undoMoved(q)
     else void send(q.label)
   }
@@ -514,14 +515,13 @@ export function Coach({ active = true }: { active?: boolean }) {
     }
   }
 
-  const b = chatStatus?.budget
   const statusText =
     reason === 'offline'
       ? t`Offline. Coach unavailable.`
       : reason === 'budget'
-        ? (budgetMsg || chatStatus?.allowance?.message ||
-           // The server's own cap (LLM_MONTHLY_BUDGET_USD): only admins get the dollars.
-           (b ? t`Monthly coach budget reached ($${b.spent_usd.toFixed(2)} / $${b.monthly_budget_usd.toFixed(0)}).` : t`Monthly coach budget reached.`))
+        // The server's own cap (LLM_MONTHLY_BUDGET_USD): the same words for everyone; the
+        // dollars are on the Admin page.
+        ? (budgetMsg || chatStatus?.allowance?.message || t`Monthly coach budget reached.`)
         : reason === 'nokey'
           ? onboarding
             ? t`The coach is offline right now. Tap an answer instead.`

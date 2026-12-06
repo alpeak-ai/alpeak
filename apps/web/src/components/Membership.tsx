@@ -13,9 +13,9 @@
  *  sheet shows what the person has and nothing to buy. */
 import { useCallback, useEffect, useState } from 'react'
 import { Trans } from '@lingui/react/macro'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 
-import { getManageUrl, getMembership, startCheckout } from '../api'
+import { getManageUrl, getMembership, redeemGift, startCheckout } from '../api'
 import { intlLocale } from '../i18n'
 import { errMsg } from '../lib/sessionOps'
 import { focusLabel, isoDay, nextSession, relDay, todaySession } from '../lib/plan'
@@ -60,7 +60,7 @@ function day(iso: string | null): string {
   return d.toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' })
 }
 
-function money(p: { amount_minor: number; currency: string } | undefined, months = 1): string {
+export function money(p: { amount_minor: number; currency: string } | undefined, months = 1): string {
   if (!p) return ''
   const amount = Math.round(p.amount_minor / months)
   const whole = amount % 100 === 0
@@ -204,11 +204,8 @@ export function MembershipSheet({ initial, paid, onClose }: {
 
   const live = subscribed(m)
   const onPass = !!m.pass_ends_on
-  // Admins can try buying through the sandbox (a test card, no real money), even with
-  // Coach included or a subscription already running (then only the fixed offers).
-  const testOnly = included(m) && !!m.test_payments
-  const [test, setTest] = useState(testOnly)
-  const canBuy = !isNative && (testOnly || (!live && !included(m)))
+  // Test payments (admins, the Stripe sandbox) are on the Admin page, not here.
+  const canBuy = !isNative && !live && !included(m)
   // The phone app: the store's options, once RevenueCat has them (none = nothing sold here).
   const [store, setStore] = useState<StoreOption[] | null>(null)
   useEffect(() => {
@@ -249,7 +246,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
   async function buy() {
     setBusy(true)
     try {
-      window.location.assign(await startCheckout(kind, test || testOnly))
+      window.location.assign(await startCheckout(kind))
     } catch (e) {
       toast(errMsg(e), 'error')
       setBusy(false)
@@ -340,13 +337,6 @@ export function MembershipSheet({ initial, paid, onClose }: {
               </li>
             ))}
           </ul>
-          {m.test_payments && (
-            <label className="membership-test">
-              <input type="checkbox" checked={test || testOnly} disabled={testOnly}
-                onChange={(e) => setTest(e.target.checked)} />
-              <span>{t`Test payment (Stripe sandbox, use a test card)`}</span>
-            </label>
-          )}
           <button className="btn primary block membership-buy" disabled={busy || offline} onClick={() => { void buy() }}>
             {busy ? t`Opening…` : t`Continue to payment`}
           </button>
@@ -410,8 +400,47 @@ export function MembershipSheet({ initial, paid, onClose }: {
           </button>
         </div>
       )}
+      {!waiting && <GiftCodeEntry onRedeemed={async () => { setM(await getMembership()); void reloadStatus() }} />}
       </>}
     </Sheet>
+  )
+}
+
+/** "Have a gift code?": type it to add its months (GiftPage sends people here too). */
+function GiftCodeEntry({ onRedeemed }: { onRedeemed: () => Promise<void> }) {
+  const { offline, toast } = useStore()
+  const [open, setOpen] = useState(false)
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function redeem() {
+    setBusy(true)
+    try {
+      const r = await redeemGift(code)
+      toast(plural(r.months, { one: 'Gift added: # month of Alpeak', other: 'Gift added: # months of Alpeak' }))
+      setCode('')
+      setOpen(false)
+      await onRedeemed()
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+  if (!open) {
+    return (
+      <div className="action-list membership-manage">
+        <button className="action-row" onClick={() => setOpen(true)}><Trans>Have a gift code?</Trans></button>
+      </div>
+    )
+  }
+  return (
+    <div className="membership-gift">
+      <label className="field"><span><Trans>Gift code</Trans></span>
+        <input value={code} autoCapitalize="characters" autoComplete="off" placeholder="XXXX-XXXX-XXXX"
+          onChange={(e) => setCode(e.target.value)} /></label>
+      <button className="btn secondary block" disabled={busy || offline || code.replace(/\W/g, '').length < 12}
+        onClick={() => { void redeem() }}>{busy ? t`Opening…` : t`Use code`}</button>
+    </div>
   )
 }
 

@@ -6,6 +6,7 @@ import { msg, t } from '@lingui/core/macro'
 import { i18n } from '../i18n'
 import { coachLine } from './setupCoach'
 import { useStore } from '../store'
+import { addDays, fmtDay, isoDay, parseDay } from '../lib/plan'
 
 /** What the setup flow sends: each question's picked values, the dumbbells' weight, and
  *  anything they wrote in their own words (read by the coach as a message). */
@@ -42,6 +43,23 @@ export const SCREENS: { id: string; eyebrow: MessageDescriptor; title: MessageDe
     sub: msg`An injury, a sore spot, a health condition.`, steps: ['injuries'] },
 ]
 
+/** How far ahead a start day may be (the server refuses later ones). */
+export const START_MAX_DAYS = 60
+
+/** The start days offered: next Monday, and in December the first Monday of
+ *  January (the new-year start). ISO days, in order, none past `START_MAX_DAYS`. */
+export function startChoices(today = isoDay()): string[] {
+  const d = parseDay(today)
+  const nextMonday = addDays(today, ((8 - d.getDay()) % 7) || 7)
+  const out = [nextMonday]
+  if (d.getMonth() === 11) {
+    const jan1 = `${d.getFullYear() + 1}-01-01`
+    const firstMonday = addDays(jan1, (8 - parseDay(jan1).getDay()) % 7)
+    if (firstMonday !== nextMonday) out.push(firstMonday)
+  }
+  return out.filter((x) => x <= addDays(today, START_MAX_DAYS))
+}
+
 /** The screen that asks a recap line's question (recap steps use "equipment"). */
 export function screenOf(step: string): number {
   const key = step === 'equipment' ? 'kit' : step
@@ -66,7 +84,7 @@ const AREAS: [string, MessageDescriptor][] = [
  *  of text). Big tiles and plain choices, a progress bar, Back; a screen with a single
  *  question moves on as soon as it is answered. The last screen hands back to the coach.
  *  `start`: the screen to open on (a recap line reopens its question). */
-export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDone, onClose, onType, corner = <SettingsLink /> }: {
+export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDone, onClose, closeIsBack = false, onType, corner = <SettingsLink /> }: {
   questions: OnboardingQuestion[]; busy: boolean; start?: number
   /** What they had typed, to show again (setup before signing in, after a reload). */
   words?: SetupWords
@@ -74,6 +92,8 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
    *  answers while the programme is on screen). */
   reopen?: number
   onDone: (a: SetupAnswers) => void; onClose?: () => void
+  /** The first screen's top-left goes back (to the programme) rather than closing. */
+  closeIsBack?: boolean
   /** "Tell the coach in my own words": back to the chat, to type it all instead. */
   onType?: () => void
   /** Top right: Settings once signed in; nothing before. */
@@ -99,6 +119,9 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
   const [inch, setInch] = useState('')
   const [lb, setLb] = useState('')
   const [dbKg, setDbKg] = useState('')
+  // When the first workout can be: '' as soon as their days allow, else an ISO day.
+  const [startOn, setStartOn] = useState('')
+  const [pickingStart, setPickingStart] = useState(false)
   const advance = useRef<number | null>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
 
@@ -126,6 +149,7 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
   const dbVal = num(dbKg)
   const dbBad = dbVal !== null && !(dbVal >= DUMBBELL_KG[0] && dbVal <= DUMBBELL_KG[1])
   const careYes = get('injuries')[0] === 'explain'
+  const startOk = startOn > isoDay() && startOn <= addDays(isoDay(), START_MAX_DAYS)
 
   function screenReady(i: number): boolean {
     const s = screens[i]
@@ -137,6 +161,7 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
       case 'week': {
         const td = get('training_days')
         return days > 0 && get('session_minutes').length > 0 && (td.includes(ANY) || td.length === days)
+          && (!pickingStart || startOk)
       }
       case 'equipment': return get('kit').length > 0 && !dbBad
       case 'care': return get('injuries').length > 0 && (!careYes || areas.length > 0 || careText.trim().length > 0
@@ -222,6 +247,7 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
       const where = areas.length ? t`Something to work around: ${named}.` : ''
       notes.push([where, careText.trim()].filter(Boolean).join(' '))
     }
+    if (startOn && startOk) answers.start_on = [startOn]
     onDone({
       answers,
       dumbbell_max_kg: dumbbells && dbVal !== null && !dbBad ? dbVal : undefined,
@@ -249,7 +275,9 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
         {at > 0 ? (
           <button className="flow-back" aria-label={t`Back`} onClick={() => setAt(at - 1)}><Icon name="back" /></button>
         ) : onClose ? (
-          <button className="flow-back" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
+          <button className="flow-back" aria-label={closeIsBack ? t`Back` : t`Close`} onClick={onClose}>
+            <Icon name={closeIsBack ? 'back' : 'close'} />
+          </button>
         ) : <span className="flow-back placeholder" />}
         <div className="flow-progress" role="progressbar" aria-valuemin={1} aria-valuemax={screens.length}
           aria-valuenow={at + 1} aria-label={t`Step ${at + 1} of ${screens.length}`}>
@@ -394,6 +422,31 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
                       onClick={() => pickOne('session_minutes', c.value)}>{c.label}</button>
                   ))}
                 </div>
+              </section>
+            )}
+            {q('days_per_week') && (
+              <section className="flow-field" data-testid="setup-start">
+                <h2 className="flow-label">{t`When to start`}</h2>
+                <div className="flow-pills" role="radiogroup" aria-label={t`When to start`}>
+                  <button role="radio" aria-checked={!startOn && !pickingStart}
+                    className={`flow-pill${!startOn && !pickingStart ? ' on' : ''}`}
+                    onClick={() => { setStartOn(''); setPickingStart(false) }}>{t`As soon as I can`}</button>
+                  {startChoices().map((d) => (
+                    <button key={d} role="radio" aria-checked={startOn === d && !pickingStart}
+                      className={`flow-pill${startOn === d && !pickingStart ? ' on' : ''}`}
+                      onClick={() => { setStartOn(d); setPickingStart(false) }}>
+                      {fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}
+                    </button>
+                  ))}
+                  <button role="radio" aria-checked={pickingStart}
+                    className={`flow-pill${pickingStart ? ' on' : ''}`}
+                    onClick={() => setPickingStart(true)}>{t`Another day`}</button>
+                </div>
+                {pickingStart && (
+                  <label className="flow-num flow-date"><input type="date" aria-label={t`Start day`}
+                    min={addDays(isoDay(), 1)} max={addDays(isoDay(), START_MAX_DAYS)}
+                    value={startOn} onChange={(e) => setStartOn(e.target.value)} /></label>
+                )}
               </section>
             )}
             {q('split') && days >= 4 && (

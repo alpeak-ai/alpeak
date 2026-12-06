@@ -1,6 +1,8 @@
 import type {
   AdminAllowance,
   AdminJoin,
+  GiftConfig,
+  GiftOrder,
   AdminMember,
   JoinSettings,
   WaitlistEntry,
@@ -252,6 +254,10 @@ export async function getPlanReport(planId: string): Promise<PlanReport> {
   return json<PlanReport>(await apiFetch(`${API_URL}/plans/${planId}/report`))
 }
 
+/** The saved check-in; `eased`: today's workout, made lighter for a rough day, with the
+ *  plan version Undo takes it back from. */
+export type ReadinessSaved = Record<string, unknown> & { eased?: { note: string; plan: Plan; undo_version: number } | null }
+
 export async function saveReadiness(data: {
   day: string
   sleep?: number | null
@@ -259,13 +265,13 @@ export async function saveReadiness(data: {
   energy?: number | null
   stress?: number | null
   note?: string | null
-}): Promise<Record<string, unknown>> {
+}): Promise<ReadinessSaved> {
   const res = await apiFetch(`${API_URL}/readiness`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
-  return json<Record<string, unknown>>(res)
+  return json<ReadinessSaved>(res)
 }
 
 export async function getTodayReadiness(): Promise<Record<string, unknown> | null> {
@@ -572,6 +578,26 @@ export async function startCheckout(kind: 'monthly' | 'months_3' | 'months_6' | 
     body: JSON.stringify(test ? { kind, test } : { kind }),
   }))
   return res.pay_url
+}
+
+/** GET /gifts/config (public). */
+export async function getGiftConfig(): Promise<GiftConfig> {
+  return json<GiftConfig>(await apiFetch(`${API_URL}/gifts/config`))
+}
+
+/** POST /gifts/checkout (public): the provider's checkout address for a gift. */
+export async function startGiftCheckout(order: GiftOrder): Promise<string> {
+  const res = await json<{ pay_url: string }>(await apiFetch(`${API_URL}/gifts/checkout`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order),
+  }))
+  return res.pay_url
+}
+
+/** POST /gifts/redeem: turn a gift code into months of coaching. */
+export async function redeemGift(code: string): Promise<{ months: number; starts_on: string; ends_on: string }> {
+  return json(await apiFetch(`${API_URL}/gifts/redeem`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
+  }))
 }
 
 /** GET /billing/manage: a one-time link to the payment provider's page (card, receipts,

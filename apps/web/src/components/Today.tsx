@@ -1,7 +1,7 @@
 import { i18n, intlLocale } from '../i18n'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { getForecast, saveReadiness } from '../api'
+import { getForecast, saveReadiness, undoChange } from '../api'
 import { syncQueue } from '../offlineQueue'
 import { useStore } from '../store'
 import type { ForecastReport, Plan, PlannedEvent, Session } from '../types'
@@ -19,7 +19,7 @@ import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { eventMeta } from './EventCards'
-import { LIFT_LABEL } from './Forecast'
+import { LIFT_LABEL, showsStatus } from './Forecast'
 import { ProgressCard } from './Progress'
 import { MakeItYours } from './MakeItYours'
 import { msg, plural, t } from '@lingui/core/macro'
@@ -62,6 +62,8 @@ export function Today() {
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [dayFor, setDayFor] = useState<string | null>(null)
   const [ask, setAsk] = useState('')
+  // A rough check-in just made today's workout lighter: the card says what changed, with Undo.
+  const [eased, setEased] = useState<Eased | null>(null)
 
   const traits = profile?.traits ?? []
   const byKey = useMemo(() => new Map(traits.filter((t) => t.status !== 'rejected').map((t) => [t.key, t])), [traits])
@@ -117,6 +119,8 @@ export function Today() {
       next={next}
       pickUp={pickUp}
       first={!started}
+      eased={eased}
+      onUndone={() => setEased(null)}
       onLog={(s) => setLogFor(s)}
       onStart={(s) => setLiveFor(s)}
       onMenu={(s) => setMenuFor(s)}
@@ -145,7 +149,7 @@ export function Today() {
 
       {started && upNext}
 
-      <Readiness />
+      <Readiness onEased={setEased} />
 
       <LiftsCard planId={plan.id} version={plan.version} week={cw && !cw.extra ? cw.week.index : null} onOpen={() => setTab('plan')} />
 
@@ -224,18 +228,29 @@ function sessionMeta(s: Session): string {
 
 /** The next workout in one compact card: today's (to log), else the next one coming up.
  *  The exercise list is one tap away in the workout sheet. */
-function UpNext({ today, next, pickUp = null, first = false, onLog, onStart, onMenu, onOpen }: {
+/** Today's workout as a rough check-in left it (app/coach/readiness_ease.py). */
+interface Eased { note: string; planId: string; version: number; at: number }
+
+function UpNext({ today, next, pickUp = null, first = false, eased = null, onUndone, onLog, onStart, onMenu, onOpen }: {
   today: Session | null; next: Session | null
   /** A workout from the last few days that didn't happen, offered for today instead. */
   pickUp?: Session | null
   /** The plan's first workout: "Your first workout: today / Wednesday". */
   first?: boolean
+  eased?: Eased | null
+  onUndone?: () => void
   onLog: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
 }) {
-  const { offline } = useStore()
+  const { offline, replacePlan, toast } = useStore()
   const [weights, setWeights] = useState(false)
   const [moving, setMoving] = useState(false)
+  const [undoing, setUndoing] = useState(false)
   const move = useMoveWorkout()
+  const card = useRef<HTMLElement>(null)
+  // The check-in sits below this card: bring the workout into view as it changes.
+  useEffect(() => {
+    if (eased) card.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }, [eased])
   const s = today && today.status !== 'skipped' ? today : pickUp ?? next
   if (!s) {
     return (
@@ -256,8 +271,16 @@ function UpNext({ today, next, pickUp = null, first = false, onLog, onStart, onM
     : isToday ? (done ? t`Done today` : t`Today`) : t`Next · ${rel}`
   const focus = focusLabel(s.focus)
   const loggedCount = s.prescriptions.filter((p) => p.actuals.length).length
+  const lighter = eased && isToday && !done ? eased : null
+  const undo = (e: Eased) => {
+    setUndoing(true)
+    undoChange(e.planId, e.version)
+      .then((p) => { replacePlan(p); onUndone?.() })
+      .catch((err) => toast(errMsg(err), 'error'))
+      .finally(() => setUndoing(false))
+  }
   return (
-    <section className={`card upnext${isToday && !done ? ' live' : ''}${done ? ' done' : ''}`}>
+    <section ref={card} key={lighter?.at} className={`card upnext${isToday && !done ? ' live' : ''}${done ? ' done' : ''}${lighter ? ' reshaped' : ''}`}>
       <div className="upnext-row">
         <button className="upnext-main" onClick={() => onOpen(s)} aria-label={t`${focus} details`}>
           <p className="hero-label">{label}{s.status === 'synced' && <span className="pill"><Trans>On watch</Trans></span>}</p>
@@ -270,6 +293,12 @@ function UpNext({ today, next, pickUp = null, first = false, onLog, onStart, onM
         </button>
         <button className="icon-btn" onClick={() => onMenu(s)} aria-label={t`Workout actions`}><Icon name="more" /></button>
       </div>
+      {lighter && (
+        <p className="eased-note" data-testid="eased-note">
+          <span>{lighter.note}</span>
+          <button className="link" disabled={undoing} onClick={() => undo(lighter)}><Trans>Undo</Trans></button>
+        </p>
+      )}
       {/* Only when the card can't already say what to lift: a first-guess weight is in
           every row of the workout, and the first set corrects it. */}
       {first && !done && !offline && s.prescriptions.some((p) => needsWeight(p) && p.guess_kg == null) && (
@@ -280,8 +309,12 @@ function UpNext({ today, next, pickUp = null, first = false, onLog, onStart, onM
         {isToday && !done ? (
           <>
             {/* Trained already: log it after the fact. Otherwise the workout runs live. */}
-            <button className="btn secondary" onClick={() => onLog(s)}><Trans>Log workout</Trans></button>
-            <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id) ? t`Resume workout` : t`Start workout`}</button>
+            {/* Side by side on a phone: short words in every language (French "Commencer",
+                not "Commencer la séance" on two lines). */}
+            <button className="btn secondary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'Log workout' })}</button>
+            <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id)
+              ? t({ context: 'workout card button', message: 'Resume workout' })
+              : t({ context: 'workout card button', message: 'Start workout' })}</button>
           </>
         ) : (
           <>
@@ -352,7 +385,7 @@ function LiftsCard({ planId, version, week, onOpen }: { planId: string; version:
             <div className="lift-row" key={f.exercise_id}>
               <span className="lift-name">{f.display_name}</span>
               <span className="lift-target num muted">{w && !w.deload ? `${w.weight_mid} kg × ${f.reps}` : t`Lighter week`}</span>
-              {st && <span className={`pill ${tone}`}>{i18n._(LIFT_LABEL[st.status])}</span>}
+              {showsStatus(st) && <span className={`pill ${tone}`}>{i18n._(LIFT_LABEL[st.status])}</span>}
             </div>
           )
         })}
@@ -430,9 +463,8 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
         const a = lastActual(p)
         const prev = plan && !a ? lastLoadFor(plan, p.display_name, session.date) : null
         return (
-          <li key={p.id}>
+          <li key={p.id} className={p.superset_group ? 'paired' : undefined} title={p.superset_group ? t`Done back to back` : undefined}>
             <span className="ex-name">
-              {p.superset_group && <span className="ss">{p.superset_group}</span>}
               {p.display_name}
               {isNew(plan, p.exercise_id) && <span className="pill new"><Trans>New</Trans></span>}
             </span>
@@ -574,8 +606,8 @@ const SCALE_DEFS = [
 const scales = () => SCALE_DEFS.map((s) => ({ ...s, label: i18n._(s.label) }))
 const stars = (flip: boolean, stored: number | null | undefined) => (stored == null ? null : flip ? 6 - stored : stored)
 
-function Readiness() {
-  const { readiness, setReadiness, offline, toast } = useStore()
+function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
+  const { plan, readiness, setReadiness, offline, toast, replacePlan } = useStore()
   const [editing, setEditing] = useState(false)
   const [vals, setVals] = useState<Record<string, number | null>>({})
   const [busy, setBusy] = useState(false)
@@ -614,10 +646,17 @@ function Readiness() {
     try {
       const payload = { day: isoDay(), sleep: vals.sleep ?? null, energy: vals.energy ?? null, soreness: vals.soreness ?? null, stress: vals.stress ?? null }
       const saved = await saveReadiness(payload)
-      setReadiness(saved ?? payload)
+      const { eased, ...entry } = saved ?? {}
+      setReadiness(saved ? entry : payload)
       setEditing(false)
       setOpen(false)
-      toast(t`Check-in saved`)
+      // A rough day: today's workout changes in front of them, and its card says how.
+      if (eased && plan) {
+        replacePlan(eased.plan)
+        onEased({ note: eased.note, planId: plan.id, version: eased.undo_version, at: Date.now() })
+      } else {
+        toast(t`Check-in saved`)
+      }
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {

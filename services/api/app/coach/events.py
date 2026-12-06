@@ -106,6 +106,8 @@ def describe(event: PlannedEvent) -> str:
     text = f"{event.activity} {when(event)}"
     if event.unavailable:
         return text + " (can't train)" + (" every week" if event.series else "")
+    if event.equipment is not None:
+        return text + f" (away, training with: {', '.join(event.equipment)})"
     bits = [f"{event.minutes} min" if event.minutes else "", event.intensity.value]
     text += " (" + ", ".join(b for b in bits if b) + ")"
     if event.muscles:
@@ -129,6 +131,7 @@ def make_event(
     muscles: list[str] | None = None,
     note: str | None = None,
     peak: bool = False,
+    equipment: list[str] | None = None,
     today: date,
 ) -> PlannedEvent:
     """An event from what the athlete said: the day as they said it ('wednesday', 'next
@@ -149,6 +152,13 @@ def make_event(
             raise EventError(f"an event covers at most {MAX_EVENT_DAYS} days")
     if minutes is not None and minutes <= 0:
         minutes = None
+    if equipment is not None and not unavailable:
+        # Away, still training: no sport to plan around, only other equipment.
+        return PlannedEvent(
+            date=start, end_date=end if end and end > start else None,
+            activity=(activity if activity != "event" else "away"), minutes=None,
+            muscles=[], note=note, equipment=list(equipment) or ["body only"],
+        )
     if not unavailable and minutes is None:
         minutes = DEFAULT_MINUTES
     return PlannedEvent(

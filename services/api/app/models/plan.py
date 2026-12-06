@@ -151,6 +151,11 @@ class Prescription(Base):
     # An exercise added to the session when it was logged (not in the plan): deleting the
     # manual log removes it.
     added_in_log: bool = False
+    # A short-term change of the programme (away with other equipment, app/coach/away.py;
+    # a busy spell): the exercises this one stands in for while it lasts (exercise id ->
+    # sets). The weekly checks count it as those, so going back to the full programme
+    # isn't a jump.
+    stands_for: dict[str, int] = Field(default_factory=dict)
 
     @field_serializer("display_name")
     def _name_for_reader(self, name: str, info: SerializationInfo) -> str:
@@ -482,6 +487,12 @@ class PlannedEvent(Base):
     # Something the athlete wants to be at their best for (a race, a competition, a test):
     # the next plan ends on it, with a lighter last week (block.length.event.v1).
     peak: bool = False
+    # Away, still training (app/coach/away.py): the equipment they will have there
+    # (`["body only"]` for none). None = not an away stretch.
+    equipment: list[str] | None = None
+    # The workouts as they were before the away stretch changed them (session id ->
+    # prescriptions), so taking the event off puts them back.
+    originals: dict[str, list[Prescription]] = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=utcnow)
 
     def days(self) -> list[date_]:

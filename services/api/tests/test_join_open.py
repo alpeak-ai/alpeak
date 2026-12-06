@@ -261,11 +261,11 @@ def test_the_joining_emails_tell_the_new_year_offer_until_31_january():
     from app.i18n import use
 
     assert join_mail.welcome_content(30, date(2027, 1, 31)).lead.endswith(
-        "your first 3 months after the free trial cost CHF 5 or €5 a month instead of 8.")
-    assert "sign up by 31 January" in join_mail.invite_content(30, date(2026, 12, 6)).lead
+        "New Year offer: CHF 5 a month for your first 3 months.")
+    assert "Sign up by 31 January." in join_mail.invite_content(30, date(2026, 12, 6)).lead
     for day in (date(2026, 11, 30), date(2027, 2, 1)):
         assert "New Year offer" not in join_mail.welcome_content(30, day).lead
         assert "New Year offer" not in join_mail.invite_content(30, day).lead
     with use("fr"):
-        assert "inscris-toi d’ici le 31 janvier" in join_mail.invite_content(
+        assert "Inscris-toi d’ici le 31 janvier." in join_mail.invite_content(
             30, date(2027, 1, 10)).lead

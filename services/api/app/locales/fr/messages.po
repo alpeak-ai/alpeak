@@ -2823,6 +2823,10 @@ msgid "Heads-up: with this change your {day} workout runs about {minutes} min, o
 msgstr "À noter : avec ce changement, ta séance du {day} dure environ {minutes} min, au-delà de tes {usual} habituelles. Ça te va ?"
 
 #: app/coach/session_length.py
+msgid "Heads-up: with this change your {days} workouts run up to {minutes} min, over your usual {usual}. Are you OK with that?"
+msgstr "À noter : avec ce changement, tes séances du {days} durent jusqu’à {minutes} min, au-delà de tes {usual} habituelles. Ça te va ?"
+
+#: app/coach/session_length.py
 msgid "If not, I can drop the {exercise} (saves about {minutes} min)."
 msgstr "Sinon, je peux retirer {exercise} (environ {minutes} min de gagnées)."
 

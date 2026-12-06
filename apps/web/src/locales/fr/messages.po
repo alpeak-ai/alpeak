@@ -1328,6 +1328,11 @@ msgstr "Fait comme prévu"
 msgid "done back to back"
 msgstr "enchaînés"
 
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Done back to back"
+msgstr "À enchaîner"
+
 #. placeholder {0}: p.planned_display_name
 #: src/components/SessionSheets.tsx
 msgid "done instead of {0}"

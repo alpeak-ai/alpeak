@@ -8,6 +8,10 @@ import { msg, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { i18n } from '../i18n'
 
+/** A status worth a tag: before a lift is first done there's nothing to say about it yet
+ *  (four "Starts soon" tags on day one said nothing). */
+export const showsStatus = (st?: LiftStatus): st is LiftStatus => !!st && st.status !== 'not_started' && st.status !== 'no_data'
+
 export const LIFT_LABEL: Record<LiftStatus['status'], MessageDescriptor> = {
   ahead: msg`Ahead`,
   inside: msg`On track`,
@@ -73,7 +77,7 @@ function LiftRow({ f, st, week, open, onToggle }: {
             {!w.deload && <span className="dim"> · <Trans>likely {w.weight_low}-{w.weight_high}</Trans></span>}
           </span>
         </span>
-        {st && <span className={`pill ${tone}`}>{i18n._(LIFT_LABEL[st.status])}</span>}
+        {showsStatus(st) && <span className={`pill ${tone}`}>{i18n._(LIFT_LABEL[st.status])}</span>}
         <Icon name="down" className={`caret${open ? ' up' : ''}`} />
       </button>
       {open && (

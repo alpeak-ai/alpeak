@@ -879,10 +879,17 @@ export async function finishTour(): Promise<OnboardingState> {
   return json<OnboardingState>(await apiFetch(`${API_URL}/onboarding/tour`, { method: 'POST' }))
 }
 
-/** POST /onboarding/restart — Settings → Start over: plan and answers go, logged
- *  workouts and connected apps stay; the questions run again. */
+/** POST /onboarding/restart — Settings → Reset plan: plan and answers go, logged
+ *  workouts, profile, chat and connected apps stay; the questions run again. */
 export async function restartOnboarding(): Promise<OnboardingState> {
   return json<OnboardingState>(await apiFetch(`${API_URL}/onboarding/restart`, { method: 'POST' }))
+}
+
+/** POST /me/start-over — Settings → Start over: every piece of training data goes (plan,
+ *  workouts, health data, profile, chat; apps disconnected). Account, membership and
+ *  consent stay; the next open is a new member's setup. */
+export async function startOver(): Promise<void> {
+  await json<unknown>(await apiFetch(`${API_URL}/me/start-over`, { method: 'POST' }))
 }
 
 /** The person's saved settings: the language they read the app in (null = not chosen). */

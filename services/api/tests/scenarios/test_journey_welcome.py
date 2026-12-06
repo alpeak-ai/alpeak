@@ -252,7 +252,7 @@ def test_today_resume_counts_the_answers_and_continues_on_the_current_question(s
     assert (state["answered"], state["question"]["step"]) == (6, "activity")
 
 
-def test_start_over_clears_plan_and_answers_and_keeps_history(scenario):
+def test_reset_plan_clears_plan_and_answers_and_keeps_history_and_chat(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.connect_garmin()
     s.tap("goal", "get_stronger")
@@ -281,9 +281,98 @@ def test_start_over_clears_plan_and_answers_and_keeps_history(scenario):
     msgs = s.coach_messages()
     assert len(msgs) == n_msgs + 1, "the conversation is kept"
     assert msgs[-1]["content"] == (
-        "Starting over. Your logged workouts and connected apps stay.\n\n"
+        "Let's set up your new plan.\n\n"
         "What do you want from training right now?")
 
-    # The history is offered again after the goal.
-    assert s.tap("goal", "lose_fat")["question"]["step"] == "history"
+    # Their connected history was settled the first time: not offered again (it would
+    # pull the setup into the chat, among the old messages).
+    assert s.tap("goal", "lose_fat")["question"]["step"] != "history"
     _no_model_calls(s)
+
+
+def test_start_over_deletes_everything_and_keeps_the_account(scenario):
+    """Settings → Start over: plan, logged workouts, health data, profile, what the coach
+    learned and noted, the chat and its summary all go, and connected apps are
+    disconnected. Account, membership, consent and app settings stay. The next open is a
+    brand-new member's: welcome, then the setup from its first question, an empty chat,
+    and nothing of the old data in what the coach reads."""
+    from app.coach import consent, my_data
+    from app.coach.feed import MAIN_CONVERSATION_ID
+    from app.models import ConversationSummary, Learning, LearningStatus, LearningType
+    from app.models.user import CoachNote
+    from app.tenancy import conversation_key
+
+    s: Scenario = scenario("steady_intermediate")
+    s.connect_garmin()
+    s.tap("goal", "get_stronger")
+    s.tap("history", "yes")
+    s.tap("activity", "light")
+    s.tap("age", "60_69")
+    s.tap("sex", "female")
+    s.tap("body", "skip")
+    assert s.tap("injuries", "none")["created_plan"] is True
+    c = s.container
+    repo = c.repo
+    convo = conversation_key(SINGLE_USER_ID, MAIN_CONVERSATION_ID)
+    # What the coach would otherwise carry over: a learning, a note, a summary, settings.
+    repo.add_learning(Learning(user_id=SINGLE_USER_ID, type=LearningType.preference,
+                               key="likes_rows", value="Loves rowing",
+                               status=LearningStatus.active, confidence=0.9))
+    user = repo.get_user_model(SINGLE_USER_ID)
+    user.coach_notes = [CoachNote(kind="priority", text="Deadlift matters most")]
+    user.locale = "fr"
+    user.coach_emails = False
+    repo.save_user_model(user)
+    repo.save_summary(ConversationSummary(conversation_id=convo, summary="Loves rowing, hates lunges"))
+    assert s.client.post("/me/consent", json={"version": consent.CURRENT_VERSION, "adult": True}).is_success
+    consent_before = repo.get_consent(SINGLE_USER_ID)
+    membership_before = repo.get_membership(SINGLE_USER_ID)
+    assert repo.query_observations(ObservationQuery(user_id=SINGLE_USER_ID))
+    assert repo.list_traits(SINGLE_USER_ID) and s.coach_messages()
+    assert c.garmin.is_connected(SINGLE_USER_ID)
+
+    r = s.client.post("/me/start-over")
+    assert r.status_code == 200, r.text
+
+    assert repo.list_plans(SINGLE_USER_ID) == []
+    assert repo.query_observations(ObservationQuery(user_id=SINGLE_USER_ID)) == []
+    assert repo.list_traits(SINGLE_USER_ID) == []
+    assert repo.list_learnings(SINGLE_USER_ID) == []
+    assert repo.list_readiness(SINGLE_USER_ID) == []
+    assert repo.get_messages(convo) == [] and s.coach_messages() == []
+    assert repo.get_summary(convo) is None
+    assert not c.garmin.is_connected(SINGLE_USER_ID), "a connected source would bring it all back"
+    fresh = repo.get_user_model(SINGLE_USER_ID)
+    assert fresh.goals == [] and fresh.coach_notes == [] and fresh.age_band is None
+    assert fresh.onboarding_history is None and fresh.welcome_choice is None and not fresh.tour_seen
+    # The account stays: consent, membership, app settings.
+    assert repo.get_consent(SINGLE_USER_ID) == consent_before
+    assert repo.get_membership(SINGLE_USER_ID) == membership_before
+    assert (fresh.locale, fresh.coach_emails) == ("fr", False)
+    # Nothing of the old data reaches what the coach reads.
+    bundle = c.memory.assemble_context(convo, SINGLE_USER_ID, None)
+    said = " ".join([bundle.prefix, bundle.rolling_summary, *(m.content for m in bundle.recent_turns)])
+    for old in ("rowing", "Rowing", "Deadlift", "lunges", "get stronger", "60"):
+        assert old not in said, old
+    assert bundle.recent_turns == [] and bundle.rolling_summary == ""
+    # A brand-new member's start: the welcome, then the first question.
+    state = s.onboarding()
+    assert state["has_plan"] is False and state["welcome"] is True
+    assert state["answered"] == 0 and state["question"]["step"] == "goal"
+    assert my_data.sweep_after_work(c, SINGLE_USER_ID) is False, "not an account delete"
+    _no_model_calls(s)
+
+
+def test_start_over_waits_for_the_coach_to_finish(scenario):
+    """A chat turn still running would write what it read back after the wipe."""
+    from app.coach import turn_status
+
+    s: Scenario = scenario("steady_intermediate")
+    s.tap("goal", "get_stronger")
+    turn_status.set_step(SINGLE_USER_ID, "Reading your plan")
+    try:
+        r = s.client.post("/me/start-over")
+        assert r.status_code == 409 and r.json()["detail"]["reason"] == "coach_busy"
+        assert s.coach_messages(), "nothing deleted"
+    finally:
+        turn_status.clear(SINGLE_USER_ID)

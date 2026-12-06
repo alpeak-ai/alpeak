@@ -576,7 +576,7 @@ def test_start_over_leaves_other_accounts_untouched(app_client):
     owner_thread = [m["content"] for m in app_client.get("/chat/messages", headers=OWNER).json()]
     assert owner_thread == ["Owner's thread."]
     bob_thread = [m["content"] for m in app_client.get("/chat/messages", headers=AS_BOB).json()]
-    assert bob_thread[-1].startswith("Starting over.")
+    assert bob_thread[-1].startswith("Let's set up your new plan.")
 
 
 # --- shared coach state ----------------------------------------------------------------

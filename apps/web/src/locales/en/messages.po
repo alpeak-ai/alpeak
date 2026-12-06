@@ -717,8 +717,8 @@ msgid "Around {0}"
 msgstr "Around {0}"
 
 #: src/components/Tour.tsx
-msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach suggests changes and you choose what to keep."
-msgstr "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach suggests changes and you choose what to keep."
+msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
+msgstr "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
 
 #: src/components/Today.tsx
 msgid "Ask your coach"
@@ -3411,8 +3411,8 @@ msgid "Saving…"
 msgstr "Saving…"
 
 #: src/components/TabHint.tsx
-msgid "Say how you feel or what changed in your week. I'll suggest changes and you choose what to keep."
-msgstr "Say how you feel or what changed in your week. I'll suggest changes and you choose what to keep."
+msgid "Say how you feel or what changed in your week. I'll change your plan to fit."
+msgstr "Say how you feel or what changed in your week. I'll change your plan to fit."
 
 #: src/components/ProfileCards.tsx
 msgid "Say what you can do"
@@ -4201,6 +4201,7 @@ msgstr "Under Level, pick what you can already do, so your workouts start at the
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
 msgid "Undo"
 msgstr "Undo"
 

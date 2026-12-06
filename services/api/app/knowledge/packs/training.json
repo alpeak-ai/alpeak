@@ -2,7 +2,7 @@
   "id": "evidence-training-v1",
   "name": "Training dose: volume, load, effort, rest",
   "description": "How sets, reps, effort, frequency, order and rest drive strength and muscle growth, from the rule book's checked reviews and meta-analyses.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "domain": "volume",
   "status": "approved",
   "curator": "rulebook",
@@ -554,7 +554,8 @@
         "variable": "effort prescription",
         "effect": "reps in reserve is a usable way to set and adjust effort",
         "rules": [
-          "effort.rir.v1"
+          "effort.rir.v1",
+          "readiness.ease_today.v1"
         ]
       }
     },
@@ -801,7 +802,7 @@
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.7.0",
+    "generated_from": "rulebook 1.8.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

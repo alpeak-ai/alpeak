@@ -28,7 +28,7 @@ _DOMAINS = [
     ("feedback", "What you told the coach"),
     ("deload", "Deload"), ("ramp", "Ramp after a break"), ("age", "Age"), ("sex", "Sex"),
     ("load", "Starting load"), ("cardio", "Moving more"),
-    ("forecast", "Forecasts"),
+    ("forecast", "Forecasts"), ("readiness", "How you feel today"),
     ("change", "Edits"), ("safety", "Safety (locked)"), ("concurrent", "Reference"),
     ("maintenance", "Reference"), ("population", "Who the plan is for"), ("recovery", "Reference"),
 ]

@@ -761,6 +761,28 @@
         "aragon2017_protein",
         "stokes2018_protein"
       ]
+    },
+    {
+      "id": "sleep_loss_performance",
+      "title": "A short night and today's workout",
+      "topic": "recovery",
+      "tags": [
+        "sleep",
+        "short night",
+        "bad night",
+        "tired",
+        "sleep loss"
+      ],
+      "search": "(TITLE_ABS:\"sleep loss\" OR TITLE_ABS:\"sleep deprivation\" OR TITLE_ABS:\"sleep restriction\") AND (TITLE_ABS:\"exercise performance\" OR TITLE_ABS:\"physical performance\" OR TITLE_ABS:strength)",
+      "variable": "acute sleep loss",
+      "effect": "performance a few percent lower the next day, strength included",
+      "population": "healthy adults and athletes; one to a few nights",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "After a night of lost sleep, exercise performance drops a few percent on average, strength included. The drop is clearest after no sleep or a late night, grows the longer you have been awake, and is small for morning workouts.",
+      "sources": [
+        "craven2022_sleep_loss"
+      ]
     }
   ]
 }

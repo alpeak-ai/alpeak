@@ -1163,6 +1163,10 @@ msgid "A chat with the coach: a work trip turns Wednesday into a 25-minute worko
 msgstr "Une discussion avec le coach : un déplacement transforme mercredi en séance de 25 minutes dans la chambre d’hôtel."
 
 #: app/coach/join_mail.py
+msgid "Pick the day you want to start: Monday {day} January works."
+msgstr "Choisis ton jour de départ, le lundi {day} janvier par exemple."
+
+#: app/coach/join_mail.py
 msgid "English version further down"
 msgstr "Version française plus bas"
 
@@ -1211,10 +1215,6 @@ msgid "You're in. Let's build your plan."
 msgstr "C’est parti. Construisons ton programme d’entraînement."
 
 #: app/coach/join_mail.py
-msgid "You signed up for a coach that fits training around your life, not the other way around. Your spot is open now."
-msgstr "Tu voulais un coach qui adapte l’entraînement à ta vie, et pas l’inverse. Ta place est ouverte."
-
-#: app/coach/join_mail.py
 msgid "Build my first plan"
 msgstr "Créer mon premier programme"
 
@@ -1235,16 +1235,20 @@ msgid "Your spot is ready."
 msgstr "Ta place est prête."
 
 #: app/coach/join_mail.py
-msgid "You asked to hear when Alpeak opens. It's open: sign up with this email address and your coach builds your first plan with you."
-msgstr "Tu voulais savoir quand Alpeak ouvrirait. C’est ouvert : inscris-toi avec cette adresse e-mail et ton coach construit ton premier programme avec toi."
-
-#: app/coach/join_mail.py
 msgid "Claim my spot"
 msgstr "Réserver ma place"
 
 #: app/coach/join_mail.py
 msgid "You're getting this email because you joined the Alpeak waiting list."
 msgstr "Tu reçois cet e-mail car tu es sur la liste d’attente d’Alpeak."
+
+#: app/coach/join_mail.py
+msgid "You signed up for a coach that fits training around your life, not the other way around. Your spot is open now."
+msgstr "Tu voulais un coach qui adapte l’entraînement à ta vie, et pas l’inverse. Ta place est ouverte."
+
+#: app/coach/join_mail.py
+msgid "You asked to hear when Alpeak opens. It's open: sign up with this email address and your coach builds your first plan with you."
+msgstr "Tu voulais savoir quand Alpeak ouvrirait. C’est ouvert : inscris-toi avec cette adresse e-mail et ton coach construit ton premier programme avec toi."
 
 #: app/coach/join_mail.py
 msgid "Your spot at Alpeak is ready"

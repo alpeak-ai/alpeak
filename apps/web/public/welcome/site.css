@@ -85,6 +85,8 @@ h1.display {
   margin: 22px 0 22px;
 }
 h1.display em { font-style: normal; color: var(--accent-text); }
+.season { display: inline-block; margin: 0 0 18px; padding: 8px 14px; border-radius: 12px; background: var(--accent-soft, rgba(14, 94, 116, .08)); color: var(--accent-text); font-weight: 600; font-size: 15px; line-height: 1.4; max-width: 540px; }
+.season[hidden] { display: none; }
 .lead { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 540px; margin: 0 0 32px; }
 .signup { display: flex; gap: 8px; max-width: 480px; padding: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
 .signup input {

@@ -252,6 +252,10 @@ export async function getPlanReport(planId: string): Promise<PlanReport> {
   return json<PlanReport>(await apiFetch(`${API_URL}/plans/${planId}/report`))
 }
 
+/** The saved check-in; `eased`: today's workout, made lighter for a rough day, with the
+ *  plan version Undo takes it back from. */
+export type ReadinessSaved = Record<string, unknown> & { eased?: { note: string; plan: Plan; undo_version: number } | null }
+
 export async function saveReadiness(data: {
   day: string
   sleep?: number | null
@@ -259,13 +263,13 @@ export async function saveReadiness(data: {
   energy?: number | null
   stress?: number | null
   note?: string | null
-}): Promise<Record<string, unknown>> {
+}): Promise<ReadinessSaved> {
   const res = await apiFetch(`${API_URL}/readiness`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
-  return json<Record<string, unknown>>(res)
+  return json<ReadinessSaved>(res)
 }
 
 export async function getTodayReadiness(): Promise<Record<string, unknown> | null> {

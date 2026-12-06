@@ -61,6 +61,28 @@ test('a check-in is stars where more is better, saved on the stored scales', asy
   await expect(page.getByText(/Calm 4\/5/)).toBeVisible()
 })
 
+test('a rough check-in makes today\'s workout lighter, and Undo puts it back', async ({ page }) => {
+  // Train today: the first workout comes to today when it isn't already.
+  const doToday = page.getByRole('button', { name: 'Do it today' })
+  if (await doToday.isVisible()) {
+    await doToday.click()
+    await expect(page.getByText(/^Your first workout: today/)).toBeVisible()
+  }
+  const meta = page.locator('.upnext .muted').first()
+  const before = await meta.textContent()
+  await page.getByRole('button', { name: 'Check in' }).click()
+  for (const label of ['Sleep', 'Energy']) {
+    await page.getByRole('radiogroup', { name: label }).getByRole('radio', { name: '1 star' }).click()
+  }
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  const note = page.getByTestId('eased-note')
+  await expect(note).toContainText("Rough day, so today's workout is a little lighter")
+  await expect(meta).not.toHaveText(before ?? '')
+  await note.getByRole('button', { name: 'Undo' }).click()
+  await expect(note).toHaveCount(0)
+  await expect(meta).toHaveText(before ?? '')
+})
+
 test('Today asks nothing: no "Needs you" questions after setup', async ({ page }) => {
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Needs you' })).toHaveCount(0)

@@ -2,7 +2,7 @@
   "id": "evidence-recovery-v1",
   "name": "Recovery: spacing, sleep, protein, HRV",
   "description": "Recovery between sessions, sleep, protein and reading HRV, from the rule book's checked sources.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "domain": "recovery",
   "status": "approved",
   "curator": "rulebook",
@@ -195,6 +195,27 @@
           "note": "added by the evidence engine"
         }
       }
+    },
+    {
+      "id": "craven2022_sleep_loss",
+      "title": "Effects of acute sleep loss on physical performance: a systematic and meta-analytical review",
+      "author": "Craven J, McCartney D, Desbrow B, Sabapathy S, Bellinger P, Roberts L, Irwin C",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9584849/",
+      "publication_date": "2022-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1007/s40279-022-01706-y",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 52(11):2669-2690",
+        "pmid": "35708888",
+        "finding": "A night of sleep loss lowered exercise performance in every category, strength included (about 3% on average). Effects were consistent after no sleep or a late night, larger the longer people had been awake, and small in the morning.",
+        "checked": {
+          "on": "2026-12-06",
+          "read": "full_text",
+          "note": null
+        }
+      }
     }
   ],
   "entries": [
@@ -327,12 +348,37 @@
         "effect": "lean mass kept during fat loss",
         "rules": []
       }
+    },
+    {
+      "id": "sleep-loss-performance",
+      "title": "A short night and today's workout",
+      "content": "After a night of lost sleep, exercise performance drops a few percent on average, strength included. The drop is clearest after no sleep or a late night, grows the longer you have been awake, and is small for morning workouts. Evidence (meta-analysis, moderate certainty, healthy adults and athletes; one to a few nights): A night of sleep loss lowered exercise performance in every category, strength included (about 3% on average). Effects were consistent after no sleep or a late night, larger the longer people had been awake, and small in the morning.",
+      "tags": [
+        "sleep",
+        "short night",
+        "bad night",
+        "tired",
+        "sleep loss"
+      ],
+      "citations": [
+        "craven2022_sleep_loss"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "sleep_loss_performance",
+        "variable": "acute sleep loss",
+        "effect": "performance a few percent lower the next day, strength included",
+        "rules": [
+          "readiness.ease_today.v1"
+        ]
+      }
     }
   ],
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.7.0",
+    "generated_from": "rulebook 1.8.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

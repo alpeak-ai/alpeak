@@ -721,6 +721,10 @@ msgstr "Plafond de tous les membres"
 msgid "all members this month, you excluded"
 msgstr "tous les membres ce mois-ci, toi exclu"
 
+#: src/components/You.tsx
+msgid "All your data is deleted: your plan, logged workouts, profile and chat with the coach. Connected apps are disconnected."
+msgstr "Toutes tes données sont supprimées : ton programme, tes séances enregistrées, ton profil et ta discussion avec le coach. Les applications connectées sont déconnectées."
+
 #: src/components/UpdatingNotice.tsx
 msgid "Alpeak is updating. Back in a moment."
 msgstr "Alpeak se met à jour. De retour dans un instant."
@@ -1376,6 +1380,10 @@ msgstr "Valeurs par défaut"
 #: src/components/You.tsx
 msgid "Delete"
 msgstr "Supprimer"
+
+#: src/components/You.tsx
+msgid "Delete everything"
+msgstr "Tout supprimer"
 
 #: src/components/SessionSheets.tsx
 msgid "Delete log"
@@ -3577,6 +3585,18 @@ msgstr "répétitions en réserve"
 msgid "Reps/s"
 msgstr "Rép./s"
 
+#: src/components/You.tsx
+msgid "Reset plan"
+msgstr "Refaire mon programme"
+
+#: src/components/You.tsx
+msgid "Reset your plan?"
+msgstr "Refaire ton programme ?"
+
+#: src/components/You.tsx
+msgid "Resetting…"
+msgstr "Un instant…"
+
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Resistance bands"
@@ -4099,11 +4119,11 @@ msgstr "Série suivante"
 
 #: src/components/You.tsx
 msgid "Start over"
-msgstr "Recommencer"
+msgstr "Tout recommencer"
 
 #: src/components/You.tsx
 msgid "Start over?"
-msgstr "Recommencer ?"
+msgstr "Tout recommencer ?"
 
 #: src/components/Today.tsx
 msgid "Start with the coach"
@@ -4125,10 +4145,6 @@ msgstr "Reprises à zéro"
 #: src/components/Plan.tsx
 msgid "Starting"
 msgstr "Démarrage"
-
-#: src/components/You.tsx
-msgid "Starting over…"
-msgstr "On recommence…"
 
 #: src/components/WhySheet.tsx
 msgid "Starting weight"
@@ -5131,6 +5147,10 @@ msgstr "Toi"
 msgid "You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
 msgstr "Tu donnes ton accord au départ. Tu peux le retirer à tout moment dans Réglages → Tes données : l’application cesse alors d’utiliser tes données, IA comprise, jusqu’à ce que tu acceptes de nouveau."
 
+#: src/components/You.tsx
+msgid "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
+msgstr "Tu repasses les questions du début et tu repars avec un nouveau programme. Tes séances enregistrées, ton profil et ta discussion avec le coach restent."
+
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
@@ -5161,6 +5181,10 @@ msgstr "Tu es hors ligne. Réessaie une fois la connexion revenue."
 #: src/components/Consent.tsx
 msgid "You're on the list"
 msgstr "Tu es sur la liste"
+
+#: src/components/You.tsx
+msgid "Your account and membership stay. This can't be undone."
+msgstr "Ton compte et ton abonnement restent. C’est définitif."
 
 #: src/components/Consent.tsx
 msgid "Your account is paused"
@@ -5242,10 +5266,6 @@ msgstr "Ton dernier paiement n’est pas passé. Mets à jour ta carte pour gard
 msgid "Your lifts"
 msgstr "Tes exercices"
 
-#: src/components/You.tsx
-msgid "Your logged workouts and connected apps stay."
-msgstr "Tes séances enregistrées et tes applications connectées restent."
-
 #: src/components/Membership.tsx
 msgid "Your membership is on us. There's nothing to pay."
 msgstr "Ton abonnement est offert. Tu n’as rien à payer."
@@ -5277,10 +5297,6 @@ msgstr "Ton programme"
 #: src/components/ProfileCards.tsx
 msgid "Your plan and your coach use these. Remove one that's no longer true."
 msgstr "Ton programme et ton coach s’en servent. Retire ce qui n’est plus vrai."
-
-#: src/components/You.tsx
-msgid "Your plan and your setup answers are cleared, and the coach asks the questions again."
-msgstr "Ton programme et tes réponses de configuration sont effacés, et le coach te repose les questions."
 
 #. placeholder {0}: Math.max(at + 1, 1)
 #. placeholder {1}: weeks.length

@@ -808,16 +808,17 @@ class Orchestrator:
         return self.onboarding_state(user_id)
 
     def start_over(self, user_id: str) -> onboarding.State:
-        """Settings → Start over: the plan and the onboarding answers go, the
-        questions run again from the first; logged workouts, what the data measured and
-        connected apps stay. The coach says so in the thread, with the first question."""
+        """Settings → Reset plan: the plan and the onboarding answers go, the
+        questions run again from the first; logged workouts, what the data measured,
+        connected apps and the chat stay. The coach says so in the thread, with the first
+        question. (Start over, everything gone: my_data.start_fresh.)"""
         user = self.repo.get_user_model(user_id)
         self.repo.delete_plans(user_id)
         onboarding.start_over(self.repo, user)
         inputs = onboarding.prepare(self.repo, user)
         self.repo.save_user_model(user)
         first = onboarding.current_step(user, inputs)
-        text = i18n._("Starting over. Your logged workouts and connected apps stay.")
+        text = i18n._("Let's set up your new plan.")
         if first is not None:
             text += f"\n\n{first.text}"
         conversation_id = conversation_key(user_id, MAIN_CONVERSATION_ID)

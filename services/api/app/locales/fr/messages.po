@@ -1478,6 +1478,10 @@ msgid "You're the only one who runs this server. Make someone else an admin in A
 msgstr "Tu es la seule personne à gérer ce serveur. Rends d’abord quelqu’un d’autre admin dans Admin, puis tu pourras supprimer ton compte."
 
 #: app/coach/my_data.py
+msgid "Your coach is still answering. Try again in a moment."
+msgstr "Ton coach est encore en train de répondre. Réessaie dans un instant."
+
+#: app/coach/my_data.py
 msgid "We couldn't cancel your membership just now, so your account wasn't deleted. Please try again in a few minutes."
 msgstr "Nous n’avons pas pu résilier ton abonnement pour l’instant, ton compte n’a donc pas été supprimé. Réessaie dans quelques minutes."
 
@@ -2176,8 +2180,8 @@ msgid "Sorry, I couldn't turn that into a change to your plan, so nothing has ch
 msgstr "Désolé, je n’ai pas réussi à en faire une modification de ton programme, donc rien n’a changé."
 
 #: app/coach/orchestrator.py
-msgid "Starting over. Your logged workouts and connected apps stay."
-msgstr "On recommence. Tes séances enregistrées et tes applications connectées sont conservées."
+msgid "Let's set up your new plan."
+msgstr "On prépare ton nouveau programme."
 
 #: app/coach/orchestrator.py
 msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."

@@ -9,6 +9,9 @@
 * GET /me/plan — what their coaching includes now (trial, Coach, Free) and what they
   pay for (subscription state, one-month pass), whether this server takes payments, and
   the prices on sale (none when the provider can't be reached right now).
+* POST /me/start-over — Settings → Start over: all training data goes (plans, workouts,
+  health data, profile, chat); the account, membership and consent stay (409 while the
+  coach is still answering). The next open is a new member's setup.
 * DELETE /me — delete the account and its data (see app.coach.my_data for what stays and
   why). Not for the server's only admin (400: another admin first).
 """
@@ -47,6 +50,15 @@ def delete_me(user_id: str = Depends(get_user_id)) -> dict[str, str | bool]:
         raise HTTPException(status_code=502, detail={
             "reason": "payments_unavailable", "message": str(exc)}) from exc
     return {"status": "deleted", "sign_in_deleted": sign_in_deleted}
+
+
+@router.post("/me/start-over")
+def start_over(user_id: str = Depends(get_user_id)) -> dict[str, str]:
+    try:
+        my_data.start_fresh(get_container(), user_id)
+    except my_data.CoachBusyError as exc:
+        raise HTTPException(status_code=409, detail={"reason": "coach_busy", "message": str(exc)}) from exc
+    return {"status": "started_over"}
 
 
 class ConsentOut(BaseModel):

@@ -721,6 +721,10 @@ msgstr "All members ceiling"
 msgid "all members this month, you excluded"
 msgstr "all members this month, you excluded"
 
+#: src/components/You.tsx
+msgid "All your data is deleted: your plan, logged workouts, profile and chat with the coach. Connected apps are disconnected."
+msgstr "All your data is deleted: your plan, logged workouts, profile and chat with the coach. Connected apps are disconnected."
+
 #: src/components/UpdatingNotice.tsx
 msgid "Alpeak is updating. Back in a moment."
 msgstr "Alpeak is updating. Back in a moment."
@@ -1376,6 +1380,10 @@ msgstr "Defaults"
 #: src/components/You.tsx
 msgid "Delete"
 msgstr "Delete"
+
+#: src/components/You.tsx
+msgid "Delete everything"
+msgstr "Delete everything"
 
 #: src/components/SessionSheets.tsx
 msgid "Delete log"
@@ -3577,6 +3585,18 @@ msgstr "reps left in the tank"
 msgid "Reps/s"
 msgstr "Reps/s"
 
+#: src/components/You.tsx
+msgid "Reset plan"
+msgstr "Reset plan"
+
+#: src/components/You.tsx
+msgid "Reset your plan?"
+msgstr "Reset your plan?"
+
+#: src/components/You.tsx
+msgid "Resetting…"
+msgstr "Resetting…"
+
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Resistance bands"
@@ -4125,10 +4145,6 @@ msgstr "Started over"
 #: src/components/Plan.tsx
 msgid "Starting"
 msgstr "Starting"
-
-#: src/components/You.tsx
-msgid "Starting over…"
-msgstr "Starting over…"
 
 #: src/components/WhySheet.tsx
 msgid "Starting weight"
@@ -5131,6 +5147,10 @@ msgstr "You"
 msgid "You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
 msgstr "You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again."
 
+#: src/components/You.tsx
+msgid "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
+msgstr "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
+
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
@@ -5161,6 +5181,10 @@ msgstr "You're offline. Try again when connected."
 #: src/components/Consent.tsx
 msgid "You're on the list"
 msgstr "You're on the list"
+
+#: src/components/You.tsx
+msgid "Your account and membership stay. This can't be undone."
+msgstr "Your account and membership stay. This can't be undone."
 
 #: src/components/Consent.tsx
 msgid "Your account is paused"
@@ -5242,10 +5266,6 @@ msgstr "Your last payment didn't go through. Update your card to keep your membe
 msgid "Your lifts"
 msgstr "Your lifts"
 
-#: src/components/You.tsx
-msgid "Your logged workouts and connected apps stay."
-msgstr "Your logged workouts and connected apps stay."
-
 #: src/components/Membership.tsx
 msgid "Your membership is on us. There's nothing to pay."
 msgstr "Your membership is on us. There's nothing to pay."
@@ -5277,10 +5297,6 @@ msgstr "Your plan"
 #: src/components/ProfileCards.tsx
 msgid "Your plan and your coach use these. Remove one that's no longer true."
 msgstr "Your plan and your coach use these. Remove one that's no longer true."
-
-#: src/components/You.tsx
-msgid "Your plan and your setup answers are cleared, and the coach asks the questions again."
-msgstr "Your plan and your setup answers are cleared, and the coach asks the questions again."
 
 #. placeholder {0}: Math.max(at + 1, 1)
 #. placeholder {1}: weeks.length

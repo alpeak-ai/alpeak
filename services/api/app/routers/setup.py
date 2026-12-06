@@ -6,7 +6,7 @@ device until then and sends them as a normal `form` tap afterwards).
 
 * GET /setup/questions — public: the setup questions, as a new account gets them.
 * POST /setup/preview — public: what those answers would build (the recap card's
-  programme line and why), worked out in memory.
+  programme line and why, and the first week's workouts), worked out in memory.
 
 Neither stores anything, calls a model or reads any account: the answers are applied to
 a throwaway user in a throwaway in-memory store, the same code the signed-in `form` tap
@@ -15,14 +15,22 @@ runs (app/coach/onboarding.py), so the preview says what the real build will.
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+import threading
+import time
+from collections import deque
+from datetime import date, timedelta
+
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, field_validator
 
-from app.coach import onboarding
+from app.coach import onboarding, plan_service
 from app.coach.onboarding import Question, Recap
+from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
 from app.models import UserModel
+from app.models.plan import Session
 from app.models.profile import PlanningInputs
+from app.routers.waitlist import client_address
 
 router = APIRouter()
 
@@ -54,6 +62,9 @@ class PreviewIn(BaseModel):
 class PreviewOut(BaseModel):
     # None until every question the programme needs is answered.
     recap: Recap | None = None
+    # With the recap: the first week's workouts, as the build after sign-in plans them
+    # (the plan screen shows the days and exercises, not only a sentence).
+    week: list[Session] = Field(default_factory=list)
     # Then: the first question still to answer (the setup flow reopens its screen).
     missing: str | None = None
 
@@ -62,13 +73,52 @@ def _guest() -> UserModel:
     return UserModel(user_id=_GUEST)
 
 
+# Building the week takes a moment of CPU on a route anyone can call: a generous cap per
+# client address; past it the recap still comes back, without the week.
+WEEKS_PER_CLIENT = 60
+WEEKS_WINDOW_S = 3600.0
+_weeks_lock = threading.Lock()
+_weeks: dict[str, deque[float]] = {}
+
+
+def _may_build(client: str, now: float) -> bool:
+    with _weeks_lock:
+        hits = _weeks.setdefault(client, deque())
+        while hits and now - hits[0] > WEEKS_WINDOW_S:
+            hits.popleft()
+        if len(hits) >= WEEKS_PER_CLIENT:
+            return False
+        hits.append(now)
+        if len(_weeks) > 10_000:
+            for k in [k for k, v in _weeks.items() if not v or now - v[-1] > WEEKS_WINDOW_S]:
+                del _weeks[k]
+        return True
+
+
+def reset_week_limit() -> None:
+    """Tests: start from a clean slate."""
+    with _weeks_lock:
+        _weeks.clear()
+
+
+def first_week(repo: InMemoryRepository, user: UserModel) -> list[Session]:
+    """The workouts of the programme's first seven days, built the way the signed-in
+    build does it (from today: plan_service.create_plan), in the throwaway store."""
+    plan = plan_service.create_plan(repo, get_catalog(), user, from_day=date.today())
+    sessions = sorted((s for b in plan.blocks for w in b.weeks for s in w.sessions),
+                      key=lambda s: s.date)
+    if not sessions:
+        return []
+    end = sessions[0].date + timedelta(days=7)
+    return [s for s in sessions if s.date < end]
+
+
 @router.get("/setup/questions", response_model=QuestionsOut)
 def setup_questions() -> QuestionsOut:
     return QuestionsOut(form=onboarding.form(_guest(), PlanningInputs()))
 
 
-@router.post("/setup/preview", response_model=PreviewOut)
-def setup_preview(req: PreviewIn) -> PreviewOut:
+def _preview(req: PreviewIn) -> tuple[PreviewOut, InMemoryRepository, UserModel]:
     repo = InMemoryRepository()
     user = _guest()
     onboarding.apply_form(repo, user, req.answers, req.dumbbell_max_kg)
@@ -77,7 +127,20 @@ def setup_preview(req: PreviewIn) -> PreviewOut:
     # have an account (no model before sign-in): those steps count as answered meanwhile
     # (onboarding.GOAL_IN_WORDS), and a goal of their own shows as all-round fitness.
     if onboarding.complete(user, inputs):
-        return PreviewOut(recap=onboarding.recap(user, inputs, repo))
+        return PreviewOut(recap=onboarding.recap(user, inputs, repo)), repo, user
     # Day to day, height and weight are optional on screen: never what holds it up.
     missing = onboarding.first_missing(onboarding.known(user, inputs) | onboarding.SOFT_STEPS)
-    return PreviewOut(missing="kit" if missing == "equipment" else missing)
+    return PreviewOut(missing="kit" if missing == "equipment" else missing), repo, user
+
+
+def setup_preview(req: PreviewIn) -> PreviewOut:
+    """The recap (or what's still missing) for these answers, without the week."""
+    return _preview(req)[0]
+
+
+@router.post("/setup/preview", response_model=PreviewOut)
+def setup_preview_route(req: PreviewIn, request: Request) -> PreviewOut:
+    out, repo, user = _preview(req)
+    if out.recap is not None and _may_build(client_address(request), time.monotonic()):
+        out.week = first_week(repo, user)
+    return out

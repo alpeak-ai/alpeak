@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { getSetupQuestions, previewSetup } from '../api'
@@ -8,7 +8,10 @@ import { Figure } from '../figure/Figure'
 import { MOVEMENTS } from '../figure/movements'
 import { readPendingAgreement, readPendingSetup, savePendingAgreement, savePendingSetup, clearPendingAgreement } from '../pendingSetup'
 import { PRIVACY, PrivacyNotice } from './Consent'
-import type { OnboardingQuestion, OnboardingRecap } from '../types'
+import type { OnboardingQuestion, OnboardingRecap, Session } from '../types'
+import type { Movement } from '../figure/skeleton'
+import { FigureThumb } from '../figure/Figure'
+import { fmtDay, focusLabel } from '../lib/plan'
 import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
 import { Icon } from './ui/Icon'
@@ -28,6 +31,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
   const [answers, setAnswers] = useState<SetupAnswers | null>(
     pending ? { answers: pending.answers, dumbbell_max_kg: pending.dumbbell_max_kg, note: pending.note, words: pending.words } : null)
   const [recap, setRecap] = useState<OnboardingRecap | null>(null)
+  const [week, setWeek] = useState<Session[]>([])
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [start, setStart] = useState(0)
@@ -48,7 +52,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
     setFailed(false)
     previewSetup(answers.answers, answers.dumbbell_max_kg)
       .then((r) => {
-        if (r.recap) setRecap(r.recap)
+        if (r.recap) { setRecap(r.recap); setWeek(r.week ?? []) }
         // Something still to answer: its screen opens (never the first screen again).
         else { setStart(screenOf(r.missing ?? 'goal')); setReopen((n) => n + 1); setStage('flow') }
       })
@@ -118,7 +122,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
         {stage === 'reveal' && (
           <div className="coach setup-mode">
             {recap ? (
-              <GuestPlan recap={recap} told={!!answers?.note} onBack={() => edit(screenOf('injuries'))} onEdit={() => edit(0)}
+              <GuestPlan recap={recap} week={week} told={!!answers?.note} onBack={() => edit(screenOf('injuries'))} onEdit={() => edit(0)}
                 onSave={() => setSaving(true)} />
             ) : <div className="signin-screen" aria-busy="true" aria-label={t`Loading`} />}
           </div>
@@ -180,8 +184,10 @@ function SaveSheet({ onClose }: { onClose: () => void }) {
 
 /** The plan they'd get, before signing in: what it is and why, and one button, to save it
  *  (signing in). Nothing is built until then. */
-function GuestPlan({ recap, told, onBack, onEdit, onSave }: {
+function GuestPlan({ recap, week, told, onBack, onEdit, onSave }: {
   recap: OnboardingRecap
+  /** The first week's workouts, as the build will plan them (empty if the server didn't send them). */
+  week: Session[]
   /** They wrote something of their own (a goal, what to work around): the coach reads it
    *  once they've signed in, and the programme follows it. */
   told: boolean
@@ -204,12 +210,56 @@ function GuestPlan({ recap, told, onBack, onEdit, onSave }: {
         </p>
         <p className="flow-eyebrow">{recap.title}</p>
         <h1 className="flow-title">{plan}</h1>
-        <p className="flow-sub">{recap.why}</p>
+        {week.length > 0 && <FirstWeek week={week} />}
+        <p className={week.length ? 'flow-sub reveal-why' : 'flow-sub'}>{recap.why}</p>
       </div>
       <div className="flow-foot">
         <button className="btn primary block flow-next" onClick={onSave}>{t`Save my plan`}</button>
         <button className="flow-link small center" onClick={onEdit}>{t`Change answers`}</button>
       </div>
     </div>
+  )
+}
+
+/** The first week on the plan screen: each workout's day, name and length, and a still of
+ *  each exercise, so what they'd do is seen at a glance (the sentence alone said little). */
+function FirstWeek({ week }: { week: Session[] }) {
+  const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
+  useEffect(() => {
+    let live = true
+    // Loaded on demand, like the workout details, so the first screens stay light.
+    import('../figure/variants').then((m) => live && setFigures(m.FIGURES)).catch(() => {})
+    return () => { live = false }
+  }, [])
+  return (
+    <section className="reveal-week" aria-label={t`Your first week`}>
+      <h2 className="reveal-week-title">{t`Your first week`}</h2>
+      <ul>
+        {week.map((s) => {
+          const n = s.prescriptions.length
+          const minutes = s.estimated_minutes
+          return (
+            <li key={s.id} className="reveal-day">
+              <span className="srow-date">
+                <span className="dow">{fmtDay(s.date, { weekday: 'short' })}</span>
+                <span className="dnum num">{fmtDay(s.date, { day: 'numeric' })}</span>
+              </span>
+              <span className="reveal-day-body">
+                <span className="srow-title">{focusLabel(s.focus)}</span>
+                <span className="srow-sub">
+                  {plural(n, { one: '# exercise', other: '# exercises' })}{minutes ? ` · ${t`~${minutes} min`}` : ''}
+                </span>
+                <span className="reveal-thumbs" aria-label={s.prescriptions.map((p) => p.display_name).join(', ')} role="img">
+                  {s.prescriptions.map((p) => {
+                    const fig = figures?.[p.exercise_id]
+                    return <span key={p.id} className="wo-thumb" title={p.display_name}>{fig ? <FigureThumb movement={fig} /> : <Icon name="dumbbell" size={18} />}</span>
+                  })}
+                </span>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }

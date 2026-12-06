@@ -1393,15 +1393,6 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) { .flow-coach, .welcome-coach { animation: none; } }
 .welcome-figure .fig { background: none; }
 /* A tab's one-time line on what it's for */
-.tab-hint {
-  position: fixed; z-index: 25; left: 16px; right: 16px; margin: 0 auto; max-width: 528px;
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 84px);
-  display: flex; gap: 10px; align-items: center;
-  padding: 10px 8px 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line);
-  box-shadow: var(--shadow); font-size: 14px; line-height: 1.4; animation: fade 0.3s ease-out both;
-}
-.tab-hint button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); }
-
 /* ---------- Progress: Today's card and the Progress screen ---------- */
 .pg-line { line-height: 1.4; margin-bottom: 12px; }
 .pg-streak { display: flex; gap: 6px; align-items: center; margin: 8px 0 0; font-weight: 600; font-size: 14px; }

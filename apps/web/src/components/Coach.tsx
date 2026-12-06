@@ -713,7 +713,8 @@ export function Coach({ active = true }: { active?: boolean }) {
               : recap ? t`Add something or ask a question`
               : showForm ? t`Your goal, your week, your equipment…`
               : onboarding ? (question?.choices.find((c) => c.value === typing)?.prompt ?? t`Or type your answer`)
-                : t`Message`}
+                // Says what the coach is for, in the box itself: nothing floats over the chat.
+                : t`How's your week going?`}
             aria-label={t`Message`}
             onChange={(e) => {
               setInput(e.target.value)

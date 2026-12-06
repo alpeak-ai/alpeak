@@ -10,7 +10,7 @@ import { Icon } from './ui/Icon'
  *  tour. Kept on this device only: a hint seen twice costs nothing. */
 const HINTS: Partial<Record<Tab, MessageDescriptor>> = {
   plan: msg`Your weeks of training. Tap a workout to see it, or "Why this plan?" for the reasons.`,
-  coach: msg`Say how you feel or what changed in your week. I'll suggest changes and you choose what to keep.`,
+  coach: msg`Say how you feel or what changed in your week. I'll change your plan to fit.`,
   profile: msg`Under Level, pick what you can already do, so your workouts start at the right step.`,
 }
 

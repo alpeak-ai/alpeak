@@ -274,6 +274,10 @@ msgstr "{months} mois · {price}"
 msgid "{months} months · {total}"
 msgstr "{months} mois · {total}"
 
+#: src/components/LiveWorkout.tsx
+msgid "{more} kg more than last time."
+msgstr "{more} kg de plus que la dernière fois."
+
 #: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "{n, plural, one {# exercise} other {# exercises}}"
@@ -1523,6 +1527,11 @@ msgstr "En plus"
 #: src/components/ProfileCards.tsx
 msgid "Familiar exercises"
 msgstr "Exercices familiers"
+
+#. placeholder {0}: tip.feel
+#: src/components/LiveWorkout.tsx
+msgid "Feel it in {0}."
+msgstr "Tu dois le sentir dans {0}."
 
 #: src/components/HowToSheet.tsx
 msgid "Feel it in:"

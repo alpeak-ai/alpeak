@@ -193,13 +193,15 @@ export async function getSetupQuestions(): Promise<OnboardingQuestion[]> {
 
 /** POST /setup/preview — public: the programme these answers would build (null until
  *  every question it needs is answered). Nothing is stored. */
-export async function previewSetup(answers: Record<string, string[]>, dumbbellMaxKg?: number): Promise<OnboardingRecap | null> {
+/** POST /setup/preview — the programme those answers would build (no account, nothing
+ *  stored), or the first question still to answer (`missing`, a setup step). */
+export async function previewSetup(answers: Record<string, string[]>, dumbbellMaxKg?: number): Promise<{ recap: OnboardingRecap | null; missing?: string | null; week?: Session[] }> {
   const res = await apiFetch(`${API_URL}/setup/preview`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ answers, dumbbell_max_kg: dumbbellMaxKg ?? null }),
   })
-  return (await json<{ recap: OnboardingRecap | null }>(res)).recap
+  return json<{ recap: OnboardingRecap | null; missing?: string | null; week?: Session[] }>(res)
 }
 
 /** GET /healthz — app version, LLM provider + keyless flag, database connectivity. */
@@ -283,6 +285,8 @@ export async function getUsage(): Promise<UsageSummary> {
 export interface SessionBests {
   /** Prescription ids whose set is a new best. */
   bests: string[]
+  /** Prescription ids whose lift was never done before: today's set is the one to beat. */
+  firsts?: string[]
   /** One line on the days people usually give up, when this workout is past one. */
   milestone?: string | null
 }

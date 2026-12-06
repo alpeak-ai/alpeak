@@ -479,7 +479,7 @@ def known_inputs(repo: Repository, user_id: str) -> PlanningInputs:
 def known(user: UserModel, inputs: PlanningInputs) -> set[str]:
     """The steps already answered (by the athlete, or by their connected data)."""
     have = {
-        "goal": bool(user.goals),
+        "goal": bool(user.goals) or GOAL_IN_WORDS in user.onboarding_answered,
         "experience": user.experience_level is not None,
         "activity": user.activity_level is not None,
         "age": user.age_group() is not None,
@@ -495,7 +495,7 @@ def known(user: UserModel, inputs: PlanningInputs) -> set[str]:
         "session_minutes": user.session_minutes is not None,
         "equipment": bool(user.equipment),
         # Only an explicit answer: the "Nothing to note" tap or injuries they described.
-        "injuries": user.constraints_asked,
+        "injuries": user.constraints_asked or INJURIES_IN_WORDS in user.onboarding_answered,
     }
     return {k for k, v in have.items() if v}
 
@@ -510,13 +510,51 @@ def current_step(user: UserModel, inputs: PlanningInputs) -> Step | None:
         h = _history_step(user, done)
         if h is not None:
             return h
+    key = first_missing(done)
+    return _BY_KEY[key] if key else None
+
+
+def first_missing(done: set[str]) -> str | None:
+    """The first step not in `done` (the soft steps only until the core ones are in)."""
     core_done = all(s.key in done for s in STEPS if s.key not in SOFT_STEPS)
-    return next((s for s in STEPS if s.key not in done
+    return next((s.key for s in STEPS if s.key not in done
                  and not (core_done and s.key in SOFT_STEPS)), None)
 
 
+#: Setup answers given in their own words instead of a tap (the setup flow's "Something
+#: else" goal, or what to work around told only in words): the words come next as a
+#: message the coach reads, so the step counts as answered meanwhile. Kept in
+#: `onboarding_answered` under these names.
+GOAL_IN_WORDS = "goal_in_words"
+INJURIES_IN_WORDS = "injuries_in_words"
+
+
+def provisional_goal(user: UserModel) -> str | None:
+    """The goal to plan for: theirs, or, with a goal of their own the coach hasn't read
+    (no model yet, or nothing it could match), all-round fitness, the programme the setup
+    showed them."""
+    if user.goals:
+        return user.goals[0]
+    if GOAL_IN_WORDS in user.onboarding_answered:
+        return GOALS["get_fitter"][0]
+    return None
+
+
+def settle_goal(user: UserModel) -> None:
+    """Before building: a goal told in words and still unread becomes all-round fitness."""
+    if not user.goals and (g := provisional_goal(user)):
+        user.goals = [g]
+
+
+def ready_to_plan(user: UserModel) -> bool:
+    """`UserModel.intake_complete`, with a goal told in their own words counted as one."""
+    return user.intake_complete() or (
+        not user.goals and provisional_goal(user) is not None
+        and bool(user.experience_level and user.days_per_week and user.equipment))
+
+
 def complete(user: UserModel, inputs: PlanningInputs) -> bool:
-    return current_step(user, inputs) is None and user.intake_complete()
+    return current_step(user, inputs) is None and ready_to_plan(user)
 
 
 def question(s: Step, user: UserModel, inputs: PlanningInputs) -> Question:
@@ -549,7 +587,7 @@ def state(repo: Repository, user: UserModel, *, welcome: bool = False) -> State:
     if s is not None:
         return State(question=question(s, user, inputs), answered=answered, welcome=welcome,
                      form=card)
-    if user.intake_complete():
+    if ready_to_plan(user):
         return State(recap=recap(user, inputs, repo), answered=answered, welcome=welcome,
                      form=card)
     return State(answered=answered, welcome=welcome, form=card)
@@ -630,6 +668,10 @@ def goal_label(user: UserModel) -> str:
 def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = None) -> Recap:
     from app.coach import plan_length
 
+    goal = provisional_goal(user)
+    if not user.goals and goal:
+        # Planned like the build will plan it (`settle_goal`), on a copy.
+        user = user.model_copy(update={"goals": [goal]})
     weeks = planner.plan_weeks(plan_length.default(user), user, inputs)
     days = user.days_per_week or 3
     split = planner.splits_upper_lower(days)
@@ -680,9 +722,8 @@ def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = Non
         title=i18n._("Your plan"),
         items=items,
         plan=plan,
-        why=(f"{once} {goal_copy.goal_reason(user.goals[0] if user.goals else None)}" if once
-             else f"{lead} {goal_copy.twice_a_week(user.goals[0] if user.goals else None)}. "
-             f"{goal_copy.goal_reason(user.goals[0] if user.goals else None)}"),
+        why=(f"{once} {goal_copy.goal_reason(goal)}" if once
+             else f"{lead} {goal_copy.twice_a_week(goal)}. {goal_copy.goal_reason(goal)}"),
         note=i18n._("You can change any of this later."),
         build_label=i18n._("Build my plan"),
     )
@@ -922,7 +963,7 @@ def apply_injury_areas(user: UserModel, values: list[str]) -> bool:
     if not areas:
         return False
     for a in areas:
-        if a not in user.injuries and len(user.injuries) < 8:  # intake.MAX_INJURIES
+        if a not in user.injuries and len(user.injuries) < 12:  # intake.MAX_INJURIES
             user.injuries.append(a)
     user.constraints_asked = True
     _mark(user, "injuries")
@@ -939,11 +980,16 @@ def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
     applied: list[str] = []
     for s in STEPS:
         key = "kit" if s.key == "equipment" else s.key
-        vals = [v for v in answers.get(key, []) if isinstance(v, str)][:8]
+        vals = [v for v in answers.get(key, []) if isinstance(v, str)][:12]
         if key == "injuries" and apply_injury_areas(user, vals):
             applied.append(key)
             continue
-        if not vals or (key == "injuries" and vals[0] == "explain"):
+        if vals and vals[0] == ("other" if key == "goal" else "explain" if key == "injuries"
+                                else None):
+            # In their own words: the coach reads them next (a message after this).
+            _mark(user, GOAL_IN_WORDS if key == "goal" else INJURIES_IN_WORDS)
+            continue
+        if not vals:
             continue
         if key == "body" and vals[0] == "add":
             continue  # "Add them" with no numbers: not an answer

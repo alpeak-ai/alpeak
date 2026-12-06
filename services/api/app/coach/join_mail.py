@@ -107,13 +107,28 @@ def new_year_monday(today: date) -> date | None:
     return jan1 + timedelta(days=(7 - jan1.weekday()) % 7)
 
 
-def _season(lead: str, today: date | None) -> str:
-    """The lead, with "pick the day you start" in December (setup asks for it)."""
-    monday = new_year_monday(today or date.today())
-    if monday is None:
-        return lead
-    return lead + " " + _("Pick the day you want to start: Monday {day} January works.",
-                          day=monday.day)
+# The New Year offer's last day to join (app.billing.new_year.LAST_JOIN_DAY): from
+# December to then, the joining emails say what it gives.
+OFFER_FROM = date(2026, 12, 1)
+OFFER_LAST_DAY = date(2027, 1, 31)
+
+
+def _season(lead: str, today: date | None, invite: bool = False) -> str:
+    """The lead, with "pick the day you start" in December (setup asks for it), and the
+    New Year offer while it runs."""
+    today = today or date.today()
+    out = lead
+    monday = new_year_monday(today)
+    if monday is not None:
+        out += " " + _("Pick the day you want to start: Monday {day} January works.",
+                       day=monday.day)
+    if OFFER_FROM <= today <= OFFER_LAST_DAY:
+        out += " " + (_("New Year offer: sign up by 31 January and your first 3 months "
+                        "after the free trial cost CHF 5 or €5 a month instead of 8.")
+                      if invite else
+                      _("New Year offer: your first 3 months after the free trial cost "
+                        "CHF 5 or €5 a month instead of 8."))
+    return out
 
 
 def welcome_content(free_days: int | None, today: date | None = None) -> Content:
@@ -139,7 +154,8 @@ def invite_content(trial_days: int, today: date | None = None) -> Content:
         preheader=_("Alpeak is open. Your spot is saved for this email address."),
         heading=_("Your spot is ready."),
         lead=_season(_("You asked to hear when Alpeak opens. It's open: sign up with this "
-                       "email address and your coach builds your first plan with you."), today),
+                       "email address and your coach builds your first plan with you."), today,
+                     invite=True),
         button=_("Claim my spot"),
         hero_alt=_hero_alt(),
         points_title=_("What's waiting for you"),

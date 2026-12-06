@@ -455,3 +455,5 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
 .price ul li:first-child { color: var(--fg); font-weight: 650; }
 .panel .proposal .change-row { grid-template-columns: 64px 1fr; }
 
+.season.offer { margin: 14px 0 0; font-size: 14px; }
+.price .season.offer { margin: 0 0 14px; }

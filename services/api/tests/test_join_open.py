@@ -247,8 +247,25 @@ def test_in_december_the_joining_emails_suggest_the_new_year_monday():
     assert join_mail.new_year_monday(date(2027, 12, 1)) == date(2028, 1, 3)
     assert join_mail.new_year_monday(date(2026, 11, 30)) is None
     lead = join_mail.welcome_content(30, date(2026, 12, 20)).lead
-    assert lead.endswith("Pick the day you want to start: Monday 4 January works.")
+    assert "Pick the day you want to start: Monday 4 January works." in lead
     assert "Pick the day" not in join_mail.invite_content(30, date(2027, 2, 1)).lead
     with use("fr"):
-        assert join_mail.invite_content(30, date(2026, 12, 20)).lead.endswith(
-            "le lundi 4 janvier par exemple.")
+        assert "le lundi 4 janvier par exemple." in join_mail.invite_content(
+            30, date(2026, 12, 20)).lead
+
+
+def test_the_joining_emails_tell_the_new_year_offer_until_31_january():
+    from datetime import date
+
+    from app.coach import join_mail
+    from app.i18n import use
+
+    assert join_mail.welcome_content(30, date(2027, 1, 31)).lead.endswith(
+        "your first 3 months after the free trial cost CHF 5 or €5 a month instead of 8.")
+    assert "sign up by 31 January" in join_mail.invite_content(30, date(2026, 12, 6)).lead
+    for day in (date(2026, 11, 30), date(2027, 2, 1)):
+        assert "New Year offer" not in join_mail.welcome_content(30, day).lead
+        assert "New Year offer" not in join_mail.invite_content(30, day).lead
+    with use("fr"):
+        assert "inscris-toi d’ici le 31 janvier" in join_mail.invite_content(
+            30, date(2027, 1, 10)).lead

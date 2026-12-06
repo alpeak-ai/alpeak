@@ -775,6 +775,10 @@ msgstr "Back to Profile"
 msgid "Back to Settings"
 msgstr "Back to Settings"
 
+#: src/components/GuestSetup.tsx
+msgid "Back to the start"
+msgstr "Back to the start"
+
 #: src/components/WhySheet.tsx
 msgid "Backed by research"
 msgstr "Backed by research"
@@ -888,8 +892,8 @@ msgid "Build one with the coach"
 msgstr "Build one with the coach"
 
 #: src/components/setupCoach.ts
-msgid "Building muscle: moderate weights, with sets that end close to failure."
-msgstr "Building muscle: moderate weights, with sets that end close to failure."
+msgid "Building muscle: moderate weights, and the last reps of each set feel hard."
+msgstr "Building muscle: moderate weights, and the last reps of each set feel hard."
 
 #: src/components/Coach.tsx
 msgid "Building your plan"
@@ -2315,7 +2319,11 @@ msgid "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
 msgstr "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
 
 #: src/components/SessionSheets.tsx
+msgid "Log workout"
+msgstr "Log workout"
+
 #: src/components/Today.tsx
+msgctxt "workout card button"
 msgid "Log workout"
 msgstr "Log workout"
 
@@ -3309,6 +3317,7 @@ msgid "Restore purchases"
 msgstr "Restore purchases"
 
 #: src/components/Today.tsx
+msgctxt "workout card button"
 msgid "Resume workout"
 msgstr "Resume workout"
 
@@ -3716,7 +3725,11 @@ msgid "Start with the coach"
 msgstr "Start with the coach"
 
 #: src/components/SessionSheets.tsx
+msgid "Start workout"
+msgstr "Start workout"
+
 #: src/components/Today.tsx
+msgctxt "workout card button"
 msgid "Start workout"
 msgstr "Start workout"
 

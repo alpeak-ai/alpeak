@@ -1294,10 +1294,6 @@ msgid "A chat with the coach: a work trip turns Wednesday into a 25-minute worko
 msgstr "Une discussion avec le coach : un déplacement transforme mercredi en séance de 25 minutes dans la chambre d’hôtel."
 
 #: app/coach/join_mail.py
-msgid "Pick the day you want to start: Monday {day} January works."
-msgstr "Choisis ton jour de départ, le lundi {day} janvier par exemple."
-
-#: app/coach/join_mail.py
 msgid "English version further down"
 msgstr "Version française plus bas"
 
@@ -1338,6 +1334,10 @@ msgid "Log your workouts and the next ones adjust. The longer you train, the bet
 msgstr "Enregistre tes séances et les suivantes s’ajustent. Plus tu t’entraînes, plus il te correspond."
 
 #: app/coach/join_mail.py
+msgid "Pick the day you want to start: Monday {day} January works."
+msgstr "Choisis ton jour de départ, le lundi {day} janvier par exemple."
+
+#: app/coach/join_mail.py
 msgid "Your coach is ready. Your first plan takes a few minutes."
 msgstr "Ton coach est prêt. Ton premier programme prend quelques minutes."
 
@@ -1372,6 +1372,14 @@ msgstr "Réserver ma place"
 #: app/coach/join_mail.py
 msgid "You're getting this email because you joined the Alpeak waiting list."
 msgstr "Tu reçois cet e-mail car tu es sur la liste d’attente d’Alpeak."
+
+#: app/coach/join_mail.py
+msgid "New Year offer: CHF 5 a month for your first 3 months, if you sign up by 31 January."
+msgstr "Offre du Nouvel An : 5 CHF par mois les 3 premiers mois, si tu t’inscris d’ici le 31 janvier."
+
+#: app/coach/join_mail.py
+msgid "New Year offer: CHF 5 a month for your first 3 months."
+msgstr "Offre du Nouvel An : 5 CHF par mois les 3 premiers mois."
 
 #: app/coach/join_mail.py
 msgid "You signed up for a coach that fits training around your life, not the other way around. Your spot is open now."

@@ -5,4 +5,8 @@
   document.querySelectorAll('.season[data-months]').forEach(function (el) {
     if (el.getAttribute('data-months').split(' ').indexOf(month) !== -1) el.hidden = false;
   });
+  // What a seasonal line stands in for (the usual price while an offer runs) hides then.
+  document.querySelectorAll('.season-hide[data-months]').forEach(function (el) {
+    if (el.getAttribute('data-months').split(' ').indexOf(month) !== -1) el.hidden = true;
+  });
 })();

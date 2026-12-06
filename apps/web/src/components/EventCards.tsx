@@ -31,6 +31,22 @@ function awayMeta(equipment: string[]): string {
 }
 
 const KITS: AwayKit[] = ['nothing', 'dumbbells', 'hotel_gym', 'bands']
+
+/** Days to open the Away sheet with (the holiday check-in's tap). */
+export interface AwayRequest { from?: string; until?: string }
+const AWAY_KEY = 'alpeak.openAway'
+export function openAwaySheet(from?: string, until?: string) {
+  try { sessionStorage.setItem(AWAY_KEY, JSON.stringify({ from, until })) } catch { /* private mode */ }
+}
+/** The Away sheet asked for, once (cleared when read). */
+export function takeAwayRequest(): AwayRequest | null {
+  try {
+    const raw = sessionStorage.getItem(AWAY_KEY)
+    if (!raw) return null
+    sessionStorage.removeItem(AWAY_KEY)
+    return JSON.parse(raw) as AwayRequest
+  } catch { return null }
+}
 function kitLabel(k: AwayKit): string {
   return ({ nothing: t`No equipment`, dumbbells: t`Dumbbells`, hotel_gym: t`Hotel gym`, bands: t`Resistance bands` } as Record<AwayKit, string>)[k]
 }
@@ -121,12 +137,12 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
   onClose: () => void
   onSave: (body: PlannedEventIn) => void
   busy: boolean
-  initial?: 'sport' | 'off' | 'away'
+  initial?: AwayRequest
 }) {
-  const [mode, setMode] = useState<'sport' | 'off' | 'away'>(initial ?? 'sport')
+  const [mode, setMode] = useState<'sport' | 'off' | 'away'>(initial ? 'away' : 'sport')
   const [activity, setActivity] = useState('')
-  const [date, setDate] = useState(isoDay())
-  const [end, setEnd] = useState('')
+  const [date, setDate] = useState(initial?.from && initial.from > isoDay() ? initial.from : isoDay())
+  const [end, setEnd] = useState(initial?.until ?? '')
   const [minutes, setMinutes] = useState('60')
   const [intensity, setIntensity] = useState<EventIntensity>('moderate')
   const [weekly, setWeekly] = useState(false)

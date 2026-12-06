@@ -665,6 +665,10 @@ msgid "Your {lift} hasn't moved for two weeks. Is anything getting in the way?"
 msgstr "Tu n’as pas progressé sur {lift} depuis deux semaines. Quelque chose te freine ?"
 
 #: app/coach/check_ins.py
+msgid "The holidays are coming up. What do they look like for your training?"
+msgstr "Les fêtes approchent. Côté entraînement, ça va ressembler à quoi pour toi ?"
+
+#: app/coach/check_ins.py
 msgid "Two weeks in. Outside your workouts, how are the walking and eating going? That's where most of the fat loss happens."
 msgstr "Deux semaines déjà. En dehors de tes séances, comment se passent la marche et l’alimentation ? C’est là que se joue l’essentiel de la perte de gras."
 
@@ -751,6 +755,22 @@ msgid "Eating is the hard part"
 msgstr "C’est l’alimentation qui coince"
 
 #: app/coach/check_ins.py
+msgid "Away, training there"
+msgstr "En déplacement, je m’entraîne sur place"
+
+#: app/coach/check_ins.py
+msgid "Less time than usual"
+msgstr "Moins de temps que d’habitude"
+
+#: app/coach/check_ins.py
+msgid "Same as usual"
+msgstr "Comme d’habitude"
+
+#: app/coach/check_ins.py
+msgid "More time than usual"
+msgstr "Plus de temps que d’habitude"
+
+#: app/coach/check_ins.py
 msgid "Loved it"
 msgstr "J’ai adoré"
 
@@ -781,6 +801,14 @@ msgstr "Une répétition de moins en réserve sur chaque exercice jusqu’à la 
 #: app/coach/check_ins.py
 msgid "One more set on the first exercise of each workout for the rest of this plan, since it felt too easy."
 msgstr "Une série de plus sur le premier exercice de chaque séance jusqu’à la fin de ce programme, puisque c’était trop facile."
+
+#: app/coach/check_ins.py
+msgid "Less time over the holidays: just the main lifts, a couple of sets each at your usual weights, until 3 January. Your full workouts pick up again after."
+msgstr "Moins de temps pendant les fêtes : juste les exercices principaux, deux séries chacun à tes charges habituelles, jusqu’au 3 janvier. Tes séances complètes reprennent ensuite."
+
+#: app/coach/check_ins.py
+msgid "More time over the holidays: one more set on the first exercise of each workout until 3 January."
+msgstr "Plus de temps pendant les fêtes : une série de plus sur le premier exercice de chaque séance, jusqu’au 3 janvier."
 
 #: app/coach/check_ins.py
 msgid "One set fewer on the smaller exercises for the rest of this plan, so the workouts are shorter."

@@ -57,6 +57,8 @@ RECOVERY_LOW_DAYS = 3
 RECOVERY_WINDOW = 4
 #: A lift under its forecast band this many weeks running, with no cause in sight.
 BEHIND_WEEKS = 2
+#: The days of the year the holiday check-in may be asked: (month, day) from, to.
+HOLIDAY_ASK = ((12, 12), (12, 22))
 
 #: The typed values an answer can hold, by field.
 ANSWER_VALUES: dict[str, tuple[str, ...]] = {
@@ -70,6 +72,7 @@ ANSWER_VALUES: dict[str, tuple[str, ...]] = {
     "cause": ("sleep", "stress", "pain", "illness", "busy", "none"),
     "moving": ("most_days", "some_days", "hardly"),
     "eating": ("going_well", "hard"),
+    "holidays": ("away", "fewer", "same", "more"),
 }
 
 
@@ -89,6 +92,8 @@ class CheckInAnswer(Base):
     cause: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["cause"]))
     moving: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["moving"]))
     eating: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["eating"]))
+    holidays: str | None = Field(default=None,
+                                 description=" | ".join(ANSWER_VALUES["holidays"]))
 
     @field_validator("*", mode="before")
     @classmethod
@@ -116,6 +121,8 @@ each from its own list (anything else: leave it out):
 - cause: sleep | stress | pain | illness | busy | none (what's in the way)
 - moving: most_days | some_days | hardly (walking and moving outside the workouts)
 - eating: going_well | hard (eating a little less)
+- holidays: away | fewer | same | more (the holidays: away somewhere, less time to train,
+  as usual, more time than usual)
 Likes, dislikes, pain, events and life changes still go in "heard" as usual.
 """
 
@@ -125,6 +132,8 @@ class Tap:
     label: str  # English source; shown and matched in the reader's language
     field: str
     value: str
+    # "send" answers in the chat; "open_away" opens the Away sheet for the holiday days.
+    action: str = "send"
 
 
 TAPS: dict[str, tuple[Tap, ...]] = {
@@ -147,6 +156,10 @@ TAPS: dict[str, tuple[Tap, ...]] = {
                Tap(i18n.N_("A few walks"), "moving", "some_days"),
                Tap(i18n.N_("Hardly at all"), "moving", "hardly"),
                Tap(i18n.N_("Eating is the hard part"), "eating", "hard")),
+    "holidays": (Tap(i18n.N_("Away, training there"), "holidays", "away", action="open_away"),
+                 Tap(i18n.N_("Less time than usual"), "holidays", "fewer"),
+                 Tap(i18n.N_("Same as usual"), "holidays", "same"),
+                 Tap(i18n.N_("More time than usual"), "holidays", "more")),
     "end_of_plan": (Tap(i18n.N_("Loved it"), "enjoyment", "enjoying"),
                     Tap(i18n.N_("Too hard"), "difficulty", "too_hard"),
                     Tap(i18n.N_("Too easy"), "difficulty", "too_easy"),
@@ -172,6 +185,8 @@ def question_for(kind: str, facts: dict[str, str | int]) -> str:
     if kind == "behind":
         return i18n._("Your {lift} hasn't moved for two weeks. Is anything getting in the way?",
                       lift=str(facts.get("lift", "")))
+    if kind == "holidays":
+        return i18n._("The holidays are coming up. What do they look like for your training?")
     if kind == "moving":
         return i18n._("Two weeks in. Outside your workouts, how are the walking and eating "
                       "going? That's where most of the fat loss happens.")
@@ -179,8 +194,14 @@ def question_for(kind: str, facts: dict[str, str | int]) -> str:
                   "plan go? Anything you liked, didn't like, or want different next time?")
 
 
-def taps(kind: str) -> list[dict[str, str]]:
-    return [{"label": i18n._(t.label), "action": "send"} for t in TAPS.get(kind, ())]
+def taps(kind: str, facts: dict[str, str | int] | None = None) -> list[dict[str, str]]:
+    out = []
+    for t in TAPS.get(kind, ()):
+        chip = {"label": i18n._(t.label), "action": t.action}
+        if t.action == "open_away" and facts:
+            chip["from"], chip["until"] = str(facts.get("from", "")), str(facts.get("until", ""))
+        out.append(chip)
+    return out
 
 
 def answer_from_tap(check_in: CheckIn, message: str) -> dict[str, str] | None:
@@ -241,6 +262,7 @@ _KIND_WORDS = {
     "behind": "a lift stuck under its forecast: what's in the way",
     "moving": "how the walking and eating are going outside the workouts (fat loss)",
     "end_of_plan": "how the plan went, now that its lighter last week has started",
+    "holidays": "what the holidays look like for their training",
 }
 
 
@@ -277,6 +299,12 @@ def context_note(plan: Plan | None, today: date,
             "(protein and vegetables at each meal, a smaller plate, fewer sugary drinks), never "
             "calorie targets or a diet; if eating feels out of control or distressing, suggest "
             "their doctor or a dietitian.")
+    if c.kind == "holidays":
+        lines.append(
+            "The holidays: away somewhere: ask which days and what equipment they'll have "
+            "there, then record it with plan_event (away_equipment), or unavailable=true if "
+            "they won't train at all. Less or more time: the change is on the card. Same as "
+            "usual: nothing changes, say so in a few words. Never mention food or eating.")
     if c.kind == "end_of_plan":
         lines.append(
             "Then, if they haven't said, ask once what's coming up in the next weeks (a trip, "
@@ -409,6 +437,28 @@ def _behind(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date
     return None
 
 
+def holiday_window(today: date) -> tuple[date, date] | None:
+    """The holiday days this year's holiday check-in is about (21 December to 3 January),
+    when today is in the days it is asked (HOLIDAY_ASK)."""
+    (m1, d1), (m2, d2) = HOLIDAY_ASK
+    if not (date(today.year, m1, d1) <= today <= date(today.year, m2, d2)):
+        return None
+    return date(today.year, 12, 21), date(today.year + 1, 1, 3)
+
+
+def _holidays(plan: Plan, today: date) -> dict | None:
+    """Asked once a year, in mid-December, when the plan has workouts in the holidays."""
+    window = holiday_window(today)
+    block = _block(plan)
+    if window is None or any(c.kind == "holidays" and c.asked_on.year == today.year
+                             for c in (block.check_ins if block else [])):
+        return None
+    start, end = window
+    if not any(max(start, today) <= s.date <= end for s in _ahead(plan, today)):
+        return None
+    return {"from": max(start, today).isoformat(), "until": end.isoformat()}
+
+
 def due(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
         today: date) -> tuple[str, dict] | None:
     """The check-in to ask today, if any: (kind, facts)."""
@@ -431,6 +481,8 @@ def due(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
         return "recovery", facts
     if (facts := _behind(repo, catalog, plan, today)) is not None:
         return "behind", facts
+    if (facts := _holidays(plan, today)) is not None:
+        return "holidays", facts
     if (facts := _first_week(plan, today)) is not None:
         return "first_week", facts
     if (facts := _moving(plan, today)) is not None:
@@ -453,7 +505,7 @@ def ask(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
     kind, facts = picked
     with i18n.use(user.locale):
         text = question_for(kind, facts)
-        chips = taps(kind)
+        chips = taps(kind, facts)
     posted = post_assistant_message(repo, text, user_id=user.user_id, quick_replies=chips)
     if posted is None:
         return None
@@ -541,6 +593,18 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
                            "of this plan, since it felt too easy.") if ops else ""
     if answer.get("schedule") == "busy_spell":
         return _busy_spell(plan, catalog, today)
+    if answer.get("holidays") == "fewer":
+        ops, _ = _busy_spell(plan, catalog, today, sessions=_holiday_sessions(plan, today))
+        return ops, i18n._("Less time over the holidays: just the main lifts, a couple of sets "
+                           "each at your usual weights, until 3 January. Your full workouts "
+                           "pick up again after.") if ops else ""
+    if answer.get("holidays") == "more":
+        ops = [DiffOp(op=DiffOpType.adjust_sets, session_id=s.id,
+                      prescription_id=s.prescriptions[0].id, sets_delta=1)
+               for s in _holiday_sessions(plan, today)
+               if s.prescriptions and s.prescriptions[0].sets < 5]
+        return ops, i18n._("More time over the holidays: one more set on the first exercise "
+                           "of each workout until 3 January.") if ops else ""
     if answer.get("time_fit") == "too_long" or answer.get("schedule") == "shorter":
         ops = fewer_sets(rest, first=False)
         return ops, i18n._("One set fewer on the smaller exercises for the rest of this plan, "
@@ -548,7 +612,15 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
     return [], ""
 
 
-def _busy_spell(plan: Plan, catalog: ExerciseCatalog, today: date) -> tuple[list, str]:
+def _holiday_sessions(plan: Plan, today: date):
+    """The workouts still to do in this year's holidays (21 December to 3 January)."""
+    year = today.year if today.month == 12 else today.year - 1
+    start, end = date(year, 12, 21), date(year + 1, 1, 3)
+    return [s for s in _ahead(plan, today) if max(start, today) <= s.date <= end]
+
+
+def _busy_spell(plan: Plan, catalog: ExerciseCatalog, today: date,
+                sessions: list | None = None) -> tuple[list, str]:
     """A busy spell (maintenance.busy_weeks.v1): for the next few days each workout keeps
     its multi-joint lifts at their weights, a couple of sets each, and drops the smaller
     exercises and finishers. Heavy enough to keep strength, short enough to fit; the plan
@@ -559,7 +631,7 @@ def _busy_spell(plan: Plan, catalog: ExerciseCatalog, today: date) -> tuple[list
     then = rulebook.get().rule("maintenance.busy_weeks.v1").then
     days, keep_sets = int(then["days"]), int(then["keep_sets"])
     ops = []
-    for s in _ahead(plan, today, days=days):
+    for s in (_ahead(plan, today, days=days) if sessions is None else sessions):
         kept = []
         for p in s.prescriptions:
             ex = catalog.get(p.exercise_id)
@@ -572,6 +644,18 @@ def _busy_spell(plan: Plan, catalog: ExerciseCatalog, today: date) -> tuple[list
         same = len(kept) == len(s.prescriptions) and all(
             k.sets == p.sets for k, p in zip(kept, s.prescriptions, strict=True))
         if kept and not same:
+            # For the weekly checks the shorter workout still stands for the full one, so
+            # the full workouts coming back aren't a jump.
+            by_id = {p.id: p for p in s.prescriptions}
+            for k in kept:
+                orig = by_id.get(k.id)
+                k.stands_for = dict(orig.stands_for) if orig is not None and orig.stands_for \
+                    else {k.exercise_id: orig.sets if orig is not None else k.sets}
+            kept_ids = {k.id for k in kept}
+            for p in s.prescriptions:
+                if p.id not in kept_ids:
+                    for ex_id, n in (p.stands_for or {p.exercise_id: p.sets}).items():
+                        kept[0].stands_for[ex_id] = kept[0].stands_for.get(ex_id, 0) + n
             ops.append(DiffOp(op=DiffOpType.set_exercises, session_id=s.id,
                               new_prescriptions=kept))
     if not ops:

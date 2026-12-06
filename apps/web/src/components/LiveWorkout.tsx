@@ -7,6 +7,7 @@ import { sessionBests } from '../api'
 import { focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { Figure } from '../figure/Figure'
+import { CHEER } from '../figure/cheer'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
 import { Icon } from './ui/Icon'
@@ -323,6 +324,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
           <span className="live-round placeholder" />
         </div>
         <div className="live-body">
+          <div className="live-cheer" aria-hidden="true"><Figure movement={CHEER} bare /></div>
           <h1 className="flow-title">{t`Workout done`}</h1>
           <div className="live-stats">
             <div><b>{elapsed}</b><small>{t`time`}</small></div>

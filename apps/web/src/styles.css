@@ -1410,3 +1410,8 @@ h1, h2, h3 { text-wrap: balance; }
 .reveal-thumbs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .reveal-thumbs .wo-thumb { width: 44px; height: 38px; }
 .reveal-why { font-size: 14px; }
+/* Workout done: the figure celebrates (arms up, a little jump), on a small summit. */
+.live-cheer { display: flex; justify-content: center; margin: -8px 0 -4px; }
+.live-cheer .fig { width: 150px; background: none; }
+.live-cheer .fig svg { width: 100%; height: auto; }
+.live-cheer .fig-floor { stroke-width: 3; }

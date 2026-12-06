@@ -1,5 +1,7 @@
-"""The two joining emails (app.coach.access): "you're in" and "you're invited".
+"""The joining emails (app.coach.access): "welcome", "you're in" and "you're invited".
 
+* **Welcome**: someone signed up and got in straight away (open sign-ups). Sent once, on
+  their first sign-in, in the language they signed up in.
 * **You're in**: a waiting account was let in (by an admin, or by the daily upkeep once
   there is room). Without it a person who signed up and was told to wait would never
   know to come back. In their language when the app knows it.
@@ -12,6 +14,9 @@ HTML (a picture of the coach changing a week, made for these emails, served by t
 app under /email/) with a plain-text version for clients that show text only. No
 tracking pixels or tracked links (app.mail).
 
+Each can end with a short personal note from whoever runs the server, set on the Admin
+page (`JoinConfig.welcome_note`); none when it is empty.
+
 Best-effort: email off (SMTP_HOST unset) or a failed send never stops letting someone in.
 """
 
@@ -19,6 +24,7 @@ from __future__ import annotations
 
 import logging
 import math
+import threading
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from html import escape
@@ -69,6 +75,20 @@ class Content:
     footer: str
     lang: str = "en"
     extra: list[str] = field(default_factory=list)
+    # The personal note (paragraphs split on blank lines) and the name it is signed with.
+    personal: str = ""
+    signed: str = ""
+
+
+def with_note(c: Content, repo) -> Content:
+    """`c` with the Admin page's personal note in its language, if there is one."""
+    from app.coach import access
+
+    cfg = access.join_config(repo)
+    words = cfg.welcome_note.get(c.lang, "").strip()
+    if words:
+        c.personal, c.signed = words, cfg.welcome_note_by.strip()
+    return c
 
 
 def _points() -> list[tuple[str, str]]:
@@ -147,6 +167,27 @@ def welcome_content(free_days: int | None, today: date | None = None) -> Content
     )
 
 
+def open_welcome_content(free_days: int | None, today: date | None = None) -> Content:
+    """Open sign-ups: they got in on their own, straight away (no waiting, no spot)."""
+    today = today or date.today()
+    lead = _("Your coach plans your training around your weeks, and changes it whenever "
+             "life gets in the way.")
+    if OFFER_FROM <= today <= OFFER_LAST_DAY:
+        lead += " " + _("New Year offer: CHF 5 a month for your first 3 months.")
+    return Content(
+        lang=current(),
+        preheader=_("Your coach is ready whenever you are."),
+        heading=_("Welcome to Alpeak!"),
+        lead=lead,
+        button=_("Open Alpeak"),
+        hero_alt=_hero_alt(),
+        points_title=_("What's waiting for you"),
+        points=_points(),
+        note=_free_line(free_days) if free_days else "",
+        footer=_("You're getting this email because you signed up for Alpeak."),
+    )
+
+
 def invite_content(trial_days: int, today: date | None = None) -> Content:
     return Content(
         lang=current(),
@@ -173,6 +214,8 @@ def text(c: Content, url: str) -> str:
              + "\n\n".join(f"{t}\n{d}" for t, d in c.points)]
     if c.note:
         parts.append(c.note)
+    if c.personal:
+        parts.append(c.personal + (f"\n\n{c.signed}" if c.signed else ""))
     parts.append(c.footer)
     return "\n\n".join(parts)
 
@@ -210,6 +253,17 @@ def _block(c: Content, url: str, hero: str | None) -> str:
             f'<tr><td class="px" style="padding:28px 32px 0"><div style="background:{SOFT};border-radius:12px;'
             f'padding:14px 18px;font:600 15px/1.45 {FONT};color:{ACCENT}">{e(c.note)}</div></td></tr>')
     rows.append(_button(c.button, url, top=24))
+    if c.personal:
+        paras = [p.strip() for p in c.personal.replace("\r", "").split("\n\n") if p.strip()]
+        body = "".join(
+            f'<p style="margin:0 0 12px;font:400 16px/1.6 {FONT};color:{INK}">'
+            f'{e(p).replace(chr(10), "<br>")}</p>' for p in paras)
+        if c.signed:
+            body += (f'<p style="margin:4px 0 0;font:600 16px/1.4 {FONT};color:{INK}">'
+                     f'{e(c.signed)}</p>')
+        rows.append(
+            f'<tr><td class="px" style="padding:36px 32px 0"><div style="border-top:1px solid '
+            f'#dde6ea;padding-top:24px">{body}</div></td></tr>')
     return "\n".join(rows)
 
 
@@ -287,8 +341,19 @@ def welcome(settings: Settings, repo, user_id: str,
     now = now or datetime.now(UTC)
     url = _app_url(settings)
     with use(repo.get_user_model(user_id).locale):
-        c = welcome_content(_free_days(repo, user_id, now), now.date())
+        c = with_note(welcome_content(_free_days(repo, user_id, now), now.date()), repo)
         subject = _("You're in: your coach is ready")
+    return subject, text(c, url), html(settings, [c], url)
+
+
+def open_welcome(settings: Settings, repo, user_id: str,
+                 now: datetime | None = None) -> tuple[str, str, str]:
+    """(subject, text, html) for someone who just signed up and got straight in."""
+    now = now or datetime.now(UTC)
+    url = _app_url(settings)
+    with use(repo.get_user_model(user_id).locale):
+        c = with_note(open_welcome_content(_free_days(repo, user_id, now), now.date()), repo)
+        subject = _("Welcome to Alpeak")
     return subject, text(c, url), html(settings, [c], url)
 
 
@@ -308,27 +373,59 @@ def send_welcome(settings: Settings, repo, user_id: str) -> bool:
     return True
 
 
-def invite(settings: Settings, trial_days: int) -> tuple[str, str, str]:
+def invite(settings: Settings, trial_days: int, repo=None) -> tuple[str, str, str]:
     """(subject, text, html): English first, then French (no known language)."""
     url = _app_url(settings)
     parts = []
     subjects = []
     for lang in ("en", "fr"):
         with use(lang):
-            parts.append(invite_content(trial_days))
+            c = invite_content(trial_days)
+            parts.append(with_note(c, repo) if repo is not None else c)
             subjects.append(_("Your spot at Alpeak is ready"))
     body = "\n\n---\n\n".join(text(c, url) for c in parts)
     return " / ".join(subjects), body, html(settings, parts, url)
 
 
-def send_invite(settings: Settings, to: str, trial_days: int) -> bool:
+def send_invite(settings: Settings, to: str, trial_days: int, repo=None) -> bool:
     """Invite a waiting-list address. True when the email went out."""
     if not mail.enabled(settings):
         return False
-    subject, body, page = invite(settings, trial_days)
+    subject, body, page = invite(settings, trial_days, repo)
     try:
         mail.send(settings, to, subject, body, page)
     except mail.MailError as exc:
         logger.warning("an invitation email could not be sent: %s", exc)
         return False
     return True
+
+
+def send_open_welcome(settings: Settings, repo, user_id: str) -> bool:
+    """Welcome someone who just signed up and got straight in. True when it went out."""
+    if not mail.enabled(settings):
+        return False
+    to = _email_of(repo, user_id)
+    if to is None:
+        return False
+    subject, body, page = open_welcome(settings, repo, user_id)
+    try:
+        mail.send(settings, to, subject, body, page)
+    except mail.MailError as exc:
+        logger.warning("the welcome email could not be sent: %s", exc)
+        return False
+    return True
+
+
+def send_open_welcome_soon(settings: Settings, repo, user_id: str) -> None:
+    """The same, off the sign-in request: the mail server never slows down someone's
+    first sign-in."""
+    if not mail.enabled(settings):
+        return
+
+    def run() -> None:
+        try:
+            send_open_welcome(settings, repo, user_id)
+        except Exception:
+            logger.exception("the welcome email failed")
+
+    threading.Thread(target=run, name="welcome-mail", daemon=True).start()

@@ -125,6 +125,31 @@ Then set both ids on the API (Coolify) and redeploy it; the web app picks them u
 the system browser, which Apple and Google both allow). The App Store asks for Sign in
 with Apple whenever another provider like Google is offered; this covers it.
 
+## Our own sign-in screen (optional)
+
+By default people sign in on ZITADEL's own pages and get ZITADEL's emails. The app can show
+its own screen instead, in its look and language, while ZITADEL still keeps the accounts,
+checks Google and Apple, and issues the tokens (`app/own_login.py`):
+
+- **Email:** the person types their address and gets a 6-digit code in an email from the
+  app (needs email set up: `SMTP_HOST`, `MAIL_FROM`, `PUBLIC_URL`). A new address becomes a
+  ZITADEL user with a verified email; nothing is created before the code is typed.
+- **Google/Apple:** the screen sends the person to the provider through ZITADEL and back;
+  a new provider account is linked to the user with the same verified email, or makes one.
+
+Setup at ZITADEL (once), after deploying a version with this screen:
+
+1. Give the service user behind `OIDC_ADMIN_TOKEN` (Org User Manager already) the
+   instance role **Login Client** too: Default settings → Members → Add, pick the
+   service user, role `IAM_LOGIN_CLIENT`.
+2. Projects → your project → each application (web and phone app) → Login version →
+   **Login V2**, custom base URL `https://<your app address>/auth`. ZITADEL then sends
+   sign-ins to `/auth/login?authRequest=…` in the web app.
+
+To go back to ZITADEL's pages, set the applications back to Login V1. The codes and the
+sign-in state live only in the browser (encrypted with a key derived from
+`ACCOUNT_HASH_KEY`) and in this server's memory (tries and limits).
+
 ## Turning it on
 
 Set on the API (Coolify environment, or `services/api/.env` locally):

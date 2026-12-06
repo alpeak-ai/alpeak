@@ -31,6 +31,12 @@ from tests.test_setup_form import ANSWERS
 # call a model or store anything about a person.
 PUBLIC_ROUTES = {
     ("GET", "/auth/config"),
+    # Our own sign-in screen (app.own_login): codes, Google, finishing at ZITADEL.
+    ("GET", "/auth/login/{request_id}"),
+    ("POST", "/auth/login/{request_id}/code"),
+    ("POST", "/auth/login/{request_id}/verify"),
+    ("POST", "/auth/login/{request_id}/idp"),
+    ("POST", "/auth/login/{request_id}/idp/done"),
     ("GET", "/billing/config"),
     ("POST", "/billing/webhooks/stripe"),
     ("POST", "/billing/webhooks/revenuecat"),

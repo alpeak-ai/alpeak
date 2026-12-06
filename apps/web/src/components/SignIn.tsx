@@ -96,7 +96,7 @@ function SignInScreen({ onNew }: { onNew: () => void }) {
 }
 
 /** The providers' own marks, as their button guidelines ask. */
-function ProviderMark({ kind }: { kind: SignInOption['kind'] }) {
+export function ProviderMark({ kind }: { kind: SignInOption['kind'] }) {
   if (kind === 'apple') {
     return (
       <svg className="signin-mark" viewBox="0 0 24 24" aria-hidden="true">

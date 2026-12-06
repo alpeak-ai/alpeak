@@ -874,6 +874,13 @@ export interface JoinSettings {
   gifts?: boolean
 }
 
+/** The personal note at the end of the joining emails, per language, and its signature. */
+export interface WelcomeNote {
+  en: string
+  fr: string
+  by: string
+}
+
 export interface AdminJoin extends JoinSettings {
   waiting: number
   max_members: number

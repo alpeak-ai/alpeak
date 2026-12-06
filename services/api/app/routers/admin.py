@@ -18,6 +18,8 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
   waits for an admin) or "anyone" (up to `daily_new_members` a day and `max_members` in
   total). GET also says how many are in, let in today and waiting, and whether email is
   set up (so Admin can say when nobody gets told).
+* GET/PUT /admin/welcome-note — a short personal note (English, French, the name it is
+  signed with) at the end of the joining emails (app.coach.join_mail). Empty = none.
 * GET /admin/feedback — what people answered to "How do you like Alpeak?" (app.coach.feedback),
   newest first, with who said it.
 * GET /admin/use — how the app is used, as totals only (app.coach.app_use).
@@ -31,7 +33,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app import roles
 from app.auth import require_admin
@@ -310,6 +312,9 @@ def put_join(body: JoinConfigIn, admin: str = Depends(require_admin)) -> JoinCon
         data["max_members"] = access.join_config(c.repo).max_members
     if data["gifts"] is None:
         data["gifts"] = access.join_config(c.repo).gifts
+    stored = access.join_config(c.repo)
+    data["welcome_note"] = stored.welcome_note  # set apart (/admin/welcome-note)
+    data["welcome_note_by"] = stored.welcome_note_by
     try:
         cfg = JoinConfig(**data)
     except ValueError as exc:
@@ -317,6 +322,37 @@ def put_join(body: JoinConfigIn, admin: str = Depends(require_admin)) -> JoinCon
     c.repo.save_join_config(cfg)
     record(c, admin, "join_changed", detail=cfg.mode.value)
     return _join_out(c)
+
+
+NOTE_LANGS = ("en", "fr")
+
+
+class WelcomeNote(BaseModel):
+    """The personal note at the end of the joining emails: its words per language and
+    the name it is signed with. All empty = no note."""
+
+    en: str = Field(default="", max_length=1000)
+    fr: str = Field(default="", max_length=1000)
+    by: str = Field(default="", max_length=80)
+
+
+@router.get("/admin/welcome-note", response_model=WelcomeNote)
+def get_welcome_note(_: str = Depends(require_admin)) -> WelcomeNote:
+    cfg = access.join_config(get_container().repo)
+    return WelcomeNote(en=cfg.welcome_note.get("en", ""), fr=cfg.welcome_note.get("fr", ""),
+                       by=cfg.welcome_note_by)
+
+
+@router.put("/admin/welcome-note", response_model=WelcomeNote)
+def put_welcome_note(body: WelcomeNote, admin: str = Depends(require_admin)) -> WelcomeNote:
+    c = get_container()
+    cfg = access.join_config(c.repo)
+    words = {"en": body.en.strip(), "fr": body.fr.strip()}
+    cfg.welcome_note = {k: v for k, v in words.items() if v}
+    cfg.welcome_note_by = body.by.strip()
+    c.repo.save_join_config(cfg)
+    record(c, admin, "welcome_note_changed")
+    return get_welcome_note(admin)
 
 
 @router.delete("/admin/members/{user_id}/safety-hold", response_model=MemberOut)

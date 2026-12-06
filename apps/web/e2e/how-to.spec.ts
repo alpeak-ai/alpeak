@@ -50,6 +50,13 @@ test('a how-to shows the movement as a moving figure you can pause', async ({ pa
 })
 
 test('the log screen opens the same how-to', async ({ page }) => {
+  // On a day that isn't a training day the first workout is ahead: moved to today, it can
+  // be logged (which one shows depends on the weekday the test runs).
+  const moveToday = page.getByRole('button', { name: 'Do it today' })
+  if (await moveToday.isVisible()) {
+    await moveToday.click()
+    await expect(page.getByText('Moved to today')).toBeVisible()
+  }
   await page.getByRole('button', { name: /details$/ }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: /^Log workout$/ }).click()
   const log = page.getByRole('dialog')

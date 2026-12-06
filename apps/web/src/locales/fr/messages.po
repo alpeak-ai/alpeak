@@ -1788,6 +1788,10 @@ msgstr "Voici mes réponses"
 msgid "Here's what I'd build for you."
 msgstr "Voici ce que je te propose."
 
+#: src/components/GuestSetup.tsx
+msgid "Here's where I'd start. As soon as you sign in, I'll shape it around what you told me."
+msgstr "Voilà pour commencer. Dès que tu te connectes, je l’adapte à ce que tu m’as dit."
+
 #: src/components/WhySheet.tsx
 msgid "Hide evidence"
 msgstr "Masquer les sources"

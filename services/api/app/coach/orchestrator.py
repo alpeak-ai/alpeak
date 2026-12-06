@@ -1035,7 +1035,7 @@ class Orchestrator:
                                                          last_reply=last)
             tail = question.text
             user.pending_stage = None
-        elif user.intake_complete():
+        elif onboarding.ready_to_plan(user):
             recap = onboarding.recap(user, inputs, self.repo)
             tail = onboarding.recap_text(recap)
             user.pending_stage = "proposed"
@@ -1061,6 +1061,11 @@ class Orchestrator:
     def _build_first_plan(self, user: UserModel, conversation_id: str, flags=()) -> ChatResponse:
         """Run the deterministic Planner on the onboarding answers and say so plainly (no
         model rephrasing). Sync is offered only when an app is connected."""
+        if not user.goals and onboarding.provisional_goal(user):
+            # A goal told in their own words that the coach couldn't read: all-round
+            # fitness, the programme setup showed them.
+            onboarding.settle_goal(user)
+            self.repo.save_user_model(user)
         if (paused := red_flags.plan_pause(user)) is not None:
             # No new plan while a health flag pauses it.
             self.memory.append_episodic(ChatMessage(

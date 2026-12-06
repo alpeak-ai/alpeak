@@ -29,7 +29,7 @@ router = APIRouter()
 _GUEST = "setup-preview"
 # Far above the real form (12 questions, a few picks each): a bigger body is refused.
 MAX_STEPS = 20
-MAX_VALUES = 8
+MAX_VALUES = 12  # every body area can be tapped (9)
 MAX_VALUE_LEN = 40
 
 
@@ -54,6 +54,8 @@ class PreviewIn(BaseModel):
 class PreviewOut(BaseModel):
     # None until every question the programme needs is answered.
     recap: Recap | None = None
+    # Then: the first question still to answer (the setup flow reopens its screen).
+    missing: str | None = None
 
 
 def _guest() -> UserModel:
@@ -71,6 +73,11 @@ def setup_preview(req: PreviewIn) -> PreviewOut:
     user = _guest()
     onboarding.apply_form(repo, user, req.answers, req.dumbbell_max_kg)
     inputs = onboarding.known_inputs(repo, user.user_id)
-    if not onboarding.complete(user, inputs):
-        return PreviewOut()
-    return PreviewOut(recap=onboarding.recap(user, inputs, repo))
+    # Words of their own (a goal, what to work around) are read by the coach once they
+    # have an account (no model before sign-in): those steps count as answered meanwhile
+    # (onboarding.GOAL_IN_WORDS), and a goal of their own shows as all-round fitness.
+    if onboarding.complete(user, inputs):
+        return PreviewOut(recap=onboarding.recap(user, inputs, repo))
+    # Day to day, height and weight are optional on screen: never what holds it up.
+    missing = onboarding.first_missing(onboarding.known(user, inputs) | onboarding.SOFT_STEPS)
+    return PreviewOut(missing="kit" if missing == "equipment" else missing)

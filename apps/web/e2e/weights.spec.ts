@@ -26,7 +26,9 @@ test('the first workout gives every exercise a weight or a cue, never "RIR"', as
   // Nothing measured yet: weighted lifts get a light first guess to try, with the effort.
   await expect(sheet.getByText(/^Try \d+(\.\d+)? kg( per (dumbbell|kettlebell))? first · \d to \d reps in the tank$/).first()).toBeVisible()
   await expect(sheet).not.toContainText(/\bRIR\b|\bRPE\b|e1RM/)
-  await expect(sheet.getByRole('button', { name: 'Log workout' })).toBeVisible()
+  // Logged from here when it's today's; otherwise it can move to today (the first workout
+  // is on the next training day, so which one shows depends on the weekday the test runs).
+  await expect(sheet.getByRole('button', { name: /^(Log workout|Do it today)$/ })).toBeVisible()
 })
 
 test('"Set starting weights" sets the starting weight on the first workout', async ({ page }) => {

@@ -9,6 +9,9 @@ export interface PendingSetup {
   dumbbell_max_kg?: number
   /** Their own words (a goal of their own, what hurts): sent to the coach after sign-in. */
   note: string
+  /** The same words as typed (a goal of their own, what to work around), to show them
+   *  again in the questions after a reload. */
+  words?: { goal?: string; care?: string }
   at: number
 }
 
@@ -28,7 +31,8 @@ export function readPendingSetup(): PendingSetup | null {
       return null
     }
     return {
-      answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, note: p.note ?? '', at: p.at,
+      answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, note: p.note ?? '',
+      words: typeof p.words === 'object' && p.words !== null ? p.words : undefined, at: p.at,
     }
   } catch {
     return null

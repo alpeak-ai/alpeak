@@ -324,7 +324,7 @@ def _goals_as_said(goals: list[str], message: str | None) -> list[str]:
 
 
 MAX_GOALS = 5
-MAX_INJURIES = 8
+MAX_INJURIES = 12  # more than the setup flow's body areas (all can be tapped)
 MAX_DISLIKES = 20
 
 

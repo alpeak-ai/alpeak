@@ -918,7 +918,6 @@ h1, h2, h3 { text-wrap: balance; }
 .yours-starter svg { color: var(--accent-text); }
 .yours-starter:disabled { opacity: 0.5; cursor: default; }
 /* Membership: admins' test payment switch. */
-.membership-test { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; font-size: 14px; color: var(--muted); }
 /* Membership, just paid: thanks, what they bought, what next. */
 .paid-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 4px 0 2px; }
 .paid-check {
@@ -1099,6 +1098,7 @@ h1, h2, h3 { text-wrap: balance; }
   padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
 }
 /* Switching language before signing in (GuestSetup): the other languages' short names. */
+.guest-corner { display: flex; gap: 6px; flex: none; }
 .lang-switch { display: flex; gap: 2px; flex: none; min-width: 40px; justify-content: flex-end; }
 .lang-switch-btn {
   min-width: 40px; height: 40px; padding: 0 10px; border-radius: 20px; background: var(--surface-2);
@@ -1388,6 +1388,10 @@ h1, h2, h3 { text-wrap: balance; }
 .guest-save .fine { font-size: 13.5px; }
 .guest-save .consent-check { margin-top: 4px; }
 
+/* Exercises done back to back (and circuits): one bar down the side ties them together,
+   instead of "A1 / A2" labels. */
+.wo-block.paired { border-left: 3px solid var(--accent); padding-left: 10px; margin-left: -13px; }
+.ex-list li.paired { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; }
 /* Workout summary: lifts done for the first time, with today's best set to beat. */
 .live-start { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 6px; margin: 0 0 14px; }
 .live-start h2 { font-size: 16px; font-weight: 700; }

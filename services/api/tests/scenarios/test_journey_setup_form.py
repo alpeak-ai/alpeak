@@ -48,9 +48,11 @@ def test_one_card_builds_the_plan_with_no_model_and_no_recap_to_confirm(scenario
     assert "anything else" not in built["reply"]
     assert s.onboarding()["has_plan"] is True
 
-    # The answers are stored once: one message from them, one reply, nothing asked again.
-    mine = [m for m in s.coach_messages() if m["role"] == "user"]
-    assert [m["content"] for m in mine] == ["Here are my answers"]
+    # The answers leave no message in their name (they never typed one, and older apps
+    # still send a label) and no setup opener: the thread starts at "Your plan is ready".
+    thread = s.coach_messages()
+    assert [m for m in thread if m["role"] == "user"] == []
+    assert [m["content"][:19] for m in thread] == ["Your plan is ready:"]
     profile = s.client.get("/profile").json()
     assert profile is not None
     assert s.client.get("/usage").json()["event_count"] == 0  # no model call was made

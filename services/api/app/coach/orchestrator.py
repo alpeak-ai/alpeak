@@ -968,15 +968,18 @@ class Orchestrator:
             )
         inputs = onboarding.prepare(self.repo, user)
         asked = onboarding.current_step(user, inputs)
-        if not self.repo.get_messages(conversation_id) and asked is not None:
+        # The setup flow's answers leave nothing in the thread: no opener, and no message
+        # in the athlete's name that they never typed (older apps still send a label).
+        form = tap.kind == "form"
+        if not form and not self.repo.get_messages(conversation_id) and asked is not None:
             # The first question was shown before anything was stored: keep it in the
             # thread so the answer under it reads right after a reload.
             self.memory.append_episodic(ChatMessage(
                 conversation_id=conversation_id, role=ChatRole.assistant,
-                content=f"{i18n._(_WELCOME)} {i18n._(_FORM_INTRO) if tap.kind == 'form' else i18n._(asked.text)}",
+                content=f"{i18n._(_WELCOME)} {i18n._(asked.text)}",
             ))
         # A chip's label, so short (a client could send anything as the label).
-        shown = (label.strip() or ", ".join(tap.values))[:TAP_LABEL_MAX_CHARS]
+        shown = "" if form else (label.strip() or ", ".join(tap.values))[:TAP_LABEL_MAX_CHARS]
         if shown:
             self.memory.append_episodic(
                 ChatMessage(conversation_id=conversation_id, role=ChatRole.user, content=shown)
@@ -1845,9 +1848,6 @@ class Orchestrator:
 
 
 _WELCOME = i18n.N_("Let's set up your training.")  # shown with _()
-# Above the setup card, every question on one card (apps/web SetupFlow); the web says the
-# same line, in the same language.
-_FORM_INTRO = i18n.N_("A few quick questions first.")
 
 
 def plan_ready_message(plan: Plan, *, can_sync: bool,

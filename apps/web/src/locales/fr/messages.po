@@ -2005,10 +2005,6 @@ msgstr "Taille, pieds"
 msgid "Height, inches"
 msgstr "Taille, pouces"
 
-#: src/components/Coach.tsx
-msgid "Here are my answers"
-msgstr "Voici mes réponses"
-
 #: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
 msgstr "Voici ce que je te propose."

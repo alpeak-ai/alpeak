@@ -2005,10 +2005,6 @@ msgstr "Height, feet"
 msgid "Height, inches"
 msgstr "Height, inches"
 
-#: src/components/Coach.tsx
-msgid "Here are my answers"
-msgstr "Here are my answers"
-
 #: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
 msgstr "Here's what I'd build for you."

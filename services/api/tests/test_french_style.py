@@ -45,6 +45,7 @@ GLOSSARY: list[tuple[str, str]] = [
     (r"grands? dorsaux", "dorsaux"),
     (r"\w·\w", "no inclusive dots: masculine generic, or a word without gender"),
     (r"(?<!\w)physio(?!\w)", "kinésithérapeute"),
+    (r"(?i)(?<!\w)charges?(?!\w)(?! aiguë| du quotidien)", "« poids » (Thib, 2026-12-06: « charge » is gym jargon)"),
     (r"(?<!\w)Désentraînement|répétition unique", "plain words: « max sur une répétition », « perte de niveau »"),
 ]
 
@@ -67,7 +68,6 @@ LANDING_JARGON: list[tuple[str, str]] = [
     (r"(?<!\w)[Ee]ssa(yez|ie)(?!\w)", "reads as an order: show it, or « Découvre »"),
     (r"(?i)séances? en chambre", "sounds sexual: « séance à l’hôtel »"),
     (r"(?i)(lire|voir|consulter) le code", "open source: just say « open source », never « the code »"),
-    (r"(?i)(?<!\w)charges?(?!\w)", "« poids »"),
     (r"(?i)(?<!\w)soulev(é|ée|és|er|ait|ons)(?!\w)", "« ce que tu as fait »"),
     (r"(?i)(?<!\w)rowing(?!\w)", "« tirage », or name the body part"),
     (r"(?i)en réserve", "« quand tu pourrais encore en faire deux »"),

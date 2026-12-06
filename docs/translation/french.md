@@ -83,7 +83,7 @@ The style test fails on the calques found so far; add any new one there.
 | heaviest single rep | max sur une répétition | répétition unique |
 | something to work around | à prendre en compte | à ménager |
 | log (a workout) | enregistrer | logger |
-| weight on the bar | charge (app only; the website says "poids") | poids (except body weight, "poids du corps") |
+| weight on the bar | poids (Thib, 2026-12-06) | charge |
 
 ## Grammar traps
 

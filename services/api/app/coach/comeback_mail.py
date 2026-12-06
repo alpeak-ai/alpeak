@@ -76,6 +76,10 @@ def send_if_due(settings: Settings, repo: Repository, user: UserModel, plan: Pla
     days = due(repo, user, now)
     if days is None or not mail.enabled(settings) or red_flags.plan_pause(user) is not None:
         return False
+    from app.coach import start_day
+
+    if start_day.not_started(plan, now.date()):
+        return False  # a start day ahead: there is nothing to come back to yet
     to = _email_of(repo, user.user_id)
     if to is None:
         return False

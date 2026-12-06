@@ -755,6 +755,7 @@ msgid "Your next workout is {focus}, on {day}. If your days have changed, or you
 msgstr "Ta prochaine séance ({focus}) est prévue le {day}. Si tes jours ont changé, ou si tu préfères reprendre en douceur, dis-le-moi en une phrase et je réorganise ta semaine."
 
 #: app/coach/comeback_mail.py
+#: app/coach/start_day.py
 msgid "You're getting this email because you train with Alpeak. To stop these emails, turn off Emails from your coach in Settings."
 msgstr "Tu reçois cet e-mail parce que tu t’entraînes avec Alpeak. Pour ne plus en recevoir, désactive « E-mails de ton coach » dans Réglages."
 
@@ -1941,6 +1942,10 @@ msgid "Thanks."
 msgstr "Merci."
 
 #: app/coach/onboarding.py
+msgid "Start"
+msgstr "Départ"
+
+#: app/coach/onboarding.py
 msgid "Yes, I'll say below"
 msgstr "Oui, je le précise ci-dessous"
 
@@ -2790,6 +2795,18 @@ msgstr "ce qu’il faut prendre en compte"
 #: app/coach/setup_turn.py
 msgid "Got it, I've noted {what}."
 msgstr "Compris, j’ai noté {what}."
+
+#: app/coach/start_day.py
+msgid "Tomorrow's your first workout: {focus}, about {minutes} minutes. It's ready on Today."
+msgstr "Demain, c’est ta première séance : {focus}, environ {minutes} minutes. Elle t’attend dans Aujourd’hui."
+
+#: app/coach/start_day.py
+msgid "Tomorrow's your first workout: {focus}. It's ready on Today."
+msgstr "Demain, c’est ta première séance : {focus}. Elle t’attend dans Aujourd’hui."
+
+#: app/coach/start_day.py
+msgid "Your first workout is tomorrow"
+msgstr "Ta première séance, c’est demain"
 
 #: app/coach/start_loads.py
 msgid "Weights set from your last workout"

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
 from typing import Any
 
@@ -148,6 +148,11 @@ class UserModel(Base):
     coach_emails: bool = True
     # When the "your next workout is ready" email last went out: once per time away.
     comeback_mail_at: datetime | None = None
+    # The day they chose to start their first programme on (setup: "When do you want to
+    # start?"); None = as soon as their days allow. app/coach/start_day.py.
+    start_on: date | None = None
+    # When the coach's note for the eve of that first workout went out (once).
+    first_workout_note_at: datetime | None = None
     # Workouts the coach already moved once after a miss (app/coach/missed_week.py): one
     # missed again isn't moved again (the "missed" check-in asks about the days instead).
     missed_moved: list[str] = Field(default_factory=list)

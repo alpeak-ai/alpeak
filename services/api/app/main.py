@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import alerts, tenancy
 from app.auth import check_server_settings, cors_origin_regex, cors_origins
+from app.coach.app_use import UseCounter
 from app.coach.my_data import DeletedAccountSweep
 from app.config import debug_routes_on, get_settings
 from app.container import get_container
@@ -23,6 +24,7 @@ from app.routers import (
     chat,
     debug,
     events,
+    feedback,
     forecast,
     gifts,
     health,
@@ -87,6 +89,9 @@ def create_app() -> FastAPI:
     # Work still running when its account was deleted (a chat turn, a sync in the
     # background) is swept up when it ends (app.coach.my_data).
     app.add_middleware(DeletedAccountSweep)
+    # A successful use of a counted part of the app adds to the day's totals
+    # (app.coach.app_use): no user is kept with them.
+    app.add_middleware(UseCounter)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins(s),
@@ -107,7 +112,7 @@ def create_app() -> FastAPI:
     modules = [
         health, chat, plans, sync, usage, log, adapt, readiness, profile, knowledge,
         rulebook, events, forecast, integrations, auth, admin, me, weights, waitlist, gifts,
-        billing, progress, setup,
+        billing, progress, setup, feedback,
     ]
     if dev:
         modules.append(debug)  # wipe / raw dumps: dev and tests only (DEV_ENVS)

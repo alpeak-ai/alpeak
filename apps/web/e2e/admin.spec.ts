@@ -23,6 +23,10 @@ test('the owner chooses who can join, and the daily number of new members', asyn
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByTestId('admin-waitlist').getByText('Nobody is waiting.')).toBeVisible()
+  // How the app is used and what people said: the browser is the admin, who isn't counted.
+  await expect(page.getByTestId('admin-use').getByRole('heading', { name: "How it's used" })).toBeVisible()
+  await expect(page.getByTestId('admin-use').getByText('Admins and test members aren\'t counted.')).toBeVisible()
+  await expect(page.getByTestId('admin-feedback').getByText('No feedback yet.')).toBeVisible()
   await page.screenshot({ path: 'test-results/admin-page.png', fullPage: true })
   const join = page.getByTestId('admin-join')
   await expect(join.getByRole('heading', { name: 'Who can join' })).toBeVisible()

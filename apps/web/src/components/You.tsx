@@ -35,6 +35,7 @@ import { LanguageSheet } from './LanguageSheet'
 import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
 import { t } from '@lingui/core/macro'
+import { FeedbackSheet } from './Feedback'
 
 /** Parse a typed value: a number, a comma-separated list ("barbell, dumbbells"), else text. */
 function parseValue(text: string): unknown {
@@ -202,7 +203,7 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'integrations' | 'restart' | 'data' | 'language' | 'membership'
+type SettingsSheet = 'integrations' | 'restart' | 'data' | 'language' | 'membership' | 'feedback'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
@@ -260,6 +261,13 @@ export function Settings() {
             <Icon name="chevron" size={16} />
           </button>
         )}
+        {(signInEnabled() || testMemberId()) && (
+          // Read by the people who run Alpeak (Admin); a server run for oneself has nobody to tell.
+          <button className="setting" disabled={offline} onClick={() => setSheet('feedback')}>
+            <span className="grow"><Trans>Send feedback</Trans></span>
+            <Icon name="chevron" size={16} />
+          </button>
+        )}
         <button className="setting" onClick={() => setSheet('restart')}>
           <span className="grow"><Trans>Start over</Trans></span>
           <Icon name="chevron" size={16} />
@@ -294,6 +302,7 @@ export function Settings() {
 
       {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} />}
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
+      {sheet === 'feedback' && <FeedbackSheet where="settings" onClose={() => setSheet(null)} />}
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
       {sheet === 'language' && <LanguageSheet languages={SHIPPED} onClose={() => setSheet(null)} />}
       {sheet === 'membership' && membership && (

@@ -43,7 +43,7 @@ import type {
 } from './types'
 
 import type { HealthUpload } from './lib/healthUpload'
-import { accessToken, signedOut } from './auth'
+import { accessToken, signedOut, signInEnabled } from './auth'
 import { API_URL } from './apiUrl'
 import { retryingFetch } from './lib/updating'
 import { currentLocale } from './i18n'
@@ -918,4 +918,79 @@ export async function swapExercise(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ exercise_id: exerciseId, reason }),
   }))
+}
+
+/** POST /feedback/prompt, right after a workout is saved: is now a good moment to ask
+ *  how they like Alpeak? (The server keeps it rare.) Any failure is a no. */
+export async function feedbackPrompt(): Promise<boolean> {
+  try {
+    const res = await apiFetch(`${API_URL}/feedback/prompt`, { method: 'POST' })
+    return res.ok && ((await res.json()) as { ask: boolean }).ask
+  } catch {
+    return false
+  }
+}
+
+export type FeedbackWhere = 'after_workout' | 'settings'
+
+/** POST /feedback: stars (1-5) and/or a line of text. */
+export async function sendFeedback(body: { rating: number | null; text: string; where: FeedbackWhere }): Promise<void> {
+  const res = await apiFetch(`${API_URL}/feedback`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) throw new Error(t`Couldn't send that. Try again in a moment.`)
+}
+
+/** POST /feedback/dismiss: closed the ask without answering. */
+export function dismissFeedback(): void {
+  void apiFetch(`${API_URL}/feedback/dismiss`, { method: 'POST' }).catch(() => undefined)
+}
+
+/** Parts of the app only the app sees, counted as daily totals that say nobody's name. */
+export type AppUse = 'tab_today' | 'tab_plan' | 'tab_coach' | 'tab_profile' | 'tab_settings' | 'live_workout_started'
+
+/** POST /app-use: one use, fire and forget. */
+export function countUse(name: AppUse): void {
+  // A server run for oneself (no sign-in) counts nothing.
+  if (!signInEnabled() && !testMemberId()) return
+  void apiFetch(`${API_URL}/app-use`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  }).catch(() => undefined)
+}
+
+export type AdminFeedback = {
+  id: string
+  created_at: string
+  rating: number | null
+  text: string
+  where: FeedbackWhere
+  locale: string | null
+  email: string | null
+  display_name: string | null
+}
+
+export async function getAdminFeedback(): Promise<AdminFeedback[]> {
+  return json(await apiFetch(`${API_URL}/admin/feedback`))
+}
+
+export type AdminUse = {
+  members: number
+  joined_7d: number
+  joined_30d: number
+  with_plan: number
+  active_7d: number
+  active_30d: number
+  workouts_7d: number
+  workouts_30d: number
+  first_week_workout: { did: number; of: number }
+  training_after_4_weeks: { did: number; of: number }
+  totals: { name: string; last_7_days: number; last_30_days: number }[]
+}
+
+export async function getAdminUse(): Promise<AdminUse> {
+  return json(await apiFetch(`${API_URL}/admin/use`))
 }

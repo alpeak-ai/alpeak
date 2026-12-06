@@ -1,0 +1,182 @@
+"""Asking how people like Alpeak, and counting how it's used (app.coach.feedback,
+app.coach.app_use).
+
+Real app with account sign-in against a small real issuer (tests/test_auth_oidc.py) on
+the in-memory store, plus the SQLite store for the daily totals.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.coach import app_use, feedback
+from app.coach.planner import generate_plan
+from app.data.exercise_db import get_catalog
+from app.data.repository import InMemoryRepository
+from app.models import (
+    Account,
+    ExperienceLevel,
+    FeedbackAsks,
+    SessionStatus,
+    UserModel,
+)
+from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
+from tests.test_my_data import _member
+
+NOW = datetime(2026, 12, 6, 12, tzinfo=UTC)
+
+
+@pytest.fixture
+def issuer() -> Iterator[Issuer]:
+    i = Issuer()
+    yield i
+    i.close()
+
+
+@pytest.fixture
+def client(issuer) -> Iterator[TestClient]:
+    yield from signed_in_client(issuer)
+
+
+def _owner(issuer) -> dict[str, str]:
+    return {"Authorization": f"Bearer {issuer.token(OWNER_SUB)}"}
+
+
+def _user_id(repo, sub: str) -> str:
+    return next(a.user_id for a in repo.list_accounts() if a.subject.endswith(f"|{sub}"))
+
+
+def _trained(repo, user_id: str, done: int, *, joined_days_ago: int = 10,
+             now: datetime | None = None) -> None:
+    """`user_id` joined `joined_days_ago` and has done `done` workouts of a plan."""
+    now = now or datetime.now(UTC)
+    for a in repo.accounts_for_user(user_id):
+        a.created_at = now - timedelta(days=joined_days_ago)
+        repo.save_account(a)
+    user = UserModel(user_id=user_id, goals=["get stronger"], days_per_week=3,
+                     experience_level=ExperienceLevel.intermediate, session_minutes=45,
+                     equipment=["barbell", "dumbbell"], constraints_asked=True)
+    plan = generate_plan(user, get_catalog(), weeks=2)
+    plan.user_id = user_id
+    for s in plan.all_sessions()[:done]:
+        s.status = SessionStatus.done
+        s.date = (now - timedelta(days=1)).date()
+    repo.save_plan(plan)
+
+
+# ---------------------------------------------------------------- when to ask
+
+
+def _repo_with(done: int, joined_days_ago: int = 10) -> InMemoryRepository:
+    repo = InMemoryRepository()
+    repo.save_account(Account(subject="iss|ann", user_id="ann"))
+    _trained(repo, "ann", done, joined_days_ago=joined_days_ago, now=NOW)
+    return repo
+
+
+def test_nobody_is_asked_before_really_using_the_app():
+    assert not feedback.should_ask(_repo_with(done=2), "ann", NOW)
+    assert not feedback.should_ask(_repo_with(done=5, joined_days_ago=3), "ann", NOW)
+    assert feedback.should_ask(_repo_with(done=3), "ann", NOW)
+
+
+def test_the_ask_stays_rare():
+    repo = _repo_with(done=5)
+    assert feedback.prompt(repo, "ann", NOW)
+    # Not again two weeks running.
+    assert not feedback.prompt(repo, "ann", NOW + timedelta(days=13))
+    assert feedback.prompt(repo, "ann", NOW + timedelta(days=14))
+    assert feedback.prompt(repo, "ann", NOW + timedelta(days=28))
+    # Three times in a year at most.
+    assert not feedback.prompt(repo, "ann", NOW + timedelta(days=60))
+    assert feedback.prompt(repo, "ann", NOW + timedelta(days=366))
+
+
+def test_closing_or_answering_holds_the_next_ask_back():
+    repo = _repo_with(done=5)
+    feedback.dismiss(repo, "ann", NOW)
+    assert not feedback.should_ask(repo, "ann", NOW + timedelta(days=29))
+    assert feedback.should_ask(repo, "ann", NOW + timedelta(days=30))
+    repo.save_feedback_asks(FeedbackAsks(user_id="ann"))
+    feedback.answer(repo, "ann", rating=5, text="", where="settings", locale="en",
+                    app_version="1.0.0", now=NOW)
+    assert not feedback.should_ask(repo, "ann", NOW + timedelta(days=89))
+    assert feedback.should_ask(repo, "ann", NOW + timedelta(days=90))
+
+
+# ---------------------------------------------------------------- the API
+
+
+def test_a_member_answers_and_the_admin_reads_it(client, issuer):
+    from app.container import get_container
+
+    repo = get_container().repo
+    ann = _member(client, issuer, "ann")
+    assert client.post("/feedback/prompt", headers=ann).json() == {"ask": False}
+    _trained(repo, _user_id(repo, "ann"), done=3)
+    assert client.post("/feedback/prompt", headers=ann).json() == {"ask": True}
+    assert client.post("/feedback/prompt", headers=ann).json() == {"ask": False}
+
+    assert client.post("/feedback", json={}, headers=ann).status_code == 422
+    assert client.post("/feedback", json={"rating": 6}, headers=ann).status_code == 422
+    res = client.post("/feedback", json={"rating": 4, "text": "  More rowing please "},
+                      headers=ann)
+    assert res.status_code == 204
+
+    assert client.get("/admin/feedback", headers=ann).status_code == 403
+    (row,) = client.get("/admin/feedback", headers=_owner(issuer)).json()
+    assert row["rating"] == 4 and row["text"] == "More rowing please"
+    assert row["where"] == "after_workout" and row["email"]
+    # It's theirs: in their download, gone with their account.
+    export = client.get("/me/export", headers=ann).json()
+    assert [f["text"] for f in export["feedback"]] == ["More rowing please"]
+    assert client.delete("/me", headers=ann).status_code == 200
+    assert client.get("/admin/feedback", headers=_owner(issuer)).json() == []
+
+
+def test_use_is_counted_as_totals_without_anyone_in_them(client, issuer):
+    from app.container import get_container
+
+    repo = get_container().repo
+    ann = _member(client, issuer, "ann")
+    assert client.post("/app-use", json={"name": "tab_plan"}, headers=ann).status_code == 204
+    assert client.post("/app-use", json={"name": "anything"}, headers=ann).status_code == 422
+    exercise = get_catalog().all()[0].id
+    assert client.get(f"/exercises/{exercise}", headers=ann).status_code == 200
+    # A failed request isn't a use.
+    client.get("/exercises/no-such-exercise", headers=ann)
+    # The admin's own use doesn't count.
+    client.post("/app-use", json={"name": "tab_plan"}, headers=_owner(issuer))
+    client.get(f"/exercises/{exercise}", headers=_owner(issuer))
+
+    counts = {c.name: c.count for c in repo.list_use_counts("2000-01-01")}
+    assert counts == {"tab_plan": 1, "how_to_opened": 1}
+    ann_id = _user_id(repo, "ann")
+    assert all(ann_id not in c.model_dump_json() for c in repo.list_use_counts("2000-01-01"))
+
+    _trained(repo, ann_id, done=2, joined_days_ago=30)
+    use = client.get("/admin/use", headers=_owner(issuer)).json()
+    assert use["members"] == 1 and use["with_plan"] == 1
+    assert use["workouts_7d"] == 2 and use["active_7d"] == 1
+    assert use["training_after_4_weeks"] == {"did": 1, "of": 1}
+    assert {r["name"]: r["last_7_days"] for r in use["totals"]} == counts
+    assert ann_id not in str(use)
+    assert client.get("/admin/use", headers=ann).status_code == 403
+
+
+def test_daily_totals_add_up_on_the_database(tmp_path):
+    from app.data.repository_sql import SqliteRepository
+
+    repo = SqliteRepository(str(tmp_path / "coach.db"))
+    for _ in range(3):
+        repo.count_use("2026-12-06", "check_in")
+    repo.count_use("2026-12-05", "check_in")
+    repo.count_use("2026-11-01", "check_in")
+    assert [(c.day, c.count) for c in repo.list_use_counts("2026-12-01")] == [
+        ("2026-12-05", 1), ("2026-12-06", 3)]
+    totals = app_use.totals(repo, NOW)
+    assert totals == [("check_in", 4, 4)]

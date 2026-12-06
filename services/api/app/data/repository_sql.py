@@ -38,6 +38,8 @@ from app.models import (
     CoachPass,
     Consent,
     ConversationSummary,
+    Feedback,
+    FeedbackAsks,
     Gift,
     JoinConfig,
     LastUse,
@@ -51,6 +53,7 @@ from app.models import (
     Subscription,
     SyncCursor,
     UsageEvent,
+    UseCount,
     UserModel,
     UserRole,
     WaitlistEntry,
@@ -162,6 +165,18 @@ class _DocumentRepository:
             f"CREATE TABLE IF NOT EXISTS waitlist (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS gifts (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS admin_actions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            (
+                "CREATE TABLE IF NOT EXISTS feedback "
+                f"(pk TEXT PRIMARY KEY, user_id TEXT NOT NULL, doc {d} NOT NULL)"
+            ),
+            f"CREATE TABLE IF NOT EXISTS feedback_asks (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            # Totals only: a day, a name and a count, never who.
+            (
+                "CREATE TABLE IF NOT EXISTS use_counts "
+                "(day TEXT NOT NULL, name TEXT NOT NULL, n BIGINT NOT NULL, "
+                "PRIMARY KEY (day, name))"
+            ),
+            "CREATE INDEX IF NOT EXISTS ix_feedback_user ON feedback(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_accounts_user ON accounts(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_coach_passes_user ON coach_passes(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_store_subscriptions_user ON store_subscriptions(user_id)",
@@ -973,6 +988,64 @@ class _DocumentRepository:
             self._commit()
         return gift
 
+    def add_feedback(self, feedback: Feedback) -> Feedback:
+        with self._lock:
+            self._execute(
+                self._sql("INSERT INTO feedback (pk, user_id, doc) VALUES (?, ?, @doc@)"),
+                (feedback.id, feedback.user_id, _dump(feedback)),
+            )
+            self._commit()
+        return feedback
+
+    def list_feedback(self, user_id: str | None = None) -> list[Feedback]:
+        with self._lock:
+            if user_id is None:
+                rows = self._execute(self._sql("SELECT doc FROM feedback")).fetchall()
+            else:
+                rows = self._execute(
+                    self._sql("SELECT doc FROM feedback WHERE user_id = ?"), (user_id,)
+                ).fetchall()
+        items = [Feedback.model_validate_json(_text(r[0])) for r in rows]
+        return sorted(items, key=lambda f: f.created_at, reverse=True)
+
+    def get_feedback_asks(self, user_id: str) -> FeedbackAsks | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM feedback_asks WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        return FeedbackAsks.model_validate_json(_text(row[0])) if row else None
+
+    def save_feedback_asks(self, asks: FeedbackAsks) -> FeedbackAsks:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO feedback_asks (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (asks.user_id, _dump(asks)),
+            )
+            self._commit()
+        return asks
+
+    def count_use(self, day: str, name: str) -> None:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO use_counts (day, name, n) VALUES (?, ?, 1) "
+                    "ON CONFLICT (day, name) DO UPDATE SET n = use_counts.n + 1"
+                ),
+                (day, name),
+            )
+            self._commit()
+
+    def list_use_counts(self, since_day: str) -> list[UseCount]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT day, name, n FROM use_counts WHERE day >= ? ORDER BY day, name"),
+                (since_day,),
+            ).fetchall()
+        return [UseCount(day=r[0], name=r[1], count=int(r[2])) for r in rows]
+
     def save_waitlist_entry(self, entry: WaitlistEntry) -> WaitlistEntry:
         with self._lock:
             self._execute(
@@ -1040,6 +1113,8 @@ class _DocumentRepository:
                 )
             self._execute(self._sql("DELETE FROM readiness WHERE user_id = ?"), (user_id,))
             self._execute(self._sql("DELETE FROM last_use WHERE pk = ?"), (user_id,))
+            self._execute(self._sql("DELETE FROM feedback WHERE user_id = ?"), (user_id,))
+            self._execute(self._sql("DELETE FROM feedback_asks WHERE pk = ?"), (user_id,))
             # Usage rows stay: this month's spend counts against the allowance, and starting
             # over must not reset it.
             self._execute(self._sql("DELETE FROM observations WHERE user_id = ?"), (user_id,))

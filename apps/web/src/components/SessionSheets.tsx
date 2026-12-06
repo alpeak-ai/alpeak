@@ -13,6 +13,7 @@ import { ActionSheet, Sheet } from './ui/Sheet'
 import { LoadPerHint } from './LoadPerHint'
 import { WhySheet, type WhySection } from './WhySheet'
 import { KnownWeightsSheet } from './KnownWeights'
+import { afterWorkoutSaved } from './Feedback'
 import { HowToSheet } from './HowToSheet'
 import { SwapSheet } from './SwapSheet'
 import { Icon } from './ui/Icon'
@@ -68,6 +69,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       replacePlan(patchSession(plan, session.id, { status: 'done' }))
       toast(r === 'queued' ? t`Saved offline, will sync` : t`Workout logged`)
       onClose()
+      if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe))
       void refreshPending()
       void reloadPlan()
     } catch (e) {
@@ -390,6 +392,7 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
     try {
       const r = await saveLog(planId, session, asPrescribedEntries(session, loads), offline)
       toast(r === 'queued' ? t`Saved offline, will sync` : t`Logged as prescribed`)
+      if (r !== 'queued') afterWorkoutSaved([])
       void refreshPending()
     } catch (e) {
       toast(errMsg(e), 'error')

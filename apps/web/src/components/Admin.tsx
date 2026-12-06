@@ -11,6 +11,7 @@ import { PREVIEW, SHIPPED } from '../i18n'
 import { LanguageSheet } from './LanguageSheet'
 import { useMembership } from './Membership'
 import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthDetails } from './ServerSheets'
+import { AdminFeedbackCard, AdminUseCard } from './AdminInsights'
 
 /** The server's own tools, which used to sit in Settings: an admin's Settings looks
  *  exactly like a member's, so everything only an admin can see or do lives here. */
@@ -566,6 +567,9 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
           </>
         )}
       </section>
+
+      <AdminUseCard />
+      <AdminFeedbackCard />
 
       <section className="card admin-card" data-testid="admin-join">
         <div className="admin-head">

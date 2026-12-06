@@ -32,7 +32,9 @@ from app.models.user import MIN_AGE
 # 2026-12-05.2: no more deletion after three months away; data stays until you delete it.
 # 2026-12-05.3: paying in the phone app (Apple or Google sell it, RevenueCat checks it).
 # 2026-12-05.4: on the website, Stripe (through Link) sells the membership instead of Paddle.
-CURRENT_VERSION = "2026-12-05.4"
+# 2026-12-06.1: answers to "How do you like Alpeak?" are kept; parts of the app used are
+# counted as daily totals that say nobody's name.
+CURRENT_VERSION = "2026-12-06.1"
 WITHDRAWN = "withdrawn"
 
 # Reachable before consenting (exact paths, or prefixes ending in "/").

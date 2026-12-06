@@ -1390,3 +1390,14 @@ h1, h2, h3 { text-wrap: balance; }
    instead of "A1 / A2" labels. */
 .wo-block.paired { border-left: 3px solid var(--accent); padding-left: 10px; margin-left: -13px; }
 .ex-list li.paired { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; }
+/* The plan screen after setup: the first week, day by day, with a still of each exercise. */
+.reveal-week { margin: 18px 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.reveal-week-title { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding: 14px 16px 4px; }
+.reveal-week ul { list-style: none; margin: 0; padding: 0; }
+.reveal-day { display: flex; gap: 14px; padding: 12px 16px; align-items: flex-start; }
+.reveal-day + .reveal-day { border-top: 1px solid var(--line); }
+.reveal-day .srow-date { padding-top: 2px; }
+.reveal-day-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.reveal-thumbs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.reveal-thumbs .wo-thumb { width: 44px; height: 38px; }
+.reveal-why { font-size: 14px; }

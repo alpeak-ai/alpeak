@@ -76,7 +76,7 @@ _lock = threading.Lock()
 _recent: dict[str, deque[float]] = {}
 
 
-def _client(request: Request) -> str:
+def client_address(request: Request) -> str:
     # nginx sets X-Real-IP to the visitor's address (after its own trusted-proxy rules,
     # REAL_IP_FROM). Only a peer on a private or loopback address can be that nginx; a
     # caller reaching the API from anywhere else is counted by its own address, so it
@@ -158,7 +158,7 @@ def join(body: WaitlistIn, request: Request) -> WaitlistOut:
     email = body.email.strip().lower()
     if not valid_email(email):
         raise HTTPException(status_code=422, detail=i18n._("That doesn't look like an email address."))
-    if not _allow(_client(request), time.monotonic()):
+    if not _allow(client_address(request), time.monotonic()):
         raise HTTPException(status_code=429, detail=i18n._("Too many tries. Please try again later."))
     if body.website:
         return WaitlistOut()

@@ -200,8 +200,9 @@ def onboarding_tour(user_id: str = Depends(get_user_id)) -> OnboardingStateOut:
 
 @router.post("/onboarding/restart", response_model=OnboardingStateOut)
 def onboarding_restart(user_id: str = Depends(get_user_id)) -> OnboardingStateOut:
-    """Settings → Start over: removes the plan and the onboarding answers and asks
-    the questions again; logged workouts, measured history and connections stay. No model."""
+    """Settings → Reset plan: removes the plan and the onboarding answers and asks
+    the questions again; logged workouts, measured history, connections and the chat
+    stay. No model. (Start over, everything gone: POST /me/start-over.)"""
     c = get_container()
     return _state_out(c, user_id, c.orchestrator.start_over(user_id))
 

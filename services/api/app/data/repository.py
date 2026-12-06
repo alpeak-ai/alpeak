@@ -285,8 +285,10 @@ class Repository(Protocol):
         ...
 
     # --- debug / wipe ---
-    def wipe_user_data(self, user_id: str) -> None:
-        """Remove all data for a given user. DEBUG ONLY."""
+    def wipe_user_data(self, user_id: str, *, keep_account: bool = False) -> None:
+        """Remove all data for a given user. `keep_account` (Settings → Start over) keeps
+        what belongs to the account rather than to their training: when they last used
+        the app and the feedback they sent us."""
         ...
 
 
@@ -727,15 +729,16 @@ class InMemoryRepository:
         ids |= {k[0] for k in self._sync_cursors}
         return sorted(ids)
 
-    def wipe_user_data(self, user_id: str) -> None:
-        """Remove all data for a given user."""
+    def wipe_user_data(self, user_id: str, *, keep_account: bool = False) -> None:
+        """Remove all data for a given user (`keep_account`: see the protocol)."""
         self._users.pop(user_id, None)
         self._learnings.pop(user_id, None)
         self._traits = {k: t for k, t in self._traits.items() if k[0] != user_id}
         self._readiness = [r for r in self._readiness if r.user_id != user_id]
-        self._last_use.pop(user_id, None)
-        self._feedback = [f for f in self._feedback if f.user_id != user_id]
-        self._feedback_asks.pop(user_id, None)
+        if not keep_account:
+            self._last_use.pop(user_id, None)
+            self._feedback = [f for f in self._feedback if f.user_id != user_id]
+            self._feedback_asks.pop(user_id, None)
         # Usage rows stay: they are this month's spend against the allowance, and starting
         # over must not reset it.
         plan_ids_to_remove = [p.id for p in self._plans.values() if p.user_id == user_id]

@@ -15,6 +15,10 @@ step 9; GDPR access, portability and erasure).
     coming back with the same verified email continues the same user. It is cleared
     when they come back.
   The server's last admin can't delete their account (another admin first).
+* `start_fresh` (Settings → Start over) erases the same training data but keeps the
+  account: sign-in, role, membership and payments, consent, usage, the feedback they
+  sent us, and their app settings (language, coach emails). They then set up again as a
+  brand-new member.
 * Work already running when the account is deleted (a chat turn, a sync in the background,
   the scheduler's daily work) could write rows back after the wipe. Each of those ends
   through `sweep_after_work`, which wipes again when the account was deleted meanwhile
@@ -33,7 +37,7 @@ from app import i18n
 from app.coach import consent
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.data.observation import ObservationQuery
-from app.models import utcnow
+from app.models import UserModel, utcnow
 from app.tenancy import conversation_key, public_conversation_id
 
 FORMAT_VERSION = 1
@@ -245,6 +249,47 @@ def delete_account(c, user_id: str) -> bool:
             c.repo.save_account(account)
             sign_in_gone = account.identity_deleted
     return sign_in_gone
+
+
+class CoachBusyError(Exception):
+    """Start over while a chat turn is still running."""
+
+
+# What survives Start over on the user record: their app settings, and the adults-only
+# hold (a minor stays unable to be coached, as after an account delete).
+_KEPT_ON_START_OVER = ("locale", "coach_emails")
+
+
+def start_fresh(c, user_id: str) -> None:
+    """Settings → Start over: every piece of training data goes (plans, logged workouts,
+    health data, profile traits, what the coach learned and noted, the chat and its
+    summaries, check-ins, connected apps), and nothing derived from it stays in the
+    coach's knowledge. The account itself stays (see the module docstring), so the
+    next open is the setup of a brand-new member.
+
+    Refused (CoachBusyError) while the coach is still working on one of their messages:
+    that turn would write what it read back after the wipe."""
+    from app.coach import turn_status
+    from app.integrations.registry import integrations_of
+
+    if turn_status.current(user_id) is not None:
+        raise CoachBusyError(i18n._("Your coach is still answering. Try again in a moment."))
+    # Connected apps are disconnected after the wipe: a source that stayed connected
+    # would bring the deleted history straight back on its next sync.
+    disconnects = [fn for p in integrations_of(c).providers.values()
+                   if p.is_connected(user_id) and (fn := getattr(p, "disconnect", None)) is not None]
+    old = c.repo.get_user_model(user_id)
+    kept = {k: getattr(old, k) for k in _KEPT_ON_START_OVER}
+    minor_since = old.safety_flags.get("minor")
+    c.repo.wipe_user_data(user_id, keep_account=True)
+    c.curation.forget_athlete(user_id)
+    c.knowledge.reindex()
+    fresh = UserModel(user_id=user_id, **kept)
+    if minor_since:
+        fresh.safety_flags = {"minor": minor_since}
+    c.repo.save_user_model(fresh)
+    for disconnect in disconnects:
+        disconnect(user_id)
 
 
 def replay_deletions(c, *, apply: bool = False) -> list[str]:

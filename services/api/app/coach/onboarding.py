@@ -1281,9 +1281,11 @@ def history_arrived(repo: Repository, user: UserModel, strength_sessions: int) -
 
 
 def start_over(repo: Repository, user: UserModel) -> None:
-    """Settings → Start over: forget the onboarding answers so the questions run
-    again. Logged history (observations, measured traits) and connections stay; the
-    caller removes the plan. Mutates `user`; the caller saves it."""
+    """Settings → Reset plan: forget the onboarding answers so the questions run
+    again. Logged history (observations, measured traits), connections and the chat stay;
+    the caller removes the plan. What their connected history showed was settled once and
+    isn't offered again (it would pull the setup into the chat, among the old messages).
+    Mutates `user`; the caller saves it. (Start over, everything gone: my_data.start_fresh.)"""
     for t in repo.list_traits(user.user_id):
         if t.source == TraitSource.declared and t.key in (EQUIPMENT_PRESET_KEY, TRAINING_DAYS_KEY):
             repo.delete_trait(user.user_id, t.key)
@@ -1308,9 +1310,6 @@ def start_over(repo: Repository, user: UserModel) -> None:
     user.pending_proposal = None
     user.onboarding_answered = []
     user.onboarding_asking = None
-    user.onboarding_history = None
-    user.onboarding_from_data = {}
-    user.onboarding_conflicts = {}
 
 
 def ask_again(user: UserModel, key: str) -> bool:

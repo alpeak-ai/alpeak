@@ -42,6 +42,20 @@ export async function forgetLocalData(): Promise<void> {
   await clearQueue().catch(() => { /* no IndexedDB (private mode): nothing stored */ })
 }
 
+/** Start over: the account stays signed in, but nothing it saw or did stays on this
+ *  device either (cached plan, unsent logs, a workout in progress, the one-time hints),
+ *  so the app opens as it does for someone new. */
+export async function forgetTrainingOnDevice(): Promise<void> {
+  await forgetLocalData()
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('alpeak.tabHint.') || ['alpeak.liveWorkout', 'alpeak.movesNudgeHidden', 'alpeak.openAway'].includes(key)) {
+        localStorage.removeItem(key)
+      }
+    }
+  } catch { /* storage blocked: nothing kept */ }
+}
+
 /** The session ended without the athlete asking (expired, refused, account deleted): the
  *  plan goes at once (it comes back from the server on the next sign-in). Unsent workout
  *  logs stay for that same account to send when it signs back in, and are dropped as

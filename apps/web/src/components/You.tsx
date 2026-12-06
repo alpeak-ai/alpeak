@@ -13,12 +13,13 @@ import {
   restartOnboarding,
   saveAccountSettings,
   startAsNewMember,
+  startOver,
   withdrawConsent,
 } from '../api'
 import type { AccountSettings } from '../api'
 import { signedOut, signInEnabled, signOut } from '../auth'
 import { currentLocale, intlLocale, LANGUAGE_NAMES, SHIPPED } from '../i18n'
-import { forgetLocalData } from '../localData'
+import { forgetLocalData, forgetTrainingOnDevice } from '../localData'
 import { useStore } from '../store'
 import { testMemberId } from '../testMember'
 import type { ProfileTrait, RungInfo } from '../types'
@@ -203,7 +204,7 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'integrations' | 'restart' | 'data' | 'language' | 'membership' | 'feedback'
+type SettingsSheet = 'integrations' | 'restart' | 'reset-plan' | 'data' | 'language' | 'membership' | 'feedback'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
@@ -268,6 +269,12 @@ export function Settings() {
             <Icon name="chevron" size={16} />
           </button>
         )}
+        {plan && (
+          <button className="setting" onClick={() => setSheet('reset-plan')}>
+            <span className="grow"><Trans>Reset plan</Trans></span>
+            <Icon name="chevron" size={16} />
+          </button>
+        )}
         <button className="setting" onClick={() => setSheet('restart')}>
           <span className="grow"><Trans>Start over</Trans></span>
           <Icon name="chevron" size={16} />
@@ -302,6 +309,7 @@ export function Settings() {
 
       {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} />}
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
+      {sheet === 'reset-plan' && <ResetPlanSheet onClose={() => setSheet(null)} />}
       {sheet === 'feedback' && <FeedbackSheet where="settings" onClose={() => setSheet(null)} />}
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
       {sheet === 'language' && <LanguageSheet languages={SHIPPED} onClose={() => setSheet(null)} />}
@@ -452,14 +460,14 @@ function CoachingThisMonth() {
 }
 
 
-/** Start over: the plan and the setup answers go, the coach asks the questions again.
- *  Logged workouts and connected apps stay. */
-function StartOverSheet({ onClose }: { onClose: () => void }) {
+/** Reset plan: the plan and the setup answers go, the setup questions run again and the
+ *  new plan lands on Today. Logged workouts, profile, chat and connected apps stay. */
+function ResetPlanSheet({ onClose }: { onClose: () => void }) {
   const { offline, setOnboarding, reloadPlan, reloadMessages, reloadProfile, setTab, toast } = useStore()
   const [busy, setBusy] = useState(false)
   return (
     <Sheet
-      title={t`Start over?`}
+      title={t`Reset your plan?`}
       onClose={onClose}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
@@ -477,12 +485,44 @@ function StartOverSheet({ onClose }: { onClose: () => void }) {
               toast(offline ? t`You're offline. Try again when connected.` : errMsg(e), 'error')
               setBusy(false)
             }
-          }}>{busy ? t`Starting over…` : t`Start over`}</button>
+          }}>{busy ? t`Resetting…` : t`Reset plan`}</button>
         </div>
       }
     >
-      <p className="detail"><Trans>Your plan and your setup answers are cleared, and the coach asks the questions again.</Trans></p>
-      <p className="detail"><Trans>Your logged workouts and connected apps stay.</Trans></p>
+      <p className="detail"><Trans>You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay.</Trans></p>
+    </Sheet>
+  )
+}
+
+/** Start over: everything they did in the app is deleted, and it opens again as for a
+ *  brand-new member (welcome, setup). The account and membership stay. */
+function StartOverSheet({ onClose }: { onClose: () => void }) {
+  const { offline, toast } = useStore()
+  const [busy, setBusy] = useState(false)
+  return (
+    <Sheet
+      title={t`Start over?`}
+      onClose={onClose}
+      footer={
+        <div className="row-end" style={{ marginTop: 0 }}>
+          <button className="btn secondary" disabled={busy} onClick={onClose}><Trans>Cancel</Trans></button>
+          <button className="btn danger" disabled={busy || offline} onClick={async () => {
+            setBusy(true)
+            try {
+              await startOver()
+              await forgetTrainingOnDevice()
+              // Opens again from scratch: no plan, no chat, the welcome and setup.
+              window.location.assign('/')
+            } catch (e) {
+              toast(offline ? t`You're offline. Try again when connected.` : errMsg(e), 'error')
+              setBusy(false)
+            }
+          }}>{busy ? t`Deleting…` : t`Delete everything`}</button>
+        </div>
+      }
+    >
+      <p className="detail"><Trans>All your data is deleted: your plan, logged workouts, profile and chat with the coach. Connected apps are disconnected.</Trans></p>
+      <p className="detail"><Trans>Your account and membership stay. This can't be undone.</Trans></p>
     </Sheet>
   )
 }

@@ -1089,8 +1089,8 @@ class _DocumentRepository:
             ).fetchall()
         return sorted({r[0] for r in rows})
 
-    def wipe_user_data(self, user_id: str) -> None:
-        """Remove all data for a given user. DEBUG ONLY."""
+    def wipe_user_data(self, user_id: str, *, keep_account: bool = False) -> None:
+        """Remove all data for a given user (`keep_account`: see the protocol)."""
         with self._lock:
             self._execute(self._sql("DELETE FROM user_models WHERE pk = ?"), (user_id,))
             self._execute(self._sql("DELETE FROM learnings WHERE user_id = ?"), (user_id,))
@@ -1112,9 +1112,10 @@ class _DocumentRepository:
                     (len(prefix), prefix),
                 )
             self._execute(self._sql("DELETE FROM readiness WHERE user_id = ?"), (user_id,))
-            self._execute(self._sql("DELETE FROM last_use WHERE pk = ?"), (user_id,))
-            self._execute(self._sql("DELETE FROM feedback WHERE user_id = ?"), (user_id,))
-            self._execute(self._sql("DELETE FROM feedback_asks WHERE pk = ?"), (user_id,))
+            if not keep_account:
+                self._execute(self._sql("DELETE FROM last_use WHERE pk = ?"), (user_id,))
+                self._execute(self._sql("DELETE FROM feedback WHERE user_id = ?"), (user_id,))
+                self._execute(self._sql("DELETE FROM feedback_asks WHERE pk = ?"), (user_id,))
             # Usage rows stay: this month's spend counts against the allowance, and starting
             # over must not reset it.
             self._execute(self._sql("DELETE FROM observations WHERE user_id = ?"), (user_id,))

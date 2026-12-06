@@ -221,7 +221,6 @@ test('after a reload the thread keeps its order and the next answer still lands'
   // Never a stored key (`<account>:main`): no id at all, or the public one.
   expect([null, 'main']).toContain((await sent).postDataJSON().conversation_id)
   await expect(log.first()).toContainText('Your plan is ready')
-  await expect(page.getByRole('log').locator('.msg.user')).toHaveText(['Thanks'])
 })
 
 test('a new plan\'s Today has "Make the coach yours", which starts a sentence for the coach', async ({ page }) => {

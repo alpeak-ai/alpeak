@@ -31,6 +31,11 @@ msgstr "{0, plural, one {# exercise} other {# exercises}}"
 msgid "{0, plural, one {# issue} other {# issues}}"
 msgstr "{0, plural, one {# issue} other {# issues}}"
 
+#. placeholder {0}: Math.round(n)
+#: src/components/Progress.tsx
+msgid "{0, plural, one {# rep} other {# reps}}"
+msgstr "{0, plural, one {# rep} other {# reps}}"
+
 #. placeholder {0}: sumSets(s)
 #: src/components/Today.tsx
 msgid "{0, plural, one {# set} other {# sets}}"
@@ -83,6 +88,11 @@ msgstr "{0} disconnected"
 #: src/components/Progress.tsx
 msgid "{0} is up {kg} kg since {since}."
 msgstr "{0} is up {kg} kg since {since}."
+
+#. placeholder {0}: kg(n)
+#: src/components/Progress.tsx
+msgid "{0} kg"
+msgstr "{0} kg"
 
 #. placeholder {0}: formatNumber(num(nRow.kg) ?? 0)
 #. placeholder {0}: formatNumber(num(r.kg) ?? 0)
@@ -223,6 +233,10 @@ msgstr "{first} to {last}"
 #: src/components/Today.tsx
 msgid "{focus} details"
 msgstr "{focus} details"
+
+#: src/components/Progress.tsx
+msgid "{gain, plural, one {+# rep} other {+# reps}}"
+msgstr "{gain, plural, one {+# rep} other {+# reps}}"
 
 #: src/components/Integrations.tsx
 msgid "{h}h ago"
@@ -428,6 +442,11 @@ msgstr "{weekday}'s workout"
 #: src/lib/plan.ts
 msgid "/side"
 msgstr "/side"
+
+#. placeholder {0}: kg(gain)
+#: src/components/Progress.tsx
+msgid "+{0} kg"
+msgstr "+{0} kg"
 
 #: src/components/Progress.tsx
 msgid "+{kg} kg"
@@ -1262,6 +1281,10 @@ msgstr "Custom"
 #: src/components/EventCards.tsx
 msgid "Day"
 msgstr "Day"
+
+#: src/components/Progress.tsx
+msgid "Day one vs now"
+msgstr "Day one vs now"
 
 #: src/components/SetupFlow.tsx
 msgid "Day to day"
@@ -2550,6 +2573,10 @@ msgid "Monthly"
 msgstr "Monthly"
 
 #: src/components/Membership.tsx
+msgid "Monthly · {low} a month for {offerMonths} months"
+msgstr "Monthly · {low} a month for {offerMonths} months"
+
+#: src/components/Membership.tsx
 msgid "Monthly · {monthly} a month"
 msgstr "Monthly · {monthly} a month"
 
@@ -2690,6 +2717,10 @@ msgstr "New sign-ins wait until you let them in. Their trial starts then. Anyone
 #: src/components/setupCoach.ts
 msgid "New to it: simple moves first, and each one shows you how it's done."
 msgstr "New to it: simple moves first, and each one shows you how it's done."
+
+#: src/components/Membership.tsx
+msgid "New Year price. Then {monthly} a month, cancel any time."
+msgstr "New Year price. Then {monthly} a month, cancel any time."
 
 #: src/components/LiveWorkout.tsx
 #: src/components/Tour.tsx
@@ -2886,6 +2917,7 @@ msgid "now"
 msgstr "now"
 
 #: src/components/Plan.tsx
+#: src/components/Progress.tsx
 msgid "Now"
 msgstr "Now"
 
@@ -4453,10 +4485,17 @@ msgstr "We'll start gently and build from there."
 msgid "Week"
 msgstr "Week"
 
+#. placeholder {0}: i + 1
 #. placeholder {0}: w.ordinal
 #: src/components/Plan.tsx
+#: src/components/Ridge.tsx
 msgid "Week {0}"
 msgstr "Week {0}"
+
+#. placeholder {0}: i + 1
+#: src/components/Ridge.tsx
+msgid "Week {0}, lighter week"
+msgstr "Week {0}, lighter week"
 
 #: src/lib/plan.ts
 msgid "Week of {day}"
@@ -4898,6 +4937,12 @@ msgstr "Your plan and your coach use these. Remove one that's no longer true."
 #: src/components/You.tsx
 msgid "Your plan and your setup answers are cleared, and the coach asks the questions again."
 msgstr "Your plan and your setup answers are cleared, and the coach asks the questions again."
+
+#. placeholder {0}: Math.max(at + 1, 1)
+#. placeholder {1}: weeks.length
+#: src/components/Ridge.tsx
+msgid "Your plan as a climb: week {0} of {1}"
+msgstr "Your plan as a climb: week {0} of {1}"
 
 #: src/api.ts
 msgid "Your plan changed in the meantime. Try again."

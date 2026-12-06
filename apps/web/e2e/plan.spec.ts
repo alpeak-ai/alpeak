@@ -70,6 +70,18 @@ test('an event fits the week straight away, with Undo instead of Apply', async (
   await expect(card.getByRole('radio').last()).toHaveAttribute('aria-checked', 'true')
 })
 
+test('the plan is drawn as a ridge, and a week tapped on it opens below', async ({ page }) => {
+  const ridge = page.getByTestId('ridge')
+  await expect(ridge).toBeVisible()
+  const last = ridge.locator('.ridge-weeks button').last()
+  expect(Number(await last.textContent())).toBeGreaterThan(1)
+  // The ridge's last week is the plan's last week.
+  const head = page.locator('.week-card .week-head').last()
+  await expect(head).toHaveAttribute('aria-expanded', 'false')
+  await last.click()
+  await expect(head).toHaveAttribute('aria-expanded', 'true')
+})
+
 test('away with no equipment changes those workouts, and removing it puts them back', async ({ page }) => {
   const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
   const plan = plans[plans.length - 1]

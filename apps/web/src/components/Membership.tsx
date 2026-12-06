@@ -223,11 +223,19 @@ export function MembershipSheet({ initial, paid, onClose }: {
   const storeOn = isNative && store !== null && store.length > 0
   const canBuyInStore = storeOn && !live && !included(m)
   const monthly = money(m.prices.monthly)
+  // The New Year offer: a lower price for the first months (server: app.billing.new_year).
+  const offer = m.offer && m.prices.monthly ? m.offer : null
+  const low = offer && m.prices.monthly
+    ? money({ ...m.prices.monthly, amount_minor: m.prices.monthly.amount_minor - offer.amount_off_minor })
+    : ''
+  const offerMonths = offer?.months ?? 0
   const options: { kind: Kind; title: string; sub: string }[] = [
     ...(onPass || live ? [] : [{
       kind: 'monthly' as Kind,
-      title: monthly ? t`Monthly · ${monthly} a month` : t`Monthly`,
-      sub: t`Renews every month. Cancel any time.`,
+      title: low ? t`Monthly · ${low} a month for ${offerMonths} months`
+        : monthly ? t`Monthly · ${monthly} a month` : t`Monthly`,
+      sub: low ? t`New Year price. Then ${monthly} a month, cancel any time.`
+        : t`Renews every month. Cancel any time.`,
     }]),
     // An offer shows once the server has its price (unset on this server = not on sale).
     ...OFFERS.filter(({ kind: k }) => m.prices[k]).map(({ kind: k, months }) => {

@@ -178,9 +178,21 @@ class StripeProvider:
         data = found.get("data") if isinstance(found, dict) else None
         return str(data[0].get("id") or "") if isinstance(data, list) and data else ""
 
-    def create_checkout(self, user_id: str, kind: str) -> str:
+    def ensure_coupon(self, params: dict[str, Any]) -> str:
+        """The coupon `params["id"]`, created the first time it is needed."""
+        cid = str(params["id"])
+        try:
+            self._call("GET", f"/v1/coupons/{cid}")
+        except StripeError as exc:
+            if " 404" not in str(exc):
+                raise
+            self._call("POST", "/v1/coupons", params)
+        return cid
+
+    def create_checkout(self, user_id: str, kind: str, new_year: bool = False) -> str:
         """A Stripe Checkout Session for `kind` (one of `KINDS`) on behalf of `user_id`;
-        returns its address on checkout.stripe.com."""
+        returns its address on checkout.stripe.com. `new_year`: the monthly subscription
+        carries the New Year coupon (app.billing.new_year)."""
         price = self._price_id(kind)
         if not price:
             raise StripeError(f"no Stripe price set for {kind}")
@@ -198,6 +210,10 @@ class StripeProvider:
         }
         if kind == "monthly":
             params["subscription_data"] = {"metadata": mine}
+            if new_year:
+                from app.billing import new_year as offer
+
+                params["discounts"] = [{"coupon": self.ensure_coupon(offer.coupon_params())}]
         else:
             params["payment_intent_data"] = {"metadata": mine}
         url = str(self._call("POST", "/v1/checkout/sessions", params).get("url") or "")

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, slidePlan, undoChange } from '../api'
+import { Ridge } from './Ridge'
 import { useStore } from '../store'
 import type { AdaptPreview, PlannedEvent, Session } from '../types'
 import { addDays, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, planWeeks, weekLabel, weekMonday, weekStart } from '../lib/plan'
@@ -143,6 +144,11 @@ export function Plan() {
         )}
       </header>
 
+      <Ridge plan={plan} today={today} onWeek={(n) => {
+        setOpen((o) => new Set(o).add(n))
+        requestAnimationFrame(() => document.getElementById(`week-${n}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }))
+      }} />
+
       {offline && <div className="notice"><Trans>Offline. Showing the saved plan; logs are queued.</Trans></div>}
 
       <NoveltyCard plan={plan} />
@@ -203,7 +209,7 @@ export function Plan() {
         const isOpenW = open.has(ordinal)
         const past = week.sessions.length > 0 && week.sessions.every((s) => s.date < today)
         return (
-          <section key={ordinal} className={`week-card${isCur ? ' current' : ''}${past ? ' past' : ''}`}>
+          <section key={ordinal} id={`week-${ordinal}`} className={`week-card${isCur ? ' current' : ''}${past ? ' past' : ''}`}>
             <button className="week-head" onClick={() => toggle(ordinal)} aria-expanded={isOpenW}>
               <span className="week-title">
                 {monday ? weekLabel(monday, today) : t`Week`}

@@ -207,15 +207,6 @@ jobs:
           echo "browser test parts: $RESULT"
           test "$RESULT" = success
 
-  # The public website moved to alpeak-ops (it is the hosted service's site, not part of
-  # the app). This job only keeps the check name the main branch ruleset requires; drop
-  # both together.
-  site:
-    name: Public site (site/, Cloudflare Pages + waitlist function, local)
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "The public website is built and tested in alpeak-ops."
-
   build:
     name: docker compose build
     runs-on: ubuntu-latest

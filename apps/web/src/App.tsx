@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { MessageDescriptor } from '@lingui/core'
-import { msg } from '@lingui/core/macro'
+import { msg, plural, t } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { syncAccountLocale } from './i18n/account'
 import { StoreProvider, useStore } from './store'
@@ -16,6 +16,8 @@ import { Welcome } from './components/Welcome'
 import { Tour } from './components/Tour'
 import { TabHint } from './components/TabHint'
 import { readPendingSetup } from './pendingSetup'
+import { redeemGift } from './api'
+import { takeGiftCode } from './components/GiftPage'
 
 const TABS: { id: Tab; label: MessageDescriptor; icon: string }[] = [
   { id: 'today', label: msg`Today`, icon: 'today' },
@@ -36,8 +38,16 @@ export function App() {
 }
 
 function Shell() {
-  const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen } = useStore()
+  const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen, toast } = useStore()
   const { _ } = useLingui()
+  // A gift opened before signing in (GiftPage): redeemed now that the account exists.
+  useEffect(() => {
+    const code = takeGiftCode()
+    if (!code) return
+    redeemGift(code)
+      .then((r) => toast(plural(r.months, { one: 'Gift added: # month of Alpeak', other: 'Gift added: # months of Alpeak' })))
+      .catch((e: unknown) => toast(e instanceof Error ? e.message : t`Couldn't open the gift. Try the code in Settings.`, 'error'))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // Setup answered before signing in (GuestSetup): no welcome (answering it is what the
   // welcome leads to), the coach sends it (Coach.tsx).
   const pending = useRef(readPendingSetup() !== null)

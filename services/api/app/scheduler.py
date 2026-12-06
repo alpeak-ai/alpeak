@@ -495,6 +495,13 @@ class BackgroundScheduler:
             access.daily_upkeep(self.container)
         except Exception:
             logger.exception("join upkeep failed")
+        # Gifts whose day has come go to the person they're for (app/billing/gifts.py).
+        from app.billing import gifts
+
+        try:
+            gifts.send_due(self.container.repo, self.container.settings, date.today())
+        except Exception:
+            logger.exception("sending gifts failed")
 
     def _run_periodic_synthesis(self, user_id: str | None = None) -> None:
         self._for_each_user(self._periodic_synthesis_for, user_id)

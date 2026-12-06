@@ -27,6 +27,8 @@ import {
 } from '../storePurchases'
 import type { Membership } from '../types'
 import type { Conn } from './Integrations'
+import { CHEER } from '../figure/cheer'
+import { Figure } from '../figure/Figure'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 
@@ -153,7 +155,7 @@ function Welcome({ m, onDone }: { m: Membership; onDone: () => void }) {
   const ready = m.test_purchase ? t`${line} (test payment)` : line
   return (
     <div className="paid-welcome" data-testid="paid-welcome">
-      <span className="paid-check" aria-hidden><Icon name="check" size={22} /></span>
+      <div className="live-cheer paid-cheer" aria-hidden="true"><Figure movement={CHEER} bare /></div>
       <h3 className="paid-title">{t`Thanks for joining!`}</h3>
       <p className="detail">{ready}</p>
       <button className="btn primary block" onClick={() => {

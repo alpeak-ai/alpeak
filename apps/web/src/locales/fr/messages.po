@@ -86,6 +86,11 @@ msgstr "{0} : +{kg} kg depuis le {since}."
 msgid "{0} kg × {1}"
 msgstr "{0} kg × {1}"
 
+#. placeholder {0}: formatNumber(kg)
+#: src/components/LiveWorkout.tsx
+msgid "{0} kg × {reps}"
+msgstr ""
+
 #. placeholder {0}: step + 1
 #. placeholder {1}: TOUR_STEPS.length
 #: src/components/Tour.tsx
@@ -361,6 +366,10 @@ msgstr "{planned, plural, one {# séance} other {# séances}}"
 #: src/components/Progress.tsx
 msgid "{reps, plural, one {# rep} other {# reps}}"
 msgstr "{reps, plural, one {# rép.} other {# rép.}}"
+
+#: src/components/LiveWorkout.tsx
+msgid "{reps} reps"
+msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "{set} of {total} movements set"
@@ -1699,6 +1708,10 @@ msgstr "goblet squat"
 #: src/components/ProfileCards.tsx
 msgid "Going by your workouts"
 msgstr "D’après tes séances"
+
+#: src/components/LiveWorkout.tsx
+msgid "Good start. Next time, we build on these numbers."
+msgstr "Beau début. La prochaine fois, on repart de ces chiffres."
 
 #: src/components/LiveWorkout.tsx
 msgid "Good work. Your next workouts build on today."
@@ -4708,6 +4721,10 @@ msgstr "Ta préférence"
 #: src/components/Progress.tsx
 msgid "Your progress"
 msgstr "Tes progrès"
+
+#: src/components/LiveWorkout.tsx
+msgid "Your starting line"
+msgstr "Ton point de départ"
 
 #: src/components/You.tsx
 msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan."

@@ -67,6 +67,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 button:disabled { cursor: default; opacity: 0.45; }
 :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 h1, h2, h3, p { margin: 0; }
+/* No lone last word on a heading ("Training that fits / you"). */
+h1, h2, h3 { text-wrap: balance; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .dim { color: var(--dim); }
@@ -187,7 +189,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Stats */
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .stat {
   display: flex; flex-direction: column; gap: 2px;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -1316,7 +1318,7 @@ h1, h2, h3, p { margin: 0; }
 .live-summary-ask, [data-testid="live-summary"] .live-ask { margin: 4px 0 16px; }
 [data-testid="live-summary"] .live-ask-row button { background: var(--surface-2); color: var(--fg); }
 [data-testid="live-summary"] .live-ask-row button.on { background: var(--accent); color: var(--accent-fg); }
-.live-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 16px; }
+.live-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 14px 0 16px; }
 .live-stats div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 8px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
 .live-stats b { font-family: var(--font-display); font-size: 24px; font-variant-numeric: tabular-nums; }
 .live-stats small { color: var(--muted); font-size: 12.5px; line-height: 1.25; }

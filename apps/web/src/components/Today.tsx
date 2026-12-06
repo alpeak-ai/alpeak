@@ -155,11 +155,15 @@ export function Today() {
 
       <ProgressCard version={plan.version} plannedThisWeek={sessions.filter((s) => weekStart(s.date) === weekStart(today)).length} />
 
-      <div className="stats">
-        <Stat label={t`Consistency`} value={adh.pct != null ? `${adh.pct}%` : '—'} hint={adh.due ? t`${adh.done} of ${adh.due} done` : t`Nothing due yet`} />
-        <Stat label={t`HRV`} value={hrv != null ? `${Math.round(hrv)}` : '—'} unit={hrv != null ? 'ms' : ''} hint={t`7-day baseline`} />
-        <Stat label={t`Resting HR`} value={rhr != null ? `${Math.round(rhr)}` : '—'} unit={rhr != null ? t`bpm` : ''} hint={t`7-day baseline`} />
-      </div>
+      {/* Only numbers there are: no empty tiles for a watch nobody connected, and no
+          consistency before anything was due. */}
+      {(adh.due > 0 || hrv != null || rhr != null) && (
+        <div className="stats">
+          {adh.due > 0 && <Stat label={t`Consistency`} value={adh.pct != null ? `${adh.pct}%` : '—'} hint={t`${adh.done} of ${adh.due} done`} />}
+          {hrv != null && <Stat label={t`HRV`} value={`${Math.round(hrv)}`} unit="ms" hint={t`7-day baseline`} />}
+          {rhr != null && <Stat label={t`Resting HR`} value={`${Math.round(rhr)}`} unit={t`bpm`} hint={t`7-day baseline`} />}
+        </div>
+      )}
 
       <form
         className="ask"
@@ -265,7 +269,9 @@ function UpNext({ today, next, pickUp = null, first = false, onLog, onStart, onM
         </button>
         <button className="icon-btn" onClick={() => onMenu(s)} aria-label={t`Workout actions`}><Icon name="more" /></button>
       </div>
-      {first && !done && !offline && s.prescriptions.some(needsWeight) && (
+      {/* Only when the card can't already say what to lift: a first-guess weight is in
+          every row of the workout, and the first set corrects it. */}
+      {first && !done && !offline && s.prescriptions.some((p) => needsWeight(p) && p.guess_kg == null) && (
         <button className="why-link" onClick={() => setWeights(true)}>{t`Set starting weights`}</button>
       )}
       {weights && <KnownWeightsSheet onClose={() => setWeights(false)} />}

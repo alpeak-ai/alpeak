@@ -2739,10 +2739,6 @@ msgstr "C’est noté : {e} trop facile. Tes prochaines séances en tiennent com
 msgid "Noted: {h} felt hard. Your next workouts take that into account."
 msgstr "C’est noté : {h} trop dur. Tes prochaines séances en tiennent compte."
 
-#: src/components/Today.tsx
-msgid "Nothing due yet"
-msgstr "Rien de prévu"
-
 #: src/components/SwapSheet.tsx
 msgid "Nothing else fits here with your equipment. Ask your coach for ideas."
 msgstr "Rien d’autre ne convient ici avec ton matériel. Demande des idées à ton coach."

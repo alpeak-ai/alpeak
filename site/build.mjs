@@ -37,7 +37,7 @@ function landingPage(file, signInLabel) {
 writeFileSync(join(out, 'index.html'), landingPage('index.html', 'Sign in'));
 cpSync(join(pub, 'welcome', 'bricolage-grotesque.woff2'), join(out, 'bricolage-grotesque.woff2'));
 // The sub-pages the landing page links to (shared stylesheet, no forms of their own).
-for (const f of ['site.css', 'how-it-works.html', 'pricing.html', 'self-host.html', 'signup.js', 'demo.js', 'nav.js', 'lang.js', 'snow.js']) {
+for (const f of ['site.css', 'how-it-works.html', 'pricing.html', 'self-host.html', 'signup.js', 'demo.js', 'nav.js', 'lang.js', 'snow.js', 'season.js']) {
   cpSync(join(pub, 'welcome', f), join(out, f));
 }
 // The French pages (fr/text.js holds the scripts' French words).

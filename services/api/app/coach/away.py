@@ -30,7 +30,6 @@ from app.data.exercise_db import ExerciseCatalog, fits
 from app.data.repository import Repository
 from app.models import DiffOp, DiffOpType, Plan, PlannedEvent, Prescription, SessionStatus
 
-
 BODY_ONLY = "body only"
 
 #: What the athlete can say they'll have, as equipment kinds the catalog knows.

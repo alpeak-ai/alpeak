@@ -1096,6 +1096,7 @@ h1, h2, h3 { text-wrap: balance; }
   padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
 }
 /* Switching language before signing in (GuestSetup): the other languages' short names. */
+.guest-corner { display: flex; gap: 6px; flex: none; }
 .lang-switch { display: flex; gap: 2px; flex: none; min-width: 40px; justify-content: flex-end; }
 .lang-switch-btn {
   min-width: 40px; height: 40px; padding: 0 10px; border-radius: 20px; background: var(--surface-2);

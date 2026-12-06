@@ -7,10 +7,12 @@ import { AuthGate } from './components/SignIn'
 import { UpdatingNotice } from './components/UpdatingNotice'
 import { activate, i18n, initialLocale } from './i18n'
 import { reloadOnStaleBuild } from './lib/updating'
+import { applyWinterIcon } from './lib/season'
 import '@fontsource-variable/bricolage-grotesque'
 import './styles.css'
 
 reloadOnStaleBuild()
+applyWinterIcon()
 
 // The language's catalog loads before the first paint, so nothing flashes in English.
 void activate(initialLocale()).finally(() => {

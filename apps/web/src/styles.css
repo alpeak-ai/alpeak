@@ -1032,6 +1032,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Sign-in (account mode) */
 .signin-screen {
+  position: relative;
   min-height: 100dvh;
   display: grid;
   place-items: center;
@@ -1108,6 +1109,28 @@ h1, h2, h3 { text-wrap: balance; }
 .lang-switch-btn:hover { color: var(--fg); }
 .welcome { position: relative; }
 .welcome-lang { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; }
+/* The Alpeak mark + name, top left of the first screens (intro, welcome, sign-in), as on alpeak.ai. */
+.brand { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 16px; height: 40px; display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.02em; text-transform: lowercase; color: var(--fg); }
+.brand-mark { position: relative; display: block; width: 26px; height: 26px; flex: none; }
+.brand-mark svg { display: block; width: 100%; height: 100%; }
+/* Winter snow (1 Dec to 6 Jan, lib/season.ts): it settles once, then stays still. */
+.snow-drift { transform-box: fill-box; transform-origin: top; animation: snow-settle 4.5s ease-out both; }
+.flakes { position: absolute; left: -6px; right: -6px; bottom: 100%; height: 0; pointer-events: none; }
+.flakes i { position: absolute; top: 0; width: 2.5px; height: 2.5px; border-radius: 50%; background: #b9d0da; opacity: 0; animation: flake 3.4s linear both; }
+@media (prefers-color-scheme: dark) { .flakes i { background: #fff; } }
+.flakes i:nth-child(1) { left: 9px; animation-delay: .2s; }
+.flakes i:nth-child(2) { left: 21px; animation-delay: .9s; width: 2px; height: 2px; }
+.flakes i:nth-child(3) { left: 14px; animation-delay: 1.6s; }
+.flakes i:nth-child(4) { left: 28px; animation-delay: 2.2s; width: 2px; height: 2px; }
+.flakes i:nth-child(5) { left: 18px; animation-delay: 2.9s; }
+@keyframes snow-settle { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes flake {
+  0% { opacity: 0; transform: translate(0, -16px); }
+  25% { opacity: .9; }
+  80% { opacity: .9; transform: translate(2px, -1px); }
+  100% { opacity: 0; transform: translate(2px, 2px); }
+}
+@media (prefers-reduced-motion: reduce) { .snow-drift { animation: none; } .flakes { display: none; } }
 .welcome-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .welcome-mark {
   width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;

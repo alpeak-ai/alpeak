@@ -16,6 +16,7 @@ import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
+import { BrandMark } from './ui/BrandMark'
 
 type Stage = 'intro' | 'flow' | 'reveal'
 
@@ -89,6 +90,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
     return (
       <div className="app welcome-app">
         <div className="welcome" data-testid="welcome">
+          <span className="brand"><BrandMark />Alpeak</span>
           <LanguageSwitch className="welcome-lang" />
           <div className="welcome-card">
             <div className="welcome-figure"><Figure movement={MOVEMENTS.goblet_squat} bare /></div>

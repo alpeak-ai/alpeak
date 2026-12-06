@@ -7,6 +7,51 @@ import { useStore } from '../store'
 import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, JoinSettings, MemberTier, WaitlistEntry } from '../types'
 import { errMsg } from '../lib/sessionOps'
 import { Icon } from './ui/Icon'
+import { PREVIEW, SHIPPED } from '../i18n'
+import { LanguageSheet } from './LanguageSheet'
+import { useMembership } from './Membership'
+import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthDetails } from './ServerSheets'
+
+/** The server's own tools, which used to sit in Settings: an admin's Settings looks
+ *  exactly like a member's, so everything only an admin can see or do lives here. */
+function ServerCard() {
+  const details = useHealthDetails()
+  const coach = useCoachBadge()
+  const [membership] = useMembership()
+  const [sheet, setSheet] = useState<null | 'coach' | 'test' | 'language' | 'dev'>(null)
+  return (
+    <section className="card admin-card settings-card" data-testid="admin-server">
+      <div className="admin-head"><h3><Trans>Server</Trans></h3></div>
+      <button className="setting" onClick={() => setSheet('coach')}>
+        <span className="grow"><Trans>Coach model</Trans></span>
+        <span className={`badge ${coach[0]}`}>{coach[1]}</span>
+        <Icon name="chevron" size={16} />
+      </button>
+      {membership?.test_payments && (
+        <button className="setting" onClick={() => setSheet('test')}>
+          <span className="grow"><Trans>Test payment</Trans></span>
+          <Icon name="chevron" size={16} />
+        </button>
+      )}
+      {PREVIEW.length > 0 && (
+        <button className="setting" onClick={() => setSheet('language')}>
+          <span className="grow"><Trans>Languages being translated</Trans></span>
+          <Icon name="chevron" size={16} />
+        </button>
+      )}
+      {details?.debug_routes && (
+        <button className="setting" onClick={() => setSheet('dev')}>
+          <span className="grow"><Trans>Developer</Trans></span>
+          <Icon name="chevron" size={16} />
+        </button>
+      )}
+      {sheet === 'coach' && <CoachStatusSheet details={details} onClose={() => setSheet(null)} />}
+      {sheet === 'test' && membership && <TestPaymentSheet m={membership} onClose={() => setSheet(null)} />}
+      {sheet === 'language' && <LanguageSheet languages={[...SHIPPED, ...PREVIEW]} onClose={() => setSheet(null)} />}
+      {sheet === 'dev' && <DevSheet onClose={() => setSheet(null)} />}
+    </section>
+  )
+}
 
 // Same shape the server accepts today (services/api/app/routers/waitlist.py).
 const PLAIN_EMAIL = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i
@@ -263,6 +308,19 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
       setJoinState(j)
       const perDay = j.daily_new_members
       toast(j.mode === 'anyone' ? t`Anyone can join, up to ${perDay} a day` : t`Only people you let in can join`)
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setSavingJoin(false)
+    }
+  }
+
+  async function saveGifts(on: boolean) {
+    if (!join) return
+    setSavingJoin(true)
+    try {
+      setJoinState(await saveJoinSettings({ mode: join.mode, daily_new_members: join.daily_new_members, gifts: on }))
+      toast(on ? t`Gifts are on sale at /gift` : t`Gifts are off`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -557,6 +615,11 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
             ? t`New people start their trial straight away. Past either number they wait, and get in on their own as room frees up, oldest first. 0 members in total means no limit.`
             : t`New sign-ins wait until you let them in. Their trial starts then. Anyone still waiting after 30 days is removed.`}
         </p>
+        <label className="admin-toggle" data-testid="admin-gifts">
+          <input type="checkbox" checked={!!join.gifts} disabled={savingJoin || offline}
+            onChange={(e) => void saveGifts(e.target.checked)} />
+          <span><Trans>Sell gifts (3, 6 or 12 months, at /gift)</Trans></span>
+        </label>
       </section>
 
       <section className="card admin-card">
@@ -682,6 +745,8 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
           {saving ? t`Saving…` : t`Save caps`}
         </button>
       </section>
+
+      <ServerCard />
     </div>
   )
 }

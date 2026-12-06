@@ -16,6 +16,7 @@ import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
+import { BrandMark } from './ui/BrandMark'
 
 type Stage = 'intro' | 'flow' | 'reveal'
 
@@ -89,6 +90,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
     return (
       <div className="app welcome-app">
         <div className="welcome" data-testid="welcome">
+          <span className="brand"><BrandMark />Alpeak</span>
           <LanguageSwitch className="welcome-lang" />
           <div className="welcome-card">
             <div className="welcome-figure"><Figure movement={MOVEMENTS.goblet_squat} bare /></div>
@@ -98,7 +100,8 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
               <span><Trans>I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go.</Trans></span>
             </p>
             <div className="welcome-actions">
-              <button className="btn primary block" disabled={!questions} onClick={() => setStage('flow')}><Trans>Get started</Trans></button>
+              {/* Back here after answering: their programme is where they left it. */}
+              <button className="btn primary block" disabled={!questions} onClick={() => setStage(answers ? 'reveal' : 'flow')}><Trans>Get started</Trans></button>
               <button className="btn ghost block" onClick={onSignIn}><Trans>I already have an account</Trans></button>
             </div>
           </div>
@@ -113,9 +116,12 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
         {/* Kept open behind the programme, so "Change answers" finds every answer as left. */}
         <div className="coach setup-mode" hidden={stage !== 'flow'}>
           {questions && (
-            <SetupFlow questions={flowQuestions} busy={false} start={start} reopen={reopen} corner={<LanguageSwitch />}
+            <SetupFlow questions={flowQuestions} busy={false} start={start} reopen={reopen}
+              corner={<GuestCorner onExit={() => setStage('intro')} />}
               words={pending?.words}
-              onClose={stage === 'flow' && answers ? () => setStage('reveal') : () => setStage('intro')}
+              // Changing answers from the programme: back to it. Otherwise the way out is the
+              // corner's, to the first screen.
+              onClose={answers ? () => setStage('reveal') : undefined} closeIsBack
               onDone={done} />
           )}
         </div>
@@ -123,6 +129,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
           <div className="coach setup-mode">
             {recap ? (
               <GuestPlan recap={recap} week={week} told={!!answers?.note} onBack={() => edit(screenOf('injuries'))} onEdit={() => edit(0)}
+                onExit={() => setStage('intro')}
                 onSave={() => setSaving(true)} />
             ) : <div className="signin-screen" aria-busy="true" aria-label={t`Loading`} />}
           </div>
@@ -130,6 +137,17 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
       </main>
       {saving && <SaveSheet onClose={() => setSaving(false)} />}
     </div>
+  )
+}
+
+/** Top right of every screen before signing in: the language, and a way back to the first
+ *  screen (where "I already have an account" is). The answers so far stay on this device. */
+function GuestCorner({ onExit }: { onExit: () => void }) {
+  return (
+    <span className="guest-corner">
+      <LanguageSwitch />
+      <button className="flow-back" aria-label={t`Back to the start`} onClick={onExit}><Icon name="close" /></button>
+    </span>
   )
 }
 
@@ -184,7 +202,7 @@ function SaveSheet({ onClose }: { onClose: () => void }) {
 
 /** The plan they'd get, before signing in: what it is and why, and one button, to save it
  *  (signing in). Nothing is built until then. */
-function GuestPlan({ recap, week, told, onBack, onEdit, onSave }: {
+function GuestPlan({ recap, week, told, onBack, onEdit, onSave, onExit }: {
   recap: OnboardingRecap
   /** The first week's workouts, as the build will plan them (empty if the server didn't send them). */
   week: Session[]
@@ -192,6 +210,8 @@ function GuestPlan({ recap, week, told, onBack, onEdit, onSave }: {
    *  once they've signed in, and the programme follows it. */
   told: boolean
   onBack: () => void; onEdit: () => void; onSave: () => void
+  /** Back to the first screen (signing in with an account they already have is there). */
+  onExit: () => void
 }) {
   const plan = recap.plan.replace(/^\w/, (x) => x.toUpperCase())
   return (
@@ -199,7 +219,7 @@ function GuestPlan({ recap, week, told, onBack, onEdit, onSave }: {
       <div className="flow-top">
         <button className="flow-back" aria-label={t`Back`} onClick={onBack}><Icon name="back" /></button>
         <div className="flow-progress" aria-hidden="true">{SCREENS.map((s) => <i key={s.id} className="on" />)}</div>
-        <LanguageSwitch />
+        <GuestCorner onExit={onExit} />
       </div>
       <div className="flow-body">
         <p className="flow-coach">

@@ -31,7 +31,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from app import i18n
-from app.coach import goal_copy, planner
+from app.coach import goal_copy, planner, start_day
 from app.coach.profile import ProfileService
 from app.data.repository import Repository
 from app.models import ExperienceLevel, ProfileTrait, TraitSource, TraitStatus, UserModel
@@ -666,7 +666,10 @@ def goal_label(user: UserModel) -> str:
 
 
 def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = None) -> Recap:
+    from datetime import date
+
     from app.coach import plan_length
+    from app.coach.session_edit import day_label
 
     goal = provisional_goal(user)
     if not user.goals and goal:
@@ -711,6 +714,9 @@ def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = Non
         RecapItem(step="session_minutes", label=i18n._("Workout length"),
                   value=i18n._("{n} min", n=user.session_minutes) if user.session_minutes
                   else i18n._("Any")),
+        *([RecapItem(step="days_per_week", label=i18n._("Start"),
+                     value=day_label(user.start_on))]
+          if user.start_on is not None and user.start_on > date.today() else []),
         RecapItem(step="equipment", label=i18n._("Equipment"),
                   value=equipment_label(repo, user) if repo is not None
                   else _preset_label(preset_for(user.equipment))),
@@ -1004,6 +1010,10 @@ def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
             if split and split[0] in SPLIT:
                 user.split_choice = split[0]
                 applied.append("split")
+    start = start_day.parse([v for v in answers.get("start_on", []) if isinstance(v, str)][:1])
+    if start is not None:
+        user.start_on = start
+        applied.append("start_on")
     user.onboarding_asking = None
     return applied
 

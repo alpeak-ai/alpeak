@@ -23,7 +23,10 @@ Pinned:
 7. the public config holds no secret;
 8. admins can pay through the sandbox on the live server (test payments): its own key and
    lookup-key prices, its events told apart by their secret and stored as test purchases;
-   nobody else can, and an event signed with one secret but from the other mode is ignored.
+   nobody else can, and an event signed with one secret but from the other mode is ignored;
+9. the New Year offer: someone who joined by 31 January and never subscribed sees it on
+   /me/plan and their monthly checkout carries the coupon (made once at Stripe); fixed
+   offers keep their price; after the claim date, or for a later account, nothing.
 """
 
 from __future__ import annotations
@@ -41,6 +44,8 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 from fastapi.testclient import TestClient
 
+from app import billing
+from app.billing import new_year
 from app.billing.stripe import API_VERSION, StripeProvider, form
 from app.config import Settings
 from app.models import JoinMode, SubscriptionState
@@ -60,6 +65,7 @@ class StripeApi:
         self.calls: list[tuple[str, str, dict[str, str]]] = []
         self.versions: set[str] = set()
         self.fail = False  # answer every call with a 500
+        self.coupons: dict[str, dict[str, str]] = {}
         api = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -84,10 +90,13 @@ class StripeApi:
                 got = self._record("POST")
                 if got is None:
                     return
-                path, _ = got
+                path, body = got
                 if path == "/v1/checkout/sessions":
                     return self._send(200, {"id": "cs_test_1", "object": "checkout.session",
                                             "url": "https://checkout.stripe.com/c/pay/cs_test_1"})
+                if path == "/v1/coupons":
+                    api.coupons[body["id"]] = body
+                    return self._send(200, {"id": body["id"], "object": "coupon"})
                 if path == "/v1/billing_portal/sessions":
                     return self._send(200, {"id": "bps_1",
                                             "url": "https://billing.stripe.com/p/session/test_1"})
@@ -113,6 +122,8 @@ class StripeApi:
                              "alpeak_pass_12_months": "price_t_12"}.get(got[1].get("lookup_keys[0]", ""))
                     return self._send(200, {"object": "list",
                                             "data": [{"id": found, "object": "price"}] if found else []})
+                if got[0].startswith("/v1/coupons/") and got[0].rsplit("/", 1)[1] in api.coupons:
+                    return self._send(200, {"id": got[0].rsplit("/", 1)[1], "object": "coupon"})
                 if got[0] in amounts:
                     return self._send(200, {"id": got[0].rsplit("/", 1)[1], "object": "price",
                                             "unit_amount": amounts[got[0]], "currency": "eur"})
@@ -234,8 +245,11 @@ def _tier(client: TestClient, h: dict[str, str]) -> str:
 # --- 1. starting a purchase ---------------------------------------------------------------
 
 
-def test_starting_a_purchase_creates_a_managed_checkout_for_this_person(app_client, issuer, stripe):
+def test_starting_a_purchase_creates_a_managed_checkout_for_this_person(app_client, issuer, stripe,
+                                                                      monkeypatch):
     uid, h = _member(app_client, issuer, "amy")
+    # After the New Year offer: the plain checkout.
+    monkeypatch.setattr(billing, "now", lambda: new_year.CLAIM_BY + timedelta(days=1))
     res = app_client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
     assert res.status_code == 200, res.text
     assert res.json() == {"pay_url": "https://checkout.stripe.com/c/pay/cs_test_1"}
@@ -260,6 +274,54 @@ def test_starting_a_purchase_creates_a_managed_checkout_for_this_person(app_clie
     assert stripe.versions == {API_VERSION}
     assert app_client.post("/billing/checkout", json={"kind": "lifetime"},
                            headers=h).status_code == 422
+
+
+def test_the_new_year_offer_lowers_the_first_three_months(app_client, issuer, stripe,
+                                                          monkeypatch):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "noa")
+    repo = get_container().repo
+    (acct,) = repo.accounts_for_user(uid)
+    acct.created_at = datetime(2027, 1, 20, 12, tzinfo=UTC)
+    repo.save_account(acct)
+    monkeypatch.setattr(billing, "now", lambda: datetime(2027, 2, 15, tzinfo=UTC))
+    assert app_client.get("/me/plan", headers=h).json()["offer"] == {
+        "amount_off_minor": 300, "months": 3, "join_by": "2027-01-31"}
+
+    for _ in range(2):
+        res = app_client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
+        assert res.status_code == 200, res.text
+        assert stripe.calls[-1][2]["discounts[0][coupon]"] == new_year.COUPON_ID
+    made = [c for c in stripe.calls if c[0] == "POST /v1/coupons"]
+    assert len(made) == 1  # the second checkout found it
+    assert made[0][2] | {} == {
+        "id": "new-year-2027", "name": "New Year", "amount_off": "300", "currency": "eur",
+        "currency_options[chf][amount_off]": "300", "duration": "repeating",
+        "duration_in_months": "3", "redeem_by": str(int(new_year.CLAIM_BY.timestamp()))}
+
+    app_client.post("/billing/checkout", json={"kind": "months_12"}, headers=h)
+    assert not any(k.startswith("discounts") for k in stripe.calls[-1][2])
+
+    # Past the claim date: no offer, plain checkout.
+    monkeypatch.setattr(billing, "now", lambda: new_year.CLAIM_BY)
+    assert app_client.get("/me/plan", headers=h).json()["offer"] is None
+    app_client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
+    assert not any(k.startswith("discounts") for k in stripe.calls[-1][2])
+
+
+def test_the_new_year_offer_is_for_people_who_joined_by_31_january(app_client, issuer,
+                                                                     monkeypatch):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "lou")
+    repo = get_container().repo
+    (acct,) = repo.accounts_for_user(uid)
+    acct.created_at = datetime(2027, 2, 1, 0, 30, tzinfo=UTC)  # 1 February in Zurich
+    repo.save_account(acct)
+    monkeypatch.setattr(billing, "now", lambda: datetime(2027, 2, 2, tzinfo=UTC))
+    assert app_client.get("/me/plan", headers=h).json()["offer"] is None
+    app_client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
 
 
 def test_a_second_subscription_is_refused(app_client, issuer):

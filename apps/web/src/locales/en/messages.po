@@ -2550,6 +2550,10 @@ msgid "Monthly"
 msgstr "Monthly"
 
 #: src/components/Membership.tsx
+msgid "Monthly · {low} a month for {offerMonths} months"
+msgstr "Monthly · {low} a month for {offerMonths} months"
+
+#: src/components/Membership.tsx
 msgid "Monthly · {monthly} a month"
 msgstr "Monthly · {monthly} a month"
 
@@ -2690,6 +2694,10 @@ msgstr "New sign-ins wait until you let them in. Their trial starts then. Anyone
 #: src/components/setupCoach.ts
 msgid "New to it: simple moves first, and each one shows you how it's done."
 msgstr "New to it: simple moves first, and each one shows you how it's done."
+
+#: src/components/Membership.tsx
+msgid "New Year price. Then {monthly} a month, cancel any time."
+msgstr "New Year price. Then {monthly} a month, cancel any time."
 
 #: src/components/LiveWorkout.tsx
 #: src/components/Tour.tsx

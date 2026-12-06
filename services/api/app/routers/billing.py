@@ -112,7 +112,10 @@ def checkout(body: CheckoutIn, user_id: str = Depends(get_user_id)) -> CheckoutO
             "message": _("You already have a subscription."),
         })
     try:
-        url = p.create_checkout(user_id, body.kind)
+        from app.billing import new_year
+
+        offer = body.kind == "monthly" and new_year.eligible(repo, user_id, billing.now())
+        url = p.create_checkout(user_id, body.kind, new_year=offer)
     except Exception:
         logger.exception("starting a checkout failed")
         raise _unavailable() from None

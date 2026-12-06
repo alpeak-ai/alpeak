@@ -86,6 +86,11 @@ msgstr "{0} is up {kg} kg since {since}."
 msgid "{0} kg × {1}"
 msgstr "{0} kg × {1}"
 
+#. placeholder {0}: formatNumber(kg)
+#: src/components/LiveWorkout.tsx
+msgid "{0} kg × {reps}"
+msgstr "{0} kg × {reps}"
+
 #. placeholder {0}: step + 1
 #. placeholder {1}: TOUR_STEPS.length
 #: src/components/Tour.tsx
@@ -269,6 +274,7 @@ msgstr "{months} months · {price}"
 msgid "{months} months · {total}"
 msgstr "{months} months · {total}"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "{n, plural, one {# exercise} other {# exercises}}"
 msgstr "{n, plural, one {# exercise} other {# exercises}}"
@@ -361,6 +367,10 @@ msgstr "{planned, plural, one {# workout} other {# workouts}}"
 msgid "{reps, plural, one {# rep} other {# reps}}"
 msgstr "{reps, plural, one {# rep} other {# reps}}"
 
+#: src/components/LiveWorkout.tsx
+msgid "{reps} reps"
+msgstr "{reps} reps"
+
 #: src/components/ProfileCards.tsx
 msgid "{set} of {total} movements set"
 msgstr "{set} of {total} movements set"
@@ -429,6 +439,7 @@ msgstr "<0>The AI never gets your name or email, and your data never trains AI.<
 msgid "~{0} min"
 msgstr "~{0} min"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "~{minutes} min"
 msgstr "~{minutes} min"
@@ -1699,6 +1710,10 @@ msgid "Going by your workouts"
 msgstr "Going by your workouts"
 
 #: src/components/LiveWorkout.tsx
+msgid "Good start. Next time, we build on these numbers."
+msgstr "Good start. Next time, we build on these numbers."
+
+#: src/components/LiveWorkout.tsx
 msgid "Good work. Your next workouts build on today."
 msgstr "Good work. Your next workouts build on today."
 
@@ -1787,6 +1802,10 @@ msgstr "Here are my answers"
 #: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
 msgstr "Here's what I'd build for you."
+
+#: src/components/GuestSetup.tsx
+msgid "Here's where I'd start. As soon as you sign in, I'll shape it around what you told me."
+msgstr "Here's where I'd start. As soon as you sign in, I'll shape it around what you told me."
 
 #: src/components/WhySheet.tsx
 msgid "Hide evidence"
@@ -2734,10 +2753,6 @@ msgstr "Noted: {e} felt easy. Your next workouts take that into account."
 #: src/components/LiveWorkout.tsx
 msgid "Noted: {h} felt hard. Your next workouts take that into account."
 msgstr "Noted: {h} felt hard. Your next workouts take that into account."
-
-#: src/components/Today.tsx
-msgid "Nothing due yet"
-msgstr "Nothing due yet"
 
 #: src/components/SwapSheet.tsx
 msgid "Nothing else fits here with your equipment. Ask your coach for ideas."
@@ -4615,6 +4630,10 @@ msgstr "Your data"
 msgid "Your estimated bests"
 msgstr "Your estimated bests"
 
+#: src/components/GuestSetup.tsx
+msgid "Your first week"
+msgstr "Your first week"
+
 #: src/components/setupCoach.ts
 msgid "Your first week will be a little gentler."
 msgstr "Your first week will be a little gentler."
@@ -4702,6 +4721,10 @@ msgstr "Your preference"
 #: src/components/Progress.tsx
 msgid "Your progress"
 msgstr "Your progress"
+
+#: src/components/LiveWorkout.tsx
+msgid "Your starting line"
+msgstr "Your starting line"
 
 #: src/components/You.tsx
 msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan."

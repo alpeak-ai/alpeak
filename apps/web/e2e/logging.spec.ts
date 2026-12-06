@@ -34,6 +34,9 @@ test('a workout logged with weights is kept, and its log can be deleted', async 
   // Every exercise row has sets / reps / kg / reps-left fields named after the exercise.
   const kg = sheet.getByRole('textbox', { name: / kg$/ })
   await expect(kg.first()).toBeVisible()
+  // Nothing measured yet: the weighted lifts start from the workout's first guess, as live.
+  const filled = await kg.evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
+  expect(filled.some((v) => /^\d/.test(v))).toBe(true)
   const exercise = (await kg.first().getAttribute('aria-label'))!.replace(/ kg$/, '')
   await kg.first().fill('42.5')
   await sheet.getByRole('textbox', { name: `${exercise} reps left in the tank` }).fill('2')

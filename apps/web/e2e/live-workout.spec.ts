@@ -84,6 +84,9 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   const summary = page.getByTestId('live-summary')
   await expect(summary.getByRole('heading', { name: 'Workout done' })).toBeVisible()
   await expect(summary.getByText(`Noted: ${name} felt easy.`, { exact: false })).toBeVisible()
+  // A first workout has nothing to beat: what was lifted is the starting line, never "0 new bests".
+  await expect(summary.getByTestId('live-start')).toContainText(name)
+  await expect(summary).not.toContainText(/\b0 new bests\b/)
   await expect(summary).not.toContainText(/RPE|reps in reserve|trait|model/i)
   await summary.getByRole('button', { name: 'Save workout' }).click()
   await expect(summary).toHaveCount(0)

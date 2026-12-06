@@ -840,6 +840,10 @@ msgstr "En déplacement : {0}"
 msgid "Back"
 msgstr "Retour"
 
+#: src/components/LoginPage.tsx
+msgid "Back to Alpeak"
+msgstr "Retour à Alpeak"
+
 #: src/components/You.tsx
 msgid "Back to Profile"
 msgstr "Retour au profil"
@@ -1080,6 +1084,10 @@ msgstr "Faire le point"
 msgid "Check your connection and try again."
 msgstr "Vérifie ta connexion et réessaie."
 
+#: src/components/LoginPage.tsx
+msgid "Check your email"
+msgstr "Regarde tes e-mails"
+
 #: src/components/Today.tsx
 msgid "Check-in saved"
 msgstr "Point enregistré"
@@ -1087,6 +1095,10 @@ msgstr "Point enregistré"
 #: src/components/AdminInsights.tsx
 msgid "Check-ins"
 msgstr "Points de forme"
+
+#: src/components/LoginPage.tsx
+msgid "Checking…"
+msgstr "Vérification…"
 
 #: src/lib/muscles.ts
 msgid "chest"
@@ -1166,6 +1178,7 @@ msgid "Coaching this month"
 msgstr "Coaching ce mois-ci"
 
 #: src/components/Integrations.tsx
+#: src/components/LoginPage.tsx
 msgid "Code"
 msgstr "Code"
 
@@ -1238,6 +1251,7 @@ msgstr "Régularité"
 
 #: src/components/Consent.tsx
 #: src/components/Integrations.tsx
+#: src/components/LoginPage.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/Today.tsx
 msgid "Continue"
@@ -1251,6 +1265,7 @@ msgstr "Passer au paiement"
 msgid "Continue with Apple"
 msgstr "Continuer avec Apple"
 
+#: src/components/LoginPage.tsx
 #: src/components/SignIn.tsx
 msgid "Continue with Google"
 msgstr "Continuer avec Google"
@@ -1294,6 +1309,10 @@ msgstr "Impossible d’ouvrir le cadeau. Essaie le code dans Réglages."
 #: src/nativeAuth.ts
 msgid "Couldn't open the sign-in page."
 msgstr "Impossible d’ouvrir la page de connexion."
+
+#: src/components/LoginPage.tsx
+msgid "Couldn't reach Alpeak. Check your connection and try again."
+msgstr "Impossible de joindre Alpeak. Vérifie ta connexion et réessaie."
 
 #: src/components/SignIn.tsx
 msgid "Couldn't reach the sign-in page. Check your connection and try again."
@@ -1552,6 +1571,7 @@ msgid "Elbow"
 msgstr "Coude"
 
 #: src/components/Integrations.tsx
+#: src/components/LoginPage.tsx
 msgid "Email"
 msgstr "E-mail"
 
@@ -1561,7 +1581,7 @@ msgstr "L’e-mail n’est pas configuré sur le serveur : les personnes que tu 
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Email isn't set up on this server, so no welcome emails go out yet."
-msgstr "L’envoi d’emails n’est pas configuré sur ce serveur : aucun email de bienvenue ne part pour l’instant."
+msgstr "L’envoi d’e-mails n’est pas configuré sur ce serveur : aucun e-mail de bienvenue ne part pour l’instant."
 
 #: src/components/You.tsx
 msgid "Emails from your coach"
@@ -1569,7 +1589,7 @@ msgstr "E-mails de ton coach"
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Ends every welcome and invitation email. Leave it empty for none."
-msgstr "À la fin de chaque email de bienvenue et d’invitation. Laisse vide pour ne rien ajouter."
+msgstr "À la fin de chaque e-mail de bienvenue et d’invitation. Laisse vide pour ne rien ajouter."
 
 #: src/components/ProfileCards.tsx
 msgid "Endurance"
@@ -1918,6 +1938,10 @@ msgstr "Beau début. La prochaine fois, on repart de ces chiffres."
 #: src/components/LiveWorkout.tsx
 msgid "Good work. Your next workouts build on today."
 msgstr "Bien joué. Tes prochaines séances partent de celle-ci."
+
+#: src/components/LoginPage.tsx
+msgid "Google sign-in didn't go through. Try again, or use your email."
+msgstr "La connexion avec Google n’a pas abouti. Réessaie, ou utilise ton e-mail."
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -2442,6 +2466,10 @@ msgstr "Configurons ton entraînement"
 msgid "Let's set up your training."
 msgstr "Configurons ton entraînement."
 
+#: src/components/LoginPage.tsx
+msgid "Let's start again"
+msgstr "On recommence"
+
 #: src/components/ProfileCards.tsx
 msgid "Level"
 msgstr "Niveau"
@@ -2821,6 +2849,11 @@ msgstr "Nouveau"
 msgid "New bests"
 msgstr "Nouveaux records"
 
+#. placeholder {0}: step.email
+#: src/components/LoginPage.tsx
+msgid "New code sent to {0}."
+msgstr "Nouveau code envoyé à {0}."
+
 #: src/components/SessionSheets.tsx
 msgid "New date"
 msgstr "Nouvelle date"
@@ -3138,6 +3171,10 @@ msgstr "Ouvrir Health Connect"
 msgid "Open my gift"
 msgstr "Ouvrir mon cadeau"
 
+#: src/components/LoginPage.tsx
+msgid "Opening Google…"
+msgstr "Ouverture de Google…"
+
 #: src/components/GiftPage.tsx
 msgid "Opening payment…"
 msgstr "Ouverture du paiement…"
@@ -3178,6 +3215,10 @@ msgstr "Ou tape-le ({0})"
 #: src/components/Coach.tsx
 msgid "Or type your answer"
 msgstr "Ou tape ta réponse"
+
+#: src/components/LoginPage.tsx
+msgid "or with your email"
+msgstr "ou avec ton e-mail"
 
 #: src/lib/traits.ts
 msgid "Other"
@@ -3730,6 +3771,10 @@ msgstr "Vendre des cadeaux (3, 6 ou 12 mois, sur /gift)"
 msgid "Send"
 msgstr "Envoyer"
 
+#: src/components/LoginPage.tsx
+msgid "Send a new code"
+msgstr "Renvoyer un code"
+
 #: src/components/You.tsx
 msgid "Send feedback"
 msgstr "Donner ton avis"
@@ -3737,6 +3782,10 @@ msgstr "Donner ton avis"
 #: src/components/GiftPage.tsx
 msgid "Send it on"
 msgstr "Envoyer le"
+
+#: src/components/LoginPage.tsx
+msgid "Send me a code"
+msgstr "M’envoyer un code"
 
 #: src/components/SyncBar.tsx
 msgid "Send to watch failed"
@@ -3751,6 +3800,7 @@ msgid "Sending workout to your watch"
 msgstr "Envoi de la séance à ta montre"
 
 #: src/components/Feedback.tsx
+#: src/components/LoginPage.tsx
 msgid "Sending…"
 msgstr "Envoi…"
 
@@ -3903,6 +3953,10 @@ msgstr "Se reconnecter"
 msgid "Sign in and your coach builds it right away, ready on any device. No credit card needed."
 msgstr "Connecte-toi et ton coach le prépare tout de suite, sur tous tes appareils. Sans carte bancaire."
 
+#: src/components/LoginPage.tsx
+msgid "Sign in or create your account"
+msgstr "Connecte-toi ou crée ton compte"
+
 #: src/components/SignIn.tsx
 msgid "Sign in to pick up where you left off."
 msgstr "Connecte-toi pour reprendre là où tu en étais."
@@ -3926,6 +3980,10 @@ msgstr "Connecte-toi avec ton compte {0}. Nous transmettons une seule fois ton m
 msgid "Sign out"
 msgstr "Se déconnecter"
 
+#: src/components/LoginPage.tsx
+msgid "Sign-in is down for a moment"
+msgstr "La connexion est en panne pour un moment"
+
 #: src/components/AdminWelcomeNote.tsx
 msgid "Signed"
 msgstr "Signé"
@@ -3934,6 +3992,10 @@ msgstr "Signé"
 #: src/components/Admin.tsx
 msgid "Signed up {0}"
 msgstr "Inscrit {0}"
+
+#: src/components/LoginPage.tsx
+msgid "Signing you in…"
+msgstr "Connexion…"
 
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
@@ -4280,9 +4342,21 @@ msgstr "Merci de ton inscription. Alpeak ouvre ses portes à quelques personnes 
 msgid "Thanks!"
 msgstr "Merci !"
 
+#: src/components/LoginPage.tsx
+msgid "That code doesn't match."
+msgstr "Ce code ne correspond pas."
+
+#: src/components/LoginPage.tsx
+msgid "That code doesn't match. One try left."
+msgstr "Ce code ne correspond pas. Plus qu’un essai."
+
 #: src/components/Consent.tsx
 msgid "That didn't work. Try again in a moment."
 msgstr "Ça n’a pas marché. Réessaie dans un instant."
+
+#: src/components/LoginPage.tsx
+msgid "That doesn't look like an email address."
+msgstr "Ça ne ressemble pas à une adresse e-mail."
 
 #: src/components/Coach.tsx
 #: src/components/SetupFlow.tsx
@@ -4360,6 +4434,10 @@ msgstr "Ce jour-là, la personne reçoit un e-mail avec un code. Ses mois commen
 msgid "Thinking it over"
 msgstr "Réflexion en cours"
 
+#: src/components/LoginPage.tsx
+msgid "This account can't sign in. Write to us if you think that's a mistake."
+msgstr "Ce compte ne peut pas se connecter. Écris-nous si tu penses que c’est une erreur."
+
 #: src/components/SessionSheets.tsx
 msgid "This can't be undone."
 msgstr "C’est irréversible."
@@ -4375,6 +4453,10 @@ msgstr "Cela supprime ton identifiant de connexion et tout ce que nous avons gar
 #: src/components/SetupFlow.tsx
 msgid "This sets a safe pace for your first weeks."
 msgstr "Cela fixe un rythme sûr pour tes premières semaines."
+
+#: src/components/LoginPage.tsx
+msgid "This sign-in page timed out."
+msgstr "Cette page de connexion a expiré."
 
 #: src/components/Today.tsx
 #: src/components/WhySheet.tsx
@@ -4450,6 +4532,10 @@ msgstr "Trop lourd"
 #: src/components/LiveWorkout.tsx
 msgid "Too light"
 msgstr "Trop léger"
+
+#: src/components/LoginPage.tsx
+msgid "Too many tries. Ask for a new code."
+msgstr "Trop d’essais. Demande un nouveau code."
 
 #: src/components/SessionSheets.tsx
 msgid "took {tk}"
@@ -4544,6 +4630,10 @@ msgstr "Voyages et événements ajoutés"
 msgid "Try again"
 msgstr "Réessayer"
 
+#: src/components/LoginPage.tsx
+msgid "Try again in a minute."
+msgstr "Réessaie dans une minute."
+
 #: src/api.ts
 msgid "Try again in a moment."
 msgstr "Réessaie dans un instant."
@@ -4609,6 +4699,10 @@ msgstr "Haut du corps"
 #: src/components/SetupFlow.tsx
 msgid "Upper-body and lower-body days: every muscle twice a week."
 msgstr "Haut et bas du corps en alternance : chaque muscle deux fois par semaine."
+
+#: src/components/LoginPage.tsx
+msgid "Use another email"
+msgstr "Utiliser une autre adresse"
 
 #: src/components/SetupFlow.tsx
 msgid "Use cm / kg"
@@ -4686,6 +4780,11 @@ msgstr "Façons de payer"
 #: src/components/Consent.tsx
 msgid "We need to know this email address is yours. Open the link we sent when you signed up, then sign in again."
 msgstr "Nous devons vérifier que cette adresse e-mail est bien la tienne. Ouvre le lien envoyé à ton inscription, puis reconnecte-toi."
+
+#. placeholder {0}: step.email
+#: src/components/LoginPage.tsx
+msgid "We sent a 6-digit code to {0}."
+msgstr "On t’a envoyé un code à 6 chiffres à {0}."
 
 #: src/components/SetupFlow.tsx
 msgid "We'll build the week around you."
@@ -5174,7 +5273,7 @@ msgstr "Ta prochaine séance et ta semaine d’un coup d’œil. Quand tu termin
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Your note in the welcome emails"
-msgstr "Ton mot dans les emails de bienvenue"
+msgstr "Ton mot dans les e-mails de bienvenue"
 
 #: src/components/ProfileCards.tsx
 msgid "Your pick"

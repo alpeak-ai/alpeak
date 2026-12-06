@@ -3793,6 +3793,18 @@ msgstr "Saisis le code que Garmin t’a envoyé."
 msgid "Garmin sign-in isn't available on this server yet."
 msgstr "La connexion Garmin n’est pas encore disponible sur ce serveur."
 
+#: app/login_mail.py
+msgid "{code} is your Alpeak code"
+msgstr "{code} est ton code Alpeak"
+
+#: app/login_mail.py
+msgid "Here's your code"
+msgstr "Voici ton code"
+
+#: app/login_mail.py
+msgid "Didn't ask for it? You can ignore this email."
+msgstr "Tu n’as rien demandé ? Tu peux ignorer cet e-mail."
+
 #: app/models/effort.py
 msgid "{time} min"
 msgstr "{time} min"

@@ -2735,10 +2735,6 @@ msgstr "Noted: {e} felt easy. Your next workouts take that into account."
 msgid "Noted: {h} felt hard. Your next workouts take that into account."
 msgstr "Noted: {h} felt hard. Your next workouts take that into account."
 
-#: src/components/Today.tsx
-msgid "Nothing due yet"
-msgstr "Nothing due yet"
-
 #: src/components/SwapSheet.tsx
 msgid "Nothing else fits here with your equipment. Ask your coach for ideas."
 msgstr "Nothing else fits here with your equipment. Ask your coach for ideas."

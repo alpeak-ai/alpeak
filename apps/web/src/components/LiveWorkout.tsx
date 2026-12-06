@@ -314,9 +314,10 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
           <div className="live-stats">
             <div><b>{elapsed}</b><small>{t`time`}</small></div>
             <div><b>{doneSets}/{allSets}</b><small>{t`sets`}</small></div>
+            {/* A zero here reads as a failure (always, on a first workout): only a real count shows. */}
             {bests
-              ? <div><b>{bests.length}</b><small>{plural(bests.length, { one: 'new best', other: 'new bests' })}</small></div>
-              : <div><b>{better.length}</b><small>{t`heavier than last time`}</small></div>}
+              ? bests.length > 0 && <div><b>{bests.length}</b><small>{plural(bests.length, { one: 'new best', other: 'new bests' })}</small></div>
+              : better.length > 0 && <div><b>{better.length}</b><small>{t`heavier than last time`}</small></div>}
           </div>
           {!!bests?.length && (
             <p className="live-bests" data-testid="live-bests">

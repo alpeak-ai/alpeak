@@ -67,9 +67,10 @@ class BillingProvider(Protocol):
 
     name: str
 
-    def create_checkout(self, user_id: str, kind: str) -> str:
+    def create_checkout(self, user_id: str, kind: str, new_year: bool = False) -> str:
         """Start a purchase of `kind` (one of `KINDS`) for `user_id`; returns the address
-        of the provider's checkout page, where the app sends the person."""
+        of the provider's checkout page, where the app sends the person. `new_year`: the
+        monthly subscription gets the New Year price (app.billing.new_year)."""
         ...
 
     def manage_url(self, sub: Subscription) -> str:
@@ -428,6 +429,11 @@ def forget(repo: Repository, settings: Settings, user_id: str) -> None:
     repo.delete_subscription(user_id)
     repo.delete_store_subscriptions(user_id)
     repo.delete_passes(user_id)
+    # A gift they redeemed: the person it was for is gone, so are their name and address.
+    for g in repo.list_gifts():
+        if g.redeemed_by == user_id:
+            repo.save_gift(g.model_copy(update={"to_email": "", "to_name": "", "message": "",
+                                                "redeemed_by": "deleted"}))
 
 
 def now() -> datetime:

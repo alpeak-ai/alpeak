@@ -3,7 +3,8 @@ import { plural, t } from '@lingui/core/macro'
 import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Prescription, Session } from '../types'
-import { sessionBests } from '../api'
+import { getHowTo, sessionBests } from '../api'
+import type { ExerciseHowTo } from '../types'
 import { focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { Figure } from '../figure/Figure'
@@ -101,6 +102,10 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     resumed?.restUntil ? { until: resumed.restUntil, total: resumed.restTotal ?? 60 } : null)
   /** The set just done, while its rest screen shows (for the questions about it). */
   const [after, setAfter] = useState<Step | null>(null)
+  /** Each exercise's how-to, fetched as its rest starts: the coach's one line in the rest. */
+  const [tips, setTips] = useState<Record<string, ExerciseHowTo | null>>({})
+  /** The set of each exercise the coach said "more than last time" about (once each). */
+  const cheered = useRef<Map<string, number>>(new Map())
   const [now, setNow] = useState(Date.now())
   const [summary, setSummary] = useState(false)
   /** The summary's new bests (prescription ids); null until known, or when it can't ask. */
@@ -126,6 +131,17 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const id = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(id)
   }, [])
+  // The next exercise's how-to, for the coach's line while resting (once per exercise).
+  const upNext = steps[Math.min(step, steps.length - 1)]
+  const nextExercise = rest && upNext ? byId.get(upNext.pid)?.exercise_id ?? null : null
+  useEffect(() => {
+    if (!nextExercise || offline || nextExercise in tips) return
+    let live = true
+    getHowTo(nextExercise).then((h) => live && setTips((x) => ({ ...x, [nextExercise]: h })))
+      .catch(() => live && setTips((x) => ({ ...x, [nextExercise]: null })))
+    return () => { live = false }
+  }, [nextExercise, offline, tips])
+
   // Rest over: a buzz where the phone can, and the screen says go.
   useEffect(() => {
     if (!rest || now < rest.until || buzzed.current) return
@@ -372,6 +388,26 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     )
   }
 
+  /** One line from the coach while resting, only when there is something true to say: the
+   *  set just done beat last time (once per exercise), else, before an exercise's first set,
+   *  its key cue, and before its second, where it should be felt. */
+  function coachLine(justDone: Prescription | undefined, last: Step | null): string | null {
+    if (justDone && last) {
+      const kg = num(sets[justDone.id]?.[last.set]?.kg ?? '')
+      const before = plan ? lastLoadFor(plan, justDone.display_name, session.date) : null
+      if (kg != null && before != null && kg > before && !cheered.current.has(justDone.id)) cheered.current.set(justDone.id, last.set)
+      if (kg != null && before != null && kg > before && cheered.current.get(justDone.id) === last.set) {
+        const more = formatNumber(Math.round((kg - before) * 10) / 10)
+        return t`${more} kg more than last time.`
+      }
+    }
+    const tip = tips[p.exercise_id]
+    if (!tip) return null
+    if (cur.set === 0) return tip.cue ?? null
+    if (cur.set === 1 && tip.feel) return t`Feel it in ${tip.feel}.`
+    return null
+  }
+
   if (rest) {
     const left = rest.until - now
     const frac = Math.max(0, Math.min(1, left / (rest.total * 1000)))
@@ -384,6 +420,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       : nRow.kg ? t`${formatNumber(num(nRow.kg) ?? 0)} kg × ${nRow.reps}` : t`${nRow.reps} reps`
     const R = 92
     const C = 2 * Math.PI * R
+    const line = coachLine(justDone, after)
     return (
       <div className={`live-screen rest${left <= 0 ? ' go' : ''}`} role="dialog" aria-modal="true" aria-label={t`Rest`} data-testid="live-rest">
         <div className="live-top">
@@ -420,6 +457,12 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
               <button onClick={() => setRest({ ...rest, until: rest.until - 15000 })} aria-label={t`15 seconds less`}>−15 s</button>
               <button onClick={() => { buzzed.current = false; setRest({ ...rest, until: Math.max(Date.now(), rest.until) + 15000 }) }} aria-label={t`15 seconds more`}>+15 s</button>
             </div>
+          )}
+          {line && (
+            <p className="live-rest-coach" data-testid="live-coach">
+              <span className="live-rest-coach-ic" aria-hidden="true"><Icon name="coach" size={14} /></span>
+              <span>{line}</span>
+            </p>
           )}
           <div className="live-next" data-testid="live-next">
             <span className="live-next-label">{t`Next`}</span>

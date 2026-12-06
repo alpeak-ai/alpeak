@@ -235,3 +235,20 @@ def test_the_you_re_in_email_uses_the_language_of_the_sign_up(app_client, issuer
     (msg,) = smtp.messages
     assert "ton coach est prêt" in msg["Subject"]
     assert "/email/hero-fr.jpg" in _html(msg)
+
+
+def test_in_december_the_joining_emails_suggest_the_new_year_monday():
+    from datetime import date
+
+    from app.coach import join_mail
+    from app.i18n import use
+
+    assert join_mail.new_year_monday(date(2026, 12, 6)) == date(2027, 1, 4)
+    assert join_mail.new_year_monday(date(2027, 12, 1)) == date(2028, 1, 3)
+    assert join_mail.new_year_monday(date(2026, 11, 30)) is None
+    lead = join_mail.welcome_content(30, date(2026, 12, 20)).lead
+    assert lead.endswith("Pick the day you want to start: Monday 4 January works.")
+    assert "Pick the day" not in join_mail.invite_content(30, date(2027, 2, 1)).lead
+    with use("fr"):
+        assert join_mail.invite_content(30, date(2026, 12, 20)).lead.endswith(
+            "le lundi 4 janvier par exemple.")

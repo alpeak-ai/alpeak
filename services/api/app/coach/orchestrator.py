@@ -56,6 +56,7 @@ from app.coach import (
     safety,
     session_edit,
     session_length,
+    start_day,
     tailoring,
     timing,
     turn_status,
@@ -1081,7 +1082,7 @@ class Orchestrator:
         # ask, a big day ahead, how their last plan went; app/coach/plan_length.py).
         with timing.step("plan"):
             plan = plan_service.create_plan(self.repo, self.catalog, user,
-                                            from_day=date.today())
+                                            from_day=start_day.first_day(user, date.today()))
         # "Did we build what this person asked for?": one model call checks the plan
         # against their setup words and notes; changes that pass the checks are applied
         # and listed below (app/coach/tailoring.py). No model: the planner's plan.

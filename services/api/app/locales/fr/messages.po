@@ -14,6 +14,64 @@ msgstr "Cette adresse n’est pas encore configurée. Ajoute-la à ALLOWED_HOSTS
 msgid "Sign-in is busy. Try again in a moment."
 msgstr "La connexion est occupée. Réessaie dans un instant."
 
+#: app/billing/gifts.py
+msgid "{n} month of Alpeak"
+msgid_plural "{n} months of Alpeak"
+msgstr[0] "{n} mois d’Alpeak"
+msgstr[1] "{n} mois d’Alpeak"
+
+#: app/billing/gifts.py
+msgid "It goes to {who} today."
+msgstr "Il part aujourd’hui pour {who}."
+
+#: app/billing/gifts.py
+msgid "We'll email it to {who} on {day}."
+msgstr "On l’enverra à {who} par e-mail le {day}."
+
+#: app/billing/gifts.py
+msgid "Your Alpeak gift"
+msgstr "Ton cadeau Alpeak"
+
+#: app/billing/gifts.py
+msgid "{name} gave you {months}"
+msgstr "{name} t’offre {months}"
+
+#: app/billing/gifts.py
+msgid "A gift for you: {months}"
+msgstr "Un cadeau pour toi : {months}"
+
+#: app/billing/gifts.py
+msgid "Alpeak is a coach in your pocket: it builds your workouts around your goal, your days and your equipment, and changes them when your week does."
+msgstr "Alpeak, c’est un coach sur ton téléphone : il construit tes séances selon ton objectif, tes jours dispo et ton matériel, et les adapte quand ta semaine change."
+
+#: app/billing/gifts.py
+msgid "Your code: {code}"
+msgstr "Ton code : {code}"
+
+#: app/billing/gifts.py
+msgid "You're getting this email because someone gave you an Alpeak gift."
+msgstr "Tu reçois cet e-mail parce qu’on t’a offert Alpeak."
+
+#: app/billing/gifts.py
+msgid "Thanks for giving {months}."
+msgstr "Merci d’offrir {months}."
+
+#: app/billing/gifts.py
+msgid "You're getting this email because you bought an Alpeak gift."
+msgstr "Tu reçois cet e-mail parce que tu as offert Alpeak."
+
+#: app/billing/gifts.py
+msgid "Open your gift and build your first plan:"
+msgstr "Ouvre ton cadeau et crée ton premier programme :"
+
+#: app/billing/gifts.py
+msgid "Your copy of the code, in case you'd rather hand it over yourself:"
+msgstr "Ta copie du code, si tu préfères le donner toi-même :"
+
+#: app/billing/gifts.py
+msgid "Hi {name},"
+msgstr "Salut {name},"
+
 #: app/coach/ad_hoc.py
 msgid "Extra sessions before the plan starts"
 msgstr "Séances en plus avant le début du programme"
@@ -196,6 +254,50 @@ msgstr "Tu as utilisé la plus grande partie du coaching de ce mois-ci. Il se re
 #: app/coach/apply_screen.py
 msgid "An exercise in this change isn't one the app knows."
 msgstr "Un exercice de ce changement n’est pas connu de l’application."
+
+#: app/coach/away.py
+msgid "with what you'll have"
+msgstr "avec ce que tu auras sur place"
+
+#: app/coach/away.py
+msgid "Away, {kit}."
+msgstr "En déplacement, {kit}."
+
+#: app/coach/away.py
+msgid "Your workouts in those days now work {kit}. The usual ones are back after."
+msgstr "Tes séances de ces jours-là se font maintenant {kit}. Les habituelles reviennent après."
+
+#: app/coach/away.py
+msgid "with no equipment"
+msgstr "sans matériel"
+
+#: app/coach/away.py
+msgid "at a hotel gym"
+msgstr "dans une salle d’hôtel"
+
+#: app/coach/away.py
+msgid "with dumbbells"
+msgstr "avec des haltères"
+
+#: app/coach/away.py
+msgid "with resistance bands"
+msgstr "avec des élastiques"
+
+#: app/coach/away.py
+msgid "Your workouts in those days already work {kit}."
+msgstr "Tes séances de ces jours-là se font déjà {kit}."
+
+#: app/coach/away.py
+msgid "{day}: {names}"
+msgstr "{day} : {names}"
+
+#: app/coach/away.py
+msgid "Workouts {kit}"
+msgstr "Séances {kit}"
+
+#: app/coach/away.py
+msgid "Back to your usual workout."
+msgstr "Retour à ta séance habituelle."
 
 #: app/coach/capability.py
 msgid "Pull-ups"
@@ -621,6 +723,10 @@ msgid "Your {lift} hasn't moved for two weeks. Is anything getting in the way?"
 msgstr "Tu n’as pas progressé sur {lift} depuis deux semaines. Quelque chose te freine ?"
 
 #: app/coach/check_ins.py
+msgid "The holidays are coming up. What do they look like for your training?"
+msgstr "Les fêtes approchent. Côté entraînement, ça va ressembler à quoi pour toi ?"
+
+#: app/coach/check_ins.py
 msgid "Two weeks in. Outside your workouts, how are the walking and eating going? That's where most of the fat loss happens."
 msgstr "Deux semaines déjà. En dehors de tes séances, comment se passent la marche et l’alimentation ? C’est là que se joue l’essentiel de la perte de gras."
 
@@ -707,6 +813,22 @@ msgid "Eating is the hard part"
 msgstr "C’est l’alimentation qui coince"
 
 #: app/coach/check_ins.py
+msgid "Away, training there"
+msgstr "En déplacement, je m’entraîne sur place"
+
+#: app/coach/check_ins.py
+msgid "Less time than usual"
+msgstr "Moins de temps que d’habitude"
+
+#: app/coach/check_ins.py
+msgid "Same as usual"
+msgstr "Comme d’habitude"
+
+#: app/coach/check_ins.py
+msgid "More time than usual"
+msgstr "Plus de temps que d’habitude"
+
+#: app/coach/check_ins.py
 msgid "Loved it"
 msgstr "J’ai adoré"
 
@@ -739,6 +861,14 @@ msgid "One more set on the first exercise of each workout for the rest of this p
 msgstr "Une série de plus sur le premier exercice de chaque séance jusqu’à la fin de ce programme, puisque c’était trop facile."
 
 #: app/coach/check_ins.py
+msgid "Less time over the holidays: just the main lifts, a couple of sets each at your usual weights, until 3 January. Your full workouts pick up again after."
+msgstr "Moins de temps pendant les fêtes : juste les exercices principaux, deux séries chacun à tes charges habituelles, jusqu’au 3 janvier. Tes séances complètes reprennent ensuite."
+
+#: app/coach/check_ins.py
+msgid "More time over the holidays: one more set on the first exercise of each workout until 3 January."
+msgstr "Plus de temps pendant les fêtes : une série de plus sur le premier exercice de chaque séance, jusqu’au 3 janvier."
+
+#: app/coach/check_ins.py
 msgid "One set fewer on the smaller exercises for the rest of this plan, so the workouts are shorter."
 msgstr "Une série de moins sur les petits exercices jusqu’à la fin de ce programme, pour des séances plus courtes."
 
@@ -755,6 +885,7 @@ msgid "Your next workout is {focus}, on {day}. If your days have changed, or you
 msgstr "Ta prochaine séance ({focus}) est prévue le {day}. Si tes jours ont changé, ou si tu préfères reprendre en douceur, dis-le-moi en une phrase et je réorganise ta semaine."
 
 #: app/coach/comeback_mail.py
+#: app/coach/start_day.py
 msgid "You're getting this email because you train with Alpeak. To stop these emails, turn off Emails from your coach in Settings."
 msgstr "Tu reçois cet e-mail parce que tu t’entraînes avec Alpeak. Pour ne plus en recevoir, désactive « E-mails de ton coach » dans Réglages."
 
@@ -1163,6 +1294,10 @@ msgid "A chat with the coach: a work trip turns Wednesday into a 25-minute worko
 msgstr "Une discussion avec le coach : un déplacement transforme mercredi en séance de 25 minutes dans la chambre d’hôtel."
 
 #: app/coach/join_mail.py
+msgid "Pick the day you want to start: Monday {day} January works."
+msgstr "Choisis ton jour de départ, le lundi {day} janvier par exemple."
+
+#: app/coach/join_mail.py
 msgid "English version further down"
 msgstr "Version française plus bas"
 
@@ -1211,10 +1346,6 @@ msgid "You're in. Let's build your plan."
 msgstr "C’est parti. Construisons ton programme d’entraînement."
 
 #: app/coach/join_mail.py
-msgid "You signed up for a coach that fits training around your life, not the other way around. Your spot is open now."
-msgstr "Tu voulais un coach qui adapte l’entraînement à ta vie, et pas l’inverse. Ta place est ouverte."
-
-#: app/coach/join_mail.py
 msgid "Build my first plan"
 msgstr "Créer mon premier programme"
 
@@ -1235,16 +1366,20 @@ msgid "Your spot is ready."
 msgstr "Ta place est prête."
 
 #: app/coach/join_mail.py
-msgid "You asked to hear when Alpeak opens. It's open: sign up with this email address and your coach builds your first plan with you."
-msgstr "Tu voulais savoir quand Alpeak ouvrirait. C’est ouvert : inscris-toi avec cette adresse e-mail et ton coach construit ton premier programme avec toi."
-
-#: app/coach/join_mail.py
 msgid "Claim my spot"
 msgstr "Réserver ma place"
 
 #: app/coach/join_mail.py
 msgid "You're getting this email because you joined the Alpeak waiting list."
 msgstr "Tu reçois cet e-mail car tu es sur la liste d’attente d’Alpeak."
+
+#: app/coach/join_mail.py
+msgid "You signed up for a coach that fits training around your life, not the other way around. Your spot is open now."
+msgstr "Tu voulais un coach qui adapte l’entraînement à ta vie, et pas l’inverse. Ta place est ouverte."
+
+#: app/coach/join_mail.py
+msgid "You asked to hear when Alpeak opens. It's open: sign up with this email address and your coach builds your first plan with you."
+msgstr "Tu voulais savoir quand Alpeak ouvrirait. C’est ouvert : inscris-toi avec cette adresse e-mail et ton coach construit ton premier programme avec toi."
 
 #: app/coach/join_mail.py
 msgid "Your spot at Alpeak is ready"
@@ -1939,6 +2074,10 @@ msgstr "Merci, ça m’aide."
 #: app/coach/orchestrator.py
 msgid "Thanks."
 msgstr "Merci."
+
+#: app/coach/onboarding.py
+msgid "Start"
+msgstr "Départ"
 
 #: app/coach/onboarding.py
 msgid "Yes, I'll say below"
@@ -2806,6 +2945,18 @@ msgstr "ce qu’il faut prendre en compte"
 #: app/coach/setup_turn.py
 msgid "Got it, I've noted {what}."
 msgstr "Compris, j’ai noté {what}."
+
+#: app/coach/start_day.py
+msgid "Tomorrow's your first workout: {focus}, about {minutes} minutes. It's ready on Today."
+msgstr "Demain, c’est ta première séance : {focus}, environ {minutes} minutes. Elle t’attend dans Aujourd’hui."
+
+#: app/coach/start_day.py
+msgid "Tomorrow's your first workout: {focus}. It's ready on Today."
+msgstr "Demain, c’est ta première séance : {focus}. Elle t’attend dans Aujourd’hui."
+
+#: app/coach/start_day.py
+msgid "Your first workout is tomorrow"
+msgstr "Ta première séance, c’est demain"
 
 #: app/coach/start_loads.py
 msgid "Weights set from your last workout"
@@ -3759,6 +3910,7 @@ msgid "Your plan has changed since. Ask your coach to change it back."
 msgstr "Ton programme a changé entre-temps. Demande à ton coach de revenir en arrière."
 
 #: app/routers/billing.py
+#: app/routers/gifts.py
 msgid "Payments aren't available right now. Please try again in a few minutes."
 msgstr "Les paiements ne sont pas disponibles pour le moment. Réessaie dans quelques minutes."
 
@@ -3789,6 +3941,30 @@ msgstr "Désolé, je n’ai pas pu lire ça tout de suite. Ton message est enreg
 #: app/routers/chat.py
 msgid "Write a message first."
 msgstr "Écris d’abord un message."
+
+#: app/routers/gifts.py
+msgid "We couldn't find that gift code. Check it and try again."
+msgstr "On ne trouve pas ce code cadeau. Vérifie-le et réessaie."
+
+#: app/routers/gifts.py
+msgid "Check the email address."
+msgstr "Vérifie l’adresse e-mail."
+
+#: app/routers/gifts.py
+msgid "Pick a day in the next two months."
+msgstr "Choisis un jour dans les deux prochains mois."
+
+#: app/routers/gifts.py
+msgid "Too many tries. Please wait a little."
+msgstr "Trop d’essais. Attends un peu."
+
+#: app/routers/gifts.py
+msgid "This gift code has already been used."
+msgstr "Ce code cadeau a déjà été utilisé."
+
+#: app/routers/gifts.py
+msgid "This gift code was refunded, so it no longer works."
+msgstr "Ce code cadeau a été remboursé, il ne marche plus."
 
 #: app/routers/integrations.py
 msgid "This one can't be disconnected from the app."

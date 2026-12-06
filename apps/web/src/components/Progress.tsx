@@ -50,6 +50,79 @@ export function coachSummary(p: Progress, plannedThisWeek: number): string {
   return week
 }
 
+/** A number rolling up from day one's to today's, once, as the screen opens. */
+function RollUp({ from, to, render }: { from: number; to: number; render: (n: number) => string }) {
+  const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const [n, setN] = useState(still ? to : from)
+  useEffect(() => {
+    if (still || from === to) { setN(to); return }
+    let raf = 0
+    const start = performance.now() + 350
+    const tick = (now: number) => {
+      const k = Math.min(1, Math.max(0, (now - start) / 1100))
+      const eased = 1 - (1 - k) ** 3
+      setN(from + (to - from) * eased)
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [from, to, still])
+  return <>{render(n)}</>
+}
+
+/** Lifts done on at least three days that went up since the first: day one's best set
+ *  against the best now, biggest gain first. */
+function dayOneVsNow(lifts: ProgressLift[]): { lift: ProgressLift; gain: number }[] {
+  return lifts
+    .filter((l) => l.sessions >= 3)
+    .map((l) => {
+      const gain = l.weighted
+        ? (l.best.weight_kg ?? 0) - (l.first.weight_kg ?? 0)
+        : (l.best.reps ?? 0) - (l.first.reps ?? 0)
+      // Relative, so 5 kg on a curl ranks with 20 kg on a squat.
+      const base = l.weighted ? l.first.weight_kg || 1 : l.first.reps || 1
+      return { lift: l, gain, rel: gain / base }
+    })
+    .filter((x) => x.gain > 0)
+    .sort((a, b) => b.rel - a.rel)
+    .slice(0, 4)
+}
+
+function DayOne({ lifts }: { lifts: ProgressLift[] }) {
+  const rows = dayOneVsNow(lifts)
+  if (!rows.length) return null
+  return (
+    <section className="pg-dayone" data-testid="day-one">
+      <h3 className="pg-h"><Trans>Day one vs now</Trans></h3>
+      <ul>
+        {rows.map(({ lift: l, gain }) => {
+          const kg = (n: number) => formatNumber(Math.round(n * 2) / 2)
+          const reps = (n: number) => String(Math.round(n))
+          return (
+            <li key={l.exercise}>
+              <span className="pg-name">{l.exercise}</span>
+              <span className="pg-gain">{l.weighted ? t`+${kg(gain)} kg` : plural(gain, { one: '+# rep', other: '+# reps' })}</span>
+              <span className="pg-then num">
+                <span className="muted small">{fmtDay(l.first.date, { day: 'numeric', month: 'short' })}</span>
+                {setWords(l.first)}
+              </span>
+              <span className="pg-now num">
+                <span className="muted small"><Trans>Now</Trans></span>
+                <b>
+                  {l.weighted && l.best.weight_kg
+                    ? <RollUp from={l.first.weight_kg ?? 0} to={l.best.weight_kg} render={(n) => t`${kg(n)} kg`} />
+                    : <RollUp from={l.first.reps ?? 0} to={l.best.reps ?? 0} render={(n) => plural(Math.round(n), { one: '# rep', other: '# reps' })} />}
+                  {l.weighted && l.best.weight_kg && l.best.reps ? <span className="pg-reps"> × {reps(l.best.reps)}</span> : null}
+                </b>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 /** "5 weeks in a row": a plain fact under the bars, from two weeks on. */
 function WeeksInARow({ n }: { n?: number }) {
   if (!n || n < 2) return null
@@ -130,6 +203,8 @@ export function ProgressSheet({ p, plannedThisWeek, onClose }: { p: Progress; pl
           <span className="pg-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
           <span>{coachSummary(p, plannedThisWeek)}</span>
         </p>
+
+        <DayOne lifts={p.lifts} />
 
         <h3 className="pg-h"><Trans>Workouts per week</Trans></h3>
         <WeekBars weeks={p.weeks} />

@@ -371,3 +371,70 @@ def test_other_goals_are_not_asked_about_walking(setup, catalog):
     plan = _done_until(repo, repo.get_plan(plan.id), MONDAY + timedelta(days=14))
     picked = check_ins.due(repo, catalog, user, plan, MONDAY + timedelta(days=15))
     assert picked is None or picked[0] != "moving"
+
+
+# ------------------------------------------------------------------ the holidays
+
+HOLIDAY_START = date(2026, 12, 7)  # a plan that runs through the holidays
+
+
+@pytest.fixture
+def holidays(catalog):
+    repo = InMemoryRepository()
+    user = UserModel(days_per_week=3, goals=["hypertrophy"], equipment=GEAR)
+    repo.save_user_model(user)
+    plan = plan_service.create_plan(repo, catalog, user, start=HOLIDAY_START, weeks=6)
+    return repo, user, plan
+
+
+def test_mid_december_the_coach_asks_once_about_the_holidays(holidays, catalog):
+    repo, user, plan = holidays
+    assert check_ins.due(repo, catalog, user, plan, date(2026, 12, 11)) is None or \
+        check_ins.due(repo, catalog, user, plan, date(2026, 12, 11))[0] != "holidays"
+    plan = _done_until(repo, plan, date(2026, 12, 14))
+    for b in plan.blocks:  # first-week question already asked
+        b.check_ins = []
+    asked = check_ins.ask(repo, catalog, user, plan, date(2026, 12, 14))
+    assert asked is not None
+    if asked.kind != "holidays":  # first week question came first: answer it, a week later
+        stored = repo.get_plan(plan.id)
+        stored.blocks[0].check_ins[-1].answered_on = date(2026, 12, 14)
+        repo.save_plan(stored)
+        asked = check_ins.ask(repo, catalog, user, repo.get_plan(plan.id), date(2026, 12, 21))
+    assert asked is not None and asked.kind == "holidays"
+    msg = _messages(repo, user)[-1]
+    assert msg.content == "The holidays are coming up. What do they look like for your training?"
+    away = msg.quick_replies[0]
+    assert away["action"] == "open_away" and away["until"] == "2027-01-03"
+    assert [q["action"] for q in msg.quick_replies[1:]] == ["send", "send", "send"]
+    stored = repo.get_plan(plan.id)
+    stored.blocks[0].check_ins[-1].answered_on = date(2026, 12, 21)
+    repo.save_plan(stored)
+    assert check_ins.due(repo, catalog, user, repo.get_plan(plan.id), date(2026, 12, 22)) is None \
+        or check_ins.due(repo, catalog, user, repo.get_plan(plan.id),
+                         date(2026, 12, 22))[0] != "holidays"
+
+
+def test_less_time_over_the_holidays_keeps_only_the_main_lifts_in_those_days(holidays, catalog):
+    _repo, _user, plan = holidays
+    today = date(2026, 12, 15)
+    ops, why = check_ins.adapt(plan, catalog, {"holidays": "fewer"}, today)
+    assert ops and "until 3 January" in why
+    days = {s.id: s.date for s in plan.all_sessions()}
+    assert all(date(2026, 12, 21) <= days[op.session_id] <= date(2027, 1, 3) for op in ops)
+    assert plan_service  # same diff path as every change
+    from app.coach import adaptation
+    assert adaptation.validate_and_apply(plan, PlanDiff(ops=ops), catalog).applied
+
+
+def test_more_time_over_the_holidays_adds_a_set_in_those_days(holidays, catalog):
+    _repo, _user, plan = holidays
+    ops, why = check_ins.adapt(plan, catalog, {"holidays": "more"}, date(2026, 12, 15))
+    assert ops and all(op.sets_delta == 1 for op in ops) and "one more set" in why
+    days = {s.id: s.date for s in plan.all_sessions()}
+    assert all(date(2026, 12, 21) <= days[op.session_id] <= date(2027, 1, 3) for op in ops)
+
+
+def test_same_as_usual_changes_nothing(holidays, catalog):
+    _repo, _user, plan = holidays
+    assert check_ins.adapt(plan, catalog, {"holidays": "same"}, date(2026, 12, 15)) == ([], "")

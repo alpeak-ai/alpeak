@@ -20,7 +20,7 @@ from __future__ import annotations
 import logging
 import math
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from html import escape
 
 from app import mail
@@ -98,14 +98,32 @@ def _hero_alt() -> str:
              "workout in the hotel room.")
 
 
-def welcome_content(free_days: int | None) -> Content:
+def new_year_monday(today: date) -> date | None:
+    """In December, the first Monday of January: the day many people want to start, and
+    one the app offers at setup (apps/web SetupFlow). None the rest of the year."""
+    if today.month != 12:
+        return None
+    jan1 = date(today.year + 1, 1, 1)
+    return jan1 + timedelta(days=(7 - jan1.weekday()) % 7)
+
+
+def _season(lead: str, today: date | None) -> str:
+    """The lead, with "pick the day you start" in December (setup asks for it)."""
+    monday = new_year_monday(today or date.today())
+    if monday is None:
+        return lead
+    return lead + " " + _("Pick the day you want to start: Monday {day} January works.",
+                          day=monday.day)
+
+
+def welcome_content(free_days: int | None, today: date | None = None) -> Content:
     """In the current language. `free_days`: days left on their free trial, if any."""
     return Content(
         lang=current(),
         preheader=_("Your coach is ready. Your first plan takes a few minutes."),
         heading=_("You're in. Let's build your plan."),
-        lead=_("You signed up for a coach that fits training around your life, not the "
-               "other way around. Your spot is open now."),
+        lead=_season(_("You signed up for a coach that fits training around your life, not "
+                       "the other way around. Your spot is open now."), today),
         button=_("Build my first plan"),
         hero_alt=_hero_alt(),
         points_title=_("What's waiting for you"),
@@ -115,13 +133,13 @@ def welcome_content(free_days: int | None) -> Content:
     )
 
 
-def invite_content(trial_days: int) -> Content:
+def invite_content(trial_days: int, today: date | None = None) -> Content:
     return Content(
         lang=current(),
         preheader=_("Alpeak is open. Your spot is saved for this email address."),
         heading=_("Your spot is ready."),
-        lead=_("You asked to hear when Alpeak opens. It's open: sign up with this email "
-               "address and your coach builds your first plan with you."),
+        lead=_season(_("You asked to hear when Alpeak opens. It's open: sign up with this "
+                       "email address and your coach builds your first plan with you."), today),
         button=_("Claim my spot"),
         hero_alt=_hero_alt(),
         points_title=_("What's waiting for you"),
@@ -254,7 +272,7 @@ def welcome(settings: Settings, repo, user_id: str,
     now = now or datetime.now(UTC)
     url = _app_url(settings)
     with use(repo.get_user_model(user_id).locale):
-        c = welcome_content(_free_days(repo, user_id, now))
+        c = welcome_content(_free_days(repo, user_id, now), now.date())
         subject = _("You're in: your coach is ready")
     return subject, text(c, url), html(settings, [c], url)
 

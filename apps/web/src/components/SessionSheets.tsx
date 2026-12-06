@@ -38,7 +38,10 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
         sets: String(a?.sets ?? p.sets),
         // a timed exercise logs seconds per set in the same column
         reps: String(isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? '') : (a?.reps ?? p.rep_high ?? p.rep_low ?? '')),
-        kg: a?.weight_kg != null ? String(a.weight_kg) : prev != null ? String(prev) : p.start_kg != null ? String(p.start_kg) : '',
+        // Nothing measured yet: the first guess the workout suggested, as the live workout
+        // fills it in (so the two ways to log a workout agree).
+        kg: a?.weight_kg != null ? String(a.weight_kg) : prev != null ? String(prev) : p.start_kg != null ? String(p.start_kg)
+          : p.guess_kg != null ? String(p.guess_kg) : '',
         left: a?.rpe != null ? String(Math.max(0, 10 - a.rpe)) : '',
       }
     }

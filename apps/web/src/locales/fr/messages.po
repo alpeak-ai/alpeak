@@ -92,7 +92,7 @@ msgstr "{0} : +{kg} kg depuis le {since}."
 #. placeholder {0}: kg(n)
 #: src/components/Progress.tsx
 msgid "{0} kg"
-msgstr ""
+msgstr "{0} kg"
 
 #. placeholder {0}: formatNumber(num(nRow.kg) ?? 0)
 #. placeholder {0}: formatNumber(num(r.kg) ?? 0)
@@ -105,7 +105,7 @@ msgstr "{0} kg × {1}"
 #. placeholder {0}: formatNumber(kg)
 #: src/components/LiveWorkout.tsx
 msgid "{0} kg × {reps}"
-msgstr ""
+msgstr "{0} kg × {reps}"
 
 #. placeholder {0}: p.months
 #: src/components/GiftPage.tsx
@@ -398,7 +398,7 @@ msgstr "{reps, plural, one {# rép.} other {# rép.}}"
 
 #: src/components/LiveWorkout.tsx
 msgid "{reps} reps"
-msgstr ""
+msgstr "{reps} rép."
 
 #: src/components/ProfileCards.tsx
 msgid "{set} of {total} movements set"

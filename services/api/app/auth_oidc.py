@@ -407,8 +407,15 @@ class OidcAuthProvider:
             self.repo.save_user_model(user)
         # On the landing page's waiting list too: they are an account now, one list is
         # enough (an invite is used up here).
+        was_invited = access.invited(self.repo, email)
         self.repo.delete_waitlist_entry(email)
         logger.info("%s account signed in (%s)", "returning" if old else "new", account.access.value)
+        # Open sign-ups: in straight away, so the welcome comes now (someone let in
+        # later gets "you're in"; someone invited already got their invitation).
+        if old is None and not was_invited and account.access is access.Access.active:
+            from app.coach import join_mail
+
+            join_mail.send_open_welcome_soon(get_settings(), self.repo, account.user_id)
         return account
 
     def _keep_adults_only(self, account: Account) -> None:

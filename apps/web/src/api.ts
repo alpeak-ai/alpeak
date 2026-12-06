@@ -40,6 +40,7 @@ import type {
   SignInResult,
   SyncJob,
   UsageSummary,
+  WelcomeNote,
 } from './types'
 
 import type { HealthUpload } from './lib/healthUpload'
@@ -810,6 +811,19 @@ export async function getJoinSettings(): Promise<AdminJoin> {
 
 export async function saveJoinSettings(body: JoinSettings): Promise<AdminJoin> {
   return json(await apiFetch(`${API_URL}/admin/join`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }))
+}
+
+/** The personal note at the end of the joining emails (Admin). */
+export async function getWelcomeNote(): Promise<WelcomeNote> {
+  return json(await apiFetch(`${API_URL}/admin/welcome-note`))
+}
+
+export async function saveWelcomeNote(body: WelcomeNote): Promise<WelcomeNote> {
+  return json(await apiFetch(`${API_URL}/admin/welcome-note`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

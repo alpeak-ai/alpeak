@@ -675,6 +675,10 @@ msgstr "An injury, a sore spot, a health condition."
 msgid "Ankle"
 msgstr "Ankle"
 
+#: src/components/SetupFlow.tsx
+msgid "Another day"
+msgstr "Another day"
+
 #: src/components/ProfileCards.tsx
 msgid "Answer"
 msgstr "Answer"
@@ -715,6 +719,10 @@ msgstr "Apps you connect"
 #: src/components/EventCards.tsx
 msgid "Around {0}"
 msgstr "Around {0}"
+
+#: src/components/SetupFlow.tsx
+msgid "As soon as I can"
+msgstr "As soon as I can"
 
 #: src/components/Tour.tsx
 msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
@@ -3705,6 +3713,10 @@ msgstr "Start a {0}-day trial from today"
 msgid "Start at {kg} kg"
 msgstr "Start at {kg} kg"
 
+#: src/components/SetupFlow.tsx
+msgid "Start day"
+msgstr "Start day"
+
 #: src/components/LiveWorkout.tsx
 msgid "Start next set"
 msgstr "Start next set"
@@ -4441,6 +4453,10 @@ msgstr "What you'll have there"
 #: src/components/SetupFlow.tsx
 msgid "When can you train?"
 msgstr "When can you train?"
+
+#: src/components/SetupFlow.tsx
+msgid "When to start"
+msgstr "When to start"
 
 #: src/components/Consent.tsx
 msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."

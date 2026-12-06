@@ -675,6 +675,10 @@ msgstr "Une blessure, une zone douloureuse, un problème de santé."
 msgid "Ankle"
 msgstr "Cheville"
 
+#: src/components/SetupFlow.tsx
+msgid "Another day"
+msgstr "Un autre jour"
+
 #: src/components/ProfileCards.tsx
 msgid "Answer"
 msgstr "Répondre"
@@ -715,6 +719,10 @@ msgstr "Applications connectées"
 #: src/components/EventCards.tsx
 msgid "Around {0}"
 msgstr "Environ {0}"
+
+#: src/components/SetupFlow.tsx
+msgid "As soon as I can"
+msgstr "Dès que possible"
 
 #: src/components/Tour.tsx
 msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
@@ -3705,6 +3713,10 @@ msgstr "Commencer un essai de {0} jours à partir d’aujourd’hui"
 msgid "Start at {kg} kg"
 msgstr "Commence à {kg} kg"
 
+#: src/components/SetupFlow.tsx
+msgid "Start day"
+msgstr "Jour de départ"
+
 #: src/components/LiveWorkout.tsx
 msgid "Start next set"
 msgstr "Série suivante"
@@ -4441,6 +4453,10 @@ msgstr "Ce que tu auras sur place"
 #: src/components/SetupFlow.tsx
 msgid "When can you train?"
 msgstr "Quand peux-tu t’entraîner ?"
+
+#: src/components/SetupFlow.tsx
+msgid "When to start"
+msgstr "Quand commencer"
 
 #: src/components/Consent.tsx
 msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."

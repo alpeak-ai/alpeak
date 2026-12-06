@@ -197,6 +197,50 @@ msgstr "Tu as utilisé la plus grande partie du coaching de ce mois-ci. Il se re
 msgid "An exercise in this change isn't one the app knows."
 msgstr "Un exercice de ce changement n’est pas connu de l’application."
 
+#: app/coach/away.py
+msgid "with what you'll have"
+msgstr "avec ce que tu auras sur place"
+
+#: app/coach/away.py
+msgid "Away, {kit}."
+msgstr "En déplacement, {kit}."
+
+#: app/coach/away.py
+msgid "Your workouts in those days now work {kit}. The usual ones are back after."
+msgstr "Tes séances de ces jours-là se font maintenant {kit}. Les habituelles reviennent après."
+
+#: app/coach/away.py
+msgid "with no equipment"
+msgstr "sans matériel"
+
+#: app/coach/away.py
+msgid "at a hotel gym"
+msgstr "dans une salle d’hôtel"
+
+#: app/coach/away.py
+msgid "with dumbbells"
+msgstr "avec des haltères"
+
+#: app/coach/away.py
+msgid "with resistance bands"
+msgstr "avec des élastiques"
+
+#: app/coach/away.py
+msgid "Your workouts in those days already work {kit}."
+msgstr "Tes séances de ces jours-là se font déjà {kit}."
+
+#: app/coach/away.py
+msgid "{day}: {names}"
+msgstr "{day} : {names}"
+
+#: app/coach/away.py
+msgid "Workouts {kit}"
+msgstr "Séances {kit}"
+
+#: app/coach/away.py
+msgid "Back to your usual workout."
+msgstr "Retour à ta séance habituelle."
+
 #: app/coach/capability.py
 msgid "Pull-ups"
 msgstr "Tractions"

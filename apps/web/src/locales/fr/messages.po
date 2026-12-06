@@ -741,6 +741,15 @@ msgstr "Exercices évités"
 msgid "Avoids {0}"
 msgstr "Évite {0}"
 
+#: src/components/EventCards.tsx
+msgid "Away"
+msgstr "En déplacement"
+
+#. placeholder {0}: ev.activity
+#: src/components/EventCards.tsx
+msgid "Away: {0}"
+msgstr "En déplacement : {0}"
+
 #: src/components/Coach.tsx
 #: src/components/GuestSetup.tsx
 #: src/components/LiveWorkout.tsx
@@ -1377,6 +1386,7 @@ msgstr "Télécharger mes données"
 msgid "Drop"
 msgstr "Retirer"
 
+#: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Dumbbells"
 msgstr "Haltères"
@@ -1531,6 +1541,10 @@ msgstr "En plus"
 #: src/components/ProfileCards.tsx
 msgid "Familiar exercises"
 msgstr "Exercices familiers"
+
+#: src/components/EventCards.tsx
+msgid "Family, a work trip, a holiday…"
+msgstr "En famille, un voyage pro, des vacances…"
 
 #: src/components/HowToSheet.tsx
 msgid "Feel it in:"
@@ -1867,6 +1881,10 @@ msgstr "stable"
 #: src/components/ProfileCards.tsx
 msgid "Home gym"
 msgstr "Salle à domicile"
+
+#: src/components/EventCards.tsx
+msgid "Hotel gym"
+msgstr "Salle d’hôtel"
 
 #: src/components/Consent.tsx
 msgid "How AI is used"
@@ -2655,6 +2673,10 @@ msgstr "pas de plafond"
 msgid "no coach"
 msgstr "pas de coach"
 
+#: src/components/EventCards.tsx
+msgid "No equipment"
+msgstr "Sans matériel"
+
 #: src/components/setupCoach.ts
 msgid "No equipment is fine: bodyweight moves that get harder as you do."
 msgstr "Sans matériel, aucun souci : des exercices au poids du corps qui se corsent à mesure que tu progresses."
@@ -3234,6 +3256,7 @@ msgstr "répétitions en réserve"
 msgid "Reps/s"
 msgstr "Rép./s"
 
+#: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Resistance bands"
 msgstr "Bandes élastiques"
@@ -4077,6 +4100,10 @@ msgstr "réel {tk}"
 msgid "Training"
 msgstr "Entraînement"
 
+#: src/components/EventCards.tsx
+msgid "Training at a hotel gym"
+msgstr "Entraînement en salle d’hôtel"
+
 #: src/lib/traits.ts
 msgid "Training background"
 msgstr "Parcours sportif"
@@ -4095,6 +4122,18 @@ msgstr "Historique d’entraînement"
 #: src/components/Welcome.tsx
 msgid "Training that fits <0>you</0>"
 msgstr "Un entraînement fait pour <0>toi</0>"
+
+#: src/components/EventCards.tsx
+msgid "Training with dumbbells"
+msgstr "Entraînement avec des haltères"
+
+#: src/components/EventCards.tsx
+msgid "Training with no equipment"
+msgstr "Entraînement sans matériel"
+
+#: src/components/EventCards.tsx
+msgid "Training with resistance bands"
+msgstr "Entraînement avec des élastiques"
 
 #: src/lib/muscles.ts
 msgid "traps"
@@ -4395,6 +4434,10 @@ msgstr "Ce que tu choisis ici passe en premier."
 msgid "What you want from training"
 msgstr "Ce que tu attends de l’entraînement"
 
+#: src/components/EventCards.tsx
+msgid "What you'll have there"
+msgstr "Ce que tu auras sur place"
+
 #: src/components/SetupFlow.tsx
 msgid "When can you train?"
 msgstr "Quand peux-tu t’entraîner ?"
@@ -4411,6 +4454,10 @@ msgstr "Où"
 #: src/components/You.tsx
 msgid "Where \"{0}\" comes from"
 msgstr "D’où vient « {0} »"
+
+#: src/components/EventCards.tsx
+msgid "Where (optional)"
+msgstr "Où (facultatif)"
 
 #: src/components/SetupFlow.tsx
 msgid "Where you start"

@@ -45,6 +45,7 @@ GLOSSARY: list[tuple[str, str]] = [
     (r"grands? dorsaux", "dorsaux"),
     (r"\w·\w", "no inclusive dots: masculine generic, or a word without gender"),
     (r"(?<!\w)physio(?!\w)", "kinésithérapeute"),
+    (r"(?i)(?<!\w)charges?(?!\w)(?! aiguë| du quotidien)", "« poids » (Thib, 2026-12-06: « charge » is gym jargon)"),
     (r"(?<!\w)Désentraînement|répétition unique", "plain words: « max sur une répétition », « perte de niveau »"),
 ]
 
@@ -59,6 +60,23 @@ CALQUES: list[tuple[str, str]] = [
     (r"(?i)écrite? pour être lue?", "« written to be read »"),
     (r"(?i)pas fan (de|des)", "« not a fan of »"),
     (r"(?i)de (votre|ton) côté", "« on your side »"),
+]
+
+# Words the website's readers don't use: most of them don't lift, they want to get fit. The
+# app keeps its own words (glossary above); the public pages say it plainly. (pattern, instead)
+LANDING_JARGON: list[tuple[str, str]] = [
+    (r"(?<!\w)[Ee]ssa(yez|ie)(?!\w)", "reads as an order: show it, or « Découvre »"),
+    (r"(?i)séances? en chambre", "sounds sexual: « séance à l’hôtel »"),
+    (r"(?i)(lire|voir|consulter) le code", "open source: just say « open source », never « the code »"),
+    (r"(?i)(?<!\w)soulev(é|ée|és|er|ait|ons)(?!\w)", "« ce que tu as fait »"),
+    (r"(?i)(?<!\w)rowing(?!\w)", "« tirage », or name the body part"),
+    (r"(?i)en réserve", "« quand tu pourrais encore en faire deux »"),
+    (r"(?i)(séances?|jours?|rowing|tirages?) lourds?|(?<!\w)lourds?(?!\w)(?= au| à la)", "« intense », or what it means for the reader"),
+    (r"(?i)(?<!\w)goblet(?!\w)", "« squat avec haltère »"),
+    (r"(?i)bulgares?|hip thrust|soulevé de terre|deadlift|développés?(?! (de|du|des|par))|élévations?",
+     "an everyday exercise (pompes, fentes, gainage) or what it does"),
+    (r"(?i)(?<!\w)(RIR|RPE|1RM|volume|deload|superset|split|reps?|failure|PR)(?!\w)", "plain words"),
+    (r"(?i)mêmes? séries|séries (sont )?passées", "say what changes for the reader"),
 ]
 
 # "tu" everywhere, never "vous" (Thib 2026-12-05: a young, fitness audience, and "vous"
@@ -176,6 +194,17 @@ def test_no_translated_turns_of_phrase() -> None:
         for pattern, why in CALQUES:
             if m := re.search(pattern, fr):
                 problems.append(f"[{where}] « {m.group(0)} » ({why}): {fr!r}")
+    _report(problems)
+
+
+def test_the_landing_page_has_no_gym_jargon() -> None:
+    problems = []
+    for where, _en, fr in SENTENCES:
+        if not where.startswith("landing"):
+            continue
+        for pattern, instead in LANDING_JARGON:
+            if m := re.search(pattern, fr):
+                problems.append(f"[{where}] « {m.group(0)} » -> {instead}: {fr!r}")
     _report(problems)
 
 

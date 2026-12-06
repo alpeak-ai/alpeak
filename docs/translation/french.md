@@ -54,6 +54,14 @@ the public pages:
   coach; name Alpeak or the programme, or say "un accompagnement en personne".
 - **Same words as the app**: "programme" (not "plan"), "matériel" (not "équipement"),
   "séance".
+- **No gym words (Thib, 2026-12-06).** Most visitors don't lift; they want to get fit.
+  "poids", not "charge"; "ce que tu as fait", not "ce que tu as soulevé"; "quand tu pourrais
+  encore en faire deux", not "répétitions en réserve"; "séances intenses", not "séances
+  lourdes". Name everyday exercises (pompes, fentes, squats, gainage) or the body part, not
+  "rowing", "développé", "soulevé de terre", "hip thrust", "squat goblet/bulgare". The
+  English pages follow the same rule.
+- **No orders, no awkward images**: no "Essaie/Essayez" as a call to action, no "séance en
+  chambre" (say "à l’hôtel"), and open source is just "open source", never "lire le code".
 
 The style test fails on the calques found so far; add any new one there.
 
@@ -75,7 +83,7 @@ The style test fails on the calques found so far; add any new one there.
 | heaviest single rep | max sur une répétition | répétition unique |
 | something to work around | à prendre en compte | à ménager |
 | log (a workout) | enregistrer | logger |
-| weight on the bar | charge | poids (except body weight, "poids du corps") |
+| weight on the bar | poids (Thib, 2026-12-06) | charge |
 
 ## Grammar traps
 

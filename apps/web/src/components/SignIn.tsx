@@ -7,6 +7,7 @@ import { markSignedIn, readPendingSetup, signedInBefore } from '../pendingSetup'
 import { GuestSetup } from './GuestSetup'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { BrandMark } from './ui/BrandMark'
 
 type Gate = 'loading' | 'signed-in' | 'signed-out'
 
@@ -83,6 +84,7 @@ export function SignInButtons({ locked = false }: { locked?: boolean }) {
 function SignInScreen({ onNew }: { onNew: () => void }) {
   return (
     <main className="signin-screen">
+      <span className="brand"><BrandMark />Alpeak</span>
       <div className="signin-card">
         <h1 className="welcome-title"><Trans>Training that fits <strong>you</strong></Trans></h1>
         <p className="muted"><Trans>Sign in to pick up where you left off.</Trans></p>

@@ -81,3 +81,37 @@ test('the plan is drawn as a ridge, and a week tapped on it opens below', async 
   await last.click()
   await expect(head).toHaveAttribute('aria-expanded', 'true')
 })
+
+test('away with no equipment changes those workouts, and removing it puts them back', async ({ page }) => {
+  const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
+  const plan = plans[plans.length - 1]
+  const sessions = plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
+  const upcoming = sessions.filter((x) => x.status === 'planned').sort((a, b) => a.date.localeCompare(b.date))
+  const first = upcoming[0]
+  const before = first.prescriptions.map((p) => p.exercise_id)
+
+  await page.getByRole('button', { name: 'Plan actions' }).click()
+  await page.getByRole('button', { name: 'Add an event' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('tab', { name: 'Away' }).click()
+  await sheet.getByPlaceholder(/Family/).fill('Family')
+  await sheet.getByLabel('From').fill(first.date)
+  await sheet.getByLabel('Until').fill(upcoming[1].date)
+  await sheet.getByRole('button', { name: 'No equipment' }).click()
+  await sheet.getByRole('button', { name: 'Save and fit the week' }).click()
+  const card = page.getByTestId('event-options-card')
+  await expect(card).toContainText('Away: Family')
+  await expect(card).toContainText('with no equipment')
+  await expect(card.getByRole('radio')).toHaveCount(0)
+  await expect(card.getByRole('button', { name: 'Undo' })).toBeVisible()
+
+  const changed = (await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()) as Plan
+  const after = changed.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)
+  expect(after?.prescriptions.map((p) => p.exercise_id)).not.toEqual(before)
+
+  const event = changed.events![0]
+  await page.request.delete(`${API_URL}/plans/${plan.id}/events/${event.id}`)
+  const back = (await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()) as Plan
+  const restored = back.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)
+  expect(restored?.prescriptions.map((p) => p.exercise_id)).toEqual(before)
+})

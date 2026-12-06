@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, slidePlan, undoChange } from '../api'
 import { Ridge } from './Ridge'
 import { useStore } from '../store'
 import type { AdaptPreview, PlannedEvent, Session } from '../types'
 import { addDays, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, planWeeks, weekLabel, weekMonday, weekStart } from '../lib/plan'
-import { EventRow, EventSheet, OptionsCard, eventWhen, withOption } from './EventCards'
+import { EventRow, EventSheet, OptionsCard, eventWhen, takeAwayRequest, withOption } from './EventCards'
+import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
 import { ForecastCard } from './Forecast'
 import { ExerciseList } from './Today'
@@ -33,6 +34,9 @@ export function Plan() {
   // plan's after it (Undo is offered while the plan is still there), `undone` after Undo.
   const [adapt, setAdapt] = useState<{ preview: AdaptPreview; version: number | null; undone?: boolean } | null>(null)
   const [eventSheet, setEventSheet] = useState(false)
+  // The holiday check-in's "Away" tap opens the sheet on Away, with the days filled in.
+  const [awayAsk] = useState<AwayRequest | null>(() => takeAwayRequest())
+  useEffect(() => { if (awayAsk) setEventSheet(true) }, [awayAsk])
   // An event's ways to fit the week: `picked` is the one in the plan (the best, saved at
   // once), null when none is; `version` the plan's after it.
   const [eventCard, setEventCard] = useState<{ preview: AdaptPreview; picked: number | null; version: number | null; conflict?: boolean } | null>(null)
@@ -262,6 +266,7 @@ export function Plan() {
       {eventSheet && (
         <EventSheet
           busy={busy === 'event'}
+          initial={awayAsk ?? undefined}
           onClose={() => setEventSheet(false)}
           onSave={(body) => void run('event', async () => {
             const out = await addEvent(planId, body)

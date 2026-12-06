@@ -151,6 +151,12 @@ class PriceOut(BaseModel):
     currency: str
 
 
+class OfferOut(BaseModel):
+    amount_off_minor: int  # off the monthly price, each month
+    months: int
+    join_by: str  # the last day to join (ISO date)
+
+
 class PlanOut(BaseModel):
     """What the person's coaching includes and why, for the Plan screen in Settings."""
 
@@ -167,8 +173,18 @@ class PlanOut(BaseModel):
     prices: dict[str, PriceOut] = {}  # "monthly", "months_3", "months_6", "months_12"
     # Admins where a Stripe sandbox is set up: checkout can be a test payment.
     test_payments: bool = False
+    # The New Year offer, while this person gets it (app.billing.new_year).
+    offer: OfferOut | None = None
     # The website subscription or fixed offer is a test payment (sandbox), not a real one.
     test_purchase: bool = False
+
+
+def _offer(repo, user_id: str, now) -> OfferOut | None:
+    from app.billing import new_year
+
+    o = new_year.offer_for(repo, user_id, now)
+    return None if o is None else OfferOut(amount_off_minor=o.amount_off_minor,
+                                           months=o.months, join_by=o.join_by.isoformat())
 
 
 @router.get("/me/plan", response_model=PlanOut)
@@ -201,6 +217,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
         prices={k: PriceOut(amount_minor=p.amount_minor, currency=p.currency)
                 for k, p in billing.prices(c.settings, now).items()},
         test_payments=billing.test_enabled(c.settings) and roles.is_admin(user_id, c.repo),
+        offer=_offer(c.repo, user_id, billing.now()) if billing.enabled(c.settings) else None,
         test_purchase=(sub is not None and sub.provider in billing.TEST_PROVIDERS) or any(
             p.provider in billing.TEST_PROVIDERS and p.ends_at.replace(tzinfo=p.ends_at.tzinfo or UTC) > now
             for p in c.repo.list_passes(user_id)),

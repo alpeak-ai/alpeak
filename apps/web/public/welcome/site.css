@@ -453,3 +453,10 @@ footer .wrap { align-items: flex-start; justify-content: space-between; gap: 32p
 .price ul li:first-child { color: var(--fg); font-weight: 650; }
 .panel .proposal .change-row { grid-template-columns: 64px 1fr; }
 
+
+/* Open source link above the hero title */
+.oss-pill { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 6px 14px 6px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); text-decoration: none; background: var(--surface); }
+.oss-pill svg { width: 16px; height: 16px; fill: currentColor; }
+.oss-pill span { font-weight: 650; color: var(--fg); }
+.oss-pill:hover { color: var(--fg); }
+.pledge p a { color: inherit; }

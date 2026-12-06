@@ -4245,6 +4245,10 @@ msgstr "Merci de ton inscription. Alpeak ouvre ses portes à quelques personnes 
 msgid "Thanks for signing up. Alpeak is opening to a few people at a time, and we'll let you in soon. We'll email you as soon as you're in."
 msgstr "Merci de ton inscription. Alpeak ouvre ses portes à quelques personnes à la fois, et ton tour arrive bientôt. Nous t’enverrons un e-mail dès que tu pourras entrer."
 
+#: src/components/Feedback.tsx
+msgid "Thanks!"
+msgstr "Merci !"
+
 #: src/components/Membership.tsx
 msgid "Thanks! Your payment is going through. This takes a few seconds."
 msgstr "Merci ! Ton paiement est en cours. Cela prend quelques secondes."

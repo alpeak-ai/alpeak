@@ -234,11 +234,15 @@ export function Settings() {
       <section className="card settings-card">
         <CoachingThisMonth />
         <MembershipRow m={membership} onOpen={() => setSheet('membership')} />
-        <button className="setting" onClick={() => setSheet('integrations')}>
-          <span className="grow"><Trans>Integrations</Trans></span>
-          <span className={`badge ${conn.integrations[0]}`}>{conn.integrations[1]}</span>
-          <Icon name="chevron" size={16} />
-        </button>
+        {/* Only when this device has something to connect (the phone app's health store, or
+            the server's own Garmin login): an empty list is a dead end, not a promise. */}
+        {conn.hasIntegrations && (
+          <button className="setting" onClick={() => setSheet('integrations')}>
+            <span className="grow"><Trans>Integrations</Trans></span>
+            <span className={`badge ${conn.integrations[0]}`}>{conn.integrations[1]}</span>
+            <Icon name="chevron" size={16} />
+          </button>
+        )}
         <button className="setting" onClick={() => setSheet('data')}>
           <span className="grow"><Trans>Your data</Trans></span>
           <Icon name="chevron" size={16} />
@@ -395,7 +399,7 @@ function AddSheet({ busy, onClose, onAdd }: { busy: boolean; onClose: () => void
 
 function useConn() {
   const { integrations } = useStore()
-  return { integrations: integrationsBadge(integrations) }
+  return { integrations: integrationsBadge(integrations), hasIntegrations: !!integrations?.providers.length }
 }
 
 /** Does this person run the server (an admin)? Without sign-in the server has one user,

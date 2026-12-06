@@ -35,7 +35,7 @@
     "@lingui/cli": "^6.12.0",
     "@lingui/conf": "^6.12.0",
     "@lingui/format-po": "^6.12.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "^22.20.7",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",

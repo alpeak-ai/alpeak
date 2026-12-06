@@ -277,6 +277,9 @@ class BestsOut(BaseModel):
     """The prescriptions whose set beats that lift's best of every earlier day."""
 
     bests: list[str]
+    #: The prescriptions whose lift was never done before: today's set is the number to
+    #: beat next time (the summary's "starting line").
+    firsts: list[str] = []
     #: One line on the days people usually give up, when this workout is the first one
     #: past such a day (app/coach/milestones.py).
     milestone: str | None = None
@@ -303,5 +306,6 @@ def session_bests(
     from app.coach import milestones
 
     today = date.today()
-    return BestsOut(bests=progress.bests_for(c.repo, user_id, done, as_of=today),
+    bests, firsts = progress.bests_and_firsts_for(c.repo, user_id, done, as_of=today)
+    return BestsOut(bests=bests, firsts=firsts,
                     milestone=milestones.milestone_for(c.repo, user_id, today))

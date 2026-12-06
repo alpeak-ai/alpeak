@@ -877,8 +877,8 @@ msgid "Build one with the coach"
 msgstr "En créer une avec le coach"
 
 #: src/components/setupCoach.ts
-msgid "Building muscle: moderate weights, with sets that end close to failure."
-msgstr "Prendre du muscle : des charges modérées, avec des séries qu’on termine proche de l’échec."
+msgid "Building muscle: moderate weights, and the last reps of each set feel hard."
+msgstr "Prendre du muscle : des charges modérées, et les dernières répétitions de chaque série sont dures."
 
 #: src/components/Coach.tsx
 msgid "Building your plan"
@@ -2305,9 +2305,13 @@ msgid "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
 msgstr "Note le poids d’un seul kettlebell, pas de la paire : 2 × 20 kg → 20."
 
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgid "Log workout"
 msgstr "Enregistrer la séance"
+
+#: src/components/Today.tsx
+msgctxt "workout card button"
+msgid "Log workout"
+msgstr "Enregistrer"
 
 #: src/components/SessionSheets.tsx
 msgid "Logged as prescribed"
@@ -3298,8 +3302,9 @@ msgid "Restore purchases"
 msgstr "Restaurer mes achats"
 
 #: src/components/Today.tsx
+msgctxt "workout card button"
 msgid "Resume workout"
-msgstr "Reprendre la séance"
+msgstr "Reprendre"
 
 #: src/components/ProfileCards.tsx
 msgid "Returning"
@@ -3705,9 +3710,13 @@ msgid "Start with the coach"
 msgstr "Commencer avec le coach"
 
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgid "Start workout"
 msgstr "Commencer la séance"
+
+#: src/components/Today.tsx
+msgctxt "workout card button"
+msgid "Start workout"
+msgstr "Commencer"
 
 #: src/components/Plan.tsx
 msgid "Starting"

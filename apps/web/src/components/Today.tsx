@@ -280,8 +280,12 @@ function UpNext({ today, next, pickUp = null, first = false, onLog, onStart, onM
         {isToday && !done ? (
           <>
             {/* Trained already: log it after the fact. Otherwise the workout runs live. */}
-            <button className="btn secondary" onClick={() => onLog(s)}><Trans>Log workout</Trans></button>
-            <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id) ? t`Resume workout` : t`Start workout`}</button>
+            {/* Side by side on a phone: short words in every language (French "Commencer",
+                not "Commencer la séance" on two lines). */}
+            <button className="btn secondary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'Log workout' })}</button>
+            <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id)
+              ? t({ context: 'workout card button', message: 'Resume workout' })
+              : t({ context: 'workout card button', message: 'Start workout' })}</button>
           </>
         ) : (
           <>

@@ -747,6 +747,10 @@ msgstr "Retour au profil"
 msgid "Back to Settings"
 msgstr "Retour aux réglages"
 
+#: src/components/GuestSetup.tsx
+msgid "Back to the start"
+msgstr "Retour au début"
+
 #: src/components/WhySheet.tsx
 msgid "Backed by research"
 msgstr "Fondé sur la recherche"

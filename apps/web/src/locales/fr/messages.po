@@ -619,6 +619,7 @@ msgid "Adherence"
 msgstr "Assiduité"
 
 #: src/components/Admin.tsx
+#: src/components/You.tsx
 msgid "Admin"
 msgstr "Admin"
 
@@ -775,6 +776,10 @@ msgstr "Retour au profil"
 msgid "Back to Settings"
 msgstr "Retour aux réglages"
 
+#: src/components/GuestSetup.tsx
+msgid "Back to the start"
+msgstr "Retour au début"
+
 #: src/components/WhySheet.tsx
 msgid "Backed by research"
 msgstr "Fondé sur la recherche"
@@ -888,8 +893,8 @@ msgid "Build one with the coach"
 msgstr "En créer une avec le coach"
 
 #: src/components/setupCoach.ts
-msgid "Building muscle: moderate weights, with sets that end close to failure."
-msgstr "Prendre du muscle : des charges modérées, avec des séries qu’on termine proche de l’échec."
+msgid "Building muscle: moderate weights, and the last reps of each set feel hard."
+msgstr "Prendre du muscle : des charges modérées, et les dernières répétitions de chaque série sont dures."
 
 #: src/components/Coach.tsx
 msgid "Building your plan"
@@ -1057,6 +1062,10 @@ msgstr "Coach est maintenant inclus pour {name}"
 msgid "Coach is typing"
 msgstr "Le coach écrit"
 
+#: src/components/Admin.tsx
+msgid "Coach model"
+msgstr "Modèle du coach"
+
 #: src/components/Coach.tsx
 msgid "Coach offline"
 msgstr "Coach hors ligne"
@@ -1143,7 +1152,6 @@ msgid "Connect where your workouts and recovery come from. The coach uses all of
 msgstr "Connecte les sources de tes séances et de ta récupération. Le coach les utilise toutes."
 
 #: src/components/Integrations.tsx
-#: src/components/You.tsx
 msgid "Connected"
 msgstr "Connecté"
 
@@ -1314,6 +1322,10 @@ msgstr "Détails"
 msgid "Detraining"
 msgstr "Perte de niveau"
 
+#: src/components/Admin.tsx
+msgid "Developer"
+msgstr "Développeur"
+
 #: src/components/LiveWorkout.tsx
 msgid "Discard this workout"
 msgstr "Abandonner cette séance"
@@ -1365,6 +1377,11 @@ msgstr "Fait comme prévu"
 #: src/components/LiveWorkout.tsx
 msgid "done back to back"
 msgstr "enchaînés"
+
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Done back to back"
+msgstr "À enchaîner"
 
 #. placeholder {0}: p.planned_display_name
 #: src/components/SessionSheets.tsx
@@ -2182,9 +2199,14 @@ msgstr "Type d’événement"
 msgid "Knee"
 msgstr "Genou"
 
+#: src/components/LanguageSheet.tsx
 #: src/components/You.tsx
 msgid "Language"
 msgstr "Langue"
+
+#: src/components/Admin.tsx
+msgid "Languages being translated"
+msgstr "Langues en cours de traduction"
 
 #: src/components/SessionSheets.tsx
 msgid "last {prev} kg"
@@ -2348,9 +2370,13 @@ msgid "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
 msgstr "Note le poids d’un seul kettlebell, pas de la paire : 2 × 20 kg → 20."
 
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgid "Log workout"
 msgstr "Enregistrer la séance"
+
+#: src/components/Today.tsx
+msgctxt "workout card button"
+msgid "Log workout"
+msgstr "Enregistrer"
 
 #: src/components/SessionSheets.tsx
 msgid "Logged as prescribed"
@@ -2504,12 +2530,6 @@ msgstr "Mensuel · {monthly} par mois"
 #: src/components/Membership.tsx
 msgid "Monthly · {price} a month"
 msgstr "Mensuel · {price} par mois"
-
-#. placeholder {0}: b.spent_usd.toFixed(2)
-#. placeholder {1}: b.monthly_budget_usd.toFixed(0)
-#: src/components/Coach.tsx
-msgid "Monthly coach budget reached (${0} / ${1})."
-msgstr "Budget mensuel du coach atteint ({0} $ / {1} $)."
 
 #: src/components/Coach.tsx
 msgid "Monthly coach budget reached."
@@ -2684,10 +2704,6 @@ msgstr "Ensuite, ton iPhone te demande quoi partager. Les séances et le sommeil
 msgid "No"
 msgstr "Non"
 
-#: src/components/You.tsx
-msgid "No API key"
-msgstr "Pas de clé API"
-
 #: src/components/Admin.tsx
 msgid "no cap"
 msgstr "pas de plafond"
@@ -2787,10 +2803,6 @@ msgstr "Pas encore connu"
 msgid "Not now"
 msgstr "Pas maintenant"
 
-#: src/components/You.tsx
-msgid "Not on Free"
-msgstr "Pas inclus dans Gratuit"
-
 #: src/components/Integrations.tsx
 msgid "Not on this server"
 msgstr "Pas sur ce serveur"
@@ -2862,10 +2874,6 @@ msgstr "sur"
 #: src/components/You.tsx
 msgid "Off"
 msgstr "Désactivés"
-
-#: src/components/You.tsx
-msgid "Offline"
-msgstr "Hors ligne"
 
 #: src/components/Coach.tsx
 msgid "Offline. Coach unavailable."
@@ -2999,7 +3007,6 @@ msgstr "Mettre le compte en pause"
 
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
-#: src/components/You.tsx
 msgid "Paused"
 msgstr "En pause"
 
@@ -3353,8 +3360,9 @@ msgid "Restore purchases"
 msgstr "Restaurer mes achats"
 
 #: src/components/Today.tsx
+msgctxt "workout card button"
 msgid "Resume workout"
-msgstr "Reprendre la séance"
+msgstr "Reprendre"
 
 #: src/components/ProfileCards.tsx
 msgid "Returning"
@@ -3510,6 +3518,10 @@ msgstr "Envoie ton programme"
 #: src/components/SyncBar.tsx
 msgid "Sent, with issues"
 msgstr "Envoyé, avec des problèmes"
+
+#: src/components/Admin.tsx
+msgid "Server"
+msgstr "Serveur"
 
 #. placeholder {0}: health.version
 #: src/components/You.tsx
@@ -3780,9 +3792,13 @@ msgid "Start with the coach"
 msgstr "Commencer avec le coach"
 
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgid "Start workout"
 msgstr "Commencer la séance"
+
+#: src/components/Today.tsx
+msgctxt "workout card button"
+msgid "Start workout"
+msgstr "Commencer"
 
 #: src/components/Plan.tsx
 msgid "Starting"
@@ -3971,9 +3987,9 @@ msgstr "Dis à ton coach ce que tu veux pour la suite"
 msgid "tempo {0}"
 msgstr "tempo {0}"
 
-#: src/components/Membership.tsx
-msgid "Test payment (Stripe sandbox, use a test card)"
-msgstr "Paiement test (bac à sable Stripe, avec une carte de test)"
+#: src/components/Admin.tsx
+msgid "Test payment"
+msgstr "Paiement test"
 
 #: src/components/GiftPage.tsx
 msgid "Thank you"

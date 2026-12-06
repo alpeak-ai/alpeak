@@ -97,3 +97,48 @@ def test_french_preview_is_in_french():
         assert "semaines" in r.json()["recap"]["plan"]
 
     _with_client(check)
+
+
+def test_words_of_their_own_get_a_programme_before_and_after_sign_in():
+    """"Something else" as the goal, and what to work around told only in words: the
+    preview shows a programme (it used to come back empty, and the flow sent people back
+    to the first screen, 2026-12-06). Signed in, the same answers give the same programme
+    and wait for their words (the coach reads them next); if the coach can't read them
+    (offline here), Build makes the programme they were shown, never the questions again."""
+
+    def check(client, issuer):
+        own = {**ANSWERS, "goal": ["other"], "injuries": ["explain"]}
+        r = client.post("/setup/preview", json={"answers": own})
+        assert r.status_code == 200, r.text
+        preview = r.json()["recap"]
+        assert preview is not None and r.json()["missing"] is None
+
+        member = {"Authorization": f"Bearer {issuer.token('member-words')}"}
+        version = client.get("/me/consent", headers=member).json()["version"]
+        client.post("/me/consent", json={"version": version, "adult": True}, headers=member)
+        tap = {"message": "Here are my answers", "onboarding": {
+            "kind": "form", "answers": own, "hold": True}}
+        res = client.post("/chat", json=tap, headers=member).json()
+        assert not res.get("created_plan") and res.get("question") is None
+        assert (res["recap"]["plan"], res["recap"]["why"]) == (preview["plan"], preview["why"])
+
+        built = client.post("/chat", json={"message": "", "onboarding": {"kind": "build"}},
+                            headers=member)
+        assert built.status_code == 200, built.text
+        assert built.json().get("created_plan")
+        assert client.get("/onboarding", headers=member).json().get("question") is None
+
+    _with_client(check)
+
+
+def test_every_body_area_can_be_tapped():
+    def check(client, _issuer):
+        from app.coach.onboarding import INJURY_AREAS
+
+        all_areas = {**ANSWERS, "injuries": list(INJURY_AREAS)}
+        r = client.post("/setup/preview", json={"answers": all_areas})
+        assert r.status_code == 200, r.text
+        care = {i["step"]: i["value"] for i in r.json()["recap"]["items"]}["injuries"]
+        assert "ankle" in care.lower() and "neck" in care.lower()
+
+    _with_client(check)

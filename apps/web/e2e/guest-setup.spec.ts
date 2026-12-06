@@ -98,3 +98,59 @@ test('a tick for an older privacy notice is asked again after signing in', async
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
 })
+
+test('a goal and a sore spot in their own words get a plan too, never the first screen again', async ({ page }) => {
+  await asNewcomer(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Get started' }).click()
+  await fillSetupFlow(page, {
+    goal: async (flow) => {
+      await flow.getByRole('radio', { name: 'Something else' }).click()
+      await flow.getByLabel('What you want from training').fill('Ski all day in February')
+      await flow.getByRole('button', { name: 'Continue' }).click()
+    },
+    care: async (flow) => {
+      // "Yes", told only in words (no body area tapped).
+      await flow.getByRole('radio', { name: 'Yes, something' }).click()
+      await flow.getByLabel('Tell me more').fill('My left knee clicks on stairs')
+    },
+  })
+  const reveal = page.getByTestId('setup-reveal')
+  await expect(reveal).toBeVisible()
+  await expect(reveal.getByRole('heading', { level: 1 })).toHaveText(/^\d+ weeks, /)
+  await expect(reveal).toContainText('shape it around what you told me')
+
+  // After a reload, their words are still there to change.
+  await page.reload()
+  await reveal.getByRole('button', { name: 'Change answers' }).click()
+  const flow = page.getByTestId('setup-flow')
+  await expect(flow).toHaveAttribute('data-screen', 'goal')
+  await expect(flow.getByLabel('What you want from training')).toHaveValue('Ski all day in February')
+  await flow.getByRole('button', { name: 'Close' }).click()
+
+  // Saved: signed in, the plan they were shown is built (here the coach can't read their
+  // words: no model), straight to Today, never the questions again.
+  await reveal.getByRole('button', { name: 'Save my plan' }).click()
+  const save = page.getByRole('dialog', { name: 'Save your plan' })
+  await save.getByRole('checkbox', { name: /18 or older, and I agree/ }).check()
+  await save.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
+  await expect(page.getByTestId('setup-flow').filter({ visible: true })).toHaveCount(0)
+  // Their words reached the coach.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Coach', exact: true }).click()
+  await expect(page.getByRole('log')).toContainText('Ski all day in February')
+})
+
+test('the language can be switched before signing in, questions included', async ({ page }) => {
+  await asNewcomer(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Français' }).click()
+  await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible()
+  await page.getByRole('button', { name: 'Commencer' }).click()
+  const flow = page.getByTestId('setup-flow')
+  await expect(flow).toHaveAttribute('data-screen', 'goal')
+  // The tiles come from the server, in the language picked.
+  await expect(flow.getByRole('radio', { name: 'Autre chose' })).toBeVisible()
+  await flow.getByRole('button', { name: 'English' }).click()
+  await expect(flow.getByRole('radio', { name: 'Something else' })).toBeVisible()
+})

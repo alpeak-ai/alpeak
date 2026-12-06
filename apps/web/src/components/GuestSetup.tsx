@@ -86,8 +86,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
     )
   }
 
-  if (stage === 'intro') {
-    return (
+  const intro = stage === 'intro' && (
       <div className="app welcome-app">
         <div className="welcome" data-testid="welcome">
           <span className="brand"><BrandMark />Alpeak</span>
@@ -107,11 +106,15 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
           </div>
         </div>
       </div>
-    )
-  }
+  )
 
   return (
-    <div className="app setting-up">
+    <>
+    {intro}
+    {/* Kept mounted behind the first screen too, so the X and then "Get started" find every
+        answer as left (unmounted, the flow came back with only what was saved on this
+        device, and Finish could refuse a screen they could no longer see). */}
+    <div className="app setting-up" hidden={stage === 'intro'}>
       <main className="main coach-main">
         {/* Kept open behind the programme, so "Change answers" finds every answer as left. */}
         <div className="coach setup-mode" hidden={stage !== 'flow'}>
@@ -137,6 +140,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
       </main>
       {saving && <SaveSheet onClose={() => setSaving(false)} />}
     </div>
+    </>
   )
 }
 

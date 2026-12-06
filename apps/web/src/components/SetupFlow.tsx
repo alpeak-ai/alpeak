@@ -215,7 +215,10 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
   }
 
   function finish() {
-    if (busy || !screens.every((_, i) => screenReady(i))) return
+    if (busy) return
+    // A screen still missing an answer opens, rather than Finish doing nothing.
+    const missing = screens.findIndex((_, i) => !screenReady(i))
+    if (missing >= 0) { setAt(missing); return }
     const answers: Record<string, string[]> = {}
     for (const q of questions) {
       const v = get(q.step)

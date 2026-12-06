@@ -168,8 +168,13 @@ test('every setup screen has a way back to the start, where signing in is', asyn
   await toStart.click()
   await expect(welcome).toBeVisible()
 
-  // Every screen has it, the plan screen too.
+  // "Get started" again: back where they left, with what they picked.
   await page.getByRole('button', { name: 'Get started' }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'experience')
+  await flow.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(flow.getByRole('radio').first()).toHaveAttribute('aria-checked', 'true')
+
+  // Every screen has it, the plan screen too.
   const seen: string[] = []
   const check = (id: string) => async (f: typeof flow) => {
     await expect(f.getByRole('button', { name: 'Back to the start' })).toBeVisible()
@@ -185,4 +190,140 @@ test('every setup screen has a way back to the start, where signing in is', asyn
   // Changed their mind again: the plan is where they left it.
   await page.getByRole('button', { name: 'New here? Start with a few questions' }).click()
   await expect(page.getByTestId('setup-reveal')).toBeVisible()
+})
+
+// Moving around setup: whichever way they go back and forth, Finish always brings the plan
+// back, and every screen keeps its way back to the start. The answers are checked on the
+// server (test_setup_every_answer.py); these check the screens.
+
+test('back from the plan, then Finish, shows the plan again', async ({ page }) => {
+  await asNewcomer(page)
+  await toThePlan(page)
+  const reveal = page.getByTestId('setup-reveal')
+  const flow = page.getByTestId('setup-flow')
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'care')
+  await expect(flow.getByRole('button', { name: 'Back to the start' })).toBeVisible()
+  await expect(flow.getByRole('button', { name: 'Français' })).toBeVisible()
+  await flow.getByRole('button', { name: 'Finish' }).click()
+  await expect(reveal).toBeVisible()
+  await expect(reveal.getByRole('heading', { level: 1 })).toHaveText(/^\d+ weeks, /)
+
+  // Twice in a row, and with a changed answer on the way.
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  await flow.getByRole('radio', { name: 'Yes, something' }).click()
+  await flow.getByRole('button', { name: 'Knee' }).click()
+  await flow.getByRole('button', { name: 'Finish' }).click()
+  await expect(reveal).toBeVisible()
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(flow.getByRole('button', { name: 'Knee' })).toHaveAttribute('aria-pressed', 'true')
+  await flow.getByRole('button', { name: 'Finish' }).click()
+  await expect(reveal).toBeVisible()
+})
+
+test('back through every screen and forward again reaches the plan', async ({ page }) => {
+  await asNewcomer(page)
+  await toThePlan(page)
+  const reveal = page.getByTestId('setup-reveal')
+  const flow = page.getByTestId('setup-flow')
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  const order = ['care', 'equipment', 'week', 'about', 'experience', 'goal']
+  for (const [i, id] of order.entries()) {
+    await expect(flow).toHaveAttribute('data-screen', id)
+    await expect(flow.getByRole('button', { name: 'Back to the start' })).toBeVisible()
+    // What they picked is still picked.
+    await expect(flow.locator('[aria-checked="true"], [aria-pressed="true"]').first()).toBeVisible()
+    if (i < order.length - 1) await flow.getByRole('button', { name: 'Back', exact: true }).click()
+  }
+  // The first screen's back goes to the plan, as it was.
+  await flow.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(reveal).toBeVisible()
+
+  // Back two screens, then forward by Continue (and by a tap where a tap moves on).
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  await flow.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'equipment')
+  await flow.getByRole('button', { name: 'Continue' }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'care')
+  await flow.getByRole('button', { name: 'Finish' }).click()
+  await expect(reveal).toBeVisible()
+
+  await reveal.getByRole('button', { name: 'Change answers' }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'goal')
+  await fillSetupFlow(page)
+  await expect(reveal).toBeVisible()
+})
+
+test('the X, then Get started, comes back to where they were', async ({ page }) => {
+  await asNewcomer(page)
+  await toThePlan(page)
+  const reveal = page.getByTestId('setup-reveal')
+  const flow = page.getByTestId('setup-flow')
+  // From the plan.
+  await reveal.getByRole('button', { name: 'Back to the start' }).click()
+  await page.getByRole('button', { name: 'Get started' }).click()
+  await expect(reveal).toBeVisible()
+  // From a setup screen after going back: Finish still works.
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  await flow.getByRole('button', { name: 'Back to the start' }).click()
+  await expect(page.getByTestId('welcome')).toBeVisible()
+  await page.getByRole('button', { name: 'Get started' }).click()
+  await expect(reveal).toBeVisible()
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  await flow.getByRole('button', { name: 'Finish' }).click()
+  await expect(reveal).toBeVisible()
+})
+
+test('switching language after going back, then Finish, shows the plan in that language', async ({ page }) => {
+  await asNewcomer(page)
+  await toThePlan(page)
+  const reveal = page.getByTestId('setup-reveal')
+  const flow = page.getByTestId('setup-flow')
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  await flow.getByRole('button', { name: 'Français' }).click()
+  await expect(flow.getByRole('button', { name: 'Terminer' })).toBeVisible()
+  await flow.getByRole('button', { name: 'Terminer' }).click()
+  await expect(reveal).toBeVisible()
+  await expect(reveal.getByRole('button', { name: 'Garder mon programme' })).toBeVisible()
+  await expect(reveal.getByRole('heading', { level: 1 })).toHaveText(/^\d+ semaines/)
+  // And back to English on the plan screen.
+  await reveal.getByRole('button', { name: 'English' }).click()
+  await expect(reveal.getByRole('button', { name: 'Save my plan' })).toBeVisible()
+})
+
+test('after a reload, back from the plan, then Finish, shows the plan again', async ({ page }) => {
+  await asNewcomer(page)
+  await toThePlan(page)
+  await page.reload()
+  const reveal = page.getByTestId('setup-reveal')
+  const flow = page.getByTestId('setup-flow')
+  await expect(reveal).toBeVisible()
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'care')
+  await expect(flow.getByRole('button', { name: 'Back to the start' })).toBeVisible()
+  await flow.getByRole('button', { name: 'Finish' }).click()
+  await expect(reveal).toBeVisible()
+})
+
+test('Finish with an earlier screen missing an answer opens that screen', async ({ page }) => {
+  await asNewcomer(page)
+  // Saved on this device by an older version: "Something else" as the goal, its words lost.
+  await page.addInitScript(() => localStorage.setItem('coach.pending-setup', JSON.stringify({
+    answers: { goal: ['other'], experience: ['new'], age: ['under_30'], sex: ['male'], days_per_week: ['2'],
+      training_days: ['any'], session_minutes: ['30'], kit: ['none'], injuries: ['none'] },
+    note: '', at: Date.now(),
+  })))
+  await page.goto('/')
+  const reveal = page.getByTestId('setup-reveal')
+  const flow = page.getByTestId('setup-flow')
+  await expect(reveal).toBeVisible()
+  await reveal.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(flow).toHaveAttribute('data-screen', 'care')
+  await flow.getByRole('button', { name: 'Finish' }).click()
+  // Never a Finish that does nothing: the screen still to answer opens.
+  await expect(flow).toHaveAttribute('data-screen', 'goal')
+  await flow.getByLabel('What you want from training').fill('Ski all day in February')
+  await flow.getByRole('button', { name: 'Continue' }).click()
+  await fillSetupFlow(page)
+  await expect(reveal).toBeVisible()
 })

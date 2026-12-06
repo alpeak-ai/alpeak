@@ -144,12 +144,10 @@ def _better(a: ExtractedSet, b: ExtractedSet) -> bool:
     return (a.reps or 0) > (b.reps or 0)
 
 
-def new_bests(observations: list[Observation], done: dict[str, tuple[str, int | None, float | None]],
-              *, as_of: date, user_id: str = "") -> list[str]:
-    """Which of today's sets are new bests, by the Progress screen's rule (`_better`): the
-    set beats the best of every earlier day on that lift. `done`: key -> (exercise name as
-    logged, reps, kg). A lift never done before has nothing to beat, and a weighted lift
-    done today without a weight is left out, as on the Progress screen."""
+def _earlier_bests(observations: list[Observation], *, as_of: date, user_id: str
+                   ) -> tuple[dict[str, ExtractedSet], dict[str, bool]]:
+    """Each lift's best set of every earlier day (the Progress screen's rule), and whether
+    it was ever done with a weight."""
     start = as_of - timedelta(days=HISTORY_DAYS)
     earlier = [o for o in observations if start < o.day < as_of]
     best: dict[str, ExtractedSet] = {}
@@ -161,6 +159,16 @@ def new_bests(observations: list[Observation], done: dict[str, tuple[str, int | 
         b = best.get(s.exercise_name)
         if b is None or _better(s, b):
             best[s.exercise_name] = s
+    return best, weighted
+
+
+def new_bests(observations: list[Observation], done: dict[str, tuple[str, int | None, float | None]],
+              *, as_of: date, user_id: str = "") -> list[str]:
+    """Which of today's sets are new bests, by the Progress screen's rule (`_better`): the
+    set beats the best of every earlier day on that lift. `done`: key -> (exercise name as
+    logged, reps, kg). A lift never done before has nothing to beat (see `first_times`),
+    and a weighted lift done today without a weight is left out, as on the Progress screen."""
+    best, weighted = _earlier_bests(observations, as_of=as_of, user_id=user_id)
     out: list[str] = []
     for key, (name, reps, kg) in done.items():
         prev = best.get(name)
@@ -174,13 +182,29 @@ def new_bests(observations: list[Observation], done: dict[str, tuple[str, int | 
     return out
 
 
+def first_times(observations: list[Observation], done: dict[str, tuple[str, int | None, float | None]],
+                *, as_of: date, user_id: str = "") -> list[str]:
+    """Which of today's lifts were never done before: today's set is the number to beat
+    next time (the workout summary's "starting line")."""
+    best, _ = _earlier_bests(observations, as_of=as_of, user_id=user_id)
+    return [key for key, (name, reps, kg) in done.items() if name not in best and (reps or kg)]
+
+
 def bests_for(repo: Repository, user_id: str, done: dict[str, tuple[str, int | None, float | None]],
               *, as_of: date) -> list[str]:
     """`new_bests` over the athlete's stored observations."""
+    return bests_and_firsts_for(repo, user_id, done, as_of=as_of)[0]
+
+
+def bests_and_firsts_for(repo: Repository, user_id: str,
+                         done: dict[str, tuple[str, int | None, float | None]],
+                         *, as_of: date) -> tuple[list[str], list[str]]:
+    """`new_bests` and `first_times` over the athlete's stored observations."""
     observations = effective_observations(repo, ObservationQuery(
         user_id=user_id, start_day=as_of - timedelta(days=HISTORY_DAYS), end_day=as_of,
     ))
-    return new_bests(observations, done, as_of=as_of, user_id=user_id)
+    return (new_bests(observations, done, as_of=as_of, user_id=user_id),
+            first_times(observations, done, as_of=as_of, user_id=user_id))
 
 
 def progress_for(repo: Repository, user_id: str, *, as_of: date) -> dict[str, Any]:

@@ -79,6 +79,8 @@ def test_the_workout_summary_names_new_bests_before_saving(scenario):
     r = s.client.post(f"/plans/{plan['id']}/sessions/{later['id']}/bests", json={"entries": entries})
     assert r.status_code == 200, r.text
     assert r.json()["bests"] == heavier  # not the repeats, not a lift done for the first time
+    # A lift done for the first time is today's starting line instead.
+    assert r.json()["firsts"] == new
     # The first workout two weeks after the first one: the line on the first month.
     assert r.json()["milestone"].startswith("Two weeks in.")
 
@@ -87,6 +89,20 @@ def test_the_workout_summary_names_new_bests_before_saving(scenario):
     # Someone else's plan is not found.
     assert s.client.post(f"/plans/nope/sessions/{later['id']}/bests",
                          json={"entries": []}).status_code == 404
+
+
+def test_a_first_workout_is_all_starting_line(scenario):
+    """The first workout has nothing to beat: every lift in it is the number to beat next
+    time, and none is a "new best"."""
+    s: Scenario = scenario("steady_intermediate")
+    plan = s.build_plan(started_weeks_ago=0)
+    first = s.sessions(plan)[0]
+    entries = [{"prescription_id": p["id"], "sets": 3, "reps": 8, "weight_kg": 20.0}
+               for p in first["prescriptions"]]
+    r = s.client.post(f"/plans/{plan['id']}/sessions/{first['id']}/bests", json={"entries": entries})
+    assert r.status_code == 200, r.text
+    assert r.json()["bests"] == []
+    assert r.json()["firsts"] == [p["id"] for p in first["prescriptions"]]
 
 
 def test_weeks_in_a_row_counts_up_to_this_week_without_breaking_before_sunday():

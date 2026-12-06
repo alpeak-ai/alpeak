@@ -14,7 +14,6 @@ import { Toasts } from './components/ui/Toasts'
 import { SyncBar } from './components/SyncBar'
 import { Welcome } from './components/Welcome'
 import { Tour } from './components/Tour'
-import { TabHint } from './components/TabHint'
 import { readPendingSetup } from './pendingSetup'
 import { countUse, redeemGift } from './api'
 import { FeedbackHost } from './components/Feedback'
@@ -105,7 +104,6 @@ function Shell() {
         ))}
       </nav>
       {tourOpen && plan && <Tour />}
-      {plan && !tourOpen && <TabHint tab={tab} />}
       <FeedbackHost />
       <SyncBar />
       <Toasts />

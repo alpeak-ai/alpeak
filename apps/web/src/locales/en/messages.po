@@ -1129,7 +1129,6 @@ msgstr "Clears after 4 days, or as soon as you say it's fine."
 #: src/components/Plan.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/SyncBar.tsx
-#: src/components/TabHint.tsx
 #: src/components/ui/Sheet.tsx
 msgid "Close"
 msgstr "Close"
@@ -2037,10 +2036,6 @@ msgstr "Height, feet"
 msgid "Height, inches"
 msgstr "Height, inches"
 
-#: src/components/Coach.tsx
-msgid "Here are my answers"
-msgstr "Here are my answers"
-
 #: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
 msgstr "Here's what I'd build for you."
@@ -2192,6 +2187,10 @@ msgstr "How was that weight?"
 #: src/components/AdminInsights.tsx
 msgid "How-tos opened"
 msgstr "How-tos opened"
+
+#: src/components/Coach.tsx
+msgid "How's your week going?"
+msgstr "How's your week going?"
 
 #: src/components/Today.tsx
 msgid "HRV"
@@ -3756,10 +3755,6 @@ msgstr "Saved. Type to change."
 msgid "Saving…"
 msgstr "Saving…"
 
-#: src/components/TabHint.tsx
-msgid "Say how you feel or what changed in your week. I'll change your plan to fit."
-msgstr "Say how you feel or what changed in your week. I'll change your plan to fit."
-
 #: src/components/ProfileCards.tsx
 msgid "Say what you can do"
 msgstr "Say what you can do"
@@ -4662,10 +4657,6 @@ msgstr "Try again later."
 msgid "Unavailable"
 msgstr "Unavailable"
 
-#: src/components/TabHint.tsx
-msgid "Under Level, pick what you can already do, so your workouts start at the right step."
-msgstr "Under Level, pick what you can already do, so your workouts start at the right step."
-
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
@@ -5344,10 +5335,6 @@ msgstr "Your trial runs until {trialEnds}. After that your plan, logging and syn
 #: src/components/SetupFlow.tsx
 msgid "Your week"
 msgstr "Your week"
-
-#: src/components/TabHint.tsx
-msgid "Your weeks of training. Tap a workout to see it, or \"Why this plan?\" for the reasons."
-msgstr "Your weeks of training. Tap a workout to see it, or \"Why this plan?\" for the reasons."
 
 #: src/components/ProfileCards.tsx
 msgid "Your workouts"

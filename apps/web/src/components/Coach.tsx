@@ -83,7 +83,7 @@ export function dayLabel(at: string | undefined, today = isoDay()): string {
  *  A marker, never shown: it stays English in every language. */
 const RECAP_MARK = '**Your plan**'
 const WELCOME = msg`Let's set up your training.`
-/** The setup's opening line (the server stores the same line with the flow's answers). */
+/** The setup's opening line, shown (not stored) while the setup flow is open. */
 const FORM_INTRO = msg`A few quick questions first.`
 
 const timeOf = (at?: string) => (at ? new Date(at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }) : '')
@@ -315,8 +315,8 @@ export function Coach({ active = true }: { active?: boolean }) {
     setWaiting(input.kind === 'build' || (input.kind === 'form' && !input.hold) ? 'build' : 'tap')
     const at = new Date().toISOString()
     // The opening question was only drawn (the server stores it with this first answer).
-    const intro = input.kind === 'form' ? i18n._(FORM_INTRO) : question?.text
-    const opening: Msg[] = messages.length || !question || input.kind === 'build' ? [] : [{ role: 'assistant', text: `${i18n._(WELCOME)} ${intro}`, at }]
+    // The setup flow's answers leave nothing in the thread: no opener, no message they didn't type.
+    const opening: Msg[] = messages.length || !question || input.kind === 'build' || input.kind === 'form' ? [] : [{ role: 'assistant', text: `${i18n._(WELCOME)} ${question.text}`, at }]
     setMessages((m) => [...m, ...opening, ...(label ? [{ role: 'user' as const, text: label, at }] : [])])
     try {
       landed(await chat(label, convo, input))
@@ -360,7 +360,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     setEditing(null)
     setFinishing(true)
     try {
-      await tap({ kind: 'form', answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg, hold: !!a.note }, t`Here are my answers`)
+      await tap({ kind: 'form', answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg, hold: !!a.note }, '')
       if (a.note) {
         const res = await send(a.note)
         // The coach couldn't read them (offline): the plan is built anyway from the
@@ -395,12 +395,9 @@ export function Coach({ active = true }: { active?: boolean }) {
     }
     void (async () => {
       setWaiting('build')
-      const at = new Date().toISOString()
-      const label = t`Here are my answers`
       try {
-        const res = await chat(label, convo, { kind: 'form', answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, hold: !!p.note })
+        const res = await chat('', convo, { kind: 'form', answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, hold: !!p.note })
         clearPendingSetup()
-        setMessages((m) => [...m, { role: 'assistant', text: `${i18n._(WELCOME)} ${i18n._(FORM_INTRO)}`, at }, { role: 'user', text: label, at }])
         landed(res)
         // Answers in: the first-open welcome is behind them (the server says so too).
         setOb((cur) => (cur ? { ...cur, welcome: false } : cur))
@@ -713,7 +710,8 @@ export function Coach({ active = true }: { active?: boolean }) {
               : recap ? t`Add something or ask a question`
               : showForm ? t`Your goal, your week, your equipment…`
               : onboarding ? (question?.choices.find((c) => c.value === typing)?.prompt ?? t`Or type your answer`)
-                : t`Message`}
+                // Says what the coach is for, in the box itself: nothing floats over the chat.
+                : t`How's your week going?`}
             aria-label={t`Message`}
             onChange={(e) => {
               setInput(e.target.value)

@@ -6,10 +6,7 @@ import { API_URL } from './env'
 
 /** Every test starts as a brand-new athlete: the account is wiped through the app's own
  *  endpoint (the same one Settings → Developer uses), not by touching the database. */
-export const test = base.extend<{ fresh: void; hintsSeen: boolean; csp: { allowBlocked: () => void } }>({
-  /** Each tab's one-time hint (TabHint) floats over the screen: marked seen, so it never
-   *  covers what a test taps. `test.use({ hintsSeen: false })` keeps them. */
-  hintsSeen: [true, { option: true }],
+export const test = base.extend<{ fresh: void; csp: { allowBlocked: () => void } }>({
   /** The web build is served with the production security headers (vite.config.ts reads
    *  nginx/security-headers.conf), so anything the Content-Security-Policy blocks fails the
    *  test that hit it instead of breaking the app in production. */
@@ -27,12 +24,7 @@ export const test = base.extend<{ fresh: void; hintsSeen: boolean; csp: { allowB
     { auto: true },
   ],
   fresh: [
-    async ({ request, page, hintsSeen }, use) => {
-      if (hintsSeen) {
-        await page.addInitScript(() => {
-          for (const tab of ['plan', 'coach', 'profile']) localStorage.setItem(`alpeak.tabHint.${tab}`, '1')
-        })
-      }
+    async ({ request }, use) => {
       const res = await request.post(`${API_URL}/debug/wipe`)
       expect(res.ok(), `wipe failed: ${res.status()}`).toBeTruthy()
       await use()

@@ -100,10 +100,11 @@ test('equipment takes several kinds and the dumbbells\' weight; "Prefer not to s
   expect(form.hold).toBe(false)
   // Finish builds the plan and lands on Today: no screen to confirm it first.
   await expect(page.getByText(/^Your first workout: /)).toBeVisible()
-  // One message for the answers, then the plan; nothing asked before building.
+  // The thread starts at the plan: no message in their name they never typed, no setup
+  // opener, nothing asked before building.
   await tab(page, 'Coach').click()
-  await expect(page.getByRole('log').locator('.msg.user')).toHaveText(['Here are my answers'])
-  await expect(page.getByRole('log')).toContainText('Your plan is ready')
+  await expect(page.getByRole('log').locator('.msg').first()).toContainText('Your plan is ready')
+  await expect(page.getByRole('log').locator('.msg.user')).toHaveCount(0)
   await expect(page.getByRole('log')).not.toContainText('anything else')
 })
 
@@ -211,15 +212,15 @@ test('after a reload the thread keeps its order and the next answer still lands'
   await coachShowsUp(page)
   await page.reload()
   await tab(page, 'Coach').click()
-  const mine = page.getByRole('log').locator('.msg.user')
-  await expect(mine).toHaveText(['Here are my answers'])
+  const log = page.getByRole('log').locator('.msg')
+  await expect(log.first()).toContainText('Your plan is ready')
 
   const sent = page.waitForRequest((r) => r.url().endsWith('/chat') && r.method() === 'POST')
   await page.getByLabel('Message').fill('Thanks')
   await page.getByRole('button', { name: 'Send' }).click()
   // Never a stored key (`<account>:main`): no id at all, or the public one.
   expect([null, 'main']).toContain((await sent).postDataJSON().conversation_id)
-  await expect(mine.first()).toHaveText('Here are my answers')
+  await expect(log.first()).toContainText('Your plan is ready')
 })
 
 test('a new plan\'s Today has "Make the coach yours", which starts a sentence for the coach', async ({ page }) => {

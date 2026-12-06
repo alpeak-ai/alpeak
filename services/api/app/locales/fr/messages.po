@@ -2160,10 +2160,6 @@ msgid "Let's set up your training."
 msgstr "Configurons ton entraînement."
 
 #: app/coach/orchestrator.py
-msgid "A few quick questions first."
-msgstr "Quelques questions rapides d’abord."
-
-#: app/coach/orchestrator.py
 msgid "two"
 msgstr "deux"
 

@@ -1129,7 +1129,6 @@ msgstr "S’efface après 4 jours, ou dès que tu dis que ça va."
 #: src/components/Plan.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/SyncBar.tsx
-#: src/components/TabHint.tsx
 #: src/components/ui/Sheet.tsx
 msgid "Close"
 msgstr "Fermer"
@@ -2037,10 +2036,6 @@ msgstr "Taille, pieds"
 msgid "Height, inches"
 msgstr "Taille, pouces"
 
-#: src/components/Coach.tsx
-msgid "Here are my answers"
-msgstr "Voici mes réponses"
-
 #: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
 msgstr "Voici ce que je te propose."
@@ -2192,6 +2187,10 @@ msgstr "Et ce poids ?"
 #: src/components/AdminInsights.tsx
 msgid "How-tos opened"
 msgstr "Explications d’exercices ouvertes"
+
+#: src/components/Coach.tsx
+msgid "How's your week going?"
+msgstr "Comment se passe ta semaine ?"
 
 #: src/components/Today.tsx
 msgid "HRV"
@@ -3756,10 +3755,6 @@ msgstr "Enregistré. Tape pour modifier."
 msgid "Saving…"
 msgstr "Enregistrement…"
 
-#: src/components/TabHint.tsx
-msgid "Say how you feel or what changed in your week. I'll change your plan to fit."
-msgstr "Dis-moi comment tu te sens ou ce qui change dans ta semaine. J’adapte ton programme."
-
 #: src/components/ProfileCards.tsx
 msgid "Say what you can do"
 msgstr "Dis ce que tu sais faire"
@@ -4662,10 +4657,6 @@ msgstr "Réessaie plus tard."
 msgid "Unavailable"
 msgstr "Indisponible"
 
-#: src/components/TabHint.tsx
-msgid "Under Level, pick what you can already do, so your workouts start at the right step."
-msgstr "Sous Niveau, indique ce que tu sais déjà faire, pour que tes séances démarrent au bon niveau."
-
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
@@ -5344,10 +5335,6 @@ msgstr "Ton essai dure jusqu’au {trialEnds}. Ensuite, ton programme, l’enreg
 #: src/components/SetupFlow.tsx
 msgid "Your week"
 msgstr "Ta semaine"
-
-#: src/components/TabHint.tsx
-msgid "Your weeks of training. Tap a workout to see it, or \"Why this plan?\" for the reasons."
-msgstr "Tes semaines d’entraînement. Touche une séance pour la voir, ou « Pourquoi ce programme ? » pour comprendre les choix."
 
 #: src/components/ProfileCards.tsx
 msgid "Your workouts"

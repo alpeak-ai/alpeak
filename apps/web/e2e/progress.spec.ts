@@ -34,3 +34,31 @@ test('no card before the first workout, then progress from what was logged', asy
   await page.keyboard.press('Escape')
   await expect(progress).toHaveCount(0)
 })
+
+test('day one vs now: a lift done three times shows its first set against the best now', async ({ page }) => {
+  // Weeks of training can't be logged in a fresh plan (sets on days ahead don't count), so
+  // the screen gets a member's progress as the API sends it after a few weeks.
+  const set = (date: string, weight_kg: number | null, reps: number) => ({ date, weight_kg, reps })
+  const lift = (exercise: string, weighted: boolean, sessions: number, first: object, best: object) =>
+    ({ exercise, weighted, sessions, last_done: '2026-12-01', first, best, latest: best, points: [] })
+  await page.route('**/progress', (route) => route.fulfill({ json: {
+    as_of: '2026-12-01', workouts: 9, weeks: [{ start: '2026-11-23', workouts: 3 }, { start: '2026-11-30', workouts: 2 }], weeks_in_a_row: 4, records: [],
+    lifts: [
+      lift('Goblet Squat', true, 4, set('2026-11-02', 16, 10), set('2026-11-30', 24, 10)),
+      lift('Push-Up', false, 3, set('2026-11-03', null, 8), set('2026-11-27', null, 12)),
+      lift('Plank', false, 2, set('2026-11-03', null, 30), set('2026-11-27', null, 45)),
+    ],
+  } }))
+  await onboard(page)
+  await tab(page, 'Today').click()
+  await page.getByTestId('progress-card').click()
+  const dayOne = page.getByTestId('day-one')
+  const rows = dayOne.getByRole('listitem')
+  // Biggest gain first, relative: +50% on the squat, +50% on push-ups; two workouts isn't enough.
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first()).toContainText('16 kg × 10')
+  await expect(rows.first()).toContainText('+8 kg')
+  await expect(rows.first().getByText('24 kg')).toBeVisible()
+  await expect(dayOne).toContainText('+4 reps')
+  await expect(dayOne).not.toContainText('Plank')
+})

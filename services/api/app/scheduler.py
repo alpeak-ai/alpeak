@@ -45,6 +45,7 @@ _CHECK_INTERVAL = 3600  # every hour
 # The hour of day (0-23) to trigger the daily pull
 _PULL_HOUR = 6  # 6am
 _CHECK_IN_HOUR = 9  # check-ins go out mid-morning, not at dawn
+_EVENING_HOUR = 17  # UTC: early evening in Europe, for "tomorrow" notes
 
 # A copy without the lease checks this often whether it can take the jobs over (the
 # copy holding it stopped), so a deploy never leaves the jobs unattended for long.
@@ -146,6 +147,23 @@ class BackgroundScheduler:
         if state.last_check_in_day != today and now.hour >= _CHECK_IN_HOUR:
             self._mark(last_check_in_day=today)
             self._run_check_ins(today=today)
+        # The evening before a later-chosen first workout: one note (app/coach/start_day.py).
+        if state.last_evening_day != today and now.hour >= _EVENING_HOUR:
+            self._mark(last_evening_day=today)
+            self._run_evening(today=today)
+
+    def _run_evening(self, user_id: str | None = None, *, today: date | None = None) -> None:
+        day = today or date.today()
+        self._for_each_user(lambda uid: self._evening_for(uid, day), user_id)
+
+    def _evening_for(self, user_id: str, today: date) -> None:
+        from app.coach import start_day
+
+        c = self.container
+        plans = c.repo.list_plans(user_id)
+        if plans:
+            start_day.send_eve_note(c.settings, c.repo, c.repo.get_user_model(user_id),
+                                    plans[-1], today=today)
 
     def _run_check_ins(self, user_id: str | None = None, *, today: date | None = None) -> None:
         day = today or date.today()
@@ -477,6 +495,13 @@ class BackgroundScheduler:
             access.daily_upkeep(self.container)
         except Exception:
             logger.exception("join upkeep failed")
+        # Gifts whose day has come go to the person they're for (app/billing/gifts.py).
+        from app.billing import gifts
+
+        try:
+            gifts.send_due(self.container.repo, self.container.settings, date.today())
+        except Exception:
+            logger.exception("sending gifts failed")
 
     def _run_periodic_synthesis(self, user_id: str | None = None) -> None:
         self._for_each_user(self._periodic_synthesis_for, user_id)

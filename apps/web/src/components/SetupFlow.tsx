@@ -46,13 +46,13 @@ export const SCREENS: { id: string; eyebrow: MessageDescriptor; title: MessageDe
 /** How far ahead a start day may be (the server refuses later ones). */
 export const START_MAX_DAYS = 60
 
-/** The start days offered: next Monday, and from mid-December the first Monday of
+/** The start days offered: next Monday, and in December the first Monday of
  *  January (the new-year start). ISO days, in order, none past `START_MAX_DAYS`. */
 export function startChoices(today = isoDay()): string[] {
   const d = parseDay(today)
   const nextMonday = addDays(today, ((8 - d.getDay()) % 7) || 7)
   const out = [nextMonday]
-  if (d.getMonth() === 11 && d.getDate() >= 10) {
+  if (d.getMonth() === 11) {
     const jan1 = `${d.getFullYear() + 1}-01-01`
     const firstMonday = addDays(jan1, (8 - parseDay(jan1).getDay()) % 7)
     if (firstMonday !== nextMonday) out.push(firstMonday)

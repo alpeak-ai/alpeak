@@ -149,7 +149,7 @@ export function Today() {
 
       <LiftsCard planId={plan.id} version={plan.version} week={cw && !cw.extra ? cw.week.index : null} onOpen={() => setTab('plan')} />
 
-      {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
+      {cw && <VolumeCard weekIndex={cw.week.index} fresh={!started} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
 
       {last && <LastWorkout session={last} today={today} onOpen={() => setDetailFor(last)} />}
 
@@ -165,7 +165,8 @@ export function Today() {
         </div>
       )}
 
-      <form
+      {/* A new plan: "Make the coach yours" above is the way to the coach. */}
+      {started && <form
         className="ask"
         onSubmit={(e) => {
           e.preventDefault()
@@ -175,7 +176,7 @@ export function Today() {
       >
         <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={t`Ask your coach`} aria-label={t`Ask your coach`} />
         <button className="icon-btn accent" type="submit" aria-label={t`Open coach`}><Icon name="send" /></button>
-      </form>
+      </form>}
 
       {dayFor && (
         <DaySheet
@@ -453,7 +454,7 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
 }
 
 /** This week's hard sets per muscle: performed vs planned (from the plan report). */
-function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcoming?: boolean }) {
+function VolumeCard({ weekIndex, upcoming = false, fresh = false }: { weekIndex: number; upcoming?: boolean; fresh?: boolean }) {
   const { report } = useStore()
   const [all, setAll] = useState(false)
   if (!report) return <div className="card skeleton" style={{ height: 200 }} />
@@ -467,6 +468,8 @@ function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcomi
   const totP = rows.reduce((n, r) => n + r.planned, 0)
   const totD = rows.reduce((n, r) => n + r.done, 0)
   const scale = Math.max(...rows.map((r) => Math.max(r.planned, r.done)))
+  // Before the first workout every bar is empty: the top three say what the week trains.
+  const shown = fresh ? 3 : 5
   return (
     <section className="card">
       <div className="card-head">
@@ -474,7 +477,7 @@ function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcomi
         <span className="muted num"><Trans>{totD} / {totP} sets</Trans></span>
       </div>
       <div className="vol">
-        {(all ? rows : rows.slice(0, 5)).map((r) => (
+        {(all ? rows : rows.slice(0, shown)).map((r) => (
           <div className="vol-row" key={r.muscle}>
             <span className="vol-name">{muscleName(r.muscle).charAt(0).toUpperCase() + muscleName(r.muscle).slice(1)}</span>
             <span className="vol-track">
@@ -485,7 +488,7 @@ function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcomi
           </div>
         ))}
       </div>
-      {rows.length > 5 && (
+      {rows.length > shown && (
         <button className="link vol-more" onClick={() => setAll((x) => !x)}>{all ? t`Show less` : t`All ${rows.length} muscles`}</button>
       )}
     </section>

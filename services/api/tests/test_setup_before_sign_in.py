@@ -142,3 +142,42 @@ def test_every_body_area_can_be_tapped():
         assert "ankle" in care.lower() and "neck" in care.lower()
 
     _with_client(check)
+
+
+def test_the_preview_shows_the_first_week_the_build_will_plan():
+    """The plan screen shows the days and exercises of the first week: built from the same
+    answers by the same code the signed-in build runs, still storing nothing."""
+
+    def check(client, _issuer):
+        from app.container import get_container
+        from app.routers import setup
+
+        setup.reset_week_limit()
+        week = client.post("/setup/preview", json={"answers": ANSWERS}).json()["week"]
+        assert week, "no first week"
+        days = sorted(s["date"] for s in week)
+        assert len(days) <= 2  # two days a week (ANSWERS)
+        assert all(s["prescriptions"] for s in week)
+        # Monday and Thursday, as answered.
+        from datetime import date as _d
+        assert {_d.fromisoformat(d).weekday() for d in days} <= {0, 3}
+        assert get_container().repo.list_plans("setup-preview") == []
+
+    _with_client(check)
+
+
+def test_past_the_cap_the_preview_still_answers_without_the_week():
+    def check(client, _issuer):
+        from app.routers import setup
+
+        setup.reset_week_limit()
+        try:
+            for _ in range(setup.WEEKS_PER_CLIENT):
+                setup._weeks.setdefault("testclient", __import__("collections").deque()).append(
+                    __import__("time").monotonic())
+            r = client.post("/setup/preview", json={"answers": ANSWERS}).json()
+            assert r["recap"] and r["week"] == []
+        finally:
+            setup.reset_week_limit()
+
+    _with_client(check)

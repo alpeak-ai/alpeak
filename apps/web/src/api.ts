@@ -195,13 +195,13 @@ export async function getSetupQuestions(): Promise<OnboardingQuestion[]> {
  *  every question it needs is answered). Nothing is stored. */
 /** POST /setup/preview — the programme those answers would build (no account, nothing
  *  stored), or the first question still to answer (`missing`, a setup step). */
-export async function previewSetup(answers: Record<string, string[]>, dumbbellMaxKg?: number): Promise<{ recap: OnboardingRecap | null; missing?: string | null }> {
+export async function previewSetup(answers: Record<string, string[]>, dumbbellMaxKg?: number): Promise<{ recap: OnboardingRecap | null; missing?: string | null; week?: Session[] }> {
   const res = await apiFetch(`${API_URL}/setup/preview`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ answers, dumbbell_max_kg: dumbbellMaxKg ?? null }),
   })
-  return json<{ recap: OnboardingRecap | null; missing?: string | null }>(res)
+  return json<{ recap: OnboardingRecap | null; missing?: string | null; week?: Session[] }>(res)
 }
 
 /** GET /healthz — app version, LLM provider + keyless flag, database connectivity. */

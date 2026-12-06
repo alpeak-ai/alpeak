@@ -274,6 +274,7 @@ msgstr "{months} months · {price}"
 msgid "{months} months · {total}"
 msgstr "{months} months · {total}"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "{n, plural, one {# exercise} other {# exercises}}"
 msgstr "{n, plural, one {# exercise} other {# exercises}}"
@@ -438,6 +439,7 @@ msgstr "<0>The AI never gets your name or email, and your data never trains AI.<
 msgid "~{0} min"
 msgstr "~{0} min"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "~{minutes} min"
 msgstr "~{minutes} min"
@@ -4627,6 +4629,10 @@ msgstr "Your data"
 #: src/components/ProfileCards.tsx
 msgid "Your estimated bests"
 msgstr "Your estimated bests"
+
+#: src/components/GuestSetup.tsx
+msgid "Your first week"
+msgstr "Your first week"
 
 #: src/components/setupCoach.ts
 msgid "Your first week will be a little gentler."

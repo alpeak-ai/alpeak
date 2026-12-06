@@ -537,6 +537,10 @@ class PlannedEventIn(BaseModel):
     note: str | None = Field(default=None, max_length=500)
     # Something to be at their best for (a race, a competition): the next plan ends on it.
     peak: bool = False
+    # Away, still training (app/coach/away.py): what they'll have there, a kit name
+    # (nothing | dumbbells | bands | hotel_gym | kettlebell | full_gym). The workouts in
+    # those days change to fit it.
+    kit: str | None = Field(default=None, max_length=40)
 
 
 class PlannedEventOut(BaseModel):

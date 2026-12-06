@@ -292,6 +292,13 @@ class PlanEventArgs(BaseModel):
         "competition, a fitness test, a big hike. Their next plan then ends on that day "
         "with a lighter last week. Not for an ordinary game or session.",
     )
+    away_equipment: str = Field(
+        default="",
+        description="only when they'll be away for some days and still want to train there: "
+        "what they'll have, one of nothing | dumbbells | bands | hotel_gym | kettlebell | "
+        "full_gym. The workouts in those days change to fit it, and the usual ones come "
+        "back after. Empty otherwise.",
+    )
 
 
 class CancelEventArgs(BaseModel):
@@ -451,8 +458,9 @@ TOOLS: list[ToolSpec] = [
         "Record something coming up that the plan should work around: a sport or activity "
         "(\"bouldering Wednesday evening\", \"football match Saturday\"), or days the "
         "athlete can't train (\"travelling Friday to Sunday\", \"sick until Thursday\": "
-        "unavailable=true). Days they still train, whatever changes (equipment, place, "
-        "time), are no event: change those workouts with propose_plan_change instead. Give the day as they said it; the server works out the dates, "
+        "unavailable=true), or days away they still train with other equipment (\"at my "
+        "parents' with no equipment 23 to 28 Dec\": away_equipment). One workout done "
+        "differently (time, place) is no event: change it with propose_plan_change. Give the day as they said it; the server works out the dates, "
         "saves the event, and returns 2-3 scored ways to fit the week around it (sets kept, "
         "48 h recovery for the muscles it loads, how much moves), best first; the best one is "
         "saved when you reply and the card offers the others. Don't move sessions yourself for an event; don't restate the options.",
@@ -1855,7 +1863,7 @@ def _tool_sync_to_garmin(args: dict, ctx: ToolContext) -> dict:
 
 def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     """Save a planned event and return the rescheduler's options (DESIGN.md §9)."""
-    from app.coach import event_service, events
+    from app.coach import away, event_service, events
 
     parsed = PlanEventArgs.model_validate(args)
     plan = ctx.plan_provider()
@@ -1867,6 +1875,8 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
             activity=parsed.activity, day=parsed.day, iso=parsed.date,
             end_day=parsed.end_day, minutes=parsed.minutes, intensity=parsed.intensity,
             unavailable=parsed.unavailable, muscles=parsed.muscles, peak=parsed.peak,
+            equipment=(away.equipment_for(parsed.away_equipment)
+                       if parsed.away_equipment and not parsed.unavailable else None),
             today=today,
         )
     except events.EventError as exc:
@@ -1905,7 +1915,8 @@ def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
         listed = "; ".join(events.describe(e) for e in events.upcoming(plan, date.today(), 60))
         return {"ok": False, "detail": "no such planned event"
                 + (f" (planned: {listed})" if listed else " (none planned)")}
-    plan, gone = event_service.remove(ctx.repo, plan.id, hit.id, series=parsed.every_week)
+    plan, gone = event_service.remove(ctx.repo, plan.id, hit.id, series=parsed.every_week,
+                                      catalog=ctx.catalog)
     return {"ok": True, "removed": [events.describe(e) for e in gone]}
 
 

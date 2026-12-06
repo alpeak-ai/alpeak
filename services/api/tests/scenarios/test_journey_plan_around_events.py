@@ -9,7 +9,7 @@ fact in the profile, and the next block is built around it from the start. Later
 from Friday to Sunday: no session is left on those days.
 
 The model's choice of tool and arguments is LLM behaviour (live eval cases
-bouldering_wednesday, climbing_every_tuesday, away_for_weekend). This journey runs the
+bouldering_wednesday, climbing_every_tuesday, stands_for_weekend). This journey runs the
 tools the coach calls, the rescheduler, the validator and apply, all keyless.
 """
 

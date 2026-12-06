@@ -38,6 +38,9 @@ PUBLIC_ROUTES = {
     ("GET", "/setup/questions"),
     ("POST", "/setup/preview"),
     ("POST", "/waitlist"),
+    # Give Alpeak: prices, and starting a gift's checkout (stores nothing; no model).
+    ("GET", "/gifts/config"),
+    ("POST", "/gifts/checkout"),
 }
 
 # What the gateway logs before any model call it lets through or refuses.

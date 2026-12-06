@@ -267,6 +267,8 @@ class JoinConfigIn(BaseModel):
     daily_new_members: int
     # Left out (an older web app): the stored number stays.
     max_members: int | None = None
+    # Left out: the stored setting stays.
+    gifts: bool | None = None
 
 
 class JoinConfigOut(BaseModel):
@@ -277,6 +279,7 @@ class JoinConfigOut(BaseModel):
     members: int = 0  # let in so far
     let_in_today: int = 0
     mail: bool = False  # "you're in" and invitation emails go out
+    gifts: bool = False  # gifts on sale (app/billing/gifts.py)
 
 
 def _join_out(c) -> JoinConfigOut:
@@ -288,7 +291,7 @@ def _join_out(c) -> JoinConfigOut:
                          waiting=len(access.waiting_users(c.repo)),
                          members=access.member_count(c.repo),
                          let_in_today=access.let_in_today(c.repo, datetime.now(UTC)),
-                         mail=mail.enabled(c.settings))
+                         mail=mail.enabled(c.settings), gifts=cfg.gifts)
 
 
 @router.get("/admin/join", response_model=JoinConfigOut)
@@ -302,6 +305,8 @@ def put_join(body: JoinConfigIn, admin: str = Depends(require_admin)) -> JoinCon
     data = body.model_dump()
     if data["max_members"] is None:
         data["max_members"] = access.join_config(c.repo).max_members
+    if data["gifts"] is None:
+        data["gifts"] = access.join_config(c.repo).gifts
     try:
         cfg = JoinConfig(**data)
     except ValueError as exc:

@@ -38,6 +38,7 @@ from app.models import (
     CoachPass,
     Consent,
     ConversationSummary,
+    Gift,
     JoinConfig,
     LastUse,
     Learning,
@@ -159,6 +160,7 @@ class _DocumentRepository:
             f"CREATE TABLE IF NOT EXISTS consents (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS roles (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS waitlist (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS gifts (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS admin_actions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             "CREATE INDEX IF NOT EXISTS ix_accounts_user ON accounts(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_coach_passes_user ON coach_passes(user_id)",
@@ -945,6 +947,31 @@ class _DocumentRepository:
             )
             self._commit()
         return cur.rowcount == 1
+
+    def get_gift(self, code: str) -> Gift | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM gifts WHERE pk = ?"), (code,)
+            ).fetchone()
+        return Gift.model_validate_json(_text(row[0])) if row else None
+
+    def list_gifts(self) -> list[Gift]:
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM gifts")).fetchall()
+        return sorted((Gift.model_validate_json(_text(r[0])) for r in rows),
+                      key=lambda g: g.created_at)
+
+    def save_gift(self, gift: Gift) -> Gift:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO gifts (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (gift.code, _dump(gift)),
+            )
+            self._commit()
+        return gift
 
     def save_waitlist_entry(self, entry: WaitlistEntry) -> WaitlistEntry:
         with self._lock:

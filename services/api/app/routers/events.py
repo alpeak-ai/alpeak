@@ -13,7 +13,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.auth import get_user_id, plan_not_on_hold
-from app.coach import event_service, events, rescheduler
+from app.coach import away, event_service, events
 from app.coach.schemas import AdaptPreviewOut, PlannedEventIn, PlannedEventOut
 from app.container import get_container
 from app.data.repository import PlanVersionConflict
@@ -47,7 +47,8 @@ def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user
             activity=req.activity, iso=req.date.isoformat(),
             end_day=req.end_date.isoformat() if req.end_date else "",
             minutes=req.minutes, intensity=req.intensity, unavailable=req.unavailable,
-            muscles=req.muscles, note=req.note, peak=req.peak, today=today,
+            muscles=req.muscles, note=req.note, peak=req.peak,
+            equipment=away.equipment_for(req.kit) if req.kit else None, today=today,
         )
     except events.EventError as e:
         raise HTTPException(422, str(e)) from e
@@ -71,7 +72,8 @@ def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_i
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    return event_service.preview_out(plan, rescheduler.options(plan, event, c.catalog))
+    plan, reschedule = event_service.options(c.repo, c.catalog, plan, event)
+    return event_service.preview_out(plan, reschedule)
 
 
 @router.delete("/plans/{plan_id}/events/{event_id}", response_model=Plan)
@@ -84,7 +86,8 @@ def delete_event(plan_id: str, event_id: str, series: bool = False,
     if not any(e.id == event_id for e in plan.events):
         raise HTTPException(404, "event not found")
     try:
-        plan, _ = event_service.remove(c.repo, plan_id, event_id, series=series)
+        plan, _ = event_service.remove(c.repo, plan_id, event_id, series=series,
+                                       catalog=c.catalog)
     except PlanVersionConflict as e:
         raise HTTPException(409, {"reason": "version_conflict"}) from e
     return plan

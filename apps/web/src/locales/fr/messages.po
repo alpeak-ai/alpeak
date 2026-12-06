@@ -3381,7 +3381,7 @@ msgstr "Enregistrement…"
 
 #: src/components/TabHint.tsx
 msgid "Say how you feel or what changed in your week. I'll change your plan to fit."
-msgstr "Dis-moi comment tu te sens ou ce qui change dans ta semaine. J'adapte ton programme."
+msgstr "Dis-moi comment tu te sens ou ce qui change dans ta semaine. J’adapte ton programme."
 
 #: src/components/ProfileCards.tsx
 msgid "Say what you can do"

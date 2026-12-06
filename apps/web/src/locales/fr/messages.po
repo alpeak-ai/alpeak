@@ -2355,7 +2355,7 @@ msgstr "Genou"
 
 #: src/components/AdminInsights.tsx
 msgid "Known weights saved"
-msgstr "Charges connues enregistrées"
+msgstr "Poids connus enregistrés"
 
 #: src/components/LanguageSheet.tsx
 #: src/components/You.tsx

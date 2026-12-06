@@ -20,8 +20,8 @@ USER = "00000000-0000-0000-0000-000000000001"
 
 
 def _onboard_and_build(client) -> str:
-    """Set up by tapping each question's first answer (no model involved) and build the
-    plan from the recap card, as a new athlete does. Returns the plan id."""
+    """Set up by tapping each question's first answer (no model involved), as a new athlete
+    does: the last answer builds the plan, with no recap to confirm. Returns the plan id."""
     body = client.get("/onboarding").json()
     while body.get("question") is not None:
         q = body["question"]
@@ -32,10 +32,8 @@ def _onboard_and_build(client) -> str:
         })
         assert r.status_code == 200, r.text
         body = r.json()
-    r = client.post("/chat", json={"message": "Build my plan", "onboarding": {"kind": "build"}})
-    assert r.status_code == 200, r.text
-    assert r.json()["created_plan"] is True
-    return r.json()["plan_id"]
+    assert body["created_plan"] is True, body
+    return body["plan_id"]
 
 
 def _user():
@@ -89,16 +87,15 @@ class TestTheFirstPlanIsWhatTheyAskedFor:
             q = body["question"]
             value = q["preselected"] or [next(c["value"] for c in q["choices"]
                                               if not c["keyboard"] and not c["opens"])]
+            # `hold`: their own words follow, so the last answer waits for them.
             body = live_client.post("/chat", json={
                 "message": "", "onboarding": {"kind": "answer", "step": q["step"],
-                                              "values": value},
+                                              "values": value, "hold": True},
             }).json()
-        said = _chat(live_client, ("One thing: I'd love a short timed core finisher at the "
-                                   "end of every workout, like planks and leg raises."))
-        assert said["created_plan"] is False, said["reply"]
-        r = live_client.post("/chat", json={"message": "Build my plan",
-                                            "onboarding": {"kind": "build"}})
-        built = r.json()
+        assert body["created_plan"] is False, body["reply"]
+        # Their words after the last answer are read, then the plan is built on them.
+        built = _chat(live_client, ("One thing: I'd love a short timed core finisher at the "
+                                    "end of every workout, like planks and leg raises."))
         assert built["created_plan"] is True, built
         assert "I also shaped it to what you asked for" in built["reply"], built["reply"]
         plan = get_container().repo.get_plan(built["plan_id"])

@@ -145,7 +145,7 @@ class TestLiveChatSpine:
         assert body["reason"] == "ok"
         assert body["llm_offline"] is False
 
-    def test_onboarding_then_explicit_build_creates_plan(self, live_client):
+    def test_onboarding_by_chat_and_taps_builds_the_plan(self, live_client):
         convo = None
 
         def send(msg: str) -> dict:
@@ -172,9 +172,8 @@ class TestLiveChatSpine:
                 "onboarding": {"kind": "answer", "step": q["step"], "values": value},
             })
             body = r.json()
-        assert body["recap"] is not None
-        body = send("Yes, build it!")
-        assert body["created_plan"] is True
+        # The last answer builds the plan, with no recap to confirm.
+        assert body["created_plan"] is True, body
         assert body["plan_id"]
 
         # real spend was metered and is surfaced
@@ -182,26 +181,13 @@ class TestLiveChatSpine:
         assert u["event_count"] >= 1
         assert u["total_usd"] > 0.0
 
-    def test_a_long_go_ahead_at_the_recap_builds_the_plan(self, live_client):
-        """2026-11-27 eval: a go-ahead too long for the typed shortcut went to the model,
-        which answered "Done, your plan is set" and built nothing."""
-        r = live_client.post("/chat", json={"message": (
-            "I want to build muscle. I've lifted for a few years. I'm 34 and male. 3 days a "
-            "week, Monday, Wednesday and Friday, 60 minutes, full gym, and nothing hurts, no "
-            "injuries."
-        )})
-        assert r.status_code == 200, r.text
-        body = r.json()
-        assert body["recap"] is not None, body
-        r = live_client.post("/chat", json={
-            "message": "That all looks great to me, so let's get started with it!",
-            "conversation_id": body["conversation_id"],
-        })
-        assert r.status_code == 200, r.text
-        body = r.json()
-        assert body["created_plan"] is True, body["reply"]
+    def test_everything_in_one_message_builds_the_plan_from_it(self, live_client):
+        """Every answer in one message: the plan is built on it, from what they said. (Was
+        "skips to the recap" and "a long go-ahead at the recap builds" before setup stopped
+        asking to confirm, 2026-12-05.)"""
+        from app.coach import onboarding
+        from app.container import get_container
 
-    def test_everything_in_one_message_skips_to_the_recap(self, live_client):
         r = live_client.post("/chat", json={"message": (
             "I want to build muscle. I've lifted for a few years. I'm 34 and male. 3 days a "
             "week, Monday, Wednesday and Friday, 60 minutes, full gym, and nothing hurts, no "
@@ -210,9 +196,11 @@ class TestLiveChatSpine:
         assert r.status_code == 200, r.text
         body = r.json()
         assert body["question"] is None, f"asked again: {body['question']}"
-        recap = body["recap"]
-        assert recap is not None
-        items = {i["step"]: i["value"] for i in recap["items"]}
+        assert body["created_plan"] is True, body["reply"]
+        repo = get_container().repo
+        user = repo.get_user_model("00000000-0000-0000-0000-000000000001")
+        recap = onboarding.recap(user, onboarding.prepare(repo, user), repo)
+        items = {i.step: i.value for i in recap.items}
         assert items["days_per_week"] == "3 a week (Mon, Wed and Fri)"
         assert items["session_minutes"] == "60 min"
         assert items["injuries"] == "Nothing to note"

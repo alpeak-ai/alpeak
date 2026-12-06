@@ -163,14 +163,29 @@ def for_model(lengths: list[dict], over: list[dict]) -> dict:
 
 
 def flag_line(over: list[dict]) -> str:
-    """The server's own sentence for an over-time proposal the reply didn't mention."""
+    """The server's own sentence for an over-time proposal the reply didn't mention. Every
+    weekday that runs over is named, with the longest workout: a change to Wednesdays and
+    Fridays told as "your Wednesday workout runs about 35 min" left the Fridays at 37
+    unsaid (live, 2026-12-06)."""
     first = over[0]
-    day = first["day"].split(" ")[0]
-    text = i18n._("Heads-up: with this change your {day} workout runs about {minutes} min, over "
-                  "your usual {usual}. Are you OK with that?", day=day, minutes=first["minutes"],
-                  usual=first["window_minutes"])
+    days: list[str] = []
+    for o in over:
+        name = i18n.day_name(o["day"].split(" ")[0])  # "Wednesday 9 Dec", read as a weekday
+        if name not in days:
+            days.append(name)
+    longest = max(o["minutes"] for o in over)
+    if len(days) == 1:
+        text = i18n._("Heads-up: with this change your {day} workout runs about {minutes} min, "
+                      "over your usual {usual}. Are you OK with that?", day=days[0],
+                      minutes=longest, usual=first["window_minutes"])
+    else:
+        text = i18n._("Heads-up: with this change your {days} workouts run up to {minutes} "
+                      "min, over your usual {usual}. Are you OK with that?",
+                      days=i18n.join_and(days), minutes=longest,
+                      usual=first["window_minutes"])
     drops = first.get("drop_options") or []
-    if drops:
+    if drops and len(days) == 1:
+        # The drop is worked out on the first workout: only offered when it's the one day.
         text += " " + i18n._("If not, I can drop the {exercise} (saves about {minutes} min).",
                              exercise=drops[0]["exercise"].lower(),
                              minutes=drops[0]["saves_minutes"])

@@ -158,6 +158,34 @@ def test_another_workouts_number_doesnt_count_as_saying_it_runs_over():
     ]
     undersold = "More arm work in every session. The workouts run about 65 minutes now."
     fixed = session_length.ensure_flagged(undersold, over)
-    assert fixed != undersold and "about 72 min" in fixed
+    assert fixed != undersold and "up to 78 min" in fixed
     for said in ("Wednesday now takes about 72 min.", "Workouts run up to 78 min."):
         assert session_length.ensure_flagged(said, over) == said
+
+
+def _over(day: str, minutes: int) -> dict:
+    label = f"{date.fromisoformat(day):%A} {date.fromisoformat(day).day} Dec"
+    return {"session_id": day, "day": label, "date": day, "minutes": minutes,
+            "window_minutes": 30, "over_by": minutes - 30,
+            "drop_options": [{"exercise": "Marching on the Spot", "saves_minutes": 6,
+                              "minutes_after": 29}]}
+
+
+def test_the_servers_line_names_every_day_that_runs_over_and_the_longest():
+    """Live, 2026-12-06: a change to Wednesdays (35 min) and Fridays (37) was told as "your
+    Wednesday workout runs about 35 min"; the athlete trimmed Wednesday and the Fridays
+    stayed over without a word."""
+    from app import i18n
+
+    over = [_over("2026-12-09", 35), _over("2026-12-11", 37), _over("2026-12-16", 35)]
+    line = session_length.ensure_flagged("Added glute bridges for your pelvic floor.", over)
+    assert "Wednesday and Friday workouts run up to 37 min" in line, line
+    # The drop was worked out on one workout: not offered for several days.
+    assert "Marching" not in line
+    with i18n.use("fr"):
+        fr = session_length.flag_line(over)
+    assert "tes séances du mercredi et vendredi durent jusqu’à 37 min" in fr, fr
+    # One weekday: named in the reader's language, with the drop.
+    with i18n.use("fr"):
+        one = session_length.flag_line([_over("2026-12-09", 35)])
+    assert "ta séance du mercredi dure environ 35 min" in one and "Marching" not in one.split("retirer")[0]

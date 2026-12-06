@@ -5062,7 +5062,7 @@ msgstr "Tu es sur la liste"
 
 #: src/components/You.tsx
 msgid "Your account and membership stay. This can't be undone."
-msgstr "Ton compte et ta formule restent. C’est définitif."
+msgstr "Ton compte et ton abonnement restent. C’est définitif."
 
 #: src/components/Consent.tsx
 msgid "Your account is paused"

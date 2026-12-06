@@ -55,6 +55,7 @@ from typing import Any
 import httpx
 
 from app.billing import KINDS, OFFERS, BillingUpdate, Price, UpdateKind
+from app.billing.gifts import Order, order_from
 from app.config import Settings
 from app.models import Subscription, SubscriptionState
 
@@ -203,6 +204,48 @@ class StripeProvider:
         if not url.startswith("https://"):
             raise StripeError("Stripe returned no checkout address")
         return url
+
+    def create_gift_checkout(self, order: Order) -> str:
+        """A Stripe Checkout Session for a gift (app/billing/gifts.py): the fixed offer's
+        one-time price, nobody's account, the order in the metadata. Stripe asks for the
+        buyer's email (the receipt and our email with the code go there)."""
+        price = self._price_id(order.kind)
+        if not price:
+            raise StripeError(f"no Stripe price set for {order.kind}")
+        if not self.public_url:
+            raise StripeError("PUBLIC_URL is not set (Stripe sends people back there)")
+        mine = order.metadata()
+        params: dict[str, Any] = {
+            "mode": "payment",
+            "line_items": [{"price": price, "quantity": 1}],
+            "managed_payments": {"enabled": True},
+            "metadata": mine,
+            "payment_intent_data": {"metadata": mine},
+            "success_url": f"{self.public_url}/gift?bought=1",
+            "cancel_url": f"{self.public_url}/gift",
+        }
+        url = str(self._call("POST", "/v1/checkout/sessions", params).get("url") or "")
+        if not url.startswith("https://"):
+            raise StripeError("Stripe returned no checkout address")
+        return url
+
+    def gift_paid(self, event: dict[str, Any]) -> tuple[Order, str, str] | None:
+        """(order, payment id, buyer email) for a verified event that is a paid gift
+        checkout; None for anything else (also a sandbox event under the live secret)."""
+        if "livemode" in event and bool(event.get("livemode")) == self.test:
+            return None
+        if str(event.get("type") or "") not in PAID_CHECKOUT_EVENTS:
+            return None
+        obj = (event.get("data") or {}).get("object") if isinstance(event.get("data"), dict) else None
+        if not isinstance(obj, dict) or obj.get("mode") != "payment" \
+                or obj.get("payment_status") != "paid":
+            return None
+        order, payment = order_from(obj.get("metadata")), _id(obj.get("payment_intent"))
+        if order is None or not payment:
+            return None
+        details = obj.get("customer_details")
+        buyer = str((details or {}).get("email") or "") if isinstance(details, dict) else ""
+        return order, payment, buyer or str(obj.get("customer_email") or "")
 
     def manage_url(self, sub: Subscription) -> str:
         data = self._call("POST", "/v1/billing_portal/sessions", {

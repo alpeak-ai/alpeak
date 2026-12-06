@@ -14,6 +14,64 @@ msgstr "Cette adresse n’est pas encore configurée. Ajoute-la à ALLOWED_HOSTS
 msgid "Sign-in is busy. Try again in a moment."
 msgstr "La connexion est occupée. Réessaie dans un instant."
 
+#: app/billing/gifts.py
+msgid "{n} month of Alpeak"
+msgid_plural "{n} months of Alpeak"
+msgstr[0] "{n} mois d’Alpeak"
+msgstr[1] "{n} mois d’Alpeak"
+
+#: app/billing/gifts.py
+msgid "It goes to {who} today."
+msgstr "Il part aujourd’hui pour {who}."
+
+#: app/billing/gifts.py
+msgid "We'll email it to {who} on {day}."
+msgstr "On l’enverra à {who} par e-mail le {day}."
+
+#: app/billing/gifts.py
+msgid "Your Alpeak gift"
+msgstr "Ton cadeau Alpeak"
+
+#: app/billing/gifts.py
+msgid "{name} gave you {months}"
+msgstr "{name} t’offre {months}"
+
+#: app/billing/gifts.py
+msgid "A gift for you: {months}"
+msgstr "Un cadeau pour toi : {months}"
+
+#: app/billing/gifts.py
+msgid "Alpeak is a coach in your pocket: it builds your workouts around your goal, your days and your equipment, and changes them when your week does."
+msgstr "Alpeak, c’est un coach sur ton téléphone : il construit tes séances selon ton objectif, tes jours dispo et ton matériel, et les adapte quand ta semaine change."
+
+#: app/billing/gifts.py
+msgid "Your code: {code}"
+msgstr "Ton code : {code}"
+
+#: app/billing/gifts.py
+msgid "You're getting this email because someone gave you an Alpeak gift."
+msgstr "Tu reçois cet e-mail parce qu’on t’a offert Alpeak."
+
+#: app/billing/gifts.py
+msgid "Thanks for giving {months}."
+msgstr "Merci d’offrir {months}."
+
+#: app/billing/gifts.py
+msgid "You're getting this email because you bought an Alpeak gift."
+msgstr "Tu reçois cet e-mail parce que tu as offert Alpeak."
+
+#: app/billing/gifts.py
+msgid "Open your gift and build your first plan:"
+msgstr "Ouvre ton cadeau et crée ton premier programme :"
+
+#: app/billing/gifts.py
+msgid "Your copy of the code, in case you'd rather hand it over yourself:"
+msgstr "Ta copie du code, si tu préfères le donner toi-même :"
+
+#: app/billing/gifts.py
+msgid "Hi {name},"
+msgstr "Salut {name},"
+
 #: app/coach/ad_hoc.py
 msgid "Extra sessions before the plan starts"
 msgstr "Séances en plus avant le début du programme"
@@ -3743,6 +3801,7 @@ msgid "Your plan has changed since. Ask your coach to change it back."
 msgstr "Ton programme a changé entre-temps. Demande à ton coach de revenir en arrière."
 
 #: app/routers/billing.py
+#: app/routers/gifts.py
 msgid "Payments aren't available right now. Please try again in a few minutes."
 msgstr "Les paiements ne sont pas disponibles pour le moment. Réessaie dans quelques minutes."
 
@@ -3773,6 +3832,30 @@ msgstr "Désolé, je n’ai pas pu lire ça tout de suite. Ton message est enreg
 #: app/routers/chat.py
 msgid "Write a message first."
 msgstr "Écris d’abord un message."
+
+#: app/routers/gifts.py
+msgid "We couldn't find that gift code. Check it and try again."
+msgstr "On ne trouve pas ce code cadeau. Vérifie-le et réessaie."
+
+#: app/routers/gifts.py
+msgid "Check the email address."
+msgstr "Vérifie l’adresse e-mail."
+
+#: app/routers/gifts.py
+msgid "Pick a day in the next two months."
+msgstr "Choisis un jour dans les deux prochains mois."
+
+#: app/routers/gifts.py
+msgid "Too many tries. Please wait a little."
+msgstr "Trop d’essais. Attends un peu."
+
+#: app/routers/gifts.py
+msgid "This gift code has already been used."
+msgstr "Ce code cadeau a déjà été utilisé."
+
+#: app/routers/gifts.py
+msgid "This gift code was refunded, so it no longer works."
+msgstr "Ce code cadeau a été remboursé, il ne marche plus."
 
 #: app/routers/integrations.py
 msgid "This one can't be disconnected from the app."

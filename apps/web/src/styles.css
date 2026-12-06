@@ -1405,3 +1405,16 @@ h1, h2, h3 { text-wrap: balance; }
 .reveal-thumbs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .reveal-thumbs .wo-thumb { width: 44px; height: 38px; }
 .reveal-why { font-size: 14px; }
+
+/* Give Alpeak (GiftPage) and the gift code box in Membership. */
+.gift-page .signin-card { gap: 14px; }
+.gift-page .signin-card { max-width: 420px; }
+.gift-page .signin-card > * { min-width: 0; }
+.gift-page .field { margin-bottom: 0; text-align: left; }
+.gift-page .field input, .gift-page .field textarea { width: 100%; min-width: 0; box-sizing: border-box; background: var(--surface); }
+.gift-page .field-row { gap: 10px; }
+.gift-page .field-row .field { min-width: 0; }
+.gift-code { font-family: var(--font-display); font-size: 24px; font-weight: 650; letter-spacing: 0.06em; text-align: center; margin: 4px 0; }
+.membership-gift { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.admin-toggle { display: flex; gap: 10px; align-items: center; margin-top: 14px; font-size: 14.5px; }
+.gift-fine { font-size: 13.5px; }

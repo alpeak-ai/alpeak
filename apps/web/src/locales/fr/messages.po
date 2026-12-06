@@ -41,6 +41,12 @@ msgstr "{0, plural, one {# série} other {# séries}}"
 msgid "{0, plural, one {# workout} other {# workouts}}"
 msgstr "{0, plural, one {# séance} other {# séances}}"
 
+#. placeholder {0}: r.months
+#: src/App.tsx
+#: src/components/Membership.tsx
+msgid "{0, plural, one {Gift added: # month of Alpeak} other {Gift added: # months of Alpeak}}"
+msgstr "{0, plural, one {Cadeau ajouté : # mois d’Alpeak} other {Cadeau ajouté : # mois d’Alpeak}}"
+
 #. placeholder {0}: bests.length
 #: src/components/LiveWorkout.tsx
 msgid "{0, plural, one {new best} other {new bests}}"
@@ -90,6 +96,11 @@ msgstr "{0} kg × {1}"
 #: src/components/LiveWorkout.tsx
 msgid "{0} kg × {reps}"
 msgstr ""
+
+#. placeholder {0}: p.months
+#: src/components/GiftPage.tsx
+msgid "{0} months"
+msgstr "{0} mois"
 
 #. placeholder {0}: step + 1
 #. placeholder {1}: TOUR_STEPS.length
@@ -476,6 +487,10 @@ msgstr "2 sem."
 msgid "7-day baseline"
 msgstr "Moy. sur 7 jours"
 
+#: src/components/GiftPage.tsx
+msgid "A coach that builds your workouts around your goal, your days and your equipment, and changes them when your week does."
+msgstr "Un coach qui construit tes séances selon ton objectif, tes jours dispo et ton matériel, et qui les adapte quand ta semaine change."
+
 #: src/components/Coach.tsx
 msgid "A few quick questions first."
 msgstr "Quelques questions rapides d’abord."
@@ -487,6 +502,10 @@ msgstr "Quelques questions rapides, presque tout en un geste. Environ deux minut
 #: src/components/Consent.tsx
 msgid "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay for Coach on the website, Link, Stripe's payment service, sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
 msgstr "Quelques services de confiance font une partie du travail : l’un gère la connexion (si tu choisis Apple ou Google, ils confirment que c’est bien toi et partagent ton nom et ton e-mail), le service d’IA rédige les réponses du coach, et les applications que tu choisis de connecter partagent tes séances. Si tu paies Coach sur le site, Link, le service de paiement de Stripe, vend la formule en notre nom : il encaisse le paiement, gère la TVA et t’envoie les reçus, et ne voit jamais tes données d’entraînement ni de santé. Si tu paies dans l’application sur ton téléphone, c’est Apple ou Google qui vendent la formule, et RevenueCat vérifie l’achat auprès d’eux : il reçoit un identifiant que nous créons pour ton compte et ce que tu as acheté, jamais ton nom, ton e-mail ni tes données d’entraînement ou de santé. Un service d’e-mail en Suisse envoie les quelques e-mails que l’application t’écrit. Un hébergeur en Suisse fait tourner les serveurs, un service de sécurité réseau placé devant eux bloque les attaques (ce que tu envoies et reçois passe par lui), et des copies de sauvegarde chiffrées sont stockées chez des prestataires en Suisse et dans l’Union européenne, qui ne peuvent pas les lire. Certains de ces services sont gérés par des entreprises aux États-Unis. Tes données y sont protégées par les cadres de protection des données Suisse–États-Unis et UE–États-Unis, ou par des clauses contractuelles types approuvées à cet effet."
+
+#: src/components/GiftPage.tsx
+msgid "A few words (optional)"
+msgstr "Un petit mot (facultatif)"
 
 #: src/components/setupCoach.ts
 msgid "A full gym: every exercise is on the table."
@@ -1185,6 +1204,14 @@ msgstr "Impossible de charger les données d’administration : {error}"
 msgid "Couldn't load the evidence."
 msgstr "Impossible de charger les sources."
 
+#: src/components/GiftPage.tsx
+msgid "Couldn't load this page. Check your connection and try again."
+msgstr "Impossible de charger la page. Vérifie ta connexion et réessaie."
+
+#: src/App.tsx
+msgid "Couldn't open the gift. Try the code in Settings."
+msgstr "Impossible d’ouvrir le cadeau. Essaie le code dans Réglages."
+
 #: src/nativeAuth.ts
 msgid "Couldn't open the sign-in page."
 msgstr "Impossible d’ouvrir la page de connexion."
@@ -1598,6 +1625,7 @@ msgid "Free trial until {until}. No card needed until then."
 msgstr "Essai gratuit jusqu’au {until}. Aucune carte nécessaire d’ici là."
 
 #: src/components/EventCards.tsx
+#: src/components/GiftPage.tsx
 msgid "From"
 msgstr "De"
 
@@ -1672,6 +1700,34 @@ msgstr "Être plus en forme : du renforcement et un peu de cardio, pour que le q
 msgid "Getting stronger: a few big lifts, a little heavier as the weeks go by."
 msgstr "Devenir plus fort : quelques grands mouvements, un peu plus lourds au fil des semaines."
 
+#: src/components/Membership.tsx
+msgid "Gift code"
+msgstr "Code cadeau"
+
+#: src/components/Admin.tsx
+msgid "Gifts are off"
+msgstr "Cadeaux désactivés"
+
+#: src/components/Admin.tsx
+msgid "Gifts are on sale at /gift"
+msgstr "Les cadeaux sont en vente sur /gift"
+
+#: src/components/GiftPage.tsx
+msgid "Gifts aren't on sale yet."
+msgstr "Les cadeaux ne sont pas encore en vente."
+
+#: src/components/GiftPage.tsx
+msgid "Give 3 months of training that fits their life."
+msgstr "Offre 3 mois d’un entraînement qui colle à sa vie."
+
+#: src/components/GiftPage.tsx
+msgid "Give Alpeak"
+msgstr "Offrir Alpeak"
+
+#: src/components/GiftPage.tsx
+msgid "Give another"
+msgstr "En offrir un autre"
+
 #: src/components/Admin.tsx
 msgid "Give Garmin login"
 msgstr "Donner la connexion Garmin"
@@ -1737,6 +1793,10 @@ msgstr "difficile"
 #: src/components/ProfileCards.tsx
 msgid "Have"
 msgstr "J’ai"
+
+#: src/components/Membership.tsx
+msgid "Have a gift code?"
+msgstr "Tu as un code cadeau ?"
 
 #: src/lib/traits.ts
 msgid "Health"
@@ -1889,6 +1949,7 @@ msgid "How I like to be coached"
 msgstr "Comment j’aime être coaché"
 
 #: src/components/Consent.tsx
+#: src/components/GiftPage.tsx
 msgid "How long"
 msgstr "Durée"
 
@@ -2855,6 +2916,14 @@ msgstr "Ouvrir le coach"
 msgid "Open Health Connect"
 msgstr "Ouvrir Health Connect"
 
+#: src/components/GiftPage.tsx
+msgid "Open my gift"
+msgstr "Ouvrir mon cadeau"
+
+#: src/components/GiftPage.tsx
+msgid "Opening payment…"
+msgstr "Ouverture du paiement…"
+
 #: src/components/SignIn.tsx
 msgid "Opening sign-in…"
 msgstr "Ouverture de la connexion…"
@@ -2933,6 +3002,10 @@ msgstr "Mettre le compte en pause"
 #: src/components/You.tsx
 msgid "Paused"
 msgstr "En pause"
+
+#: src/components/GiftPage.tsx
+msgid "Pay and send"
+msgstr "Payer et envoyer"
 
 #: src/components/Membership.tsx
 msgid "Pay once, never renews."
@@ -3405,9 +3478,17 @@ msgstr "Voir ma première séance"
 msgid "seen {0}"
 msgstr "vu {0}"
 
+#: src/components/Admin.tsx
+msgid "Sell gifts (3, 6 or 12 months, at /gift)"
+msgstr "Vendre des cadeaux (3, 6 ou 12 mois, sur /gift)"
+
 #: src/components/Coach.tsx
 msgid "Send"
 msgstr "Envoyer"
+
+#: src/components/GiftPage.tsx
+msgid "Send it on"
+msgstr "Envoyer le"
 
 #: src/components/SyncBar.tsx
 msgid "Send to watch failed"
@@ -3565,6 +3646,10 @@ msgstr "Connecte-toi pour reprendre là où tu en étais."
 msgid "Sign in with email"
 msgstr "Se connecter avec un e-mail"
 
+#: src/components/GiftPage.tsx
+msgid "Sign in with the email address the gift was sent to. Your months start when your free trial ends."
+msgstr "Connecte-toi avec l’adresse e-mail qui a reçu le cadeau. Tes mois commencent à la fin de ton essai gratuit."
+
 #. placeholder {0}: provider.name
 #. placeholder {1}: provider.name
 #: src/components/Integrations.tsx
@@ -3629,9 +3714,17 @@ msgstr "Ralenti"
 msgid "So the first weeks feel right, not too easy or too hard."
 msgstr "Pour des premières semaines bien dosées, ni trop faciles ni trop dures."
 
+#: src/components/GiftPage.tsx
+msgid "Someone gave you <0>Alpeak</0>"
+msgstr "On t’offre <0>Alpeak</0>"
+
 #: src/components/SetupFlow.tsx
 msgid "Something to work around: {named}."
 msgstr "À prendre en compte : {named}."
+
+#: src/components/GiftPage.tsx
+msgid "Something went wrong. Try again."
+msgstr "Un souci est survenu. Réessaie."
 
 #: src/components/Coach.tsx
 msgid "Sore"
@@ -3882,6 +3975,10 @@ msgstr "tempo {0}"
 msgid "Test payment (Stripe sandbox, use a test card)"
 msgstr "Paiement test (bac à sable Stripe, avec une carte de test)"
 
+#: src/components/GiftPage.tsx
+msgid "Thank you"
+msgstr "Merci"
+
 #: src/components/Membership.tsx
 msgid "Thanks for joining!"
 msgstr "Merci de nous rejoindre !"
@@ -3961,6 +4058,18 @@ msgstr "Les séries que tu as saisies pour {0} sont retirées de ton historique 
 #: src/components/SessionSheets.tsx
 msgid "The sets you logged for {0} are removed from your history and profile. The workout goes back to planned."
 msgstr "Les séries que tu as enregistrées pour {0} sont retirées de ton historique et de ton profil. La séance redevient prévue."
+
+#: src/components/GiftPage.tsx
+msgid "Their email"
+msgstr "Son e-mail"
+
+#: src/components/GiftPage.tsx
+msgid "Their name"
+msgstr "Son prénom"
+
+#: src/components/GiftPage.tsx
+msgid "They get an email with a code on that day. Their months start when they open it, after their free trial."
+msgstr "Ce jour-là, la personne reçoit un e-mail avec un code. Ses mois commencent quand elle l’ouvre, après son essai gratuit."
 
 #: src/components/Coach.tsx
 msgid "Thinking it over"
@@ -4194,6 +4303,10 @@ msgstr "Haut et bas du corps en alternance : chaque muscle deux fois par semaine
 #: src/components/SetupFlow.tsx
 msgid "Use cm / kg"
 msgstr "Utiliser cm / kg"
+
+#: src/components/Membership.tsx
+msgid "Use code"
+msgstr "Utiliser le code"
 
 #: src/components/SetupFlow.tsx
 msgid "Use ft / lb"
@@ -4649,6 +4762,10 @@ msgstr "Ta première séance : aujourd’hui"
 #: src/components/Membership.tsx
 msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need Coach."
 msgstr "Ton essai gratuit est terminé. Ton programme, l’enregistrement et la synchronisation restent. Discuter avec ton coach et les ajustements hebdomadaires nécessitent Coach."
+
+#: src/components/GiftPage.tsx
+msgid "Your gift is paid. We've emailed you a copy of the code, and it goes to them on the day you picked."
+msgstr "Ton cadeau est payé. On t’a envoyé une copie du code par e-mail, et la personne le reçoit le jour choisi."
 
 #: src/components/SetupFlow.tsx
 msgid "Your goal"

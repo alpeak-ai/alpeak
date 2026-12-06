@@ -20,6 +20,7 @@ from app.models import (
     CoachPass,
     Consent,
     ConversationSummary,
+    Gift,
     JoinConfig,
     LastUse,
     Learning,
@@ -234,6 +235,12 @@ class Repository(Protocol):
 
     def delete_waitlist_entry(self, email: str) -> bool: ...
 
+    def get_gift(self, code: str) -> Gift | None: ...
+
+    def list_gifts(self) -> list[Gift]: ...
+
+    def save_gift(self, gift: Gift) -> Gift: ...
+
     def save_waitlist_entry(self, entry: WaitlistEntry) -> WaitlistEntry:
         """Store an entry, replacing the one with the same address (e.g. marked invited)."""
         ...
@@ -292,6 +299,7 @@ class InMemoryRepository:
         self._consents: dict[str, Consent] = {}
         self._roles: dict[str, UserRole] = {}
         self._waitlist: dict[str, WaitlistEntry] = {}
+        self._gifts: dict[str, Gift] = {}
         self._admin_actions: list[AdminAction] = []
 
     def get_user_model(self, user_id: str) -> UserModel:
@@ -643,6 +651,16 @@ class InMemoryRepository:
 
     def delete_waitlist_entry(self, email: str) -> bool:
         return self._waitlist.pop(email.strip().lower(), None) is not None
+
+    def get_gift(self, code: str) -> Gift | None:
+        return self._gifts.get(code)
+
+    def list_gifts(self) -> list[Gift]:
+        return sorted(self._gifts.values(), key=lambda g: g.created_at)
+
+    def save_gift(self, gift: Gift) -> Gift:
+        self._gifts[gift.code] = gift
+        return gift
 
     def save_waitlist_entry(self, entry: WaitlistEntry) -> WaitlistEntry:
         self._waitlist[entry.email] = entry

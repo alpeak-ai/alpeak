@@ -860,6 +860,8 @@ export interface JoinSettings {
   daily_new_members: number
   /** In "anyone" mode: at most this many members in all (0 = no limit); the rest wait. */
   max_members?: number
+  /** Gifts on sale (Give Alpeak). Left out: unchanged. */
+  gifts?: boolean
 }
 
 export interface AdminJoin extends JoinSettings {
@@ -870,6 +872,7 @@ export interface AdminJoin extends JoinSettings {
   let_in_today?: number
   /** "You're in" and invitation emails go out (email set up on the server). */
   mail?: boolean
+  gifts?: boolean
 }
 
 /** GET /me/plan: what the person's coaching includes and what they pay for (Settings →
@@ -922,4 +925,22 @@ export interface Progress {
   workouts: number
   /** Weeks in a row with a workout, up to this one (this week counts once trained in). */
   weeks_in_a_row?: number
+}
+
+/** GET /gifts/config (public): whether gifts are on sale, and what each costs. */
+export interface GiftConfig {
+  on_sale: boolean
+  prices: { kind: 'months_3' | 'months_6' | 'months_12'; months: number; amount_minor: number | null; currency: string | null }[]
+  /** The last day a gift can be sent (ISO). */
+  latest_send_on: string | null
+}
+
+export interface GiftOrder {
+  kind: 'months_3' | 'months_6' | 'months_12'
+  to_email: string
+  to_name?: string
+  from_name?: string
+  message?: string
+  /** ISO day; left out: today. */
+  send_on?: string
 }

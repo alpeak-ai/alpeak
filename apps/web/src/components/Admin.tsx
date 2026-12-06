@@ -270,6 +270,19 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
     }
   }
 
+  async function saveGifts(on: boolean) {
+    if (!join) return
+    setSavingJoin(true)
+    try {
+      setJoinState(await saveJoinSettings({ mode: join.mode, daily_new_members: join.daily_new_members, gifts: on }))
+      toast(on ? t`Gifts are on sale at /gift` : t`Gifts are off`)
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setSavingJoin(false)
+    }
+  }
+
   function saveNumbers() {
     if (!join) return
     const daily = Number(dailyDraft)
@@ -557,6 +570,11 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
             ? t`New people start their trial straight away. Past either number they wait, and get in on their own as room frees up, oldest first. 0 members in total means no limit.`
             : t`New sign-ins wait until you let them in. Their trial starts then. Anyone still waiting after 30 days is removed.`}
         </p>
+        <label className="admin-toggle" data-testid="admin-gifts">
+          <input type="checkbox" checked={!!join.gifts} disabled={savingJoin || offline}
+            onChange={(e) => void saveGifts(e.target.checked)} />
+          <span><Trans>Sell gifts (3, 6 or 12 months, at /gift)</Trans></span>
+        </label>
       </section>
 
       <section className="card admin-card">

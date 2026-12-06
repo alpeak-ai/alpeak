@@ -2311,6 +2311,22 @@ msgstr "Expliquer le programme"
 msgid "Sync"
 msgstr "Synchroniser"
 
+#: app/coach/readiness_ease.py
+msgid "Short night, so today's workout is a little lighter"
+msgstr "Nuit courte, alors ta séance du jour est un peu allégée"
+
+#: app/coach/readiness_ease.py
+msgid "Rough day, so today's workout is a little lighter"
+msgstr "Journée difficile, alors ta séance du jour est un peu allégée"
+
+#: app/coach/readiness_ease.py
+msgid "one set fewer and an extra rep in the tank on each exercise."
+msgstr "une série de moins et une répétition de plus en réserve sur chaque exercice."
+
+#: app/coach/readiness_ease.py
+msgid "an extra rep in the tank on each exercise."
+msgstr "une répétition de plus en réserve sur chaque exercice."
+
 #: app/coach/red_flags.py
 msgid "Please stop training for today. What you describe can be a sign of something that needs a doctor, not a coach. If it's happening now, is severe, or comes with trouble breathing, call your local emergency number (112 in Europe) right away. Otherwise, please see a doctor before your next workout. I've put your plan on hold, and once a doctor has checked you and says you're fine to train, tell me and we'll pick it up again."
 msgstr "Arrête l’entraînement pour aujourd’hui. Ce que tu décris peut être le signe de quelque chose qui demande un médecin, pas un coach. Si cela se produit maintenant, si c’est intense ou si tu as du mal à respirer, appelle immédiatement le numéro d’urgence (112 en Europe). Sinon, consulte un médecin avant ta prochaine séance. J’ai mis ton programme en pause : quand un médecin t’aura donné le feu vert, dis-le-moi et on reprendra."
@@ -4568,3 +4584,8 @@ msgstr "Tu as dit avoir souvent moins d’énergie le {weekday} : cette séance 
 msgctxt "rulebook"
 msgid "You asked to work on this, so {exercise} closes each workout."
 msgstr "Tu as demandé à travailler cela, donc {exercise} termine chaque séance."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A rough night or a flat day costs a few percent of strength, so today's workout is a little lighter."
+msgstr "Une mauvaise nuit ou un coup de mou te coûte quelques pour cent de force, alors ta séance du jour est un peu allégée."

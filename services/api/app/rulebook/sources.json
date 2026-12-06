@@ -714,6 +714,23 @@
         "read": "full_text",
         "note": "added by the evidence engine"
       }
+    },
+    {
+      "id": "craven2022_sleep_loss",
+      "kind": "meta-analysis",
+      "authors": "Craven J, McCartney D, Desbrow B, Sabapathy S, Bellinger P, Roberts L, Irwin C",
+      "year": 2022,
+      "title": "Effects of acute sleep loss on physical performance: a systematic and meta-analytical review",
+      "journal": "Sports Med 52(11):2669-2690",
+      "doi": "10.1007/s40279-022-01706-y",
+      "pmid": "35708888",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9584849/",
+      "population": "healthy adults and athletes in 77 studies of one to a few nights of sleep loss",
+      "finding": "A night of sleep loss lowered exercise performance in every category, strength included (about 3% on average). Effects were consistent after no sleep or a late night, larger the longer people had been awake, and small in the morning.",
+      "checked": {
+        "on": "2026-12-06",
+        "read": "full_text"
+      }
     }
   ]
 }

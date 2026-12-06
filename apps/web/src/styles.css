@@ -1387,6 +1387,10 @@ h1, h2, h3 { text-wrap: balance; }
 .guest-save .fine { font-size: 13.5px; }
 .guest-save .consent-check { margin-top: 4px; }
 
+/* Exercises done back to back (and circuits): one bar down the side ties them together,
+   instead of "A1 / A2" labels. */
+.wo-block.paired { border-left: 3px solid var(--accent); padding-left: 10px; margin-left: -13px; }
+.ex-list li.paired { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; }
 /* Workout summary: lifts done for the first time, with today's best set to beat. */
 .live-start { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 6px; margin: 0 0 14px; }
 .live-start h2 { font-size: 16px; font-weight: 700; }

@@ -185,5 +185,5 @@ def test_an_outside_caller_cannot_pick_its_own_address():
     def req(peer: str, real_ip: str) -> Request:
         return Request({"type": "http", "client": (peer, 1234), "headers": [(b"x-real-ip", real_ip.encode())]})
 
-    assert waitlist._client(req("172.18.0.5", "203.0.113.9")) == "203.0.113.9"  # nginx
-    assert waitlist._client(req("9.9.9.9", "203.0.113.9")) == "9.9.9.9"  # anyone else
+    assert waitlist.client_address(req("172.18.0.5", "203.0.113.9")) == "203.0.113.9"  # nginx
+    assert waitlist.client_address(req("9.9.9.9", "203.0.113.9")) == "9.9.9.9"  # anyone else

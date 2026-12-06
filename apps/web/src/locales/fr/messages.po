@@ -269,6 +269,7 @@ msgstr "{months} mois · {price}"
 msgid "{months} months · {total}"
 msgstr "{months} mois · {total}"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "{n, plural, one {# exercise} other {# exercises}}"
 msgstr "{n, plural, one {# exercice} other {# exercices}}"
@@ -429,6 +430,7 @@ msgstr "<0>L’IA n’a jamais ton nom ni ton e-mail, et tes données n’entra�
 msgid "~{0} min"
 msgstr "~{0} min"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "~{minutes} min"
 msgstr "~{minutes} min"
@@ -4614,6 +4616,10 @@ msgstr "Tes données"
 #: src/components/ProfileCards.tsx
 msgid "Your estimated bests"
 msgstr "Tes records estimés"
+
+#: src/components/GuestSetup.tsx
+msgid "Your first week"
+msgstr "Ta première semaine"
 
 #: src/components/setupCoach.ts
 msgid "Your first week will be a little gentler."

@@ -1439,6 +1439,23 @@ h1, h2, h3 { text-wrap: balance; }
 .reveal-thumbs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .reveal-thumbs .wo-thumb { width: 44px; height: 38px; }
 .reveal-why { font-size: 14px; }
+/* Plan: the weeks as a mountain ridge, climbed so far in full colour, the summit flagged,
+   a dot where you are now. Tap a week to open it. */
+.ridge { position: relative; margin: 4px 0 16px; }
+.ridge svg { display: block; width: 100%; height: 76px; overflow: visible; }
+.ridge-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ridge-line.ahead { stroke: color-mix(in srgb, var(--accent) 35%, var(--line)); stroke-dasharray: 4 5; }
+.ridge-line.climbed { stroke: var(--accent-strong, var(--accent)); stroke-dasharray: 600; stroke-dashoffset: 600; animation: ridge-climb 1.4s .1s ease-out forwards; }
+.ridge-flag { fill: var(--accent); stroke: var(--accent-strong, var(--accent)); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ridge-hit { fill: transparent; cursor: pointer; }
+.ridge-you { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent-strong, var(--accent)); box-shadow: 0 0 0 3px var(--bg), 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); animation: ridge-you 2.4s 1.4s ease-out infinite; pointer-events: none; }
+.ridge-weeks { display: flex; margin-top: 4px; }
+.ridge-weeks button { flex: 1; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; cursor: pointer; }
+.ridge-weeks button.now { color: var(--fg); font-weight: 700; }
+.ridge-weeks button.light { font-style: italic; }
+@keyframes ridge-climb { to { stroke-dashoffset: 0; } }
+@keyframes ridge-you { 0% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent); } 70%, 100% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 12px transparent; } }
+@media (prefers-reduced-motion: reduce) { .ridge-line.climbed { animation: none; stroke-dashoffset: 0; } .ridge-you { animation: none; } }
 
 /* Give Alpeak (GiftPage) and the gift code box in Membership. */
 .gift-page .signin-card { gap: 14px; }

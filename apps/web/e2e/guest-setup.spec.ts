@@ -126,7 +126,7 @@ test('a goal and a sore spot in their own words get a plan too, never the first 
   const flow = page.getByTestId('setup-flow')
   await expect(flow).toHaveAttribute('data-screen', 'goal')
   await expect(flow.getByLabel('What you want from training')).toHaveValue('Ski all day in February')
-  await flow.getByRole('button', { name: 'Close' }).click()
+  await flow.getByRole('button', { name: 'Back', exact: true }).click()
 
   // Saved: signed in, the plan they were shown is built (here the coach can't read their
   // words: no model), straight to Today, never the questions again.
@@ -153,4 +153,36 @@ test('the language can be switched before signing in, questions included', async
   await expect(flow.getByRole('radio', { name: 'Autre chose' })).toBeVisible()
   await flow.getByRole('button', { name: 'English' }).click()
   await expect(flow.getByRole('radio', { name: 'Something else' })).toBeVisible()
+})
+
+test('every setup screen has a way back to the start, where signing in is', async ({ page }) => {
+  await asNewcomer(page)
+  await page.goto('/')
+  const welcome = page.getByTestId('welcome')
+  const toStart = page.getByRole('button', { name: 'Back to the start' })
+  // Halfway through, they change their mind: back to the first screen.
+  await page.getByRole('button', { name: 'Get started' }).click()
+  const flow = page.getByTestId('setup-flow')
+  await flow.getByRole('radio').first().click()
+  await expect(flow).toHaveAttribute('data-screen', 'experience')
+  await toStart.click()
+  await expect(welcome).toBeVisible()
+
+  // Every screen has it, the plan screen too.
+  await page.getByRole('button', { name: 'Get started' }).click()
+  const seen: string[] = []
+  const check = (id: string) => async (f: typeof flow) => {
+    await expect(f.getByRole('button', { name: 'Back to the start' })).toBeVisible()
+    seen.push(id)
+  }
+  await fillSetupFlow(page, Object.fromEntries(
+    ['goal', 'experience', 'about', 'week', 'equipment', 'care'].map((id) => [id, check(id)])))
+  expect(new Set(seen).size).toBe(6)
+  await expect(page.getByTestId('setup-reveal')).toBeVisible()
+  await toStart.click()
+  await welcome.getByRole('button', { name: 'I already have an account' }).click()
+  await expect(page.getByText('Sign in to pick up where you left off.')).toBeVisible()
+  // Changed their mind again: the plan is where they left it.
+  await page.getByRole('button', { name: 'New here? Start with a few questions' }).click()
+  await expect(page.getByTestId('setup-reveal')).toBeVisible()
 })

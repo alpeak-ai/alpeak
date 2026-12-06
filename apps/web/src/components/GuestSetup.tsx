@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { t } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { getSetupQuestions, previewSetup } from '../api'
+import { activate, LANGUAGE_NAMES, PREVIEW, SHIPPED } from '../i18n'
 import { Figure } from '../figure/Figure'
 import { MOVEMENTS } from '../figure/movements'
 import { readPendingAgreement, readPendingSetup, savePendingAgreement, savePendingSetup, clearPendingAgreement } from '../pendingSetup'
@@ -24,26 +26,31 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
   const [questions, setQuestions] = useState<OnboardingQuestion[] | null>(null)
   const [stage, setStage] = useState<Stage>(pending ? 'reveal' : 'intro')
   const [answers, setAnswers] = useState<SetupAnswers | null>(
-    pending ? { answers: pending.answers, dumbbell_max_kg: pending.dumbbell_max_kg, note: pending.note } : null)
+    pending ? { answers: pending.answers, dumbbell_max_kg: pending.dumbbell_max_kg, note: pending.note, words: pending.words } : null)
   const [recap, setRecap] = useState<OnboardingRecap | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [start, setStart] = useState(0)
   const [reopen, setReopen] = useState(0)
   const [saving, setSaving] = useState(false)
+  // The questions and the programme come from the server in the reader's language: asked
+  // again when they switch it here.
+  const { i18n: { locale } } = useLingui()
 
   useEffect(() => {
     setFailed(false)
     getSetupQuestions().then(setQuestions).catch(() => setFailed(true))
-  }, [attempt])
+  }, [attempt, locale])
+  useEffect(() => { setRecap(null) }, [locale])
 
   useEffect(() => {
     if (stage !== 'reveal' || !answers || recap) return
     setFailed(false)
     previewSetup(answers.answers, answers.dumbbell_max_kg)
       .then((r) => {
-        if (r) setRecap(r)
-        else { setStart(0); setReopen((n) => n + 1); setStage('flow') } // something still to answer
+        if (r.recap) setRecap(r.recap)
+        // Something still to answer: its screen opens (never the first screen again).
+        else { setStart(screenOf(r.missing ?? 'goal')); setReopen((n) => n + 1); setStage('flow') }
       })
       .catch(() => setFailed(true))
   }, [stage, answers, recap, attempt])
@@ -78,6 +85,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
     return (
       <div className="app welcome-app">
         <div className="welcome" data-testid="welcome">
+          <LanguageSwitch className="welcome-lang" />
           <div className="welcome-card">
             <div className="welcome-figure"><Figure movement={MOVEMENTS.goblet_squat} bare /></div>
             <h1 className="welcome-title"><Trans>Training that fits <strong>you</strong></Trans></h1>
@@ -101,7 +109,8 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
         {/* Kept open behind the programme, so "Change answers" finds every answer as left. */}
         <div className="coach setup-mode" hidden={stage !== 'flow'}>
           {questions && (
-            <SetupFlow questions={flowQuestions} busy={false} start={start} reopen={reopen} corner={null}
+            <SetupFlow questions={flowQuestions} busy={false} start={start} reopen={reopen} corner={<LanguageSwitch />}
+              words={pending?.words}
               onClose={stage === 'flow' && answers ? () => setStage('reveal') : () => setStage('intro')}
               onDone={done} />
           )}
@@ -109,7 +118,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
         {stage === 'reveal' && (
           <div className="coach setup-mode">
             {recap ? (
-              <GuestPlan recap={recap} onBack={() => edit(screenOf('injuries'))} onEdit={() => edit(0)}
+              <GuestPlan recap={recap} told={!!answers?.note} onBack={() => edit(screenOf('injuries'))} onEdit={() => edit(0)}
                 onSave={() => setSaving(true)} />
             ) : <div className="signin-screen" aria-busy="true" aria-label={t`Loading`} />}
           </div>
@@ -117,6 +126,23 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
       </main>
       {saving && <SaveSheet onClose={() => setSaving(false)} />}
     </div>
+  )
+}
+
+/** The other languages, by their short name ("FR"), to switch the app before signing in
+ *  (once signed in, Settings has it). Languages still being translated are offered too:
+ *  every setup screen is translated, and the choice carries over to the account. */
+export function LanguageSwitch({ className = '' }: { className?: string }) {
+  const { i18n: { locale } } = useLingui()
+  const others = [...SHIPPED, ...PREVIEW].filter((l) => l !== locale)
+  if (!others.length) return <span className="flow-back placeholder" />
+  return (
+    <span className={`lang-switch ${className}`}>
+      {others.map((l) => (
+        <button key={l} className="lang-switch-btn" lang={l} aria-label={LANGUAGE_NAMES[l] ?? l}
+          onClick={() => { void activate(l) }}>{l.toUpperCase()}</button>
+      ))}
+    </span>
   )
 }
 
@@ -154,8 +180,12 @@ function SaveSheet({ onClose }: { onClose: () => void }) {
 
 /** The plan they'd get, before signing in: what it is and why, and one button, to save it
  *  (signing in). Nothing is built until then. */
-function GuestPlan({ recap, onBack, onEdit, onSave }: {
-  recap: OnboardingRecap; onBack: () => void; onEdit: () => void; onSave: () => void
+function GuestPlan({ recap, told, onBack, onEdit, onSave }: {
+  recap: OnboardingRecap
+  /** They wrote something of their own (a goal, what to work around): the coach reads it
+   *  once they've signed in, and the programme follows it. */
+  told: boolean
+  onBack: () => void; onEdit: () => void; onSave: () => void
 }) {
   const plan = recap.plan.replace(/^\w/, (x) => x.toUpperCase())
   return (
@@ -163,12 +193,14 @@ function GuestPlan({ recap, onBack, onEdit, onSave }: {
       <div className="flow-top">
         <button className="flow-back" aria-label={t`Back`} onClick={onBack}><Icon name="back" /></button>
         <div className="flow-progress" aria-hidden="true">{SCREENS.map((s) => <i key={s.id} className="on" />)}</div>
-        <span className="flow-back placeholder" />
+        <LanguageSwitch />
       </div>
       <div className="flow-body">
         <p className="flow-coach">
           <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-          <span>{t`Here's what I'd build for you.`}</span>
+          <span>{told
+            ? t`Here's where I'd start. As soon as you sign in, I'll shape it around what you told me.`
+            : t`Here's what I'd build for you.`}</span>
         </p>
         <p className="flow-eyebrow">{recap.title}</p>
         <h1 className="flow-title">{plan}</h1>

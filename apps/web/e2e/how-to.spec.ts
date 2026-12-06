@@ -1,5 +1,4 @@
 /** How to do an exercise: tapping one in a workout or the log shows its steps. */
-import { API_URL } from './env'
 import { expect, onboard, tab, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
@@ -51,14 +50,13 @@ test('a how-to shows the movement as a moving figure you can pause', async ({ pa
 })
 
 test('the log screen opens the same how-to', async ({ page }) => {
-  // A workout is logged on its day: be on the first one (a Sunday sign-up starts Monday).
-  const plans = await (await page.request.get(`${API_URL}/plans`)).json()
-  const first = plans[0].blocks.flatMap((b: { weeks: { sessions: { date: string }[] }[] }) => b.weeks.flatMap((w) => w.sessions))
-    .map((x: { date: string }) => x.date).sort()[0]
-  await page.clock.install({ time: new Date(`${first}T09:00:00+01:00`) })
-  await page.clock.resume()
-  await page.reload()
-  await tab(page, 'Today').click()
+  // On a day that isn't a training day the first workout is ahead: moved to today, it can
+  // be logged (which one shows depends on the weekday the test runs).
+  const moveToday = page.getByRole('button', { name: 'Do it today' })
+  if (await moveToday.isVisible()) {
+    await moveToday.click()
+    await expect(page.getByText('Moved to today')).toBeVisible()
+  }
   await page.getByRole('button', { name: /details$/ }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: /^Log workout$/ }).click()
   const log = page.getByRole('dialog')

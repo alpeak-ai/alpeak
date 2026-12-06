@@ -151,10 +151,11 @@ class Prescription(Base):
     # An exercise added to the session when it was logged (not in the plan): deleting the
     # manual log removes it.
     added_in_log: bool = False
-    # Away with other equipment (app/coach/away.py): the exercises this one stands in for
-    # (exercise id -> sets). The weekly checks count it as those, so coming back isn't a
-    # jump.
-    away_for: dict[str, int] = Field(default_factory=dict)
+    # A short-term change of the programme (away with other equipment, app/coach/away.py;
+    # a busy spell): the exercises this one stands in for while it lasts (exercise id ->
+    # sets). The weekly checks count it as those, so going back to the full programme
+    # isn't a jump.
+    stands_for: dict[str, int] = Field(default_factory=dict)
 
     @field_serializer("display_name")
     def _name_for_reader(self, name: str, info: SerializationInfo) -> str:

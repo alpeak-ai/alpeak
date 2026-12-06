@@ -324,9 +324,10 @@ def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
     timed work (holds, intervals: `work_seconds`), for the progression check;
     `skip_skipped` leaves out skipped workouts (they train nothing). A workout moved into
     another week counts in the week it was programmed for (`Session.counts_in_week`).
-    `as_programmed` counts an exercise standing in for another while away (other
-    equipment for a few days, app/coach/away.py) as the one it replaces: the programme
-    is the same, done somewhere else, so coming back isn't a jump."""
+    `as_programmed` counts an exercise standing in for others for a short while (away
+    with other equipment, app/coach/away.py; a busy spell) as the ones it replaces: the
+    programme is the same, done somewhere else or shorter for a while, so going back to
+    it isn't a jump."""
     by_week: dict[int, dict[str, int]] = {}
     for block in plan.blocks:
         for week in block.weeks:
@@ -342,8 +343,8 @@ def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
                 for p in session.prescriptions:
                     if loaded_only and p.work_seconds:
                         continue
-                    if as_programmed and p.away_for:
-                        for ex_id, sets in p.away_for.items():
+                    if as_programmed and p.stands_for:
+                        for ex_id, sets in p.stands_for.items():
                             src = p.model_copy(update={"exercise_id": ex_id})
                             for muscle in _muscles_for(src, catalog):
                                 counts[muscle] = counts.get(muscle, 0) + sets

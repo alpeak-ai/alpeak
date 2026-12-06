@@ -150,18 +150,18 @@ def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user,
                     bool(muscles & set(c.primary_muscles or []))
                     or _family(c) == _family(old))
 
-            host = next((q for q in out if q.away_for and _hosts(q)
+            host = next((q for q in out if q.stands_for and _hosts(q)
                          and q.sets + p.sets <= safety.MAX_SETS_PER_SESSION), None)
             if host is not None:
                 host.sets += p.sets
-                for ex_id, sets in (p.away_for or {p.exercise_id: p.sets}).items():
-                    host.away_for[ex_id] = host.away_for.get(ex_id, 0) + sets
+                for ex_id, sets in (p.stands_for or {p.exercise_id: p.sets}).items():
+                    host.stands_for[ex_id] = host.stands_for.get(ex_id, 0) + sets
             continue
         taken.add(new.id)
         q = p.model_copy(deep=True, update={
             "exercise_id": new.id, "display_name": new.name, "notes": rationale,
             "start_kg": None, "start_from": None, "easier": None, "harder": None,
-            "actuals": [], "replaced_actuals": [], "away_for": dict(p.away_for) or {p.exercise_id: p.sets},
+            "actuals": [], "replaced_actuals": [], "stands_for": dict(p.stands_for) or {p.exercise_id: p.sets},
         })
         out.append(q)
     if not changed or not out:

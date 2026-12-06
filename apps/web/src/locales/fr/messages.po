@@ -4277,10 +4277,17 @@ msgstr "On commence en douceur, et on construit à partir de là."
 msgid "Week"
 msgstr "Semaine"
 
+#. placeholder {0}: i + 1
 #. placeholder {0}: w.ordinal
 #: src/components/Plan.tsx
+#: src/components/Ridge.tsx
 msgid "Week {0}"
 msgstr "Semaine {0}"
+
+#. placeholder {0}: i + 1
+#: src/components/Ridge.tsx
+msgid "Week {0}, lighter week"
+msgstr "Semaine {0}, semaine allégée"
 
 #: src/lib/plan.ts
 msgid "Week of {day}"
@@ -4706,6 +4713,12 @@ msgstr "Ton programme et ton coach s’en servent. Retire ce qui n’est plus vr
 #: src/components/You.tsx
 msgid "Your plan and your setup answers are cleared, and the coach asks the questions again."
 msgstr "Ton programme et tes réponses de configuration sont effacés, et le coach te repose les questions."
+
+#. placeholder {0}: Math.max(at + 1, 1)
+#. placeholder {1}: weeks.length
+#: src/components/Ridge.tsx
+msgid "Your plan as a climb: week {0} of {1}"
+msgstr "Ton programme comme une ascension : semaine {0} sur {1}"
 
 #: src/api.ts
 msgid "Your plan changed in the meantime. Try again."

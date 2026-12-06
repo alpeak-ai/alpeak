@@ -437,7 +437,7 @@ function CoachingThisMonth() {
   const note = free
     ? a.message
     : a.tier === 'trial' && a.trial_ends_on
-      ? t`Your trial runs until ${trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need the Coach plan.`
+      ? t`Your trial runs until ${trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need a membership.`
       : a.state === 'ok'
         ? t`Renews ${renews}.`
         : a.message

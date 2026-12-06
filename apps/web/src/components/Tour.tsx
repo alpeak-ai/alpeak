@@ -20,7 +20,7 @@ export const TOUR_STEPS: { tab: Tab; title: MessageDescriptor; text: MessageDesc
   {
     tab: 'coach',
     title: msg`Your coach`,
-    text: msg`Ask anything, or say how you feel: sore, short on time, away for a few days. The coach suggests changes and you choose what to keep.`,
+    text: msg`Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit.`,
   },
   {
     tab: 'profile',

@@ -8,15 +8,18 @@ back as one card; the best way is saved at once, and another way on the card rep
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import date
 
-from app.coach import events, plan_service, rescheduler
+from app.coach import away, events, plan_service, rescheduler
 from app.coach.schemas import AdaptPreviewOut, RescheduleOptionOut
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
 from app.models import Plan, PlannedEvent, ProfileTrait, TraitSource, TraitStatus
 from app.models.common import utcnow
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -42,19 +45,54 @@ def record(repo: Repository, catalog: ExerciseCatalog, plan_id: str, event: Plan
         p.version += 1
         p.updated_at = utcnow()
 
+    if away.is_away(event):
+        every_week = False  # a stretch away is never weekly
     plan = plan_service.update_plan(repo, plan_id, _mut)
     if every_week and added:
         remember_recurring(repo, plan.user_id, added[0])
     first = added[0] if added else event
+    if away.is_away(first):
+        reschedule = away.options(repo, catalog, plan, first, today=today)
+        if first.originals:
+            plan = _save_originals(repo, plan_id, first)
+        return Recorded(plan=plan, added=added, reschedule=reschedule)
     return Recorded(plan=plan, added=added, recurring=every_week,
                     reschedule=rescheduler.options(plan, first, catalog, today=today))
 
 
-def remove(repo: Repository, plan_id: str, event_id: str, *, series: bool = False
-           ) -> tuple[Plan, list[PlannedEvent]]:
+def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: PlannedEvent, *,
+            today: date | None = None) -> tuple[Plan, rescheduler.Reschedule]:
+    """The ways to fit the plan around an event already on it, recomputed now, with the
+    plan they apply to."""
+    if away.is_away(event):
+        reschedule = away.options(repo, catalog, plan, event, today=today)
+        if event.originals:
+            plan = _save_originals(repo, plan.id, event)
+        return plan, reschedule
+    return plan, rescheduler.options(plan, event, catalog, today=today)
+
+
+def _save_originals(repo: Repository, plan_id: str, event: PlannedEvent) -> Plan:
+    """Keep on the stored event the workouts its option changes (first copy wins), so
+    taking the event off can put them back."""
+    def _mut(p: Plan) -> None:
+        for e in p.events:
+            if e.id == event.id:
+                for sid, prescs in event.originals.items():
+                    e.originals.setdefault(sid, prescs)
+        p.version += 1
+        p.updated_at = utcnow()
+
+    return plan_service.update_plan(repo, plan_id, _mut)
+
+
+def remove(repo: Repository, plan_id: str, event_id: str, *, series: bool = False,
+           catalog: ExerciseCatalog | None = None) -> tuple[Plan, list[PlannedEvent]]:
     """Take an event (or its whole weekly series) off the plan; a weekly series also leaves
-    the declared trait, so the next block stops planning around it."""
+    the declared trait, so the next block stops planning around it. An away stretch puts
+    back the workouts it changed first."""
     gone: list[PlannedEvent] = []
+    _restore_away(repo, catalog, plan_id, event_id)
 
     def _mut(p: Plan) -> None:
         gone[:] = events.remove_event(p, event_id, series=series)
@@ -67,6 +105,29 @@ def remove(repo: Repository, plan_id: str, event_id: str, *, series: bool = Fals
         for s in {e.series for e in gone if e.series}:
             forget_recurring(repo, plan.user_id, s)
     return plan, gone
+
+
+def _restore_away(repo: Repository, catalog: ExerciseCatalog | None, plan_id: str,
+                  event_id: str) -> None:
+    from app.models import LoopType, PlanDiff
+
+    plan = repo.get_plan(plan_id)
+    event = next((e for e in plan.events if e.id == event_id), None) if plan else None
+    if plan is None or event is None or not away.is_away(event) or not event.originals:
+        return
+    ops = away.restore_ops(plan, event)
+    if not ops:
+        return
+    if catalog is None:
+        from app.data.exercise_db import get_catalog
+        catalog = get_catalog()
+    result = plan_service.apply_diff_versioned(
+        repo, catalog, plan_id,
+        PlanDiff(ops=ops, scope="block", rationale=ops[0].rationale,
+                 loop_type=LoopType.manual),
+        expected_version=plan.version)
+    if not result.applied:
+        logger.info("away workouts not put back: %s", result.rejected_reason)
 
 
 def _recurring_trait(repo: Repository, user_id: str) -> ProfileTrait | None:

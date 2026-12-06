@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -2912,6 +2912,40 @@
       "used_by": [
         "planner._build_session"
       ]
+    },
+    {
+      "id": "readiness.ease_today.v1",
+      "domain": "readiness",
+      "title": "A rough day eases today's workout",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "poor_sleep_max": 2,
+        "poor_energy_max": 2,
+        "poor_body_min": 4,
+        "extra_rir": 1,
+        "fewer_sets_from": 2,
+        "min_sets": 2
+      },
+      "range": {
+        "extra_rir": [
+          1,
+          2
+        ],
+        "fewer_sets_from": [
+          1,
+          4
+        ]
+      },
+      "why": "A rough night or a flat day costs a few percent of strength, so today's workout is a little lighter.",
+      "claims": [
+        "sleep_loss_performance",
+        "rir_scale_practical"
+      ],
+      "used_by": [
+        "readiness_ease.ease_today"
+      ],
+      "note": "Acted on when the athlete checks in on the day of a planned workout. A poor answer is sleep or energy at `poor_sleep_max`/`poor_energy_max` stars or fewer, or sore muscles or stress at `poor_body_min` or more on the stored 1-5 scale (where 5 is worst). One poor answer: `extra_rir` more rep in the tank on each lift. `fewer_sets_from` or more: also one set fewer on lifts with more than `min_sets` sets. Finishers are left alone. Once per workout; Undo puts it back. Convention: readiness scales are not validated for adjusting a session (Ibrahim 2024, Int J Exerc Sci 17(5):382-404), so the change is small and the athlete can undo it."
     }
   ]
 }

@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from app.auth import get_user_id
 from app.container import get_container
+from app.models import Plan
 from app.models.readiness import ReadinessEntry
 
 router = APIRouter()
@@ -28,13 +29,27 @@ class ReadinessIn(BaseModel):
     note: str | None = Field(None, max_length=NOTE_MAX_CHARS)
 
 
-@router.post("/readiness", response_model=ReadinessEntry)
+class EasedOut(BaseModel):
+    """Today's workout, made lighter for a rough check-in (app/coach/readiness_ease.py)."""
+    note: str
+    plan: Plan
+    undo_version: int
+
+
+class ReadinessOut(ReadinessEntry):
+    eased: EasedOut | None = None
+
+
+@router.post("/readiness", response_model=ReadinessOut)
 def save_readiness(
     req: ReadinessIn,
     user_id: str = Depends(get_user_id),
-) -> ReadinessEntry:
+) -> ReadinessOut:
     """Submit your daily readiness scores. Re-submitting on the same day updates the
-    existing entry (idempotent per day)."""
+    existing entry (idempotent per day). A rough day with a workout still to do today
+    makes it a little lighter, saved with Undo (`eased`)."""
+    from app.coach import readiness_ease
+
     entry = ReadinessEntry(
         user_id=user_id,
         day=req.day,
@@ -44,7 +59,12 @@ def save_readiness(
         stress=req.stress,
         note=req.note,
     )
-    return get_container().repo.save_readiness(entry)
+    c = get_container()
+    saved = c.repo.save_readiness(entry)
+    eased = readiness_ease.ease_today(c.repo, c.catalog, c.repo.get_user_model(user_id), saved,
+                                      date.today())
+    return ReadinessOut(**saved.model_dump(), eased=None if eased is None else EasedOut(
+        note=eased.note, plan=eased.plan, undo_version=eased.undo_version))
 
 
 @router.get("/readiness/today", response_model=ReadinessEntry | None)

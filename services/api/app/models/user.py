@@ -156,6 +156,9 @@ class UserModel(Base):
     # Workouts the coach already moved once after a miss (app/coach/missed_week.py): one
     # missed again isn't moved again (the "missed" check-in asks about the days instead).
     missed_moved: list[str] = Field(default_factory=list)
+    # Workouts a rough check-in already eased (app/coach/readiness_ease.py): editing the
+    # check-in later never eases the same workout twice.
+    readiness_eased: list[str] = Field(default_factory=list)
     # The first-open welcome (DESIGN.md §7): what the athlete picked ("connect" | "skip");
     # None = not shown yet. Remembered here so it doesn't come back on another device.
     welcome_choice: str | None = None

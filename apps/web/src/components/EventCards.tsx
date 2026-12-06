@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { AdaptPreview, EventIntensity, PlannedEvent, PlannedEventIn } from '../types'
+import type { AdaptPreview, AwayKit, EventIntensity, PlannedEvent, PlannedEventIn } from '../types'
 import { fmtDay, isoDay } from '../lib/plan'
 import { muscleName } from '../lib/muscles'
 import { Sheet } from './ui/Sheet'
@@ -16,8 +16,39 @@ export function eventWhen(e: PlannedEvent): string {
 /** "90 min · hard" / "Can't train". */
 export function eventMeta(e: PlannedEvent): string {
   if (e.unavailable) return t`Can't train`
+  if (e.equipment) return awayMeta(e.equipment)
   const minutes = e.minutes
   return [minutes ? t`${minutes} min` : '', e.intensity ? intensityWord(e.intensity) : ''].filter(Boolean).join(' · ')
+}
+
+/** "Training with no equipment" / "Training with dumbbells". */
+function awayMeta(equipment: string[]): string {
+  const has = new Set(equipment)
+  if (has.has('bench') && has.has('dumbbell')) return t`Training at a hotel gym`
+  if (has.has('dumbbell')) return t`Training with dumbbells`
+  if (has.has('bands')) return t`Training with resistance bands`
+  return t`Training with no equipment`
+}
+
+const KITS: AwayKit[] = ['nothing', 'dumbbells', 'hotel_gym', 'bands']
+
+/** Days to open the Away sheet with (the holiday check-in's tap). */
+export interface AwayRequest { from?: string; until?: string }
+const AWAY_KEY = 'alpeak.openAway'
+export function openAwaySheet(from?: string, until?: string) {
+  try { sessionStorage.setItem(AWAY_KEY, JSON.stringify({ from, until })) } catch { /* private mode */ }
+}
+/** The Away sheet asked for, once (cleared when read). */
+export function takeAwayRequest(): AwayRequest | null {
+  try {
+    const raw = sessionStorage.getItem(AWAY_KEY)
+    if (!raw) return null
+    sessionStorage.removeItem(AWAY_KEY)
+    return JSON.parse(raw) as AwayRequest
+  } catch { return null }
+}
+function kitLabel(k: AwayKit): string {
+  return ({ nothing: t`No equipment`, dumbbells: t`Dumbbells`, hotel_gym: t`Hotel gym`, bands: t`Resistance bands` } as Record<AwayKit, string>)[k]
 }
 
 /** "easy" / "moderate" / "hard", in the app's language. */
@@ -43,13 +74,20 @@ export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, o
   return (
     <div className="diff" data-testid="event-options-card">
       <div className="diff-head">
-        <Icon name="plan" size={16} /> {ev ? t`Around ${ev.activity.toLowerCase()}` : t`Fit the week`}
+        <Icon name="plan" size={16} /> {ev?.equipment ? (ev.activity && ev.activity !== 'Away' ? t`Away: ${ev.activity}` : t`Away`) : ev ? t`Around ${ev.activity.toLowerCase()}` : t`Fit the week`}
         {onUndo && picked !== null && options[picked]?.ops.length > 0 && (
           <button className="btn ghost small diff-undo" disabled={busy} onClick={onUndo}><Trans>Undo</Trans></button>
         )}
       </div>
-      {ev && <p className="diff-why">{eventWhen(ev)} · {eventMeta(ev)}{ev.series ? ' · ' + t`every week` : ''}</p>}
-      {options.length === 0 ? (
+      {ev && <p className="diff-why">{eventWhen(ev)}{ev.equipment ? '' : ` · ${eventMeta(ev)}`}{ev.series ? ' · ' + t`every week` : ''}</p>}
+      {ev?.equipment ? (
+        <>
+          <p className="diff-why">{preview.note}</p>
+          {options[0]?.summary.length ? (
+            <ul className="away-days">{options[0].summary.map((line) => <li key={line}>{line}</li>)}</ul>
+          ) : null}
+        </>
+      ) : options.length === 0 ? (
         <p className="diff-why">{preview.note}</p>
       ) : (
         <ul className="options" role="radiogroup" aria-label={t`Ways to fit the week`}>
@@ -93,28 +131,33 @@ export function withOption(preview: AdaptPreview, picked: number): AdaptPreview 
 
 const INTENSITY: EventIntensity[] = ['easy', 'moderate', 'hard']
 
-/** Add something coming up: a sport the plan works around, or days off. */
-export function EventSheet({ onClose, onSave, busy }: {
+/** Add something coming up: a sport the plan works around, days off, or days away still
+ *  training with other equipment. */
+export function EventSheet({ onClose, onSave, busy, initial }: {
   onClose: () => void
   onSave: (body: PlannedEventIn) => void
   busy: boolean
+  initial?: AwayRequest
 }) {
-  const [away, setAway] = useState(false)
+  const [mode, setMode] = useState<'sport' | 'off' | 'away'>(initial ? 'away' : 'sport')
   const [activity, setActivity] = useState('')
-  const [date, setDate] = useState(isoDay())
-  const [end, setEnd] = useState('')
+  const [date, setDate] = useState(initial?.from && initial.from > isoDay() ? initial.from : isoDay())
+  const [end, setEnd] = useState(initial?.until ?? '')
   const [minutes, setMinutes] = useState('60')
   const [intensity, setIntensity] = useState<EventIntensity>('moderate')
   const [weekly, setWeekly] = useState(false)
-  const ok = !!date && (away || activity.trim().length > 0)
+  const [kit, setKit] = useState<AwayKit>('nothing')
+  const stretch = mode !== 'sport'
+  const ok = !!date && (stretch || activity.trim().length > 0)
   const save = () => onSave({
-    activity: activity.trim() || (away ? 'Away' : ''),
+    activity: activity.trim() || (stretch ? 'Away' : ''),
     date,
-    end_date: away && end && end > date ? end : null,
-    minutes: away ? null : Number(minutes) || null,
+    end_date: stretch && end && end > date ? end : null,
+    minutes: stretch ? null : Number(minutes) || null,
     intensity,
-    unavailable: away,
-    every_week: weekly,
+    unavailable: mode === 'off',
+    every_week: mode === 'away' ? false : weekly,
+    kit: mode === 'away' ? kit : null,
   })
   return (
     <Sheet
@@ -123,19 +166,20 @@ export function EventSheet({ onClose, onSave, busy }: {
       footer={<button className="btn primary block" disabled={!ok || busy} onClick={save}>{busy ? t`Saving…` : t`Save and fit the week`}</button>}
     >
       <div className="seg" role="tablist" aria-label={t`Kind of event`}>
-        <button role="tab" aria-selected={!away} className={!away ? 'on' : ''} onClick={() => setAway(false)}><Trans>Sport or activity</Trans></button>
-        <button role="tab" aria-selected={away} className={away ? 'on' : ''} onClick={() => setAway(true)}><Trans>Can't train</Trans></button>
+        <button role="tab" aria-selected={mode === 'sport'} className={mode === 'sport' ? 'on' : ''} onClick={() => setMode('sport')}><Trans>Sport or activity</Trans></button>
+        <button role="tab" aria-selected={mode === 'away'} className={mode === 'away' ? 'on' : ''} onClick={() => setMode('away')}><Trans>Away</Trans></button>
+        <button role="tab" aria-selected={mode === 'off'} className={mode === 'off' ? 'on' : ''} onClick={() => setMode('off')}><Trans>Can't train</Trans></button>
       </div>
       <label className="field" style={{ marginTop: 14 }}>
-        <span>{away ? t`Why (optional)` : t`What`}</span>
-        <input value={activity} placeholder={away ? t`Travel, illness, a wedding…` : t`Bouldering, football, a long ride…`} onChange={(e) => setActivity(e.target.value)} />
+        <span>{mode === 'sport' ? t`What` : mode === 'away' ? t`Where (optional)` : t`Why (optional)`}</span>
+        <input value={activity} placeholder={mode === 'sport' ? t`Bouldering, football, a long ride…` : mode === 'away' ? t`Family, a work trip, a holiday…` : t`Travel, illness, a wedding…`} onChange={(e) => setActivity(e.target.value)} />
       </label>
       <div className="field-row">
         <label className="field">
-          <span>{away ? t`From` : t`Day`}</span>
+          <span>{stretch ? t`From` : t`Day`}</span>
           <input type="date" value={date} min={isoDay()} onChange={(e) => setDate(e.target.value)} />
         </label>
-        {away ? (
+        {stretch ? (
           <label className="field">
             <span><Trans>Until</Trans></span>
             <input type="date" value={end} min={date} onChange={(e) => setEnd(e.target.value)} />
@@ -147,7 +191,17 @@ export function EventSheet({ onClose, onSave, busy }: {
           </label>
         )}
       </div>
-      {!away && (
+      {mode === 'away' && (
+        <div className="field" role="group" aria-label={t`What you'll have there`}>
+          <span><Trans>What you'll have there</Trans></span>
+          <div className="chips">
+            {KITS.map((k) => (
+              <button key={k} className={`chip${kit === k ? ' on' : ''}`} aria-pressed={kit === k} onClick={() => setKit(k)}>{kitLabel(k)}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      {mode === 'sport' && (
         <div className="field" role="group" aria-label={t`How hard`}>
           <span><Trans>How hard</Trans></span>
           <div className="seg">
@@ -157,10 +211,12 @@ export function EventSheet({ onClose, onSave, busy }: {
           </div>
         </div>
       )}
-      <label className="check-row">
-        <input type="checkbox" checked={weekly} onChange={(e) => setWeekly(e.target.checked)} />
-        <span>{weekly ? t`Every week: the next plan is built around it too` : t`Every week`}</span>
-      </label>
+      {mode !== 'away' && (
+        <label className="check-row">
+          <input type="checkbox" checked={weekly} onChange={(e) => setWeekly(e.target.checked)} />
+          <span>{weekly ? t`Every week: the next plan is built around it too` : t`Every week`}</span>
+        </label>
+      )}
     </Sheet>
   )
 }

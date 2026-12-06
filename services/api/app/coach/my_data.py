@@ -151,6 +151,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
         "readiness": _dump(repo.list_readiness(user_id, limit=100_000)),
         "sync_state": _dump(repo.list_sync_cursors(user_id)),
         "coach_use": _dump(repo.list_usage(user_id)),
+        "feedback": [f.model_dump(mode="json", exclude={"user_id"})
+                     for f in repo.list_feedback(user_id)],
     }
 
 

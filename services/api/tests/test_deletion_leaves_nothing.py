@@ -29,6 +29,8 @@ from app.models import (
     ConversationSummary,
     ExperienceLevel,
     Feature,
+    Feedback,
+    FeedbackAsks,
     Learning,
     Membership,
     Observation,
@@ -82,6 +84,8 @@ def _seed(repo, user_id: str, mark: str) -> None:
     repo.save_membership(Membership(user_id=user_id, tier=Tier.trial))
     repo.record_usage(UsageEvent(user_id=user_id, feature=Feature.chat, model="m", cost_usd=0.1))
     repo.add_waitlist_entry(WaitlistEntry(email=f"{mark}@example.com"))
+    repo.add_feedback(Feedback(user_id=user_id, rating=4, text=f"more rowing {mark}"))
+    repo.save_feedback_asks(FeedbackAsks(user_id=user_id, shown_at=[datetime.now(UTC)]))
 
 
 def _tables(repo) -> dict[str, list[str]]:
@@ -109,7 +113,7 @@ def test_deleting_my_account_leaves_nothing_of_me(app_client):
     # The seed reached every per-user table (so the check below means something).
     assert set(_with(before, MARK)) >= {
         "accounts", "user_models", "plans", "traits", "learnings", "messages", "summaries",
-        "observations", "readiness", "sync_cursors",
+        "observations", "readiness", "sync_cursors", "feedback",
     }
     owner_rows = {n: [r for r in rows if BOB not in r] for n, rows in before.items()}
 

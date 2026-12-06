@@ -18,6 +18,9 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
   waits for an admin) or "anyone" (up to `daily_new_members` a day and `max_members` in
   total). GET also says how many are in, let in today and waiting, and whether email is
   set up (so Admin can say when nobody gets told).
+* GET /admin/feedback — what people answered to "How do you like Alpeak?" (app.coach.feedback),
+  newest first, with who said it.
+* GET /admin/use — how the app is used, as totals only (app.coach.app_use).
 * POST /admin/test-member — PR previews (never production): a throwaway new member the
   preview opens as; DELETE /admin/test-member/{user_id} erases it ("Wipe all data",
   app.coach.test_member).
@@ -32,7 +35,7 @@ from pydantic import BaseModel
 
 from app import roles
 from app.auth import require_admin
-from app.coach import access, allowance, red_flags, test_member, use_clock
+from app.coach import access, allowance, app_use, red_flags, test_member, use_clock
 from app.container import get_container
 from app.models import (
     Access,
@@ -357,3 +360,70 @@ def end_test_member(user_id: str, admin: str = Depends(require_admin)) -> None:
     if not test_member.end(c, user_id):
         raise HTTPException(status_code=404, detail="No such test member")
     record(c, admin, "test_member_ended", user_id)
+
+
+class FeedbackOut(BaseModel):
+    id: str
+    created_at: datetime
+    rating: int | None
+    text: str
+    where: str
+    locale: str | None
+    email: str | None
+    display_name: str | None
+
+
+@router.get("/admin/feedback", response_model=list[FeedbackOut])
+def all_feedback(_: str = Depends(require_admin)) -> list[FeedbackOut]:
+    c = get_container()
+    who = {a.user_id: a for a in c.repo.list_accounts() if a.deleted_at is None}
+    out = []
+    for f in c.repo.list_feedback()[:500]:
+        a = who.get(f.user_id)
+        out.append(FeedbackOut(
+            id=f.id, created_at=f.created_at, rating=f.rating, text=f.text, where=f.where.value,
+            locale=f.locale, email=a.email if a else None,
+            display_name=a.display_name if a else None,
+        ))
+    return out
+
+
+class ShareOut(BaseModel):
+    did: int
+    of: int
+
+
+class UseTotalOut(BaseModel):
+    name: str
+    last_7_days: int
+    last_30_days: int
+
+
+class UseOut(BaseModel):
+    members: int
+    joined_7d: int
+    joined_30d: int
+    with_plan: int
+    active_7d: int
+    active_30d: int
+    workouts_7d: int
+    workouts_30d: int
+    first_week_workout: ShareOut
+    training_after_4_weeks: ShareOut
+    totals: list[UseTotalOut]
+
+
+@router.get("/admin/use", response_model=UseOut)
+def use(_: str = Depends(require_admin)) -> UseOut:
+    repo = get_container().repo
+    n = app_use.numbers(repo)
+    return UseOut(
+        members=n.members, joined_7d=n.joined_7d, joined_30d=n.joined_30d,
+        with_plan=n.with_plan, active_7d=n.active_7d, active_30d=n.active_30d,
+        workouts_7d=n.workouts_7d, workouts_30d=n.workouts_30d,
+        first_week_workout=ShareOut(did=n.first_week_workout.did, of=n.first_week_workout.of),
+        training_after_4_weeks=ShareOut(did=n.training_after_4_weeks.did,
+                                        of=n.training_after_4_weeks.of),
+        totals=[UseTotalOut(name=name, last_7_days=w, last_30_days=m)
+                for name, w, m in app_use.totals(repo)],
+    )

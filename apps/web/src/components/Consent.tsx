@@ -180,9 +180,9 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
         <p><Trans>The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it.</Trans></p>
         <p><Trans>You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again.</Trans></p>
         <h3><Trans>What the app keeps</Trans></h3>
-        <p><Trans>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay for Coach, also which membership you have, never your card details.</Trans></p>
+        <p><Trans>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay for Coach, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account.</Trans></p>
         <h3><Trans>What it's for</Trans></h3>
-        <p><Trans>Building your plan, adjusting it as you train and answering your questions. Your data is never sold or used for ads.</Trans></p>
+        <p><Trans>Building your plan, adjusting it as you train and answering your questions. To see what to improve, we also count how often each part of the app is used, as daily totals that don't say who did what. Your data is never sold or used for ads.</Trans></p>
         <h3><Trans>Who it's for</Trans></h3>
         <p><Trans>Adults, 18 and over. The coach plans training; it isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor.</Trans></p>
         <h3><Trans>Apps you connect</Trans></h3>
@@ -203,7 +203,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
 export const PRIVACY = {
   // The version people agree to: the same as app/coach/consent.py CURRENT_VERSION and
   // public/privacypolicy.html (tests/test_consent_version.py keeps them in step).
-  version: '2026-12-05.4',
+  version: '2026-12-06.1',
   controller: 'Thibault Jeandet',
   contact: 'info@alpeak.ai',
 }

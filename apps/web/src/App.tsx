@@ -16,7 +16,8 @@ import { Welcome } from './components/Welcome'
 import { Tour } from './components/Tour'
 import { TabHint } from './components/TabHint'
 import { readPendingSetup } from './pendingSetup'
-import { redeemGift } from './api'
+import { countUse, redeemGift } from './api'
+import { FeedbackHost } from './components/Feedback'
 import { takeGiftCode } from './components/GiftPage'
 
 const TABS: { id: Tab; label: MessageDescriptor; icon: string }[] = [
@@ -40,6 +41,8 @@ export function App() {
 function Shell() {
   const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen, toast } = useStore()
   const { _ } = useLingui()
+  // Which tabs get opened, as daily totals that say nobody's name (app/coach/app_use.py).
+  useEffect(() => { if (plan) countUse(`tab_${tab}`) }, [tab, !!plan]) // eslint-disable-line react-hooks/exhaustive-deps
   // A gift opened before signing in (GiftPage): redeemed now that the account exists.
   useEffect(() => {
     const code = takeGiftCode()
@@ -103,6 +106,7 @@ function Shell() {
       </nav>
       {tourOpen && plan && <Tour />}
       {plan && !tourOpen && <TabHint tab={tab} />}
+      <FeedbackHost />
       <SyncBar />
       <Toasts />
     </div>

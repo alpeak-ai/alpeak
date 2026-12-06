@@ -20,6 +20,8 @@ from app.models import (
     CoachPass,
     Consent,
     ConversationSummary,
+    Feedback,
+    FeedbackAsks,
     Gift,
     JoinConfig,
     LastUse,
@@ -32,6 +34,7 @@ from app.models import (
     Subscription,
     SyncCursor,
     UsageEvent,
+    UseCount,
     UserModel,
     UserRole,
     WaitlistEntry,
@@ -241,6 +244,25 @@ class Repository(Protocol):
 
     def save_gift(self, gift: Gift) -> Gift: ...
 
+    # --- feedback about the app + how it's used (app.coach.feedback, app.coach.app_use) ---
+    def add_feedback(self, feedback: Feedback) -> Feedback: ...
+
+    def list_feedback(self, user_id: str | None = None) -> list[Feedback]:
+        """Feedback answers, newest first (one person's, or everyone's)."""
+        ...
+
+    def get_feedback_asks(self, user_id: str) -> FeedbackAsks | None: ...
+
+    def save_feedback_asks(self, asks: FeedbackAsks) -> FeedbackAsks: ...
+
+    def count_use(self, day: str, name: str) -> None:
+        """Add one to the day's total for `name` (no user: totals only)."""
+        ...
+
+    def list_use_counts(self, since_day: str) -> list[UseCount]:
+        """Every day's totals from `since_day` (YYYY-MM-DD) on."""
+        ...
+
     def save_waitlist_entry(self, entry: WaitlistEntry) -> WaitlistEntry:
         """Store an entry, replacing the one with the same address (e.g. marked invited)."""
         ...
@@ -300,6 +322,9 @@ class InMemoryRepository:
         self._roles: dict[str, UserRole] = {}
         self._waitlist: dict[str, WaitlistEntry] = {}
         self._gifts: dict[str, Gift] = {}
+        self._feedback: list[Feedback] = []
+        self._feedback_asks: dict[str, FeedbackAsks] = {}
+        self._use_counts: dict[tuple[str, str], int] = {}
         self._admin_actions: list[AdminAction] = []
 
     def get_user_model(self, user_id: str) -> UserModel:
@@ -662,6 +687,28 @@ class InMemoryRepository:
         self._gifts[gift.code] = gift
         return gift
 
+    def add_feedback(self, feedback: Feedback) -> Feedback:
+        self._feedback.append(feedback)
+        return feedback
+
+    def list_feedback(self, user_id: str | None = None) -> list[Feedback]:
+        rows = [f for f in self._feedback if user_id is None or f.user_id == user_id]
+        return sorted(rows, key=lambda f: f.created_at, reverse=True)
+
+    def get_feedback_asks(self, user_id: str) -> FeedbackAsks | None:
+        return self._feedback_asks.get(user_id)
+
+    def save_feedback_asks(self, asks: FeedbackAsks) -> FeedbackAsks:
+        self._feedback_asks[asks.user_id] = asks
+        return asks
+
+    def count_use(self, day: str, name: str) -> None:
+        self._use_counts[(day, name)] = self._use_counts.get((day, name), 0) + 1
+
+    def list_use_counts(self, since_day: str) -> list[UseCount]:
+        return [UseCount(day=d, name=n, count=c) for (d, n), c in sorted(self._use_counts.items())
+                if d >= since_day]
+
     def save_waitlist_entry(self, entry: WaitlistEntry) -> WaitlistEntry:
         self._waitlist[entry.email] = entry
         return entry
@@ -687,6 +734,8 @@ class InMemoryRepository:
         self._traits = {k: t for k, t in self._traits.items() if k[0] != user_id}
         self._readiness = [r for r in self._readiness if r.user_id != user_id]
         self._last_use.pop(user_id, None)
+        self._feedback = [f for f in self._feedback if f.user_id != user_id]
+        self._feedback_asks.pop(user_id, None)
         # Usage rows stay: they are this month's spend against the allowance, and starting
         # over must not reset it.
         plan_ids_to_remove = [p.id for p in self._plans.values() if p.user_id == user_id]

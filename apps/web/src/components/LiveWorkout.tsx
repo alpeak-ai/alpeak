@@ -3,7 +3,7 @@ import { plural, t } from '@lingui/core/macro'
 import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Prescription, Session } from '../types'
-import { getHowTo, sessionBests } from '../api'
+import { countUse, getHowTo, sessionBests } from '../api'
 import type { ExerciseHowTo } from '../types'
 import { focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
@@ -12,6 +12,7 @@ import { CHEER } from '../figure/cheer'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
 import { Icon } from './ui/Icon'
+import { afterWorkoutSaved } from './Feedback'
 
 /** One set: what to lift (kg) and how many reps (seconds for timed work). */
 type SetRow = { kg: string; reps: string; done: boolean }
@@ -88,6 +89,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const list = session.prescriptions
   const byId = useMemo(() => new Map(list.map((p) => [p.id, p])), [list])
   const resumed = useMemo(() => savedWorkout(session.id), [session.id])
+  useEffect(() => { if (!resumed) countUse('live_workout_started') }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [startedAt] = useState(() => resumed?.startedAt ?? Date.now())
   const [sets, setSets] = useState<Record<string, SetRow[]>>(() => resumed?.sets ?? Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)])))
   const [feel, setFeel] = useState<Record<string, Feel>>(() => resumed?.feel ?? {})
@@ -276,6 +278,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       store(null)
       toast(r === 'queued' ? t`Saved offline, will sync` : t`Workout logged`)
       onClose()
+      if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe))
       void refreshPending()
       void reloadPlan()
     } catch (e) {

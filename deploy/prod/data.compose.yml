@@ -64,6 +64,8 @@ services:
       COPY_AWS_DEFAULT_REGION: ${BACKUP_COPY_S3_REGION:-}
       BACKUP_COPY_DAY: ${BACKUP_COPY_DAY:-7}
       BACKUP_AT: ${BACKUP_AT:-03:30}
+      # Other databases on this Postgres to back up too, e.g. `zitadel` (docs/backups.md).
+      BACKUP_EXTRA_DATABASES: ${BACKUP_EXTRA_DATABASES:-}
       BACKUP_HEARTBEAT_URL: ${BACKUP_HEARTBEAT_URL:-}
       # Production (the default) warns every day while backups or the alert ping are off.
       APP_ENV: ${APP_ENV:-production}

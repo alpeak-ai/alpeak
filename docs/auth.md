@@ -140,13 +140,15 @@ checks Google and Apple, and issues the tokens (`app/own_login.py`):
 Setup at ZITADEL (once), after deploying a version with this screen:
 
 1. Give the service user behind `OIDC_ADMIN_TOKEN` (Org User Manager already) the
-   instance role **Login Client** too: Default settings → Members → Add, pick the
-   service user, role `IAM_LOGIN_CLIENT`.
+   instance role **Login Client** too: Instance → Administrators → Add, pick the
+   service user, role `IAM_LOGIN_CLIENT`. Only that instance role may create and finish
+   sign-in sessions. ZITADEL Cloud's free plan allows a single instance administrator, so
+   there this needs a paid plan or a self-hosted ZITADEL.
 2. Projects → your project → each application (web and phone app) → Login version →
    **Login V2**, custom base URL `https://<your app address>/auth`. ZITADEL then sends
    sign-ins to `/auth/login?authRequest=…` in the web app.
 
-To go back to ZITADEL's pages, set the applications back to Login V1. The codes and the
+To go back to ZITADEL's pages, set the applications back to the login they used before. The codes and the
 sign-in state live only in the browser (encrypted with a key derived from
 `ACCOUNT_HASH_KEY`) and in this server's memory (tries and limits).
 

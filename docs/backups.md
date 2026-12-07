@@ -49,6 +49,7 @@ versioning on both buckets (below), and run `backup.sh restore-check` once by ha
 | `BACKUP_S3_REGION` | the provider's region, if it needs one |
 | `BACKUP_HEARTBEAT_URL` | optional: a healthchecks.io-style URL, pinged after each run (`/fail` on error), so a silent stop alerts you |
 | `BACKUP_AT` | optional, `HH:MM` |
+| `BACKUP_EXTRA_DATABASES` | optional: other databases on the same Postgres to back up too, space-separated (e.g. `zitadel` when the sign-in service keeps its data there). One dump each, in the same snapshot; the restore check restores only the app's database. |
 
 The repository is created on the first run.
 

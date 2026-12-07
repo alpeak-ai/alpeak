@@ -14,6 +14,8 @@
 # Everything goes to one restic repository (encrypted client-side with RESTIC_PASSWORD
 # before it leaves the server): a custom-format pg_dump of the coach database, plus the
 # apidata volume (Garmin tokens, already sealed by GARMIN_TOKEN_KEY, knowledge state).
+# BACKUP_EXTRA_DATABASES (space-separated) adds other databases of the same server, one
+# dump each (the restore check still restores the coach database only).
 # Retention: 7 daily, 4 weekly, 6 monthly.
 #
 # Second copy (optional, e.g. a weekly copy at another provider): RESTIC_COPY_REPOSITORY +
@@ -127,6 +129,15 @@ dump() {
   # as many again.
   psql -Atc "select count(*) from information_schema.tables where table_schema = 'public'" \
     > "$WORK/tables.count" 2>/dev/null || rm -f "$WORK/tables.count"
+  # Other databases on the same server (e.g. `zitadel` when the sign-in service keeps its
+  # data here): one dump each, in the same snapshot.
+  for db in ${BACKUP_EXTRA_DATABASES:-}; do
+    case "$db" in
+      *[!a-z0-9_]*) log "skipping database name '$db' (letters, digits and _ only)"; return 1 ;;
+    esac
+    log "dumping $db from $PGHOST"
+    pg_dump --format=custom --no-owner --dbname "$db" --file "$WORK/$db.dump"
+  done
 }
 
 upload() {  # $1 = tag, then the `restic forget` retention flags

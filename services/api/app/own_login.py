@@ -45,6 +45,7 @@ from typing import Any
 
 from cryptography.fernet import Fernet, InvalidToken
 
+from app.auth_oidc import USER_AGENT
 from app.config import Settings
 
 logger = logging.getLogger("ai-gym-coach.own_login")
@@ -90,6 +91,7 @@ class Zitadel:
         req = urllib.request.Request(
             self.base + path, data=data, method=method,
             headers={"Authorization": f"Bearer {self.token}", "Accept": "application/json",
+                     "User-Agent": USER_AGENT,
                      **({"Content-Type": "application/json"} if data is not None else {})})
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT_S) as res:

@@ -54,6 +54,17 @@ from app.models import SINGLE_USER_ID, Access, Account, new_id, utcnow
 
 logger = logging.getLogger("ai-gym-coach.auth")
 
+# Sent with every call to the provider. Some proxies in front of a provider (Cloudflare's
+# browser check) refuse Python's default "Python-urllib/x.y".
+USER_AGENT = "alpeak-api"
+
+
+def _req(url: str, *, method: str | None = None, headers: dict[str, str] | None = None,
+         data: bytes | None = None) -> urllib.request.Request:
+    return urllib.request.Request(url, data=data, method=method,
+                                  headers={"User-Agent": USER_AGENT, **(headers or {})})
+
+
 ALGORITHMS = ["RS256", "ES256"]
 LEEWAY_SECONDS = 30
 # The provider's key set: kept this long, and refetched at most this often (an unknown
@@ -148,7 +159,7 @@ class OidcAuthProvider:
         self._keys_fetched_at = now
         url = self._jwks_uri()
         try:
-            with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT_SECONDS) as resp:
+            with urllib.request.urlopen(_req(url), timeout=FETCH_TIMEOUT_SECONDS) as resp:
                 data = json.load(resp)
             keys = jwt.PyJWKSet.from_dict(data).keys
         except (OSError, ValueError, jwt.PyJWKSetError, jwt.InvalidKeyError) as exc:
@@ -181,7 +192,7 @@ class OidcAuthProvider:
                 return {}
             url = f"{self.issuer}/.well-known/openid-configuration"
             try:
-                with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT_SECONDS) as resp:
+                with urllib.request.urlopen(_req(url), timeout=FETCH_TIMEOUT_SECONDS) as resp:
                     self._discovery = dict(json.load(resp))
             except (OSError, ValueError):
                 self._discovery_failed_at = time.monotonic()
@@ -198,7 +209,7 @@ class OidcAuthProvider:
         info: dict[str, Any] = claims
         if not info.get("email") and token:
             url = str(self._discover().get("userinfo_endpoint") or f"{self.issuer}/oidc/v1/userinfo")
-            req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+            req = _req(url, headers={"Authorization": f"Bearer {token}"})
             try:
                 with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT_SECONDS) as resp:
                     info = {**claims, **dict(json.load(resp))}
@@ -234,9 +245,7 @@ class OidcAuthProvider:
             return False
         sub = subject.split("|", 1)[1]
         url = f"{self.issuer}/v2/users/{urllib.parse.quote(sub, safe='')}"
-        req = urllib.request.Request(
-            url, method="DELETE", headers={"Authorization": f"Bearer {self.admin_token}"}
-        )
+        req = _req(url, method="DELETE", headers={"Authorization": f"Bearer {self.admin_token}"})
         try:
             with urllib.request.urlopen(req, timeout=10):
                 pass
@@ -257,7 +266,7 @@ class OidcAuthProvider:
         if not self.admin_token or not self.owns(subject):
             return None
         sub = subject.split("|", 1)[1]
-        req = urllib.request.Request(
+        req = _req(
             f"{self.issuer}/v2/users/{urllib.parse.quote(sub, safe='')}",
             headers={"Authorization": f"Bearer {self.admin_token}"},
         )

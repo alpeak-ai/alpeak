@@ -3663,6 +3663,10 @@ msgstr "Returning"
 msgid "Review my progress"
 msgstr "Review my progress"
 
+#: src/components/You.tsx
+msgid "Rework"
+msgstr "Rework"
+
 #: src/components/LiveWorkout.tsx
 msgid "Right"
 msgstr "Right"
@@ -3740,6 +3744,10 @@ msgstr "Saved"
 #: src/components/SessionSheets.tsx
 msgid "Saved offline, will sync"
 msgstr "Saved offline, will sync"
+
+#: src/components/You.tsx
+msgid "Saved. Rework your programme around it?"
+msgstr "Saved. Rework your programme around it?"
 
 #: src/components/SetupFlow.tsx
 msgid "Saved. Type to change."
@@ -4662,12 +4670,14 @@ msgstr "Unavailable"
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
+#: src/components/You.tsx
 msgid "Undo"
 msgstr "Undo"
 
 #: src/components/Coach.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/You.tsx
 msgid "Undone"
 msgstr "Undone"
 

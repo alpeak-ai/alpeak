@@ -1058,6 +1058,7 @@ msgid "Alpeak is for adults ({min_age} and over)."
 msgstr "Alpeak est réservé aux adultes ({min_age} ans et plus)."
 
 #: app/coach/exercise_swap.py
+#: app/coach/taste_rework.py
 msgid "In place of {old}."
 msgstr "À la place de {old}."
 
@@ -3239,6 +3240,16 @@ msgid_plural "{n} suggestions to confirm"
 msgstr[0] "{n} suggestion à confirmer"
 msgstr[1] "{n} suggestions à confirmer"
 
+#: app/coach/taste_rework.py
+msgid "{names} and {n} more in your workouts from now on."
+msgid_plural "{names} and {n} more in your workouts from now on."
+msgstr[0] "{names} et {n} autre dans tes séances à partir de maintenant."
+msgstr[1] "{names} et {n} autres dans tes séances à partir de maintenant."
+
+#: app/coach/taste_rework.py
+msgid "{names} in your workouts from now on."
+msgstr "{names} dans tes séances à partir de maintenant."
+
 #: app/coach/trace.py
 msgid "Changed since the plan was built."
 msgstr "Modifié depuis la création du programme."
@@ -3948,6 +3959,10 @@ msgstr "Ce changement est illisible."
 #: app/routers/adapt.py
 msgid "That change can't be applied. Ask your coach for another option."
 msgstr "Ce changement ne peut pas être appliqué. Demande une autre option à ton coach."
+
+#: app/routers/adapt.py
+msgid "Your workouts already fit what you like."
+msgstr "Tes séances collent déjà à ce que tu aimes."
 
 #: app/routers/adapt.py
 msgid "Your plan has changed since. Ask your coach to change it back."

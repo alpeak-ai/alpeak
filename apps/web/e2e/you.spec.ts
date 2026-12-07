@@ -83,6 +83,19 @@ test('an equipment choice is saved', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Profile' }).getByRole('button', { name: /^Equipment/ })).toContainText('never barbell')
 })
 
+test('preferring some equipment offers to rework the programme, only on a tap', async ({ page }) => {
+  await open(page, 'Equipment')
+  const fineTune = page.getByRole('button', { name: /^Fine-tune/ })
+  if ((await fineTune.getAttribute('aria-expanded')) !== 'true') await fineTune.click()
+  await page.getByRole('radiogroup', { name: 'Dumbbells' }).getByRole('radio', { name: 'Prefer' }).click()
+  // Saved; the workouts change only if they choose to.
+  await expect(page.getByText('Saved. Rework your programme around it?')).toBeVisible()
+  await page.getByRole('button', { name: 'Rework', exact: true }).click()
+  await expect(page.getByText(/in your workouts from now on\.$/)).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByText('Undone')).toBeVisible()
+})
+
 test('a coaching style dial is saved', async ({ page }) => {
   await open(page, 'Coaching style')
   const push = page.getByRole('radiogroup', { name: 'How hard to push' })

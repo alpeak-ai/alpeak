@@ -132,6 +132,8 @@ interface Store {
   replacePlan: (p: Plan) => void
   toast: (text: string, kind?: Toast['kind'], action?: ToastAction) => void
   toasts: Toast[]
+  /** Take a toast away now (its button was tapped). */
+  dismissToast: (id: number) => void
   /** The sync the UI is following (running, or just finished), else null. */
   syncJob: SyncJob | null
   /** Pass `sessionId` with kind 'push' to send one workout instead of the plan. */
@@ -232,6 +234,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const ms = action ? 8000 : kind === 'error' ? 5000 : 2600
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), ms)
   }, [])
+
+  const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), [])
 
   const replacePlan = useCallback((p: Plan) => {
     setPlan(p)
@@ -466,12 +470,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(() => ({
     tab, setTab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, setReadiness, chatStatus, integrations, setIntegrations, health,
     usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft, coachStarter, setCoachStarter,
-    reloadPlan, reloadProfile, reloadStatus, refreshPending, replacePlan, toast, toasts,
+    reloadPlan, reloadProfile, reloadStatus, refreshPending, replacePlan, toast, toasts, dismissToast,
     syncJob, startSync, dismissSync, onboarding, setOnboarding, reloadOnboarding, reloadMessages,
     tourOpen, startTour, endTour, skipTour,
   }), [tourOpen, startTour, endTour, skipTour, onboarding, reloadOnboarding, reloadMessages, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
     messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, coachStarter, setTab, reloadPlan, reloadProfile, reloadStatus, refreshPending,
-    replacePlan, toast, toasts])
+    replacePlan, toast, toasts, dismissToast])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

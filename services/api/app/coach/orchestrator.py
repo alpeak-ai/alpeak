@@ -1107,8 +1107,11 @@ class Orchestrator:
         reply = _plan_ready(plan, can_sync, [*next_plan.ready_lines(plan),
                                              *plan_brief.ready_lines(plan), *tailored.lines])
         reply = f"{prefix}\n\n{reply}".strip() if prefix else reply
+        chips = quick_replies.build(created_plan=True, can_sync=can_sync)
+        # Stored with the message, so the chips are still there after a reload.
         self.memory.append_episodic(ChatMessage(
             conversation_id=conversation_id, role=ChatRole.assistant, content=reply,
+            quick_replies=[{"label": q.label, "action": q.action} for q in chips],
         ))
         self.memory.prune(conversation_id)
         return ChatResponse(
@@ -1118,7 +1121,7 @@ class Orchestrator:
             plan_id=plan.id,
             created_plan=True,
             usage=UsageOut(feature=Feature.plan_generation.value),
-            quick_replies=quick_replies.build(created_plan=True, can_sync=can_sync),
+            quick_replies=chips,
         )
 
     def _can_sync(self, user_id: str) -> bool:
@@ -1901,6 +1904,9 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
     if tailored:
         text += "\n\n" + i18n._("I also shaped it to what you asked for:") + "\n" + "\n".join(
             f"- {line}" for line in tailored)
+    # Few people guess the programme keeps changing to their taste: said once, here, when
+    # they first look at it (the chips under it start that).
+    text += "\n\n" + i18n._("Not your style? Tell me what you like and I'll rework it.")
     return text
 
 

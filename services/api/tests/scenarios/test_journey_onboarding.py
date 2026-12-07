@@ -116,8 +116,10 @@ def test_cold_start_by_taps_only_builds_on_the_last_answer_with_no_model(scenari
     # tokens on disk: it is).
     connected = s.container.garmin.is_connected(SINGLE_USER_ID)
     assert [q["label"] for q in built["quick_replies"]] == (
-        ["See my first workout", "Sync", "Explain the plan"] if connected
-        else ["See my first workout", "Explain the plan"])
+        ["See my first workout", "Sync", "More variety", "Exercises I like"] if connected
+        else ["See my first workout", "More variety", "Exercises I like"])
+    # The message ends by inviting changes to their taste, once.
+    assert built["reply"].endswith("Tell me what you like and I'll rework it.")
     assert ("Sync" in built["reply"]) is connected
 
     plan = s.plan(built["plan_id"])

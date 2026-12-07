@@ -1,6 +1,6 @@
 import { i18n, intlLocale } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, ReactElement } from 'react'
 import { getForecast, saveReadiness, undoChange } from '../api'
 import { syncQueue } from '../offlineQueue'
 import { useStore } from '../store'
@@ -708,7 +708,7 @@ function Attention() {
   const [busy, setBusy] = useState(false)
   const failedSyncs = (integrations?.providers ?? []).filter((p) => p.state === 'needs_attention')
   const allow = chatStatus?.allowance
-  const items: JSX.Element[] = []
+  const items: ReactElement[] = []
 
   if (pendingLogs > 0) {
     items.push(

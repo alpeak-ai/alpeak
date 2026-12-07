@@ -111,3 +111,11 @@ test('a week with nothing left shows the next week instead of an empty one', asy
   await expect(page.getByText(/^Your first workout: /)).toBeVisible()
 })
 
+test('the first workout says "tomorrow" the day before, not the weekday', async ({ page, request }) => {
+  const plans = await (await request.get(`${API_URL}/plans`)).json()
+  const dates = sessionDates(plans[0])
+  const first = new Date(`${dates[0]}T12:00:00+01:00`)
+  await page.clock.setFixedTime(new Date(first.getTime() - 24 * 3600 * 1000))
+  await page.reload()
+  await expect(page.getByText(/^Your first workout: tomorrow$/)).toBeVisible()
+})

@@ -29,6 +29,47 @@ test('a later week expands to show its sessions', async ({ page }) => {
   await expect.poll(() => sessions.count()).toBeGreaterThan(before)
 })
 
+test('a week opened at the bottom of the screen scrolls into view', async ({ page }) => {
+  // Thib, 2026-12-08: a week near the bottom opened below the fold and the page stayed put.
+  const card = page.locator('.week-card').last()
+  const head = card.locator('.week-head')
+  await expect(head).toHaveAttribute('aria-expanded', 'false')
+  const bar = page.locator('.tabbar')
+  // Park the week's header just above the tab bar, where Thib tapped it.
+  const barTop = (await bar.boundingBox())!.y
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const headBox = (await head.boundingBox())!
+  await page.evaluate((y) => window.scrollTo(0, y), headBox.y + headBox.height - barTop + 8)
+  const parked = (await head.boundingBox())!
+  expect(parked.y + parked.height).toBeLessThanOrEqual(barTop)
+  expect(parked.y + parked.height).toBeGreaterThan(barTop - 120)
+  const scrolled = await page.evaluate(() => window.scrollY)
+
+  await head.click()
+  await expect(head).toHaveAttribute('aria-expanded', 'true')
+  // The page scrolls by itself: the whole week shows above the tab bar, or, if it is taller
+  // than the screen, its header sits at the top.
+  await expect.poll(async () => {
+    const b = (await card.boundingBox())!
+    return b.y + b.height <= barTop + 1 || Math.abs(b.y) <= 16
+  }).toBe(true)
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled)
+  expect((await head.boundingBox())!.y).toBeGreaterThanOrEqual(0)
+})
+
+test('a week that opens in full view does not move the page', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 2400 })
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const head = page.locator('.week-card .week-head').first()
+  await expect(head).toHaveAttribute('aria-expanded', 'true')
+  await head.click()
+  await expect(head).toHaveAttribute('aria-expanded', 'false')
+  await head.click()
+  await expect(head).toHaveAttribute('aria-expanded', 'true')
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
 test('"Why this plan?" explains it in plain words', async ({ page }) => {
   await page.getByRole('button', { name: 'Why this plan?' }).click()
   const sheet = page.getByRole('dialog')

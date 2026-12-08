@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRevealOnOpen } from '../lib/reveal'
 import { createPortal } from 'react-dom'
 import { getRule } from '../api'
 import type { RuleEvidence, Why } from '../types'
@@ -81,8 +82,9 @@ export function WhySheet({ title, sections, onClose }: { title: string; sections
 function WhyRow({ why, label }: { why: Why; label: boolean }) {
   const [open, setOpen] = useState(false)
   const evidence = why.kind !== 'change'
+  const ref = useRevealOnOpen<HTMLLIElement>(open)
   return (
-    <li className={`why-row${label ? '' : ' same'}`}>
+    <li ref={ref} className={`why-row${label ? '' : ' same'}`}>
       {label && <span className="why-kind">{kindLabel(why.kind)}</span>}
       <p className="why-text">{why.text}</p>
       {evidence && (

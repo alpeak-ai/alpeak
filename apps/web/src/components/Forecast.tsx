@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRevealOnOpen } from '../lib/reveal'
 import { getForecast } from '../api'
 import type { ForecastReport, LiftForecast, LiftStatus } from '../types'
 import { Icon } from './ui/Icon'
@@ -67,8 +68,9 @@ function LiftRow({ f, st, week, open, onToggle }: {
 }) {
   const w = f.weeks.find((x) => x.index === week) ?? f.weeks[0]
   const tone = st?.status === 'ahead' ? 'accent' : st?.status === 'below' ? 'warn' : st?.status === 'inside' ? 'ok' : ''
+  const ref = useRevealOnOpen<HTMLDivElement>(open)
   return (
-    <div className={`fc-row${open ? ' open' : ''}`}>
+    <div ref={ref} className={`fc-row${open ? ' open' : ''}`}>
       <button className="fc-main" onClick={onToggle} aria-expanded={open}>
         <span className="fc-body">
           <span className="fc-name">{f.display_name}</span>

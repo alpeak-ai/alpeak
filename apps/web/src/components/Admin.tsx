@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro'
+import { revealSoon } from '../lib/reveal'
 import { Trans } from '@lingui/react/macro'
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
@@ -651,7 +652,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
               return (
                 <div className={`admin-member${expanded ? ' open' : ''}`} key={m.user_id}>
                   <button className="admin-member-row" aria-expanded={expanded}
-                    onClick={() => setOpen(expanded ? null : m.user_id)}>
+                    onClick={(e) => { if (!expanded) revealSoon(e.currentTarget.parentElement); setOpen(expanded ? null : m.user_id) }}>
                     <span className="grow admin-member-id">
                       <strong>{name}</strong>
                       <span className="muted">

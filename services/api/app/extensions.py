@@ -1,8 +1,8 @@
 """Optional add-ons that only the hosted Alpeak service has.
 
-Some integrations can't be published: Garmin's developer agreement treats its API as
-confidential, so the hosted service's Garmin connection lives in a private package that
-the hosted image adds as `app.hosted`. This module loads it when it is there. A
+Some integrations come under a provider's terms that keep them out of a public repo, such
+as the hosted service's Garmin connection. They live in a private package that the
+hosted image adds as `app.hosted`. This module loads it when it is there. A
 self-hosted server has no `app.hosted` and runs without those integrations.
 
 `app.hosted` may provide:

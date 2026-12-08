@@ -49,9 +49,10 @@ name: With a plan
 - tapOn:
     text: "Your first workout.*|.*[Dd]etails"
     index: 0
-# The workout's exercises, each with its dose (sets × reps), as in the browser tests.
+# The workout's exercises, each a row that opens its how-to (a phone reads the row by
+# that name, "How to do <exercise>", not by its dose).
 - extendedWaitUntil:
-    visible: ".*\\d+ × \\d+.*"
+    visible: "How to do .*"
     timeout: 15000
 - takeScreenshot: 12-workout-details
 # Closing sheets is covered by the browser tests (the close button is an icon with no

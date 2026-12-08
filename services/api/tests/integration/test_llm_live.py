@@ -319,7 +319,7 @@ class TestLiveChatSpine:
         ))
         ctx = tools.ToolContext(
             repo=cont.repo, catalog=cont.catalog, memory=cont.memory, user_id=SINGLE_USER_ID,
-            conversation_id="main", garmin=cont.garmin,
+            conversation_id="main", 
             plan_provider=lambda: _latest_plan(cont.repo, SINGLE_USER_ID),
         )
         first = tools.execute_tool("propose_plan_change", {"ops": [

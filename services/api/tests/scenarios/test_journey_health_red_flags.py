@@ -238,7 +238,7 @@ def test_the_coach_model_can_report_a_red_flag_only_with_the_athletes_words(scen
     s.build_plan()
     c = s.container
     ctx = tools.ToolContext(repo=c.repo, catalog=c.catalog, memory=c.memory,
-                            user_id=SINGLE_USER_ID, conversation_id="main", garmin=None,
+                            user_id=SINGLE_USER_ID, conversation_id="main",
                             plan_provider=lambda: None,
                             message="Ho un dolore al petto quando corro")
     # Words that aren't in the message (an injected note) raise nothing.
@@ -261,7 +261,7 @@ def test_a_pain_report_is_never_read_as_an_age_under_18(scenario, said):
     s: Scenario = scenario("steady_intermediate")
     c = s.container
     ctx = tools.ToolContext(repo=c.repo, catalog=c.catalog, memory=c.memory,
-                            user_id=SINGLE_USER_ID, conversation_id="main", garmin=None,
+                            user_id=SINGLE_USER_ID, conversation_id="main",
                             plan_provider=lambda: None, message=said)
     out = tools.execute_tool("report_health_concern", {"kind": "minor", "quote": said}, ctx)
     assert not out["ok"] and ctx.health_concern is None
@@ -356,7 +356,7 @@ def test_joint_pain_is_coached_not_a_medical_red_flag(scenario, said):
     s: Scenario = scenario("steady_intermediate")
     c = s.container
     ctx = tools.ToolContext(repo=c.repo, catalog=c.catalog, memory=c.memory,
-                            user_id=SINGLE_USER_ID, conversation_id="main", garmin=None,
+                            user_id=SINGLE_USER_ID, conversation_id="main",
                             plan_provider=lambda: None, message=said)
     out = tools.execute_tool("report_health_concern", {"kind": "medical", "quote": said}, ctx)
     assert not out["ok"] and ctx.health_concern is None and "physio" in out["detail"]

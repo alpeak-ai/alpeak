@@ -71,7 +71,7 @@ def test_a_change_line_with_health_advice_is_not_shown(scenario):
     session = next(x for x in s.sessions(plan))
     c = s.container
     user = c.repo.get_user_model(SINGLE_USER_ID)
-    ctx = tailoring.context(c.repo, c.catalog, c.memory, c.garmin, user, "main",
+    ctx = tailoring.context(c.repo, c.catalog, c.memory, user, "main",
                             plan["id"], WORDS)
     stored = c.repo.get_plan(plan["id"])
     assert stored is not None

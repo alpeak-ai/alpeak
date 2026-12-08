@@ -128,37 +128,11 @@ class Settings(BaseSettings):
     # "premium". Lets an eval run compare tiers without a code change (tests/evals).
     llm_chat_tier: str = ""
 
-    # Garmin — two auth methods:
-    # 1. Personal API (official, read-only): set GARMIN_PERSONAL_API_KEY
-    #    Used for pull_activities() and pull_recovery()
-    # 2. python-garminconnect (unofficial, push+pull): set GARMIN_EMAIL + GARMIN_PASSWORD
-    #    Used for push (create+scheduler workouts) and as fallback for pull
-    garmin_personal_api_key: str = ""
-    # Off by default until the official Garmin program is in place: nobody, admins
-    # included, can sign in, read or push through the server's own Garmin login, and the
-    # app doesn't mention Garmin anywhere (not listed, not offered by the coach). Turn it on
-    # only for a personal box where its user (or the account an admin picks) uses their
-    # own login.
-    garmin_unofficial_enabled: bool = False
-    garmin_email: str = ""
-    garmin_password: str = ""
-    garmin_tokenstore: str = "./data/garminconnect"
-    # Encrypts the Garmin OAuth tokens at rest (app/integrations/garmin/token_vault.py): a
-    # Fernet key (`python -c "from cryptography.fernet import Fernet;
-    # print(Fernet.generate_key().decode())"`). Empty = tokens stay plain JSON as before.
-    # Losing it means one fresh Garmin sign-in; keep it with the other Coolify env vars.
+    # Encrypts the members' Garmin tokens at rest (app/integrations/garmin/token_vault.py):
+    # a Fernet key (`python -c "from cryptography.fernet import Fernet;
+    # print(Fernet.generate_key().decode())"`). Empty = tokens stay plain JSON.
+    # Losing it means members connect Garmin again; keep it with the other Coolify env vars.
     garmin_token_key: str = ""
-    # Push keeps a rolling window on Garmin (DESIGN.md §9): at most this many upcoming
-    # app-created workouts at a time (Garmin and the watch cap stored workouts); the
-    # daily scheduler tops the window up and deletes the app's past workouts.
-    garmin_max_app_workouts: int = 7
-    # Pause between Garmin write calls, and the base of the retry backoff (seconds), so a
-    # full push stays under Garmin's rate limit.
-    # Off on a deployment that must never write to the athlete's Garmin calendar (a PR
-    # preview, a test box): every push is refused with a reason, reads keep working.
-    garmin_push_enabled: bool = True
-    garmin_push_pause_seconds: float = 0.5
-    garmin_push_backoff_seconds: float = 2.0
     # Garmin's official developer program (app/integrations/garmin/official.py): members
     # connect on Garmin's own consent page (OAuth 2.0 with PKCE) and Garmin sends their
     # new data to us. Both set = Garmin is offered to every member; empty = not at all.

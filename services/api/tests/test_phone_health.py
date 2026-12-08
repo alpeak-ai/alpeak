@@ -3,8 +3,9 @@ night once (DESIGN.md §9, §13; app/integrations/phone_health.py,
 app/data/dedupe.py).
 
 No mocks: the real app over HTTP, the real registry, sync runner, matcher and repository.
-Garmin is the real adapter with only its network pull replaced by canned domain objects
-(`DeterministicGarminAdapter`), so the two providers meet exactly as they do in production.
+Garmin's records are stored the way Garmin's provider stores what Garmin sends
+(`activity_to_observations`, source "garmin"), so the two sources meet in the store
+exactly as they do in production.
 """
 
 from __future__ import annotations
@@ -13,7 +14,6 @@ from datetime import UTC, date, datetime, timedelta
 
 from app.coach import plan_service
 from app.coach.extractors import ExtractionContext, SessionHabitsExtractor
-from app.coach.training_history import training_history_for
 from app.container import get_container
 from app.data.dedupe import effective_observations, without_duplicates
 from app.data.observation import ObservationQuery
@@ -23,14 +23,13 @@ from app.models import (
     ActivitySummary,
     Observation,
     ObservationKind,
-    PerformedSet,
     SessionStatus,
     UserModel,
 )
 from app.models.user import ExperienceLevel
 from app.tenancy import acting_as
 
-from .test_garmin_sync import DeterministicGarminAdapter, client  # noqa: F401 (fixture)
+from .sources import client  # noqa: F401 (fixture)
 
 U = SINGLE_USER_ID
 
@@ -62,30 +61,16 @@ def _phone_workout(day: date, hour: int = 18, minutes: int = 50, *, offset: str 
     return {"id": wid, "start": start, "end": end, "sport": sport, "calories": 300, "origin": origin}
 
 
-class GarminWithSets(DeterministicGarminAdapter):
-    """Garmin's record of a session at 18:00 local, with its sets."""
+def _garmin_stored(cont, day: date) -> None:
+    """Garmin's record of a session at 18:02 local, as its provider stores it."""
+    from app.data.observation import activity_to_observations
 
-    def __init__(self, settings, catalog, repo, sessions: dict[date, list[str]]):
-        super().__init__(settings, catalog, repo)
-        self.sessions = sessions  # day -> exercise names recorded
-
-    def pull_activities(self, start, end):
-        out = []
-        for day, names in self.sessions.items():
-            if start <= day <= end:
-                out.append(ActivitySummary(
-                    provider="garmin", external_id=f"g-{day.isoformat()}",
-                    # Garmin's startTimeLocal: local wall clock, tagged UTC.
-                    start=datetime(day.year, day.month, day.day, 18, 2, tzinfo=UTC), day=day,
-                    kind=ActivityKind.strength, name="Strength", duration_seconds=2900,
-                    exercise_sets=[PerformedSet(exercise_name=n, reps=8, weight_kg=40.0) for n in names],
-                ))
-        return out
-
-
-def _connect_garmin(cont, sessions: dict[date, list[str]]) -> None:
-    cont.settings.garmin_personal_api_key = "server-key"
-    cont.garmin = GarminWithSets(cont.settings, cont.catalog, cont.repo, sessions)
+    cont.repo.add_observations(activity_to_observations(ActivitySummary(
+        provider="garmin", external_id=f"g-{day.isoformat()}",
+        # Garmin's local start time: wall clock, tagged UTC.
+        start=datetime(day.year, day.month, day.day, 18, 2, tzinfo=UTC), day=day,
+        kind=ActivityKind.strength, name="Strength", duration_seconds=2900,
+    ), U))
 
 
 # ------------------------------------------------------------------ connecting + upload
@@ -159,62 +144,24 @@ def test_an_uploaded_strength_workout_matches_the_planned_session(client):  # no
 # ------------------------------------------------------------------ one workout, once
 def test_garmin_and_its_copy_in_the_phone_store_are_one_workout(client):  # noqa: F811
     cont = get_container()
-    plan = _plan(cont)
-    session = _first_past_session(plan)
-    names = [p.display_name for p in session.prescriptions]
-    _connect_garmin(cont, {session.date: names})
+    day = date.today() - timedelta(days=1)
+    _garmin_stored(cont, day)
     # Garmin Connect copied the same 18:00 session into Apple Health.
     client.post("/integrations/apple_health/upload",
-                json={"workouts": [_phone_workout(session.date, wid="hk-copy")]})
+                json={"workouts": [_phone_workout(day, wid="hk-copy")]})
 
-    client.post("/sync/jobs", params={"kind": "import", "plan_id": plan.id, "days": 14})
-    job = client.get("/sync/jobs/latest").json()
-    assert job["state"] == "succeeded", job
-    assert job["summary"].startswith("1 new activity"), job["summary"]
-    after = cont.repo.get_plan(plan.id)
-    done = [s for s in after.all_sessions() if s.status is SessionStatus.done]
-    assert [s.id for s in done] == [session.id]
-    assert done[0].activity_id == f"g-{session.date.isoformat()}"  # the copy with sets
-    assert sum(len(p.actuals) for p in done[0].prescriptions) == len(names)
-
-    # The coach reads the session once.
+    # The coach reads the session once, Garmin's record of it.
     obs = effective_observations(cont.repo, ObservationQuery(user_id=U))
     workouts = [o for o in obs if o.kind == ObservationKind.activity and o.payload.get("type") != "set"]
     assert [o.source for o in workouts] == ["garmin"]
     ctx = ExtractionContext(user_id=U, observations=obs)
     assert len(SessionHabitsExtractor._strength_sessions(ctx)) == 1
-    history = training_history_for(cont.repo, U, as_of=date.today(), weeks=2)
-    assert history["strength_sessions"] == 1, history
-
-
-def test_garmin_arriving_after_the_copy_takes_over_its_session(client):  # noqa: F811
-    """The phone synced first (the copy marked the session done, without sets); Garmin's
-    record then arrives: it takes the session over, and no other session is marked done."""
-    cont = get_container()
-    plan = _plan(cont)
-    session = _first_past_session(plan)
-    client.post("/integrations/apple_health/upload",
-                json={"workouts": [_phone_workout(session.date, wid="hk-first")]})
-    client.post("/sync/jobs", params={"kind": "import", "plan_id": plan.id, "days": 14})
-    assert next(s for s in cont.repo.get_plan(plan.id).all_sessions()
-                if s.id == session.id).activity_id == "hk-first"
-
-    names = [p.display_name for p in session.prescriptions]
-    _connect_garmin(cont, {session.date: names})
-    client.post("/sync/jobs", params={"kind": "import", "plan_id": plan.id, "days": 14})
-    assert client.get("/sync/jobs/latest").json()["state"] == "succeeded"
-    after = cont.repo.get_plan(plan.id)
-    done = [s for s in after.all_sessions() if s.status is SessionStatus.done]
-    assert [s.id for s in done] == [session.id]
-    assert done[0].activity_id == f"g-{session.date.isoformat()}"
-    assert sum(len(p.actuals) for p in done[0].prescriptions) == len(names)
 
 
 def test_a_different_workout_the_same_day_is_not_a_copy(client):  # noqa: F811
     cont = get_container()
     day = date.today() - timedelta(days=1)
-    _connect_garmin(cont, {day: ["Bench Press"]})
-    cont.garmin.store_activities(U, cont.garmin.pull_activities(day, day))
+    _garmin_stored(cont, day)
     # A morning run recorded by the phone, hours before the 18:00 Garmin session.
     client.post("/integrations/apple_health/upload",
                 json={"workouts": [_phone_workout(day, 7, 40, wid="hk-run", sport="running")]})

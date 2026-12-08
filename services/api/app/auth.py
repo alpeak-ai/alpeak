@@ -123,16 +123,15 @@ def check_auth_settings(settings: Settings) -> str:
 
 def check_server_settings(settings: Settings) -> str:
     """`check_auth_settings`, plus the keys a production server must have: the Garmin
-    token key when Garmin is on (else sign-in tokens sit on disk in plain text; with
-    neither the owner's login nor the official program set up, none is ever stored) and the email-fingerprint key (else the
-    fingerprint is a bare hash anyone can test guesses against)."""
+    token key when Garmin's official program is set up (else members' Garmin tokens sit in
+    the database in plain text) and the email-fingerprint key (else the fingerprint is a
+    bare hash anyone can test guesses against)."""
     mode = check_auth_settings(settings)
     if not settings.is_production:
         return mode
     missing = []
     if not settings.garmin_token_key:
-        if settings.garmin_unofficial_enabled or (
-                settings.garmin_client_id and settings.garmin_client_secret):
+        if settings.garmin_client_id and settings.garmin_client_secret:
             missing.append("GARMIN_TOKEN_KEY")
     else:
         from cryptography.fernet import Fernet
@@ -161,11 +160,6 @@ def production_warnings(settings: Settings) -> list[str]:
     """Settings a production server may run with, but that the operator should have
     chosen on purpose: said at every start."""
     out = []
-    if settings.garmin_unofficial_enabled:
-        out.append(
-            "GARMIN_UNOFFICIAL_ENABLED is on: members can connect Garmin through the "
-            "unofficial sign-in. Set it to false on a hosted server until the official "
-            "program is in place.")
     if settings.llm_provider == "openai_compatible":
         out.append(
             "LLM_PROVIDER=openai_compatible: coaching conversations go to "

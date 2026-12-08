@@ -39,7 +39,6 @@ TOOL_STEPS: dict[str, str] = {
     "clear_limitation": N_("Updating your notes"),
     "plan_event": N_("Fitting your plan around it"),
     "cancel_event": N_("Updating your plan"),
-    "sync_to_garmin": N_("Updating your watch"),
 }
 
 _lock = threading.Lock()

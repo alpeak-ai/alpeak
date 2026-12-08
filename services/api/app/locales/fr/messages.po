@@ -3374,10 +3374,6 @@ msgstr "Adaptation de ton entraînement"
 msgid "Updating your plan"
 msgstr "Mise à jour de ton entraînement"
 
-#: app/coach/turn_status.py
-msgid "Updating your watch"
-msgstr "Mise à jour de ta montre"
-
 #: app/coach/warm_up_skips.py
 msgid "You've skipped the warm-up {count} times in a row, so the next ones are shorter: {minutes} min, moves only."
 msgstr "Tu as sauté l’échauffement {count} fois de suite, alors les prochains seront plus courts : {minutes} min, mouvements seuls."
@@ -3744,103 +3740,19 @@ msgctxt "feel it in"
 msgid "the back of your upper arms"
 msgstr "l’arrière des bras"
 
-#: app/integrations/garmin/adapter.py
-msgid "Sending workouts is turned off on this server: nothing was sent to Garmin."
-msgstr "L’envoi des séances est désactivé sur ce serveur : rien n’a été envoyé à Garmin."
-
-#: app/integrations/garmin/adapter.py
-#: app/routers/sync.py
-msgid "Garmin isn't available on your account yet."
-msgstr "Garmin n’est pas encore disponible sur ton compte."
-
-#: app/integrations/garmin/adapter.py
-msgid "Garmin answered but couldn't load your account, usually because of too many sign-ins. Wait a few minutes and retry; if it keeps failing, sign in to Garmin again in Settings → Integrations."
-msgstr "Garmin a répondu mais n’a pas pu charger ton compte, en général à cause de trop nombreuses connexions. Attends quelques minutes et réessaie ; si cela continue, reconnecte Garmin dans Réglages → Intégrations."
-
-#: app/integrations/garmin/adapter.py
-msgid "Garmin isn't connected. Connect it in Settings → Integrations."
-msgstr "Garmin n’est pas connecté. Connecte-le dans Réglages → Intégrations."
-
-#: app/integrations/garmin/adapter.py
-msgid "Garmin is busy right now. Wait a few minutes and try again."
-msgstr "Garmin est très sollicité en ce moment. Attends quelques minutes et réessaie."
-
-#: app/integrations/garmin/adapter.py
-msgid "Couldn't log in to Garmin. Sign in again in Settings → Integrations, or retry later if Garmin is down."
-msgstr "Connexion à Garmin impossible. Reconnecte-toi dans Réglages → Intégrations, ou réessaie plus tard si Garmin est en panne."
-
-#: app/integrations/garmin/adapter.py
-msgid "Garmin rejected the login. Sign in again in Settings → Integrations."
-msgstr "Garmin a refusé la connexion. Reconnecte-toi dans Réglages → Intégrations."
-
-#: app/integrations/garmin/adapter.py
-msgid "Alpeak can't reach Garmin right now. Try again later."
-msgstr "Alpeak n’arrive pas à joindre Garmin pour le moment. Réessaie plus tard."
-
-#: app/integrations/garmin/adapter.py
-msgid "Garmin sync isn't set up on this server yet."
-msgstr "La synchronisation Garmin n’est pas encore configurée sur ce serveur."
-
-#: app/integrations/garmin/adapter.py
-#: app/integrations/garmin/official.py
-#: app/integrations/phone_health.py
-msgid "Not connected"
-msgstr "Non connecté"
-
-#: app/integrations/garmin/adapter.py
-msgid "Sleep & recovery missing for {failed} of {days} days: {reason}"
-msgstr "Sommeil et récupération manquants pour {failed} jours sur {days} : {reason}"
-
-#: app/integrations/garmin/adapter.py
-msgid "Coming soon"
-msgstr "Bientôt"
-
-#: app/integrations/garmin/adapter.py
-#: app/integrations/phone_health.py
-msgid "Last sync failed"
-msgstr "La dernière synchronisation a échoué"
-
-#: app/integrations/garmin/adapter.py
 #: app/integrations/garmin/official.py
 #: app/integrations/phone_health.py
 msgid "Connected"
 msgstr "Connecté"
 
-#: app/integrations/garmin/adapter.py
-msgid "unknown error"
-msgstr "erreur inconnue"
+#: app/integrations/garmin/official.py
+#: app/integrations/phone_health.py
+msgid "Not connected"
+msgstr "Non connecté"
 
-#: app/integrations/garmin/sign_in.py
-msgid "Couldn't reach Garmin to sign in. Try again in a moment."
-msgstr "Impossible de joindre Garmin pour la connexion. Réessaie dans un instant."
-
-#: app/integrations/garmin/sign_in.py
-msgid "Garmin is limiting sign-ins right now. Wait a few minutes and try again."
-msgstr "Garmin limite les connexions en ce moment. Attends quelques minutes et réessaie."
-
-#: app/integrations/garmin/sign_in.py
-msgid "That code didn't work. Check it and try again."
-msgstr "Ce code n’a pas fonctionné. Vérifie-le et réessaie."
-
-#: app/integrations/garmin/sign_in.py
-msgid "Garmin didn't accept that email and password."
-msgstr "Garmin n’a pas accepté cet e-mail et ce mot de passe."
-
-#: app/integrations/garmin/sign_in.py
-msgid "Enter your Garmin email and password."
-msgstr "Saisis ton e-mail et ton mot de passe Garmin."
-
-#: app/integrations/garmin/sign_in.py
-msgid "That code request expired. Sign in again."
-msgstr "La demande de code a expiré. Reconnecte-toi."
-
-#: app/integrations/garmin/sign_in.py
-msgid "Enter the code Garmin sent you."
-msgstr "Saisis le code que Garmin t’a envoyé."
-
-#: app/integrations/garmin/sign_in.py
-msgid "Garmin sign-in isn't available on this server yet."
-msgstr "La connexion Garmin n’est pas encore disponible sur ce serveur."
+#: app/integrations/phone_health.py
+msgid "Last sync failed"
+msgstr "La dernière synchronisation a échoué"
 
 #: app/login_mail.py
 msgid "{code} is your Alpeak code"

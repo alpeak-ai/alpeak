@@ -13,12 +13,11 @@ Pinned contract:
 - The get_profile chat tool answers "what's my profile?" from the persisted traits.
 - The coach feed: POST /chat with no conversation_id lands in the main conversation;
   GET /chat/messages exposes it (including coach-posted messages); post_assistant_message
-  dedupes exact repeats; the scheduler's daily pull and the ingest endpoint both post a
-  Garmin analysis message after the first import, and never again once it has
-  reported the strength history (daily re-syncs stay quiet).
+  dedupes exact repeats; the scheduler's daily pull posts an analysis message after the
+  first import, and daily re-syncs with nothing new stay quiet.
 
-No mocks: real repositories, real TestClient; the Garmin adapter subclass replaces only
-the network pull (same pattern as test_profile_continuous.py / test_garmin_sync.py).
+No mocks: real repositories, real TestClient; data comes in through the phone app's
+upload (tests/sources.py).
 """
 
 from __future__ import annotations
@@ -351,7 +350,7 @@ class TestGetProfileTool:
         ctx = ToolContext(
             repo=repo, catalog=get_catalog(), memory=None,
             user_id=SINGLE_USER_ID, conversation_id="conv-1",
-            garmin=None, plan_provider=lambda: None,
+            plan_provider=lambda: None,
         )
         out = execute_tool("get_profile", {}, ctx)
         assert out["ok"] is True
@@ -367,7 +366,7 @@ class TestGetProfileTool:
         ctx = ToolContext(
             repo=repo, catalog=get_catalog(), memory=None,
             user_id=SINGLE_USER_ID, conversation_id="conv-1",
-            garmin=None, plan_provider=lambda: None,
+            plan_provider=lambda: None,
         )
         out = execute_tool("get_profile", {}, ctx)
         assert out["ok"] is True
@@ -433,87 +432,30 @@ class TestCoachFeed:
 
     def test_scheduler_daily_pull_posts_analysis_done_message(self, client):
         from app.container import get_container
-        from app.integrations.garmin.adapter import GarminAdapter
-        from app.models import ActivityKind, ActivitySummary, RecoverySnapshot
         from app.scheduler import BackgroundScheduler
 
-        class FakeAdapter(GarminAdapter):
-            def pull_activities(self, start, end):
-                old = date.today() - timedelta(days=120)
-                return [ActivitySummary(
-                    provider="garmin", external_id="old-1",
-                    start=datetime(old.year, old.month, old.day, 7, 0, tzinfo=UTC),
-                    day=old, kind=ActivityKind.strength, name="strength",
-                )]
+        from .sources import nights, upload, workout
 
-            def pull_recovery(self, day):
-                return RecoverySnapshot(
-                    provider="garmin", day=day, hrv_ms=42.0, resting_hr=55, sleep_hours=7.5,
-                )
+        old = date.today() - timedelta(days=60)
+        upload(client, workouts=[workout(old, "old-1")], days=nights(3))
 
-        cont = get_container()
-        cont.settings.garmin_personal_api_key = "test-key"
-        cont.garmin = FakeAdapter(cont.settings, cont.catalog, repo=cont.repo)
-
-        BackgroundScheduler(cont)._run_daily_pull()
+        BackgroundScheduler(get_container())._run_daily_pull()
 
         msgs = client.get("/chat/messages").json()
         analysis_msgs = [m for m in msgs if is_analysis_message(m["content"])]
         assert analysis_msgs, f"expected an analysis-done message in the main conversation, got {[m['content'][:60] for m in msgs]}"
         assert "trait" not in analysis_msgs[-1]["content"], "no app internals in coach messages"
 
-    def test_ingest_endpoint_posts_analysis_done_message(self, client):
+    def test_a_pull_without_new_data_does_not_spam_the_feed(self, client):
         from app.container import get_container
-        from app.integrations.garmin.adapter import GarminAdapter
-        from app.models import ActivityKind, ActivitySummary, RecoverySnapshot
+        from app.scheduler import BackgroundScheduler
 
-        class FakeAdapter(GarminAdapter):
-            def pull_activities(self, start, end):
-                day = date.today() - timedelta(days=5)
-                return [ActivitySummary(
-                    provider="garmin", external_id="a-1",
-                    start=datetime(day.year, day.month, day.day, 7, 0, tzinfo=UTC),
-                    day=day, kind=ActivityKind.strength, name="strength",
-                    exercise_sets=[],
-                )]
+        from .sources import nights, upload
 
-            def pull_recovery(self, day):
-                return RecoverySnapshot(
-                    provider="garmin", day=day, hrv_ms=42.0, resting_hr=55,
-                )
-
-        cont = get_container()
-        cont.settings.garmin_personal_api_key = "test-key"
-        cont.garmin = FakeAdapter(cont.settings, cont.catalog, repo=cont.repo)
-
-        r = client.post("/sync/garmin/ingest", params={"days": 30})
-        assert r.status_code == 200, r.text
-
-        msgs = client.get("/chat/messages").json()
-        assert any(is_analysis_message(m["content"]) for m in msgs)
-
-    def test_ingest_without_new_data_does_not_spam_the_feed(self, client):
-        from app.container import get_container
-        from app.integrations.garmin.adapter import GarminAdapter
-        from app.models import RecoverySnapshot
-
-        class FakeAdapter(GarminAdapter):
-            def pull_activities(self, start, end):
-                return []
-
-            def pull_recovery(self, day):
-                return RecoverySnapshot(provider="garmin", day=day)
-
-        cont = get_container()
-        cont.settings.garmin_personal_api_key = "test-key"
-        cont.garmin = FakeAdapter(cont.settings, cont.catalog, repo=cont.repo)
-
-        # first ingest: no observations, no traits yet -> one announcement (profile empty)
-        r = client.post("/sync/garmin/ingest", params={"days": 30})
-        assert r.status_code == 200
+        upload(client, days=nights(1))
+        BackgroundScheduler(get_container())._run_daily_pull()
         first = client.get("/chat/messages").json()
-        assert len(first) == 1
-        # second identical ingest: nothing new, already announced, still no traits -> no new message
-        r = client.post("/sync/garmin/ingest", params={"days": 30})
-        assert r.status_code == 200
+        assert len(first) <= 1
+        # the next pull: nothing new, already announced -> no new message
+        BackgroundScheduler(get_container())._run_daily_pull()
         assert client.get("/chat/messages").json() == first

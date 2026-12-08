@@ -61,10 +61,10 @@ test('a phone health store shows only in the app on its own phone', () => {
   const p = (id: string, connect_method: string, platform: string | null = null): Integration => ({
     id, name: id, capabilities: ['workouts'], state: 'not_connected', connect_method, summary: '',
     last_sync_at: null, last_sync_ok: null, last_sync_detail: '', can_disconnect: false,
-    can_send_workouts: false, awaiting_code: false, platform,
+    can_send_workouts: false, platform,
   })
   const all: Integrations = {
-    providers: [p('garmin', 'sign_in'), p('apple_health', 'phone_app', 'ios'), p('health_connect', 'phone_app', 'android')],
+    providers: [p('garmin', 'garmin_consent'), p('apple_health', 'phone_app', 'ios'), p('health_connect', 'phone_app', 'android')],
     workout_target: null, any_connected: false,
   }
   const ids = (platform: string | null) => forThisDevice(all, platform).providers.map((x) => x.id)

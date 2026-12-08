@@ -29,7 +29,7 @@
             unset PYTHONPATH                    # don't leak anything into the venv
 
             if [ -f services/api/uv.lock ]; then
-              if ( cd services/api && uv sync --extra llm --extra garmin ); then
+              if ( cd services/api && uv sync --extra llm ); then
                 export VIRTUAL_ENV="$UV_PROJECT_ENVIRONMENT"
                 export PATH="$VIRTUAL_ENV/bin:$PATH"   # only after a successful sync
               else

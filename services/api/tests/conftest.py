@@ -23,9 +23,6 @@ import pytest
 
 # A server without APP_ENV is production (app.config); the suite is a test run.
 os.environ.setdefault("APP_ENV", "test")
-# Garmin is off by default until the official program; the suite keeps covering the
-# owner's own Garmin login (tests that need it off say so).
-os.environ.setdefault("GARMIN_UNOFFICIAL_ENABLED", "true")
 
 
 class _SwallowedExceptions(logging.Handler):

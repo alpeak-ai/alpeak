@@ -17,7 +17,7 @@ from .harness import Scenario
 def _new_squat_session(s: Scenario, ext: str = "new-1") -> None:
     """A fresh heavy squat session shows up on the watch today."""
     today = date.today()
-    s.container.garmin.add(ActivitySummary(
+    s.add_watch_workout(ActivitySummary(
         provider="garmin", external_id=ext, day=today,
         start=datetime(today.year, today.month, today.day, 6, 0, tzinfo=UTC),
         kind=ActivityKind.strength, name="Strength", duration_seconds=3600,

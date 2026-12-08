@@ -196,7 +196,7 @@ class TestChatSurfaces:
         ctx = ToolContext(
             repo=repo, catalog=get_catalog(), memory=None,
             user_id=SINGLE_USER_ID, conversation_id="conv-1",
-            garmin=None, plan_provider=lambda: None,
+            plan_provider=lambda: None,
         )
         out = execute_tool("explain", {"question": "what do you know about me?"}, ctx)
         assert out["ok"] is True
@@ -208,7 +208,7 @@ class TestChatSurfaces:
         ctx = ToolContext(
             repo=repo, catalog=get_catalog(), memory=None,
             user_id=SINGLE_USER_ID, conversation_id="conv-1",
-            garmin=None, plan_provider=lambda: None,
+            plan_provider=lambda: None,
         )
         out = execute_tool("explain", {"question": "my profile?"}, ctx)
         assert out["answer"] == "Nothing recorded yet."
@@ -222,7 +222,7 @@ class TestChatSurfaces:
         ProfileService(repo).build_profile(SINGLE_USER_ID)
         settings = Settings(database_url="memory://")
         orch = Orchestrator(
-            settings, repo, LLMGateway(settings), None, get_catalog(), garmin=None,
+            settings, repo, LLMGateway(settings), None, get_catalog(),
         )
         prompt = orch._intake_system_prompt(UserModel(user_id=SINGLE_USER_ID))
         assert "e1rm:" in prompt  # proposes inferred facts for confirmation, doesn't re-ask
@@ -230,41 +230,25 @@ class TestChatSurfaces:
 
 # ------------------------------------------------------------------ API level
 class TestProfileFromInputsApi:
-    def test_scheduler_first_pull_backfill_persists_profile(self, client):
-        """The original bug: after the initial Garmin backfill the bot had no profile.
-        The backfill must persist traits like any other input."""
+    def test_scheduler_first_pull_persists_profile(self, client):
+        """The original bug: after the first import of history the bot had no profile.
+        The import must persist traits like any other input."""
         from app.container import get_container
-        from app.integrations.garmin.adapter import GarminAdapter
-        from app.models import ActivityKind, ActivitySummary, RecoverySnapshot
         from app.scheduler import BackgroundScheduler
 
-        class FakeAdapter(GarminAdapter):
-            def pull_activities(self, start, end):
-                old = date.today() - timedelta(days=120)
-                return [ActivitySummary(
-                    provider="garmin", external_id="old-1",
-                    start=datetime(old.year, old.month, old.day, 7, 0, tzinfo=UTC),
-                    day=old, kind=ActivityKind.strength, name="strength",
-                )]
-
-            def pull_recovery(self, day):
-                return RecoverySnapshot(
-                    provider="garmin", day=day,
-                    hrv_ms=42.0, resting_hr=55, sleep_hours=7.5,
-                )
+        from .sources import nights, upload, workout
 
         cont = get_container()
-        cont.settings.garmin_personal_api_key = "test-key"
-        cont.garmin = FakeAdapter(cont.settings, cont.catalog, repo=cont.repo)
+        old = date.today() - timedelta(days=60)
+        upload(client, workouts=[workout(old + timedelta(days=i * 3), f"old-{i}")
+                                 for i in range(10)], days=nights(3))
 
         BackgroundScheduler(cont)._run_daily_pull()
 
-        last = cont.garmin.last_sync_status(SINGLE_USER_ID)
-        assert last is not None and last["ok"] is True
-        assert "initial backfill" in last["detail"]
-        assert "profile built from" in last["detail"]
+        job = cont.sync_jobs.latest(SINGLE_USER_ID)
+        assert job is not None and job.to_dict()["state"] == "succeeded"
         traits = cont.repo.list_traits(SINGLE_USER_ID)
-        assert traits, "backfill must persist profile traits"
+        assert traits, "the first import must persist profile traits"
         # and the chat prefix can now show them
         from app.coach.memory.store import DefaultMemoryStore
 
@@ -272,35 +256,6 @@ class TestProfileFromInputsApi:
             "conv", SINGLE_USER_ID, None
         )
         assert any(t.key in bundle.prefix for t in traits)
-
-    def test_ingest_endpoint_rebuilds_profile(self, client):
-        from app.container import get_container
-        from app.integrations.garmin.adapter import GarminAdapter
-        from app.models import ActivityKind, ActivitySummary, RecoverySnapshot
-
-        class FakeAdapter(GarminAdapter):
-            def pull_activities(self, start, end):
-                day = date.today() - timedelta(days=5)
-                return [ActivitySummary(
-                    provider="garmin", external_id="a-1",
-                    start=datetime(day.year, day.month, day.day, 7, 0, tzinfo=UTC),
-                    day=day, kind=ActivityKind.strength, name="strength",
-                    exercise_sets=[],
-                )]
-
-            def pull_recovery(self, day):
-                return RecoverySnapshot(
-                    provider="garmin", day=day, hrv_ms=42.0, resting_hr=55,
-                )
-
-        cont = get_container()
-        cont.settings.garmin_personal_api_key = "test-key"
-        cont.garmin = FakeAdapter(cont.settings, cont.catalog, repo=cont.repo)
-
-        r = client.post("/sync/garmin/ingest", params={"days": 30})
-        assert r.status_code == 200, r.text
-        assert "profile updated" in r.json()["detail"]
-        assert cont.repo.list_traits(SINGLE_USER_ID)
 
     def test_manual_session_log_feeds_profile(self, client):
         """A logged workout is profile evidence: per-set manual observations are stored

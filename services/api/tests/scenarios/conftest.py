@@ -18,7 +18,6 @@ BASE_ENV = {
     "ANTHROPIC_API_KEY": "",
     "GOOGLE_API_KEY": "",
     "MISTRAL_API_KEY": "",
-    "GARMIN_PERSONAL_API_KEY": "",
     "KNOWLEDGE_STATE_PATH": "",
 }
 

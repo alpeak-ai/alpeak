@@ -12,9 +12,8 @@ from pydantic import BaseModel
 
 from app import i18n
 from app.auth import get_user_id
-from app.coach.schemas import IntegrationOut, IntegrationsOut, SignInCodeIn, SignInIn, SignInOut
+from app.coach.schemas import IntegrationOut, IntegrationsOut
 from app.container import get_container
-from app.integrations.garmin.sign_in import SignInError, has_pending_code
 from app.integrations.phone_health import HealthUploadIn, PhoneHealthProvider
 from app.integrations.registry import integrations_of
 
@@ -24,12 +23,7 @@ logger = logging.getLogger("ai-gym-coach.integrations")
 
 def _listing(user_id: str) -> IntegrationsOut:
     reg = integrations_of(get_container())
-    providers = []
-    for st in reg.statuses(user_id):
-        providers.append(IntegrationOut(
-            **st.__dict__,
-            awaiting_code=st.id == "garmin" and st.state == "not_connected" and has_pending_code(user_id),
-        ))
+    providers = [IntegrationOut(**st.__dict__) for st in reg.statuses(user_id)]
     target = reg.workout_target(user_id)
     return IntegrationsOut(
         providers=providers,
@@ -43,34 +37,7 @@ def list_integrations(user_id: str = Depends(get_user_id)) -> IntegrationsOut:
     return _listing(user_id)
 
 
-def _garmin():
-    return get_container().garmin
-
-
-@router.post("/integrations/garmin/sign-in", response_model=SignInOut)
-def garmin_sign_in(body: SignInIn, user_id: str = Depends(get_user_id)) -> SignInOut:
-    """Step 1: email + password, relayed to Garmin once and never stored. Answers
-    `needs_code` when Garmin sent a verification code (then call `/sign-in/code`)."""
-    try:
-        state = _garmin().sign_in(user_id, body.email, body.password)
-    except SignInError as exc:
-        logger.warning("garmin sign-in failed: %s (%r)", exc, exc.__cause__)
-        raise HTTPException(400, str(exc)) from exc
-    return SignInOut(state=state, integrations=_listing(user_id))
-
-
-@router.post("/integrations/garmin/sign-in/code", response_model=SignInOut)
-def garmin_sign_in_code(body: SignInCodeIn, user_id: str = Depends(get_user_id)) -> SignInOut:
-    """Step 2: the verification code Garmin sent."""
-    try:
-        _garmin().submit_code(user_id, body.code)
-    except SignInError as exc:
-        logger.warning("garmin sign-in code failed: %s (%r)", exc, exc.__cause__)
-        raise HTTPException(400, str(exc)) from exc
-    return SignInOut(state="connected", integrations=_listing(user_id))
-
-
-# --- Garmin's official program (app/integrations/garmin/official.py) ---------------------
+# --- Garmin, through Garmin's official program (app/integrations/garmin/official.py) ------
 
 
 def _official():

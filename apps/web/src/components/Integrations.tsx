@@ -1,6 +1,6 @@
 import { intlLocale } from '../i18n'
 import { useState } from 'react'
-import { connectPhoneStore, disconnectIntegration, garminConnect, garminSignIn, garminSignInCode } from '../api'
+import { connectPhoneStore, disconnectIntegration, garminConnect } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
 import { isNative } from '../native'
 import { capabilityLine, syncFailureReason } from '../lib/integrations'
@@ -27,7 +27,7 @@ export function ago(ts: string): string {
 /** Badge for one provider: state + a short line. */
 export function providerBadge(p: Integration): [Conn, string] {
   if (p.state === 'coming_soon') return ['unknown', t`Coming soon`]
-  if (p.state === 'not_connected') return ['unknown', p.awaiting_code ? t`Waiting for code` : t`Not connected`]
+  if (p.state === 'not_connected') return ['unknown', t`Not connected`]
   if (p.state === 'needs_attention') return ['warn', t`Sync failed`]
   return ['ok', p.last_sync_at ? t`Synced ${ago(p.last_sync_at)}` : t`Connected`]
 }
@@ -77,13 +77,12 @@ function ProviderSheet({ provider, onClose }: { provider: Integration; onClose: 
   return <ConnectedSheet provider={provider} onClose={onClose} />
 }
 
-/** Connecting a provider: the account sign-in, or the phone's health permissions. */
+/** Connecting a provider: the phone's health permissions, or Garmin's consent page. */
 export function ConnectSheet({ provider, onClose, onConnected }: {
   provider: Integration; onClose: () => void; onConnected?: () => void
 }) {
   if (provider.connect_method === 'phone_app') return <PhoneStoreSheet provider={provider} onClose={onClose} onConnected={onConnected} />
-  if (provider.connect_method === 'garmin_consent') return <GarminConsentSheet provider={provider} onClose={onClose} />
-  return <SignInSheet provider={provider} onClose={onClose} onConnected={onConnected} />
+  return <GarminConsentSheet provider={provider} onClose={onClose} />
 }
 
 /** Garmin: its own page asks the person what to share; Garmin sends them back to
@@ -239,85 +238,6 @@ function ConnectedSheet({ provider, onClose }: { provider: Integration; onClose:
         <button className="btn ghost block" onClick={() => { void openStoreSettings().catch((e: unknown) => toast(errMsg(e), 'error')) }}><Trans>Choose what's shared</Trans></button>
       )}
       {confirm && <p className="detail"><Trans>Syncing stops. Workouts and history already imported stay.</Trans></p>}
-    </Sheet>
-  )
-}
-
-/** Garmin sign-in: email + password, then the code Garmin sends when it asks for one.
- *  The password is passed to Garmin once and never stored. */
-export function SignInSheet({ provider, onClose, onConnected }: {
-  provider: Integration; onClose: () => void; onConnected?: () => void
-}) {
-  const { plan, offline, setIntegrations, startSync, toast } = useStore()
-  const [step, setStep] = useState<'account' | 'code'>(provider.awaiting_code ? 'code' : 'account')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const done = (i: Integrations) => {
-    setIntegrations(i)
-    toast(t`${provider.name} connected`)
-    onClose()
-    void startSync('sync', plan?.id) // first sync right away
-    onConnected?.()
-  }
-  const submit = async () => {
-    setBusy(true); setError(null)
-    try {
-      if (step === 'account') {
-        const r = await garminSignIn(email, password)
-        setPassword('')
-        if (r.state === 'needs_code') { setIntegrations(r.integrations); setStep('code') } else done(r.integrations)
-      } else {
-        done((await garminSignInCode(code)).integrations)
-      }
-    } catch (e) {
-      setError(errMsg(e))
-      if (step === 'code' && /sign in again/i.test(errMsg(e))) setStep('account')
-    }
-    setBusy(false)
-  }
-  const ready = step === 'account' ? !!email.trim() && !!password : code.trim().length >= 4
-
-  return (
-    <Sheet
-      title={t`Connect ${provider.name}`}
-      onClose={onClose}
-      footer={
-        <div className="row-end" style={{ marginTop: 0 }}>
-          <button className="btn primary block" disabled={!ready || busy || offline} onClick={() => void submit()}>
-            {busy ? t`Connecting…` : step === 'account' ? t`Connect` : t`Verify`}
-          </button>
-        </div>
-      }
-    >
-      <form onSubmit={(e) => { e.preventDefault(); if (ready && !busy) void submit() }}>
-        {step === 'account' ? (
-          <>
-            <p className="hint"><Trans>Sign in with your {provider.name} account. We pass your password on to {provider.name} once to sign you in, and never save it.</Trans></p>
-            <label className="field">
-              <span><Trans>Email</Trans></span>
-              <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
-            </label>
-            <label className="field">
-              <span><Trans>Password</Trans></span>
-              <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </label>
-          </>
-        ) : (
-          <>
-            <p className="hint"><Trans>{provider.name} sent you a verification code. Enter it to finish.</Trans></p>
-            <label className="field">
-              <span><Trans>Code</Trans></span>
-              <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
-            </label>
-          </>
-        )}
-        {error && <p className="detail error-text" role="alert">{error}</p>}
-        <button type="submit" hidden />
-      </form>
     </Sheet>
   )
 }

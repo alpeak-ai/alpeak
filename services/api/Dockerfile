@@ -6,9 +6,8 @@
 # exactly the set CI tested and pip-audit checked, not whatever PyPI serves at build time.
 ARG PYTHON_IMAGE=python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
 
-# Build stage: resolve nothing, install the locked set into /app/.venv. The llm + garmin +
-# garmin-personal-api + db extras let the deployed API make real LLM calls, read via the
-# official Personal API (and the unofficial push/fallback lib) and talk to Postgres.
+# Build stage: resolve nothing, install the locked set into /app/.venv. The llm + db extras
+# let the deployed API make real LLM calls and talk to Postgres.
 FROM ${PYTHON_IMAGE} AS deps
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -18,7 +17,7 @@ RUN pip install --no-cache-dir uv==0.11.32
 WORKDIR /app
 COPY services/api/pyproject.toml services/api/uv.lock ./
 RUN uv sync --frozen --no-dev --no-cache \
-      --extra llm --extra garmin --extra garmin-personal-api --extra db
+      --extra llm --extra db
 
 FROM ${PYTHON_IMAGE}
 

@@ -193,47 +193,6 @@ def test_a_real_rewrite_with_set_exercises_still_replaces_the_list(scenario):
     assert names == [first["display_name"], "Plank"], names
 
 
-def test_the_watch_gets_timed_steps_and_rounds(scenario):
-    s: Scenario = scenario("steady_intermediate")
-    plan, session = _setup(s)
-    out = s.coach_tool("propose_plan_change", {"ops": [_finisher(session)]})
-    assert s.apply(plan["id"], out).status_code == 200
-    session = next(x for x in s.sessions(s.plan(plan["id"])) if x["id"] == session["id"])
-
-    workout = s.garmin_preview(plan["id"], session)
-    steps = workout["workoutSegments"][0]["workoutSteps"]
-    circuit = steps[-1]
-    assert circuit["type"] == "RepeatGroupDTO"
-    assert circuit["numberOfIterations"] == 3
-    assert circuit["skipLastRestStep"] is True
-    kinds = [
-        (c["stepType"]["stepTypeKey"], c["endCondition"]["conditionTypeKey"],
-         int(c["endConditionValue"]), c.get("exerciseName"))
-        for c in circuit["workoutSteps"]
-    ]
-    assert kinds == [
-        ("interval", "time", 60, CIRCUIT[0][1]),
-        ("rest", "time", 30, None),
-        ("interval", "time", 60, CIRCUIT[1][1]),
-        ("rest", "time", 30, None),
-        ("interval", "time", 60, CIRCUIT[2][1]),
-        ("rest", "time", 30, None),  # between rounds, skipped after the last one
-    ]
-    # The watch gets the whole workout, warm-up included.
-    assert workout["estimatedDurationInSecs"] == pytest.approx(
-        session["estimated_minutes"] * 60, abs=60
-    )
-
-    # Done on the watch and imported: each interval comes back with how long it lasted.
-    s.train_on_watch(session, workout)
-    day = date.fromisoformat(session["date"])
-    report = s.import_from_garmin(plan["id"], day, day)
-    assert report["matched_sessions"] == 1, report
-    done = next(x for x in s.sessions(s.plan(plan["id"])) if x["id"] == session["id"])
-    for p in done["prescriptions"][-3:]:
-        assert [a["duration_seconds"] for a in p["actuals"]] == [60, 60, 60], p
-
-
 def test_timing_carries_over_and_can_be_retuned(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan, session = _setup(s)

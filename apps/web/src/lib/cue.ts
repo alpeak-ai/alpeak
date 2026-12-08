@@ -1,10 +1,34 @@
-/** Short sounds and buzzes for the live workout, so a timer ending is heard across the gym
- *  without looking: a soft tick on each of the last three seconds, a longer tone at zero.
- *  Tones are generated (no sound files). Browsers only play sound after a tap, so the first
- *  tap on the workout screen calls `unlockSound`. */
+/** Short sounds and buzzes for the live workout, so a timer is heard across the gym without
+ *  looking: a tick on each of the last three seconds, then "go" when something starts (a set
+ *  after a rest, a timed set after its get-ready) or "stop" when a timed set is over. Tones
+ *  are generated (no sound files). Browsers only play sound after a tap, so the first tap on
+ *  the workout screen calls `unlockSound`. Sound can be turned off on this device; the buzz
+ *  stays (it is silent, and it is what tells someone in a quiet gym). */
 let ctx: AudioContext | null = null
 
+const KEY = 'alpeak.sounds'
+
+/** Workout sounds on this device (on unless turned off). */
+export function soundOn(): boolean {
+  try { return localStorage.getItem(KEY) !== 'off' } catch { return true }
+}
+
+export function setSoundOn(on: boolean) {
+  try {
+    if (on) localStorage.removeItem(KEY)
+    else localStorage.setItem(KEY, 'off')
+  } catch { /* private mode: it lasts this visit only */ }
+  // Turned on: one tick, so they hear how loud it is (the tap that turned it on allows sound).
+  if (on) { unlockSound(); window.setTimeout(() => beep(TICK, 90), 60) }
+}
+
 export function unlockSound() {
+  try {
+    // Short sounds over the music: play on top of it (or lower it a moment where the
+    // browser can) instead of pausing it.
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+    if (session && session.type === 'auto') session.type = 'transient'
+  } catch { /* not supported */ }
   try {
     if (!ctx) {
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
@@ -15,21 +39,31 @@ export function unlockSound() {
   } catch { /* no sound on this device */ }
 }
 
-function beep(freq: number, ms: number) {
+const TICK = 880
+const HIGH = 1320
+
+/** One tone, starting `delay` ms from now: a sine with a quieter octave above it, so it cuts
+ *  through gym noise and music without sounding harsh. */
+function beep(freq: number, ms: number, delay = 0) {
   if (!ctx || ctx.state !== 'running') return
   try {
-    const t0 = ctx.currentTime
+    const t0 = ctx.currentTime + delay / 1000
     const end = t0 + ms / 1000
-    const osc = ctx.createOscillator()
     const gain = ctx.createGain()
-    osc.type = 'sine'
-    osc.frequency.value = freq
     gain.gain.setValueAtTime(0.0001, t0)
-    gain.gain.exponentialRampToValueAtTime(0.3, t0 + 0.015)
+    gain.gain.exponentialRampToValueAtTime(0.5, t0 + 0.01)
     gain.gain.exponentialRampToValueAtTime(0.0001, end)
-    osc.connect(gain).connect(ctx.destination)
-    osc.start(t0)
-    osc.stop(end + 0.02)
+    gain.connect(ctx.destination)
+    for (const [f, level] of [[freq, 1], [freq * 2, 0.25]] as const) {
+      const osc = ctx.createOscillator()
+      const g = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = f
+      g.gain.value = level
+      osc.connect(g).connect(gain)
+      osc.start(t0)
+      osc.stop(end + 0.02)
+    }
   } catch { /* no sound on this device */ }
 }
 
@@ -39,12 +73,18 @@ function buzz(pattern: number | number[]) {
 
 /** One of the last three seconds. */
 export function tick() {
-  beep(660, 90)
+  if (soundOn()) beep(TICK, 90)
   buzz(40)
 }
 
-/** Time's up: move. */
+/** Time's up, start: the next set, or a timed set after its get-ready. */
 export function go() {
-  beep(990, 380)
+  if (soundOn()) beep(HIGH, 450)
   buzz([200, 100, 200])
+}
+
+/** A timed set is over: stop. Two falling notes, so it never sounds like "go". */
+export function stop() {
+  if (soundOn()) { beep(HIGH, 160); beep(TICK, 420, 180) }
+  buzz([400])
 }

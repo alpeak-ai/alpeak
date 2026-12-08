@@ -54,7 +54,7 @@ _INCREMENTAL_WINDOW_DAYS = 3
 
 
 PUSH_DISABLED_DETAIL = (
-    # GARMIN_PUSH_ENABLED=false (e.g. a PR preview).
+    # GARMIN_PUSH_ENABLED=false (e.g. a preview).
     i18n.N_("Sending workouts is turned off on this server: nothing was sent to Garmin.")
 )
 

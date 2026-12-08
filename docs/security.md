@@ -34,10 +34,8 @@ maintainer approves it (see "Outside pull requests" below).
   `main` only when its CI passed. Production builds a release tag the maintainer names,
   and only when they start a redeploy.
 - **Previews hold nothing here**: `preview-trigger.yml` only asks the maintainers' private
-  tooling to build a preview, for branches of this repository. A fork's pull request never
-  sees its token and never gets a preview. The private tooling builds no preview for a PR
-  that touches a compose file, a Dockerfile, a `.dockerignore` or an image entrypoint: those
-  decide mounts and privileges on the preview server.
+  tooling to redeploy their one preview from `main` after a merge. Pull requests never get
+  a preview, so no unmerged code runs on the preview server.
 - **Outside pull requests**: a fork's PR runs `ci.yml` only, with a read-only token and no
   secrets, once a maintainer has approved the run (repository setting "Require approval
   for all external contributors"). Maintainers and their coding agents review a fork's

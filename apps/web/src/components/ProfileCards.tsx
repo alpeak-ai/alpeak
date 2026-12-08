@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { revealSoon } from '../lib/reveal'
 import type { ReactNode } from 'react'
 import { searchExercises } from '../api'
 import type { CoachNote, ExerciseSuggestion, Ladder, ProfileField, ProfileOptions, RungInfo, StructuredProfile } from '../types'
@@ -786,7 +787,7 @@ function EquipmentCard({ sp, options, disabled, save, notify }: {
       </div>
       {!availableKnown && <p className="hint"><Trans>Pick where you train first, then fine-tune each kind below.</Trans></p>}
       {availableKnown && (
-        <button className="fine-tune" onClick={() => setFineTune(!fineTune)} aria-expanded={fineTune}>
+        <button className="fine-tune" onClick={(e) => { if (!fineTune) revealSoon(e.currentTarget.closest('.card')); setFineTune(!fineTune) }} aria-expanded={fineTune}>
           <span className="grow"><Trans>Fine-tune</Trans></span>
           <span className="muted small-text">{gearSummary(preferred, never)}</span>
           <Icon name="down" size={16} className={fineTune ? 'flip' : ''} />

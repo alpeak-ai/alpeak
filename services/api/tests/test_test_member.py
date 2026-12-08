@@ -10,7 +10,7 @@ Real app, real OIDC provider against a local issuer (tests/test_auth_oidc.py). P
    and what it made; a real member can't be erased through it;
 4. it stays out of Admin's member list and takes no place in the day's cap on new members;
 5. never on a production server: the routes are not there and the header is refused;
-6. PR previews (shared-token mode) tell the web app to open as one, and keep it while
+6. previews (shared-token mode) tell the web app to open as one, and keep it while
    the preview lives.
 """
 
@@ -214,7 +214,7 @@ def test_production_has_none(issuer):
         next(gen, None)
 
 
-# --- 6. shared-token mode (PR previews) -------------------------------------------------
+# --- 6. shared-token mode (previews) -------------------------------------------------
 
 
 TOK = "a" * 40

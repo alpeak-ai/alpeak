@@ -26,7 +26,7 @@ export type AuthConfig = {
   native_client_id?: string
   /** One-tap buttons ("Continue with Apple"), each straight to that provider. */
   sign_in_options?: SignInOption[]
-  /** A PR preview: open as a fresh new member (testMember.ts). */
+  /** A preview: open as a fresh new member (testMember.ts). */
   new_member?: boolean
   /** The server sends email (a "you're in" once someone waiting is let in). */
   emails?: boolean

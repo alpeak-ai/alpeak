@@ -3219,6 +3219,7 @@ msgstr "obliques"
 msgid "of"
 msgstr "of"
 
+#: src/components/SoundsRow.tsx
 #: src/components/You.tsx
 msgid "Off"
 msgstr "Off"
@@ -3231,6 +3232,7 @@ msgstr "Offline. Coach unavailable."
 msgid "Offline. Showing the saved plan; logs are queued."
 msgstr "Offline. Showing the saved plan; logs are queued."
 
+#: src/components/SoundsRow.tsx
 #: src/components/You.tsx
 msgid "On"
 msgstr "On"
@@ -5227,6 +5229,10 @@ msgstr "Workout on your watch"
 #: src/components/SessionSheets.tsx
 msgid "Workout skipped"
 msgstr "Workout skipped"
+
+#: src/components/SoundsRow.tsx
+msgid "Workout sounds"
+msgstr "Workout sounds"
 
 #: src/components/WhySheet.tsx
 msgid "Workout type"

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { revealSoon } from '../lib/reveal'
 import { Trans } from '@lingui/react/macro'
 import {
   confirmProfileTrait,
@@ -44,6 +45,7 @@ import { IntegrationsSheet, integrationsBadge } from './Integrations'
 import { AdminPage } from './Admin'
 import { LanguageSheet } from './LanguageSheet'
 import { AppearanceSheet, themeLabel } from './AppearanceSheet'
+import { SoundsRow } from './SoundsRow'
 import { currentTheme } from '../theme'
 import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
@@ -185,7 +187,7 @@ export function Profile() {
                   <span className="trait-label">{traitLabel(t.key)}</span>
                   <span className="trait-value">{traitValue(t)}</span>
                 </button>
-                <InfoButton trait={t} open={info === t.id} onToggle={() => setInfo(info === t.id ? null : t.id)} />
+                <InfoButton trait={t} open={info === t.id} onToggle={(el) => { if (info !== t.id) revealSoon(el.parentElement); setInfo(info === t.id ? null : t.id) }} />
                 {info === t.id && <p className="provenance">{provenance(t)}</p>}
               </div>
             ))}
@@ -307,6 +309,7 @@ export function Settings() {
           <span className="muted">{themeLabel(theme)}</span>
           <Icon name="chevron" size={16} />
         </button>
+        <SoundsRow />
         {plan && (
           <button className="setting" onClick={startTour}>
             <span className="grow"><Trans>Show me around</Trans></span>
@@ -331,7 +334,7 @@ export function Settings() {
           <Icon name="chevron" size={16} />
         </button>
         {testMemberId() && (
-          // PR previews only (testMember.ts): erase everything and open as someone new.
+          // Previews only (testMember.ts): erase everything and open as someone new.
           <button className="setting" disabled={offline} onClick={() => {
             startAsNewMember().catch((e) => toast(errMsg(e), 'error'))
           }}>
@@ -398,13 +401,13 @@ function CoachEmailsRow() {
 }
 
 /** Small "i" that reveals where a trait comes from (source, confidence, evidence). */
-function InfoButton({ trait, open, onToggle }: { trait: ProfileTrait; open: boolean; onToggle: () => void }) {
+function InfoButton({ trait, open, onToggle }: { trait: ProfileTrait; open: boolean; onToggle: (el: HTMLElement) => void }) {
   return (
     <button
       className={`info-btn ${open ? 'on' : ''}`}
       aria-label={t`Where "${traitLabel(trait.key)}" comes from`}
       aria-expanded={open}
-      onClick={onToggle}
+      onClick={(e) => onToggle(e.currentTarget)}
     >
       <Icon name="info" size={16} />
     </button>

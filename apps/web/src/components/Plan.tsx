@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { revealSoon, useRevealOnOpen } from '../lib/reveal'
 import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, slidePlan, undoChange } from '../api'
 import { Ridge } from './Ridge'
 import { useStore } from '../store'
@@ -127,7 +128,11 @@ export function Plan() {
   }
 
   const thisMonday = weekStart(today)
-  const toggle = (n: number) => setOpen((s) => { const x = new Set(s); if (x.has(n)) x.delete(n); else x.add(n); return x })
+  const toggle = (n: number) => {
+    const opening = !open.has(n)
+    setOpen((s) => { const x = new Set(s); if (x.has(n)) x.delete(n); else x.add(n); return x })
+    if (opening) revealSoon(document.getElementById(`week-${n}`))
+  }
 
   return (
     <div className="screen">
@@ -317,8 +322,9 @@ function SessionRow({ s, today, expanded, onToggle, onLog, onMenu, onOpen }: {
   const state = s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : missed ? 'missed' : s.date === today ? 'today' : 'planned'
   const label = { done: t`Done`, skipped: t`Skipped`, missed: t`Missed`, today: t`Today`, planned: s.status === 'synced' ? t`On watch` : '' }[state]
   const setCount = s.prescriptions.reduce((n, p) => n + p.sets, 0)
+  const ref = useRevealOnOpen<HTMLDivElement>(expanded)
   return (
-    <div className={`srow ${state}${expanded ? ' open' : ''}`}>
+    <div ref={ref} className={`srow ${state}${expanded ? ' open' : ''}`}>
       <button className="srow-main" onClick={onToggle} aria-expanded={expanded}>
         <span className="srow-date">
           <span className="dow">{fmtDay(s.date, { weekday: 'short' })}</span>

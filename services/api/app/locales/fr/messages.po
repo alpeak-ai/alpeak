@@ -4348,6 +4348,11 @@ msgstr "Couvre {pattern} pour que la semaine travaille chaque mouvement principa
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "Every full-body workout keeps one exercise for your core, so it gets trained a few times a week like your other muscles."
+msgstr "Chaque séance corps entier garde un exercice pour tes abdos, pour qu’ils travaillent plusieurs fois par semaine, comme tes autres muscles."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "First in the workout, while you're fresh: the lift you do first gains the most strength."
 msgstr "En début de séance, quand tu es en pleine forme : c’est l’exercice fait en premier qui progresse le plus en force."
 

@@ -131,6 +131,10 @@ def apply_diff(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog | None = Non
                 trace.note_rewrite(session.prescriptions, new, op.rationale)
                 session.prescriptions = new
             continue
+        if op.op == DiffOpType.set_warm_up:
+            if session is not None and op.warm_up_style is not None:
+                session.warm_up_style = op.warm_up_style.model_copy()
+            continue
         if op.op == DiffOpType.set_session_status:
             if session and op.new_status:
                 try:
@@ -471,7 +475,7 @@ class ShortLoopOp(BaseModel):
     )
     action: str = Field(
         description="set_exercises | add_exercise | adjust | remove | swap | ease | harder "
-        "| skip_session | move | add_session"
+        "| skip_session | move | add_session | warm_up"
     )
     exercises: list[ExerciseSpec] | None = Field(
         default=None,
@@ -491,7 +495,14 @@ class ShortLoopOp(BaseModel):
         default=None,
         description="set_exercises / add_exercise / remove / adjust: 'session' (default) "
         "or 'rest_of_block' to make the same change to the later sessions of the block "
-        "that run the same exercises",
+        "that run the same exercises. warm_up: 'session' (default) or 'rest_of_block' "
+        "for every workout from that one on",
+    )
+    warm_up: str | None = Field(
+        default=None,
+        description="warm_up: 'skip' (no warm-up), 'shorter', 'longer' (a cold or stiff "
+        "day), 'moves_only' (they arrive warm: no easy cardio first) or 'normal' (back to "
+        "the usual warm-up)",
     )
     sets: int | None = Field(default=None, description="adjust: new working sets")
     rep_low: int | None = Field(default=None, description="adjust: new bottom of the rep range")
@@ -608,6 +619,8 @@ def short_loop_context(
                         "ad_hoc": s.ad_hoc,
                         "deload": w.is_deload,
                         "minutes": s.estimated_minutes,
+                        # Warm-up minutes inside `minutes` (0: none today).
+                        "warm_up_minutes": s.warm_up.minutes if s.warm_up else 0,
                         "prescriptions": [
                             {
                                 "prescription_id": p.id,
@@ -872,6 +885,41 @@ def _resolve_short_loop(
                                          new_day=session_edit.day_label(day)),
                     )
                 )
+            continue
+
+        if action in ("warm_up", "warmup", "set_warm_up"):
+            from app.models import warm_up as warm_up_model
+
+            sid = op.session_id if op.session_id in valid_sessions else None
+            if sid is None and op.prescription_id in valid_presc:
+                sid = valid_presc[op.prescription_id]
+            change = (op.warm_up or "").strip().lower().replace(" ", "_").replace("-", "_")
+            session, _week = _locate(scratch, sid) if sid else (None, None)
+            if session is None:
+                notes.append(f"warm_up: unknown or past session_id {op.session_id!r}" + _sessions_hint(context))
+                continue
+            if change not in warm_up_model.CHANGES:
+                notes.append(f"warm_up: say what to change, one of {', '.join(warm_up_model.CHANGES)}")
+                continue
+            targets = [session]
+            if (op.apply_to or "").strip().lower() in ("rest_of_block", "block", "all"):
+                targets += sorted(
+                    (s for s in scratch.all_sessions()
+                     if s.id != session.id and s.date > session.date
+                     and s.status == SessionStatus.planned and s.prescriptions),
+                    key=lambda s: s.date,
+                )
+            for target in targets:
+                style = warm_up_model.changed(target.warm_up_style, change)
+                if style is None or style == target.warm_up_style:
+                    continue
+                target.warm_up_style = style
+                ops.append(DiffOp(
+                    op=DiffOpType.set_warm_up, session_id=target.id, warm_up_style=style,
+                    rationale=f"{session_edit.day_label(target.date)}: "
+                              f"{warm_up_model.change_words(change)}",
+                    evidence=[op.rationale] if op.rationale else [],
+                ))
             continue
 
         if action == "skip_session":

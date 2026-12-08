@@ -276,6 +276,8 @@ class WarmUpStyle(Base):
     short: bool = False
     #: Minutes added for the day (a rough check-in, a cold start).
     extra_minutes: int = 0
+    #: Shortened to the low end of its range (the athlete asked, or keeps skipping it).
+    shortened: bool = False
     #: No warm-up for this workout (the athlete said so).
     skip: bool = False
     #: Which lifts get lighter sets: all that the rule gives them to, only the heavy ones,

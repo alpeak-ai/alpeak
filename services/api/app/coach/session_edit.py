@@ -540,6 +540,13 @@ def card_op(op: DiffOp, plan: Plan, base: Plan | None = None) -> dict:
     `plan` now (what Apply changes), else in `base` (a session only a pending proposal
     has)."""
     out = op.model_dump(mode="json")
+    if op.op == DiffOpType.set_warm_up and op.warm_up_style is not None:
+        session = next((s for p in (plan, base) if p is not None
+                        for s in p.all_sessions() if s.id == op.session_id), None)
+        if session is not None:
+            out["card"] = {"day": day_label(session.date),
+                           "rows": [warm_up_row(session, op.warm_up_style)]}
+        return out
     if op.op != DiffOpType.set_exercises or op.new_prescriptions is None:
         return out
     session = next((s for p in (plan, base) if p is not None
@@ -551,6 +558,22 @@ def card_op(op: DiffOp, plan: Plan, base: Plan | None = None) -> dict:
         "rows": change_rows(session.prescriptions, op.new_prescriptions),
     }
     return out
+
+
+def warm_up_row(session: Session, style) -> dict:
+    """The change card's row for a warm-up change: "Warm-up 5 min → 2 min" (a dose row,
+    which every version of the app shows as name, old and new)."""
+    def words(s: Session) -> str:
+        w = s.warm_up
+        if w is None:
+            return i18n._("none")
+        cardio = any(step.kind == "cardio" for step in w.steps)
+        return (i18n._("{minutes} min", minutes=w.minutes) if cardio else
+                i18n._("{minutes} min, moves only", minutes=w.minutes))
+
+    after = session.model_copy(update={"warm_up_style": style})
+    return {"kind": "dose", "warm_up": True, "name": i18n._("Warm-up"),
+            "from_dose": words(session), "to_dose": words(after)}
 
 
 def summarize_change(before: list[Prescription], after: list[Prescription]) -> str:

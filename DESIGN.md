@@ -1113,7 +1113,7 @@ Configuration (environment / `services/api/.env`, template `services/api/.env.ex
 `ANTHROPIC_API_KEY` / `GOOGLE_API_KEY` / `MISTRAL_API_KEY`; `LLM_MONTHLY_BUDGET_USD`
 (per-user cap, `0` = no cap); `GARMIN_PERSONAL_API_KEY` (read) and
 `GARMIN_EMAIL`/`GARMIN_PASSWORD`/`GARMIN_TOKENSTORE` (push), `GARMIN_PUSH_ENABLED`
-(`false` on PR previews: every push is refused with the reason, reads still work; `/healthz`
+(`false` on previews: every push is refused with the reason, reads still work; `/healthz`
 reports it and the store kind); context-budget
 (`CONTEXT_TOKEN_BUDGET`, `COMPACTION_TURN_THRESHOLD`, `RECENT_TURNS_VERBATIM`) and
 `LLM_TIMEOUT_SECONDS` knobs. The web app takes `VITE_API_URL` (build arg in deploy, env in

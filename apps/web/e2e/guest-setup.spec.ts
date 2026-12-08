@@ -1,6 +1,6 @@
 /** Setup before signing in: someone new answers the questions and sees their plan with no
  *  account, then signs in at the end to save it. The browser tests run without account
- *  sign-in, so they open the app as a PR preview does (`new_member`): "signing in" there
+ *  sign-in, so they open the app as a preview does (`new_member`): "signing in" there
  *  starts the preview's throwaway member, through the same screens. */
 import { expect, fillSetupFlow, test, type Page } from './fixtures'
 

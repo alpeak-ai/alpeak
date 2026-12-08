@@ -6,7 +6,7 @@ settings are present:
 | Mode | When | Who is signed in |
 | --- | --- | --- |
 | Accounts (`oidc`) | `OIDC_ISSUER` set (production) | Each visitor signs in at ZITADEL (passkey, email code, Google/Apple when enabled). The identity of the person who set the server up (`OIDC_OWNER_SUBJECT`) opens the existing data and becomes the first admin; anyone else with a verified email gets their own, empty account on first sign-in, active or waiting (see Who can join). |
-| Shared token (`token`) | `APP_TOKEN` set (32+ characters outside dev and tests), no issuer (PR previews) | Everyone who reaches the site is its one user (an admin): the web proxy adds `APP_TOKEN` to every API call. Requests a browser sends from another website are refused. In production it answers only to names nobody else can point at the machine (localhost, IP addresses, home-network names, `.ts.net`) and those in `ALLOWED_HOSTS` or `PUBLIC_URL`. |
+| Shared token (`token`) | `APP_TOKEN` set (32+ characters outside dev and tests), no issuer (previews) | Everyone who reaches the site is its one user (an admin): the web proxy adds `APP_TOKEN` to every API call. Requests a browser sends from another website are refused. In production it answers only to names nobody else can point at the machine (localhost, IP addresses, home-network names, `.ts.net`) and those in `ALLOWED_HOSTS` or `PUBLIC_URL`. |
 | Local (`local`) | nothing set | No token; only clients on the same machine. Dev and tests only (`APP_ENV` dev, test or e2e). |
 
 **Fail closed.** Production is any `APP_ENV` except `dev`, `test`, `e2e` and `preview`,
@@ -56,7 +56,7 @@ and, in local mode, a dev server on any localhost port.
 503 when the database doesn't respond, so the container check and any monitor see it. The
 setup details (store, provider, mode, Garmin push) are at `/healthz/details`, admins only.
 The interactive API docs (`/docs`, `/openapi.json`) exist only in dev and tests, and the
-debug routes (`/debug/*`) only in dev and tests (`APP_ENV` dev, test, e2e): never in production or on PR previews.
+debug routes (`/debug/*`) only in dev and tests (`APP_ENV` dev, test, e2e): never in production or on previews.
 
 ## ZITADEL setup (once)
 
@@ -213,9 +213,9 @@ starting a new trial.
 The phone app signs in with its own **Native** client at ZITADEL
 (`OIDC_NATIVE_CLIENT_ID`).
 
-Leave PR previews without `OIDC_*` (their redirect URLs are not registered at ZITADEL).
+Leave previews without `OIDC_*` (their redirect URLs are not registered at ZITADEL).
 
-A PR preview opens as a fresh new member, not as its admin (`app/coach/test_member.py`):
+A preview opens as a fresh new member, not as its admin (`app/coach/test_member.py`):
 the web app asks for a throwaway member at start and acts as it, so consent, setup and the
 first plan look as they do for someone new. Settings → **Wipe all data** erases it and opens
 as a new one; anything left is erased with the preview. Add `?as=owner` to the address to

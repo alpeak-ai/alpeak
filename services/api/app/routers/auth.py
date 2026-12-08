@@ -30,7 +30,7 @@ class AuthConfigOut(BaseModel):
     native_client_id: str = ""
     # Apple first (Apple asks for it to be at least as prominent as other providers).
     sign_in_options: list[SignInOption] = []
-    # PR previews: each browser is served as a fresh new member (app.coach.test_member),
+    # Previews: each browser is served as a fresh new member (app.coach.test_member),
     # so a preview shows what someone new meets.
     new_member: bool = False
     # The server sends email ("you're in" once let in), so the waiting screen can say so.

@@ -479,7 +479,7 @@ def test_default_window_is_about_two_weeks():
 
 
 class TestPushDisabledOnThisDeployment:
-    """GARMIN_PUSH_ENABLED=false (a PR preview): nothing reaches Garmin, and every push
+    """GARMIN_PUSH_ENABLED=false (a preview): nothing reaches Garmin, and every push
     says why instead of looking like a login failure."""
 
     def test_plan_push_sends_nothing_and_says_why(self):

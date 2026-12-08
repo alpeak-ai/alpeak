@@ -8,7 +8,7 @@
 #   POSTGRES_PASSWORD - Database password (generate with: openssl rand -hex 32)
 #   Production: account sign-in (OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_OWNER_SUBJECT); the api and
 #     web refuse to start without it unless ALLOW_TOKEN_AUTH_IN_PRODUCTION=true.
-#   APP_TOKEN - shared bearer token, token mode only (PR previews; openssl rand -hex 32)
+#   APP_TOKEN - shared bearer token, token mode only (previews; openssl rand -hex 32)
 #   ACCOUNT_HASH_KEY - keys deleted accounts' email fingerprints (openssl rand -hex 32)
 #   VITE_API_URL - API URL for web app (e.g., http://100.x.y.z:8080 for Tailscale)
 #
@@ -19,11 +19,11 @@
 #   TZ (default: Europe/Paris)
 #   LOG_LEVEL (default: INFO), LOG_FORMAT (json|text; default json on production/preview)
 #   SENTRY_DSN - error tracking (Sentry EU or a self-hosted Bugsink/GlitchTip). Empty = off.
-#   GARMIN_PUSH_ENABLED (default: true; set false for PR previews)
+#   GARMIN_PUSH_ENABLED (default: true; set false for previews)
 #   GARMIN_UNOFFICIAL_ENABLED (default: false until the official Garmin program; true only on
 #     a personal box where the owner uses their own Garmin login)
-#   DATABASE_URL (default: the db service; PR previews: sqlite:////data/coach.db)
-#   APP_ENV (default: production; PR previews: preview)
+#   DATABASE_URL (default: the db service; previews: sqlite:////data/coach.db)
+#   APP_ENV (default: production; previews: preview)
 #   OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_OWNER_SUBJECT, OIDC_NATIVE_CLIENT_ID - account sign-in (ZITADEL); see
 #     docs/auth.md. Leave empty to keep the single shared APP_TOKEN.
 #   OIDC_ADMIN_TOKEN - ZITADEL service-user token so an account delete removes the sign-in too.
@@ -90,7 +90,7 @@ services:
         max-size: "10m"
         max-file: "5"
     environment:
-      # Production: the db service below. A PR preview overrides it with its own
+      # Production: the db service below. A preview overrides it with its own
       # throwaway store (Coolify preview env var DATABASE_URL=sqlite:////data/coach.db),
       # so a preview can never read or write the real plan.
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://coach:${POSTGRES_PASSWORD}@db:5432/coach}
@@ -140,7 +140,7 @@ services:
       GARMIN_TOKENSTORE: /data/garminconnect
       GARMIN_TOKEN_KEY: ${GARMIN_TOKEN_KEY:-}
       GARMIN_MAX_APP_WORKOUTS: ${GARMIN_MAX_APP_WORKOUTS:-7}
-      # false on PR previews: reads from Garmin still work, nothing is ever pushed.
+      # false on previews: reads from Garmin still work, nothing is ever pushed.
       GARMIN_PUSH_ENABLED: ${GARMIN_PUSH_ENABLED:-true}
       # Off until the official Garmin program: no Garmin at all, owner included.
       GARMIN_UNOFFICIAL_ENABLED: ${GARMIN_UNOFFICIAL_ENABLED:-false}
@@ -273,7 +273,7 @@ services:
 
   # Nightly encrypted off-site backups of the database and the apidata volume, plus a
   # monthly restore check into a throwaway Postgres (docs/backups.md). Off until
-  # RESTIC_REPOSITORY and RESTIC_PASSWORD are set (leave them blank on PR previews).
+  # RESTIC_REPOSITORY and RESTIC_PASSWORD are set (leave them blank on previews).
   backup:
     build:
       context: .

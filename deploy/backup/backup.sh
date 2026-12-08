@@ -25,7 +25,7 @@
 # never depends on the first store being readable. Retention there: 8 weekly, 6 monthly
 # (no copy outlives the six months the privacy notice gives for backups).
 #
-# Off when RESTIC_REPOSITORY is empty (local runs, PR previews): the container idles.
+# Off when RESTIC_REPOSITORY is empty (local runs, previews): the container idles.
 # Optional BACKUP_HEARTBEAT_URL (e.g. healthchecks.io): pinged on success, `/fail` on error.
 set -eu
 

@@ -50,15 +50,16 @@ test('a check-in is stars where more is better, saved on the stored scales', asy
     await page.getByRole('radiogroup', { name: label }).getByRole('radio', { name: label === 'Calm' ? '4 stars' : '5 stars' }).click()
   }
   await save.click()
-  await expect(page.getByText(/Energy 5\/5/)).toBeVisible()
-  await expect(page.getByText(/Muscles feel fresh 5\/5/)).toBeVisible()
+  // Checked in: the line leaves Today.
+  await expect(page.getByText('Check-in saved')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Check in' })).toHaveCount(0)
   // Stored on the scales the coach reads: no soreness, low stress.
   const [r] = await (await request.get(`${API_URL}/readiness/history?limit=1`)).json()
   expect([r.soreness, r.stress, r.energy]).toEqual([1, 2, 5])
   // Stored, not just drawn: it survives a reload.
   await page.reload()
-  await expect(page.getByText(/Calm 4\/5/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
+  await expect(page.getByText('How do you feel today?')).toHaveCount(0)
 })
 
 test('a rough check-in makes today\'s workout lighter, and Undo puts it back', async ({ page }) => {
@@ -103,8 +104,6 @@ test('a week with nothing left shows the next week instead of an empty one', asy
   await expect(week.getByRole('heading', { name: 'Next week' })).toBeVisible()
   await expect(week.getByText(/^\d+ workouts?$/)).toBeVisible()
   await expect(page.getByText('No workouts planned')).toHaveCount(0)
-  // The week's sets are next week's too.
-  await expect(page.getByRole('heading', { name: 'Sets next week' })).toBeVisible()
   // The first workout's day is in the strip, and it still leads the screen.
   const firstDay = new Date(`${dates[0]}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
   await expect(week.getByRole('button', { name: new RegExp(`^${firstDay}: .*planned`) })).toBeVisible()

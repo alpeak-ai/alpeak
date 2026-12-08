@@ -162,13 +162,10 @@ def integrations_of(container: Any) -> IntegrationRegistry:
     garmin = getattr(container, "garmin", None)
     if garmin is not None:
         reg.register(garmin)
-    # Garmin's official program, when set up, is the Garmin everyone gets (same id: it
-    # takes the place of the server owner's own login above).
-    official = getattr(container, "garmin_official", None)
-    if official is not None:
-        reg.register(official)
     for provider in getattr(container, "phone_health", ()):
         reg.register(provider)
+    # Registered last: a provider with the same id (the hosted service's Garmin) takes the
+    # place of an earlier one.
     for provider in getattr(container, "other_providers", ()):
         reg.register(provider)
     return reg

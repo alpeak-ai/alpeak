@@ -23,6 +23,7 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
+from app import extensions
 from app.auth import get_user_id
 from tests.test_auth_oidc import Issuer, signed_in_client
 from tests.test_setup_form import ANSWERS
@@ -40,11 +41,6 @@ PUBLIC_ROUTES = {
     ("GET", "/billing/config"),
     ("POST", "/billing/webhooks/stripe"),
     ("POST", "/billing/webhooks/revenuecat"),
-    # Garmin's official program: the consent page sends the browser back (a one-use state
-    # names the member), and Garmin posts new data to a secret address. Neither calls a
-    # model; data is stored only for a connected member who consented.
-    ("GET", "/integrations/garmin/callback"),
-    ("POST", "/integrations/garmin/push/{key}"),
     ("GET", "/healthz"),
     ("GET", "/setup/questions"),
     ("POST", "/setup/preview"),
@@ -68,11 +64,13 @@ def _public_routes() -> set[tuple[str, str]]:
     from app import routers
 
     found = set()
+    every = list(extensions.routers())  # the hosted service's private routes, if any
     for m in pkgutil.iter_modules(routers.__path__):
         if m.name == "debug":  # dev and tests only, never on a real server
             continue
-        mod = importlib.import_module(f"app.routers.{m.name}")
-        for r in mod.router.routes:
+        every.append(importlib.import_module(f"app.routers.{m.name}").router)
+    for router in every:
+        for r in router.routes:
             if get_user_id not in set(_dependencies(r.dependant)):
                 found |= {(method, r.path) for method in r.methods}
     return found
@@ -97,7 +95,8 @@ def _model_calls(caplog: pytest.LogCaptureFixture) -> list[str]:
 
 
 def test_only_the_reviewed_routes_are_open_without_signing_in():
-    assert _public_routes() == PUBLIC_ROUTES
+    # The hosted service's private routes (app.extensions) declare their own open ones.
+    assert _public_routes() == PUBLIC_ROUTES | extensions.public_routes()
 
 
 def test_the_open_routes_never_call_a_model(client, caplog):

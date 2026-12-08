@@ -3782,7 +3782,6 @@ msgid "Garmin sync isn't set up on this server yet."
 msgstr "La synchronisation Garmin n’est pas encore configurée sur ce serveur."
 
 #: app/integrations/garmin/adapter.py
-#: app/integrations/garmin/official.py
 #: app/integrations/phone_health.py
 msgid "Not connected"
 msgstr "Non connecté"
@@ -3801,7 +3800,6 @@ msgid "Last sync failed"
 msgstr "La dernière synchronisation a échoué"
 
 #: app/integrations/garmin/adapter.py
-#: app/integrations/garmin/official.py
 #: app/integrations/phone_health.py
 msgid "Connected"
 msgstr "Connecté"

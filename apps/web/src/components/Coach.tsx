@@ -790,11 +790,12 @@ const LB_PER_KG = 2.20462
 
 /** Height and weight, typed into fields with their units ("Add them"). Either one is
  *  enough; sent as the step's answer ("170 cm, 80 kg" / "5 ft 10 in, 180 lb"), which
- *  the server reads in code like any tap. US English starts in feet and pounds. */
+ *  the server reads in code like any tap. Everyone starts in cm / kg (US English too);
+ *  ft / lb is one tap away. */
 function BodyFields({ label, onSave, onBack }: {
   label: string; onSave: (text: string) => void; onBack: () => void
 }) {
-  const [imperial, setImperial] = useState(() => typeof navigator !== 'undefined' && /^en-(US|LR|MM)$/i.test(navigator.language))
+  const [imperial, setImperial] = useState(false)
   const [cm, setCm] = useState('')
   const [kg, setKg] = useState('')
   const [ft, setFt] = useState('')

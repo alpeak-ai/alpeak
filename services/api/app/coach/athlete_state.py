@@ -446,8 +446,9 @@ def session_day(s: Session) -> date:
 
 
 def _did(actuals) -> str:
-    """'3 sets: 8, 8, 6 reps @60 kg, RPE 9' from the Actuals of one prescription."""
-    sets = sum(a.sets or 1 for a in actuals)
+    """'3 sets: 8, 8, 6 reps @60 kg, RPE 9' from the Actuals of one prescription, with the
+    sets skipped and why ('1 set, skipped 2 (pain)')."""
+    sets = sum(a.sets if a.sets is not None else 1 for a in actuals)
     reps = [str(a.reps) for a in actuals if a.reps is not None]
     weights = sorted({a.weight_kg for a in actuals if a.weight_kg})
     rpes = [a.rpe for a in actuals if a.rpe is not None]
@@ -458,6 +459,10 @@ def _did(actuals) -> str:
         text += " @" + "/".join(f"{w:g}" for w in weights) + " kg"
     if rpes:
         text += f", RPE {max(rpes):g}"
+    skipped = sum(a.skipped_sets or 0 for a in actuals)
+    if skipped:
+        why = sorted({a.skip_reason.replace("_", " ") for a in actuals if a.skip_reason})
+        text += f", skipped {skipped}" + (f" ({', '.join(why)})" if why else "")
     return text
 
 

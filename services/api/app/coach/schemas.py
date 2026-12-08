@@ -187,6 +187,11 @@ LoggedRpe = Annotated[float | None, Field(ge=0, le=10)]
 LoggedSeconds = Annotated[int | None, Field(ge=0, le=MAX_LOG_SECONDS)]
 
 
+# Why a set was skipped in the live workout (one tap): the equipment was taken, it hurt, too
+# hard, not for them, out of time.
+SkipReason = Literal["equipment", "pain", "too_hard", "not_for_me", "no_time"]
+
+
 class ActualIn(BaseModel):
     """One performed-set record the user (or a connected watch) reports for a prescription."""
 
@@ -196,6 +201,8 @@ class ActualIn(BaseModel):
     weight_kg: LoggedWeight = Field(default=None, description=WEIGHT_KG_HELP)
     rpe: LoggedRpe = None
     duration_seconds: LoggedSeconds = None  # timed set: how long it lasted
+    skipped_sets: LoggedSets = None  # sets of it skipped (sets=0: the whole exercise)
+    skip_reason: SkipReason | None = None
     source: str = "manual"  # "manual" | "garmin"
 
 

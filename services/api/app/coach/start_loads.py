@@ -20,6 +20,9 @@ plan's structure: same exercises, sets, reps, effort and days.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date
 from typing import Any
 
@@ -242,12 +245,126 @@ def plan_estimates(plan: Plan, declared_at: dict | None = None) -> dict[str, flo
     return out
 
 
-def first_guess(presc: Prescription) -> float | None:
-    """A light first guess at the weight for a lift with nothing known yet: no history, no
-    weight given, nothing logged (load.first_guess.v1). By equipment and by lower body,
-    other multi-joint or single-joint lift. None when the lift has a starting weight already,
-    takes no chosen load (timed, bodyweight) or the catalog doesn't know it. Shown as a guess, never stored as a starting weight: the first set
-    corrects it, and the logged sets set the next workouts' weights."""
+#: The athlete a plan is being built for (`planning_for`): while the planner builds, the
+#: guesses it reads to fit workouts in their time (lighter sets before a lift) are theirs.
+_PLANNING_FOR: ContextVar[Any] = ContextVar("planning_for", default=None)
+
+
+@contextmanager
+def planning_for(user: Any) -> Iterator[None]:
+    """Inside, a first guess with no athlete given is `user`'s (load.first_guess.v2)."""
+    token = _PLANNING_FOR.set(user)
+    try:
+        yield
+    finally:
+        _PLANNING_FOR.reset(token)
+
+
+#: Primary muscles that make a single-joint lift a lower-body one (load.first_guess.v2).
+_LOWER_MUSCLES = {"quadriceps", "hamstrings", "glutes", "calves", "adductors", "abductors"}
+#: Small single-joint upper-body work: raises for the shoulders, wrists, neck.
+_SMALL_MUSCLES = {"shoulders", "forearms", "neck"}
+
+
+def _kind(ex) -> str:
+    """The rule's kind of lift: the movement pattern for multi-joint lifts, else which body
+    part a single-joint lift works (load.first_guess.v2)."""
+    pattern = ex.movement_pattern.value if ex.movement_pattern else "other"
+    muscles = set(ex.primary_muscles)
+    if ex.mechanic == "isolation" or pattern in ("isolation", "other"):
+        if pattern in ("core", "rotation"):
+            return "core"
+        if "calves" in muscles:
+            return "calves"
+        if "traps" in muscles:
+            return "traps"
+        if muscles & _LOWER_MUSCLES:
+            return "isolation_lower"
+        if muscles & _SMALL_MUSCLES:
+            return "isolation_small"
+        return "isolation_upper"
+    if pattern == "rotation":
+        return "core"
+    return pattern
+
+
+def _lower(ex, kind: str) -> bool:
+    """Lower-body work, where the gap between women and men is smaller."""
+    return kind in ("squat", "hinge", "lunge", "calves", "isolation_lower") or (
+        kind not in ("core", "carry") and bool(set(ex.primary_muscles) & _LOWER_MUSCLES))
+
+
+def guess_e1rm(ex, user=None) -> float | None:
+    """An estimate of this athlete's best single on `ex` with nothing measured
+    (load.first_guess.v2): a share of body weight for an adult starting out by kind of lift,
+    adjusted for the equipment (one dumbbell, a leg-press sled, one arm), scaled to body
+    size by mass^(2/3), then for sex, training level and age. Missing answers fall back to
+    the rule's defaults. None when the rule has no share for this lift."""
+    from app import rulebook
+
+    then = rulebook.get().rule("load.first_guess.v2").then
+    kind = _kind(ex)
+    share = then["share_of_body_weight"].get(kind)
+    eq = then["equipment"].get(ex.equipment)
+    if share is None or eq is None:
+        return None
+    lower = _lower(ex, kind)
+    factor = float(eq["lower"] if lower and kind != "isolation_lower" and "lower" in eq
+                   else eq["factor"])
+    if ex.unilateral and not eq.get("per_implement"):
+        factor *= float(then["one_side"])
+    sex = getattr(user, "sex", None) if user is not None else None
+    sex = sex if sex in ("male", "female") else "unknown"
+    body = getattr(user, "body_mass_kg", None) if user is not None else None
+    body = float(body or then["default_body_mass_kg"][sex])
+    ref = float(then["reference_body_mass_kg"])
+    size = ref * (body / ref) ** float(then["size_exponent"])
+    by_sex = then["sex"][sex]["lower" if lower else "upper"]
+    level = getattr(getattr(user, "experience_level", None), "value", None) or "beginner"
+    by_level = then["level"].get(level, 1.0)
+    band = user.age_group() if user is not None else None
+    by_age = then["age"].get(band or "", 1.0)
+    low = 1.0
+    if user is not None and level in ("beginner",):
+        from app.coach.planner import starts_low
+
+        if starts_low(user, level) and band not in then["age"]:
+            low = float(then["starts_low"])
+    return float(share) * factor * size * float(by_sex) * float(by_level) * float(by_age) * low
+
+
+def snap(kg: float, equipment: str | None, kind: str = "compound", *,
+         cap: float | None = None) -> float:
+    """`kg` as a weight the equipment comes in (load.first_guess.v2 `steps`): the nearest
+    step, never under the lightest (an empty bar, the lightest dumbbell or stack plate),
+    never over `cap` (the heaviest dumbbell they have)."""
+    from app import rulebook
+
+    steps = rulebook.get().rule("load.first_guess.v2").then["steps"].get(equipment or "")
+    if steps is None:
+        return round(kg / 2.5) * 2.5
+    if "sizes" in steps:  # kettlebells: the sizes they are made in
+        sizes = [float(x) for x in steps["sizes"] if cap is None or x <= cap] or [
+            float(steps["sizes"][0])]
+        return min(sizes, key=lambda x: (abs(x - kg), x))
+    lightest = float(steps["min"].get(kind, steps["min"]["compound"]))
+    step = float(steps["step"])
+    if "fine_below" in steps and kg < float(steps["fine_below"]):
+        step = float(steps["fine_step"])
+    out = max(lightest, round(kg / step) * step)
+    if cap is not None and out > cap:
+        out = max(lightest, cap)
+    return float(out)
+
+
+def first_guess(presc: Prescription, user=None) -> float | None:
+    """A first guess at the weight for a lift with nothing known yet: no history, no weight
+    given, nothing logged (load.first_guess.v2). The estimated best single for this athlete
+    (`guess_e1rm`) at the prescription's reps and reps in reserve, a little under it, in a
+    weight the equipment comes in. None when the lift has a starting weight already, takes
+    no chosen load (timed, bodyweight) or the catalog doesn't know it. Shown as a guess,
+    never stored as a starting weight: the first set corrects it, and the logged sets set
+    the next workouts' weights."""
     from app import rulebook
     from app.data.exercise_db import get_catalog
 
@@ -256,15 +373,25 @@ def first_guess(presc: Prescription) -> float | None:
     ex = get_catalog().get(presc.exercise_id)
     if ex is None or not ex.equipment:
         return None
-    then = rulebook.get().rule("load.first_guess.v1").then
-    table = then["kg"].get(ex.equipment)
-    if table is None:
+    if user is None:
+        user = _PLANNING_FOR.get()
+    e1rm = guess_e1rm(ex, user)
+    if e1rm is None:
         return None
-    pattern = ex.movement_pattern.value if ex.movement_pattern else None
-    if ex.mechanic == "isolation" or pattern == "isolation":
-        kind = "isolation"
-    elif pattern in then["lower_patterns"] and "lower" in table:
-        kind = "lower"
-    else:
-        kind = "compound"
-    return float(table[kind])
+    then = rulebook.get().rule("load.first_guess.v2").then
+    reps_to_failure = (presc.rep_low or 0) + (presc.intensity_value or 0)
+    kg = e1rm / (1 + reps_to_failure / 30) * float(then["under_by"])
+    cap = getattr(user, "dumbbell_max_kg", None) if ex.equipment in ("dumbbell", "kettlebell") else None
+    return snap(kg, ex.equipment, "isolation" if ex.mechanic == "isolation" else "compound",
+                cap=float(cap) if cap else None)
+
+
+def stamp_guesses(plan: Plan, user) -> Plan:
+    """Work out every prescription's first guess for this athlete (their body weight, sex,
+    level, age; `user` None = the rule's defaults) and keep it on the prescription, where
+    `Prescription.guess_kg` reads it. Called whenever a plan is built, read or saved, so
+    the guess follows the profile. Returns the plan."""
+    for s in plan.all_sessions():
+        for p in s.prescriptions:
+            p.first_guess_kg = first_guess(p, user)
+    return plan

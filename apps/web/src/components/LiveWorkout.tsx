@@ -8,6 +8,7 @@ import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
 import { focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
+import { fitStep, weightStep } from '../lib/weights'
 import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
 import type { Movement } from '../figure/skeleton'
@@ -405,7 +406,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     if (f === 'right') return
     const x = byId.get(pid)!
     const first = num(sets[pid]?.[0]?.kg ?? '') ?? 0
-    const by = weightStep(x, first) * (f === 'light' ? 1 : -1)
+    const by = fitStep(x, first) * (f === 'light' ? 1 : -1)
     setSets((s) => ({
       ...s,
       [pid]: s[pid].map((r) => {
@@ -847,14 +848,6 @@ function firstSets(p: Prescription, prev: number | null): SetRow[] {
   const kg = a?.weight_kg ?? prev ?? p.start_kg ?? (isTimed(p) ? null : p.guess_kg) ?? null
   const reps = isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? null) : (a?.reps ?? p.rep_high ?? p.rep_low ?? null)
   return Array.from({ length: Math.max(1, p.sets) }, () => ({ kg: kg != null ? String(kg) : '', reps: reps != null ? String(reps) : '', done: false }))
-}
-
-/** One step up or down: the next dumbbell or kettlebell, or a small plate change on a bar,
- *  machine or cable. */
-export function weightStep(p: Prescription, kg: number): number {
-  if (p.load_per === 'kettlebell') return 4
-  if (p.load_per === 'dumbbell') return 2
-  return kg >= 20 ? 5 : 2.5
 }
 
 /** The coach's one line at the end: what it heard, in plain words. How it felt is saved

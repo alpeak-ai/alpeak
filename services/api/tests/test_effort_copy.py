@@ -36,10 +36,12 @@ def test_reps_in_the_tank(rir, words):
 
 
 def test_every_kind_of_exercise_gets_a_cue():
-    # Weighted, nothing known: a light first guess to try, with the effort to aim for.
-    assert _p().cue == "Try 20 kg first · 2 to 3 reps in the tank"
+    # Weighted, nothing known: a first guess to try (load.first_guess.v2, nobody's answers
+    # yet: the rule's defaults), with the effort to aim for.
+    assert re.fullmatch(r"Try \d+(\.5)? kg first · 2 to 3 reps in the tank", _p().cue), _p().cue
     assert _p().needs_weight and _p().effort == "2 to 3 reps in the tank"
-    assert _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue.startswith("Try 4 kg per dumbbell first")
+    assert _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue.startswith("Try ")
+    assert "kg per dumbbell first" in _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue
 
     # A known weight: start there.
     known = _p(start_kg=42.5, start_from="declared")

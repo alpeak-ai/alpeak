@@ -78,7 +78,7 @@ export interface Prescription {
   why?: Why[]
   /** The weight to start at, when the coach knows one (kg; per implement when load_per is set). */
   start_kg?: number | null
-  /** A light first guess at the weight when nothing is known yet (load.first_guess.v1): shown as a guess, never a measurement. */
+  /** A first guess at the weight, worked out for the athlete, when nothing is known yet (load.first_guess.v2): shown as a guess, never a measurement. */
   guess_kg?: number | null
   /** Where start_kg comes from: your history, the weights you gave, or your last workout. */
   start_from?: 'measured' | 'declared' | 'last_workout' | null

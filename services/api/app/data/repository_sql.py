@@ -61,6 +61,18 @@ from app.models import (
 from app.models.billing import store_key
 from app.tenancy import conversation_belongs_to, conversation_key, has_bare_keys
 
+
+def with_guesses(repo: Any, plan: Plan) -> Plan:
+    from app.data.repository import with_guesses as stamp
+
+    return stamp(repo, plan)
+
+
+def with_guesses_all(repo: Any, user_id: str, plans: list[Plan]) -> list[Plan]:
+    from app.data.repository import with_guesses_all as stamp
+
+    return stamp(repo, user_id, plans)
+
 logger = logging.getLogger(__name__)
 
 
@@ -298,9 +310,10 @@ class _DocumentRepository:
             row = self._execute(
                 self._sql("SELECT doc FROM plans WHERE pk = ?"), (plan_id,)
             ).fetchone()
-        return Plan.model_validate_json(_text(row[0])) if row else None
+        return with_guesses(self, Plan.model_validate_json(_text(row[0]))) if row else None
 
     def save_plan(self, plan: Plan) -> Plan:
+        with_guesses(self, plan)
         with self._lock:
             self._execute(
                 self._sql(
@@ -317,6 +330,7 @@ class _DocumentRepository:
         the repo lock (and atomically in SQL for Postgres multi-process deploys)."""
         from app.data.repository import PlanNotFoundError, PlanVersionConflict
 
+        with_guesses(self, plan)
         with self._lock:
             cur = self._execute(
                 self._sql(
@@ -347,7 +361,8 @@ class _DocumentRepository:
             rows = self._execute(
                 self._sql("SELECT doc FROM plans WHERE user_id = ? ORDER BY pk"), (user_id,)
             ).fetchall()
-        return [Plan.model_validate_json(_text(r[0])) for r in rows]
+        return with_guesses_all(self, user_id,
+                                [Plan.model_validate_json(_text(r[0])) for r in rows])
 
     # --- chat (episodic memory) ---
     def append_message(self, message: ChatMessage) -> ChatMessage:

@@ -29,7 +29,7 @@ Capability = Literal["workouts", "recovery", "send_workouts"]
 ConnectionState = Literal["connected", "not_connected", "needs_attention", "coming_soon"]
 # How the athlete connects it: an account sign-in in the app, the phone app's health
 # permissions (native only), or nothing to do yet.
-ConnectMethod = Literal["sign_in", "phone_app", "none"]
+ConnectMethod = Literal["sign_in", "phone_app", "garmin_consent", "none"]
 
 
 @dataclass
@@ -162,6 +162,11 @@ def integrations_of(container: Any) -> IntegrationRegistry:
     garmin = getattr(container, "garmin", None)
     if garmin is not None:
         reg.register(garmin)
+    # Garmin's official program, when set up, is the Garmin everyone gets (same id: it
+    # takes the place of the server owner's own login above).
+    official = getattr(container, "garmin_official", None)
+    if official is not None:
+        reg.register(official)
     for provider in getattr(container, "phone_health", ()):
         reg.register(provider)
     for provider in getattr(container, "other_providers", ()):

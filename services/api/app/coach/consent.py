@@ -34,7 +34,9 @@ from app.models.user import MIN_AGE
 # 2026-12-05.4: on the website, Stripe (through Link) sells the membership instead of Paddle.
 # 2026-12-06.1: answers to "How do you like Alpeak?" are kept; parts of the app used are
 # counted as daily totals that say nobody's name.
-CURRENT_VERSION = "2026-12-06.1"
+# 2026-12-08.1: Garmin (official program): it sends workouts, sleep and heart rate once
+# connected on its own consent page.
+CURRENT_VERSION = "2026-12-08.1"
 WITHDRAWN = "withdrawn"
 
 # Reachable before consenting (exact paths, or prefixes ending in "/").

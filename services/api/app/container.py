@@ -15,6 +15,7 @@ from app.config import get_settings
 from app.data.exercise_db import get_catalog
 from app.data.repository import make_repository
 from app.integrations.garmin.adapter import GarminAdapter
+from app.integrations.garmin.official import official_provider
 from app.integrations.phone_health import phone_health_providers
 from app.integrations.registry import IntegrationRegistry, Provider, integrations_of
 from app.knowledge.chat_context import BUNDLED_PACKS_DIR, ChatKnowledge
@@ -40,6 +41,8 @@ class Container:
         self.garmin = GarminAdapter(self.settings, self.catalog)
         # The phone's health stores: the store app reads them and uploads (phone_health.py).
         self.phone_health = phone_health_providers(lambda: self.repo)
+        # Garmin's official developer program (official.py): None until it's set up.
+        self.garmin_official = official_provider(self.settings, lambda: self.repo)
         # Further live providers.
         self.other_providers: list[Provider] = []
         # Live Garmin sync jobs (stage / progress / outcome the UI polls).

@@ -779,6 +779,10 @@ msgstr "An AI service writes your coach's replies, makes changes to your plan wh
 msgid "An injury, a sore spot, a health condition."
 msgstr "An injury, a sore spot, a health condition."
 
+#: src/components/Admin.tsx
+msgid "And this as the push address for every kind of data (workouts, sleep, daily summaries, HRV, deregistrations):"
+msgstr "And this as the push address for every kind of data (workouts, sleep, daily summaries, HRV, deregistrations):"
+
 #: src/components/SetupFlow.tsx
 msgid "Ankle"
 msgstr "Ankle"
@@ -1309,6 +1313,10 @@ msgstr "Consistency"
 msgid "Continue"
 msgstr "Continue"
 
+#: src/components/Integrations.tsx
+msgid "Continue to Garmin"
+msgstr "Continue to Garmin"
+
 #: src/components/Membership.tsx
 msgid "Continue to payment"
 msgstr "Continue to payment"
@@ -1323,6 +1331,10 @@ msgid "Continue with Google"
 msgstr "Continue with Google"
 
 #: src/components/Admin.tsx
+msgid "Copied"
+msgstr "Copied"
+
+#: src/components/Admin.tsx
 msgid "Copied {copied} addresses"
 msgstr "Copied {copied} addresses"
 
@@ -1331,12 +1343,24 @@ msgid "Copied 1 address"
 msgstr "Copied 1 address"
 
 #: src/components/Admin.tsx
+msgid "Copy"
+msgstr "Copy"
+
+#: src/components/Admin.tsx
 msgid "Copy website addresses"
 msgstr "Copy website addresses"
 
 #: src/components/Admin.tsx
 msgid "Couldn't bring in new sign-ups from the website just now. They'll show up next time."
 msgstr "Couldn't bring in new sign-ups from the website just now. They'll show up next time."
+
+#: src/components/You.tsx
+msgid "Couldn't connect Garmin. Try again in a moment."
+msgstr "Couldn't connect Garmin. Try again in a moment."
+
+#: src/components/Admin.tsx
+msgid "Couldn't copy. Select the address instead."
+msgstr "Couldn't copy. Select the address instead."
 
 #: src/components/Admin.tsx
 msgid "Couldn't copy. Select the addresses instead."
@@ -1895,6 +1919,10 @@ msgstr "Full explanations"
 msgid "Full gym"
 msgstr "Full gym"
 
+#: src/components/You.tsx
+msgid "Garmin connected"
+msgstr "Garmin connected"
+
 #: src/components/ProfileCards.tsx
 msgid "General fitness"
 msgstr "General fitness"
@@ -2270,8 +2298,8 @@ msgid "HRV readiness"
 msgstr "HRV readiness"
 
 #: src/components/Consent.tsx
-msgid "I agree that my training and health data, including from apps I connect, is used by AI to coach me."
-msgstr "I agree that my training and health data, including from apps I connect, is used by AI to coach me."
+msgid "I agree that my training and health data, including from apps I connect like Garmin, is used by AI to coach me."
+msgstr "I agree that my training and health data, including from apps I connect like Garmin, is used by AI to coach me."
 
 #: src/components/GuestSetup.tsx
 msgid "I already have an account"
@@ -2317,6 +2345,10 @@ msgstr "If you know it"
 #: src/components/You.tsx
 msgid "If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app."
 msgstr "If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app."
+
+#: src/components/Admin.tsx
+msgid "In Garmin's developer portal, use this as the app's redirect address:"
+msgstr "In Garmin's developer portal, use this as the app's redirect address:"
 
 #. placeholder {0}: e.replaces_name
 #: src/components/NoveltyCard.tsx
@@ -2417,6 +2449,10 @@ msgstr "Keep at least one kind of equipment"
 #: src/components/ProfileCards.tsx
 msgid "Keep in mind"
 msgstr "Keep in mind"
+
+#: src/components/Admin.tsx
+msgid "Keep the push address private: anyone who has it can send data in your members' names."
+msgstr "Keep the push address private: anyone who has it can send data in your members' names."
 
 #: src/components/ProfileCards.tsx
 msgid "Kettlebells"
@@ -3006,6 +3042,10 @@ msgid "Next workout: {when}, {focus}"
 msgstr "Next workout: {when}, {focus}"
 
 #: src/components/Integrations.tsx
+msgid "Next, Garmin asks you to sign in and choose what to share."
+msgstr "Next, Garmin asks you to sign in and choose what to share."
+
+#: src/components/Integrations.tsx
 msgid "Next, Health Connect asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Next, Health Connect asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 
@@ -3269,6 +3309,10 @@ msgstr "Open Health Connect"
 #: src/components/GiftPage.tsx
 msgid "Open my gift"
 msgstr "Open my gift"
+
+#: src/components/Integrations.tsx
+msgid "Opening Garmin…"
+msgstr "Opening Garmin…"
 
 #: src/components/LoginPage.tsx
 msgid "Opening Google…"
@@ -3955,6 +3999,10 @@ msgstr "Set from what you told the coach."
 #: src/components/KnownWeights.tsx
 msgid "Set my starting weights"
 msgstr "Set my starting weights"
+
+#: src/components/Admin.tsx
+msgid "Set PUBLIC_URL on the server first: these addresses start with it."
+msgstr "Set PUBLIC_URL on the server first: these addresses start with it."
 
 #: src/components/ProfileCards.tsx
 #: src/components/SessionSheets.tsx
@@ -5082,6 +5130,10 @@ msgid "When to start"
 msgstr "When to start"
 
 #: src/components/Consent.tsx
+msgid "When you connect Garmin, you choose on Garmin's own page what it shares, and Garmin then sends your workouts, sleep and heart rate to the app. Garmin handles your data under <0>its own privacy policy</0>."
+msgstr "When you connect Garmin, you choose on Garmin's own page what it shares, and Garmin then sends your workouts, sleep and heart rate to the app. Garmin handles your data under <0>its own privacy policy</0>."
+
+#: src/components/Consent.tsx
 msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
 msgstr "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
 
@@ -5514,6 +5566,10 @@ msgstr "Your workouts and recovery come in on their own. The coach uses them to 
 #: src/components/ProfileCards.tsx
 msgid "Your workouts show {0}"
 msgstr "Your workouts show {0}"
+
+#: src/components/Integrations.tsx
+msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."
+msgstr "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts

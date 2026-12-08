@@ -40,6 +40,11 @@ PUBLIC_ROUTES = {
     ("GET", "/billing/config"),
     ("POST", "/billing/webhooks/stripe"),
     ("POST", "/billing/webhooks/revenuecat"),
+    # Garmin's official program: the consent page sends the browser back (a one-use state
+    # names the member), and Garmin posts new data to a secret address. Neither calls a
+    # model; data is stored only for a connected member who consented.
+    ("GET", "/integrations/garmin/callback"),
+    ("POST", "/integrations/garmin/push/{key}"),
     ("GET", "/healthz"),
     ("GET", "/setup/questions"),
     ("POST", "/setup/preview"),

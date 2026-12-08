@@ -91,7 +91,7 @@ services/api/          the API (FastAPI)
   app/rulebook/        the research rules every plan must pass, with their sources
   app/knowledge/       knowledge packs the coach reads from
   app/llm/             one gateway for the AI services, with cost metering and budgets
-  app/integrations/    connected apps (phone health apps)
+  app/integrations/    connected apps (Garmin, phone health apps)
   app/data/            storage (memory, SQLite, Postgres)
 apps/web/              the web app, plus ios/ and android/ phone shells (Capacitor)
 packages/exercise-db/  the exercise catalog and its build scripts

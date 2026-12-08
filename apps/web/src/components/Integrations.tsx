@@ -1,7 +1,8 @@
 import { intlLocale } from '../i18n'
 import { useState } from 'react'
-import { connectPhoneStore, disconnectIntegration, garminSignIn, garminSignInCode } from '../api'
+import { connectPhoneStore, disconnectIntegration, garminConnect, garminSignIn, garminSignInCode } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
+import { isNative } from '../native'
 import { capabilityLine, syncFailureReason } from '../lib/integrations'
 import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
@@ -81,7 +82,47 @@ export function ConnectSheet({ provider, onClose, onConnected }: {
   provider: Integration; onClose: () => void; onConnected?: () => void
 }) {
   if (provider.connect_method === 'phone_app') return <PhoneStoreSheet provider={provider} onClose={onClose} onConnected={onConnected} />
+  if (provider.connect_method === 'garmin_consent') return <GarminConsentSheet provider={provider} onClose={onClose} />
   return <SignInSheet provider={provider} onClose={onClose} onConnected={onConnected} />
+}
+
+/** Garmin: its own page asks the person what to share; Garmin sends them back to
+ *  Settings → Integrations, and from then on sends their new workouts and nights itself. */
+function GarminConsentSheet({ provider, onClose }: { provider: Integration; onClose: () => void }) {
+  const { offline, toast } = useStore()
+  const [busy, setBusy] = useState(false)
+  const go = async () => {
+    setBusy(true)
+    try {
+      const { url } = await garminConnect()
+      if (isNative) {
+        const { Browser } = await import('@capacitor/browser')
+        await Browser.open({ url })
+        setBusy(false)
+      } else {
+        window.location.assign(url)
+      }
+    } catch (e) {
+      toast(errMsg(e), 'error')
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet
+      title={t`Connect ${provider.name}`}
+      onClose={onClose}
+      footer={
+        <div className="row-end" style={{ marginTop: 0 }}>
+          <button className="btn primary block" disabled={busy || offline} onClick={() => void go()}>
+            {busy ? t`Opening Garmin…` : t`Continue to Garmin`}
+          </button>
+        </div>
+      }
+    >
+      <p className="hint"><Trans>Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover.</Trans></p>
+      <p className="hint"><Trans>Next, Garmin asks you to sign in and choose what to share.</Trans></p>
+    </Sheet>
+  )
 }
 
 /** Apple Health / Health Connect: the system's own permission sheet, then the first sync. */

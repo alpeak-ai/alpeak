@@ -47,6 +47,8 @@ logger = logging.getLogger("ai-gym-coach.billing")
 PRODUCTS: dict[str, str] = {
     "alpeak_monthly": "monthly",
     "alpeak_3_months": "months_3",
+    # Apple never reuses a deleted product's id: the App Store's 3 months had to be made again.
+    "alpeak_3_months_2": "months_3",
     "alpeak_6_months": "months_6",
     "alpeak_12_months": "months_12",
 }

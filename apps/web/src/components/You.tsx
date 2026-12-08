@@ -272,6 +272,15 @@ export function Settings() {
     setSheet(paid ? 'membership' : 'data')
     window.history.replaceState(null, '', window.location.pathname)
   }, [paid, wantsData])
+  // Back from Garmin's consent page (/settings/integrations?garmin=connected|declined|failed).
+  const [garmin] = useState(() => new URLSearchParams(window.location.search).get('garmin'))
+  useEffect(() => {
+    if (!garmin) return
+    setSheet('integrations')
+    if (garmin === 'connected') toast(t`Garmin connected`)
+    else if (garmin === 'failed') toast(t`Couldn't connect Garmin. Try again in a moment.`, 'error')
+    window.history.replaceState(null, '', '/settings')
+  }, [garmin, toast])
   // Admin is a screen of its own (/settings/admin), with a way back.
   if (section === 'admin' && admin) return <AdminPage onBack={() => openSettings()} />
   return (

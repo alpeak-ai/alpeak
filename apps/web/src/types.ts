@@ -529,7 +529,8 @@ export interface Integration {
   /** 'workouts' | 'recovery' | 'send_workouts' */
   capabilities: string[]
   state: IntegrationState
-  /** 'sign_in' (account in the app) | 'phone_app' (health permissions, native app) | 'none' */
+  /** 'sign_in' (account in the app) | 'phone_app' (health permissions, native app) |
+   *  'garmin_consent' (Garmin's own consent page) | 'none' */
   connect_method: string
   summary: string
   last_sync_at: string | null
@@ -1006,4 +1007,12 @@ export interface GiftOrder {
   message?: string
   /** ISO day; left out: today. */
   send_on?: string
+}
+
+/** Admin: what to paste into Garmin's developer portal (GET /admin/garmin). */
+export interface GarminSetup {
+  configured: boolean
+  callback_url: string
+  push_url: string
+  public_url_set: boolean
 }

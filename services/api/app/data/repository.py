@@ -129,6 +129,10 @@ class Repository(Protocol):
     def get_sync_cursor(self, user_id: str, source: str, stream: str) -> SyncCursor | None: ...
     def set_sync_cursor(self, cursor: SyncCursor) -> SyncCursor: ...
     def list_sync_cursors(self, user_id: str) -> list[SyncCursor]: ...
+    def find_sync_cursors(self, source: str, stream: str, value: str) -> list[SyncCursor]:
+        """Every user's cursor for (source, stream) holding this value: who an outside
+        service's own id (a Garmin user id, a sign-in state) belongs to."""
+        ...
     def advance_sync_cursor(
         self, user_id: str, source: str, stream: str, cursor_value: str, backfill_complete: bool = False
     ) -> SyncCursor: ...
@@ -521,6 +525,10 @@ class InMemoryRepository:
 
     def list_sync_cursors(self, user_id: str) -> list[SyncCursor]:
         return [c for k, c in self._sync_cursors.items() if k[0] == user_id]
+
+    def find_sync_cursors(self, source: str, stream: str, value: str) -> list[SyncCursor]:
+        return [c for k, c in self._sync_cursors.items()
+                if k[1] == source and k[2] == stream and c.cursor_value == value]
 
     def set_sync_cursor(self, cursor: SyncCursor) -> SyncCursor:
         """Set/update a sync cursor."""

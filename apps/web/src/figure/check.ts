@@ -15,9 +15,10 @@ export function problems(m: Movement): string[] {
   const first: Partial<Record<Joint, Pt>> = {}
   let worst = 0
   for (let i = 0; i < steps; i++) {
-    let s
+    let s, pose
     try {
-      s = solve(poseAt(m, (total * i) / steps), view)
+      pose = poseAt(m, (total * i) / steps)
+      s = solve(pose, view)
     } catch (e) {
       out.add(String(e))
       break
@@ -38,6 +39,13 @@ export function problems(m: Movement): string[] {
       }
       const elbowFlex = Math.abs(norm(angle(sh, elbow) - angle(elbow, hand)))
       if (elbowFlex > 165) out.add(`elbow ${side} folds too far`)
+      if (view === 'side' && !pose[`arm${side}`].out) {
+        // Elbows only bend one way too: the forearm turns toward the front of the upper arm
+        // (arm hanging, the hand comes forward). Bent the other way, the elbow juts out
+        // in front with the hand folded back under it, which no arm can do.
+        const bent = norm(angle(elbow, hand) - angle(sh, elbow))
+        if (bent > 12) out.add(`elbow ${side} bends the wrong way`)
+      }
     }
     const neck = norm(angle(body.neck, body.head) - angle(body.hip, body.neck))
     if (Math.abs(neck) > 50) out.add('head is turned too far from the body')

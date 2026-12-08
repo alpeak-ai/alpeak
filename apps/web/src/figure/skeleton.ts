@@ -29,8 +29,11 @@ const HIP_HALF = 9
 const SHOULDER_HALF = 15
 
 /** A limb is either two absolute angles (upper part, lower part) or a point its end
- *  reaches (two-joint reach), with the middle joint bending one way (+1 or -1). */
-export type Limb = { a: [number, number] } | { to: Pt; bend: 1 | -1 }
+ *  reaches (two-joint reach), with the middle joint bending one way (+1 or -1).
+ *  `out`: an arm turned out to the side (hands on a bar across the upper back, hands behind
+ *  the head). Seen from the side its elbow can look bent backwards, so the elbow-direction
+ *  check leaves it alone. */
+export type Limb = ({ a: [number, number] } | { to: Pt; bend: 1 | -1 }) & { out?: true }
 
 export interface Pose {
   /** Middle of the hips. */
@@ -154,8 +157,9 @@ export function solve(p: Pose, view: 'side' | 'front' = 'side'): { body: Body; s
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const lerpPt = (a: Pt, b: Pt, t: number): Pt => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]
 function lerpLimb(a: Limb, b: Limb, t: number): Limb {
-  if ('a' in a && 'a' in b) return { a: [lerp(a.a[0], b.a[0], t), lerp(a.a[1], b.a[1], t)] }
-  if ('to' in a && 'to' in b) return { to: lerpPt(a.to, b.to, t), bend: a.bend }
+  const out = a.out && b.out ? { out: true as const } : {}
+  if ('a' in a && 'a' in b) return { a: [lerp(a.a[0], b.a[0], t), lerp(a.a[1], b.a[1], t)], ...out }
+  if ('to' in a && 'to' in b) return { to: lerpPt(a.to, b.to, t), bend: a.bend, ...out }
   throw new Error('A limb must use the same kind (angles or reach) in every frame')
 }
 const lerpOpt = (a: number | undefined, b: number | undefined, t: number) =>

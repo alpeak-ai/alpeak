@@ -4,7 +4,7 @@
 import { type Limb, type Movement, type Pose, type Prop, type Pt } from './skeleton'
 import {
   MOVEMENTS, NO_FIGURE as CORE_NO_FIGURE,
-  G, X, A, R, rel, P, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR, LOW, MID, TALL,
+  G, X, A, R, OUT, rel, P, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR, LOW, MID, TALL,
   lunge,
 } from './movements'
 
@@ -52,9 +52,9 @@ const both = (kind: Held): Prop[] => [{ kind, hand: 'N' }, { kind, hand: 'F' }] 
 const one = (kind: Held): Prop[] => [{ kind, hand: 'N' } as Prop]
 
 /** Hands on a bar resting across the upper back. */
-const BACK_BAR = (t: number) => rel(t, 200, 345)
-/** Hands holding a bar across the front of the shoulders, elbows up. */
-const FRONT_RACK = (t: number) => rel(t, 75, 235)
+const BACK_BAR = (t: number) => OUT(rel(t, 200, 345))
+/** Hands holding a bar across the front of the shoulders, elbows up (hands outside the shoulders, so the arm counts as turned out). */
+const FRONT_RACK = (t: number) => OUT(rel(t, 75, 235))
 
 // ---------- Squats ----------
 
@@ -152,9 +152,9 @@ function pushPress(kind: Held): Movement {
     move: [0.5, 0.45, 1.0], hold: [0.3, 0.05, 0.4],
     ghost: 2,
     frames: [
-      P({ ...STAND, arms: R(132, 44, -1) }),
-      P({ hip: [108, 106], torso: 8, ...FEET, arms: R(129, 63, -1) }),
-      P({ ...STAND, arms: R(121, -36, -1) }),
+      P({ ...STAND, arms: R(131, 30, 1) }),
+      P({ hip: [108, 106], torso: 8, ...FEET, arms: R(128, 49, 1) }),
+      P({ ...STAND, arms: R(121, -36, 1) }),
     ],
   }
 }
@@ -234,7 +234,7 @@ function bridge(o: { props?: Prop[]; oneLeg?: boolean; bar?: boolean } = {}): Mo
     const torso = Math.atan2(neck[0] - hip[0], -(neck[1] - hip[1])) * 180 / Math.PI
     return P({
       hip, torso, legN: R(176, G), legF: o.oneLeg ? A(30, 75) : R(176, G),
-      arms: o.bar ? R(hip[0] + 2, hip[1] - 11, -1) : A(92, 92),
+      arms: o.bar ? R(hip[0] + 12, hip[1] - 9, 1) : A(92, 92),
     })
   }
   return {
@@ -492,8 +492,8 @@ function dip(lean: number): Movement {
     props: [{ kind: 'pad', from: [100, 75], to: [176, 75] }, { kind: 'post', x: 168, top: 75 }],
     move: [1.2, 1.0], hold: [0.3, 0.4],
     frames: [
-      P({ hip: [124, 54], torso: 2 + lean * 0.3, legs: A(186, 230), foot: 150, arms: R(133, 70, -1) }),
-      P({ hip: [120, 90], torso: lean, legs: A(176, 230), foot: 150, arms: R(133, 70, -1) }),
+      P({ hip: [124, 54], torso: 2 + lean * 0.3, legs: A(186, 230), foot: 150, arms: R(133, 70, 1) }),
+      P({ hip: [120, 90], torso: lean, legs: A(176, 230), foot: 150, arms: R(133, 70, 1) }),
     ],
   }
 }
@@ -522,8 +522,8 @@ function standingChestPress(kind: 'cable' | 'band' | 'plate'): Movement {
     props,
     move: [1.0, 1.3], hold: [0.3, 0.4],
     frames: [
-      P({ hip: [X + 4, 90], torso: 6, legN: R(140, G), legF: R(104, G), arms: RB([X + 4, 90], 6, 50, 14, -1) }),
-      P({ hip: [X + 4, 90], torso: 6, legN: R(140, G), legF: R(104, G), arms: RB([X + 4, 90], 6, 52, 69, -1) }),
+      P({ hip: [X + 4, 90], torso: 6, legN: R(140, G), legF: R(104, G), arms: RB([X + 4, 90], 6, 50, 14) }),
+      P({ hip: [X + 4, 90], torso: 6, legN: R(140, G), legF: R(104, G), arms: RB([X + 4, 90], 6, 52, 69) }),
     ],
   }
 }
@@ -615,8 +615,8 @@ function seatedPress(props: Prop[], pad = true): Movement {
     props: [CHAIR, ...(pad ? [{ kind: 'pad' as const, from: [76, 128] as Pt, to: [72, 70] as Pt }] : []), ...props],
     move: [1.0, 1.3], hold: [0.4, 0.3],
     frames: [
-      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(109, 82, -1) }),
-      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(97, 0, -1) }),
+      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(107, 66, 1) }),
+      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(97, 0, 1) }),
     ],
   }
 }
@@ -826,8 +826,8 @@ function standingCableCrunch(): Movement {
     props: [{ kind: 'post', x: 26, top: -10 }, { kind: 'cable', from: [30, 0], hand: 'N' }],
     move: [1.0, 1.2], hold: [0.3, 0.4],
     frames: [
-      P({ ...STAND, arms: rel(0, 40, 175) }),
-      P({ hip: [110, 92], torso: 58, ...FEET, arms: rel(58, 40, 175) }),
+      P({ ...STAND, arms: rel(0, 120, -30) }),
+      P({ hip: [110, 92], torso: 58, ...FEET, arms: rel(58, 120, -30) }),
     ],
   }
 }

@@ -11,6 +11,8 @@ const K = -1 as const
 
 const A = (a: number, b: number): Limb => ({ a: [a, b] })
 const R = (x: number, y: number, bend: 1 | -1 = K): Limb => ({ to: [x, y], bend })
+/** An arm turned out to the side (see Limb in skeleton.ts). */
+const OUT = (l: Limb): Limb => ({ ...l, out: true })
 /** Arms at an angle to the torso, so they move with it. */
 const rel = (torso: number, upper: number, fore: number): Limb => A(torso + upper, torso + fore)
 
@@ -128,8 +130,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     props: [{ kind: 'barbell', hand: 'N' }],
     move: [1.4, 1.1], hold: [0.5, 0.3],
     frames: [
-      P({ ...STAND, torso: 3, arms: rel(3, 200, 345) }),
-      P({ hip: [93, 140], torso: 45, ...FEET, arms: rel(45, 200, 345) }),
+      P({ ...STAND, torso: 3, arms: OUT(rel(3, 200, 345)) }),
+      P({ hip: [93, 140], torso: 45, ...FEET, arms: OUT(rel(45, 200, 345)) }),
     ],
   },
   goblet_squat: {
@@ -287,8 +289,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     props: [{ kind: 'barbell', hand: 'N' }],
     move: [1.0, 1.3], hold: [0.4, 0.3],
     frames: [
-      P({ ...STAND, head: -6, arms: R(132, 44, -1) }),
-      P({ ...STAND, arms: R(121, -36, -1) }),
+      P({ ...STAND, head: -6, arms: R(131, 30, 1) }),
+      P({ ...STAND, arms: R(121, -36, 1) }),
     ],
   },
   dumbbell_shoulder_press: {
@@ -298,8 +300,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     props: [{ kind: 'dumbbell', hand: 'N' }],
     move: [1.0, 1.3], hold: [0.4, 0.3],
     frames: [
-      P({ ...STAND, arms: R(133, 46, -1) }),
-      P({ ...STAND, arms: R(121, -36, -1) }),
+      P({ ...STAND, arms: R(131, 31, 1) }),
+      P({ ...STAND, arms: R(121, -36, 1) }),
     ],
   },
   lateral_raise: {
@@ -357,14 +359,14 @@ export const MOVEMENTS: Record<string, Movement> = {
     ],
   },
   inverted_row: {
-    box: LOW,
+    box: [0, 76, 260, 118],
     work: ['torso', 'upperArms'],
     planted: ['ankleN', 'handN'],
-    props: [{ kind: 'bar', at: [75, 95] }],
+    props: [{ kind: 'bar', at: [92, 100] }],
     move: [0.9, 1.2], hold: [0.3, 0.4],
     frames: [
-      P({ ...straight([200, 172], 275), foot: 0, arms: R(75, 95, -1) }),
-      P({ ...straight([200, 172], 296), foot: 0, arms: R(75, 95, -1) }),
+      P({ ...straight([200, 172], 275), foot: 0, arms: R(92, 100, 1) }),
+      P({ ...straight([200, 172], 300), foot: 0, arms: R(92, 100, 1) }),
     ],
   },
   pull_up: {
@@ -374,8 +376,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     props: [{ kind: 'bar', at: [122, -40] }],
     move: [1.0, 1.3], hold: [0.4, 0.3],
     frames: [
-      P({ hip: [118, 84], torso: 2, legs: A(186, 225), arms: R(122, -40, -1) }),
-      P({ hip: [116, 34], torso: 6, legs: A(186, 225), arms: R(122, -40, -1) }),
+      P({ hip: [118, 84], torso: 2, legs: A(186, 225), arms: R(122, -40, 1) }),
+      P({ hip: [116, 34], torso: 6, legs: A(186, 225), arms: R(122, -40, 1) }),
     ],
   },
   lat_pulldown: {
@@ -450,8 +452,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     props: [{ kind: 'bar', at: [122, -40] }],
     move: [1.1, 1.3], hold: [0.3, 0.4],
     frames: [
-      P({ hip: [119, 83], torso: 2, legs: A(182, 182), arms: R(122, -40, -1) }),
-      P({ hip: [116, 83], torso: -6, legs: A(88, 88), arms: R(122, -40, -1) }),
+      P({ hip: [119, 83], torso: 2, legs: A(182, 182), arms: R(122, -40, 1) }),
+      P({ hip: [116, 83], torso: -6, legs: A(88, 88), arms: R(122, -40, 1) }),
     ],
   },
   cable_crunch: {
@@ -460,8 +462,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     props: [{ kind: 'post', x: 238, top: 6 }, { kind: 'cable', from: [236, 18], hand: 'N' }],
     move: [1.1, 1.3], hold: [0.3, 0.4],
     frames: [
-      P({ hip: [100, 130], torso: 10, legs: A(180, 270), foot: 270, arms: rel(10, 40, 175) }),
-      P({ hip: [100, 130], torso: 112, legs: A(180, 270), foot: 270, arms: rel(112, 40, 175) }),
+      P({ hip: [100, 130], torso: 10, legs: A(180, 270), foot: 270, arms: rel(10, 120, -30) }),
+      P({ hip: [100, 130], torso: 112, legs: A(180, 270), foot: 270, arms: rel(112, 120, -30) }),
     ],
   },
   dumbbell_curl: {
@@ -569,8 +571,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     move: [0.7, 0.7], hold: [0.15, 0.15],
     ghost: null,
     frames: [
-      P({ hip: LIE, torso: 300, legN: A(25, 120), legF: A(80, 80), arms: rel(300, 30, 170) }),
-      P({ hip: LIE, torso: 300, legN: A(80, 80), legF: A(25, 120), arms: rel(300, 30, 170) }),
+      P({ hip: LIE, torso: 300, legN: A(25, 120), legF: A(80, 80), arms: OUT(rel(300, 30, 170)) }),
+      P({ hip: LIE, torso: 300, legN: A(80, 80), legF: A(25, 120), arms: OUT(rel(300, 30, 170)) }),
     ],
   },
   v_up: {
@@ -646,8 +648,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     props: [{ kind: 'post', x: 188, top: 12 }],
     move: [0.9, 1.2], hold: [0.3, 0.4],
     frames: [
-      P({ ...straight([150, G], -10), arms: R(182, 72, -1) }),
-      P({ ...straight([150, G], 2), arms: R(182, 72, -1) }),
+      P({ ...straight([150, G], -10), arms: R(182, 72, 1) }),
+      P({ ...straight([150, G], 2), arms: R(182, 72, 1) }),
     ],
   },
   band_row: {
@@ -656,8 +658,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     props: [{ kind: 'band', from: [160, 166], hand: 'N' }],
     move: [0.9, 1.2], hold: [0.3, 0.4],
     frames: [
-      P({ hip: [70, 168], torso: 2, legs: A(92, 92), foot: 0, arms: R(134, 136, -1) }),
-      P({ hip: [70, 168], torso: -4, legs: A(92, 92), foot: 0, arms: R(86, 146, -1) }),
+      P({ hip: [70, 168], torso: 15, legs: A(92, 92), foot: 0, arms: R(150, 133, 1) }),
+      P({ hip: [70, 168], torso: -6, legs: A(92, 92), foot: 0, arms: R(80, 145, 1) }),
     ],
   },
   supported_calf_raise: {
@@ -774,8 +776,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     move: [1.0, 1.2], hold: [0.3, 0.4],
     ghost: 1,
     frames: [
-      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(118, 80, -1) }),
-      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(163, 74, -1) }),
+      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(118, 80, 1) }),
+      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(163, 74, 1) }),
     ],
   },
   stationary_bike: {
@@ -830,6 +832,6 @@ export const NO_FIGURE: Record<string, string> = {
 
 /** Shared with variants.ts, which builds the rest of the catalog from these. */
 export {
-  G, X, K, A, R, rel, P, along, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR,
+  G, X, K, A, R, OUT, rel, P, along, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR,
   LOW, MID, TALL, walk, WALK_TIMES, stepUp, STEP_TIMES, lunge, standAt, ON_HIPS,
 }

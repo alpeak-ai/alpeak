@@ -219,9 +219,9 @@ def test_the_watch_gets_timed_steps_and_rounds(scenario):
         ("interval", "time", 60, CIRCUIT[2][1]),
         ("rest", "time", 30, None),  # between rounds, skipped after the last one
     ]
-    # The watch gets the working part; the warm-up isn't pushed yet.
+    # The watch gets the whole workout, warm-up included.
     assert workout["estimatedDurationInSecs"] == pytest.approx(
-        session["estimated_minutes"] * 60 - session["warm_up_seconds"], abs=60
+        session["estimated_minutes"] * 60, abs=60
     )
 
     # Done on the watch and imported: each interval comes back with how long it lasted.

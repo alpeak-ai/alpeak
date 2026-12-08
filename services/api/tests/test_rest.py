@@ -193,7 +193,9 @@ class TestGarminRestSteps:
         s = plan.all_sessions()[0]
         res = GarminAdapter(get_settings(), CATALOG).push_session(s, dry_run=True, user_id=plan.user_id)
         assert res.status == "dry_run", res.detail
-        first = res.payload["workoutSegments"][0]["workoutSteps"][0]
+        # The warm-up and lighter sets come first (tests/test_garmin_warm_up.py).
+        first = next(x for x in res.payload["workoutSegments"][0]["workoutSteps"]
+                     if x["type"] == "RepeatGroupDTO")
         assert first["workoutSteps"][1]["endConditionValue"] == float(
             s.prescriptions[0].rest_seconds
         )

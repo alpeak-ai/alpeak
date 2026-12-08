@@ -265,6 +265,11 @@ class Scenario:
                             active(child)
             elif step["stepType"]["stepTypeKey"] == "rest":
                 rest(step["endConditionValue"])
+            elif step["stepType"]["stepTypeKey"] == "warmup":
+                # The watch files the warm-up and the lighter sets as WARMUP sets.
+                warm = [{"category": step["category"], "name": step["exerciseName"]}] \
+                    if step["category"] else []
+                raw.append({"setType": "WARMUP", "duration": 30, "exercises": warm})
             else:
                 active(step)
 

@@ -4,7 +4,9 @@ Personal API return the same `exerciseSets` shape).
 A strength activity's sets alternate ACTIVE and REST entries in the order they happened.
 Each REST entry's duration is the rest the athlete actually took after the preceding
 ACTIVE set (between sets, or before the next exercise after an exercise's last set), so it
-is folded onto that set as `rest_seconds`. Consecutive REST entries add up.
+is folded onto that set as `rest_seconds`. Consecutive REST entries add up. WARMUP sets
+(the warm-up and the lighter sets the app pushes) are left out, and so is the rest after
+them.
 """
 
 from __future__ import annotations
@@ -26,15 +28,19 @@ def _grams_to_kg(value):
 
 def parse_exercise_sets(raw_sets: list[dict] | None) -> list[PerformedSet]:
     out: list[PerformedSet] = []
+    # A rest after a set left out (a warm-up set) belongs to that set, not to the working
+    # set before it: the rest after the last lighter set isn't a transition rest.
+    after_skipped = False
     for s in raw_sets or []:
         kind = (s.get("setType") or "").upper()
         if kind == "REST":
             secs = _as_int(s.get("duration"))
-            if out and secs:
+            if out and secs and not after_skipped:
                 prev = out[-1]
                 prev.rest_seconds = (prev.rest_seconds or 0) + secs
             continue
-        if kind not in ("ACTIVE", ""):
+        after_skipped = kind not in ("ACTIVE", "")
+        if after_skipped:
             continue
         name = None
         exercises = s.get("exercises") or []

@@ -749,7 +749,7 @@ def build_prescriptions(
     if len(out) > MAX_EXERCISES:
         notes.append(f"kept the first {MAX_EXERCISES} exercises{where}")
         out = out[:MAX_EXERCISES]
-    _fix_supersets(out)
+    fix_supersets(out)
     return out
 
 
@@ -796,7 +796,7 @@ def _gives_dose(spec: ExerciseSpec) -> bool:
     ))
 
 
-def _fix_supersets(ps: list[Prescription]) -> None:
+def fix_supersets(ps: list[Prescription]) -> None:
     """A superset / circuit is a run of two or more adjacent exercises with the same tag;
     a lone tag is dropped."""
     from app.models.plan import groups

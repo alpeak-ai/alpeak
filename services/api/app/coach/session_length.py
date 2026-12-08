@@ -20,7 +20,7 @@ from datetime import date
 from app import i18n
 from app.data.exercise_db import ExerciseCatalog
 from app.models import DiffOpType, MovementPattern, Plan, PlanDiff, Session
-from app.models.plan import estimate_session_seconds
+from app.models.plan import session_seconds
 
 # Minutes over the athlete's usual length before it's worth a word: the estimate is to the
 # minute and a 32-minute workout in a 30-minute window is not a different workout.
@@ -69,18 +69,29 @@ def _touched(diff: PlanDiff, before: Plan, plan: Plan) -> list[tuple[str, set[st
     return list(out.items())
 
 
+def _without(session: Session, i: int, catalog: ExerciseCatalog, goal: str | None) -> Session:
+    """`session` with its i-th exercise removed, as removing it would leave it: a superset
+    left with one exercise comes apart and every rest is worked out again."""
+    from app.coach.session_edit import fix_supersets, with_rests
+
+    left = [p.model_copy(deep=True) for p in session.prescriptions]
+    del left[i]
+    fix_supersets(left)
+    return with_rests(session, left, catalog, goal)
+
+
 def _drop_options(session: Session, window: int, keep: set[str],
-                  catalog: ExerciseCatalog) -> list[dict]:
+                  catalog: ExerciseCatalog, goal: str | None = None) -> list[dict]:
     """Exercises whose removal saves the most toward the window, accessories first; the
     first exercise of the session (its main lift) and the ones just added stay."""
-    full = estimate_session_seconds(session.prescriptions)
+    full = session_seconds(session)
     options: list[tuple[tuple, dict]] = []
     for i, p in enumerate(session.prescriptions):
         if i == 0 or p.exercise_id in keep:
             continue
-        rest = session.prescriptions[:i] + session.prescriptions[i + 1:]
-        after = -(-estimate_session_seconds(rest) // 60)
-        saves = max(1, round((full - estimate_session_seconds(rest)) / 60))
+        left = session_seconds(_without(session, i, catalog, goal))
+        after = -(-left // 60)
+        saves = max(1, round((full - left) / 60))
         ex = catalog.get(p.exercise_id)
         accessory = ex is not None and (
             ex.mechanic != "compound"
@@ -106,6 +117,7 @@ def check(before: Plan, after: Plan, diff: PlanDiff, window: int | None,
     if not window:
         return [], []
     sessions = {s.id: s for s in after.all_sessions()}
+    goals = {s.id: b.goal for b in after.blocks for w in b.weeks for s in w.sessions}
     previous = {s.id: s.estimated_minutes for s in before.all_sessions()}
     lengths: list[dict] = []
     over: list[dict] = []
@@ -124,7 +136,7 @@ def check(before: Plan, after: Plan, diff: PlanDiff, window: int | None,
         if is_over(minutes, window) and (was is None or minutes > was):
             over.append({
                 **entry, "over_by": minutes - window,
-                "drop_options": _drop_options(session, window, keep, catalog),
+                "drop_options": _drop_options(session, window, keep, catalog, goals.get(sid)),
             })
     lengths.sort(key=lambda e: e["date"])
     over.sort(key=lambda e: e["date"])

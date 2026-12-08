@@ -2,7 +2,7 @@
   "id": "evidence-periodization-v1",
   "name": "Progression, deloads, breaks and concurrent training",
   "description": "How to progress, deload, come back from a break and combine lifting with endurance work, from the rule book's checked sources.",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "domain": "periodization",
   "status": "approved",
   "curator": "rulebook",
@@ -748,7 +748,7 @@
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.9.0",
+    "generated_from": "rulebook 1.10.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

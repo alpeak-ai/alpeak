@@ -284,7 +284,7 @@ test('switching language after going back, then Finish, shows the plan in that l
   await expect(flow.getByRole('button', { name: 'Terminer' })).toBeVisible()
   await flow.getByRole('button', { name: 'Terminer' }).click()
   await expect(reveal).toBeVisible()
-  await expect(reveal.getByRole('button', { name: 'Garder mon programme' })).toBeVisible()
+  await expect(reveal.getByRole('button', { name: 'Garder mon entraînement' })).toBeVisible()
   await expect(reveal.getByRole('heading', { level: 1 })).toHaveText(/^\d+ semaines/)
   // And back to English on the plan screen.
   await reveal.getByRole('button', { name: 'English' }).click()

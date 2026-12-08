@@ -33,7 +33,10 @@ PUBLIC_FR = REPO / "apps" / "web" / "public" / "fr"
 # One word per idea. (pattern in the French, what to write instead)
 GLOSSARY: list[tuple[str, str]] = [
     (r"semaines? plus légères?", "semaine allégée"),
-    (r"(?i)(?<!\w)plans?(?!\w)", "programme (the word French speakers use for a training plan)"),
+    (r"(?i)(?<!\w)plans?(?!\w)", "entraînement (« ton entraînement »)"),
+    (r"(?i)(?<!\w)programmes?(?!\w)(?! d[’']entraînement| alimentaire)",
+     ("« ton entraînement » (Thib, 2026-12-08); « cycle » for one block of weeks; "
+      "« programme » only as « programme d’entraînement »")),
     (r"(?<!\w)appli(?!\w)", "application"),
     (r"(?<!\w)apps?(?!\w)", "application (« app » reads as English)"),
     (r"avis de confidentialité", "politique de confidentialité"),
@@ -178,6 +181,19 @@ def _report(problems: list[str]) -> None:
     if problems:
         pytest.fail(f"{len(problems)} French sentence(s) break the house style "
                     "(docs/translation/french.md):\n" + "\n".join(problems[:60]))
+
+
+# « Touche » for "tap" (Thib, 2026-12-08: never). Exercise steps keep « toucher » for a body
+# touching something (« jusqu’à toucher le sol »); every other sentence is about the screen.
+TAP = r"(?i)(?<!\w)touche[rz]?(?:-la|-le|-les)?(?!\w)(?! loin)"
+
+
+def test_tap_is_never_touche() -> None:
+    problems = [f"[{where}] « {m.group(0)} » -> « appuie », « choisis », « ouvre »: {fr!r} "
+                f"(English: {en!r})"
+                for where, en, fr in SENTENCES
+                if not where.startswith("exercise") and (m := re.search(TAP, fr))]
+    _report(problems)
 
 
 def test_the_glossary_is_followed() -> None:

@@ -79,6 +79,10 @@ def _for_client(m: ChatMessage, user_id: str, admin: bool) -> ChatMessage:
     update: dict = {"conversation_id": public_conversation_id(user_id, m.conversation_id)}
     if not admin:
         update |= {"tokens_in": None, "tokens_out": None}
+    if m.quick_replies:
+        # Suggested replies were stored in the language of their day: shown in today's.
+        update["quick_replies"] = [{**q, "label": i18n.now_in_current(q["label"])}
+                                   if q.get("label") else q for q in m.quick_replies]
     return m.model_copy(update=update)
 
 

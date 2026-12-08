@@ -369,6 +369,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (i18n.locale === shown) return
       shown = i18n.locale
       void reloadPlan(); void reloadProfile(); void reloadStatus(); void reloadOnboarding()
+      // The suggestions under the chat's messages too (the server says them in the new one).
+      getChatMessages(CHAT_PAGE)
+        .then((history) => {
+          const fresh = new Map(toMsgs(history).map((m) => [m.id, m.quickReplies]))
+          setMessages((cur) => cur.map((m) => (m.id && fresh.has(m.id) ? { ...m, quickReplies: fresh.get(m.id) } : m)))
+        })
+        .catch(() => {})
     })
   }, [reloadPlan, reloadProfile, reloadStatus, reloadOnboarding])
 

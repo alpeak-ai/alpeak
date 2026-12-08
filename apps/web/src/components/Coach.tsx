@@ -68,8 +68,12 @@ export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean, planVer
     // "Pick another day" after Undo makes no sense.
     const chips = last.quickReplies.filter((q) =>
       q.action === 'undo' ? !last.undone && (planVersion == null || String(planVersion) === q.version) : (!q.card && q.action !== 'apply' && q.action !== 'dismiss') || cardOpen)
+    // Undone: the next step is another way to do it, not a generic check-in.
+    if (last.undone) return [{ label: t`Try something else`, action: 'send' } as QuickReply, ...chips].slice(0, 4)
     if (chips.length) return chips
   }
+  // A change undone from a reply that suggested nothing.
+  if (last?.role === 'assistant' && last.undone) return [{ label: t`Try something else`, action: 'send' }]
   return hasPlan ? QUICK.map((m) => ({ label: i18n._(m), action: 'send' })) : []
 }
 

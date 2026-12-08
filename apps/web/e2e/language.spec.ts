@@ -2,7 +2,7 @@
  *  once, kept across a reload, and sent with every API call so server text matches. A
  *  phone set to a language we ship opens in it. */
 import { API_URL } from './env'
-import { expect, onboard, pickLanguage, tab, test } from './fixtures'
+import { coachShowsUp, expect, onboard, pickLanguage, tab, test } from './fixtures'
 
 test('picking French switches the app, survives a reload and asks the server in French', async ({ page }) => {
   await onboard(page)
@@ -54,4 +54,35 @@ test.describe('a phone set to French', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
     await expect(page.getByRole('button', { name: /^(Plus tard|C’est parti|Commencer)/ }).or(page.getByRole('navigation', { name: 'Main' })).first()).toBeVisible()
   })
+})
+
+test('a language picked before signing in wins over the account’s older one', async ({ page, request }) => {
+  await onboard(page)
+  // The account says English; on this phone they tapped FR on the sign-in screen.
+  await request.put(`${API_URL}/me/settings`, { data: { locale: 'en' } })
+  await page.evaluate(() => { localStorage.setItem('alpeak.locale', 'fr'); localStorage.setItem('alpeak.locale.picked', 'fr') })
+  await coachShowsUp(page)
+  const saved = page.waitForRequest((r) => r.url().includes('/me/settings') && r.method() === 'PUT')
+  await page.goto('/coach')
+  expect((await saved).postDataJSON()).toEqual({ locale: 'fr' })
+
+  // Still French everywhere, the coach's own words included.
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Aujourd’hui' })).toBeVisible()
+  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'Comment se passe ta semaine ?')
+  await expect(page.getByTestId('quick-replies').getByRole('button').first()).toHaveText('Voir ma première séance')
+  expect((await (await request.get(`${API_URL}/me/settings`)).json()).locale).toBe('fr')
+})
+
+test('when the account’s language arrives after the first paint, the whole screen follows it', async ({ page, request }) => {
+  await onboard(page)
+  // Opens in French on this phone, but the account (chosen on another device) says English.
+  await request.put(`${API_URL}/me/settings`, { data: { locale: 'en' } })
+  await page.evaluate(() => localStorage.setItem('alpeak.locale', 'fr'))
+  await coachShowsUp(page)
+  await page.goto('/coach')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  // Nothing left in French: the tabs, the message box, the suggestions.
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Today', exact: true })).toBeVisible()
+  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'How\'s your week going?')
+  await expect(page.getByTestId('quick-replies').getByRole('button').first()).toHaveText('See my first workout')
 })

@@ -215,6 +215,17 @@ def test_a_fixed_offer_gives_its_months_once_and_a_refund_takes_them_back(app_cl
 # --- 4. what isn't ours -------------------------------------------------------------------
 
 
+def test_the_app_stores_remade_3_months_counts_as_the_3_months(app_client, issuer):
+    from app.container import get_container
+
+    uid, _h = _member(app_client, issuer, "remade")
+    _expire_trial(uid)
+    _post(app_client, _event("NON_RENEWING_PURCHASE", "r1", uid, product="alpeak_3_months_2",
+                             txn="3000", original="3000"))
+    (p,) = get_container().repo.list_passes(uid)
+    assert p.months == 3 and p.provider == "app_store"
+
+
 @pytest.mark.parametrize("change", [
     {"type": "TEST"},
     {"type": "TRANSFER", "transferred_from": ["x"], "transferred_to": ["y"]},

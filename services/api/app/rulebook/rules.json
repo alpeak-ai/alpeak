@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -1053,6 +1053,44 @@
         "planner._pair_by_region"
       ],
       "note": "Coaching practice, not a study in the rule book: jumps and Olympic lifts need speed and skill, so they come right after the lead lift while the athlete is fresh; planks, crunches and carries come after the lifts, so a tired trunk never has to brace a loaded squat or deadlift. In paired sets, core work is the partner of last resort for the same reason."
+    },
+    {
+      "id": "selection.trunk_every_full_day.v1",
+      "domain": "selection",
+      "title": "Core work in every whole-body workout",
+      "basis": "consensus",
+      "status": "active",
+      "then": {
+        "patterns": [
+          "core",
+          "rotation",
+          "carry"
+        ],
+        "min_exercises": 5,
+        "spare_first": [
+          "lunge",
+          "isolation"
+        ],
+        "spare_with_partner": [
+          [
+            "vertical_pull",
+            "horizontal_pull"
+          ],
+          [
+            "vertical_push",
+            "horizontal_push"
+          ]
+        ]
+      },
+      "why": "Every full-body workout keeps one exercise for your core, so it gets trained a few times a week like your other muscles.",
+      "claims": [
+        "trunk_major_muscle_group",
+        "volume_hypertrophy_dose_response"
+      ],
+      "used_by": [
+        "planner._build_session"
+      ],
+      "note": "Core sat 8th in the full-body order, so a 5-7 exercise day never reached it and most full-body weeks had no core at all. When the day's slots hold no trunk work, the trunk exercise takes the slot the day can best spare: extra leg work or a smaller exercise (`spare_first`), a movement another full-body day of the week also trains (each movement has one keeper day, the one with it nearest the front, which never gives it up), else a vertical pull or press whose horizontal partner works the same muscles that day (`spare_with_partner`); never the day's lead lift, its squat or hinge, or a pattern the athlete is behind on. 3 workouts a week give 6-9 core sets. A day with fewer than 5 slots keeps its big lifts. Upper/lower weeks already get core on lower days."
     },
     {
       "id": "selection.main_lift_first.v1",

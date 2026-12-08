@@ -12,6 +12,7 @@ from collections import defaultdict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
+from functools import lru_cache
 
 from app import i18n, rulebook
 from app.coach import capability, novelty, plan_length, rest, safety
@@ -196,6 +197,53 @@ def _with_lower_main(
         # After the day's lead (counted among the patterns that can actually be filled).
         at = rest.index(head[0]) + 1 if head[0] != pick else 0
     return rest[:at] + [pick] + rest[at:], pick
+
+
+_TRUNK = BOOK.rule("selection.trunk_every_full_day.v1")
+_TRUNK_SPARE_FIRST = frozenset(MP(p) for p in _TRUNK["spare_first"])
+_TRUNK_PARTNERS = [(MP(p), MP(q)) for p, q in _TRUNK["spare_with_partner"]]
+
+
+def _with_trunk(
+    order: list[MovementPattern], cap: int, workable: Callable[[MovementPattern], bool],
+    elsewhere: Callable[[MovementPattern], bool], keep: frozenset[MovementPattern],
+) -> tuple[list[MovementPattern], MovementPattern | None]:
+    """A full-body day's pattern order with one trunk exercise in reach
+    (selection.trunk_every_full_day.v1). Core sits late in the full-body order, so a 5-7
+    exercise day never reached it. The trunk exercise takes the slot the day can best
+    spare: extra leg work (the day keeps its squat or hinge), a smaller exercise, a
+    movement another workout of the week also trains (`elsewhere`), else a vertical pull
+    or press whose horizontal partner trains the same muscles that day; never the day's
+    lead or a pattern in `keep`. Returns the order and the pattern this rule placed (None when
+    the day already has trunk work, is too short, nothing for the trunk can be done, or
+    every slot holds a movement nothing else covers)."""
+    if cap < int(_TRUNK["min_exercises"]):
+        return order, None
+    usable = [p for p in order if workable(p)]
+    head = usable[:cap]
+    if len(head) < cap or any(p in _TRUNK_REGION for p in head):
+        return order, None
+    pick = next((MP(p) for p in _TRUNK["patterns"] if workable(MP(p))), None)
+    if pick is None:
+        return order, None
+    free = [p for p in head[1:] if p not in keep]
+    spare = next((p for p in reversed(free) if p in _TRUNK_SPARE_FIRST), None) or next(
+        (p for p in reversed(free) if elsewhere(p)), None) or next(
+        (p for p, partner in _TRUNK_PARTNERS if p in free and partner in head), None)
+    if spare is None:
+        return order, None
+    out = [pick if p == spare else p for p in order if p != pick]
+    # The spared pattern goes just past the session's room, so a longer window gets it.
+    last = max(out.index(p) for p in [pick, *head] if p != spare)
+    out.insert(last + 1, spare)
+    return out, pick
+
+
+def _lead_first(order: list[MovementPattern], constraints: _Constraints) -> list[MovementPattern]:
+    """Undertrained patterns lead every session that can take them (a full-body day 3
+    that rotated squat and hinge out would otherwise skip them all week)."""
+    lead = [p for p in constraints.lead_patterns if p in order]
+    return lead + [p for p in order if p not in lead]
 
 
 def _rotate(seq: list, n: int) -> list:
@@ -532,6 +580,8 @@ class _Constraints:
     # They train seated (a wheelchair, can't stand): only `Exercise.seated` work and seated
     # cardio (population.trains_seated.v1).
     seated: bool = False
+    # Full-body workouts a week (selection.trunk_every_full_day.v1 reads the other days).
+    full_days: int = 0
 
     def region_reason(self, ex: Exercise) -> str | None:
         """Why a known injury keeps `ex` out, or None. Machine isolation work is still fine
@@ -760,11 +810,7 @@ def _build_session(
         order, muscles, variety = list(_DAY_PATTERNS[day_type]), DAY_MUSCLES[day_type], slot // 2
     else:
         order, muscles, variety = _rotate(PATTERN_PRIORITY, slot), None, slot
-    if constraints.lead_patterns:
-        # Undertrained patterns lead every session that can take them (a full-body day 3
-        # that rotated squat and hinge out would otherwise skip them all week).
-        lead = [p for p in constraints.lead_patterns if p in order]
-        order = lead + [p for p in order if p not in lead]
+    order = _lead_first(order, constraints)
     cap = min(params.exercises_per_session, params.max_exercises or 99)
     pairs = pairs_every_lift(goal)
 
@@ -776,19 +822,42 @@ def _build_session(
             and (muscles is None or (ex.primary_muscles and set(ex.primary_muscles) <= muscles))
         ]
 
-    lower_main = None
-    if day_type == "full":
+    def workable(p: MovementPattern) -> bool:
+        return bool(candidates_for(p, set()))
+
+    def full_day(order: list[MovementPattern], day: int,
+                 ) -> tuple[list[MovementPattern], MovementPattern | None]:
         # A sore knee keeps the hinge as every day's main leg lift; its knee-friendly
         # squats (safety.spares_knee) come as extra leg work, not in the hinge's place.
         knee_kept = constraints.knee_only_patterns
-        order, lower_main = _with_lower_main(
-            order, slot, cap,
-            lambda p: p not in knee_kept and bool(candidates_for(p, set())))
+        order, lower = _with_lower_main(
+            order, day, cap, lambda p: p not in knee_kept and workable(p))
         if pairs:
             # Losing fat, few lifts in a short window: legs, a push and a pull come first,
             # so the day trains all three even when only three lifts fit
             # (time.paired_sets.v1).
-            order = _legs_push_pull_first(order, lambda p: bool(candidates_for(p, set())))
+            order = _legs_push_pull_first(order, workable)
+        return order, lower
+
+    lower_main = trunk = None
+    if day_type == "full":
+        order, lower_main = full_day(order, slot)
+        # What the week's other full-body workouts train, from the same rotation: core
+        # takes a slot only from a movement the week still gets elsewhere.
+        # Each movement has one keeper, the day that has it nearest the front (then the
+        # earliest day), which never gives it up, so two days can't each count on the other.
+        me = slot % max(constraints.full_days, 1)
+        rank: dict[MovementPattern, list[tuple[int, int]]] = defaultdict(list)
+        for day in range(constraints.full_days):
+            o = order if day == me else full_day(
+                _lead_first(_rotate(PATTERN_PRIORITY, day), constraints), day)[0]
+            for i, p in enumerate([p for p in o if workable(p)][:cap]):
+                rank[p].append((i, day))
+        mine = {p: (i, me) for p, places in rank.items() for i, d in places if d == me}
+        order, trunk = _with_trunk(
+            order, cap, workable,
+            lambda p: p in mine and min(rank[p]) < mine[p],
+            frozenset({*constraints.lead_patterns, *([lower_main] if lower_main else [])}))
     if muscles is None and not (
         constraints.excluded_muscles or constraints.excluded_patterns or constraints.avoid_names
         or constraints.never_equipment or constraints.never_names
@@ -865,8 +934,12 @@ def _build_session(
         # A lift the athlete does or named ("the row machine over the chest-supported row")
         # is more specific than an equipment preference: it is still picked when its
         # equipment isn't the preferred kind.
-        liked = [c for c in (gear or candidates) if _is_preferred(c, constraints.preferred)] or [
-            c for c in candidates if _is_preferred(c, constraints.preferred)]
+        liked = [c for c in (gear or candidates)
+                 if _is_preferred_here(c, constraints.preferred, catalog)] or [
+            c for c in candidates if _is_preferred_here(c, constraints.preferred, catalog)]
+        # The lift itself, by its own name, before longer names that contain it ("Lat
+        # Pulldown" they do, not "Close-Grip Front Lat Pulldown").
+        liked = [c for c in liked if _norm(c.name) in constraints.preferred] or liked
         candidates = gear or candidates
         in_pool = {c.id for c in candidates}
         candidates = [*(c for c in liked if c.id not in in_pool), *candidates]
@@ -912,7 +985,7 @@ def _build_session(
         presc.why[:0] = _selection_why(
             ex, pattern, constraints, first=not prescriptions, stretch=bool(stretch),
             liked=ex in liked, gear=ex in gear, kept=ex in kept and swap is None,
-            lower=pattern == lower_main,
+            lower=pattern == lower_main, trunk=pattern == trunk,
         )
         if pairs and ex.id in _EASY_PAIR["picks"].get(pattern.value, []):
             presc.why.append(_EASY_PAIR.trace(kind="selection",
@@ -1142,7 +1215,8 @@ def _novelty_why(ex: Exercise, pattern: MovementPattern, constraints: _Constrain
 
 def _selection_why(ex: Exercise, pattern: MovementPattern, constraints: _Constraints, *,
                    first: bool, stretch: bool, liked: bool, gear: bool,
-                   kept: bool = False, lower: bool = False) -> list[Why]:
+                   kept: bool = False, lower: bool = False,
+                   trunk: bool = False) -> list[Why]:
     """Why this exercise got its slot (DESIGN.md §10 decision trace)."""
     words = PATTERN_WORDS.get(pattern, pattern.value.replace("_", " ").capitalize())
     out: list[Why] = []
@@ -1150,6 +1224,8 @@ def _selection_why(ex: Exercise, pattern: MovementPattern, constraints: _Constra
         # The slot itself came from the full-body legs rule; the pick reason (familiar,
         # preferred gear...) still follows below.
         out.append(_LOWER_MAIN.trace(kind="selection", pattern=words))
+    if trunk:
+        out.append(_TRUNK.trace(kind="selection"))
     if stretch:
         v = constraints.verdict(ex)
         out.append(BOOK.rule("selection.stretch.v1").trace(
@@ -1167,7 +1243,7 @@ def _selection_why(ex: Exercise, pattern: MovementPattern, constraints: _Constra
     elif gear and ex.equipment:
         out.append(BOOK.rule("selection.preferred_equipment.v1").trace(
             kind="selection", equipment=_gear_words(ex.equipment)))
-    elif not lower:
+    elif not lower and not trunk:
         out.append(BOOK.rule("selection.pattern_order.v1").trace(
             kind="selection", pattern=words.lower() + " work"))
     if not stretch and constraints.beginner and _simple_version(ex, constraints):
@@ -1651,6 +1727,27 @@ def _is_preferred(ex: Exercise, preferred: tuple[str, ...]) -> bool:
     return any(p == name or (len(p) > 4 and (p in name or name in p)) for p in preferred)
 
 
+def _is_preferred_here(ex: Exercise, preferred: tuple[str, ...],
+                       catalog: ExerciseCatalog) -> bool:
+    """`ex` is a lift the athlete does or named, for this slot: a name that only contains
+    theirs counts unless theirs is itself a catalog lift of another movement ("Push Up" is
+    a push, so "Push Up To Side Plank" in the core slot isn't the push-up they do)."""
+    name = _norm(ex.name)
+    for p in preferred:
+        if p == name:
+            return True
+        if len(p) > 4 and (p in name or name in p):
+            own = _catalog_by_name(catalog).get(p)
+            if own is None or own.movement_pattern == ex.movement_pattern:
+                return True
+    return False
+
+
+@lru_cache(maxsize=4)
+def _catalog_by_name(catalog: ExerciseCatalog) -> dict[str, Exercise]:
+    return {_norm(e.name): e for e in catalog.all()}
+
+
 def _preference_rank(ex: Exercise, preferred: tuple[str, ...]) -> int:
     """Where `ex` stands in the athlete's preferred lifts (declared ones come first), or
     len(preferred) when it isn't one."""
@@ -2056,6 +2153,7 @@ def _assemble(
 
     kinds = day_kinds(days, user.split_choice)
     ppl = wants_ppl(days, user.split_choice)
+    constraints = replace(constraints, full_days=kinds.count("full"))
 
     def day_type(slot: int) -> str:
         return kinds[slot % len(kinds)] if kinds else "full"

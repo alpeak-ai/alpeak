@@ -47,8 +47,13 @@ def test_a_change_to_every_workout_leads_with_a_short_summary(scenario):
     summary = out["summary"]
     # A few lines, not a page: what changes, where, and the time it costs.
     assert 1 <= len(summary) <= 3, summary
-    assert summary[0] == "One more set on 2 exercises", summary
-    assert summary[1] == f"In each of your {n} workouts", summary
+    pushes = [{p["exercise_id"] for p in ses["prescriptions"]
+               if s.exercise(p["exercise_id"]).movement_pattern in UPPER}
+              for ses in s.sessions(plan)]
+    assert summary[0] == f"One more set on {len(set().union(*pushes))} exercises", summary
+    # "In each" when every workout changes the same way, else "across all".
+    where = "In each of your" if len({len(x) for x in pushes}) == 1 else "Across all"
+    assert summary[1] == f"{where} {n} workouts", summary
     longest = max(x["minutes"] for x in out["session_length"])
     assert summary[2].endswith(f"min longer each, up to {longest} min (your usual is 45)"), summary
     # Short lines: nothing a phone wraps into a paragraph.
@@ -60,7 +65,9 @@ def test_the_reply_is_told_not_to_repeat_the_card(scenario):
 
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake(session_minutes=45, goals=["build muscle"])
+    # Two sets more, so some workouts run past the usual 45 min.
     out = _upper_body_ask(s, s.build_plan(starts_in_weeks=1), more=2)
+    assert out["over_time"], out["summary"]
     seen = tools.for_model("propose_plan_change", out)
     assert seen["card_shows"] == out["summary"]
     assert "Don't list days" in seen["reply_length"]

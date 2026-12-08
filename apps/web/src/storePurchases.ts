@@ -9,7 +9,9 @@
  *  "months_12"), with the store's own price. Native-only: the website never loads it. */
 import { Capacitor } from '@capacitor/core'
 import { Browser } from '@capacitor/browser'
-import { Purchases, type PurchasesPackage } from '@revenuecat/purchases-capacitor'
+import {
+  INTRO_ELIGIBILITY_STATUS, PERIOD_UNIT, Purchases, RECURRENCE_MODE, type PurchasesPackage,
+} from '@revenuecat/purchases-capacitor'
 
 import { getBillingConfig } from './api'
 
@@ -23,6 +25,10 @@ export interface StoreOption {
   /** The price as a number and its currency, for "a month" lines. */
   amount: number
   currency: string
+  /** A lower price for the first months that the store will charge this person (the
+   *  monthly's introductory offer, e.g. the New Year price): its formatted price and how
+   *  many months it lasts. Absent when there is none or they've had it before. */
+  intro?: { price: string; months: number }
   pkg: PurchasesPackage
 }
 
@@ -63,11 +69,40 @@ export async function storeOptions(): Promise<StoreOption[]> {
   for (const kind of KINDS) {
     const pkg = pkgs.find((p) => p.identifier === kind)
     if (pkg) {
+      const intro = kind === 'monthly' ? await introFor(pkg) : undefined
       out.push({ kind, pkg, price: pkg.product.priceString, amount: pkg.product.price,
-        currency: pkg.product.currencyCode })
+        currency: pkg.product.currencyCode, ...(intro ? { intro } : {}) })
     }
   }
   return out
+}
+
+/** The first-months price the store will actually charge for `pkg`, if any.
+ *  Google only offers this person the offers they qualify for, and RevenueCat buys the
+ *  default one, so its limited-time phase is the price. Apple shows the offer to
+ *  everyone, so ask whether this person still qualifies (never had it before). */
+async function introFor(pkg: PurchasesPackage): Promise<StoreOption['intro']> {
+  const product = pkg.product
+  if (thisStore() === 'play_store') {
+    const phase = product.defaultOption?.pricingPhases.find((p) =>
+      p.recurrenceMode === RECURRENCE_MODE.FINITE_RECURRING && (p.billingCycleCount ?? 0) > 0
+      && p.billingPeriod.unit === PERIOD_UNIT.MONTH && p.billingPeriod.value === 1)
+    return phase ? { price: phase.price.formatted, months: phase.billingCycleCount ?? 0 } : undefined
+  }
+  const intro = product.introPrice
+  if (!intro || intro.price <= 0 || intro.periodUnit !== 'MONTH' || intro.periodNumberOfUnits !== 1
+    || intro.cycles <= 0) return undefined
+  try {
+    const seen = await Purchases.checkTrialOrIntroductoryPriceEligibility({
+      productIdentifiers: [product.identifier],
+    })
+    if (seen[product.identifier]?.status !== INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE) {
+      return undefined
+    }
+  } catch {
+    return undefined
+  }
+  return { price: intro.priceString, months: intro.cycles }
 }
 
 /** Buys `option`. False when the person closed the store's sheet. */

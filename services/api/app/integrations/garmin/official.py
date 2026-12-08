@@ -378,6 +378,13 @@ class GarminOfficialProvider(PhoneHealthProvider):
             day_reading(uid, item, resting_hr=int(rhr) if rhr else None)
         for uid, item in items("hrv"):
             day_reading(uid, item, hrv_ms=_num(item, "lastNightAvg"))
+        # Body Battery comes in Garmin's stress feed: keep the day's highest level, the
+        # charge after sleep, as the other Garmin connection does.
+        for uid, item in items("stressDetails"):
+            levels = item.get("timeOffsetBodyBatteryValues")
+            values = [v for v in levels.values() if isinstance(v, int | float) and 0 <= v <= 100] \
+                if isinstance(levels, dict) else []
+            day_reading(uid, item, body_battery=int(max(values)) if values else None)
 
         # Garmin tells us when someone disconnects us from their Garmin account.
         for item in body.get("deregistrations") or []:

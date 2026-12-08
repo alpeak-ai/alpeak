@@ -227,7 +227,7 @@ function ConnectedSheet({ provider, onClose }: { provider: Integration; onClose:
         <div>
           <dt><Trans>Last sync</Trans></dt>
           <dd className={provider.last_sync_ok === false ? 'error' : provider.last_sync_at ? 'ok' : ''}>
-            {provider.last_sync_at ? new Date(provider.last_sync_at).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : t`Not yet`}
+            {provider.last_sync_at ? new Date(provider.last_sync_at).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : provider.connect_method === 'garmin_consent' ? t`Waiting for your watch to sync with Garmin Connect` : t`Not yet`}
           </dd>
         </div>
         {provider.capabilities.includes('send_workouts') && (

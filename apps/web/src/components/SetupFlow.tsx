@@ -112,7 +112,8 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
   const [goalText, setGoalText] = useState(words?.goal ?? '')
   const [areas, setAreas] = useState<string[]>(tappedAreas)
   const [careText, setCareText] = useState(words?.care ?? '')
-  const [imperial, setImperial] = useState(() => typeof navigator !== 'undefined' && /^en-(US|LR|MM)$/i.test(navigator.language))
+  // cm / kg for everyone, whatever the browser language; ft / lb is one tap away.
+  const [imperial, setImperial] = useState(false)
   const [cm, setCm] = useState('')
   const [kg, setKg] = useState('')
   const [ft, setFt] = useState('')

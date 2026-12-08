@@ -154,8 +154,8 @@ test('height and weight in the flow answer that question', async ({ page }) => {
   const sent = formSent(page)
   await fillSetupFlow(page, {
     about: async (f) => {
-      const metric = f.getByRole('button', { name: 'Use cm / kg' })
-      if (await metric.isVisible()) await metric.click()
+      // cm / kg by default, even in US English (these tests run in en-US).
+      await expect(f.getByRole('button', { name: 'Use ft / lb' })).toBeVisible()
       await f.getByLabel('Height in cm').fill('90')
       await expect(f.getByRole('alert')).toContainText('looks off')
       await expect(f.getByRole('button', { name: 'Continue' })).toBeDisabled()

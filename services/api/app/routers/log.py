@@ -84,6 +84,7 @@ def log_session(
         e.prescription_id: Actual(
             sets=e.sets, reps=e.reps, weight_kg=e.weight_kg, rpe=e.rpe,
             duration_seconds=e.duration_seconds, source=e.source,
+            skipped_sets=e.skipped_sets or None, skip_reason=e.skip_reason,
         )
         for e in req.entries
     }

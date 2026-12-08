@@ -44,6 +44,10 @@ class Actual(Base):
     rpe: float | None = None
     rest_seconds: int | None = None  # rest actually taken after this set (Garmin rest step)
     duration_seconds: int | None = None  # how long the set lasted (a timed set / interval)
+    # Sets of it the athlete skipped (live workout "Skip"), and why, when they said: the
+    # coach reads both (athlete_state._did), and a reason can change the workouts ahead.
+    skipped_sets: int | None = None
+    skip_reason: str | None = None  # SKIP_REASONS
     performed_at: datetime | None = None
     source: str = "manual"  # "manual" | "garmin"
 

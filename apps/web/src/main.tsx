@@ -7,8 +7,10 @@ import { AuthGate } from './components/SignIn'
 import { GiftPage } from './components/GiftPage'
 import { LoginPage } from './components/LoginPage'
 import { UpdatingNotice } from './components/UpdatingNotice'
+import { UpdateRequired } from './components/UpdateRequired'
 import { activate, i18n, initialLocale } from './i18n'
 import { reloadOnStaleBuild } from './lib/updating'
+import { startLiveUpdates } from './liveUpdate'
 import { applyWinterIcon } from './lib/season'
 import { initTheme } from './theme'
 import '@fontsource-variable/bricolage-grotesque'
@@ -41,11 +43,13 @@ function Root() {
       {/* Give Alpeak: open to anyone, signed in or not. */}
       {/* Our own sign-in screen, which ZITADEL hands its sign-ins to (app.own_login). */}
       {window.location.pathname.startsWith('/auth/login') ? <LoginPage /> : window.location.pathname === '/gift' ? <GiftPage /> : (
-        <AuthGate>
-          <ConsentGate>
-            <App />
-          </ConsentGate>
-        </AuthGate>
+        <UpdateRequired>
+          <AuthGate>
+            <ConsentGate>
+              <App />
+            </ConsentGate>
+          </AuthGate>
+        </UpdateRequired>
       )}
     </>
   )
@@ -59,4 +63,6 @@ void activate(initialLocale()).finally(() => {
       </I18nProvider>
     </React.StrictMode>,
   )
+  // The phone app: this bundle started, so keep it; then look for a newer one.
+  requestAnimationFrame(() => { void startLiveUpdates() })
 })

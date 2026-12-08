@@ -62,6 +62,7 @@ type Work = { start: number; until: number; lead: boolean }
  *  exercise); a rest's last three ticks already count down when it ends by itself. */
 const LEAD_MS = 3000
 
+// Also read by src/liveUpdate.ts: the app never switches to a new release mid-workout.
 const KEY = 'alpeak.liveWorkout'
 
 /** The Next card's "tap to see how", for a person's first workouts only: gone once they've

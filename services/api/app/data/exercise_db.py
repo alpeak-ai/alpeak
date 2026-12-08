@@ -57,6 +57,9 @@ class ExerciseCatalog:
     def __init__(self, exercises: list[Exercise]) -> None:
         self._exercises = exercises
         self._by_id = {e.id: e for e in exercises}
+        # The catalog never changes once loaded, and building one plan asks for the
+        # same few equipment/pattern pools thousands of times: filter each once.
+        self._pools: dict[tuple[MovementPattern | None, frozenset[str]], tuple[Exercise, ...]] = {}
 
     @classmethod
     def load(cls, path: Path | None = None) -> ExerciseCatalog:
@@ -70,16 +73,26 @@ class ExerciseCatalog:
     def get(self, exercise_id: str) -> Exercise | None:
         return self._by_id.get(exercise_id)
 
+    def _pool(
+        self, pattern: MovementPattern | None, equipment: list[str] | None
+    ) -> tuple[Exercise, ...]:
+        key = (pattern, frozenset(equipment or ()))
+        pool = self._pools.get(key)
+        if pool is None:
+            pool = tuple(
+                e for e in self._exercises
+                if (pattern is None or e.movement_pattern == pattern) and fits(e, equipment)
+            )
+            self._pools[key] = pool
+        return pool
+
     def available(self, equipment: list[str] | None) -> list[Exercise]:
-        if not equipment:
-            return self.all()
-        return [e for e in self._exercises if fits(e, equipment)]
+        return list(self._pool(None, equipment))
 
     def by_pattern(
         self, pattern: MovementPattern, equipment: list[str] | None = None
     ) -> list[Exercise]:
-        pool = self.available(equipment)
-        return [e for e in pool if e.movement_pattern == pattern]
+        return list(self._pool(pattern, equipment))
 
 
 @lru_cache(maxsize=1)

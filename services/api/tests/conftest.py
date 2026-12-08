@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import os
+import zlib
 from collections.abc import Iterator
 
 import pytest
@@ -43,6 +44,24 @@ def pytest_configure(config: pytest.Config) -> None:
         "logged_errors_expected: the test exercises a failure path, so an ERROR log with a "
         "traceback is expected and does not fail it (tests/conftest.py)",
     )
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """TEST_SHARD=2/4 runs only that part of the suite (CI splits it across runners).
+    A test's part comes from a hash of its id, so it is the same on every run and every
+    xdist worker, and a new test lands in one part without touching the others."""
+    shard = os.environ.get("TEST_SHARD")
+    if not shard:
+        return
+    index, total = (int(n) for n in shard.split("/"))
+    keep: list[pytest.Item] = []
+    drop: list[pytest.Item] = []
+    for item in items:
+        part = zlib.crc32(item.nodeid.encode()) % total + 1
+        (keep if part == index else drop).append(item)
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+        items[:] = keep
 
 
 @pytest.fixture(autouse=True)

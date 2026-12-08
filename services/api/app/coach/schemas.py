@@ -589,7 +589,7 @@ class IntegrationOut(BaseModel):
     name: str
     capabilities: list[str]
     state: str  # connected | not_connected | needs_attention | coming_soon
-    connect_method: str  # sign_in | phone_app | none
+    connect_method: str  # sign_in | phone_app | garmin_consent | none
     summary: str = ""
     last_sync_at: str | None = None
     last_sync_ok: bool | None = None

@@ -2,3 +2,6 @@
 # A throwaway Fernet key written into a test in an early commit of PR #142; the test now
 # makes its key at run time.
 af5e969a03478f2603fbb305e80cdabd16b0dfd8:services/api/tests/test_auth.py:generic-api-key:317
+# A throwaway Fernet key written into the Garmin official-program test in the first commit of
+# PR #267; the test now makes its key at run time.
+ff5738c1a04012a4d0bfe19ca659474e6cb7a17d:services/api/tests/test_garmin_official.py:generic-api-key:31

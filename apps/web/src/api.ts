@@ -22,6 +22,7 @@ import type {
   ForecastReport,
   Health,
   HealthDetails,
+  GarminSetup,
   Integrations,
   Learning,
   Membership,
@@ -455,6 +456,16 @@ export async function garminSignInCode(code: string): Promise<SignInResult> {
   return json<SignInResult>(await apiFetch(`${API_URL}/integrations/garmin/sign-in/code`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
   }))
+}
+
+/** Garmin's own consent page, where the member allows Garmin to share with Alpeak. */
+export async function garminConnect(): Promise<{ url: string }> {
+  return json(await apiFetch(`${API_URL}/integrations/garmin/connect`, { method: 'POST' }))
+}
+
+/** What to paste into Garmin's developer portal (Admin). */
+export async function getGarminSetup(): Promise<GarminSetup> {
+  return json(await apiFetch(`${API_URL}/admin/garmin`))
 }
 
 /** The athlete allowed the app to read the phone's health store. */

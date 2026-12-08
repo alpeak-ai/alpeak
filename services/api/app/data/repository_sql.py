@@ -608,6 +608,15 @@ class _DocumentRepository:
             ).fetchall()
         return [SyncCursor.model_validate_json(_text(r[0])) for r in rows]
 
+    def find_sync_cursors(self, source: str, stream: str, value: str) -> list[SyncCursor]:
+        with self._lock:
+            rows = self._execute(
+                self._sql("SELECT doc FROM sync_cursors WHERE source = ? AND stream = ?"),
+                (source, stream),
+            ).fetchall()
+        found = (SyncCursor.model_validate_json(_text(r[0])) for r in rows)
+        return [c for c in found if c.cursor_value == value]
+
     def get_sync_cursor(self, user_id: str, source: str, stream: str) -> SyncCursor | None:
         """Get the sync cursor for a (user_id, source, stream) combination."""
         with self._lock:

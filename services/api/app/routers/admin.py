@@ -336,6 +336,30 @@ class WelcomeNote(BaseModel):
     by: str = Field(default="", max_length=80)
 
 
+class GarminSetupOut(BaseModel):
+    """What to paste into Garmin's developer portal (official program), or that it isn't
+    set up (GARMIN_CLIENT_ID / GARMIN_CLIENT_SECRET)."""
+
+    configured: bool
+    callback_url: str = ""  # the sign-in return address ("redirect URL")
+    push_url: str = ""  # where Garmin sends new data (every summary type's endpoint)
+    public_url_set: bool = False
+
+
+@router.get("/admin/garmin", response_model=GarminSetupOut)
+def get_garmin_setup(_: str = Depends(require_admin)) -> GarminSetupOut:
+    from app.integrations.garmin import official
+
+    s = get_container().settings
+    if not official.is_configured(s):
+        return GarminSetupOut(configured=False, public_url_set=bool(s.public_url))
+    return GarminSetupOut(
+        configured=True, public_url_set=bool(s.public_url),
+        callback_url=official.public_address(s, official.callback_path()),
+        push_url=official.public_address(s, official.push_path(s)),
+    )
+
+
 @router.get("/admin/welcome-note", response_model=WelcomeNote)
 def get_welcome_note(_: str = Depends(require_admin)) -> WelcomeNote:
     cfg = access.join_config(get_container().repo)

@@ -3,9 +3,9 @@ import { revealSoon } from '../lib/reveal'
 import { Trans } from '@lingui/react/macro'
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
-import { getAdminMembers, getAllowance, getJoinSettings, getWaitlist, inviteFromWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberServerGarmin, setMemberTier } from '../api'
+import { getAdminMembers, getAllowance, getGarminSetup, getJoinSettings, getWaitlist, inviteFromWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberServerGarmin, setMemberTier } from '../api'
 import { useStore } from '../store'
-import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, JoinSettings, MemberTier, WaitlistEntry } from '../types'
+import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, GarminSetup, JoinSettings, MemberTier, WaitlistEntry } from '../types'
 import { errMsg } from '../lib/sessionOps'
 import { Icon } from './ui/Icon'
 import { PREVIEW, SHIPPED } from '../i18n'
@@ -52,6 +52,33 @@ function ServerCard() {
       {sheet === 'test' && membership && <TestPaymentSheet m={membership} onClose={() => setSheet(null)} />}
       {sheet === 'language' && <LanguageSheet languages={[...SHIPPED, ...PREVIEW]} onClose={() => setSheet(null)} />}
       {sheet === 'dev' && <DevSheet onClose={() => setSheet(null)} />}
+    </section>
+  )
+}
+
+/** Garmin's developer portal asks for two addresses: where people come back after
+ *  connecting, and where Garmin sends new data. Shown once the program is set up. */
+function GarminSetupCard() {
+  const { toast } = useStore()
+  const [setup, setSetup] = useState<GarminSetup | null>(null)
+  useEffect(() => {
+    let live = true
+    getGarminSetup().then((g) => { if (live) setSetup(g) }).catch(() => {})
+    return () => { live = false }
+  }, [])
+  if (!setup?.configured) return null
+  const copy = async (text: string) => {
+    try { await navigator.clipboard.writeText(text); toast(t`Copied`) } catch { toast(t`Couldn't copy. Select the address instead.`, 'error') }
+  }
+  return (
+    <section className="card admin-card" data-testid="admin-garmin">
+      <div className="admin-head"><h3>Garmin</h3></div>
+      {!setup.public_url_set && <p className="hint admin-error"><Trans>Set PUBLIC_URL on the server first: these addresses start with it.</Trans></p>}
+      <p className="hint"><Trans>In Garmin's developer portal, use this as the app's redirect address:</Trans></p>
+      <p><code className="admin-code">{setup.callback_url}</code> <button className="link-btn" onClick={() => void copy(setup.callback_url)}><Trans>Copy</Trans></button></p>
+      <p className="hint"><Trans>And this as the push address for every kind of data (workouts, sleep, daily summaries, HRV, deregistrations):</Trans></p>
+      <p><code className="admin-code">{setup.push_url}</code> <button className="link-btn" onClick={() => void copy(setup.push_url)}><Trans>Copy</Trans></button></p>
+      <p className="hint"><Trans>Keep the push address private: anyone who has it can send data in your members' names.</Trans></p>
     </section>
   )
 }
@@ -754,6 +781,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
         </button>
       </section>
 
+      <GarminSetupCard />
       <ServerCard />
     </div>
   )

@@ -1861,6 +1861,10 @@ msgstr "Salle de sport complète"
 msgid "General fitness"
 msgstr "Forme générale"
 
+#: src/components/LiveWorkout.tsx
+msgid "Get ready"
+msgstr "En place"
+
 #: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
 msgid "Get started"
@@ -2945,6 +2949,11 @@ msgstr "Ensuite, Health Connect te demande quoi partager. Les séances et le som
 #: src/components/Integrations.tsx
 msgid "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Ensuite, ton iPhone te demande quoi partager. Les séances et le sommeil comptent le plus ; la fréquence cardiaque aide le coach à juger ta récupération."
+
+#. placeholder {0}: p.display_name
+#: src/components/LiveWorkout.tsx
+msgid "Next: how to do {0}"
+msgstr "Suivant : comment faire {0}"
 
 #: src/components/ProfileCards.tsx
 #: src/components/ValueEditor.tsx
@@ -4123,6 +4132,7 @@ msgstr "Dépenses"
 msgid "Sport or activity"
 msgstr "Sport ou activité"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 msgid "Start"
 msgstr "Démarrer"

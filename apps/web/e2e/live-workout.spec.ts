@@ -154,7 +154,15 @@ test('a workout can be logged afterwards instead, and a started one discarded', 
   await expect(page.getByText('Done today')).toHaveCount(0)
 })
 
-test('the rest timer counts down, can be changed, and says go', async ({ page }) => {
+test('the rest timer counts down, can be changed, ticks, and moves on by itself', async ({ page }) => {
+  // Counts the tones the browser is asked to play (ticks and the end tone).
+  await page.evaluate(() => {
+    const w = window as unknown as { tones: number }
+    w.tones = 0
+    const real = AudioContext.prototype.createOscillator
+    AudioContext.prototype.createOscillator = function (this: AudioContext) { w.tones++; return real.call(this) }
+  })
+  const tones = () => page.evaluate(() => (window as unknown as { tones: number }).tones)
   await page.getByRole('button', { name: 'Start workout' }).click()
   await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
   const rest = page.getByTestId('live-rest')
@@ -169,10 +177,85 @@ test('the rest timer counts down, can be changed, and says go', async ({ page })
   expect(await left()).toBeGreaterThan(before + 10)
   await rest.getByRole('button', { name: '15 seconds less' }).click()
   expect(await left()).toBeLessThan(before + 5)
-  await page.clock.fastForward((await left()) * 1000 + 500)
-  await expect(timer).toContainText('Go')
-  await expect(rest).toHaveClass(/\bgo\b/)
-  // It waits for the next set to be started.
-  await rest.getByRole('button', { name: 'Start next set' }).click()
+  // Any question about the set answered, time's up: the next set is on screen, no tap.
+  const fit = rest.getByTestId('live-fit')
+  if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
+  await page.clock.fastForward((await left()) * 1000 + 1500)
   await expect(page.getByTestId('live-workout').getByText(/^Set 2 of/)).toBeVisible()
+  await expect(rest).toHaveCount(0)
+  // Heard without looking: three ticks and a tone at zero.
+  expect(await tones()).toBeGreaterThanOrEqual(1)
+})
+
+test('a rest asking how an exercise felt waits for the answer, then moves on by itself', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  const live = page.getByTestId('live-workout')
+  const total = Number((await live.getByText(/^Set 1 of \d+/).textContent())!.match(/of (\d+)/)![1])
+  for (let n = 1; n < total; n++) {
+    await live.getByRole('button', { name: 'Done', exact: true }).click()
+    await nextSet(page)
+  }
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  const rest = page.getByTestId('live-rest')
+  const feel = rest.getByTestId('live-feel')
+  await expect(feel).toBeVisible()
+  // Time's up, but the question is still open: the rest says go and waits.
+  await page.clock.fastForward(10 * 60_000)
+  await expect(rest.getByRole('timer')).toContainText('Go')
+  await expect(rest).toHaveClass(/\bgo\b/)
+  await feel.getByRole('radio', { name: 'About right' }).click()
+  await expect(feel.getByRole('radio', { name: 'About right' })).toHaveAttribute('aria-checked', 'true')
+  await page.clock.fastForward(2000)
+  await expect(rest).toHaveCount(0)
+  await expect(live.getByText(/^Set 1 of/)).toBeVisible()
+})
+
+test('during a rest, what comes next opens its how-to, and the rest carries on after', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  const live = page.getByTestId('live-workout')
+  const name = (await live.getByRole('heading', { level: 1 }).textContent())!
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  const rest = page.getByTestId('live-rest')
+  await rest.getByTestId('live-next').click()
+  const sheet = page.getByRole('dialog', { name })
+  await expect(sheet.getByTestId('how-to').locator('ol li').first()).toBeVisible()
+  // Reading it holds the rest even once time is up; closing it moves on.
+  await page.clock.fastForward(10 * 60_000)
+  await expect(sheet.getByTestId('how-to')).toBeVisible()
+  await sheet.getByRole('button', { name: 'Close' }).click()
+  const fit = rest.getByTestId('live-fit')
+  if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
+  await page.clock.fastForward(2000)
+  await expect(live.getByText(/^Set 2 of/)).toBeVisible()
+})
+
+test('the screen stays on during a workout and is let go when it is left', async ({ page }) => {
+  // Watches the browser's own wake lock: each lock asked for, and whether it was let go.
+  await page.evaluate(() => {
+    const w = window as unknown as { locks: { asked: number; held: number }; lastLock?: WakeLockSentinel }
+    w.locks = { asked: 0, held: 0 }
+    const real = navigator.wakeLock.request.bind(navigator.wakeLock)
+    navigator.wakeLock.request = async (type) => {
+      w.locks.asked++
+      const lock = await real(type)
+      w.locks.held++
+      w.lastLock = lock
+      lock.addEventListener('release', () => { w.locks.held-- })
+      return lock
+    }
+  })
+  const locks = () => page.evaluate(() => (window as unknown as { locks: { asked: number; held: number } }).locks)
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  await expect(page.getByTestId('live-workout')).toBeVisible()
+  await expect.poll(async () => (await locks()).asked).toBe(1)
+  await expect.poll(async () => (await locks()).held).toBe(1)
+  // The browser lets go when the page is hidden (another app, a call); coming back asks again.
+  await page.evaluate(async () => {
+    await (window as unknown as { lastLock: WakeLockSentinel }).lastLock.release()
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect.poll(async () => (await locks()).asked).toBe(2)
+  await expect.poll(async () => (await locks()).held).toBe(1)
+  await page.getByTestId('live-workout').getByRole('button', { name: 'Close' }).click()
+  await expect.poll(async () => (await locks()).held).toBe(0)
 })

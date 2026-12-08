@@ -1861,6 +1861,10 @@ msgstr "Full gym"
 msgid "General fitness"
 msgstr "General fitness"
 
+#: src/components/LiveWorkout.tsx
+msgid "Get ready"
+msgstr "Get ready"
+
 #: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
 msgid "Get started"
@@ -2945,6 +2949,11 @@ msgstr "Next, Health Connect asks what to share. Workouts and sleep matter most;
 #: src/components/Integrations.tsx
 msgid "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
+
+#. placeholder {0}: p.display_name
+#: src/components/LiveWorkout.tsx
+msgid "Next: how to do {0}"
+msgstr "Next: how to do {0}"
 
 #: src/components/ProfileCards.tsx
 #: src/components/ValueEditor.tsx
@@ -4123,6 +4132,7 @@ msgstr "Spending"
 msgid "Sport or activity"
 msgstr "Sport or activity"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 msgid "Start"
 msgstr "Start"

@@ -13,6 +13,8 @@ import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
+import { useWakeLock } from '../lib/wakeLock'
+import { go as goCue, tick, unlockSound } from '../lib/cue'
 
 /** One set: what to lift (kg) and how many reps (seconds for timed work). */
 type SetRow = { kg: string; reps: string; done: boolean }
@@ -36,7 +38,15 @@ interface Saved {
   step?: number
   restUntil?: number | null
   restTotal?: number
+  /** A timed set running on screen: counting from `start` (after a short get-ready) to `until`. */
+  work?: Work | null
 }
+
+type Work = { start: number; until: number; lead: boolean }
+
+/** Seconds to get in place before a timed set started by a tap (or straight after another
+ *  exercise); a rest's last three ticks already count down when it ends by itself. */
+const LEAD_MS = 3000
 
 const KEY = 'alpeak.liveWorkout'
 
@@ -119,7 +129,22 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
-  const buzzed = useRef(false)
+  /** A timed set's countdown, while it runs. */
+  const [work, setWork] = useState<Work | null>(() => resumed?.work ?? null)
+  /** The ticks and tones already played (`<moment>:<seconds left>`), so each plays once. */
+  const cued = useRef<Set<string>>(new Set())
+  /** What the timers do when they run out, set on each render (they need this render's sets). */
+  const onTime = useRef<{ restOver: () => void; workOver: () => void }>({ restOver: () => {}, workOver: () => {} })
+  /** The rest is still asking something unanswered: it waits for the answer before moving on. */
+  const asking = useRef(false)
+
+  // The screen stays on from the first set to the save: it is never touched mid-set.
+  useWakeLock(true)
+  // Sound only plays after a tap: the first tap anywhere on the workout allows it.
+  useEffect(() => {
+    document.addEventListener('pointerdown', unlockSound)
+    return () => document.removeEventListener('pointerdown', unlockSound)
+  }, [])
 
   useEffect(() => {
     let live = true
@@ -127,8 +152,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     return () => { live = false }
   }, [])
   useEffect(() => {
-    store({ sessionId: session.id, startedAt, sets, feel, weight, step, restUntil: rest?.until ?? null, restTotal: rest?.total })
-  }, [session.id, startedAt, sets, feel, weight, step, rest])
+    store({ sessionId: session.id, startedAt, sets, feel, weight, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work })
+  }, [session.id, startedAt, sets, feel, weight, step, rest, work])
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(id)
@@ -144,12 +169,28 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     return () => { live = false }
   }, [nextExercise, offline, tips])
 
-  // Rest over: a buzz where the phone can, and the screen says go.
+  // The last three seconds of a rest, a get-ready or a timed set tick; zero plays a tone. A
+  // moment long past (the app was in the background) stays quiet.
   useEffect(() => {
-    if (!rest || now < rest.until || buzzed.current) return
-    buzzed.current = true
-    try { navigator.vibrate?.([200, 100, 200]) } catch { /* not supported */ }
-  }, [rest, now])
+    if (summary) return
+    const moments = rest ? [rest.until] : work ? [...(work.lead ? [work.start] : []), work.until] : []
+    for (const at of moments) {
+      const left = Math.ceil((at - now) / 1000)
+      const key = `${at}:${Math.max(0, left)}`
+      if (cued.current.has(key)) continue
+      if (left >= 1 && left <= 3) { cued.current.add(key); tick() }
+      else if (left <= 0 && now - at < 2000) { cued.current.add(key); goCue() }
+    }
+  }, [rest, work, now, summary])
+  // Time's up: the rest moves on to the next set by itself (once its question is answered),
+  // and a timed set counts as done, with the rest after it starting.
+  useEffect(() => {
+    if (summary) return
+    // Reading the next exercise's how-to holds the rest too: closing it moves on if time is up.
+    if (howTo) return
+    if (rest && now >= rest.until && !asking.current) onTime.current.restOver()
+    else if (!rest && work && now >= work.until) onTime.current.workOver()
+  }, [rest, work, now, summary, howTo])
 
   // The summary asks which of today's sets are new bests, as they will be saved.
   useEffect(() => {
@@ -181,6 +222,10 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const timed = isTimed(p)
   const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
   const exIndex = list.indexOf(p)
+  onTime.current = {
+    restOver: () => leaveRest(true),
+    workOver: () => { if (work) done(work.until) },
+  }
 
   /** Nothing known about this lift: the weight filled in is the coach's first guess. */
   const isGuess = (x: Prescription) => !isTimed(x) && x.guess_kg != null && x.start_kg == null && !lastActual(x)
@@ -201,9 +246,31 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     return -1
   }
 
-  function done() {
+  /** A timed set's countdown, from now: right away, or after a short get-ready. */
+  function startWork(s: Step, all: Record<string, SetRow[]>, lead: boolean) {
+    const x = byId.get(s.pid)
+    const secs = num(all[s.pid]?.[s.set]?.reps ?? '') ?? 0
+    if (!x || !isTimed(x) || secs <= 0) return
+    const start = Date.now() + (lead ? LEAD_MS : 0)
+    setWork({ start, until: start + secs * 1000, lead })
+  }
+
+  /** Off the rest to the set it showed as next; a timed one starts counting. `byItself`:
+   *  the rest ran out (its last ticks were the get-ready), not tapped away. */
+  function leaveRest(byItself: boolean) {
+    setRest(null)
+    setAfter(null)
+    const s = steps[step]
+    if (s) startWork(s, sets, !byItself)
+  }
+
+  /** This set is done (`at`: when it ended, if not now; `seconds`: how long a timed set
+   *  stopped early really lasted). */
+  function done(at?: number, seconds?: number) {
+    setWork(null)
     // This set is done; its numbers carry to the sets of this exercise still to do.
-    const next = { ...sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...r, done: true } : k > cur.set && !r.done ? { ...r, kg: row.kg, reps: row.reps } : r)) }
+    const thisRow = seconds != null ? { ...row, reps: String(seconds) } : row
+    const next = { ...sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...thisRow, done: true } : k > cur.set && !r.done ? { ...r, kg: row.kg, reps: row.reps } : r)) }
     setSets(next)
     const to = nextOpen(next, step + 1)
     const lastOfExercise = next[p.id].every((r) => r.done)
@@ -219,14 +286,22 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     setStep(to)
     const asks = lastOfExercise || (cur.set === 0 && isGuess(p) && !weight[p.id] && next[p.id].some((r) => !r.done))
     if (secs > 0 || asks) {
-      buzzed.current = false
       setAfter(cur)
-      setRest({ until: Date.now() + secs * 1000, total: Math.max(1, secs) })
+      setRest({ until: (at ?? Date.now()) + secs * 1000, total: Math.max(1, secs) })
+    } else {
+      // No rest (the next exercise of a circuit): a timed one starts after a get-ready.
+      startWork(nextStep, next, true)
     }
+  }
+
+  /** An answer during the rest: a moment to see it taken before the rest moves on. */
+  function answered() {
+    setRest((r) => r && { ...r, until: Math.max(r.until, Date.now() + 1200) })
   }
 
   function fit(pid: string, f: Fit) {
     setWeight((w) => ({ ...w, [pid]: f }))
+    answered()
     if (f === 'right') return
     const x = byId.get(pid)!
     const first = num(sets[pid]?.[0]?.kg ?? '') ?? 0
@@ -247,6 +322,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const j = i >= 0 ? i : steps.findIndex((s) => s.pid === pid)
     setRest(null)
     setAfter(null)
+    setWork(null)
     setStep(j)
   }
 
@@ -309,7 +385,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       <div className="live-ask-row" role="radiogroup">
         {(['easy', 'right', 'hard'] as Feel[]).map((f) => (
           <button key={f} role="radio" aria-checked={feel[x.id] === f} className={feel[x.id] === f ? 'on' : ''}
-            onClick={() => setFeel((v) => ({ ...v, [x.id]: f }))}>
+            onClick={() => { setFeel((v) => ({ ...v, [x.id]: f })); if (rest) answered() }}>
             {{ easy: t`Too easy`, right: t`About right`, hard: t`Too hard` }[f]}
           </button>
         ))}
@@ -417,6 +493,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const justDone = after ? byId.get(after.pid) : undefined
     const askFit = !!justDone && after?.set === 0 && isGuess(justDone) && !weight[justDone.id] && (sets[justDone.id] ?? []).some((r) => !r.done)
     const askFeel = !!justDone && (sets[justDone.id] ?? []).every((r) => r.done)
+    asking.current = askFit || (askFeel && !!justDone && !feel[justDone.id])
     const nRow = rows[cur.set]
     const nextWords = isTimed(p)
       ? t`${nRow.reps} s`
@@ -458,7 +535,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
           {rest.total > 1 && (
             <div className="live-adjust">
               <button onClick={() => setRest({ ...rest, until: rest.until - 15000 })} aria-label={t`15 seconds less`}>−15 s</button>
-              <button onClick={() => { buzzed.current = false; setRest({ ...rest, until: Math.max(Date.now(), rest.until) + 15000 }) }} aria-label={t`15 seconds more`}>+15 s</button>
+              <button onClick={() => { setRest({ ...rest, until: Math.max(Date.now(), rest.until) + 15000 }) }} aria-label={t`15 seconds more`}>+15 s</button>
             </div>
           )}
           {line && (
@@ -467,14 +544,20 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
               <span>{line}</span>
             </p>
           )}
-          <div className="live-next" data-testid="live-next">
-            <span className="live-next-label">{t`Next`}</span>
-            <b>{t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`}</b>
-            <span>{nextWords}</span>
-          </div>
+          <button className="live-next" data-testid="live-next" onClick={() => setHowTo(p)}
+            aria-label={t`Next: how to do ${p.display_name}`}>
+            <span className="live-next-text">
+              <span className="live-next-label">{t`Next`}</span>
+              <b>{t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`}</b>
+              <span>{nextWords}</span>
+            </span>
+            {figures?.[p.exercise_id]
+              ? <span className="live-next-fig" aria-hidden="true"><Figure movement={figures[p.exercise_id]} bare /></span>
+              : <Icon name="chevron" size={18} />}
+          </button>
         </div>
         <div className="live-foot">
-          <button className="live-cta light" onClick={() => { setRest(null); setAfter(null) }}>{t`Start next set`}</button>
+          <button className="live-cta light" onClick={() => leaveRest(false)}>{t`Start next set`}</button>
         </div>
       </div>
     )
@@ -498,6 +581,25 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
           {t`Set ${cur.set + 1} of ${rows.length}`}
           {p.superset_group ? ` · ${t`done back to back`}` : ''}
         </p>
+        {timed && work ? (() => {
+          const lead = now < work.start
+          const left = lead ? work.start - now : work.until - now
+          const frac = lead ? 1 : Math.max(0, Math.min(1, left / (work.until - work.start)))
+          const R = 92
+          const C = 2 * Math.PI * R
+          return (
+            <div className="live-timer work" role="timer" data-testid="live-work">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r={R} className="track" />
+                <circle cx="100" cy="100" r={R} className="bar" style={{ strokeDasharray: C, strokeDashoffset: C * (1 - frac) }} />
+              </svg>
+              <div className="live-timer-text">
+                {lead && <span className="live-timer-label">{t`Get ready`}</span>}
+                <b>{lead ? Math.ceil(left / 1000) : fmtClock(left)}</b>
+              </div>
+            </div>
+          )
+        })() : (
         <div className={`live-steppers${showKg ? '' : ' one'}`}>
           {showKg && (
             <div className="live-stepper">
@@ -518,6 +620,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
             </div>
           </div>
         </div>
+        )}
         {doneHere.length > 0 && (
           <p className="live-done-sets" data-testid="live-done-sets">
             {rows.map((r, k) => {
@@ -530,7 +633,14 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
         )}
       </div>
       <div className="live-foot">
-        <button className="live-cta" onClick={done}>{t`Done`}</button>
+        {timed && !work
+          ? <button className="live-cta" onClick={() => startWork(cur, sets, true)} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
+          : <button className="live-cta" onClick={() => {
+              // A timed set stopped early counts the seconds really done; still getting ready, it's not started.
+              if (!work) done()
+              else if (now < work.start) setWork(null)
+              else done(undefined, Math.max(1, Math.round((Date.now() - work.start) / 1000)))
+            }}>{t`Done`}</button>}
       </div>
     </div>
   )

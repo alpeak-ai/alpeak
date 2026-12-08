@@ -1355,9 +1355,18 @@ h1, h2, h3 { text-wrap: balance; }
 .live-timer-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .live-timer-label { font-size: 15px; font-weight: 600; opacity: 0.85; }
 .live-timer-text b { font-family: var(--font-display); font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
+/* A timed set counting down on its own screen */
+.live-timer.work { align-self: center; margin: 4px 0; }
+.live-timer.work .track { stroke: var(--line); }
+.live-timer.work .bar { stroke: var(--accent); }
+.live-timer.work .live-timer-text { color: var(--fg); }
 .live-adjust { display: flex; gap: 10px; }
 .live-adjust button { height: 44px; padding: 0 18px; border-radius: 22px; background: color-mix(in srgb, var(--accent-fg) 16%, transparent); color: inherit; font-weight: 600; }
-.live-next { width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--accent-fg) 11%, transparent); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.live-next { width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--accent-fg) 11%, transparent); border-radius: 18px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; font: inherit; }
+.live-next:active { background: color-mix(in srgb, var(--accent-fg) 18%, transparent); }
+.live-next-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.live-next-fig { flex: none; width: 64px; height: 64px; border-radius: 14px; background: var(--surface); color: var(--fg); display: grid; place-items: center; overflow: hidden; }
+.live-next-fig .fig, .live-next-fig .fig svg { width: 100%; height: 100%; }
 .live-next-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
 .live-next b { font-size: 17px; }
 .live-ask { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; text-align: left; }

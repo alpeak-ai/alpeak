@@ -198,6 +198,8 @@ def _push(day: date) -> dict:
         "dailies": [{"userId": "garmin-user-1", "calendarDate": day.isoformat(),
                      "restingHeartRateInBeatsPerMinute": 52}],
         "hrv": [{"userId": "garmin-user-1", "calendarDate": day.isoformat(), "lastNightAvg": 61}],
+        "stressDetails": [{"userId": "garmin-user-1", "calendarDate": day.isoformat(),
+                           "timeOffsetBodyBatteryValues": {"0": 40, "21600": 82, "43200": 65}}],
         "somethingNew": [{"userId": "garmin-user-1"}],
     }
 
@@ -217,7 +219,8 @@ def test_garmins_pushes_land_as_workouts_and_recovery_for_the_right_member(clien
     assert a.timestamp.hour == 18  # the watch's local time (17:00 UTC + 1 h)
     metrics = {o.payload["metric"]: o.payload["value"] for o in repo.query_observations(
         ObservationQuery(user_id=BOB, kind=ObservationKind.health, source="garmin"))}
-    assert metrics == {"sleep_hours": 7.5, "resting_heart_rate": 52, "hrv": 61}
+    assert metrics == {"sleep_hours": 7.5, "resting_heart_rate": 52, "hrv": 61,
+                       "body_battery": 82}
     # The same push again adds nothing (Garmin retries).
     client.post(_push_url(), json=_push(day))
     assert len(repo.query_observations(ObservationQuery(

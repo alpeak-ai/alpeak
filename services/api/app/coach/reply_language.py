@@ -21,7 +21,9 @@ _LANGUAGES = {
         'say "on" for the two of you, "semaine allégée" (not "semaine plus légère"), '
         '"fourchette de répétitions", "répétitions en réserve", "max sur une répétition", '
         '"perdre du poids" (not "perdre du gras"), "gagner en force", "un kettlebell", "l\u2019application" (not "l\u2019app"), '
-        '"programme" for the training plan (not "plan"), "poids" for the weight lifted (not "charge").'
+        '"entraînement" for the training plan ("ton entraînement", never "plan"; "programme" only in '
+        '"programme d\u2019entraînement"), "cycle" for one multi-week block ("ton prochain cycle"), '
+        '"poids" for the weight lifted (not "charge").'
     )),
 }
 

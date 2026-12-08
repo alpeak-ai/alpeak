@@ -182,5 +182,5 @@ def test_the_coachs_progress_line_follows_the_reader(client):
     turn_status.set_tool("owner-line", "get_plan")
     assert turn_status.current("owner-line") == "Reading your plan"
     with i18n.use("fr"):
-        assert turn_status.current("owner-line") == "Lecture de ton programme"
+        assert turn_status.current("owner-line") == "Lecture de ton entraînement"
     turn_status.clear("owner-line")

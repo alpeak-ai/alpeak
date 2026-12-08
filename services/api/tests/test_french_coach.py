@@ -68,6 +68,8 @@ def test_a_french_built_plan_or_promise_is_seen():
     assert reply_guard.claims_plan_built("C'est fait ! Votre plan est prêt.")
     assert reply_guard.claims_plan_built("J'ai construit votre plan de 8 semaines.")
     assert reply_guard.claims_plan_built("C'est fait ! Ton programme est prêt.")
+    assert reply_guard.claims_plan_built("Je prépare ton entraînement.")
+    assert reply_guard.claims_plan_built("Ton entraînement est prêt.")
     assert not reply_guard.claims_plan_built("Combien de jours par semaine pouvez-vous vous entraîner ?")
     assert not reply_guard.claims_plan_built("Combien de jours par semaine peux-tu t’entraîner ?")
     assert reply_guard.promises_unsupported(

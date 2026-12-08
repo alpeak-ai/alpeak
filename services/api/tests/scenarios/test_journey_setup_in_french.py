@@ -38,7 +38,7 @@ def test_the_setup_card_recap_and_plan_message_are_in_french(scenario):
     assert r.status_code == 200, r.text
     body = r.json()
     recap = body["recap"]
-    assert recap["title"] == "Ton programme" and recap["build_label"] == "Construire mon programme"
+    assert recap["title"] == "Ton entraînement" and recap["build_label"] == "Construire mon entraînement"
     items = {i["step"]: (i["label"], i["value"]) for i in recap["items"]}
     assert items["equipment"] == ("Matériel", "Élastiques et haltères jusqu’à 3 kg")
     assert items["sex"] == ("Sexe", "Je préfère ne pas le dire")
@@ -47,7 +47,7 @@ def test_the_setup_card_recap_and_plan_message_are_in_french(scenario):
     assert "**Your plan**" in stored[-1]
 
     built = s.build_from_recap()
-    assert built["reply"].startswith("Ton programme est prêt : ")
+    assert built["reply"].startswith("Ton entraînement est prêt : ")
     assert "Première séance" in built["reply"]
 
 

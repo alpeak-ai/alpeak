@@ -65,7 +65,7 @@ class QuickReply(BaseModel):
 
 
 #: Chips that would repeat the card's own buttons (Apply / Dismiss): never offered.
-_CARD_BUTTON = re.compile(r"\bapply|\bappliquer|^keep (?:the |my )?plan|^dismiss|^garder le (?:plan|programme)")
+_CARD_BUTTON = re.compile(r"\bapply|\bappliquer|^keep (?:the |my )?plan|^dismiss|^garder (?:le |mon )?(?:plan|programme|entraînement)")
 
 
 def split_trailer(reply: str) -> tuple[str, list[str]]:

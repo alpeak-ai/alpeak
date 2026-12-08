@@ -97,7 +97,9 @@ _BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan",
               "créer mon plan", "créez mon plan", "crée mon plan", "construire le plan",
               "construire mon programme", "construisez mon programme", "construis mon programme",
               "créer mon programme", "créez mon programme", "crée mon programme",
-              "construire le programme")
+              "construire le programme", "construire mon entraînement", "construis mon entraînement",
+              "créer mon entraînement", "crée mon entraînement", "construire l'entraînement",
+              "construire l’entraînement")
 _SHORT_GO_AHEAD_WORDS = 6
 #: Room for one chat model turn. A plan change that reshapes whole sessions is a long tool
 #: call: at 2048 the "more arms and shoulders" request was cut off four times running and

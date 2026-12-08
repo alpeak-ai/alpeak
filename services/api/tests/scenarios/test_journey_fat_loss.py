@@ -110,7 +110,7 @@ def test_plan_why_says_fat_loss_not_muscle(scenario):
     _intake(s)
     plan = s.build_plan()
     goal_why = next(w for w in plan["blocks"][0]["why"] if w["rule"] == "goal.bands.v1")
-    assert goal_why["text"].startswith("Built for fat loss"), goal_why
+    assert goal_why["text"].startswith("Built for weight loss"), goal_why
     assert not GROWTH_PITCH.search(goal_why["text"]), goal_why
 
 

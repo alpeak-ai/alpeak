@@ -85,7 +85,7 @@
         "strength": "Built for strength: main lifts go heavy for fewer reps, with long rests.",
         "hypertrophy": "Built for muscle: moderate reps with sets ending close to failure.",
         "conditioning": "Built for general fitness: lighter loads, more reps and shorter rests.",
-        "fat_loss": "Built for fat loss: strength work keeps your muscle while the weight comes off, with higher reps and shorter rests to keep workouts brisk. The fat loss itself comes mostly from eating a little less and staying active.",
+        "fat_loss": "Built for weight loss: strength work keeps your muscle while the weight comes off, with higher reps and shorter rests to keep workouts brisk. The weight loss itself comes mostly from eating a little less and staying active.",
         "health": "Built for everyday strength: the movements daily life asks for (standing up, carrying, stairs, keeping your balance), at a steady effort with moderate reps.",
         "after_birth": "Built for getting back in shape after having a baby: core and pelvic floor first, then steady whole-body strength at a comfortable effort. Get the all clear at your postnatal check first, and stop and check with your doctor or a pelvic health physio if you feel pain, heaviness or leaking."
       },
@@ -2320,7 +2320,7 @@
       "why": {
         "block": "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts.",
         "block_own": "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}.",
-        "exercise": "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and fat loss."
+        "exercise": "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and weight loss."
       },
       "note": "WHO 2020: 150-300 min a week of moderate activity for adults, after birth too; EASO 2021: 150-200 min for weight and fat loss. Most of it is walking outside the workouts; the in-workout minutes are a start, kept short in a short session so the strength work still fits. Except for fat loss (full_finisher_goals): moving more counts most for that goal, and its paired sets (time.paired_sets.v1) free the minutes, so the finisher keeps its full length in a short workout. Low-impact machines come first (bike, elliptical) for every body; at home, a brisk walk or marching on the spot. Goals that are only muscle or strength get none added (the athlete can still ask).",
       "claims": [

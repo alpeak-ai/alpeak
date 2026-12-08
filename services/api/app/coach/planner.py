@@ -1608,7 +1608,7 @@ def implied_kit(equipment: list[str], inputs: PlanningInputs | None) -> list[str
 
 
 def plan_goal_words(goal: str, *, shown: bool = False) -> str:
-    """A goal as the athlete reads it in the plan's title ("Lose fat"): a picked or
+    """A goal as the athlete reads it in the plan's title ("Lose weight"): a picked or
     model-read kind ("fat_loss") in its own words, typed text as typed, never an internal
     value (first-user feedback 2026-11-29: "Full-body fat_loss — 4-week block")."""
     from app.models.goal import GOAL_TEXT, parse_goal_kind

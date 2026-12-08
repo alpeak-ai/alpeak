@@ -154,7 +154,7 @@ GOALS: dict[str, tuple[str, str]] = {
     # kinds' own (app/models/goal.py), so each reads back as its kind.
     "build_muscle": (GOAL_TEXT[GoalKind.muscle], i18n.N_("Build muscle")),
     "get_stronger": (GOAL_TEXT[GoalKind.strength], i18n.N_("Get stronger")),
-    "lose_fat": (GOAL_TEXT[GoalKind.fat_loss], i18n.N_("Lose fat")),
+    "lose_fat": (GOAL_TEXT[GoalKind.fat_loss], i18n.N_("Lose weight")),
     "get_fitter": (GOAL_TEXT[GoalKind.fitness], i18n.N_("Get fitter overall")),
     # Not only lifters (product decision, 2026-11-28): everyday strength at any age, and a return
     # after having a baby.
@@ -253,7 +253,7 @@ STEPS: tuple[Step, ...] = (
         acks={
             "build_muscle": i18n.N_("Building muscle, got it."),
             "get_stronger": i18n.N_("Getting stronger, got it."),
-            "lose_fat": i18n.N_("Losing fat, got it."),
+            "lose_fat": i18n.N_("Losing weight, got it."),
             "get_fitter": i18n.N_("Getting fitter overall, got it."),
             "feel_healthier": i18n.N_("Feeling healthier and moving better, got it."),
             "after_baby": i18n.N_("Congratulations! We'll start gently and build from there."),

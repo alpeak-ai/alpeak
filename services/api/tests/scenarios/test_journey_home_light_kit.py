@@ -82,7 +82,7 @@ def test_legs_every_workout_and_knee_friendly_squats_each_week(scenario):
 
 def test_what_the_athlete_reads_is_plain(scenario):
     _, plan = _plan(scenario)
-    assert plan["title"] == "Lose fat: 4 weeks, whole body", plan["title"]
+    assert plan["title"] == "Lose weight: 4 weeks, whole body", plan["title"]
     texts = [plan["title"]]
     for b in plan["blocks"]:
         texts += [w["text"] for w in b["why"]]

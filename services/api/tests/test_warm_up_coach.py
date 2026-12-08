@@ -9,8 +9,14 @@ from datetime import date, timedelta
 import pytest
 
 from app import rulebook
-from app.coach import card_summary, change_commit, plan_service, readiness_ease, session_edit
-from app.coach import warm_up_skips
+from app.coach import (
+    card_summary,
+    change_commit,
+    plan_service,
+    readiness_ease,
+    session_edit,
+    warm_up_skips,
+)
 from app.coach.adaptation import ShortLoopOp, ShortLoopProposal, _resolve_short_loop, apply_diff
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository

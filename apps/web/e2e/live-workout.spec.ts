@@ -275,8 +275,8 @@ test('during a rest, what comes next opens its how-to, and the rest carries on a
   await expect(rest.getByTestId('live-next-hint')).toHaveCount(0)
 })
 
-test('the screen stays on during a workout and is let go when it is left', async ({ page }) => {
-  // Watches the browser's own wake lock: each lock asked for, and whether it was let go.
+/** Watches the browser's own wake lock: each lock asked for, and how many are held. */
+async function watchWakeLock(page: Page) {
   await page.evaluate(() => {
     const w = window as unknown as { locks: { asked: number; held: number }; lastLock?: WakeLockSentinel }
     w.locks = { asked: 0, held: 0 }
@@ -299,7 +299,11 @@ test('the screen stays on during a workout and is let go when it is left', async
       return lock
     }
   })
-  const locks = () => page.evaluate(() => (window as unknown as { locks: { asked: number; held: number } }).locks)
+  return () => page.evaluate(() => (window as unknown as { locks: { asked: number; held: number } }).locks)
+}
+
+test('the screen stays on during a workout and is let go when it is left', async ({ page }) => {
+  const locks = await watchWakeLock(page)
   await startWorkout(page)
   await expect(page.getByTestId('live-workout')).toBeVisible()
   await expect.poll(async () => (await locks()).asked).toBe(1)
@@ -313,6 +317,30 @@ test('the screen stays on during a workout and is let go when it is left', async
   await expect.poll(async () => (await locks()).held).toBe(1)
   await page.getByTestId('live-workout').getByRole('button', { name: 'Close' }).click()
   await expect.poll(async () => (await locks()).held).toBe(0)
+})
+
+test('ending the workout stops its clock, the rest, and lets the screen dim', async ({ page }) => {
+  const locks = await watchWakeLock(page)
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(page.getByTestId('live-rest')).toBeVisible()
+  await expect.poll(async () => (await locks()).held).toBe(1)
+  await page.getByRole('button', { name: 'Finish' }).click()
+  const summary = page.getByTestId('live-summary')
+  const time = summary.locator('.live-stats b').first()
+  await expect(time).toHaveText(/^\d+:\d\d/)
+  const ended = await time.textContent()
+  // Minutes later on the summary: the time is the workout's, the rest is over, no lock held.
+  await page.clock.fastForward(3 * 60_000)
+  await expect(time).toHaveText(ended!)
+  await expect.poll(async () => (await locks()).held).toBe(0)
+  // Back to the workout: the clock carries on from where it stopped, with no rest running.
+  await summary.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByTestId('live-rest')).toHaveCount(0)
+  const secs = (t: string) => { const [m, x] = t.split(':').map(Number); return m * 60 + x }
+  expect(secs((await live.locator('.live-clock').textContent())!) - secs(ended!)).toBeLessThan(10)
+  await expect.poll(async () => (await locks()).held).toBe(1)
 })
 
 /** The workout's saved log for one exercise, as the API has it. */

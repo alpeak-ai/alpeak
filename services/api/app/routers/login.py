@@ -9,7 +9,7 @@
 * POST /auth/login/{request}/idp    — start Google (or Apple): where to send the browser.
 * POST /auth/login/{request}/idp/done — back from the provider: the app's callback URL.
 
-Errors are 4xx with `detail` = `expired` | `wrong_code` | `too_many` | `refused` |
+Errors are 4xx/5xx with `detail` = `expired` | `failed` | `wrong_code` | `too_many` | `refused` |
 `unavailable` (and `left`, tries left, for a wrong code). Nothing here calls a model.
 """
 
@@ -25,7 +25,7 @@ from app.routers.waitlist import client_address, valid_email
 
 router = APIRouter()
 
-STATUS = {"expired": 410, "wrong_code": 400, "too_many": 429, "refused": 403,
+STATUS = {"expired": 410, "failed": 502, "wrong_code": 400, "too_many": 429, "refused": 403,
           "unavailable": 503}
 
 

@@ -78,6 +78,9 @@ def test_a_new_address_signs_up_with_a_code(client, zitadel, smtp):
     page = msg.get_body(("html",)).get_content()
     assert "Voici ton code" in page and 'lang="fr"' in page
     code = _code(smtp)
+    # One unbroken run of digits, so a copy-paste brings the whole code (spaced-out
+    # digits came through cut short in the code field).
+    assert f">{code}</div>" in page
 
     out = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": code}).json()
     assert out == {"callback_url": f"https://app.test/auth/callback?code=c-{rid}"}
@@ -221,6 +224,42 @@ def test_a_new_google_account_makes_its_user(client, zitadel):
     assert out.status_code == 200
     uid, user = zitadel.user_by_email("fresh@example.com")
     assert user["verified"] and zitadel.finished[rid] == uid
+
+
+@pytest.mark.parametrize(("given", "family", "expect"), [
+    ("Ana", "", ("Ana", "Ana")),        # a Google account with no last name
+    ("", "", ("noname", "noname")),     # no names at all: the address stands in
+    ("  Jo  ", "  Le   Gall ", ("Jo", "Le Gall")),
+])
+def test_a_new_google_account_with_missing_names_still_makes_its_user(client, zitadel, given,
+                                                                      family, expect):
+    iid, tok = zitadel.add_intent("google-5", "noname@example.com", given=given, family=family)
+    rid = zitadel.new_request()
+    out = client.post(f"/auth/login/{rid}/idp/done", json={"intent_id": iid, "intent_token": tok})
+    assert out.status_code == 200, out.json()
+    uid, user = zitadel.user_by_email("noname@example.com")
+    assert zitadel.finished[rid] == uid and user["links"][0]["userId"] == "google-5"
+    assert (zitadel.last_profile["givenName"], zitadel.last_profile["familyName"]) == expect
+
+
+def test_a_refused_step_is_a_failure_to_retry_not_an_expired_page(client, zitadel):
+    # ZITADEL refuses the session (here: the linked user is gone): the person can try
+    # again on the same screen; "expired" would send them back to the start for nothing.
+    iid, tok = zitadel.add_intent("google-6", "x@example.com", linked_to="9999")
+    rid = zitadel.new_request()
+    out = client.post(f"/auth/login/{rid}/idp/done", json={"intent_id": iid, "intent_token": tok})
+    assert out.status_code == 502 and out.json()["detail"] == "failed"
+    assert client.get(f"/auth/login/{rid}").status_code == 200  # still there to retry
+
+
+def test_a_sign_in_used_already_is_expired(client, zitadel):
+    uid = zitadel.add_user("again@example.com")
+    iid, tok = zitadel.add_intent("google-7", "again@example.com", linked_to=uid)
+    rid = zitadel.new_request()
+    body = {"intent_id": iid, "intent_token": tok}
+    assert client.post(f"/auth/login/{rid}/idp/done", json=body).status_code == 200
+    again = client.post(f"/auth/login/{rid}/idp/done", json=body)  # a reload of the page
+    assert again.status_code == 410 and again.json()["detail"] == "expired"
 
 
 def test_a_google_account_without_a_verified_email_is_refused(client, zitadel):

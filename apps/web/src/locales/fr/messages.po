@@ -4398,7 +4398,7 @@ msgstr "Ça n’a pas marché. Réessaie dans un instant."
 
 #: src/components/LoginPage.tsx
 msgid "That didn't work. Try again."
-msgstr "Ça n'a pas marché. Réessaie."
+msgstr "Ça n’a pas marché. Réessaie."
 
 #: src/components/LoginPage.tsx
 msgid "That doesn't look like an email address."

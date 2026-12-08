@@ -2591,12 +2591,12 @@ msgid "Longest recent run"
 msgstr "Longest recent run"
 
 #: src/components/ProfileCards.tsx
-msgid "Lose fat"
-msgstr "Lose fat"
+msgid "Lose weight"
+msgstr "Lose weight"
 
 #: src/components/setupCoach.ts
-msgid "Losing fat: lifting keeps your muscle, so what comes off is fat. Plus a little cardio."
-msgstr "Losing fat: lifting keeps your muscle, so what comes off is fat. Plus a little cardio."
+msgid "Losing weight: lifting keeps your muscle, so what you lose is fat. Plus a little cardio."
+msgstr "Losing weight: lifting keeps your muscle, so what you lose is fat. Plus a little cardio."
 
 #: src/components/ProfileCards.tsx
 msgid "Lots of variety"

@@ -53,7 +53,7 @@ def parse_goal_kind(value: object) -> GoalKind | None:
 GOAL_TEXT: dict[GoalKind, str] = {
     GoalKind.muscle: N_("build muscle"),
     GoalKind.strength: N_("get stronger"),
-    GoalKind.fat_loss: N_("lose fat"),
+    GoalKind.fat_loss: N_("lose weight"),
     GoalKind.fitness: N_("general fitness"),
     GoalKind.health: N_("feel healthier and stay independent"),
     GoalKind.after_birth: N_("get back in shape after having a baby"),

@@ -189,7 +189,7 @@ def question_for(kind: str, facts: dict[str, str | int]) -> str:
         return i18n._("The holidays are coming up. What do they look like for your training?")
     if kind == "moving":
         return i18n._("Two weeks in. Outside your workouts, how are the walking and eating "
-                      "going? That's where most of the fat loss happens.")
+                      "going? That's where most of the weight loss happens.")
     return i18n._("This is the last week of your plan, and it's a lighter one. How did the "
                   "plan go? Anything you liked, didn't like, or want different next time?")
 

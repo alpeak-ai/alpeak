@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro'
 /** A recap that an edit replaced: still drawn as a card, read-only, from its stored text
- *  ("- Goal: Lose fat"), so the thread doesn't show it as a raw list. */
+ *  ("- Goal: Lose weight"), so the thread doesn't show it as a raw list. */
 export function PastRecap({ text }: { text: string }) {
   const rows = text.split('\n').map((l) => l.match(/^- ([^:]+): (.*)$/)).filter((m): m is RegExpMatchArray => !!m)
   if (!rows.length) return null

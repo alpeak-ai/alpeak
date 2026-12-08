@@ -71,7 +71,7 @@ def test_cold_start_by_taps_only_builds_on_the_last_answer_with_no_model(scenari
     assert first["question"]["step"] == "goal"
     assert first["question"]["text"] == "What do you want from training right now?"
     assert [c["label"] for c in first["question"]["choices"]] == [
-        "Build muscle", "Get stronger", "Lose fat", "Get fitter overall",
+        "Build muscle", "Get stronger", "Lose weight", "Get fitter overall",
         "Feel healthier, move better", "Get back in shape after a baby", "Something else",
     ]
 
@@ -92,7 +92,7 @@ def test_cold_start_by_taps_only_builds_on_the_last_answer_with_no_model(scenari
     recap = body["recap"]
     assert recap is not None and body["question"] is None
     items = {i["step"]: i["value"] for i in recap["items"]}
-    assert items["goal"] == "Lose fat"
+    assert items["goal"] == "Lose weight"
     assert items["days_per_week"] == "3 a week (Tue, Thu and Sat)"
     assert items["session_minutes"] == "45 min"
     assert items["equipment"] == "Full gym"
@@ -134,7 +134,7 @@ def test_cold_start_by_taps_only_builds_on_the_last_answer_with_no_model(scenari
     msgs = s.coach_messages()
     assert msgs[0]["role"] == "assistant" and msgs[0]["content"].endswith(
         "What do you want from training right now?")
-    assert msgs[1] == {**msgs[1], "role": "user", "content": "Lose fat"}
+    assert msgs[1] == {**msgs[1], "role": "user", "content": "Lose weight"}
     assert s.onboarding() == {"question": None, "recap": None, "has_plan": True,
                               "answered": 11, "total": 11, "welcome": False,
                               "tour": True, "form": []}  # a new plan: show the athlete around

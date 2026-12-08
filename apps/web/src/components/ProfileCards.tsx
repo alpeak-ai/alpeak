@@ -117,7 +117,7 @@ const FIELDS = (): Record<string, FieldDef> => ({
         { value: 'strength', label: t`Get stronger` },
         { value: 'hypertrophy', label: t`Build muscle` },
         { value: 'general fitness', label: t`General fitness` },
-        { value: 'fat loss', label: t`Lose fat` },
+        { value: 'fat loss', label: t`Lose weight` },
       ],
     },
   },

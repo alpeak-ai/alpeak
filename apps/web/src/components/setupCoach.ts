@@ -9,7 +9,7 @@ import { i18n } from '../i18n'
 const GOAL: Record<string, MessageDescriptor> = {
   build_muscle: msg`Building muscle: moderate weights, and the last reps of each set feel hard.`,
   get_stronger: msg`Getting stronger: a few big lifts, a little heavier as the weeks go by.`,
-  lose_fat: msg`Losing fat: lifting keeps your muscle, so what comes off is fat. Plus a little cardio.`,
+  lose_fat: msg`Losing weight: lifting keeps your muscle, so what you lose is fat. Plus a little cardio.`,
   get_fitter: msg`Getting fitter: strength and some cardio, so everyday things feel easier.`,
   feel_healthier: msg`Feeling healthier: steady work that keeps you strong without wearing you out.`,
   after_baby: msg`We'll start gently and build from there.`,

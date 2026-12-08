@@ -151,7 +151,7 @@ def test_the_wedding_cut_keeps_a_lifters_plan(scenario):
     s: Scenario = scenario("wedding_cut")
     plan, week = _first_week(s)
     goal = next(w for w in plan["blocks"][0]["why"] if w["rule"] == "goal.bands.v1")
-    assert "fat loss" in goal["text"].lower(), goal
+    assert "weight loss" in goal["text"].lower(), goal
     kit = {ex.equipment for ex in _exercises(s, week)}
     assert "barbell" in kit, kit
     assert len(week) == 4

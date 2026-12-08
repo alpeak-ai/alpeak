@@ -128,7 +128,7 @@ def test_every_quick_question_is_a_plain_question():
         "Do you usually train on Monday and Thursday?")
     assert _ask("preferred_training_time", "morning") == "Do you like to train in the morning?"
     assert _ask("preferred_training_time", "lunchtime") == "Do you like to train around lunchtime?"
-    assert _ask("goals", ["hypertrophy", "fat_loss"]) == "Is your goal building muscle and losing fat?"
+    assert _ask("goals", ["hypertrophy", "fat_loss"]) == "Is your goal building muscle and losing weight?"
     assert _ask("avoided_exercises", ["lunges"]) == "Would you rather skip lunges?"
     assert _ask("experience_level", "returning") == "Are you getting back into training after a break?"
 

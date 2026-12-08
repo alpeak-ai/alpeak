@@ -727,8 +727,8 @@ msgid "The holidays are coming up. What do they look like for your training?"
 msgstr "Les fêtes approchent. Côté entraînement, ça va ressembler à quoi pour toi ?"
 
 #: app/coach/check_ins.py
-msgid "Two weeks in. Outside your workouts, how are the walking and eating going? That's where most of the fat loss happens."
-msgstr "Deux semaines déjà. En dehors de tes séances, comment se passent la marche et l’alimentation ? C’est là que se joue l’essentiel de la perte de gras."
+msgid "Two weeks in. Outside your workouts, how are the walking and eating going? That's where most of the weight loss happens."
+msgstr "Deux semaines déjà. En dehors de tes séances, comment se passent la marche et l’alimentation ? C’est là que se joue l’essentiel de la perte de poids."
 
 #: app/coach/check_ins.py
 msgid "Busy spell: for the next week, just the main lifts, {sets} sets each at your usual weights. That's enough to keep your strength, then your full workouts pick up again."
@@ -945,8 +945,8 @@ msgid "building muscle"
 msgstr "prendre du muscle"
 
 #: app/coach/confirm_questions.py
-msgid "losing fat"
-msgstr "perdre du gras"
+msgid "losing weight"
+msgstr "perdre du poids"
 
 #: app/coach/confirm_questions.py
 msgid "endurance"
@@ -1631,8 +1631,8 @@ msgid "Get stronger"
 msgstr "Gagner en force"
 
 #: app/coach/onboarding.py
-msgid "Lose fat"
-msgstr "Perdre du gras"
+msgid "Lose weight"
+msgstr "Perdre du poids"
 
 #: app/coach/onboarding.py
 msgid "Get fitter overall"
@@ -1926,8 +1926,8 @@ msgid "Getting stronger, got it."
 msgstr "Gagner en force, c’est noté."
 
 #: app/coach/onboarding.py
-msgid "Losing fat, got it."
-msgstr "Perdre du gras, c’est noté."
+msgid "Losing weight, got it."
+msgstr "Perdre du poids, c’est noté."
 
 #: app/coach/onboarding.py
 msgid "Getting fitter overall, got it."
@@ -3928,8 +3928,8 @@ msgid "get stronger"
 msgstr "gagner en force"
 
 #: app/models/goal.py
-msgid "lose fat"
-msgstr "perdre du gras"
+msgid "lose weight"
+msgstr "perdre du poids"
 
 #: app/models/goal.py
 msgid "feel healthier and stay independent"
@@ -4139,8 +4139,8 @@ msgstr "Objectif forme : des poids plus légers, plus de répétitions et des pa
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Built for fat loss: strength work keeps your muscle while the weight comes off, with higher reps and shorter rests to keep workouts brisk. The fat loss itself comes mostly from eating a little less and staying active."
-msgstr "Pensé pour perdre du gras : la musculation préserve tes muscles pendant que le poids baisse, avec plus de répétitions et des repos plus courts pour des séances rythmées. La perte de gras, elle, vient surtout du fait de manger un peu moins et de rester actif."
+msgid "Built for weight loss: strength work keeps your muscle while the weight comes off, with higher reps and shorter rests to keep workouts brisk. The weight loss itself comes mostly from eating a little less and staying active."
+msgstr "Pensé pour perdre du poids : la musculation préserve tes muscles pendant que le poids baisse, avec plus de répétitions et des repos plus courts pour des séances rythmées. La perte de poids, elle, vient surtout du fait de manger un peu moins et de rester actif."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4634,8 +4634,8 @@ msgstr "Bouger plus fait partie du programme, pas seulement soulever : chaque s�
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and fat loss."
-msgstr "{minutes} minutes de cardio léger : tu respires plus fort, mais peux encore parler. Cela s’ajoute aux {weekly_minutes} minutes d’activité par semaine qui comptent le plus pour la santé et la perte de gras."
+msgid "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and weight loss."
+msgstr "{minutes} minutes de cardio léger : tu respires plus fort, mais peux encore parler. Cela s’ajoute aux {weekly_minutes} minutes d’activité par semaine qui comptent le plus pour la santé et la perte de poids."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

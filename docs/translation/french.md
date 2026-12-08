@@ -75,7 +75,8 @@ The style test fails on the calques found so far; add any new one there.
 | the app | l’application, Alpeak | l’app, l’appli |
 | membership, Free plan | formule, Gratuit, Coach | abonnement Free |
 | privacy notice | politique de confidentialité | avis de confidentialité |
-| lose fat | perdre du gras, perte de gras | graisse |
+| lose weight (the goal) | perdre du poids, perte de poids | perdre du gras, perte de gras |
+| fat (what you lose) | gras (« tu perds du gras, pas du muscle ») | graisse |
 | get stronger | gagner en force | devenir plus fort |
 | kettlebell | un kettlebell | une kettlebell |
 | lats | dorsaux | grands dorsaux |

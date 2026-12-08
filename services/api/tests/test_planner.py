@@ -792,6 +792,6 @@ def test_a_ramp_up_week_never_asks_for_zero_reps_in_the_tank():
 def test_the_plan_title_reads_as_the_goal_in_plain_words():
     from app.coach.planner import plan_goal_words
 
-    assert plan_goal_words("fat_loss") == "Lose fat"
-    assert plan_goal_words("lose fat") == "Lose fat"
+    assert plan_goal_words("fat_loss") == "Lose weight"
+    assert plan_goal_words("lose weight") == "Lose weight"
     assert plan_goal_words("run a half marathon in May") == "Run a half marathon in May"

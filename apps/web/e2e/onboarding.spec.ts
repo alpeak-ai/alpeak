@@ -54,7 +54,7 @@ test('one screen at a time: a single question moves on by itself, Back keeps the
   // The first screen has no tabs under it, and no coach line yet (nothing answered).
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
   await expect(flow.getByTestId('setup-coach-line')).toHaveCount(0)
-  await flow.getByRole('radio', { name: 'Lose fat' }).click()
+  await flow.getByRole('radio', { name: 'Lose weight' }).click()
   await expect(flow).toHaveAttribute('data-screen', 'experience')
   await expect(flow.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
   // The coach answers the goal in a line, plain words, nothing about eating.
@@ -63,7 +63,7 @@ test('one screen at a time: a single question moves on by itself, Back keeps the
   await expect(said).not.toContainText(/eat|diet|calorie|food/i)
   await flow.getByRole('button', { name: 'Back' }).click()
   await expect(flow).toHaveAttribute('data-screen', 'goal')
-  await expect(flow.getByRole('radio', { name: 'Lose fat' })).toHaveAttribute('aria-checked', 'true')
+  await expect(flow.getByRole('radio', { name: 'Lose weight' })).toHaveAttribute('aria-checked', 'true')
   // "Get back in shape", not "… after a baby" (that is heard from their own words).
   await expect(flow.getByRole('radio', { name: 'Get back in shape' })).toBeVisible()
   await expect(flow.getByRole('radio', { name: /baby/ })).toHaveCount(0)
@@ -77,7 +77,7 @@ test('equipment takes several kinds and the dumbbells\' weight; "Prefer not to s
   await open(page)
   const sent = formSent(page)
   await fillSetupFlow(page, {
-    goal: async (f) => { await f.getByRole('radio', { name: 'Lose fat' }).click() },
+    goal: async (f) => { await f.getByRole('radio', { name: 'Lose weight' }).click() },
     about: async (f) => { await f.getByRole('radio', { name: 'Prefer not to say' }).click() },
     equipment: async (f) => {
       await f.getByRole('button', { name: 'Resistance bands' }).click()

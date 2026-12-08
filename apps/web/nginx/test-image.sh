@@ -70,7 +70,19 @@ check "behind a tunnel the visitor's address comes from CF-Connecting-IP" sh -c 
 docker rm -f web-tunnel >/dev/null
 p=$(start web-preview -e APP_ENV=preview -e APP_TOKEN=abc123 -e REAL_IP_FROM=172.18.0.1/32)
 check "a preview doesn't warn about production settings" sh -c "! docker logs web-preview 2>&1 | grep -q 'WARNING'"
+# A preview installs as its own app (name, icon) next to the real one on a phone.
+check "a preview installs as Alpeak Preview" sh -c "curl -s http://127.0.0.1:$p/manifest.webmanifest | grep -q '\"name\":\"Alpeak Preview\",\"short_name\":\"Preview\"'"
+check "a preview's app icons are its own" sh -c "curl -s http://127.0.0.1:$p/manifest.webmanifest | grep -q '\"/preview-icon-192.png\"' && ! curl -s http://127.0.0.1:$p/manifest.webmanifest | grep -q '\"/icon-'"
+check "a preview's page has its own title and icons" sh -c "curl -s http://127.0.0.1:$p/ | grep -q '<title>Alpeak Preview</title>' && curl -s http://127.0.0.1:$p/ | grep -q 'href=\"/preview-apple-touch-icon.png\"'"
+check "the preview icons are served" sh -c "curl -sf -o /dev/null http://127.0.0.1:$p/preview-icon-512.png"
+docker restart web-preview >/dev/null
+p=$(docker port web-preview 80/tcp | head -n1 | sed 's/.*://')
+for _ in $(seq 1 50); do curl -fs "http://127.0.0.1:$p/" >/dev/null 2>&1 && break; sleep 0.2; done
+check "a restarted preview keeps one name" sh -c "curl -s http://127.0.0.1:$p/manifest.webmanifest | grep -q '\"name\":\"Alpeak Preview\",'"
 docker rm -f web-preview >/dev/null
+p=$(start web-prod -e OIDC_ISSUER=https://auth.example.com)
+check "production stays Alpeak" sh -c "curl -s http://127.0.0.1:$p/manifest.webmanifest | grep -q '\"name\":\"Alpeak\",\"short_name\":\"Alpeak\"' && curl -s http://127.0.0.1:$p/ | grep -q '<title>Alpeak</title>'"
+docker rm -f web-prod >/dev/null
 
 # 4. A deploy replaces the API container (zero-downtime deploys, PR 2): while none answers,
 #    the app gets a marked 503 it retries; a new container at a new address is found again

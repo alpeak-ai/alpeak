@@ -48,6 +48,17 @@ if ! printf '%s' "$API_UPSTREAM" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9.-]*:[0-9]{1,
 fi
 sed -i "s/__API_UPSTREAM__/$API_UPSTREAM/" "$CONF"
 
+# A preview installs on a phone as its own app next to the real one: its own name and an
+# orange icon. Its own address already keeps its data apart. Safe to run again on a restart.
+if [ "$(printf '%s' "${APP_ENV:-}" | tr '[:upper:]' '[:lower:]' | tr -d ' ')" = "preview" ]; then
+  HTML=/usr/share/nginx/html
+  sed -i -e 's/"name":"Alpeak"/"name":"Alpeak Preview"/' -e 's/"short_name":"Alpeak"/"short_name":"Preview"/' \
+    -e 's#"/icon-#"/preview-icon-#g' "$HTML/manifest.webmanifest"
+  sed -i -e 's#href="/icon.svg"#href="/preview-icon.svg"#' \
+    -e 's#href="/apple-touch-icon.png"#href="/preview-apple-touch-icon.png"#' \
+    -e 's#<title>Alpeak</title>#<title>Alpeak Preview</title>#' "$HTML/index.html"
+fi
+
 # Security headers + the visitor's real address (nginx/security-headers.sh).
 /security-headers.sh
 

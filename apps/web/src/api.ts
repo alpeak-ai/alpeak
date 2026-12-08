@@ -112,20 +112,27 @@ export class HttpError extends Error {
 }
 
 /** The sentence inside a `{"detail": {"message": ...}}` refusal (a plan on hold, adults
- * only), so screens show the words and not the JSON around them. */
-function plainDetail(text: string): string {
+ * only), so screens show the words and not the JSON around them. A refusal with no
+ * sentence for the person (just a reason code, or a validation list) never reaches the
+ * screen as JSON: it reads as a plain "something went wrong". */
+export function plainDetail(text: string): string {
+  let body: unknown
   try {
-    const message = JSON.parse(text)?.detail?.message
-    return typeof message === 'string' && message ? message : text
+    body = JSON.parse(text)
   } catch {
-    return text
+    return text.trimStart().startsWith('<') ? '' : text  // an HTML error page: no words
   }
+  const detail = (body as { detail?: unknown } | null)?.detail
+  if (typeof detail === 'string' && detail) return detail
+  const message = (detail as { message?: unknown } | null | undefined)?.message
+  if (typeof message === 'string' && message) return message
+  return ''
 }
 
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const detail = await res.text().catch(() => res.statusText)
-    throw new HttpError(res.status, plainDetail(detail) || `HTTP ${res.status}`)
+    throw new HttpError(res.status, plainDetail(detail) || t`Something went wrong. Try again.`)
   }
   return res.json() as Promise<T>
 }
@@ -625,7 +632,7 @@ export async function getManageUrl(): Promise<string> {
 /** GET /me/export: everything stored about me, saved as a JSON file. */
 export async function downloadMyData(): Promise<void> {
   const res = await apiFetch(`${API_URL}/me/export`)
-  if (!res.ok) throw new Error((await res.text().catch(() => '')) || `HTTP ${res.status}`)
+  if (!res.ok) throw new HttpError(res.status, plainDetail(await res.text().catch(() => '')) || t`Something went wrong. Try again.`)
   const url = URL.createObjectURL(await res.blob())
   const a = document.createElement('a')
   a.href = url

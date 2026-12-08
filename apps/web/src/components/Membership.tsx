@@ -411,9 +411,10 @@ export function MembershipSheet({ initial, paid, onClose }: {
           </button>
         </div>
       )}
-      {/* Coach included = nothing to manage, unless it's a test purchase to cancel. */}
+      {/* Coach included = nothing to manage, unless it's a test purchase to cancel. Only
+          where the server can open the provider's page for it. */}
       {!isNative && !waiting && m.subscription && m.subscription.state !== 'cancelled'
-        && (!included(m) || m.test_purchase) && (
+        && m.can_manage && (!included(m) || m.test_purchase) && (
         <div className="action-list membership-manage">
           <button className="action-row" disabled={busy || offline} onClick={() => { void manage() }}>
             <Trans>Manage membership</Trans>

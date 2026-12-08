@@ -4075,7 +4075,9 @@ msgstr "Someone gave you <0>Alpeak</0>"
 msgid "Something to work around: {named}."
 msgstr "Something to work around: {named}."
 
+#: src/api.ts
 #: src/components/GiftPage.tsx
+#: src/lib/sessionOps.ts
 msgid "Something went wrong. Try again."
 msgstr "Something went wrong. Try again."
 

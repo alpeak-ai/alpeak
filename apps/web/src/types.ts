@@ -912,6 +912,8 @@ export interface Membership {
   offer?: { amount_off_minor: number; months: number; join_by: string } | null
   /** What the website membership was bought with is a test payment, not real money. */
   test_purchase?: boolean
+  /** Manage membership can open the payment provider's page for the website subscription. */
+  can_manage?: boolean
 }
 
 /** GET /progress (app.coach.progress). Every number is what was lifted, never a target. */

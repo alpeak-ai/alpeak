@@ -1,12 +1,12 @@
 import { i18n, intlLocale } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactElement } from 'react'
-import { getForecast, saveReadiness, undoChange } from '../api'
+import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
+import { saveReadiness, undoChange } from '../api'
 import { syncQueue } from '../offlineQueue'
 import { useStore } from '../store'
-import type { ForecastReport, Plan, PlannedEvent, Session } from '../types'
+import type { Plan, PlannedEvent, Session } from '../types'
 import {
-  adherence, allSessions, addDays, currentWeek, focusLabel, fmtDay, isOpen, isoDay,
+  allSessions, addDays, currentWeek, focusLabel, fmtDay, isOpen, isoDay,
   actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, relDay, scheme, todaySession, weekStart,
 } from '../lib/plan'
 import { numericValue } from '../lib/traits'
@@ -19,8 +19,7 @@ import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { eventMeta } from './EventCards'
-import { LIFT_LABEL, showsStatus } from './Forecast'
-import { ProgressCard } from './Progress'
+import { ProgressLink } from './Progress'
 import { MakeItYours } from './MakeItYours'
 import { msg, plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -61,7 +60,6 @@ export function Today() {
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [dayFor, setDayFor] = useState<string | null>(null)
-  const [ask, setAsk] = useState('')
   // A rough check-in just made today's workout lighter: the card says what changed, with Undo.
   const [eased, setEased] = useState<Eased | null>(null)
 
@@ -97,8 +95,6 @@ export function Today() {
   const ts = todaySession(plan, today)
   const next = nextSession(plan, today)
   const pickUp = missedToPickUp(plan, today)
-  const last = [...sessions].reverse().find((s) => s.status === 'done' && s.id !== ts?.id) ?? null
-  const adh = adherence(plan, today)
 
   const hrv = numericValue(byKey.get('hrv_baseline_ms'))
   const rhr = numericValue(byKey.get('rhr_baseline_bpm'))
@@ -138,49 +134,29 @@ export function Today() {
 
       <Attention />
 
-      {/* A new plan: the first workout comes first ("Your first workout: today"). */}
-      {!started && upNext}
+      {/* What matters today, first: the workout, then how they feel (a rough day eases it). */}
+      {upNext}
+
+      {!(ts && ts.status === 'done') && <Readiness onEased={setEased} />}
 
       {/* A new plan: telling the coach more is what makes it theirs (it was the step
           before Build, which is gone: the plan is built when setup ends). */}
       {!started && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />}
 
-      <WeekCard sessions={sessions} today={today} onDay={openDay} />
-
-      {started && upNext}
-
-      <Readiness onEased={setEased} />
-
-      <LiftsCard planId={plan.id} version={plan.version} week={cw && !cw.extra ? cw.week.index : null} onOpen={() => setTab('plan')} />
-
-      {cw && <VolumeCard weekIndex={cw.week.index} fresh={!started} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
-
-      {last && <LastWorkout session={last} today={today} onOpen={() => setDetailFor(last)} />}
-
-      <ProgressCard version={plan.version} plannedThisWeek={sessions.filter((s) => weekStart(s.date) === weekStart(today)).length} />
-
-      {/* Only numbers there are: no empty tiles for a watch nobody connected, and no
-          consistency before anything was due. */}
-      {(adh.due > 0 || hrv != null || rhr != null) && (
-        <div className="stats">
-          {adh.due > 0 && <Stat label={t`Consistency`} value={adh.pct != null ? `${adh.pct}%` : '—'} hint={t`${adh.done} of ${adh.due} done`} />}
-          {hrv != null && <Stat label={t`HRV`} value={`${Math.round(hrv)}`} unit="ms" hint={t`7-day baseline`} />}
-          {rhr != null && <Stat label={t`Resting HR`} value={`${Math.round(rhr)}`} unit={t`bpm`} hint={t`7-day baseline`} />}
-        </div>
-      )}
-
-      {/* A new plan: "Make the coach yours" above is the way to the coach. */}
-      {started && <form
-        className="ask"
-        onSubmit={(e) => {
-          e.preventDefault()
-          goCoach(ask.trim() || undefined)
-          setAsk('')
-        }}
-      >
-        <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={t`Ask your coach`} aria-label={t`Ask your coach`} />
-        <button className="icon-btn accent" type="submit" aria-label={t`Open coach`}><Icon name="send" /></button>
-      </form>}
+      {/* The week, and one line into Progress: everything else (sets per muscle, watch
+          numbers, every lift) is one tap away. The main exercises' targets live on Plan;
+          the last workout is a tap on its day. */}
+      <WeekCard sessions={sessions} today={today} onDay={openDay}>
+        <ProgressLink version={plan.version} plannedThisWeek={sessions.filter((s) => weekStart(s.date) === weekStart(today)).length}>
+          {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
+          {(hrv != null || rhr != null) && (
+            <div className="stats">
+              {hrv != null && <Stat label={t`HRV`} value={`${Math.round(hrv)}`} unit="ms" hint={t`7-day baseline`} />}
+              {rhr != null && <Stat label={t`Resting HR`} value={`${Math.round(rhr)}`} unit={t`bpm`} hint={t`7-day baseline`} />}
+            </div>
+          )}
+        </ProgressLink>
+      </WeekCard>
 
       {dayFor && (
         <DaySheet
@@ -324,8 +300,8 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onUnd
             {/* Done with nothing said about how it felt (the watch recorded it, or "done as
                 prescribed"): asked here, in the same review as a log after the fact. */}
             {isToday && (done && !s.prescriptions.some((p) => p.actuals.some((x) => x.rpe != null || x.skipped_sets))
-              ? <button className="btn primary" onClick={() => onLog(s)}>{t`How did it feel?`}</button>
-              : <button className="btn secondary" onClick={() => onLog(s)}>{t`Edit log`}</button>)}
+              ? <button className="btn primary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'How did it feel?' })}</button>
+              : <button className="btn secondary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'Edit log' })}</button>)}
             {!isToday && (canDoToday(s, offline) || (s === pickUp && !offline)) && (
               <button className="btn primary" disabled={moving} onClick={() => { setMoving(true); void move(s, isoDay()).finally(() => setMoving(false)) }}>
                 {moving ? t`Moving…` : t`Do it today`}
@@ -333,68 +309,6 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onUnd
             )}
           </>
         )}
-      </div>
-    </section>
-  )
-}
-
-/** The most recent finished workout: what was done, at a glance. */
-function LastWorkout({ session, today, onOpen }: { session: Session; today: string; onOpen: () => void }) {
-  const logged = session.prescriptions.filter((p) => p.actuals.length > 0)
-  const sets = logged.reduce((n, p) => n + p.actuals.reduce((m, a) => m + (a.sets ?? 1), 0), 0)
-  // The heaviest logged set, as the headline of the session.
-  let top: { name: string; text: string; kg: number } | null = null
-  for (const p of logged) {
-    for (const a of p.actuals) {
-      if (a.weight_kg != null && (!top || a.weight_kg > top.kg)) top = { name: p.display_name, text: actualScheme(a), kg: a.weight_kg }
-    }
-  }
-  return (
-    <section className="card tappable-card" role="button" tabIndex={0} onClick={onOpen}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}>
-      <div className="card-head">
-        <h3><Trans>Last workout</Trans></h3>
-        <span className="muted">{relDay(session.date, today)}</span>
-      </div>
-      <div className="last-row">
-        <span className="last-title">{focusLabel(session.focus)}</span>
-        <span className="muted num">{logged.length ? plural(sets, { one: '# set', other: '# sets' }) : t`Done`}</span>
-      </div>
-      {top && <p className="muted last-top"><Trans>Heaviest: {top.name}, {top.text}</Trans></p>}
-    </section>
-  )
-}
-
-/** Main exercises: where each should be this week, and whether you're on track. */
-function LiftsCard({ planId, version, week, onOpen }: { planId: string; version: number; week: number | null; onOpen: () => void }) {
-  const [report, setReport] = useState<ForecastReport | null>(null)
-  useEffect(() => {
-    let live = true
-    getForecast(planId).then((r) => { if (live) setReport(r) }).catch(() => { if (live) setReport(null) })
-    return () => { live = false }
-  }, [planId, version])
-  if (!report || report.forecasts.length === 0) return null
-  const status = new Map(report.status.map((s) => [s.exercise_id, s]))
-  return (
-    <section className="card tappable-card" role="button" tabIndex={0} onClick={onOpen}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}>
-      <div className="card-head">
-        <h3><Trans>Main exercises</Trans></h3>
-        <Icon name="chevron" />
-      </div>
-      <div className="lifts">
-        {report.forecasts.slice(0, 4).map((f) => {
-          const st = status.get(f.exercise_id)
-          const w = f.weeks.find((x) => x.index === week) ?? f.weeks[0]
-          const tone = st?.status === 'ahead' ? 'accent' : st?.status === 'below' ? 'warn' : st?.status === 'inside' ? 'ok' : ''
-          return (
-            <div className="lift-row" key={f.exercise_id}>
-              <span className="lift-name">{f.display_name}</span>
-              <span className="lift-target num muted">{w && !w.deload ? `${w.weight_mid} kg × ${f.reps}` : t`Lighter week`}</span>
-              {showsStatus(st) && <span className={`pill ${tone}`}>{i18n._(LIFT_LABEL[st.status])}</span>}
-            </div>
-          )
-        })}
       </div>
     </section>
   )
@@ -491,11 +405,11 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
   )
 }
 
-/** This week's hard sets per muscle: performed vs planned (from the plan report). */
-function VolumeCard({ weekIndex, upcoming = false, fresh = false }: { weekIndex: number; upcoming?: boolean; fresh?: boolean }) {
+/** This week's hard sets per muscle, performed vs planned (from the plan report): a
+ *  section of the Progress sheet. */
+function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcoming?: boolean }) {
   const { report } = useStore()
-  const [all, setAll] = useState(false)
-  if (!report) return <div className="card skeleton" style={{ height: 200 }} />
+  if (!report) return null
   const planned = report.by_week[String(weekIndex)] ?? {}
   const done = report.completed_by_week?.[String(weekIndex)] ?? {}
   const rows = Object.entries(planned)
@@ -506,16 +420,14 @@ function VolumeCard({ weekIndex, upcoming = false, fresh = false }: { weekIndex:
   const totP = rows.reduce((n, r) => n + r.planned, 0)
   const totD = rows.reduce((n, r) => n + r.done, 0)
   const scale = Math.max(...rows.map((r) => Math.max(r.planned, r.done)))
-  // Before the first workout every bar is empty: the top three say what the week trains.
-  const shown = fresh ? 3 : 5
   return (
-    <section className="card">
-      <div className="card-head">
-        <h3>{upcoming ? t`Sets next week` : t`Sets this week`}</h3>
+    <>
+      <div className="pg-h-row">
+        <h3 className="pg-h">{upcoming ? t`Sets next week` : t`Sets this week`}</h3>
         <span className="muted num"><Trans>{totD} / {totP} sets</Trans></span>
       </div>
       <div className="vol">
-        {(all ? rows : rows.slice(0, shown)).map((r) => (
+        {rows.map((r) => (
           <div className="vol-row" key={r.muscle}>
             <span className="vol-name">{muscleName(r.muscle).charAt(0).toUpperCase() + muscleName(r.muscle).slice(1)}</span>
             <span className="vol-track">
@@ -526,10 +438,7 @@ function VolumeCard({ weekIndex, upcoming = false, fresh = false }: { weekIndex:
           </div>
         ))}
       </div>
-      {rows.length > shown && (
-        <button className="link vol-more" onClick={() => setAll((x) => !x)}>{all ? t`Show less` : t`All ${rows.length} muscles`}</button>
-      )}
-    </section>
+    </>
   )
 }
 
@@ -559,7 +468,7 @@ function shownWeek(sessions: Session[], today: string): { start: string; next: b
   return upcoming ? { start: nextStart, next: true } : { start, next: false }
 }
 
-function WeekCard({ sessions, today, onDay }: { sessions: Session[]; today: string; onDay: (d: string) => void }) {
+function WeekCard({ sessions, today, onDay, children }: { sessions: Session[]; today: string; onDay: (d: string) => void; children?: ReactNode }) {
   const { start, next } = shownWeek(sessions, today)
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
   const week = sessions.filter((s) => s.date >= start && s.date <= days[6])
@@ -573,9 +482,6 @@ function WeekCard({ sessions, today, onDay }: { sessions: Session[]; today: stri
           {next ? plural(planned, { one: '# workout', other: '# workouts' }) : planned ? t`${done} of ${planned} done` : t`No workouts planned`}
         </span>
       </div>
-      {planned > 0 && !next && (
-        <div className="week-progress" aria-hidden="true"><span style={{ width: `${(done / planned) * 100}%` }} /></div>
-      )}
       <div className="week-strip">
         {days.map((d) => {
           const on = week.filter((s) => s.date === d)
@@ -596,6 +502,7 @@ function WeekCard({ sessions, today, onDay }: { sessions: Session[]; today: stri
           )
         })}
       </div>
+      {children}
     </section>
   )
 }
@@ -614,29 +521,16 @@ const stars = (flip: boolean, stored: number | null | undefined) => (stored == n
 
 function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   const { plan, readiness, setReadiness, offline, toast, replacePlan } = useStore()
-  const [editing, setEditing] = useState(false)
   const [vals, setVals] = useState<Record<string, number | null>>({})
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
-  const logged = readiness && !editing
   const SCALES = scales()
 
-  if (logged) {
-    const r = readiness as Record<string, number | null>
-    return (
-      <section className="card compact">
-        <div className="readiness-done">
-          <span className="ok-dot"><Icon name="check" size={14} /></span>
-          <span className="grow">
-            {SCALES.filter((s) => r[s.key] != null).map((s) => `${s.label} ${stars(s.flip, r[s.key])}/5`).join(' · ') || t`Readiness logged`}
-          </span>
-          {!offline && <button className="link" onClick={() => { setVals({ ...r }); setEditing(true) }}><Trans>Edit</Trans></button>}
-        </div>
-      </section>
-    )
-  }
+  // Checked in: nothing more to show (a rough day's change to the workout says so on
+  // its card, with Undo).
+  if (readiness) return null
   if (offline) return null
-  if (!editing && !open) {
+  if (!open) {
     return (
       <section className="card compact">
         <div className="readiness-done">
@@ -654,7 +548,6 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
       const saved = await saveReadiness(payload)
       const { eased, ...entry } = saved ?? {}
       setReadiness(saved ? entry : payload)
-      setEditing(false)
       setOpen(false)
       // A rough day: today's workout changes in front of them, and its card says how.
       if (eased && plan) {
@@ -699,7 +592,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
         ))}
       </div>
       <div className="row-end">
-        <button className="btn ghost" onClick={() => { setEditing(false); setOpen(false) }}><Trans>Cancel</Trans></button>
+        <button className="btn ghost" onClick={() => setOpen(false)}><Trans>Cancel</Trans></button>
         <button className="btn primary" disabled={!any || busy} onClick={() => void save()}>{busy ? t`Saving…` : t`Save`}</button>
       </div>
     </section>

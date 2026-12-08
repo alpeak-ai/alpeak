@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { getProgress } from '../api'
@@ -29,6 +30,22 @@ function biggestGain(lifts: ProgressLift[]): { name: string; kg: number; since: 
   return top
 }
 
+/** The new bests or the biggest gain, in one plain line; null when there's none yet. */
+export function progressHighlight(p: Progress): string | null {
+  const n = p.records.length
+  if (n) {
+    const lifts = [...new Set(p.records.map((r) => r.exercise))].slice(0, 2).join(', ')
+    return plural(n, { one: `A new best in the last 4 weeks: ${lifts}.`, other: `# new bests in the last 4 weeks, on ${lifts}.` })
+  }
+  const gain = biggestGain(p.lifts)
+  if (gain) {
+    const kg = formatNumber(gain.kg)
+    const since = fmtDay(gain.since, { day: 'numeric', month: 'long' })
+    return t`${gain.name} is up ${kg} kg since ${since}.`
+  }
+  return null
+}
+
 /** The coach's two lines on how it's going, from what was done (no model, plain words):
  *  this week's workouts against the plan's, then the new bests or the biggest gain. */
 export function coachSummary(p: Progress, plannedThisWeek: number): string {
@@ -36,18 +53,8 @@ export function coachSummary(p: Progress, plannedThisWeek: number): string {
   const week = plannedThisWeek > 0
     ? plural(done, { one: `# of ${plannedThisWeek} workouts done this week.`, other: `# of ${plannedThisWeek} workouts done this week.` })
     : plural(done, { one: '# workout done this week.', other: '# workouts done this week.' })
-  const n = p.records.length
-  if (n) {
-    const lifts = [...new Set(p.records.map((r) => r.exercise))].slice(0, 2).join(', ')
-    return `${week} ${plural(n, { one: `A new best in the last 4 weeks: ${lifts}.`, other: `# new bests in the last 4 weeks, on ${lifts}.` })}`
-  }
-  const gain = biggestGain(p.lifts)
-  if (gain) {
-    const kg = formatNumber(gain.kg)
-    const since = fmtDay(gain.since, { day: 'numeric', month: 'long' })
-    return `${week} ${t`${gain.name} is up ${kg} kg since ${since}.`}`
-  }
-  return week
+  const more = progressHighlight(p)
+  return more ? `${week} ${more}` : week
 }
 
 /** A number rolling up from day one's to today's, once, as the screen opens. */
@@ -166,8 +173,10 @@ function Spark({ lift }: { lift: ProgressLift }) {
   )
 }
 
-/** Today's card: the coach's line and the weeks at a glance; opens the Progress screen. */
-export function ProgressCard({ version, plannedThisWeek }: { version: number; plannedThisWeek: number }) {
+/** The last line of Today's week card: a new best or gain when there is one, else "Your
+ *  progress"; opens the Progress screen, which also holds what Today passes in (sets per
+ *  muscle, watch numbers). Nothing before the first workout. */
+export function ProgressLink({ version, plannedThisWeek, children }: { version: number; plannedThisWeek: number; children?: ReactNode }) {
   const [p, setP] = useState<Progress | null>(null)
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -176,26 +185,22 @@ export function ProgressCard({ version, plannedThisWeek }: { version: number; pl
     return () => { live = false }
   }, [version])
   if (!p || p.workouts === 0) return null
+  const highlight = progressHighlight(p)
   return (
     <>
-      <section className="card tappable-card pg-card" role="button" tabIndex={0} aria-label={t`Your progress`} data-testid="progress-card"
-        onClick={() => setOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true) } }}>
-        <div className="card-head">
-          <h3><Trans>Your progress</Trans></h3>
-          <Icon name="chevron" />
-        </div>
-        <p className="pg-line">{coachSummary(p, plannedThisWeek)}</p>
-        <WeekBars weeks={p.weeks} />
-        <WeeksInARow n={p.weeks_in_a_row} />
-      </section>
-      {open && <ProgressSheet p={p} plannedThisWeek={plannedThisWeek} onClose={() => setOpen(false)} />}
+      <button className="pg-link" data-testid="progress-card" aria-label={t`Your progress`} onClick={() => setOpen(true)}>
+        <Icon name={highlight ? 'bolt' : 'bars'} size={18} />
+        <span className="grow">{highlight ?? t`Your progress`}</span>
+        <Icon name="chevron" />
+      </button>
+      {open && <ProgressSheet p={p} plannedThisWeek={plannedThisWeek} onClose={() => setOpen(false)}>{children}</ProgressSheet>}
     </>
   )
 }
 
 /** The Progress screen: the coach's line, workouts per week, new bests, and every lift's
  *  best set with its trend. */
-export function ProgressSheet({ p, plannedThisWeek, onClose }: { p: Progress; plannedThisWeek: number; onClose: () => void }) {
+export function ProgressSheet({ p, plannedThisWeek, onClose, children }: { p: Progress; plannedThisWeek: number; onClose: () => void; children?: ReactNode }) {
   return (
     <Sheet title={t`Your progress`} onClose={onClose}>
       <div data-testid="progress">
@@ -209,6 +214,8 @@ export function ProgressSheet({ p, plannedThisWeek, onClose }: { p: Progress; pl
         <h3 className="pg-h"><Trans>Workouts per week</Trans></h3>
         <WeekBars weeks={p.weeks} />
         <WeeksInARow n={p.weeks_in_a_row} />
+
+        {children}
 
         {p.records.length > 0 && (
           <>

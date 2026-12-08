@@ -31,11 +31,11 @@
   align-self: flex-end;
   display: inline-flex; align-items: center; gap: 5px;
   margin-top: 2px; padding: 4px 2px;
-  color: var(--danger); font-size: 0.875rem; font-weight: 600;
+  color: var(--danger); font-size: 0.9375rem; font-weight: 600;
 }
 
 /* Day separators: a quiet label, no pill. */
-.coach .day-sep { font-size: 0.8125rem; padding: 14px 0 0; color: var(--dim); }
+.coach .day-sep { font-size: 0.84375rem; padding: 14px 0 0; color: var(--dim); }
 .coach .day-sep span { background: none; border: 0; padding: 0; }
 
 /* The coach at work: the dots and what it's doing, on the reply's line. */
@@ -59,7 +59,7 @@
   box-shadow: var(--shadow);
 }
 .coach .diff-head {
-  font-size: 0.9375rem; font-weight: 650; text-transform: none; letter-spacing: 0;
+  font-size: 1rem; font-weight: 650; text-transform: none; letter-spacing: 0;
   color: var(--fg); gap: 8px;
 }
 .coach .diff-head > .icon:first-child, .coach .diff-head > svg:first-child {
@@ -67,7 +67,7 @@
   background: var(--ok-bg); color: var(--ok); flex: none;
 }
 .coach .diff.undone .diff-head > svg:first-child { background: var(--surface-2); color: var(--muted); }
-.coach .diff-head .diff-undo { font-size: 0.9375rem; color: var(--accent-text); }
+.coach .diff-head .diff-undo { font-size: 1rem; color: var(--accent-text); }
 .coach .diff.recap { background: var(--surface); }
 
 /* Suggested replies: outlined pills, like a messaging app's suggestions. */

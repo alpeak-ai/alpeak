@@ -22,9 +22,14 @@ test('no card before the first workout, then progress from what was logged', asy
   await tab(page, 'Today').click()
   const card = page.getByTestId('progress-card')
   await expect(card).toBeVisible()
-  await expect(card).toContainText(/workouts? done this week/)
+  // Today keeps to today: the rest is behind this card (main exercises are on Plan).
+  for (const gone of ['Sets this week', 'Main exercises', 'Last workout']) {
+    await expect(page.getByRole('heading', { name: gone })).toHaveCount(0)
+  }
+  await expect(page.getByPlaceholder('Ask your coach')).toHaveCount(0)
   await card.click()
   const progress = page.getByTestId('progress')
+  await expect(progress.getByRole('heading', { name: /^Sets (this|next) week$/ })).toBeVisible()
   await expect(progress.getByRole('img', { name: /^Workouts per week/ })).toBeVisible()
   const lift = progress.getByTestId('progress-lift').filter({ hasText: exercise })
   await expect(lift).toContainText(/Best 20 kg × \d+/)

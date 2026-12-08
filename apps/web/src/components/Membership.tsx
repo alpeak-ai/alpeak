@@ -371,10 +371,16 @@ export function MembershipSheet({ initial, paid, onClose }: {
             {store.filter((o) => !(onPass && o.kind === 'monthly')).map((o) => {
               const months = OFFERS.find((x) => x.kind === o.kind)?.months ?? 1
               const price = o.price
-              const title = o.kind === 'monthly' ? t`Monthly · ${price} a month` : t`${months} months · ${price}`
+              // The store's own first-months price (the New Year offer in the stores).
+              const low = o.intro?.price ?? ''
+              const offerMonths = o.intro?.months ?? 0
+              const monthly = price
+              const title = o.kind === 'monthly'
+                ? low ? t`Monthly · ${low} a month for ${offerMonths} months` : t`Monthly · ${price} a month`
+                : t`${months} months · ${price}`
               const each = months > 1 ? money({ amount_minor: Math.round(o.amount * 100), currency: o.currency }, months) : ''
               const sub = o.kind === 'monthly'
-                ? t`Renews every month. Cancel any time.`
+                ? low ? t`New Year price. Then ${monthly} a month, cancel any time.` : t`Renews every month. Cancel any time.`
                 : onPass ? t`Starts when yours ends. Pay once, never renews.`
                   : each ? t`${each} a month. Pay once, never renews.` : t`Pay once, never renews.`
               return (

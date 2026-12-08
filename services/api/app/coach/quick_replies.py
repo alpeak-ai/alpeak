@@ -54,11 +54,12 @@ _STRIP_CHARS = " \t\"'`*_[]()<>-•"
 class QuickReply(BaseModel):
     """One chip. `send` posts `label` as the user's message; `apply` / `dismiss` (no longer
     offered: the card has those buttons) act on the proposal card of the same reply, `sync` runs the app's Sync (pull and
-    push with the connected apps), and `open_today` opens Today (the first workout on top)
-    — no chat turn, no model call."""
+    push with the connected apps), `open_today` opens Today (the first workout on top), and
+    `starter` puts `label` and a colon in the message box for the athlete to finish — no
+    chat turn, no model call."""
 
     label: str
-    action: Literal["send", "apply", "dismiss", "sync", "open_today"] = "send"
+    action: Literal["send", "apply", "dismiss", "sync", "open_today", "starter"] = "send"
     #: About the proposal card of the same reply: shown only while that card is open.
     card: bool = False
 
@@ -138,9 +139,12 @@ def build(
         base = _diff_replies(plan_diff)
     elif created_plan:
         # Sync only when an app is connected to sync with; nothing else names a provider.
+        # Then the ways to make it theirs (the message ends by inviting it): more variety
+        # is one tap; what they like they say in their own words, so it starts a sentence.
         base = [QuickReply(label=i18n._("See my first workout"), action="open_today")] + (
             [QuickReply(label=i18n._("Sync"), action="sync")] if can_sync else []) + [
-            QuickReply(label=i18n._("Explain the plan")),
+            QuickReply(label=i18n._("More variety")),
+            QuickReply(label=i18n._("Exercises I like"), action="starter"),
         ]
     elif awaiting_build:
         # The recap card carries "Build my plan"; typed "build it" still builds

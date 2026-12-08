@@ -107,7 +107,9 @@ def test_a_plan_that_ended_while_training_is_followed_by_the_next_one(catalog):
     [msg] = repo.get_messages(conversation_key(user.user_id, "main"))
     assert msg.content.startswith("Your plan is ready")
     assert "too hard" in msg.content
-    assert msg.quick_replies == [{"label": "See my first workout", "action": "open_today"}]
+    assert msg.quick_replies == [{"label": "See my first workout", "action": "open_today"},
+                                 {"label": "More variety", "action": "send"},
+                                 {"label": "Exercises I like", "action": "starter"}]
     # Once.
     assert next_plan.maybe_build(repo, catalog, user, repo.get_plan(plan.id), TODAY) is None
 

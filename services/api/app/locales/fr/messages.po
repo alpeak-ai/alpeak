@@ -1497,11 +1497,6 @@ msgstr "Pas maintenant"
 msgid "Your plan has ended. Want the next one?"
 msgstr "Ton programme est terminé. Tu veux le suivant ?"
 
-#: app/coach/next_plan.py
-#: app/coach/quick_replies.py
-msgid "See my first workout"
-msgstr "Voir ma première séance"
-
 #: app/coach/novelty.py
 msgid "Swapped back to {kept}: you'd rather not take on {vetoed} now."
 msgstr "Retour à {kept} : tu préfères ne pas commencer {vetoed} maintenant."
@@ -2188,6 +2183,10 @@ msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last w
 msgstr "Ton programme est prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
 
 #: app/coach/orchestrator.py
+msgid "Not your style? Tell me what you like and I'll rework it."
+msgstr "Pas trop ton style ? Dis-moi ce que tu aimes et je le retravaille."
+
+#: app/coach/orchestrator.py
 msgid "Logged your workout from **{day}**: {names}."
 msgstr "Séance du **{day}** enregistrée : {names}."
 
@@ -2471,8 +2470,16 @@ msgid "Drop an exercise"
 msgstr "Retirer un exercice"
 
 #: app/coach/quick_replies.py
-msgid "Explain the plan"
-msgstr "Expliquer le programme"
+msgid "More variety"
+msgstr "Plus de variété"
+
+#: app/coach/quick_replies.py
+msgid "Exercises I like"
+msgstr "Les exercices que j’aime"
+
+#: app/coach/quick_replies.py
+msgid "See my first workout"
+msgstr "Voir ma première séance"
 
 #: app/coach/quick_replies.py
 msgid "Sync"

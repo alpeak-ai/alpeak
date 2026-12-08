@@ -176,7 +176,10 @@ def maybe_build(repo: Repository, catalog: ExerciseCatalog, user: UserModel, pla
         if still_training(plan):
             built = plan_service.create_plan(repo, catalog, user, from_day=today)
             text = ready_message(built)
-            chips = [{"label": i18n._("See my first workout"), "action": "open_today"}]
+            from app.coach import quick_replies
+
+            chips = [{"label": q.label, "action": q.action}
+                     for q in quick_replies.build(created_plan=True)]
         else:
             text = i18n._("Your plan has ended. Want the next one?")
             chips = [{"label": i18n._(NEXT_PLAN_TAP), "action": "send"},

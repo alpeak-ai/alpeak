@@ -260,7 +260,7 @@ export interface ChatResponse {
  *  tells about (a missed workout the coach moved), with `plan_id` and `version`. */
 export interface QuickReply {
   label: string
-  action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today' | 'undo' | 'open_away'
+  action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today' | 'undo' | 'open_away' | 'starter'
   plan_id?: string
   /** open_away: the days to prefill (YYYY-MM-DD). */
   from?: string

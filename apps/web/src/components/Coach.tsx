@@ -494,6 +494,8 @@ export function Coach({ active = true }: { active?: boolean }) {
     else if (q.action === 'open_today') { setTab('today'); window.scrollTo({ top: 0 }) }
     else if (q.action === 'open_away') { openAwaySheet(q.from, q.until); setTab('plan') }
     else if (q.action === 'undo') void undoMoved(q)
+    // A sentence for them to finish ("Exercises I like: "), in the box like Today's starters.
+    else if (q.action === 'starter') setCoachStarter(`${q.label}${i18n.locale.startsWith('fr') ? ' : ' : ': '}`)
     else void send(q.label)
   }
 

@@ -1885,7 +1885,7 @@ msgstr "D’après tes séances : commence à {0} kg"
 
 #: src/lib/plan.ts
 msgid "Full body"
-msgstr "Corps entier"
+msgstr "Tout le corps"
 
 #: src/components/ProfileCards.tsx
 msgid "Full explanations"

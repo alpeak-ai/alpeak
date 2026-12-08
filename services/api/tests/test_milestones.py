@@ -45,4 +45,4 @@ def test_in_french():
     with i18n.use("fr"):
         line = milestone(_weekly(14), START + timedelta(days=14))
     assert line == ("Deux semaines déjà. C’est pendant le premier mois que la plupart des gens "
-                    "lâchent un nouveau programme, et tu en as fait la moitié.")
+                    "lâchent, et tu en as fait la moitié.")

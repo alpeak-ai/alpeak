@@ -48,7 +48,7 @@ _DONE_CHANGE = re.compile(
     r"|\bj['’]ai\s+(?:maintenant\s+|aussi\s+|également\s+)?"
     r"(?:mis\s+à\s+jour|modifié|changé|remplacé|ajouté|déplacé|retiré|supprimé|ajusté|reconstruit|"
     r"révisé|retravaillé|adapté|programmé|construit|échangé|raccourci|allégé)\b"
-    r"[^.\n]{0,100}?\b(?:plan|séances?|entraînements?|exercices?|routine|bloc|programme)\b",
+    r"[^.\n]{0,100}?\b(?:plan|séances?|entraînements?|exercices?|routine|bloc|programme|cycle)\b",
     re.IGNORECASE,
 )
 # "I'll swap the hinge work out of Monday's session": a change promised for now, which
@@ -425,10 +425,10 @@ _PLAN_BUILT = re.compile(
     r"[^.\n]{0,40}?\bplan\b"
     r"|\bbuilding\s+(?:your|the)\s+(?:\d+-week\s+)?plan\s+now\b"
     r"|^\W*(?:c['’]est\s+)?(?:fait|terminé)\b"
-    r"|\b(?:plan|il)\s+est\s+(?:maintenant\s+)?(?:prêt|construit|créé|en\s+place|fait)\b"
+    r"|\b(?:plan|programme|entraînement|il)\s+est\s+(?:maintenant\s+)?(?:prêt|construit|créé|en\s+place|fait)\b"
     r"|\bj['’]ai\s+(?:maintenant\s+)?(?:construit|créé|préparé|mis\s+en\s+place|élaboré)\b"
     r"[^.\n]{0,40}?\bplan\b"
-    r"|\bje\s+(?:construis|prépare|crée)\s+(?:votre|ton|le)\s+(?:plan|programme)\b",
+    r"|\bje\s+(?:construis|prépare|crée)\s+(?:votre|ton|le)\s+(?:plan|programme|entraînement)\b",
     re.IGNORECASE,
 )
 
@@ -448,7 +448,7 @@ _PROMISE = re.compile(
     r"[^.\n?]{0,90}?"
     r"\b(?:tailor|adapt|adjust|modif|design|build|creat|focus|accessib|suitable|safe|"
     r"seated|chair|account|work\s+around|plan\s+around|keep\s+(?:it|them|everything))"
-    r"|\b(?:je\s+vais|nous\s+allons|(?:le|votre|ton)\s+(?:plan|programme)\s+(?:va|sera)|(?:les\s+)?(?:séances|exercices)\s+"
+    r"|\b(?:je\s+vais|nous\s+allons|(?:le|votre|ton)\s+(?:plan|programme|entraînement|cycle)\s+(?:va|sera)|(?:les\s+)?(?:séances|exercices)\s+"
     r"seront|je\s+peux|je\s+veillerai|je\s+m['’]assurerai|laissez-moi|laisse-moi)\b"
     r"[^.\n?]{0,90}?"
     r"\b(?:adapt|ajust|modifi|conç|concev|construi|cré|accessib|sûr|assis|chaise|tenir\s+compte|"

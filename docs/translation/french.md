@@ -51,8 +51,8 @@ the public pages:
 - **Talk like a person.** "Ça remplace un coach personnel ?", "Trop facile ? On monte un
   peu la semaine prochaine."
 - **The coach is not a man**, and neither is a personal coach: no "le voir", "il" for the
-  coach; name Alpeak or the programme, or say "un accompagnement en personne".
-- **Same words as the app**: "programme" (not "plan"), "matériel" (not "équipement"),
+  coach; name Alpeak or ton entraînement, or say "un accompagnement en personne".
+- **Same words as the app**: "entraînement" (not "programme" or "plan"), "matériel" (not "équipement"),
   "séance".
 - **No gym words (Thib, 2026-12-06).** Most visitors don't lift; they want to get fit.
   "poids", not "charge"; "ce que tu as fait", not "ce que tu as soulevé"; "quand tu pourrais
@@ -69,7 +69,8 @@ The style test fails on the calques found so far; add any new one there.
 
 | Idea | Write | Not |
 | --- | --- | --- |
-| training plan | programme | plan (Thib, 2026-12-04: "programme" is what French speakers say) |
+| training plan | ton entraînement; « programme d’entraînement » when the full name is needed | programme on its own, plan (Thib, 2026-12-08: « Ton entraînement suit ta vie ») |
+| one block of weeks (next/last plan) | cycle (« ton prochain cycle », « jusqu’à la fin de ce cycle ») | entraînement (« ton dernier entraînement » reads as one workout) |
 | lighter week | semaine allégée | semaine plus légère |
 | rep range | fourchette de répétitions | plage |
 | the app | l’application, Alpeak | l’app, l’appli |

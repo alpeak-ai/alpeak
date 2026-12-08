@@ -54,7 +54,7 @@ test('French text fits wherever the English does', async ({ page }) => {
   await pickLanguage(page, 'Français')
   await expect(page.getByRole('heading', { name: 'Réglages', level: 1 })).toBeVisible()
 
-  const french = await screens(page, ['Aujourd’hui', 'Programme', 'Coach', 'Profil', 'Réglages'])
+  const french = await screens(page, ['Aujourd’hui', 'Entraînement', 'Coach', 'Profil', 'Réglages'])
   const spills = french.flatMap((screen, i) =>
     [...screen].filter(([where]) => !english[i].has(where)).map(([, text]) => `screen ${i + 1}: “${text}”`))
   expect(spills, 'French text that spills or is cut off where the English fits').toEqual([])

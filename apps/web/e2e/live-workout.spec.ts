@@ -6,7 +6,7 @@ import { API_URL } from './env'
 import type { Locator } from '@playwright/test'
 import { expect, onboard, tab, test, type Page } from './fixtures'
 
-type Rx = { display_name: string; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null }
+type Rx = { display_name: string; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null; load_per?: string | null }
 type PlanShape = { blocks: { weeks: { sessions: { date: string; prescriptions: Rx[] }[] }[] }[] }
 const sessionsOf = (plan: PlanShape) =>
   plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
@@ -141,6 +141,20 @@ test('a first-guess weight asks how it was after the first set, and moves the se
   await expect(page.getByTestId('live-next')).not.toContainText(`${start} kg`)
   await page.getByRole('button', { name: 'Start next set' }).click()
   expect(Number(await kg.inputValue())).toBeGreaterThan(start)
+})
+
+test('the weight moves in small steps, even on a heavy bar, machine or cable', async ({ page }) => {
+  const i = first.prescriptions.findIndex((p) => (p.guess_kg ?? 0) >= 20 && !p.load_per && p.start_kg == null && !p.work_seconds)
+  test.skip(i < 0, 'no bar, machine or cable weight of 20 kg or more in this workout')
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  const live = page.getByTestId('live-workout')
+  await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
+  const kg = live.getByRole('textbox', { name: /^kg/ })
+  const start = Number(await kg.inputValue())
+  await live.getByRole('button', { name: 'More weight' }).click()
+  await expect(kg).toHaveValue(String(start + 2.5))
+  await kg.fill('31')
+  await expect(kg).toHaveValue('31')
 })
 
 test('a workout can be logged afterwards instead, and a started one discarded', async ({ page }) => {

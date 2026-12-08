@@ -1633,6 +1633,28 @@ def generate_plan(
     length: plan_length.Length | None = None,
     start_today: bool = False,
 ) -> Plan:
+    """Build the plan (`_build_plan`) and work out a first guess at the weight of every lift
+    with nothing known yet, for this athlete (load.first_guess.v2)."""
+    from app.coach.start_loads import stamp_guesses
+
+    plan = _build_plan(user, catalog, weeks=weeks, start=start, inputs=inputs, history=history,
+                       from_day=from_day, brief=brief, length=length, start_today=start_today)
+    return stamp_guesses(plan, user)
+
+
+def _build_plan(
+    user: UserModel,
+    catalog: ExerciseCatalog,
+    *,
+    weeks: int | None = None,
+    start: date | None = None,
+    inputs: PlanningInputs | None = None,
+    history: novelty.History | None = None,
+    from_day: date | None = None,
+    brief: PlanBrief | None = None,
+    length: plan_length.Length | None = None,
+    start_today: bool = False,
+) -> Plan:
     """Assemble a validated block. `inputs` (the profile's calibration bridge, DESIGN.md §9)
     is optional: when present it supplies the layoff ramp, starting loads, avoided exercises
     and a measured frequency; declared answers on `user` always win. `history` (earlier

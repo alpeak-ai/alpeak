@@ -368,13 +368,15 @@ class InMemoryRepository:
         self._traits.pop((user_id, key), None)
 
     def get_plan(self, plan_id: str) -> Plan | None:
-        return self._plans.get(plan_id)
+        plan = self._plans.get(plan_id)
+        return with_guesses(self, plan) if plan else None
 
     def save_plan(self, plan: Plan) -> Plan:
-        self._plans[plan.id] = plan
+        self._plans[plan.id] = with_guesses(self, plan)
         return plan
 
     def save_plan_versioned(self, plan_id: str, expected_version: int, plan: Plan) -> Plan:
+        with_guesses(self, plan)
         current = self._plans.get(plan_id)
         if current is None:
             raise PlanNotFoundError(plan_id)
@@ -390,7 +392,8 @@ class InMemoryRepository:
         return len(doomed)
 
     def list_plans(self, user_id: str) -> list[Plan]:
-        return [p for p in self._plans.values() if p.user_id == user_id]
+        plans = [p for p in self._plans.values() if p.user_id == user_id]
+        return with_guesses_all(self, user_id, plans)
 
     def append_message(self, message: ChatMessage) -> ChatMessage:
         self._messages.setdefault(message.conversation_id, []).append(message)
@@ -762,6 +765,25 @@ class InMemoryRepository:
         ]
         for key in keys_to_remove:
             self._sync_cursors.pop(key, None)
+
+
+def with_guesses(repo: Repository, plan: Plan) -> Plan:
+    """`plan` with the first guess at each lift's weight worked out for its athlete's
+    current profile (load.first_guess.v2), so a guess follows a body weight or level the
+    athlete changed. Every store does this on each plan read and save."""
+    from app.coach.start_loads import stamp_guesses
+
+    return stamp_guesses(plan, repo.get_user_model(plan.user_id))
+
+
+def with_guesses_all(repo: Repository, user_id: str, plans: list[Plan]) -> list[Plan]:
+    """`with_guesses` for one athlete's plans, reading their profile once."""
+    from app.coach.start_loads import stamp_guesses
+
+    if not plans:
+        return plans
+    user = repo.get_user_model(user_id)
+    return [stamp_guesses(p, user) for p in plans]
 
 
 def make_repository(settings) -> Repository:

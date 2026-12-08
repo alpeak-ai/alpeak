@@ -2141,49 +2141,144 @@
       "note": "Every source (your history, the usual weight x reps you gave, your last logged sets) becomes one estimated best single (mean of Epley and Brzycki for logged sets); the starting weight is Epley's estimate inverted at the bottom of the rep range plus the reps in reserve, in 2.5 kg steps. A weight you gave wins over older history; sets you log after it win over it."
     },
     {
-      "id": "load.first_guess.v1",
+      "id": "load.first_guess.v2",
       "domain": "load",
-      "title": "A light first guess when nothing is known yet",
+      "title": "A first guess that fits you when nothing is known yet",
       "basis": "convention",
       "status": "active",
       "then": {
-        "kg": {
+        "share_of_body_weight": {
+          "squat": 0.75,
+          "hinge": 0.9,
+          "lunge": 0.45,
+          "horizontal_push": 0.6,
+          "vertical_push": 0.4,
+          "horizontal_pull": 0.55,
+          "vertical_pull": 0.6,
+          "carry": 0.6,
+          "core": 0.15,
+          "calves": 0.8,
+          "traps": 0.8,
+          "isolation_lower": 0.45,
+          "isolation_upper": 0.25,
+          "isolation_small": 0.1
+        },
+        "equipment": {
           "barbell": {
-            "compound": 20,
-            "isolation": 10
+            "factor": 1.0
           },
           "dumbbell": {
-            "lower": 10,
-            "compound": 6,
-            "isolation": 4
+            "factor": 0.4,
+            "lower": 0.35,
+            "per_implement": true
           },
           "kettlebell": {
-            "lower": 12,
-            "compound": 8,
-            "isolation": 8
+            "factor": 0.4,
+            "lower": 0.35,
+            "per_implement": true
           },
           "machine": {
-            "compound": 20,
-            "isolation": 10
+            "factor": 1.0,
+            "lower": 1.6
           },
           "cable": {
-            "compound": 15,
-            "isolation": 5
+            "factor": 1.0
           }
         },
-        "lower_patterns": [
-          "squat",
-          "hinge",
-          "lunge"
-        ]
+        "one_side": 0.5,
+        "reference_body_mass_kg": 75,
+        "size_exponent": 0.67,
+        "default_body_mass_kg": {
+          "male": 80,
+          "female": 65,
+          "unknown": 72
+        },
+        "sex": {
+          "male": {
+            "upper": 1.0,
+            "lower": 1.0
+          },
+          "female": {
+            "upper": 0.6,
+            "lower": 0.8
+          },
+          "unknown": {
+            "upper": 0.75,
+            "lower": 0.88
+          }
+        },
+        "level": {
+          "beginner": 1.0,
+          "returning": 1.3,
+          "intermediate": 1.5,
+          "advanced": 1.9
+        },
+        "age": {
+          "45_59": 0.9,
+          "60_69": 0.8,
+          "70_plus": 0.65
+        },
+        "starts_low": 0.85,
+        "under_by": 0.9,
+        "steps": {
+          "barbell": {
+            "step": 2.5,
+            "min": {
+              "compound": 20,
+              "isolation": 10
+            }
+          },
+          "dumbbell": {
+            "step": 2,
+            "fine_below": 10,
+            "fine_step": 1,
+            "min": {
+              "compound": 2,
+              "isolation": 1
+            }
+          },
+          "kettlebell": {
+            "sizes": [
+              4,
+              6,
+              8,
+              10,
+              12,
+              14,
+              16,
+              20,
+              24,
+              28,
+              32,
+              36,
+              40,
+              48
+            ]
+          },
+          "machine": {
+            "step": 2.5,
+            "min": {
+              "compound": 10,
+              "isolation": 5
+            }
+          },
+          "cable": {
+            "step": 2.5,
+            "min": {
+              "compound": 5,
+              "isolation": 2.5
+            }
+          }
+        }
       },
       "why": {
         "default": "First guess: {kg} kg. If your first set feels too light or too heavy, change it; your next workouts start from what you lift."
       },
-      "note": "With no history, no weight you gave and no logged sets, a weighted lift still gets a number to start from: deliberately light (an empty bar, a light dumbbell or kettlebell, a light machine or cable setting), by equipment and by lower body, other multi-joint or single-joint lift. It is shown as a guess, never as a measurement: the first set corrects it in the workout, and the logged sets set the next workouts' weights (load.e1rm_start.v1). Starting light and adjusting from the first sets follows the usual advice for people new to a lift; the numbers are coaching convention, not measured norms.",
+      "note": "With no history, no weight you gave and no logged sets, a weighted lift still gets a number to start from, worked out for the person: an estimated best single = a share of body weight for an adult man starting out, by kind of lift (share_of_body_weight; multi-joint lifts by movement pattern, single-joint ones by the body part), times the equipment (one dumbbell or kettlebell is about 0.4 of the barbell load; a leg-press sled carries about 1.6 times a barbell squat; one arm or one leg on a bar, machine or cable about half), scaled to body size as body mass^0.67 (strength grows with muscle cross-section, not with mass itself: Jaric 2002, Sports Med 32(10):615-631), then by sex (women's strength relative to body size is closer to men's in the legs than the upper body: about 52% vs 66% in absolute terms, Miller et al. 1993, Eur J Appl Physiol 66(3):254-262; Nuzzo 2023 narrative review, J Strength Cond Res 37(2):494-536), training level and age; a beginner starting from a low base (selection.start_below_entry.v1) a little lower again. Missing answers fall back to default_body_mass_kg and the 'unknown' sex row. That best single becomes a weight the way a known one does (Epley at the bottom of the rep range plus the reps in reserve, load.e1rm_start.v1), under_by a little lighter, in a weight the equipment comes in: 2.5 kg on bars, machines and cables, 1 kg dumbbell steps below 10 kg then 2 kg, kettlebell sizes; never under an empty bar or the lightest stack plate, never over the heaviest dumbbell the person has. Untrained people left to choose tend to pick about half their best single, too light to get stronger (Glass and Stanton 1998, Med Sci Sports Exerc 30(5) suppl., abstract 1218), so the guess aims at the prescribed effort rather than a token weight. The shares, equipment factors and level steps are coaching convention (common strength standards for people new to lifting), not one measured norm. It is shown as a guess, never as a measurement: the first set corrects it in the workout, and the logged sets set the next workouts' weights (load.e1rm_start.v1).",
       "claims": [],
       "used_by": [
-        "start_loads.first_guess"
+        "start_loads.first_guess",
+        "start_loads.guess_e1rm"
       ]
     },
     {

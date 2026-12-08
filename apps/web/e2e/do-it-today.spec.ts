@@ -56,8 +56,8 @@ test('a workout missed in the last few days is offered for today, not left behin
   await page.reload()
   await tab(page, 'Today').click()
 
-  const weekday = new Date(`${missed.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })
-  await expect(page.getByText(`${weekday}'s workout`)).toBeVisible()
+  // Missed the day before: it says so, not the weekday.
+  await expect(page.getByText("Yesterday's workout")).toBeVisible()
   await page.getByRole('button', { name: 'Do it today' }).click()
 
   await expect(page.getByText('Moved to today')).toBeVisible()

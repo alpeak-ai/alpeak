@@ -462,9 +462,11 @@ export function Coach({ active = true }: { active?: boolean }) {
   }
 
   const next = plan ? nextSession(plan) : null
+  // "today" / "tomorrow" read mid-sentence; a date keeps its own capitals ("Thu 26 Nov").
+  const when = next ? (relDay(next.date) === fmtDay(next.date) ? fmtDay(next.date) : relDay(next.date).toLowerCase()) : ''
   const greeting = plan
     ? next
-      ? t`Next up: **${focusLabel(next.focus)}**, ${relDay(next.date).toLowerCase()}. How are you feeling?`
+      ? t`Next up: **${focusLabel(next.focus)}**, ${when}. How are you feeling?`
       : t`How are you feeling?`
     : showForm
       ? `${i18n._(WELCOME)} ${i18n._(FORM_INTRO)}`

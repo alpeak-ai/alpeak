@@ -235,7 +235,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onUnd
   today: Session | null; next: Session | null
   /** A workout from the last few days that didn't happen, offered for today instead. */
   pickUp?: Session | null
-  /** The plan's first workout: "Your first workout: today / Wednesday". */
+  /** The plan's first workout: "Your first workout: today / tomorrow / Wednesday". */
   first?: boolean
   eased?: Eased | null
   onUndone?: () => void
@@ -265,9 +265,10 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onUnd
   const done = s.status === 'done'
   const weekday = fmtDay(s.date, { weekday: 'long' })
   const rel = relDay(s.date)
-  const label = s === pickUp ? t`${weekday}'s workout`
+  const tomorrow = s.date === addDays(isoDay(), 1)
+  const label = s === pickUp ? (s.date === addDays(isoDay(), -1) ? t`Yesterday's workout` : t`${weekday}'s workout`)
     : first && !done
-    ? (isToday ? t`Your first workout: today` : t`Your first workout: ${weekday}`)
+    ? (isToday ? t`Your first workout: today` : tomorrow ? t`Your first workout: tomorrow` : t`Your first workout: ${weekday}`)
     : isToday ? (done ? t`Done today` : t`Today`) : t`Next · ${rel}`
   const focus = focusLabel(s.focus)
   const loggedCount = s.prescriptions.filter((p) => p.actuals.length).length

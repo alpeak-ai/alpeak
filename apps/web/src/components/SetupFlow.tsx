@@ -438,7 +438,7 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
                     <button key={d} role="radio" aria-checked={startOn === d && !pickingStart}
                       className={`flow-pill${startOn === d && !pickingStart ? ' on' : ''}`}
                       onClick={() => { setStartOn(d); setPickingStart(false) }}>
-                      {fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}
+                      {d === addDays(isoDay(), 1) ? t`Tomorrow` : fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}
                     </button>
                   ))}
                   <button role="radio" aria-checked={pickingStart}

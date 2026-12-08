@@ -120,7 +120,11 @@ def test_garmin_workout_times_every_prescribed_rest(scenario, name):
     ps = session["prescriptions"]
 
     groups = [x for x in steps if x["type"] == "RepeatGroupDTO"]
-    between = [x for x in steps if x["type"] != "RepeatGroupDTO"]
+    # The warm-up and the lighter sets (warm-up steps, each with its rest) come before
+    # their exercise (tests/test_garmin_warm_up.py); the rests between exercises are the rest.
+    warm = {i for i, x in enumerate(steps) if x["stepType"]["stepTypeKey"] == "warmup"}
+    between = [x for i, x in enumerate(steps) if x["type"] != "RepeatGroupDTO"
+               and i not in warm and i - 1 not in warm]
     pairs = {id(a) for a, _ in _pairs(session)}
     # one repeat group per exercise, one per superset pair
     assert len(groups) == len(ps) - len(pairs)
@@ -145,9 +149,9 @@ def test_garmin_workout_times_every_prescribed_rest(scenario, name):
     assert [x["endConditionValue"] for x in between] == expected_between
     assert all(x["endCondition"]["conditionTypeKey"] == "time" for x in between)
     assert steps[-1]["type"] == "RepeatGroupDTO", "no rest step after the last exercise"
-    # The watch gets the working part; the warm-up isn't pushed yet.
+    # The watch gets the whole workout, warm-up included.
     assert workout["estimatedDurationInSecs"] == pytest.approx(
-        session["estimated_minutes"] * 60 - session["warm_up_seconds"], abs=60
+        session["estimated_minutes"] * 60, abs=60
     )
 
 

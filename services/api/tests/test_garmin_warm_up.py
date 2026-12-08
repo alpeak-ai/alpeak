@@ -80,3 +80,18 @@ def test_a_planned_workout_goes_to_the_watch_with_its_warm_up():
     s.warm_up_style = WarmUpStyle(skip=True)
     res = adapter.push_session(s, dry_run=True, user_id=plan.user_id)
     assert all(x["stepType"]["stepTypeKey"] != "warmup" for x in _steps(res.payload))
+
+
+def test_the_pull_leaves_out_lighter_sets_and_the_rest_after_them():
+    from app.integrations.garmin.sets import parse_exercise_sets
+
+    sq = {"category": "SQUAT", "name": "BARBELL_BACK_SQUAT"}
+    sets = parse_exercise_sets([
+        {"setType": "ACTIVE", "repetitionCount": 10, "weight": 20000, "exercises": [sq]},
+        {"setType": "REST", "duration": 120},
+        {"setType": "WARMUP", "repetitionCount": 5, "weight": 40000, "exercises": [sq]},
+        {"setType": "REST", "duration": 90},
+        {"setType": "ACTIVE", "repetitionCount": 5, "weight": 80000, "exercises": [sq]},
+    ])
+    assert [(s.reps, s.weight_kg) for s in sets] == [(10, 20), (5, 80)]
+    assert sets[0].rest_seconds == 120, "the rest after a lighter set isn't a transition rest"

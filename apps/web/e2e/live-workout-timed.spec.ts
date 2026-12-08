@@ -1,12 +1,15 @@
 /** Timed work in the live workout (cardio, holds): it counts down after a short get-ready
  *  and its rest starts by itself. A goal with cardio in it has timed work. */
+import type { Page } from '@playwright/test'
 import { API_URL } from './env'
 import { expect, onboard, tab, test, skipLighter, startWorkout } from './fixtures'
 
 type Rx = { display_name: string; sets: number; work_seconds?: number | null }
 type PlanShape = { blocks: { weeks: { sessions: { date: string; prescriptions: Rx[] }[] }[] }[] }
 
-test('a timed set counts down after a get-ready, and its rest starts by itself', async ({ page }) => {
+/** Onboarded with cardio, on the plan's first day with timed work, in the live workout on
+ *  that timed exercise (not started). */
+async function openTimed(page: Page) {
   await onboard(page, {
     // The third goal (fitness, fat loss) puts cardio in the workouts.
     goal: async (flow) => { await flow.getByRole('radio').nth(2).click() },
@@ -32,6 +35,11 @@ test('a timed set counts down after a get-ready, and its rest starts by itself',
   await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
   await skipLighter(page)
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(day!.prescriptions[i].display_name)
+  return { live, several, secs }
+}
+
+test('a timed set counts down after a get-ready, and its rest starts by itself', async ({ page }) => {
+  const { live, several, secs } = await openTimed(page)
   // Not started by itself when jumped to: one tap starts it, after a get-ready.
   await expect(live.getByTestId('live-work')).toHaveCount(0)
   await live.getByRole('button', { name: 'Start', exact: true }).click()
@@ -57,4 +65,58 @@ test('a timed set counts down after a get-ready, and its rest starts by itself',
   await page.clock.fastForward(5000)
   await live.getByRole('button', { name: 'Done', exact: true }).click()
   await expect(timer).toHaveCount(0)
+})
+
+/** Every tone the app starts, by pitch (the real Web Audio graph still plays it). */
+const listenToTones = () => {
+  const heard: number[] = []
+  ;(window as unknown as { heard: number[] }).heard = heard
+  const start = OscillatorNode.prototype.start
+  OscillatorNode.prototype.start = function (this: OscillatorNode, ...args: Parameters<typeof start>) {
+    heard.push(Math.round(this.frequency.value))
+    return start.apply(this, args)
+  }
+}
+/** The tones heard, without the quieter octave each one carries (880 Hz tick, 1320 Hz high). */
+const tones = async (page: Page) => (await page.evaluate(() => (window as unknown as { heard: number[] }).heard))
+  .filter((f) => f !== 1760 && f !== 2640)
+
+test('timed sets sound: 3-2-1 then go after the get-ready, 3-2-1 then a different stop at the end', async ({ page }) => {
+  await page.addInitScript(listenToTones)
+  const { live, secs } = await openTimed(page)
+  await live.getByRole('button', { name: 'Start', exact: true }).click()
+  // Second by second (a jump would skip the ticks, as a phone in a pocket would).
+  await page.clock.runFor(3500)
+  await expect.poll(() => tones(page)).toEqual([880, 880, 880, 1320])
+  await page.clock.fastForward(Math.max(0, secs * 1000 - 4500))
+  await page.clock.runFor(4500)
+  await expect(live.getByTestId('live-work')).toHaveCount(0)
+  // The end: three ticks, then two falling notes (high, then low), never the single "go".
+  await expect.poll(async () => (await tones(page)).slice(4)).toEqual([880, 880, 880, 1320, 880])
+})
+
+test('workout sounds can be turned off, on this device, from the workout or Settings', async ({ page }) => {
+  await page.addInitScript(listenToTones)
+  const { live } = await openTimed(page)
+  await live.getByRole('button', { name: 'Whole workout' }).click()
+  const row = page.getByTestId('workout-sounds')
+  await expect(row).toHaveAttribute('aria-checked', 'true')
+  await row.click()
+  await expect(row).toHaveAttribute('aria-checked', 'false')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('live-overview')).toHaveCount(0)
+  const before = (await tones(page)).length
+  await live.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.clock.runFor(3500)
+  await expect(live.getByTestId('live-work')).not.toContainText('Get ready')
+  expect((await tones(page)).length).toBe(before)
+
+  // Kept on this device; turned back on in Settings, one tick lets them hear how loud it is.
+  await live.getByRole('button', { name: 'Close' }).first().click()
+  await tab(page, 'Settings').click()
+  const setting = page.getByTestId('workout-sounds')
+  await expect(setting).toContainText('Off')
+  await setting.click()
+  await expect(setting).toContainText('On')
+  await expect.poll(async () => (await tones(page)).slice(before)).toEqual([880])
 })

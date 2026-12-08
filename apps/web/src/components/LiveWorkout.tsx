@@ -18,7 +18,8 @@ import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
 import { useWakeLock } from '../lib/wakeLock'
-import { go as goCue, tick, unlockSound } from '../lib/cue'
+import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
+import { SoundsRow } from './SoundsRow'
 
 /** One set: what to lift (kg) and how many reps (seconds for timed work). */
 type SetRow = { kg: string; reps: string; done: boolean; skipped?: boolean }
@@ -267,17 +268,19 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     return () => { live = false }
   }, [nextExercise, offline, tips])
 
-  // The last three seconds of a rest, a get-ready or a timed set tick; zero plays a tone. A
-  // moment long past (the app was in the background) stays quiet.
+  // The last three seconds of a rest, a get-ready or a timed set tick; zero plays "go", or
+  // "stop" at the end of a timed set. A moment long past (the app was in the background)
+  // stays quiet.
   useEffect(() => {
     if (summary) return
-    const moments = inWarmUp && warmUntil ? [warmUntil] : rest ? [rest.until] : work ? [...(work.lead ? [work.start] : []), work.until] : []
-    for (const at of moments) {
+    const moments: [number, () => void][] = inWarmUp && warmUntil ? [[warmUntil, goCue]] : rest ? [[rest.until, goCue]]
+      : work ? [...(work.lead ? [[work.start, goCue] as [number, () => void]] : []), [work.until, stopCue]] : []
+    for (const [at, zero] of moments) {
       const left = Math.ceil((at - now) / 1000)
       const key = `${at}:${Math.max(0, left)}`
       if (cued.current.has(key)) continue
       if (left >= 1 && left <= 3) { cued.current.add(key); tick() }
-      else if (left <= 0 && now - at < 2000) { cued.current.add(key); goCue() }
+      else if (left <= 0 && now - at < 2000) { cued.current.add(key); zero() }
     }
   }, [rest, work, now, summary, inWarmUp, warmUntil])
   // Time's up: the rest moves on to the next set by itself (once its question is answered),
@@ -548,7 +551,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
 
   if (overview) {
     overlay = (
-      <Sheet title={focusLabel(session.focus)} onClose={() => setOverview(false)}>
+      <Sheet title={focusLabel(session.focus)} onClose={() => setOverview(false)} footer={<SoundsRow />}>
         <ol className="live-overview" data-testid="live-overview">
           {list.map((x) => {
             const rs = sets[x.id] ?? []

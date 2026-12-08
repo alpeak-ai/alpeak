@@ -45,6 +45,7 @@ import { IntegrationsSheet, integrationsBadge } from './Integrations'
 import { AdminPage } from './Admin'
 import { LanguageSheet } from './LanguageSheet'
 import { AppearanceSheet, themeLabel } from './AppearanceSheet'
+import { SoundsRow } from './SoundsRow'
 import { currentTheme } from '../theme'
 import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
@@ -308,6 +309,7 @@ export function Settings() {
           <span className="muted">{themeLabel(theme)}</span>
           <Icon name="chevron" size={16} />
         </button>
+        <SoundsRow />
         {plan && (
           <button className="setting" onClick={startTour}>
             <span className="grow"><Trans>Show me around</Trans></span>

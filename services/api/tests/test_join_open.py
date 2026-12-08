@@ -147,7 +147,7 @@ def test_let_in_emails_the_person_in_their_language(app_client, issuer, smtp):
     assert out.json()["access"] == "active"
     (msg,) = smtp.messages
     assert msg["To"] == "zoe@example.com"
-    assert "Construisons ton programme d’entraînement" in _text(msg)  # French, not the English source
+    assert "on crée ton entraînement" in _text(msg)  # French, not the English source
     assert "/email/hero-fr.jpg" in _html(msg)
     # Letting someone in who is already in sends nothing more.
     app_client.post(f"/admin/members/{uid}/let-in", headers=_h(issuer, OWNER_SUB))

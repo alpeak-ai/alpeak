@@ -183,6 +183,19 @@ def _report(problems: list[str]) -> None:
                     "(docs/translation/french.md):\n" + "\n".join(problems[:60]))
 
 
+# « Touche » for "tap" (Thib, 2026-12-08: never). Exercise steps keep « toucher » for a body
+# touching something (« jusqu’à toucher le sol »); every other sentence is about the screen.
+TAP = r"(?i)(?<!\w)touche[rz]?(?:-la|-le|-les)?(?!\w)(?! loin)"
+
+
+def test_tap_is_never_touche() -> None:
+    problems = [f"[{where}] « {m.group(0)} » -> « appuie », « choisis », « ouvre »: {fr!r} "
+                f"(English: {en!r})"
+                for where, en, fr in SENTENCES
+                if not where.startswith("exercise") and (m := re.search(TAP, fr))]
+    _report(problems)
+
+
 def test_the_glossary_is_followed() -> None:
     problems = []
     for where, en, fr in SENTENCES:

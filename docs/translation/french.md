@@ -71,6 +71,7 @@ The style test fails on the calques found so far; add any new one there.
 | --- | --- | --- |
 | training plan | ton entraînement; « programme d’entraînement » when the full name is needed | programme on its own, plan (Thib, 2026-12-08: « Ton entraînement suit ta vie ») |
 | one block of weeks (next/last plan) | cycle (« ton prochain cycle », « jusqu’à la fin de ce cycle ») | entraînement (« ton dernier entraînement » reads as one workout) |
+| tap (on the screen) | appuie, choisis, ouvre | touche (Thib, 2026-12-08: never) |
 | lighter week | semaine allégée | semaine plus légère |
 | rep range | fourchette de répétitions | plage |
 | the app | l’application, Alpeak | l’app, l’appli |

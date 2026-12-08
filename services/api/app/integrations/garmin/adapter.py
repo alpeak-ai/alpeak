@@ -275,7 +275,9 @@ class GarminAdapter:
         from .connect_payload import to_connect_payload  # lazy (needs FIT SDK)
         from .push import APP_MARKER
 
-        payload = to_connect_payload(self._session_to_workout(session))
+        warm_up, lighter = _warm_up_for_watch(session)
+        payload = to_connect_payload(self._session_to_workout(session), warm_up=warm_up,
+                                     lighter=lighter)
         payload["description"] = APP_MARKER
         return payload
 
@@ -765,6 +767,27 @@ class GarminAdapter:
             f"Could not map '{presc.display_name}' to Garmin category {category!r}: "
             f"{last_err}"
         )
+
+
+def _warm_up_for_watch(session: Session):
+    """The session's warm-up and lighter sets, as the watch workout's warm-up steps
+    (app/integrations/garmin/connect_payload.py): the general warm-up's moves go in the
+    step's notes, the lighter sets before their exercise."""
+    from .connect_payload import LighterSet, WarmUpStep  # lazy (needs FIT SDK)
+
+    warm = session.warm_up
+    step = None
+    if warm is not None and warm.steps:
+        def said(s) -> str:
+            t = f"{s.seconds // 60} min" if s.seconds >= 60 and s.seconds % 60 == 0 else f"{s.seconds} s"
+            return f"{s.name} {t}"
+        step = WarmUpStep(seconds=sum(s.seconds for s in warm.steps),
+                          notes=" · ".join(said(s) for s in warm.steps))
+    by_id = session.lighter_sets
+    lighter = {i: [LighterSet(reps=s.reps, kg=s.kg or None, rest_seconds=s.rest_seconds)
+                   for s in by_id[p.id]]
+               for i, p in enumerate(session.prescriptions) if by_id.get(p.id)}
+    return step, lighter
 
 
 def _explain(exc: Exception) -> str:

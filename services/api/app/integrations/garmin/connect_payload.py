@@ -26,8 +26,16 @@ defaults below only apply to workouts without one, e.g. a screenshot import):
     `rest_after_seconds` (the pair's second exercise for a superset). Default 120 s.
     Never after the very last exercise; 0 means no rest step.
   - estimatedDurationInSecs: working sets (~4 s per rep, the hold time for timed sets)
-    plus every rest step.
+    plus every rest step, plus the warm-up below.
+
+Warm-up (warmup.general.v1, warmup.lighter_sets.v1), when the caller gives one:
+  - The general warm-up: one timed warmup step first, its moves in the step's notes.
+  - Lighter sets: warmup steps of the exercise itself (reps, and the weight when known)
+    right before its working sets, each followed by its timed rest. Garmin files them as
+    warm-up sets, which the pull already leaves out of the log.
 """
+from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any
 
 from .catalog import categories, exercises_in
@@ -39,6 +47,7 @@ _SPORT_STRENGTH = {
     "displayOrder": 5,
 }
 
+_STEP_TYPE_WARMUP = {"stepTypeId": 1, "stepTypeKey": "warmup", "displayOrder": 1}
 _STEP_TYPE_INTERVAL = {"stepTypeId": 3, "stepTypeKey": "interval", "displayOrder": 3}
 _STEP_TYPE_REST = {"stepTypeId": 5, "stepTypeKey": "rest", "displayOrder": 5}
 _STEP_TYPE_REPEAT = {"stepTypeId": 6, "stepTypeKey": "repeat", "displayOrder": 6}
@@ -79,6 +88,23 @@ _NULL_EQUIPMENT = {"equipmentTypeId": 0, "equipmentTypeKey": None, "displayOrder
 
 _DEFAULT_REST_BETWEEN_EXERCISES = 120
 _DEFAULT_REST_PER_SIDE = 30
+#: Connect's limit on a step's notes.
+_NOTES_MAX = 500
+
+
+@dataclass(frozen=True)
+class WarmUpStep:
+    """The general warm-up, as one timed step: how long, and its moves in words."""
+    seconds: int
+    notes: str | None = None
+
+
+@dataclass(frozen=True)
+class LighterSet:
+    """A lighter set before an exercise's working sets, and the rest after it."""
+    reps: int
+    kg: float | None = None
+    rest_seconds: int = 0
 
 
 def _midpoint_reps(ex: StrengthExercise) -> int | None:
@@ -121,6 +147,39 @@ def _executable_template(step_order: int, step_type: dict, child_step_id: int | 
     }
 
 
+def _weight(step: dict[str, Any], kg: float | None) -> None:
+    if kg is not None:
+        step["weightValue"] = float(kg)
+        step["weightUnit"] = {"unitId": 8, "unitKey": "kilogram", "factor": 1000.0}
+
+
+def _warm_up_step(warm: WarmUpStep, ctr: "_Counter") -> dict[str, Any]:
+    step = _executable_template(ctr.next_order(), _STEP_TYPE_WARMUP, None)
+    step["endCondition"] = _END_TIME
+    step["endConditionValue"] = float(warm.seconds)
+    if warm.notes:
+        step["description"] = warm.notes[:_NOTES_MAX]
+    return step
+
+
+def _lighter_steps(ex: StrengthExercise, sets: Sequence[LighterSet],
+                   ctr: "_Counter") -> list[dict[str, Any]]:
+    """Each lighter set as a warmup step of the exercise, then its timed rest."""
+    out: list[dict[str, Any]] = []
+    for s in sets:
+        step = _executable_template(ctr.next_order(), _STEP_TYPE_WARMUP, None)
+        step["endCondition"] = _END_REPS
+        step["endConditionValue"] = float(s.reps)
+        step["category"] = ex.category.upper()
+        if ex.exercise_name is not None:
+            step["exerciseName"] = ex.exercise_name.upper()
+        _weight(step, s.kg)
+        out.append(step)
+        if s.rest_seconds > 0:
+            out.append(_rest_step(ctr.next_order(), seconds=s.rest_seconds, child_step_id=None))
+    return out
+
+
 def _exercise_step(ex: StrengthExercise, step_order: int, child_step_id: int | None) -> dict[str, Any]:
     step = _executable_template(step_order, _STEP_TYPE_INTERVAL, child_step_id)
     reps = _midpoint_reps(ex)
@@ -137,9 +196,7 @@ def _exercise_step(ex: StrengthExercise, step_order: int, child_step_id: int | N
     step["category"] = ex.category.upper()
     if ex.exercise_name is not None:
         step["exerciseName"] = ex.exercise_name.upper()
-    if ex.weight_kg is not None:
-        step["weightValue"] = float(ex.weight_kg)
-        step["weightUnit"] = {"unitId": 8, "unitKey": "kilogram", "factor": 1000.0}
+    _weight(step, ex.weight_kg)
     description = ex.notes
     if ex.duration_seconds is not None and ex.per_side:
         side = f"{ex.duration_seconds}s per side"
@@ -291,11 +348,14 @@ def _set_seconds(ex: StrengthExercise) -> int:
     return work * (2 if ex.per_side else 1)
 
 
-def _estimate_seconds(steps: list[dict[str, Any]], workout: Workout) -> int:
-    """Sum the timed rest steps plus the working sets. Inside a repeat group a rest step
-    runs every round, except the group's final rest step, which is skipped after the last
-    round."""
-    work = 0
+def _estimate_seconds(steps: list[dict[str, Any]], workout: Workout,
+                      warm_up: WarmUpStep | None = None,
+                      lighter: dict[int, Sequence[LighterSet]] | None = None) -> int:
+    """Sum the timed rest steps plus the working sets, the warm-up and the lighter sets.
+    Inside a repeat group a rest step runs every round, except the group's final rest
+    step, which is skipped after the last round."""
+    work = warm_up.seconds if warm_up is not None else 0
+    work += sum(4 * s.reps for sets in (lighter or {}).values() for s in sets)
     for ex in workout.exercises:
         work += ex.sets * _set_seconds(ex)
     rest = 0
@@ -312,11 +372,19 @@ def _estimate_seconds(steps: list[dict[str, Any]], workout: Workout) -> int:
     return work + rest
 
 
-def to_connect_payload(workout: Workout) -> dict[str, Any]:
+def to_connect_payload(workout: Workout, *, warm_up: WarmUpStep | None = None,
+                       lighter: dict[int, Sequence[LighterSet]] | None = None) -> dict[str, Any]:
+    """`warm_up`: the general warm-up, first. `lighter`: lighter sets by exercise index,
+    before that exercise's working sets (before the whole group for a superset or circuit)."""
     _validate(workout)
 
     ctr = _Counter()
     steps: list[dict[str, Any]] = []
+    if warm_up is not None and warm_up.seconds <= 0:
+        warm_up = None
+    if warm_up is not None:
+        steps.append(_warm_up_step(warm_up, ctr))
+    lighter = lighter or {}
     exercises = workout.exercises
     i = 0
     while i < len(exercises):
@@ -326,10 +394,13 @@ def to_connect_payload(workout: Workout) -> dict[str, Any]:
             while group[-1].superset_with_next and i + len(group) < len(exercises):
                 group.append(exercises[i + len(group)])
             last = group[-1]
+            for k, member in enumerate(group):
+                steps += _lighter_steps(member, lighter.get(i + k, ()), ctr)
             steps.append(_emit_circuit(group, ctr))
             i += len(group)
         else:
             last = ex
+            steps += _lighter_steps(ex, lighter.get(i, ()), ctr)
             steps.append(_emit_solo(ex, ctr))
             i += 1
 
@@ -340,7 +411,7 @@ def to_connect_payload(workout: Workout) -> dict[str, Any]:
             if after > 0:
                 steps.append(_emit_inter_exercise_rest(after, ctr))
 
-    estimate = _estimate_seconds(steps, workout)
+    estimate = _estimate_seconds(steps, workout, warm_up, lighter)
 
     return {
         "workoutName": workout.name,

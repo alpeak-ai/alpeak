@@ -1809,10 +1809,12 @@ def generate_plan(
 ) -> Plan:
     """Build the plan (`_build_plan`) and work out a first guess at the weight of every lift
     with nothing known yet, for this athlete (load.first_guess.v2)."""
-    from app.coach.start_loads import stamp_guesses
+    from app.coach.start_loads import planning_for, stamp_guesses
 
-    plan = _build_plan(user, catalog, weeks=weeks, start=start, inputs=inputs, history=history,
-                       from_day=from_day, brief=brief, length=length, start_today=start_today)
+    with planning_for(user):  # workouts are fitted in their time with this athlete's guesses
+        plan = _build_plan(user, catalog, weeks=weeks, start=start, inputs=inputs,
+                           history=history, from_day=from_day, brief=brief, length=length,
+                           start_today=start_today)
     return stamp_guesses(plan, user)
 
 

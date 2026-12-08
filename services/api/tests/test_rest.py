@@ -96,9 +96,10 @@ class TestRestRules:
             _presc("leg_extensions", sets=2, rest_seconds=60),
         ])
         # work: 3×32 + 2×32 = 160 s; rest: 2×120 + 120 + 1×60 = 420 s → 580 s, plus the
-        # 5-minute warm-up (no lighter sets with no weight known) → 880 s → 15 min
-        assert s.warm_up_seconds == 300
-        assert s.estimated_minutes == 15
+        # 5-minute warm-up and lighter sets up to the squat's first-guess weight
+        # (load.first_guess.v2), rounded up to the minute
+        assert s.warm_up_seconds > 300
+        assert s.estimated_minutes == -(-(580 + s.warm_up_seconds) // 60)
         s.warm_up_style = WarmUpStyle(skip=True)
         assert s.estimated_minutes == 10
 

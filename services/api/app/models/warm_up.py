@@ -174,7 +174,7 @@ def _increment(p: Prescription) -> float:
 
 def lighter_sets(session: Session, catalog: ExerciseCatalog | None = None) -> dict[str, list[LighterSet]]:
     """{prescription id: its lighter sets}, for the lifts that get them."""
-    from app.coach.start_loads import first_guess, loadable
+    from app.coach.start_loads import loadable
 
     catalog = catalog or _catalog()
     style = session.warm_up_style or WarmUpStyle()
@@ -194,7 +194,7 @@ def lighter_sets(session: Session, catalog: ExerciseCatalog | None = None) -> di
         seen.add(where)
         if ex.mechanic != "compound" or not loadable(p):
             continue
-        working = p.start_kg if p.start_kg is not None else first_guess(p)
+        working = p.start_kg if p.start_kg is not None else p.guess_kg
         if not working:
             continue
         top = p.rep_high or p.rep_low or 0

@@ -116,7 +116,9 @@ def test_too_long_drop_something_else_keeps_what_the_card_added(scenario):
     worked out on the plan without the curls, so it dropped the row *and* lost the curls
     ("now about 20 minutes")."""
     s: Scenario = scenario("upper_body_gym_goer")
-    plan, nxt = _setup(s, 40)
+    # A window the added curls run over and one drop brings back under, with the lighter
+    # sets the first-guess weights get (load.first_guess.v2, warmup.lighter_sets.v1).
+    plan, nxt = _setup(s, 45)
     curl = _names(s, "biceps")
     first = _add(s, nxt, curl)
     (over,) = first["over_time"]
@@ -136,7 +138,7 @@ def test_too_long_drop_something_else_keeps_what_the_card_added(scenario):
     assert curl in names and drop["exercise"] not in names
     assert second["revised"] and second["over_time"] == []
     (length,) = second["session_length"]
-    assert length["minutes"] == drop["minutes_after"] <= 40
+    assert length["minutes"] == drop["minutes_after"] <= 45
 
     assert s.apply(plan["id"], second).status_code == 200
     (applied,) = [x for x in s.sessions(s.plan(plan["id"])) if x["id"] == nxt["id"]]

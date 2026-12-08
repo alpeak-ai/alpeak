@@ -20,6 +20,9 @@ plan's structure: same exercises, sets, reps, effort and days.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date
 from typing import Any
 
@@ -242,6 +245,21 @@ def plan_estimates(plan: Plan, declared_at: dict | None = None) -> dict[str, flo
     return out
 
 
+#: The athlete a plan is being built for (`planning_for`): while the planner builds, the
+#: guesses it reads to fit workouts in their time (lighter sets before a lift) are theirs.
+_PLANNING_FOR: ContextVar[Any] = ContextVar("planning_for", default=None)
+
+
+@contextmanager
+def planning_for(user: Any) -> Iterator[None]:
+    """Inside, a first guess with no athlete given is `user`'s (load.first_guess.v2)."""
+    token = _PLANNING_FOR.set(user)
+    try:
+        yield
+    finally:
+        _PLANNING_FOR.reset(token)
+
+
 #: Primary muscles that make a single-joint lift a lower-body one (load.first_guess.v2).
 _LOWER_MUSCLES = {"quadriceps", "hamstrings", "glutes", "calves", "adductors", "abductors"}
 #: Small single-joint upper-body work: raises for the shoulders, wrists, neck.
@@ -355,6 +373,8 @@ def first_guess(presc: Prescription, user=None) -> float | None:
     ex = get_catalog().get(presc.exercise_id)
     if ex is None or not ex.equipment:
         return None
+    if user is None:
+        user = _PLANNING_FOR.get()
     e1rm = guess_e1rm(ex, user)
     if e1rm is None:
         return None

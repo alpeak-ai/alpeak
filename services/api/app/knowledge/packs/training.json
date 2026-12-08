@@ -1,8 +1,8 @@
 {
   "id": "evidence-training-v1",
-  "name": "Training dose: volume, load, effort, rest",
-  "description": "How sets, reps, effort, frequency, order and rest drive strength and muscle growth, from the rule book's checked reviews and meta-analyses.",
-  "version": "1.8.0",
+  "name": "Training dose: volume, load, effort, rest, warm-ups",
+  "description": "How sets, reps, effort, frequency, order, rest and warm-ups drive strength and muscle growth, from the rule book's checked reviews and meta-analyses.",
+  "version": "1.9.0",
   "domain": "volume",
   "status": "approved",
   "curator": "rulebook",
@@ -360,6 +360,153 @@
         "checked": {
           "on": "2026-11-26",
           "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "fradkin2010_warmup",
+      "title": "Effects of warming-up on physical performance: a systematic review with meta-analysis",
+      "author": "Fradkin AJ, Zazryn TR, Smoliga JM",
+      "url": "https://search.pedro.org.au/search-results/record-detail/24982",
+      "publication_date": "2010-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1519/JSC.0b013e3181c643a0",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "J Strength Cond Res 24(1):140-148",
+        "pmid": "19996770",
+        "finding": "Performance improved after an adequate warm-up in most measured outcomes; little evidence that warming up is harmful. Few well-conducted randomised trials.",
+        "checked": {
+          "on": "2026-12-08",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "mccrary2015_warmup",
+      "title": "A systematic review of the effects of upper body warm-up on performance and injury",
+      "author": "McCrary JM, Ackermann BJ, Halaki M",
+      "url": "https://search.pedro.org.au/search-results/record-detail/45769",
+      "publication_date": "2015-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1136/bjsports-2014-094228",
+      "metadata": {
+        "kind": "systematic-review",
+        "journal": "Br J Sports Med 49(14):935-942",
+        "pmid": "25694615",
+        "finding": "Strong evidence that heavy, dynamic warm-ups improve strength and power; brief static stretching has no effect on power; no studies of injury outcomes.",
+        "checked": {
+          "on": "2026-12-08",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "mcgowan2015_warmup",
+      "title": "Warm-up strategies for sport and exercise: mechanisms and applications",
+      "author": "McGowan CJ, Pyne DB, Thompson KG, Rattray B",
+      "url": "https://link.springer.com/article/10.1007/s40279-015-0376-x",
+      "publication_date": "2015-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1007/s40279-015-0376-x",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Sports Med 45(11):1523-1546",
+        "pmid": "26400696",
+        "finding": "Each 1 °C rise in muscle temperature goes with 2-5% more performance; muscle temperature falls as soon as exercise stops, with a clear drop 15-20 minutes later; an over-long warm-up (aerobic part over about 15 minutes) can tire.",
+        "checked": {
+          "on": "2026-12-08",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "ribeiro2021_warmup",
+      "title": "The effect of warm-up in resistance training and strength performance: a systematic review",
+      "author": "Ribeiro B, Pereira A, Neves P, Marinho D, Marques M, Neiva HP",
+      "url": "https://doaj.org/article/25ec6f05b30f409c83052eb328c0d9f7",
+      "publication_date": "2021-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.6063/motricidade.21143",
+      "metadata": {
+        "kind": "systematic-review",
+        "journal": "Motricidade 17(1):87-94",
+        "pmid": null,
+        "finding": "Specific warm-ups with loads close to the working load and few reps (e.g. 8 reps at 50% then 3 at 70-80% of the heaviest single rep) gave the best maximal strength; general warm-up alone gave mixed results; a general warm-up followed by a short, low-volume specific one may help most.",
+        "checked": {
+          "on": "2026-12-08",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "neves2021_warmup",
+      "title": "Warming-up for resistance training and muscular performance: a narrative review",
+      "author": "Neves PP, Alves AR, Marinho DA, Neiva HP",
+      "url": "https://www.intechopen.com/chapters/75109",
+      "publication_date": "2021-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.5772/intechopen.96075",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "In: Contemporary Advances in Sports Science, IntechOpen",
+        "pmid": null,
+        "finding": "Strength gains after a warm-up seemed better with a higher load and few repetitions; low-load, low-rep warm-ups had no effect on squat strength; whether a general warm-up adds to a specific one has no consensus yet.",
+        "checked": {
+          "on": "2026-12-08",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "chaabene2019_stretch",
+      "title": "Acute effects of static stretching on muscle strength and power: an attempt to clarify previous caveats",
+      "author": "Chaabene H, Behm DG, Negra Y, Granacher U",
+      "url": "https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2019.01468/full",
+      "publication_date": "2019-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.3389/fphys.2019.01468",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Front Physiol 10:1468",
+        "pmid": "31849713",
+        "finding": "Static stretches of 60 s or less per muscle cost about 1-2% strength and power (trivial); over 60 s, about 4-7.5%. Short stretches inside a full warm-up with aerobic and dynamic work caused no loss.",
+        "checked": {
+          "on": "2026-12-08",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "afonso2023_warmup",
+      "title": "Revisiting the 'whys' and 'hows' of the warm-up: are we asking the right questions?",
+      "author": "Afonso J, Brito J, Abade E, et al.",
+      "url": "https://link.springer.com/article/10.1007/s40279-023-01908-y",
+      "publication_date": "2023-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1007/s40279-023-01908-y",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Sports Med 54(1):23-30",
+        "pmid": "37658965",
+        "finding": "That a single warm-up prevents injury is not proven by data; warm-ups should fit the person and the day; a familiar routine helps mental readiness and focus.",
+        "checked": {
+          "on": "2026-12-08",
+          "read": "full_text",
           "note": null
         }
       }
@@ -797,12 +944,142 @@
           "rest.conditioning.v1"
         ]
       }
+    },
+    {
+      "id": "warmup-general-performance",
+      "title": "Warming up before training",
+      "content": "Warming up improves performance in most measured outcomes, with little sign of harm. Heavy, movement-specific warm-ups help strength and power most. Much of the effect comes from warmer muscles: about 2-5% more performance per 1 °C. Evidence (meta-analysis, moderate certainty, healthy adults and athletes in the studies): Performance improved after an adequate warm-up in most measured outcomes; little evidence that warming up is harmful. Few well-conducted randomised trials. Strong evidence that heavy, dynamic warm-ups improve strength and power; brief static stretching has no effect on power; no studies of injury outcomes. Each 1 °C rise in muscle temperature goes with 2-5% more performance; muscle temperature falls as soon as exercise stops, with a clear drop 15-20 minutes later; an over-long warm-up (aerobic part over about 15 minutes) can tire.",
+      "tags": [
+        "warm-up",
+        "warm up",
+        "before training",
+        "performance",
+        "muscle temperature"
+      ],
+      "citations": [
+        "fradkin2010_warmup",
+        "mccrary2015_warmup",
+        "mcgowan2015_warmup"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "warmup_general_performance",
+        "variable": "an active warm-up before the work",
+        "effect": "better strength and power in most measured outcomes",
+        "rules": [
+          "warmup.general.v1"
+        ]
+      }
+    },
+    {
+      "id": "warmup-fades-after-stopping",
+      "title": "When to warm up and for how long",
+      "content": "Muscle temperature falls as soon as the warm-up stops, and much of the benefit is gone 15-20 minutes later, so the warm-up goes right before the work. Keep the easy aerobic part well under 15 minutes so it does not tire. Evidence (narrative-review, moderate certainty, athletes and active adults): Each 1 °C rise in muscle temperature goes with 2-5% more performance; muscle temperature falls as soon as exercise stops, with a clear drop 15-20 minutes later; an over-long warm-up (aerobic part over about 15 minutes) can tire.",
+      "tags": [
+        "warm-up",
+        "how long",
+        "cold",
+        "timing",
+        "muscle temperature"
+      ],
+      "citations": [
+        "mcgowan2015_warmup"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "warmup_fades_after_stopping",
+        "variable": "time between the warm-up and the work, and the warm-up's length",
+        "effect": "the benefit fades within 15-20 minutes; an over-long warm-up tires",
+        "rules": [
+          "warmup.general.v1",
+          "warmup.adjust.v1"
+        ]
+      }
+    },
+    {
+      "id": "warmup-sets-heavy-loads",
+      "title": "Lighter sets before a lift",
+      "content": "Before heavy lifting, lighter sets that climb toward the working weight with few reps (for example 8 reps at 50%, then 3 at 70-80% of the heaviest single rep) help maximal strength most; very light or high-rep warm-up sets add little. A general warm-up alone gives mixed results; a general warm-up followed by a short specific one tends to help. Evidence (systematic-review, low certainty, small studies, adults, mostly resistance-trained men): Specific warm-ups with loads close to the working load and few reps (e.g. 8 reps at 50% then 3 at 70-80% of the heaviest single rep) gave the best maximal strength; general warm-up alone gave mixed results; a general warm-up followed by a short, low-volume specific one may help most. Strength gains after a warm-up seemed better with a higher load and few repetitions; low-load, low-rep warm-ups had no effect on squat strength; whether a general warm-up adds to a specific one has no consensus yet.",
+      "tags": [
+        "warm-up sets",
+        "ramp-up sets",
+        "lighter sets",
+        "before heavy sets",
+        "specific warm-up"
+      ],
+      "citations": [
+        "ribeiro2021_warmup",
+        "neves2021_warmup"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "warmup_sets_heavy_loads",
+        "variable": "load and reps of the lighter sets before a lift",
+        "effect": "most help before heavy sets when the last lighter set is close to the working load with few reps",
+        "rules": [
+          "warmup.lighter_sets.v1"
+        ]
+      }
+    },
+    {
+      "id": "static-stretch-short-trivial",
+      "title": "Stretching before lifting",
+      "content": "Static stretches of 60 s or less per muscle cost only about 1-2% strength and power; longer holds cost about 4-7.5%. Inside a full warm-up with dynamic moves, short stretches cause no loss, but they add nothing for lifting either. Evidence (narrative-review, moderate certainty, healthy adults and athletes): Static stretches of 60 s or less per muscle cost about 1-2% strength and power (trivial); over 60 s, about 4-7.5%. Short stretches inside a full warm-up with aerobic and dynamic work caused no loss.",
+      "tags": [
+        "stretching",
+        "static stretching",
+        "before lifting",
+        "warm-up"
+      ],
+      "citations": [
+        "chaabene2019_stretch"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "static_stretch_short_trivial",
+        "variable": "length of static stretches before the work",
+        "effect": "60 s or less per muscle: trivial loss (1-2%); longer: 4-7.5% loss",
+        "rules": [
+          "warmup.short_stretches.v1"
+        ]
+      }
+    },
+    {
+      "id": "warmup-injury-unproven",
+      "title": "Warm-ups and injuries",
+      "content": "Whether a single warm-up lowers injury risk is unproven: a review of upper-body warm-ups found no injury studies, and the case for prevention rests on longer programmes in sport. Warm-ups are best fitted to the person and the day, and a familiar routine helps focus. Evidence (narrative-review, low certainty, athletes; no studies in recreational lifters): That a single warm-up prevents injury is not proven by data; warm-ups should fit the person and the day; a familiar routine helps mental readiness and focus. Strong evidence that heavy, dynamic warm-ups improve strength and power; brief static stretching has no effect on power; no studies of injury outcomes.",
+      "tags": [
+        "warm-up",
+        "injury",
+        "injury prevention",
+        "routine"
+      ],
+      "citations": [
+        "afonso2023_warmup",
+        "mccrary2015_warmup"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "warmup_injury_unproven",
+        "variable": "a single warm-up before training",
+        "effect": "no proven change in injury risk",
+        "rules": [
+          "warmup.general.v1",
+          "warmup.who.v1",
+          "warmup.adjust.v1"
+        ]
+      }
     }
   ],
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.8.0",
+    "generated_from": "rulebook 1.9.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

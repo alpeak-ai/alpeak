@@ -19,9 +19,9 @@ from app.rulebook import Claim, RuleBook, Source, get
 PACKS_DIR = Path(__file__).resolve().parent.parent / "knowledge" / "packs"
 
 PACKS = {
-    "volume": ("evidence-training-v1", "training.json", "Training dose: volume, load, effort, rest",
-               ("How sets, reps, effort, frequency, order and rest drive strength and muscle "
-               "growth, from the rule book's checked reviews and meta-analyses.")),
+    "volume": ("evidence-training-v1", "training.json", "Training dose: volume, load, effort, rest, warm-ups",
+               ("How sets, reps, effort, frequency, order, rest and warm-ups drive strength and "
+               "muscle growth, from the rule book's checked reviews and meta-analyses.")),
     "periodization": ("evidence-periodization-v1", "periodization.json",
                       "Progression, deloads, breaks and concurrent training",
                       ("How to progress, deload, come back from a break and combine lifting "

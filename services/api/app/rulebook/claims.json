@@ -895,6 +895,31 @@
         "afonso2023_warmup",
         "mccrary2015_warmup"
       ]
+    },
+    {
+      "id": "trunk_major_muscle_group",
+      "title": "Training the core",
+      "topic": "volume",
+      "tags": [
+        "core",
+        "abs",
+        "abdominals",
+        "trunk",
+        "plank",
+        "obliques"
+      ],
+      "search": "(TITLE_ABS:\"core\" OR TITLE_ABS:trunk OR TITLE_ABS:abdominal) AND (TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:exercise) AND (TITLE_ABS:\"muscle activity\" OR TITLE_ABS:electromyography OR TITLE_ABS:strength OR TITLE_ABS:hypertrophy)",
+      "variable": "direct trunk exercises in a strength programme",
+      "effect": "trains the abdomen as one of the major muscle groups",
+      "population": "healthy adults; EMG studies, no trial comparing programmes with and without direct core work",
+      "evidence_level": "guideline",
+      "certainty": "low",
+      "statement": "Guidelines count the abdomen among the major muscle groups to strengthen on 2 or more days a week. Big free-weight lifts work the trunk hard, but core-specific exercises are what work the internal obliques most. No trial has compared programmes with and without direct core work, so a few sets a week is a sensible floor rather than a proven dose.",
+      "sources": [
+        "hhs2018_pag",
+        "who2020_guidelines",
+        "olivalozano2020_core"
+      ]
     }
   ]
 }

@@ -7,6 +7,9 @@ export interface Actual {
   rest_seconds?: number | null
   /** How long a timed set lasted, in seconds. */
   duration_seconds?: number | null
+  /** Sets skipped (live workout or log review), and why. */
+  skipped_sets?: number | null
+  skip_reason?: string | null
   performed_at: string | null
   source: string
 }

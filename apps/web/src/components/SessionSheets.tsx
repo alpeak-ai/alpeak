@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react'
-import { parseDecimal } from '../i18n'
 import { undoChange } from '../api'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
 import {
-  actualRestBetweenSets, allSessions, exerciseBlocks, fmtDay, fmtRest, focusLabel, isoDay, isTimed, lastActual, lastLoadFor, liftCue, scheme,
+  actualRestBetweenSets, allSessions, exerciseBlocks, fmtDay, fmtRest, focusLabel, isoDay, lastLoadFor, liftCue, scheme,
 } from '../lib/plan'
 import {
   asPrescribedEntries, deleteLog, deleteRemovesSession, errMsg, hasManualLog, moveSession, patchSession, saveLog, skipSession,
 } from '../lib/sessionOps'
 import { ActionSheet, Sheet } from './ui/Sheet'
-import { LoadPerHint } from './LoadPerHint'
 import { WhySheet, type WhySection } from './WhySheet'
 import { KnownWeightsSheet } from './KnownWeights'
 import { afterWorkoutSaved } from './Feedback'
@@ -23,98 +21,8 @@ import type { Movement } from '../figure/skeleton'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
-/** `left`: reps left in the tank on the last set (stored as RPE = 10 − left). */
-type Row = { sets: string; reps: string; kg: string; left: string }
-
-/** Focused logging sheet: one row per exercise, pre-filled from the prescription and last load. */
-export function LogSheet({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { plan, offline, replacePlan, reloadPlan, refreshPending, toast } = useStore()
-  const [busy, setBusy] = useState(false)
-  const [howTo, setHowTo] = useState<Prescription | null>(null)
-  const [rows, setRows] = useState<Record<string, Row>>(() => {
-    const init: Record<string, Row> = {}
-    for (const p of session.prescriptions) {
-      const a = lastActual(p)
-      const prev = plan ? lastLoadFor(plan, p.display_name, session.date) : null
-      init[p.id] = {
-        sets: String(a?.sets ?? p.sets),
-        // a timed exercise logs seconds per set in the same column
-        reps: String(isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? '') : (a?.reps ?? p.rep_high ?? p.rep_low ?? '')),
-        // Nothing measured yet: the first guess the workout suggested, as the live workout
-        // fills it in (so the two ways to log a workout agree).
-        kg: a?.weight_kg != null ? String(a.weight_kg) : prev != null ? String(prev) : p.start_kg != null ? String(p.start_kg)
-          : p.guess_kg != null ? String(p.guess_kg) : '',
-        left: a?.rpe != null ? String(Math.max(0, 10 - a.rpe)) : '',
-      }
-    }
-    return init
-  })
-  if (!plan) return null
-  if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} />
-
-  const set = (id: string, f: keyof Row, v: string) => setRows((r) => ({ ...r, [id]: { ...r[id], [f]: v } }))
-  const num = (v: string) => (v.trim() === '' ? null : parseDecimal(v))
-
-  async function save() {
-    if (!plan) return
-    setBusy(true)
-    const entries = session.prescriptions.map((p) => ({
-      prescription_id: p.id,
-      sets: num(rows[p.id].sets),
-      ...(isTimed(p) ? { reps: null, duration_seconds: num(rows[p.id].reps) } : { reps: num(rows[p.id].reps) }),
-      weight_kg: num(rows[p.id].kg),
-      rpe: rpeFromLeft(num(rows[p.id].left)),
-    }))
-    try {
-      const r = await saveLog(plan.id, session, entries, offline)
-      replacePlan(patchSession(plan, session.id, { status: 'done' }))
-      toast(r === 'queued' ? t`Saved offline, will sync` : t`Workout logged`)
-      onClose()
-      if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe))
-      void refreshPending()
-      void reloadPlan()
-    } catch (e) {
-      toast(errMsg(e), 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Sheet
-      title={`${focusLabel(session.focus)} · ${fmtDay(session.date)}`}
-      onClose={onClose}
-      footer={<button className="btn primary block" onClick={() => void save()} disabled={busy}>{busy ? t`Saving…` : t`Save workout`}</button>}
-    >
-      <div className="log-grid">
-        <div className="log-head"><span /><span><Trans>Sets</Trans></span><span>{session.prescriptions.some(isTimed) ? t`Reps/s` : t`Reps`}</span><span>kg</span><span><Trans>Left</Trans></span></div>
-        {session.prescriptions.map((p) => (
-          <div className="log-ex" key={p.id}>
-            <div className="log-name">
-              <button className="ex-link" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>{p.display_name}</button>
-              <small>{scheme(p)}{p.rest_seconds ? ' · ' + (p.keep_moving ? t`easy ${fmtRest(p.rest_seconds)}` : t`rest ${fmtRest(p.rest_seconds)}`) : ''}</small>
-            </div>
-            {p.load_per && <LoadPerHint per={p.load_per} />}
-            <div className="log-inputs">
-              <span />
-              {(['sets', 'reps', 'kg', 'left'] as const).map((f) => (
-                <input
-                  key={f}
-                  inputMode="decimal"
-                  aria-label={`${p.display_name} ${f === 'reps' && isTimed(p) ? t`seconds` : f === 'left' ? t`reps left in the tank` : f === 'sets' ? t`sets` : f === 'reps' ? t`reps` : f}`}
-                  value={rows[p.id][f]}
-                  placeholder={f === 'reps' && isTimed(p) ? 's' : '–'}
-                  onChange={(e) => set(p.id, f, e.target.value)}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="log-hint"><Trans>Left: how many more reps you could have done on the last set. Optional.</Trans></p>
-    </Sheet>
-  )
-}
+/** Logging a workout after the fact: one exercise at a time (LogReview). */
+export { LogSheet } from './LogReview'
 
 /** Put a workout on another day ("Do it today", "Move to another day"): the rest of the
  *  plan follows, and the toast says what else moved. Resolves true once it moved. */
@@ -151,12 +59,6 @@ export function useMoveWorkout(): (session: Session, date: string) => Promise<bo
 /** A planned workout on a later day: it can be done today instead. */
 export function canDoToday(s: Session, offline: boolean): boolean {
   return !offline && (s.status === 'planned' || s.status === 'synced') && s.date > isoDay()
-}
-
-/** Reps left in the tank → RPE (0 left = 10, 2 left = 8); blank stays blank. */
-function rpeFromLeft(left: number | null): number | null {
-  if (left == null || !Number.isFinite(left)) return null
-  return Math.max(1, Math.min(10, 10 - left))
 }
 
 /** A loaded exercise with no starting weight yet: "Pick a weight …" (so "I know my

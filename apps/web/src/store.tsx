@@ -111,6 +111,9 @@ interface Store {
    *  message box for them to finish, never sent by itself. */
   coachStarter: string | null
   setCoachStarter: (s: string | null) => void
+  /** The coach opened over the live workout (its chat button): the workout stays underneath. */
+  coachOverWorkout: boolean
+  setCoachOverWorkout: (on: boolean) => void
   reloadPlan: () => Promise<void>
   reloadProfile: () => Promise<void>
   /** Where onboarding stands (no plan yet): the question now, the recap card, how many
@@ -209,6 +212,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [convo, setConvo] = useState<string | null>(null)
   const [coachDraft, setCoachDraft] = useState<string | null>(null)
   const [coachStarter, setCoachStarter] = useState<string | null>(null)
+  const [coachOverWorkout, setCoachOverWorkout] = useState(false)
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastId = useRef(0)
   const [syncJob, setSyncJob] = useState<SyncJob | null>(null)
@@ -469,12 +473,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Store>(() => ({
     tab, setTab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, setReadiness, chatStatus, integrations, setIntegrations, health,
-    usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft, coachStarter, setCoachStarter,
+    usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft, coachStarter, setCoachStarter, coachOverWorkout, setCoachOverWorkout,
     reloadPlan, reloadProfile, reloadStatus, refreshPending, replacePlan, toast, toasts, dismissToast,
     syncJob, startSync, dismissSync, onboarding, setOnboarding, reloadOnboarding, reloadMessages,
     tourOpen, startTour, endTour, skipTour,
   }), [tourOpen, startTour, endTour, skipTour, onboarding, reloadOnboarding, reloadMessages, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
-    messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, coachStarter, setTab, reloadPlan, reloadProfile, reloadStatus, refreshPending,
+    messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, coachStarter, coachOverWorkout, setTab, reloadPlan, reloadProfile, reloadStatus, refreshPending,
     replacePlan, toast, toasts, dismissToast])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

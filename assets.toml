@@ -14,6 +14,11 @@ origin = "own"
 what = "Alpeak app icon (peak-A mark). Trademark, see TRADEMARKS.md."
 
 [[asset]]
+paths = ["apps/web/public/preview-icon.svg", "apps/web/public/preview-icon-*.png", "apps/web/public/preview-apple-touch-icon.png"]
+origin = "own"
+what = "The same icon in orange, for a preview installed next to the real app."
+
+[[asset]]
 paths = ["apps/web/android/app/src/main/res/**/*.png", "apps/web/ios/App/App/Assets.xcassets/**/*.png"]
 origin = "own"
 what = "Phone app icons and splash screens made from the Alpeak icon."

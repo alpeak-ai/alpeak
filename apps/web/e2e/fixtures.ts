@@ -81,8 +81,14 @@ export async function onboard(page: Page, on: Parameters<typeof fillSetupFlow>[1
  *  real status with `available` set. A message sent then gets the API's real answer. */
 export async function coachShowsUp(page: Page): Promise<void> {
   await page.route(/\/chat\/status$/, async (route) => {
-    const res = await route.fetch()
-    await route.fulfill({ response: res, json: { ...(await res.json()), available: true, reason: 'ok', llm_offline: false } })
+    try {
+      const res = await route.fetch()
+      await route.fulfill({ response: res, json: { ...(await res.json()), available: true, reason: 'ok', llm_offline: false } })
+    } catch (err) {
+      // A reload, or the end of the test, while this call was on its way: the page that asked
+      // is gone, so there is nobody to answer. Anything else is a real failure.
+      if (!/disposed|Test ended|Target page, context or browser has been closed/.test(String(err))) throw err
+    }
   })
 }
 

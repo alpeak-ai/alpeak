@@ -1498,9 +1498,12 @@ def alternative_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
 
 def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
                      inputs: PlanningInputs | None, history: novelty.History, *,
-                     taken: set[str], focuses: set[str], limit: int = 3) -> list[Exercise]:
+                     taken: set[str], focuses: set[str], limit: int = 3,
+                     same_lift: bool = False) -> list[Exercise]:
     """`alternative_for`'s best `limit` picks, best first: what the athlete can swap an
-    exercise for. Distinct lifts only (no renamed copy of one already listed)."""
+    exercise for. Distinct lifts only (no renamed copy of one already listed).
+    `same_lift`: the same lift with other equipment (Dumbbell Bench Press for Barbell Bench
+    Press) is allowed and comes first, for a swap made for the equipment, not for variety."""
     if ex.movement_pattern is None:
         return []
     constraints = _constraints_for(user, inputs, history)
@@ -1515,7 +1518,8 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
         and all(set(c.primary_muscles) <= _FOCUS_MUSCLES[f] for f in focuses
                 if f in _FOCUS_MUSCLES)
     ]
-    pool.sort(key=lambda c: (not constraints.familiar(c),
+    pool.sort(key=lambda c: (same_lift and _a_variation(c, ex),
+                             not constraints.familiar(c),
                              c.equipment not in constraints.preferred_equipment,
                              c.equipment != ex.equipment,
                              -len(shared & set(c.primary_muscles)), _selection_rank(c)))
@@ -1523,7 +1527,7 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
     for c in pool:
         if len(out) >= limit:
             break
-        if _a_variation(c, ex) and all(_a_variation(c, o) for o in out):
+        if (same_lift or _a_variation(c, ex)) and all(_a_variation(c, o) for o in out):
             out.append(c)
     return out
 

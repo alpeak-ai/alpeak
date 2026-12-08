@@ -3662,6 +3662,10 @@ msgstr "Reprise"
 msgid "Review my progress"
 msgstr "Faire le bilan de mes progrès"
 
+#: src/components/You.tsx
+msgid "Rework"
+msgstr "Retravailler"
+
 #: src/components/LiveWorkout.tsx
 msgid "Right"
 msgstr "Bonne"
@@ -3739,6 +3743,10 @@ msgstr "Enregistré"
 #: src/components/SessionSheets.tsx
 msgid "Saved offline, will sync"
 msgstr "Enregistré hors ligne, se synchronisera"
+
+#: src/components/You.tsx
+msgid "Saved. Rework your programme around it?"
+msgstr "Enregistré. On retravaille ton programme avec ça ?"
 
 #: src/components/SetupFlow.tsx
 msgid "Saved. Type to change."
@@ -4662,12 +4670,14 @@ msgstr "Indisponible"
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
+#: src/components/You.tsx
 msgid "Undo"
 msgstr "Annuler"
 
 #: src/components/Coach.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/You.tsx
 msgid "Undone"
 msgstr "Annulé"
 

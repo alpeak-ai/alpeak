@@ -397,6 +397,21 @@ export async function undoChange(planId: string, version?: number | null): Promi
 
 export class UndoRefusedError extends Error {}
 
+/** After a Profile change to what they like: how many exercises a rework of the workouts
+ *  still to do would swap. 0 when nothing would change, or the server predates it. */
+export async function tasteReworkChanges(planId: string): Promise<number> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/taste-rework`)
+  if (!res.ok) return 0
+  const body = await res.json().catch(() => null) as { changes?: number } | null
+  return body?.changes ?? 0
+}
+
+/** Rework the workouts still to do around what they like, saved with Undo. */
+export async function tasteRework(planId: string): Promise<{ note: string; plan: Plan; undo_version: number }> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/taste-rework`, { method: 'POST' })
+  return json(res)
+}
+
 export async function getLearnings(): Promise<Learning[]> {
   return json<Learning[]>(await apiFetch(`${API_URL}/learnings`))
 }

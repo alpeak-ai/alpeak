@@ -14,6 +14,9 @@ import {
   saveAccountSettings,
   startAsNewMember,
   startOver,
+  tasteRework,
+  tasteReworkChanges,
+  undoChange,
   withdrawConsent,
 } from '../api'
 import type { AccountSettings } from '../api'
@@ -28,6 +31,13 @@ import { ValueEditor, draftValid } from './ValueEditor'
 import { ProfileCards, sectionTitle } from './ProfileCards'
 import type { Save } from './ProfileCards'
 import { errMsg } from '../lib/sessionOps'
+
+/** Profile answers about what they like or rule out: after saving one, a rework of the
+ *  workouts still to do is offered (never made on its own). */
+const TASTE_KEYS = new Set([
+  'liked_exercises', 'avoided_exercises', 'never_exercises',
+  'preferred_equipment', 'never_equipment', 'equipment_access', 'equipment_preset',
+])
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { IntegrationsSheet, integrationsBadge } from './Integrations'
@@ -60,7 +70,7 @@ function rungMap(tr: ProfileTrait | undefined, declaredOnly = false): Record<str
  * start over, admin tools.
  */
 export function Profile() {
-  const { profile, offline, reloadProfile, toast, section, openSection } = useStore()
+  const { profile, offline, reloadProfile, toast, section, openSection, plan, replacePlan } = useStore()
   const [editing, setEditing] = useState<ProfileTrait | null>(null)
   const [adding, setAdding] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -85,11 +95,11 @@ export function Profile() {
   }
   for (const list of groups.values()) list.sort((a, b) => traitLabel(a.key).localeCompare(traitLabel(b.key)))
 
-  async function run(fn: () => Promise<unknown>, ok: string): Promise<boolean> {
+  async function run(fn: () => Promise<unknown>, ok: string | null): Promise<boolean> {
     setBusy(true)
     try {
       await fn()
-      toast(ok)
+      if (ok) toast(ok)
       setEditing(null)
       setAdding(false)
       await reloadProfile()
@@ -103,10 +113,43 @@ export function Profile() {
     }
   }
 
-  const save: Save = (pairs, ok) =>
-    run(async () => {
+  const save: Save = async (pairs, ok) => {
+    // What they like or rule out: saved here, and the workouts already planned change only
+    // if they choose to (offered when a rework would change something).
+    const taste = !!plan && pairs.some(([k]) => TASTE_KEYS.has(k))
+    const saved = await run(async () => {
       for (const [k, v] of pairs) await createProfileTrait(k, v)
-    }, ok)
+    }, taste ? null : ok)
+    if (saved && taste) void offerRework(ok)
+    return saved
+  }
+
+  async function offerRework(ok: string) {
+    const planId = plan?.id
+    const changes = planId && !offline ? await tasteReworkChanges(planId).catch(() => 0) : 0
+    if (!planId || !changes) {
+      toast(ok)
+      return
+    }
+    toast(t`Saved. Rework your programme around it?`, 'info', {
+      label: t`Rework`,
+      run: () => {
+        tasteRework(planId)
+          .then((r) => {
+            replacePlan(r.plan)
+            toast(r.note, 'ok', {
+              label: t`Undo`,
+              run: () => {
+                undoChange(planId, r.undo_version)
+                  .then((p) => { replacePlan(p); toast(t`Undone`) })
+                  .catch((e) => toast(errMsg(e), 'error'))
+              },
+            })
+          })
+          .catch((e) => toast(errMsg(e), 'error'))
+      },
+    })
+  }
 
   // One plain question per row ("Would you rather train with dumbbells?"): tap it to
   // change the answer instead.

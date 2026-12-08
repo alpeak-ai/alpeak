@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app import i18n
 from app.auth import get_user_id
@@ -279,6 +279,52 @@ def undo_last_change(plan_id: str, version: int | None = None,
             "reason": f"undo_{exc.reason}",
             "message": i18n._("Your plan has changed since. Ask your coach to change it back."),
         }) from exc
+
+
+class TasteReworkPreviewOut(BaseModel):
+    """How many exercises a rework around the athlete's likes would swap (0: nothing)."""
+    changes: int
+
+
+class TasteReworkOut(BaseModel):
+    note: str
+    plan: Plan
+    undo_version: int
+
+
+def _own_plan(plan_id: str, user_id: str) -> Plan:
+    plan = get_container().repo.get_plan(plan_id)
+    if plan is None or plan.user_id != user_id:
+        raise HTTPException(404, "plan not found")
+    return plan
+
+
+@router.get("/plans/{plan_id}/taste-rework", response_model=TasteReworkPreviewOut)
+def taste_rework_preview(plan_id: str, user_id: str = Depends(get_user_id)) -> TasteReworkPreviewOut:
+    """After a Profile change to what they like: would reworking the workouts still to do
+    change anything? The app offers the rework only then (app/coach/taste_rework.py)."""
+    from app.coach import taste_rework
+
+    c = get_container()
+    plan = _own_plan(plan_id, user_id)
+    return TasteReworkPreviewOut(changes=len(taste_rework.swaps(c.repo, c.catalog, plan, date.today())))
+
+
+@router.post("/plans/{plan_id}/taste-rework", response_model=TasteReworkOut)
+def taste_rework_apply(plan_id: str, user_id: str = Depends(get_user_id)) -> TasteReworkOut:
+    """Rework the workouts still to do around what the athlete likes, saved with Undo.
+    409 when nothing changes (or the plan checks refuse the swaps)."""
+    from app.coach import taste_rework
+
+    c = get_container()
+    plan = _own_plan(plan_id, user_id)
+    done = taste_rework.rework(c.repo, c.catalog, plan, date.today())
+    if done is None:
+        raise HTTPException(409, {
+            "reason": "nothing_to_rework",
+            "message": i18n._("Your workouts already fit what you like."),
+        })
+    return TasteReworkOut(note=done.note, plan=done.plan, undo_version=done.undo_version)
 
 
 @router.post("/crystallize", response_model=list[LearningOut])

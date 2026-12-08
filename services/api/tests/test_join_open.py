@@ -306,7 +306,7 @@ def test_an_open_sign_up_gets_a_welcome_in_its_language_with_the_note(app_client
     (msg,) = _wait_for(smtp, 1)
     assert msg["To"] == "ana@example.com" and msg["Subject"] == "Bienvenue sur Alpeak"
     body = _text(msg)
-    assert "Bienvenue sur Alpeak !" in body and "Ouvrir Alpeak" in body
+    assert "Bienvenue sur Alpeak !" in body and "Ouvrir Alpeak" in body
     assert "ta place" not in body  # no waiting list wording when nobody waited
     assert body.index(NOTE["fr"]) < body.index("Thib") < body.index("Tu reçois")
     page = _html(msg)

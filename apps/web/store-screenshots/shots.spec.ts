@@ -24,17 +24,17 @@ const CAPTIONS: Record<Lang, Record<string, string>> = {
   },
   fr: {
     '1-today': 'Ta semaine bouge, ton entraînement suit',
-    '2-lighter': 'Mal dormi ? La séance s’allège',
+    '2-lighter': 'Mal dormi\u00a0? La séance s’allège',
     '3-workout': 'Chaque séance colle à ton objectif et à ton temps',
     '4-how-to': 'Vois comment faire chaque mouvement',
-    '5-live': 'Les charges déjà remplies, série après série',
+    '5-live': 'Les poids déjà remplis, série après série',
     '6-plan': 'Des semaines qui s’adaptent à toi',
   },
 }
 
 const WORDS: Record<Lang, { details: RegExp; howTo: RegExp; close: string; checkIn: string; sleep: string; energy: string; star: string; save: string; next: RegExp; start: string; skipWarm: string; skipLighter: string }> = {
   en: { details: /details$/, howTo: /^How to do /, close: 'Close', checkIn: 'Check in', sleep: 'Sleep', energy: 'Energy', star: '1 star', save: 'Save', next: /^(Your first workout: |Next · )/, start: 'Start workout', skipWarm: 'Skip warm-up', skipLighter: 'Skip lighter sets' },
-  fr: { details: /^Détails /, howTo: /^Comment faire /, close: 'Fermer', checkIn: 'Faire le point', sleep: 'Sommeil', energy: 'Énergie', star: '1 étoile', save: 'Enregistrer', next: /^(Ta première séance : |Prochaine · |Ensuite · )/, start: 'Commencer', skipWarm: 'Passer l’échauffement', skipLighter: 'Passer les séries légères' },
+  fr: { details: /^Détails /, howTo: /^Comment faire /, close: 'Fermer', checkIn: 'Faire le point', sleep: 'Sommeil', energy: 'Énergie', star: '1 étoile', save: 'Enregistrer', next: /^(Ta première séance\u00a0: |Prochaine · |Ensuite · )/, start: 'Commencer', skipWarm: 'Passer l’échauffement', skipLighter: 'Passer les séries légères' },
 }
 
 async function shot(page: Page, lang: Lang, name: string) {

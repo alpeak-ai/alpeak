@@ -190,7 +190,7 @@ def test_an_apply_that_no_longer_fits_says_why_in_plain_french(scenario):
     })
     assert r.status_code == 422
     message = r.json()["detail"]["message"]
-    assert re.fullmatch(r"Je ne peux pas faire ce changement tel quel : cela reviendrait à "
+    assert re.fullmatch(r"Je ne peux pas faire ce changement tel quel : cela reviendrait à "
                         r"travailler les mêmes muscles deux jours de suite( \([^)]+\))?\.",
                         message), message
 
@@ -224,7 +224,7 @@ def test_the_checks_reasons_in_plain_words():
         fr = plan_fix.reasons(issues)
         assert fr[0] == "travailler les mêmes muscles deux jours de suite (pectoraux et dorsaux)"
         assert plan_fix.blocked_words(issues[:1]).startswith(
-            "Je ne peux pas faire ce changement tel quel : cela reviendrait à travailler ")
+            "Je ne peux pas faire ce changement tel quel : cela reviendrait à travailler ")
     for text in [*en, *fr]:
         assert not re.search(r"\d", text), text
     # Plain strings (a tool's own notes) say nothing the athlete can picture: the general line.
@@ -251,7 +251,7 @@ def test_what_a_change_left_out_never_reaches_a_french_athlete_in_english():
         fr = reply_guard.athlete_reasons(reasons)
     assert fr == [
         "Barbell Bench Press est déjà dans cette séance",
-        "Lat Pulldown : 15 séries, c’est trop ; j’en ai mis 10",
+        "Lat Pulldown : 15 séries, c’est trop ; j’en ai mis 10",
         "rien ne convient à la place de Barbell Back Squat",
         "Zorblax Wiggle ne fait pas partie des exercices que je connais",
     ]

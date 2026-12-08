@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from 'vite'
+import babel from '@rolldown/plugin-babel'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
@@ -61,7 +62,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       // Lingui's macros (`t\`…\``, `<Trans>`) turn the English in the code into catalog
       // lookups (src/i18n).
-      react({ babel: { plugins: ['@lingui/babel-plugin-lingui-macro'] } }),
+      babel({ plugins: ['@lingui/babel-plugin-lingui-macro'] }),
+      react(),
       // /version.json: which release this web app is, so anyone can tell which one is live
       // (not precached: always the live one).
       {

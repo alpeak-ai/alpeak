@@ -110,9 +110,10 @@ class TestBuild:
 
     def test_new_plan_offers_sync_only_when_an_app_is_connected(self):
         first = ("See my first workout", "open_today")
-        assert _labels(qr.build(created_plan=True)) == [first, ("Explain the plan", "send")]
+        assert _labels(qr.build(created_plan=True)) == [
+            first, ("More variety", "send"), ("Exercises I like", "starter")]
         assert _labels(qr.build(created_plan=True, can_sync=True)) == [
-            first, ("Sync", "sync"), ("Explain the plan", "send"),
+            first, ("Sync", "sync"), ("More variety", "send"), ("Exercises I like", "starter"),
         ]
         labels = " ".join(r.label for r in qr.build(created_plan=True)).lower()
         assert "garmin" not in labels

@@ -52,6 +52,7 @@ def init_error_tracking(settings: Settings) -> bool:
     import os
 
     import sentry_sdk
+    from sentry_sdk.integrations.logging import LoggingIntegration
 
     # The SDK prints setup advice for developers on start; not in the server's logs.
     os.environ.setdefault("SENTRY_AGENT_HINTS", "0")
@@ -59,11 +60,28 @@ def init_error_tracking(settings: Settings) -> bool:
         dsn=dsn,
         environment=settings.app_env.strip().lower() or "dev",
         release=f"alpeak-api@{app_version()}",
-        send_default_pii=False,
-        include_local_variables=False,
-        max_request_body_size="never",
+        # Collect nothing personal: no user details, bodies, headers, cookies, query
+        # strings, AI text or local variables. The user id and request id are set
+        # by the request middleware, and _before_send scrubs what is left.
+        data_collection={
+            "user_info": False,
+            "http_bodies": [],
+            "http_headers": {"request": {"mode": "allowlist", "terms": []},
+                             "response": {"mode": "allowlist", "terms": []}},
+            "cookies": {"mode": "allowlist", "terms": []},
+            "url_query_params": {"mode": "allowlist", "terms": []},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "mcp": {"inputs": False, "outputs": False},
+            "graphql": {"document": False, "variables": False},
+            "database_query_data": False,
+            "queues": False,
+            "stack_frame_variables": False,
+        },
         server_name="api",
         traces_sample_rate=0.0,
+        # A logged error becomes an event and info lines become breadcrumbs, as in SDK
+        # 2.x; no log lines are shipped as Sentry logs.
+        integrations=[LoggingIntegration(event_level=logging.ERROR, breadcrumb_level=logging.INFO, level=None)],
         # Errors only: no session or client-report pings.
         auto_session_tracking=False,
         send_client_reports=False,

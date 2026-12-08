@@ -2908,10 +2908,9 @@ msgid "Next · {rel}"
 msgstr "Next · {rel}"
 
 #. placeholder {0}: focusLabel(next.focus)
-#. placeholder {1}: relDay(next.date).toLowerCase()
 #: src/components/Coach.tsx
-msgid "Next up: **{0}**, {1}. How are you feeling?"
-msgstr "Next up: **{0}**, {1}. How are you feeling?"
+msgid "Next up: **{0}**, {when}. How are you feeling?"
+msgstr "Next up: **{0}**, {when}. How are you feeling?"
 
 #: src/components/Today.tsx
 #: src/lib/plan.ts
@@ -4522,6 +4521,7 @@ msgstr "Today tab"
 msgid "Today's workout: {focus}"
 msgstr "Today's workout: {focus}"
 
+#: src/components/SetupFlow.tsx
 #: src/lib/plan.ts
 msgid "Tomorrow"
 msgstr "Tomorrow"
@@ -5149,6 +5149,10 @@ msgstr "yesterday"
 msgid "Yesterday"
 msgstr "Yesterday"
 
+#: src/components/Today.tsx
+msgid "Yesterday's workout"
+msgstr "Yesterday's workout"
+
 #: src/lib/traits.ts
 msgid "You"
 msgstr "You"
@@ -5243,6 +5247,10 @@ msgstr "Your first workout: {weekday}"
 #: src/components/Today.tsx
 msgid "Your first workout: today"
 msgstr "Your first workout: today"
+
+#: src/components/Today.tsx
+msgid "Your first workout: tomorrow"
+msgstr "Your first workout: tomorrow"
 
 #: src/components/Membership.tsx
 msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."

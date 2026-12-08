@@ -462,9 +462,11 @@ export function Coach({ active = true }: { active?: boolean }) {
   }
 
   const next = plan ? nextSession(plan) : null
+  // "today" / "tomorrow" read mid-sentence; a date keeps its own capitals ("Thu 26 Nov").
+  const when = next ? (relDay(next.date) === fmtDay(next.date) ? fmtDay(next.date) : relDay(next.date).toLowerCase()) : ''
   const greeting = plan
     ? next
-      ? t`Next up: **${focusLabel(next.focus)}**, ${relDay(next.date).toLowerCase()}. How are you feeling?`
+      ? t`Next up: **${focusLabel(next.focus)}**, ${when}. How are you feeling?`
       : t`How are you feeling?`
     : showForm
       ? `${i18n._(WELCOME)} ${i18n._(FORM_INTRO)}`
@@ -492,6 +494,8 @@ export function Coach({ active = true }: { active?: boolean }) {
     else if (q.action === 'open_today') { setTab('today'); window.scrollTo({ top: 0 }) }
     else if (q.action === 'open_away') { openAwaySheet(q.from, q.until); setTab('plan') }
     else if (q.action === 'undo') void undoMoved(q)
+    // A sentence for them to finish ("Exercises I like: "), in the box like Today's starters.
+    else if (q.action === 'starter') setCoachStarter(`${q.label}${i18n.locale.startsWith('fr') ? ' : ' : ': '}`)
     else void send(q.label)
   }
 

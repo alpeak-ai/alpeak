@@ -898,6 +898,10 @@ msgstr "Back to Settings"
 msgid "Back to the start"
 msgstr "Back to the start"
 
+#: src/components/Coach.tsx
+msgid "Back to workout"
+msgstr "Back to workout"
+
 #: src/components/WhySheet.tsx
 msgid "Backed by research"
 msgstr "Backed by research"
@@ -2233,6 +2237,10 @@ msgstr "How was that weight?"
 #: src/components/AdminInsights.tsx
 msgid "How-tos opened"
 msgstr "How-tos opened"
+
+#: src/components/Coach.tsx
+msgid "How's the workout going?"
+msgstr "How's the workout going?"
 
 #: src/components/Coach.tsx
 msgid "How's your week going?"
@@ -4384,6 +4392,10 @@ msgstr "Syncing stops. Workouts and history already imported stay."
 msgid "Syncing…"
 msgstr "Syncing…"
 
+#: src/components/LiveWorkout.tsx
+msgid "Talk to your coach"
+msgstr "Talk to your coach"
+
 #: src/components/You.tsx
 msgid "Tap again to delete for good"
 msgstr "Tap again to delete for good"
@@ -4417,6 +4429,10 @@ msgstr "Tell me more"
 #: src/components/SetupFlow.tsx
 msgid "Tell me what you want from training"
 msgstr "Tell me what you want from training"
+
+#: src/components/LiveWorkout.tsx
+msgid "Tell your coach how it's going"
+msgstr "Tell your coach how it's going"
 
 #: src/components/Membership.tsx
 msgid "Tell your coach what you want next"

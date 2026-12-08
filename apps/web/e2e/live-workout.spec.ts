@@ -405,3 +405,49 @@ test('exercises done back to back say so, and the switch to the other one is pla
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(b)
   await expect(live.getByText(`back to back with ${a}`)).toBeVisible()
 })
+
+test('the coach opens over the workout, and back is the same set', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  const live = page.getByTestId('live-workout')
+  // First workouts: a small bubble says what the button is for; it goes once used.
+  await expect(live.getByTestId('live-chat-hint')).toHaveText("Tell your coach how it's going")
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  const rest = page.getByTestId('live-rest')
+  const fit = rest.getByTestId('live-fit')
+  if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
+  await rest.getByRole('button', { name: 'Talk to your coach' }).click()
+  const box = page.getByRole('textbox', { name: 'Message' })
+  await expect(box).toBeVisible()
+  await expect(box).toHaveAttribute('placeholder', /workout going|Coach offline/)
+  // Talking holds a rest that runs out; back, it moves on.
+  await page.clock.fastForward(10 * 60_000)
+  await page.getByRole('button', { name: 'Back to workout' }).click()
+  await expect(box).toBeHidden()
+  await page.clock.fastForward(1000)
+  await expect(live.getByText(/^Set 2 of/)).toBeVisible()
+  await expect(live.getByTestId('live-chat-hint')).toHaveCount(0)
+})
+
+test('a change to today\'s workout mid-way reaches the live screen', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  const live = page.getByTestId('live-workout')
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  // The last exercise is swapped for this workout (as the coach would), then the app reloads.
+  const plans = await (await page.request.get(`${API_URL}/plans`)).json()
+  const today = sessionsOf(plans[0]).find((x) => x.date === first.date) as unknown as { id: string; prescriptions: { id: string; display_name: string }[] }
+  const last = today.prescriptions.at(-1)!
+  const base = `${API_URL}/plans/${plans[0].id}/sessions/${today.id}/prescriptions/${last.id}/swap`
+  const [option] = (await (await page.request.get(base)).json()).options as { exercise_id: string; display_name: string }[]
+  test.skip(!option, 'nothing to swap the last exercise for')
+  expect((await page.request.post(base, { data: { exercise_id: option.exercise_id, reason: 'this_workout' } })).ok()).toBe(true)
+  await page.reload()
+  await tab(page, 'Today').click()
+  await page.getByRole('button', { name: 'Resume workout' }).click()
+  // Where it was, with the new exercise in the workout.
+  await expect(page.getByTestId('live-rest').or(live).first()).toBeVisible()
+  const rest = page.getByTestId('live-rest')
+  if (await rest.isVisible()) await rest.getByRole('button', { name: 'Start next set' }).click()
+  await expect(live.getByText(/^Set 2 of/)).toBeVisible()
+  await live.getByRole('group', { name: 'Exercises' }).getByRole('button').last().click()
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText(option.display_name)
+})

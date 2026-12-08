@@ -898,6 +898,10 @@ msgstr "Retour aux réglages"
 msgid "Back to the start"
 msgstr "Retour au début"
 
+#: src/components/Coach.tsx
+msgid "Back to workout"
+msgstr "Retour à l’entraînement"
+
 #: src/components/WhySheet.tsx
 msgid "Backed by research"
 msgstr "Fondé sur la recherche"
@@ -2233,6 +2237,10 @@ msgstr "Et ce poids ?"
 #: src/components/AdminInsights.tsx
 msgid "How-tos opened"
 msgstr "Explications d’exercices ouvertes"
+
+#: src/components/Coach.tsx
+msgid "How's the workout going?"
+msgstr "Ça se passe comment, cet entraînement ?"
 
 #: src/components/Coach.tsx
 msgid "How's your week going?"
@@ -4384,6 +4392,10 @@ msgstr "La synchronisation s’arrête. Les séances et l’historique déjà im
 msgid "Syncing…"
 msgstr "Synchronisation…"
 
+#: src/components/LiveWorkout.tsx
+msgid "Talk to your coach"
+msgstr "Parler à ton coach"
+
 #: src/components/You.tsx
 msgid "Tap again to delete for good"
 msgstr "Appuie à nouveau pour supprimer définitivement"
@@ -4417,6 +4429,10 @@ msgstr "Dis-m’en plus"
 #: src/components/SetupFlow.tsx
 msgid "Tell me what you want from training"
 msgstr "Dis-moi ce que tu attends de l’entraînement"
+
+#: src/components/LiveWorkout.tsx
+msgid "Tell your coach how it's going"
+msgstr "Dis à ton coach comment ça se passe"
 
 #: src/components/Membership.tsx
 msgid "Tell your coach what you want next"

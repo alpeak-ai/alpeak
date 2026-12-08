@@ -194,7 +194,8 @@ export function Today() {
         />
       )}
       {logFor && <LogSheet session={logFor} onClose={() => setLogFor(null)} />}
-      {liveFor && <LiveWorkout session={liveFor} onClose={() => setLiveFor(null)} />}
+      {/* The plan's own copy: a change the coach makes mid-workout reaches the live screen. */}
+      {liveFor && <LiveWorkout session={(plan && allSessions(plan).find((x) => x.id === liveFor.id)) || liveFor} onClose={() => setLiveFor(null)} />}
       {menuFor && (
         <SessionMenu
           session={menuFor}

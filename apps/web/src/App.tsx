@@ -38,7 +38,7 @@ export function App() {
 }
 
 function Shell() {
-  const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen, toast } = useStore()
+  const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen, toast, coachOverWorkout } = useStore()
   const { _ } = useLingui()
   // Which tabs get opened, as daily totals that say nobody's name (app/coach/app_use.py).
   useEffect(() => { if (plan) countUse(`tab_${tab}`) }, [tab, !!plan]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -82,7 +82,10 @@ function Shell() {
         {tab === 'today' && <Today />}
         {tab === 'plan' && <Plan />}
         {/* Coach stays mounted so the thread and scroll position survive tab switches. */}
-        <div className="coach-host" hidden={tab !== 'coach'}><Coach active={tab === 'coach'} /></div>
+        {/* Over the live workout too (its chat button), which stays open underneath. */}
+        <div className={`coach-host${coachOverWorkout ? ' over' : ''}`} hidden={tab !== 'coach' && !coachOverWorkout}>
+          <Coach active={tab === 'coach' || coachOverWorkout} />
+        </div>
         {tab === 'profile' && <Profile />}
         {tab === 'settings' && <Settings />}
       </main>

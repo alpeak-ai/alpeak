@@ -3219,6 +3219,7 @@ msgstr "obliques"
 msgid "of"
 msgstr "sur"
 
+#: src/components/SoundsRow.tsx
 #: src/components/You.tsx
 msgid "Off"
 msgstr "Désactivés"
@@ -3231,6 +3232,7 @@ msgstr "Hors ligne. Coach indisponible."
 msgid "Offline. Showing the saved plan; logs are queued."
 msgstr "Hors ligne. Tu vois ton entraînement tel qu’il était enregistré ; ce que tu notes partira au retour du réseau."
 
+#: src/components/SoundsRow.tsx
 #: src/components/You.tsx
 msgid "On"
 msgstr "Activés"
@@ -5223,6 +5225,10 @@ msgstr "Séance sur ta montre"
 #: src/components/SessionSheets.tsx
 msgid "Workout skipped"
 msgstr "Séance sautée"
+
+#: src/components/SoundsRow.tsx
+msgid "Workout sounds"
+msgstr "Sons pendant la séance"
 
 #: src/components/WhySheet.tsx
 msgid "Workout type"

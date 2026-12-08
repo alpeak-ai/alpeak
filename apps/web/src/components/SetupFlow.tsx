@@ -5,6 +5,7 @@ import type { MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 import { i18n } from '../i18n'
 import { coachLine } from './setupCoach'
+import { LanguageSwitch } from './ui/LanguageSwitch'
 import { useStore } from '../store'
 import { addDays, fmtDay, isoDay, parseDay } from '../lib/plan'
 
@@ -84,7 +85,7 @@ const AREAS: [string, MessageDescriptor][] = [
  *  of text). Big tiles and plain choices, a progress bar, Back; a screen with a single
  *  question moves on as soon as it is answered. The last screen hands back to the coach.
  *  `start`: the screen to open on (a recap line reopens its question). */
-export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDone, onClose, closeIsBack = false, onType, corner = <SettingsLink /> }: {
+export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDone, onClose, closeIsBack = false, onType, corner = <span className="guest-corner"><LanguageSwitch /><SettingsLink /></span> }: {
   questions: OnboardingQuestion[]; busy: boolean; start?: number
   /** What they had typed, to show again (setup before signing in, after a reload). */
   words?: SetupWords

@@ -86,3 +86,23 @@ test('when the account’s language arrives after the first paint, the whole scr
   await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'How\'s your week going?')
   await expect(page.getByTestId('quick-replies').getByRole('button').first()).toHaveText('See my first workout')
 })
+
+test('before the tabs (welcome, setup), the language switches right there and is saved', async ({ page, request }) => {
+  // A fresh account opens on the welcome: no tabs yet, so no Settings.
+  await page.goto('/')
+  const welcome = page.getByTestId('welcome')
+  await expect(welcome).toBeVisible()
+  const saved = page.waitForRequest((r) => r.url().includes('/me/settings') && r.method() === 'PUT'
+    && r.postDataJSON()?.locale === 'fr')
+  await welcome.getByRole('button', { name: 'Français' }).click()
+  await saved
+  await expect(welcome.getByRole('heading', { level: 1 })).toContainText('Un entraînement')
+  await expect.poll(async () => (await (await request.get(`${API_URL}/me/settings`)).json()).locale).toBe('fr')
+
+  // The setup has it too, and back to English from there.
+  await welcome.getByRole('button', { name: /^(Passer pour l’instant|C’est parti|Commencer)$/ }).click()
+  const flow = page.getByTestId('setup-flow')
+  await flow.getByRole('button', { name: 'English' }).click()
+  await expect(flow.getByRole('button', { name: 'Français' })).toBeVisible()
+  await expect.poll(async () => (await (await request.get(`${API_URL}/me/settings`)).json()).locale).toBe('en')
+})

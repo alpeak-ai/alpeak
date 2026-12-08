@@ -87,3 +87,10 @@ test('a Google sign-in that fails leaves the screen ready to try again', async (
   await expect(page.getByRole('alert')).toHaveText("Google sign-in didn't go through. Try again, or use your email.")
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
 })
+
+test('the sign-in screen can switch language', async ({ page }) => {
+  await fakeLogin(page)
+  await page.goto(`/auth/login?authRequest=${RID}`)
+  await page.getByRole('button', { name: 'Français' }).click()
+  await expect(page.getByRole('heading', { name: 'Connecte-toi ou crée ton compte' })).toBeVisible()
+})

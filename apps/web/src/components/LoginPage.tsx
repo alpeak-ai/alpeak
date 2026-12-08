@@ -5,6 +5,7 @@ import { Trans } from '@lingui/react/macro'
 import { API_URL } from '../apiUrl'
 import { restartSignIn } from '../auth'
 import { currentLocale } from '../i18n'
+import { LanguageSwitch } from './GuestSetup'
 import { ProviderMark } from './SignIn'
 import { BrandMark } from './ui/BrandMark'
 
@@ -184,6 +185,7 @@ export function LoginPage() {
   return (
     <main className="signin-screen login-page">
       <span className="brand"><BrandMark />Alpeak</span>
+      <LanguageSwitch className="welcome-lang" />
       <div className="signin-card">
         {step.kind === 'loading' && <div className="login-wait" aria-busy="true" />}
 

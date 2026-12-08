@@ -19,7 +19,7 @@ from app.coach import pending_proposal, plan_service
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
 from app.models import DiffOp, DiffOpType, IntensityType, Plan, PlanDiff, SessionStatus, UserModel
-from app.models.plan import Session
+from app.models.plan import Session, WarmUpStyle
 from app.models.readiness import ReadinessEntry
 
 logger = logging.getLogger(__name__)
@@ -74,10 +74,17 @@ def ease_ops(session: Session, catalog: ExerciseCatalog, signs: int) -> list[Dif
             ops.append(DiffOp(op=DiffOpType.adjust_sets, session_id=session.id,
                               prescription_id=p.id, sets_delta=-1,
                               rationale=f"{p.display_name}: one set fewer"))
+    if ops and session.warm_up is not None:
+        # A rough day starts a little slower: a longer warm-up (warmup.adjust.v1).
+        extra = int(rulebook.get().rule("warmup.adjust.v1").then["rough_day_extra_minutes"])
+        style = session.warm_up_style or WarmUpStyle()
+        style = style.model_copy(update={"extra_minutes": style.extra_minutes + extra})
+        ops.append(DiffOp(op=DiffOpType.set_warm_up, session_id=session.id, warm_up_style=style,
+                          rationale=f"warm-up {extra} min longer"))
     return ops
 
 
-def _note(entry: ReadinessEntry, signs: int, fewer: bool) -> str:
+def _note(entry: ReadinessEntry, signs: int, fewer: bool, warm_up: int = 0) -> str:
     then = rulebook.get().rule("readiness.ease_today.v1").then
     short_night = entry.sleep is not None and entry.sleep <= int(then["poor_sleep_max"])
     if short_night and signs == 1:
@@ -88,7 +95,10 @@ def _note(entry: ReadinessEntry, signs: int, fewer: bool) -> str:
         rest = i18n._("one set fewer and an extra rep in the tank on each exercise.")
     else:
         rest = i18n._("an extra rep in the tank on each exercise.")
-    return f"{lead}: {rest}"
+    note = f"{lead}: {rest}"
+    if warm_up:
+        note += " " + i18n._("And {minutes} more minutes of warm-up.", minutes=warm_up)
+    return note
 
 
 def ease_today(repo: Repository, catalog: ExerciseCatalog, user: UserModel,
@@ -109,7 +119,9 @@ def ease_today(repo: Repository, catalog: ExerciseCatalog, user: UserModel,
     if not ops:
         return None
     with i18n.use(user.locale):
-        note = _note(entry, signs, any(op.op == DiffOpType.adjust_sets for op in ops))
+        warm = next((op.warm_up_style.extra_minutes for op in ops
+                     if op.op == DiffOpType.set_warm_up and op.warm_up_style is not None), 0)
+        note = _note(entry, signs, any(op.op == DiffOpType.adjust_sets for op in ops), warm)
     diff = PlanDiff(ops=ops, scope="session", rationale=note)
     result = plan_service.apply_diff_versioned(repo, catalog, plan.id, diff,
                                                expected_version=plan.version, today=today)

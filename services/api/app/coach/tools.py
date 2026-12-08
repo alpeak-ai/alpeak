@@ -155,7 +155,7 @@ class GetProfileArgs(BaseModel):
 class ProposePlanChangeArgs(BaseModel):
     """Propose a typed plan change. Ops address real session/prescription ids from the
     get_plan context; `action` is set_exercises | add_exercise | adjust | remove | swap |
-    ease | harder | skip_session | move | add_session."""
+    ease | harder | skip_session | move | add_session | warm_up."""
 
     ops: list[adaptation.ShortLoopOp] = Field(default_factory=list)
     scope: str = "session"  # "session" | "block"
@@ -386,7 +386,8 @@ TOOLS: list[ToolSpec] = [
         "Actions: set_exercises reshapes one session (use it for any change of emphasis: "
         "\"more arms\", \"shorter\", \"no machines\", \"heavier\"); add_exercise; adjust; "
         "remove; swap (swap_to = catalog name); ease / harder (RIR by one); skip_session; "
-        "move; add_session (a one-off extra workout). Timed work uses work_seconds, not "
+        "move; add_session (a one-off extra workout); warm_up (the warm-up before a workout's "
+        "lifts: skip, shorter, longer, moves only, or back to normal). Timed work uses work_seconds, not "
         "reps. The server screens every exercise for the athlete, fills numbers you leave "
         "out and validates the whole plan; a change that passes is saved to the plan when "
         "you reply (no confirm step; the athlete can undo it). When `dropped` or "

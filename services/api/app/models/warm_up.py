@@ -100,6 +100,8 @@ def general(session: Session, catalog: ExerciseCatalog | None = None) -> WarmUp 
     if style.older and not style.short:
         minutes = style.minutes or int(who["older_minutes"])
         move_s = 60
+    if style.shortened:
+        minutes = min(minutes, shortest_minutes(style))
     minutes += max(0, style.extra_minutes)
     total = minutes * 60
 
@@ -132,6 +134,59 @@ def general(session: Session, catalog: ExerciseCatalog | None = None) -> WarmUp 
     if style.seated:
         why.append(who.trace("seated", kind="warmup"))
     return WarmUp(minutes=shown, steps=steps, why=why)
+
+
+def shortest_minutes(style: WarmUpStyle) -> int:
+    """The low end of the warm-up's range for who it is for (warmup.general.v1,
+    warmup.who.v1): short workouts, older lifters, experienced lifters, everyone else."""
+    general, who = _rule("warmup.general.v1"), _rule("warmup.who.v1")
+    if style.short:
+        rule, key = (who, "older_short_minutes") if style.older else (general, "short_minutes")
+    elif style.older:
+        rule, key = who, "older_minutes"
+    else:
+        rule, key = general, ("experienced_minutes" if style.minutes else "minutes")
+    return int(rule.range[key][0])
+
+
+#: What the athlete can ask of a workout's warm-up (warmup.adjust.v1).
+CHANGES = ("skip", "shorter", "longer", "moves_only", "normal")
+
+
+def changed(style: WarmUpStyle | None, change: str) -> WarmUpStyle | None:
+    """`style` after the athlete's `change` ("skip", "shorter", "longer" for a cold or
+    stiff day, "moves_only" when they arrive warm, "normal" to undo those); None for a
+    change it doesn't know."""
+    style = style or WarmUpStyle()
+    adjust = _rule("warmup.adjust.v1")
+    if change == "skip":
+        return style.model_copy(update={"skip": True})
+    if change == "shorter":
+        return style.model_copy(update={"skip": False, "shortened": True, "extra_minutes": 0})
+    if change == "longer":
+        return style.model_copy(update={
+            "skip": False, "shortened": False,
+            "extra_minutes": int(adjust["cold_extra_minutes"]),
+        })
+    if change == "moves_only":
+        return style.model_copy(update={"skip": False, "moves_only": True})
+    if change == "normal":
+        return style.model_copy(update={"skip": False, "moves_only": False, "shortened": False,
+                                        "extra_minutes": 0})
+    return None
+
+
+def change_words(change: str) -> str:
+    """A warm-up change in the athlete's words, for the change card."""
+    from app import i18n
+
+    return {
+        "skip": i18n._("no warm-up"),
+        "shorter": i18n._("shorter warm-up"),
+        "longer": i18n._("longer warm-up"),
+        "moves_only": i18n._("warm-up moves only, no cardio"),
+        "normal": i18n._("the usual warm-up"),
+    }[change]
 
 
 def _pick_moves(lifts: list[Exercise | None], style: WarmUpStyle, n: int,

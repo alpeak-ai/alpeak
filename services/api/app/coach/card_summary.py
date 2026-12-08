@@ -29,8 +29,10 @@ def _what(cards: list[dict]) -> tuple[list[str], bool]:
         per_day: dict[tuple, set[str]] = {}
         for r in card["rows"]:
             kind = r["kind"]
-            if kind == "dose" and r.get("sets_more"):
-                key: tuple = ("sets", r["sets_more"])
+            if r.get("warm_up"):
+                key: tuple = ("warm_up", r.get("to_dose") or "")
+            elif kind == "dose" and r.get("sets_more"):
+                key = ("sets", r["sets_more"])
             elif kind == "swap":
                 key = ("swap", r["from"], r["to"])
             else:
@@ -64,6 +66,8 @@ def _what(cards: list[dict]) -> tuple[list[str], bool]:
                         if n > 0 else
                         i18n.ngettext("One set fewer on {count} exercises",
                                       "{n} fewer sets on {count} exercises", -n, count=count))
+        elif key[0] == "warm_up":
+            text = i18n._("Warm-up: {after}", after=key[1])
         elif key[0] == "swap":
             if len(swaps) > 2:
                 continue

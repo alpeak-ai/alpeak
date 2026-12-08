@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -3254,7 +3254,7 @@
       "domain": "warmup",
       "title": "The warm-up changes with your day",
       "basis": "convention",
-      "status": "reference",
+      "status": "active",
       "then": {
         "rough_day_extra_minutes": 2,
         "cold_extra_minutes": 2,
@@ -3278,15 +3278,18 @@
         "rough_day": "{minutes} more minutes of easy moving today, as your body feels it.",
         "cold": "{minutes} more minutes of easy cardio: cold muscles take longer to warm up.",
         "commute": "No cardio in the warm-up: you get here moving.",
-        "skipped": "A shorter warm-up, moves only, since you've been skipping it.",
-        "joint": "One gentle move for your {area} before the lift that uses it."
+        "skipped": "A shorter warm-up, moves only, since you've been skipping it."
       },
       "claims": [
         "warmup_fades_after_stopping",
         "warmup_injury_unproven"
       ],
-      "used_by": [],
-      "note": "A rough check-in (readiness.ease_today.v1) adds `rough_day_extra_minutes` of easy movement; a cold gym or an early start the athlete told the coach about adds `cold_extra_minutes` of easy cardio (muscle temperature, warmup_fades_after_stopping). Walking, running or cycling to the gym drops the cardio part. After `skips_to_shorten` skipped warm-ups in a row the coach keeps the moves only and says so once, with Undo. A joint the athlete named gets one gentle move before the lift that loads it, never framed as preventing injury."
+      "used_by": [
+        "readiness_ease.ease_ops",
+        "warm_up.changed",
+        "warm_up_skips.after_log"
+      ],
+      "note": "A rough check-in (readiness.ease_today.v1) adds `rough_day_extra_minutes` of easy movement; a cold gym or an early start the athlete told the coach about adds `cold_extra_minutes` of easy cardio (muscle temperature, warmup_fades_after_stopping). Walking, running or cycling to the gym drops the cardio part. After `skips_to_shorten` skipped warm-ups in a row the coach keeps the moves only and says so once, with Undo. The coach makes these changes with its warm_up action (skip, shorter, longer, moves only, back to normal) for one workout or the rest of the plan."
     }
   ]
 }

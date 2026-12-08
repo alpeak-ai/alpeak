@@ -23,7 +23,7 @@ from enum import Enum
 from pydantic import Field
 
 from .common import Base, utcnow
-from .plan import Prescription, Session
+from .plan import Prescription, Session, WarmUpStyle
 
 
 class LoopType(str, Enum):
@@ -44,6 +44,8 @@ class DiffOpType(str, Enum):
     # Replace a session's exercises with a list the coach wrote (add / remove / reorder /
     # new sets, reps, RIR), built and screened server-side at proposal time.
     set_exercises = "set_exercises"
+    # Change a session's warm-up (skip it, shorter, longer, moves only): the new style.
+    set_warm_up = "set_warm_up"
 
 
 class DiffOp(Base):
@@ -77,6 +79,9 @@ class DiffOp(Base):
 
     # set_exercises: the session's full, ordered prescriptions after the change
     new_prescriptions: list[Prescription] | None = None
+
+    # set_warm_up: the session's warm-up style after the change
+    warm_up_style: WarmUpStyle | None = None
 
     rationale: str = ""
     evidence: list[str] = Field(default_factory=list, description="Links to observations/traits that motivated this op")

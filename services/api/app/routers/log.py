@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth import get_user_id, plan_not_on_hold
-from app.coach import plan_service, progress
+from app.coach import plan_service, progress, warm_up_skips
 from app.coach import session_log as log_service
 from app.coach.schemas import (
     DeleteLogOut,
@@ -26,7 +26,7 @@ from app.coach.schemas import (
 from app.container import get_container
 from app.data.observation import session_log_to_observations
 from app.data.repository import PlanNotFoundError, PlanVersionConflict
-from app.models import Actual, Plan, Session, SessionStatus
+from app.models import Actual, Plan, Session, SessionStatus, utcnow
 
 router = APIRouter()
 
@@ -106,7 +106,21 @@ def log_session(
     except log_service.LogError as exc:
         raise HTTPException(404, str(exc)) from exc
     _feed_profile_from_log(c, user_id, session, entries, plan_id)
+    if req.warm_up == "skipped":
+        _shorten_skipped_warm_ups(c, user_id, plan_id)
     return session  # type: ignore[return-value]
+
+
+def _shorten_skipped_warm_ups(c, user_id: str, plan_id: str) -> None:
+    """A warm-up skipped once too often shortens the next ones (app/coach/warm_up_skips.py).
+    Best effort: the log is saved whatever happens here."""
+    try:
+        plan = c.repo.get_plan(plan_id)
+        if plan is not None:
+            warm_up_skips.after_log(c.repo, c.catalog, c.repo.get_user_model(user_id), plan,
+                                    utcnow().date())
+    except Exception:
+        logger.exception("shortening skipped warm-ups failed for plan %s", plan_id)
 
 
 @router.delete("/plans/{plan_id}/sessions/{session_id}/log", response_model=DeleteLogOut)

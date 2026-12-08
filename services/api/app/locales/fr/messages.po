@@ -649,6 +649,10 @@ msgid "{low} to {high} min shorter each"
 msgstr "De {low} à {high} min de moins chacune"
 
 #: app/coach/card_summary.py
+msgid "Warm-up: {after}"
+msgstr "Échauffement : {after}"
+
+#: app/coach/card_summary.py
 msgid "Swaps {count} exercises"
 msgstr "Remplace {count} exercices"
 
@@ -1467,6 +1471,7 @@ msgid "You missed {day}'s workout. No worries, life happens: I moved it to {new_
 msgstr "Pas de séance {day} ? Pas grave, ça arrive : je l’ai décalée à {new_day}."
 
 #: app/coach/missed_week.py
+#: app/coach/warm_up_skips.py
 msgid "Undo"
 msgstr "Annuler"
 
@@ -2502,6 +2507,10 @@ msgstr "une série de moins et une répétition de plus en réserve sur chaque e
 msgid "an extra rep in the tank on each exercise."
 msgstr "une répétition de plus en réserve sur chaque exercice."
 
+#: app/coach/readiness_ease.py
+msgid "And {minutes} more minutes of warm-up."
+msgstr "Et {minutes} minutes d’échauffement en plus."
+
 #: app/coach/red_flags.py
 msgid "Please stop training for today. What you describe can be a sign of something that needs a doctor, not a coach. If it's happening now, is severe, or comes with trouble breathing, call your local emergency number (112 in Europe) right away. Otherwise, please see a doctor before your next workout. I've put your plan on hold, and once a doctor has checked you and says you're fine to train, tell me and we'll pick it up again."
 msgstr "Arrête l’entraînement pour aujourd’hui. Ce que tu décris peut être le signe de quelque chose qui demande un médecin, pas un coach. Si cela se produit maintenant, si c’est intense ou si tu as du mal à respirer, appelle immédiatement le numéro d’urgence (112 en Europe). Sinon, consulte un médecin avant ta prochaine séance. J’ai mis ton entraînement en pause : quand un médecin t’aura donné le feu vert, dis-le-moi et on reprendra."
@@ -2829,6 +2838,22 @@ msgstr "J’ai noté une gêne : je vais l’éviter et remplacer aujourd’hui 
 #: app/coach/safety.py
 msgid "Noted the soreness — I'll keep that area out of the next few days' changes."
 msgstr "J’ai noté les courbatures : je laisserai cette zone de côté dans les changements des prochains jours."
+
+#: app/coach/session_edit.py
+msgid "Warm-up"
+msgstr "Échauffement"
+
+#: app/coach/session_edit.py
+msgid "none"
+msgstr "aucun"
+
+#: app/coach/session_edit.py
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: app/coach/session_edit.py
+msgid "{minutes} min, moves only"
+msgstr "{minutes} min, mouvements seuls"
 
 #: app/coach/session_edit.py
 msgid "added {exercises}"
@@ -3352,6 +3377,10 @@ msgstr "Mise à jour de ton entraînement"
 #: app/coach/turn_status.py
 msgid "Updating your watch"
 msgstr "Mise à jour de ta montre"
+
+#: app/coach/warm_up_skips.py
+msgid "You've skipped the warm-up {count} times in a row, so the next ones are shorter: {minutes} min, moves only."
+msgstr "Tu as sauté l’échauffement {count} fois de suite, alors les prochains seront plus courts : {minutes} min, mouvements seuls."
 
 #: app/i18n.py
 msgctxt "list"
@@ -3958,6 +3987,26 @@ msgstr "60 à 69 ans"
 #: app/models/user.py
 msgid "70+"
 msgstr "70 ans et plus"
+
+#: app/models/warm_up.py
+msgid "no warm-up"
+msgstr "pas d’échauffement"
+
+#: app/models/warm_up.py
+msgid "shorter warm-up"
+msgstr "échauffement plus court"
+
+#: app/models/warm_up.py
+msgid "longer warm-up"
+msgstr "échauffement plus long"
+
+#: app/models/warm_up.py
+msgid "warm-up moves only, no cardio"
+msgstr "échauffement en mouvements seuls, sans cardio"
+
+#: app/models/warm_up.py
+msgid "the usual warm-up"
+msgstr "l’échauffement habituel"
 
 #: app/routers/adapt.py
 msgid "That change can't be read."
@@ -4905,8 +4954,3 @@ msgstr "Pas de cardio dans l’échauffement : tu arrives en ayant déjà bougé
 msgctxt "rulebook"
 msgid "A shorter warm-up, moves only, since you've been skipping it."
 msgstr "Un échauffement plus court, juste les mouvements, puisque tu le sautes souvent."
-
-#: app/rulebook/rules.json
-msgctxt "rulebook"
-msgid "One gentle move for your {area} before the lift that uses it."
-msgstr "Un mouvement doux pour préparer {area} avant l’exercice qui en a besoin."

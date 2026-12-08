@@ -1108,14 +1108,9 @@ def _fit_warm_up(session: Session, constraints: _Constraints,
 
 def _warm_up_cuts(style: WarmUpStyle, *, at_floor: bool) -> list[dict[str, object]]:
     """What the warm-up gives back, in order, when the workout runs over its window."""
-    who = BOOK.rule("warmup.who.v1")
-    if style.short:
-        key, rule = ("older_short_minutes", who) if style.older else ("short_minutes", _WARM_UP)
-    elif style.older:
-        key, rule = "older_minutes", who
-    else:
-        key, rule = ("experienced_minutes" if style.minutes else "minutes"), _WARM_UP
-    cuts: list[dict[str, object]] = [{"minutes": int(rule.range[key][0])}, {"moves_only": True},
+    from app.models import warm_up
+
+    cuts: list[dict[str, object]] = [{"minutes": warm_up.shortest_minutes(style)}, {"moves_only": True},
                                       {"lighter": "heavy"}]
     if at_floor:
         cuts.append({"lighter": "none"})

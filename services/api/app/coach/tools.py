@@ -1200,6 +1200,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     if (told := _edit_checks(ctx, diff, base, context or {}, user, inputs,
                              injuries)) is not None:
         return told
+    diff.ops = _without_moves_in_place(diff.ops, base, notes)
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
     # A past workout never logged was missed: it trained nothing (safety._recovery_issues).
     result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=date.today())
@@ -1301,6 +1302,24 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         pending_proposal.clear(user)
         ctx.repo.save_user_model(user)
     return out
+
+
+def _without_moves_in_place(ops: list, base: Plan, notes: list[str]) -> list:
+    """A move to the day the workout is already on changes nothing: drop it, so the athlete
+    never gets a card that says "move Friday 11 Dec to Friday 11 Dec" (nightly eval,
+    2026-12-08). With nothing else in the change, the model is told nothing was proposed."""
+    from app.models import DiffOpType
+
+    days = {s.id: s.date for s in base.all_sessions()}
+    kept = []
+    for op in ops:
+        if (op.op == DiffOpType.move_session and op.new_date
+                and days.get(op.session_id) == op.new_date):
+            notes.append(f"move of the {op.new_date.isoformat()} workout dropped: it is "
+                         "already on that day")
+            continue
+        kept.append(op)
+    return kept
 
 
 def _edit_checks(ctx: ToolContext, diff, base: Plan, context: dict, user, inputs,

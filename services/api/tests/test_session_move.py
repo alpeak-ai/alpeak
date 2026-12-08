@@ -149,3 +149,21 @@ def test_a_past_workout_never_logged_counts_as_missed(catalog):
     # Logged, it did train those muscles: then the day after is too soon.
     missed.status = SessionStatus.done
     assert not adaptation.validate_and_apply(plan, diff, catalog, today=today).applied
+
+
+def test_a_coach_move_to_the_day_it_is_already_on_is_dropped(catalog):
+    """The coach once moved "Friday 11 Dec to Friday 11 Dec" and the athlete got a card
+    that changed nothing: such a move is dropped and said in `dropped`."""
+    from app.coach.tools import _without_moves_in_place
+    from app.models import DiffOp, DiffOpType
+
+    plan = _plan(catalog)
+    first, second = sorted(plan.all_sessions(), key=lambda s: s.date)[:2]
+    in_place = DiffOp(op=DiffOpType.move_session, session_id=first.id, new_date=first.date)
+    real = DiffOp(op=DiffOpType.move_session, session_id=second.id,
+                  new_date=second.date + timedelta(days=1))
+    notes: list[str] = []
+
+    assert _without_moves_in_place([in_place, real], plan, notes) == [real]
+    assert len(notes) == 1 and "already on that day" in notes[0]
+    assert _without_moves_in_place([in_place], plan, []) == []

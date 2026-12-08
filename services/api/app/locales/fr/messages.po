@@ -1352,7 +1352,7 @@ msgstr "Ton coach est prêt. Ton entraînement sera prêt en quelques minutes."
 
 #: app/coach/join_mail.py
 msgid "You're in. Let's build your plan."
-msgstr "C’est parti. Construisons ton programme d’entraînement."
+msgstr "C’est parti : on crée ton entraînement."
 
 #: app/coach/join_mail.py
 msgid "Build my first plan"

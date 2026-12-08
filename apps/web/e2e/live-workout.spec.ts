@@ -172,9 +172,10 @@ test('a first-guess weight asks how it was after the first set, and moves the se
 test('the weight moves in small steps, even on a heavy bar, machine or cable', async ({ page }) => {
   const i = first.prescriptions.findIndex((p) => (p.guess_kg ?? 0) >= 20 && !p.load_per && p.start_kg == null && !p.work_seconds)
   test.skip(i < 0, 'no bar, machine or cable weight of 20 kg or more in this workout')
-  await page.getByRole('button', { name: 'Start workout' }).click()
+  await startWorkout(page)
   const live = page.getByTestId('live-workout')
   await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
+  await skipLighter(page)
   const kg = live.getByRole('textbox', { name: /^kg/ })
   const start = Number(await kg.inputValue())
   await live.getByRole('button', { name: 'More weight' }).click()

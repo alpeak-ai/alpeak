@@ -647,7 +647,7 @@ h1, h2, h3 { text-wrap: balance; }
 .wo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .wo-block { padding: 10px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .wo-block:first-child { border-top: 0; }
-.wo-ex { display: flex; flex-direction: column; }
+.wo-ex, .wo-warm { display: flex; flex-direction: column; }
 /* One exercise row: the whole row opens the how-to (still of the movement, chevron). */
 .wo-row {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px 0; margin: 0;

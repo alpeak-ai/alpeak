@@ -32,7 +32,7 @@ export function WarmUpRow({ warmUp, figures, onOpen }: { warmUp: WarmUp; figures
   const figure = first ? figures?.[first.exercise_id] : undefined
   return (
     <li className="wo-block" data-testid="warm-up-row">
-      <div className="wo-ex">
+      <div className="wo-warm">
         <button className="wo-row" onClick={onOpen}>
           <span className="wo-thumb">{figure ? <FigureThumb movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
           <span className="wo-main">

@@ -4965,6 +4965,10 @@ msgstr "waiting"
 msgid "Waiting for code"
 msgstr "Waiting for code"
 
+#: src/components/Integrations.tsx
+msgid "Waiting for your watch to sync with Garmin Connect"
+msgstr "Waiting for your watch to sync with Garmin Connect"
+
 #: src/components/Admin.tsx
 msgid "Waiting to get in"
 msgstr "Waiting to get in"

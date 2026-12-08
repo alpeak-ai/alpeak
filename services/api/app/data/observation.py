@@ -401,6 +401,8 @@ def session_log_to_observations(
     observations: list[Observation] = []
     by_id = {p.id: p for p in session.prescriptions}
     for presc_id, actual in entries.items():
+        if actual.sets == 0:
+            continue  # skipped whole (live workout): nothing was performed
         presc = by_id.get(presc_id)
         name = presc.display_name if presc is not None else presc_id
         performed_at = actual.performed_at or utcnow()

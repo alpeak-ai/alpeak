@@ -110,8 +110,9 @@ def test_the_same_move_in_english(scenario):
     out = _move_tomorrow(s, today_id, locale="en")
     assert out["applicable"]
     assert out["adjusted"].startswith("Moving it to ")
-    assert ("alone would mean training the same muscles two days in a row, so I've also "
-            "moved the ") in out["adjusted"]
+    # The muscles are named when there are only a few ("(abs and lats)").
+    assert re.search(r"alone would mean training the same muscles two days in a row"
+                     r"( \([^)]+\))?, so I've also moved the ", out["adjusted"]), out["adjusted"]
     seen = _athlete_sees(out, "en")
     assert not ISO.search(seen) and "back-to-back" not in seen and "48h" not in seen
 
@@ -189,8 +190,9 @@ def test_an_apply_that_no_longer_fits_says_why_in_plain_french(scenario):
     })
     assert r.status_code == 422
     message = r.json()["detail"]["message"]
-    assert message == ("Je ne peux pas faire ce changement tel quel : cela reviendrait à "
-                       "travailler les mêmes muscles deux jours de suite.")
+    assert re.fullmatch(r"Je ne peux pas faire ce changement tel quel : cela reviendrait à "
+                        r"travailler les mêmes muscles deux jours de suite( \([^)]+\))?\.",
+                        message), message
 
 
 def test_the_checks_reasons_in_plain_words():

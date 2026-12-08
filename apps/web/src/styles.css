@@ -1311,7 +1311,19 @@ h1, h2, h3 { text-wrap: balance; }
 .live-round { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); flex: none; }
 .live-round.placeholder { background: none; }
 .live-pill { height: 36px; padding: 0 14px; border-radius: 18px; background: var(--surface-2); font-weight: 600; font-size: 14px; flex: none; }
-.live-title { flex: 1; text-align: center; font-weight: 600; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-title { flex: 1; text-align: center; font-weight: 600; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; font-family: inherit; }
+.live-title svg { transform: rotate(90deg); flex: none; opacity: 0.8; }
+.live-overview { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.live-overview button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-radius: 12px; text-align: left; color: var(--fg); font: inherit; }
+.live-overview button:active { background: var(--surface-2); }
+.live-overview-mark { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; }
+.live-overview li.done .live-overview-mark { background: var(--ok); border-color: var(--ok); color: #fff; }
+.live-overview li.now .live-overview-mark { border-color: var(--accent); }
+.live-overview li.part .live-overview-mark { border-color: var(--accent); border-style: dashed; }
+.live-overview li.skipped b, .live-overview li.done b { color: var(--muted); }
+.live-overview-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.live-overview-text small { color: var(--muted); font-size: 13px; }
+.live-overview-now { flex: none; font-size: 12px; font-weight: 700; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.06em; }
 .live-clock { font-variant-numeric: tabular-nums; }
 .live-dots { display: flex; gap: 4px; padding: 12px 16px 0; }
 .live-dots button { flex: 1; height: 16px; padding: 6px 0; background: none; }
@@ -1338,6 +1350,15 @@ h1, h2, h3 { text-wrap: balance; }
 .live-foot { padding: 12px 22px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; }
 .live-cta { width: 100%; height: 60px; border-radius: 18px; background: var(--accent); color: var(--accent-fg); font-size: 18px; font-weight: 700; transition: transform 0.08s; }
 .live-cta:active { transform: scale(0.98); }
+.live-foot-row { display: flex; gap: 10px; }
+.live-foot-row .live-cta { flex: 1; }
+/* Skip: there, but a step back from Done (a sweaty thumb aims at the big one) */
+.live-skip { flex: none; width: 96px; height: 60px; border-radius: 18px; background: var(--surface-2); color: var(--muted); font-size: 16px; font-weight: 600; }
+.live-done-sets .skipped { color: var(--muted); }
+.live-why { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.live-why h2 { font-size: 15px; font-weight: 700; margin: 0; }
+.live-why-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.live-why-row button { height: 40px; padding: 0 14px; border-radius: 20px; background: var(--surface-2); color: var(--fg); font-size: 14px; font-weight: 600; }
 .live-cta:disabled { opacity: 0.5; }
 /* The rest: the whole screen, a ring counting down, and what comes next */
 .live-screen.rest { background: var(--accent); color: var(--accent-fg); }
@@ -1355,9 +1376,19 @@ h1, h2, h3 { text-wrap: balance; }
 .live-timer-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .live-timer-label { font-size: 15px; font-weight: 600; opacity: 0.85; }
 .live-timer-text b { font-family: var(--font-display); font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
+/* A timed set counting down on its own screen */
+.live-timer.work { align-self: center; margin: 4px 0; }
+.live-timer.work .track { stroke: var(--line); }
+.live-timer.work .bar { stroke: var(--accent); }
+.live-timer.work .live-timer-text { color: var(--fg); }
 .live-adjust { display: flex; gap: 10px; }
 .live-adjust button { height: 44px; padding: 0 18px; border-radius: 22px; background: color-mix(in srgb, var(--accent-fg) 16%, transparent); color: inherit; font-weight: 600; }
-.live-next { width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--accent-fg) 11%, transparent); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.live-next { width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--accent-fg) 11%, transparent); border-radius: 18px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; font: inherit; }
+.live-next:active { background: color-mix(in srgb, var(--accent-fg) 18%, transparent); }
+.live-next-hint { font-size: 13px; font-weight: 600; opacity: 0.8; margin-top: 2px; }
+.live-next-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.live-next-fig { flex: none; width: 64px; height: 64px; border-radius: 14px; background: var(--surface); color: var(--fg); display: grid; place-items: center; overflow: hidden; }
+.live-next-fig .fig, .live-next-fig .fig svg { width: 100%; height: 100%; }
 .live-next-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
 .live-next b { font-size: 17px; }
 .live-ask { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; text-align: left; }

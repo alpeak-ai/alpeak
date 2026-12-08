@@ -54,8 +54,8 @@ def test_a_change_to_every_workout_leads_with_a_short_summary(scenario):
     # "In each" when every workout changes the same way, else "across all".
     where = "In each of your" if len({len(x) for x in pushes}) == 1 else "Across all"
     assert summary[1] == f"{where} {n} workouts", summary
-    assert "min longer each, up to" in summary[2], summary
-    assert summary[2].endswith("(your usual is 45)"), summary
+    longest = max(x["minutes"] for x in out["session_length"])
+    assert summary[2].endswith(f"min longer each, up to {longest} min (your usual is 45)"), summary
     # Short lines: nothing a phone wraps into a paragraph.
     assert all(len(line) <= 90 for line in summary), summary
 

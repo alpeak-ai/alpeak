@@ -28,6 +28,7 @@ from app.models import (
     UserModel,
     Week,
 )
+from app.models.plan import WarmUpStyle
 
 CATALOG = ExerciseCatalog.load()
 
@@ -94,7 +95,11 @@ class TestRestRules:
             _presc("barbell_back_squat", sets=3, rest_seconds=120, rest_after_seconds=120),
             _presc("leg_extensions", sets=2, rest_seconds=60),
         ])
-        # work: 3×32 + 2×32 = 160 s; rest: 2×120 + 120 + 1×60 = 420 s → 580 s → 10 min
+        # work: 3×32 + 2×32 = 160 s; rest: 2×120 + 120 + 1×60 = 420 s → 580 s, plus the
+        # 5-minute warm-up (no lighter sets with no weight known) → 880 s → 15 min
+        assert s.warm_up_seconds == 300
+        assert s.estimated_minutes == 15
+        s.warm_up_style = WarmUpStyle(skip=True)
         assert s.estimated_minutes == 10
 
     def test_generated_plan_has_rests_everywhere(self):
@@ -261,7 +266,7 @@ class TestTimedCircuits:
         # 3 × 150 s squat rests... the circuit: 3 rounds × (180 s work + 60 s pauses)
         # + 2 × 30 s between rounds = 780 s
         squat_part = 3 * 4 * 8 + 2 * squat.rest_seconds + 150
-        assert session.estimated_minutes == -(-(squat_part + 780) // 60)
+        assert session.estimated_minutes == -(-(squat_part + 780 + session.warm_up_seconds) // 60)
 
     def test_without_a_stated_pause_a_circuit_goes_straight_on(self):
         session = Session(date=date(2026, 1, 5), prescriptions=[

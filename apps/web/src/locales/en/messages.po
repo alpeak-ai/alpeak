@@ -69,6 +69,25 @@ msgstr "{0, plural, one {Synced # saved workout} other {Synced # saved workouts}
 msgid "{0} · set {1} of {2}"
 msgstr "{0} · set {1} of {2}"
 
+#. placeholder {0}: rs.length
+#. placeholder {1}: first?.reps ?? '—'
+#: src/components/LiveWorkout.tsx
+msgid "{0} × {1}"
+msgstr "{0} × {1}"
+
+#. placeholder {0}: rs.length
+#. placeholder {1}: first.reps
+#. placeholder {2}: formatNumber(num(first.kg) ?? 0)
+#: src/components/LiveWorkout.tsx
+msgid "{0} × {1} · {2} kg"
+msgstr "{0} × {1} · {2} kg"
+
+#. placeholder {0}: rs.length
+#. placeholder {1}: first?.reps ?? '—'
+#: src/components/LiveWorkout.tsx
+msgid "{0} × {1} s"
+msgstr "{0} × {1} s"
+
 #. placeholder {0}: avg.toLocaleString(intlLocale(), { maximumFractionDigits: 1 })
 #. placeholder {1}: recent.length
 #: src/components/AdminInsights.tsx
@@ -356,6 +375,7 @@ msgstr "{name} can be coached again"
 msgid "{name} can use the app again"
 msgstr "{name} can use the app again"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/SwapSheet.tsx
 msgid "{name} hurts when I do it."
 msgstr "{name} hurts when I do it."
@@ -395,6 +415,10 @@ msgstr "{name} no longer uses the server's Garmin login"
 #: src/components/Admin.tsx
 msgid "{name} now uses the server's Garmin login"
 msgstr "{name} now uses the server's Garmin login"
+
+#: src/components/LiveWorkout.tsx
+msgid "{nDone} of {total} sets done"
+msgstr "{nDone} of {total} sets done"
 
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
@@ -856,6 +880,11 @@ msgstr "Back"
 #: src/components/LoginPage.tsx
 msgid "Back to Alpeak"
 msgstr "Back to Alpeak"
+
+#. placeholder {0}: partner.display_name
+#: src/components/LiveWorkout.tsx
+msgid "back to back with {0}"
+msgstr "back to back with {0}"
 
 #: src/components/You.tsx
 msgid "Back to Profile"
@@ -1500,10 +1529,6 @@ msgstr "Done any strength training before?"
 msgid "Done as prescribed"
 msgstr "Done as prescribed"
 
-#: src/components/LiveWorkout.tsx
-msgid "done back to back"
-msgstr "done back to back"
-
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Done back to back"
@@ -1628,6 +1653,10 @@ msgstr "English"
 #: src/lib/traits.ts
 msgid "Equipment"
 msgstr "Equipment"
+
+#: src/components/LiveWorkout.tsx
+msgid "Equipment taken"
+msgstr "Equipment taken"
 
 #: src/components/EventCards.tsx
 msgid "Event"
@@ -1860,6 +1889,10 @@ msgstr "Full gym"
 #: src/components/ProfileCards.tsx
 msgid "General fitness"
 msgstr "General fitness"
+
+#: src/components/LiveWorkout.tsx
+msgid "Get ready"
+msgstr "Get ready"
 
 #: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
@@ -2329,6 +2362,7 @@ msgstr "Invited. Email isn't set up, so tell them yourself."
 msgid "Issues"
 msgstr "Issues"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/SwapSheet.tsx
 msgid "It hurts"
 msgstr "It hurts"
@@ -2915,7 +2949,6 @@ msgstr "New to it: simple moves first, and each one shows you how it's done."
 msgid "New Year price. Then {monthly} a month, cancel any time."
 msgstr "New Year price. Then {monthly} a month, cancel any time."
 
-#: src/components/LiveWorkout.tsx
 #: src/components/Tour.tsx
 msgid "Next"
 msgstr "Next"
@@ -2923,6 +2956,14 @@ msgstr "Next"
 #: src/components/Today.tsx
 msgid "Next · {rel}"
 msgstr "Next · {rel}"
+
+#: src/components/LiveWorkout.tsx
+msgid "Next exercise"
+msgstr "Next exercise"
+
+#: src/components/LiveWorkout.tsx
+msgid "Next set"
+msgstr "Next set"
 
 #. placeholder {0}: focusLabel(next.focus)
 #: src/components/Coach.tsx
@@ -2945,6 +2986,11 @@ msgstr "Next, Health Connect asks what to share. Workouts and sleep matter most;
 #: src/components/Integrations.tsx
 msgid "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
+
+#. placeholder {0}: p.display_name
+#: src/components/LiveWorkout.tsx
+msgid "Next: how to do {0}"
+msgstr "Next: how to do {0}"
 
 #: src/components/ProfileCards.tsx
 #: src/components/ValueEditor.tsx
@@ -3013,6 +3059,10 @@ msgstr "No plan yet."
 msgid "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
 msgstr "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
 
+#: src/components/LiveWorkout.tsx
+msgid "No time"
+msgstr "No time"
+
 #: src/components/Today.tsx
 msgid "No workout logged."
 msgstr "No workout logged."
@@ -3047,6 +3097,7 @@ msgstr "Not connected"
 msgid "not done lately"
 msgstr "not done lately"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/SwapSheet.tsx
 msgid "Not for me"
 msgstr "Not for me"
@@ -3120,6 +3171,7 @@ msgstr "Noting that"
 msgid "now"
 msgstr "now"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/Plan.tsx
 #: src/components/Progress.tsx
 msgid "Now"
@@ -3877,6 +3929,10 @@ msgid "Set {0} of {1}"
 msgstr "Set {0} of {1}"
 
 #: src/components/LiveWorkout.tsx
+msgid "Set {n} skipped"
+msgstr "Set {n} skipped"
+
+#: src/components/LiveWorkout.tsx
 msgid "Set {n}: {what}"
 msgstr "Set {n}: {what}"
 
@@ -4037,6 +4093,7 @@ msgstr "Signed up {0}"
 msgid "Signing you in…"
 msgstr "Signing you in…"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
 msgid "Skip"
@@ -4045,6 +4102,10 @@ msgstr "Skip"
 #: src/components/ProfileCards.tsx
 msgid "Skip and finish"
 msgstr "Skip and finish"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip exercise"
+msgstr "Skip exercise"
 
 #: src/components/Welcome.tsx
 msgid "Skip for now"
@@ -4058,6 +4119,7 @@ msgstr "Skip workout"
 msgid "skipped"
 msgstr "skipped"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
 msgid "Skipped"
@@ -4123,6 +4185,7 @@ msgstr "Spending"
 msgid "Sport or activity"
 msgstr "Sport or activity"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 msgid "Start"
 msgstr "Start"
@@ -4338,6 +4401,10 @@ msgstr "Tap again to remove {0}"
 #: src/components/You.tsx
 msgid "Tap again to stop"
 msgstr "Tap again to stop"
+
+#: src/components/LiveWorkout.tsx
+msgid "Tap to see how"
+msgstr "Tap to see how"
 
 #: src/components/ProfileCards.tsx
 msgid "Target event"
@@ -5026,6 +5093,10 @@ msgstr "Who helps us run it"
 msgid "Who it's for"
 msgstr "Who it's for"
 
+#: src/components/LiveWorkout.tsx
+msgid "Whole workout"
+msgstr "Whole workout"
+
 #: src/components/Coach.tsx
 msgid "Why"
 msgstr "Why"
@@ -5033,6 +5104,11 @@ msgstr "Why"
 #: src/components/EventCards.tsx
 msgid "Why (optional)"
 msgstr "Why (optional)"
+
+#. placeholder {0}: whyOf.display_name
+#: src/components/LiveWorkout.tsx
+msgid "Why skip {0}?"
+msgstr "Why skip {0}?"
 
 #: src/components/WhySheet.tsx
 msgid "Why this exercise"

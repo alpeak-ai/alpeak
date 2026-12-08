@@ -158,12 +158,6 @@ msgstr "{0} months"
 msgid "{0} of {1}"
 msgstr "{0} of {1}"
 
-#. placeholder {0}: adh.done
-#. placeholder {1}: adh.due
-#: src/components/Today.tsx
-msgid "{0} of {1} done"
-msgstr "{0} of {1} done"
-
 #. placeholder {0}: usd(m.month_spent_usd)
 #. placeholder {1}: usd(m.allowance_usd)
 #: src/components/Admin.tsx
@@ -467,7 +461,6 @@ msgid "{setCount} of {0}"
 msgstr "{setCount} of {0}"
 
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgid "{sets, plural, one {# set} other {# sets}}"
 msgstr "{sets, plural, one {# set} other {# sets}}"
 
@@ -738,11 +731,6 @@ msgstr "Age"
 msgid "Ahead"
 msgstr "Ahead"
 
-#. placeholder {0}: rows.length
-#: src/components/Today.tsx
-msgid "All {0} muscles"
-msgstr "All {0} muscles"
-
 #: src/components/Today.tsx
 msgid "All answered. Check it and build your plan."
 msgstr "All answered. Check it and build your plan."
@@ -856,10 +844,6 @@ msgstr "As soon as I can"
 #: src/components/Tour.tsx
 msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
 msgstr "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
-
-#: src/components/Today.tsx
-msgid "Ask your coach"
-msgstr "Ask your coach"
 
 #: src/components/Today.tsx
 msgid "Ask your coach for your next plan."
@@ -1313,7 +1297,6 @@ msgid "Connecting…"
 msgstr "Connecting…"
 
 #: src/components/ProfileCards.tsx
-#: src/components/Today.tsx
 #: src/lib/traits.ts
 msgid "Consistency"
 msgstr "Consistency"
@@ -1618,13 +1601,13 @@ msgstr "Easy {r} between efforts, keep moving"
 msgid "Easy pace"
 msgstr "Easy pace"
 
-#: src/components/Today.tsx
-msgid "Edit"
-msgstr "Edit"
-
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+msgid "Edit log"
+msgstr "Edit log"
+
 #: src/components/Today.tsx
+msgctxt "workout card button"
 msgid "Edit log"
 msgstr "Edit log"
 
@@ -2079,12 +2062,6 @@ msgstr "Heaviest dumbbell"
 msgid "Heaviest dumbbell in kg"
 msgstr "Heaviest dumbbell in kg"
 
-#. placeholder {0}: top.name
-#. placeholder {1}: top.text
-#: src/components/Today.tsx
-msgid "Heaviest: {0}, {1}"
-msgstr "Heaviest: {0}, {1}"
-
 #: src/components/Coach.tsx
 msgid "Height"
 msgstr "Height"
@@ -2184,6 +2161,7 @@ msgid "How did {0} feel?"
 msgstr "How did {0} feel?"
 
 #: src/components/Today.tsx
+msgctxt "workout card button"
 msgid "How did it feel?"
 msgstr "How did it feel?"
 
@@ -2501,10 +2479,6 @@ msgstr "Last sync"
 msgid "Last week"
 msgstr "Last week"
 
-#: src/components/Today.tsx
-msgid "Last workout"
-msgstr "Last workout"
-
 #: src/lib/muscles.ts
 msgid "lats"
 msgstr "lats"
@@ -2601,7 +2575,6 @@ msgstr "Lighter sets first: {lighterSets}"
 
 #: src/components/Forecast.tsx
 #: src/components/Plan.tsx
-#: src/components/Today.tsx
 #: src/components/WhySheet.tsx
 msgid "Lighter week"
 msgstr "Lighter week"
@@ -2731,10 +2704,6 @@ msgstr "Lower body"
 #: src/components/ProfileCards.tsx
 msgid "Machines"
 msgstr "Machines"
-
-#: src/components/Today.tsx
-msgid "Main exercises"
-msgstr "Main exercises"
 
 #: src/components/ProfileCards.tsx
 msgid "Main goal"
@@ -3291,10 +3260,6 @@ msgstr "Only people you let in can join"
 msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
 msgstr "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
 
-#: src/components/Today.tsx
-msgid "Open coach"
-msgstr "Open coach"
-
 #: src/components/Integrations.tsx
 msgid "Open Health Connect"
 msgstr "Open Health Connect"
@@ -3617,10 +3582,6 @@ msgstr "Read the privacy notice"
 #: src/components/ProfileCards.tsx
 msgid "Readiness"
 msgstr "Readiness"
-
-#: src/components/Today.tsx
-msgid "Readiness logged"
-msgstr "Readiness logged"
 
 #: src/components/Coach.tsx
 msgid "Reading your message"
@@ -4068,10 +4029,6 @@ msgstr "shoulders"
 #: src/components/AdminInsights.tsx
 msgid "Show all {0}"
 msgstr "Show all {0}"
-
-#: src/components/Today.tsx
-msgid "Show less"
-msgstr "Show less"
 
 #: src/components/You.tsx
 msgid "Show me around"

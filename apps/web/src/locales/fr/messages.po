@@ -158,12 +158,6 @@ msgstr "{0} mois"
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
-#. placeholder {0}: adh.done
-#. placeholder {1}: adh.due
-#: src/components/Today.tsx
-msgid "{0} of {1} done"
-msgstr "{0} sur {1} faites"
-
 #. placeholder {0}: usd(m.month_spent_usd)
 #. placeholder {1}: usd(m.allowance_usd)
 #: src/components/Admin.tsx
@@ -467,7 +461,6 @@ msgid "{setCount} of {0}"
 msgstr "{setCount} sur {0}"
 
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgid "{sets, plural, one {# set} other {# sets}}"
 msgstr "{sets, plural, one {# série} other {# séries}}"
 
@@ -738,11 +731,6 @@ msgstr "Âge"
 msgid "Ahead"
 msgstr "En avance"
 
-#. placeholder {0}: rows.length
-#: src/components/Today.tsx
-msgid "All {0} muscles"
-msgstr "Les {0} muscles"
-
 #: src/components/Today.tsx
 msgid "All answered. Check it and build your plan."
 msgstr "C’est tout bon. Vérifie, puis crée ton entraînement."
@@ -856,10 +844,6 @@ msgstr "Dès que possible"
 #: src/components/Tour.tsx
 msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
 msgstr "Pose tes questions ou dis comment tu te sens : des courbatures, peu de temps, absent quelques jours. Le coach adapte ton entraînement."
-
-#: src/components/Today.tsx
-msgid "Ask your coach"
-msgstr "Demander à ton coach"
 
 #: src/components/Today.tsx
 msgid "Ask your coach for your next plan."
@@ -1313,7 +1297,6 @@ msgid "Connecting…"
 msgstr "Connexion…"
 
 #: src/components/ProfileCards.tsx
-#: src/components/Today.tsx
 #: src/lib/traits.ts
 msgid "Consistency"
 msgstr "Régularité"
@@ -1618,15 +1601,15 @@ msgstr "Facile {r} entre les efforts, continue à bouger"
 msgid "Easy pace"
 msgstr "Allure facile"
 
-#: src/components/Today.tsx
-msgid "Edit"
-msgstr "Modifier"
-
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgid "Edit log"
 msgstr "Modifier l’enregistrement"
+
+#: src/components/Today.tsx
+msgctxt "workout card button"
+msgid "Edit log"
+msgstr "Modifier"
 
 #: src/components/WhySheet.tsx
 msgid "Effort"
@@ -2079,12 +2062,6 @@ msgstr "Haltère le plus lourd"
 msgid "Heaviest dumbbell in kg"
 msgstr "Haltère le plus lourd en kg"
 
-#. placeholder {0}: top.name
-#. placeholder {1}: top.text
-#: src/components/Today.tsx
-msgid "Heaviest: {0}, {1}"
-msgstr "Le plus lourd : {0}, {1}"
-
 #: src/components/Coach.tsx
 msgid "Height"
 msgstr "Taille"
@@ -2184,6 +2161,7 @@ msgid "How did {0} feel?"
 msgstr "Comment c’était, {0} ?"
 
 #: src/components/Today.tsx
+msgctxt "workout card button"
 msgid "How did it feel?"
 msgstr "C’était comment ?"
 
@@ -2501,10 +2479,6 @@ msgstr "Dernière synchro"
 msgid "Last week"
 msgstr "La semaine dernière"
 
-#: src/components/Today.tsx
-msgid "Last workout"
-msgstr "Dernière séance"
-
 #: src/lib/muscles.ts
 msgid "lats"
 msgstr "dorsaux"
@@ -2601,7 +2575,6 @@ msgstr "D’abord des séries légères : {lighterSets}"
 
 #: src/components/Forecast.tsx
 #: src/components/Plan.tsx
-#: src/components/Today.tsx
 #: src/components/WhySheet.tsx
 msgid "Lighter week"
 msgstr "Semaine allégée"
@@ -2731,10 +2704,6 @@ msgstr "Bas du corps"
 #: src/components/ProfileCards.tsx
 msgid "Machines"
 msgstr "Machines"
-
-#: src/components/Today.tsx
-msgid "Main exercises"
-msgstr "Exercices principaux"
 
 #: src/components/ProfileCards.tsx
 msgid "Main goal"
@@ -3291,10 +3260,6 @@ msgstr "Seules les personnes que tu fais entrer peuvent s’inscrire"
 msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
 msgstr "Seulement ce dont il a besoin pour te coacher : tes objectifs, ton profil et ton programme d’entraînement, les séances que tu enregistres ou importes, les données de santé des applications que tu connectes (comme la fréquence cardiaque et le sommeil), tes points de forme, ton chat avec le coach et l’e-mail avec lequel tu te connectes. Si tu paies, aussi la formule que tu as, jamais les données de ta carte. Si tu nous dis ce que tu penses d’Alpeak, on garde ta réponse avec ton compte."
 
-#: src/components/Today.tsx
-msgid "Open coach"
-msgstr "Ouvrir le coach"
-
 #: src/components/Integrations.tsx
 msgid "Open Health Connect"
 msgstr "Ouvrir Health Connect"
@@ -3617,10 +3582,6 @@ msgstr "Lire la politique de confidentialité"
 #: src/components/ProfileCards.tsx
 msgid "Readiness"
 msgstr "Forme du jour"
-
-#: src/components/Today.tsx
-msgid "Readiness logged"
-msgstr "Forme enregistrée"
 
 #: src/components/Coach.tsx
 msgid "Reading your message"
@@ -4068,10 +4029,6 @@ msgstr "épaules"
 #: src/components/AdminInsights.tsx
 msgid "Show all {0}"
 msgstr "Tout afficher ({0})"
-
-#: src/components/Today.tsx
-msgid "Show less"
-msgstr "Voir moins"
 
 #: src/components/You.tsx
 msgid "Show me around"

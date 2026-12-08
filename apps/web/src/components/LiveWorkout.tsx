@@ -11,6 +11,7 @@ import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
+import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
 import { useWakeLock } from '../lib/wakeLock'
@@ -156,6 +157,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const [milestone, setMilestone] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
+  /** The whole workout, open over the live screen: what's done, where they are, what's left. */
+  const [overview, setOverview] = useState(false)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   /** A timed set's countdown, while it runs. */
   const [work, setWork] = useState<Work | null>(() => resumed?.work ?? null)
@@ -215,10 +218,10 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   useEffect(() => {
     if (summary) return
     // Reading the next exercise's how-to holds the rest too: closing it moves on if time is up.
-    if (howTo) return
+    if (howTo || overview) return
     if (rest && now >= rest.until && !asking.current) onTime.current.restOver()
     else if (!rest && work && now >= work.until) onTime.current.workOver()
-  }, [rest, work, now, summary, howTo])
+  }, [rest, work, now, summary, howTo, overview])
 
   // The summary asks which of today's sets are new bests, as they will be saved.
   useEffect(() => {
@@ -250,6 +253,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const timed = isTimed(p)
   const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
   const exIndex = list.indexOf(p)
+  /** The exercise done back to back with this one, set by set (they alternate). */
+  const partner = p.superset_group ? list.find((x) => x.id !== p.id && x.superset_group === p.superset_group) : undefined
   onTime.current = {
     restOver: () => leaveRest(true),
     workOver: () => { if (work) done(work.until) },
@@ -448,6 +453,52 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     onClose()
   }
 
+  if (overview) {
+    return (
+      <Sheet title={focusLabel(session.focus)} onClose={() => setOverview(false)}>
+        <ol className="live-overview" data-testid="live-overview">
+          {list.map((x) => {
+            const rs = sets[x.id] ?? []
+            const nDone = rs.filter((r) => r.done).length
+            const nSkipped = rs.filter((r) => r.skipped && !r.done).length
+            const now_ = x.id === p.id
+            const state = rs.every(closed) ? (nDone ? 'done' : 'skipped') : now_ ? 'now' : nDone || nSkipped ? 'part' : 'todo'
+            const first = rs[0]
+            const plan_ = isTimed(x) ? t`${rs.length} × ${first?.reps ?? '—'} s`
+              : first?.kg ? t`${rs.length} × ${first.reps} · ${formatNumber(num(first.kg) ?? 0)} kg` : t`${rs.length} × ${first?.reps ?? '—'}`
+            const total = rs.length
+            return (
+              <li key={x.id} className={state}>
+                <button onClick={() => { setOverview(false); if (!now_) goTo(x.id) }} aria-current={now_ ? 'step' : undefined}>
+                  <span className="live-overview-mark" aria-hidden="true">
+                    {state === 'done' ? <Icon name="check" size={14} /> : null}
+                  </span>
+                  <span className="live-overview-text">
+                    <b>{x.display_name}</b>
+                    <small>
+                      {state === 'done' ? t`${nDone} of ${total} sets done`
+                        : state === 'skipped' ? t`Skipped`
+                          : nDone || nSkipped ? t`${nDone} of ${total} sets done` : plan_}
+                    </small>
+                  </span>
+                  {now_ && <span className="live-overview-now">{t`Now`}</span>}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </Sheet>
+    )
+  }
+
+  /** The title opens the whole workout. */
+  const title = (
+    <button className="live-title" onClick={() => setOverview(true)} aria-label={t`Whole workout`} data-testid="live-overview-open">
+      {focusLabel(session.focus)} · <span className="live-clock">{elapsed}</span>
+      <Icon name="chevron" size={14} />
+    </button>
+  )
+
   const dots = (
     <div className="live-dots" role="group" aria-label={t`Exercises`}>
       {list.map((x, i) => (
@@ -584,7 +635,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       <div className={`live-screen rest${left <= 0 ? ' go' : ''}`} role="dialog" aria-modal="true" aria-label={t`Rest`} data-testid="live-rest">
         <div className="live-top">
           <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
-          <span className="live-title">{focusLabel(session.focus)} · <span className="live-clock">{elapsed}</span></span>
+          {title}
           <button className="live-pill" onClick={() => setSummary(true)}>{t`Finish`}</button>
         </div>
         <div className="live-body live-rest-body">
@@ -627,7 +678,9 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
             onClick={() => { setHowTo(p); if (hint) { setHint(false); writeHint({ ...readHint(), tapped: true }) } }}
             aria-label={t`Next: how to do ${p.display_name}`}>
             <span className="live-next-text">
-              <span className="live-next-label">{t`Next`}</span>
+              {/* Another exercise next (a back-to-back pair alternates): said, so the new
+                  numbers aren't taken for this exercise's next set. */}
+              <span className="live-next-label">{justDone && justDone.id !== p.id ? t`Next exercise` : t`Next set`}</span>
               <b>{t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`}</b>
               <span>{nextWords}</span>
               {hint && <span className="live-next-hint" data-testid="live-next-hint">{t`Tap to see how`}</span>}
@@ -653,7 +706,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     <div className="live-screen" role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-workout">
       <div className="live-top">
         <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
-        <span className="live-title">{focusLabel(session.focus)} · <span className="live-clock">{elapsed}</span></span>
+        {title}
         <button className="live-pill" onClick={() => setSummary(true)}>{t`Finish`}</button>
       </div>
       {dots}
@@ -663,7 +716,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
         <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button></p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
-          {p.superset_group ? ` · ${t`done back to back`}` : ''}
+          {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}
           {openHere > 1 && !running && <> · <button className="live-link" onClick={() => skip(true)}>{t`Skip exercise`}</button></>}
         </p>
         {timed && work ? (() => {

@@ -6,7 +6,7 @@ import { API_URL } from './env'
 import type { Locator } from '@playwright/test'
 import { expect, onboard, tab, test, type Page } from './fixtures'
 
-type Rx = { display_name: string; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null }
+type Rx = { display_name: string; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null; superset_group?: string | null }
 type PlanShape = { blocks: { weeks: { sessions: { date: string; prescriptions: Rx[] }[] }[] }[] }
 const sessionsOf = (plan: PlanShape) =>
   plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
@@ -57,6 +57,7 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   const rest = page.getByTestId('live-rest')
   await expect(rest).toBeVisible()
   await expect(rest.getByTestId('live-next')).toContainText(`${name} · set 2 of ${total}`)
+  await expect(rest.getByTestId('live-next')).toContainText('Next set')
   // The coach's one line before the second set: where this exercise should be felt.
   const tip = await (await howTo).json() as { feel: string | null }
   if (tip.feel) await expect(rest.getByTestId('live-coach')).toHaveText(`Feel it in ${tip.feel}.`)
@@ -81,8 +82,9 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   await expect(feel.getByRole('heading', { name: `How did ${name} feel?` })).toBeVisible()
   await feel.getByRole('radio', { name: 'Too easy' }).click()
   await expect(feel.getByRole('radio', { name: 'Too easy' })).toHaveAttribute('aria-checked', 'true')
-  // The next exercise is a different one.
+  // The next exercise is a different one, and the card says so.
   await expect(rest.getByTestId('live-next')).not.toContainText(name)
+  await expect(rest.getByTestId('live-next')).toContainText('Next exercise')
 
   // Finish: a summary with the time, sets and the coach's line in plain words.
   await rest.getByRole('button', { name: 'Finish' }).click()
@@ -356,4 +358,50 @@ test('skipped because it hurts: after the save, the coach is ready to hear about
   await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
   await expect(page).toHaveURL(/\/coach/)
   await expect(page.getByRole('textbox')).toHaveValue(`${name} hurts when I do it.`)
+})
+
+test('the whole workout opens from the title: what is done, where you are, what is left', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  const live = page.getByTestId('live-workout')
+  const name = (await live.getByRole('heading', { level: 1 }).textContent())!
+  await live.getByRole('button', { name: 'Skip exercise' }).click()
+  const second = (await live.getByRole('heading', { level: 1 }).textContent())!
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  const rest = page.getByTestId('live-rest')
+  await rest.getByRole('button', { name: 'Whole workout' }).click()
+  const list = page.getByTestId('live-overview')
+  await expect(list.getByRole('listitem').filter({ hasText: name })).toContainText('Skipped')
+  await expect(list.getByRole('listitem').filter({ hasText: second })).toContainText(/1 of \d+ sets done/)
+  await expect(list.locator('[aria-current="step"]')).toContainText('Now')
+  // Open over a rest that runs out, it holds it; picking another exercise goes there.
+  await page.clock.fastForward(10 * 60_000)
+  await expect(list).toBeVisible()
+  const last = list.getByRole('listitem').last()
+  const lastName = (await last.locator('b').textContent())!
+  await last.getByRole('button').click()
+  await expect(list).toHaveCount(0)
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText(lastName)
+})
+
+test('exercises done back to back say so, and the switch to the other one is plain', async ({ page }) => {
+  // Thib, 2026-12-08: the other exercise's weight was taken for this one's next set.
+  const i = first.prescriptions.findIndex((p, k) => p.superset_group && first.prescriptions[k + 1]?.superset_group === p.superset_group)
+  test.skip(i < 0, 'no exercises done back to back in this workout')
+  const [a, b] = [first.prescriptions[i].display_name, first.prescriptions[i + 1].display_name]
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  const live = page.getByTestId('live-workout')
+  await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText(a)
+  await expect(live.getByText(`back to back with ${b}`)).toBeVisible()
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  const rest = page.getByTestId('live-rest')
+  const fit = rest.getByTestId('live-fit')
+  if (await rest.isVisible()) {
+    if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
+    await expect(rest.getByTestId('live-next')).toContainText('Next exercise')
+    await expect(rest.getByTestId('live-next')).toContainText(b)
+    await rest.getByRole('button', { name: 'Start next set' }).click()
+  }
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText(b)
+  await expect(live.getByText(`back to back with ${a}`)).toBeVisible()
 })

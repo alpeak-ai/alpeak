@@ -69,6 +69,25 @@ msgstr "{0, plural, one {Synced # saved workout} other {Synced # saved workouts}
 msgid "{0} · set {1} of {2}"
 msgstr "{0} · set {1} of {2}"
 
+#. placeholder {0}: rs.length
+#. placeholder {1}: first?.reps ?? '—'
+#: src/components/LiveWorkout.tsx
+msgid "{0} × {1}"
+msgstr "{0} × {1}"
+
+#. placeholder {0}: rs.length
+#. placeholder {1}: first.reps
+#. placeholder {2}: formatNumber(num(first.kg) ?? 0)
+#: src/components/LiveWorkout.tsx
+msgid "{0} × {1} · {2} kg"
+msgstr "{0} × {1} · {2} kg"
+
+#. placeholder {0}: rs.length
+#. placeholder {1}: first?.reps ?? '—'
+#: src/components/LiveWorkout.tsx
+msgid "{0} × {1} s"
+msgstr "{0} × {1} s"
+
 #. placeholder {0}: avg.toLocaleString(intlLocale(), { maximumFractionDigits: 1 })
 #. placeholder {1}: recent.length
 #: src/components/AdminInsights.tsx
@@ -396,6 +415,10 @@ msgstr "{name} no longer uses the server's Garmin login"
 #: src/components/Admin.tsx
 msgid "{name} now uses the server's Garmin login"
 msgstr "{name} now uses the server's Garmin login"
+
+#: src/components/LiveWorkout.tsx
+msgid "{nDone} of {total} sets done"
+msgstr "{nDone} of {total} sets done"
 
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
@@ -857,6 +880,11 @@ msgstr "Back"
 #: src/components/LoginPage.tsx
 msgid "Back to Alpeak"
 msgstr "Back to Alpeak"
+
+#. placeholder {0}: partner.display_name
+#: src/components/LiveWorkout.tsx
+msgid "back to back with {0}"
+msgstr "back to back with {0}"
 
 #: src/components/You.tsx
 msgid "Back to Profile"
@@ -1500,10 +1528,6 @@ msgstr "Done any strength training before?"
 #: src/components/SessionSheets.tsx
 msgid "Done as prescribed"
 msgstr "Done as prescribed"
-
-#: src/components/LiveWorkout.tsx
-msgid "done back to back"
-msgstr "done back to back"
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
@@ -2925,7 +2949,6 @@ msgstr "New to it: simple moves first, and each one shows you how it's done."
 msgid "New Year price. Then {monthly} a month, cancel any time."
 msgstr "New Year price. Then {monthly} a month, cancel any time."
 
-#: src/components/LiveWorkout.tsx
 #: src/components/Tour.tsx
 msgid "Next"
 msgstr "Next"
@@ -2933,6 +2956,14 @@ msgstr "Next"
 #: src/components/Today.tsx
 msgid "Next · {rel}"
 msgstr "Next · {rel}"
+
+#: src/components/LiveWorkout.tsx
+msgid "Next exercise"
+msgstr "Next exercise"
+
+#: src/components/LiveWorkout.tsx
+msgid "Next set"
+msgstr "Next set"
 
 #. placeholder {0}: focusLabel(next.focus)
 #: src/components/Coach.tsx
@@ -3140,6 +3171,7 @@ msgstr "Noting that"
 msgid "now"
 msgstr "now"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/Plan.tsx
 #: src/components/Progress.tsx
 msgid "Now"
@@ -4087,6 +4119,7 @@ msgstr "Skip workout"
 msgid "skipped"
 msgstr "skipped"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
 msgid "Skipped"
@@ -5059,6 +5092,10 @@ msgstr "Who helps us run it"
 #: src/components/Consent.tsx
 msgid "Who it's for"
 msgstr "Who it's for"
+
+#: src/components/LiveWorkout.tsx
+msgid "Whole workout"
+msgstr "Whole workout"
 
 #: src/components/Coach.tsx
 msgid "Why"

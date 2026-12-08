@@ -1,5 +1,6 @@
 # A returning athlete with a plan: the app opens on the plan with its short tour, Today
-# leads with the first workout and its details open, the plan survives a restart, Plan
+# leads with the first workout and its details open (the card itself opens them: its
+# buttons are Start/Log on a training day, Details otherwise), the plan survives a restart, Plan
 # and Coach load, and (Android) the system back button walks back through the tabs
 # instead of dropping the app.
 appId: ai.alpeak.app
@@ -13,7 +14,7 @@ name: With a plan
     clearState: true
 # A new plan opens on the Plan tab with its tour; skip it.
 - extendedWaitUntil:
-    visible: "Skip|Details|Next week|Week of .*"
+    visible: "Skip|Your first workout.*|.*[Dd]etails|Next week|Week of .*"
     timeout: 60000
 - takeScreenshot: 10-plan-tour
 - runFlow:
@@ -21,20 +22,21 @@ name: With a plan
       visible: "Skip"
     commands:
       - tapOn: "Skip"
-# Today's first card is the plan's first workout, with its Details button. The tab tap
-# is repeated if it landed while the tour was still closing.
+# Today's first card is the plan's first workout: "Your first workout: today / tomorrow /
+# <day>", a button named "<focus> details" (which name a phone reads out depends on its
+# web view). The tab tap is repeated if it landed while the tour was still closing.
 - waitForAnimationToEnd:
     timeout: 5000
 - repeat:
     while:
-      notVisible: "Details"
+      notVisible: "Your first workout.*|.*[Dd]etails"
     times: 3
     commands:
       - tapOn: "Today"
       - waitForAnimationToEnd:
           timeout: 5000
 - extendedWaitUntil:
-    visible: "Details"
+    visible: "Your first workout.*|.*[Dd]etails"
     timeout: 20000
 # Today fills in as its cards load, which moves the buttons: wait until the last of them
 # (asking what to tell the coach) is there and the page has settled before tapping.
@@ -44,9 +46,12 @@ name: With a plan
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 11-today
-- tapOn: "Details"
+- tapOn:
+    text: "Your first workout.*|.*[Dd]etails"
+    index: 0
+# The workout's exercises, each with its dose (sets × reps), as in the browser tests.
 - extendedWaitUntil:
-    visible: "Why this workout\\?"
+    visible: ".*\\d+ × \\d+.*"
     timeout: 15000
 - takeScreenshot: 12-workout-details
 # Closing sheets is covered by the browser tests (the close button is an icon with no
@@ -54,7 +59,7 @@ name: With a plan
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "Details"
+    visible: "Your first workout.*|.*[Dd]etails"
     timeout: 30000
 - tapOn:
     text: "Plan"

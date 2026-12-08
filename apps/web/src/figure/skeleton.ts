@@ -32,8 +32,11 @@ const SHOULDER_HALF = 15
  *  reaches (two-joint reach), with the middle joint bending one way (+1 or -1).
  *  `out`: an arm turned out to the side (hands on a bar across the upper back, hands behind
  *  the head). Seen from the side its elbow can look bent backwards, so the elbow-direction
- *  check leaves it alone. */
-export type Limb = ({ a: [number, number] } | { to: Pt; bend: 1 | -1 }) & { out?: true }
+ *  check leaves it alone.
+ *  `s` (angles only): how much of each part's length shows, for a part pointing toward the
+ *  viewer (arms reaching forward in a front view, out to the side in a side view). 1 = full
+ *  length, 0 = pointing straight at the viewer; a negative value draws it the other way. */
+export type Limb = ({ a: [number, number]; s?: [number, number] } | { to: Pt; bend: 1 | -1 }) & { out?: true }
 
 export interface Pose {
   /** Middle of the hips. */
@@ -95,6 +98,9 @@ export interface Movement {
   planted?: Joint[]
   /** Frame drawn faintly behind the figure to show where the movement goes. */
   ghost?: number | null
+  /** Pass through frames with no hold instead of slowing down at each one: one smooth
+   *  stroke from one held frame to the next (for arcs drawn with several key positions). */
+  smooth?: true
 }
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -122,8 +128,9 @@ export function reach(base: Pt, to: Pt, l1: number, l2: number, bend: 1 | -1): {
 
 function limb(base: Pt, l: Limb, l1: number, l2: number): { mid: Pt; end: Pt; short: number } {
   if ('a' in l) {
-    const mid = add(base, l.a[0], l1)
-    return { mid, end: add(mid, l.a[1], l2), short: 0 }
+    const [s1, s2] = l.s ?? [1, 1]
+    const mid = add(base, l.a[0], l1 * s1)
+    return { mid, end: add(mid, l.a[1], l2 * s2), short: 0 }
   }
   return reach(base, l.to, l1, l2, l.bend)
 }
@@ -158,7 +165,11 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const lerpPt = (a: Pt, b: Pt, t: number): Pt => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]
 function lerpLimb(a: Limb, b: Limb, t: number): Limb {
   const out = a.out && b.out ? { out: true as const } : {}
-  if ('a' in a && 'a' in b) return { a: [lerp(a.a[0], b.a[0], t), lerp(a.a[1], b.a[1], t)], ...out }
+  if ('a' in a && 'a' in b) {
+    const sa = a.s ?? [1, 1], sb = b.s ?? [1, 1]
+    const s = a.s || b.s ? { s: [lerp(sa[0], sb[0], t), lerp(sa[1], sb[1], t)] as [number, number] } : {}
+    return { a: [lerp(a.a[0], b.a[0], t), lerp(a.a[1], b.a[1], t)], ...s, ...out }
+  }
   if ('to' in a && 'to' in b) return { to: lerpPt(a.to, b.to, t), bend: a.bend, ...out }
   throw new Error('A limb must use the same kind (angles or reach) in every frame')
 }
@@ -194,14 +205,25 @@ export function loopLength(m: Movement): number {
 export function poseAt(m: Movement, t: number): Pose {
   const n = m.frames.length
   if (n < 2) return m.frames[0]
-  let rest = ((t % loopLength(m)) + loopLength(m)) % loopLength(m)
-  for (let i = 0; i < n; i++) {
-    const hold = m.hold?.[i] ?? DEFAULT_HOLD
-    if (rest < hold) return m.frames[i]
-    rest -= hold
-    const move = m.move?.[i] ?? DEFAULT_MOVE
-    if (rest < move) return mix(m.frames[i], m.frames[(i + 1) % n], ease(rest / move))
-    rest -= move
+  const total = loopLength(m)
+  const hold = (i: number) => m.hold?.[i] ?? DEFAULT_HOLD
+  const move = (i: number) => m.move?.[i] ?? DEFAULT_MOVE
+  let rest = ((t % total) + total) % total
+  for (let i = 0; i < n; ) {
+    if (rest < hold(i)) return m.frames[i]
+    rest -= hold(i)
+    // One stroke: this move, plus (when smooth) the next ones through frames with no hold.
+    let j = i, len = move(i)
+    while (m.smooth && j + 1 < n && hold(j + 1) === 0) { j++; len += move(j) }
+    if (rest < len) {
+      let at = ease(rest / len) * len
+      for (let k = i; k <= j; k++) {
+        if (at < move(k) || k === j) return mix(m.frames[k], m.frames[(k + 1) % n], Math.min(1, at / move(k)))
+        at -= move(k)
+      }
+    }
+    rest -= len
+    i = j + 1
   }
   return m.frames[0]
 }

@@ -13,6 +13,51 @@ const A = (a: number, b: number): Limb => ({ a: [a, b] })
 const R = (x: number, y: number, bend: 1 | -1 = K): Limb => ({ to: [x, y], bend })
 /** An arm turned out to the side (see Limb in skeleton.ts). */
 const OUT = (l: Limb): Limb => ({ ...l, out: true })
+/** A front-view arm aimed in 3D and drawn foreshortened. Each part is [turn, drop]: turn 0
+ *  points straight out to the side, 90 straight at the viewer, past 90 across the body;
+ *  drop is degrees below level (negative: above). `side` -1 is the near arm (the viewer's
+ *  left), 1 the far one. */
+export function aim(side: 1 | -1, upper: [number, number], fore: [number, number]): Limb {
+  const part = ([turn, drop]: [number, number]): [number, number] => {
+    const x = side * Math.cos(rad(drop)) * Math.cos(rad(turn))
+    const y = Math.sin(rad(drop))
+    return [(((Math.atan2(x, -y) * 180) / Math.PI) + 360) % 360, Math.hypot(x, y)]
+  }
+  const [au, su] = part(upper)
+  const [af, sf] = part(fore)
+  return { a: [au, af], s: [su, sf] }
+}
+/** Both arms mirrored (see aim). */
+const aimBoth = (upper: [number, number], fore: [number, number]) => ({ armN: aim(-1, upper, fore), armF: aim(1, upper, fore) })
+const mixN = (a: number, b: number, s: number) => a + (b - a) * s
+
+/** Key positions for a movement along an arc: `pose(s)` for s from 0 to 1 in `n` steps, out
+ *  and back, played as one smooth stroke each way. */
+function sweep(pose: (s: number) => Pose, n: number, out: number, back: number): Pick<Movement, 'frames' | 'move' | 'hold' | 'smooth'> {
+  const there = Array.from({ length: n + 1 }, (_, i) => pose(i / n))
+  const frames = [...there, ...there.slice(1, -1).reverse()]
+  const move = frames.map((_, i) => (i < n ? out / n : back / n))
+  const hold = frames.map((_, i) => (i === 0 ? 0.3 : i === n ? 0.4 : 0))
+  return { frames, move, hold, smooth: true }
+}
+
+/** A fly (front view): arms nearly straight, soft fixed bend, sweeping in an arc from wide
+ *  out to the sides until the hands meet in front. `start`/`end` give each part's [turn, drop]
+ *  (see aim); the figure stands, or sits with `hip`/`legs`. */
+function fly(start: { upper: [number, number]; fore: [number, number] }, end: { upper: [number, number]; fore: [number, number] },
+  body: { hip: Pt; legN: Limb; legF: Limb } = { hip: [130, 88], legN: A(186, 180), legF: A(174, 180) }): Pick<Movement, 'frames' | 'move' | 'hold' | 'smooth' | 'ghost'> {
+  const at = (a: [number, number], b: [number, number], s: number): [number, number] => [mixN(a[0], b[0], s), mixN(a[1], b[1], s)]
+  return {
+    ...sweep((s) => P({ hip: body.hip, torso: 0, legN: body.legN, legF: body.legF, ...aimBoth(at(start.upper, end.upper, s), at(start.fore, end.fore, s)) }), 4, 1.0, 1.4),
+    // Seen from the front, arms meeting in front point at the viewer and nearly vanish, so
+    // the wide start is the position that reads (faint behind, and the still picture).
+    ghost: 0,
+  }
+}
+
+/** Where a fly ends at chest height: hands together in front, elbows a little out. */
+const FLY_CHEST = { upper: [80, 8] as [number, number], fore: [118, 20] as [number, number] }
+
 /** Arms at an angle to the torso, so they move with it. */
 const rel = (torso: number, upper: number, fore: number): Limb => A(torso + upper, torso + fore)
 
@@ -272,15 +317,11 @@ export const MOVEMENTS: Record<string, Movement> = {
     work: ['torso'],
     props: [
       { kind: 'post', x: 18, top: 12 }, { kind: 'post', x: 242, top: 12 },
-      { kind: 'cable', from: [18, 30], hand: 'N' }, { kind: 'cable', from: [242, 30], hand: 'F' },
+      { kind: 'cable', from: [18, 36], hand: 'N' }, { kind: 'cable', from: [242, 36], hand: 'F' },
       { kind: 'handle', hand: 'N' }, { kind: 'handle', hand: 'F' },
     ],
-    move: [1.0, 1.4], hold: [0.3, 0.4],
-    ghost: 1,
-    frames: [
-      P({ hip: [130, 88], torso: 0, legN: A(186, 180), legF: A(174, 180), armN: R(64, 52, 1), armF: R(196, 52, -1) }),
-      P({ hip: [130, 88], torso: 0, legN: A(186, 180), legF: A(174, 180), armN: R(123, 58, 1), armF: R(137, 58, -1) }),
-    ],
+    // Pulleys at shoulder height: hands start wide in line with the cables and meet in front of the chest.
+    ...fly({ upper: [-12, 10], fore: [0, 6] }, FLY_CHEST),
   },
   overhead_press: {
     box: TALL,
@@ -898,5 +939,5 @@ export const NO_FIGURE: Record<string, string> = {
 /** Shared with variants.ts, which builds the rest of the catalog from these. */
 export {
   G, X, K, A, R, OUT, rel, P, along, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR,
-  LOW, MID, TALL, walk, WALK_TIMES, stepUp, STEP_TIMES, lunge, standAt, ON_HIPS,
+  LOW, MID, TALL, walk, WALK_TIMES, stepUp, STEP_TIMES, lunge, standAt, ON_HIPS, sweep, fly, aimBoth, FLY_CHEST,
 }

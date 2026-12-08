@@ -5,7 +5,7 @@ import { type Limb, type Movement, type Pose, type Prop, type Pt } from './skele
 import {
   MOVEMENTS, NO_FIGURE as CORE_NO_FIGURE,
   G, X, A, R, OUT, rel, P, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR, LOW, MID, TALL,
-  lunge,
+  lunge, sweep, fly, aim, FLY_CHEST,
 } from './movements'
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -19,15 +19,6 @@ const RB = (hip: Pt, torso: number, u: number, v: number, bend: 1 | -1 = 1): Lim
   return R(x, y, bend)
 }
 
-/** Key positions for a movement that turns around a fixed joint (knees on the floor): `pose(s)`
- *  for s from 0 to 1 in `n` steps, out and back, so no joint drifts between them. */
-function sweep(pose: (s: number) => Pose, n: number, out: number, back: number): Pick<Movement, 'frames' | 'move' | 'hold'> {
-  const there = Array.from({ length: n + 1 }, (_, i) => pose(i / n))
-  const frames = [...there, ...there.slice(1, -1).reverse()]
-  const move = frames.map((_, i) => (i < n ? out / n : back / n))
-  const hold = frames.map((_, i) => (i === 0 ? 0.3 : i === n ? 0.4 : 0))
-  return { frames, move, hold }
-}
 /** Hips and thighs for a body kneeling with the knee at `knee`, thigh pointing at `thigh`. */
 const fromKnee = (knee: Pt, thigh: number): Pt => T(knee, thigh + 180, 46, 0)
 
@@ -530,33 +521,45 @@ function standingChestPress(kind: 'cable' | 'band' | 'plate'): Movement {
 
 // ---------- Cable fly / crossover (front view) ----------
 
-function crossover(from: 'high' | 'low' | 'machine'): Movement {
-  if (from === 'machine') {
-    return {
-      view: 'front',
-      work: ['torso'],
-      props: [{ kind: 'box', x: 108, y: 132, w: 44 }],
-      move: [1.0, 1.3], hold: [0.3, 0.5],
-      ghost: 1,
-      frames: [
-        P({ hip: [130, 124], torso: 0, legN: R(112, G), legF: R(148, G), armN: A(270, 0), armF: A(90, 0) }),
-        P({ hip: [130, 124], torso: 0, legN: R(112, G), legF: R(148, G), armN: A(320, 40), armF: A(40, 320) }),
-      ],
-    }
-  }
-  const y = from === 'high' ? 30 : 166
-  const base = like('cable_fly')
+const POSTS: Prop[] = [{ kind: 'post', x: 18, top: 12 }, { kind: 'post', x: 242, top: 12 }]
+const cables = (y: number): Prop[] => [
+  ...POSTS,
+  { kind: 'cable', from: [18, y], hand: 'N' }, { kind: 'cable', from: [242, y], hand: 'F' },
+  { kind: 'handle', hand: 'N' }, { kind: 'handle', hand: 'F' },
+]
+/** Crossovers: the same arc as the cable fly, from pulleys set high (hands sweep down to meet
+ *  in front of the hips) or low (hands sweep up to meet in front of the upper chest). */
+function crossover(from: 'high' | 'low'): Movement {
+  return from === 'high'
+    ? { view: 'front', work: ['torso'], props: cables(16), ...fly({ upper: [-8, -22], fore: [0, -18] }, { upper: [85, 45], fore: [130, 60] }) }
+    : { view: 'front', work: ['torso'], props: cables(166), ...fly({ upper: [0, 72], fore: [10, 68] }, { upper: [80, 20], fore: [120, 0] }) }
+}
+/** One arm from a high pulley, down and across the body to the opposite hip. */
+function singleArmCrossover(): Movement {
+  const legs = { legN: A(186, 180), legF: A(174, 180) }
+  const armF = A(170, 174)
+  const at = (a: number, b: number, s: number) => a + (b - a) * s
   return {
-    ...base,
-    props: [
-      { kind: 'post', x: 18, top: 12 }, { kind: 'post', x: 242, top: 12 },
-      { kind: 'cable', from: [18, y], hand: 'N' }, { kind: 'cable', from: [242, y], hand: 'F' },
-      { kind: 'handle', hand: 'N' }, { kind: 'handle', hand: 'F' },
-    ],
-    frames: from === 'high' ? base.frames : [
-      P({ hip: [130, 88], torso: 0, legN: A(186, 180), legF: A(174, 180), armN: R(86, 98, 1), armF: R(174, 98, -1) }),
-      P({ hip: [130, 88], torso: 0, legN: A(186, 180), legF: A(174, 180), armN: R(123, 58, 1), armF: R(137, 58, -1) }),
-    ],
+    view: 'front',
+    work: ['torso'],
+    props: [POSTS[0], { kind: 'cable', from: [18, 16], hand: 'N' }, { kind: 'handle', hand: 'N' }],
+    ...sweep((s) => P({ hip: [130, 88], torso: 0, ...legs, armF, armN: aim(-1, [at(-8, 110, s), at(-22, 50, s)], [at(0, 135, s), at(-18, 60, s)]) }), 4, 1.0, 1.4),
+    ghost: 0,
+  }
+}
+/** Iron cross: arms stay out to the sides and sweep down in a wide arc, no closer than the body. */
+function ironCross(): Movement {
+  return { view: 'front', work: ['torso', 'upperArms'], props: cables(16), ...fly({ upper: [0, -24], fore: [8, -22] }, { upper: [0, 72], fore: [8, 74] }) }
+}
+/** Butterfly machine: seated, the same arc as the cable fly at chest height. */
+function butterfly(): Movement {
+  const thigh = (a: number): Limb => ({ a: [a, 180], s: [0.35, 1] })
+  return {
+    view: 'front',
+    work: ['torso'],
+    props: [{ kind: 'box', x: 106, y: 120, w: 48 }, { kind: 'handle', hand: 'N' }, { kind: 'handle', hand: 'F' }],
+    planted: ['hip', 'ankleN', 'ankleF'],
+    ...fly({ upper: [-12, 10], fore: [0, 6] }, FLY_CHEST, { hip: [130, 119], legN: thigh(210), legF: thigh(150) }),
   }
 }
 
@@ -1015,9 +1018,10 @@ export const VARIANTS: Record<string, Movement> = {
   straight_arm_dumbbell_pullover: pullover('dumbbell', false),
   bent_arm_barbell_pullover: pullover('barbell', true),
   cable_crossover: crossover('high'),
-  single_arm_cable_crossover: crossover('high'),
-  cable_iron_cross: crossover('high'),
+  single_arm_cable_crossover: singleArmCrossover(),
+  cable_iron_cross: ironCross(),
   low_cable_crossover: crossover('low'),
+  butterfly: butterfly(),
   pushups: like('push_up'),
   push_up_wide: like('push_up'),
   pushups_close_and_wide_hand_positions: like('push_up'),

@@ -49,6 +49,7 @@ def log_session(
     entries: dict[str, Actual],
     *,
     mark_done: bool = True,
+    warm_up: str | None = None,
 ) -> Session:
     """Attach performed `Actual`s to prescriptions in a session.
 
@@ -72,6 +73,8 @@ def log_session(
             actual.performed_at = when
         by_id[presc_id].actuals.append(actual)
 
+    if warm_up is not None:
+        session.warm_up_done = warm_up == "done"
     if mark_done:
         session.status = SessionStatus.done
     bump(plan)

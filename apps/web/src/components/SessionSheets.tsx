@@ -14,6 +14,7 @@ import { KnownWeightsSheet } from './KnownWeights'
 import { afterWorkoutSaved } from './Feedback'
 import { HowToSheet } from './HowToSheet'
 import { SwapSheet } from './SwapSheet'
+import { WarmUpRow, WarmUpSheet, lighterLine } from './WarmUp'
 import { Icon } from './ui/Icon'
 import { FigureThumb } from '../figure/Figure'
 import type { Movement } from '../figure/skeleton'
@@ -83,6 +84,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const [weights, setWeights] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   const [swapFor, setSwapFor] = useState<Prescription | null>(null)
+  const [warmUpOpen, setWarmUpOpen] = useState(false)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   useEffect(() => {
     let live = true
@@ -99,6 +101,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const shared = sharedCue(session.prescriptions)
   if (why) return <WhySheet title={why.title} sections={why.sections} onClose={() => setWhy(null)} />
   if (weights) return <KnownWeightsSheet onClose={() => setWeights(false)} />
+  if (warmUpOpen && session.warm_up) return <WarmUpSheet warmUp={session.warm_up} figures={figures} onClose={() => setWarmUpOpen(false)} />
   if (swapFor) {
     return <SwapSheet session={session} presc={swapFor} onClose={() => setSwapFor(null)} onDone={() => { setSwapFor(null); setHowTo(null) }} />
   }
@@ -172,6 +175,9 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
         </div>
       )}
       <ol className="wo">
+        {session.warm_up && session.status !== 'done' && (
+          <WarmUpRow warmUp={session.warm_up} figures={figures} onOpen={() => setWarmUpOpen(true)} />
+        )}
         {blocks.map((block, bi) => {
           const last = block[block.length - 1]
           const superset = block.length > 1
@@ -186,7 +192,10 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
               {block.map((p) => {
                 const prev = plan ? lastLoadFor(plan, p.display_name, session.date) : null
                 const cue = liftCue(p)
+                const lighter = session.status !== 'done' ? session.lighter_sets?.[p.id] : undefined
+                const lighterSets = lighter?.length ? lighterLine(lighter) : null
                 const meta = [
+                  lighterSets ? t`Lighter sets first: ${lighterSets}` : null,
                   !superset ? restLine(block, after) : null,
                   p.tempo ? t`tempo ${p.tempo}` : null,
                   prev != null && prev !== p.start_kg ? t`last ${prev} kg` : null,

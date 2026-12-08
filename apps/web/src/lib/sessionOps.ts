@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import { deleteSessionLog, logSession, moveWorkout, plainDetail, setSessionStatus } from '../api'
+import { deleteSessionLog, logSession, moveWorkout, plainDetail, setSessionStatus, type WarmUpOutcome } from '../api'
 import { queueLog } from '../offlineQueue'
 import type { ActualEntry, Plan, Session } from '../types'
 import { isTimed } from './plan'
@@ -19,16 +19,16 @@ export function patchSession(plan: Plan, sessionId: string, patch: Partial<Sessi
 }
 
 /** Log a session; on network failure the log is queued locally (manual wins on reconnect). */
-export async function saveLog(planId: string, session: Session, entries: ActualEntry[], offline: boolean): Promise<'saved' | 'queued'> {
+export async function saveLog(planId: string, session: Session, entries: ActualEntry[], offline: boolean, warmUp?: WarmUpOutcome): Promise<'saved' | 'queued'> {
   if (!offline) {
     try {
-      await logSession(planId, session.id, entries)
+      await logSession(planId, session.id, entries, true, warmUp)
       return 'saved'
     } catch {
       /* fall through to the queue */
     }
   }
-  await queueLog(planId, session.id, entries, true)
+  await queueLog(planId, session.id, entries, true, warmUp)
   return 'queued'
 }
 

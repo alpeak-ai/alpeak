@@ -124,12 +124,41 @@ export interface Session {
   prescriptions: Prescription[]
   /** A one-off session outside the planned schedule (an extra workout, or one logged after the fact). */
   ad_hoc?: boolean
-  /** Working sets plus every prescribed rest, in minutes (no warm-up). */
+  /** The warm-up, working sets and every prescribed rest, in minutes. */
   estimated_minutes?: number
+  /** How much of `estimated_minutes` the warm-up and lighter sets take, in seconds. */
+  warm_up_seconds?: number
+  /** The general warm-up before the first lift; null when there is none today. */
+  warm_up?: WarmUp | null
+  /** Lighter sets before the lifts that get them, by prescription id. Never logged. */
+  lighter_sets?: Record<string, LighterSet[]>
+  /** The live workout's warm-up: done (true) or skipped (false); null when not known. */
+  warm_up_done?: boolean | null
   /** Why the session looks the way it does (decision trace). */
   why?: Why[]
   /** Said once, on the next workout: "Weights set from your last workout". */
   load_note?: string | null
+}
+
+export interface WarmUpStep {
+  exercise_id: string
+  name: string
+  seconds: number
+  per_side: boolean
+  kind: 'cardio' | 'move'
+}
+
+export interface WarmUp {
+  minutes: number
+  steps: WarmUpStep[]
+  why?: Why[]
+}
+
+export interface LighterSet {
+  kg: number
+  reps: number
+  /** The rest after it (longer after the last one, before the working sets). */
+  rest_seconds?: number
 }
 
 export interface Week {

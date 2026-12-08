@@ -304,6 +304,9 @@ class WarmUp(Base):
 class LighterSet(Base):
     kg: float
     reps: int
+    #: The rest after it: short before the next lighter set, longer before the first
+    #: working set.
+    rest_seconds: int = 0
 
 
 class Session(Base):
@@ -332,6 +335,9 @@ class Session(Base):
     # Who the warm-up is for and what the athlete said about it (app/models/warm_up.py).
     # None: the usual warm-up.
     warm_up_style: WarmUpStyle | None = None
+    #: The live workout's warm-up: done (True) or skipped (False); None when not known.
+    #: Its lighter sets are never logged.
+    warm_up_done: bool | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property

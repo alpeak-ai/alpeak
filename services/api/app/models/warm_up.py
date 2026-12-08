@@ -209,6 +209,9 @@ def lighter_sets(session: Session, catalog: ExerciseCatalog | None = None) -> di
         sets = steps_to(float(working), scheme, _increment(p),
                         bar if ex.equipment == "barbell" else 0.0)
         if sets:
+            for k, one in enumerate(sets):
+                one.rest_seconds = int(rule["rest_before_work_seconds"] if k == len(sets) - 1
+                                       else rule["rest_between_seconds"])
             out[p.id] = sets
     return out
 
@@ -239,11 +242,8 @@ def seconds(session: Session, prescriptions: list[Prescription] | None = None) -
     total = 0
     if (warm := general(session, catalog)) is not None:
         total += sum(s.seconds for s in warm.steps)
-    rule = _rule("warmup.lighter_sets.v1")
     for sets in lighter_sets(session, catalog).values():
-        total += sum(s.reps * SECONDS_PER_REP for s in sets)
-        total += int(rule["rest_between_seconds"]) * (len(sets) - 1)
-        total += int(rule["rest_before_work_seconds"])
+        total += sum(s.reps * SECONDS_PER_REP + s.rest_seconds for s in sets)
     return total
 
 

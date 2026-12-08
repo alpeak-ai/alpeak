@@ -178,3 +178,18 @@ export async function pickLanguage(page: Page, language: 'Français' | 'English'
   await page.getByRole('button', { name: fr ? /^Langue/ : /^Language/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: new RegExp(language) }).click()
 }
+
+/** Past the lighter sets of the lift on screen, if it has any (they are never logged). */
+export async function skipLighter(page: Page): Promise<void> {
+  const lighter = page.getByTestId('live-lighter')
+  if (await lighter.isVisible()) await lighter.getByRole('button', { name: 'Skip lighter sets' }).click()
+}
+
+/** "Start workout", past the warm-up and the first lift's lighter sets: the first working set. */
+export async function startWorkout(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  const warm = page.getByTestId('live-warm-up')
+  await expect(warm.or(page.getByTestId('live-workout')).or(page.getByTestId('live-lighter'))).toBeVisible()
+  if (await warm.isVisible()) await warm.getByRole('button', { name: 'Skip warm-up' }).click()
+  await skipLighter(page)
+}

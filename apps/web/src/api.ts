@@ -314,16 +314,20 @@ export async function sessionBests(planId: string, sessionId: string, entries: A
   return json<SessionBests>(res)
 }
 
+/** What happened to the live workout's warm-up (its lighter sets are never logged). */
+export type WarmUpOutcome = 'done' | 'skipped'
+
 export async function logSession(
   planId: string,
   sessionId: string,
   entries: ActualEntry[],
   markDone = true,
+  warmUp?: WarmUpOutcome,
 ): Promise<Session> {
   const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/log`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ entries, mark_done: markDone }),
+    body: JSON.stringify({ entries, mark_done: markDone, ...(warmUp ? { warm_up: warmUp } : {}) }),
   })
   return json<Session>(res)
 }

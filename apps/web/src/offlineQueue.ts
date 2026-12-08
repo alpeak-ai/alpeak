@@ -27,6 +27,8 @@ interface QueuedLog {
     rpe?: number | null
   }>
   markDone: boolean
+  /** The live workout's warm-up, done or skipped. */
+  warmUp?: 'done' | 'skipped'
   timestamp: number
   retryCount: number
   /** The account that queued it; logs queued before this field existed have none. */
@@ -81,7 +83,8 @@ export async function queueLog(
     weight_kg?: number | null
     rpe?: number | null
   }>,
-  markDone = true
+  markDone = true,
+  warmUp?: 'done' | 'skipped',
 ): Promise<string> {
   try {
     const database = await ensureDB()
@@ -93,6 +96,7 @@ export async function queueLog(
       sessionId,
       entries,
       markDone,
+      ...(warmUp ? { warmUp } : {}),
       timestamp: Date.now(),
       retryCount: 0,
       owner: accountId(),
@@ -245,7 +249,7 @@ export async function syncQueue(): Promise<{
       // Import here to avoid circular dependency
       const { logSession } = await import('./api')
       
-      await logSession(log.planId, log.sessionId, log.entries, log.markDone)
+      await logSession(log.planId, log.sessionId, log.entries, log.markDone, log.warmUp)
       await removeLog(log.id)
       results.synced++
     } catch (error) {

@@ -1,7 +1,7 @@
 /** Timed work in the live workout (cardio, holds): it counts down after a short get-ready
  *  and its rest starts by itself. A goal with cardio in it has timed work. */
 import { API_URL } from './env'
-import { expect, onboard, tab, test } from './fixtures'
+import { expect, onboard, tab, test, skipLighter, startWorkout } from './fixtures'
 
 type Rx = { display_name: string; sets: number; work_seconds?: number | null }
 type PlanShape = { blocks: { weeks: { sessions: { date: string; prescriptions: Rx[] }[] }[] }[] }
@@ -27,9 +27,10 @@ test('a timed set counts down after a get-ready, and its rest starts by itself',
   const several = day!.prescriptions[i].sets > 1
   const secs = day!.prescriptions[i].work_seconds!
 
-  await page.getByRole('button', { name: 'Start workout' }).click()
+  await startWorkout(page)
   const live = page.getByTestId('live-workout')
   await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
+  await skipLighter(page)
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(day!.prescriptions[i].display_name)
   // Not started by itself when jumped to: one tap starts it, after a get-ready.
   await expect(live.getByTestId('live-work')).toHaveCount(0)

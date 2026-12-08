@@ -110,7 +110,10 @@ h1, h2, h3 { text-wrap: balance; }
 .tabbar button.active .tab-icon { color: var(--accent-text); }
 .tab-icon { position: relative; display: inline-flex; }
 /* In rem, like the text: the icons grow with it (and with the phone's text size). */
-.tab-icon svg { width: 1.6875rem; height: 1.6875rem; }
+.tab-icon svg { width: 1.75rem; height: 1.75rem; }
+.tabbar button:not(.active) .tab-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
 .tab-badge {
   position: absolute; top: -1px; right: -4px;
   width: 8px; height: 8px; border-radius: 50%;

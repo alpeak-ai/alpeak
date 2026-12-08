@@ -102,7 +102,8 @@ function Shell() {
               <Icon name={t.icon} size={22} />
               {badge[t.id] && <span className="tab-badge" />}
             </span>
-            <span>{_(t.label)}</span>
+            {/* Only the open tab shows its name; the others keep it for screen readers. */}
+            <span className="tab-label">{_(t.label)}</span>
           </button>
         ))}
       </nav>

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import Enum
+from typing import Any
 
 from pydantic import Field
 
@@ -29,6 +30,10 @@ class ChatMessage(Base):
     # Answers to tap under a message the coach posted on its own (a check-in): each
     # {"label": ..., "action": "send"}. The client shows them while it is the last message.
     quick_replies: list[dict[str, str]] | None = None
+    # The change card of a coach reply (the saved plan change, AdaptPreviewOut as JSON),
+    # so the card and its Undo are still under the reply after a reload. Never sent to
+    # the model: the context is built from `content` only.
+    card: dict[str, Any] | None = None
 
 
 class ConversationSummary(Base):

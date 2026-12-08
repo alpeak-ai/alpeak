@@ -32,6 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
 from datetime import date
+from typing import Any
 
 from app import i18n, i18n_content, rulebook
 from app.coach import (
@@ -1214,6 +1215,7 @@ class Orchestrator:
                 content=final,
                 tokens_in=usage.tokens_in,
                 tokens_out=usage.tokens_out,
+                card=_stored_card(preview),
             )
         )
         with timing.step("compact"):
@@ -2077,6 +2079,14 @@ def _bare(text: str) -> str:
 def _matches(text: str, phrases: tuple[str, ...]) -> bool:
     t = f" {text.lower().replace('’', chr(39))} "
     return any(p in t for p in phrases)
+
+
+def _stored_card(preview: AdaptPreviewOut | None) -> dict[str, Any] | None:
+    """The reply's change card as the transcript keeps it (ChatMessage.card): only a card
+    the chat shows (a saved change, or a planned event's ways to fit the week)."""
+    if preview is None or not (preview.options or (preview.applicable and preview.ops)):
+        return None
+    return preview.model_dump(mode="json")
 
 
 def _latest_plan(repo: Repository, user_id: str) -> Plan | None:

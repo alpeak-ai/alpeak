@@ -292,7 +292,7 @@ export interface ChatResponse {
  *  tells about (a missed workout the coach moved), with `plan_id` and `version`. */
 export interface QuickReply {
   label: string
-  action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today' | 'undo' | 'open_away' | 'starter'
+  action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today' | 'undo' | 'open_away' | 'starter' | 'retry'
   plan_id?: string
   /** open_away: the days to prefill (YYYY-MM-DD). */
   from?: string
@@ -301,6 +301,8 @@ export interface QuickReply {
   version?: string
   /** About the proposal card of the same reply: shown only while that card is open. */
   card?: boolean
+  /** retry (this app only): the message to send again after the coach couldn't answer. */
+  text?: string
 }
 
 /** One tap answer to an onboarding question. `keyboard`: opens the keyboard (typed
@@ -754,6 +756,8 @@ export interface ChatMessageOut {
   tokens_out: number | null
   /** Answers to tap under a message the coach posted on its own (a check-in). */
   quick_replies?: QuickReply[] | null
+  /** The change card of a coach reply, kept with it (absent from an older server). */
+  card?: AdaptPreview | null
 }
 
 /** GET /plans/{id}/report — per-week per-muscle hard sets (planned + performed), validator

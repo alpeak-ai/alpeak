@@ -13,6 +13,7 @@ import { applyWinterIcon } from './lib/season'
 import { initTheme } from './theme'
 import '@fontsource-variable/bricolage-grotesque'
 import './styles.css'
+import './coach.css'
 
 reloadOnStaleBuild()
 applyWinterIcon()

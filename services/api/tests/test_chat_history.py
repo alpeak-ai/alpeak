@@ -182,3 +182,42 @@ def test_messages_endpoint_pages(client):
     older = client.get("/chat/messages", params={"limit": 2, "before": page[0]["id"]}).json()
     assert [m["content"] for m in older] == ["msg 1", "msg 2"]
     assert client.get("/chat/messages", params={"limit": 0}).status_code == 422
+
+
+# --- change cards kept with their reply -------------------------------------------------
+
+def _preview(**over):
+    from app.coach.schemas import AdaptPreviewOut
+
+    base = {"plan_id": "p1", "loop": "short", "scope": "session", "rationale": "",
+            "ops": [{"op": "set_exercises", "card": {"day": "Thu 10 Dec", "rows": [
+                {"kind": "swap", "from": "Reverse Lunge", "to": "Step-Up", "dose": "3 × 10"}]}}],
+            "expected_version": 4, "applied": True}
+    base.update(over)
+    return AdaptPreviewOut(**base)
+
+
+def test_only_a_card_the_chat_shows_is_kept():
+    from app.coach.orchestrator import _stored_card
+
+    assert _stored_card(None) is None
+    assert _stored_card(_preview(applicable=False, blocked_why="no")) is None
+    assert _stored_card(_preview(ops=[])) is None
+    kept = _stored_card(_preview())
+    assert kept is not None and kept["expected_version"] == 4
+    assert kept["ops"][0]["card"]["rows"][0]["to"] == "Step-Up"
+
+
+@pytest.mark.parametrize("make_repo", REPOS)
+def test_a_reply_card_survives_a_reload(make_repo):
+    """The chat reloads the transcript after a restart: the card and its Undo come back."""
+    from app.coach.orchestrator import _stored_card
+
+    repo = make_repo()
+    repo.append_message(ChatMessage(conversation_id=CONVO, role=ChatRole.user, content="knee"))
+    repo.append_message(ChatMessage(conversation_id=CONVO, role=ChatRole.assistant,
+                                    content="Swapped", card=_stored_card(_preview())))
+    user, reply = repo.get_messages_page(CONVO, 10)
+    assert user.card is None
+    assert reply.card is not None and reply.card["plan_id"] == "p1"
+    assert reply.card["ops"][0]["card"]["day"] == "Thu 10 Dec"

@@ -12,11 +12,11 @@ test('no card before the first workout, then progress from what was logged', asy
   await tab(page, 'Plan').click()
   await page.getByRole('button', { name: /\d+ exercises · \d+ sets/ }).first().click()
   await page.getByRole('button', { name: 'Log', exact: true }).first().click()
-  const sheet = page.getByRole('dialog')
+  const sheet = page.getByTestId('log-review')
   const kg = sheet.getByRole('textbox', { name: / kg$/ }).first()
   const exercise = (await kg.getAttribute('aria-label'))!.replace(/ kg$/, '')
   await kg.fill('20')
-  await sheet.getByRole('button', { name: 'Save workout' }).click()
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await tab(page, 'Today').click()

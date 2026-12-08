@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
-import { countUse, getHowTo, sessionBests, swapExercise, swapOptions } from '../api'
+import { countUse, getHowTo, sessionBests } from '../api'
+import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { allSessions, focusLabel, isOpen, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
+import { focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
@@ -59,7 +60,16 @@ const KEY = 'alpeak.liveWorkout'
  *  tapped it, or after three workouts (Thib, 2026-12-08: show it so they learn). */
 const HINT_KEY = 'alpeak.nextHint'
 const HINT_WORKOUTS = 3
+/** The chat button's "Tell your coach how it's going", for the first two workouts, until used. */
+const CHAT_HINT_KEY = 'alpeak.chatHint'
+const CHAT_HINT_WORKOUTS = 2
 type Hint = { tapped: boolean; workouts: number }
+function readChatHint(): Hint {
+  try { return { tapped: false, workouts: 0, ...JSON.parse(localStorage.getItem(CHAT_HINT_KEY) ?? '{}') } } catch { return { tapped: false, workouts: 0 } }
+}
+function writeChatHint(h: Hint) {
+  try { localStorage.setItem(CHAT_HINT_KEY, JSON.stringify(h)) } catch { /* private mode */ }
+}
 function readHint(): Hint {
   try { return { tapped: false, workouts: 0, ...JSON.parse(localStorage.getItem(HINT_KEY) ?? '{}') } } catch { return { tapped: false, workouts: 0 } }
 }
@@ -112,7 +122,8 @@ function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
  *  How it felt is one tap after an exercise's last set, and the summary saves it as the
  *  workout's log. Kept on this device while it runs, so leaving loses nothing. */
 export function LiveWorkout({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { plan, offline, replacePlan, reloadPlan, refreshPending, toast, setCoachDraft, setTab } = useStore()
+  const { plan, offline, replacePlan, reloadPlan, refreshPending, toast, coachOverWorkout, setCoachOverWorkout } = useStore()
+  const afterSkips = useAfterSkips()
   const list = session.prescriptions
   const byId = useMemo(() => new Map(list.map((p) => [p.id, p])), [list])
   const resumed = useMemo(() => savedWorkout(session.id), [session.id])
@@ -121,11 +132,48 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const h = readHint()
     return !h.tapped && h.workouts < HINT_WORKOUTS
   })
+  const [chatHint, setChatHint] = useState(() => {
+    const h = readChatHint()
+    return !h.tapped && h.workouts < CHAT_HINT_WORKOUTS
+  })
   useEffect(() => {
     if (resumed) return
     const h = readHint()
     writeHint({ ...h, workouts: h.workouts + 1 })
+    const c = readChatHint()
+    writeChatHint({ ...c, workouts: c.workouts + 1 })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // The bubble shows for a few seconds, never sitting over the workout.
+  useEffect(() => {
+    if (!chatHint) return
+    const id = window.setTimeout(() => setChatHint(false), 8000)
+    return () => window.clearTimeout(id)
+  }, [chatHint])
+  // Leaving the workout closes a coach opened over it.
+  useEffect(() => () => setCoachOverWorkout(false), [setCoachOverWorkout])
+  // The coach changed today's workout (from the chat over it): new exercises get their
+  // sets, one not started takes the new numbers, one in progress keeps what's done and
+  // gets the new count.
+  useEffect(() => {
+    setSets((cur) => {
+      let changed = false
+      const out: Record<string, SetRow[]> = { ...cur }
+      for (const x of list) {
+        const have = cur[x.id]
+        const fresh = firstSets(x, plan ? lastLoadFor(plan, x.display_name, session.date) : null)
+        if (!have) { out[x.id] = fresh; changed = true; continue }
+        const started = have.some(closed)
+        if (!started && (have.length !== fresh.length || have[0]?.reps !== fresh[0]?.reps)) { out[x.id] = fresh; changed = true; continue }
+        if (started && have.length !== Math.max(1, x.sets)) {
+          const n = Math.max(1, x.sets, have.filter(closed).length)
+          const last = have[have.length - 1]
+          out[x.id] = n > have.length ? [...have, ...Array.from({ length: n - have.length }, () => ({ ...last, done: false, skipped: false }))] : have.slice(0, n)
+          changed = true
+        }
+      }
+      return changed ? out : cur
+    })
+  }, [list]) // eslint-disable-line react-hooks/exhaustive-deps
   const [startedAt] = useState(() => resumed?.startedAt ?? Date.now())
   const [sets, setSets] = useState<Record<string, SetRow[]>>(() => resumed?.sets ?? Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)])))
   const [feel, setFeel] = useState<Record<string, Feel>>(() => resumed?.feel ?? {})
@@ -218,10 +266,10 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   useEffect(() => {
     if (summary) return
     // Reading the next exercise's how-to holds the rest too: closing it moves on if time is up.
-    if (howTo || overview) return
+    if (howTo || overview || coachOverWorkout) return
     if (rest && now >= rest.until && !asking.current) onTime.current.restOver()
     else if (!rest && work && now >= work.until) onTime.current.workOver()
-  }, [rest, work, now, summary, howTo, overview])
+  }, [rest, work, now, summary, howTo, overview, coachOverWorkout])
 
   // The summary asks which of today's sets are new bests, as they will be saved.
   useEffect(() => {
@@ -241,7 +289,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   }, [summary])
 
   if (!plan) return null
-  if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} />
+  /** A sheet over the live screen (how-to, the whole workout): the workout stays under it. */
+  let overlay: ReactNode = howTo ? <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} /> : null
 
   const doneSets = Object.values(sets).reduce((n, r) => n + r.filter((x) => x.done).length, 0)
   const allSets = Object.values(sets).reduce((n, r) => n + r.length, 0)
@@ -250,6 +299,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const p = byId.get(cur.pid)!
   const rows = sets[p.id] ?? []
   const row = rows[cur.set]
+  // Today's workout just changed under it (the coach): its sets catch up next render.
+  if (!row) return null
   const timed = isTimed(p)
   const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
   const exIndex = list.indexOf(p)
@@ -410,7 +461,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       onClose()
       if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe))
       void refreshPending()
-      await adaptToSkips(plan.id)
+      await afterSkips(plan, session, list.filter((x) => (sets[x.id] ?? []).some((r) => r.skipped && !r.done))
+        .map((x) => ({ presc: x, why: skipWhy[x.id] ?? null })))
       void reloadPlan()
     } catch (e) {
       toast(errMsg(e), 'error')
@@ -419,42 +471,15 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     }
   }
 
-  /** What a skip's reason changes after the save: "not for me" swaps it in the workouts
-   *  still to do (and it won't be picked again); "it hurts" goes to the coach, who asks and
-   *  adapts. "Too hard" is already in the log as hard; the rest stay in the log for the coach. */
-  async function adaptToSkips(planId: string) {
-    if (offline) return
-    for (const x of list) {
-      if (skipWhy[x.id] !== 'not_for_me' || !(sets[x.id] ?? []).some((r) => r.skipped)) continue
-      // Swapped from the next workout that has it: this one is done, the swap reaches every
-      // workout still to do from there.
-      const ahead = plan && allSessions(plan).find((o) => o.id !== session.id && o.date >= session.date && isOpen(o)
-        && o.prescriptions.some((q) => q.exercise_id === x.exercise_id))
-      const target = ahead?.prescriptions.find((q) => q.exercise_id === x.exercise_id)
-      if (!ahead || !target) continue
-      try {
-        const [best] = await swapOptions(planId, ahead.id, target.id)
-        if (!best) continue
-        const out = await swapExercise(planId, ahead.id, target.id, best.exercise_id, 'not_for_me')
-        replacePlan(out.plan)
-        toast(out.message)
-      } catch { /* the workout is saved; the swap can be made from the plan */ }
-    }
-    const hurt = list.find((x) => skipWhy[x.id] === 'pain' && (sets[x.id] ?? []).some((r) => r.skipped))
-    if (hurt) {
-      const name = hurt.display_name
-      setCoachDraft(t`${name} hurts when I do it.`)
-      setTab('coach')
-    }
-  }
-
   function discard() {
     store(null)
     onClose()
   }
 
+  const withOverlay = (screen: ReactNode) => <>{screen}{overlay && <div className="live-overlay">{overlay}</div>}</>
+
   if (overview) {
-    return (
+    overlay = (
       <Sheet title={focusLabel(session.focus)} onClose={() => setOverview(false)}>
         <ol className="live-overview" data-testid="live-overview">
           {list.map((x) => {
@@ -490,6 +515,18 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       </Sheet>
     )
   }
+
+  /** The coach, over the workout: "too heavy", "my knee", "no bench free", said on the spot. */
+  const openChat = () => {
+    setCoachOverWorkout(true)
+    if (!readChatHint().tapped) { setChatHint(false); writeChatHint({ ...readChatHint(), tapped: true }) }
+  }
+  const chat = (
+    <span className="live-chat-wrap">
+      <button className="live-round" aria-label={t`Talk to your coach`} onClick={openChat} data-testid="live-chat"><Icon name="coach" /></button>
+      {chatHint && <button className="live-chat-hint" onClick={openChat} data-testid="live-chat-hint">{t`Tell your coach how it's going`}</button>}
+    </span>
+  )
 
   /** The title opens the whole workout. */
   const title = (
@@ -541,7 +578,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const easy = list.filter((x) => feel[x.id] === 'easy').map((x) => x.display_name)
     const hard = list.filter((x) => feel[x.id] === 'hard').map((x) => x.display_name)
     const last = [...list].reverse().find((x) => (sets[x.id] ?? []).some((r) => r.done))
-    return (
+    return withOverlay(
       <div className="live-screen" role="dialog" aria-modal="true" aria-label={t`Workout done`} data-testid="live-summary">
         <div className="live-top">
           <button className="live-round" aria-label={t`Back`} onClick={() => setSummary(false)}><Icon name="back" /></button>
@@ -631,11 +668,12 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const R = 92
     const C = 2 * Math.PI * R
     const line = coachLine(justDone, after)
-    return (
+    return withOverlay(
       <div className={`live-screen rest${left <= 0 ? ' go' : ''}`} role="dialog" aria-modal="true" aria-label={t`Rest`} data-testid="live-rest">
         <div className="live-top">
           <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
           {title}
+          {chat}
           <button className="live-pill" onClick={() => setSummary(true)}>{t`Finish`}</button>
         </div>
         <div className="live-body live-rest-body">
@@ -702,11 +740,12 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const openHere = rows.filter((r) => !closed(r)).length
   const whyOf = askWhy && !skipWhy[askWhy] ? byId.get(askWhy) : undefined
   const running = timed && !!work
-  return (
+  return withOverlay(
     <div className="live-screen" role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-workout">
       <div className="live-top">
         <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
         {title}
+        {chat}
         <button className="live-pill" onClick={() => setSummary(true)}>{t`Finish`}</button>
       </div>
       {dots}
@@ -776,9 +815,9 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
           <section className="live-why" aria-label={t`Why skip ${whyOf.display_name}?`} data-testid="live-why">
             <h2>{t`Why skip ${whyOf.display_name}?`}</h2>
             <div className="live-why-row">
-              {(['equipment', 'pain', 'too_hard', 'not_for_me', 'no_time'] as SkipReason[]).map((w) => (
+              {SKIP_REASONS.map((w) => (
                 <button key={w} onClick={() => { setSkipWhy((v) => ({ ...v, [whyOf.id]: w })); setAskWhy(null) }}>
-                  {{ equipment: t`Equipment taken`, pain: t`It hurts`, too_hard: t`Too hard`, not_for_me: t`Not for me`, no_time: t`No time` }[w]}
+                  {skipReasonLabel(w)}
                 </button>
               ))}
             </div>
@@ -812,7 +851,7 @@ function firstSets(p: Prescription, prev: number | null): SetRow[] {
 
 /** One step up or down: the next dumbbell or kettlebell, or a small plate change on a bar,
  *  machine or cable. */
-function weightStep(p: Prescription, kg: number): number {
+export function weightStep(p: Prescription, kg: number): number {
   if (p.load_per === 'kettlebell') return 4
   if (p.load_per === 'dumbbell') return 2
   return kg >= 20 ? 5 : 2.5

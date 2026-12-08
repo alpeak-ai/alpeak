@@ -47,6 +47,7 @@ GLOSSARY: list[tuple[str, str]] = [
     (r"(?<!\w)(de la |la |le )?graisse", "gras (« tu perds du gras, pas du muscle »)"),
     (r"(?i)perdre du gras|perte de gras", "« perdre du poids », « perte de poids » (Thib, 2026-12-08: the goal people name)"),
     (r"grands? dorsaux", "dorsaux"),
+    (r"(?i)corps entier|(?<!\w)full[ -]?body(?!\w)", "« tout le corps » (Thib, 2026-12-08)"),
     (r"\w·\w", "no inclusive dots: masculine generic, or a word without gender"),
     (r"(?<!\w)physio(?!\w)", "kinésithérapeute"),
     (r"(?i)(?<!\w)charges?(?!\w)(?! aiguë| du quotidien)", "« poids » (Thib, 2026-12-06: « charge » is gym jargon)"),

@@ -2441,7 +2441,7 @@ msgstr "haut et bas du corps"
 
 #: app/coach/planner.py
 msgid "whole body"
-msgstr "corps entier"
+msgstr "tout le corps"
 
 #: app/coach/planner.py
 msgid "{goal}: {weeks} weeks, {shape}"
@@ -3424,7 +3424,7 @@ msgstr "dimanche"
 
 #: app/i18n_content.py
 msgid "full body"
-msgstr "corps entier"
+msgstr "tout le corps"
 
 #: app/i18n_content.py
 msgid "upper body"
@@ -4308,12 +4308,12 @@ msgstr "{days} séances par semaine, comme tu en as l’habitude."
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Full body, {days} days a week: every muscle gets trained {days} times a week."
-msgstr "Corps entier, {days} jours par semaine : chaque muscle est travaillé {days} fois par semaine."
+msgstr "Tout le corps, {days} jours par semaine : chaque muscle est travaillé {days} fois par semaine."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Full body once a week: one workout still covers every muscle."
-msgstr "Corps entier une fois par semaine : une seule séance couvre quand même chaque muscle."
+msgstr "Tout le corps une fois par semaine : une seule séance couvre quand même chaque muscle."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4398,7 +4398,7 @@ msgstr "Couvre {pattern} pour que la semaine travaille chaque mouvement principa
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Every full-body workout keeps one exercise for your core, so it gets trained a few times a week like your other muscles."
-msgstr "Chaque séance corps entier garde un exercice pour tes abdos, pour qu’ils travaillent plusieurs fois par semaine, comme tes autres muscles."
+msgstr "Chaque séance pour tout le corps garde un exercice pour tes abdos, pour qu’ils travaillent plusieurs fois par semaine, comme tes autres muscles."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4408,7 +4408,7 @@ msgstr "En début de séance, quand tu es en pleine forme : c’est l’exercice
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a deadlift-style lift, alternating, so the week covers both."
-msgstr "{pattern} garde tes jambes dans cette séance corps entier : chaque jour corps entier travaille un squat ou un mouvement de type soulevé de terre, en alternance, pour que la semaine couvre les deux."
+msgstr "{pattern} garde tes jambes dans cette séance pour tout le corps : chacune de ces séances travaille un squat ou un mouvement de type soulevé de terre, en alternance, pour que la semaine couvre les deux."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

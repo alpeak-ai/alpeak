@@ -78,6 +78,7 @@ The style test fails on the calques found so far; add any new one there.
 | membership, Free plan | formule, Gratuit, Coach | abonnement Free |
 | privacy notice | politique de confidentialité | avis de confidentialité |
 | lose weight (the goal) | perdre du poids, perte de poids | perdre du gras, perte de gras |
+| full body (a workout or week that trains every muscle) | tout le corps (« séance pour tout le corps ») | corps entier, full body (Thib, 2026-12-08) |
 | fat (what you lose) | gras (« tu perds du gras, pas du muscle ») | graisse |
 | get stronger | gagner en force | devenir plus fort |
 | kettlebell | un kettlebell | une kettlebell |

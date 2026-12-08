@@ -18,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import pytest
+from cryptography.fernet import Fernet
 
 from app.container import get_container
 from app.data.observation import ObservationQuery
@@ -28,7 +29,7 @@ from .test_tenancy import AS_BOB, BOB, OWNER, two_user_client
 
 CLIENT_ID = "alpeak-client"
 CLIENT_SECRET = "alpeak-secret"
-TOKEN_KEY = "Zm9yLXRlc3RzLW9ubHktMzItYnl0ZXMtbG9uZy1rZXk="  # a valid Fernet key
+TOKEN_KEY = Fernet.generate_key().decode()  # made at run time, never a fixed key
 
 
 class GarminStandIn:

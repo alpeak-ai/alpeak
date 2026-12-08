@@ -1215,8 +1215,8 @@ msgid "Coach is now included for {name}"
 msgstr "Coach is now included for {name}"
 
 #: src/components/Coach.tsx
-msgid "Coach is typing"
-msgstr "Coach is typing"
+msgid "Coach is writing"
+msgstr "Coach is writing"
 
 #: src/components/Admin.tsx
 msgid "Coach model"
@@ -3172,6 +3172,10 @@ msgstr "Not now"
 msgid "Not on this server"
 msgstr "Not on this server"
 
+#: src/components/Coach.tsx
+msgid "Not sent. Tap to try again."
+msgstr "Not sent. Tap to try again."
+
 #: src/components/ProfileCards.tsx
 msgid "Not set yet"
 msgstr "Not set yet"
@@ -3278,10 +3282,6 @@ msgstr "One or two new exercises every few weeks, each with a reason."
 #: src/components/ProfileCards.tsx
 msgid "One plain line of why, only when it matters."
 msgstr "One plain line of why, only when it matters."
-
-#: src/components/Coach.tsx
-msgid "Online"
-msgstr "Online"
 
 #: src/components/Admin.tsx
 msgid "Only people you let in can join"
@@ -3910,6 +3910,10 @@ msgstr "Send"
 #: src/components/LoginPage.tsx
 msgid "Send a new code"
 msgstr "Send a new code"
+
+#: src/components/Coach.tsx
+msgid "Send again"
+msgstr "Send again"
 
 #: src/components/You.tsx
 msgid "Send feedback"
@@ -4820,10 +4824,6 @@ msgstr "Try again in a moment."
 #: src/lib/integrations.ts
 msgid "Try again later."
 msgstr "Try again later."
-
-#: src/components/Coach.tsx
-msgid "Unavailable"
-msgstr "Unavailable"
 
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx

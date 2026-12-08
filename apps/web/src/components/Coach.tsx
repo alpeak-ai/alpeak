@@ -1,6 +1,6 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type RefObject } from 'react'
 import { adaptApply, BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, PlanConflictError, undoChange } from '../api'
-import { useStore, withStored } from '../store'
+import { rememberUndone, useStore, withStored } from '../store'
 import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput, OnboardingQuestion, OnboardingRecap, QuickReply, Session } from '../types'
 import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme } from '../lib/plan'
 import { errMsg } from '../lib/sessionOps'
@@ -40,6 +40,9 @@ export interface Msg {
   picked?: number
   /** Plan rules the reply explained from: "Why?" chips that open their evidence. */
   reasons?: ChatReason[]
+  /** A message of theirs that never reached the coach (no connection, server error):
+   *  it stays in the thread with a way to send it again. */
+  failed?: boolean
 }
 
 /** The plan-built message starts this way (orchestrator._plan_ready), in English or in
@@ -86,6 +89,13 @@ const WELCOME = msg`Let's set up your training.`
 /** The setup's opening line, shown (not stored) while the setup flow is open. */
 const FORM_INTRO = msg`A few quick questions first.`
 
+/** What they were typing and didn't send, kept on this device (a reload, the app closed). */
+const DRAFT_KEY = 'alpeak.coachDraft'
+const readDraft = () => { try { return localStorage.getItem(DRAFT_KEY) ?? '' } catch { return '' } }
+const keepDraft = (text: string) => {
+  try { if (text.trim()) localStorage.setItem(DRAFT_KEY, text); else localStorage.removeItem(DRAFT_KEY) } catch { /* private mode */ }
+}
+
 const timeOf = (at?: string) => (at ? new Date(at).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }) : '')
 
 /** Distance from the bottom (px) still counted as "reading the latest message". */
@@ -114,7 +124,8 @@ export function Coach({ active = true }: { active?: boolean }) {
   // Setup answered before signing in (GuestSetup), being sent now that the account exists.
   const [resuming, setResuming] = useState(() => readPendingSetup() !== null)
   const resumed = useRef(false)
-  const [input, setInput] = useState('')
+  const [input, setInputState] = useState(readDraft)
+  const setInput = useCallback((text: string) => { setInputState(text); keepDraft(text) }, [])
   const [busy, setBusy] = useState(false)
   // What the wait is for: a typed message (the coach model works on it), a tap, a build.
   const [waiting, setWaiting] = useState<Waiting>(null)
@@ -124,6 +135,7 @@ export function Coach({ active = true }: { active?: boolean }) {
   const [ruleOpen, setRuleOpen] = useState<ChatReason | null>(null)
   const threadRef = useRef<HTMLDivElement>(null)
   const taRef = useRef<HTMLTextAreaElement>(null)
+  useKeyboardInset(active, taRef)
   // Conventional chat scrolling: open at the latest message; follow new messages only
   // while the reader is at the bottom (else offer a jump button); keep the position when
   // older messages are prepended on scroll-up.
@@ -256,7 +268,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     setMessages((m) => [...m, { role: 'user', text, at: new Date().toISOString() }])
     try {
       const res = await chat(text, convo)
-      landed(res)
+      landed(res, text)
       void reloadStatus()
       return res
     } catch (e) {
@@ -266,12 +278,22 @@ export function Coach({ active = true }: { active?: boolean }) {
         void reloadStatus()
         return null
       }
-      if (e instanceof BudgetReachedError) { setBudgetHit(true); setBudgetMsg(e.detail.message ?? '') }
-      else if (e instanceof CoachOfflineError) void reloadStatus()
-      else toast(errMsg(e), 'error')
-      // Put the unsent text back so nothing is lost.
-      setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === text ? m.slice(0, -1) : m))
-      setInput(text)
+      if (e instanceof BudgetReachedError || e instanceof CoachOfflineError) {
+        if (e instanceof BudgetReachedError) { setBudgetHit(true); setBudgetMsg(e.detail.message ?? '') }
+        else void reloadStatus()
+        // The coach is paused: the text goes back in the box, for when it's back.
+        setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === text ? m.slice(0, -1) : m))
+        setInput(text)
+        return null
+      }
+      // Not sent (no connection, the server failed): it stays in the thread, marked, with
+      // a tap to send it again, as messaging apps do. The server's own words ("Try again
+      // in a moment") still show; a browser's ("Failed to fetch") never do.
+      if (!(e instanceof TypeError)) toast(errMsg(e), 'error')
+      setMessages((m) => {
+        const k = m.map((x) => x.role === 'user' && x.text === text && !x.id).lastIndexOf(true)
+        return k < 0 ? m : m.map((x, j) => (j === k ? { ...x, failed: true } : x))
+      })
       return null
     } finally {
       setBusy(false)
@@ -279,8 +301,16 @@ export function Coach({ active = true }: { active?: boolean }) {
     }
   }
 
+  /** Send a message that didn't go through again: it moves to the end of the thread. */
+  function resend(i: number) {
+    const m = messages[i]
+    if (!m?.failed || busy || paused) return
+    setMessages((all) => all.filter((_, j) => j !== i))
+    void send(m.text)
+  }
+
   /** Show a coach reply, and follow where onboarding stands after it. */
-  function landed(res: ChatResponse) {
+  function landed(res: ChatResponse, sentText?: string) {
     setConvo(res.conversation_id)
     const reply: Msg = {
       role: 'assistant',
@@ -288,7 +318,10 @@ export function Coach({ active = true }: { active?: boolean }) {
       text: res.reply,
       planDiff: res.plan_diff ?? undefined,
       citations: res.citations?.length ? res.citations : undefined,
-      quickReplies: res.quick_replies?.length ? res.quick_replies : undefined,
+      quickReplies: res.quick_replies?.length ? res.quick_replies
+        // The coach couldn't answer (the model timed out): one tap sends it again.
+        : res.flags?.includes('turn_failed') && sentText ? [{ label: t`Send again`, action: 'retry', text: sentText }]
+          : undefined,
       reasons: res.reasons?.length ? res.reasons : undefined,
     }
     setMessages((m) => withStored(m, reply, res.messages))
@@ -428,6 +461,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     try {
       replacePlan(await undoChange(msg.planDiff.plan_id, msg.planDiff.expected_version))
       setMessages((m) => m.map((x, k) => (k === i ? { ...x, undone: true } : x)))
+      rememberUndone(msg.id)
     } catch (e) {
       toast(errMsg(e), 'error')
       void reloadPlan()
@@ -494,6 +528,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     else if (q.action === 'open_today') { setTab('today'); window.scrollTo({ top: 0 }) }
     else if (q.action === 'open_away') { openAwaySheet(q.from, q.until); setTab('plan') }
     else if (q.action === 'undo') void undoMoved(q)
+    else if (q.action === 'retry') { if (q.text) void send(q.text) }
     // A sentence for them to finish ("Exercises I like: "), in the box like Today's starters.
     else if (q.action === 'starter') setCoachStarter(`${q.label}${i18n.locale.startsWith('fr') ? ' : ' : ': '}`)
     else void send(q.label)
@@ -564,7 +599,6 @@ export function Coach({ active = true }: { active?: boolean }) {
           <button className="live-round" aria-label={t`Back to workout`} onClick={() => setCoachOverWorkout(false)}><Icon name="back" /></button>
         )}
         <h1>{t`Coach`}</h1>
-        <span className={`status-dot ${paused ? 'off' : 'on'}`} title={paused ? t`Unavailable` : t`Online`} />
       </header>
       <div className="thread-wrap">
       <div className="thread" role="log" ref={threadRef} onScroll={() => void onScroll()}>
@@ -574,7 +608,7 @@ export function Coach({ active = true }: { active?: boolean }) {
           {(i === 0 || dayLabel(m.at) !== dayLabel(shown[i - 1].at)) && (
             <div className="day-sep"><span>{dayLabel(m.at)}</span></div>
           )}
-          <div className={`msg ${m.role}`} title={timeOf(m.at)}>
+          <div className={`msg ${m.role}${m.failed ? ' failed' : ''}${i > 0 && shown[i - 1].role === m.role ? ' follow' : ''}`} title={timeOf(m.at)}>
             {m.role === 'assistant'
               ? m.text.includes(RECAP_MARK)
                 ? <>
@@ -629,7 +663,7 @@ export function Coach({ active = true }: { active?: boolean }) {
             {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && m.planDiff.applicable && (
               <div className={`diff${m.undone ? ' undone' : ''}`} data-testid="plan-diff-card">
                 <div className="diff-head">
-                  <Icon name={m.undone ? 'bolt' : 'check'} size={16} /> {m.undone ? t`Undone` : t`Plan updated`}
+                  <Icon name={m.undone ? 'sync' : 'check'} size={16} /> {m.undone ? t`Undone` : t`Plan updated`}
                   {!m.undone && plan?.version === m.planDiff.expected_version && (
                     <button className="btn ghost small diff-undo" disabled={busy} onClick={() => void undo(i)}>{t`Undo`}</button>
                   )}
@@ -653,6 +687,11 @@ export function Coach({ active = true }: { active?: boolean }) {
               </div>
             )}
           </div>
+          {m.failed && (
+            <button className="msg-failed" data-testid="message-not-sent" disabled={busy || paused} onClick={() => resend(i)}>
+              <Icon name="alert" size={14} /> {t`Not sent. Tap to try again.`}
+            </button>
+          )}
           </Fragment>
         ))}
         {busy && draft && (
@@ -661,7 +700,7 @@ export function Coach({ active = true }: { active?: boolean }) {
           </div>
         )}
         {busy && !draft && (
-          <div className="msg assistant typing" aria-label={t`Coach is typing`} data-testid="coach-typing">
+          <div className="msg assistant typing" aria-label={t`Coach is writing`} data-testid="coach-typing">
             <span className="dots" aria-hidden="true"><span /><span /><span /></span>
             {status && <span className="typing-status" role="status" key={status}>{status}…</span>}
           </div>
@@ -720,6 +759,7 @@ export function Coach({ active = true }: { active?: boolean }) {
                 // Says what the coach is for, in the box itself: nothing floats over the chat.
                 : coachOverWorkout ? t`How's the workout going?` : t`How's your week going?`}
             aria-label={t`Message`}
+            enterKeyHint={coarse ? 'enter' : 'send'}
             onChange={(e) => {
               setInput(e.target.value)
               e.target.style.height = ''
@@ -732,7 +772,9 @@ export function Coach({ active = true }: { active?: boolean }) {
               }
             }}
           />
-          <button className="icon-btn accent" onClick={() => void send()} disabled={busy || !input.trim() || paused} aria-label={t`Send`}>
+          <button className="icon-btn accent composer-send" onClick={() => void send()} disabled={busy || !input.trim() || paused} aria-label={t`Send`}
+            // Tapping send keeps the keyboard up, as messaging apps do.
+            onPointerDown={(e) => { if (coarse) e.preventDefault() }}>
             <Icon name="send" />
           </button>
         </div>
@@ -1085,4 +1127,50 @@ function CardRowView({ r }: { r: CardRow }) {
       <span className="op-now"><span className="op-from"><span className="op-tag muted">{t`Drop`}</span> <s>{r.name}</s></span></span>
     </li>
   )
+}
+
+/** On a phone, with the keyboard up in the chat: the chat fits the space above it (the
+ *  message box sits on the keyboard, the newest message stays in view) and the tab bar
+ *  steps aside. Browsers that only shrink the visible part (iOS Safari, Chrome on Android)
+ *  get the chat placed on that part (--kb-top, --kb-bottom); `kb-open` on <html> hides the
+ *  tab bar. */
+function useKeyboardInset(active: boolean, taRef: RefObject<HTMLTextAreaElement | null>) {
+  useEffect(() => {
+    const vv = window.visualViewport
+    const root = document.documentElement
+    if (!active) return
+    const coarse = window.matchMedia?.('(pointer: coarse)').matches
+    if (!coarse) return
+    const update = () => {
+      const focused = document.activeElement === taRef.current
+      const bottom = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0
+      // Focus is the sign on every phone: an app that resizes itself for the keyboard
+      // reports no hidden part at all.
+      const open = focused
+      root.classList.toggle('kb-open', open)
+      root.style.setProperty('--kb-bottom', `${open ? bottom : 0}px`)
+      root.style.setProperty('--kb-top', `${open && vv ? vv.offsetTop : 0}px`)
+    }
+    const ta = taRef.current
+    // Leaving the box: the chat grows back a moment later, so the tap that left it (a
+    // chip, "Undo") lands on what was under the finger, not on what slid there.
+    let later = 0
+    const blurred = () => { later = window.setTimeout(update, 250) }
+    const focused = () => { window.clearTimeout(later); update() }
+    vv?.addEventListener('resize', update)
+    vv?.addEventListener('scroll', update)
+    ta?.addEventListener('focus', focused)
+    ta?.addEventListener('blur', blurred)
+    update()
+    return () => {
+      window.clearTimeout(later)
+      vv?.removeEventListener('resize', update)
+      vv?.removeEventListener('scroll', update)
+      ta?.removeEventListener('focus', focused)
+      ta?.removeEventListener('blur', blurred)
+      root.classList.remove('kb-open')
+      root.style.removeProperty('--kb-bottom')
+      root.style.removeProperty('--kb-top')
+    }
+  }, [active, taRef])
 }

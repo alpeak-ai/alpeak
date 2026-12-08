@@ -67,7 +67,21 @@ function toMsgs(history: ChatMessageOut[]): Msg[] {
       id: m.id, at: m.created_at, role: m.role as 'user' | 'assistant', text: m.content,
       // A check-in the coach posted on its own keeps its taps after a reload.
       ...(m.quick_replies?.length ? { quickReplies: m.quick_replies } : {}),
+      // A reply's change card stays under it (undone on this device: shown as undone).
+      ...(m.card ? { planDiff: m.card, ...(undoneCards().has(m.id) ? { undone: true } : {}) } : {}),
     }))
+}
+
+const UNDONE_KEY = 'alpeak.undoneCards'
+/** Cards undone on this device, by message id: a reload shows them as undone. */
+export function undoneCards(): Set<string> {
+  try { return new Set(JSON.parse(localStorage.getItem(UNDONE_KEY) ?? '[]') as string[]) } catch { return new Set() }
+}
+export function rememberUndone(id: string | undefined) {
+  if (!id) return
+  // The latest few are enough: an older card's Undo is gone anyway (the plan moved on).
+  const ids = [...undoneCards(), id].slice(-50)
+  try { localStorage.setItem(UNDONE_KEY, JSON.stringify(ids)) } catch { /* private mode */ }
 }
 /** `action`: one button on the toast (Undo after a change that moved other workouts). */
 export interface ToastAction { label: string; run: () => void }

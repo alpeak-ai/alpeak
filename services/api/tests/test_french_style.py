@@ -35,8 +35,8 @@ GLOSSARY: list[tuple[str, str]] = [
     (r"semaines? plus légères?", "semaine allégée"),
     (r"(?i)(?<!\w)plans?(?!\w)", "entraînement (« ton entraînement »)"),
     (r"(?i)(?<!\w)programmes?(?!\w)(?! d[’']entraînement| alimentaire)",
-     "« ton entraînement » (Thib, 2026-12-08); « cycle » for one block of weeks; "
-     "« programme » only as « programme d’entraînement »"),
+     ("« ton entraînement » (Thib, 2026-12-08); « cycle » for one block of weeks; "
+      "« programme » only as « programme d’entraînement »")),
     (r"(?<!\w)appli(?!\w)", "application"),
     (r"(?<!\w)apps?(?!\w)", "application (« app » reads as English)"),
     (r"avis de confidentialité", "politique de confidentialité"),

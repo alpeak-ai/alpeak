@@ -2,7 +2,7 @@
   "id": "evidence-periodization-v1",
   "name": "Progression, deloads, breaks and concurrent training",
   "description": "How to progress, deload, come back from a break and combine lifting with endurance work, from the rule book's checked sources.",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "domain": "periodization",
   "status": "approved",
   "curator": "rulebook",
@@ -599,7 +599,8 @@
         "effect": "individualised progressive training counters age-related strength loss",
         "rules": [
           "age.older_adults.v1",
-          "population.older_adults.v1"
+          "population.older_adults.v1",
+          "warmup.who.v1"
         ]
       }
     },
@@ -628,7 +629,8 @@
         "variable": "return to exercise after birth",
         "effect": "a gradual return is safe and desirable; pelvic floor training is low-risk, its benefit after birth is modest",
         "rules": [
-          "population.after_birth.v1"
+          "population.after_birth.v1",
+          "warmup.who.v1"
         ]
       }
     },
@@ -655,7 +657,8 @@
         "rules": [
           "time.paired_sets.v1",
           "goal.fat_loss_outside.v1",
-          "population.high_body_weight.v1"
+          "population.high_body_weight.v1",
+          "warmup.who.v1"
         ]
       }
     },
@@ -745,7 +748,7 @@
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.8.0",
+    "generated_from": "rulebook 1.9.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

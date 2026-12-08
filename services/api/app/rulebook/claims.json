@@ -783,6 +783,118 @@
       "sources": [
         "craven2022_sleep_loss"
       ]
+    },
+    {
+      "id": "warmup_general_performance",
+      "title": "Warming up before training",
+      "topic": "volume",
+      "tags": [
+        "warm-up",
+        "warm up",
+        "before training",
+        "performance",
+        "muscle temperature"
+      ],
+      "search": "(TITLE_ABS:\"warm-up\" OR TITLE_ABS:\"warming-up\" OR TITLE_ABS:\"warm up\") AND (TITLE_ABS:performance OR TITLE_ABS:strength OR TITLE_ABS:power) AND (TITLE_ABS:\"systematic review\" OR TITLE_ABS:\"meta-analysis\" OR TITLE_ABS:review)",
+      "variable": "an active warm-up before the work",
+      "effect": "better strength and power in most measured outcomes",
+      "population": "healthy adults and athletes in the studies",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Warming up improves performance in most measured outcomes, with little sign of harm. Heavy, movement-specific warm-ups help strength and power most. Much of the effect comes from warmer muscles: about 2-5% more performance per 1 °C.",
+      "sources": [
+        "fradkin2010_warmup",
+        "mccrary2015_warmup",
+        "mcgowan2015_warmup"
+      ]
+    },
+    {
+      "id": "warmup_fades_after_stopping",
+      "title": "When to warm up and for how long",
+      "topic": "volume",
+      "tags": [
+        "warm-up",
+        "how long",
+        "cold",
+        "timing",
+        "muscle temperature"
+      ],
+      "search": "(TITLE_ABS:\"warm-up\" OR TITLE_ABS:\"warming-up\") AND (TITLE_ABS:\"muscle temperature\" OR TITLE_ABS:transition OR TITLE_ABS:duration)",
+      "variable": "time between the warm-up and the work, and the warm-up's length",
+      "effect": "the benefit fades within 15-20 minutes; an over-long warm-up tires",
+      "population": "athletes and active adults",
+      "evidence_level": "narrative-review",
+      "certainty": "moderate",
+      "statement": "Muscle temperature falls as soon as the warm-up stops, and much of the benefit is gone 15-20 minutes later, so the warm-up goes right before the work. Keep the easy aerobic part well under 15 minutes so it does not tire.",
+      "sources": [
+        "mcgowan2015_warmup"
+      ]
+    },
+    {
+      "id": "warmup_sets_heavy_loads",
+      "title": "Lighter sets before a lift",
+      "topic": "volume",
+      "tags": [
+        "warm-up sets",
+        "ramp-up sets",
+        "lighter sets",
+        "before heavy sets",
+        "specific warm-up"
+      ],
+      "search": "(TITLE_ABS:\"warm-up\" OR TITLE_ABS:\"warming-up\") AND (TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"resistance exercise\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:1RM OR TITLE_ABS:\"maximal strength\")",
+      "variable": "load and reps of the lighter sets before a lift",
+      "effect": "most help before heavy sets when the last lighter set is close to the working load with few reps",
+      "population": "small studies, adults, mostly resistance-trained men",
+      "evidence_level": "systematic-review",
+      "certainty": "low",
+      "statement": "Before heavy lifting, lighter sets that climb toward the working weight with few reps (for example 8 reps at 50%, then 3 at 70-80% of the heaviest single rep) help maximal strength most; very light or high-rep warm-up sets add little. A general warm-up alone gives mixed results; a general warm-up followed by a short specific one tends to help.",
+      "sources": [
+        "ribeiro2021_warmup",
+        "neves2021_warmup"
+      ]
+    },
+    {
+      "id": "static_stretch_short_trivial",
+      "title": "Stretching before lifting",
+      "topic": "volume",
+      "tags": [
+        "stretching",
+        "static stretching",
+        "before lifting",
+        "warm-up"
+      ],
+      "search": "(TITLE_ABS:\"static stretching\") AND (TITLE_ABS:strength OR TITLE_ABS:power OR TITLE_ABS:performance)",
+      "variable": "length of static stretches before the work",
+      "effect": "60 s or less per muscle: trivial loss (1-2%); longer: 4-7.5% loss",
+      "population": "healthy adults and athletes",
+      "evidence_level": "narrative-review",
+      "certainty": "moderate",
+      "statement": "Static stretches of 60 s or less per muscle cost only about 1-2% strength and power; longer holds cost about 4-7.5%. Inside a full warm-up with dynamic moves, short stretches cause no loss, but they add nothing for lifting either.",
+      "sources": [
+        "chaabene2019_stretch"
+      ]
+    },
+    {
+      "id": "warmup_injury_unproven",
+      "title": "Warm-ups and injuries",
+      "topic": "volume",
+      "tags": [
+        "warm-up",
+        "injury",
+        "injury prevention",
+        "routine"
+      ],
+      "search": "(TITLE_ABS:\"warm-up\" OR TITLE_ABS:\"warming-up\") AND (TITLE_ABS:injury OR TITLE_ABS:injuries) AND (TITLE_ABS:prevention OR TITLE_ABS:risk)",
+      "variable": "a single warm-up before training",
+      "effect": "no proven change in injury risk",
+      "population": "athletes; no studies in recreational lifters",
+      "evidence_level": "narrative-review",
+      "certainty": "low",
+      "statement": "Whether a single warm-up lowers injury risk is unproven: a review of upper-body warm-ups found no injury studies, and the case for prevention rests on longer programmes in sport. Warm-ups are best fitted to the person and the day, and a familiar routine helps focus.",
+      "sources": [
+        "afonso2023_warmup",
+        "mccrary2015_warmup"
+      ]
     }
   ]
 }

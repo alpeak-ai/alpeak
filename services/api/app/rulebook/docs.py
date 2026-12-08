@@ -23,7 +23,7 @@ _DOMAINS = [
     ("frequency", "Frequency"), ("split", "Split"), ("schedule", "Schedule"),
     ("events", "Planned events"),
     ("selection", "Exercise selection and order"), ("novelty", "New exercises"),
-    ("time", "Session time"),
+    ("time", "Session time"), ("warmup", "Warm-up"),
     ("rest", "Rest"), ("progression", "Progression"), ("block", "Block"),
     ("feedback", "What you told the coach"),
     ("deload", "Deload"), ("ramp", "Ramp after a break"), ("age", "Age"), ("sex", "Sex"),

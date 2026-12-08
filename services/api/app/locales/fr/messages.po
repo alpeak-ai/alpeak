@@ -4835,3 +4835,73 @@ msgstr "Tu as demandé à travailler cela, donc {exercise} termine chaque séanc
 msgctxt "rulebook"
 msgid "A rough night or a flat day costs a few percent of strength, so today's workout is a little lighter."
 msgstr "Une mauvaise nuit ou un coup de mou te coûte quelques pour cent de force, alors ta séance du jour est un peu allégée."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} minutes of easy cardio, then moves for today's lifts, just before you start: warm muscles lift better."
+msgstr "{minutes} min de cardio tranquille, puis quelques mouvements qui préparent les exercices du jour, juste avant de commencer : on soulève mieux avec des muscles chauds."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} minutes of moves for today's lifts, just before you start: warm muscles lift better."
+msgstr "{minutes} min de mouvements qui préparent les exercices du jour, juste avant de commencer : on soulève mieux avec des muscles chauds."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lighter sets first ({sets}), so the heavy ones go well."
+msgstr "D’abord des séries plus légères ({sets}), pour que les lourdes se passent bien."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "One lighter set first ({sets}) to get the feel of the weight."
+msgstr "Une série plus légère d’abord ({sets}), pour sentir le poids."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Moves rather than long stretches before lifting: long holds cost a little strength."
+msgstr "Des mouvements plutôt que de longs étirements avant de soulever : tenir longtemps un étirement fait perdre un peu de force."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} minutes, with standing moves and something to hold: joints like a slower start."
+msgstr "{minutes} min, debout, avec un appui à portée de main : les articulations aiment démarrer en douceur."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Starts with breathing and your pelvic floor, and nothing bouncy."
+msgstr "On commence par la respiration et le périnée, et rien qui sautille."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Low-impact moves only, no jumping."
+msgstr "Que des mouvements sans impact, pas de sauts."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Moves you can do seated."
+msgstr "Des mouvements à faire assis."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} more minutes of easy moving today, as your body feels it."
+msgstr "{minutes} min de plus à bouger tranquillement aujourd’hui, vu comment tu te sens."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} more minutes of easy cardio: cold muscles take longer to warm up."
+msgstr "{minutes} min de cardio tranquille en plus : des muscles froids mettent plus de temps à chauffer."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "No cardio in the warm-up: you get here moving."
+msgstr "Pas de cardio dans l’échauffement : tu arrives en ayant déjà bougé."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A shorter warm-up, moves only, since you've been skipping it."
+msgstr "Un échauffement plus court, juste les mouvements, puisque tu le sautes souvent."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "One gentle move for your {area} before the lift that uses it."
+msgstr "Un mouvement doux pour préparer {area} avant l’exercice qui en a besoin."

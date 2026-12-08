@@ -1,26 +1,57 @@
-"""A weight on every lift from the first workout (load.first_guess.v1): with nothing known
-(no history, no weight given, nothing logged) a weighted lift still gets a light first guess
-to start from, shown as a guess and never stored as a starting weight."""
+"""A weight on every lift from the first workout (load.first_guess.v2): with nothing known
+(no history, no weight given, nothing logged) a weighted lift still gets a first guess to
+start from, worked out for the person (body weight, sex, level, age), in a weight the
+equipment comes in, shown as a guess and never stored as a starting weight.
+
+The sweep at the bottom checks every weighted exercise in the catalog for a grid of people
+and every test persona: a plausible weight, in real equipment steps, that moves the right
+way with strength (a 6 kg lat pulldown for a grown man was the bug that started this)."""
 
 from __future__ import annotations
 
 from datetime import date
+from itertools import product
 
 import pytest
 
 from app.coach.planner import generate_plan
-from app.coach.start_loads import first_guess, loadable
+from app.coach.start_loads import first_guess, loadable, stamp_guesses
 from app.data.exercise_db import get_catalog
-from app.models import ExperienceLevel, UserModel
+from app.data.repository import InMemoryRepository
+from app.models import ExperienceLevel, IntensityType, Prescription, UserModel
+
+from .scenarios.personas import PERSONAS
 
 GUESSED = {"barbell", "dumbbell", "kettlebell", "machine", "cable"}
+KETTLEBELLS = {4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 48}
+LEVELS = list(ExperienceLevel)
 
 
-def _plan(equipment: list[str], **over):
-    user = UserModel(**{"goals": ["get stronger"], "experience_level": ExperienceLevel.beginner,
-                        "days_per_week": 3, "session_minutes": 60, "equipment": equipment,
-                        "constraints_asked": True, **over})
+def _user(**over) -> UserModel:
+    return UserModel(**{"user_id": "u1", "goals": ["get stronger"],
+                        "experience_level": ExperienceLevel.beginner, "days_per_week": 3,
+                        "session_minutes": 60, "constraints_asked": True,
+                        "equipment": ["barbell", "dumbbell", "machine", "cable", "kettlebell",
+                                      "body only"], **over})
+
+
+def _plan(equipment: list[str] | None = None, **over):
+    user = _user(**({"equipment": equipment} if equipment else {}), **over)
     return generate_plan(user, get_catalog(), weeks=4, start=date(2026, 11, 30))
+
+
+def _rx(ex_id: str, rep_low: int = 8, rir: float = 2) -> Prescription:
+    ex = get_catalog().get(ex_id)
+    assert ex is not None
+    return Prescription(exercise_id=ex_id, display_name=ex.name, rep_low=rep_low,
+                        rep_high=rep_low + 4, intensity_type=IntensityType.rir,
+                        intensity_value=rir)
+
+
+def _guess(ex_id: str, rep_low: int = 8, rir: float = 2, **who) -> float:
+    kg = first_guess(_rx(ex_id, rep_low, rir), _user(**who) if who else None)
+    assert kg is not None, ex_id
+    return kg
 
 
 @pytest.mark.parametrize("equipment", [
@@ -40,21 +71,6 @@ def test_every_weighted_lift_has_a_weight_to_start_from(equipment):
                 assert p.guess_kg is None, p.display_name
 
 
-def test_the_guess_is_light_and_by_kind_of_lift():
-    catalog = get_catalog()
-    for s in _plan(["barbell", "dumbbell", "machine", "cable", "kettlebell"]).all_sessions():
-        for p in s.prescriptions:
-            ex = catalog.get(p.exercise_id)
-            if p.guess_kg is None or ex is None:
-                continue
-            # Light: an empty bar at most, small dumbbells and kettlebells.
-            assert p.guess_kg <= 20
-            if ex.equipment == "dumbbell":
-                assert p.guess_kg <= 10
-            if ex.mechanic == "isolation" and ex.equipment == "dumbbell":
-                assert p.guess_kg == 4
-
-
 def test_a_known_weight_replaces_the_guess():
     plan = _plan(["dumbbell"])
     p = next(p for s in plan.all_sessions() for p in s.prescriptions if p.guess_kg)
@@ -69,3 +85,132 @@ def test_the_guess_is_sent_with_the_plan():
     guesses = [p["guess_kg"] for b in dumped["blocks"] for w in b["weeks"]
                for s in w["sessions"] for p in s["prescriptions"]]
     assert any(g for g in guesses)
+
+
+def test_a_lat_pulldown_fits_the_person():
+    """The bug: 6 kg on a lat pulldown. Evidence-shaped ranges for 3 x 8-12, 2 in the tank."""
+    assert 25 <= _guess("lat_pulldown", sex="male", body_mass_kg=80) <= 45
+    assert 40 <= _guess("lat_pulldown", sex="male", body_mass_kg=80,
+                        experience_level=ExperienceLevel.intermediate) <= 65
+    assert 10 <= _guess("lat_pulldown", sex="female", body_mass_kg=60) <= 25
+    assert 15 <= _guess("lat_pulldown") <= 35  # nothing said about them
+
+
+def test_other_anchor_lifts_fit_the_person():
+    assert 3 <= _guess("dumbbell_bicep_curl", sex="female", body_mass_kg=60) <= 8
+    assert 50 <= _guess("barbell_full_squat", 5, 2, sex="male", body_mass_kg=80,
+                        experience_level=ExperienceLevel.intermediate) <= 95
+    assert 50 <= _guess("leg_press", sex="male", body_mass_kg=80) <= 130
+
+
+def test_the_guess_follows_the_profile_through_the_store():
+    repo = InMemoryRepository()
+    user = _user(sex="female", body_mass_kg=60)
+    repo.save_user_model(user)
+    plan = generate_plan(user, get_catalog(), weeks=4, start=date(2026, 11, 30))
+    plan.user_id = user.user_id
+    repo.save_plan(plan)
+    pid = next(p.id for s in plan.all_sessions() for p in s.prescriptions if p.guess_kg)
+
+    def guess() -> float:
+        got = repo.get_plan(plan.id)
+        assert got is not None
+        return next(p.guess_kg for s in got.all_sessions() for p in s.prescriptions
+                    if p.id == pid)
+
+    before = guess()
+    repo.save_user_model(user.model_copy(update={"sex": "male", "body_mass_kg": 90,
+                                                 "experience_level": ExperienceLevel.advanced}))
+    assert guess() > before
+
+
+def test_the_heaviest_dumbbell_they_have_caps_the_guess():
+    kg = _guess("dumbbell_bench_press", sex="male", body_mass_kg=95, dumbbell_max_kg=8,
+                experience_level=ExperienceLevel.advanced)
+    assert kg <= 8
+
+
+# ---- the sweep: every weighted exercise x a grid of people and every test persona -----------
+
+def _weighted() -> list[str]:
+    out = []
+    for ex in get_catalog().all():
+        if ex.equipment in GUESSED and loadable(_rx(ex.id)):
+            out.append(ex.id)
+    return out
+
+
+GRID = [{"sex": sex, "body_mass_kg": bw, "experience_level": lvl, "age": age}
+        for sex, bw, lvl, age in product(("male", "female", None), (50, 70, 95, 130, None),
+                                         LEVELS, (25, 50, 65, 78))]
+
+
+def _in_steps(kg: float, equipment: str, mechanic: str | None) -> bool:
+    if equipment == "kettlebell":
+        return kg in KETTLEBELLS
+    if equipment == "dumbbell":
+        return kg >= 1 and kg == int(kg) and (kg < 10 or kg % 2 == 0)
+    lightest = {"barbell": (20, 10), "machine": (10, 5), "cable": (5, 2.5)}[equipment]
+    least = lightest[1] if mechanic == "isolation" else lightest[0]
+    return kg >= least and (kg / 2.5) == int(kg / 2.5)
+
+
+def test_every_exercise_for_every_person_is_plausible():
+    catalog = get_catalog()
+    people = [_user(**who) for who in GRID] + [p.intake for p in PERSONAS.values()]
+    problems: list[str] = []
+    for ex_id in _weighted():
+        ex = catalog.get(ex_id)
+        assert ex is not None and ex.equipment
+        rx = _rx(ex_id)
+        for user in people:
+            kg = first_guess(rx, user)
+            body = user.body_mass_kg or 80
+            who = f"{ex.name} ({ex.equipment}) for {user.sex} {user.body_mass_kg} kg {user.experience_level} {user.age}"
+            if kg is None:
+                problems.append(f"no guess: {who}")
+                continue
+            if not _in_steps(kg, ex.equipment, ex.mechanic):
+                problems.append(f"not a weight the equipment comes in, {kg}: {who}")
+            per_implement = ex.equipment in ("dumbbell", "kettlebell")
+            ceiling = body * (0.6 if per_implement else 2.4 if ex.equipment == "machine" else 1.5)
+            if kg > ceiling:
+                problems.append(f"too heavy, {kg}: {who}")
+            # A trained man under 60 never gets a token weight on a multi-joint machine, cable
+            # or barbell lift (the 6 kg lat pulldown).
+            if (user.sex == "male" and (user.age or 30) < 60 and ex.mechanic == "compound"
+                    and not ex.unilateral and ex.equipment in ("machine", "cable", "barbell")
+                    and user.experience_level in (ExperienceLevel.intermediate,
+                                                  ExperienceLevel.advanced)
+                    and (ex.movement_pattern is None or ex.movement_pattern.value
+                         not in ("core", "rotation", "isolation", "other"))
+                    and kg < 20):
+                problems.append(f"too light, {kg}: {who}")
+    assert not problems, f"{len(problems)} implausible guesses, e.g.:\n" + "\n".join(problems[:25])
+
+
+@pytest.mark.parametrize("vary,values", [
+    ("experience_level", LEVELS[:1] + [ExperienceLevel.returning, ExperienceLevel.intermediate,
+                                       ExperienceLevel.advanced]),
+    ("body_mass_kg", [50, 70, 95, 130]),
+    ("sex", ["female", None, "male"]),
+    ("age", [78, 65, 50, 25]),
+])
+def test_stronger_people_never_get_a_lighter_guess(vary, values):
+    """Weaker to stronger along one answer, the rest held: the guess never goes down."""
+    base = {"sex": "male", "body_mass_kg": 75, "experience_level": ExperienceLevel.beginner, "age": 30}
+    problems = []
+    for ex_id in _weighted():
+        rx = _rx(ex_id)
+        guesses = [first_guess(rx, _user(**{**base, vary: v})) or 0 for v in values]
+        if guesses != sorted(guesses):
+            problems.append(f"{ex_id}: {guesses}")
+    assert not problems, problems[:10]
+
+
+def test_a_stamped_plan_keeps_the_guess_on_each_prescription():
+    plan = _plan()
+    stamp_guesses(plan, _user(sex="female", body_mass_kg=55))
+    for s in plan.all_sessions():
+        for p in s.prescriptions:
+            assert p.guess_kg == p.first_guess_kg

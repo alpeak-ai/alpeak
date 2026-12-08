@@ -178,6 +178,10 @@ class Prescription(Base):
     # this plan). See app/coach/start_loads.py.
     start_kg: float | None = None
     start_from: str | None = None
+    # The first guess at the weight worked out for this athlete (their body weight, sex,
+    # level, age) when nothing is known yet; kept fresh by `start_loads.stamp_guesses`
+    # whenever the plan is built, read or saved. Read it through `guess_kg`.
+    first_guess_kg: float | None = None
     # A bodyweight exercise on a capability ladder (DESIGN.md §5): the step easier and the
     # step harder the athlete can switch to in the workout, when there is one they can do
     # with their kit.
@@ -234,12 +238,14 @@ class Prescription(Base):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def guess_kg(self) -> float | None:
-        """A light first guess at the weight when nothing is known yet (load.first_guess.v1):
-        shown as a guess to start from, never as a measurement; None once there is a
-        starting weight."""
+        """A first guess at the weight when nothing is known yet (load.first_guess.v2), worked
+        out for the athlete: shown as a guess to start from, never as a measurement; None
+        once there is a starting weight. Not worked out for anyone yet: the rule's defaults."""
         from app.coach.start_loads import first_guess
 
-        return first_guess(self)
+        if self.start_kg is not None:
+            return None
+        return self.first_guess_kg if self.first_guess_kg is not None else first_guess(self)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

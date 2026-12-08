@@ -147,11 +147,9 @@ def cue(p: Prescription) -> str:
         return " · ".join(x for x in (start, effort) if x)
     if is_bodyweight(p):
         return " · ".join(x for x in (_("Bodyweight"), effort) if x)
-    from app.coach.start_loads import first_guess
-
-    guess = first_guess(p)
+    guess = p.guess_kg
     if guess is not None:
-        # Nothing known yet: a light first guess to try, never "Start at" (load.first_guess.v1).
+        # Nothing known yet: a first guess to try, never "Start at" (load.first_guess.v2).
         kg = f"{guess:g}"
         start = (_("Try {kg} kg per dumbbell first", kg=kg) if p.load_per == "dumbbell"
                  else _("Try {kg} kg per kettlebell first", kg=kg) if p.load_per == "kettlebell"

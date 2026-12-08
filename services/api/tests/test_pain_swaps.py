@@ -117,7 +117,7 @@ def test_an_ambiguous_or_unmatched_id_is_dropped_with_the_real_ids(plan, catalog
     )
     assert diff.ops == []
     assert len(notes) == 2
-    assert all(_presc(monday, "Lat Pulldown")["prescription_id"] in n for n in notes)
+    assert all(_presc(monday, "Romanian Deadlift")["prescription_id"] in n for n in notes)
 
 
 def test_a_refused_swap_lists_safe_alternatives(plan, catalog, user):

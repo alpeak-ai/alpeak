@@ -95,7 +95,7 @@ export function Coach({ active = true }: { active?: boolean }) {
   const {
     messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, plan, chatStatus, offline,
     coachDraft, setCoachDraft, coachStarter, setCoachStarter, reloadPlan, reloadStatus, reloadProfile, replacePlan, toast, setTab, openSection, startSync,
-    onboarding: ob, setOnboarding: setOb, reloadOnboarding, skipTour,
+    onboarding: ob, setOnboarding: setOb, reloadOnboarding, skipTour, coachOverWorkout, setCoachOverWorkout,
   } = useStore()
   // Onboarding (no plan yet): the question the coach asks now with its own tap answers, or
   // the recap card (kept in the store, so Today's "Finish setting up" sees the same).
@@ -560,6 +560,9 @@ export function Coach({ active = true }: { active?: boolean }) {
   return (
     <div className="coach">
       <header className="coach-head">
+        {coachOverWorkout && (
+          <button className="live-round" aria-label={t`Back to workout`} onClick={() => setCoachOverWorkout(false)}><Icon name="back" /></button>
+        )}
         <h1>{t`Coach`}</h1>
         <span className={`status-dot ${paused ? 'off' : 'on'}`} title={paused ? t`Unavailable` : t`Online`} />
       </header>
@@ -715,7 +718,7 @@ export function Coach({ active = true }: { active?: boolean }) {
               : showForm ? t`Your goal, your week, your equipment…`
               : onboarding ? (question?.choices.find((c) => c.value === typing)?.prompt ?? t`Or type your answer`)
                 // Says what the coach is for, in the box itself: nothing floats over the chat.
-                : t`How's your week going?`}
+                : coachOverWorkout ? t`How's the workout going?` : t`How's your week going?`}
             aria-label={t`Message`}
             onChange={(e) => {
               setInput(e.target.value)

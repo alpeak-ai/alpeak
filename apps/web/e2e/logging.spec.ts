@@ -27,21 +27,25 @@ test('"Done as prescribed" marks the workout done', async ({ page }) => {
   await expect.poll(() => doneCount(page)).toBe(1)
 })
 
-test('a workout logged with weights is kept, and its log can be deleted', async ({ page }) => {
+test('a workout logged afterwards goes one exercise at a time, filled in, and is kept', async ({ page }) => {
   await openFirstSession(page)
   await page.getByRole('button', { name: 'Log', exact: true }).first().click()
-  const sheet = page.getByRole('dialog')
-  // Every exercise row has sets / reps / kg / reps-left fields named after the exercise.
-  const kg = sheet.getByRole('textbox', { name: / kg$/ })
-  await expect(kg.first()).toBeVisible()
-  // Nothing measured yet: the weighted lifts start from the workout's first guess, as live.
-  const filled = await kg.evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
-  expect(filled.some((v) => /^\d/.test(v))).toBe(true)
-  const exercise = (await kg.first().getAttribute('aria-label'))!.replace(/ kg$/, '')
-  await kg.first().fill('42.5')
-  await sheet.getByRole('textbox', { name: `${exercise} reps left in the tank` }).fill('2')
-  await sheet.getByRole('button', { name: 'Save workout' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const review = page.getByTestId('log-review')
+  // Filled in: the first weighted lift starts from the workout's first guess, as live.
+  const kg = review.getByRole('textbox', { name: / kg$/ })
+  await expect(kg).toBeVisible()
+  expect(await kg.inputValue()).toMatch(/^\d/)
+  const exercise = (await kg.getAttribute('aria-label'))!.replace(/ kg$/, '')
+  await kg.fill('42.5')
+  await review.getByTestId('log-feel').getByRole('radio', { name: 'About right' }).click()
+  // The next exercise wasn't done: skipped, and why.
+  await review.getByRole('button', { name: 'Next' }).click()
+  const second = (await review.getByRole('heading', { level: 1 }).textContent())!
+  await review.getByRole('button', { name: 'Skipped it' }).click()
+  await review.getByTestId('log-why').getByRole('radio', { name: 'Equipment taken' }).click()
+  // The rest as planned: saved from the top.
+  await review.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(review).toHaveCount(0)
   await expect.poll(() => doneCount(page)).toBe(1)
 
   // Reopen: the numbers came back from the server.
@@ -49,13 +53,27 @@ test('a workout logged with weights is kept, and its log can be deleted', async 
   await openFirstSession(page)
   await page.getByRole('button', { name: 'Session actions' }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Edit log' }).click()
-  await expect(page.getByRole('dialog').getByRole('textbox', { name: `${exercise} kg` })).toHaveValue('42.5')
-  await expect(page.getByRole('dialog').getByRole('textbox', { name: `${exercise} reps left in the tank` })).toHaveValue('2')
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await expect(review.getByRole('textbox', { name: `${exercise} kg` })).toHaveValue('42.5')
+  await expect(review.getByTestId('log-feel').getByRole('radio', { name: 'About right' })).toHaveAttribute('aria-checked', 'true')
+  await review.getByRole('button', { name: 'Next' }).click()
+  await expect(review.getByRole('heading', { level: 1 })).toHaveText(second)
+  await expect(review.getByTestId('log-why').getByRole('radio', { name: 'Equipment taken' })).toHaveAttribute('aria-checked', 'true')
+  await review.getByRole('button', { name: 'Close' }).click()
 
   // Delete the log: the planned workout goes back to planned.
   await page.getByRole('button', { name: 'Session actions' }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: /^Delete (log|workout)$/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
   await expect.poll(() => doneCount(page)).toBe(0)
+})
+
+test('done as planned is a few taps: Next through, then Save workout', async ({ page }) => {
+  await openFirstSession(page)
+  await page.getByRole('button', { name: 'Log', exact: true }).first().click()
+  const review = page.getByTestId('log-review')
+  const n = await review.getByRole('group', { name: 'Exercises' }).getByRole('button').count()
+  for (let i = 1; i < n; i++) await review.getByRole('button', { name: 'Next' }).click()
+  await review.getByRole('button', { name: 'Save workout' }).click()
+  await expect(review).toHaveCount(0)
+  await expect.poll(() => doneCount(page)).toBe(1)
 })

@@ -4,7 +4,7 @@ import re
 from datetime import date as date_
 from datetime import datetime
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field, SerializationInfo, computed_field, field_serializer, model_validator
 
@@ -258,6 +258,54 @@ class Prescription(Base):
         return load_per(self.exercise_id)
 
 
+class WarmUpStyle(Base):
+    """What shapes a session's warm-up beyond its lifts, set by the planner from who the
+    athlete is, and by the coach from what they say."""
+
+    #: Total minutes; None: the rule's default for them.
+    minutes: int | None = None
+    #: The easy cardio to start with (catalog id); None: marching on the spot.
+    cardio_id: str | None = None
+    #: No cardio part (they get to the gym moving, or they keep skipping it).
+    moves_only: bool = False
+    older: bool = False
+    low_impact: bool = False
+    seated: bool = False
+    after_birth: bool = False
+    #: A short workout: the short warm-up, which the person's age doesn't lengthen.
+    short: bool = False
+    #: Minutes added for the day (a rough check-in, a cold start).
+    extra_minutes: int = 0
+    #: No warm-up for this workout (the athlete said so).
+    skip: bool = False
+    #: Which lifts get lighter sets: all that the rule gives them to, only the heavy ones,
+    #: or none (a short workout with no time left for them).
+    lighter: Literal["all", "heavy", "none"] = "all"
+
+
+class WarmUpStep(Base):
+    exercise_id: str
+    name: str
+    seconds: int
+    per_side: bool = False
+    kind: Literal["cardio", "move"] = "move"
+
+    @field_serializer("name")
+    def _name_for_reader(self, name: str, info: SerializationInfo) -> str:
+        return i18n_content.exercise_name(self.exercise_id, name) if i18n_content.for_reader(info) else name
+
+
+class WarmUp(Base):
+    minutes: int
+    steps: list[WarmUpStep] = Field(default_factory=list)
+    why: list[Why] = Field(default_factory=list)
+
+
+class LighterSet(Base):
+    kg: float
+    reps: int
+
+
 class Session(Base):
     id: str = Field(default_factory=new_id)
     date: date_
@@ -281,12 +329,41 @@ class Session(Base):
     # moving a workout neither makes its old week look like a sudden drop nor its new
     # week like a jump. None: the week it sits in.
     counts_in_week: int | None = None
+    # Who the warm-up is for and what the athlete said about it (app/models/warm_up.py).
+    # None: the usual warm-up.
+    warm_up_style: WarmUpStyle | None = None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def warm_up(self) -> WarmUp | None:
+        """The general warm-up before the first lift (warmup.general.v1), worked out from
+        the day's lifts; None when there is none today."""
+        from app.models import warm_up
+
+        return warm_up.general(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def lighter_sets(self) -> dict[str, list[LighterSet]]:
+        """Lighter sets before the lifts that get them, by prescription id
+        (warmup.lighter_sets.v1); worked out from the working weights each time."""
+        from app.models import warm_up
+
+        return warm_up.lighter_sets(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def warm_up_seconds(self) -> int:
+        """How much of `estimated_minutes` the warm-up and lighter sets take."""
+        from app.models import warm_up
+
+        return warm_up.seconds(self)
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def estimated_minutes(self) -> int:
-        """Working sets plus every prescribed rest, rounded up to the minute (no warm-up)."""
-        return -(-estimate_session_seconds(self.prescriptions) // 60)
+        """The warm-up, working sets and every prescribed rest, rounded up to the minute."""
+        return -(-session_seconds(self) // 60)
 
 
 # Time under load per set when a prescription has no explicit duration: ~4 s per rep, and
@@ -322,6 +399,15 @@ def groups(prescriptions: list[Prescription]) -> list[list[Prescription]]:
         else:
             out.append([p])
     return out
+
+
+def session_seconds(session: Session, prescriptions: list[Prescription] | None = None) -> int:
+    """The whole workout's time: the warm-up (app/models/warm_up.py) and the work
+    (`estimate_session_seconds`); with `prescriptions`, as it would be with those."""
+    from app.models import warm_up
+
+    work = session.prescriptions if prescriptions is None else prescriptions
+    return estimate_session_seconds(work) + warm_up.seconds(session, prescriptions)
 
 
 def estimate_session_seconds(prescriptions: list[Prescription]) -> int:

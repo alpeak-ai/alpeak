@@ -20,8 +20,11 @@ START = date(2026, 9, 7)
 
 
 def _user(**kw) -> UserModel:
+    # 75 min: every lift of the day fits with room to spare, so a block's sessions don't
+    # hinge on a minute of estimate (a 60 min window put day 1 at 61 with one lunge and
+    # 60 with another, and the count changed between blocks).
     base = {"goals": ["hypertrophy"], "experience_level": "intermediate", "days_per_week": 3,
-            "equipment": GEAR, "session_minutes": 60}
+            "equipment": GEAR, "session_minutes": 75}
     return UserModel(**(base | kw))
 
 

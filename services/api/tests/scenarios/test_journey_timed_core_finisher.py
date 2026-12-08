@@ -87,14 +87,14 @@ def test_the_coach_adds_a_timed_core_circuit(scenario):
 
 
 def test_a_finisher_plank_replaces_the_shorter_plank_already_planned(scenario):
-    """Live run 2026-11-28: on a 75-min plan the next workout already ends its superset
+    """Live run 2026-11-28: on a 75-min plan (90 now that the warm-up counts) the next workout already ends its superset
     with a 3×40 s plank. The coach added the finisher, the server answered "Plank is
     already in that session" and dropped the athlete's 1 min plank, so the card showed
     leg raises and twists only. Now the plank moves into the finisher with the athlete's
     dose, and the finisher's letter never merges with the superset it lands next to."""
     s: Scenario = scenario("steady_intermediate")
     s.connect_garmin()
-    s.declare_intake(session_minutes=75)
+    s.declare_intake(session_minutes=90)
     plan = s.build_plan()
     today = date.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)
@@ -127,7 +127,7 @@ def test_a_full_session_list_with_the_old_plank_and_the_finisher_plank(scenario)
     now, in the finisher."""
     s: Scenario = scenario("steady_intermediate")
     s.connect_garmin()
-    s.declare_intake(session_minutes=75)
+    s.declare_intake(session_minutes=90)
     plan = s.build_plan()
     today = date.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)
@@ -158,7 +158,7 @@ def test_a_finisher_written_as_the_whole_session_is_added_at_the_end(scenario):
     reply made up a reason. A list of only new timed work goes at the end instead."""
     s: Scenario = scenario("steady_intermediate")
     s.connect_garmin()
-    s.declare_intake(session_minutes=75)
+    s.declare_intake(session_minutes=90)
     plan = s.build_plan()
     today = date.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)
@@ -219,8 +219,9 @@ def test_the_watch_gets_timed_steps_and_rounds(scenario):
         ("interval", "time", 60, CIRCUIT[2][1]),
         ("rest", "time", 30, None),  # between rounds, skipped after the last one
     ]
+    # The watch gets the working part; the warm-up isn't pushed yet.
     assert workout["estimatedDurationInSecs"] == pytest.approx(
-        session["estimated_minutes"] * 60, abs=60
+        session["estimated_minutes"] * 60 - session["warm_up_seconds"], abs=60
     )
 
     # Done on the watch and imported: each interval comes back with how long it lasted.
@@ -279,7 +280,7 @@ def test_a_named_step_the_workout_already_has_moves_into_the_finisher(scenario):
     workout's plank into it at the finisher's dose."""
     s: Scenario = scenario("steady_intermediate")
     s.connect_garmin()
-    s.declare_intake(session_minutes=75)
+    s.declare_intake(session_minutes=90)
     plan = s.build_plan()
     today = date.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)

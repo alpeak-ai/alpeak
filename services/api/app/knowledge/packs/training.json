@@ -2,7 +2,7 @@
   "id": "evidence-training-v1",
   "name": "Training dose: volume, load, effort, rest, warm-ups",
   "description": "How sets, reps, effort, frequency, order, rest and warm-ups drive strength and muscle growth, from the rule book's checked reviews and meta-analyses.",
-  "version": "1.9.0",
+  "version": "1.11.0",
   "domain": "volume",
   "status": "approved",
   "curator": "rulebook",
@@ -510,6 +510,48 @@
           "note": null
         }
       }
+    },
+    {
+      "id": "hhs2018_pag",
+      "title": "Physical Activity Guidelines for Americans, 2nd edition",
+      "author": "U.S. Department of Health and Human Services",
+      "url": "https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf",
+      "publication_date": "2018-01-01",
+      "source_type": "standard",
+      "confidence": 0.9,
+      "doi": "10.1001/jama.2018.14854",
+      "metadata": {
+        "kind": "guideline",
+        "journal": "U.S. Department of Health and Human Services, Washington DC",
+        "pmid": "30418471",
+        "finding": "Muscle-strengthening on 2 or more days a week should work all the major muscle groups: legs, hips, back, abdomen, chest, shoulders and arms.",
+        "checked": {
+          "on": "2026-12-08",
+          "read": "full_text",
+          "note": "muscle group list on p. 30 of the full guideline (url); doi/pmid are its JAMA summary (Piercy KL et al. 2018), which does not list the groups"
+        }
+      }
+    },
+    {
+      "id": "olivalozano2020_core",
+      "title": "Core muscle activity during physical fitness exercises: a systematic review",
+      "author": "Oliva-Lozano JM, Muyor JM",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7345922/",
+      "publication_date": "2020-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.3390/ijerph17124306",
+      "metadata": {
+        "kind": "systematic-review",
+        "journal": "Int J Environ Res Public Health 17(12):4306",
+        "pmid": "32560185",
+        "finding": "Free-weight exercises gave the highest rectus abdominis, external oblique and lower back activity; the internal obliques were worked hardest by core stability exercises. Studies measured muscle activity, not long-term gains.",
+        "checked": {
+          "on": "2026-12-08",
+          "read": "abstract",
+          "note": null
+        }
+      }
     }
   ],
   "entries": [
@@ -538,6 +580,7 @@
         "rules": [
           "volume.weekly_floor.v1",
           "safety.volume_ceiling.v1",
+          "selection.trunk_every_full_day.v1",
           "selection.undertrained_lead.v1"
         ]
       }
@@ -1074,12 +1117,40 @@
           "warmup.adjust.v1"
         ]
       }
+    },
+    {
+      "id": "trunk-major-muscle-group",
+      "title": "Training the core",
+      "content": "Guidelines count the abdomen among the major muscle groups to strengthen on 2 or more days a week. Big free-weight lifts work the trunk hard, but core-specific exercises are what work the internal obliques most. No trial has compared programmes with and without direct core work, so a few sets a week is a sensible floor rather than a proven dose. Evidence (guideline, low certainty, healthy adults; EMG studies, no trial comparing programmes with and without direct core work): Muscle-strengthening on 2 or more days a week should work all the major muscle groups: legs, hips, back, abdomen, chest, shoulders and arms. Adults: muscle-strengthening work for all major muscle groups on 2 or more days a week; older adults add balance and strength 3+ days. Free-weight exercises gave the highest rectus abdominis, external oblique and lower back activity; the internal obliques were worked hardest by core stability exercises. Studies measured muscle activity, not long-term gains.",
+      "tags": [
+        "core",
+        "abs",
+        "abdominals",
+        "trunk",
+        "plank",
+        "obliques"
+      ],
+      "citations": [
+        "hhs2018_pag",
+        "who2020_guidelines",
+        "olivalozano2020_core"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "trunk_major_muscle_group",
+        "variable": "direct trunk exercises in a strength programme",
+        "effect": "trains the abdomen as one of the major muscle groups",
+        "rules": [
+          "selection.trunk_every_full_day.v1"
+        ]
+      }
     }
   ],
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.9.0",
+    "generated_from": "rulebook 1.11.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

@@ -848,6 +848,41 @@
         "on": "2026-12-08",
         "read": "full_text"
       }
+    },
+    {
+      "id": "hhs2018_pag",
+      "kind": "guideline",
+      "authors": "U.S. Department of Health and Human Services",
+      "year": 2018,
+      "title": "Physical Activity Guidelines for Americans, 2nd edition",
+      "journal": "U.S. Department of Health and Human Services, Washington DC",
+      "doi": "10.1001/jama.2018.14854",
+      "pmid": "30418471",
+      "url": "https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf",
+      "population": "adults, including older adults",
+      "finding": "Muscle-strengthening on 2 or more days a week should work all the major muscle groups: legs, hips, back, abdomen, chest, shoulders and arms.",
+      "checked": {
+        "on": "2026-12-08",
+        "read": "full_text",
+        "note": "muscle group list on p. 30 of the full guideline (url); doi/pmid are its JAMA summary (Piercy KL et al. 2018), which does not list the groups"
+      }
+    },
+    {
+      "id": "olivalozano2020_core",
+      "kind": "systematic-review",
+      "authors": "Oliva-Lozano JM, Muyor JM",
+      "year": 2020,
+      "title": "Core muscle activity during physical fitness exercises: a systematic review",
+      "journal": "Int J Environ Res Public Health 17(12):4306",
+      "doi": "10.3390/ijerph17124306",
+      "pmid": "32560185",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7345922/",
+      "population": "EMG studies of trunk muscles during fitness exercises, healthy adults",
+      "finding": "Free-weight exercises gave the highest rectus abdominis, external oblique and lower back activity; the internal obliques were worked hardest by core stability exercises. Studies measured muscle activity, not long-term gains.",
+      "checked": {
+        "on": "2026-12-08",
+        "read": "abstract"
+      }
     }
   ]
 }

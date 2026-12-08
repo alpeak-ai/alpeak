@@ -789,6 +789,11 @@ msgstr "Anything to work around?"
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Anything you tell the coach shapes your plan, now and every week after."
 
+#: src/components/AppearanceSheet.tsx
+#: src/components/You.tsx
+msgid "Appearance"
+msgstr "Appearance"
+
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "Apps you connect"
@@ -817,6 +822,10 @@ msgstr "Ask your coach for your next plan."
 #: src/components/SyncBar.tsx
 msgid "automatic"
 msgstr "automatic"
+
+#: src/components/AppearanceSheet.tsx
+msgid "Automatic"
+msgstr "Automatic"
 
 #: src/lib/traits.ts
 msgid "Avoided exercises"
@@ -1338,6 +1347,10 @@ msgstr "Couldn't send that. Try again in a moment."
 #: src/components/ProfileCards.tsx
 msgid "Custom"
 msgstr "Custom"
+
+#: src/components/AppearanceSheet.tsx
+msgid "Dark"
+msgstr "Dark"
 
 #: src/components/AdminInsights.tsx
 msgid "Data downloads"
@@ -2488,6 +2501,10 @@ msgstr "Life load"
 #: src/components/Admin.tsx
 msgid "Lift"
 msgstr "Lift"
+
+#: src/components/AppearanceSheet.tsx
+msgid "Light"
+msgstr "Light"
 
 #: src/components/Forecast.tsx
 msgid "lighter"

@@ -10,11 +10,13 @@ import { UpdatingNotice } from './components/UpdatingNotice'
 import { activate, i18n, initialLocale } from './i18n'
 import { reloadOnStaleBuild } from './lib/updating'
 import { applyWinterIcon } from './lib/season'
+import { initTheme } from './theme'
 import '@fontsource-variable/bricolage-grotesque'
 import './styles.css'
 
 reloadOnStaleBuild()
 applyWinterIcon()
+initTheme()
 
 // The language's catalog loads before the first paint, so nothing flashes in English.
 // Signing out with our own sign-in screen: ZITADEL may hand the end of it here

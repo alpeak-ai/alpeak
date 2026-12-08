@@ -43,6 +43,8 @@ import { Icon } from './ui/Icon'
 import { IntegrationsSheet, integrationsBadge } from './Integrations'
 import { AdminPage } from './Admin'
 import { LanguageSheet } from './LanguageSheet'
+import { AppearanceSheet, themeLabel } from './AppearanceSheet'
+import { currentTheme } from '../theme'
 import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
 import { t } from '@lingui/core/macro'
@@ -247,12 +249,13 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'integrations' | 'restart' | 'reset-plan' | 'data' | 'language' | 'membership' | 'feedback'
+type SettingsSheet = 'integrations' | 'restart' | 'reset-plan' | 'data' | 'language' | 'appearance' | 'membership' | 'feedback'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
   const { health, plan, startTour, offline, toast, section, openSettings } = useStore()
   const [sheet, setSheet] = useState<SettingsSheet | null>(null)
+  const [theme, setThemeShown] = useState(currentTheme)
   const conn = useConn()
   // An admin sees Settings exactly as a member does: every admin tool is on the Admin
   // page, and this one row (at the very end) is the way there.
@@ -299,6 +302,11 @@ export function Settings() {
             <Icon name="chevron" size={16} />
           </button>
         )}
+        <button className="setting" onClick={() => setSheet('appearance')}>
+          <span className="grow"><Trans>Appearance</Trans></span>
+          <span className="muted">{themeLabel(theme)}</span>
+          <Icon name="chevron" size={16} />
+        </button>
         {plan && (
           <button className="setting" onClick={startTour}>
             <span className="grow"><Trans>Show me around</Trans></span>
@@ -356,6 +364,7 @@ export function Settings() {
       {sheet === 'feedback' && <FeedbackSheet where="settings" onClose={() => setSheet(null)} />}
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
       {sheet === 'language' && <LanguageSheet languages={SHIPPED} onClose={() => setSheet(null)} />}
+      {sheet === 'appearance' && <AppearanceSheet onClose={(next) => { setThemeShown(next); setSheet(null) }} />}
       {sheet === 'membership' && membership && (
         <MembershipSheet initial={membership} paid={paid} onClose={() => { setSheet(null); void reloadMembership() }} />
       )}

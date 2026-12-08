@@ -341,6 +341,7 @@ def plain_name(name: str) -> str:
 # or the floor. Named seated upper-body and core work, plus the lifts below that are
 # done seated just as well.
 SEATED_IDS: frozenset[str] = frozenset({
+    "arm_circles", "shoulder_rolls", "seated_trunk_turns",
     "dumbbell_curl", "hammer_curls", "alternate_hammer_curl", "lateral_raise",
     "front_dumbbell_raise", "dumbbell_one_arm_triceps_extension",
     "standing_dumbbell_triceps_extension", "face_pull", "lat_pulldown",

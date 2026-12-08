@@ -82,7 +82,7 @@ def _open_sessions(plan: Plan, event: PlannedEvent, today: date):
             and s.status in (SessionStatus.planned, SessionStatus.synced)]
 
 
-_NOT_A_STAND_IN = frozenset({"cardio", "plyometrics", "stretching"})
+_NOT_A_STAND_IN = frozenset({"cardio", "plyometrics", "stretching", "warm_up"})
 _FAMILIES = (frozenset({"horizontal_pull", "vertical_pull"}),
              frozenset({"horizontal_push", "vertical_push"}),
              frozenset({"squat", "lunge"}))

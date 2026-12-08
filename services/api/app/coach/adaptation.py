@@ -291,7 +291,7 @@ _REGION_MUSCLES: dict[str, set[str]] = safety.REGION_MUSCLES
 
 # Exercise categories we won't auto-substitute IN for a strength prescription — a sore lifter
 # does not want a plyometric "sprint" dropped in for their deadlift.
-_UNSAFE_SUB_CATEGORIES = {"plyometrics", "cardio"}
+_UNSAFE_SUB_CATEGORIES = {"plyometrics", "cardio", "warm_up"}
 
 _WEEKDAYS = {
     "monday": 0, "mon": 0, "tuesday": 1, "tue": 1, "tues": 1, "wednesday": 2, "wed": 2,

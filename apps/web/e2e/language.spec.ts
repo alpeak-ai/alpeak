@@ -68,7 +68,7 @@ test('a language picked before signing in wins over the account’s older one', 
 
   // Still French everywhere, the coach's own words included.
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Aujourd’hui' })).toBeVisible()
-  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'Comment se passe ta semaine ?')
+  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'Comment se passe ta semaine ?')
   await expect(page.getByTestId('quick-replies').getByRole('button').first()).toHaveText('Voir ma première séance')
   expect((await (await request.get(`${API_URL}/me/settings`)).json()).locale).toBe('fr')
 })

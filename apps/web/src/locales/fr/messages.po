@@ -789,6 +789,11 @@ msgstr "Une gêne ou une blessure à prendre en compte ?"
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Tout ce que tu dis au coach façonne ton programme, dès maintenant et chaque semaine ensuite."
 
+#: src/components/AppearanceSheet.tsx
+#: src/components/You.tsx
+msgid "Appearance"
+msgstr "Apparence"
+
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "Applications connectées"
@@ -817,6 +822,10 @@ msgstr "Demande ton prochain programme à ton coach."
 #: src/components/SyncBar.tsx
 msgid "automatic"
 msgstr "automatique"
+
+#: src/components/AppearanceSheet.tsx
+msgid "Automatic"
+msgstr "Automatique"
 
 #: src/lib/traits.ts
 msgid "Avoided exercises"
@@ -1338,6 +1347,10 @@ msgstr "Impossible d’envoyer. Réessaie dans un instant."
 #: src/components/ProfileCards.tsx
 msgid "Custom"
 msgstr "Personnalisé"
+
+#: src/components/AppearanceSheet.tsx
+msgid "Dark"
+msgstr "Sombre"
 
 #: src/components/AdminInsights.tsx
 msgid "Data downloads"
@@ -2488,6 +2501,10 @@ msgstr "Charge du quotidien"
 #: src/components/Admin.tsx
 msgid "Lift"
 msgstr "Réactiver"
+
+#: src/components/AppearanceSheet.tsx
+msgid "Light"
+msgstr "Clair"
 
 #: src/components/Forecast.tsx
 msgid "lighter"

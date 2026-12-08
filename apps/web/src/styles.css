@@ -26,28 +26,27 @@
   --font-display: 'Bricolage Grotesque Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f161b;
-    --surface: #172128;
-    --surface-2: #1f2b33;
-    --line: #26333c;
-    --fg: #e9f0f3;
-    --muted: #93a3ae;
-    --dim: #5d6d78;
-    --accent: #5cc4cf;
-    --accent-strong: #7dd3dc;
-    --accent-fg: #062a30;
-    --accent-text: #7dd3dc;
-    --ok: #4cc38a;
-    --warn: #fbbf24;
-    --danger: #f87171;
-    --ok-bg: rgba(76, 195, 138, 0.12);
-    --warn-bg: rgba(251, 191, 36, 0.12);
-    --danger-bg: rgba(248, 113, 113, 0.12);
-    --shadow: none;
-    color-scheme: dark;
-  }
+/* Dark: set on <html> by public/theme.js (Settings > Appearance, else the device). */
+:root[data-theme='dark'] {
+  --bg: #0f161b;
+  --surface: #172128;
+  --surface-2: #1f2b33;
+  --line: #26333c;
+  --fg: #e9f0f3;
+  --muted: #93a3ae;
+  --dim: #5d6d78;
+  --accent: #5cc4cf;
+  --accent-strong: #7dd3dc;
+  --accent-fg: #062a30;
+  --accent-text: #7dd3dc;
+  --ok: #4cc38a;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --ok-bg: rgba(76, 195, 138, 0.12);
+  --warn-bg: rgba(251, 191, 36, 0.12);
+  --danger-bg: rgba(248, 113, 113, 0.12);
+  --shadow: none;
+  color-scheme: dark;
 }
 
 /* ---------- Base ---------- */
@@ -1024,7 +1023,7 @@ h1, h2, h3 { text-wrap: balance; }
 .flow-stepper-n span { color: var(--muted); }
 .flow-foot { padding: 12px 20px 16px; }
 .btn.flow-next { height: 52px; border-radius: 16px; font-size: 16px; }
-@media (prefers-color-scheme: dark) { .flow-seg button.on { background: var(--accent); color: var(--accent-fg); box-shadow: none; } }
+:root[data-theme='dark'] .flow-seg button.on { background: var(--accent); color: var(--accent-fg); box-shadow: none; }
 @media (max-width: 360px) { .flow-days button { width: 38px; height: 38px; } .flow-title { font-size: 26px; } }
 .recap.past { opacity: 0.7; }
 .msg.assistant:has(.recap.past) { width: 100%; max-width: 100%; }
@@ -1066,10 +1065,8 @@ h1, h2, h3 { text-wrap: balance; }
    with a thin outline (dark grey in dark mode). */
 .signin-apple { background: #000; color: #fff; }
 .signin-google { background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #747775; }
-@media (prefers-color-scheme: dark) {
-  .signin-apple { background: #fff; color: #000; }
-  .signin-google { background: #131314; color: #e3e3e3; box-shadow: inset 0 0 0 1px #8e918f; }
-}
+:root[data-theme='dark'] .signin-apple { background: #fff; color: #000; }
+:root[data-theme='dark'] .signin-google { background: #131314; color: #e3e3e3; box-shadow: inset 0 0 0 1px #8e918f; }
 
 /* ---------- Admin (owner only) ---------- */
 .admin-section { padding: 14px 0; border-top: 1px solid var(--line); }
@@ -1133,7 +1130,7 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes snow-mound { from { transform: scaleY(0); } }
 .flakes { position: absolute; left: 0; right: 0; bottom: 100%; height: 0; pointer-events: none; }
 .flakes i { position: absolute; top: 0; width: 2.5px; height: 2.5px; border-radius: 50%; background: #b9d0da; opacity: 0; animation: flake 3.4s linear both; }
-@media (prefers-color-scheme: dark) { .flakes i { background: #fff; } }
+:root[data-theme='dark'] .flakes i { background: #fff; }
 .flakes i:nth-child(1) { left: 10px; animation-delay: .1s; }
 .flakes i:nth-child(2) { left: 15px; animation-delay: .8s; width: 2px; height: 2px; }
 .flakes i:nth-child(3) { left: 12px; animation-delay: 1.5s; }

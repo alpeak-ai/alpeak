@@ -4,7 +4,7 @@ import {
   canSignIn, initAuth, setSignedInHandler, setSignedOutHandler, signIn, signInOptions, type SignInOption,
 } from '../auth'
 import { markSignedIn, readPendingSetup, signedInBefore } from '../pendingSetup'
-import { GuestSetup } from './GuestSetup'
+import { GuestSetup, LanguageSwitch } from './GuestSetup'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { BrandMark } from './ui/BrandMark'
@@ -85,6 +85,7 @@ function SignInScreen({ onNew }: { onNew: () => void }) {
   return (
     <main className="signin-screen">
       <span className="brand"><BrandMark />Alpeak</span>
+      <LanguageSwitch className="welcome-lang" />
       <div className="signin-card">
         <h1 className="welcome-title"><Trans>Training that fits <strong>you</strong></Trans></h1>
         <p className="muted"><Trans>Sign in to pick up where you left off.</Trans></p>

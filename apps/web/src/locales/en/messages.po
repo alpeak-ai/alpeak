@@ -3985,6 +3985,7 @@ msgid "Sign in"
 msgstr "Sign in"
 
 #: src/components/Consent.tsx
+#: src/components/LoginPage.tsx
 msgid "Sign in again"
 msgstr "Sign in again"
 
@@ -4171,6 +4172,10 @@ msgstr "Started over"
 #: src/components/Plan.tsx
 msgid "Starting"
 msgstr "Starting"
+
+#: src/components/LoginPage.tsx
+msgid "Starting again…"
+msgstr "Starting again…"
 
 #: src/components/WhySheet.tsx
 msgid "Starting weight"
@@ -4390,6 +4395,10 @@ msgstr "That code doesn't match. One try left."
 #: src/components/Consent.tsx
 msgid "That didn't work. Try again in a moment."
 msgstr "That didn't work. Try again in a moment."
+
+#: src/components/LoginPage.tsx
+msgid "That didn't work. Try again."
+msgstr "That didn't work. Try again."
 
 #: src/components/LoginPage.tsx
 msgid "That doesn't look like an email address."

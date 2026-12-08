@@ -7,7 +7,7 @@ import { expect, test, type Page } from './fixtures'
 
 const RID = 'V2_123'
 
-async function fakeLogin(page: Page, opts: { google?: string; idp?: string } = {}) {
+async function fakeLogin(page: Page, opts: { google?: string; idp?: string; expired?: boolean; done?: 'failed' } = {}) {
   const seen: { path: string; body: unknown }[] = []
   await page.route(`**/auth/login/${RID}**`, async (route) => {
     const url = new URL(route.request().url())
@@ -15,6 +15,8 @@ async function fakeLogin(page: Page, opts: { google?: string; idp?: string } = {
     const path = url.pathname.replace(/^.*\/auth\/login\/V2_123/, '')
     const body = route.request().postDataJSON() as unknown
     seen.push({ path, body })
+    if (opts.expired) return route.fulfill({ status: 410, json: { detail: 'expired' } })
+    if (path === '/idp/done' && opts.done) return route.fulfill({ status: 502, json: { detail: opts.done } })
     if (path === '') {
       return route.fulfill({ json: { login_hint: '', idp_id: opts.idp ?? '', google_idp_id: opts.google ?? '', apple_idp_id: '' } })
     }
@@ -57,4 +59,38 @@ test('a sign-in the app started with Google goes straight to Google', async ({ p
 test('without a sign-in to finish, the page says so', async ({ page }) => {
   await page.goto('/auth/login')
   await expect(page.getByRole('heading', { name: "Let's start again" })).toBeVisible()
+})
+
+test('a code pasted from the email goes in whole, spaces and all', async ({ page }) => {
+  await fakeLogin(page)
+  await page.goto(`/auth/login?authRequest=${RID}`)
+  await page.getByLabel('Email').fill('sam@example.com')
+  await page.getByRole('button', { name: 'Send me a code' }).click()
+  await page.getByLabel('Code').focus()
+  await page.keyboard.insertText('1 2 3 4 5 6')  // what a paste of a spaced-out code types
+  await page.waitForURL('**/?signed=1')
+})
+
+test('an expired sign-in starts again on its own, once', async ({ page }) => {
+  await fakeLogin(page, { expired: true })
+  await page.goto(`/auth/login?authRequest=${RID}`)
+  await page.waitForURL((u) => u.pathname === '/')
+  // Straight back to an expired one: no loop, a button to start again.
+  await page.goto(`/auth/login?authRequest=${RID}`)
+  await expect(page.getByRole('heading', { name: "Let's start again" })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Sign in again' })).toBeVisible()
+})
+
+test('a Google sign-in that fails leaves the screen ready to try again', async ({ page }) => {
+  await fakeLogin(page, { google: 'g-1', done: 'failed' })
+  await page.goto(`/auth/login?authRequest=${RID}&idp=done&id=i-1&token=t-1`)
+  await expect(page.getByRole('alert')).toHaveText("Google sign-in didn't go through. Try again, or use your email.")
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})
+
+test('the sign-in screen can switch language', async ({ page }) => {
+  await fakeLogin(page)
+  await page.goto(`/auth/login?authRequest=${RID}`)
+  await page.getByRole('button', { name: 'Français' }).click()
+  await expect(page.getByRole('heading', { name: 'Connecte-toi ou crée ton compte' })).toBeVisible()
 })

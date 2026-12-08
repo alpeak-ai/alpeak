@@ -25,7 +25,6 @@ def render(settings: Settings, code: str) -> tuple[str, str, str]:
     subject, heading, small = content(code)
     base = settings.public_url.rstrip("/")
     e = escape
-    spaced = " ".join(code)
     text = f"{heading}\n\n{code}\n\n{small}\n"
     page = f"""<!doctype html>
 <html lang="{e(current())}"><head><meta charset="utf-8">
@@ -40,7 +39,7 @@ def render(settings: Settings, code: str) -> tuple[str, str, str]:
 <img src="{e(base)}/icon-192.png" width="36" height="36" alt="" style="display:inline-block;vertical-align:middle;border:0;border-radius:9px">
 <span style="display:inline-block;vertical-align:middle;margin-left:10px;font:700 20px/1 {FONT};color:{INK}">Alpeak</span></td></tr>
 <tr><td style="padding:16px 32px 0;font:700 24px/1.25 {FONT};color:{INK}">{e(heading)}</td></tr>
-<tr><td style="padding:20px 32px 0"><div style="background:{SOFT};border-radius:14px;padding:18px 0;text-align:center;font:700 34px/1 {FONT};letter-spacing:0.12em;color:{ACCENT}">{e(spaced)}</div></td></tr>
+<tr><td style="padding:20px 32px 0"><div style="background:{SOFT};border-radius:14px;padding:18px 0;text-align:center;font:700 34px/1 {FONT};letter-spacing:0.3em;padding-left:0.3em;color:{ACCENT};-webkit-user-select:all;user-select:all">{e(code)}</div></td></tr>
 <tr><td style="padding:20px 32px 32px;font:400 14px/1.5 {FONT};color:{MUTED}">{e(small)}</td></tr>
 </table></td></tr></table></body></html>"""
     return subject, text, page

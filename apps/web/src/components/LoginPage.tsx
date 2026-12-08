@@ -3,7 +3,9 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 import { API_URL } from '../apiUrl'
+import { restartSignIn } from '../auth'
 import { currentLocale } from '../i18n'
+import { LanguageSwitch } from './GuestSetup'
 import { ProviderMark } from './SignIn'
 import { BrandMark } from './ui/BrandMark'
 
@@ -16,7 +18,7 @@ type Step =
   | { kind: 'loading' }
   | { kind: 'email' }
   | { kind: 'code'; email: string; state: string }
-  | { kind: 'going'; to: 'google' | 'app' }
+  | { kind: 'going'; to: 'google' | 'app' | 'restart' }
   | { kind: 'ended'; why: 'expired' | 'unavailable' | 'no-request' }
 
 type Info = { login_hint: string; idp_id: string; google_idp_id: string; apple_idp_id: string }
@@ -41,6 +43,21 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return data as T
 }
 
+/** The provider the person picked on this screen, kept for a fresh start. */
+const PICKED_IDP = 'alpeak.login-idp'
+/** When this screen last started a sign-in again on its own: once, not in a loop. */
+const RESTARTED_AT = 'alpeak.login-restarted-at'
+const RESTART_GAP_MS = 2 * 60_000
+
+function session(key: string, value?: string): string {
+  try {
+    if (value !== undefined) sessionStorage.setItem(key, value)
+    return sessionStorage.getItem(key) ?? ''
+  } catch {
+    return '' // private mode
+  }
+}
+
 /** The sign-in request ZITADEL handed us (newer versions say requestId=oidc_…). */
 function requestId(params: URLSearchParams): string {
   const id = params.get('authRequest') ?? params.get('requestId') ?? ''
@@ -60,12 +77,27 @@ export function LoginPage() {
   const [resent, setResent] = useState(false)
   const started = useRef(false)
 
+  /** Start a new sign-in (the person's setup answers wait on this device). */
+  const restart = () => {
+    setStep({ kind: 'going', to: 'restart' })
+    restartSignIn(session(PICKED_IDP) || undefined).catch(() => setStep({ kind: 'ended', why: 'unavailable' }))
+  }
+
   const fail = (e: unknown) => {
     const f = e instanceof LoginFailed ? e : new LoginFailed('unavailable')
-    if (f.kind === 'expired') return setStep({ kind: 'ended', why: 'expired' })
+    if (f.kind === 'expired') {
+      // A page left open too long, a reload, a second tab: start again on our own, once.
+      const last = Number(session(RESTARTED_AT)) || 0
+      if (Date.now() - last > RESTART_GAP_MS) {
+        session(RESTARTED_AT, String(Date.now()))
+        return restart()
+      }
+      return setStep({ kind: 'ended', why: 'expired' })
+    }
     if (f.kind === 'unavailable') return setStep({ kind: 'ended', why: 'unavailable' })
     setError(
-      f.kind === 'wrong_code' ? (f.left === 1 ? t`That code doesn't match. One try left.` : t`That code doesn't match.`)
+      f.kind === 'failed' ? t`That didn't work. Try again.`
+      : f.kind === 'wrong_code' ? (f.left === 1 ? t`That code doesn't match. One try left.` : t`That code doesn't match.`)
       : f.kind === 'too_many' ? t`Too many tries. Ask for a new code.`
       : f.kind === 'bad_email' ? t`That doesn't look like an email address.`
       : f.kind === 'refused' ? t`This account can't sign in. Write to us if you think that's a mistake.`
@@ -73,6 +105,7 @@ export function LoginPage() {
   }
 
   const goGoogle = async (idp: string) => {
+    session(PICKED_IDP, idp)
     setStep({ kind: 'going', to: 'google' })
     try {
       const out = await call<{ auth_url: string }>(`${base}/idp`, { idp_id: idp })
@@ -91,7 +124,15 @@ export function LoginPage() {
       setStep({ kind: 'going', to: 'app' })
       call<{ callback_url: string }>(`${base}/idp/done`, { intent_id: params.get('id') ?? '', intent_token: params.get('token') ?? '' })
         .then((out) => window.location.assign(out.callback_url))
-        .catch((e) => { setStep({ kind: 'email' }); fail(e); void load(false) })
+        .catch((e) => {
+          setStep({ kind: 'email' })
+          if (e instanceof LoginFailed && e.kind === 'failed') {
+            setError(t`Google sign-in didn't go through. Try again, or use your email.`)
+            return void load(false)
+          }
+          fail(e)
+          if (!(e instanceof LoginFailed && e.kind === 'expired')) void load(false)
+        })
       return
     }
     void load(back !== 'failed')
@@ -144,11 +185,12 @@ export function LoginPage() {
   return (
     <main className="signin-screen login-page">
       <span className="brand"><BrandMark />Alpeak</span>
+      <LanguageSwitch className="welcome-lang" />
       <div className="signin-card">
         {step.kind === 'loading' && <div className="login-wait" aria-busy="true" />}
 
         {step.kind === 'going' && (
-          <p className="muted" aria-busy="true">{step.to === 'google' ? t`Opening Google…` : t`Signing you in…`}</p>
+          <p className="muted" aria-busy="true">{step.to === 'google' ? t`Opening Google…` : step.to === 'restart' ? t`Starting again…` : t`Signing you in…`}</p>
         )}
 
         {step.kind === 'email' && (
@@ -187,7 +229,7 @@ export function LoginPage() {
               <label className="field">
                 <span><Trans>Code</Trans></span>
                 <input className="login-code num" inputMode="numeric" autoComplete="one-time-code" autoFocus
-                  pattern="[0-9 ]*" maxLength={7} value={code} disabled={busy}
+                  value={code} disabled={busy}
                   onChange={(e) => {
                     const v = e.target.value.replace(/\D/g, '').slice(0, 6)
                     setCode(v)
@@ -220,9 +262,15 @@ export function LoginPage() {
                 ? t`Try again in a minute.`
                 : t`This sign-in page timed out.`}
             </p>
-            <button className="btn primary block" onClick={() => window.location.assign('/')}>
-              <Trans>Back to Alpeak</Trans>
-            </button>
+            {step.why !== 'unavailable' ? (
+              <button className="btn primary block" onClick={restart}>
+                <Trans>Sign in again</Trans>
+              </button>
+            ) : (
+              <button className="btn primary block" onClick={() => window.location.assign('/')}>
+                <Trans>Back to Alpeak</Trans>
+              </button>
+            )}
           </>
         )}
 

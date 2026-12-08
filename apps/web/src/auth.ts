@@ -224,6 +224,20 @@ export async function signIn(idpId?: string): Promise<void> {
   await manager.signinRedirect({ state: here === CALLBACK_PATH ? '/' : here, ...(scope ? { scope } : {}) })
 }
 
+/** Start a fresh sign-in from the sign-in screen (/auth/login) when the one it was
+ *  finishing is gone: back to the app's start page afterwards, straight to `idpId` when
+ *  the person had picked one. Anything the app keeps on this device (setup answers, the
+ *  agreement tick) stays where it is. */
+export async function restartSignIn(idpId?: string): Promise<void> {
+  if (!manager) await initAuth()
+  if (!manager) {
+    window.location.assign('/')
+    return
+  }
+  const scope = idpId ? `${BASE_SCOPE} urn:zitadel:iam:org:idp:id:${idpId}` : undefined
+  await manager.signinRedirect({ state: '/', ...(scope ? { scope } : {}) })
+}
+
 const RENEW_RETRY_MS = 30_000
 
 /** The provider answered the renew with a refusal (an OAuth error such as invalid_grant),

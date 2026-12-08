@@ -61,7 +61,8 @@ IDP_SCOPE = "urn:zitadel:iam:org:idp:id:"
 
 class LoginError(Exception):
     """A sign-in step that can't go on. `kind` is what the screen shows:
-    "expired" (start again), "wrong_code", "too_many", "unavailable", "refused"."""
+    "expired" (start again), "failed" (try again), "wrong_code", "too_many", "unavailable",
+    "refused"."""
 
     def __init__(self, kind: str, left: int | None = None) -> None:
         super().__init__(kind)
@@ -350,9 +351,9 @@ def finish_with_email(settings: Settings, request_id: str, email: str) -> str:
                 z.mark_email_verified(user_id, email)
         z.ensure_otp_email(user_id)
         sid, token = z.session_by_email_code(user_id)
-        return z.finish(request_id, sid, token)
     except ZitadelError as exc:
         return _failed(exc)
+    return _finish(z, request_id, sid, token)
 
 
 def start_google(settings: Settings, request_id: str, idp_id: str) -> str:
@@ -376,13 +377,17 @@ def finish_with_intent(settings: Settings, request_id: str, intent_id: str,
     z = client(settings)
     try:
         intent = z.read_intent(intent_id, intent_token)
+    except ZitadelError as exc:
+        # The provider's answer is gone or was used already (a reload, a second tab).
+        return _gone(exc)
+    try:
         user_id = str(intent.get("userId") or "")
         if not user_id:
             user_id = _user_for_intent(z, intent)
         sid, token = z.session_by_intent(user_id, intent_id, intent_token)
-        return z.finish(request_id, sid, token)
     except ZitadelError as exc:
         return _failed(exc)
+    return _finish(z, request_id, sid, token)
 
 
 def _user_for_intent(z: Zitadel, intent: dict[str, Any]) -> str:
@@ -405,17 +410,54 @@ def _user_for_intent(z: Zitadel, intent: dict[str, Any]) -> str:
             z.mark_email_verified(user_id, email)
         z.link_idp(user_id, link)
         return user_id
-    add = {**add, "email": {"email": email, "isVerified": True}}
-    add.setdefault("idpLinks", [link])
-    add.pop("password", None)
-    add.pop("hashedPassword", None)
-    out = z.call("POST", "/v2/users/human", add)
+    out = z.call("POST", "/v2/users/human", _new_user(email, add, link))
     return str(out["userId"])
 
 
-def _failed(exc: ZitadelError) -> str:
-    if exc.status in (400, 404, 412):
-        logger.info("a sign-in could not finish: %s", exc)
+def _new_user(email: str, add: dict[str, Any], link: dict[str, Any]) -> dict[str, Any]:
+    """The user to make for a new provider account, built from what the provider sent
+    rather than passed on as ZITADEL filled it: providers leave names out (a Google
+    account with no last name), and ZITADEL refuses a user without both."""
+    prof = add.get("profile") or {}
+
+    def name(value: Any) -> str:
+        return " ".join(str(value or "").split())[:200]
+
+    display = name(prof.get("displayName"))
+    given = name(prof.get("givenName")) or display or name(email.split("@", 1)[0]) or "member"
+    family = name(prof.get("familyName")) or given
+    profile: dict[str, Any] = {"givenName": given, "familyName": family,
+                               "displayName": display or name(f"{given} {name(prof.get('familyName'))}")}
+    lang = str(prof.get("preferredLanguage") or "")
+    if lang and lang != "und" and len(lang) <= 10:
+        profile["preferredLanguage"] = lang
+    return {"username": email, "profile": profile,
+            "email": {"email": email, "isVerified": True}, "idpLinks": [link]}
+
+
+def _finish(z: Zitadel, request_id: str, session_id: str, session_token: str) -> str:
+    """Hand the checked session to the app's sign-in. A sign-in ZITADEL no longer has (or
+    finished already) is "expired": the screen starts a new one."""
+    try:
+        return z.finish(request_id, session_id, session_token)
+    except ZitadelError as exc:
+        return _gone(exc)
+
+
+def _gone(exc: ZitadelError) -> str:
+    if exc.status in (400, 404, 410, 412):
+        logger.info("a sign-in request is gone: %s", exc)
         raise LoginError("expired") from None
     logger.warning("a sign-in could not finish: %s", exc)
     raise LoginError("unavailable") from None
+
+
+def _failed(exc: ZitadelError) -> str:
+    """Making or checking the user went wrong: not the person's doing, and not an
+    expired page. Logged as an error (it reaches error tracking) and shown as "failed",
+    where the screen offers to try again."""
+    if exc.status == 0 or exc.status >= 500:
+        logger.warning("a sign-in could not finish: %s", exc)
+        raise LoginError("unavailable") from None
+    logger.error("a sign-in step was refused by ZITADEL: %s", exc)
+    raise LoginError("failed") from None

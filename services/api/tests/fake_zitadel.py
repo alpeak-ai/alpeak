@@ -28,6 +28,7 @@ class FakeZitadel:
         self.intents: dict[str, dict[str, Any]] = {}
         self.calls: list[tuple[str, str]] = []
         self.down = False
+        self.last_profile: dict[str, Any] = {}
 
         class Handler(BaseHTTPRequestHandler):
             def _body(self) -> dict[str, Any]:
@@ -85,10 +86,16 @@ class FakeZitadel:
         return uid
 
     def add_intent(self, idp_user: str, email: str, verified: bool = True,
-                   linked_to: str = "", idp_id: str = "google-idp") -> tuple[str, str]:
+                   linked_to: str = "", idp_id: str = "google-idp",
+                   given: str | None = None, family: str = "Doe",
+                   language: str = "und") -> tuple[str, str]:
+        """An intent back from the provider. `given`/`family` are the names the provider
+        sent ("" when it sent none: a Google account with no last name)."""
         iid, tok = "intent-" + secrets.token_hex(4), secrets.token_hex(8)
         self.intents[iid] = {"token": tok, "idp_id": idp_id, "idp_user": idp_user,
-                             "email": email, "verified": verified, "linked_to": linked_to}
+                             "email": email, "verified": verified, "linked_to": linked_to,
+                             "given": email.split("@")[0].title() if given is None else given,
+                             "family": family, "language": language}
         return iid, tok
 
     def user_by_email(self, email: str) -> tuple[str, dict[str, Any]] | None:
@@ -127,8 +134,12 @@ class FakeZitadel:
             if any(u["username"] == body.get("username", body["email"]["email"])
                    for u in self.users.values()):
                 return 409, {"message": "User already exists"}
-            if not body.get("profile", {}).get("givenName") or not body["profile"].get("familyName"):
-                return 400, {"message": "profile invalid"}
+            prof = body.get("profile", {})
+            self.last_profile = prof
+            if not prof.get("givenName") or not prof.get("familyName") or any(
+                    not 1 <= len(str(prof.get(k, "x"))) <= 200
+                    for k in ("givenName", "familyName", "displayName", "nickName")):
+                return 400, {"message": "invalid AddHumanUserRequest.Profile"}
             uid = self.add_user(body["email"]["email"], bool(body["email"].get("isVerified")),
                                 links=body.get("idpLinks"))
             self.users[uid]["username"] = body.get("username", body["email"]["email"])
@@ -200,11 +211,15 @@ class FakeZitadel:
             if it["linked_to"]:
                 out["userId"] = it["linked_to"]
             else:
-                local = it["email"].split("@")[0]
+                # As ZITADEL fills it (user/v2 idpUserToAddHumanUser): the provider's
+                # names as they came, empty included, and an email that asks for a code.
                 out["addHumanUser"] = {
                     "username": it["email"],
-                    "profile": {"givenName": local.title(), "familyName": "Doe"},
-                    "email": {"email": it["email"], "isVerified": it["verified"]},
+                    "profile": {"givenName": it["given"], "familyName": it["family"],
+                                "preferredLanguage": it["language"]},
+                    "email": ({"email": it["email"], "isVerified": True} if it["verified"]
+                              else {"email": it["email"], "sendCode": {}}),
+                    "metadata": [],
                     "idpLinks": [{"idpId": it["idp_id"], "userId": it["idp_user"],
                                   "userName": it["email"]}],
                 }

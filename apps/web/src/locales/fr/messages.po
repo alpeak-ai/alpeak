@@ -3985,6 +3985,7 @@ msgid "Sign in"
 msgstr "Se connecter"
 
 #: src/components/Consent.tsx
+#: src/components/LoginPage.tsx
 msgid "Sign in again"
 msgstr "Se reconnecter"
 
@@ -4171,6 +4172,10 @@ msgstr "Reprises à zéro"
 #: src/components/Plan.tsx
 msgid "Starting"
 msgstr "Démarrage"
+
+#: src/components/LoginPage.tsx
+msgid "Starting again…"
+msgstr "On reprend…"
 
 #: src/components/WhySheet.tsx
 msgid "Starting weight"
@@ -4390,6 +4395,10 @@ msgstr "Ce code ne correspond pas. Plus qu’un essai."
 #: src/components/Consent.tsx
 msgid "That didn't work. Try again in a moment."
 msgstr "Ça n’a pas marché. Réessaie dans un instant."
+
+#: src/components/LoginPage.tsx
+msgid "That didn't work. Try again."
+msgstr "Ça n’a pas marché. Réessaie."
 
 #: src/components/LoginPage.tsx
 msgid "That doesn't look like an email address."

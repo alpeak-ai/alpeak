@@ -4607,6 +4607,10 @@ msgstr "Cela fixe un rythme sûr pour tes premières semaines."
 msgid "This sign-in page timed out."
 msgstr "Cette page de connexion a expiré."
 
+#: src/components/UpdateRequired.tsx
+msgid "This version of the app no longer works. Update it to carry on with your programme."
+msgstr "Cette version de l’application ne marche plus. Mets-la à jour pour continuer ton entraînement."
+
 #: src/components/Today.tsx
 #: src/components/WhySheet.tsx
 #: src/lib/plan.ts
@@ -4835,6 +4839,14 @@ msgstr "Jusqu’à ce que tu supprimes ton compte, ce que tu peux faire à tout 
 msgid "Up next"
 msgstr "À suivre"
 
+#: src/components/UpdateRequired.tsx
+msgid "Update"
+msgstr "Mettre à jour"
+
+#: src/components/UpdateRequired.tsx
+msgid "Update Alpeak"
+msgstr "Mets à jour Alpeak"
+
 #: src/lib/plan.ts
 msgid "Upper"
 msgstr "Haut"
@@ -4907,6 +4919,10 @@ msgstr "certitude très faible"
 #: src/components/Admin.tsx
 msgid "waiting"
 msgstr "en attente"
+
+#: src/components/Integrations.tsx
+msgid "Waiting for your watch to sync with Garmin Connect"
+msgstr "En attente de la synchro de ta montre avec Garmin Connect"
 
 #: src/components/Admin.tsx
 msgid "Waiting to get in"

@@ -340,7 +340,7 @@ def test_one_users_failure_does_not_stop_the_others(app_client):
 
 
 def test_the_old_garmin_password_sign_in_and_its_routes_are_gone(app_client):
-    """Garmin is connected only through Garmin's own consent page (tests/test_garmin_official.py):
+    """Garmin is connected only through Garmin's own consent page (the hosted service):
     no password sign-in, and none of the routes that used the server's own Garmin login."""
     plan = _seed_plan(SINGLE_USER_ID)
     day = plan.all_sessions()[0].date.isoformat()

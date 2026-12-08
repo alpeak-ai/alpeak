@@ -23,6 +23,24 @@ const config: CapacitorConfig = {
   backgroundColor: '#f4f7f9',
   ios: { contentInset: 'never' },
   android: { allowMixedContent: e2e },
+  plugins: {
+    // Live updates (src/liveUpdate.ts): the app itself decides when to download and switch,
+    // only ever from this server's /app-updates/. Nothing goes to Capgo's service: no
+    // update checks, no channel, no usage stats (their defaults point there).
+    CapacitorUpdater: {
+      autoUpdate: false,
+      updateUrl: '',
+      channelUrl: '',
+      statsUrl: '',
+      // A new bundle that hasn't confirmed it started within 10 s is dropped and the
+      // previous one comes back.
+      appReadyTimeout: 10000,
+      autoDeleteFailed: true,
+      autoDeletePrevious: true,
+      // A store update starts again from the bundle it ships with.
+      resetWhenUpdate: true,
+    },
+  },
   ...(devServer ? { server: { url: devServer, cleartext: devServer.startsWith('http:') } } : {}),
 }
 

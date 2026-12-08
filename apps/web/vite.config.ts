@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { nativeShell } from './scripts/native-inputs.mjs'
 
 // Single source of the app version: the repo-root VERSION file (scripts/version.py bumps it).
 // Baked into the bundle so Settings shows which web build is running.
@@ -47,7 +48,7 @@ function nativePolicy(apiUrl: string) {
 }
 
 // `--mode native` builds the bundle for the store app (capacitor.config.ts): no service
-// worker (the app updates through the stores, and iOS web views don't run one), and the
+// worker (the app updates its bundle itself, src/liveUpdate.ts, and iOS web views don't run one), and the
 // API must be an absolute address since there is no proxy next to the files.
 // host: true binds 0.0.0.0 so you can open the dev server on your phone over the LAN/tailnet.
 export default defineConfig(({ mode }) => {
@@ -58,7 +59,12 @@ export default defineConfig(({ mode }) => {
   return {
     server: { host: true, port: 5173 },
     preview: { headers: securityHeaders(loadEnv(mode, process.cwd(), '').VITE_API_URL ?? '') },
-    define: { __APP_VERSION__: JSON.stringify(appVersion) },
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+      // The native shell this bundle was built with: a live update installs only on an
+      // app with the same one (scripts/native-inputs.mjs, src/liveUpdate.ts).
+      __NATIVE_SHELL__: JSON.stringify(native ? nativeShell() : ''),
+    },
     plugins: [
       // Lingui's macros (`t\`…\``, `<Trans>`) turn the English in the code into catalog
       // lookups (src/i18n).

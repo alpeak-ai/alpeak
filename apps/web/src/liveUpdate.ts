@@ -1,0 +1,114 @@
+/** Live updates for the store app: new releases reach the phone apps without a store
+ *  review.
+ *
+ *  The app runs the web bundle it shipped with (the "built-in" one) until the server has
+ *  another: then it downloads that bundle in the background (from the same server as the
+ *  API, /app-updates/, scripts/app-update.mjs) and switches to it the next time the app goes
+ *  to the background, never in the middle of a workout. A bundle that doesn't start
+ *  (no `notifyAppReady` within 10 s) is dropped and the previous one comes back by itself
+ *  (@capgo/capacitor-updater, capacitor.config.ts). Offline, nothing changes: the bundle in
+ *  use stays on the phone.
+ *
+ *  Only native parts (Capacitor, a plugin, the Android/iOS projects) still need a store
+ *  release: a bundle built for another native shell (scripts/native-inputs.mjs) is not
+ *  installed, the app keeps its own until the store update brings the new shell. When a
+ *  release can't keep older store apps working, latest.json names the oldest one that still
+ *  works (`oldestApp`) and older apps ask to be updated from the store (UpdateRequired). */
+import { App } from '@capacitor/app'
+import { CapacitorUpdater } from '@capgo/capacitor-updater'
+import { decide, type Manifest } from './lib/appUpdate'
+import { isNative, nativePlatform } from './native'
+
+/** The shell the built-in bundle was built with, kept when it runs: a downloaded bundle
+ *  carries its own build's value in __NATIVE_SHELL__, not the installed app's. */
+const SHELL_KEY = 'alpeak.nativeShell'
+/** The workout in progress on this device (components/LiveWorkout.tsx): never switch then. */
+const LIVE_WORKOUT_KEY = 'alpeak.liveWorkout'
+/** Checks on coming back to the app at most this often. */
+const CHECK_EVERY_MS = 30 * 60 * 1000
+
+/** Where the server keeps its bundles: next to the API (/api -> /app-updates/). */
+function updatesBase(): string | null {
+  const api = import.meta.env.VITE_API_URL as string | undefined
+  if (!api || !/^https?:\/\//.test(api)) return null
+  return new URL('/', api).href
+}
+
+type Listener = (storeUrl: string | null) => void
+let updateRequired: { url: string | null } | null = null
+const listeners = new Set<Listener>()
+
+/** This store app is too old for the server (UpdateRequired shows the store link). */
+export function onUpdateRequired(listener: Listener): () => void {
+  listeners.add(listener)
+  if (updateRequired) listener(updateRequired.url)
+  return () => listeners.delete(listener)
+}
+
+let lastCheck = 0
+let checking = false
+/** Downloaded during a workout, switched to once it's over. */
+let waiting: string | null = null
+
+function inWorkout(): boolean {
+  try { return !!localStorage.getItem(LIVE_WORKOUT_KEY) } catch { return false }
+}
+
+/** Switch to `id` the next time the app goes to the background, unless a workout is on. */
+async function switchLater(id: string): Promise<void> {
+  if (inWorkout()) { waiting = id; return }
+  waiting = null
+  await CapacitorUpdater.next({ id })
+}
+
+async function check(): Promise<void> {
+  const base = updatesBase()
+  if (!base || checking) return
+  checking = true
+  lastCheck = Date.now()
+  try {
+    const res = await fetch(new URL('app-updates/latest.json', base).href, { cache: 'no-store' })
+    if (!res.ok) return
+    const m = (await res.json()) as Manifest
+    const info = await App.getInfo()
+    let shell: string | null = null
+    try { shell = localStorage.getItem(SHELL_KEY) } catch { /* storage blocked */ }
+    const d = decide(m, { running: __APP_VERSION__, appVersion: info.version, shell, platform: nativePlatform, base })
+    if (d.kind === 'store') {
+      updateRequired = { url: d.url }
+      listeners.forEach((l) => l(d.url))
+      return
+    }
+    if (d.kind !== 'install') return
+    // Downloaded on an earlier check already?
+    const { bundles } = await CapacitorUpdater.list()
+    let bundle = bundles.find((b) => b.version === m.version && b.status === 'success')
+    bundle ??= await CapacitorUpdater.download({ url: d.url, version: m.version, checksum: m.sha256 })
+    await switchLater(bundle.id)
+  } catch {
+    // Offline, or the server has no bundles (a self-hosted server without them): keep
+    // the bundle in use and try again later.
+  } finally {
+    checking = false
+  }
+}
+
+/** Once the first screen is up: confirm this bundle works, then look for a newer one now
+ *  and on coming back to the app. Does nothing on the website. */
+export async function startLiveUpdates(): Promise<void> {
+  if (!isNative) return
+  try {
+    await CapacitorUpdater.notifyAppReady()
+    const { bundle } = await CapacitorUpdater.current()
+    if (bundle.id === 'builtin') {
+      try { localStorage.setItem(SHELL_KEY, __NATIVE_SHELL__) } catch { /* storage blocked */ }
+    }
+  } catch {
+    return // the updater isn't in this app build
+  }
+  void check()
+  void App.addListener('resume', () => {
+    if (waiting) void switchLater(waiting).catch(() => {})
+    else if (Date.now() - lastCheck >= CHECK_EVERY_MS) void check()
+  })
+}

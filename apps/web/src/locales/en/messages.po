@@ -4607,6 +4607,10 @@ msgstr "This sets a safe pace for your first weeks."
 msgid "This sign-in page timed out."
 msgstr "This sign-in page timed out."
 
+#: src/components/UpdateRequired.tsx
+msgid "This version of the app no longer works. Update it to carry on with your programme."
+msgstr "This version of the app no longer works. Update it to carry on with your programme."
+
 #: src/components/Today.tsx
 #: src/components/WhySheet.tsx
 #: src/lib/plan.ts
@@ -4835,6 +4839,14 @@ msgstr "Until you delete your account, which you can do any time. Chat messages 
 msgid "Up next"
 msgstr "Up next"
 
+#: src/components/UpdateRequired.tsx
+msgid "Update"
+msgstr "Update"
+
+#: src/components/UpdateRequired.tsx
+msgid "Update Alpeak"
+msgstr "Update Alpeak"
+
 #: src/lib/plan.ts
 msgid "Upper"
 msgstr "Upper"
@@ -4907,6 +4919,10 @@ msgstr "very low certainty"
 #: src/components/Admin.tsx
 msgid "waiting"
 msgstr "waiting"
+
+#: src/components/Integrations.tsx
+msgid "Waiting for your watch to sync with Garmin Connect"
+msgstr "Waiting for your watch to sync with Garmin Connect"
 
 #: src/components/Admin.tsx
 msgid "Waiting to get in"

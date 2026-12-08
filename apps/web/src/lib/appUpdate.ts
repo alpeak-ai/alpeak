@@ -1,0 +1,41 @@
+/** Which live update the phone app takes (src/liveUpdate.ts): kept free of native code so
+ *  the rules can be tested on their own (e2e/live-update.spec.ts). */
+
+export type Manifest = {
+  version: string
+  zip: string
+  sha256: string
+  shell: string
+  oldestApp: string | null
+  stores?: { android?: string; ios?: string }
+}
+
+/** 1 / 0 / -1, numeric part by part ("1.70.0" > "1.9.3"). */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map((n) => parseInt(n, 10) || 0)
+  const pb = b.split('.').map((n) => parseInt(n, 10) || 0)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0)
+    if (d) return d > 0 ? 1 : -1
+  }
+  return 0
+}
+
+export type Decision =
+  | { kind: 'none' }
+  | { kind: 'store'; url: string | null }
+  | { kind: 'install'; url: string }
+
+/** What to do with the server's latest bundle. The app follows the server's release
+ *  exactly (also back down after a rollback), so its screens always match the API.
+ *  `running`: this bundle's version; `appVersion`: the store app's own; `shell`: the
+ *  installed app's native shell, or null when not known yet. */
+export function decide(m: Manifest, o: { running: string; appVersion: string; shell: string | null; platform: string | null; base: string }): Decision {
+  if (m.oldestApp && compareVersions(o.appVersion, m.oldestApp) < 0) {
+    const url = o.platform === 'ios' ? m.stores?.ios : o.platform === 'android' ? m.stores?.android : undefined
+    return { kind: 'store', url: url || null }
+  }
+  if (m.version === o.running) return { kind: 'none' }
+  if (!o.shell || m.shell !== o.shell) return { kind: 'none' }
+  return { kind: 'install', url: new URL(`app-updates/${m.zip}`, o.base).href }
+}

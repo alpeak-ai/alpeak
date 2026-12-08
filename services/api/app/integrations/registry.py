@@ -159,12 +159,10 @@ def integrations_of(container: Any) -> IntegrationRegistry:
     """The registry for a container: built on access so a provider swapped on the
     container (tests, a reconfigured adapter) is the one the sync flow uses."""
     reg = IntegrationRegistry()
-    # Garmin through Garmin's official program, when it's set up.
-    official = getattr(container, "garmin_official", None)
-    if official is not None:
-        reg.register(official)
     for provider in getattr(container, "phone_health", ()):
         reg.register(provider)
+    # Registered last: a provider with the same id (the hosted service's Garmin) takes the
+    # place of an earlier one.
     for provider in getattr(container, "other_providers", ()):
         reg.register(provider)
     return reg

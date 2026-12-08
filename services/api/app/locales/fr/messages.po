@@ -3740,12 +3740,6 @@ msgctxt "feel it in"
 msgid "the back of your upper arms"
 msgstr "l’arrière des bras"
 
-#: app/integrations/garmin/official.py
-#: app/integrations/phone_health.py
-msgid "Connected"
-msgstr "Connecté"
-
-#: app/integrations/garmin/official.py
 #: app/integrations/phone_health.py
 msgid "Not connected"
 msgstr "Non connecté"
@@ -3753,6 +3747,10 @@ msgstr "Non connecté"
 #: app/integrations/phone_health.py
 msgid "Last sync failed"
 msgstr "La dernière synchronisation a échoué"
+
+#: app/integrations/phone_health.py
+msgid "Connected"
+msgstr "Connecté"
 
 #: app/login_mail.py
 msgid "{code} is your Alpeak code"

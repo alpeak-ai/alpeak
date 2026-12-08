@@ -1,6 +1,6 @@
 """Garmin tokens encrypted at rest.
 
-Each member's Garmin tokens (official.py) include a long-lived refresh token, which grants
+Each member's Garmin tokens (the official program) include a long-lived refresh token, which grants
 lasting access to their Garmin data. Anyone holding a copy of the database (a backup, a
 snapshot, a stolen disk) could use it, so with `GARMIN_TOKEN_KEY` set they are stored as a
 Fernet token (AES-128-CBC + HMAC-SHA256, from `cryptography`, already installed through

@@ -937,16 +937,12 @@ absent. The safety validator stays the single verdict in both cases.
 
 ## 11. Garmin integration
 
-Garmin is connected only through Garmin's official **Connect Developer Program**
-(`app/integrations/garmin/official.py`): the member signs in on Garmin's own consent page
-(OAuth 2.0 with PKCE, so no Garmin password ever reaches Alpeak), and Garmin then *pushes*
-their new workouts, nights, resting heart rate and HRV to
-`POST /integrations/garmin/push/<key>`. Each member's tokens are stored encrypted
-(`GARMIN_TOKEN_KEY`). It is on only when `GARMIN_CLIENT_ID` + `GARMIN_CLIENT_SECRET` are
-set. Sending workouts to the Garmin calendar (Garmin's Training API) is a later step; until
-then no provider sends workouts, and the coach has no tool for it. (The earlier
-password-based connection, python-garminconnect plus the Personal API, was removed in
-December 2026.)
+Garmin is connected only through Garmin's official **Connect Developer Program**, a
+private add-on of the hosted service (`app/extensions.py` loads it): the member allows
+sharing on Garmin's own consent page, so no Garmin password ever reaches Alpeak, and Garmin
+then sends their new data. Self-hosted servers have no Garmin. Sending workouts to the
+Garmin calendar is a later step; until then no provider sends workouts, and the coach has
+no tool for it. (The earlier password-based connection was removed in December 2026.)
 
 - **One Sync, both ways.** The athlete never chooses between pulling and pushing: the app
   has a single **Sync** (`POST /sync/jobs`, `kind=sync`, `app/coach/sync_runner.py`) that

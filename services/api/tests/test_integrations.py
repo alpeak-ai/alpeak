@@ -2,7 +2,7 @@
 
 No mocks: the real app over HTTP, the real registry, sync runner and repository, with
 data uploaded through the phone app's real upload API (tests/sources.py). Garmin itself
-is covered in tests/test_garmin_official.py.
+is a private add-on of the hosted service.
 """
 
 from __future__ import annotations

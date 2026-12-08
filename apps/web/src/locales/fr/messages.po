@@ -4783,6 +4783,10 @@ msgid "Try again later."
 msgstr "Réessaie plus tard."
 
 #: src/components/Coach.tsx
+msgid "Try something else"
+msgstr "Propose autre chose"
+
+#: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx

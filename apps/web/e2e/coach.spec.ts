@@ -83,3 +83,37 @@ test('what they were typing is still in the box after a reload', async ({ page }
   await page.reload()
   await expect(page.getByLabel('Message')).toHaveValue('Half a thought about my knee')
 })
+
+/** The thread ends with a reply that changed the plan: its card is stored with it (so it
+ *  is back after a reload, Undo included). */
+async function changeInThread(page: Page, fr: boolean) {
+  const plan = (await (await page.request.get(`${API_URL}/plans`)).json()).at(-1)
+  const at = new Date().toISOString()
+  await page.route(/\/chat\/messages/, (route) => route.fulfill({ json: [
+    { id: 'u1', conversation_id: 'main', role: 'user', content: fr ? 'Samedi plus court' : 'Shorter Saturday', created_at: at, tokens_in: null, tokens_out: null },
+    { id: 'a1', conversation_id: 'main', role: 'assistant', content: fr ? 'C’est fait.' : 'Done.', created_at: at, tokens_in: null, tokens_out: null,
+      card: { plan_id: plan.id, loop: 'short', scope: 'session', rationale: '', applicable: true, rejected_reason: null,
+        new_issues: [], expected_version: plan.version, applied: true,
+        ops: [{ op: 'set_exercises', card: { day: 'Sat 12 Dec', rows: [{ kind: 'remove', name: 'Face Pull' }] } }] } },
+  ] }))
+  // Undo hands back the plan as it was (the real one: nothing was changed).
+  await page.route(/\/plans\/[^/]+\/undo/, (route) => route.fulfill({ json: plan }))
+}
+
+for (const fr of [false, true]) {
+  test(`after Undo the suggestions stay about the change${fr ? ' (French)' : ''}`, async ({ page }) => {
+    await onboard(page)
+    if (fr) {
+      await page.request.put(`${API_URL}/me/settings`, { data: { locale: 'fr' } })
+      await page.evaluate(() => localStorage.setItem('alpeak.locale', 'fr'))
+    }
+    await coachShowsUp(page)
+    await changeInThread(page, fr)
+    await page.goto('/coach')
+    const card = page.getByTestId('plan-diff-card')
+    await card.getByRole('button', { name: fr ? 'Annuler' : 'Undo' }).click()
+    await expect(card).toContainText(fr ? 'Annulé' : 'Undone')
+    // Another way to do it, in their language; never the generic check-in.
+    await expect(page.getByTestId('quick-replies').getByRole('button')).toHaveText([fr ? 'Propose autre chose' : 'Try something else'])
+  })
+}

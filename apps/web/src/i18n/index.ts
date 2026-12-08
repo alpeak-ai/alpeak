@@ -55,14 +55,29 @@ export function initialLocale(): Locale {
   return device ?? SOURCE
 }
 
-/** Switch the whole app to `locale` (loads its catalog first) and remember it here. */
-export async function activate(locale: Locale): Promise<void> {
+const PICKED = 'alpeak.locale.picked'
+
+/** Switch the whole app to `locale` (loads its catalog first) and remember it here.
+ *  `picked`: the person chose it on this device before their account could store it
+ *  (signed out); the account takes it at the next sync instead of overriding it. */
+export async function activate(locale: Locale, { picked = false } = {}): Promise<void> {
   const lang = supported(locale) ?? SOURCE
   const messages = lang === SOURCE ? en : (await loaders[lang]?.())?.messages ?? en
   i18n.load(lang, messages as never)
   i18n.activate(lang)
   document.documentElement.lang = lang
-  try { localStorage.setItem(STORED, lang) } catch { /* storage blocked */ }
+  try {
+    localStorage.setItem(STORED, lang)
+    if (picked) localStorage.setItem(PICKED, lang)
+  } catch { /* storage blocked */ }
+}
+
+/** A language picked on this device and not saved on the account yet, or null. */
+export function pickedHere(): Locale | null {
+  try { return supported(localStorage.getItem(PICKED)) } catch { return null }
+}
+export function clearPickedHere(): void {
+  try { localStorage.removeItem(PICKED) } catch { /* storage blocked */ }
 }
 
 /** Words that agree with the reader ("Fatigué" / "Fatiguée") are written in a translation

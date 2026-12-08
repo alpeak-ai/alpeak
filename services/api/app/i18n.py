@@ -197,6 +197,26 @@ def catalog(locale: str) -> Catalog:
     return parse_po(path.read_text(encoding="utf-8"))
 
 
+@cache
+def _sources(locale: str) -> dict[str, str]:
+    """Each plain translation in `locale` back to its English (no fields, no forms)."""
+    return {text: msgid for (ctx, msgid), text in catalog(locale).items()
+            if ctx is None and isinstance(text, str) and "{" not in text}
+
+
+def now_in_current(text: str) -> str:
+    """A short line stored in the language of its day (a suggested reply under an old
+    message), in the language read now: "En forme" for someone who has since switched to
+    English, "Feeling good" for one now in French. A line the catalogs don't know (a
+    model's own words) stays as it is."""
+    source = text
+    for lang in SUPPORTED:
+        if lang != SOURCE and text in _sources(lang):
+            source = _sources(lang)[text]
+            break
+    return _(source)
+
+
 def pgettext(context: str | None, message: str, /, **values: object) -> str:
     """`message` in the current language. `{name}` fields are filled from `values` after
     translating, so a translation can move them around."""

@@ -166,7 +166,7 @@ export function LanguageSwitch({ className = '' }: { className?: string }) {
     <span className={`lang-switch ${className}`}>
       {others.map((l) => (
         <button key={l} className="lang-switch-btn" lang={l} aria-label={LANGUAGE_NAMES[l] ?? l}
-          onClick={() => { void activate(l) }}>{l.toUpperCase()}</button>
+          onClick={() => { void activate(l, { picked: true }) }}>{l.toUpperCase()}</button>
       ))}
     </span>
   )

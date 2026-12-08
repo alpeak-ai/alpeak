@@ -406,3 +406,27 @@ class TestContextDiscipline:
         # episodic retrieval from the verbatim store
         hits = store.search_episodic(convo, "message number 29")
         assert hits and "29" in hits[0].content
+
+
+def test_stored_suggestions_come_back_in_the_language_read_now(client_factory):
+    """A suggested reply is stored in the language of its day; someone who has switched
+    since reads it in their language now, both ways. A model's own words stay as written."""
+    from app.coach.feed import MAIN_CONVERSATION_ID
+    from app.container import get_container
+    from app.models import SINGLE_USER_ID, ChatMessage, ChatRole
+    from app.tenancy import conversation_key
+
+    client = client_factory()
+    key = conversation_key(SINGLE_USER_ID, MAIN_CONVERSATION_ID)
+    get_container().repo.append_message(ChatMessage(
+        conversation_id=key, role=ChatRole.assistant, content="Your plan is ready",
+        quick_replies=[{"label": "See my first workout", "action": "open_today"},
+                       {"label": "Plus de variété", "action": "send"},
+                       {"label": "Swap the squats for lunges", "action": "send"}]))
+
+    def labels(lang: str) -> list[str]:
+        (m,) = client.get("/chat/messages", headers={"Accept-Language": lang}).json()
+        return [q["label"] for q in m["quick_replies"]]
+
+    assert labels("fr") == ["Voir ma première séance", "Plus de variété", "Swap the squats for lunges"]
+    assert labels("en") == ["See my first workout", "More variety", "Swap the squats for lunges"]

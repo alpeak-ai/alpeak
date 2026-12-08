@@ -7954,5 +7954,95 @@
     ],
     "cue": "Garde le bras sur le coussin.",
     "mistake": "Oublier de tourner la paume vers le bas avant de redescendre."
+  },
+  "arm_circles": {
+    "name": "Cercles de bras",
+    "steps": [
+      "Debout ou sur une chaise, le dos bien droit, bras tendus sur les côtés à hauteur des épaules.",
+      "Dessine de petits cercles avec les mains, puis agrandis-les jusqu’à faire de grands tours de bras, sans forcer.",
+      "Change de sens à mi-parcours."
+    ],
+    "mistake": "Hausser les épaules vers les oreilles au lieu de les garder basses."
+  },
+  "shoulder_rolls": {
+    "name": "Rotations d’épaules",
+    "steps": [
+      "Debout ou sur une chaise, le dos bien droit, les bras relâchés le long du corps.",
+      "Monte les épaules vers les oreilles, ramène-les en arrière, puis laisse-les redescendre.",
+      "Continue lentement, puis change de sens."
+    ],
+    "mistake": "Aller trop vite, avec des cercles de plus en plus petits et saccadés."
+  },
+  "leg_swings": {
+    "name": "Balancements de jambe",
+    "steps": [
+      "Mets-toi de profil contre un mur ou un rack et tiens-le d’une main.",
+      "Balance la jambe extérieure d’avant en arrière comme un pendule, un peu plus haut à chaque fois, sans forcer.",
+      "Change de jambe à mi-parcours."
+    ],
+    "mistake": "Pencher le buste d’avant en arrière au lieu de laisser la jambe se balancer."
+  },
+  "hip_circles": {
+    "name": "Cercles de hanches",
+    "steps": [
+      "Pieds écartés à largeur de hanches, mains sur les hanches.",
+      "Dessine de grands cercles lents avec le bassin, sans bouger la tête ni les pieds.",
+      "Change de sens à mi-parcours."
+    ],
+    "mistake": "Faire tourner les épaules au lieu des hanches."
+  },
+  "walkout": {
+    "name": "Chenille",
+    "steps": [
+      "Debout, penche-toi en avant et pose les mains au sol, en pliant les genoux autant qu’il faut.",
+      "Avance les mains jusqu’à être en position de pompe.",
+      "Ramène-les vers les pieds et redresse-toi."
+    ],
+    "mistake": "Laisser le bassin s’affaisser en position de pompe."
+  },
+  "open_book": {
+    "name": "Livre ouvert",
+    "steps": [
+      "Allonge-toi sur le côté, genoux pliés devant toi, bras tendus l’un sur l’autre devant la poitrine.",
+      "Genoux serrés, ouvre le bras du dessus vers l’autre côté et suis ta main des yeux.",
+      "Reviens lentement. Change de côté à mi-parcours."
+    ],
+    "mistake": "Laisser les genoux s’écarter quand le bras s’ouvre."
+  },
+  "lunge_and_reach": {
+    "name": "Fente avec ouverture",
+    "steps": [
+      "Fais un grand pas en avant en fente et pose les deux mains au sol, à l’intérieur du pied avant.",
+      "Descends le coude intérieur vers le pied avant, puis lève ce bras vers le plafond en ouvrant la poitrine.",
+      "Reviens debout et change de côté."
+    ],
+    "mistake": "Laisser le genou avant rentrer vers l’intérieur en descendant."
+  },
+  "ankle_rocks": {
+    "name": "Bascules de cheville",
+    "steps": [
+      "Mets un genou au sol, le pied avant à plat, près d’un mur ou d’un banc pour te tenir.",
+      "Avance le genou avant au-dessus des orteils aussi loin que possible sans décoller le talon, puis reviens.",
+      "Change de jambe à mi-parcours."
+    ],
+    "mistake": "Décoller le talon avant du sol."
+  },
+  "rock_backs": {
+    "name": "Bascules à quatre pattes",
+    "steps": [
+      "À quatre pattes, mains sous les épaules, genoux sous les hanches.",
+      "Recule le bassin vers les talons aussi loin que c’est confortable, en gardant le dos long.",
+      "Reviens vers l’avant, lentement et sans à-coups."
+    ],
+    "mistake": "Arrondir le bas du dos en fin de mouvement."
+  },
+  "seated_trunk_turns": {
+    "name": "Rotations du buste sur une chaise",
+    "steps": [
+      "Installe-toi au bord d’une chaise, le dos droit, pieds à plat, bras croisés sur la poitrine.",
+      "Tourne la poitrine et la tête d’un côté aussi loin que c’est confortable, puis de l’autre.",
+      "Garde le bassin immobile et expire en tournant."
+    ],
+    "mistake": "Tourner depuis les hanches au lieu du haut du dos."
   }
 }

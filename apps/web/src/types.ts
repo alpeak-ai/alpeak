@@ -427,7 +427,13 @@ export interface ActualEntry {
   weight_kg?: number | null
   rpe?: number | null
   duration_seconds?: number | null
+  /** Sets of it skipped in the live workout (sets 0: the whole exercise), and why. */
+  skipped_sets?: number | null
+  skip_reason?: SkipReason | null
 }
+
+/** Why a set was skipped (one tap in the live workout). */
+export type SkipReason = 'equipment' | 'pain' | 'too_hard' | 'not_for_me' | 'no_time'
 
 export interface Learning {
   id: string

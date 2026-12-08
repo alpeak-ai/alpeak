@@ -2,21 +2,26 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
-import type { ActualEntry, Prescription, Session } from '../types'
-import { countUse, getHowTo, sessionBests } from '../api'
+import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
+import { countUse, getHowTo, sessionBests, swapExercise, swapOptions } from '../api'
 import type { ExerciseHowTo } from '../types'
-import { focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
+import { allSessions, focusLabel, isOpen, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { fitStep, weightStep } from '../lib/weights'
 import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
+import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
+import { useWakeLock } from '../lib/wakeLock'
+import { go as goCue, tick, unlockSound } from '../lib/cue'
 
 /** One set: what to lift (kg) and how many reps (seconds for timed work). */
-type SetRow = { kg: string; reps: string; done: boolean }
+type SetRow = { kg: string; reps: string; done: boolean; skipped?: boolean }
+/** A set is behind them: done, or skipped. */
+const closed = (r?: SetRow) => !!r && (r.done || !!r.skipped)
 /** How an exercise felt, asked after its last set: the reps left in the tank it stands for
  *  (stored as effort, 10 − left), which the next workouts' weights are set from. */
 type Feel = 'easy' | 'right' | 'hard'
@@ -33,13 +38,35 @@ interface Saved {
   sets: Record<string, SetRow[]>
   feel: Record<string, Feel>
   weight?: Record<string, Fit>
+  /** Why an exercise's sets were skipped, when they said. */
+  skipWhy?: Record<string, SkipReason>
   /** The step on screen, and the rest running after it (ms since epoch), if any. */
   step?: number
   restUntil?: number | null
   restTotal?: number
+  /** A timed set running on screen: counting from `start` (after a short get-ready) to `until`. */
+  work?: Work | null
 }
 
+type Work = { start: number; until: number; lead: boolean }
+
+/** Seconds to get in place before a timed set started by a tap (or straight after another
+ *  exercise); a rest's last three ticks already count down when it ends by itself. */
+const LEAD_MS = 3000
+
 const KEY = 'alpeak.liveWorkout'
+
+/** The Next card's "tap to see how", for a person's first workouts only: gone once they've
+ *  tapped it, or after three workouts (Thib, 2026-12-08: show it so they learn). */
+const HINT_KEY = 'alpeak.nextHint'
+const HINT_WORKOUTS = 3
+type Hint = { tapped: boolean; workouts: number }
+function readHint(): Hint {
+  try { return { tapped: false, workouts: 0, ...JSON.parse(localStorage.getItem(HINT_KEY) ?? '{}') } } catch { return { tapped: false, workouts: 0 } }
+}
+function writeHint(h: Hint) {
+  try { localStorage.setItem(HINT_KEY, JSON.stringify(h)) } catch { /* private mode */ }
+}
 
 /** The workout in progress on this device, if it is this session's. */
 export function savedWorkout(sessionId?: string): Saved | null {
@@ -86,19 +113,31 @@ function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
  *  How it felt is one tap after an exercise's last set, and the summary saves it as the
  *  workout's log. Kept on this device while it runs, so leaving loses nothing. */
 export function LiveWorkout({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { plan, offline, replacePlan, reloadPlan, refreshPending, toast } = useStore()
+  const { plan, offline, replacePlan, reloadPlan, refreshPending, toast, setCoachDraft, setTab } = useStore()
   const list = session.prescriptions
   const byId = useMemo(() => new Map(list.map((p) => [p.id, p])), [list])
   const resumed = useMemo(() => savedWorkout(session.id), [session.id])
   useEffect(() => { if (!resumed) countUse('live_workout_started') }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const [hint, setHint] = useState(() => {
+    const h = readHint()
+    return !h.tapped && h.workouts < HINT_WORKOUTS
+  })
+  useEffect(() => {
+    if (resumed) return
+    const h = readHint()
+    writeHint({ ...h, workouts: h.workouts + 1 })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [startedAt] = useState(() => resumed?.startedAt ?? Date.now())
   const [sets, setSets] = useState<Record<string, SetRow[]>>(() => resumed?.sets ?? Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)])))
   const [feel, setFeel] = useState<Record<string, Feel>>(() => resumed?.feel ?? {})
   const [weight, setWeight] = useState<Record<string, Fit>>(() => resumed?.weight ?? {})
+  const [skipWhy, setSkipWhy] = useState<Record<string, SkipReason>>(() => resumed?.skipWhy ?? {})
+  /** The exercise just skipped: the next screen asks why (one tap, never in the way). */
+  const [askWhy, setAskWhy] = useState<string | null>(null)
   const steps = useMemo(() => stepsOf(list, sets), [list, sets])
   const [step, setStep] = useState(() => {
     if (resumed?.step != null) return resumed.step
-    const open = steps.findIndex((s) => !sets[s.pid]?.[s.set]?.done)
+    const open = steps.findIndex((s) => !closed(sets[s.pid]?.[s.set]))
     return open < 0 ? 0 : open
   })
   const [rest, setRest] = useState<{ until: number; total: number } | null>(() =>
@@ -119,8 +158,25 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const [milestone, setMilestone] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
+  /** The whole workout, open over the live screen: what's done, where they are, what's left. */
+  const [overview, setOverview] = useState(false)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
-  const buzzed = useRef(false)
+  /** A timed set's countdown, while it runs. */
+  const [work, setWork] = useState<Work | null>(() => resumed?.work ?? null)
+  /** The ticks and tones already played (`<moment>:<seconds left>`), so each plays once. */
+  const cued = useRef<Set<string>>(new Set())
+  /** What the timers do when they run out, set on each render (they need this render's sets). */
+  const onTime = useRef<{ restOver: () => void; workOver: () => void }>({ restOver: () => {}, workOver: () => {} })
+  /** The rest is still asking something unanswered: it waits for the answer before moving on. */
+  const asking = useRef(false)
+
+  // The screen stays on from the first set to the save: it is never touched mid-set.
+  useWakeLock(true)
+  // Sound only plays after a tap: the first tap anywhere on the workout allows it.
+  useEffect(() => {
+    document.addEventListener('pointerdown', unlockSound)
+    return () => document.removeEventListener('pointerdown', unlockSound)
+  }, [])
 
   useEffect(() => {
     let live = true
@@ -128,8 +184,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     return () => { live = false }
   }, [])
   useEffect(() => {
-    store({ sessionId: session.id, startedAt, sets, feel, weight, step, restUntil: rest?.until ?? null, restTotal: rest?.total })
-  }, [session.id, startedAt, sets, feel, weight, step, rest])
+    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work })
+  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work])
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(id)
@@ -145,12 +201,28 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     return () => { live = false }
   }, [nextExercise, offline, tips])
 
-  // Rest over: a buzz where the phone can, and the screen says go.
+  // The last three seconds of a rest, a get-ready or a timed set tick; zero plays a tone. A
+  // moment long past (the app was in the background) stays quiet.
   useEffect(() => {
-    if (!rest || now < rest.until || buzzed.current) return
-    buzzed.current = true
-    try { navigator.vibrate?.([200, 100, 200]) } catch { /* not supported */ }
-  }, [rest, now])
+    if (summary) return
+    const moments = rest ? [rest.until] : work ? [...(work.lead ? [work.start] : []), work.until] : []
+    for (const at of moments) {
+      const left = Math.ceil((at - now) / 1000)
+      const key = `${at}:${Math.max(0, left)}`
+      if (cued.current.has(key)) continue
+      if (left >= 1 && left <= 3) { cued.current.add(key); tick() }
+      else if (left <= 0 && now - at < 2000) { cued.current.add(key); goCue() }
+    }
+  }, [rest, work, now, summary])
+  // Time's up: the rest moves on to the next set by itself (once its question is answered),
+  // and a timed set counts as done, with the rest after it starting.
+  useEffect(() => {
+    if (summary) return
+    // Reading the next exercise's how-to holds the rest too: closing it moves on if time is up.
+    if (howTo || overview) return
+    if (rest && now >= rest.until && !asking.current) onTime.current.restOver()
+    else if (!rest && work && now >= work.until) onTime.current.workOver()
+  }, [rest, work, now, summary, howTo, overview])
 
   // The summary asks which of today's sets are new bests, as they will be saved.
   useEffect(() => {
@@ -182,6 +254,12 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const timed = isTimed(p)
   const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
   const exIndex = list.indexOf(p)
+  /** The exercise done back to back with this one, set by set (they alternate). */
+  const partner = p.superset_group ? list.find((x) => x.id !== p.id && x.superset_group === p.superset_group) : undefined
+  onTime.current = {
+    restOver: () => leaveRest(true),
+    workOver: () => { if (work) done(work.until) },
+  }
 
   /** Nothing known about this lift: the weight filled in is the coach's first guess. */
   const isGuess = (x: Prescription) => !isTimed(x) && x.guess_kg != null && x.start_kg == null && !lastActual(x)
@@ -197,17 +275,40 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   /** The first step from `from` whose set isn't done yet, or -1. */
   const nextOpen = (s: Record<string, SetRow[]>, from: number) => {
     const all = stepsOf(list, s)
-    for (let i = from; i < all.length; i++) if (!s[all[i].pid]?.[all[i].set]?.done) return i
-    for (let i = 0; i < from; i++) if (!s[all[i].pid]?.[all[i].set]?.done) return i
+    for (let i = from; i < all.length; i++) if (!closed(s[all[i].pid]?.[all[i].set])) return i
+    for (let i = 0; i < from; i++) if (!closed(s[all[i].pid]?.[all[i].set])) return i
     return -1
   }
 
-  function done() {
+  /** A timed set's countdown, from now: right away, or after a short get-ready. */
+  function startWork(s: Step, all: Record<string, SetRow[]>, lead: boolean) {
+    const x = byId.get(s.pid)
+    const secs = num(all[s.pid]?.[s.set]?.reps ?? '') ?? 0
+    if (!x || !isTimed(x) || secs <= 0) return
+    const start = Date.now() + (lead ? LEAD_MS : 0)
+    setWork({ start, until: start + secs * 1000, lead })
+  }
+
+  /** Off the rest to the set it showed as next; a timed one starts counting. `byItself`:
+   *  the rest ran out (its last ticks were the get-ready), not tapped away. */
+  function leaveRest(byItself: boolean) {
+    setRest(null)
+    setAfter(null)
+    const s = steps[step]
+    if (s) startWork(s, sets, !byItself)
+  }
+
+  /** This set is done (`at`: when it ended, if not now; `seconds`: how long a timed set
+   *  stopped early really lasted). */
+  function done(at?: number, seconds?: number) {
+    setWork(null)
+    setAskWhy(null)
     // This set is done; its numbers carry to the sets of this exercise still to do.
-    const next = { ...sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...r, done: true } : k > cur.set && !r.done ? { ...r, kg: row.kg, reps: row.reps } : r)) }
+    const thisRow = seconds != null ? { ...row, reps: String(seconds) } : row
+    const next = { ...sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...thisRow, done: true, skipped: false } : k > cur.set && !closed(r) ? { ...r, kg: row.kg, reps: row.reps } : r)) }
     setSets(next)
     const to = nextOpen(next, step + 1)
-    const lastOfExercise = next[p.id].every((r) => r.done)
+    const lastOfExercise = next[p.id].every(closed)
     if (to < 0) {
       // Every set done: the last exercise's question is on the summary.
       setAfter(null)
@@ -218,16 +319,39 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const partnerNext = !!p.superset_group && byId.get(nextStep.pid)?.superset_group === p.superset_group && nextStep.pid !== p.id
     const secs = partnerNext ? (p.rest_after_seconds ?? 0) : (p.rest_seconds ?? 0)
     setStep(to)
-    const asks = lastOfExercise || (cur.set === 0 && isGuess(p) && !weight[p.id] && next[p.id].some((r) => !r.done))
+    const asks = lastOfExercise || (cur.set === 0 && isGuess(p) && !weight[p.id] && next[p.id].some((r) => !closed(r)))
     if (secs > 0 || asks) {
-      buzzed.current = false
       setAfter(cur)
-      setRest({ until: Date.now() + secs * 1000, total: Math.max(1, secs) })
+      setRest({ until: (at ?? Date.now()) + secs * 1000, total: Math.max(1, secs) })
+    } else {
+      // No rest (the next exercise of a circuit): a timed one starts after a get-ready.
+      startWork(nextStep, next, true)
     }
+  }
+
+  /** Skip this set, or (`whole`) every set of this exercise still to do: nothing was done, so
+   *  no rest; the next set is on screen, which asks why once. */
+  function skip(whole = false) {
+    setWork(null)
+    const next = { ...sets, [p.id]: rows.map((r, k) => (k === cur.set || (whole && !closed(r)) ? { ...r, skipped: true } : r)) }
+    setSets(next)
+    if (!skipWhy[p.id]) setAskWhy(p.id)
+    const to = nextOpen(next, step + 1)
+    if (to < 0) { setSummary(true); return }
+    setStep(to)
+    const s = stepsOf(list, next)[to]
+    // Into a circuit's timed station: it starts after a get-ready, like after Done.
+    if (s.pid !== p.id) startWork(s, next, true)
+  }
+
+  /** An answer during the rest: a moment to see it taken before the rest moves on. */
+  function answered() {
+    setRest((r) => r && { ...r, until: Math.max(r.until, Date.now() + 1200) })
   }
 
   function fit(pid: string, f: Fit) {
     setWeight((w) => ({ ...w, [pid]: f }))
+    answered()
     if (f === 'right') return
     const x = byId.get(pid)!
     const first = num(sets[pid]?.[0]?.kg ?? '') ?? 0
@@ -244,10 +368,11 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
 
   /** Jump to an exercise: its first set still to do. */
   function goTo(pid: string) {
-    const i = steps.findIndex((s) => s.pid === pid && !sets[pid]?.[s.set]?.done)
+    const i = steps.findIndex((s) => s.pid === pid && !closed(sets[pid]?.[s.set]))
     const j = i >= 0 ? i : steps.findIndex((s) => s.pid === pid)
     setRest(null)
     setAfter(null)
+    setWork(null)
     setStep(j)
   }
 
@@ -255,7 +380,10 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   function entriesOf(): ActualEntry[] {
     return list.flatMap((x) => {
       const doneRows = (sets[x.id] ?? []).filter((r) => r.done)
-      if (!doneRows.length) return []
+      const skipped = (sets[x.id] ?? []).filter((r) => r.skipped && !r.done).length
+      const why = skipped ? skipWhy[x.id] ?? null : null
+      const skips = skipped ? { skipped_sets: skipped, skip_reason: why } : {}
+      if (!doneRows.length) return skipped ? [{ prescription_id: x.id, sets: 0, ...skips }] : []
       const top = doneRows.reduce((a, b) => ((num(b.kg) ?? 0) > (num(a.kg) ?? 0) ? b : a))
       const reps = num(top.reps)
       const f = feel[x.id]
@@ -264,7 +392,9 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
         sets: doneRows.length,
         ...(isTimed(x) ? { reps: null, duration_seconds: reps } : { reps }),
         weight_kg: num(top.kg),
-        rpe: f ? 10 - LEFT[f] : null,
+        // Skipped for being too hard counts as hard, unless they said how it felt.
+        rpe: f ? 10 - LEFT[f] : why === 'too_hard' ? 10 - LEFT.hard : null,
+        ...skips,
       }]
     })
   }
@@ -281,6 +411,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       onClose()
       if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe))
       void refreshPending()
+      await adaptToSkips(plan.id)
       void reloadPlan()
     } catch (e) {
       toast(errMsg(e), 'error')
@@ -289,16 +420,91 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     }
   }
 
+  /** What a skip's reason changes after the save: "not for me" swaps it in the workouts
+   *  still to do (and it won't be picked again); "it hurts" goes to the coach, who asks and
+   *  adapts. "Too hard" is already in the log as hard; the rest stay in the log for the coach. */
+  async function adaptToSkips(planId: string) {
+    if (offline) return
+    for (const x of list) {
+      if (skipWhy[x.id] !== 'not_for_me' || !(sets[x.id] ?? []).some((r) => r.skipped)) continue
+      // Swapped from the next workout that has it: this one is done, the swap reaches every
+      // workout still to do from there.
+      const ahead = plan && allSessions(plan).find((o) => o.id !== session.id && o.date >= session.date && isOpen(o)
+        && o.prescriptions.some((q) => q.exercise_id === x.exercise_id))
+      const target = ahead?.prescriptions.find((q) => q.exercise_id === x.exercise_id)
+      if (!ahead || !target) continue
+      try {
+        const [best] = await swapOptions(planId, ahead.id, target.id)
+        if (!best) continue
+        const out = await swapExercise(planId, ahead.id, target.id, best.exercise_id, 'not_for_me')
+        replacePlan(out.plan)
+        toast(out.message)
+      } catch { /* the workout is saved; the swap can be made from the plan */ }
+    }
+    const hurt = list.find((x) => skipWhy[x.id] === 'pain' && (sets[x.id] ?? []).some((r) => r.skipped))
+    if (hurt) {
+      const name = hurt.display_name
+      setCoachDraft(t`${name} hurts when I do it.`)
+      setTab('coach')
+    }
+  }
+
   function discard() {
     store(null)
     onClose()
   }
 
+  if (overview) {
+    return (
+      <Sheet title={focusLabel(session.focus)} onClose={() => setOverview(false)}>
+        <ol className="live-overview" data-testid="live-overview">
+          {list.map((x) => {
+            const rs = sets[x.id] ?? []
+            const nDone = rs.filter((r) => r.done).length
+            const nSkipped = rs.filter((r) => r.skipped && !r.done).length
+            const now_ = x.id === p.id
+            const state = rs.every(closed) ? (nDone ? 'done' : 'skipped') : now_ ? 'now' : nDone || nSkipped ? 'part' : 'todo'
+            const first = rs[0]
+            const plan_ = isTimed(x) ? t`${rs.length} × ${first?.reps ?? '—'} s`
+              : first?.kg ? t`${rs.length} × ${first.reps} · ${formatNumber(num(first.kg) ?? 0)} kg` : t`${rs.length} × ${first?.reps ?? '—'}`
+            const total = rs.length
+            return (
+              <li key={x.id} className={state}>
+                <button onClick={() => { setOverview(false); if (!now_) goTo(x.id) }} aria-current={now_ ? 'step' : undefined}>
+                  <span className="live-overview-mark" aria-hidden="true">
+                    {state === 'done' ? <Icon name="check" size={14} /> : null}
+                  </span>
+                  <span className="live-overview-text">
+                    <b>{x.display_name}</b>
+                    <small>
+                      {state === 'done' ? t`${nDone} of ${total} sets done`
+                        : state === 'skipped' ? t`Skipped`
+                          : nDone || nSkipped ? t`${nDone} of ${total} sets done` : plan_}
+                    </small>
+                  </span>
+                  {now_ && <span className="live-overview-now">{t`Now`}</span>}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </Sheet>
+    )
+  }
+
+  /** The title opens the whole workout. */
+  const title = (
+    <button className="live-title" onClick={() => setOverview(true)} aria-label={t`Whole workout`} data-testid="live-overview-open">
+      {focusLabel(session.focus)} · <span className="live-clock">{elapsed}</span>
+      <Icon name="chevron" size={14} />
+    </button>
+  )
+
   const dots = (
     <div className="live-dots" role="group" aria-label={t`Exercises`}>
       {list.map((x, i) => (
         <button key={x.id} aria-label={x.display_name} aria-current={i === exIndex ? 'step' : undefined}
-          className={`${i === exIndex ? 'on' : ''}${(sets[x.id] ?? []).every((r) => r.done) ? ' done' : ''}`}
+          className={`${i === exIndex ? 'on' : ''}${(sets[x.id] ?? []).every(closed) ? ' done' : ''}`}
           onClick={() => goTo(x.id)} />
       ))}
     </div>
@@ -310,7 +516,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       <div className="live-ask-row" role="radiogroup">
         {(['easy', 'right', 'hard'] as Feel[]).map((f) => (
           <button key={f} role="radio" aria-checked={feel[x.id] === f} className={feel[x.id] === f ? 'on' : ''}
-            onClick={() => setFeel((v) => ({ ...v, [x.id]: f }))}>
+            onClick={() => { setFeel((v) => ({ ...v, [x.id]: f })); if (rest) answered() }}>
             {{ easy: t`Too easy`, right: t`About right`, hard: t`Too hard` }[f]}
           </button>
         ))}
@@ -416,8 +622,9 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const left = rest.until - now
     const frac = Math.max(0, Math.min(1, left / (rest.total * 1000)))
     const justDone = after ? byId.get(after.pid) : undefined
-    const askFit = !!justDone && after?.set === 0 && isGuess(justDone) && !weight[justDone.id] && (sets[justDone.id] ?? []).some((r) => !r.done)
-    const askFeel = !!justDone && (sets[justDone.id] ?? []).every((r) => r.done)
+    const askFit = !!justDone && after?.set === 0 && isGuess(justDone) && !weight[justDone.id] && (sets[justDone.id] ?? []).some((r) => !closed(r))
+    const askFeel = !!justDone && (sets[justDone.id] ?? []).every(closed) && (sets[justDone.id] ?? []).some((r) => r.done)
+    asking.current = askFit || (askFeel && !!justDone && !feel[justDone.id])
     const nRow = rows[cur.set]
     const nextWords = isTimed(p)
       ? t`${nRow.reps} s`
@@ -429,7 +636,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       <div className={`live-screen rest${left <= 0 ? ' go' : ''}`} role="dialog" aria-modal="true" aria-label={t`Rest`} data-testid="live-rest">
         <div className="live-top">
           <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
-          <span className="live-title">{focusLabel(session.focus)} · <span className="live-clock">{elapsed}</span></span>
+          {title}
           <button className="live-pill" onClick={() => setSummary(true)}>{t`Finish`}</button>
         </div>
         <div className="live-body live-rest-body">
@@ -459,7 +666,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
           {rest.total > 1 && (
             <div className="live-adjust">
               <button onClick={() => setRest({ ...rest, until: rest.until - 15000 })} aria-label={t`15 seconds less`}>−15 s</button>
-              <button onClick={() => { buzzed.current = false; setRest({ ...rest, until: Math.max(Date.now(), rest.until) + 15000 }) }} aria-label={t`15 seconds more`}>+15 s</button>
+              <button onClick={() => { setRest({ ...rest, until: Math.max(Date.now(), rest.until) + 15000 }) }} aria-label={t`15 seconds more`}>+15 s</button>
             </div>
           )}
           {line && (
@@ -468,26 +675,39 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
               <span>{line}</span>
             </p>
           )}
-          <div className="live-next" data-testid="live-next">
-            <span className="live-next-label">{t`Next`}</span>
-            <b>{t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`}</b>
-            <span>{nextWords}</span>
-          </div>
+          <button className="live-next" data-testid="live-next"
+            onClick={() => { setHowTo(p); if (hint) { setHint(false); writeHint({ ...readHint(), tapped: true }) } }}
+            aria-label={t`Next: how to do ${p.display_name}`}>
+            <span className="live-next-text">
+              {/* Another exercise next (a back-to-back pair alternates): said, so the new
+                  numbers aren't taken for this exercise's next set. */}
+              <span className="live-next-label">{justDone && justDone.id !== p.id ? t`Next exercise` : t`Next set`}</span>
+              <b>{t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`}</b>
+              <span>{nextWords}</span>
+              {hint && <span className="live-next-hint" data-testid="live-next-hint">{t`Tap to see how`}</span>}
+            </span>
+            {figures?.[p.exercise_id]
+              ? <span className="live-next-fig" aria-hidden="true"><Figure movement={figures[p.exercise_id]} bare /></span>
+              : <Icon name="chevron" size={18} />}
+          </button>
         </div>
         <div className="live-foot">
-          <button className="live-cta light" onClick={() => { setRest(null); setAfter(null) }}>{t`Start next set`}</button>
+          <button className="live-cta light" onClick={() => leaveRest(false)}>{t`Start next set`}</button>
         </div>
       </div>
     )
   }
 
   const movement = figures?.[p.exercise_id]
-  const doneHere = rows.filter((r, k) => r.done && k !== cur.set)
+  const doneHere = rows.filter((r, k) => closed(r) && k !== cur.set)
+  const openHere = rows.filter((r) => !closed(r)).length
+  const whyOf = askWhy && !skipWhy[askWhy] ? byId.get(askWhy) : undefined
+  const running = timed && !!work
   return (
     <div className="live-screen" role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-workout">
       <div className="live-top">
         <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
-        <span className="live-title">{focusLabel(session.focus)} · <span className="live-clock">{elapsed}</span></span>
+        {title}
         <button className="live-pill" onClick={() => setSummary(true)}>{t`Finish`}</button>
       </div>
       {dots}
@@ -497,8 +717,28 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
         <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button></p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
-          {p.superset_group ? ` · ${t`done back to back`}` : ''}
+          {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}
+          {openHere > 1 && !running && <> · <button className="live-link" onClick={() => skip(true)}>{t`Skip exercise`}</button></>}
         </p>
+        {timed && work ? (() => {
+          const lead = now < work.start
+          const left = lead ? work.start - now : work.until - now
+          const frac = lead ? 1 : Math.max(0, Math.min(1, left / (work.until - work.start)))
+          const R = 92
+          const C = 2 * Math.PI * R
+          return (
+            <div className="live-timer work" role="timer" data-testid="live-work">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r={R} className="track" />
+                <circle cx="100" cy="100" r={R} className="bar" style={{ strokeDasharray: C, strokeDashoffset: C * (1 - frac) }} />
+              </svg>
+              <div className="live-timer-text">
+                {lead && <span className="live-timer-label">{t`Get ready`}</span>}
+                <b>{lead ? Math.ceil(left / 1000) : fmtClock(left)}</b>
+              </div>
+            </div>
+          )
+        })() : (
         <div className={`live-steppers${showKg ? '' : ' one'}`}>
           {showKg && (
             <div className="live-stepper">
@@ -519,11 +759,13 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
             </div>
           </div>
         </div>
+        )}
         {doneHere.length > 0 && (
           <p className="live-done-sets" data-testid="live-done-sets">
             {rows.map((r, k) => {
-              if (!r.done || k === cur.set) return null
+              if (!closed(r) || k === cur.set) return null
               const n = k + 1
+              if (!r.done) return <span key={k} className="skipped">{t`Set ${n} skipped`}</span>
               const what = timed ? t`${r.reps} s` : r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${r.reps}` : t`${r.reps} reps`
               return <span key={k}><Icon name="check" size={13} /> {t`Set ${n}: ${what}`}</span>
             })}
@@ -531,7 +773,29 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
         )}
       </div>
       <div className="live-foot">
-        <button className="live-cta" onClick={done}>{t`Done`}</button>
+        {whyOf && (
+          <section className="live-why" aria-label={t`Why skip ${whyOf.display_name}?`} data-testid="live-why">
+            <h2>{t`Why skip ${whyOf.display_name}?`}</h2>
+            <div className="live-why-row">
+              {(['equipment', 'pain', 'too_hard', 'not_for_me', 'no_time'] as SkipReason[]).map((w) => (
+                <button key={w} onClick={() => { setSkipWhy((v) => ({ ...v, [whyOf.id]: w })); setAskWhy(null) }}>
+                  {{ equipment: t`Equipment taken`, pain: t`It hurts`, too_hard: t`Too hard`, not_for_me: t`Not for me`, no_time: t`No time` }[w]}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        <div className="live-foot-row">
+          {!running && <button className="live-skip" onClick={() => skip()}>{t`Skip`}</button>}
+          {timed && !work
+            ? <button className="live-cta" onClick={() => startWork(cur, sets, true)} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
+            : <button className="live-cta" onClick={() => {
+                // A timed set stopped early counts the seconds really done; still getting ready, it's not started.
+                if (!work) done()
+                else if (now < work.start) setWork(null)
+                else done(undefined, Math.max(1, Math.round((Date.now() - work.start) / 1000)))
+              }}>{t`Done`}</button>}
+        </div>
       </div>
     </div>
   )

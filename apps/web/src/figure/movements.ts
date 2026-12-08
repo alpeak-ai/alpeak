@@ -814,6 +814,66 @@ export const MOVEMENTS: Record<string, Movement> = {
     ghost: null,
     frames: circle([150, 74], 10, 8).map(([n, f]) => P({ hip: SEAT, torso: 0, ...SEAT_FEET, armN: R(n[0], n[1], 1), armF: R(f[0], f[1], 1) })),
   },
+  leg_swings: {
+    work: ['thighs'],
+    planted: ['ankleF', 'handF'],
+    props: [{ kind: 'post', x: 151, top: 80 }],
+    move: [0.35, 0.35, 0.35, 0.35], hold: [0.05, 0, 0.05, 0],
+    ghost: null,
+    frames: [
+      P({ hip: [X, 88], torso: 0, legN: A(132, 142), legF: R(X, G), armN: ON_HIPS(0), armF: R(146, 84, 1) }),
+      P({ hip: [X, 88], torso: 1, legN: A(178, 200), legF: R(X, G), armN: ON_HIPS(1), armF: R(146, 84, 1) }),
+      P({ hip: [X, 88], torso: 2, legN: A(212, 214), legF: R(X, G), footN: 120, armN: ON_HIPS(2), armF: R(146, 84, 1) }),
+      P({ hip: [X, 88], torso: 1, legN: A(178, 200), legF: R(X, G), armN: ON_HIPS(1), armF: R(146, 84, 1) }),
+    ],
+  },
+  walkout: {
+    work: ['thighs', 'torso', 'upperArms'],
+    move: [0.9, 0.7, 0.7, 0.7, 0.7, 0.9], hold: [0.3, 0.1, 0, 0.5, 0, 0.1],
+    ghost: null,
+    frames: [
+      P({ hip: [69, 88], torso: 0, legs: R(70, G), arms: R(78, 94, 1) }),
+      P({ hip: [60, 98], torso: 150, legs: R(70, G), arms: R(100, G, 1) }),
+      P({ hip: [74, 114], torso: 108, legs: R(70, G), arms: R(152, G, 1) }),
+      P({ ...straight([70, 166], 70), foot: 165, arms: R(205, G, 1) }),
+      P({ hip: [74, 114], torso: 108, legs: R(70, G), arms: R(152, G, 1) }),
+      P({ hip: [60, 98], torso: 150, legs: R(70, G), arms: R(100, G, 1) }),
+    ],
+  },
+  rock_backs: {
+    box: LOW,
+    work: ['thighs', 'torso'],
+    planted: ['handN'],
+    move: [1.1, 1.0], hold: [0.3, 0.6],
+    frames: [
+      P({ hip: [105, 128], torso: 66, legs: A(180, 270), foot: 270, arms: R(154, G, 1) }),
+      P({ hip: [65, 151], torso: 80, legs: A(120, 270), foot: 270, arms: R(154, G, 1) }),
+    ],
+  },
+  ankle_rocks: {
+    box: MID,
+    work: ['shins'],
+    planted: ['ankleN', 'kneeF'],
+    move: [1.0, 1.0], hold: [0.3, 0.5],
+    frames: [
+      P({ hip: [100, 130], torso: 2, legN: R(140, G), legF: A(180, 270), footF: 270, arms: ON_HIPS(2) }),
+      P({ hip: [112, 132], torso: 4, legN: R(140, G), legF: A(195, 270), footF: 270, arms: ON_HIPS(4) }),
+    ],
+  },
+  lunge_and_reach: {
+    work: ['thighs', 'torso'],
+    move: [0.9, 0.9, 0.6, 0.6, 0.6, 0.6, 0.9], hold: [0.2, 0.4, 0, 0.5, 0, 0.2, 0.2],
+    ghost: null,
+    frames: [
+      P({ hip: [X - 1, 88], torso: 0, legs: R(X, G), arms: R(128, 94, 1) }),
+      P({ hip: [110, 140], torso: 60, legN: R(150, G), legF: R(28, 166), footF: 128, arms: R(160, G, 1) }),
+      P({ hip: [110, 142], torso: 74, legN: R(150, G), legF: R(28, 166), footF: 128, armN: R(152, 175, 1), armF: R(165, G, 1) }),
+      P({ hip: [110, 140], torso: 60, legN: R(150, G), legF: R(28, 166), footF: 128, armN: R(214, 100, 1), armF: R(160, G, 1) }),
+      P({ hip: [110, 140], torso: 60, legN: R(150, G), legF: R(28, 166), footF: 128, armN: R(166, 44, 1), armF: R(160, G, 1) }),
+      P({ hip: [110, 140], torso: 60, legN: R(150, G), legF: R(28, 166), footF: 128, armN: R(214, 100, 1), armF: R(160, G, 1) }),
+      P({ hip: [110, 140], torso: 60, legN: R(150, G), legF: R(28, 166), footF: 128, arms: R(160, G, 1) }),
+    ],
+  },
 }
 
 /** Exercises with no figure, and why: the movement can't be seen from the side or front
@@ -828,6 +888,11 @@ export const NO_FIGURE: Record<string, string> = {
   side_lying_clam: 'the knee opens towards the viewer',
   easy_swim: 'any stroke is fine, a figure would suggest one',
   elliptical: 'machine shapes vary too much',
+  arm_circles: 'the arms circle towards the viewer, side and front views cannot show it',
+  shoulder_rolls: 'a small roll of the shoulders, too small to see',
+  hip_circles: 'the hips circle towards the viewer, side and front views cannot show it',
+  open_book: 'a twist, side and front views cannot show it',
+  seated_trunk_turns: 'a twist, side and front views cannot show it',
 }
 
 /** Shared with variants.ts, which builds the rest of the catalog from these. */

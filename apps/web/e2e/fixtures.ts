@@ -40,7 +40,7 @@ export type { Page } from '@playwright/test'
  *  on Today (the first workout, with no tour). Taps need no model, so this works keyless.
  *  It answers whatever question is on screen with its first tap answer (multi-picks keep
  *  their suggested days), so new or reordered questions don't break it. */
-export async function onboard(page: Page): Promise<void> {
+export async function onboard(page: Page, on: Parameters<typeof fillSetupFlow>[1] = {}): Promise<void> {
   await page.goto('/coach')
   await skipWelcome(page)
   const chips = page.getByTestId('onboarding-chips')
@@ -55,7 +55,7 @@ export async function onboard(page: Page): Promise<void> {
       return
     }
     if (await flow.isVisible()) {
-      await fillSetupFlow(page)
+      await fillSetupFlow(page, on)
       await expect(flow).toHaveCount(0)
       continue
     }

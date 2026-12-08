@@ -1554,3 +1554,16 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) { .upnext.reshaped, .eased-note { animation: none; } }
 /* A sheet over the live workout (how-to, the whole workout): above it, the workout still under */
 .live-overlay .sheet-backdrop { z-index: 65; }
+/* A workout logged after the fact, one exercise at a time (LogReview): the live screen's look */
+.live-fig.small { max-width: 180px; }
+.live-fig.small .fig svg { max-height: 16vh; }
+[data-testid="log-review"] .live-cue { margin-bottom: 14px; }
+.live-steppers.log { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* Sets and reps side by side, the weight under them across the width */
+.live-steppers.log > :nth-child(3) { grid-column: 1 / -1; }
+.live-steppers.log .live-stepper input { font-size: 30px; }
+.live-ask.log { margin-top: 18px; }
+.live-ask.log .live-ask-row button { background: var(--surface-2); color: var(--fg); }
+.live-ask.log .live-ask-row button.on { background: var(--accent); color: var(--accent-fg); }
+.live-why-row button.on { background: var(--accent); color: var(--accent-fg); }
+.live-link.center { align-self: center; margin-top: 18px; min-height: 44px; }

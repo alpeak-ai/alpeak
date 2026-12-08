@@ -110,7 +110,7 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   await tab(page, 'Today').click()
   await page.getByRole('button', { name: 'Workout actions' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Edit log' }).click()
-  await expect(page.getByRole('dialog').getByRole('textbox', { name: `${name} reps left in the tank` })).toHaveValue('4')
+  await expect(page.getByTestId('log-review').getByTestId('log-feel').getByRole('radio', { name: 'Too easy' })).toHaveAttribute('aria-checked', 'true')
 })
 
 test('the weight and reps change with + and −, and carry to the sets after', async ({ page }) => {
@@ -450,4 +450,19 @@ test('a change to today\'s workout mid-way reaches the live screen', async ({ pa
   await expect(live.getByText(/^Set 2 of/)).toBeVisible()
   await live.getByRole('group', { name: 'Exercises' }).getByRole('button').last().click()
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(option.display_name)
+})
+
+test('a workout done without the live screen is asked how it felt, from Today', async ({ page }) => {
+  // Done as prescribed (or recorded by a watch): nothing said about how it felt yet.
+  await page.getByRole('button', { name: 'Workout actions' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Done as prescribed' }).click()
+  await page.getByRole('button', { name: 'How did it feel?' }).click()
+  const review = page.getByTestId('log-review')
+  const name = (await review.getByRole('heading', { level: 1 }).textContent())!
+  await review.getByTestId('log-feel').getByRole('radio', { name: 'Too hard' }).click()
+  await review.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(review).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'How did it feel?' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Edit log' })).toBeVisible()
+  expect(await loggedFor(page, name)).toMatchObject({ rpe: 10 })
 })

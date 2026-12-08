@@ -321,7 +321,11 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onUnd
         ) : (
           <>
             <button className="btn secondary" onClick={() => onOpen(s)}><Trans>Details</Trans></button>
-            {isToday && <button className="btn secondary" onClick={() => onLog(s)}>{t`Edit log`}</button>}
+            {/* Done with nothing said about how it felt (the watch recorded it, or "done as
+                prescribed"): asked here, in the same review as a log after the fact. */}
+            {isToday && (done && !s.prescriptions.some((p) => p.actuals.some((x) => x.rpe != null || x.skipped_sets))
+              ? <button className="btn primary" onClick={() => onLog(s)}>{t`How did it feel?`}</button>
+              : <button className="btn secondary" onClick={() => onLog(s)}>{t`Edit log`}</button>)}
             {!isToday && (canDoToday(s, offline) || (s === pickUp && !offline)) && (
               <button className="btn primary" disabled={moving} onClick={() => { setMoving(true); void move(s, isoDay()).finally(() => setMoving(false)) }}>
                 {moving ? t`Moving…` : t`Do it today`}

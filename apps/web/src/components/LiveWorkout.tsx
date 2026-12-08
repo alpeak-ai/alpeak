@@ -3,9 +3,10 @@ import { plural, t } from '@lingui/core/macro'
 import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
-import { countUse, getHowTo, sessionBests, swapExercise, swapOptions } from '../api'
+import { countUse, getHowTo, sessionBests } from '../api'
+import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { allSessions, focusLabel, isOpen, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
+import { focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
@@ -121,7 +122,8 @@ function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
  *  How it felt is one tap after an exercise's last set, and the summary saves it as the
  *  workout's log. Kept on this device while it runs, so leaving loses nothing. */
 export function LiveWorkout({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { plan, offline, replacePlan, reloadPlan, refreshPending, toast, setCoachDraft, setTab, coachOverWorkout, setCoachOverWorkout } = useStore()
+  const { plan, offline, replacePlan, reloadPlan, refreshPending, toast, coachOverWorkout, setCoachOverWorkout } = useStore()
+  const afterSkips = useAfterSkips()
   const list = session.prescriptions
   const byId = useMemo(() => new Map(list.map((p) => [p.id, p])), [list])
   const resumed = useMemo(() => savedWorkout(session.id), [session.id])
@@ -459,41 +461,13 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       onClose()
       if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe))
       void refreshPending()
-      await adaptToSkips(plan.id)
+      await afterSkips(plan, session, list.filter((x) => (sets[x.id] ?? []).some((r) => r.skipped && !r.done))
+        .map((x) => ({ presc: x, why: skipWhy[x.id] ?? null })))
       void reloadPlan()
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
       setBusy(false)
-    }
-  }
-
-  /** What a skip's reason changes after the save: "not for me" swaps it in the workouts
-   *  still to do (and it won't be picked again); "it hurts" goes to the coach, who asks and
-   *  adapts. "Too hard" is already in the log as hard; the rest stay in the log for the coach. */
-  async function adaptToSkips(planId: string) {
-    if (offline) return
-    for (const x of list) {
-      if (skipWhy[x.id] !== 'not_for_me' || !(sets[x.id] ?? []).some((r) => r.skipped)) continue
-      // Swapped from the next workout that has it: this one is done, the swap reaches every
-      // workout still to do from there.
-      const ahead = plan && allSessions(plan).find((o) => o.id !== session.id && o.date >= session.date && isOpen(o)
-        && o.prescriptions.some((q) => q.exercise_id === x.exercise_id))
-      const target = ahead?.prescriptions.find((q) => q.exercise_id === x.exercise_id)
-      if (!ahead || !target) continue
-      try {
-        const [best] = await swapOptions(planId, ahead.id, target.id)
-        if (!best) continue
-        const out = await swapExercise(planId, ahead.id, target.id, best.exercise_id, 'not_for_me')
-        replacePlan(out.plan)
-        toast(out.message)
-      } catch { /* the workout is saved; the swap can be made from the plan */ }
-    }
-    const hurt = list.find((x) => skipWhy[x.id] === 'pain' && (sets[x.id] ?? []).some((r) => r.skipped))
-    if (hurt) {
-      const name = hurt.display_name
-      setCoachDraft(t`${name} hurts when I do it.`)
-      setTab('coach')
     }
   }
 
@@ -841,9 +815,9 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
           <section className="live-why" aria-label={t`Why skip ${whyOf.display_name}?`} data-testid="live-why">
             <h2>{t`Why skip ${whyOf.display_name}?`}</h2>
             <div className="live-why-row">
-              {(['equipment', 'pain', 'too_hard', 'not_for_me', 'no_time'] as SkipReason[]).map((w) => (
+              {SKIP_REASONS.map((w) => (
                 <button key={w} onClick={() => { setSkipWhy((v) => ({ ...v, [whyOf.id]: w })); setAskWhy(null) }}>
-                  {{ equipment: t`Equipment taken`, pain: t`It hurts`, too_hard: t`Too hard`, not_for_me: t`Not for me`, no_time: t`No time` }[w]}
+                  {skipReasonLabel(w)}
                 </button>
               ))}
             </div>
@@ -877,7 +851,7 @@ function firstSets(p: Prescription, prev: number | null): SetRow[] {
 
 /** One step up or down: the next dumbbell or kettlebell, or a small plate change on a bar,
  *  machine or cable. */
-function weightStep(p: Prescription, kg: number): number {
+export function weightStep(p: Prescription, kg: number): number {
   if (p.load_per === 'kettlebell') return 4
   if (p.load_per === 'dumbbell') return 2
   return kg >= 20 ? 5 : 2.5

@@ -582,6 +582,10 @@ class _Constraints:
     seated: bool = False
     # Full-body workouts a week (selection.trunk_every_full_day.v1 reads the other days).
     full_days: int = 0
+    # The answers above for each exercise, worked out once: building a plan asks the same
+    # exercise thousands of times. Constraints never change (frozen; `replace` starts empty).
+    _memo: dict[tuple[str, str], bool] = field(
+        default_factory=dict, init=False, repr=False, compare=False)
 
     def region_reason(self, ex: Exercise) -> str | None:
         """Why a known injury keeps `ex` out, or None. Machine isolation work is still fine
@@ -676,9 +680,20 @@ class _Constraints:
         return f"the athlete never wants to do {hit}" if hit else None
 
     def allows(self, ex: Exercise) -> bool:
-        return self.capable(ex) and self.option_ok(ex)
+        key = ("allows", ex.id)
+        hit = self._memo.get(key)
+        if hit is None:
+            hit = self._memo[key] = self.capable(ex) and self.option_ok(ex)
+        return hit
 
     def option_ok(self, ex: Exercise) -> bool:
+        key = ("option_ok", ex.id)
+        hit = self._memo.get(key)
+        if hit is None:
+            hit = self._memo[key] = self._option_ok(ex)
+        return hit
+
+    def _option_ok(self, ex: Exercise) -> bool:
         """Everything `allows` checks but the athlete's rung: an easier or harder option
         offered beside a prescription may sit a step off their level, never off their
         never-lists, injuries or age limits."""

@@ -111,9 +111,15 @@ jobs:
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 .
 
+  # The unit suite is split across 4 runners (a fixed part per test, tests/conftest.py
+  # TEST_SHARD), each with its own Postgres and 4 xdist workers.
   test-api:
-    name: Unit tests (services/api, no keys needed)
+    name: Unit tests, part ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     # A throwaway Postgres, same image as production (docker-compose.yml): the
     # store's failure handling differs from SQLite (a refused statement poisons the
     # connection), so tests/test_database_resilience.py runs against the real thing.
@@ -141,16 +147,32 @@ jobs:
         env:
           DATABASE_URL: memory://
           TEST_POSTGRES_URL: postgresql://coach:ci-only@localhost:5432/coach
+          TEST_SHARD: ${{ matrix.shard }}/4
         # -rx prints the known product gaps pinned in tests/scenarios (strict xfails)
         # --extra llm: provider SDKs are installed (never called — no keys) so the wire
         # translation tests validate against the real SDK request models.
         # --extra garmin: the real garminconnect client saves and restores its tokens
         # through the at-rest encryption (tests/test_garmin_token_vault.py).
         # --extra db: the Postgres driver, for the store tests against the service above.
-        # -n auto: one pytest-xdist worker per core (4 on ubuntu-latest), ~6 min -> ~2 min.
+        # -n auto: one pytest-xdist worker per core (4 on ubuntu-latest).
         # Each test already gets its own app/store; --dist loadgroup keeps the tests that
         # share the Postgres service on one worker (xdist_group "postgres").
         run: uv run --extra llm --extra garmin --extra db pytest -q -rx -n auto --dist loadgroup
+
+  # The one check the main branch rules require (its name must not change): green only
+  # when every part above passed.
+  test-api-result:
+    name: Unit tests (services/api, no keys needed)
+    needs: test-api
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: all parts passed
+        env:
+          RESULT: ${{ needs.test-api.result }}
+        run: |
+          echo "unit test parts: $RESULT"
+          test "$RESULT" = success
 
   # The browser tests run one at a time (one athlete, one database), so CI splits them
   # across 4 runners, each with its own API and database: ~2 min instead of ~5.

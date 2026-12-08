@@ -4598,7 +4598,7 @@ msgstr "Cette page de connexion a expiré."
 
 #: src/components/UpdateRequired.tsx
 msgid "This version of the app no longer works. Update it to carry on with your programme."
-msgstr "Cette version de l’application ne marche plus. Mets-la à jour pour continuer ton programme."
+msgstr "Cette version de l’application ne marche plus. Mets-la à jour pour continuer ton entraînement."
 
 #: src/components/Today.tsx
 #: src/components/WhySheet.tsx

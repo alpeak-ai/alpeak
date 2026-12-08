@@ -595,12 +595,33 @@ def test_a_refund_naming_nobody_we_know_changes_nothing(app_client):
 
 def test_the_manage_link_comes_from_stripes_customer_portal(app_client, issuer, stripe):
     uid, h = _member(app_client, issuer, "ida")
+    assert app_client.get("/me/plan", headers=h).json()["can_manage"] is False
     assert app_client.get("/billing/manage", headers=h).status_code == 404
     _post(app_client, _event("evt_90", "customer.subscription.created", _subscription(uid, "active")))
+    assert app_client.get("/me/plan", headers=h).json()["can_manage"] is True
     res = app_client.get("/billing/manage", headers=h)
     assert res.json()["url"] == "https://billing.stripe.com/p/session/test_1"
     assert stripe.calls[-1][0] == "POST /v1/billing_portal/sessions"
     assert stripe.calls[-1][2] == {"customer": "cus_1", "return_url": f"{PUBLIC}/settings"}
+
+
+def test_a_test_purchase_is_not_manageable_once_the_sandbox_is_gone(app_client, issuer, stripe):
+    """An admin's test payment, kept after the sandbox keys left the server: there is no
+    page to open, so the app offers none, and the refusal is a sentence, not a code."""
+    from app.container import get_container
+    from app.models import Subscription
+
+    uid, h = _member(app_client, issuer, "ivy")
+    _make_admin(uid)
+    get_container().repo.save_subscription(Subscription(
+        user_id=uid, provider="stripe_test", customer_id="cus_t", subscription_id="sub_t",
+        current_period_end=datetime.now(UTC) + timedelta(days=20)))
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["test_purchase"] is True and plan["can_manage"] is False
+    res = app_client.get("/billing/manage", headers=h)
+    assert res.status_code == 404 and res.json()["detail"]["reason"] == "no_subscription"
+    assert res.json()["detail"]["message"] == "There's no subscription to manage here."
+    assert not any(c[0] == "POST /v1/billing_portal/sessions" for c in stripe.calls)
 
 
 def test_deleting_the_account_cancels_at_stripe_first(app_client, issuer, stripe):
@@ -713,6 +734,7 @@ def test_sandbox_events_are_test_purchases_and_modes_never_mix(issuer, stripe):
         assert repo.get_subscription(uid).provider == "stripe_test"
         plan = client.get("/me/plan", headers=h).json()
         assert plan["tier"] == "coach" and plan["test_purchase"] is True
+        assert plan["can_manage"] is True
         # Managing and deleting go through the sandbox.
         assert client.get("/billing/manage", headers=h).status_code == 200
         assert stripe.calls[-1][:2] == ("POST /v1/billing_portal/sessions", f"Bearer {TEST_KEY}")

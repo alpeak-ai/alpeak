@@ -189,6 +189,9 @@ class PlanOut(BaseModel):
     offer: OfferOut | None = None
     # The website subscription or fixed offer is a test payment (sandbox), not a real one.
     test_purchase: bool = False
+    # GET /billing/manage can open the provider's page for the website subscription
+    # (False for none, or one bought through a provider this server no longer has).
+    can_manage: bool = False
 
 
 def _offer(repo, user_id: str, now) -> OfferOut | None:
@@ -230,6 +233,8 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
                 for k, p in billing.prices(c.settings, now).items()},
         test_payments=billing.test_enabled(c.settings) and roles.is_admin(user_id, c.repo),
         offer=_offer(c.repo, user_id, billing.now()) if billing.enabled(c.settings) else None,
+        can_manage=sub is not None and billing.enabled(c.settings)
+        and billing.provider_for(c.settings, sub.provider) is not None,
         test_purchase=(sub is not None and sub.provider in billing.TEST_PROVIDERS) or any(
             p.provider in billing.TEST_PROVIDERS and p.ends_at.replace(tzinfo=p.ends_at.tzinfo or UTC) > now
             for p in c.repo.list_passes(user_id)),

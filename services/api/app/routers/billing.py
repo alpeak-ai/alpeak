@@ -132,7 +132,12 @@ def manage(user_id: str = Depends(get_user_id)) -> ManageOut:
     sub = get_container().repo.get_subscription(user_id)
     p = billing.provider_for(get_container().settings, sub.provider) if sub else None
     if sub is None or p is None:
-        raise HTTPException(status_code=404, detail={"reason": "no_subscription"})
+        # No subscription, or one bought through a provider this server no longer has
+        # (a test payment once the sandbox is switched off): nothing to open.
+        raise HTTPException(status_code=404, detail={
+            "reason": "no_subscription",
+            "message": _("There's no subscription to manage here."),
+        })
     try:
         return ManageOut(url=p.manage_url(sub))
     except Exception:

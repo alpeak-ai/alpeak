@@ -3985,6 +3985,10 @@ msgid "You already have a subscription."
 msgstr "Tu as déjà un abonnement."
 
 #: app/routers/billing.py
+msgid "There's no subscription to manage here."
+msgstr "Tu n’as pas d’abonnement à gérer ici."
+
+#: app/routers/billing.py
 msgid "Your coaching is already included."
 msgstr "Ton coaching est déjà inclus."
 

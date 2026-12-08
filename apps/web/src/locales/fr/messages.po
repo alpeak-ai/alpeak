@@ -4075,7 +4075,9 @@ msgstr "On t’offre <0>Alpeak</0>"
 msgid "Something to work around: {named}."
 msgstr "À prendre en compte : {named}."
 
+#: src/api.ts
 #: src/components/GiftPage.tsx
+#: src/lib/sessionOps.ts
 msgid "Something went wrong. Try again."
 msgstr "Un souci est survenu. Réessaie."
 

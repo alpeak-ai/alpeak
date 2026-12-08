@@ -1,4 +1,5 @@
-import { deleteSessionLog, logSession, moveWorkout, setSessionStatus } from '../api'
+import { t } from '@lingui/core/macro'
+import { deleteSessionLog, logSession, moveWorkout, plainDetail, setSessionStatus } from '../api'
 import { queueLog } from '../offlineQueue'
 import type { ActualEntry, Plan, Session } from '../types'
 import { isTimed } from './plan'
@@ -64,12 +65,9 @@ export const skipSession = (planId: string, s: Session) => setSessionStatus(plan
 export const moveSession = (planId: string, s: Session, date: string) => moveWorkout(planId, s.id, date)
 export function errMsg(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e)
-  try {
-    const j = JSON.parse(m) as { detail?: unknown }
-    if (typeof j.detail === 'string') return j.detail
-    // { reason, message }: the message is written for the person.
-    const said = (j.detail as { message?: unknown } | undefined)?.message
-    if (typeof said === 'string') return said
-  } catch { /* not JSON */ }
-  return m.length > 140 ? m.slice(0, 137) + '…' : m
+  // Whatever reaches a toast is words for the person: never a server's JSON, an HTML
+  // error page or a bare status code.
+  const said = plainDetail(m)
+  if (!said || /^HTTP \d+$/.test(said)) return t`Something went wrong. Try again.`
+  return said.length > 140 ? said.slice(0, 137) + '…' : said
 }

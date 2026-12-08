@@ -61,6 +61,8 @@ CALQUES: list[tuple[str, str]] = [
     (r"(?i)écrite? pour être lue?", "« written to be read »"),
     (r"(?i)pas fan (de|des)", "« not a fan of »"),
     (r"(?i)de (votre|ton) côté", "« on your side »"),
+    (r"(?<!\w)(Touche|(ou|puis|et) touche|touche-(la|le|les))(?!\w)(?! l’appui)",
+     "« tap » is never « touche » (Thib, 2026-12-08): « Appuie sur… », « Choisis… », « Ouvre… »"),
 ]
 
 # Words the website's readers don't use: most of them don't lift, they want to get fit. The

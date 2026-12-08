@@ -2211,7 +2211,7 @@ msgstr "aujourd’hui"
 
 #: app/coach/orchestrator.py
 msgid "Tap **Sync** to keep it in step with your connected app."
-msgstr "Touche **Synchroniser** pour le garder en phase avec ton application connectée."
+msgstr "Appuie sur **Synchroniser** pour le garder en phase avec ton application connectée."
 
 #: app/coach/orchestrator.py
 msgid "The workouts keep your muscle while the fat comes off. The fat itself comes off mostly from eating a little less and moving more every day: aim for about {weekly_minutes} minutes a week of brisk walking to start, building toward {goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts counts."
@@ -2285,7 +2285,7 @@ msgstr "{count} séances {focus} en plus, le {days}"
 
 #: app/coach/orchestrator.py
 msgid "If another way on the card suits you better, tap it."
-msgstr "Si une autre solution t’arrange mieux, touche-la ci-dessous."
+msgstr "Si une autre solution t’arrange mieux, choisis-la ci-dessous."
 
 #: app/coach/orchestrator.py
 msgid "Nothing in the plan needs to change."
@@ -3994,7 +3994,7 @@ msgstr "Ton coaching est déjà inclus."
 
 #: app/routers/chat.py
 msgid "The coach is offline right now. Tap an answer instead."
-msgstr "Le coach est hors ligne pour l’instant. Touche plutôt une réponse."
+msgstr "Le coach est hors ligne pour l’instant. Choisis plutôt une réponse."
 
 #: app/routers/chat.py
 msgid "The coach is offline right now. You can still log workouts."
@@ -4006,7 +4006,7 @@ msgstr "Désolé, je n’ai pas pu répondre tout de suite. Ton message est enre
 
 #: app/routers/chat.py
 msgid "Sorry, I couldn't read that just now. Your message is saved: send it again in a moment, or tap an answer below."
-msgstr "Désolé, je n’ai pas pu lire ça tout de suite. Ton message est enregistré : renvoie-le dans un instant, ou touche une réponse ci-dessous."
+msgstr "Désolé, je n’ai pas pu lire ça tout de suite. Ton message est enregistré : renvoie-le dans un instant, ou choisis une réponse ci-dessous."
 
 #: app/routers/chat.py
 msgid "Write a message first."

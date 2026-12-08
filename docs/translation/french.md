@@ -62,6 +62,8 @@ the public pages:
   English pages follow the same rule.
 - **No orders, no awkward images**: no "Essaie/Essayez" as a call to action, no "séance en
   chambre" (say "à l’hôtel"), and open source is just "open source", never "lire le code".
+- **"Tap" is never "touche"**, anywhere (app, site, emails): "Appuie sur Synchroniser",
+  "Choisis une réponse", "Ouvre une séance", or no verb at all.
 
 The style test fails on the calques found so far; add any new one there.
 

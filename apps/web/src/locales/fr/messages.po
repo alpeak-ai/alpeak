@@ -1651,7 +1651,7 @@ msgstr "Chaque semaine"
 
 #: src/components/Tour.tsx
 msgid "Every week of training, by date. Tap a workout to see its exercises, or \"Why this plan?\" to see why it looks the way it does."
-msgstr "Chaque semaine d’entraînement, par date. Touche une séance pour voir ses exercices, ou « Pourquoi ce programme ? » pour comprendre sa forme."
+msgstr "Chaque semaine d’entraînement, par date. Ouvre une séance pour voir ses exercices, ou « Pourquoi ce programme ? » pour comprendre sa forme."
 
 #: src/components/EventCards.tsx
 msgid "Every week: the next plan is built around it too"
@@ -3417,7 +3417,7 @@ msgstr "Je préfère ne pas le dire"
 
 #: src/components/ProfileCards.tsx
 msgid "Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear."
-msgstr "Préférer passe en premier. J’ai, c’est ce que le coach peut utiliser. Jamais, c’est jamais, même si tu le demandes par son nom. Le poids du corps est toujours disponible. Touche à nouveau pour effacer."
+msgstr "Préférer passe en premier. J’ai, c’est ce que le coach peut utiliser. Jamais, c’est jamais, même si tu le demandes par son nom. Le poids du corps est toujours disponible. Appuie à nouveau pour effacer."
 
 #: src/lib/traits.ts
 msgid "Preferences"
@@ -4323,21 +4323,21 @@ msgstr "Synchronisation…"
 
 #: src/components/You.tsx
 msgid "Tap again to delete for good"
-msgstr "Touche à nouveau pour supprimer définitivement"
+msgstr "Appuie à nouveau pour supprimer définitivement"
 
 #. placeholder {0}: ready.length
 #: src/components/Admin.tsx
 msgid "Tap again to let in {0}"
-msgstr "Touche encore pour faire entrer {0} personnes"
+msgstr "Appuie à nouveau pour faire entrer {0} personnes"
 
 #. placeholder {0}: shownSites.length
 #: src/components/Admin.tsx
 msgid "Tap again to remove {0}"
-msgstr "Touche à nouveau pour retirer {0}"
+msgstr "Appuie à nouveau pour retirer {0}"
 
 #: src/components/You.tsx
 msgid "Tap again to stop"
-msgstr "Touche à nouveau pour arrêter"
+msgstr "Appuie à nouveau pour arrêter"
 
 #: src/components/ProfileCards.tsx
 msgid "Target event"
@@ -4428,7 +4428,7 @@ msgstr "Le coach est hors ligne pour le moment."
 
 #: src/components/Coach.tsx
 msgid "The coach is offline right now. Tap an answer instead."
-msgstr "Le coach est hors ligne pour le moment. Touche plutôt une réponse."
+msgstr "Le coach est hors ligne pour le moment. Choisis plutôt une réponse."
 
 #: src/components/Coach.tsx
 msgid "The coach is offline right now. You can still log workouts."

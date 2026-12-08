@@ -13,7 +13,8 @@ import { PastRecap } from './PastRecap'
 import { Figure } from '../figure/Figure'
 import { MOVEMENTS } from '../figure/movements'
 import { clearPendingSetup, readPendingSetup } from '../pendingSetup'
-import { screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
+import { screenOf, SettingsLink, SetupFlow, type SetupAnswers } from './SetupFlow'
+import { LanguageSwitch } from './ui/LanguageSwitch'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
 import { i18n, intlLocale } from '../i18n'
@@ -603,6 +604,8 @@ export function Coach({ active = true }: { active?: boolean }) {
           <button className="live-round" aria-label={t`Back to workout`} onClick={() => setCoachOverWorkout(false)}><Icon name="back" /></button>
         )}
         <h1>{t`Coach`}</h1>
+        {/* Setting up: no tabs, so the language and Settings are here. */}
+        {onboarding && <span className="coach-head-end"><LanguageSwitch /><SettingsLink /></span>}
       </header>
       <div className="thread-wrap">
       <div className="thread" role="log" ref={threadRef} onScroll={() => void onScroll()}>

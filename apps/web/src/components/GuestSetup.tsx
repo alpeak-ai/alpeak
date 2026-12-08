@@ -3,7 +3,6 @@ import { plural, t } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { getSetupQuestions, previewSetup } from '../api'
-import { activate, LANGUAGE_NAMES, PREVIEW, SHIPPED } from '../i18n'
 import { Figure } from '../figure/Figure'
 import { MOVEMENTS } from '../figure/movements'
 import { readPendingAgreement, readPendingSetup, savePendingAgreement, savePendingSetup, clearPendingAgreement } from '../pendingSetup'
@@ -17,6 +16,9 @@ import { SignInButtons } from './SignIn'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { BrandMark } from './ui/BrandMark'
+import { LanguageSwitch } from './ui/LanguageSwitch'
+
+export { LanguageSwitch }
 
 type Stage = 'intro' | 'flow' | 'reveal'
 
@@ -155,22 +157,6 @@ function GuestCorner({ onExit }: { onExit: () => void }) {
   )
 }
 
-/** The other languages, by their short name ("FR"), to switch the app before signing in
- *  (once signed in, Settings has it). Languages still being translated are offered too:
- *  every setup screen is translated, and the choice carries over to the account. */
-export function LanguageSwitch({ className = '' }: { className?: string }) {
-  const { i18n: { locale } } = useLingui()
-  const others = [...SHIPPED, ...PREVIEW].filter((l) => l !== locale)
-  if (!others.length) return <span className="flow-back placeholder" />
-  return (
-    <span className={`lang-switch ${className}`}>
-      {others.map((l) => (
-        <button key={l} className="lang-switch-btn" lang={l} aria-label={LANGUAGE_NAMES[l] ?? l}
-          onClick={() => { void activate(l, { picked: true }) }}>{l.toUpperCase()}</button>
-      ))}
-    </span>
-  )
-}
 
 /** Signing in to save the programme, with the privacy agreement on the same sheet: one
  *  tick (18+ and AI may use their training and health data) unlocks the sign-in buttons.

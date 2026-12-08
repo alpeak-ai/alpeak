@@ -12,6 +12,7 @@ import { MOVEMENTS } from '../figure/movements'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { BrandMark } from './ui/BrandMark'
+import { LanguageSwitch } from './ui/LanguageSwitch'
 
 /** First open (no plan, nothing answered yet): one screen before the tabs that offers to
  *  connect a health app, or to skip. The choice is remembered on the server, so it never
@@ -49,6 +50,8 @@ export function Welcome() {
   return (
     <div className="welcome" data-testid="welcome">
       <span className="brand"><BrandMark />Alpeak</span>
+      {/* No tabs yet, so no Settings: the language is switched here. */}
+      <LanguageSwitch className="welcome-lang" />
       {/* One centred card, like the sign-in screen before it, so the two read as one flow. */}
       <div className="welcome-card">
         {/* Our own drawn figure, moving: the app is about training, from the first screen. */}

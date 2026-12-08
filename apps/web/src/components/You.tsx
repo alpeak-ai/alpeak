@@ -332,7 +332,7 @@ export function Settings() {
           <Icon name="chevron" size={16} />
         </button>
         {testMemberId() && (
-          // PR previews only (testMember.ts): erase everything and open as someone new.
+          // Previews only (testMember.ts): erase everything and open as someone new.
           <button className="setting" disabled={offline} onClick={() => {
             startAsNewMember().catch((e) => toast(errMsg(e), 'error'))
           }}>

@@ -1,4 +1,4 @@
-/** PR previews open as a fresh new member (services/api/app/coach/test_member.py).
+/** Previews open as a fresh new member (services/api/app/coach/test_member.py).
  *
  *  A preview runs on the shared token, so whoever opens it is the owner. When the server
  *  says `new_member` (GET /auth/config), the app asks it for a throwaway member at start,

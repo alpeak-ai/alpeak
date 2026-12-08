@@ -1,6 +1,6 @@
 """A throwaway member for an admin to try the app as someone new (no sign-in needed).
 
-On a PR preview (shared-token mode, where whoever opens it is its one user, an admin) the web app
+On a preview (shared-token mode, where whoever opens it is its one user, an admin) the web app
 asks for one at start (`GET /auth/config` says `new_member`): `start` makes an account
 with no sign-in at the provider (subject "test|<id>"), active, on a fresh trial. The
 browser then sends `X-Test-Member: <user id>` with every call and the API serves it as
@@ -47,7 +47,7 @@ ENDED = "test_member_ended"
 
 
 def allowed(settings) -> bool:
-    """PR previews, dev and tests: never production (`Settings.is_production`)."""
+    """previews, dev and tests: never production (`Settings.is_production`)."""
     return not settings.is_production
 
 

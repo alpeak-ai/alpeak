@@ -8,7 +8,7 @@ typed messages once the plan exists. For each turn it prints the wall time and t
 server's breakdown (the `Server-Timing` header from app/coach/timing.py: each step and
 each model call).
 
-    python3 scripts/coach_latency.py http://42.preview.alpeak.ai --runs 3 --out before.json
+    python3 scripts/coach_latency.py http://preview.alpeak.ai --runs 3 --out before.json
 
 Only the standard library: runs anywhere with Python 3.10+. It spends a little of the
 preview's model allowance (a few cents a run). The test member is erased at the end.
@@ -182,7 +182,7 @@ def over_budget(runs: list[list[dict]]) -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("base", help="the preview's web address, e.g. http://42.preview.alpeak.ai")
+    ap.add_argument("base", help="the preview's web address, e.g. http://preview.alpeak.ai")
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--out", help="write every run's numbers to this JSON file")
     ap.add_argument("--check", action="store_true",

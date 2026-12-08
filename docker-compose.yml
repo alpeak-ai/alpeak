@@ -144,9 +144,6 @@ services:
       GARMIN_PUSH_ENABLED: ${GARMIN_PUSH_ENABLED:-true}
       # Off until the official Garmin program: no Garmin at all, owner included.
       GARMIN_UNOFFICIAL_ENABLED: ${GARMIN_UNOFFICIAL_ENABLED:-false}
-      # Garmin's official developer program: both set = every member can connect Garmin.
-      GARMIN_CLIENT_ID: ${GARMIN_CLIENT_ID:-}
-      GARMIN_CLIENT_SECRET: ${GARMIN_CLIENT_SECRET:-}
       TZ: ${TZ:-Europe/Paris}
       LLM_MONTHLY_BUDGET_USD: ${LLM_MONTHLY_BUDGET_USD:-0}
       # Documented settings that never reached the container before.

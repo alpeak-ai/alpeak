@@ -159,16 +159,12 @@ class Settings(BaseSettings):
     garmin_push_enabled: bool = True
     garmin_push_pause_seconds: float = 0.5
     garmin_push_backoff_seconds: float = 2.0
-    # Garmin's official developer program (app/integrations/garmin/official.py): members
-    # connect on Garmin's own consent page (OAuth 2.0 with PKCE) and Garmin sends their
-    # new data to us. Both set = Garmin is offered to every member; empty = not at all.
-    # The tokens are kept encrypted with GARMIN_TOKEN_KEY.
+    # Garmin's official developer program, a private add-on of the hosted service
+    # (app/extensions.py): members connect on Garmin's own consent page and Garmin sends
+    # their new data to us. Both set = Garmin is offered to every member; empty = not at
+    # all. The tokens are kept encrypted with GARMIN_TOKEN_KEY.
     garmin_client_id: str = ""
     garmin_client_secret: str = ""
-    # Garmin's addresses; tests point them at a local stand-in.
-    garmin_oauth_authorize_url: str = "https://connect.garmin.com/oauth2Confirm"
-    garmin_oauth_token_url: str = "https://diauth.garmin.com/di-oauth2-service/oauth/token"
-    garmin_api_url: str = "https://apis.garmin.com"
 
     # Per-user hard monthly LLM budget in USD (DESIGN.md §2.10/§8). 0 = no cap.
     # At the cap, POST /chat pauses with an explicit budget-reached state;

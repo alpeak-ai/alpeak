@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import alerts, tenancy
+from app import alerts, extensions, tenancy
 from app.auth import check_server_settings, cors_origin_regex, cors_origins
 from app.coach.app_use import UseCounter
 from app.coach.my_data import DeletedAccountSweep
@@ -117,6 +117,10 @@ def create_app() -> FastAPI:
     ]
     if dev:
         modules.append(debug)  # wipe / raw dumps: dev and tests only (DEV_ENVS)
+    # The hosted service's private routes (app.extensions) first: their fixed paths, such
+    # as /integrations/garmin/connect, must win over the app's /integrations/{id}/connect.
+    for extra in extensions.routers():
+        app.include_router(extra)
     for module in modules:
         app.include_router(module.router)
     return app

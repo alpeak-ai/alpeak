@@ -63,6 +63,12 @@ msgid "{0, plural, one {Synced # saved workout} other {Synced # saved workouts}}
 msgstr "{0, plural, one {# séance enregistrée synchronisée} other {# séances enregistrées synchronisées}}"
 
 #. placeholder {0}: p.display_name
+#. placeholder {1}: lighterSets.length
+#: src/components/LiveWorkout.tsx
+msgid "{0} · lighter set {lighterN} of {1}"
+msgstr "{0} · série légère {lighterN} sur {1}"
+
+#. placeholder {0}: p.display_name
 #. placeholder {1}: cur.set + 1
 #. placeholder {2}: rows.length
 #: src/components/LiveWorkout.tsx
@@ -119,8 +125,10 @@ msgstr "{0} : +{kg} kg depuis le {since}."
 msgid "{0} kg"
 msgstr "{0} kg"
 
+#. placeholder {0}: formatNumber(lighterNow.kg)
 #. placeholder {0}: formatNumber(num(nRow.kg) ?? 0)
 #. placeholder {0}: formatNumber(num(r.kg) ?? 0)
+#. placeholder {1}: lighterNow.reps
 #. placeholder {1}: nRow.reps
 #. placeholder {1}: r.reps
 #: src/components/LiveWorkout.tsx
@@ -131,6 +139,13 @@ msgstr "{0} kg × {1}"
 #: src/components/LiveWorkout.tsx
 msgid "{0} kg × {reps}"
 msgstr "{0} kg × {reps}"
+
+#. placeholder {0}: Math.round(s.seconds / 60)
+#. placeholder {0}: s.seconds / 60
+#. placeholder {0}: warmUp.minutes
+#: src/components/WarmUp.tsx
+msgid "{0} min"
+msgstr "{0} min"
 
 #. placeholder {0}: p.months
 #: src/components/GiftPage.tsx
@@ -182,7 +197,9 @@ msgstr "{0} répétitions"
 
 #. placeholder {0}: nRow.reps
 #. placeholder {0}: r.reps
+#. placeholder {0}: s.seconds
 #: src/components/LiveWorkout.tsx
+#: src/components/WarmUp.tsx
 msgid "{0} s"
 msgstr "{0} s"
 
@@ -453,6 +470,10 @@ msgstr "{setCount} sur {0}"
 #: src/components/Today.tsx
 msgid "{sets, plural, one {# set} other {# sets}}"
 msgstr "{sets, plural, one {# série} other {# séries}}"
+
+#: src/components/WarmUp.tsx
+msgid "{time}, both sides"
+msgstr "{time}, de chaque côté"
 
 #: src/components/ProfileCards.tsx
 msgid "{title}: hardest you can do"
@@ -1589,7 +1610,9 @@ msgstr "facile {0}"
 msgid "Easy {r} between efforts, keep moving"
 msgstr "Facile {r} entre les efforts, continue à bouger"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
+#: src/components/WarmUp.tsx
 msgid "Easy pace"
 msgstr "Allure facile"
 
@@ -2217,8 +2240,11 @@ msgid "How to"
 msgstr "Comment faire"
 
 #. placeholder {0}: p.display_name
+#. placeholder {0}: s.name
+#. placeholder {0}: ws.name
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/WarmUp.tsx
 msgid "How to do {0}"
 msgstr "Comment faire : {0}"
 
@@ -2547,6 +2573,15 @@ msgstr "plus léger"
 #: src/components/SetupFlow.tsx
 msgid "Lighter"
 msgstr "Plus léger"
+
+#. placeholder {0}: lighterSets.length
+#: src/components/LiveWorkout.tsx
+msgid "Lighter set {n} of {0}"
+msgstr "Série légère {n} sur {0}"
+
+#: src/components/SessionSheets.tsx
+msgid "Lighter sets first: {lighterSets}"
+msgstr "D’abord des séries légères : {lighterSets}"
 
 #: src/components/Forecast.tsx
 #: src/components/Plan.tsx
@@ -2949,6 +2984,7 @@ msgstr "Tu débutes : d’abord des mouvements simples, chacun avec sa démonstr
 msgid "New Year price. Then {monthly} a month, cancel any time."
 msgstr "Prix du Nouvel An. Ensuite {monthly} par mois, résiliable à tout moment."
 
+#: src/components/LiveWorkout.tsx
 #: src/components/Tour.tsx
 msgid "Next"
 msgstr "Suivant"
@@ -4111,6 +4147,14 @@ msgstr "Passer l’exercice"
 msgid "Skip for now"
 msgstr "Passer pour l’instant"
 
+#: src/components/LiveWorkout.tsx
+msgid "Skip lighter sets"
+msgstr "Passer les séries légères"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip warm-up"
+msgstr "Passer l’échauffement"
+
 #: src/components/SessionSheets.tsx
 msgid "Skip workout"
 msgstr "Sauter la séance"
@@ -4219,6 +4263,7 @@ msgstr "Tout recommencer ?"
 msgid "Start with the coach"
 msgstr "Commencer avec le coach"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
 msgid "Start workout"
 msgstr "Commencer la séance"
@@ -4880,6 +4925,16 @@ msgstr "En attente du code"
 #: src/components/Admin.tsx
 msgid "Waiting to get in"
 msgstr "En attente d’entrer"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/WarmUp.tsx
+msgid "Warm-up"
+msgstr "Échauffement"
+
+#. placeholder {0}: warmUp.minutes
+#: src/components/WarmUp.tsx
+msgid "Warm-up · {0} min"
+msgstr "Échauffement · {0} min"
 
 #: src/components/EventCards.tsx
 msgid "Ways to fit the week"

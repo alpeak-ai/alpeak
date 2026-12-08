@@ -92,7 +92,8 @@ def log_session(
 
     def _mut(p) -> None:
         nonlocal session
-        session = log_service.log_session(p, session_id, entries, mark_done=req.mark_done)
+        session = log_service.log_session(p, session_id, entries, mark_done=req.mark_done,
+                                         warm_up=req.warm_up)
 
     try:
         plan_service.update_plan(c.repo, plan_id, _mut)

@@ -210,6 +210,8 @@ class LogSessionRequest(BaseModel):
     # A workout has a handful of exercises; 100 leaves room for any real one.
     entries: list[ActualIn] = Field(default_factory=list, max_length=100)
     mark_done: bool = True
+    #: From the live workout: the warm-up was done or skipped.
+    warm_up: Literal["done", "skipped"] | None = None
 
 
 class DeleteLogOut(BaseModel):

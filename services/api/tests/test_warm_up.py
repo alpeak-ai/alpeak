@@ -82,3 +82,19 @@ def test_the_warm_up_counts_in_the_workout_length():
     assert s.warm_up_seconds == 300 + 16 * 4 + 60 + 90
     skipped = _session(squat, skip=True)
     assert s.estimated_minutes - skipped.estimated_minutes in (8, 9)
+
+
+def test_the_log_keeps_whether_the_warm_up_was_done_but_not_its_lighter_sets():
+    from app.coach import session_log
+    from app.coach.planner import generate_plan
+    from app.models import UserModel
+
+    user = UserModel(goals=["get stronger"], days_per_week=3, equipment=["barbell", "body only"])
+    plan = generate_plan(user, CATALOG, weeks=4, start=date(2026, 1, 5))
+    s = plan.all_sessions()[0]
+    assert s.warm_up_done is None
+    session_log.log_session(plan, s.id, {}, warm_up="skipped")
+    assert s.warm_up_done is False
+    session_log.log_session(plan, s.id, {}, warm_up="done")
+    assert s.warm_up_done is True
+    assert all(not p.actuals for p in s.prescriptions)

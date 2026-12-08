@@ -1381,6 +1381,16 @@ h1, h2, h3 { text-wrap: balance; }
 .live-timer.work .track { stroke: var(--line); }
 .live-timer.work .bar { stroke: var(--accent); }
 .live-timer.work .live-timer-text { color: var(--fg); }
+/* The warm-up: one move at a time, a smaller ring on the usual background */
+.live-screen.warm .live-body { align-items: center; text-align: center; gap: 4px; }
+.live-fig.small .fig svg { max-height: 20vh; }
+.live-timer.small { width: 150px; height: 150px; margin: 16px 0; }
+.live-screen.warm .live-timer .track { stroke: var(--line); }
+.live-screen.warm .live-timer .bar { stroke: var(--accent); }
+.live-screen.warm .live-timer-text b { font-size: 40px; }
+.live-screen.warm .live-next { background: var(--surface); border: 1px solid var(--line); color: var(--fg); }
+.live-screen.warm .live-foot, [data-testid="live-lighter"] .live-foot { gap: 6px; }
+.live-lighter { font-family: var(--font-display); font-size: 40px; font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
 .live-adjust { display: flex; gap: 10px; }
 .live-adjust button { height: 44px; padding: 0 18px; border-radius: 22px; background: color-mix(in srgb, var(--accent-fg) 16%, transparent); color: inherit; font-weight: 600; }
 .live-next { width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--accent-fg) 11%, transparent); border-radius: 18px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left; color: inherit; font: inherit; }

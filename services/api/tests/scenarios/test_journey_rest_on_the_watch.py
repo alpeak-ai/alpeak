@@ -145,8 +145,9 @@ def test_garmin_workout_times_every_prescribed_rest(scenario, name):
     assert [x["endConditionValue"] for x in between] == expected_between
     assert all(x["endCondition"]["conditionTypeKey"] == "time" for x in between)
     assert steps[-1]["type"] == "RepeatGroupDTO", "no rest step after the last exercise"
+    # The watch gets the working part; the warm-up isn't pushed yet.
     assert workout["estimatedDurationInSecs"] == pytest.approx(
-        session["estimated_minutes"] * 60, abs=60
+        session["estimated_minutes"] * 60 - session["warm_up_seconds"], abs=60
     )
 
 

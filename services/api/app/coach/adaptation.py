@@ -951,7 +951,7 @@ def _resolve_short_loop(
                             p.superset_group = retag[p.superset_group]
                     at = len(out) if not position else max(0, min(len(out), position - 1))
                     result = out[:at] + fresh + out[at:]
-                    session_edit._fix_supersets(result)
+                    session_edit.fix_supersets(result)
                     return result
                 edit_session(sid, op, add)
             continue

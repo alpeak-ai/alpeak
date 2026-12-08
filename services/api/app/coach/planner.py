@@ -36,7 +36,7 @@ from app.models import (
 )
 from app.models.body import ActivityLevel, LifeStage, bmi
 from app.models.goal import GoalKind
-from app.models.plan import HOLD_SECONDS, drop_why
+from app.models.plan import HOLD_SECONDS, WarmUpStyle, drop_why, estimate_session_seconds
 from app.models.profile import WEEKDAYS
 from app.models.structured_profile import never_match
 
@@ -255,6 +255,7 @@ _AFTER_BIRTH_RULE = "population.after_birth.v1"
 _HIGH_BW = BOOK.rule("population.high_body_weight.v1")
 _CARDIO = BOOK.rule("cardio.weekly_minutes.v1")
 _SEATED = BOOK.rule("population.trains_seated.v1")
+_WARM_UP = BOOK.rule("warmup.general.v1")
 
 
 def cardio_minutes(goal: str | None, session_minutes: int | None) -> int:
@@ -514,6 +515,9 @@ class _Constraints:
     # a back-sparing machine exercise (safety.spares_lower_back) may still train them.
     back_only_muscles: frozenset[str] = frozenset()
     back_only_patterns: frozenset[MovementPattern] = frozenset()
+    # The athlete's workout length in minutes, when they gave one: a short one gets the
+    # short warm-up (warmup.general.v1).
+    window: int | None = None
     # The same for a knee: knee-friendly leg work (safety.spares_knee) may still train them.
     knee_only_muscles: frozenset[str] = frozenset()
     knee_only_patterns: frozenset[MovementPattern] = frozenset()
@@ -1006,7 +1010,79 @@ def _build_session(
         prescriptions.append(presc)
 
     focus = DAY_FOCUS.get(day_type, "full_body")
-    return _finish(session_date, focus, prescriptions, catalog, goal)
+    session = _finish(session_date, focus, prescriptions, catalog, goal,
+                      warm_up_style=warm_up_style(constraints, equipment, catalog))
+    return _fit_warm_up(session, constraints, catalog)
+
+
+def _fit_warm_up(session: Session, constraints: _Constraints,
+                 catalog: ExerciseCatalog) -> Session:
+    """The warm-up counts inside the workout length (warmup.general.v1). Over the window,
+    it gives time back before the workout loses a lift: first down to the shortest it can
+    be, then without the easy cardio, then with lighter sets only before heavy lifts; those
+    go only once the fewest lifts are left (they matter more than an accessory)."""
+    window, style = constraints.window, session.warm_up_style
+    if not window or style is None or session.estimated_minutes <= window:
+        return session
+    lifts = [p for p in session.prescriptions if not _is_finisher(catalog.get(p.exercise_id))]
+    for update in _warm_up_cuts(style, at_floor=len(lifts) <= MIN_EXERCISES_PER_SESSION):
+        style = style.model_copy(update=update)
+        session.warm_up_style = style
+        if session.estimated_minutes <= window:
+            break
+    return session
+
+
+def _warm_up_cuts(style: WarmUpStyle, *, at_floor: bool) -> list[dict[str, object]]:
+    """What the warm-up gives back, in order, when the workout runs over its window."""
+    who = BOOK.rule("warmup.who.v1")
+    if style.short:
+        key, rule = ("older_short_minutes", who) if style.older else ("short_minutes", _WARM_UP)
+    elif style.older:
+        key, rule = "older_minutes", who
+    else:
+        key, rule = ("experienced_minutes" if style.minutes else "minutes"), _WARM_UP
+    cuts: list[dict[str, object]] = [{"minutes": int(rule.range[key][0])}, {"moves_only": True},
+                                      {"lighter": "heavy"}]
+    if at_floor:
+        cuts.append({"lighter": "none"})
+    return cuts
+
+
+def _shortest_warm_up(style: WarmUpStyle | None) -> WarmUpStyle | None:
+    """The warm-up at its shortest short of the floor cuts, to judge whether a lift fits."""
+    if style is None:
+        return None
+    for update in _warm_up_cuts(style, at_floor=False):
+        style = style.model_copy(update=update)
+    return style
+
+
+def warm_up_style(constraints: _Constraints, equipment: list[str] | None,
+                  catalog: ExerciseCatalog) -> WarmUpStyle:
+    """Who the warm-up is for (warmup.general.v1, warmup.who.v1): the easy cardio their
+    equipment allows, shorter for experienced lifters, longer and gentler from 60, low
+    impact at a high body weight, breathing first after birth, seated moves when they
+    train seated."""
+    from app.data.exercise_db import fits
+    from app.models import warm_up
+
+    kit = implied_kit(equipment, None)
+    picks = warm_up.SEATED_CARDIO if constraints.seated else warm_up.CARDIO_PICKS
+    cardio = next((i for i in picks if (ex := catalog.get(i)) is not None and fits(ex, kit)
+                   and constraints.option_ok(ex)), None)
+    experienced = constraints.experienced and not constraints.older
+    short = constraints.window is not None and constraints.window <= int(_WARM_UP["short_window"])
+    if short:
+        minutes: int | None = int(BOOK.rule("warmup.who.v1")["older_short_minutes"]
+                                  if constraints.older else _WARM_UP["short_minutes"])
+    else:
+        minutes = int(_WARM_UP["experienced_minutes"]) if experienced else None
+    return WarmUpStyle(
+        minutes=minutes, short=short,
+        cardio_id=cardio, older=constraints.older, low_impact=constraints.high_body_weight,
+        seated=constraints.seated, after_birth=constraints.after_birth,
+    )
 
 
 def ladder_options(
@@ -1119,7 +1195,8 @@ def _gear_words(equipment: str) -> str:
 
 
 def _finish(session_date: date, focus: str, prescriptions: list[Prescription],
-            catalog: ExerciseCatalog, goal: str | None) -> Session:
+            catalog: ExerciseCatalog, goal: str | None, *,
+            warm_up_style: WarmUpStyle | None = None) -> Session:
     for p in prescriptions:
         p.superset_group = None
     # Superset the two trailing accessories to save time (never the finishers: cardio,
@@ -1138,7 +1215,7 @@ def _finish(session_date: date, focus: str, prescriptions: list[Prescription],
             p.superset_group = "A"
         session_why.append(BOOK.rule("time.superset_accessories.v1").trace(kind="time"))
     session = Session(date=session_date, focus=focus, prescriptions=prescriptions,
-                      why=session_why)
+                      why=session_why, warm_up_style=warm_up_style)
     rest.assign_rests(session, catalog, goal)
     return session
 
@@ -1289,7 +1366,7 @@ def fit_count(session: Session, catalog: ExerciseCatalog, goal: str | None,
     while n > MIN_EXERCISES_PER_SESSION:
         trimmed = _finish(session.date, session.focus,
                           [p.model_copy(deep=True) for p in session.prescriptions[:n]],
-                          catalog, goal)
+                          catalog, goal, warm_up_style=_shortest_warm_up(session.warm_up_style))
         if trimmed.estimated_minutes <= minutes:
             break
         n -= 1
@@ -1975,6 +2052,7 @@ def _assemble(
     goal_text = user.goals[0] if user.goals else None
     params = params_for(goal_text, minutes)
     block_start = block_start_for(start, from_day)
+    constraints = replace(constraints, window=minutes)
 
     kinds = day_kinds(days, user.split_choice)
     ppl = wants_ppl(days, user.split_choice)
@@ -2021,7 +2099,10 @@ def _assemble(
                 goal=goal_text, finisher=finisher, cardio=cardio[slot],
                 cardio_minutes=cardio_min,
             )
-            window = max(1, minutes - (with_it.estimated_minutes - probe.estimated_minutes))
+            # (work only: the warm-up is the same on both and fit_count counts it)
+            extra = (estimate_session_seconds(with_it.prescriptions)
+                     - estimate_session_seconds(probe.prescriptions))
+            window = max(1, minutes - -(-extra // 60))
         fits = fit_count(probe, catalog, goal_text, window)
         per_slot[slot] = (
             replace(params, max_exercises=fits)

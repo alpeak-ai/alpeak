@@ -38,17 +38,17 @@ def test_the_extra_session_reply_is_in_french():
            "**Saturday 5 Dec**." in english
     with i18n.use("fr"):
         reply = _schedule_reply(PREVIEW, [LOG])
-    assert reply.startswith("Séance du **mar. 1 déc.** enregistrée : Squat.")
+    assert reply.startswith("Séance du **mar. 1 déc.** enregistrée : Squat.")
     assert "Je n’ai pas pu associer Zumba" in reply
     assert "deux séances haut du corps en plus, le **jeu. 3 déc.** et **sam. 5 déc.**" in reply
-    assert "C’est fait : deux séances" in reply
+    assert "C’est fait : deux séances" in reply
     assert "Appliquer" not in reply and "tap" not in reply
 
 
 def test_a_change_that_cant_be_made_is_said_in_french():
     with i18n.use("fr"):
         reply = _schedule_reply({"applicable": False}, [])
-        assert reply == ("Je ne peux pas faire ce changement tel quel : cela reviendrait à en "
+        assert reply == ("Je ne peux pas faire ce changement tel quel : cela reviendrait à en "
                          "demander plus à ton corps que ce qui est prudent cette semaine.\n\n"
                          "Dis-moi quel jour t’arrange, ou s’il faut la sauter "
                          "cette semaine, et je réorganise le reste de la semaine.")
@@ -65,8 +65,8 @@ def test_the_event_reply_is_in_french():
     ]}
     with i18n.use("fr"):
         reply = _event_reply(out, "")
-    assert reply.startswith("C’est noté : **escalade mar. 1 déc.**. Je l’ai ajouté à chacune des 3 semaines")
-    assert "J’ai réorganisé ta semaine en conséquence : déplacer le bas du corps" in reply
+    assert reply.startswith("C’est noté : **escalade mar. 1 déc.**. Je l’ai ajouté à chacune des 3 semaines")
+    assert "J’ai réorganisé ta semaine en conséquence : déplacer le bas du corps" in reply
     assert "Si une autre solution t’arrange mieux" in reply
 
 

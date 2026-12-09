@@ -283,6 +283,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
             {offline && isToday && !done ? t` · offline, logs will sync` : ''}
           </p>
           {s.load_note && !done && <p className="muted small-note">{s.load_note}</p>}
+          {!done && afterSport(s) && <p className="muted small-note">{afterSport(s)}</p>}
         </button>
         <button className="icon-btn" onClick={() => onMenu(s)} aria-label={t`Workout actions`}><Icon name="more" /></button>
       </div>
@@ -532,6 +533,12 @@ function WeekCard({ sessions, today, onDay, active, children }: { sessions: Sess
       {children}
     </section>
   )
+}
+
+/** A run or match made this workout lighter on arrival (rule events.ease_after_sport.v1):
+ *  its Why line says so. */
+function afterSport(s: Session): string | null {
+  return s.why?.find((w) => w.rule === 'events.ease_after_sport.v1')?.text ?? null
 }
 
 /** The check-in, every line "more stars = better" (first outside tester, 2026-11-29: a

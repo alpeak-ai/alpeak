@@ -216,6 +216,11 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
             folded = False
             job.warn(_("The plan changed during the sync; sync again to match workouts."), stage="plan")
             job.finish("plan", _("Skipped: plan changed meanwhile"))
+    if plan is not None and unique:
+        # A run or a match eases the next workout for the muscles it worked.
+        from app.coach import sport_ease
+
+        sport_ease.ease_after(c, user_id, unique)
     if folded:
         # The next sync starts from here. Not when the workouts couldn't be matched: the
         # next one reads them again.

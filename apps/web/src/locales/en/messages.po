@@ -3407,6 +3407,15 @@ msgstr "Other goals"
 msgid "Other sports I do"
 msgstr "Other sports I do"
 
+#. placeholder {0}: weekday(eased.date)
+#: src/components/Activities.tsx
+msgid "Outside your plan, so {0}'s {name} workout is lighter for the muscles it worked."
+msgstr "Outside your plan, so {0}'s {name} workout is lighter for the muscles it worked."
+
+#: src/components/Activities.tsx
+msgid "Outside your plan, so today's {name} workout is lighter for the muscles it worked."
+msgstr "Outside your plan, so today's {name} workout is lighter for the muscles it worked."
+
 #. placeholder {0}: weekday(next.date)
 #: src/components/Activities.tsx
 msgid "Outside your plan. It worked your {muscles}, which {0}'s {name} workout trains too."
@@ -4873,6 +4882,7 @@ msgstr "Try again later."
 msgid "Try something else"
 msgstr "Try something else"
 
+#: src/components/Activities.tsx
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx

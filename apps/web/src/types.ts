@@ -811,6 +811,9 @@ export interface Activity {
   session_id: string | null
   /** Outside the plan: the next plan workout (that day or the next) training muscles it worked. */
   overlap: { session_id: string; muscles: string[] } | null
+  /** The plan workout it made lighter when it came in: the workout's Why line, and the
+   *  plan version Undo needs (absent from older servers). */
+  eased?: { session_id: string; text: string; undo_version: number | null } | null
 }
 
 /** GET /plans/{id}/forecast — per-lift forecasts vs actual (DESIGN.md §9 forecasts). */

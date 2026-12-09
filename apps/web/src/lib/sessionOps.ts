@@ -62,7 +62,7 @@ export function deleteRemovesSession(s: Session): boolean {
 
 export const deleteLog = (planId: string, s: Session) => deleteSessionLog(planId, s.id)
 export const skipSession = (planId: string, s: Session) => setSessionStatus(planId, s.id, 'skipped')
-export const moveSession = (planId: string, s: Session, date: string) => moveWorkout(planId, s.id, date)
+export const moveSession = (planId: string, s: Session, date: string, anyway = false) => moveWorkout(planId, s.id, date, anyway)
 export function errMsg(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e)
   // Whatever reaches a toast is words for the person: never a server's JSON, an HTML

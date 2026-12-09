@@ -481,20 +481,43 @@ export async function getLatestSyncJob(): Promise<SyncJob | null> {
   return json<SyncJob | null>(await apiFetch(`${API_URL}/sync/jobs/latest`))
 }
 
+/** A move the plan checks warn about ("same muscles two days in a row") that the athlete
+ *  may still make: `warning` says why in one sentence, `otherDay` is the nearest day that
+ *  works (or null). The same call with `anyway` makes it. */
+export class MoveWarning extends Error {
+  warning: string
+  otherDay: string | null
+  constructor(message: string, warning: string, otherDay: string | null) {
+    super(message)
+    this.name = 'MoveWarning'
+    this.warning = warning
+    this.otherDay = otherDay
+  }
+}
+
 /** Put a workout on the day the athlete picked; the rest of the plan follows. `note` says
  *  in plain words what else moved ("" when nothing did); `undo_version`, when other
- *  workouts moved, lets `undoChange` put it all back. A server from before `/move`
- *  (404 with no detail) gets the older reschedule call, so the app works next to it. */
+ *  workouts moved, lets `undoChange` put it all back. A move the checks only warn about
+ *  throws `MoveWarning`; `anyway` makes it, later workouts making up for it. A server
+ *  from before `/move` (404 with no detail) gets the older reschedule call, so the app
+ *  works next to it. */
 export async function moveWorkout(
   planId: string,
   sessionId: string,
   newDate: string,
+  anyway = false,
 ): Promise<{ plan: Plan | null; note: string; undo_version?: number | null }> {
   const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/move`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ new_date: newDate }),
+    body: JSON.stringify(anyway ? { new_date: newDate, anyway } : { new_date: newDate }),
   })
+  if (res.status === 422) {
+    const body = await res.clone().json().catch(() => null) as
+      { detail?: { message?: string; warning?: string; other_day?: string | null } } | null
+    const d = body?.detail
+    if (d?.warning && d.message) throw new MoveWarning(d.message, d.warning, d.other_day ?? null)
+  }
   if (res.status === 404) {
     const body = await res.clone().json().catch(() => null) as { detail?: unknown } | null
     if (body?.detail === 'Not Found') {

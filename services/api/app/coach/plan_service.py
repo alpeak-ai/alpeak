@@ -15,7 +15,7 @@ pull, calendar slide) goes through here so two invariants hold mechanically:
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from datetime import date
 
 from app.coach import adaptation, safety
@@ -33,6 +33,7 @@ def apply_diff_versioned(
     *,
     expected_version: int | None = None,
     today: date | None = None,
+    accepted: Collection[str] = (),
 ) -> DiffResult:
     """Apply `diff` to a copy of the stored plan, re-validate, and — only if clean —
     persist with a version check.
@@ -51,7 +52,7 @@ def apply_diff_versioned(
             plan=plan, diff=diff, applied=False, conflict=True,
             rejected_reason="version_conflict", version=plan.version,
         )
-    result = adaptation.validate_and_apply(plan, diff, catalog, today=today)
+    result = adaptation.validate_and_apply(plan, diff, catalog, today=today, accepted=accepted)
     result.version = plan.version
     if not result.applied:
         return result

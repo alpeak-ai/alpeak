@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { undoChange } from '../api'
+import { MoveWarning, undoChange } from '../api'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
 import {
@@ -24,14 +24,20 @@ import { Trans } from '@lingui/react/macro'
 /** Logging a workout after the fact: one exercise at a time (LogReview). */
 export { LogSheet } from './LogReview'
 
+/** A move the plan checks warn about, waiting for the athlete's call (MoveWarningHost). */
+interface MoveAsk { session: Session; date: string; warning: string; otherDay: string | null }
+const moveAsks = new Set<(ask: MoveAsk) => void>()
+
 /** Put a workout on another day ("Do it today", "Move to another day"): the rest of the
- *  plan follows, and the toast says what else moved. Resolves true once it moved. */
-export function useMoveWorkout(): (session: Session, date: string) => Promise<boolean> {
+ *  plan follows, and the toast says what else moved. A day the checks only warn about
+ *  asks first (MoveWarningHost): do it anyway, or the day that works. Resolves true once
+ *  it moved. */
+export function useMoveWorkout(): (session: Session, date: string, anyway?: boolean) => Promise<boolean> {
   const { plan, replacePlan, reloadPlan, toast } = useStore()
-  return async (session, date) => {
+  return async (session, date, anyway = false) => {
     if (!plan) return false
     try {
-      const r = await moveSession(plan.id, session, date)
+      const r = await moveSession(plan.id, session, date, anyway)
       if (r.plan) replacePlan(r.plan)
       const day = date === isoDay() ? t`Moved to today` : t`Moved to ${fmtDay(date)}`
       // A short date can end on its own full stop ("mar. 8 déc."): one stop, then the note.
@@ -50,10 +56,58 @@ export function useMoveWorkout(): (session: Session, date: string) => Promise<bo
       void reloadPlan()
       return true
     } catch (e) {
-      toast(errMsg(e), 'error')
+      if (e instanceof MoveWarning && moveAsks.size) {
+        moveAsks.forEach((l) => l({ session, date, warning: e.warning, otherDay: e.otherDay }))
+      } else {
+        toast(errMsg(e), 'error')
+      }
       return false
     }
   }
+}
+
+/** The athlete's call on a move the plan checks warn about: why in one sentence, then do
+ *  it anyway (the later workouts make up for it) or take the day that works. A heads-up,
+ *  not an error: nothing is refused. Mounted once, next to the toasts. */
+export function MoveWarningHost() {
+  const [ask, setAsk] = useState<MoveAsk | null>(null)
+  const [busy, setBusy] = useState(false)
+  const move = useMoveWorkout()
+  useEffect(() => {
+    const l = (a: MoveAsk) => setAsk(a)
+    moveAsks.add(l)
+    return () => { moveAsks.delete(l) }
+  }, [])
+  if (!ask) return null
+  const today = ask.date === isoDay()
+  const day = fmtDay(ask.date, { weekday: 'long', day: 'numeric', month: 'long' })
+  const close = () => setAsk(null)
+  const go = (date: string, anyway: boolean) => {
+    setBusy(true)
+    void move(ask.session, date, anyway).finally(() => { setBusy(false); setAsk(null) })
+  }
+  const other = ask.otherDay
+  const otherLabel = other ? fmtDay(other, { weekday: 'long', day: 'numeric', month: 'short' }) : ''
+  return (
+    <Sheet
+      title={today ? t`Do it today?` : t`Move it to ${day}?`}
+      onClose={close}
+      footer={
+        <div className="sheet-actions">
+          <button className="btn primary block" disabled={busy} onClick={() => go(ask.date, true)}>
+            {today ? <Trans>Do it today anyway</Trans> : <Trans>Move it anyway</Trans>}
+          </button>
+          {other && (
+            <button className="btn block" disabled={busy} onClick={() => go(other, false)}>
+              {t`${otherLabel} instead`}
+            </button>
+          )}
+        </div>
+      }
+    >
+      <p data-testid="move-warning">{ask.warning}</p>
+    </Sheet>
+  )
 }
 
 /** A planned workout on a later day: it can be done today instead. */

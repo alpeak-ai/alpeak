@@ -206,7 +206,7 @@ def set_status(
     return session  # type: ignore[return-value]
 
 
-def _move(c, plan_id: str, session_id: str, new_date, user_id: str
+def _move(c, plan_id: str, session_id: str, new_date, user_id: str, *, anyway: bool = False
           ) -> tuple[Plan, str, int | None]:
     """Put a workout on the day the athlete picked, the rest of the plan following
     (app/coach/session_move.py). Returns the stored plan, what else moved, and when other
@@ -222,16 +222,22 @@ def _move(c, plan_id: str, session_id: str, new_date, user_id: str
     if new_date == today - timedelta(days=1):
         today = new_date  # the athlete's today, west of the server's clock
     try:
-        move = session_move.plan_move(plan, session_id, new_date, c.catalog, today=today)
+        move = session_move.plan_move(plan, session_id, new_date, c.catalog, today=today,
+                                      anyway=anyway)
     except LookupError as exc:
         raise HTTPException(404, "session not found") from exc
     except session_move.MoveRefused as exc:
-        raise HTTPException(422, {"reason": "move_refused", "message": str(exc)}) from exc
+        # `warning` set: the athlete may still do it ("Do it anyway" sends `anyway`).
+        raise HTTPException(422, {
+            "reason": "move_refused", "message": str(exc), "warning": exc.warning,
+            "other_day": exc.other_day.isoformat() if exc.other_day else None,
+        }) from exc
     if not move.diff.ops:
         return plan, "", None
     try:
         result = plan_service.apply_diff_versioned(
-            c.repo, c.catalog, plan_id, move.diff, expected_version=plan.version, today=today)
+            c.repo, c.catalog, plan_id, move.diff, expected_version=plan.version, today=today,
+            accepted=move.accepted)
     except PlanNotFoundError as exc:
         raise HTTPException(404, "plan not found") from exc
     if result.conflict:
@@ -242,9 +248,9 @@ def _move(c, plan_id: str, session_id: str, new_date, user_id: str
 
         raise HTTPException(422, {"reason": "move_refused",
                                   "message": plan_fix.blocked_words(result.new_issues or [])})
-    if len(move.diff.ops) < 2:
+    if len(move.diff.ops) < 2 and not move.accepted:
         return result.plan, move.note, None
-    # Other workouts moved too: saved like a coach change, so one tap puts it all back.
+    # Other workouts moved too (or it went ahead past a warning): saved like a coach change, so one tap puts it all back.
     from app.coach import pending_proposal
 
     user = c.repo.get_user_model(user_id)
@@ -282,10 +288,12 @@ def move_session(
     """Put a workout on the day the athlete picked ("Do it today", "Move to another day").
     A planned workout on that day trades days with it; when the plan checks refuse the move
     as it is, other workouts of those weeks move too and `note` says which. A day that
-    can't work is refused (422) with the reason and, when there is one, a day that does."""
+    can't work is refused (422) with the reason and, when there is one, a day that does;
+    when only the rhythm of the week is in the way, `warning` says so and the same call
+    with `anyway` puts it there, the later workouts making up for it."""
     c = get_container()
     _load_owned_plan(c, plan_id, user_id)
-    plan, note, undo = _move(c, plan_id, session_id, req.new_date, user_id)
+    plan, note, undo = _move(c, plan_id, session_id, req.new_date, user_id, anyway=req.anyway)
     return MoveOut(plan=plan, note=note, undo_version=undo)
 
 

@@ -2900,6 +2900,14 @@ msgid "Your plan just changed. Try again."
 msgstr "Ton entraînement vient de changer. Réessaie."
 
 #: app/coach/session_move.py
+msgid "It would mean {why}."
+msgstr "Ça revient à {why}."
+
+#: app/coach/session_move.py
+msgid "The {day} workout is a little lighter."
+msgstr "La séance du {day} est un peu allégée."
+
+#: app/coach/session_move.py
 msgid "That day is outside your current plan."
 msgstr "Ce jour tombe en dehors de ton cycle actuel."
 
@@ -2910,6 +2918,10 @@ msgstr "Le {day}, c’est possible."
 #: app/coach/session_move.py
 msgid "You already have a workout on {day}."
 msgstr "Tu as déjà une séance le {day}."
+
+#: app/coach/session_move.py
+msgid "One set fewer to recover from the day before"
+msgstr "Une série en moins pour récupérer de la veille"
 
 #: app/coach/setup_turn.py
 msgid "I couldn't match that to one of the answers, so pick the closest one."

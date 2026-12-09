@@ -17,6 +17,7 @@ import { Tour } from './components/Tour'
 import { readPendingSetup } from './pendingSetup'
 import { countUse, redeemGift } from './api'
 import { FeedbackHost } from './components/Feedback'
+import { MoveWarningHost } from './components/SessionSheets'
 import { takeGiftCode } from './components/GiftPage'
 
 const TABS: { id: Tab; label: MessageDescriptor; icon: string }[] = [
@@ -109,6 +110,7 @@ function Shell() {
       </nav>
       {tourOpen && plan && <Tour />}
       <FeedbackHost />
+      <MoveWarningHost />
       <SyncBar />
       <Toasts />
     </div>

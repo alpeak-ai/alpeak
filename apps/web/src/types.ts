@@ -782,6 +782,35 @@ export interface SyncJob {
   finished_at: string | null
   /** Set when the push sends one workout rather than the plan's window. */
   session_id?: string | null
+  /** The workouts it brought in, newest first (absent from older servers). */
+  activities?: SyncActivity[]
+}
+
+export interface SyncActivity {
+  name: string | null
+  sport: string | null
+  kind: string
+  day: string
+  minutes: number | null
+  /** The provider's name, e.g. "Garmin". */
+  source: string
+}
+
+/** A workout that came in from a watch or phone (GET /activities). */
+export interface Activity {
+  id: string
+  source: string
+  source_name: string
+  day: string
+  start: string
+  name: string | null
+  sport: string | null
+  kind: string
+  minutes: number | null
+  /** The plan workout it counted as. */
+  session_id: string | null
+  /** Outside the plan: the next plan workout (that day or the next) training muscles it worked. */
+  overlap: { session_id: string; muscles: string[] } | null
 }
 
 /** GET /plans/{id}/forecast — per-lift forecasts vs actual (DESIGN.md §9 forecasts). */

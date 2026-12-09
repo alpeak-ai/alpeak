@@ -11,7 +11,7 @@ What it meant for the programme, from the plan itself:
 - `session_id`: the plan workout it counted as (the sync marked it done; a workout done a
   day or two off its planned day keeps its planned date, the app shows both).
 - `overlap`: a workout outside the plan that worked muscles the next open plan workout
-  (that day or the day after) trains too: the coach keeps ~48 h between them when it
+  (that day or the day after, not yet past) trains too: the coach keeps ~48 h between them when it
   plans or changes a workout, so the athlete may want it lighter.
 """
 
@@ -55,8 +55,9 @@ def _overlap(day: date, loaded: frozenset[str], plan: Plan | None,
     muscles it loaded."""
     if plan is None or not loaded:
         return None
+    today = date.today()
     for s in sorted(plan.all_sessions(), key=lambda s: s.date):
-        if not day <= s.date <= day + timedelta(days=1) or s.status != SessionStatus.planned:
+        if not max(day, today) <= s.date <= day + timedelta(days=1) or s.status != SessionStatus.planned:
             continue
         hit = sorted(loaded & _session_muscles(s, catalog))
         if hit:

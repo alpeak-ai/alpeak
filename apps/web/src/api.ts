@@ -1,4 +1,5 @@
 import type {
+  Activity,
   AdminAllowance,
   AdminJoin,
   GiftConfig,
@@ -932,6 +933,21 @@ export async function saveAccountSettings(body: { locale?: string | null; coach_
  *  its days, and the new records (app.coach.progress). */
 export async function getProgress(): Promise<Progress> {
   return json<Progress>(await apiFetch(`${API_URL}/progress`))
+}
+
+/** GET /activities — the workouts that came in from a watch or phone, newest first, each
+ *  with the plan workout it counted as. Empty when the server is older or unreachable:
+ *  they're extra information, never a reason for an error. */
+export async function getActivities(q: { start?: string; end?: string; planId?: string } = {}): Promise<Activity[]> {
+  const params = new URLSearchParams()
+  if (q.start) params.set('start', q.start)
+  if (q.end) params.set('end', q.end)
+  if (q.planId) params.set('plan_id', q.planId)
+  try {
+    const res = await apiFetch(`${API_URL}/activities?${params}`)
+    if (!res.ok) return []
+    return (await json<{ activities: Activity[] }>(res)).activities ?? []
+  } catch { return [] }
 }
 
 const swapPath = (planId: string, sessionId: string, prescriptionId: string) =>

@@ -1,12 +1,14 @@
 import { intlLocale } from '../i18n'
-import { useState } from 'react'
-import { connectPhoneStore, disconnectIntegration, garminConnect } from '../api'
+import { useEffect, useState } from 'react'
+import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
 import { isNative } from '../native'
 import { capabilityLine, syncFailureReason } from '../lib/integrations'
 import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
-import type { Integration, Integrations } from '../types'
+import type { Activity, Integration, Integrations } from '../types'
+import { activityTitle } from './Activities'
+import { addDays, fmtDay, isoDay } from '../lib/plan'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { t } from '@lingui/core/macro'
@@ -197,6 +199,16 @@ function ConnectedSheet({ provider, onClose }: { provider: Integration; onClose:
   const [busy, setBusy] = useState(false)
   const syncing = syncJob?.state === 'running'
   const failed = provider.state === 'needs_attention'
+  // The last few workouts it brought in: what "Synced" actually means.
+  const [latest, setLatest] = useState<Activity[]>([])
+  useEffect(() => {
+    if (offline) return
+    let live = true
+    void getActivities({ start: addDays(isoDay(), -30) }).then((a) => {
+      if (live) setLatest(a.filter((x) => x.source === provider.id).slice(0, 5))
+    })
+    return () => { live = false }
+  }, [provider.id, provider.last_sync_at, offline])
   return (
     <Sheet
       title={provider.name}
@@ -233,6 +245,19 @@ function ConnectedSheet({ provider, onClose }: { provider: Integration; onClose:
           <div><dt><Trans>Sends your plan</Trans></dt><dd>{provider.can_send_workouts ? t`Yes` : t`Not on this server`}</dd></div>
         )}
       </dl>
+      {latest.length > 0 && (
+        <div className="recent-activities">
+          <h3><Trans>Latest workouts</Trans></h3>
+          <ul className="plain-list">
+            {latest.map((a) => (
+              <li key={a.id}>
+                <span className="grow">{activityTitle(a)}</span>
+                <span className="dim num">{[fmtDay(a.day), a.minutes ? t`${a.minutes} min` : ''].filter(Boolean).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {failed && <p className="detail">{syncFailureReason(provider.last_sync_detail)}</p>}
       {provider.connect_method === 'phone_app' && phoneStore() === 'health_connect' && (
         <button className="btn ghost block" onClick={() => { void openStoreSettings().catch((e: unknown) => toast(errMsg(e), 'error')) }}><Trans>Choose what's shared</Trans></button>

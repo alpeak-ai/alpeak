@@ -1566,3 +1566,19 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Admin → Garmin: addresses to paste into Garmin's portal, wrapped anywhere. */
 .admin-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; word-break: break-all; }
+
+/* Workouts that came in from a watch or phone, on their day in the plan. */
+.srow.activity { background: var(--surface-2); }
+.srow.activity .srow-title { font-weight: 560; }
+.srow.activity .srow-date .dow, .srow.activity .srow-date .dnum { color: var(--muted); }
+.activity-icon { color: var(--muted); display: inline-flex; flex: none; }
+.activity-when { margin-top: 0; }
+.activity-effect { margin: 12px 0 4px; }
+.week-strip .day { position: relative; }
+.week-strip .day .mark { position: absolute; bottom: -4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--muted); }
+.recent-activities { margin-top: 16px; }
+.recent-activities h3 { font-size: 0.9375rem; margin: 0 0 6px; }
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.plain-list li { display: flex; gap: 12px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.9688rem; }
+.plain-list li:first-child { border-top: 0; }
+.plain-list .dim { font-size: 0.875rem; white-space: nowrap; }

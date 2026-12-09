@@ -414,6 +414,10 @@ msgstr "{name} est maintenant en Gratuit"
 msgid "{name} is paused"
 msgstr "{name} est en pause"
 
+#: src/components/Admin.tsx
+msgid "{name}'s account is deleted"
+msgstr "Compte de {name} supprimé"
+
 #: src/components/LiveWorkout.tsx
 msgid "{nDone} of {total} sets done"
 msgstr "{nDone} séries sur {total} faites"
@@ -1439,6 +1443,10 @@ msgstr "Valeurs par défaut"
 #: src/components/You.tsx
 msgid "Delete"
 msgstr "Supprimer"
+
+#: src/components/Admin.tsx
+msgid "Delete account"
+msgstr "Supprimer le compte"
 
 #: src/components/You.tsx
 msgid "Delete everything"
@@ -4415,6 +4423,10 @@ msgstr "Synchronisation…"
 #: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"
 msgstr "Parler à ton coach"
+
+#: src/components/Admin.tsx
+msgid "Tap again to delete"
+msgstr "Appuie à nouveau pour supprimer"
 
 #: src/components/You.tsx
 msgid "Tap again to delete for good"

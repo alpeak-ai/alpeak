@@ -895,6 +895,7 @@ export interface AdminMember {
   access?: 'active' | 'waiting'
   /** admin: also runs the server (Admin, set-up). Missing from servers before roles. */
   role?: 'member' | 'admin'
+  is_you?: boolean // the admin looking (older servers leave it out)
 }
 
 /** Who becomes a member on their first sign-in (owner only). */

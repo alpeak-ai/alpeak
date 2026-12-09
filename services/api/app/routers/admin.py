@@ -10,6 +10,8 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
   the last admin, nor yourself).
 * PUT /admin/members/{user_id}/access — block someone (every request of theirs is refused
   at once, whatever their sign-in) or let them back in.
+* DELETE /admin/members/{user_id} — delete someone's account and all their data, the same
+  as they would in Settings (never yourself, nor the last admin).
 * POST /admin/members/{user_id}/let-in — let a waiting person in: their trial starts now
   (app.coach.access).
 * GET/PUT /admin/join — who becomes a member on first sign-in: "invite_only" (everyone
@@ -136,14 +138,15 @@ class MemberOut(BaseModel):
     safety_flags: list[str] = []
     access: Access = Access.active  # waiting = signed in, not let in yet
     role: Role = Role.member
+    is_you: bool = False  # the admin looking (Delete account is in their own Settings)
 
 
 @router.get("/admin/members", response_model=list[MemberOut])
-def members(_: str = Depends(require_admin)) -> list[MemberOut]:
-    return _members(get_container())
+def members(admin: str = Depends(require_admin)) -> list[MemberOut]:
+    return _members(get_container(), admin)
 
 
-def _members(c) -> list[MemberOut]:
+def _members(c, me: str | None = None) -> list[MemberOut]:
     now = datetime.now(UTC)
     spend = c.repo.month_spend_by_user(allowance.month_key(now))
     seen: dict[str, MemberOut] = {}
@@ -165,6 +168,7 @@ def _members(c) -> list[MemberOut]:
                                 if k in red_flags.HOLDS),
             access=Access.active if access.is_active(c.repo, acct.user_id) else Access.waiting,
             role=roles.role_of(acct.user_id, c.repo),
+            is_you=acct.user_id == me,
         )
     return list(seen.values())
 
@@ -192,7 +196,7 @@ def set_member_tier(user_id: str, body: MemberTierIn,
     c.repo.save_membership(m)
     allowance.CEILING.clear()  # Included moves their spend out of (or into) the pools
     record(c, admin, "tier_changed", user_id, body.tier.value)
-    return next(x for x in _members(c) if x.user_id == user_id)
+    return next(x for x in _members(c, admin) if x.user_id == user_id)
 
 
 class MemberRoleIn(BaseModel):
@@ -211,7 +215,7 @@ def set_member_role(user_id: str, body: MemberRoleIn,
     except roles.RoleChangeError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     record(c, admin, "role_changed", user_id, body.role.value)
-    return next(x for x in _members(c) if x.user_id == user_id)
+    return next(x for x in _members(c, admin) if x.user_id == user_id)
 
 
 class MemberAccessIn(BaseModel):
@@ -231,7 +235,32 @@ def set_member_access(user_id: str, body: MemberAccessIn,
         a.blocked_at = (a.blocked_at or utcnow()) if body.blocked else None
         c.repo.save_account(a)
     record(c, admin, "paused" if body.blocked else "unpaused", user_id)
-    return next(x for x in _members(c) if x.user_id == user_id)
+    return next(x for x in _members(c, admin) if x.user_id == user_id)
+
+
+@router.delete("/admin/members/{user_id}")
+def delete_member(user_id: str, admin: str = Depends(require_admin)) -> dict[str, str | bool]:
+    """Delete a member's account, the same as they would in Settings: every piece of
+    their data, their membership cancelled and their sign-in at the provider (see
+    app.coach.my_data). Not yourself (Settings does that), not the last admin."""
+    from app.coach import my_data
+
+    c = get_container()
+    if user_id == admin:
+        raise HTTPException(status_code=400, detail="delete your own account in Settings")
+    if not any(a.user_id == user_id and a.deleted_at is None and not test_member.is_test_account(a)
+               for a in c.repo.list_accounts()):
+        raise HTTPException(status_code=404, detail="no such member")
+    try:
+        sign_in_deleted = my_data.delete_account(c, user_id)
+    except my_data.LastAdminDeletionError as exc:
+        raise HTTPException(status_code=400, detail={"reason": "last_admin", "message": str(exc)}) from exc
+    except my_data.MembershipNotCancelledError as exc:
+        raise HTTPException(status_code=502, detail={
+            "reason": "payments_unavailable", "message": str(exc)}) from exc
+    allowance.CEILING.clear()  # their spend leaves the members' pool
+    record(c, admin, "member_deleted", user_id)
+    return {"status": "deleted", "sign_in_deleted": sign_in_deleted}
 
 
 @router.post("/admin/members/{user_id}/let-in", response_model=MemberOut)
@@ -240,7 +269,7 @@ def let_in(user_id: str, admin: str = Depends(require_admin)) -> MemberOut:
     if not access.activate(c.repo, c.settings, user_id):
         raise HTTPException(status_code=404, detail="no such member")
     record(c, admin, "let_in", user_id)
-    return next(x for x in _members(c) if x.user_id == user_id)
+    return next(x for x in _members(c, admin) if x.user_id == user_id)
 
 
 class JoinConfigIn(BaseModel):
@@ -346,7 +375,7 @@ def clear_safety_hold(user_id: str, admin: str = Depends(require_admin)) -> Memb
             acct.adults_only_since = None
             c.repo.save_account(acct)
     record(c, admin, "health_hold_lifted", user_id)
-    return next(x for x in _members(c) if x.user_id == user_id)
+    return next(x for x in _members(c, admin) if x.user_id == user_id)
 
 
 class TestMemberOut(BaseModel):

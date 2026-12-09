@@ -19,8 +19,7 @@ msgstr ", left out {skipped} that don't look like real ones"
 msgid ", left out 1 that doesn't look like a real one"
 msgstr ", left out 1 that doesn't look like a real one"
 
-#. placeholder {0}: s.prescriptions.length
-#. placeholder {0}: session.prescriptions.length
+#. placeholder {0}: main.length
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 msgid "{0, plural, one {# exercise} other {# exercises}}"
@@ -191,10 +190,7 @@ msgstr "{0} out of 5"
 msgid "{0} reps"
 msgstr "{0} reps"
 
-#. placeholder {0}: nRow.reps
-#. placeholder {0}: r.reps
 #. placeholder {0}: s.seconds
-#: src/components/LiveWorkout.tsx
 #: src/components/WarmUp.tsx
 msgid "{0} s"
 msgstr "{0} s"
@@ -726,6 +722,15 @@ msgstr "Adults, 18 and over. The coach plans training; it isn't medical advice. 
 #: src/components/ProfileCards.tsx
 msgid "Advanced"
 msgstr "Advanced"
+
+#: src/components/SessionSheets.tsx
+msgid "After your workout"
+msgstr "After your workout"
+
+#. placeholder {0}: p.display_name
+#: src/components/Today.tsx
+msgid "After: {0}"
+msgstr "After: {0}"
 
 #: src/components/ProfileCards.tsx
 #: src/components/SetupFlow.tsx
@@ -1862,6 +1867,10 @@ msgid "Female"
 msgstr "Female"
 
 #: src/components/LiveWorkout.tsx
+msgid "Fewer minutes"
+msgstr "Fewer minutes"
+
+#: src/components/LiveWorkout.tsx
 msgid "Fewer reps"
 msgstr "Fewer reps"
 
@@ -2897,6 +2906,10 @@ msgstr "middle back"
 msgid "min"
 msgstr "min"
 
+#: src/components/LiveWorkout.tsx
+msgid "minutes"
+msgstr "minutes"
+
 #: src/components/EventCards.tsx
 msgid "Minutes"
 msgstr "Minutes"
@@ -2960,6 +2973,10 @@ msgstr "Monthly membership. Next payment on {next}."
 #: src/components/LogReview.tsx
 msgid "More"
 msgstr "More"
+
+#: src/components/LiveWorkout.tsx
+msgid "More minutes"
+msgstr "More minutes"
 
 #: src/components/LiveWorkout.tsx
 msgid "More reps"
@@ -4829,6 +4846,10 @@ msgstr "time"
 #: src/components/Coach.tsx
 msgid "Tired"
 msgstr "Tired"
+
+#: src/components/LiveWorkout.tsx
+msgid "To finish"
+msgstr "To finish"
 
 #: src/lib/plan.ts
 msgid "to your last clean rep"

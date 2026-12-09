@@ -223,6 +223,9 @@ def test_every_other_fat_loss_workout_ends_with_short_hard_efforts(scenario):
             f = _finisher(s, session)
             kinds.append("intervals" if f["sets"] > 1 else "steady")
             assert f["keep_moving"] == (f["sets"] > 1), "the app says easy, never rest"
+            # Steady minutes are offered after the workout, not done as a set in it;
+            # hard efforts stay part of the workout.
+            assert f["steady_cardio"] == (f["sets"] == 1), f
             if f["sets"] > 1:
                 # Same minutes as the steady finisher, as 30 s hard / 1 min easy, ending
                 # on an effort; the athlete is told what hard means.

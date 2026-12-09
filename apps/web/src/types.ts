@@ -87,6 +87,9 @@ export interface Prescription {
   harder?: ExerciseOption | null
   /** Short hard efforts on cardio: the time between sets is easy moving, not a rest. */
   keep_moving?: boolean
+  /** Easy steady cardio (a brisk walk, the bike at an easy pace): after lifting, offered
+   * once the workout is done, never a set in the live workout (see afterWorkout). */
+  steady_cardio?: boolean
   /** What to lift, in plain words: "Start at 40 kg · 2 to 3 reps in the tank", "Pick a
    * weight you could lift 2 to 3 more times than the reps shown", "Bodyweight", "Hold steady
    * for 30 s". */

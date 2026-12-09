@@ -71,6 +71,9 @@ class SyncJob:
     summary: str = ""
     error: str | None = None
     warnings: list[str] = field(default_factory=list)
+    # The workouts this sync brought in, newest first (name, day, minutes, source), so
+    # its sheet can say what came in, not only how many.
+    activities: list[dict[str, Any]] = field(default_factory=list)
     started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     finished_at: datetime | None = None
     # The language its stages and messages are written in: the request's when someone
@@ -198,6 +201,7 @@ class SyncJob:
                 "summary": self.summary,
                 "error": self.error,
                 "warnings": list(self.warnings),
+                "activities": list(self.activities),
                 "started_at": self.started_at.isoformat(),
                 "finished_at": self.finished_at.isoformat() if self.finished_at else None,
                 "session_id": self.session_id,

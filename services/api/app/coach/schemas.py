@@ -345,6 +345,15 @@ class SyncStageOut(BaseModel):
     total: int = 0
 
 
+class SyncActivityOut(BaseModel):
+    name: str | None = None
+    sport: str | None = None
+    kind: str = "other"
+    day: str
+    minutes: int | None = None
+    source: str = ""
+
+
 class SyncJobOut(BaseModel):
     """A sync run the UI follows live: stages in order, the current one's
     progress, warnings that did not stop it, and how it ended."""
@@ -360,6 +369,8 @@ class SyncJobOut(BaseModel):
     started_at: str
     finished_at: str | None = None
     session_id: str | None = None  # a single-workout push
+    # The workouts it brought in, newest first: name, sport, kind, day, minutes, source.
+    activities: list[SyncActivityOut] = Field(default_factory=list)
 
 
 class CoachNoteOut(BaseModel):

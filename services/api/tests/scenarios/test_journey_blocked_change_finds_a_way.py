@@ -165,7 +165,7 @@ def test_when_nothing_works_the_athlete_gets_plain_words_and_a_way_forward(scena
         assert out["adjusted"] and not ISO.search(_athlete_sees(out))
         return
     # The muscles are named when there are few of them (plan_fix.MAX_NAMED).
-    assert re.fullmatch(r"Je ne peux pas faire ce changement tel quel : cela reviendrait à "
+    assert re.fullmatch(r"Je ne peux pas faire ce changement tel quel\u00a0: cela reviendrait à "
                         r"travailler les mêmes muscles deux jours de suite( \([^)]+\))?\.",
                         out["blocked_why"]), out["blocked_why"]
     assert "athlete will NOT see this card" in out["note"]

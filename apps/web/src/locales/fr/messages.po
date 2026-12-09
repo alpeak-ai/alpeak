@@ -963,6 +963,10 @@ msgstr "Barre"
 msgid "Barely trained"
 msgstr "Peu travaillé"
 
+#: src/lib/integrations.ts
+msgid "Based in part on data from {list}."
+msgstr "En partie d’après les données de {list}."
+
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Avant de commencer"
@@ -1338,8 +1342,8 @@ msgid "Continue"
 msgstr "Continuer"
 
 #: src/components/Integrations.tsx
-msgid "Continue to Garmin"
-msgstr "Continuer vers Garmin"
+msgid "Continue to {target}"
+msgstr "Continuer vers {target}"
 
 #: src/components/Membership.tsx
 msgid "Continue to payment"
@@ -3137,8 +3141,8 @@ msgid "Next workout: {when}, {focus}"
 msgstr "Prochaine séance : {when}, {focus}"
 
 #: src/components/Integrations.tsx
-msgid "Next, Garmin asks you to sign in and choose what to share."
-msgstr "Garmin te demande ensuite de te connecter et de choisir ce que tu partages."
+msgid "Next, {target} asks you to sign in and choose what to share."
+msgstr "Ensuite, {target} te demande de te connecter et de choisir ce que tu partages."
 
 #: src/components/Integrations.tsx
 msgid "Next, Health Connect asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
@@ -3410,11 +3414,6 @@ msgstr "Activé pour ce membre seulement"
 msgid "On track"
 msgstr "Dans les temps"
 
-#: src/components/Plan.tsx
-#: src/components/Today.tsx
-msgid "On watch"
-msgstr "Sur la montre"
-
 #: src/components/ProfileCards.tsx
 msgid "One or two new exercises every few weeks, each with a reason."
 msgstr "Un ou deux nouveaux exercices toutes les deux ou trois semaines, chacun avec une raison."
@@ -3440,8 +3439,8 @@ msgid "Open my gift"
 msgstr "Ouvrir mon cadeau"
 
 #: src/components/Integrations.tsx
-msgid "Opening Garmin…"
-msgstr "Ouverture de Garmin…"
+msgid "Opening {target}…"
+msgstr "Ouverture de {target}…"
 
 #: src/components/LoginPage.tsx
 msgid "Opening Google…"
@@ -3654,8 +3653,12 @@ msgid "Plan on hold for a health reason"
 msgstr "Entraînement en pause pour une raison de santé"
 
 #: src/components/SyncBar.tsx
-msgid "Plan on your watch"
-msgstr "Tes séances sur ta montre"
+msgid "Plan sent"
+msgstr "Entraînement envoyé"
+
+#: src/components/SyncBar.tsx
+msgid "Plan sent to {to}"
+msgstr "Entraînement envoyé vers {to}"
 
 #: src/components/AdminInsights.tsx
 msgid "Plan tab"
@@ -4088,16 +4091,24 @@ msgid "Send me a code"
 msgstr "M’envoyer un code"
 
 #: src/components/SyncBar.tsx
-msgid "Send to watch failed"
-msgstr "Échec de l’envoi à la montre"
+msgid "Sending failed"
+msgstr "Échec de l’envoi"
 
 #: src/components/SyncBar.tsx
-msgid "Sending plan to your watch"
-msgstr "Envoi des séances à ta montre"
+msgid "Sending plan"
+msgstr "Envoi de ton entraînement"
 
 #: src/components/SyncBar.tsx
-msgid "Sending workout to your watch"
-msgstr "Envoi de la séance à ta montre"
+msgid "Sending plan to {to}"
+msgstr "Envoi de ton entraînement vers {to}"
+
+#: src/components/SyncBar.tsx
+msgid "Sending workout"
+msgstr "Envoi de la séance"
+
+#: src/components/SyncBar.tsx
+msgid "Sending workout to {to}"
+msgstr "Envoi de la séance vers {to}"
 
 #: src/components/Feedback.tsx
 #: src/components/LoginPage.tsx
@@ -4108,6 +4119,11 @@ msgstr "Envoi…"
 #: src/lib/integrations.ts
 msgid "Sends your plan"
 msgstr "Envoie tes séances"
+
+#: src/components/Plan.tsx
+#: src/components/Today.tsx
+msgid "Sent"
+msgstr "Envoyée"
 
 #: src/components/SyncBar.tsx
 msgid "Sent, with issues"
@@ -4584,7 +4600,7 @@ msgstr "Synchronisé, avec des problèmes"
 msgid "Syncing"
 msgstr "Synchronisation"
 
-#. placeholder {0}: provider.name
+#. placeholder {0}: provider.app_name || provider.name
 #: src/components/Integrations.tsx
 msgid "Syncing stops, and Alpeak's workouts are removed from {0}. This can take a few seconds. Workouts and history already imported stay."
 msgstr "La synchronisation s’arrête, et les séances d’Alpeak sont retirées de {0}. Ça peut prendre quelques secondes. Les séances et l’historique déjà importés restent."
@@ -5107,7 +5123,7 @@ msgstr "Version {__APP_VERSION__}"
 msgid "very low certainty"
 msgstr "certitude très faible"
 
-#. placeholder {0}: a.source_name
+#. placeholder {0}: sourceLabel(a)
 #: src/components/Activities.tsx
 msgid "Via {0}"
 msgstr "Depuis {0}"
@@ -5452,8 +5468,12 @@ msgid "Workout logged"
 msgstr "Séance enregistrée"
 
 #: src/components/SyncBar.tsx
-msgid "Workout on your watch"
-msgstr "Séance sur ta montre"
+msgid "Workout sent"
+msgstr "Séance envoyée"
+
+#: src/components/SyncBar.tsx
+msgid "Workout sent to {to}"
+msgstr "Séance envoyée vers {to}"
 
 #: src/components/SessionSheets.tsx
 msgid "Workout skipped"

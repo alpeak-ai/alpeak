@@ -346,7 +346,7 @@ function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen 
 }) {
   const missed = s.date < today && isOpen(s)
   const state = s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : missed ? 'missed' : s.date === today ? 'today' : 'planned'
-  const label = { done: t`Done`, skipped: t`Skipped`, missed: t`Missed`, today: t`Today`, planned: s.status === 'synced' ? t`On watch` : '' }[state]
+  const label = { done: t`Done`, skipped: t`Skipped`, missed: t`Missed`, today: t`Today`, planned: s.status === 'synced' ? t`Sent` : '' }[state]
   const setCount = s.prescriptions.reduce((n, p) => n + p.sets, 0)
   const ref = useRevealOnOpen<HTMLDivElement>(expanded)
   return (

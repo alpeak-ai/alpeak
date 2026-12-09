@@ -1,6 +1,6 @@
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
-import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities, setAutoSync } from '../api'
+import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities, setAutoSync, API_URL } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
 import { isNative } from '../native'
 import { capabilityLine, syncFailureReason } from '../lib/integrations'
@@ -59,8 +59,9 @@ export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
           const soon = p.state === 'coming_soon'
           return (
             <button key={p.id} className={`setting integration${soon ? ' soon' : ''}`} disabled={soon} onClick={() => setOpen(p.id)}>
+              {p.app_icon && <AppTile provider={p} />}
               <span className="grow">
-                <span className="integration-name">{p.name}</span>
+                <span className="integration-name">{p.app_name || p.name}</span>
                 <span className="integration-sub">{soon ? p.summary : capabilityLine(p)}</span>
               </span>
               <span className={`badge ${conn}`}>{text}</span>
@@ -88,10 +89,17 @@ export function ConnectSheet({ provider, onClose, onBack, onConnected }: {
   return <GarminConsentSheet provider={provider} onClose={onClose} onBack={onBack} />
 }
 
+/** The provider's own app icon, as its terms ask next to the app's name when connecting. */
+function AppTile({ provider, size = 32 }: { provider: Integration; size?: number }) {
+  return <img className="app-tile" src={`${API_URL}${provider.app_icon}`} alt="" width={size} height={size} />
+}
+
 /** Garmin: its own page asks the person what to share; Garmin sends them back to
  *  Settings → Connected apps, and from then on sends their new workouts and nights itself. */
 function GarminConsentSheet({ provider, onClose, onBack }: { provider: Integration; onClose: () => void; onBack?: () => void }) {
   const { offline, toast } = useStore()
+  // Connecting names the provider's app in full ("Garmin Connect™"), as its terms ask.
+  const target = provider.app_name || provider.name
   const [busy, setBusy] = useState(false)
   const go = async () => {
     setBusy(true)
@@ -111,19 +119,20 @@ function GarminConsentSheet({ provider, onClose, onBack }: { provider: Integrati
   }
   return (
     <Sheet
-      title={t`Connect ${provider.name}`}
+      title={target}
       onClose={onClose}
       onBack={onBack}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
           <button className="btn primary block" disabled={busy || offline} onClick={() => void go()}>
-            {busy ? t`Opening Garmin…` : t`Continue to Garmin`}
+            {busy ? t`Opening ${target}…` : t`Continue to ${target}`}
           </button>
         </div>
       }
     >
+      {provider.app_icon && <p className="app-tile-row"><AppTile provider={provider} size={48} /><strong>{target}</strong></p>}
       <p className="hint"><Trans>Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover.</Trans></p>
-      <p className="hint"><Trans>Next, Garmin asks you to sign in and choose what to share.</Trans></p>
+      <p className="hint">{t`Next, ${target} asks you to sign in and choose what to share.`}</p>
     </Sheet>
   )
 }
@@ -215,7 +224,7 @@ function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; 
   }, [provider.id, provider.last_sync_at, offline])
   return (
     <Sheet
-      title={provider.name}
+      title={provider.app_name || provider.name}
       onClose={onClose}
       onBack={onBack}
       footer={
@@ -284,7 +293,7 @@ function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; 
       {confirm && (
         <p className="detail">
           {provider.can_send_workouts
-            ? t`Syncing stops, and Alpeak's workouts are removed from ${provider.name}. This can take a few seconds. Workouts and history already imported stay.`
+            ? t`Syncing stops, and Alpeak's workouts are removed from ${provider.app_name || provider.name}. This can take a few seconds. Workouts and history already imported stay.`
             : t`Syncing stops. Workouts and history already imported stay.`}
         </p>
       )}

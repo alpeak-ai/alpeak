@@ -8,6 +8,7 @@ import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { KnownWeightsSheet } from './KnownWeights'
 import { useStore } from '../store'
+import { creditLine } from '../lib/integrations'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { weekdayName } from '../i18n'
@@ -348,7 +349,7 @@ export function ProfileCards(props: Props) {
   const [queue, setQueue] = useState<string[]>([])
   const [hideNudge, setHideNudge] = useState(() => readFlag(NUDGE_KEY))
   const [weights, setWeights] = useState(false)
-  const { plan } = useStore()
+  const { plan, integrations } = useStore()
 
   const edit = (path: string) => (offline || !fieldAt(sp, path)?.trait_key ? undefined : () => setEditing(path))
   const row = (path: string, sub?: string) => {
@@ -384,6 +385,7 @@ export function ProfileCards(props: Props) {
   }
   const strength = sp.capabilities.strength.value ?? {}
 
+  const credit = creditLine(integrations)
   const recoveryRows = (['hrv_baseline_ms', 'rhr_baseline_bpm', 'sleep_baseline_hours', 'readiness', 'life_load'] as const)
     .filter((k) => sp.recovery[k].source !== 'unknown')
   const historyRows = (['sessions_per_week', 'weekly_sets_by_pattern', 'undertrained_patterns', 'consistency', 'activity_mix', 'endurance', 'races', 'lifetime'] as const)
@@ -600,6 +602,7 @@ export function ProfileCards(props: Props) {
                   <FieldRow key={k} label={RECOVERY_LABEL()[k]} field={sp.recovery[k]} unit={RECOVERY_UNIT()[k]} />
                 ))}
               </div>
+              {credit && <p className="hint credit">{credit}</p>}
             </Card>
           )}
           {historyRows.length > 0 && (

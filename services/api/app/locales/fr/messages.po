@@ -3048,8 +3048,8 @@ msgid "Weights set from your last workout"
 msgstr "Poids fixés d’après ta dernière séance"
 
 #: app/coach/sync_jobs.py
-msgid "Update workouts on your watch"
-msgstr "Mettre à jour les séances sur ta montre"
+msgid "Update workouts in {target}"
+msgstr "Mettre à jour les séances dans {target}"
 
 #: app/coach/sync_jobs.py
 msgid "Fetch activities"
@@ -3072,8 +3072,8 @@ msgid "Coach review"
 msgstr "Revue du coach"
 
 #: app/coach/sync_jobs.py
-msgid "Send workouts to watch"
-msgstr "Envoyer les séances à la montre"
+msgid "Send workouts to {target}"
+msgstr "Envoyer les séances vers {target}"
 
 #: app/coach/sync_runner.py
 msgid "Nothing connected yet. Connect your watch or app in Settings → Connected apps."
@@ -3102,14 +3102,14 @@ msgstr[0] "{n} jour vérifié"
 msgstr[1] "{n} jours vérifiés"
 
 #: app/coach/sync_runner.py
-msgid "{n} on your watch"
-msgstr "{n} sur ta montre"
+msgid "{n} in {target}"
+msgstr "{n} dans {target}"
 
 #: app/coach/sync_runner.py
-msgid "{n} workout updated on your watch"
-msgid_plural "{n} workouts updated on your watch"
-msgstr[0] "{n} séance mise à jour sur ta montre"
-msgstr[1] "{n} séances mises à jour sur ta montre"
+msgid "{n} workout updated in {target}"
+msgid_plural "{n} workouts updated in {target}"
+msgstr[0] "{n} séance mise à jour dans {target}"
+msgstr[1] "{n} séances mises à jour dans {target}"
 
 #: app/coach/sync_runner.py
 #: app/scheduler.py
@@ -3145,8 +3145,8 @@ msgstr[0] "{n} déplacée au jour de ton entraînement"
 msgstr[1] "{n} déplacées au jour de ton entraînement"
 
 #: app/coach/sync_runner.py
-msgid "No watch to update"
-msgstr "Aucune montre à mettre à jour"
+msgid "Nowhere to send workouts"
+msgstr "Aucun compte où envoyer les séances"
 
 #: app/coach/sync_runner.py
 msgid "Your plan is on hold"
@@ -3199,10 +3199,10 @@ msgid "{n} queued for later"
 msgstr "{n} en attente"
 
 #: app/coach/sync_runner.py
-msgid "{n} workout on your watch"
-msgid_plural "{n} workouts on your watch"
-msgstr[0] "{n} séance sur ta montre"
-msgstr[1] "{n} séances sur ta montre"
+msgid "{n} workout sent to {target}"
+msgid_plural "{n} workouts sent to {target}"
+msgstr[0] "{n} séance envoyée vers {target}"
+msgstr[1] "{n} séances envoyées vers {target}"
 
 #: app/coach/sync_runner.py
 msgid "{n} strength"
@@ -3226,6 +3226,12 @@ msgstr "Une partie de ton profil n’a pas pu être mise à jour cette fois."
 #: app/scheduler.py
 msgid "Paused until next month"
 msgstr "En pause jusqu’au mois prochain"
+
+#: app/coach/sync_runner.py
+msgid "{n} workout in {target}"
+msgid_plural "{n} workouts in {target}"
+msgstr[0] "{n} séance dans {target}"
+msgstr[1] "{n} séances dans {target}"
 
 #: app/coach/sync_runner.py
 msgid "That workout is no longer in the plan"

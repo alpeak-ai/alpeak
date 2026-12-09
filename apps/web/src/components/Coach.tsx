@@ -5,6 +5,7 @@ import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput,
 import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme } from '../lib/plan'
 import { errMsg } from '../lib/sessionOps'
 import { webHref } from '../lib/links'
+import { creditLine } from '../lib/integrations'
 import { Markdown } from './ui/Markdown'
 import { Icon } from './ui/Icon'
 import { OptionsCard, openAwaySheet, withOption } from './EventCards'
@@ -110,7 +111,7 @@ export function Coach({ active = true }: { active?: boolean }) {
   const {
     messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, plan, chatStatus, offline,
     coachDraft, setCoachDraft, coachStarter, setCoachStarter, reloadPlan, reloadStatus, reloadProfile, replacePlan, toast, setTab, openSection, startSync,
-    onboarding: ob, setOnboarding: setOb, reloadOnboarding, skipTour, coachOverWorkout, setCoachOverWorkout,
+    onboarding: ob, setOnboarding: setOb, reloadOnboarding, skipTour, coachOverWorkout, setCoachOverWorkout, integrations,
   } = useStore()
   // Onboarding (no plan yet): the question the coach asks now with its own tap answers, or
   // the recap card (kept in the store, so Today's "Finish setting up" sees the same).
@@ -604,6 +605,7 @@ export function Coach({ active = true }: { active?: boolean }) {
           <button className="live-round" aria-label={t`Back to workout`} onClick={() => setCoachOverWorkout(false)}><Icon name="back" /></button>
         )}
         <h1>{t`Coach`}</h1>
+        {!onboarding && creditLine(integrations) && <span className="coach-head-credit">{creditLine(integrations)}</span>}
         {/* Setting up: no tabs, so the language and Settings are here. */}
         {onboarding && <span className="coach-head-end"><LanguageSwitch /><SettingsLink /></span>}
       </header>

@@ -237,6 +237,7 @@ def activity_to_observations(
             "calories": activity.calories,
             "set_count": len(activity.exercise_sets),
             **({"origin": activity.origin} if activity.origin else {}),
+            **({"device": activity.device} if activity.device else {}),
         },
     )
     observations.append(act_obs)

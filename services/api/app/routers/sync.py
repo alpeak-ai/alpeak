@@ -9,7 +9,7 @@ from app.coach.schemas import SyncJobOut
 from app.coach.sync_jobs import SyncAlreadyRunning
 from app.coach.sync_runner import NO_WORKOUT_TARGET, NOTHING_CONNECTED
 from app.container import get_container
-from app.integrations.registry import integrations_of
+from app.integrations.registry import app_name, integrations_of
 
 router = APIRouter()
 
@@ -67,6 +67,7 @@ def start_sync_job(
         job = c.sync_jobs.start(
             kind, user_id, session_id=session_id if kind == "push" else None,
             send=kind == "sync" and target is not None and plan is not None,
+            target=app_name(target) if target is not None else "",
         )
     except SyncAlreadyRunning as running:
         if not same_family(running.job.kind, kind):

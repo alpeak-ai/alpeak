@@ -799,6 +799,11 @@ export async function setMemberBlocked(userId: string, blocked: boolean): Promis
   }))
 }
 
+/** Delete a member's account and all their data (as they would in Settings). */
+export async function deleteMember(userId: string): Promise<void> {
+  await json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}`, { method: 'DELETE' }))
+}
+
 /** Make a member an admin, or a member again. */
 export async function setMemberRole(userId: string, role: 'member' | 'admin'): Promise<AdminMember> {
   return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/role`, {

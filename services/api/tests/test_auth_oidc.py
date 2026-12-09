@@ -455,3 +455,31 @@ def test_parallel_first_requests_make_one_user(issuer, tmp_path):
 
         assert repo.add_account(Account(subject=repo.list_accounts()[0].subject,
                                         user_id="other")).user_id in users
+
+
+def test_an_admin_can_delete_a_member(signed_in_app, issuer):
+    """Admin -> Members -> Delete account: the same full delete as Settings, never the
+    admin's own account."""
+    from app.container import get_container
+
+    owner = {"Authorization": f"Bearer {issuer.token(OWNER_SUB)}"}
+    zoe = {"Authorization": f"Bearer {issuer.token('zoe')}"}
+    _agree(signed_in_app, zoe)
+    assert signed_in_app.get("/plans", headers=zoe).status_code == 200
+    (acct,) = get_container().repo.list_accounts()
+    assert signed_in_app.delete(f"/admin/members/{acct.user_id}", headers=zoe).status_code == 403
+    assert signed_in_app.delete(f"/admin/members/{SINGLE_USER_ID}", headers=owner).status_code == 400
+    assert signed_in_app.delete("/admin/members/nobody", headers=owner).status_code == 404
+    res = signed_in_app.delete(f"/admin/members/{acct.user_id}", headers=owner)
+    assert res.status_code == 200 and res.json()["status"] == "deleted"
+    assert [m["is_you"] for m in signed_in_app.get("/admin/members", headers=owner).json()
+            if m["user_id"] == SINGLE_USER_ID] in ([], [True])
+    # Gone from the list, the account marked deleted with no email kept.
+    listed = signed_in_app.get("/admin/members", headers=owner).json()
+    assert acct.user_id not in {m["user_id"] for m in listed}
+    (gone,) = [a for a in get_container().repo.list_accounts() if a.user_id == acct.user_id]
+    assert gone.deleted_at is not None and gone.email is None
+    assert any(a["action"] == "member_deleted" and a["target"] == acct.user_id
+               for a in signed_in_app.get("/admin/audit", headers=owner).json())
+    # A second delete finds nobody.
+    assert signed_in_app.delete(f"/admin/members/{acct.user_id}", headers=owner).status_code == 404

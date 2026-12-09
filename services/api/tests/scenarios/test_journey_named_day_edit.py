@@ -14,11 +14,11 @@ from datetime import date, timedelta
 
 import pytest
 
-from app.coach import ad_hoc, day_check, plan_service
+from app.coach import day_check, plan_service
 from app.coach.orchestrator import _latest_plan
-from app.models import SINGLE_USER_ID, SessionStatus
+from app.models import SINGLE_USER_ID
 
-from .harness import Scenario
+from .harness import Scenario, lay_out_days
 
 TUESDAY = date(2026, 12, 1)
 
@@ -54,23 +54,14 @@ def _tomorrow_and_later(s: Scenario) -> tuple[str, str]:
     s.declare_intake()
     plan = s.build_plan(started_weeks_ago=1)
     today = date.today()
-    ids: dict[str, str] = {}
+    ids: list[str] = []
 
     def _mut(p) -> None:
-        upcoming = sorted((x for x in p.all_sessions()
-                           if x.status == SessionStatus.planned and x.date > today),
-                          key=lambda x: x.date)
-        first, second = upcoming[0], upcoming[1]
-        clear = {today + timedelta(days=k) for k in range(1, 5)}
-        for x in [*[y for y in p.all_sessions() if y.date in clear], first, second]:
-            ad_hoc.remove_session(p, x.id)
-        first.date, second.date = today + timedelta(days=1), today + timedelta(days=4)
-        ad_hoc.place_session(p, first)
-        ad_hoc.place_session(p, second)
-        ids["tomorrow"], ids["later"] = first.id, second.id
+        ids[:] = lay_out_days(p, [today + timedelta(days=1), today + timedelta(days=4)],
+                              {today + timedelta(days=k) for k in range(1, 5)})
 
     plan_service.update_plan(s.container.repo, plan["id"], _mut)
-    return ids["tomorrow"], ids["later"]
+    return ids[0], ids[1]
 
 
 def _ctx(s: Scenario, message: str):

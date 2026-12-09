@@ -384,20 +384,21 @@ function ShiftSheet({ weeks, current, onClose, onApply }: { weeks: string[]; cur
   const [days, setDays] = useState(7)
   return (
     <Sheet title={t`Shift schedule`} onClose={onClose} footer={<button className="btn primary block" onClick={() => onApply(from, days)}><Trans>Shift</Trans></button>}>
+      <p className="hint"><Trans>Every workout from the week you pick onward moves later by the same amount.</Trans></p>
       <label className="field">
-        <span><Trans>Starting</Trans></span>
+        <span><Trans>Starting from</Trans></span>
         <select value={from} onChange={(e) => setFrom(Number(e.target.value))}>
           {weeks.map((label, i) => <option key={i} value={i + 1}>{label}</option>)}
         </select>
       </label>
-      <label className="field">
-        <span><Trans>Push back by</Trans></span>
-        <div className="chips">
+      <div className="field" role="group" aria-labelledby="shift-by">
+        <span id="shift-by"><Trans>Push back by</Trans></span>
+        <div className="chips shift-chips">
           {[1, 2, 3, 7, 14].map((d) => (
-            <button key={d} className={`chip wide${days === d ? ' on' : ''}`} onClick={() => setDays(d)}>{d === 7 ? t`1 wk` : d === 14 ? t`2 wk` : t`${d} d`}</button>
+            <button key={d} className={`chip wide${days === d ? ' on' : ''}`} aria-pressed={days === d} onClick={() => setDays(d)}>{d === 7 ? t`1 week` : d === 14 ? t`2 weeks` : plural(d, { one: '# day', other: '# days' })}</button>
           ))}
         </div>
-      </label>
+      </div>
     </Sheet>
   )
 }

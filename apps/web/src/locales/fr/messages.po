@@ -226,8 +226,8 @@ msgid "{answered} of {total} answered"
 msgstr "{answered} sur {total} répondues"
 
 #: src/components/Plan.tsx
-msgid "{d} d"
-msgstr "{d} j"
+msgid "{d, plural, one {# day} other {# days}}"
+msgstr "{d, plural, one {# jour} other {# jours}}"
 
 #: src/components/Integrations.tsx
 msgid "{d}d ago"
@@ -535,8 +535,8 @@ msgid "1 person let in"
 msgstr "1 personne entrée"
 
 #: src/components/Plan.tsx
-msgid "1 wk"
-msgstr "1 sem."
+msgid "1 week"
+msgstr "1 semaine"
 
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds less"
@@ -547,8 +547,8 @@ msgid "15 seconds more"
 msgstr "15 secondes de plus"
 
 #: src/components/Plan.tsx
-msgid "2 wk"
-msgstr "2 sem."
+msgid "2 weeks"
+msgstr "2 semaines"
 
 #: src/components/AdminInsights.tsx
 msgid "30 days"
@@ -1722,6 +1722,10 @@ msgstr "Tes semaines, par date. Ouvre une séance pour voir ses exercices, ou «
 #: src/components/EventCards.tsx
 msgid "Every week: the next plan is built around it too"
 msgstr "Chaque semaine : tes prochains cycles en tiendront compte aussi"
+
+#: src/components/Plan.tsx
+msgid "Every workout from the week you pick onward moves later by the same amount."
+msgstr "Toutes tes séances à partir de la semaine choisie sont décalées d’autant."
 
 #: src/components/WhySheet.tsx
 msgid "Evidence"
@@ -4325,13 +4329,13 @@ msgstr "Commencer"
 msgid "Started over"
 msgstr "Reprises à zéro"
 
-#: src/components/Plan.tsx
-msgid "Starting"
-msgstr "Démarrage"
-
 #: src/components/LoginPage.tsx
 msgid "Starting again…"
 msgstr "On reprend…"
+
+#: src/components/Plan.tsx
+msgid "Starting from"
+msgstr "À partir de"
 
 #: src/components/WhySheet.tsx
 msgid "Starting weight"

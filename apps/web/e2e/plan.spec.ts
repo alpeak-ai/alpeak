@@ -156,3 +156,14 @@ test('away with no equipment changes those workouts, and removing it puts them b
   const restored = back.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)
   expect(restored?.prescriptions.map((p) => p.exercise_id)).toEqual(before)
 })
+
+test('Shift schedule says what it does and moves the weeks later', async ({ page }) => {
+  await page.getByRole('button', { name: 'Plan actions' }).click()
+  await page.getByRole('button', { name: 'Shift schedule' }).click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet).toContainText('Every workout from the week you pick onward moves later by the same amount.')
+  for (const name of ['1 day', '2 days', '3 days', '1 week', '2 weeks']) await expect(sheet.getByRole('button', { name, exact: true })).toBeVisible()
+  await sheet.getByRole('button', { name: '2 days', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Shift', exact: true }).click()
+  await expect(page.getByText('Schedule moved 2 days later')).toBeVisible()
+})

@@ -544,6 +544,8 @@ export interface Integration {
   platform?: string | null
   /** The provider's own app by its full name ("Garmin Connect™"), when it names one. */
   app_name?: string
+  /** That app's own icon, an address on this server ("/integrations/x/tile.png"). */
+  app_icon?: string
   /** The brand to credit next to its data ("Garmin"); empty = none asked. */
   attribution?: string
 }

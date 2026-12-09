@@ -567,6 +567,8 @@ class IntegrationOut(BaseModel):
     account: str = ""
     # The provider's own app by its full name ("Garmin Connect™"), when it names one.
     app_name: str = ""
+    # That app's icon, an address on this server; empty = none.
+    app_icon: str = ""
     # The brand to credit next to its data ("Garmin"); empty = none asked.
     attribution: str = ""
     # Phone health stores: the one platform the app shows it on ("ios" | "android").

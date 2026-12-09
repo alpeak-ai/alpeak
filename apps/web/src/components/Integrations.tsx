@@ -1,6 +1,6 @@
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
-import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities, setAutoSync } from '../api'
+import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities, setAutoSync, API_URL } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
 import { isNative } from '../native'
 import { capabilityLine, syncFailureReason } from '../lib/integrations'
@@ -59,6 +59,7 @@ export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
           const soon = p.state === 'coming_soon'
           return (
             <button key={p.id} className={`setting integration${soon ? ' soon' : ''}`} disabled={soon} onClick={() => setOpen(p.id)}>
+              {p.app_icon && <AppTile provider={p} />}
               <span className="grow">
                 <span className="integration-name">{p.app_name || p.name}</span>
                 <span className="integration-sub">{soon ? p.summary : capabilityLine(p)}</span>
@@ -86,6 +87,11 @@ export function ConnectSheet({ provider, onClose, onBack, onConnected }: {
 }) {
   if (provider.connect_method === 'phone_app') return <PhoneStoreSheet provider={provider} onClose={onClose} onBack={onBack} onConnected={onConnected} />
   return <GarminConsentSheet provider={provider} onClose={onClose} onBack={onBack} />
+}
+
+/** The provider's own app icon, as its terms ask next to the app's name when connecting. */
+function AppTile({ provider, size = 32 }: { provider: Integration; size?: number }) {
+  return <img className="app-tile" src={`${API_URL}${provider.app_icon}`} alt="" width={size} height={size} />
 }
 
 /** Garmin: its own page asks the person what to share; Garmin sends them back to
@@ -124,6 +130,7 @@ function GarminConsentSheet({ provider, onClose, onBack }: { provider: Integrati
         </div>
       }
     >
+      {provider.app_icon && <p className="app-tile-row"><AppTile provider={provider} size={48} /><strong>{target}</strong></p>}
       <p className="hint"><Trans>Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover.</Trans></p>
       <p className="hint">{t`Next, ${target} asks you to sign in and choose what to share.`}</p>
     </Sheet>

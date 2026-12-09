@@ -54,6 +54,9 @@ class ProviderStatus:
     # The provider's own app, by its full name, where it names one ("Garmin Connect™"):
     # shown when connecting and wherever the app says where workouts are sent.
     app_name: str = ""
+    # That app's own icon (its "tile"), an address on this server ("/integrations/x/tile.png"),
+    # shown next to app_name when connecting; empty = none.
+    app_icon: str = ""
     # The brand to credit wherever its data is shown ("Garmin"), when the provider's
     # terms ask for it; empty = no credit asked.
     attribution: str = ""

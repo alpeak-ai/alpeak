@@ -1598,3 +1598,5 @@ h1, h2, h3 { text-wrap: balance; }
 .admin-feature-seg { flex-wrap: wrap; }
 .admin-member-actions { margin-top: 0; }
 .hint.credit { font-size: 0.8125rem; margin: 8px 0 0; }
+.app-tile { border-radius: 22%; flex: none; margin-right: 10px; }
+.app-tile-row { display: flex; align-items: center; margin: 0 0 12px; }

@@ -16,14 +16,14 @@ from app.auth import SINGLE_USER_ID
 from app.coach import tools
 from app.models import SessionStatus
 
-from .harness import Scenario
+from .harness import WATCH_PHRASES, Scenario
 
 
 def _ctx(s: Scenario, message: str, awaited: frozenset[str] = frozenset(),
          coach_words: str = "") -> tools.ToolContext:
     return tools.ToolContext(
         repo=s.container.repo, catalog=s.container.catalog, memory=None,
-        user_id=SINGLE_USER_ID, conversation_id="main", garmin=None,
+        user_id=SINGLE_USER_ID, conversation_id="main",
         plan_provider=lambda: None, message=message, awaited=awaited,
         coach_words=coach_words,
     )
@@ -47,7 +47,7 @@ def _ctx(s: Scenario, message: str, awaited: frozenset[str] = frozenset(),
 def test_a_refusal_or_a_question_is_not_a_request(scenario, said, sends):
     s: Scenario = scenario("steady_intermediate")
     assert tools.athlete_confirmed(
-        _ctx(s, said), tools._WATCH_WORDS, "watch", phrases=True) is sends
+        _ctx(s, said), WATCH_PHRASES, "watch", phrases=True) is sends
 
 
 @pytest.mark.parametrize("said, yes", [
@@ -63,17 +63,17 @@ def test_a_refusal_or_a_question_is_not_a_request(scenario, said, sends):
 def test_only_a_plain_yes_answers_the_question(scenario, said, yes):
     s: Scenario = scenario("steady_intermediate")
     ctx = _ctx(s, said, awaited=frozenset({"watch"}))
-    assert tools.athlete_confirmed(ctx, tools._WATCH_WORDS, "watch", phrases=True) is yes
+    assert tools.athlete_confirmed(ctx, WATCH_PHRASES, "watch", phrases=True) is yes
 
 
 def test_a_yes_counts_only_for_what_the_server_asked(scenario):
     s: Scenario = scenario("steady_intermediate")
     # The coach's reply mentions the watch on its own: "yes" sends nothing.
     ctx = _ctx(s, "yes", coach_words="Nice work. Want me to sync that to your watch?")
-    assert not tools.athlete_confirmed(ctx, tools._WATCH_WORDS, "watch", phrases=True)
+    assert not tools.athlete_confirmed(ctx, WATCH_PHRASES, "watch", phrases=True)
     # A yes to a question about the knee doesn't send workouts to the watch.
     ctx = _ctx(s, "yes", awaited=frozenset({"clear:knee"}))
-    assert not tools.athlete_confirmed(ctx, tools._WATCH_WORDS, "watch", phrases=True)
+    assert not tools.athlete_confirmed(ctx, WATCH_PHRASES, "watch", phrases=True)
     assert tools.says_region_is_fine(ctx, "knee")
     assert not tools.says_region_is_fine(ctx, "back")
 

@@ -86,7 +86,7 @@ def _promises_now(reply: str) -> bool:
 
 # Tools that really do something during the turn: a reply about them ("I've added your
 # workout from yesterday") is true without a proposal card.
-ACTION_TOOLS = frozenset({"log_session", "log_extra_workout", "clear_limitation", "sync_to_garmin",
+ACTION_TOOLS = frozenset({"log_session", "log_extra_workout", "clear_limitation",
                           "plan_event", "cancel_event", "correct_logged_workout",
                           "record_exercise_preference"})
 

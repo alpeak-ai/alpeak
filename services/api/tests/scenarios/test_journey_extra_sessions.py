@@ -4,11 +4,11 @@
 The plan starts on a later Monday. Midweek, the athlete tells the coach they trained
 yesterday on their own (reverse lunges, lat pulldowns, dumbbell chest press, cable lateral
 raises) and want extra workouts tomorrow and in three days, before the plan starts. The
-coach records the outside workout, proposes the two extra sessions, the athlete applies
-them, and they go to the watch.
+coach records the outside workout, proposes the two extra sessions, and the athlete
+applies them.
 
 The model's choice of tool and arguments is LLM behaviour (live eval layer). This journey
-runs the tools the coach calls, the validator, apply, and the Garmin payloads, all keyless.
+runs the tools the coach calls, the validator and apply, all keyless.
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ def test_workout_done_outside_the_app_is_logged_before_the_plan(scenario):
     assert report["issues"] == []
 
 
-def test_coach_adds_extra_sessions_this_week_and_they_reach_the_watch(scenario):
+def test_coach_adds_extra_sessions_this_week(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan = _plan_two_weeks_out(s)
     today = date.today()
@@ -109,16 +109,6 @@ def test_coach_adds_extra_sessions_this_week_and_they_reach_the_watch(scenario):
     assert "block starts" in summary and tomorrow.isoformat() in summary and "extra" in summary
     # ...with the ids a change needs, so it can propose one without reading the plan first.
     assert a["id"] in summary and a["prescriptions"][0]["id"] in summary
-
-    # To the watch: each extra session has a Garmin workout, and the rolling window
-    # pushes them first (they're the nearest upcoming sessions).
-    for x in extra.values():
-        workout = s.garmin_preview(plan["id"], x)
-        assert workout["workoutSegments"][0]["workoutSteps"]
-    push = s.coach_tool("sync_to_garmin", {"dry_run": True})
-    assert push["ok"], push
-    dates = [w["session_date"] for w in push["workouts"]]
-    assert dates[:2] == [tomorrow.isoformat(), later.isoformat()], dates
 
 
 def test_coach_explains_instead_of_faking_a_change_it_cannot_make(scenario):
@@ -220,7 +210,7 @@ def test_an_extra_workout_without_a_day_asks_which_day_first(scenario):
     def ctx(message: str, coach_words: str = ""):
         return tools.ToolContext(
             repo=c.repo, catalog=c.catalog, memory=c.memory, user_id=SINGLE_USER_ID,
-            conversation_id="main", garmin=c.garmin,
+            conversation_id="main",
             plan_provider=lambda: _latest_plan(c.repo, SINGLE_USER_ID),
             athlete_words=message, message=message, coach_words=coach_words)
 

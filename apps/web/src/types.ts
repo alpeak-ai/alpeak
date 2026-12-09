@@ -529,8 +529,8 @@ export interface Integration {
   /** 'workouts' | 'recovery' | 'send_workouts' */
   capabilities: string[]
   state: IntegrationState
-  /** 'sign_in' (account in the app) | 'phone_app' (health permissions, native app) |
-   *  'garmin_consent' (Garmin's own consent page) | 'none' */
+  /** 'phone_app' (health permissions, native app) | 'garmin_consent' (Garmin's own
+   *  consent page) | 'none' */
   connect_method: string
   summary: string
   last_sync_at: string | null
@@ -538,8 +538,6 @@ export interface Integration {
   last_sync_detail: string
   can_disconnect: boolean
   can_send_workouts: boolean
-  /** Garmin sent a verification code and is waiting for it. */
-  awaiting_code: boolean
   /** Phone health stores: the one platform the app shows it on ('ios' | 'android'). */
   platform?: string | null
 }
@@ -549,11 +547,6 @@ export interface Integrations {
   /** The connected provider the plan's workouts are sent to, if any. */
   workout_target: string | null
   any_connected: boolean
-}
-
-export interface SignInResult {
-  state: 'connected' | 'needs_code'
-  integrations: Integrations
 }
 
 export interface IngestResult {
@@ -902,8 +895,6 @@ export interface AdminMember {
   access?: 'active' | 'waiting'
   /** admin: also runs the server (Admin, set-up). Missing from servers before roles. */
   role?: 'member' | 'admin'
-  /** Uses the server's own Garmin login; null/missing when the server has none to give. */
-  server_garmin?: boolean | null
 }
 
 /** Who becomes a member on their first sign-in (owner only). */

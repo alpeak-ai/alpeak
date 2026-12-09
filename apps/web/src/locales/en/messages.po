@@ -197,11 +197,6 @@ msgstr "{0} reps"
 msgid "{0} s"
 msgstr "{0} s"
 
-#. placeholder {0}: provider.name
-#: src/components/Integrations.tsx
-msgid "{0} sent you a verification code. Enter it to finish."
-msgstr "{0} sent you a verification code. Enter it to finish."
-
 #. placeholder {0}: o.day.split(' ')[0]
 #. placeholder {1}: o.minutes
 #. placeholder {2}: o.window_minutes
@@ -418,14 +413,6 @@ msgstr "{name} is now Free"
 #: src/components/Admin.tsx
 msgid "{name} is paused"
 msgstr "{name} is paused"
-
-#: src/components/Admin.tsx
-msgid "{name} no longer uses the server's Garmin login"
-msgstr "{name} no longer uses the server's Garmin login"
-
-#: src/components/Admin.tsx
-msgid "{name} now uses the server's Garmin login"
-msgstr "{name} now uses the server's Garmin login"
 
 #: src/components/LiveWorkout.tsx
 msgid "{nDone} of {total} sets done"
@@ -1234,7 +1221,6 @@ msgstr "Coaching style"
 msgid "Coaching this month"
 msgstr "Coaching this month"
 
-#: src/components/Integrations.tsx
 #: src/components/LoginPage.tsx
 msgid "Code"
 msgstr "Code"
@@ -1266,10 +1252,6 @@ msgstr "Confirmed"
 #: src/components/Membership.tsx
 msgid "Confirming your payment…"
 msgstr "Confirming your payment…"
-
-#: src/components/Integrations.tsx
-msgid "Connect"
-msgstr "Connect"
 
 #. placeholder {0}: provider.name
 #: src/components/Integrations.tsx
@@ -1647,7 +1629,6 @@ msgstr "effort {v} out of 10"
 msgid "Elbow"
 msgstr "Elbow"
 
-#: src/components/Integrations.tsx
 #: src/components/LoginPage.tsx
 msgid "Email"
 msgstr "Email"
@@ -1983,10 +1964,6 @@ msgstr "Give Alpeak"
 #: src/components/GiftPage.tsx
 msgid "Give another"
 msgstr "Give another"
-
-#: src/components/Admin.tsx
-msgid "Give Garmin login"
-msgstr "Give Garmin login"
 
 #: src/lib/muscles.ts
 msgid "glutes"
@@ -3387,10 +3364,6 @@ msgstr "Over the next few weeks, I'd like to "
 msgid "Pain"
 msgstr "Pain"
 
-#: src/components/Integrations.tsx
-msgid "Password"
-msgstr "Password"
-
 #: src/figure/Figure.tsx
 msgid "Pause"
 msgstr "Pause"
@@ -3660,10 +3633,6 @@ msgstr "Remove admin"
 #: src/components/Plan.tsx
 msgid "Remove every week"
 msgstr "Remove every week"
-
-#: src/components/Admin.tsx
-msgid "Remove Garmin login"
-msgstr "Remove Garmin login"
 
 #. placeholder {0}: shownSites.length
 #: src/components/Admin.tsx
@@ -4116,12 +4085,6 @@ msgstr "Sign in with email"
 #: src/components/GiftPage.tsx
 msgid "Sign in with the email address the gift was sent to. Your months start when your free trial ends."
 msgstr "Sign in with the email address the gift was sent to. Your months start when your free trial ends."
-
-#. placeholder {0}: provider.name
-#. placeholder {1}: provider.name
-#: src/components/Integrations.tsx
-msgid "Sign in with your {0} account. We pass your password on to {1} once to sign you in, and never save it."
-msgstr "Sign in with your {0} account. We pass your password on to {1} once to sign you in, and never save it."
 
 #: src/components/Consent.tsx
 #: src/components/You.tsx
@@ -4945,10 +4908,6 @@ msgstr "Value (advanced)"
 msgid "Values"
 msgstr "Values"
 
-#: src/components/Integrations.tsx
-msgid "Verify"
-msgstr "Verify"
-
 #: src/components/You.tsx
 msgid "Version {__APP_VERSION__}"
 msgstr "Version {__APP_VERSION__}"
@@ -4960,10 +4919,6 @@ msgstr "very low certainty"
 #: src/components/Admin.tsx
 msgid "waiting"
 msgstr "waiting"
-
-#: src/components/Integrations.tsx
-msgid "Waiting for code"
-msgstr "Waiting for code"
 
 #: src/components/Integrations.tsx
 msgid "Waiting for your watch to sync with Garmin Connect"

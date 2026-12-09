@@ -44,7 +44,7 @@ _request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
 _SAFE_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 
 REQUEST_ID_HEADER = "X-Request-ID"
-_QUIET_LIBRARIES = ("httpx", "httpx2", "httpcore", "urllib3", "garminconnect", "mistralai", "anthropic",
+_QUIET_LIBRARIES = ("httpx", "httpx2", "httpcore", "urllib3", "mistralai", "anthropic",
                     "google_genai")
 DEPLOYED_ENVS = ("production", "preview")
 

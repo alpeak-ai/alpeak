@@ -8,8 +8,6 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
   coach at no charge, outside the allowance).
 * PUT /admin/members/{user_id}/role — make someone an admin, or a member again (never
   the last admin, nor yourself).
-* PUT /admin/members/{user_id}/server-garmin — who uses the server's own Garmin login
-  (only with GARMIN_UNOFFICIAL_ENABLED; one person at most, it is one Garmin account).
 * PUT /admin/members/{user_id}/access — block someone (every request of theirs is refused
   at once, whatever their sign-in) or let them back in.
 * POST /admin/members/{user_id}/let-in — let a waiting person in: their trial starts now
@@ -138,8 +136,6 @@ class MemberOut(BaseModel):
     safety_flags: list[str] = []
     access: Access = Access.active  # waiting = signed in, not let in yet
     role: Role = Role.member
-    # Uses the server's own Garmin login; None when the server has none to offer.
-    server_garmin: bool | None = None
 
 
 @router.get("/admin/members", response_model=list[MemberOut])
@@ -169,8 +165,6 @@ def _members(c) -> list[MemberOut]:
                                 if k in red_flags.HOLDS),
             access=Access.active if access.is_active(c.repo, acct.user_id) else Access.waiting,
             role=roles.role_of(acct.user_id, c.repo),
-            server_garmin=(roles.uses_server_garmin(acct.user_id, c.repo)
-                           if c.settings.garmin_unofficial_enabled else None),
         )
     return list(seen.values())
 
@@ -217,24 +211,6 @@ def set_member_role(user_id: str, body: MemberRoleIn,
     except roles.RoleChangeError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     record(c, admin, "role_changed", user_id, body.role.value)
-    return next(x for x in _members(c) if x.user_id == user_id)
-
-
-class ServerGarminIn(BaseModel):
-    on: bool
-
-
-@router.put("/admin/members/{user_id}/server-garmin", response_model=MemberOut)
-def set_server_garmin(user_id: str, body: ServerGarminIn,
-                      admin: str = Depends(require_admin)) -> MemberOut:
-    c = get_container()
-    if not c.settings.garmin_unofficial_enabled:
-        raise HTTPException(status_code=404, detail="this server has no Garmin login to give")
-    if not any(a.user_id == user_id and a.deleted_at is None and not test_member.is_test_account(a)
-               for a in c.repo.list_accounts()):
-        raise HTTPException(status_code=404, detail="no such member")
-    roles.set_server_garmin(c.repo, user_id, body.on)
-    record(c, admin, "server_garmin", user_id, "on" if body.on else "off")
     return next(x for x in _members(c) if x.user_id == user_id)
 
 

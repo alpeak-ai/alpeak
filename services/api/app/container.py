@@ -15,7 +15,6 @@ from app.coach.turn_limits import ReadLimiter, RowBudget, TurnLimiter, WriteLimi
 from app.config import get_settings
 from app.data.exercise_db import get_catalog
 from app.data.repository import make_repository
-from app.integrations.garmin.adapter import GarminAdapter
 from app.integrations.phone_health import phone_health_providers
 from app.integrations.registry import IntegrationRegistry, Provider, integrations_of
 from app.knowledge.chat_context import BUNDLED_PACKS_DIR, ChatKnowledge
@@ -38,13 +37,12 @@ class Container:
             consented=self._consented,
         )
         self.memory = DefaultMemoryStore(self.repo, self.settings, gateway=self.gateway)
-        self.garmin = GarminAdapter(self.settings, self.catalog)
         # The phone's health stores: the store app reads them and uploads (phone_health.py).
         self.phone_health = phone_health_providers(lambda: self.repo)
         # Further live providers: the hosted service's private ones (app.extensions), such
-        # as Garmin's official program, which takes the place of the server's own Garmin login.
+        # as Garmin's official program.
         self.other_providers: list[Provider] = extensions.providers(self)
-        # Live Garmin sync jobs (stage / progress / outcome the UI polls).
+        # Live sync jobs (stage / progress / outcome the UI polls).
         self.sync_jobs = SyncJobRegistry()
         # One knowledge repository: the bundled packs + the synthesized packs the curation
         # gate restores from KNOWLEDGE_STATE_PATH. Chat only ever sees approved packs.
@@ -57,7 +55,7 @@ class Container:
         self.knowledge = ChatKnowledge(self.knowledge_repo)
         self.orchestrator = Orchestrator(
             self.settings, self.repo, self.gateway, self.memory, self.catalog,
-            garmin=self.garmin,
+            connected=lambda user_id: self.integrations.any_connected(user_id),
         )
         self.auth_provider = AppTokenAuthProvider(self.settings)
         # One model turn at a time per user, and a rolling per-member window (not for

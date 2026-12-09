@@ -40,7 +40,6 @@ export default defineConfig({
         LLM_PROVIDER: 'offline',
         APP_TOKEN: '',
         OIDC_ISSUER: '',
-        GARMIN_PUSH_ENABLED: 'false',
         APP_ENV: 'e2e',
         TZ,
       },

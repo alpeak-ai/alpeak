@@ -104,7 +104,7 @@ def test_the_coach_needs_an_address_and_a_model_but_not_a_key():
 def test_a_production_server_is_told_where_conversations_go():
     lines = production_warnings(Settings(
         llm_provider="openai_compatible", openai_compatible_base_url="https://llm.example/v1",
-        garmin_unofficial_enabled=False, ops_token=""))
+        ops_token=""))
     assert len(lines) == 1 and "https://llm.example/v1" in lines[0] and "privacy" in lines[0]
 
 

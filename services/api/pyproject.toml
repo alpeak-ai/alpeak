@@ -22,13 +22,6 @@ llm = [
     "google-genai>=0.3",
     "mistralai>=1.1",
 ]
-garmin = [
-    "garminconnect>=0.3.20",
-    "garmin-fit-sdk>=21.200",
-]
-garmin-personal-api = [
-    "garmin-connect-personal-api-python>=0.1",
-]
 db = [
     "sqlmodel>=0.0.22",
     "psycopg[binary]>=3.2",
@@ -96,7 +89,6 @@ testpaths = ["tests"]
 markers = [
     "llm: real LLM provider integration tests — need LLM_PROVIDER + matching *_API_KEY; skipped by default (tests/integration/)",
     "eval: coaching eval suite — simulated athlete + LLM judge over the real POST /chat; needs an LLM key + the evals extra; skipped otherwise (tests/evals/)",
-    "garmin: real Garmin Personal API integration tests — need GARMIN_PERSONAL_API_KEY + the garmin-personal-api extra; skipped by default (tests/integration/)",
 ]
 
 [tool.basedpyright]

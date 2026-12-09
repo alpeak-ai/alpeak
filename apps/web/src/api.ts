@@ -38,7 +38,6 @@ import type {
   ProfileOut,
   ProfileTrait,
   Session,
-  SignInResult,
   SyncJob,
   UsageSummary,
   WelcomeNote,
@@ -445,19 +444,6 @@ export async function getIntegrations(): Promise<Integrations> {
   return json<Integrations>(await apiFetch(`${API_URL}/integrations`))
 }
 
-/** Garmin sign-in step 1. `needs_code` → Garmin sent a verification code. */
-export async function garminSignIn(email: string, password: string): Promise<SignInResult> {
-  return json<SignInResult>(await apiFetch(`${API_URL}/integrations/garmin/sign-in`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
-  }))
-}
-
-export async function garminSignInCode(code: string): Promise<SignInResult> {
-  return json<SignInResult>(await apiFetch(`${API_URL}/integrations/garmin/sign-in/code`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
-  }))
-}
-
 /** Garmin's own consent page, where the member allows Garmin to share with Alpeak. */
 export async function garminConnect(): Promise<{ url: string }> {
   return json(await apiFetch(`${API_URL}/integrations/garmin/connect`, { method: 'POST' }))
@@ -818,15 +804,6 @@ export async function setMemberRole(userId: string, role: 'member' | 'admin'): P
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ role }),
-  }))
-}
-
-/** Give a member the server's own Garmin login (taken from whoever had it), or take it away. */
-export async function setMemberServerGarmin(userId: string, on: boolean): Promise<AdminMember> {
-  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/server-garmin`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ on }),
   }))
 }
 

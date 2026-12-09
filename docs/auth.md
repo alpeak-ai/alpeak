@@ -15,7 +15,7 @@ check. In production the API and the web container refuse to start
 unless accounts mode is complete (`OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_OWNER_SUBJECT`,
 and `OIDC_ADMIN_TOKEN` so deleting an account deletes its sign-in), and the API also
 needs `ACCOUNT_HASH_KEY` (32+ characters), and `GARMIN_TOKEN_KEY` (a valid Fernet key) when
-`GARMIN_UNOFFICIAL_ENABLED` is on,
+Garmin's official program is set up (`GARMIN_CLIENT_ID` + `GARMIN_CLIENT_SECRET`),
 so a dropped or mistyped variable can't quietly make every visitor an admin. To run a
 production server in token mode on purpose, set `ALLOW_TOKEN_AUTH_IN_PRODUCTION=true` on
 both. Accounts mode always needs `OIDC_CLIENT_ID` (without it any token the instance issues
@@ -54,7 +54,7 @@ and, in local mode, a dev server on any localhost port.
 
 **What strangers can see.** `/healthz` answers only `ok`, `version` and `database`. It answers
 503 when the database doesn't respond, so the container check and any monitor see it. The
-setup details (store, provider, mode, Garmin push) are at `/healthz/details`, admins only.
+setup details (store, provider, mode) are at `/healthz/details`, admins only.
 The interactive API docs (`/docs`, `/openapi.json`) exist only in dev and tests, and the
 debug routes (`/debug/*`) only in dev and tests (`APP_ENV` dev, test, e2e): never in production or on previews.
 
@@ -184,10 +184,6 @@ admin. What their coaching includes is their plan: the first admin starts on Inc
 (the full coach at no charge), which an admin can also give anyone in Admin → Members.
 Only a server without account sign-in, which has one user running it for themselves,
 skips the member rules (`app.tenancy.runs_own_server`).
-
-With `GARMIN_UNOFFICIAL_ENABLED` on, the server's own Garmin login (one Garmin account)
-is used by one person: an admin picks them in Admin → Members ("Give Garmin login").
-Without sign-in, the server's one user uses it.
 
 ## Deleting the sign-in when someone deletes their account
 

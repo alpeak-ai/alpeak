@@ -248,7 +248,7 @@ def test_an_empty_search_on_a_protected_area_says_stop_searching(catalog):
         user_id=SINGLE_USER_ID, days_per_week=3, goals=["hypertrophy"], injuries=["shoulder"],
         equipment=["barbell", "dumbbell", "cable", "machine", "body only"]))
     ctx = ToolContext(repo=repo, catalog=catalog, memory=None, user_id=SINGLE_USER_ID,
-                      conversation_id="conv-1", garmin=None, plan_provider=lambda: None)
+                      conversation_id="conv-1", plan_provider=lambda: None)
     out = execute_tool("find_exercises", {"pattern": "horizontal_push"}, ctx)
     assert out["exercises"] == []
     assert "shoulder" in out["detail"] and "Don't search for it again" in out["detail"]

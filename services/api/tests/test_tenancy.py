@@ -50,9 +50,6 @@ ENV = {
     "ANTHROPIC_API_KEY": "",
     "GOOGLE_API_KEY": "",
     "MISTRAL_API_KEY": "",
-    "GARMIN_EMAIL": "",
-    "GARMIN_PASSWORD": "",
-    "GARMIN_PERSONAL_API_KEY": "",
 }
 
 
@@ -342,142 +339,30 @@ def test_one_users_failure_does_not_stop_the_others(app_client):
 # --- 6. Garmin -----------------------------------------------------------------------
 
 
-def test_server_garmin_login_is_the_owners_only(app_client, tmp_path):
-    from app.config import Settings
-    from app.integrations.garmin.adapter import GarminAdapter
-    from app.integrations.garmin.sign_in import SignInError
-
-    adapter = GarminAdapter(
-        Settings(garmin_personal_api_key="k", garmin_tokenstore=str(tmp_path / "tok")),
-        get_catalog(), repo=InMemoryRepository(),
-    )
-    assert adapter.is_connected(SINGLE_USER_ID)
-    assert not adapter.is_connected(BOB)
-    assert not adapter.can_send_workouts(BOB)
-    assert adapter.status(BOB).state == "coming_soon"
-    with pytest.raises(SignInError):
-        adapter.sign_in(BOB, "bob@example.com", "pw")
-    with pytest.raises(SignInError):
-        adapter.submit_code(BOB, "123456")
-    adapter.disconnect(BOB)  # a no-op: the owner stays connected
-    assert adapter.is_connected(SINGLE_USER_ID)
-
-
-def test_unofficial_garmin_switched_off_is_off_for_everyone(app_client, tmp_path):
-    """Production before the official Garmin program: GARMIN_UNOFFICIAL_ENABLED=false means
-    nobody, the owner included, can sign in, read or push through the server's login."""
-    from datetime import date
-
-    from app.config import Settings
-    from app.integrations.garmin.adapter import (
-        NOT_AVAILABLE_DETAIL,
-        GarminAdapter,
-        GarminNotAvailable,
-    )
-    from app.integrations.garmin.sign_in import SignInError
-
-    adapter = GarminAdapter(
-        Settings(garmin_personal_api_key="k", garmin_tokenstore=str(tmp_path / "tok"),
-                 garmin_push_enabled=True, garmin_unofficial_enabled=False),
-        get_catalog(), repo=InMemoryRepository(),
-    )
-    assert not adapter.is_connected(SINGLE_USER_ID)
-    assert not adapter.can_send_workouts(SINGLE_USER_ID)
-    assert adapter.status(SINGLE_USER_ID).state == "coming_soon"
-    with pytest.raises(SignInError):
-        adapter.sign_in(SINGLE_USER_ID, "me@example.com", "pw")
-    today = date.today()
-    with pytest.raises(GarminNotAvailable):
-        adapter.pull_and_store_observations(SINGLE_USER_ID, today, today)
+def test_the_old_garmin_password_sign_in_and_its_routes_are_gone(app_client):
+    """Garmin is connected only through Garmin's own consent page (the hosted service):
+    no password sign-in, and none of the routes that used the server's own Garmin login."""
     plan = _seed_plan(SINGLE_USER_ID)
-    results = adapter.push_plan(plan)
-    assert results and all(r.detail == NOT_AVAILABLE_DETAIL for r in results)
-
-
-def test_owners_garmin_data_methods_refuse_bob(app_client, tmp_path):
-    """The account-less pull and push methods read and write the owner's Garmin; every
-    entry point that carries a user refuses anyone else before touching it."""
-    from datetime import date
-
-    from app.config import Settings
-    from app.integrations.garmin.adapter import (
-        NOT_AVAILABLE_DETAIL,
-        GarminAdapter,
-        GarminNotAvailable,
-    )
-
-    adapter = GarminAdapter(
-        Settings(garmin_personal_api_key="k", garmin_tokenstore=str(tmp_path / "tok"),
-                 garmin_push_enabled=True),
-        get_catalog(), repo=InMemoryRepository(),
-    )
-    today = date.today()
-    with pytest.raises(GarminNotAvailable):
-        adapter.pull_and_store_observations(BOB, today, today)
-    with pytest.raises(GarminNotAvailable):
-        adapter.pull_and_store_recovery(BOB, today, today)
-
-    plan = _seed_plan(BOB)
-    results = adapter.push_plan(plan)
-    assert results and all(r.detail == NOT_AVAILABLE_DETAIL for r in results)
-    session = plan.all_sessions()[0]
-    assert adapter.push_session(session, plan_id=plan.id, user_id=BOB).detail == NOT_AVAILABLE_DETAIL
-    # A preview builds Bob's own payload and sends nothing: still allowed.
-    assert adapter.push_session(session, dry_run=True, user_id=BOB).status == "dry_run"
-
-
-def test_legacy_garmin_routes_refuse_bob(app_client):
-    """/recovery, /sync/garmin/ingest, /sync/garmin/pull and a real /sync/garmin push use the
-    server's (owner's) Garmin login, so another account gets a 404, never the owner's data."""
-    plan = _seed_plan(BOB)
     day = plan.all_sessions()[0].date.isoformat()
-    assert app_client.get("/recovery", params={"day": day}, headers=AS_BOB).status_code == 404
-    assert app_client.post("/sync/garmin/ingest", headers=AS_BOB).status_code == 404
-    r = app_client.post(
-        "/sync/garmin/pull", params={"plan_id": plan.id, "start": day, "end": day}, headers=AS_BOB,
-    )
-    assert r.status_code == 404
-    r = app_client.post("/sync/garmin", params={"plan_id": plan.id, "dry_run": False}, headers=AS_BOB)
-    assert r.status_code == 404
-    # The preview only builds Bob's own workouts.
-    r = app_client.post("/sync/garmin", params={"plan_id": plan.id}, headers=AS_BOB)
-    assert r.status_code == 200
+    for who in (OWNER, AS_BOB):
+        r = app_client.post("/integrations/garmin/sign-in",
+                            json={"email": "b@example.com", "password": "pw"}, headers=who)
+        assert r.status_code in (404, 405)
+        assert app_client.post("/integrations/garmin/sign-in/code", json={"code": "1"},
+                               headers=who).status_code in (404, 405)
+        assert app_client.get("/recovery", params={"day": day}, headers=who).status_code == 404
+        assert app_client.get("/sync/garmin/status", headers=who).status_code == 404
+        assert app_client.post("/sync/garmin/ingest", headers=who).status_code == 404
+        assert app_client.post("/sync/garmin", params={"plan_id": plan.id},
+                               headers=who).status_code == 404
+        assert app_client.post("/sync/garmin/jobs", headers=who).status_code == 404
 
 
-def test_coach_cannot_send_bobs_workouts_to_the_owners_garmin(app_client, tmp_path):
-    from app.coach.tools import ToolContext, execute_tool
-    from app.config import Settings
-    from app.container import get_container
-    from app.integrations.garmin.adapter import GarminAdapter
-
-    plan = _seed_plan(BOB)
-    c = get_container()
-    adapter = GarminAdapter(
-        Settings(garmin_personal_api_key="k", garmin_tokenstore=str(tmp_path / "tok"),
-                 garmin_push_enabled=True),
-        get_catalog(), repo=c.repo,
-    )
-    ctx = ToolContext(
-        repo=c.repo, catalog=get_catalog(), memory=c.memory, user_id=BOB,
-        conversation_id="main", garmin=adapter, plan_provider=lambda: plan,
-    )
-    out = execute_tool("sync_to_garmin", {"dry_run": False}, ctx)
-    assert out["ok"] is False
-    out = execute_tool(
-        "sync_to_garmin", {"dry_run": False, "session_id": plan.all_sessions()[0].id}, ctx,
-    )
-    assert out["ok"] is False
-
-
-def test_integrations_page_offers_bob_no_garmin_sign_in(app_client):
-    # Not even listed as "coming soon": the app doesn't promise what isn't built.
-    body = app_client.get("/integrations", headers=AS_BOB).json()
-    assert all(p["id"] != "garmin" for p in body["providers"])
-    r = app_client.post(
-        "/integrations/garmin/sign-in", json={"email": "b@example.com", "password": "pw"},
-        headers=AS_BOB,
-    )
-    assert r.status_code >= 400
+def test_integrations_page_offers_no_garmin_without_the_program(app_client):
+    # Not even listed as "coming soon": the app doesn't promise what isn't set up.
+    for who in (OWNER, AS_BOB):
+        body = app_client.get("/integrations", headers=who).json()
+        assert all(p["id"] != "garmin" for p in body["providers"])
 
 
 # --- 7. operator routes --------------------------------------------------------------
@@ -620,22 +505,11 @@ def test_llm_provider_defaults_to_the_european_service(monkeypatch):
     assert Settings(_env_file=None).llm_provider == "mistral"  # type: ignore[call-arg]
 
 
-def test_without_garmin_nobody_sees_it_and_the_coach_never_offers_it(tmp_path):
-    """Before the official Garmin program (the default), Garmin is nowhere in the app:
-    not on the Integrations page, not among the coach's tools, not in its instructions."""
+def test_the_coach_has_no_tool_to_send_workouts_to_a_watch():
+    """Until Garmin's Training API is connected, nothing receives workouts: the coach has
+    no send tool and its tools never mention Garmin."""
     from app.coach import tools as chat_tools
-    from app.config import Settings
-    from app.integrations.garmin.adapter import GarminAdapter
-    from app.integrations.registry import IntegrationRegistry
 
-    assert Settings.model_fields["garmin_unofficial_enabled"].default is False
-    adapter = GarminAdapter(
-        Settings(garmin_tokenstore=str(tmp_path / "tok"), garmin_unofficial_enabled=False),
-        get_catalog(), repo=InMemoryRepository(),
-    )
-    reg = IntegrationRegistry()
-    reg.register(adapter)
-    assert all(s.id != "garmin" for s in reg.statuses(SINGLE_USER_ID))
-    names = [t["name"] for t in chat_tools.tool_dicts(can_send=False)]
+    names = [t["name"] for t in chat_tools.tool_dicts()]
     assert "sync_to_garmin" not in names
-    assert "Garmin" not in " ".join(str(t) for t in chat_tools.tool_dicts(can_send=False))
+    assert "Garmin" not in " ".join(str(t) for t in chat_tools.tool_dicts())

@@ -61,7 +61,7 @@ and self-hosting).
 ```bash
 # With Nix + direnv: `direnv allow` pins uv, Node 22 and Python 3.12. Otherwise install uv and Node 22.
 cd services/api
-uv sync --extra llm --extra garmin --extra garmin-personal-api   # add --extra db for Postgres
+uv sync --extra llm                                              # add --extra db for Postgres
 cp .env.example .env                                             # APP_ENV=dev, add an AI key
 uv run uvicorn app.main:app --reload --port 8080                 # http://localhost:8080/docs
 
@@ -73,7 +73,7 @@ cd apps/web && npm ci && npm run dev                             # http://localh
 There are no mocks: tests use real objects, or the real services.
 
 ```bash
-cd services/api && uv run --extra llm --extra garmin --extra db pytest -q -n auto   # no keys needed
+cd services/api && uv run --extra llm --extra db pytest -q -n auto   # no keys needed
 cd apps/web && npm run typecheck                 # types
 cd apps/web && npx playwright install chromium && npm run e2e   # browser tests, real API
 ```

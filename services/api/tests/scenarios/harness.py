@@ -1,11 +1,13 @@
 """Scenario harness: drive the real app end to end for one athlete persona.
 
-Nothing is mocked. The only substitution is the network edge of the Garmin adapter:
-`ScenarioGarminAdapter` subclasses the real `GarminAdapter` and serves the persona's
-generated history instead of calling Garmin — storage, sync cursors, backfill chunking,
-observation mapping, extractors, trait governance, the scheduler, the planner, the
-validator and the adaptation loops all run for real, through the HTTP API where one exists
-(`TestClient` over `create_app()`, `DATABASE_URL=memory://`, no LLM key).
+Nothing is mocked. The persona's watch history reaches the app the way the phone app
+sends it: workouts and nights uploaded from Health Connect (`POST
+/integrations/health_connect/upload`). The phone's store has no sets and weights, so the
+lifting detail of those workouts is written straight to the store next to the workout it
+belongs to (like the declared intake below), standing for what the athlete logged. Storage, sync cursors, observation mapping, extractors, trait governance,
+the scheduler, the planner, the validator and the adaptation loops all run for real,
+through the HTTP API where one exists (`TestClient` over `create_app()`,
+`DATABASE_URL=memory://`, no LLM key).
 
 What this layer deliberately does *not* cover: anything that needs the LLM (chat intake,
 the message-driven short loop, LLM profile suggestions). Those journeys belong to the live
@@ -16,44 +18,33 @@ have told the coach in chat) is written straight to the user model.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
 
 from fastapi.testclient import TestClient
 
-from app.integrations.garmin.adapter import GarminAdapter
 from app.models import (
     SINGLE_USER_ID,
     ActivityKind,
     ActivitySummary,
     Exercise,
-    RecoverySnapshot,
 )
 
 from .history import GeneratedHistory
+
+# Whole phrases asking to send workouts to a watch, for the confirmation checks
+# (`tools.athlete_confirmed(..., phrases=True)`): "push day" or "watch a video" are not.
+WATCH_PHRASES = [
+    "garmin", "my watch", "the watch", "to watch", "on watch", "sync", "send it",
+    "send them", "send to", "send my", "send the", "push it", "push them", "push to",
+    "push my", "push the", "calendar",
+]
+SOURCE = "health_connect"  # the phone app's health store the history comes through
 
 if TYPE_CHECKING:
     from app.container import Container
 
     from .personas import Persona
-
-
-class ScenarioGarminAdapter(GarminAdapter):
-    """The real adapter with only the two network pulls answered from a generated history."""
-
-    def __init__(self, settings, catalog, repo, history: GeneratedHistory) -> None:
-        super().__init__(settings, catalog, repo=repo)
-        self.history = history
-
-    def add(self, activity: ActivitySummary) -> None:
-        """Simulate a new workout appearing on the watch."""
-        self.history.activities.append(activity)
-
-    def pull_activities(self, start: date, end: date) -> list[ActivitySummary]:
-        return [a for a in self.history.activities if start <= a.day <= end]
-
-    def pull_recovery(self, day: date) -> RecoverySnapshot | None:
-        return self.history.recovery.get(day)
 
 
 @dataclass
@@ -62,25 +53,81 @@ class Scenario:
     client: TestClient = field(repr=False)
     container: Container = field(repr=False)
     history: GeneratedHistory = field(repr=False)
+    # What the phone app already sent (it sends each workout and day once).
+    _sent_activities: set[str] = field(default_factory=set, repr=False)
+    _sent_days: set[date] = field(default_factory=set, repr=False)
 
     # ------------------------------------------------------------------ sources
-    def connect_garmin(self) -> dict:
-        """Connect Garmin and let the real daily job run (first run = bounded backfill →
-        profile build → analysis message). Returns the last-sync status."""
+    def connect_garmin(self) -> dict | None:
+        """Connect the phone's health store, upload what is new in the persona's history,
+        and let the real daily job run (first run = profile build → analysis message).
+        Returns the last-sync status (None while nothing was uploaded). The name is the
+        story's: the history is the athlete's watch, read through the phone."""
         from app.scheduler import BackgroundScheduler
 
-        c = self.container
-        c.settings.garmin_personal_api_key = "scenario-key"  # only gates "is configured"
-        if not isinstance(c.garmin, ScenarioGarminAdapter):
-            c.garmin = ScenarioGarminAdapter(c.settings, c.catalog, c.repo, self.history)
-        BackgroundScheduler(c)._run_daily_pull()
-        status = c.garmin.last_sync_status(SINGLE_USER_ID)
-        assert status is not None and status["ok"], f"daily pull failed: {status}"
+        self._upload_whats_new()
+        BackgroundScheduler(self.container)._run_daily_pull()
+        status = self._source().last_sync_status(SINGLE_USER_ID)
+        assert status is None or status["ok"], f"daily pull failed: {status}"
         return status
 
-    def daily_pull(self) -> dict:
+    def daily_pull(self) -> dict | None:
         """Run the scheduled daily pull again (incremental after the first)."""
         return self.connect_garmin()
+
+    def add_watch_workout(self, activity: ActivitySummary) -> None:
+        """A new workout appears on the watch; the next pull uploads it."""
+        self.history.activities.append(activity)
+
+    def garmin_connected(self) -> bool:
+        return self._source().is_connected(SINGLE_USER_ID)
+
+    def _source(self):
+        return next(p for p in self.container.phone_health if p.name == SOURCE)
+
+    def _upload_whats_new(self) -> None:
+        """What the phone app sends: every workout and night up to today it hasn't sent
+        yet, in the upload's own shape. Sets go to the store with their workout."""
+        from app.models import Observation, ObservationKind
+
+        today = date.today()
+        acts = [a for a in self.history.activities
+                if a.day <= today and a.external_id not in self._sent_activities]
+        days = sorted(d for d in self.history.recovery if d <= today and d not in self._sent_days)
+        self.client.post(f"/integrations/{SOURCE}/connect").raise_for_status()
+        sets: list[Observation] = []
+        workouts = []
+        for a in acts:
+            workouts.append({
+                "id": a.external_id, "start": a.start.isoformat(),
+                **({"end": (a.start + timedelta(seconds=a.duration_seconds)).isoformat()}
+                   if a.duration_seconds else {}),
+                "sport": "strengthTraining" if a.kind is ActivityKind.strength
+                else "running" if a.kind is ActivityKind.cardio else "other",
+                **({"calories": a.calories} if a.calories else {}),
+            })
+            for i, pset in enumerate(a.exercise_sets):
+                sets.append(Observation(
+                    user_id=SINGLE_USER_ID, kind=ObservationKind.activity, source=SOURCE,
+                    external_id=f"{a.external_id}_set_{i}", timestamp=a.start, day=a.day,
+                    payload={"type": "set", "exercise_name": pset.exercise_name,
+                             "reps": pset.reps, "weight_kg": pset.weight_kg,
+                             "duration_seconds": pset.duration_seconds, "rpe": pset.rpe,
+                             "rir": pset.rir, "parent_external_id": a.external_id},
+                ))
+            self._sent_activities.add(a.external_id)
+        nights = []
+        for d in days:
+            snap = self.history.recovery[d]
+            nights.append({"day": d.isoformat(), "sleep_hours": snap.sleep_hours,
+                           "hrv_ms": snap.hrv_ms, "resting_hr": snap.resting_hr})
+            self._sent_days.add(d)
+        if sets:
+            self.container.repo.add_observations(sets)
+        for i in range(0, max(len(workouts), len(nights)), 400):
+            r = self.client.post(f"/integrations/{SOURCE}/upload", json={
+                "workouts": workouts[i:i + 400], "days": nights[i:i + 400]})
+            assert r.status_code == 200, r.text
 
     def declare_intake(self, **overrides: Any) -> None:
         """What the athlete told the coach (goal, experience, days, equipment, injuries…).
@@ -218,79 +265,6 @@ class Scenario:
             },
         )
 
-    # ------------------------------------------------------------------ garmin push / pull
-    def garmin_preview(self, plan_id: str, session: dict) -> dict:
-        """Send to Garmin › preview: the exact Connect workout the watch would get."""
-        r = self.client.post(
-            "/sync/garmin",
-            params={"plan_id": plan_id, "session_id": session["id"], "dry_run": True},
-        )
-        assert r.status_code == 200, r.text
-        (w,) = r.json()["workouts"]
-        assert w["status"] == "dry_run", w
-        return w["payload"]
-
-    def train_on_watch(
-        self, session: dict, workout: dict, *, rest_scale: float = 1.0, ext: str = "watch-1"
-    ) -> None:
-        """The athlete does the pushed workout on the watch. The watch records what Garmin
-        records: alternating ACTIVE / REST sets carrying the workout's exercise enum, each
-        rest `rest_scale` × the prescribed timer (athletes rarely rest exactly on time).
-        The raw sets go through the real Garmin set parser, as on a real pull."""
-        from app.integrations.garmin.sets import parse_exercise_sets
-
-        raw: list[dict] = []
-
-        def active(step: dict) -> None:
-            ex = {"category": step["category"], "name": step["exerciseName"] or step["category"]}
-            end = step["endCondition"]["conditionTypeKey"]
-            reps = int(step["endConditionValue"]) if end == "reps" else None
-            timed = int(step["endConditionValue"]) if end == "time" else None
-            raw.append({"setType": "ACTIVE", "repetitionCount": reps,
-                        "weight": None if timed else 40000,
-                        "duration": timed or 4 * (reps or 10), "exercises": [ex]})
-
-        def rest(seconds: float) -> None:
-            raw.append({"setType": "REST", "duration": round(seconds * rest_scale), "exercises": []})
-
-        for step in workout["workoutSegments"][0]["workoutSteps"]:
-            if step["type"] == "RepeatGroupDTO":
-                n = step["numberOfIterations"]
-                for i in range(n):
-                    for child in step["workoutSteps"]:
-                        if child["stepType"]["stepTypeKey"] == "rest":
-                            if i < n - 1 or not step["skipLastRestStep"]:
-                                rest(child["endConditionValue"])
-                        else:
-                            active(child)
-            elif step["stepType"]["stepTypeKey"] == "rest":
-                rest(step["endConditionValue"])
-            elif step["stepType"]["stepTypeKey"] == "warmup":
-                # The watch files the warm-up and the lighter sets as WARMUP sets.
-                warm = [{"category": step["category"], "name": step["exerciseName"]}] \
-                    if step["category"] else []
-                raw.append({"setType": "WARMUP", "duration": 30, "exercises": warm})
-            else:
-                active(step)
-
-        day = date.fromisoformat(session["date"])
-        self.container.garmin.add(ActivitySummary(
-            provider="garmin", external_id=ext, day=day,
-            start=datetime(day.year, day.month, day.day, 18, 0, tzinfo=UTC),
-            kind=ActivityKind.strength, name="Strength",
-            duration_seconds=workout["estimatedDurationInSecs"],
-            exercise_sets=parse_exercise_sets(raw),
-        ))
-
-    def import_from_garmin(self, plan_id: str, start: date, end: date) -> dict:
-        """Plan › Import from Garmin: pull activities and fold them into the plan."""
-        r = self.client.post(
-            "/sync/garmin/pull",
-            params={"plan_id": plan_id, "start": start.isoformat(), "end": end.isoformat()},
-        )
-        assert r.status_code == 200, r.text
-        return r.json()
-
     # ------------------------------------------------------------------ coach tools
     def coach_tool(self, name: str, args: dict, *, athlete_words: str = "",
                    message: str = "", coach_words: str = "") -> dict:
@@ -303,7 +277,7 @@ class Scenario:
         c = self.container
         ctx = tools.ToolContext(
             repo=c.repo, catalog=c.catalog, memory=c.memory, user_id=SINGLE_USER_ID,
-            conversation_id="main", garmin=c.garmin,
+            conversation_id="main",
             plan_provider=lambda: _latest_plan(c.repo, SINGLE_USER_ID),
             athlete_words=athlete_words, message=message,
             coach_words=coach_words,
@@ -348,9 +322,9 @@ class Scenario:
         return r.json()
 
 
-def put_today_with(s: Scenario, exercise_id: str, *, trained: bool = False) -> tuple[str, str]:
-    """Move the plan's first session to today with `exercise_id` in its second slot, and
-    (`trained`) do it on the watch and import it from Garmin. Returns (plan id, slot id)."""
+def put_today_with(s: Scenario, exercise_id: str) -> tuple[str, str]:
+    """Move the plan's first session to today with `exercise_id` in its second slot.
+    Returns (plan id, slot id)."""
     from app.coach import plan_service
     from app.coach.orchestrator import _latest_plan
 
@@ -371,10 +345,6 @@ def put_today_with(s: Scenario, exercise_id: str, *, trained: bool = False) -> t
         slot["id"] = row.id
 
     plan = plan_service.update_plan(s.container.repo, plan.id, _mut)
-    if trained:
-        session = s.sessions(s.plan(plan.id))[0]
-        s.train_on_watch(session, s.garmin_preview(plan.id, session))
-        s.import_from_garmin(plan.id, date.today(), date.today())
     return plan.id, slot["id"]
 
 

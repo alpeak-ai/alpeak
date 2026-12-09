@@ -1,12 +1,9 @@
-"""Real-API integration tests — these call the LIVE LLM provider and/or the REAL Garmin
-Personal API (read-only). Nothing is mocked.
+"""Real-API integration tests — these call the LIVE LLM provider. Nothing is mocked.
 
 They are skipped automatically unless the matching credentials are present in the
 environment (or services/api/.env, which Settings loads):
 
     uv run pytest -m llm tests/integration        # real LLM (needs LLM_PROVIDER + its *_API_KEY)
-    uv run pytest -m garmin tests/integration     # real Garmin read (needs GARMIN_PERSONAL_API_KEY
-                                                  #   + `uv sync --extra garmin-personal-api`)
 
 CI never runs them keyless — .github/workflows/eval-live.yml runs them with secrets on the
 self-hosted runner only.
@@ -14,7 +11,6 @@ self-hosted runner only.
 
 from __future__ import annotations
 
-import importlib.util
 import os
 
 import pytest
@@ -35,12 +31,6 @@ def llm_key_present() -> bool:
     return bool(var and os.environ.get(var))
 
 
-def garmin_ready() -> bool:
-    return bool(os.environ.get("GARMIN_PERSONAL_API_KEY")) and (
-        importlib.util.find_spec("garmin_personal_api") is not None
-    )
-
-
 def pytest_collection_modifyitems(config, items):
     for item in items:
         if "llm" in item.keywords and not llm_key_present():
@@ -49,19 +39,12 @@ def pytest_collection_modifyitems(config, items):
                     reason="needs a real LLM key: set LLM_PROVIDER + the matching *_API_KEY"
                 )
             )
-        if "garmin" in item.keywords and not garmin_ready():
-            item.add_marker(
-                pytest.mark.skip(
-                    reason="needs GARMIN_PERSONAL_API_KEY + the garmin-personal-api extra "
-                    "(uv sync --extra garmin-personal-api)"
-                )
-            )
 
 
 @pytest.fixture
 def live_client():
     """Real app via TestClient, in-memory DB, real LLM key from the environment (the live
-    chat tests; test_garmin_live.py has its own)."""
+    chat tests)."""
     os.environ["DATABASE_URL"] = "memory://"
     os.environ.setdefault("APP_TOKEN", "integration-token")
     import app.auth as auth_mod

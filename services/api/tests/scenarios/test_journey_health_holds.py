@@ -6,7 +6,7 @@ offers as a tap, and words that sound like a clearance only bring that statement
 H2: "I've been lifting since I was 16 years old" locked an adult out as under 18. An age
 under 18 is now a question with two answers, and only said about oneself, now.
 M3: the holds were checked in chat only, and deleting the account erased the under-18
-hold. They now stop every plan-changing route and the watch, and the under-18 hold
+hold. They now stop every plan-changing route, and the under-18 hold
 comes back with the person.
 M6: someone else's pregnancy or heart attack, and gym slang, are not the athlete's red
 flag; a wrong hold can be undone by the person on the day.
@@ -186,7 +186,7 @@ def test_anything_else_gets_the_age_question_again():
 
 
 # ------------------------------------------------------------------ M3: everywhere
-def test_a_hold_stops_every_plan_change_and_the_watch(scenario):
+def test_a_hold_stops_every_plan_change(scenario):
     s = scenario("steady_intermediate")
     s.declare_intake()
     plan = s.build_plan()
@@ -204,7 +204,7 @@ def test_a_hold_stops_every_plan_change_and_the_watch(scenario):
         f"/plans/{plan_id}/sessions/{session['id']}/reschedule",
         json={"date": (date.today() + timedelta(days=9)).isoformat()}))
     assert held(s.client.post("/weights", json={"lifts": []}))
-    out = s.coach_tool("sync_to_garmin", {"dry_run": False}, athlete_words="send it to my watch")
+    out = s.coach_tool("propose_plan_change", {"ops": []}, athlete_words="make it harder")
     assert not out["ok"] and out["paused"], out
     # Reading stays open, and so does saying what happened.
     assert s.client.get(f"/plans/{plan_id}").status_code == 200

@@ -34,7 +34,7 @@ def test_backfill_stores_every_workout_and_completes(scenario, name):
     parents = {o.payload.get("parent_external_id") or o.external_id for o in stored}
     missing = [a.external_id for a in s.history.activities if a.external_id not in parents]
     assert not missing, f"{len(missing)} workout(s) never reached the observation store"
-    assert s.container.garmin.is_backfill_complete(SINGLE_USER_ID)
+    assert s.garmin_connected()
 
 
 @pytest.mark.parametrize("name", ALL)
@@ -117,7 +117,7 @@ def test_daily_resync_does_not_repeat_the_analysis_message(scenario):
 
     last = max((a for a in s.history.activities if a.exercise_sets), key=lambda a: a.day)
     today = date.today()
-    s.container.garmin.add(last.model_copy(update={
+    s.add_watch_workout(last.model_copy(update={
         "external_id": "resync-new-workout", "day": today,
         "start": last.start.replace(year=today.year, month=today.month, day=today.day),
     }))

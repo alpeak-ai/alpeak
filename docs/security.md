@@ -55,11 +55,9 @@ maintainer approves it (see "Outside pull requests" below).
 
 ## Data at rest
 
-- **Garmin tokens** are encrypted with `GARMIN_TOKEN_KEY` (Fernet). An existing plain token
-  file is encrypted on its next use. Keep the key with the other Coolify env vars (it must
-  move with the tokens).
-- Once the Garmin connection is made in the app, `GARMIN_EMAIL` / `GARMIN_PASSWORD` are
-  removed from the production env: the tokens refresh themselves.
+- **Garmin tokens** (each member's, from Garmin's consent page) are encrypted with
+  `GARMIN_TOKEN_KEY` (Fernet). Keep the key with the other Coolify env vars (it must move
+  with the tokens). No Garmin password ever reaches Alpeak.
 - **Backups**: nightly, encrypted, off-site, with a monthly restore check
   (docs/backups.md). On the cloud VM, use the provider's encrypted volumes too.
 

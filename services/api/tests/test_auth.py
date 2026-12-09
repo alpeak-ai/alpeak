@@ -337,17 +337,18 @@ def test_production_needs_its_keys_to_start():
     from app.auth import check_server_settings
 
     assert check_server_settings(Settings(app_env="production", **OIDC, **PROD_KEYS)) == "oidc"
+    garmin_on = {"garmin_client_id": "cid", "garmin_client_secret": "secret"}
     for missing in ({"garmin_token_key": ""}, {"account_hash_key": ""},
                     {"account_hash_key": "short"}, {"garmin_token_key": "not-a-fernet-key"}):
         with pytest.raises(AuthConfigError):
-            check_server_settings(Settings(app_env="production", **OIDC, **{**PROD_KEYS, **missing}))
-    # With Garmin off (until the official program), no Garmin sign-in is ever stored, so
-    # the Garmin key is optional; a key that is set must still be a valid one.
+            check_server_settings(Settings(app_env="production", **OIDC, **garmin_on,
+                                           **{**PROD_KEYS, **missing}))
+    # Without Garmin's program set up, no Garmin tokens are ever stored, so the Garmin key
+    # is optional; a key that is set must still be a valid one.
     off = {**PROD_KEYS, "garmin_token_key": ""}
-    assert check_server_settings(Settings(app_env="production", **OIDC, **off,
-                                          garmin_unofficial_enabled=False)) == "oidc"
+    assert check_server_settings(Settings(app_env="production", **OIDC, **off)) == "oidc"
     with pytest.raises(AuthConfigError):
-        check_server_settings(Settings(app_env="production", **OIDC, garmin_unofficial_enabled=False,
+        check_server_settings(Settings(app_env="production", **OIDC,
                                        **{**PROD_KEYS, "garmin_token_key": "not-a-fernet-key"}))
     # Elsewhere they're optional.
     assert check_server_settings(Settings(app_env="preview", app_token=TOK)) == "token"

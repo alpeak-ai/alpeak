@@ -105,7 +105,6 @@ def tailor(
     repo: Repository,
     catalog: ExerciseCatalog,
     memory,
-    garmin,
     user: UserModel,
     conversation_id: str,
     plan: Plan,
@@ -116,7 +115,7 @@ def tailor(
     if not words.strip() and not notes:
         return Tailored(plan)
 
-    ctx = context(repo, catalog, memory, garmin, user, conversation_id, plan.id, words)
+    ctx = context(repo, catalog, memory, user, conversation_id, plan.id, words)
     seen = chat_tools.for_model("get_plan", chat_tools.execute_tool("get_plan", {}, ctx))
     prompt = (
         f"Today is {date.today().strftime('%A')} {date.today().isoformat()}.\n\n"
@@ -152,12 +151,12 @@ def tailor(
     return out
 
 
-def context(repo: Repository, catalog: ExerciseCatalog, memory, garmin, user: UserModel,
+def context(repo: Repository, catalog: ExerciseCatalog, memory, user: UserModel,
             conversation_id: str, plan_id: str, athlete_words: str = ""):
     """The tool context the pass proposes through (the plan is re-read on each call)."""
     ctx = chat_tools.ToolContext(
         repo=repo, catalog=catalog, memory=memory, user_id=user.user_id,
-        conversation_id=conversation_id, garmin=garmin,
+        conversation_id=conversation_id,
         plan_provider=lambda: repo.get_plan(plan_id),
     )
     # An exercise two capability rungs up passes only when the athlete named it.

@@ -115,7 +115,7 @@ def test_a_card_that_cant_be_applied_gets_one_more_round_then_plain_words():
     with i18n.use("fr"):
         out["blocked_why"] = plan_fix.blocked_words([issue])
         assert reply_guard.blocked_reply(out) == (
-            "Je ne peux pas faire ce changement tel quel : cela reviendrait à donner à tes "
+            "Je ne peux pas faire ce changement tel quel : cela reviendrait à donner à tes "
             "muscles (fessiers) plus de travail dans la semaine qu’ils ne peuvent en "
             "récupérer. Dis-moi ce qui compte le plus pour toi ici, et je trouverai une "
             "autre solution.")
@@ -123,7 +123,7 @@ def test_a_card_that_cant_be_applied_gets_one_more_round_then_plain_words():
 
 def test_a_reply_that_quotes_the_checks_is_rewritten():
     """The French reply on 2026-11-30 pasted the checks' English words and ISO dates."""
-    pasted = ("Je ne peux pas faire cette modification en l’état : would introduce a "
+    pasted = ("Je ne peux pas faire cette modification en l’état : would introduce a "
               "safety/coherence issue (chest is trained on back-to-back days (2026-12-01 and "
               "2026-12-02); allow ~48h recovery.)")
     assert reply_guard.quotes_checks(pasted)

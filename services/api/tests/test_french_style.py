@@ -270,13 +270,14 @@ def test_nothing_is_left_in_english() -> None:
     _report(problems)
 
 
-def test_the_landing_page_keeps_french_spacing() -> None:
-    """A non-breaking space before : ; ? ! and inside « », so a line never starts with one."""
+def test_french_keeps_its_spacing() -> None:
+    """A non-breaking space before : ; ? ! and inside « », so a line never starts with one
+    (seen in the app: « aujourd’hui » then « ? » alone on the next line). Everywhere: the
+    landing page, the app's screens, the coach's and the emails' text, the how-tos."""
     problems = [
         f"[{w}] {fr!r}"
         for w, _en, fr in SENTENCES
-        if w.startswith("landing")
-        and (re.search(r"(^|[^\u00a0])[;?!»]|[^\u00a0\d/]:(?!//)|«(?!\u00a0)", fr))
+        if re.search(r"(^|[^\u00a0])[;?!»]|[^\u00a0\d/]:(?!//)|«(?!\u00a0)", fr)
     ]
     _report(problems)
 

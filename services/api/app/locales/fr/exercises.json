@@ -46,7 +46,7 @@
       "Pousse les hanches en arrière et fais glisser le poids le long des jambes jusqu’à sentir un étirement derrière les cuisses.",
       "Serre les fessiers pour ramener les hanches vers l’avant et te redresser."
     ],
-    "cue": "Garde le dos plat ; le mouvement se fait aux hanches, pas aux genoux.",
+    "cue": "Garde le dos plat ; le mouvement se fait aux hanches, pas aux genoux.",
     "mistake": "Laisser la barre s’éloigner des jambes à la descente."
   },
   "kettlebell_swing": {
@@ -86,7 +86,7 @@
       "Plie les coudes pour descendre la poitrine juste au-dessus du sol.",
       "Repousse jusqu’à avoir les bras tendus."
     ],
-    "cue": "Garde les hanches alignées ; ne les laisse pas s’affaisser.",
+    "cue": "Garde les hanches alignées ; ne les laisse pas s’affaisser.",
     "mistake": "S’arrêter à mi-chemin au lieu d’amener la poitrine près du sol."
   },
   "incline_push_up": {
@@ -106,7 +106,7 @@
       "Tire la poignée vers le ventre en serrant les omoplates.",
       "Laisse les bras se tendre lentement."
     ],
-    "cue": "Reste grand ; ne bascule pas en arrière pour tirer.",
+    "cue": "Reste grand ; ne bascule pas en arrière pour tirer.",
     "mistake": "Hausser les épaules vers les oreilles en tirant."
   },
   "seated_machine_row": {
@@ -116,7 +116,7 @@
       "Tire les poignées vers toi en serrant les omoplates.",
       "Laisse les bras se tendre lentement."
     ],
-    "cue": "Garde la poitrine contre le coussin ; ne te penche pas en arrière.",
+    "cue": "Garde la poitrine contre le coussin ; ne te penche pas en arrière.",
     "mistake": "Laisser le poids tirer les bras d’un coup au retour."
   },
   "pull_up": {
@@ -176,7 +176,7 @@
       "Soulève les hanches pour que le corps forme une ligne droite.",
       "Tiens, puis change de côté."
     ],
-    "cue": "Plus facile : plie les genoux et appuie-toi dessus.",
+    "cue": "Plus facile : plie les genoux et appuie-toi dessus.",
     "mistake": "Laisser les hanches s’affaisser vers le sol."
   },
   "dead_bug": {
@@ -264,7 +264,7 @@
       "Penche le buste vers l’avant, dos plat, jusqu’à sentir un étirement.",
       "Remonte jusqu’à ce que le corps forme une seule ligne droite."
     ],
-    "cue": "Arrête-toi à l’alignement ; ne cambre pas au-delà.",
+    "cue": "Arrête-toi à l’alignement ; ne cambre pas au-delà.",
     "mistake": "Remonter vite en prenant de l’élan au lieu de contrôler."
   },
   "machine_chest_press": {
@@ -324,7 +324,7 @@
       "Tire la barre vers le bas des côtes en serrant les omoplates.",
       "Redescends-la en contrôlant jusqu’à avoir les bras tendus."
     ],
-    "cue": "Garde le dos plat et immobile ; seuls les bras bougent.",
+    "cue": "Garde le dos plat et immobile ; seuls les bras bougent.",
     "mistake": "Se tenir trop droit, si bien que le mouvement devient un haussement d’épaules."
   },
   "chest_supported_db_row": {
@@ -344,7 +344,7 @@
       "Corps droit et talons au sol, tire la poitrine jusqu’à la barre.",
       "Redescends lentement jusqu’à avoir les bras tendus."
     ],
-    "cue": "Plus facile : plie les genoux. Plus difficile : avance les pieds.",
+    "cue": "Plus facile : plie les genoux. Plus difficile : avance les pieds.",
     "mistake": "Laisser les hanches tomber, si bien que la poitrine n’atteint jamais la barre."
   },
   "reverse_lunge": {
@@ -364,7 +364,7 @@
       "Pose un pied entier dessus et pousse sur ce pied pour monter.",
       "Redescends en contrôlant. Fais toutes les répétitions, puis change de jambe."
     ],
-    "cue": "Pousse avec la jambe du haut ; ne te propulse pas avec celle du bas.",
+    "cue": "Pousse avec la jambe du haut ; ne te propulse pas avec celle du bas.",
     "mistake": "Prendre une marche si haute que les hanches basculent et le dos s’arrondit."
   },
   "farmers_carry": {
@@ -374,7 +374,7 @@
       "Marche à petits pas réguliers pendant le temps ou la distance prévus.",
       "Repose les poids en gardant le dos plat."
     ],
-    "cue": "Épaules en arrière et basses ; ne laisse pas les poids te tirer sur le côté.",
+    "cue": "Épaules en arrière et basses ; ne laisse pas les poids te tirer sur le côté.",
     "mistake": "Avancer à petits pas pressés au lieu de marcher d’un pas ample et régulier."
   },
   "hanging_leg_raise": {
@@ -384,7 +384,7 @@
       "Monte les jambes devant toi jusqu’à ce que les cuisses soient au moins à l’horizontale.",
       "Redescends-les lentement sans te balancer."
     ],
-    "cue": "Plus facile : plie les genoux.",
+    "cue": "Plus facile : plie les genoux.",
     "mistake": "Se balancer d’avant en arrière pour lancer les jambes."
   },
   "cable_crunch": {
@@ -394,7 +394,7 @@
       "Enroule la poitrine vers les genoux en arrondissant le dos.",
       "Déroule lentement pour revenir droit."
     ],
-    "cue": "Garde les hanches immobiles ; la flexion se fait dans la colonne.",
+    "cue": "Garde les hanches immobiles ; la flexion se fait dans la colonne.",
     "mistake": "Tirer la corde avec les bras au lieu d’enrouler avec les abdos."
   },
   "pallof_press": {
@@ -404,7 +404,7 @@
       "Pousse-la droit devant toi et tiens un instant.",
       "Ramène-la à la poitrine. Fais toutes les répétitions, puis tourne-toi de l’autre côté."
     ],
-    "cue": "Ne laisse pas le câble te faire pivoter ; reste de face.",
+    "cue": "Ne laisse pas le câble te faire pivoter ; reste de face.",
     "mistake": "Enchaîner trop vite au lieu de marquer une pause bras tendus."
   },
   "dumbbell_curl": {
@@ -414,7 +414,7 @@
       "Monte les poids vers les épaules, coudes le long du corps.",
       "Redescends-les lentement jusqu’à avoir les bras tendus."
     ],
-    "cue": "Ne te balance pas ; garde les coudes immobiles.",
+    "cue": "Ne te balance pas ; garde les coudes immobiles.",
     "mistake": "Laisser retomber l’haltère au lieu de la redescendre lentement."
   },
   "triceps_pushdown": {
@@ -424,7 +424,7 @@
       "Pousse vers le bas jusqu’à avoir les bras tendus.",
       "Laisse les mains remonter lentement à hauteur de poitrine."
     ],
-    "cue": "Seuls les avant-bras bougent ; garde les coudes collés.",
+    "cue": "Seuls les avant-bras bougent ; garde les coudes collés.",
     "mistake": "Se pencher sur la barre et pousser avec le poids du corps."
   },
   "face_pull": {
@@ -444,7 +444,7 @@
       "Tourne la poitrine et les mains d’un côté.",
       "Tourne de l’autre côté. Cela fait deux répétitions."
     ],
-    "cue": "Garde le dos long ; tourne depuis les côtes, pas seulement les bras.",
+    "cue": "Garde le dos long ; tourne depuis les côtes, pas seulement les bras.",
     "mistake": "Tourner trop vite en balançant seulement les bras de chaque côté."
   },
   "reverse_crunch": {
@@ -454,7 +454,7 @@
       "Enroule les hanches pour les décoller du sol, genoux vers la poitrine.",
       "Redescends lentement les hanches."
     ],
-    "cue": "Bouge lentement ; n’utilise pas l’élan.",
+    "cue": "Bouge lentement ; n’utilise pas l’élan.",
     "mistake": "Balancer les jambes au lieu d’enrouler le bassin pour le décoller du sol."
   },
   "mountain_climbers": {
@@ -484,7 +484,7 @@
       "Monte les jambes jusqu’à ce qu’elles pointent vers le plafond.",
       "Redescends-les lentement en t’arrêtant juste au-dessus du sol."
     ],
-    "cue": "Plus facile : plie les genoux. Garde le bas du dos au sol.",
+    "cue": "Plus facile : plie les genoux. Garde le bas du dos au sol.",
     "mistake": "Laisser tomber les jambes rapidement à la descente."
   },
   "hollow_body_hold": {
@@ -494,7 +494,7 @@
       "Plaque le bas du dos au sol et décolle les épaules et les jambes.",
       "Tiens en respirant calmement."
     ],
-    "cue": "Plus facile : plie les genoux ou ramène les bras le long du corps.",
+    "cue": "Plus facile : plie les genoux ou ramène les bras le long du corps.",
     "mistake": "Laisser le bas du dos se décoller du sol."
   },
   "bicycle_crunch": {
@@ -504,7 +504,7 @@
       "Amène un coude vers le genou opposé pendant que l’autre jambe se tend.",
       "Change de côté comme si tu pédalais."
     ],
-    "cue": "Tourne depuis les côtes ; ne tire pas sur la nuque.",
+    "cue": "Tourne depuis les côtes ; ne tire pas sur la nuque.",
     "mistake": "Enchaîner trop vite avec de petits mouvements saccadés."
   },
   "v_up": {
@@ -514,7 +514,7 @@
       "Monte bras et jambes en même temps pour toucher tes pieds.",
       "Redescends lentement."
     ],
-    "cue": "Plus facile : plie les genoux en montant.",
+    "cue": "Plus facile : plie les genoux en montant.",
     "mistake": "Retomber d’un coup au lieu de redescendre en contrôlant."
   },
   "single_leg_balance": {
@@ -522,7 +522,7 @@
     "steps": [
       "Tiens-toi droit près d’un mur ou d’une chaise solide que tu peux toucher si besoin.",
       "Décolle un pied un peu du sol et tiens, regard droit devant.",
-      "Change de côté. Plus difficile : tiens sans toucher l’appui."
+      "Change de côté. Plus difficile : tiens sans toucher l’appui."
     ],
     "mistake": "Regarder ses pieds au lieu d’un point fixe devant soi."
   },
@@ -531,7 +531,7 @@
     "steps": [
       "Place-toi à une longueur de bras d’un mur, mains à plat dessus à hauteur d’épaules.",
       "Plie les coudes pour approcher la poitrine du mur, corps bien aligné.",
-      "Repousse jusqu’à avoir les bras tendus. Plus difficile : recule les pieds."
+      "Repousse jusqu’à avoir les bras tendus. Plus difficile : recule les pieds."
     ],
     "mistake": "Laisser les fesses ressortir ou le ventre tomber au lieu de garder le corps gainé."
   },
@@ -548,7 +548,7 @@
     "steps": [
       "Assieds-toi vers l’avant d’une chaise solide, pieds à plat à largeur de hanches.",
       "Penche-toi un peu en avant et lève-toi, en t’aidant des mains sur les cuisses seulement si besoin.",
-      "Rassieds-toi lentement. Plus difficile : bras croisés, puis un siège plus bas."
+      "Rassieds-toi lentement. Plus difficile : bras croisés, puis un siège plus bas."
     ],
     "mistake": "Se laisser tomber sur la chaise au lieu de s’asseoir lentement."
   },
@@ -584,7 +584,7 @@
     "steps": [
       "Place-toi dans l’encadrement d’une porte et tiens les deux montants à hauteur de poitrine.",
       "Avance les pieds et penche-toi en arrière, bras tendus.",
-      "Tire la poitrine vers l’encadrement en serrant les omoplates, puis repars en arrière. Plus difficile : pieds plus avancés."
+      "Tire la poitrine vers l’encadrement en serrant les omoplates, puis repars en arrière. Plus difficile : pieds plus avancés."
     ],
     "mistake": "Laisser les hanches tomber et tirer seulement avec les bras."
   },
@@ -698,7 +698,7 @@
     "name": "Marche rapide",
     "steps": [
       "Marche à un rythme où tu peux parler mais pas chanter.",
-      "Dehors, sur un tapis ou dans la maison : toute marche compte."
+      "Dehors, sur un tapis ou dans la maison : toute marche compte."
     ],
     "mistake": "Partir trop vite et s’essouffler dès le début."
   },
@@ -792,7 +792,7 @@
       "Enroule les épaules et le haut du dos pour décoller du sol jusqu’aux trois quarts de la montée environ.",
       "Redescends lentement sans laisser tomber la tête."
     ],
-    "cue": "Expire en montant ; ne tire pas sur ta nuque.",
+    "cue": "Expire en montant ; ne tire pas sur ta nuque.",
     "mistake": "Retomber d’un coup au lieu de redescendre en contrôlant."
   },
   "ab_crunch_machine": {
@@ -892,7 +892,7 @@
       "Lève un bras devant toi jusqu’à hauteur d’épaule, coude légèrement fléchi.",
       "Redescends lentement et lève l’autre bras."
     ],
-    "cue": "Arrête-toi à hauteur d’épaule ; sans élan.",
+    "cue": "Arrête-toi à hauteur d’épaule ; sans élan.",
     "mistake": "Hausser les épaules en montant les bras."
   },
   "alternating_floor_press": {
@@ -952,7 +952,7 @@
       "Monte la barre vers le haut et l’avant jusqu’à ce que les bras pointent droit devant, au-delà de la tête.",
       "Redescends-la en contrôlant."
     ],
-    "cue": "Garde un poids léger ; c’est pour le haut du dos et les épaules.",
+    "cue": "Garde un poids léger ; c’est pour le haut du dos et les épaules.",
     "mistake": "Hausser les épaules en levant la barre."
   },
   "arnold_dumbbell_press": {
@@ -1072,7 +1072,7 @@
       "Pousse les hanches en arrière, genoux souples, et penche-toi en avant dos plat.",
       "Serre les fessiers pour te redresser."
     ],
-    "cue": "Garde le dos plat ; le mouvement se fait aux hanches.",
+    "cue": "Garde le dos plat ; le mouvement se fait aux hanches.",
     "mistake": "Plier de plus en plus les genoux au lieu de reculer les hanches."
   },
   "band_good_morning_pull_through": {
@@ -1092,7 +1092,7 @@
       "Ramène cette jambe devant l’autre contre la résistance de l’élastique.",
       "Laisse-la repartir lentement. Fais toutes les répétitions, puis change de côté."
     ],
-    "cue": "Reste droit ; tiens-toi à un appui si besoin.",
+    "cue": "Reste droit ; tiens-toi à un appui si besoin.",
     "mistake": "Lancer la jambe avec de l’élan au lieu de la ramener lentement."
   },
   "band_pull_apart": {
@@ -1192,7 +1192,7 @@
       "Descends lentement la barre vers le haut de la poitrine et le cou, coudes écartés.",
       "Repousse-la."
     ],
-    "cue": "Prends un poids léger et un partenaire ; cet exercice est risqué.",
+    "cue": "Prends un poids léger et un partenaire ; cet exercice est risqué.",
     "mistake": "Descendre la barre trop vite vers le cou."
   },
   "barbell_hack_squat": {
@@ -1222,7 +1222,7 @@
       "Pousse la barre plus haut en avançant les épaules pour les décoller du banc.",
       "Laisse les épaules redescendre."
     ],
-    "cue": "Garde les coudes tendus ; seules les épaules bougent.",
+    "cue": "Garde les coudes tendus ; seules les épaules bougent.",
     "mistake": "Plier les coudes pour pousser au lieu de bouger seulement les épaules."
   },
   "barbell_lunge": {
@@ -1282,7 +1282,7 @@
       "Monte les épaules droit vers les oreilles.",
       "Redescends-les lentement."
     ],
-    "cue": "Ne roule pas les épaules ; monte et descends droit.",
+    "cue": "Ne roule pas les épaules ; monte et descends droit.",
     "mistake": "Prendre tellement lourd que le mouvement ne fait que quelques centimètres."
   },
   "barbell_shrug_behind_the_back": {
@@ -1410,7 +1410,7 @@
     "steps": [
       "Installe-toi comme pour un développé couché classique, avec un élastique fixé à chaque bout de la barre.",
       "Descends la barre sur la poitrine en contrôlant.",
-      "Repousse-la ; c’est plus dur vers le haut."
+      "Repousse-la ; c’est plus dur vers le haut."
     ],
     "cue": "Pousse vite en quittant la poitrine.",
     "mistake": "Laisser les élastiques ramener la barre vite et taper la poitrine."
@@ -1420,7 +1420,7 @@
     "steps": [
       "Installe-toi comme pour un développé couché classique, avec des chaînes suspendues à chaque bout de la barre.",
       "Descends la barre sur la poitrine en contrôlant.",
-      "Repousse-la ; c’est plus dur à mesure que les chaînes se soulèvent."
+      "Repousse-la ; c’est plus dur à mesure que les chaînes se soulèvent."
     ],
     "cue": "Garde les omoplates serrées.",
     "mistake": "Laisser la barre partir vers le visage en poussant."
@@ -1542,7 +1542,7 @@
       "Penche le corps à l’opposé et passe sous le kettlebell jusqu’à ce que le bras soit tendu au-dessus de toi.",
       "Redresse-toi bras verrouillé, puis redescends-le. Change de côté."
     ],
-    "cue": "Garde les yeux sur le kettlebell. Exercice avancé : commence léger.",
+    "cue": "Garde les yeux sur le kettlebell. Exercice avancé : commence léger.",
     "mistake": "Pousser le kettlebell avec le bras au lieu de se pencher dessous."
   },
   "board_press": {
@@ -1680,7 +1680,7 @@
     "steps": [
       "Installe un squat sur box avec des élastiques fixés à la barre et ancrés en bas.",
       "Descends en arrière jusqu’à être assis sur la box.",
-      "Remonte vite ; c’est plus dur vers le haut."
+      "Remonte vite ; c’est plus dur vers le haut."
     ],
     "cue": "Garde la poitrine haute.",
     "mistake": "Se relâcher sur la box et perdre le gainage avant de remonter."
@@ -1702,7 +1702,7 @@
       "Pousse-la juste au-dessus de la tête et descends-la derrière la nuque.",
       "Repousse-la au-dessus de la tête et descends-la devant. Continue."
     ],
-    "cue": "Prends un poids léger ; pousse juste assez haut pour passer la tête.",
+    "cue": "Prends un poids léger ; pousse juste assez haut pour passer la tête.",
     "mistake": "Hausser les épaules et aller trop vite, si bien que la barre vacille."
   },
   "butt_ups": {
@@ -2002,7 +2002,7 @@
       "Monte le talon aussi haut que possible.",
       "Redescends-le lentement. Fais toutes les répétitions, puis change de pied."
     ],
-    "cue": "Va lentement ; l’équilibre fait partie de l’exercice.",
+    "cue": "Va lentement ; l’équilibre fait partie de l’exercice.",
     "mistake": "Raccourcir l’amplitude au lieu de bien descendre le talon sous les orteils."
   },
   "calf_raises_with_bands": {
@@ -3342,7 +3342,7 @@
       "Tire et penche-toi en arrière pour amener le bas de la poitrine à la barre.",
       "Redescends lentement."
     ],
-    "cue": "Exercice avancé ; commence par des tractions classiques.",
+    "cue": "Exercice avancé ; commence par des tractions classiques.",
     "mistake": "Donner des coups de jambes pour amener la poitrine à la barre."
   },
   "glute_ham_raise": {
@@ -3432,7 +3432,7 @@
       "Descends la tête vers le sol.",
       "Repousse."
     ],
-    "cue": "Exercice avancé : commence par des pompes en V inversé.",
+    "cue": "Exercice avancé : commence par des pompes en V inversé.",
     "mistake": "Laisser les coudes s’écarter et le bas du dos se cambrer."
   },
   "hang_clean": {
@@ -3502,7 +3502,7 @@
       "Fléchis, puis pousse la barre vers le haut en descendant en squat, bras tendus au-dessus de la tête.",
       "Redresse-toi complètement."
     ],
-    "cue": "Exercice avancé ; commence avec la barre seule.",
+    "cue": "Exercice avancé ; commence avec la barre seule.",
     "mistake": "Pousser la barre lentement au lieu de passer vite dessous."
   },
   "heavy_bag_thrust": {
@@ -3992,7 +3992,7 @@
       "Descends en squat sur cette jambe.",
       "Remonte. Fais toutes les répétitions, puis change."
     ],
-    "cue": "Exercice avancé : commence avec une box derrière toi.",
+    "cue": "Exercice avancé : commence avec une box derrière toi.",
     "mistake": "Laisser le talon d’appui décoller pendant la descente."
   },
   "kettlebell_seated_press": {
@@ -5502,7 +5502,7 @@
       "Fléchis de quelques centimètres en pliant les genoux, puis pousse fort avec les jambes.",
       "Utilise cet élan pour monter la barre au-dessus de la tête, puis ramène-la aux épaules."
     ],
-    "cue": "Fléchis droit vers le bas ; garde la poitrine haute.",
+    "cue": "Fléchis droit vers le bas ; garde la poitrine haute.",
     "mistake": "Pousser trop tôt, avant que les jambes aient fini leur impulsion."
   },
   "push_press_behind_the_neck": {
@@ -6202,7 +6202,7 @@
       "Monte les hanches pour que le corps forme une ligne droite.",
       "Tiens, puis change de côté."
     ],
-    "cue": "Plus facile : fléchis les genoux et appuie-toi dessus.",
+    "cue": "Plus facile : fléchis les genoux et appuie-toi dessus.",
     "mistake": "Laisser les hanches descendre vers le sol avec la fatigue."
   },
   "side_hop_sprint": {
@@ -6232,7 +6232,7 @@
       "Lève-les sur les côtés jusqu’à hauteur d’épaules.",
       "Redescends lentement."
     ],
-    "cue": "Mène le mouvement avec les coudes ; sans élan.",
+    "cue": "Mène le mouvement avec les coudes ; sans élan.",
     "mistake": "Hausser les épaules vers les oreilles."
   },
   "side_laterals_to_front_raise": {
@@ -6922,7 +6922,7 @@
       "Pousse-la au-dessus de la tête.",
       "Redescends-la derrière la nuque."
     ],
-    "cue": "Poids léger ; seulement si c’est confortable.",
+    "cue": "Poids léger ; seulement si c’est confortable.",
     "mistake": "Avancer la tête et descendre la barre trop bas."
   },
   "standing_bent_over_one_arm_dumbbell_triceps_extension": {

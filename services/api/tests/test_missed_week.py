@@ -74,7 +74,7 @@ def test_the_message_is_in_the_athletes_language(catalog):
     today = ss[1].date + timedelta(days=1)
     assert missed_week.rearrange(repo, catalog, user, plan, today) is not None
     text = _last_message(repo, user).content
-    assert text.startswith("Pas de séance mercredi ? Pas grave, ça arrive : je l’ai décalée à ")
+    assert text.startswith("Pas de séance mercredi ? Pas grave, ça arrive : je l’ai décalée à ")
     assert _last_message(repo, user).quick_replies[0]["label"] == "Annuler"
 
 

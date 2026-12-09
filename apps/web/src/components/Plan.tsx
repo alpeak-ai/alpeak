@@ -4,7 +4,7 @@ import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConf
 import { Ridge } from './Ridge'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
-import { addDays, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
+import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, OptionsCard, eventWhen, takeAwayRequest, withOption } from './EventCards'
 import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
@@ -347,7 +347,8 @@ function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen 
   const missed = s.date < today && isOpen(s)
   const state = s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : missed ? 'missed' : s.date === today ? 'today' : 'planned'
   const label = { done: t`Done`, skipped: t`Skipped`, missed: t`Missed`, today: t`Today`, planned: s.status === 'synced' ? t`Sent` : '' }[state]
-  const setCount = s.prescriptions.reduce((n, p) => n + p.sets, 0)
+  const main = afterWorkout(s).main
+  const setCount = main.reduce((n, p) => n + p.sets, 0)
   const ref = useRevealOnOpen<HTMLDivElement>(expanded)
   return (
     <div ref={ref} className={`srow ${state}${expanded ? ' open' : ''}`}>
@@ -360,7 +361,7 @@ function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen 
           <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill"><Trans>Extra</Trans></span>}</span>
           <span className="srow-sub">{from
             ? viaLine(from)
-            : <>{plural(s.prescriptions.length, { one: '# exercise', other: '# exercises' })} · {plural(setCount, { one: '# set', other: '# sets' })}</>}</span>
+            : <>{plural(main.length, { one: '# exercise', other: '# exercises' })} · {plural(setCount, { one: '# set', other: '# sets' })}</>}</span>
         </span>
         {label && <span className={`status ${state}`}>{state === 'done' && <Icon name="check" size={14} />}{label}</span>}
       </button>

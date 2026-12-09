@@ -4,8 +4,16 @@ import type { Page } from '@playwright/test'
 import { API_URL } from './env'
 import { expect, onboard, tab, test, skipLighter, startWorkout } from './fixtures'
 
-type Rx = { display_name: string; sets: number; work_seconds?: number | null }
-type PlanShape = { blocks: { weeks: { sessions: { date: string; prescriptions: Rx[] }[] }[] }[] }
+type Rx = { id: string; display_name: string; sets: number; work_seconds?: number | null; steady_cardio?: boolean }
+type Day = { id: string; date: string; prescriptions: Rx[] }
+type PlanShape = { id: string; blocks: { weeks: { sessions: Day[] }[] }[] }
+
+/** The exercises stepped through in the live workout: easy steady cardio after the first
+ *  lift is offered once the workout is done instead. */
+const inWorkout = (d: Day) => {
+  const first = d.prescriptions.findIndex((p) => !p.steady_cardio)
+  return d.prescriptions.filter((p, k) => !(k > first && p.steady_cardio))
+}
 
 /** Onboarded with cardio, on the plan's first day with timed work, in the live workout on
  *  that timed exercise (not started). */
@@ -18,23 +26,24 @@ async function openTimed(page: Page) {
   const plans = await (await page.request.get(`${API_URL}/plans`)).json() as PlanShape[]
   const day = plans[0].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
     .sort((a, b) => a.date.localeCompare(b.date))
-    .find((x) => x.prescriptions.some((p) => p.work_seconds))
+    .find((x) => inWorkout(x).some((p) => p.work_seconds))
   expect(day, 'a plan with cardio has timed work').toBeTruthy()
   await page.clock.install({ time: new Date(`${day!.date}T09:00:00+01:00`) })
   await page.clock.resume()
   await page.reload()
   await tab(page, 'Today').click()
   // Timed work done in more than one set, so its rest and next set show (else any).
-  const timedAt = day!.prescriptions.map((p, k) => (p.work_seconds ? k : -1)).filter((k) => k >= 0)
-  const i = timedAt.find((k) => day!.prescriptions[k].sets > 1) ?? timedAt[0]
-  const several = day!.prescriptions[i].sets > 1
-  const secs = day!.prescriptions[i].work_seconds!
+  const list = inWorkout(day!)
+  const timedAt = list.map((p, k) => (p.work_seconds ? k : -1)).filter((k) => k >= 0)
+  const i = timedAt.find((k) => list[k].sets > 1) ?? timedAt[0]
+  const several = list[i].sets > 1
+  const secs = list[i].work_seconds!
 
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
   await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
   await skipLighter(page)
-  await expect(live.getByRole('heading', { level: 1 })).toHaveText(day!.prescriptions[i].display_name)
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText(list[i].display_name)
   return { live, several, secs }
 }
 
@@ -119,4 +128,33 @@ test('workout sounds can be turned off, on this device, from the workout or Sett
   await setting.click()
   await expect(setting).toContainText('On')
   await expect.poll(async () => (await tones(page)).slice(before)).toEqual([880])
+})
+
+test('easy steady cardio after the lifting is offered when the workout is done, not as a set', async ({ page }) => {
+  await onboard(page, { goal: async (flow) => { await flow.getByRole('radio').nth(2).click() } })
+  const plans = await (await page.request.get(`${API_URL}/plans`)).json() as PlanShape[]
+  const day = plans[0].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .find((x) => x.prescriptions.length > inWorkout(x).length)
+  expect(day, 'a plan with cardio has easy minutes after a workout').toBeTruthy()
+  const easy = day!.prescriptions.find((p) => !inWorkout(day!).includes(p))!
+  await page.clock.install({ time: new Date(`${day!.date}T09:00:00+01:00`) })
+  await page.clock.resume()
+  await page.reload()
+  await tab(page, 'Today').click()
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  // Not one of the workout's exercises…
+  const names = await live.getByRole('group', { name: 'Exercises' }).getByRole('button').count()
+  expect(names).toBe(inWorkout(day!).length)
+  await skipLighter(page)
+  await live.getByRole('button', { name: 'Finish' }).click()
+  // …but offered once it's done, and saved only when they say they did it.
+  const after = page.getByTestId('live-after')
+  await expect(after).toContainText(easy.display_name)
+  await expect(after).toContainText('min')
+  const done = after.getByRole('button', { name: 'Done' })
+  await expect(done).toHaveAttribute('aria-pressed', 'false')
+  await done.click()
+  await expect(done).toHaveAttribute('aria-pressed', 'true')
 })

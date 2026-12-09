@@ -1474,6 +1474,7 @@ h1, h2, h3 { text-wrap: balance; }
    instead of "A1 / A2" labels. */
 .wo-block.paired { border-left: 3px solid var(--accent); padding-left: 10px; margin-left: -13px; }
 .ex-list li.paired { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; }
+.ex-list li.after { color: var(--muted); }
 /* Workout summary: lifts done for the first time, with today's best set to beat. */
 .live-start { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 6px; margin: 0 0 14px; }
 .live-start h2 { font-size: 1.0938rem; font-weight: 700; }
@@ -1482,6 +1483,15 @@ h1, h2, h3 { text-wrap: balance; }
 .live-start li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 1.0625rem; }
 .live-start li:first-child { border-top: 0; }
 .live-start li b { font-weight: 650; white-space: nowrap; }
+.live-after { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 14px; }
+.live-after h2 { font-size: 1.0938rem; font-weight: 700; margin-bottom: 8px; }
+.live-after-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.live-after-row + .live-after-row { border-top: 1px solid var(--line); }
+.live-after-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.live-after-text b { font-weight: 650; font-size: 1.0625rem; }
+.live-after-text small { color: var(--muted); font-size: .9375rem; line-height: 1.35; }
+.live-after-done { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-weight: 600; }
+.live-after-done.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 /* The plan screen after setup: the first week, day by day, with a still of each exercise. */
 .reveal-week { margin: 18px 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .reveal-week-title { font-size: 0.8438rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding: 14px 16px 4px; }

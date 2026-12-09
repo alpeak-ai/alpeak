@@ -225,21 +225,9 @@ msgstr "{a} avant l’exercice suivant"
 msgid "{answered} of {total} answered"
 msgstr "{answered} sur {total} répondues"
 
-#: src/components/Plan.tsx
-msgid "{d, plural, one {# day} other {# days}}"
-msgstr "{d, plural, one {# jour} other {# jours}}"
-
 #: src/components/Integrations.tsx
 msgid "{d}d ago"
 msgstr "il y a {d} j"
-
-#: src/components/Plan.tsx
-msgid "{days, plural, one {# day later} other {# days later}}"
-msgstr "{days, plural, one {d’un jour} other {de # jours}}"
-
-#: src/components/Plan.tsx
-msgid "{days, plural, one {Schedule moved # day later} other {Schedule moved # days later}}"
-msgstr "{days, plural, one {Séances décalées de # jour} other {Séances décalées de # jours}}"
 
 #: src/components/Admin.tsx
 msgid "{days} days ago"
@@ -538,14 +526,6 @@ msgstr "1 e-mail d’invitation n’est pas parti. Réessaie dans un instant."
 msgid "1 person let in"
 msgstr "1 personne entrée"
 
-#: src/components/Plan.tsx
-msgid "1 week"
-msgstr "1 semaine"
-
-#: src/components/Plan.tsx
-msgid "1 week later"
-msgstr "d’une semaine"
-
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds less"
 msgstr "15 secondes de moins"
@@ -553,14 +533,6 @@ msgstr "15 secondes de moins"
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds more"
 msgstr "15 secondes de plus"
-
-#: src/components/Plan.tsx
-msgid "2 weeks"
-msgstr "2 semaines"
-
-#: src/components/Plan.tsx
-msgid "2 weeks later"
-msgstr "de 2 semaines"
 
 #: src/components/AdminInsights.tsx
 msgid "30 days"
@@ -1900,14 +1872,6 @@ msgstr "Français"
 msgid "From"
 msgstr "De"
 
-#: src/components/Plan.tsx
-msgid "from last week on"
-msgstr "à partir de la semaine dernière"
-
-#: src/components/Plan.tsx
-msgid "from next week on"
-msgstr "à partir de la semaine prochaine"
-
 #: src/components/AdminInsights.tsx
 msgid "from Settings"
 msgstr "depuis Réglages"
@@ -1916,18 +1880,6 @@ msgstr "depuis Réglages"
 #: src/components/Admin.tsx
 msgid "From the website {0}"
 msgstr "Depuis le site {0}"
-
-#: src/components/Plan.tsx
-msgid "from the week of {day} on"
-msgstr "à partir de la semaine du {day}"
-
-#: src/components/Plan.tsx
-msgid "from this week on"
-msgstr "à partir de cette semaine"
-
-#: src/components/Plan.tsx
-msgid "from week {ordinal} on"
-msgstr "à partir de la semaine {ordinal}"
 
 #: src/lib/traits.ts
 msgid "From what you told the coach."
@@ -3672,10 +3624,6 @@ msgstr "Barre de traction"
 msgid "Push"
 msgstr "Poussée"
 
-#: src/components/Plan.tsx
-msgid "Push back by"
-msgstr "Repousser de"
-
 #: src/components/ProfileCards.tsx
 msgid "Pushes hard"
 msgstr "Exigeant"
@@ -4131,14 +4079,6 @@ msgstr "Onglet Réglages"
 msgid "Sex"
 msgstr "Sexe"
 
-#: src/components/Plan.tsx
-msgid "Shift"
-msgstr "Décaler"
-
-#: src/components/Plan.tsx
-msgid "Shift schedule"
-msgstr "Décaler les séances"
-
 #: src/components/ProfileCards.tsx
 msgid "Short explanations"
 msgstr "Explications courtes"
@@ -4370,10 +4310,6 @@ msgstr "Reprises à zéro"
 #: src/components/LoginPage.tsx
 msgid "Starting again…"
 msgstr "On reprend…"
-
-#: src/components/Plan.tsx
-msgid "Starting from"
-msgstr "À partir de"
 
 #: src/components/WhySheet.tsx
 msgid "Starting weight"
@@ -5090,8 +5026,6 @@ msgid "Week"
 msgstr "Semaine"
 
 #. placeholder {0}: i + 1
-#. placeholder {0}: w.ordinal
-#: src/components/Plan.tsx
 #: src/components/Ridge.tsx
 msgid "Week {0}"
 msgstr "Semaine {0}"
@@ -5662,10 +5596,6 @@ msgstr "Ta semaine"
 #: src/components/ProfileCards.tsx
 msgid "Your workouts"
 msgstr "Tes séances"
-
-#: src/components/Plan.tsx
-msgid "Your workouts {start} move {by}."
-msgstr "Tes séances {start} sont repoussées {by}."
 
 #: src/components/Welcome.tsx
 msgid "Your workouts and recovery come in on their own. The coach uses them to set up your training."

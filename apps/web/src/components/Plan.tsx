@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 import { revealSoon, useRevealOnOpen } from '../lib/reveal'
-import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, slidePlan, undoChange } from '../api'
+import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, undoChange } from '../api'
 import { Ridge } from './Ridge'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
-import { addDays, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, planWeeks, weekLabel, weekMonday, weekStart } from '../lib/plan'
+import { addDays, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, OptionsCard, eventWhen, takeAwayRequest, withOption } from './EventCards'
 import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
 import { ForecastCard } from './Forecast'
 import { ExerciseList } from './Today'
 import { LogSheet, SessionMenu, WorkoutSheet } from './SessionSheets'
-import { ActionSheet, Sheet } from './ui/Sheet'
+import { ActionSheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
 import { NoveltyCard } from './NoveltyCard'
@@ -30,7 +30,6 @@ export function Plan() {
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [planMenu, setPlanMenu] = useState(false)
-  const [shift, setShift] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   // The progress review, saved as soon as it comes back (no Apply step): `version` is the
   // plan's after it (Undo is offered while the plan is still there), `undone` after Undo.
@@ -288,17 +287,9 @@ export function Plan() {
             { label: t`Add an event`, keepOpen: true, onClick: () => { setPlanMenu(false); setEventSheet(true) } },
             { label: t`Review my progress`, onClick: review },
             ...(integrations?.any_connected ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
-            { label: t`Shift schedule`, keepOpen: true, onClick: () => { setPlanMenu(false); setShift(true) } },
           ]}
         />
       )}
-      {shift && <ShiftSheet weeks={planWeeks(plan).map((w) => { const m = weekMonday(w.week); return { label: m ? weekLabel(m, today) : t`Week ${w.ordinal}`, from: shiftFrom(m, w.ordinal, today) } })} current={cw && !cw.extra ? cw.ordinal : 1} onClose={() => setShift(false)} onApply={(from, days) => {
-        setShift(false)
-        void run('shift', async () => {
-          replacePlan(await slidePlan(planId, from, days))
-          return plural(days, { one: 'Schedule moved # day later', other: 'Schedule moved # days later' })
-        })
-      }} />}
       {eventSheet && (
         <EventSheet
           busy={busy === 'event'}
@@ -387,49 +378,5 @@ function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen 
         </div>
       )}
     </div>
-  )
-}
-
-/** "from next week on", for the Shift schedule summary line. */
-function shiftFrom(monday: string | null, ordinal: number, today: string): string {
-  if (!monday) return t`from week ${ordinal} on`
-  const cur = weekStart(today)
-  if (monday === cur) return t`from this week on`
-  if (monday === addDays(cur, 7)) return t`from next week on`
-  if (monday === addDays(cur, -7)) return t`from last week on`
-  const sameYear = monday.slice(0, 4) === today.slice(0, 4)
-  const day = fmtDay(monday, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })
-  return t`from the week of ${day} on`
-}
-
-function shiftBy(days: number): string {
-  if (days === 7) return t`1 week later`
-  if (days === 14) return t`2 weeks later`
-  return plural(days, { one: '# day later', other: '# days later' })
-}
-
-function ShiftSheet({ weeks, current, onClose, onApply }: { weeks: { label: string; from: string }[]; current: number; onClose: () => void; onApply: (from: number, days: number) => void }) {
-  const [from, setFrom] = useState(current)
-  const [days, setDays] = useState(7)
-  const start = weeks[from - 1]?.from ?? ''
-  const by = shiftBy(days)
-  return (
-    <Sheet title={t`Shift schedule`} onClose={onClose} footer={<button className="btn primary block" onClick={() => onApply(from, days)}><Trans>Shift</Trans></button>}>
-      <p className="hint" aria-live="polite">{t`Your workouts ${start} move ${by}.`}</p>
-      <label className="field">
-        <span><Trans>Starting from</Trans></span>
-        <select value={from} onChange={(e) => setFrom(Number(e.target.value))}>
-          {weeks.map((w, i) => <option key={i} value={i + 1}>{w.label}</option>)}
-        </select>
-      </label>
-      <div className="field" role="group" aria-labelledby="shift-by">
-        <span id="shift-by"><Trans>Push back by</Trans></span>
-        <div className="chips shift-chips">
-          {[1, 2, 3, 7, 14].map((d) => (
-            <button key={d} className={`chip wide${days === d ? ' on' : ''}`} aria-pressed={days === d} onClick={() => setDays(d)}>{d === 7 ? t`1 week` : d === 14 ? t`2 weeks` : plural(d, { one: '# day', other: '# days' })}</button>
-          ))}
-        </div>
-      </div>
-    </Sheet>
   )
 }

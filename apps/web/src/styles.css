@@ -276,10 +276,6 @@ h1, h2, h3 { text-wrap: balance; }
 .chip:active { transform: scale(0.96); }
 .chip.on { background: var(--accent); color: var(--accent-fg); }
 .chip.wide { flex: 0 0 auto; padding: 0 14px; height: 34px; font-weight: 550; font-size: 0.9375rem; white-space: nowrap; }
-/* Shift schedule: days on one row, weeks on the next, each row filling the width. */
-.shift-chips { display: grid; grid-template-columns: repeat(6, 1fr); }
-.shift-chips .chip { grid-column: span 2; padding: 0 8px; }
-.shift-chips .chip:nth-child(n+4) { grid-column: span 3; }
 .readiness-done { display: flex; align-items: center; gap: 10px; font-size: 0.9688rem; }
 .ok-dot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); }
 

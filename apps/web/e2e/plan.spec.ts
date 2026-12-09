@@ -168,15 +168,3 @@ test('a link to one workout opens it on the plan', async ({ page }) => {
   await expect(sheet).toContainText(later.prescriptions[0].display_name)
   await expect(page).toHaveURL(/\/plan$/)
 })
-
-test('Shift schedule says what it does and moves the weeks later', async ({ page }) => {
-  await page.getByRole('button', { name: 'Plan actions' }).click()
-  await page.getByRole('button', { name: 'Shift schedule' }).click()
-  const sheet = page.getByRole('dialog')
-  await expect(sheet.getByText(/^Your workouts from (this|next) week on move 1 week later\.$/)).toBeVisible()
-  for (const name of ['1 day', '2 days', '3 days', '1 week', '2 weeks']) await expect(sheet.getByRole('button', { name, exact: true })).toBeVisible()
-  await sheet.getByRole('button', { name: '2 days', exact: true }).click()
-  await expect(sheet.getByText(/^Your workouts from .* on move 2 days later\.$/)).toBeVisible()
-  await sheet.getByRole('button', { name: 'Shift', exact: true }).click()
-  await expect(page.getByText('Schedule moved 2 days later')).toBeVisible()
-})

@@ -49,8 +49,8 @@ _MAX_WINDOW_DAYS = 365
 OVERLAP_DAYS = 3
 
 # English, marked for the catalog: read them with `_(NOTHING_CONNECTED)` where shown.
-NOTHING_CONNECTED = N_("Nothing connected yet. Connect your watch or app in Settings → Integrations.")
-NO_WORKOUT_TARGET = N_("Connect a watch in Settings → Integrations to send workouts to it.")
+NOTHING_CONNECTED = N_("Nothing connected yet. Connect your watch or app in Settings → Connected apps.")
+NO_WORKOUT_TARGET = N_("Connect a watch in Settings → Connected apps to send workouts to it.")
 UP_TO_DATE = N_("Everything's up to date")
 
 

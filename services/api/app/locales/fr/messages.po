@@ -3056,12 +3056,12 @@ msgid "Send workouts to watch"
 msgstr "Envoyer les séances à la montre"
 
 #: app/coach/sync_runner.py
-msgid "Nothing connected yet. Connect your watch or app in Settings → Integrations."
-msgstr "Rien n’est encore connecté. Connecte ta montre ou ton application dans Réglages → Intégrations."
+msgid "Nothing connected yet. Connect your watch or app in Settings → Connected apps."
+msgstr "Rien n’est encore connecté. Connecte ta montre ou ton application dans Réglages → Applications connectées."
 
 #: app/coach/sync_runner.py
-msgid "Connect a watch in Settings → Integrations to send workouts to it."
-msgstr "Connecte une montre dans Réglages → Intégrations pour y envoyer tes séances."
+msgid "Connect a watch in Settings → Connected apps to send workouts to it."
+msgstr "Connecte une montre dans Réglages → Applications connectées pour y envoyer tes séances."
 
 #: app/coach/sync_runner.py
 msgid "Everything's up to date"

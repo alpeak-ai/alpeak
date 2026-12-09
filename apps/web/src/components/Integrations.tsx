@@ -43,14 +43,14 @@ export function integrationsBadge(i: Integrations | null): [Conn, string] {
   return [live.some((p) => p.state === 'needs_attention') ? 'warn' : 'ok', names]
 }
 
-/** Settings → Integrations: every data / workout provider, connect or manage one. */
+/** Settings → Connected apps: every data / workout provider, connect or manage one. */
 export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
   const { integrations } = useStore()
   const [open, setOpen] = useState<string | null>(null)
   const provider = integrations?.providers.find((p) => p.id === open) ?? null
   if (provider) return <ProviderSheet provider={provider} onClose={() => setOpen(null)} />
   return (
-    <Sheet title={t`Integrations`} onClose={onClose}>
+    <Sheet title={t`Connected apps`} onClose={onClose}>
       <p className="hint integrations-lead"><Trans>Connect where your workouts and recovery come from. The coach uses all of them.</Trans></p>
       <div className="integration-list">
         {(integrations?.providers ?? []).map((p) => {
@@ -88,7 +88,7 @@ export function ConnectSheet({ provider, onClose, onConnected }: {
 }
 
 /** Garmin: its own page asks the person what to share; Garmin sends them back to
- *  Settings → Integrations, and from then on sends their new workouts and nights itself. */
+ *  Settings → Connected apps, and from then on sends their new workouts and nights itself. */
 function GarminConsentSheet({ provider, onClose }: { provider: Integration; onClose: () => void }) {
   const { offline, toast } = useStore()
   const [busy, setBusy] = useState(false)

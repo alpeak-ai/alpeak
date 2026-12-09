@@ -51,7 +51,7 @@ def test_disconnect_stops_every_sync(client):  # noqa: F811
     after = client.delete("/integrations/health_connect").json()
     assert next(p for p in after["providers"] if p["id"] == "health_connect")["state"] == "not_connected"
     r = client.post("/sync/jobs", params={"kind": "import"})
-    assert r.status_code == 409 and "Integrations" in r.json()["detail"]
+    assert r.status_code == 409 and "Connected apps" in r.json()["detail"]
     assert client.delete("/integrations/nope").status_code == 404
 
 

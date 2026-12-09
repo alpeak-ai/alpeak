@@ -301,7 +301,7 @@ export function Settings() {
             the server's own Garmin login): an empty list is a dead end, not a promise. */}
         {conn.hasIntegrations && (
           <button className="setting" onClick={() => setSheet('integrations')}>
-            <span className="grow"><Trans>Integrations</Trans></span>
+            <span className="grow"><Trans>Connected apps</Trans></span>
             <span className={`badge ${conn.integrations[0]}`}>{conn.integrations[1]}</span>
             <Icon name="chevron" size={16} />
           </button>

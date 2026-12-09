@@ -12,8 +12,8 @@ test('the owner chooses who can join, and the daily number of new members', asyn
   // Settings looks the same as a member's: one Admin row is the only difference.
   await expect(page.getByRole('heading', { name: 'Server' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Coach model/ })).toHaveCount(0)
-  // Nothing to connect on the website (no phone health store, no Garmin): no Integrations row.
-  await expect(page.getByRole('button', { name: /^Integrations/ })).toHaveCount(0)
+  // Nothing to connect on the website (no phone health store, no Garmin): no Connected apps row.
+  await expect(page.getByRole('button', { name: /^Connected apps/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Admin' }).click()
   await expect(page).toHaveURL(/\/settings\/admin$/)
   await expect(page.getByRole('heading', { name: 'Admin', level: 1 })).toBeVisible()

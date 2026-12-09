@@ -1294,6 +1294,11 @@ msgid "Connected"
 msgstr "Connected"
 
 #: src/components/Integrations.tsx
+#: src/components/You.tsx
+msgid "Connected apps"
+msgstr "Connected apps"
+
+#: src/components/Integrations.tsx
 msgid "Connecting…"
 msgstr "Connecting…"
 
@@ -2404,11 +2409,6 @@ msgstr "Injury"
 #: src/components/SwapSheet.tsx
 msgid "Instead of {name}"
 msgstr "Instead of {name}"
-
-#: src/components/Integrations.tsx
-#: src/components/You.tsx
-msgid "Integrations"
-msgstr "Integrations"
 
 #: src/components/ProfileCards.tsx
 msgid "Intermediate"
@@ -5184,8 +5184,8 @@ msgid "When you connect Garmin, you choose on Garmin's own page what it shares, 
 msgstr "When you connect Garmin, you choose on Garmin's own page what it shares, and Garmin then sends your workouts, sleep and heart rate to the app. Garmin handles your data under <0>its own privacy policy</0>."
 
 #: src/components/Consent.tsx
-msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
-msgstr "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
+msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Connected apps."
+msgstr "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Connected apps."
 
 #: src/components/SetupFlow.tsx
 msgid "Where"

@@ -1294,6 +1294,11 @@ msgid "Connected"
 msgstr "Connecté"
 
 #: src/components/Integrations.tsx
+#: src/components/You.tsx
+msgid "Connected apps"
+msgstr "Applications connectées"
+
+#: src/components/Integrations.tsx
 msgid "Connecting…"
 msgstr "Connexion…"
 
@@ -2404,11 +2409,6 @@ msgstr "Blessure"
 #: src/components/SwapSheet.tsx
 msgid "Instead of {name}"
 msgstr "À la place de {name}"
-
-#: src/components/Integrations.tsx
-#: src/components/You.tsx
-msgid "Integrations"
-msgstr "Intégrations"
 
 #: src/components/ProfileCards.tsx
 msgid "Intermediate"
@@ -5184,8 +5184,8 @@ msgid "When you connect Garmin, you choose on Garmin's own page what it shares, 
 msgstr "Quand tu connectes Garmin, tu choisis sur la page de Garmin ce qu’il partage, puis Garmin envoie tes séances, ton sommeil et ta fréquence cardiaque à l’application. Garmin traite tes données selon <0>sa propre politique de confidentialité</0>."
 
 #: src/components/Consent.tsx
-msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
-msgstr "Quand tu connectes l’application santé de ton téléphone, elle partage tes séances, ton sommeil et ta fréquence cardiaque avec Alpeak. C’est là que tu choisis ce qu’Alpeak peut lire. Déconnecte une application à tout moment dans Réglages → Intégrations."
+msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Connected apps."
+msgstr "Quand tu connectes l’application santé de ton téléphone, elle partage tes séances, ton sommeil et ta fréquence cardiaque avec Alpeak. C’est là que tu choisis ce qu’Alpeak peut lire. Déconnecte une application à tout moment dans Réglages → Applications connectées."
 
 #: src/components/SetupFlow.tsx
 msgid "Where"

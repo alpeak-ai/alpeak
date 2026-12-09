@@ -189,6 +189,20 @@ class Settings(BaseSettings):
     # show the store's prices and buy. Empty: no buying in the app on that platform.
     revenuecat_apple_key: str = ""
     revenuecat_google_key: str = ""
+    # Phone notifications (app/push.py), sent straight to Apple and Google, no service in
+    # between. iPhone: an APNs auth key (Apple Developer > Keys, "Apple Push Notifications
+    # service"): the .p8 file's text, its key id and the team id; APNS_TOPIC is the app's
+    # bundle id; APNS_SANDBOX=true for builds run from Xcode. Android: the Firebase
+    # project's service account key (Project settings > Service accounts > Generate new
+    # private key), the whole JSON. Empty: no notifications on that platform.
+    apns_key: str = ""
+    apns_key_id: str = ""
+    apns_team_id: str = ""
+    apns_topic: str = "ai.alpeak.app"
+    apns_sandbox: bool = False
+    fcm_service_account: str = ""
+    # Where Firebase is reached (tests point it at a local server).
+    fcm_host: str = "https://fcm.googleapis.com"
     # Email (app.mail): the few emails the app sends (the reminder before an account unused
     # for three months is deleted). Plain SMTP, so any provider works (an Infomaniak
     # mailbox, Scaleway TEM, Postmark...). Empty SMTP_HOST: no email at all, and nothing

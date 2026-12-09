@@ -709,8 +709,9 @@ msgid "This is the last week of your plan, and it's a lighter one. How did the p
 msgstr "C’est la dernière semaine de ce cycle, et elle est plus légère. Comment ça s’est passé ? Quelque chose que tu as aimé, pas aimé, ou que tu veux différent la prochaine fois ?"
 
 #: app/coach/check_ins.py
+#: app/coach/push_news.py
 msgid "First week done. How did it feel?"
-msgstr "Première semaine terminée. Comment l’as-tu vécue ?"
+msgstr "Première semaine terminée. Tu l’as trouvée comment ?"
 
 #: app/coach/check_ins.py
 msgid "I haven't seen your last workout. Are your training days still working for you?"
@@ -2455,6 +2456,34 @@ msgstr "Semaine de reprise : exercices principaux plus légers et une répétit
 msgid "Easy start: an extra rep in the tank while you settle in"
 msgstr "Début en douceur : une répétition de plus en réserve le temps de prendre tes marques"
 
+#: app/coach/push_news.py
+msgid "{day}'s workout is now on {new_day}."
+msgstr "Ta séance de {day} passe à {new_day}."
+
+#: app/coach/push_news.py
+msgid "Your next plan is ready: {n} week."
+msgid_plural "Your next plan is ready: {n} weeks."
+msgstr[0] "Ton prochain cycle est prêt : {n} semaine."
+msgstr[1] "Ton prochain cycle est prêt : {n} semaines."
+
+#: app/coach/push_news.py
+msgid "{day}'s workout is now today."
+msgstr "Ta séance de {day} passe à aujourd’hui."
+
+#: app/coach/push_news.py
+msgid "{day}'s workout is now tomorrow."
+msgstr "Ta séance de {day} passe à demain."
+
+#: app/coach/push_news.py
+msgid "Last week of this plan, a lighter one. How did it go?"
+msgstr "Dernière semaine de ce cycle, une semaine allégée. Alors, comment ça s’est passé ?"
+
+#: app/coach/push_news.py
+msgid "Your next plan is ready: {n} week, built from your feedback."
+msgid_plural "Your next plan is ready: {n} weeks, built from your feedback."
+msgstr[0] "Ton prochain cycle est prêt : {n} semaine, construit à partir de tes retours."
+msgstr[1] "Ton prochain cycle est prêt : {n} semaines, construit à partir de tes retours."
+
 #: app/coach/quick_replies.py
 msgid "Drop {exercise}"
 msgstr "Retirer {exercise}"
@@ -3428,6 +3457,14 @@ msgstr "E-mail après une absence"
 msgid "The coach's email after 10 days without opening the app (if they kept emails on)."
 msgstr "L’e-mail du coach après 10 jours sans ouvrir l’application (si les e-mails du coach sont activés)."
 
+#: app/features.py
+msgid "Phone notifications"
+msgstr "Notifications sur le téléphone"
+
+#: app/features.py
+msgid "A notification when the coach changes their week or asks a question (at most 2 a week)."
+msgstr "Une notification quand le coach change sa semaine ou lui pose une question (2 par semaine au plus)."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -3969,6 +4006,14 @@ msgstr "échauffement en mouvements seuls, sans cardio"
 #: app/models/warm_up.py
 msgid "the usual warm-up"
 msgstr "l’échauffement habituel"
+
+#: app/push.py
+msgid "Your new week is ready."
+msgstr "Ta nouvelle semaine est prête."
+
+#: app/push.py
+msgid "Your coach replied."
+msgstr "Ton coach t’a répondu."
 
 #: app/routers/adapt.py
 msgid "That change can't be read."

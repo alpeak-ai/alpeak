@@ -65,6 +65,11 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Email after time away"),
         i18n.N_("The coach's email after 10 days without opening the app (if they kept emails on)."),
     ),
+    Feature(
+        "push",
+        i18n.N_("Phone notifications"),
+        i18n.N_("A notification when the coach changes their week or asks a question (at most 2 a week)."),
+    ),
 )
 
 

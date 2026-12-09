@@ -5,7 +5,12 @@
 * POST /me/consent — agree to it (`version` must be the current one).
 * DELETE /me/consent — take that OK back: the app stops using the person's data (it
   stays until they delete it) and asks again next time.
-* GET /me/settings, PUT /me/settings — the language they read the app in.
+* GET /me/settings, PUT /me/settings — the language they read the app in, emails from
+  the coach, and the two phone notification switches (app/push.py).
+* POST /me/push/devices — this phone may get notifications (its token from Apple or
+  Google, and its time zone for quiet hours); POST /me/push/devices/remove forgets it.
+* POST /me/push/visibility — the app went off or back on screen (the coach's "your new
+  week is ready" when they left while it worked).
 * GET /me/plan — what their coaching includes now (trial, Coach, Free) and what they
   pay for (subscription state, one-month pass), whether this server takes payments, and
   the prices on sale (none when the provider can't be reached right now).
@@ -111,6 +116,11 @@ class SettingsOut(BaseModel):
     # email at all (no setting to show when it doesn't).
     coach_emails: bool = True
     sends_email: bool = False
+    # Phone notifications (app/push.py): changes to their week, questions from the coach,
+    # and whether this server sends any (no switches to show when it doesn't).
+    push_week: bool = True
+    push_questions: bool = True
+    sends_push: bool = False
 
 
 class SettingsIn(BaseModel):
@@ -118,6 +128,8 @@ class SettingsIn(BaseModel):
 
     locale: str | None = None
     coach_emails: bool | None = None
+    push_week: bool | None = None
+    push_questions: bool | None = None
 
 
 def _sends_email() -> bool:
@@ -126,11 +138,18 @@ def _sends_email() -> bool:
     return mail.enabled(get_container().settings)
 
 
+def _settings_out(user) -> SettingsOut:
+    from app import push
+
+    return SettingsOut(locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED),
+                       coach_emails=user.coach_emails, sends_email=_sends_email(),
+                       push_week=user.push_week, push_questions=user.push_questions,
+                       sends_push=push.enabled(get_container().settings))
+
+
 @router.get("/me/settings", response_model=SettingsOut)
 def get_settings_(user_id: str = Depends(get_user_id)) -> SettingsOut:
-    user = get_container().repo.get_user_model(user_id)
-    return SettingsOut(locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED),
-                       coach_emails=user.coach_emails, sends_email=_sends_email())
+    return _settings_out(get_container().repo.get_user_model(user_id))
 
 
 @router.put("/me/settings", response_model=SettingsOut)
@@ -144,9 +163,59 @@ def save_settings(body: SettingsIn, user_id: str = Depends(get_user_id)) -> Sett
         user.locale = locale
     if body.coach_emails is not None:
         user.coach_emails = body.coach_emails
+    if body.push_week is not None:
+        user.push_week = body.push_week
+    if body.push_questions is not None:
+        user.push_questions = body.push_questions
     repo.save_user_model(user)
-    return SettingsOut(locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED),
-                       coach_emails=user.coach_emails, sends_email=_sends_email())
+    return _settings_out(user)
+
+
+class PushDeviceIn(BaseModel):
+    token: str
+    platform: str  # "ios" | "android"
+    time_zone: str = ""
+
+
+class PushTokenIn(BaseModel):
+    token: str
+
+
+class VisibilityIn(BaseModel):
+    visible: bool
+
+
+@router.post("/me/push/devices", status_code=204)
+def add_push_device(body: PushDeviceIn, user_id: str = Depends(get_user_id)) -> Response:
+    from app import push
+
+    repo = get_container().repo
+    user = repo.get_user_model(user_id)
+    try:
+        push.add_device(user, body.token, body.platform, body.time_zone)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    repo.save_user_model(user)
+    return Response(status_code=204)
+
+
+@router.post("/me/push/devices/remove", status_code=204)
+def remove_push_device(body: PushTokenIn, user_id: str = Depends(get_user_id)) -> Response:
+    from app import push
+
+    repo = get_container().repo
+    user = repo.get_user_model(user_id)
+    if push.remove_device(user, body.token):
+        repo.save_user_model(user)
+    return Response(status_code=204)
+
+
+@router.post("/me/push/visibility", status_code=204)
+def app_visibility(body: VisibilityIn, user_id: str = Depends(get_user_id)) -> Response:
+    from app import push
+
+    push.app_visible(user_id, body.visible)
+    return Response(status_code=204)
 
 
 class SubscriptionOut(BaseModel):

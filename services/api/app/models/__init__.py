@@ -98,6 +98,8 @@ from .user import (
     Learning,
     LearningStatus,
     LearningType,
+    PendingPush,
+    PushDevice,
     UserModel,
 )
 from .waitlist import WaitlistEntry
@@ -168,6 +170,7 @@ __all__ = [
     "Observation",
     "ObservationKind",
     "PackStatus",
+    "PendingPush",
     "PerformedSet",
     "Plan",
     "PlanDiff",
@@ -176,6 +179,7 @@ __all__ = [
     "Prescription",
     "ProfileTrait",
     "ProgressionRule",
+    "PushDevice",
     "RAGResult",
     "ReadinessEntry",
     "RecoverySnapshot",

@@ -125,6 +125,7 @@ class BackgroundScheduler:
         state = self._state()
         self._run_test_member_sweep(now)
         self._run_auto_send()
+        self._run_push_outbox(now)
         # Pull once per day at the configured hour — or shortly after startup when this
         # deployment has never synced, so a fresh deployment shows Garmin data
         # immediately instead of waiting for 6am.
@@ -176,7 +177,8 @@ class BackgroundScheduler:
     def _check_in_for(self, user_id: str, today: date) -> None:
         """A plan that ended: the next one (app/coach/next_plan.py). Else the coach's
         check-in that's due for `user_id`'s current plan, if any."""
-        from app.coach import check_ins, comeback_mail, missed_week, next_plan
+        from app import i18n, push
+        from app.coach import check_ins, comeback_mail, missed_week, next_plan, push_news
 
         c = self.container
         plans = c.repo.list_plans(user_id)
@@ -186,13 +188,40 @@ class BackgroundScheduler:
         # Ten days away: one email from the coach, the next workout is ready
         # (app/coach/comeback_mail.py).
         comeback_mail.send_if_due(c.settings, c.repo, user, plans[-1])
-        if next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today) is not None:
+        built = next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today)
+        if built is not None:
+            with i18n.use(user.locale):
+                text = push_news.next_plan(built, bool(next_plan.feedback(plans[-1])))
+            push.queue(c.settings, c.repo, user_id, push.WEEK, text, route="/plan")
             return
         # A workout missed yesterday is moved first (app/coach/missed_week.py); its message
         # is the coach's word for the day, so no check-in comes on top of it.
-        if missed_week.rearrange(c.repo, c.catalog, user, plans[-1], today) is not None:
+        moved = missed_week.rearrange(c.repo, c.catalog, user, plans[-1], today)
+        if moved is not None:
+            with i18n.use(user.locale):
+                text = push_news.moved(moved.from_day, moved.to_day, today)
+            push.queue(c.settings, c.repo, user_id, push.WEEK, text, route="/today")
             return
-        check_ins.ask(c.repo, c.catalog, user, plans[-1], today)
+        asked = check_ins.ask(c.repo, c.catalog, user, plans[-1], today)
+        if asked is not None:
+            with i18n.use(user.locale):
+                text = push_news.check_in(asked.kind)
+            if text is not None:
+                push.queue(c.settings, c.repo, user_id, push.QUESTION, text, route="/coach")
+
+    def _run_push_outbox(self, now: datetime) -> None:
+        """Phone notifications whose hour has come (app/push.py): every wake."""
+        from app import push
+
+        if not push.enabled(self.container.settings):
+            return
+
+        def _one(uid: str) -> None:
+            user = self.container.repo.get_user_model(uid)
+            if user.push_outbox:
+                push.flush(self.container.settings, self.container.repo, user, now)
+
+        self._for_each_user(_one, None)
 
     def _user_ids(self) -> list[str]:
         """Everyone the daily work runs for: every user with stored state, and on a server

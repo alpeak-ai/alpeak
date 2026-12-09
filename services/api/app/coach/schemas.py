@@ -295,6 +295,9 @@ class AdaptPreviewOut(BaseModel):
     #: 2026-12-05). `expected_version` is then the plan's version after it, and
     #: POST /plans/{id}/undo puts the plan back while nothing else changed it.
     applied: bool = False
+    #: The plan checks' issues the athlete heard about and went ahead with ("keep
+    #: Wednesday anyway"): the save accepts these and nothing else. Server-side only.
+    accepted: list[str] = Field(default_factory=list, exclude=True)
 
 
 class RescheduleOptionOut(BaseModel):

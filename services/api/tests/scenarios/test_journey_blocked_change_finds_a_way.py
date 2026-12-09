@@ -25,7 +25,7 @@ from datetime import date, timedelta
 from app import i18n
 from app.coach import reply_guard, safety
 from app.coach.orchestrator import _schedule_reply
-from app.models import Plan
+from app.models import SINGLE_USER_ID, Plan
 
 from .harness import Scenario, today_then_day_after
 
@@ -302,3 +302,51 @@ def test_a_change_never_saved_is_forgotten_by_the_next_turn(scenario):
     assert user.pending_proposal is not None
     assert pending_proposal.context_note(user, _plan(s, plan_id)) is None
     assert user.pending_proposal is None
+
+
+def test_the_athlete_keeps_the_day_asked_for_anyway(scenario):
+    """Told tomorrow doesn't fit and offered another day, the athlete still wants tomorrow
+    ("garde demain quand même"): the move goes on their day, the save accepts exactly
+    what they were warned about, and nothing they read quotes the checks."""
+    from app.coach import change_commit
+    from app.coach.schemas import AdaptPreviewOut
+
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    plan_id, today_id, after_id = today_then_day_after(s)
+    _done_ahead(s, plan_id, after_id, skip_next=True)
+    tomorrow = date.today() + timedelta(days=1)
+    insist = "Non, garde demain quand même"
+    with i18n.use("fr"):
+        out = s.coach_tool("propose_plan_change", {"anyway": True, "ops": [
+            {"action": "move", "session_id": today_id, "day": "tomorrow"}]},
+            message=insist, athlete_words=insist)
+
+    assert out["applicable"], (out.get("new_issues"), out["ops"])
+    moves = {op["session_id"]: date.fromisoformat(op["new_date"]) for op in out["ops"]
+             if op["op"] == "move_session"}
+    assert moves[today_id] == tomorrow
+    assert out["accepted"] and "adjusted" not in out
+    seen = _athlete_sees(out)
+    assert not ISO.search(seen) and not any(w in seen for w in CHECK_WORDS), seen
+
+    preview = AdaptPreviewOut(**{k: v for k, v in out.items() if k in AdaptPreviewOut.model_fields})
+    assert "accepted" not in preview.model_dump()  # never sent to the app
+    saved = change_commit.commit(s.container.repo, s.container.catalog, SINGLE_USER_ID, preview)
+    assert saved is not None and saved.applied
+    after = {x.id: x.date for x in _plan(s, plan_id).all_sessions()}
+    assert after[today_id] == tomorrow
+
+
+def test_anyway_never_overrides_more_than_one_move(scenario):
+    """`anyway` is for one move the athlete insists on; a change that isn't one move
+    gets the usual way round (plan_fix), nothing accepted."""
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    _, today_id, _ = today_then_day_after(s)
+    with i18n.use("fr"):
+        out = s.coach_tool("propose_plan_change", {"anyway": True, "ops": [
+            {"action": "move", "session_id": today_id, "day": "tomorrow"},
+            {"action": "skip_session", "session_id": today_id}]},
+            message=ASKED, athlete_words=ASKED)
+    assert not out.get("accepted")

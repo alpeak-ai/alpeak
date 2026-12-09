@@ -15,7 +15,7 @@ of no use. So there is none. What made Apply safe stays, in code:
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from pydantic import ValidationError
 
@@ -56,7 +56,9 @@ def commit(repo: Repository, catalog: ExerciseCatalog, user_id: str,
             return None
         try:
             result = plan_service.apply_diff_versioned(
-                repo, catalog, preview.plan_id, diff, expected_version=expected)
+                repo, catalog, preview.plan_id, diff, expected_version=expected,
+                # As the card was checked: a past workout never logged trained nothing.
+                today=date.today(), accepted=preview.accepted)
         except PlanNotFoundError:
             return None
         if result.conflict:

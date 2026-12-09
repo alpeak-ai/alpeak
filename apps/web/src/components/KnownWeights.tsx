@@ -14,7 +14,7 @@ type Row = { kg: string; reps: string }
  *  weighted exercises, for anyone who knows (nobody has to: the coach starts light).
  *  Saved as their own word (it wins over a guess), then the upcoming workouts' starting
  *  weights are worked out again; the plan's exercises and days stay as they are. */
-export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
+export function KnownWeightsSheet({ onClose, onBack }: { onClose: () => void; onBack?: () => void }) {
   const { offline, reloadPlan, reloadProfile, toast } = useStore()
   const [lifts, setLifts] = useState<KnownWeight[] | null>(null)
   const [rows, setRows] = useState<Record<string, Row>>({})
@@ -50,7 +50,8 @@ export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
     try {
       const r = await saveKnownWeights(filled.map(({ l, kg, reps }) => ({ exercise_id: l.exercise_id, weight_kg: kg, reps })))
       toast(r.updated ? t`Starting weights set for your next workouts` : t`Saved`)
-      onClose()
+      // Opened from a workout: back to it, now showing the weights.
+      ;(onBack ?? onClose)()
       void reloadPlan()
       void reloadProfile()
     } catch (e) {
@@ -63,6 +64,7 @@ export function KnownWeightsSheet({ onClose }: { onClose: () => void }) {
     <Sheet
       title={t`Starting weights`}
       onClose={onClose}
+      onBack={onBack}
       footer={
         <button className="btn primary block" disabled={busy || offline || filled.length === 0} onClick={() => void save()}>
           {busy ? t`Saving…` : t`Set my starting weights`}

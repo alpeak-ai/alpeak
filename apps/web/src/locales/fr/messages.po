@@ -234,6 +234,10 @@ msgid "{d}d ago"
 msgstr "il y a {d} j"
 
 #: src/components/Plan.tsx
+msgid "{days, plural, one {# day later} other {# days later}}"
+msgstr "{days, plural, one {d’un jour} other {de # jours}}"
+
+#: src/components/Plan.tsx
 msgid "{days, plural, one {Schedule moved # day later} other {Schedule moved # days later}}"
 msgstr "{days, plural, one {Séances décalées de # jour} other {Séances décalées de # jours}}"
 
@@ -538,6 +542,10 @@ msgstr "1 personne entrée"
 msgid "1 week"
 msgstr "1 semaine"
 
+#: src/components/Plan.tsx
+msgid "1 week later"
+msgstr "d’une semaine"
+
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds less"
 msgstr "15 secondes de moins"
@@ -549,6 +557,10 @@ msgstr "15 secondes de plus"
 #: src/components/Plan.tsx
 msgid "2 weeks"
 msgstr "2 semaines"
+
+#: src/components/Plan.tsx
+msgid "2 weeks later"
+msgstr "de 2 semaines"
 
 #: src/components/AdminInsights.tsx
 msgid "30 days"
@@ -619,6 +631,10 @@ msgstr "À propos de toi"
 #: src/lib/muscles.ts
 msgid "abs"
 msgstr "abdos"
+
+#: src/components/You.tsx
+msgid "Account"
+msgstr "Compte"
 
 #: src/lib/traits.ts
 msgid "Activity"
@@ -883,6 +899,7 @@ msgstr "En déplacement : {0}"
 #: src/components/LogReview.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/Tour.tsx
+#: src/components/ui/Sheet.tsx
 msgid "Back"
 msgstr "Retour"
 
@@ -1288,6 +1305,11 @@ msgstr "Connecte les sources de tes séances et de ta récupération. Le coach l
 #: src/components/Integrations.tsx
 msgid "Connected"
 msgstr "Connecté"
+
+#: src/components/Integrations.tsx
+#: src/components/You.tsx
+msgid "Connected apps"
+msgstr "Applications connectées"
 
 #: src/components/Integrations.tsx
 msgid "Connecting…"
@@ -1723,10 +1745,6 @@ msgstr "Tes semaines, par date. Ouvre une séance pour voir ses exercices, ou «
 msgid "Every week: the next plan is built around it too"
 msgstr "Chaque semaine : tes prochains cycles en tiendront compte aussi"
 
-#: src/components/Plan.tsx
-msgid "Every workout from the week you pick onward moves later by the same amount."
-msgstr "Toutes tes séances à partir de la semaine choisie sont décalées d’autant."
-
 #: src/components/WhySheet.tsx
 msgid "Evidence"
 msgstr "Sources"
@@ -1882,6 +1900,14 @@ msgstr "Français"
 msgid "From"
 msgstr "De"
 
+#: src/components/Plan.tsx
+msgid "from last week on"
+msgstr "à partir de la semaine dernière"
+
+#: src/components/Plan.tsx
+msgid "from next week on"
+msgstr "à partir de la semaine prochaine"
+
 #: src/components/AdminInsights.tsx
 msgid "from Settings"
 msgstr "depuis Réglages"
@@ -1890,6 +1916,18 @@ msgstr "depuis Réglages"
 #: src/components/Admin.tsx
 msgid "From the website {0}"
 msgstr "Depuis le site {0}"
+
+#: src/components/Plan.tsx
+msgid "from the week of {day} on"
+msgstr "à partir de la semaine du {day}"
+
+#: src/components/Plan.tsx
+msgid "from this week on"
+msgstr "à partir de cette semaine"
+
+#: src/components/Plan.tsx
+msgid "from week {ordinal} on"
+msgstr "à partir de la semaine {ordinal}"
 
 #: src/lib/traits.ts
 msgid "From what you told the coach."
@@ -2117,6 +2155,10 @@ msgstr "Taille, pieds"
 #: src/components/SetupFlow.tsx
 msgid "Height, inches"
 msgstr "Taille, pouces"
+
+#: src/components/You.tsx
+msgid "Help"
+msgstr "Aide"
 
 #: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
@@ -2400,11 +2442,6 @@ msgstr "Blessure"
 #: src/components/SwapSheet.tsx
 msgid "Instead of {name}"
 msgstr "À la place de {name}"
-
-#: src/components/Integrations.tsx
-#: src/components/You.tsx
-msgid "Integrations"
-msgstr "Intégrations"
 
 #: src/components/ProfileCards.tsx
 msgid "Intermediate"
@@ -3581,6 +3618,7 @@ msgstr "Je préfère ne pas le dire"
 msgid "Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear."
 msgstr "Préférer passe en premier. J’ai, c’est ce que le coach peut utiliser. Jamais, c’est jamais, même si tu le demandes par son nom. Le poids du corps est toujours disponible. Appuie à nouveau pour effacer."
 
+#: src/components/You.tsx
 #: src/lib/traits.ts
 msgid "Preferences"
 msgstr "Préférences"
@@ -4439,6 +4477,10 @@ msgid "Sync"
 msgstr "Synchroniser"
 
 #: src/components/Integrations.tsx
+msgid "Sync automatically"
+msgstr "Synchroniser automatiquement"
+
+#: src/components/Integrations.tsx
 #: src/components/SyncBar.tsx
 #: src/components/Today.tsx
 msgid "Sync failed"
@@ -4771,6 +4813,7 @@ msgstr "Trop d’essais. Demande un nouveau code."
 msgid "took {tk}"
 msgstr "réel {tk}"
 
+#: src/components/You.tsx
 #: src/lib/traits.ts
 msgid "Training"
 msgstr "Entraînement"
@@ -5188,8 +5231,8 @@ msgid "When you connect Garmin, you choose on Garmin's own page what it shares, 
 msgstr "Quand tu connectes Garmin, tu choisis sur la page de Garmin ce qu’il partage, puis Garmin envoie tes séances, ton sommeil et ta fréquence cardiaque à l’application. Garmin traite tes données selon <0>sa propre politique de confidentialité</0>."
 
 #: src/components/Consent.tsx
-msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
-msgstr "Quand tu connectes l’application santé de ton téléphone, elle partage tes séances, ton sommeil et ta fréquence cardiaque avec Alpeak. C’est là que tu choisis ce qu’Alpeak peut lire. Déconnecte une application à tout moment dans Réglages → Intégrations."
+msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Connected apps."
+msgstr "Quand tu connectes l’application santé de ton téléphone, elle partage tes séances, ton sommeil et ta fréquence cardiaque avec Alpeak. C’est là que tu choisis ce qu’Alpeak peut lire. Déconnecte une application à tout moment dans Réglages → Applications connectées."
 
 #: src/components/SetupFlow.tsx
 msgid "Where"
@@ -5609,8 +5652,8 @@ msgid "Your starting line"
 msgstr "Ton point de départ"
 
 #: src/components/You.tsx
-msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need a membership."
-msgstr "Ton essai dure jusqu’au {trialEnds}. Ensuite, ton entraînement, l’enregistrement et la synchronisation restent, mais discuter avec ton coach, les ajustements hebdomadaires et l’apprentissage à partir de tes séances nécessitent un abonnement."
+msgid "Your trial runs until {trialEnds}."
+msgstr "Ton essai gratuit dure jusqu’au {trialEnds}"
 
 #: src/components/SetupFlow.tsx
 msgid "Your week"
@@ -5619,6 +5662,10 @@ msgstr "Ta semaine"
 #: src/components/ProfileCards.tsx
 msgid "Your workouts"
 msgstr "Tes séances"
+
+#: src/components/Plan.tsx
+msgid "Your workouts {start} move {by}."
+msgstr "Tes séances {start} sont repoussées {by}."
 
 #: src/components/Welcome.tsx
 msgid "Your workouts and recovery come in on their own. The coach uses them to set up your training."

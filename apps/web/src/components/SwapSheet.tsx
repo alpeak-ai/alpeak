@@ -10,8 +10,8 @@ type Reason = 'not_for_me' | 'this_workout'
 
 /** Swap one exercise: why first (it decides how far the swap goes), then what instead.
  *  "It hurts" goes to the coach, who asks and adapts. */
-export function SwapSheet({ session, presc, onClose, onDone }: {
-  session: Session; presc: Prescription; onClose: () => void; onDone: () => void
+export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
+  session: Session; presc: Prescription; onClose: () => void; onBack?: () => void; onDone: () => void
 }) {
   const { plan, replacePlan, toast, setCoachDraft, setTab } = useStore()
   const [reason, setReason] = useState<Reason | null>(null)
@@ -51,7 +51,7 @@ export function SwapSheet({ session, presc, onClose, onDone }: {
 
   if (!reason) {
     return (
-      <Sheet title={t`Swap ${name}`} onClose={onClose}>
+      <Sheet title={t`Swap ${name}`} onClose={onClose} onBack={onBack}>
         <div className="action-list" data-testid="swap-why">
           <button className="action-row" onClick={() => setReason('not_for_me')}>{t`Not for me`}</button>
           <button className="action-row" onClick={() => setReason('this_workout')}>{t`Just this workout`}</button>
@@ -61,7 +61,7 @@ export function SwapSheet({ session, presc, onClose, onDone }: {
     )
   }
   return (
-    <Sheet title={t`Instead of ${name}`} onClose={onClose}>
+    <Sheet title={t`Instead of ${name}`} onClose={onClose} onBack={onBack}>
       {options === null ? (
         <div className="card skeleton" style={{ height: 120 }} />
       ) : options.length === 0 ? (

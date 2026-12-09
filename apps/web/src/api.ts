@@ -467,6 +467,12 @@ export async function uploadPhoneStore(id: string, body: HealthUpload): Promise<
   }))
 }
 
+export async function setAutoSync(id: string, on: boolean): Promise<Integrations> {
+  return json<Integrations>(await apiFetch(`${API_URL}/integrations/${encodeURIComponent(id)}/auto-sync`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }),
+  }))
+}
+
 export async function disconnectIntegration(id: string): Promise<Integrations> {
   return json<Integrations>(await apiFetch(`${API_URL}/integrations/${encodeURIComponent(id)}`, { method: 'DELETE' }))
 }

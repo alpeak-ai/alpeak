@@ -39,6 +39,17 @@ export function Plan() {
   // The holiday check-in's "Away" tap opens the sheet on Away, with the days filled in.
   const [awayAsk] = useState<AwayRequest | null>(() => takeAwayRequest())
   useEffect(() => { if (awayAsk) setEventSheet(true) }, [awayAsk])
+  // A link to one workout (/plan?workout=<id>, e.g. from a watch app's calendar) opens it.
+  const [linked] = useState(() => new URLSearchParams(window.location.search).get('workout'))
+  useEffect(() => {
+    if (!linked || !plan) return
+    window.history.replaceState(null, '', window.location.pathname)
+    const s = allSessions(plan).find((x) => x.id === linked)
+    if (!s) return
+    const w = allWeeks(plan).find((x) => x.week.sessions.some((y) => y.id === s.id))
+    if (w) setOpen((o) => new Set(o).add(w.ordinal))
+    setDetailFor(s)
+  }, [linked, plan])
   // An event's ways to fit the week: `picked` is the one in the plan (the best, saved at
   // once), null when none is; `version` the plan's after it.
   const [eventCard, setEventCard] = useState<{ preview: AdaptPreview; picked: number | null; version: number | null; conflict?: boolean } | null>(null)
@@ -281,7 +292,7 @@ export function Plan() {
           ]}
         />
       )}
-      {shift && <ShiftSheet weeks={planWeeks(plan).map((w) => { const m = weekMonday(w.week); return m ? weekLabel(m, today) : t`Week ${w.ordinal}` })} current={cw && !cw.extra ? cw.ordinal : 1} onClose={() => setShift(false)} onApply={(from, days) => {
+      {shift && <ShiftSheet weeks={planWeeks(plan).map((w) => { const m = weekMonday(w.week); return { label: m ? weekLabel(m, today) : t`Week ${w.ordinal}`, from: shiftFrom(m, w.ordinal, today) } })} current={cw && !cw.extra ? cw.ordinal : 1} onClose={() => setShift(false)} onApply={(from, days) => {
         setShift(false)
         void run('shift', async () => {
           replacePlan(await slidePlan(planId, from, days))
@@ -379,16 +390,36 @@ function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen 
   )
 }
 
-function ShiftSheet({ weeks, current, onClose, onApply }: { weeks: string[]; current: number; onClose: () => void; onApply: (from: number, days: number) => void }) {
+/** "from next week on", for the Shift schedule summary line. */
+function shiftFrom(monday: string | null, ordinal: number, today: string): string {
+  if (!monday) return t`from week ${ordinal} on`
+  const cur = weekStart(today)
+  if (monday === cur) return t`from this week on`
+  if (monday === addDays(cur, 7)) return t`from next week on`
+  if (monday === addDays(cur, -7)) return t`from last week on`
+  const sameYear = monday.slice(0, 4) === today.slice(0, 4)
+  const day = fmtDay(monday, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })
+  return t`from the week of ${day} on`
+}
+
+function shiftBy(days: number): string {
+  if (days === 7) return t`1 week later`
+  if (days === 14) return t`2 weeks later`
+  return plural(days, { one: '# day later', other: '# days later' })
+}
+
+function ShiftSheet({ weeks, current, onClose, onApply }: { weeks: { label: string; from: string }[]; current: number; onClose: () => void; onApply: (from: number, days: number) => void }) {
   const [from, setFrom] = useState(current)
   const [days, setDays] = useState(7)
+  const start = weeks[from - 1]?.from ?? ''
+  const by = shiftBy(days)
   return (
     <Sheet title={t`Shift schedule`} onClose={onClose} footer={<button className="btn primary block" onClick={() => onApply(from, days)}><Trans>Shift</Trans></button>}>
-      <p className="hint"><Trans>Every workout from the week you pick onward moves later by the same amount.</Trans></p>
+      <p className="hint" aria-live="polite">{t`Your workouts ${start} move ${by}.`}</p>
       <label className="field">
         <span><Trans>Starting from</Trans></span>
         <select value={from} onChange={(e) => setFrom(Number(e.target.value))}>
-          {weeks.map((label, i) => <option key={i} value={i + 1}>{label}</option>)}
+          {weeks.map((w, i) => <option key={i} value={i + 1}>{w.label}</option>)}
         </select>
       </label>
       <div className="field" role="group" aria-labelledby="shift-by">

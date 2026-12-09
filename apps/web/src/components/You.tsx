@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { revealSoon } from '../lib/reveal'
 import { Trans } from '@lingui/react/macro'
 import {
@@ -289,23 +289,32 @@ export function Settings() {
         <h1><Trans>Settings</Trans></h1>
       </header>
 
+      {/* A few short groups instead of one long list. A group with nothing to show here
+          (no payments, no sign-in, ...) is hidden by CSS (.settings-group:has(:empty)). */}
       <section className="card settings-card">
-        <CoachingThisMonth />
         <MembershipRow m={membership} onOpen={() => setSheet('membership')} />
+        <CoachingThisMonth />
+      </section>
+
+      <SettingsGroup title={t`Training`}>
         {/* Only when this device has something to connect (the phone app's health store, or
             the server's own Garmin login): an empty list is a dead end, not a promise. */}
         {conn.hasIntegrations && (
           <button className="setting" onClick={() => setSheet('integrations')}>
-            <span className="grow"><Trans>Integrations</Trans></span>
+            <span className="grow"><Trans>Connected apps</Trans></span>
             <span className={`badge ${conn.integrations[0]}`}>{conn.integrations[1]}</span>
             <Icon name="chevron" size={16} />
           </button>
         )}
-        <button className="setting" onClick={() => setSheet('data')}>
-          <span className="grow"><Trans>Your data</Trans></span>
-          <Icon name="chevron" size={16} />
-        </button>
-        <CoachEmailsRow />
+        {plan && (
+          <button className="setting" onClick={() => setSheet('reset-plan')}>
+            <span className="grow"><Trans>Reset plan</Trans></span>
+            <Icon name="chevron" size={16} />
+          </button>
+        )}
+      </SettingsGroup>
+
+      <SettingsGroup title={t`Preferences`}>
         {SHIPPED.length > 1 && (
           <button className="setting" onClick={() => setSheet('language')}>
             <span className="grow"><Trans>Language</Trans></span>
@@ -319,6 +328,10 @@ export function Settings() {
           <Icon name="chevron" size={16} />
         </button>
         <SoundsRow />
+        <CoachEmailsRow />
+      </SettingsGroup>
+
+      <SettingsGroup title={t`Help`}>
         {plan && (
           <button className="setting" onClick={startTour}>
             <span className="grow"><Trans>Show me around</Trans></span>
@@ -332,12 +345,13 @@ export function Settings() {
             <Icon name="chevron" size={16} />
           </button>
         )}
-        {plan && (
-          <button className="setting" onClick={() => setSheet('reset-plan')}>
-            <span className="grow"><Trans>Reset plan</Trans></span>
-            <Icon name="chevron" size={16} />
-          </button>
-        )}
+      </SettingsGroup>
+
+      <SettingsGroup title={t`Account`}>
+        <button className="setting" onClick={() => setSheet('data')}>
+          <span className="grow"><Trans>Your data</Trans></span>
+          <Icon name="chevron" size={16} />
+        </button>
         <button className="setting" onClick={() => setSheet('restart')}>
           <span className="grow"><Trans>Start over</Trans></span>
           <Icon name="chevron" size={16} />
@@ -355,13 +369,16 @@ export function Settings() {
             <span className="grow"><Trans>Sign out</Trans></span>
           </button>
         )}
-        {admin && (
+      </SettingsGroup>
+
+      {admin && (
+        <section className="card settings-card">
           <button className="setting" onClick={() => openSettings('admin')}>
             <span className="grow"><Trans>Admin</Trans></span>
             <Icon name="chevron" size={16} />
           </button>
-        )}
-      </section>
+        </section>
+      )}
 
       <p className="version">
         <Trans>Version {__APP_VERSION__}</Trans>
@@ -381,6 +398,16 @@ export function Settings() {
         <MembershipSheet initial={membership} paid={paid} onClose={() => { setSheet(null); void reloadMembership() }} />
       )}
     </div>
+  )
+}
+
+/** One Settings group: a short heading over its own card of rows. */
+function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="settings-group">
+      <h2 className="settings-group-title">{title}</h2>
+      <div className="card settings-card">{children}</div>
+    </section>
   )
 }
 
@@ -501,7 +528,7 @@ function CoachingThisMonth() {
   const note = free
     ? a.message
     : a.tier === 'trial' && a.trial_ends_on
-      ? t`Your trial runs until ${trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need a membership.`
+      ? t`Your trial runs until ${trialEnds}.`
       : a.state === 'ok'
         ? t`Renews ${renews}.`
         : a.message

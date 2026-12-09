@@ -9,6 +9,8 @@ Current tasks:
   from the ingested history (DESIGN.md §7 Phase A); later pulls cover the last 3 days,
   fold them into the plan, trigger crystallization, run medium-loop adaptation
 - Crystallization (after each pull)
+- Auto-send (every wake): plan changes go to the connected workout target (the Garmin
+  calendar) within minutes, for connections whose "Sync automatically" switch is on
 - Periodic knowledge synthesis (checked daily after the pull, runs on its weekly cadence):
   bounded synthesis over new observations, queued in the curation gate for manual review
   (DESIGN.md §9 long loop; `app/knowledge/periodic.py`)
@@ -39,8 +41,9 @@ from app.tenancy import acting_as, runs_own_server
 
 logger = logging.getLogger("ai-gym-coach.scheduler")
 
-# How often to check if it's time for a daily pull (seconds)
-_CHECK_INTERVAL = 3600  # every hour
+# How often the loop wakes (seconds): the daily jobs run once a day whatever this is; the
+# auto-send runs every wake, so plan changes reach the watch within a few minutes.
+_CHECK_INTERVAL = 300  # every 5 minutes
 
 # The hour of day (0-23) to trigger the daily pull
 _PULL_HOUR = 6  # 6am
@@ -121,6 +124,7 @@ class BackgroundScheduler:
         today = now.date()
         state = self._state()
         self._run_test_member_sweep(now)
+        self._run_auto_send()
         # Pull once per day at the configured hour — or shortly after startup when this
         # deployment has never synced, so a fresh deployment shows Garmin data
         # immediately instead of waiting for 6am.
@@ -250,7 +254,8 @@ class BackgroundScheduler:
         c = self.container
         if self._away(user_id):
             return
-        sources = integrations_of(c).sources(user_id)
+        # Only connections left on "Sync automatically"; the others wait for a tap on Sync.
+        sources = integrations_of(c).auto_sources(user_id)
         if not sources:
             # Nothing connected is not a failure: the Integrations page says so.
             logger.debug("no provider connected — skipping daily pull")
@@ -437,7 +442,7 @@ class BackgroundScheduler:
         c = self.container
         if self._away(user_id):
             return
-        target = integrations_of(c).workout_target(user_id)
+        target = integrations_of(c).auto_target(user_id)
         if target is None:
             return
         from app.coach import red_flags
@@ -461,6 +466,42 @@ class BackgroundScheduler:
             )
         else:
             logger.info("%s push top-up: %d session(s) in the window", target.name, len(results))
+
+    def _run_auto_send(self, user_id: str | None = None) -> None:
+        self._for_each_user(self._auto_send_for, user_id)
+
+    def _auto_send_for(self, user_id: str) -> None:
+        """Bring the workout target in line with the current plan when it changed (a coach
+        edit, a move, an Undo, a new plan) or the window rolled to a new day, so the watch
+        follows the plan without a tap on Sync. The target compares each workout with what
+        it last sent and only calls out for the ones that differ. Skipped while a sync runs
+        (it sends too), while the person is away a month, and while the plan is on hold."""
+        c = self.container
+        target = integrations_of(c).auto_target(user_id)
+        if target is None:
+            return
+        latest = c.sync_jobs.latest(user_id)
+        if latest is not None and latest.running:
+            return
+        if self._away(user_id):
+            return
+        from app.coach import red_flags
+
+        if red_flags.plan_pause(c.repo.get_user_model(user_id)) is not None:
+            return
+        plans = c.repo.list_plans(user_id)
+        if not plans:
+            return
+        try:
+            results = target.push_plan(plans[-1], dry_run=False)
+        except Exception:
+            logger.exception("%s auto-send failed", target.name)
+            return
+        changed = [r for r in results if r.changed and r.status in ("scheduled", "uploaded")]
+        failed = [r for r in results if r.status == "error"]
+        if changed or failed:
+            logger.info("%s auto-send: %d changed, %d failed%s", target.name, len(changed),
+                        len(failed), f" ({failed[0].detail})" if failed else "")
 
     def _run_identity_deletions(self) -> None:
         """Retry deleting sign-ins at the provider that an account delete couldn't reach."""

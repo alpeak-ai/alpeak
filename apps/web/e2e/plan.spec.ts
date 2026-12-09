@@ -157,13 +157,26 @@ test('away with no equipment changes those workouts, and removing it puts them b
   expect(restored?.prescriptions.map((p) => p.exercise_id)).toEqual(before)
 })
 
+test('a link to one workout opens it on the plan', async ({ page }) => {
+  // Thib, 2026-12-09: a workout on the Garmin calendar links back to it in Alpeak.
+  const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
+  const sessions = plans[plans.length - 1].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
+  const later = sessions.filter((x) => x.status === 'planned' && x.prescriptions.length > 0).at(-1)!
+  await page.goto(`/plan?workout=${later.id}`)
+  const sheet = page.getByRole('dialog')
+  await expect(sheet).toBeVisible()
+  await expect(sheet).toContainText(later.prescriptions[0].display_name)
+  await expect(page).toHaveURL(/\/plan$/)
+})
+
 test('Shift schedule says what it does and moves the weeks later', async ({ page }) => {
   await page.getByRole('button', { name: 'Plan actions' }).click()
   await page.getByRole('button', { name: 'Shift schedule' }).click()
   const sheet = page.getByRole('dialog')
-  await expect(sheet).toContainText('Every workout from the week you pick onward moves later by the same amount.')
+  await expect(sheet.getByText(/^Your workouts from (this|next) week on move 1 week later\.$/)).toBeVisible()
   for (const name of ['1 day', '2 days', '3 days', '1 week', '2 weeks']) await expect(sheet.getByRole('button', { name, exact: true })).toBeVisible()
   await sheet.getByRole('button', { name: '2 days', exact: true }).click()
+  await expect(sheet.getByText(/^Your workouts from .* on move 2 days later\.$/)).toBeVisible()
   await sheet.getByRole('button', { name: 'Shift', exact: true }).click()
   await expect(page.getByText('Schedule moved 2 days later')).toBeVisible()
 })

@@ -2,7 +2,7 @@
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 
-118 rules, 40 mechanism claims, 51 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
+119 rules, 40 mechanism claims, 51 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
 
 ## Goal
 
@@ -69,6 +69,7 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
 | `events.spacing.v1` | **Space lifting and sport that work the same muscles.** min_hours 48; intensity_weight …. The same 48 h same-muscle rule the validator enforces between sessions, applied to a planned sport. How much a sport loads a muscle (the intensity weights) is coaching convention. | evidence | Recovery between sessions for the same muscle (low) |
+| `events.ease_after_sport.v1` | **A run or match outside the plan eases the next workout for those muscles.** min_minutes 20; extra_rir 1 (range 1-2); fewer_sets_from_minutes 60 (range 45-120); min_sets 2. Acted on when a workout from a watch or phone arrives: an endurance or sport session of at least `min_minutes` that loads muscles (athlete_state.sport_muscles), and a planned workout later that day or the next training some of them. Only the lifts for those muscles change: `extra_rir` more rep in the tank, and from `fewer_sets_from_minutes` one set fewer on lifts with more than `min_sets` sets. Finishers are left alone. Once per workout; Undo puts it back. Convention: the same-muscle spacing of events.spacing.v1 applied after the fact, kept small because how much a given session tires the next day's lifts varies a lot between people. | convention | Recovery between sessions for the same muscle (low); Reps in reserve (RIR) and RPE (low) |
 | `events.option_score.v1` | **The best ways to fit your week around an event.** weights …; eased_factor 0.5; max_options 3. Score = 100 x share of the week's sets kept, minus 3 per set for the event's muscles within 48 h (weighted by intensity), 5 per lifting session on a hard event's day, 3 per session moved, 1 per day it moves and 1 per eased lift. Eased lifts (one set fewer, one more rep in reserve) count half. | convention | — |
 | `events.recurring.v1` | **Your week built around a weekly sport.** —. Weekdays are chosen to keep the sport's muscles 48 h from lifting for them, staying as close as possible to the athlete's own training days. | preference | — |
 | `events.unavailable.v1` | **No workout on days you can't train.** — | preference | — |

@@ -745,6 +745,7 @@
         "effect": "reps in reserve is a usable way to set and adjust effort",
         "rules": [
           "effort.rir.v1",
+          "events.ease_after_sport.v1",
           "readiness.ease_today.v1"
         ]
       }

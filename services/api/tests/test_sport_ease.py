@@ -112,3 +112,18 @@ def test_workouts_a_provider_sends_count_straight_away(client):  # noqa: F811
     assert done.status is SessionStatus.done and done.activity_id == "g-lift"
     # Sent again (Garmin resends a corrected workout): counted once.
     assert pull_sync.fold_arrived(cont, U, [lift]) == 0
+
+
+def test_workouts_sent_while_sync_automatically_is_off_wait_for_a_tap(client):  # noqa: F811
+    from app.integrations.registry import integrations_of
+
+    cont = get_container()
+    plan = _plan(cont)
+    session = next(s for s in plan.all_sessions() if s.date < date.today())
+    integrations_of(cont).set_auto_sync(U, "garmin", False)
+    lift = ActivitySummary(provider="garmin", external_id="g-lift", kind=ActivityKind.strength,
+                           start=datetime(session.date.year, session.date.month, session.date.day, 18, tzinfo=UTC),
+                           day=session.date, name="Strength", duration_seconds=3000)
+    assert pull_sync.fold_arrived(cont, U, [lift]) == 0
+    still = next(s for s in cont.repo.get_plan(plan.id).all_sessions() if s.id == session.id)
+    assert still.status is not SessionStatus.done

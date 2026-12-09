@@ -2661,6 +2661,10 @@ msgstr "Let everyone in"
 msgid "Let in"
 msgstr "Let in"
 
+#: src/components/SwapSheet.tsx
+msgid "Let the coach pick"
+msgstr "Let the coach pick"
+
 #: src/components/Today.tsx
 msgid "Let's set up your training"
 msgstr "Let's set up your training"

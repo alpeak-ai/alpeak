@@ -558,6 +558,8 @@ h1, h2, h3 { text-wrap: balance; }
 .action-row { text-align: left; padding: 14px 0; border-top: 1px solid var(--line); font-size: 1.0938rem; font-weight: 550; }
 .action-row:first-child { border-top: 0; }
 .action-row.danger { color: var(--danger); }
+.action-row.accent { color: var(--accent-text); }
+.action-list:has(> .action-row.accent) { border-bottom: 1px solid var(--line); }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .field > span { font-size: 0.9062rem; font-weight: 600; color: var(--muted); }
 .field input, .field select {

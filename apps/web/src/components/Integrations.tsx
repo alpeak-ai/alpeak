@@ -230,7 +230,7 @@ function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; 
                 onClose()
               } catch (e) { toast(errMsg(e), 'error') }
               setBusy(false)
-            }}>{confirm ? t`Disconnect` : t`Disconnect…`}</button>
+            }}>{busy && provider.can_send_workouts ? t`Removing workouts…` : confirm ? t`Disconnect` : t`Disconnect…`}</button>
           )}
           <button className="btn primary" disabled={syncing || offline} onClick={() => { onClose(); void startSync('sync', plan?.id) }}>
             {syncing ? t`Syncing…` : t`Sync now`}
@@ -281,7 +281,13 @@ function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; 
       {provider.connect_method === 'phone_app' && phoneStore() === 'health_connect' && (
         <button className="btn ghost block" onClick={() => { void openStoreSettings().catch((e: unknown) => toast(errMsg(e), 'error')) }}><Trans>Choose what's shared</Trans></button>
       )}
-      {confirm && <p className="detail"><Trans>Syncing stops. Workouts and history already imported stay.</Trans></p>}
+      {confirm && (
+        <p className="detail">
+          {provider.can_send_workouts
+            ? t`Syncing stops, and Alpeak's workouts are removed from ${provider.name}. This can take a few seconds. Workouts and history already imported stay.`
+            : t`Syncing stops. Workouts and history already imported stay.`}
+        </p>
+      )}
     </Sheet>
   )
 }

@@ -3836,6 +3836,10 @@ msgstr "Removed {removed} addresses"
 msgid "Removed 1 address"
 msgstr "Removed 1 address"
 
+#: src/components/Integrations.tsx
+msgid "Removing workouts…"
+msgstr "Removing workouts…"
+
 #: src/components/You.tsx
 msgid "Renews {renews}."
 msgstr "Renews {renews}."
@@ -4579,6 +4583,11 @@ msgstr "Synced, with issues"
 #: src/components/SyncBar.tsx
 msgid "Syncing"
 msgstr "Syncing"
+
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Syncing stops, and Alpeak's workouts are removed from {0}. This can take a few seconds. Workouts and history already imported stay."
+msgstr "Syncing stops, and Alpeak's workouts are removed from {0}. This can take a few seconds. Workouts and history already imported stay."
 
 #: src/components/Integrations.tsx
 msgid "Syncing stops. Workouts and history already imported stay."

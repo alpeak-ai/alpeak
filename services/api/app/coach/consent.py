@@ -36,7 +36,8 @@ from app.models.user import MIN_AGE
 # counted as daily totals that say nobody's name.
 # 2026-12-08.1: Garmin (official program): it sends workouts, sleep and heart rate once
 # connected on its own consent page.
-CURRENT_VERSION = "2026-12-08.1"
+# 2026-12-09.1: notifications in the phone app, delivered by Apple or Google.
+CURRENT_VERSION = "2026-12-09.1"
 WITHDRAWN = "withdrawn"
 
 # Reachable before consenting (exact paths, or prefixes ending in "/").

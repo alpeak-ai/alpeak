@@ -34,3 +34,17 @@ test('"It hurts" hands it to the coach', async ({ page }) => {
   await page.getByRole('button', { name: 'It hurts' }).click()
   await expect(page.getByRole('textbox')).toHaveValue(`${name} hurts when I do it.`)
 })
+
+test('the coach picks the swap when you don\'t mind which', async ({ page }) => {
+  await page.getByRole('button', { name: /details$/ }).first().click()
+  const first = page.getByRole('dialog').getByRole('button', { name: /^How to do / }).first()
+  const name = ((await first.getAttribute('aria-label')) ?? '').replace('How to do ', '')
+  await first.click()
+  await page.getByTestId('swap-exercise').click()
+  await page.getByRole('button', { name: 'Just this workout' }).click()
+  const top = page.getByTestId('swap-options').getByRole('button').first()
+  await expect(top).toBeVisible()
+  const pick = (await top.innerText()).trim()
+  await page.getByTestId('swap-coach-pick').click()
+  await expect(page.getByText(`${pick} instead of ${name} for this workout.`)).toBeVisible()
+})

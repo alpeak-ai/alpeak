@@ -11,7 +11,8 @@ The athlete taps an exercise, picks why, then what instead:
 "It hurts" is not a swap here: the app hands it to the coach, whose pain path asks and
 adapts (safety.pain.v1). The choices are the planner's (`planner.alternatives_for`): same
 movement and kind, inside the athlete's equipment, level, injuries and dislikes, not already
-in the workout. The swap goes through the plan's diff path like any change.
+in the workout, one per kind of equipment first (a dumbbell row offers a cable, machine or
+bodyweight row, not three more dumbbell rows). The swap goes through the plan's diff path like any change.
 """
 
 from __future__ import annotations
@@ -53,7 +54,7 @@ def _target(plan: Plan, session_id: str, prescription_id: str):
 
 
 def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str,
-            prescription_id: str, *, limit: int = 3) -> list[Exercise]:
+            prescription_id: str, *, limit: int = 4) -> list[Exercise]:
     """What the exercise can be swapped for, best first (none: nothing else fits)."""
     from app.coach import novelty, planner
     from app.coach.profile import ProfileService

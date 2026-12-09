@@ -34,9 +34,9 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
     onClose()
   }
 
-  async function pick(exerciseId: string) {
+  async function pick(exerciseId: string, by: string = exerciseId) {
     if (!plan || !reason) return
-    setBusy(exerciseId)
+    setBusy(by)
     try {
       const out = await swapExercise(plan.id, session.id, presc.id, exerciseId, reason)
       replacePlan(out.plan)
@@ -67,6 +67,15 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
       ) : options.length === 0 ? (
         <p className="muted">{t`Nothing else fits here with your equipment. Ask your coach for ideas.`}</p>
       ) : (
+        <>
+        {/* The list comes best first for this athlete (lifts they do or named, their
+            preferred equipment), so the coach's pick is the top one. */}
+        <div className="action-list">
+          <button className="action-row accent" data-testid="swap-coach-pick" disabled={!!busy}
+            onClick={() => void pick(options[0].exercise_id, 'coach')}>
+            {busy === 'coach' ? <span className="spinner" /> : t`Let the coach pick`}
+          </button>
+        </div>
         <div className="action-list" data-testid="swap-options">
           {options.map((o) => (
             <button key={o.exercise_id} className="action-row" disabled={!!busy} onClick={() => void pick(o.exercise_id)}>
@@ -74,6 +83,7 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
             </button>
           ))}
         </div>
+        </>
       )}
     </Sheet>
   )

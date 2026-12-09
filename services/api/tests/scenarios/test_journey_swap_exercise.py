@@ -35,7 +35,7 @@ def test_not_for_me_swaps_it_everywhere_and_it_never_comes_back(scenario):
     r = s.client.get(_path(plan, session, presc))
     assert r.status_code == 200, r.text
     options = r.json()["options"]
-    assert 1 <= len(options) <= 3
+    assert 1 <= len(options) <= 4
     old = s.exercise(presc["exercise_id"])
     in_workout = {p["exercise_id"] for p in session["prescriptions"]}
     for o in options:

@@ -99,11 +99,12 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const sets = session.prescriptions.reduce((n, p) => n + p.sets, 0)
   const hasWhy = (session.why?.length ?? 0) > 0 || session.prescriptions.some((p) => (p.why?.length ?? 0) > 0)
   const shared = sharedCue(session.prescriptions)
-  if (why) return <WhySheet title={why.title} sections={why.sections} onClose={() => setWhy(null)} />
-  if (weights) return <KnownWeightsSheet onClose={() => setWeights(false)} />
-  if (warmUpOpen && session.warm_up) return <WarmUpSheet warmUp={session.warm_up} figures={figures} onClose={() => setWarmUpOpen(false)} />
+  // A sheet opened from this one: Back returns here, Close closes both (one tap gets out).
+  if (why) return <WhySheet title={why.title} sections={why.sections} onClose={onClose} onBack={() => setWhy(null)} />
+  if (weights) return <KnownWeightsSheet onClose={onClose} onBack={() => setWeights(false)} />
+  if (warmUpOpen && session.warm_up) return <WarmUpSheet warmUp={session.warm_up} figures={figures} onClose={onClose} onBack={() => setWarmUpOpen(false)} />
   if (swapFor) {
-    return <SwapSheet session={session} presc={swapFor} onClose={() => setSwapFor(null)} onDone={() => { setSwapFor(null); setHowTo(null) }} />
+    return <SwapSheet session={session} presc={swapFor} onClose={onClose} onBack={() => setSwapFor(null)} onDone={() => { setSwapFor(null); setHowTo(null) }} />
   }
   if (howTo) {
     const p = howTo
@@ -112,7 +113,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
       : []
     const swappable = !offline && (session.status === 'planned' || session.status === 'synced')
     return (
-      <HowToSheet exerciseId={p.exercise_id} name={p.display_name} onClose={() => setHowTo(null)}>
+      <HowToSheet exerciseId={p.exercise_id} name={p.display_name} onClose={onClose} onBack={() => setHowTo(null)}>
         {(options.length > 0 || whyOf(p) || swappable) && (
           <div className="how-to-more">
             {options.map((o) => <p key={o as string} className="how-to-note">{o}</p>)}

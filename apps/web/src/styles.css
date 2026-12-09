@@ -503,7 +503,11 @@ h1, h2, h3 { text-wrap: balance; }
 .tag { flex: none; white-space: nowrap; font-size: 0.75rem; font-weight: 650; padding: 1px 6px; border-radius: 5px; background: var(--surface-2); color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
 .settings-card { padding-bottom: 8px; }
 .setting { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 0; border-top: 1px solid var(--line); text-align: left; color: var(--fg); }
-.setting:first-of-type { border-top: 0; padding-top: 0; }
+.setting:first-child, .admin-head + .setting { border-top: 0; padding-top: 0; }
+/* Settings: a few short groups, each a small heading over its own card. */
+.settings-group { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.settings-group-title { padding: 0 4px; font-size: 0.875rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.settings-card:empty, .settings-group:has(> .settings-card:empty) { display: none; }
 .setting svg { color: var(--dim); }
 .badge { font-size: 0.875rem; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
 .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
@@ -545,6 +549,8 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 10px 6px 20px; }
 .sheet-head h2 { font-size: 1.1562rem; font-weight: 700; }
+.sheet-head .sheet-back { margin-left: -12px; }
+.sheet-head .sheet-back + h2 { flex: 1; min-width: 0; }
 .sheet-body { padding: 6px 20px 16px; overflow-y: auto; }
 .sheet-foot { padding: 12px 20px 16px; border-top: 1px solid var(--line); }
 .action-list { display: flex; flex-direction: column; }

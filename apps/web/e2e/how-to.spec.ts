@@ -25,6 +25,22 @@ test('tapping an exercise shows how to do it', async ({ page }) => {
   await sheet.getByRole('button', { name: 'Close' }).click()
 })
 
+test('a how-to opened from a workout: Back returns to the workout, Close shuts both', async ({ page }) => {
+  // Thib (2026-12-09): closing the sheet on top shouldn't leave the one below to close too.
+  await page.getByRole('button', { name: /details$/ }).first().click()
+  const workout = page.getByRole('dialog')
+  const workoutName = await workout.getAttribute('aria-label')
+  await workout.getByRole('button', { name: /^How to do / }).first().click()
+  await expect(page.getByTestId('how-to')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByRole('dialog', { name: workoutName ?? '' })).toBeVisible()
+  // The workout itself has no Back: it wasn't opened from another sheet.
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Back' })).toHaveCount(0)
+  await page.getByRole('dialog').getByRole('button', { name: /^How to do / }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
 test('a how-to shows the movement as a moving figure you can pause', async ({ page }) => {
   await page.getByRole('button', { name: /details$/ }).first().click()
   const workout = page.getByRole('dialog')
@@ -44,7 +60,7 @@ test('a how-to shows the movement as a moving figure you can pause', async ({ pa
       }
       return
     }
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Back' }).click()
   }
   throw new Error('No exercise in the first workout has a figure')
 })

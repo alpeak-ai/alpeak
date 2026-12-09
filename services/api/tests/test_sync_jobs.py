@@ -153,7 +153,7 @@ def test_a_second_sync_with_nothing_new_changes_nothing(client):  # noqa: F811
 def test_sync_with_nothing_connected_says_so(client):  # noqa: F811
     r = client.post("/sync/jobs", params={"kind": "import", "days": 3})
     assert r.status_code == 409
-    assert "Integrations" in r.json()["detail"]
+    assert "Connected apps" in r.json()["detail"]
     assert client.get("/sync/jobs/latest").json() is None  # no job, no failure recorded
     r = client.post("/sync/jobs", params={"kind": "push", "plan_id": _seed_plan(get_container()).id})
     assert r.status_code == 409 and "send workouts" in r.json()["detail"]

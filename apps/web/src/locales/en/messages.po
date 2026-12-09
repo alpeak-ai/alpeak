@@ -620,6 +620,10 @@ msgstr "About you"
 msgid "abs"
 msgstr "abs"
 
+#: src/components/You.tsx
+msgid "Account"
+msgstr "Account"
+
 #: src/lib/traits.ts
 msgid "Activity"
 msgstr "Activity"
@@ -883,6 +887,7 @@ msgstr "Away: {0}"
 #: src/components/LogReview.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/Tour.tsx
+#: src/components/ui/Sheet.tsx
 msgid "Back"
 msgstr "Back"
 
@@ -1288,6 +1293,11 @@ msgstr "Connect where your workouts and recovery come from. The coach uses all o
 #: src/components/Integrations.tsx
 msgid "Connected"
 msgstr "Connected"
+
+#: src/components/Integrations.tsx
+#: src/components/You.tsx
+msgid "Connected apps"
+msgstr "Connected apps"
 
 #: src/components/Integrations.tsx
 msgid "Connecting…"
@@ -2114,6 +2124,10 @@ msgstr "Height, feet"
 msgid "Height, inches"
 msgstr "Height, inches"
 
+#: src/components/You.tsx
+msgid "Help"
+msgstr "Help"
+
 #: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
 msgstr "Here's what I'd build for you."
@@ -2396,11 +2410,6 @@ msgstr "Injury"
 #: src/components/SwapSheet.tsx
 msgid "Instead of {name}"
 msgstr "Instead of {name}"
-
-#: src/components/Integrations.tsx
-#: src/components/You.tsx
-msgid "Integrations"
-msgstr "Integrations"
 
 #: src/components/ProfileCards.tsx
 msgid "Intermediate"
@@ -3577,6 +3586,7 @@ msgstr "Prefer not to say"
 msgid "Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear."
 msgstr "Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear."
 
+#: src/components/You.tsx
 #: src/lib/traits.ts
 msgid "Preferences"
 msgstr "Preferences"
@@ -4771,6 +4781,7 @@ msgstr "Too many tries. Ask for a new code."
 msgid "took {tk}"
 msgstr "took {tk}"
 
+#: src/components/You.tsx
 #: src/lib/traits.ts
 msgid "Training"
 msgstr "Training"
@@ -5188,8 +5199,8 @@ msgid "When you connect Garmin, you choose on Garmin's own page what it shares, 
 msgstr "When you connect Garmin, you choose on Garmin's own page what it shares, and Garmin then sends your workouts, sleep and heart rate to the app. Garmin handles your data under <0>its own privacy policy</0>."
 
 #: src/components/Consent.tsx
-msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
-msgstr "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Integrations."
+msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Connected apps."
+msgstr "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Connected apps."
 
 #: src/components/SetupFlow.tsx
 msgid "Where"
@@ -5609,8 +5620,8 @@ msgid "Your starting line"
 msgstr "Your starting line"
 
 #: src/components/You.tsx
-msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need a membership."
-msgstr "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need a membership."
+msgid "Your trial runs until {trialEnds}."
+msgstr "Your trial runs until {trialEnds}."
 
 #: src/components/SetupFlow.tsx
 msgid "Your week"

@@ -25,7 +25,7 @@ test('the overview is one line per section, with what was answered in onboarding
   await expect(rows.first()).not.toContainText('Not set yet')
   await expect(page.getByText('You', { exact: true })).toHaveCount(0)
   // Settings live in their own tab.
-  await expect(page.getByRole('button', { name: 'Integrations' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Connected apps' })).toHaveCount(0)
 })
 
 test('a section opens on its own screen and comes back', async ({ page }) => {

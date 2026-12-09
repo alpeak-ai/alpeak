@@ -43,14 +43,15 @@ export function integrationsBadge(i: Integrations | null): [Conn, string] {
   return [live.some((p) => p.state === 'needs_attention') ? 'warn' : 'ok', names]
 }
 
-/** Settings → Integrations: every data / workout provider, connect or manage one. */
+/** Settings → Connected apps: every data / workout provider, connect or manage one. */
 export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
   const { integrations } = useStore()
   const [open, setOpen] = useState<string | null>(null)
   const provider = integrations?.providers.find((p) => p.id === open) ?? null
-  if (provider) return <ProviderSheet provider={provider} onClose={() => setOpen(null)} />
+  // Back returns to the list; Close closes both (one tap back to Settings).
+  if (provider) return <ProviderSheet provider={provider} onClose={onClose} onBack={() => setOpen(null)} />
   return (
-    <Sheet title={t`Integrations`} onClose={onClose}>
+    <Sheet title={t`Connected apps`} onClose={onClose}>
       <p className="hint integrations-lead"><Trans>Connect where your workouts and recovery come from. The coach uses all of them.</Trans></p>
       <div className="integration-list">
         {(integrations?.providers ?? []).map((p) => {
@@ -73,23 +74,23 @@ export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
-function ProviderSheet({ provider, onClose }: { provider: Integration; onClose: () => void }) {
+function ProviderSheet({ provider, onClose, onBack }: { provider: Integration; onClose: () => void; onBack?: () => void }) {
   const connected = provider.state === 'connected' || provider.state === 'needs_attention'
-  if (!connected) return <ConnectSheet provider={provider} onClose={onClose} />
-  return <ConnectedSheet provider={provider} onClose={onClose} />
+  if (!connected) return <ConnectSheet provider={provider} onClose={onClose} onBack={onBack} />
+  return <ConnectedSheet provider={provider} onClose={onClose} onBack={onBack} />
 }
 
 /** Connecting a provider: the phone's health permissions, or Garmin's consent page. */
-export function ConnectSheet({ provider, onClose, onConnected }: {
-  provider: Integration; onClose: () => void; onConnected?: () => void
+export function ConnectSheet({ provider, onClose, onBack, onConnected }: {
+  provider: Integration; onClose: () => void; onBack?: () => void; onConnected?: () => void
 }) {
-  if (provider.connect_method === 'phone_app') return <PhoneStoreSheet provider={provider} onClose={onClose} onConnected={onConnected} />
-  return <GarminConsentSheet provider={provider} onClose={onClose} />
+  if (provider.connect_method === 'phone_app') return <PhoneStoreSheet provider={provider} onClose={onClose} onBack={onBack} onConnected={onConnected} />
+  return <GarminConsentSheet provider={provider} onClose={onClose} onBack={onBack} />
 }
 
 /** Garmin: its own page asks the person what to share; Garmin sends them back to
- *  Settings → Integrations, and from then on sends their new workouts and nights itself. */
-function GarminConsentSheet({ provider, onClose }: { provider: Integration; onClose: () => void }) {
+ *  Settings → Connected apps, and from then on sends their new workouts and nights itself. */
+function GarminConsentSheet({ provider, onClose, onBack }: { provider: Integration; onClose: () => void; onBack?: () => void }) {
   const { offline, toast } = useStore()
   const [busy, setBusy] = useState(false)
   const go = async () => {
@@ -112,6 +113,7 @@ function GarminConsentSheet({ provider, onClose }: { provider: Integration; onCl
     <Sheet
       title={t`Connect ${provider.name}`}
       onClose={onClose}
+      onBack={onBack}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
           <button className="btn primary block" disabled={busy || offline} onClick={() => void go()}>
@@ -127,8 +129,8 @@ function GarminConsentSheet({ provider, onClose }: { provider: Integration; onCl
 }
 
 /** Apple Health / Health Connect: the system's own permission sheet, then the first sync. */
-function PhoneStoreSheet({ provider, onClose, onConnected }: {
-  provider: Integration; onClose: () => void; onConnected?: () => void
+function PhoneStoreSheet({ provider, onClose, onBack, onConnected }: {
+  provider: Integration; onClose: () => void; onBack?: () => void; onConnected?: () => void
 }) {
   const { plan, offline, setIntegrations, startSync, toast } = useStore()
   const [step, setStep] = useState<'intro' | 'missing' | 'refused'>('intro')
@@ -160,6 +162,7 @@ function PhoneStoreSheet({ provider, onClose, onConnected }: {
     <Sheet
       title={t`Connect ${provider.name}`}
       onClose={onClose}
+      onBack={onBack}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
           {step !== 'intro' && android && (
@@ -193,7 +196,7 @@ function PhoneStoreSheet({ provider, onClose, onConnected }: {
   )
 }
 
-function ConnectedSheet({ provider, onClose }: { provider: Integration; onClose: () => void }) {
+function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; onClose: () => void; onBack?: () => void }) {
   const { plan, offline, syncJob, startSync, setIntegrations, toast } = useStore()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -214,6 +217,7 @@ function ConnectedSheet({ provider, onClose }: { provider: Integration; onClose:
     <Sheet
       title={provider.name}
       onClose={onClose}
+      onBack={onBack}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
           {provider.can_disconnect && (

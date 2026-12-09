@@ -100,7 +100,8 @@ def login_code(request_id: str, body: CodeIn, request: Request):
                                           client_address(request))
         from app import login_mail
 
-        login_mail.send(s, email, code)
+        if code is not None:  # None: the store-review address, which has a fixed code
+            login_mail.send(s, email, code)
     except own_login.LoginError as exc:
         return _err(exc)
     except mail.MailError as exc:

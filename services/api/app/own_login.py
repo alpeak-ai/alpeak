@@ -306,11 +306,22 @@ def send_code(settings: Settings, request_id: str, email: str, client_key: str,
     if not _within(f"c|{client_key}", CODES_PER_CLIENT_HOUR, now) or \
             not _within(f"e|{email}", CODES_PER_ADDRESS_HOUR, now):
         raise LoginError("too_many")
-    code = f"{secrets.randbelow(10 ** CODE_DIGITS):0{CODE_DIGITS}d}"
+    fixed = review_code(settings, email)
+    code = fixed or f"{secrets.randbelow(10 ** CODE_DIGITS):0{CODE_DIGITS}d}"
     nonce = secrets.token_urlsafe(16)
     st = CodeState(nonce=nonce, email=email, request=request_id,
                    mac=_code_mac(settings, nonce, code), expires=now + CODE_TTL_S)
-    return seal(settings, st), code
+    return seal(settings, st), (None if fixed else code)
+
+
+def review_code(settings: Settings, email: str) -> str:
+    """The fixed code of the store-review address, or "" (no such address set, or this
+    isn't it). Only a full 6-digit code turns it on, so a half-filled setting stays off."""
+    address = settings.review_login_email.strip().lower()
+    code = settings.review_login_code.strip()
+    if address and email == address and len(code) == CODE_DIGITS and code.isdigit():
+        return code
+    return ""
 
 
 def check_code(settings: Settings, request_id: str, state: str, code: str,

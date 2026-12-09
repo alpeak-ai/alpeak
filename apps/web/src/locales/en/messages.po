@@ -570,8 +570,8 @@ msgid "A few quick questions, mostly taps. About two minutes."
 msgstr "A few quick questions, mostly taps. About two minutes."
 
 #: src/components/Consent.tsx
-msgid "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay on the website, Link, Stripe's payment service, sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
-msgstr "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay on the website, Link, Stripe's payment service, sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
+msgid "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay on the website, Link, Stripe's payment service, sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. If you allow notifications in the phone app, Apple or Google deliver them: they get a code for your phone and the notification's short text (a change to your week or a question from the coach), never your health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
+msgstr "A few trusted services do part of the work: one handles signing in (if you pick Apple or Google, they confirm it's you and share your name and email), the AI service writes the coach's replies, and the apps you choose to connect share your workouts. If you pay on the website, Link, Stripe's payment service, sells the membership on our behalf: it takes the payment, handles sales tax and sends your receipts, and never sees your training or health data. If you pay in the phone app, Apple or Google sell it instead, and RevenueCat checks the purchase with them: it gets an id we make for your account and what you bought, never your name, email, training or health data. If you allow notifications in the phone app, Apple or Google deliver them: they get a code for your phone and the notification's short text (a change to your week or a question from the coach), never your health data. An email service in Switzerland sends the few emails the app writes to you. A hosting company in Switzerland runs the servers, a network security service stands in front of them to keep attacks out (what you send and receive passes through it), and encrypted backup copies are stored with storage companies in Switzerland and the European Union, who cannot read them. Some of these services are run by companies in the United States. Your data is protected there by the Swiss-US and EU-US Data Privacy Frameworks, or by standard contract terms approved for that purpose."
 
 #: src/components/GiftPage.tsx
 msgid "A few words (optional)"
@@ -1149,6 +1149,10 @@ msgstr "Changed since"
 #: src/components/ProfileCards.tsx
 msgid "Changes the extra exercises often, up to three new ones every few weeks."
 msgstr "Changes the extra exercises often, up to three new ones every few weeks."
+
+#: src/components/You.tsx
+msgid "Changes to your week"
+msgstr "Changes to your week"
 
 #: src/components/AdminInsights.tsx
 msgid "Changes undone"
@@ -1962,6 +1966,10 @@ msgstr "From the website {0}"
 msgid "From what you told the coach."
 msgstr "From what you told the coach."
 
+#: src/push.ts
+msgid "From your coach"
+msgstr "From your coach"
+
 #: src/lib/traits.ts
 msgid "From your health data."
 msgstr "From your health data."
@@ -2006,6 +2014,10 @@ msgstr "Garmin connected"
 #: src/components/ProfileCards.tsx
 msgid "General fitness"
 msgstr "General fitness"
+
+#: src/components/PushAsk.tsx
+msgid "Get a note when your coach changes your week?"
+msgstr "Get a note when your coach changes your week?"
 
 #: src/components/LiveWorkout.tsx
 msgid "Get ready"
@@ -3302,6 +3314,7 @@ msgstr "Not known yet"
 
 #: src/components/Consent.tsx
 #: src/components/ProfileCards.tsx
+#: src/components/PushAsk.tsx
 msgid "Not now"
 msgstr "Not now"
 
@@ -3361,6 +3374,10 @@ msgstr "Nothing was shared. To connect, allow at least workouts or sleep in Heal
 msgid "Nothing was shared. To connect, allow at least workouts or sleep, then try again."
 msgstr "Nothing was shared. To connect, allow at least workouts or sleep, then try again."
 
+#: src/components/You.tsx
+msgid "Notifications"
+msgstr "Notifications"
+
 #: src/components/Coach.tsx
 msgid "Noting that"
 msgstr "Noting that"
@@ -3404,6 +3421,10 @@ msgstr "Off"
 #: src/components/AdminFeatures.tsx
 msgid "Off for them only"
 msgstr "Off for them only"
+
+#: src/components/You.tsx
+msgid "Off in your phone's settings"
+msgstr "Off in your phone's settings"
 
 #: src/components/Coach.tsx
 msgid "Offline. Coach unavailable."
@@ -3784,6 +3805,10 @@ msgstr "Putting your answer together"
 #: src/lib/muscles.ts
 msgid "quads"
 msgstr "quads"
+
+#: src/components/You.tsx
+msgid "Questions from your coach"
+msgstr "Questions from your coach"
 
 #: src/components/ProfileCards.tsx
 msgid "Quick questions"
@@ -5552,6 +5577,7 @@ msgstr "Wrist"
 
 #: src/components/Integrations.tsx
 #: src/components/ProfileCards.tsx
+#: src/components/PushAsk.tsx
 #: src/components/ValueEditor.tsx
 #: src/components/You.tsx
 #: src/lib/traits.ts

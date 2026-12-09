@@ -24,6 +24,9 @@ const config: CapacitorConfig = {
   ios: { contentInset: 'never' },
   android: { allowMixedContent: e2e },
   plugins: {
+    // Notifications from the coach (src/push.ts): none shown while the app is open, where
+    // the same news is already on screen.
+    PushNotifications: { presentationOptions: [] },
     // Live updates (src/liveUpdate.ts): the app itself decides when to download and switch,
     // only ever from this server's /app-updates/. Nothing goes to Capgo's service: no
     // update checks, no channel, no usage stats (their defaults point there).

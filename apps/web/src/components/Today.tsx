@@ -1,4 +1,5 @@
 import { i18n, intlLocale } from '../i18n'
+import { PushAsk } from './PushAsk'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { saveReadiness, undoChange } from '../api'
@@ -145,6 +146,9 @@ export function Today() {
       {upNext}
 
       {!(ts && ts.status === 'done') && <Readiness onEased={setEased} />}
+
+      {/* After the first workout, once: may the coach tell them when it changes their week? */}
+      {started && <PushAsk />}
 
       {/* A new plan: telling the coach more is what makes it theirs (it was the step
           before Build, which is gone: the plan is built when setup ends). */}

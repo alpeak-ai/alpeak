@@ -273,6 +273,8 @@ export async function signOut(): Promise<void> {
   // Send workouts logged offline while this account can still send them, then leave
   // nothing of it on the device: the next person to sign in starts clean.
   if (navigator.onLine) await within(syncQueue(), 5000)
+  // This phone stops getting the account's notifications (push.ts).
+  if (isNative) await within(import('./push').then((m) => m.forgetPushDevice()), 3000)
   await forgetLocalData()
   await within(revokeRefreshToken(manager), 3000)
   current = null

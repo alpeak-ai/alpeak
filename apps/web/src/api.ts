@@ -967,6 +967,11 @@ export type AccountSettings = {
   coach_emails?: boolean
   /** This server sends email: the setting means something. */
   sends_email?: boolean
+  /** Phone notifications (src/push.ts): changes to their week, questions from the coach,
+   *  and whether this server sends any. */
+  push_week?: boolean
+  push_questions?: boolean
+  sends_push?: boolean
 }
 
 /** GET /me/settings. */
@@ -975,10 +980,36 @@ export async function getAccountSettings(): Promise<AccountSettings> {
 }
 
 /** PUT /me/settings. */
-export async function saveAccountSettings(body: { locale?: string | null; coach_emails?: boolean }): Promise<AccountSettings> {
+export async function saveAccountSettings(body: {
+  locale?: string | null; coach_emails?: boolean; push_week?: boolean; push_questions?: boolean
+}): Promise<AccountSettings> {
   return json<AccountSettings>(await apiFetch(`${API_URL}/me/settings`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }))
+}
+
+/** POST /me/push/devices: this phone may get the coach's notifications. */
+export async function addPushDevice(token: string, platform: string, timeZone: string): Promise<void> {
+  const res = await apiFetch(`${API_URL}/me/push/devices`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, platform, time_zone: timeZone }),
+  })
+  if (!res.ok) throw new Error(`push device ${res.status}`)
+}
+
+/** POST /me/push/devices/remove: forget this phone (signing out). */
+export async function removePushDevice(token: string): Promise<void> {
+  await apiFetch(`${API_URL}/me/push/devices/remove`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }),
+  })
+}
+
+/** POST /me/push/visibility: the app went off or back on screen. */
+export async function setAppVisible(visible: boolean): Promise<void> {
+  await apiFetch(`${API_URL}/me/push/visibility`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visible }),
+    keepalive: true,
+  })
 }
 
 /** GET /progress — what was done, lift by lift: workouts per week, each lift's best set and

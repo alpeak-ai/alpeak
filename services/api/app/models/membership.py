@@ -85,6 +85,19 @@ class JoinConfig(Base):
     updated_at: datetime = Field(default_factory=utcnow)
 
 
+class FeatureSwitches(Base):
+    """What admins set for each feature switch (app.features): for everyone, and for single
+    members. A feature missing here follows the server's default (code, or FEATURE_<ID>).
+
+    `everyone`: feature id -> "on" | "off" | "admins".
+    `members`: feature id -> {user_id: True (on) | False (off)}.
+    """
+
+    everyone: dict[str, str] = Field(default_factory=dict)
+    members: dict[str, dict[str, bool]] = Field(default_factory=dict)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
 class SchedulerState(Base):
     """When the background scheduler last did each daily job (app.scheduler). Stored, so
     a restart or a deploy doesn't redo the day's work, and the copy that takes over

@@ -8,7 +8,8 @@ self-hosted server has no `app.hosted` and runs without those integrations.
 `app.hosted` may provide:
 - `providers(container)`: integration providers, added to `container.other_providers`;
 - `routers`: API routers, mounted with the app's own;
-- `PUBLIC_ROUTES`: the (method, path) pairs among them served without signing in.
+- `PUBLIC_ROUTES`: the (method, path) pairs among them served without signing in;
+- `features`: feature switches of its own (app.features.Feature), shown in Admin.
 """
 
 from __future__ import annotations
@@ -42,3 +43,8 @@ def routers() -> list[Any]:
 def public_routes() -> set[tuple[str, str]]:
     mod = hosted()
     return set(getattr(mod, "PUBLIC_ROUTES", ())) if mod is not None else set()
+
+
+def features() -> list[Any]:
+    mod = hosted()
+    return list(getattr(mod, "features", ())) if mod is not None else []

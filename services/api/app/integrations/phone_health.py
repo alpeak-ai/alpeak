@@ -152,6 +152,13 @@ class PhoneHealthProvider:
     def can_send_workouts(self, user_id: str) -> bool:
         return False
 
+    def available_to(self, user_id: str) -> bool:
+        """Switched on for this person (Admin, feature "phone_health"): off, the store isn't
+        listed and the app's uploads are refused."""
+        from app import features
+
+        return features.is_on("phone_health", user_id, self._repo())
+
     def connect(self, user_id: str) -> None:
         self._set_cursor(user_id, "connection", "on")
 

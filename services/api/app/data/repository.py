@@ -20,6 +20,7 @@ from app.models import (
     CoachPass,
     Consent,
     ConversationSummary,
+    FeatureSwitches,
     Feedback,
     FeedbackAsks,
     Gift,
@@ -216,6 +217,10 @@ class Repository(Protocol):
 
     def save_join_config(self, config: JoinConfig) -> JoinConfig: ...
 
+    def get_feature_switches(self) -> FeatureSwitches | None: ...
+
+    def save_feature_switches(self, switches: FeatureSwitches) -> FeatureSwitches: ...
+
     def get_scheduler_state(self) -> SchedulerState | None: ...
 
     def save_scheduler_state(self, state: SchedulerState) -> SchedulerState: ...
@@ -323,6 +328,7 @@ class InMemoryRepository:
         self._billing_events: dict[tuple[str, str], BillingEvent] = {}
         self._allowance_config: AllowanceConfig | None = None
         self._join_config: JoinConfig | None = None
+        self._feature_switches: FeatureSwitches | None = None
         self._scheduler_state: SchedulerState | None = None
         self._consents: dict[str, Consent] = {}
         self._roles: dict[str, UserRole] = {}
@@ -664,6 +670,13 @@ class InMemoryRepository:
     def save_join_config(self, config: JoinConfig) -> JoinConfig:
         self._join_config = config
         return config
+
+    def get_feature_switches(self) -> FeatureSwitches | None:
+        return self._feature_switches
+
+    def save_feature_switches(self, switches: FeatureSwitches) -> FeatureSwitches:
+        self._feature_switches = switches
+        return switches
 
     def get_scheduler_state(self) -> SchedulerState | None:
         return self._scheduler_state

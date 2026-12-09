@@ -38,6 +38,7 @@ from app.models import (
     CoachPass,
     Consent,
     ConversationSummary,
+    FeatureSwitches,
     Feedback,
     FeedbackAsks,
     Gift,
@@ -935,6 +936,25 @@ class _DocumentRepository:
             )
             self._commit()
         return config
+
+    def get_feature_switches(self) -> FeatureSwitches | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM app_config WHERE pk = ?"), ("features",)
+            ).fetchone()
+        return FeatureSwitches.model_validate_json(_text(row[0])) if row else None
+
+    def save_feature_switches(self, switches: FeatureSwitches) -> FeatureSwitches:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO app_config (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                ("features", _dump(switches)),
+            )
+            self._commit()
+        return switches
 
     def get_scheduler_state(self) -> SchedulerState | None:
         with self._lock:

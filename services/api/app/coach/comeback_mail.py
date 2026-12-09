@@ -33,6 +33,10 @@ def due(repo: Repository, user: UserModel, now: datetime) -> int | None:
 
     if not user.coach_emails:
         return None
+    from app import features
+
+    if not features.is_on("comeback_email", user.user_id, repo):
+        return None
     last = use_clock.last_used(repo, user.user_id)
     if last is None or now - last < timedelta(days=AWAY_DAYS):
         return None

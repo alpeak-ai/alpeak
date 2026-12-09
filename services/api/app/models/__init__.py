@@ -31,6 +31,7 @@ from .knowledge import (
 from .membership import (
     AllowanceConfig,
     Consent,
+    FeatureSwitches,
     JoinConfig,
     JoinMode,
     LastUse,
@@ -140,6 +141,7 @@ __all__ = [
     "ExerciseOption",
     "ExperienceLevel",
     "Feature",
+    "FeatureSwitches",
     "Feedback",
     "FeedbackAsks",
     "FeedbackWhere",

@@ -259,12 +259,18 @@ def fold_arrived(c: Container, user_id: str, activities: list[ActivitySummary]) 
     """Workouts a provider just sent (Garmin pushes them) folded into the athlete's plans
     straight away, so a strength workout done on the watch counts as that day's plan
     workout now, not at the next sync, and a run or a match eases the next workout for
-    the muscles it worked (`sport_ease`). Only the plans change (no profile or coach
+    the muscles it worked (`sport_ease`). Skipped for a connection whose "Sync
+    automatically" switch is off. Only the plans change (no profile or coach
     review: the next sync does those). Returns how many plan workouts were marked done."""
     from app.coach import plan_service, sport_ease
     from app.data.dedupe import unique_activities
     from app.data.repository import PlanVersionConflict
+    from app.integrations.registry import integrations_of
 
+    # A connection switched off "Sync automatically" changes nothing until the athlete taps
+    # Sync (which folds what is stored by then).
+    reg = integrations_of(c)
+    activities = [a for a in activities if reg.auto_sync(user_id, a.provider)]
     if not activities:
         return 0
     unique, same_as = unique_activities(activities, c.repo, user_id)

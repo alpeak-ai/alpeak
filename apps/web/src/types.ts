@@ -538,6 +538,8 @@ export interface Integration {
   last_sync_detail: string
   can_disconnect: boolean
   can_send_workouts: boolean
+  /** Syncs on its own (data in, plan changes out); off = only when they tap Sync. */
+  auto_sync?: boolean
   /** Phone health stores: the one platform the app shows it on ('ios' | 'android'). */
   platform?: string | null
 }

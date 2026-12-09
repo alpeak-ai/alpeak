@@ -555,6 +555,8 @@ class IntegrationOut(BaseModel):
     last_sync_detail: str = ""
     can_disconnect: bool = False
     can_send_workouts: bool = False
+    # Syncs on its own (data in, plan changes out); off = only when the athlete taps Sync.
+    auto_sync: bool = True
     account: str = ""
     # Phone health stores: the one platform the app shows it on ("ios" | "android").
     platform: str | None = None

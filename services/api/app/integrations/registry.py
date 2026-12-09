@@ -47,6 +47,9 @@ class ProviderStatus:
     # Can the athlete disconnect it from the app?
     can_disconnect: bool = False
     can_send_workouts: bool = False
+    # Sync on its own (new data in, plan changes out) or only when the athlete taps Sync.
+    # Set from the athlete's switch by the registry, whatever the provider says.
+    auto_sync: bool = True
     account: str = ""
     # A phone health store exists on one phone platform only ("ios" | "android"); the
     # app shows it there and nowhere else.
@@ -118,10 +121,34 @@ class PlannedProvider:
 PLANNED: tuple[PlannedProvider, ...] = ()
 
 
+# The athlete's per-connection switch: a sync cursor stream, "off" when they turned it off.
+AUTO_SYNC_STREAM = "auto_sync"
+
+
 @dataclass
 class IntegrationRegistry:
     providers: dict[str, Provider] = field(default_factory=dict)
     planned: tuple[PlannedProvider, ...] = PLANNED
+    repo: Any = None  # where the athlete's auto-sync switches are kept
+
+    def auto_sync(self, user_id: str, provider_id: str) -> bool:
+        """Does this connection sync on its own? On unless the athlete turned it off."""
+        if self.repo is None:
+            return True
+        c = self.repo.get_sync_cursor(user_id, provider_id, AUTO_SYNC_STREAM)
+        return not (c and c.cursor_value == "off")
+
+    def set_auto_sync(self, user_id: str, provider_id: str, on: bool) -> None:
+        self.repo.advance_sync_cursor(user_id, provider_id, AUTO_SYNC_STREAM, "on" if on else "off")
+
+    def auto_sources(self, user_id: str) -> list[Provider]:
+        """The connected sources the background pull may read on its own."""
+        return [p for p in self.sources(user_id) if self.auto_sync(user_id, p.name)]
+
+    def auto_target(self, user_id: str) -> Provider | None:
+        """The workout target, when it may receive plan changes on its own."""
+        target = self.workout_target(user_id)
+        return target if target is not None and self.auto_sync(user_id, target.name) else None
 
     def register(self, provider: Provider) -> None:
         self.providers[provider.name] = provider
@@ -134,6 +161,8 @@ class IntegrationRegistry:
         # isn't listed: showing it as "coming soon" would promise something not built.
         live = [p.status(user_id) for p in self.providers.values()
                 if getattr(p, "available_to", lambda _u: True)(user_id)]
+        for st in live:
+            st.auto_sync = self.auto_sync(user_id, st.id)
         live_ids = {s.id for s in live}
         return live + [p.status() for p in self.planned if p.id not in live_ids]
 
@@ -158,7 +187,7 @@ class IntegrationRegistry:
 def integrations_of(container: Any) -> IntegrationRegistry:
     """The registry for a container: built on access so a provider swapped on the
     container (tests, a reconfigured adapter) is the one the sync flow uses."""
-    reg = IntegrationRegistry()
+    reg = IntegrationRegistry(repo=getattr(container, "repo", None))
     for provider in getattr(container, "phone_health", ()):
         reg.register(provider)
     # Registered last: a provider with the same id (the hosted service's Garmin) takes the

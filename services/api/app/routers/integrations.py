@@ -49,6 +49,21 @@ def disconnect(provider_id: str, user_id: str = Depends(get_user_id)) -> Integra
     return _listing(user_id)
 
 
+class AutoSyncIn(BaseModel):
+    on: bool
+
+
+@router.put("/integrations/{provider_id}/auto-sync", response_model=IntegrationsOut)
+def set_auto_sync(provider_id: str, body: AutoSyncIn, user_id: str = Depends(get_user_id)) -> IntegrationsOut:
+    """The athlete's switch: sync this connection on its own, or only when they tap Sync."""
+    reg = integrations_of(get_container())
+    provider = reg.get(provider_id)
+    if provider is None or not getattr(provider, "available_to", lambda _u: True)(user_id):
+        raise HTTPException(404, "integration not found")
+    reg.set_auto_sync(user_id, provider_id, body.on)
+    return _listing(user_id)
+
+
 def _phone_store(provider_id: str) -> PhoneHealthProvider:
     provider = integrations_of(get_container()).get(provider_id)
     if not isinstance(provider, PhoneHealthProvider):

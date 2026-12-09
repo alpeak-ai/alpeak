@@ -1404,11 +1404,11 @@ msgstr "Impossible d’envoyer. Réessaie dans un instant."
 #. placeholder {0}: weekday(counted.date)
 #: src/components/Activities.tsx
 msgid "Counted as your {name} workout planned on {0}."
-msgstr "Ça compte pour ta séance « {name} » prévue {0}."
+msgstr "Ça compte pour ta séance « {name} » prévue {0}."
 
 #: src/components/Activities.tsx
 msgid "Counted as your {name} workout."
-msgstr "Ça compte pour ta séance « {name} »."
+msgstr "Ça compte pour ta séance « {name} »."
 
 #: src/components/ProfileCards.tsx
 msgid "Custom"
@@ -2312,14 +2312,14 @@ msgstr "J’ai déjà un compte"
 #. placeholder {3}: weekday(next.date)
 #: src/components/Activities.tsx
 msgid "I did “{0}” ({1} min) on {2}. Should I change {3}'s workout?"
-msgstr "J’ai fait « {0} » ({1} min) {2}. Je change ma séance de {3} ?"
+msgstr "J’ai fait « {0} » ({1} min) {2}. Je change ma séance de {3} ?"
 
 #. placeholder {0}: activityTitle(a)
 #. placeholder {1}: weekday(a.day)
 #. placeholder {2}: weekday(next.date)
 #: src/components/Activities.tsx
 msgid "I did “{0}” on {1}. Should I change {2}'s workout?"
-msgstr "J’ai fait « {0} » {1}. Je change ma séance de {2} ?"
+msgstr "J’ai fait « {0} » {1}. Je change ma séance de {2} ?"
 
 #: src/components/LogReview.tsx
 msgid "I did it"
@@ -3399,14 +3399,23 @@ msgstr "Autres objectifs"
 msgid "Other sports I do"
 msgstr "Mes autres sports"
 
+#. placeholder {0}: weekday(eased.date)
+#: src/components/Activities.tsx
+msgid "Outside your plan, so {0}'s {name} workout is lighter for the muscles it worked."
+msgstr "En plus de ton entraînement, alors ta séance « {name} » de {0} est allégée pour les muscles déjà sollicités."
+
+#: src/components/Activities.tsx
+msgid "Outside your plan, so today's {name} workout is lighter for the muscles it worked."
+msgstr "En plus de ton entraînement, alors ta séance « {name} » d’aujourd’hui est allégée pour les muscles déjà sollicités."
+
 #. placeholder {0}: weekday(next.date)
 #: src/components/Activities.tsx
 msgid "Outside your plan. It worked your {muscles}, which {0}'s {name} workout trains too."
-msgstr "En plus de ton entraînement. Ça a fait travailler tes {muscles}, comme ta séance « {name} » de {0}."
+msgstr "En plus de ton entraînement. Ça a fait travailler tes {muscles}, comme ta séance « {name} » de {0}."
 
 #: src/components/Activities.tsx
 msgid "Outside your plan. It worked your {muscles}, which today's {name} workout trains too."
-msgstr "En plus de ton entraînement. Ça a fait travailler tes {muscles}, comme ta séance « {name} » d’aujourd’hui."
+msgstr "En plus de ton entraînement. Ça a fait travailler tes {muscles}, comme ta séance « {name} » d’aujourd’hui."
 
 #: src/components/Activities.tsx
 msgid "Outside your plan. Nothing to change."
@@ -4863,6 +4872,7 @@ msgstr "Réessaie plus tard."
 msgid "Try something else"
 msgstr "Propose autre chose"
 
+#: src/components/Activities.tsx
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx

@@ -16,6 +16,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date as date_
+from typing import TYPE_CHECKING
 
 from app.models import (
     ActivityKind,
@@ -28,6 +29,9 @@ from app.models import (
     utcnow,
 )
 from app.models.plan import is_timed
+
+if TYPE_CHECKING:
+    from app.container import Container
 
 # How many days ± the activity date we search for a matching planned session when the
 # exact-date match misses. This handles the common case of doing a Friday workout on
@@ -249,3 +253,35 @@ def apply_activities(
         plan.version += 1
         plan.updated_at = utcnow()
     return report
+
+
+def fold_arrived(c: Container, user_id: str, activities: list[ActivitySummary]) -> int:
+    """Workouts a provider just sent (Garmin pushes them) folded into the athlete's plans
+    straight away, so a strength workout done on the watch counts as that day's plan
+    workout now, not at the next sync, and a run or a match eases the next workout for
+    the muscles it worked (`sport_ease`). Only the plans change (no profile or coach
+    review: the next sync does those). Returns how many plan workouts were marked done."""
+    from app.coach import plan_service, sport_ease
+    from app.data.dedupe import unique_activities
+    from app.data.repository import PlanVersionConflict
+
+    if not activities:
+        return 0
+    unique, same_as = unique_activities(activities, c.repo, user_id)
+    matched = 0
+    plans = c.repo.list_plans(user_id) if any(a.kind == ActivityKind.strength for a in unique) else []
+    for plan in plans:
+        report = MatchReport()
+
+        def _fold(p: Plan, _report: MatchReport = report) -> None:
+            r = apply_activities(p, unique, same_as)
+            _report.matched_sessions = r.matched_sessions
+
+        try:
+            plan_service.update_plan(c.repo, plan.id, _fold)
+        except PlanVersionConflict:
+            continue  # the next sync folds it
+        matched += report.matched_sessions
+    # A run or a match eases the next workout for the muscles it worked.
+    sport_ease.ease_after(c, user_id, unique)
+    return matched

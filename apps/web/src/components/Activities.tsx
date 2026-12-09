@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { getActivities } from '../api'
+import { getActivities, undoChange } from '../api'
+import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
 import type { Activity, Plan, Session } from '../types'
 import { allSessions, focusLabel, fmtDay, weekStart } from '../lib/plan'
@@ -62,6 +63,13 @@ export function activityEffect(a: Activity, sessions: Session[]): string {
       ? t`Counted as your ${name} workout.`
       : t`Counted as your ${name} workout planned on ${weekday(counted.date)}.`
   }
+  const eased = a.eased ? sessions.find((s) => s.id === a.eased?.session_id) : undefined
+  if (a.eased && eased) {
+    const name = focusLabel(eased.focus)
+    return eased.date === a.day
+      ? t`Outside your plan, so today's ${name} workout is lighter for the muscles it worked.`
+      : t`Outside your plan, so ${weekday(eased.date)}'s ${name} workout is lighter for the muscles it worked.`
+  }
   const next = a.overlap ? sessions.find((s) => s.id === a.overlap?.session_id) : undefined
   if (a.overlap && next) {
     const muscles = new Intl.ListFormat(intlLocale(), { type: 'conjunction' }).format(a.overlap.muscles.map(muscleName))
@@ -97,8 +105,18 @@ export function ActivitySheet({ a, sessions, onClose, onAsk }: {
   a: Activity; sessions: Session[]; onClose: () => void; onAsk?: (text: string) => void
 }) {
   const time = new Date(a.start).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
+  const { plan, replacePlan, toast } = useStore()
+  const [undone, setUndone] = useState(false)
   const next = a.overlap ? sessions.find((s) => s.id === a.overlap?.session_id) : undefined
-  const ask = next && onAsk
+  const canUndo = !undone && !!plan && a.eased?.undo_version != null && plan.version === a.eased.undo_version
+  const undo = async () => {
+    if (!plan || a.eased?.undo_version == null) return
+    try {
+      replacePlan(await undoChange(plan.id, a.eased.undo_version))
+      setUndone(true)
+    } catch (e) { toast(errMsg(e), 'error') }
+  }
+  const ask = next && !a.eased && onAsk
     ? () => onAsk((a.minutes ? t`I did “${activityTitle(a)}” (${a.minutes} min) on ${weekday(a.day)}. Should I change ${weekday(next.date)}'s workout?` : t`I did “${activityTitle(a)}” on ${weekday(a.day)}. Should I change ${weekday(next.date)}'s workout?`))
     : null
   return (
@@ -111,7 +129,8 @@ export function ActivitySheet({ a, sessions, onClose, onAsk }: {
         {fmtDay(a.day, { weekday: 'long', day: 'numeric', month: 'long' })} · {time}
         {activityMeta(a) && ` · ${activityMeta(a)}`}
       </p>
-      <p className="activity-effect">{activityEffect(a, sessions)}</p>
+      <p className="activity-effect">{undone ? t`Outside your plan. Nothing to change.` : activityEffect(a, sessions)}</p>
+      {canUndo && <div className="row-end"><button className="btn ghost small" onClick={() => void undo()}><Trans>Undo</Trans></button></div>}
     </Sheet>
   )
 }

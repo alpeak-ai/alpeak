@@ -1342,8 +1342,8 @@ msgid "Continue"
 msgstr "Continuer"
 
 #: src/components/Integrations.tsx
-msgid "Continue to {app}"
-msgstr "Continuer vers {app}"
+msgid "Continue to {target}"
+msgstr "Continuer vers {target}"
 
 #: src/components/Membership.tsx
 msgid "Continue to payment"
@@ -3141,8 +3141,8 @@ msgid "Next workout: {when}, {focus}"
 msgstr "Prochaine séance : {when}, {focus}"
 
 #: src/components/Integrations.tsx
-msgid "Next, {app} asks you to sign in and choose what to share."
-msgstr "Ensuite, {app} te demande de te connecter et de choisir ce que tu partages."
+msgid "Next, {target} asks you to sign in and choose what to share."
+msgstr "Ensuite, {target} te demande de te connecter et de choisir ce que tu partages."
 
 #: src/components/Integrations.tsx
 msgid "Next, Health Connect asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
@@ -3439,8 +3439,8 @@ msgid "Open my gift"
 msgstr "Ouvrir mon cadeau"
 
 #: src/components/Integrations.tsx
-msgid "Opening {app}…"
-msgstr "Ouverture de {app}…"
+msgid "Opening {target}…"
+msgstr "Ouverture de {target}…"
 
 #: src/components/LoginPage.tsx
 msgid "Opening Google…"
@@ -3654,11 +3654,11 @@ msgstr "Entraînement en pause pour une raison de santé"
 
 #: src/components/SyncBar.tsx
 msgid "Plan sent"
-msgstr "Programme envoyé"
+msgstr "Entraînement envoyé"
 
 #: src/components/SyncBar.tsx
 msgid "Plan sent to {to}"
-msgstr "Programme envoyé vers {to}"
+msgstr "Entraînement envoyé vers {to}"
 
 #: src/components/AdminInsights.tsx
 msgid "Plan tab"
@@ -4096,11 +4096,11 @@ msgstr "Échec de l’envoi"
 
 #: src/components/SyncBar.tsx
 msgid "Sending plan"
-msgstr "Envoi du programme"
+msgstr "Envoi de ton entraînement"
 
 #: src/components/SyncBar.tsx
 msgid "Sending plan to {to}"
-msgstr "Envoi du programme vers {to}"
+msgstr "Envoi de ton entraînement vers {to}"
 
 #: src/components/SyncBar.tsx
 msgid "Sending workout"

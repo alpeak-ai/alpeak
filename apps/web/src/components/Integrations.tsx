@@ -93,7 +93,7 @@ export function ConnectSheet({ provider, onClose, onBack, onConnected }: {
 function GarminConsentSheet({ provider, onClose, onBack }: { provider: Integration; onClose: () => void; onBack?: () => void }) {
   const { offline, toast } = useStore()
   // Connecting names the provider's app in full ("Garmin Connect™"), as its terms ask.
-  const app = provider.app_name || provider.name
+  const target = provider.app_name || provider.name
   const [busy, setBusy] = useState(false)
   const go = async () => {
     setBusy(true)
@@ -113,19 +113,19 @@ function GarminConsentSheet({ provider, onClose, onBack }: { provider: Integrati
   }
   return (
     <Sheet
-      title={app}
+      title={target}
       onClose={onClose}
       onBack={onBack}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
           <button className="btn primary block" disabled={busy || offline} onClick={() => void go()}>
-            {busy ? t`Opening ${app}…` : t`Continue to ${app}`}
+            {busy ? t`Opening ${target}…` : t`Continue to ${target}`}
           </button>
         </div>
       }
     >
       <p className="hint"><Trans>Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover.</Trans></p>
-      <p className="hint">{t`Next, ${app} asks you to sign in and choose what to share.`}</p>
+      <p className="hint">{t`Next, ${target} asks you to sign in and choose what to share.`}</p>
     </Sheet>
   )
 }

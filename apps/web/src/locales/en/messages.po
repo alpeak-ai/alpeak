@@ -1342,8 +1342,8 @@ msgid "Continue"
 msgstr "Continue"
 
 #: src/components/Integrations.tsx
-msgid "Continue to {app}"
-msgstr "Continue to {app}"
+msgid "Continue to {target}"
+msgstr "Continue to {target}"
 
 #: src/components/Membership.tsx
 msgid "Continue to payment"
@@ -3141,8 +3141,8 @@ msgid "Next workout: {when}, {focus}"
 msgstr "Next workout: {when}, {focus}"
 
 #: src/components/Integrations.tsx
-msgid "Next, {app} asks you to sign in and choose what to share."
-msgstr "Next, {app} asks you to sign in and choose what to share."
+msgid "Next, {target} asks you to sign in and choose what to share."
+msgstr "Next, {target} asks you to sign in and choose what to share."
 
 #: src/components/Integrations.tsx
 msgid "Next, Health Connect asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
@@ -3439,8 +3439,8 @@ msgid "Open my gift"
 msgstr "Open my gift"
 
 #: src/components/Integrations.tsx
-msgid "Opening {app}…"
-msgstr "Opening {app}…"
+msgid "Opening {target}…"
+msgstr "Opening {target}…"
 
 #: src/components/LoginPage.tsx
 msgid "Opening Google…"

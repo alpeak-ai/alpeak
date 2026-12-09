@@ -6,7 +6,7 @@ import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
 import { countUse, getHowTo, sessionBests } from '../api'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
+import { afterWorkout, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { fitStep, weightStep } from '../lib/weights'
 import { Figure } from '../figure/Figure'
@@ -54,6 +54,8 @@ interface Saved {
   warmUntil?: number | null
   /** Lighter sets done per exercise (-1: skipped). Never logged. */
   lighter?: Record<string, number>
+  /** The easy cardio offered after the workout that they said they did. */
+  afterDone?: Record<string, boolean>
 }
 
 type Work = { start: number; until: number; lead: boolean }
@@ -61,6 +63,8 @@ type Work = { start: number; until: number; lead: boolean }
 /** Seconds to get in place before a timed set started by a tap (or straight after another
  *  exercise); a rest's last three ticks already count down when it ends by itself. */
 const LEAD_MS = 3000
+/** A timed set this long or longer is counted in minutes (a few minutes on the bike). */
+const LONG_SECONDS = 120
 
 // Also read by src/liveUpdate.ts: the app never switches to a new release mid-workout.
 const KEY = 'alpeak.liveWorkout'
@@ -133,7 +137,9 @@ function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
 export function LiveWorkout({ session, onClose }: { session: Session; onClose: () => void }) {
   const { plan, offline, replacePlan, reloadPlan, refreshPending, toast, coachOverWorkout, setCoachOverWorkout } = useStore()
   const afterSkips = useAfterSkips()
-  const list = session.prescriptions
+  // Easy steady cardio after the lifting (a brisk walk) is not a set to step through: the
+  // summary offers it once the workout is done.
+  const { main: list, after: afterList } = useMemo(() => afterWorkout(session), [session])
   const byId = useMemo(() => new Map(list.map((p) => [p.id, p])), [list])
   const resumed = useMemo(() => savedWorkout(session.id), [session.id])
   useEffect(() => { if (!resumed) countUse('live_workout_started') }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -188,6 +194,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   const [feel, setFeel] = useState<Record<string, Feel>>(() => resumed?.feel ?? {})
   const [weight, setWeight] = useState<Record<string, Fit>>(() => resumed?.weight ?? {})
   const [skipWhy, setSkipWhy] = useState<Record<string, SkipReason>>(() => resumed?.skipWhy ?? {})
+  const [afterDone, setAfterDone] = useState<Record<string, boolean>>(() => resumed?.afterDone ?? {})
   /** The exercise just skipped: the next screen asks why (one tap, never in the way). */
   const [askWhy, setAskWhy] = useState<string | null>(null)
   const steps = useMemo(() => stepsOf(list, sets), [list, sets])
@@ -250,8 +257,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     return () => { live = false }
   }, [])
   useEffect(() => {
-    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter })
-  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter])
+    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone })
+  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone])
   useEffect(() => {
     if (summary) return
     setNow(Date.now())
@@ -317,8 +324,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   /** A sheet over the live screen (how-to, the whole workout): the workout stays under it. */
   let overlay: ReactNode = howTo ? <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} /> : null
 
-  const doneSets = Object.values(sets).reduce((n, r) => n + r.filter((x) => x.done).length, 0)
-  const allSets = Object.values(sets).reduce((n, r) => n + r.length, 0)
+  const doneSets = list.reduce((n, x) => n + (sets[x.id] ?? []).filter((r) => r.done).length, 0)
+  const allSets = list.reduce((n, x) => n + (sets[x.id] ?? []).length, 0)
   const elapsed = fmtClock((endedAt ?? now) - startedAt)
   const cur = steps[Math.min(step, steps.length - 1)]
   const p = byId.get(cur.pid)!
@@ -327,6 +334,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   // Today's workout just changed under it (the coach): its sets catch up next render.
   if (!row) return null
   const timed = isTimed(p)
+  /** A long timed set (a few minutes on the bike) is counted in minutes, not seconds. */
+  const inMinutes = timed && (p.work_seconds ?? 0) >= LONG_SECONDS
   const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
   const exIndex = list.indexOf(p)
   /** The exercise done back to back with this one, set by set (they alternate). */
@@ -352,6 +361,9 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const n = Math.max(0, Math.round(((num(row[f]) ?? 0) + by) * 10) / 10)
     edit(f, n ? String(n) : '')
   }
+  /** The minutes box of a long timed set: shown in minutes, kept in seconds. */
+  const minutesShown = (secs: string) => { const n = num(secs); return n == null ? '' : formatNumber(Math.round(n / 6) / 10) }
+  const editMinutes = (v: string) => { const n = num(v.replace(/[^\d.,]/g, '')); edit('reps', n == null ? '' : String(Math.round(n * 60))) }
 
   /** The first step from `from` whose set isn't done yet, or -1. */
   const nextOpen = (s: Record<string, SetRow[]>, from: number) => {
@@ -517,7 +529,11 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
         rpe: f ? 10 - LEFT[f] : why === 'too_hard' ? 10 - LEFT.hard : null,
         ...skips,
       }]
-    })
+    }).concat(afterList.filter((x) => afterDone[x.id]).map((x) => ({
+      // The easy cardio after the workout, as offered: never a skip when left undone.
+      prescription_id: x.id, sets: Math.max(1, x.sets), reps: null,
+      duration_seconds: x.work_seconds ?? null, weight_kg: null, rpe: null,
+    })))
   }
 
   async function save() {
@@ -735,6 +751,26 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
             </p>
           )}
           {last && !feel[last.id] && feelAsk(last)}
+          {afterList.length > 0 && (
+            <section className="live-after" aria-label={t`To finish`} data-testid="live-after">
+              <h2>{t`To finish`}</h2>
+              {afterList.map((x) => (
+                <div key={x.id} className="live-after-row">
+                  <span className="live-after-text">
+                    <b>{x.display_name}</b>
+                    <small>{liftCue(x)}</small>
+                  </span>
+                  <button
+                    className={`live-after-done${afterDone[x.id] ? ' on' : ''}`}
+                    aria-pressed={!!afterDone[x.id]}
+                    onClick={() => setAfterDone((d) => ({ ...d, [x.id]: !d[x.id] }))}
+                  >
+                    {afterDone[x.id] && <Icon name="check" size={14} />}{t`Done`}
+                  </button>
+                </div>
+              ))}
+            </section>
+          )}
           <p className="live-coach">
             <span className="live-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
             <span>{coachNote(easy, hard, allFirst)}</span>
@@ -781,7 +817,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const nextWords = lighterNow
       ? t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`
       : isTimed(p)
-        ? t`${nRow.reps} s`
+        ? fmtWork(num(nRow.reps) ?? 0)
         : nRow.kg ? t`${formatNumber(num(nRow.kg) ?? 0)} kg × ${nRow.reps}` : t`${nRow.reps} reps`
     const lighterN = lighterDone + 1
     const R = 92
@@ -932,14 +968,25 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
               </div>
             </div>
           )}
-          <div className="live-stepper">
-            <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
-            <div>
-              <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
-              <input id="live-reps" inputMode="numeric" value={row.reps} placeholder="—" onChange={(e) => edit('reps', e.target.value)} />
-              <button onClick={() => bump('reps', timed ? 5 : 1)} aria-label={timed ? t`More seconds` : t`More reps`}>+</button>
+          {inMinutes ? (
+            <div className="live-stepper">
+              <label htmlFor="live-reps">{t`minutes`}</label>
+              <div>
+                <button onClick={() => bump('reps', -60)} aria-label={t`Fewer minutes`}>−</button>
+                <input id="live-reps" inputMode="decimal" value={minutesShown(row.reps)} placeholder="—" onChange={(e) => editMinutes(e.target.value)} />
+                <button onClick={() => bump('reps', 60)} aria-label={t`More minutes`}>+</button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="live-stepper">
+              <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
+              <div>
+                <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
+                <input id="live-reps" inputMode="numeric" value={row.reps} placeholder="—" onChange={(e) => edit('reps', e.target.value)} />
+                <button onClick={() => bump('reps', timed ? 5 : 1)} aria-label={timed ? t`More seconds` : t`More reps`}>+</button>
+              </div>
+            </div>
+          )}
         </div>
         )}
         {doneHere.length > 0 && (
@@ -948,7 +995,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
               if (!closed(r) || k === cur.set) return null
               const n = k + 1
               if (!r.done) return <span key={k} className="skipped">{t`Set ${n} skipped`}</span>
-              const what = timed ? t`${r.reps} s` : r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${r.reps}` : t`${r.reps} reps`
+              const what = timed ? fmtWork(num(r.reps) ?? 0) : r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${r.reps}` : t`${r.reps} reps`
               return <span key={k}><Icon name="check" size={13} /> {t`Set ${n}: ${what}`}</span>
             })}
           </p>

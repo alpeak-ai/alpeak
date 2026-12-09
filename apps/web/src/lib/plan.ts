@@ -230,11 +230,30 @@ export function liftCue(p: Prescription): string {
   return effort ?? t`Pick a weight that makes the last reps hard`
 }
 
+/** A workout split in two: the exercises done in it, and the easy steady cardio that comes
+ *  after the lifting (a brisk walk, the bike at an easy pace). That moving is a different
+ *  kind of thing from a set: offered once the workout is done, never stepped through set
+ *  by set. Steady cardio before any lift, or a day that is only cardio, stays the workout. */
+export function afterWorkout(s: Session): { main: Prescription[]; after: Prescription[] } {
+  const first = s.prescriptions.findIndex((p) => !p.steady_cardio)
+  if (first < 0) return { main: s.prescriptions, after: [] }
+  const later = (p: Prescription, i: number) => i > first && !!p.steady_cardio
+  return {
+    main: s.prescriptions.filter((p, i) => !later(p, i)),
+    after: s.prescriptions.filter(later),
+  }
+}
+
+/** How long the easy cardio after a workout lasts, all sets together: "10 min". */
+export function steadyTime(p: Prescription): string {
+  return fmtWork(Math.max(1, p.sets) * (p.work_seconds ?? 0))
+}
+
 /** Group a session's prescriptions into blocks: a single exercise, a superset pair, or a
  * circuit (any run of adjacent exercises with the same superset tag). */
-export function exerciseBlocks(s: Session): Prescription[][] {
+export function exerciseBlocks(s: Session, ps: Prescription[] = s.prescriptions): Prescription[][] {
   const out: Prescription[][] = []
-  for (const p of s.prescriptions) {
+  for (const p of ps) {
     const prev = out[out.length - 1]
     if (prev && p.superset_group && prev[prev.length - 1].superset_group === p.superset_group) prev.push(p)
     else out.push([p])

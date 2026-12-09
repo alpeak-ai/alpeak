@@ -8,8 +8,8 @@ import { useStore } from '../store'
 import type { Activity, Plan, PlannedEvent, Session } from '../types'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
 import {
-  allSessions, addDays, currentWeek, focusLabel, fmtDay, isOpen, isoDay,
-  actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, relDay, scheme, todaySession, weekStart,
+  afterWorkout, allSessions, addDays, currentWeek, focusLabel, fmtDay, isOpen, isoDay,
+  actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, fmtWork, relDay, scheme, steadyTime, todaySession, weekStart,
 } from '../lib/plan'
 import { numericValue } from '../lib/traits'
 import { muscleName } from '../lib/muscles'
@@ -210,10 +210,10 @@ export function Today() {
   )
 }
 
-const sumSets = (s: Session) => s.prescriptions.reduce((n, p) => n + p.sets, 0)
+const sumSets = (s: Session) => afterWorkout(s).main.reduce((n, p) => n + p.sets, 0)
 
 function sessionMeta(s: Session): string {
-  const n = s.prescriptions.length
+  const n = afterWorkout(s).main.length
   const parts = [plural(n, { one: '# exercise', other: '# exercises' })]
   const minutes = s.estimated_minutes
   if (minutes) parts.push(t`~${minutes} min`)
@@ -410,7 +410,7 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
     : {}
   return (
     <ul className={`ex-list${onOpen ? ' tappable' : ''}`} {...open}>
-      {session.prescriptions.map((p) => {
+      {afterWorkout(session).main.map((p) => {
         const a = lastActual(p)
         const prev = plan && !a ? lastLoadFor(plan, p.display_name, session.date) : null
         return (
@@ -428,6 +428,17 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
                   {prev != null && <span className="dim"> · {prev} kg</span>}
                 </>
               )}
+            </span>
+          </li>
+        )
+      })}
+      {afterWorkout(session).after.map((p) => {
+        const a = lastActual(p)
+        return (
+          <li key={p.id} className="after">
+            <span className="ex-name">{t`After: ${p.display_name}`}</span>
+            <span className="ex-scheme num">
+              {a?.duration_seconds ? <span className="ok">{fmtWork(a.duration_seconds)}</span> : steadyTime(p)}
             </span>
           </li>
         )

@@ -229,6 +229,16 @@ class Prescription(Base):
 
     @computed_field  # type: ignore[prop-decorator]
     @property
+    def steady_cardio(self) -> bool:
+        """Easy steady cardio (a brisk walk, the bike at an easy pace): moving more, not a
+        set to do. After lifting, the app offers it once the workout is done instead of
+        as an exercise in the live workout (cardio.weekly_minutes.v1)."""
+        from app.models.effort import is_cardio, keeps_moving
+
+        return is_timed(self) and is_cardio(self) and not keeps_moving(self)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
     def needs_weight(self) -> bool:
         """A weighted lift with no starting weight yet (its cue says how to pick one)."""
         from app.models.effort import needs_weight

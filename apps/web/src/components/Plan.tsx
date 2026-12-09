@@ -39,6 +39,17 @@ export function Plan() {
   // The holiday check-in's "Away" tap opens the sheet on Away, with the days filled in.
   const [awayAsk] = useState<AwayRequest | null>(() => takeAwayRequest())
   useEffect(() => { if (awayAsk) setEventSheet(true) }, [awayAsk])
+  // A link to one workout (/plan?workout=<id>, e.g. from a watch app's calendar) opens it.
+  const [linked] = useState(() => new URLSearchParams(window.location.search).get('workout'))
+  useEffect(() => {
+    if (!linked || !plan) return
+    window.history.replaceState(null, '', window.location.pathname)
+    const s = allSessions(plan).find((x) => x.id === linked)
+    if (!s) return
+    const w = allWeeks(plan).find((x) => x.week.sessions.some((y) => y.id === s.id))
+    if (w) setOpen((o) => new Set(o).add(w.ordinal))
+    setDetailFor(s)
+  }, [linked, plan])
   // An event's ways to fit the week: `picked` is the one in the plan (the best, saved at
   // once), null when none is; `version` the plan's after it.
   const [eventCard, setEventCard] = useState<{ preview: AdaptPreview; picked: number | null; version: number | null; conflict?: boolean } | null>(null)

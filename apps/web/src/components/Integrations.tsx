@@ -1,6 +1,6 @@
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
-import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities } from '../api'
+import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities, setAutoSync } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
 import { isNative } from '../native'
 import { capabilityLine, syncFailureReason } from '../lib/integrations'
@@ -200,6 +200,7 @@ function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; 
   const { plan, offline, syncJob, startSync, setIntegrations, toast } = useStore()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [auto, setAuto] = useState(provider.auto_sync !== false)
   const syncing = syncJob?.state === 'running'
   const failed = provider.state === 'needs_attention'
   // The last few workouts it brought in: what "Synced" actually means.
@@ -247,6 +248,20 @@ function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; 
         </div>
         {provider.capabilities.includes('send_workouts') && (
           <div><dt><Trans>Sends your plan</Trans></dt><dd>{provider.can_send_workouts ? t`Yes` : t`Not on this server`}</dd></div>
+        )}
+        {/* The server syncs these on its own; a phone store syncs when you tap Sync. */}
+        {provider.connect_method !== 'phone_app' && (
+          <div>
+            <dt><label htmlFor="auto-sync"><Trans>Sync automatically</Trans></label></dt>
+            <dd>
+              <input id="auto-sync" type="checkbox" role="switch" checked={auto} disabled={offline}
+                onChange={async (e) => {
+                  const on = e.target.checked
+                  setAuto(on)
+                  try { setIntegrations(await setAutoSync(provider.id, on)) } catch (err) { setAuto(!on); toast(errMsg(err), 'error') }
+                }} />
+            </dd>
+          </div>
         )}
       </dl>
       {latest.length > 0 && (

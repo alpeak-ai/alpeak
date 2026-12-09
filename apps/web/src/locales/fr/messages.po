@@ -4445,6 +4445,10 @@ msgid "Sync"
 msgstr "Synchroniser"
 
 #: src/components/Integrations.tsx
+msgid "Sync automatically"
+msgstr "Synchroniser automatiquement"
+
+#: src/components/Integrations.tsx
 #: src/components/SyncBar.tsx
 #: src/components/Today.tsx
 msgid "Sync failed"

@@ -19,8 +19,7 @@ msgstr ", {skipped} laissées de côté car elles ne semblent pas réelles"
 msgid ", left out 1 that doesn't look like a real one"
 msgstr ", 1 laissée de côté car elle ne semble pas réelle"
 
-#. placeholder {0}: s.prescriptions.length
-#. placeholder {0}: session.prescriptions.length
+#. placeholder {0}: main.length
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 msgid "{0, plural, one {# exercise} other {# exercises}}"
@@ -191,10 +190,7 @@ msgstr "{0} sur 5"
 msgid "{0} reps"
 msgstr "{0} répétitions"
 
-#. placeholder {0}: nRow.reps
-#. placeholder {0}: r.reps
 #. placeholder {0}: s.seconds
-#: src/components/LiveWorkout.tsx
 #: src/components/WarmUp.tsx
 msgid "{0} s"
 msgstr "{0} s"
@@ -726,6 +722,15 @@ msgstr "Adultes de 18 ans et plus. Le coach planifie l’entraînement ; ce n�
 #: src/components/ProfileCards.tsx
 msgid "Advanced"
 msgstr "Avancé"
+
+#: src/components/SessionSheets.tsx
+msgid "After your workout"
+msgstr "Après la séance"
+
+#. placeholder {0}: p.display_name
+#: src/components/Today.tsx
+msgid "After: {0}"
+msgstr "Après la séance : {0}"
 
 #: src/components/ProfileCards.tsx
 #: src/components/SetupFlow.tsx
@@ -1862,6 +1867,10 @@ msgid "Female"
 msgstr "Femme"
 
 #: src/components/LiveWorkout.tsx
+msgid "Fewer minutes"
+msgstr "Moins de minutes"
+
+#: src/components/LiveWorkout.tsx
 msgid "Fewer reps"
 msgstr "Moins de répétitions"
 
@@ -2897,6 +2906,10 @@ msgstr "milieu du dos"
 msgid "min"
 msgstr "min"
 
+#: src/components/LiveWorkout.tsx
+msgid "minutes"
+msgstr "minutes"
+
 #: src/components/EventCards.tsx
 msgid "Minutes"
 msgstr "Minutes"
@@ -2960,6 +2973,10 @@ msgstr "Abonnement mensuel. Prochain paiement le {next}."
 #: src/components/LogReview.tsx
 msgid "More"
 msgstr "Plus"
+
+#: src/components/LiveWorkout.tsx
+msgid "More minutes"
+msgstr "Plus de minutes"
 
 #: src/components/LiveWorkout.tsx
 msgid "More reps"
@@ -4829,6 +4846,10 @@ msgstr "durée"
 #: src/components/Coach.tsx
 msgid "Tired"
 msgstr "{form, select, female {Fatiguée} other {Fatigué}}"
+
+#: src/components/LiveWorkout.tsx
+msgid "To finish"
+msgstr "Pour finir"
 
 #: src/lib/plan.ts
 msgid "to your last clean rep"

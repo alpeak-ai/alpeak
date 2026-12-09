@@ -3,7 +3,8 @@ import { MoveWarning, undoChange } from '../api'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
 import {
-  actualRestBetweenSets, allSessions, exerciseBlocks, fmtDay, fmtRest, focusLabel, isoDay, lastLoadFor, liftCue, scheme,
+  actualRestBetweenSets, afterWorkout, allSessions, exerciseBlocks, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
+  liftCue, scheme, steadyTime,
 } from '../lib/plan'
 import {
   asPrescribedEntries, deleteLog, deleteRemovesSession, errMsg, hasManualLog, moveSession, patchSession, saveLog, skipSession,
@@ -149,10 +150,11 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const askWeights = session.status !== 'done' && !offline && session.prescriptions.some(needsWeight)
   const startable = !!onStart && session.status !== 'done' && session.date === isoDay()
   const doToday = canDoToday(session, offline)
-  const blocks = exerciseBlocks(session)
-  const sets = session.prescriptions.reduce((n, p) => n + p.sets, 0)
+  const { main, after: afterList } = afterWorkout(session)
+  const blocks = exerciseBlocks(session, main)
+  const sets = main.reduce((n, p) => n + p.sets, 0)
   const hasWhy = (session.why?.length ?? 0) > 0 || session.prescriptions.some((p) => (p.why?.length ?? 0) > 0)
-  const shared = sharedCue(session.prescriptions)
+  const shared = sharedCue(main)
   // A sheet opened from this one: Back returns here, Close closes both (one tap gets out).
   if (why) return <WhySheet title={why.title} sections={why.sections} onClose={onClose} onBack={() => setWhy(null)} />
   if (weights) return <KnownWeightsSheet onClose={onClose} onBack={() => setWeights(false)} />
@@ -219,7 +221,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
     >
       <p className="wo-sum num">
         {session.estimated_minutes != null && <><b><Trans>~{session.estimated_minutes} min</Trans></b><span className="sep">·</span></>}
-        {plural(session.prescriptions.length, { one: '# exercise', other: '# exercises' })}<span className="sep">·</span>{plural(sets, { one: '# set', other: '# sets' })}
+        {plural(main.length, { one: '# exercise', other: '# exercises' })}<span className="sep">·</span>{plural(sets, { one: '# set', other: '# sets' })}
       </p>
       {session.load_note && session.status !== 'done' && <p className="load-note">{session.load_note}</p>}
       {shared && <p className="wo-cue wo-shared" data-testid="shared-cue">{shared}</p>}
@@ -282,6 +284,30 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
             </li>
           )
         })}
+        {afterList.length > 0 && (
+          <li className="wo-block wo-after" data-testid="wo-after">
+            <p className="wo-meta">{t`After your workout`}</p>
+            {afterList.map((p) => {
+              const figure = figures?.[p.exercise_id]
+              const a = p.actuals.length ? p.actuals[p.actuals.length - 1] : null
+              return (
+                <div className="wo-ex" key={p.id}>
+                  <button className="wo-row" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>
+                    <span className="wo-thumb">{figure ? <FigureThumb movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
+                    <span className="wo-main">
+                      <span className="wo-line">
+                        <span className="ex-name"><span className="ex-title">{p.display_name}</span></span>
+                        <span className="ex-scheme num">{a?.duration_seconds ? fmtWork(a.duration_seconds) : steadyTime(p)}</span>
+                      </span>
+                      <span className="wo-cue">{liftCue(p)}</span>
+                    </span>
+                    <Icon name="chevron" size={16} className="wo-chev" />
+                  </button>
+                </div>
+              )
+            })}
+          </li>
+        )}
       </ol>
     </Sheet>
   )

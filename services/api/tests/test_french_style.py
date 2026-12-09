@@ -95,7 +95,7 @@ UNAGREEABLE = re.compile(r"\{(exercise|lift|old|kept|names)\} (\w+ )?(rendu|éca
 # Same text in French is fine for these (names, units, words French uses as they are).
 SAME_IN_FRENCH = {
     w.lower() for w in (
-        "Admin", "Cardio", "Chat", "Code", "Coach", "Message", "Minutes", "Motivation", "Stress",
+        "Admin", "Cardio", "Chat", "Notifications", "Code", "Coach", "Message", "Minutes", "Motivation", "Stress",
         "Sources", "Machines", "machine", "Kettlebells", "kettlebell", "Burpees", "Dips",
         "Squats", "push press", "pistol squat", "goblet squat", "glute-ham raise (machine)",
         "Nordic curl", "biceps", "triceps", "obliques", "bpm", "min", "Effort", "Endurance",

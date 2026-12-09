@@ -46,6 +46,7 @@ import { AdminPage } from './Admin'
 import { LanguageSheet } from './LanguageSheet'
 import { AppearanceSheet, themeLabel } from './AppearanceSheet'
 import { SoundsRow } from './SoundsRow'
+import { askPush, markPushAsked, pushOffered, pushPermission, type PushPermission } from '../push'
 import { currentTheme } from '../theme'
 import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
@@ -329,6 +330,7 @@ export function Settings() {
         </button>
         <SoundsRow />
         <CoachEmailsRow />
+        <NotificationRows />
       </SettingsGroup>
 
       <SettingsGroup title={t`Help`}>
@@ -433,6 +435,61 @@ function CoachEmailsRow() {
       <span className="grow"><Trans>Emails from your coach</Trans></span>
       <span className="muted">{on ? t`On` : t`Off`}</span>
     </button>
+  )
+}
+
+/** Phone notifications (push.ts), in the phone app when this server sends them: the two
+ *  switches once the phone allows them; before that one row that asks, or says where to
+ *  turn them back on. */
+function NotificationRows() {
+  const { toast, offline } = useStore()
+  const [s, setS] = useState<AccountSettings | null>(null)
+  const [perm, setPerm] = useState<PushPermission>('unavailable')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    let live = true
+    void (async () => {
+      if (!(await pushOffered())) return
+      const [settings, p] = await Promise.all([getAccountSettings(), pushPermission()])
+      if (live) { setS(settings); setPerm(p) }
+    })().catch(() => {})
+    return () => { live = false }
+  }, [])
+  if (!s?.sends_push || perm === 'unavailable') return null
+  if (perm !== 'granted') {
+    return (
+      <button className="setting" disabled={busy || perm === 'denied'} data-testid="push-allow"
+        onClick={async () => {
+          setBusy(true)
+          markPushAsked('yes')
+          setPerm(await askPush() ? 'granted' : await pushPermission())
+          setBusy(false)
+        }}>
+        <span className="grow"><Trans>Notifications</Trans></span>
+        <span className="muted">{perm === 'denied' ? t`Off in your phone's settings` : t`Off`}</span>
+      </button>
+    )
+  }
+  const toggle = (key: 'push_week' | 'push_questions') => async () => {
+    setBusy(true)
+    try { setS(await saveAccountSettings({ [key]: s[key] === false })) } catch (e) { toast(errMsg(e), 'error') }
+    setBusy(false)
+  }
+  const week = s.push_week !== false
+  const questions = s.push_questions !== false
+  return (
+    <>
+      <button className="setting" role="switch" aria-checked={week} disabled={busy || offline} data-testid="push-week"
+        onClick={toggle('push_week')}>
+        <span className="grow"><Trans>Changes to your week</Trans></span>
+        <span className="muted">{week ? t`On` : t`Off`}</span>
+      </button>
+      <button className="setting" role="switch" aria-checked={questions} disabled={busy || offline} data-testid="push-questions"
+        onClick={toggle('push_questions')}>
+        <span className="grow"><Trans>Questions from your coach</Trans></span>
+        <span className="muted">{questions ? t`On` : t`Off`}</span>
+      </button>
+    </>
   )
 }
 

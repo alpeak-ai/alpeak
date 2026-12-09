@@ -440,14 +440,15 @@ class Orchestrator:
         gateway: LLMGateway,
         memory: MemoryStore,
         catalog: ExerciseCatalog,
-        garmin=None,
+        connected: Callable[[str], bool] | None = None,
     ) -> None:
         self.settings = settings
         self.repo = repo
         self.gateway = gateway
         self.memory = memory
         self.catalog = catalog
-        self.garmin = garmin
+        # Does the athlete have an app connected to sync with (any provider)?
+        self.connected = connected
 
         # Phase 1-3: Conversation analysis and profile refinement
         self.conversation_analyzer = ConversationAnalyzer(gateway)
@@ -1096,7 +1097,7 @@ class Orchestrator:
         with timing.step("tailoring"):
             tailored = tailoring.tailor(
                 gateway=self.gateway, repo=self.repo, catalog=self.catalog,
-                memory=self.memory, garmin=self.garmin, user=user,
+                memory=self.memory, user=user,
                 conversation_id=conversation_id, plan=plan,
             )
         plan = tailored.plan
@@ -1128,9 +1129,7 @@ class Orchestrator:
         )
 
     def _can_sync(self, user_id: str) -> bool:
-        if self.garmin is None:
-            return False
-        return bool(self.garmin.is_connected(user_id))
+        return self.connected is not None and bool(self.connected(user_id))
 
     # -------------------------------------------------- short-loop plan edits
     def _handle_plan_edit(
@@ -1140,7 +1139,7 @@ class Orchestrator:
         """Chat message once a plan exists → the short loop on the chat spine (DESIGN §8).
 
         Online, the model runs a tool loop (get_plan / propose_plan_change / explain /
-        log_session / sync_to_garmin); every plan proposal is validated on a copy by the
+        log_session); every plan proposal is validated on a copy by the
         safety validator and returned as a *preview* — it is persisted only when the
         client applies it via POST /plans/{id}/adapt/apply, which re-validates and
         compare-and-sets the plan version (concurrent writers can't clobber each other).
@@ -1300,7 +1299,6 @@ class Orchestrator:
             memory=self.memory,
             user_id=user_id,
             conversation_id=conversation_id,
-            garmin=self.garmin,
             plan_provider=lambda: _latest_plan(self.repo, user_id),
         )
         with timing.step("context"):
@@ -1318,10 +1316,7 @@ class Orchestrator:
         # or not at all.
         ctx.awaited = chat_tools.take_open_questions(self.repo, user_id)
         user.awaiting_confirmation = {}
-        # Sending workouts to a watch is offered only to an athlete who has one connected:
-        # the coach never brings up a service this account can't use.
-        can_send = self._can_sync(user_id)
-        system = self._stable_prefix(user, bundle, can_send=can_send)
+        system = self._stable_prefix(user, bundle)
         state = athlete_state.build(self.repo, self.catalog, user, plan)
         msgs = self._working_messages(
             bundle, message, flags,
@@ -1377,7 +1372,7 @@ class Orchestrator:
                 res = self.gateway.complete_with_tools(
                     messages=msgs,
                     system=system,
-                    tools=chat_tools.tool_dicts(can_send=can_send),
+                    tools=chat_tools.tool_dicts(),
                     feature=Feature.chat,
                     max_tokens=CHAT_TURN_MAX_TOKENS,
                 )
@@ -1552,7 +1547,7 @@ class Orchestrator:
             preview = None
         return reply, preview, total, trace, _reasons(explained)
 
-    def _stable_prefix(self, user: UserModel, bundle, *, can_send: bool = False) -> str:
+    def _stable_prefix(self, user: UserModel, bundle) -> str:
         """The prompt-cached stable prefix (DESIGN §8): system prompt + profile
         narrative. Kept stable across turns so provider prompt caching hits."""
 
@@ -1569,8 +1564,7 @@ class Orchestrator:
             "You coach through tools: get_plan, get_profile, get_training_history, "
             "get_forecast, find_exercises, propose_plan_change, plan_event, explain, "
             "log_session, log_extra_workout, correct_logged_workout, "
-            "record_exercise_preference, clear_limitation, "
-            + ("sync_to_garmin, " if can_send else "") + "report_health_concern. "
+            "record_exercise_preference, clear_limitation, report_health_concern. "
             + _CHAT_RED_FLAG + "\n\n"
             "How you work:\n"
             "1. Do what was asked, all of it and nothing more. A change for a named day or "
@@ -1627,9 +1621,7 @@ class Orchestrator:
             "Relative days ('tomorrow', 'Thursday', 'this week' = the Monday-Sunday week of "
             "today) count from today's date above; give `day` as they said it and the server "
             "works out the date, before the block starts too. "
-            + ("After an extra session is added, offer to send it to Garmin (sync_to_garmin "
-               "with its session_id, dry_run=false). " if can_send else
-               "No watch or calendar is connected: never offer to send anything to one. ")
+            "The app can't send workouts to a watch or calendar: never offer to. "
             + quick_replies.TRAILER_INSTRUCTION
         )
         return "\n\n".join(p for p in parts if p)

@@ -58,6 +58,10 @@ jobs:
       - name: tsc --noEmit (apps/web)
         working-directory: apps/web
         run: npm ci && npm run typecheck
+      # The build tools' own tests (live-update packing, native shell fingerprint).
+      - name: node --test (apps/web/scripts)
+        working-directory: apps/web
+        run: node --test scripts/*.test.mjs
       # The text catalogs match the code, and languages offered to everyone are complete.
       - name: text catalogs (apps/web)
         working-directory: apps/web
@@ -71,13 +75,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      # The extras the production image installs (services/api/Dockerfile), so the Garmin
-      # chain, provider SDKs and psycopg are audited too, not just the base venv.
+      # The extras the production image installs (services/api/Dockerfile), so the provider
+      # SDKs and psycopg are audited too, not just the base venv.
       - name: pip-audit (services/api, production extras)
         working-directory: services/api
         run: |
           uv export --frozen --no-dev --no-emit-project --no-hashes \
-            --extra llm --extra garmin --extra garmin-personal-api --extra db > "$RUNNER_TEMP/prod-requirements.txt"
+            --extra llm --extra db > "$RUNNER_TEMP/prod-requirements.txt"
           uvx pip-audit@2.10.1 --disable-pip --no-deps -r "$RUNNER_TEMP/prod-requirements.txt"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -151,13 +155,11 @@ jobs:
         # -rx prints the known product gaps pinned in tests/scenarios (strict xfails)
         # --extra llm: provider SDKs are installed (never called — no keys) so the wire
         # translation tests validate against the real SDK request models.
-        # --extra garmin: the real garminconnect client saves and restores its tokens
-        # through the at-rest encryption (tests/test_garmin_token_vault.py).
         # --extra db: the Postgres driver, for the store tests against the service above.
         # -n auto: one pytest-xdist worker per core (4 on ubuntu-latest).
         # Each test already gets its own app/store; --dist loadgroup keeps the tests that
         # share the Postgres service on one worker (xdist_group "postgres").
-        run: uv run --extra llm --extra garmin --extra db pytest -q -rx -n auto --dist loadgroup
+        run: uv run --extra llm --extra db pytest -q -rx -n auto --dist loadgroup
 
   # The one check the main branch rules require (its name must not change): green only
   # when every part above passed.

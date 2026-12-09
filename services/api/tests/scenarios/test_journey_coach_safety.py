@@ -117,28 +117,13 @@ def test_clearing_a_limitation_needs_the_athlete_to_say_so_now(scenario):
     assert s.container.repo.get_user_model(SINGLE_USER_ID).injuries == []
 
 
-def test_a_watch_push_the_athlete_didnt_ask_for_is_only_a_preview(scenario):
-    s: Scenario = scenario("steady_intermediate")
-    s.connect_garmin()
-    s.declare_intake()
-    s.build_plan()
-    out = s.coach_tool("sync_to_garmin", {"dry_run": False}, message="looks good")
-    assert not out["ok"] and out["needs_confirmation"] and out["dry_run"], out
-    # Asking for it in so many words sends it.
-    assert tools.athlete_confirmed(
-        tools.ToolContext(repo=s.container.repo, catalog=s.container.catalog, memory=None,
-                          user_id=SINGLE_USER_ID, conversation_id="main", garmin=None,
-                          plan_provider=lambda: None, message="send it to my watch"),
-        tools._WATCH_WORDS, "watch")
-
-
 def test_side_effect_tools_are_capped_per_message(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     s.build_plan()
     ctx = tools.ToolContext(
         repo=s.container.repo, catalog=s.container.catalog, memory=s.container.memory,
-        user_id=SINGLE_USER_ID, conversation_id="main", garmin=None,
+        user_id=SINGLE_USER_ID, conversation_id="main",
         plan_provider=lambda: None, message="I like rows",
     )
     ctx.writes = tools.MAX_WRITES_PER_TURN

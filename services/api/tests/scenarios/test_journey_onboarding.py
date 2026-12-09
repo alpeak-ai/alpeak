@@ -114,7 +114,7 @@ def test_cold_start_by_taps_only_builds_on_the_last_answer_with_no_model(scenari
     assert "garmin" not in built["reply"].lower(), "the plan message names no provider"
     # Sync is offered only when an app is connected (CI: nothing is; a laptop with Garmin
     # tokens on disk: it is).
-    connected = s.container.garmin.is_connected(SINGLE_USER_ID)
+    connected = s.garmin_connected()
     assert [q["label"] for q in built["quick_replies"]] == (
         ["See my first workout", "Sync", "More variety", "Exercises I like"] if connected
         else ["See my first workout", "More variety", "Exercises I like"])

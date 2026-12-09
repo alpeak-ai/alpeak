@@ -38,7 +38,7 @@ def _first(plan):
 def _ctx(plan, repo=None):
     return ToolContext(
         repo=repo or InMemoryRepository(), catalog=CATALOG, memory=None,
-        user_id=SINGLE_USER_ID, conversation_id="conv-1", garmin=None,
+        user_id=SINGLE_USER_ID, conversation_id="conv-1",
         plan_provider=lambda: plan,
     )
 

@@ -14,14 +14,10 @@
 #
 # Optional secrets (can be empty for offline mode):
 #   ANTHROPIC_API_KEY, GOOGLE_API_KEY, MISTRAL_API_KEY
-#   GARMIN_EMAIL, GARMIN_PASSWORD, GARMIN_PERSONAL_API_KEY
 #   LLM_PROVIDER (default: mistral, the European service the privacy notice names)
 #   TZ (default: Europe/Paris)
 #   LOG_LEVEL (default: INFO), LOG_FORMAT (json|text; default json on production/preview)
 #   SENTRY_DSN - error tracking (Sentry EU or a self-hosted Bugsink/GlitchTip). Empty = off.
-#   GARMIN_PUSH_ENABLED (default: true; set false for previews)
-#   GARMIN_UNOFFICIAL_ENABLED (default: false until the official Garmin program; true only on
-#     a personal box where the owner uses their own Garmin login)
 #   DATABASE_URL (default: the db service; previews: sqlite:////data/coach.db)
 #   APP_ENV (default: production; previews: preview)
 #   OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_OWNER_SUBJECT, OIDC_NATIVE_CLIENT_ID - account sign-in (ZITADEL); see
@@ -134,19 +130,7 @@ services:
       OPENAI_COMPATIBLE_MODELS: ${OPENAI_COMPATIBLE_MODELS:-}
       OPENAI_COMPATIBLE_PRICES: ${OPENAI_COMPATIBLE_PRICES:-}
       OPENAI_COMPATIBLE_EXTRA_BODY: ${OPENAI_COMPATIBLE_EXTRA_BODY:-}
-      GARMIN_EMAIL: ${GARMIN_EMAIL:-}
-      GARMIN_PASSWORD: ${GARMIN_PASSWORD:-}
-      GARMIN_PERSONAL_API_KEY: ${GARMIN_PERSONAL_API_KEY:-}
-      GARMIN_TOKENSTORE: /data/garminconnect
       GARMIN_TOKEN_KEY: ${GARMIN_TOKEN_KEY:-}
-      GARMIN_MAX_APP_WORKOUTS: ${GARMIN_MAX_APP_WORKOUTS:-7}
-      # false on previews: reads from Garmin still work, nothing is ever pushed.
-      GARMIN_PUSH_ENABLED: ${GARMIN_PUSH_ENABLED:-true}
-      # Off until the official Garmin program: no Garmin at all, owner included.
-      GARMIN_UNOFFICIAL_ENABLED: ${GARMIN_UNOFFICIAL_ENABLED:-false}
-      # Garmin's official developer program: both set = every member can connect Garmin.
-      GARMIN_CLIENT_ID: ${GARMIN_CLIENT_ID:-}
-      GARMIN_CLIENT_SECRET: ${GARMIN_CLIENT_SECRET:-}
       TZ: ${TZ:-Europe/Paris}
       LLM_MONTHLY_BUDGET_USD: ${LLM_MONTHLY_BUDGET_USD:-0}
       # Documented settings that never reached the container before.

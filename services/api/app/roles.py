@@ -14,9 +14,6 @@ rule is the same for everyone.
   Admin (`set_role`).
 * `set_role` never leaves the server without an admin, and an admin can't take their own
   role away (another admin can).
-* `uses_server_garmin` / `set_server_garmin`: who uses the server's own Garmin login
-  (GARMIN_UNOFFICIAL_ENABLED). It is one Garmin account, so one person at most; an admin
-  picks them. On a server without sign-in its one user does (app.tenancy).
 """
 
 from __future__ import annotations
@@ -90,26 +87,7 @@ def set_role(repo: Repository, user_id: str, role: Role, *, by: str) -> UserRole
             raise RoleChangeError("you can't remove your own admin role")
         if admins(repo) == [user_id]:
             raise RoleChangeError("the server needs at least one admin")
-    old = repo.get_role(user_id)
-    row = repo.save_role(UserRole(user_id=user_id, role=role, updated_at=utcnow(),
-                                  server_garmin=old.server_garmin if old else False))
+    row = repo.save_role(UserRole(user_id=user_id, role=role, updated_at=utcnow()))
     if role is Role.admin:
         _HAS_ADMIN.add(repo)
     return row
-
-
-def uses_server_garmin(user_id: str, repo: Repository | None = None) -> bool:
-    row = _repo(repo).get_role(user_id)
-    return row is not None and row.server_garmin
-
-
-def set_server_garmin(repo: Repository, user_id: str, on: bool) -> None:
-    """Give `user_id` the server's Garmin login (taken from whoever had it: it is one
-    Garmin account), or take it away."""
-    now = utcnow()
-    if on:
-        for row in repo.list_roles():
-            if row.server_garmin and row.user_id != user_id:
-                repo.save_role(row.model_copy(update={"server_garmin": False, "updated_at": now}))
-    row = repo.get_role(user_id) or UserRole(user_id=user_id)
-    repo.save_role(row.model_copy(update={"server_garmin": on, "updated_at": now}))

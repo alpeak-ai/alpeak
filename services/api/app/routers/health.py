@@ -78,8 +78,6 @@ def healthz_details(_: str = Depends(require_admin)) -> dict:
         "app_env": s.app_env,
         "auth_mode": auth_mode(s),
         "database_backend": _backend(s.database_url),
-        "garmin_push_enabled": s.garmin_push_enabled,
-        "garmin_unofficial_enabled": s.garmin_unofficial_enabled,
         "debug_routes": debug_routes_on(s.env),
     }
     if error:

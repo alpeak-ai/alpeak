@@ -23,9 +23,8 @@ executed **server-side** by `execute_tool` and the result is fed back to the mod
 * `log_extra_workout`   — record a workout done outside the plan (free-text exercise
                           names resolved to the catalog) as a done ad hoc session
 * `correct_logged_workout` — correct a done session's log (exercise really done, numbers,
-                          skipped/added exercise), Garmin-matched ones too
+                          skipped/added exercise), matched watch workouts too
 * `record_exercise_preference` — declared exercise likes/dislikes for future picks
-* `sync_to_garmin`      — push the plan/sessions to Garmin (dry-run by default)
 
 "The LLM proposes; the validator disposes" — the model chooses exercises and doses, the
 server screens and validates them, and the model never writes the plan directly.
@@ -38,7 +37,6 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -69,9 +67,6 @@ from app.coach.schemas import (
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
 from app.models import Actual, Plan, TraitStatus
-
-if TYPE_CHECKING:
-    from app.integrations.garmin.adapter import GarminAdapter
 
 logger = logging.getLogger("ai-gym-coach.tools")
 
@@ -307,11 +302,6 @@ class CancelEventArgs(BaseModel):
     every_week: bool = Field(default=False, description="remove every week of a weekly one")
 
 
-class SyncToGarminArgs(BaseModel):
-    session_id: str | None = None
-    dry_run: bool = True
-
-
 class HealthConcernArgs(BaseModel):
     kind: str = Field(description="medical, pregnancy, eating, self_harm or under_18")
     quote: str = Field(description="the athlete's exact words in this message that say it")
@@ -474,12 +464,6 @@ TOOLS: list[ToolSpec] = [
         CancelEventArgs,
     ),
     ToolSpec(
-        "sync_to_garmin",
-        "Push the plan (or one session) to Garmin Connect. dry_run=true only previews the "
-        "payloads; pass dry_run=false to actually upload/schedule.",
-        SyncToGarminArgs,
-    ),
-    ToolSpec(
         "report_health_concern",
         "The athlete's message has a health red flag (see the red flags above): chest "
         "pain or pressure, a heart problem, fainting, dizziness, numbness, a sudden severe "
@@ -492,10 +476,9 @@ TOOLS: list[ToolSpec] = [
 ]
 
 
-def tool_dicts(*, can_send: bool = True) -> list[dict]:
-    """The tools the model sees. Without a connected watch, the send tool is left out so
-    the coach never offers it."""
-    return [t.to_dict() for t in TOOLS if can_send or t.name != "sync_to_garmin"]
+def tool_dicts() -> list[dict]:
+    """The tools the model sees."""
+    return [t.to_dict() for t in TOOLS]
 
 
 @dataclass
@@ -507,7 +490,6 @@ class ToolContext:
     memory: object  # MemoryStore
     user_id: str
     conversation_id: str
-    garmin: GarminAdapter | None
     plan_provider: Callable[[], Plan | None]  # fresh plan each call
     # The athlete's own recent words: an exercise two capability rungs up is allowed only
     # when they asked for it (DESIGN.md §5 capability model).
@@ -537,7 +519,7 @@ class ToolContext:
 # whole history.
 SIDE_EFFECT_TOOLS = frozenset({
     "log_session", "log_extra_workout", "correct_logged_workout", "record_exercise_preference",
-    "clear_limitation", "sync_to_garmin", "plan_event", "cancel_event",
+    "clear_limitation", "plan_event", "cancel_event",
 })
 MAX_WRITES_PER_TURN = 4
 # Tools that change the plan: refused while a health flag pauses it.
@@ -778,10 +760,8 @@ def execute_tool(name: str, args: dict, ctx: ToolContext) -> dict:
         handler = _HANDLERS[name]
     except KeyError:
         return {"ok": False, "detail": f"unknown tool {name!r}"}
-    writes = name in SIDE_EFFECT_TOOLS and not (name == "sync_to_garmin"
-                                                and args.get("dry_run", True) is not False)
-    sends = name == "sync_to_garmin" and writes
-    if (name in PLAN_CHANGE_TOOLS or sends) and (
+    writes = name in SIDE_EFFECT_TOOLS
+    if name in PLAN_CHANGE_TOOLS and (
             paused := red_flags.plan_pause(ctx.repo.get_user_model(ctx.user_id))):
         return {"ok": False, "paused": True, "detail": (
             "not done: the plan is on hold for a health reason. Don't propose changes; "
@@ -1588,7 +1568,7 @@ def for_model(name: str, out: dict) -> dict:
 def _tool_explain(args: dict, ctx: ToolContext) -> dict:
     """Why the plan is the way it is, from its decision trace (`app/coach/explain.py`), and
     what the coach actually knows: the persisted AthleteProfile traits (built continuously
-    from Garmin syncs, chat, and logged sessions — always partial), the declared intake
+    from synced workouts, chat, and logged sessions — always partial), the declared intake
     fields, and the plan's safety report."""
     parsed = ExplainArgs.model_validate(args)
     plan = ctx.plan_provider()
@@ -1818,69 +1798,6 @@ def _tool_clear_limitation(args: dict, ctx: ToolContext) -> dict:
     return {"ok": True, "cleared": cleared, "known_injuries": user.injuries}
 
 
-# Whole phrases only: "push day" or "watch a video" never send anything.
-_WATCH_WORDS = [
-    "garmin", "my watch", "the watch", "to watch", "on watch", "sync", "send it",
-    "send them", "send to", "send my", "send the", "push it", "push them", "push to",
-    "push my", "push the", "calendar",
-]
-
-
-def _tool_sync_to_garmin(args: dict, ctx: ToolContext) -> dict:
-    parsed = SyncToGarminArgs.model_validate(args)
-    if not parsed.dry_run and not athlete_confirmed(ctx, _WATCH_WORDS, "watch", phrases=True):
-        # Writing to their watch calendar is the athlete's call (M8): preview only, and
-        # ask. A "yes" to that question, or asking for it themselves, sends it.
-        parsed = parsed.model_copy(update={"dry_run": True})
-        confirm = True
-    else:
-        confirm = False
-    plan = ctx.plan_provider()
-    if plan is None:
-        return {"ok": False, "detail": "no active plan yet"}
-    if ctx.garmin is None:
-        return {"ok": False, "detail": "garmin adapter unavailable"}
-    if plan.user_id != ctx.user_id or (not parsed.dry_run and not ctx.garmin.available_to(ctx.user_id)):
-        return {"ok": False, "detail": "Garmin isn't available on this account"}
-    try:
-        if parsed.session_id is not None:
-            session = next((s for s in plan.all_sessions() if s.id == parsed.session_id), None)
-            if session is None:
-                return {"ok": False, "detail": f"session {parsed.session_id!r} not in plan"}
-            results = [ctx.garmin.push_session(
-                session, dry_run=parsed.dry_run, plan_id=plan.id, user_id=ctx.user_id,
-            )]
-        else:
-            results = ctx.garmin.push_plan(plan, dry_run=parsed.dry_run)
-    except Exception as exc:  # noqa: BLE001 — provider failure becomes a tool result
-        # The provider's own text can carry account details: the model and the log see
-        # the error class only.
-        logger.warning("garmin push from chat failed: %s", type(exc).__name__)
-        return {"ok": False, "detail": f"garmin push failed ({type(exc).__name__})"}
-    ok = sum(1 for r in results if r.status in ("uploaded", "scheduled", "dry_run"))
-    if confirm:
-        _ask_first(ctx, "watch")
-        return {"ok": False, "needs_confirmation": True, "dry_run": True, "detail": (
-            "not sent: only previewed. Ask the athlete in one line whether to send these "
-            "workouts to their Garmin watch now; send only once they say yes.")}
-    return {
-        "ok": True,
-        "plan_id": plan.id,
-        "dry_run": parsed.dry_run,
-        "detail": f"{ok}/{len(results)} sessions "
-        f"{'previewed' if parsed.dry_run else 'pushed'}",
-        "workouts": [
-            {
-                "session_date": r.session_date.isoformat(),
-                "status": r.status,
-                "detail": r.detail,
-                "workout_id": r.workout_id,
-            }
-            for r in results
-        ],
-    }
-
-
 def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     """Save a planned event and return the rescheduler's options (DESIGN.md §9)."""
     from app.coach import away, event_service, events
@@ -2081,7 +1998,6 @@ _HANDLERS = {
     "correct_logged_workout": _tool_correct_logged_workout,
     "record_exercise_preference": _tool_record_exercise_preference,
     "clear_limitation": _tool_clear_limitation,
-    "sync_to_garmin": _tool_sync_to_garmin,
     "plan_event": _tool_plan_event,
     "cancel_event": _tool_cancel_event,
 }

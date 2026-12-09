@@ -352,7 +352,7 @@ def test_plan_event_tool_saves_and_returns_the_card(client):
     c = get_container()
     plan = _api_plan()
     ctx = ToolContext(repo=c.repo, catalog=c.catalog, memory=None, user_id=SINGLE_USER_ID,
-                      conversation_id="main", garmin=None,
+                      conversation_id="main",
                       plan_provider=lambda: c.repo.get_plan(plan.id))
     first = plan.start_date()
     assert first is not None

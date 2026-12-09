@@ -42,6 +42,9 @@ for path in / /index.html /sw.js /privacypolicy.html /plan /api/healthz /missing
   check "$path hides the nginx version" has "$h" "^server: nginx$"
 done
 check "the shell is still not cached" has "$(headers "http://127.0.0.1:$p/index.html")" "^cache-control: no-cache"
+# No live updates in this image (the hosted one adds them): a plain 404, never the app's
+# page, which the phone app would try to read as the update list.
+check "no live update list is a 404" has "$(headers "http://127.0.0.1:$p/app-updates/latest.json")" "^HTTP/1.1 404"
 
 curl -s -o /dev/null -H 'X-Forwarded-For: 203.0.113.7' "http://127.0.0.1:$p/"
 sleep 0.3

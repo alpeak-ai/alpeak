@@ -318,32 +318,18 @@ def test_daily_pull_with_offline_llm_still_ingests_and_builds_profile(client):
     pull still ingests, builds the deterministic profile, and records a clean status."""
     from app.container import get_container
     from app.data.observation import ObservationQuery
-    from app.integrations.garmin.adapter import GarminAdapter
-    from app.models import ActivityKind, ActivitySummary
     from app.scheduler import BackgroundScheduler
 
-    class _FakeGarmin(GarminAdapter):
-        def pull_activities(self, start: date, end: date):
-            return [ActivitySummary(
-                provider="garmin", external_id="a-1",
-                start=datetime(start.year, start.month, start.day, 7, tzinfo=UTC),
-                day=start, kind=ActivityKind.cardio, name="run",
-                duration_seconds=1800, calories=300,
-            )]
-
-        def pull_recovery(self, day: date):
-            from app.models import RecoverySnapshot
-            return RecoverySnapshot(provider="garmin", day=day, hrv_ms=44.0, resting_hr=54)
+    from .sources import nights, upload, workout
 
     cont = get_container()
-    cont.settings.garmin_personal_api_key = "test-key"
-    cont.garmin = _FakeGarmin(cont.settings, cont.catalog, repo=cont.repo)
+    upload(client, workouts=[workout(date.today() - timedelta(days=2), "a-1", sport="running")],
+           days=nights(3))
 
     BackgroundScheduler(cont)._run_daily_pull()
 
-    last = cont.garmin.last_sync_status(SINGLE_USER_ID)
-    assert last is not None and last["ok"] is True
-    assert "profile built from" in last["detail"]
+    job = cont.sync_jobs.latest(SINGLE_USER_ID)
+    assert job is not None and job.to_dict()["state"] == "succeeded"
     stored = cont.repo.query_observations(ObservationQuery(user_id=SINGLE_USER_ID))
     assert any(o.external_id == "a-1" for o in stored)
     # offline LLM -> no suggestions, but nothing breaks

@@ -462,9 +462,6 @@ class BackgroundScheduler:
         else:
             logger.info("%s push top-up: %d session(s) in the window", target.name, len(results))
 
-    # Kept for callers/tests that still name the Garmin top-up.
-    _run_garmin_top_up = _run_push_top_up
-
     def _run_identity_deletions(self) -> None:
         """Retry deleting sign-ins at the provider that an account delete couldn't reach."""
         from app.coach import my_data

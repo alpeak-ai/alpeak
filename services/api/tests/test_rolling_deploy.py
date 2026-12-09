@@ -26,8 +26,7 @@ from app.container import get_container
 from app.models import ChatMessage, ChatRole, SchedulerState
 from app.scheduler import BackgroundScheduler
 
-from .test_garmin_sync import client  # noqa: F401 (fixture)
-from .test_sync_jobs import ServedGarminAdapter
+from .sources import client, nights, upload  # noqa: F401 (fixture)
 
 POSTGRES_URL = os.environ.get("TEST_POSTGRES_URL", "")
 needs_postgres = pytest.mark.skipif(not POSTGRES_URL, reason="TEST_POSTGRES_URL not set")
@@ -120,25 +119,36 @@ def test_a_copy_that_dies_frees_the_scheduler(two_copies):
 
 
 def test_a_restart_does_not_run_the_days_pull_again(client):  # noqa: F811
+    from app.integrations.phone_health import PhoneHealthProvider
+
     cont = get_container()
-    cont.settings.garmin_personal_api_key = "test-key"
-    garmin = ServedGarminAdapter(cont.settings, cont.catalog, cont.repo)
-    cont.garmin = garmin
+    upload(client, days=nights(2))
+    pulled: list[tuple] = []
+
+    class CountedStore(PhoneHealthProvider):
+        """The real store, noting each time the sync reads it."""
+
+        def pull_and_store_observations(self, user_id, start, end, **kw):
+            pulled.append((start, end))
+            return super().pull_and_store_observations(user_id, start, end, **kw)
+
+    cont.phone_health = [CountedStore("health_connect", "Health Connect", "android",
+                                      hrv_method="rmssd", repo=lambda: cont.repo)]
     morning = datetime(2026, 11, 29, 7, 0, tzinfo=UTC)
 
     BackgroundScheduler(cont)._run_due(morning)
-    assert garmin.pulled_ranges
+    assert pulled
     state = cont.repo.get_scheduler_state()
     assert state is not None
     assert state.last_pull_day == morning.date()
     assert state.last_synthesis_check_day == morning.date()
 
-    garmin.pulled_ranges.clear()
+    pulled.clear()
     BackgroundScheduler(cont)._run_due(morning.replace(hour=9))  # the deploy's new copy
-    assert garmin.pulled_ranges == []
+    assert pulled == []
 
     BackgroundScheduler(cont)._run_due(morning.replace(day=30))  # the next morning
-    assert garmin.pulled_ranges
+    assert pulled
 
 
 def test_marking_one_job_keeps_the_other(client):  # noqa: F811

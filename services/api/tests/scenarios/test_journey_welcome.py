@@ -277,7 +277,7 @@ def test_reset_plan_clears_plan_and_answers_and_keeps_history_and_chat(scenario)
     # Logged history, what it measured and the connection all stay.
     assert len(repo.query_observations(ObservationQuery(user_id=SINGLE_USER_ID))) == obs_before
     assert measured_before <= {t.key for t in repo.list_traits(SINGLE_USER_ID)}
-    assert s.container.garmin.is_connected(SINGLE_USER_ID)
+    assert s.garmin_connected()
     msgs = s.coach_messages()
     assert len(msgs) == n_msgs + 1, "the conversation is kept"
     assert msgs[-1]["content"] == (
@@ -329,7 +329,7 @@ def test_start_over_deletes_everything_and_keeps_the_account(scenario):
     membership_before = repo.get_membership(SINGLE_USER_ID)
     assert repo.query_observations(ObservationQuery(user_id=SINGLE_USER_ID))
     assert repo.list_traits(SINGLE_USER_ID) and s.coach_messages()
-    assert c.garmin.is_connected(SINGLE_USER_ID)
+    assert s.garmin_connected()
 
     r = s.client.post("/me/start-over")
     assert r.status_code == 200, r.text
@@ -341,7 +341,7 @@ def test_start_over_deletes_everything_and_keeps_the_account(scenario):
     assert repo.list_readiness(SINGLE_USER_ID) == []
     assert repo.get_messages(convo) == [] and s.coach_messages() == []
     assert repo.get_summary(convo) is None
-    assert not c.garmin.is_connected(SINGLE_USER_ID), "a connected source would bring it all back"
+    assert not s.garmin_connected(), "a connected source would bring it all back"
     fresh = repo.get_user_model(SINGLE_USER_ID)
     assert fresh.goals == [] and fresh.coach_notes == [] and fresh.age_band is None
     assert fresh.onboarding_history is None and fresh.welcome_choice is None and not fresh.tour_seen

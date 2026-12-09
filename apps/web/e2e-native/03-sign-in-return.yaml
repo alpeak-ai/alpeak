@@ -12,7 +12,7 @@ name: Sign-in return link
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Skip|Details|Next week|Week of .*"
+    visible: "Skip|Your first workout.*|.*[Dd]etails|Next week|Week of .*"
     timeout: 60000
 - runFlow:
     when:
@@ -27,6 +27,6 @@ name: Sign-in return link
     commands:
       - tapOn: "Open"
 - extendedWaitUntil:
-    visible: "Details"
+    visible: "Your first workout.*|.*[Dd]etails"
     timeout: 30000
 - takeScreenshot: 20-opened-by-link

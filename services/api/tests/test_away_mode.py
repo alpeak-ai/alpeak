@@ -157,7 +157,7 @@ def test_the_coach_tool_records_an_away_stretch(client):
     plan = _plan()
     start, end = _second_week(plan)
     ctx = ToolContext(repo=c.repo, catalog=c.catalog, memory=None, user_id=SINGLE_USER_ID,
-                      conversation_id="main", garmin=None,
+                      conversation_id="main",
                       plan_provider=lambda: c.repo.get_plan(plan.id))
     out = execute_tool("plan_event", {
         "activity": "Christmas at my parents'", "date": start.isoformat(),

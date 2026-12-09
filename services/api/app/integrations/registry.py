@@ -27,9 +27,9 @@ if TYPE_CHECKING:
 # What a provider gives / does. User-facing labels live in the web app.
 Capability = Literal["workouts", "recovery", "send_workouts"]
 ConnectionState = Literal["connected", "not_connected", "needs_attention", "coming_soon"]
-# How the athlete connects it: an account sign-in in the app, the phone app's health
-# permissions (native only), or nothing to do yet.
-ConnectMethod = Literal["sign_in", "phone_app", "garmin_consent", "none"]
+# How the athlete connects it: the phone app's health permissions (native only), Garmin's
+# own consent page, or nothing to do yet.
+ConnectMethod = Literal["phone_app", "garmin_consent", "none"]
 
 
 @dataclass
@@ -44,7 +44,7 @@ class ProviderStatus:
     last_sync_at: str | None = None
     last_sync_ok: bool | None = None
     last_sync_detail: str = ""
-    # Can the athlete disconnect it from the app (an in-app sign-in, not server config)?
+    # Can the athlete disconnect it from the app?
     can_disconnect: bool = False
     can_send_workouts: bool = False
     account: str = ""
@@ -159,16 +159,10 @@ def integrations_of(container: Any) -> IntegrationRegistry:
     """The registry for a container: built on access so a provider swapped on the
     container (tests, a reconfigured adapter) is the one the sync flow uses."""
     reg = IntegrationRegistry()
-    garmin = getattr(container, "garmin", None)
-    if garmin is not None:
-        reg.register(garmin)
-    # Garmin's official program, when set up, is the Garmin everyone gets (same id: it
-    # takes the place of the server owner's own login above).
-    official = getattr(container, "garmin_official", None)
-    if official is not None:
-        reg.register(official)
     for provider in getattr(container, "phone_health", ()):
         reg.register(provider)
+    # Registered last: a provider with the same id (the hosted service's Garmin) takes the
+    # place of an earlier one.
     for provider in getattr(container, "other_providers", ()):
         reg.register(provider)
     return reg

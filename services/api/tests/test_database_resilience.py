@@ -129,7 +129,6 @@ def test_readiness_takes_a_real_date_and_a_short_note(app_client):
 @pytest.mark.parametrize("path", [
     "/exercises?q=squat&limit=-1",
     "/exercises?q=squat&limit=1000",
-    "/sync/garmin/ingest?days=-5",
     "/sync/jobs?days=100000",
 ])
 def test_other_numeric_query_bounds(app_client, path):

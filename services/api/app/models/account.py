@@ -75,9 +75,8 @@ class UserRole(Base):
 
     user_id: str
     role: Role = Role.member
-    # This person uses the server's own Garmin login (GARMIN_* settings, one tokenstore,
-    # when GARMIN_UNOFFICIAL_ENABLED is on). One person at most: it is one Garmin
-    # account. An admin picks them in Admin (app.roles.set_server_garmin).
+    # No longer used (it named who used the server's own Garmin login, now removed).
+    # Kept so rows written by earlier releases still load.
     server_garmin: bool = False
     updated_at: datetime = Field(default_factory=utcnow)
 

@@ -25,7 +25,7 @@ from .harness import Scenario
 def _ctx(s: Scenario, plan: dict, words: str = ""):
     c = s.container
     user = c.repo.get_user_model(SINGLE_USER_ID)
-    return user, tailoring.context(c.repo, c.catalog, c.memory, c.garmin, user, "main",
+    return user, tailoring.context(c.repo, c.catalog, c.memory, user, "main",
                                    plan["id"], words)
 
 
@@ -139,6 +139,6 @@ def test_no_model_means_the_planners_plan(scenario):
     stored = c.repo.get_plan(plan["id"])
     assert stored is not None
     out = tailoring.tailor(gateway=c.gateway, repo=c.repo,
-                           catalog=c.catalog, memory=c.memory, garmin=c.garmin, user=user,
+                           catalog=c.catalog, memory=c.memory, user=user,
                            conversation_id="main", plan=stored)
     assert out.lines == [] and out.plan.version == plan["version"]

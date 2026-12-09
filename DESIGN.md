@@ -105,12 +105,11 @@ S sources (Garmin, logs, readiness, chat)
 
 Concretely today: `services/api` (FastAPI) wires the seams in `app/container.py`; the web
 PWA is `apps/web` (React + Vite). Background work runs as an **in-process asyncio scheduler**
-inside the API (`app/scheduler.py`, started in the FastAPI lifespan): a daily ~6am Garmin
-pull (last 3 days) folded into plans as Actuals with a version check, then crystallization,
+inside the API (`app/scheduler.py`, started in the FastAPI lifespan): a daily ~6am sync of
+each connected source (last 3 days) folded into plans as Actuals with a version check, then crystallization,
 a post-pull review message, and an "analysis done" message — all posted to the one main
 chat conversation (`app/coach/feed.py`, exposed as `GET /chat/messages`) so the chat UI
-shows them. Manual pulls happen on demand (`POST /sync/garmin/pull`, `POST
-/sync/garmin/ingest`) and post the same analysis-done message.
+shows them. The athlete's Sync (`POST /sync/jobs`) runs the same steps on demand.
 
 ## 4. The Plan (central artifact)
 
@@ -494,7 +493,7 @@ resolved silently.
 - **Orchestration** (`app/coach/orchestrator.py`) — one chat spine behind the UI
   (`POST /chat`, `GET /chat/status`). The LLM drives conversation via tools (`get_plan`,
   `find_exercises`, `propose_plan_change`, `explain`, `log_session`, `log_extra_workout`,
-  `correct_logged_workout`, `record_exercise_preference`, `sync_to_garmin`,
+  `correct_logged_workout`, `record_exercise_preference`,
   `search_knowledge`, `plan_event`, `cancel_event` — `app/coach/tools.py`);
   onboarding and plan edits are both structured-output proposals validated deterministically.
 - **Free-form session edits** (`app/coach/session_edit.py`) — the coach decides what a
@@ -938,34 +937,13 @@ absent. The safety validator stays the single verdict in both cases.
 
 ## 11. Garmin integration
 
-Grounding fact (2026-10): Garmin's official Connect Developer Program is paused to new
-applicants; existing partners keep access. Until it reopens:
+Garmin is connected only through Garmin's official **Connect Developer Program**, a
+private add-on of the hosted service (`app/extensions.py` loads it): the member allows
+sharing on Garmin's own consent page, so no Garmin password ever reaches Alpeak, and Garmin
+then sends their new data. Self-hosted servers have no Garmin. Sending workouts to the
+Garmin calendar is a later step; until then no provider sends workouts, and the coach has
+no tool for it. (The earlier password-based connection was removed in December 2026.)
 
-- **Read (activities, recovery, sleep, HRV):** official **Personal API** with a scoped
-  user key — no email/password (`GARMIN_PERSONAL_API_KEY`, `garmin-personal-api` extra;
-  `app/integrations/garmin/personal_api_adapter.py`). Preferred for all pull operations.
-  Endpoints: `POST /sync/garmin/pull`, `GET /recovery`; plus the scheduled daily pull (§9).
-  A pulled strength activity's REST sets become the rest actually taken after each set
-  (`Actual.rest_seconds`).
-- **Push (create + schedule workouts):** unofficial `python-garminconnect`
-  (session-scraping; MFA + OAuth token cache; 429s; expiry re-seeded by a CLI — `GARMIN_EMAIL`
-  / `GARMIN_PASSWORD` / `GARMIN_TOKENSTORE`, `garmin` extra). Push writes the full strength
-  workout (repeat-sets, rep/time end conditions, supersets and circuits as one repeat group
-  of rounds, the prescribed rest between sets / exercises of a round / rounds / exercises
-  as timed rest steps, estimated duration) **and
-  schedules it on the Garmin calendar** for the session date, timezone-correct, so it
-  reaches the watch. Push is a **rolling window**: only upcoming `planned` sessions, at most
-  `GARMIN_MAX_APP_WORKOUTS` (default 7, about two weeks at 3–4 sessions a week) at a time since Garmin and the watch cap stored
-  workouts; later sessions are queued and the daily scheduler tops the window up. To make
-  room it deletes only workouts the app created (a registry of pushed workout ids, the
-  `pushed_workouts` sync cursor; never a user-created workout): past sessions, a session's
-  previous copy, a replaced plan. Unchanged sessions are not re-pushed; writes are paced and
-  429/5xx are retried with backoff, and a persistent rate limit or a full library stops the
-  push with the reason. The server never prompts for MFA (it fails with the re-seed
-  command instead of blocking). `POST /sync/garmin` is `dry_run=true` by default (payload
-  preview only).
-  One-time token seeding from a terminal:
-  `uv run --extra garmin python -m app.integrations.garmin.seed_tokens`.
 - **One Sync, both ways.** The athlete never chooses between pulling and pushing: the app
   has a single **Sync** (`POST /sync/jobs`, `kind=sync`, `app/coach/sync_runner.py`) that
   pulls every connected source, then brings the watch up to date with the plan. It is
@@ -976,12 +954,6 @@ applicants; existing partners keep access. Until it reopens:
   workouts that changed (payload fingerprint + one calendar read), so a second tap with
   nothing new sends nothing and says "Everything's up to date". A failed send is a warning
   on a sync whose pull went through. `kind=push` (send only) stays for the API.
-- **Posture by deployment.** Self-hosted v1: both directions on — read via the Personal
-  API, push via the unofficial lib, with your own credentials on your own server. In the
-  future multi-tenant SaaS, storing every user's Garmin login server-side is a
-  legal/security liability, so push is **droppable and never load-bearing**: the in-app
-  plan/calendar is the source of truth, and a FIT/iCal export is the no-push fallback.
-
 The adapter seam (`app/integrations/base.py`) makes this a config/implementation swap, not
 a redesign:
 
@@ -989,11 +961,10 @@ a redesign:
   (`ActivitySummary`, `RecoverySnapshot`, `Observation`, `PushResult`): `push_plan` (with
   `dry_run`), `pull_activities`, `pull_recovery`, plus observation-store methods
   (`pull_and_store_observations`, `store_observation`) and sync cursors
-  (`get/set_sync_cursor` per `(user, stream)`). Garmin implements it in
-  `app/integrations/garmin/` (`adapter.py` picks Personal API vs unofficial per config).
-- Known quirks owned by the adapter: 429 backoff, session expiry, grams→kg, missing
-  fields (are `None`, never fabricated), arbitrary-exercise → Garmin enum resolution
-  (fuzzy name match → category fallback), two-way conflicts (did something else /
+  (`get/set_sync_cursor` per `(user, stream)`). Garmin's official provider and the phone
+  health stores store what is sent to them and the sync reads it back (`phone_health.py`).
+- Known quirks owned by the adapter: missing fields (are `None`, never fabricated),
+  two-way conflicts (did something else /
   edited on watch) resolved as **unmatched observations, which are stored, never
   dropped** — they feed the profile even when they don't match a planned session.
 - **Deep analysis on sync:** when a source is connected, the pull performs comprehensive
@@ -1091,7 +1062,7 @@ Regenerating the catalog (fetch upstream → re-enrich seed) is a dev workflow �
 | Repository | one seam: JSON-document store keyed by id (`app/data/repository.py` + `repository_sql.py`); `memory://` / `sqlite://` / `postgresql://` selected by `DATABASE_URL` |
 | Background work | in-process asyncio scheduler in the API lifespan (`app/scheduler.py`): daily ~6am Garmin pull → fold Actuals (version-checked) → crystallize → post-pull review; manual pulls on demand. A separate worker container is a later option, not current |
 | Deploy | Docker Compose (Coolify-friendly): `db`, `api`, `web` — the web nginx proxies `/api/` to the API and injects `Authorization: Bearer $APP_TOKEN`; the maintainer redeploys `main` in Coolify; previews run on their own server with a throwaway store and Garmin push off |
-| Optional deps | uv extras: `llm` (provider SDKs), `garmin` (unofficial push), `garmin-personal-api` (official read), `db` (psycopg + pgvector); lazily imported where used |
+| Optional deps | uv extras: `llm` (provider SDKs), `db` (psycopg + pgvector); lazily imported where used |
 
 **Deployment & tenancy path** — one codebase, two postures:
 
@@ -1111,10 +1082,8 @@ Regenerating the catalog (fetch upstream → re-enrich seed) is a dev workflow �
 Configuration (environment / `services/api/.env`, template `services/api/.env.example`):
 `APP_ENV`, `TZ`; `APP_TOKEN`; `DATABASE_URL`; `LLM_PROVIDER` + one of
 `ANTHROPIC_API_KEY` / `GOOGLE_API_KEY` / `MISTRAL_API_KEY`; `LLM_MONTHLY_BUDGET_USD`
-(per-user cap, `0` = no cap); `GARMIN_PERSONAL_API_KEY` (read) and
-`GARMIN_EMAIL`/`GARMIN_PASSWORD`/`GARMIN_TOKENSTORE` (push), `GARMIN_PUSH_ENABLED`
-(`false` on previews: every push is refused with the reason, reads still work; `/healthz`
-reports it and the store kind); context-budget
+(per-user cap, `0` = no cap); `GARMIN_CLIENT_ID` / `GARMIN_CLIENT_SECRET` /
+`GARMIN_TOKEN_KEY` (Garmin's official program); context-budget
 (`CONTEXT_TOKEN_BUDGET`, `COMPACTION_TURN_THRESHOLD`, `RECENT_TURNS_VERBATIM`) and
 `LLM_TIMEOUT_SECONDS` knobs. The web app takes `VITE_API_URL` (build arg in deploy, env in
 dev — default `http://localhost:8080`).

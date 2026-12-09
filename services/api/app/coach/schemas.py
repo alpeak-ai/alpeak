@@ -158,13 +158,6 @@ class UsageSummaryOut(BaseModel):
     month_usd: float = 0.0  # spend in the current month (drives the budget cap)
 
 
-class SyncResult(BaseModel):
-    plan_id: str
-    dry_run: bool
-    detail: str
-    workouts: list[dict] = Field(default_factory=list)
-
-
 #: The load convention, stated wherever a weight is entered (UI, coach tools).
 WEIGHT_KG_HELP = (
     "kg. Dumbbell / kettlebell lifts: the weight of ONE dumbbell or kettlebell, not the "
@@ -343,16 +336,6 @@ class LearningOut(BaseModel):
     last_seen: str
 
 
-class GarminSyncStatusOut(BaseModel):
-    """Why is Garmin data (not) loading: credentials configured? Personal API SDK present in
-    this deployment? Outcome of the last pull attempt (ok/error + detail)."""
-
-    key_set: bool = False
-    unofficial_credentials: bool = False
-    personal_api_sdk: bool = False
-    last_sync: dict | None = None
-
-
 class SyncStageOut(BaseModel):
     key: str
     label: str
@@ -363,7 +346,7 @@ class SyncStageOut(BaseModel):
 
 
 class SyncJobOut(BaseModel):
-    """A Garmin sync run the UI follows live: stages in order, the current one's
+    """A sync run the UI follows live: stages in order, the current one's
     progress, warnings that did not stop it, and how it ended."""
 
     id: str
@@ -377,41 +360,6 @@ class SyncJobOut(BaseModel):
     started_at: str
     finished_at: str | None = None
     session_id: str | None = None  # a single-workout push
-
-
-class IngestResultOut(BaseModel):
-    """Outcome of a Garmin observation-store ingest (activities + recovery)."""
-
-    start: str
-    end: str
-    observations_added: int = 0
-    detail: str = ""
-
-
-class PullResultOut(BaseModel):
-    """Summary of a Garmin pull → Actuals fold (M2, Chunk 6)."""
-
-    plan_id: str
-    version: int
-    activities_pulled: int = 0
-    matched_sessions: int = 0
-    actuals_written: int = 0
-    unmatched_activities: int = 0
-    rescheduled: int = 0
-    detail: str = ""
-
-
-class RecoveryOut(BaseModel):
-    """A provider-neutral recovery snapshot for a day (fields absent when unreported)."""
-
-    provider: str
-    day: str
-    hrv_ms: float | None = None
-    resting_hr: int | None = None
-    sleep_hours: float | None = None
-    sleep_score: int | None = None
-    body_battery: int | None = None
-    readiness: int | None = None
 
 
 class CoachNoteOut(BaseModel):
@@ -589,15 +537,13 @@ class IntegrationOut(BaseModel):
     name: str
     capabilities: list[str]
     state: str  # connected | not_connected | needs_attention | coming_soon
-    connect_method: str  # sign_in | phone_app | garmin_consent | none
+    connect_method: str  # phone_app | garmin_consent | none
     summary: str = ""
     last_sync_at: str | None = None
     last_sync_ok: bool | None = None
     last_sync_detail: str = ""
     can_disconnect: bool = False
     can_send_workouts: bool = False
-    # Garmin is waiting for the verification code it sent (sign-in step 2).
-    awaiting_code: bool = False
     account: str = ""
     # Phone health stores: the one platform the app shows it on ("ios" | "android").
     platform: str | None = None
@@ -608,17 +554,3 @@ class IntegrationsOut(BaseModel):
     # The connected provider the plan's workouts go to, if any (its id).
     workout_target: str | None = None
     any_connected: bool = False
-
-
-class SignInIn(BaseModel):
-    email: str
-    password: str
-
-
-class SignInCodeIn(BaseModel):
-    code: str
-
-
-class SignInOut(BaseModel):
-    state: str  # connected | needs_code
-    integrations: IntegrationsOut

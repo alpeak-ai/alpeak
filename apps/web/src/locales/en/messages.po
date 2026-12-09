@@ -428,6 +428,10 @@ msgstr "{name}'s account is deleted"
 msgid "{nDone} of {total} sets done"
 msgstr "{nDone} of {total} sets done"
 
+#: src/components/SessionSheets.tsx
+msgid "{otherLabel} instead"
+msgstr "{otherLabel} instead"
+
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
 msgstr "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
@@ -1585,6 +1589,14 @@ msgstr "Dismiss"
 #: src/components/Today.tsx
 msgid "Do it today"
 msgstr "Do it today"
+
+#: src/components/SessionSheets.tsx
+msgid "Do it today anyway"
+msgstr "Do it today anyway"
+
+#: src/components/SessionSheets.tsx
+msgid "Do it today?"
+msgstr "Do it today?"
 
 #: src/components/Today.tsx
 msgid "done"
@@ -2964,6 +2976,14 @@ msgstr "Motivation"
 #: src/components/SessionSheets.tsx
 msgid "Move"
 msgstr "Move"
+
+#: src/components/SessionSheets.tsx
+msgid "Move it anyway"
+msgstr "Move it anyway"
+
+#: src/components/SessionSheets.tsx
+msgid "Move it to {day}?"
+msgstr "Move it to {day}?"
 
 #: src/components/SessionSheets.tsx
 msgid "Move to another day"

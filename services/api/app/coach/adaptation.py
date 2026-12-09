@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING, Any
@@ -258,10 +259,13 @@ def lost_sessions(before: Plan, after: Plan) -> list[str]:
 
 
 def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, *,
-                       today: date | None = None) -> DiffResult:
+                       today: date | None = None,
+                       accepted: Collection[str] = ()) -> DiffResult:
     """Apply the diff to a copy, re-validate, and accept only if it introduces no *new* hard
     safety issue (DESIGN §7: a local edit can't blow up the week's volume/recovery). Issues
-    already present in the base plan don't count against the diff."""
+    already present in the base plan don't count against the diff, nor do `accepted` ones:
+    the exact issues the athlete was warned about and chose to go ahead with ("Do it
+    anyway", app/coach/session_move.py)."""
     before = set(safety.validate_plan(plan, catalog, today=today))
     candidate = apply_diff(plan, diff, catalog)
     lost = lost_sessions(plan, candidate)
@@ -272,7 +276,7 @@ def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, *,
         return DiffResult(plan=plan, diff=diff, applied=False,
                           rejected_reason="the change would lose a workout")
     after = safety.validate_plan(candidate, catalog, today=today)
-    new_issues = [i for i in after if i not in before]
+    new_issues = [i for i in after if i not in before and i not in accepted]
     if new_issues:
         return DiffResult(
             plan=plan, diff=diff, applied=False,

@@ -523,6 +523,8 @@ class RescheduleRequest(BaseModel):
     """Move a session to a new date."""
 
     new_date: date_
+    #: The athlete saw the warning ("same muscles two days in a row") and goes ahead.
+    anyway: bool = False
 
 
 class MoveOut(BaseModel):

@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 import { revealSoon, useRevealOnOpen } from '../lib/reveal'
-import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, slidePlan, undoChange } from '../api'
+import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, undoChange } from '../api'
 import { Ridge } from './Ridge'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
-import { addDays, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, planWeeks, weekLabel, weekMonday, weekStart } from '../lib/plan'
+import { addDays, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, OptionsCard, eventWhen, takeAwayRequest, withOption } from './EventCards'
 import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
 import { ForecastCard } from './Forecast'
 import { ExerciseList } from './Today'
 import { LogSheet, SessionMenu, WorkoutSheet } from './SessionSheets'
-import { ActionSheet, Sheet } from './ui/Sheet'
+import { ActionSheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
 import { NoveltyCard } from './NoveltyCard'
@@ -30,7 +30,6 @@ export function Plan() {
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [planMenu, setPlanMenu] = useState(false)
-  const [shift, setShift] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   // The progress review, saved as soon as it comes back (no Apply step): `version` is the
   // plan's after it (Undo is offered while the plan is still there), `undone` after Undo.
@@ -288,17 +287,9 @@ export function Plan() {
             { label: t`Add an event`, keepOpen: true, onClick: () => { setPlanMenu(false); setEventSheet(true) } },
             { label: t`Review my progress`, onClick: review },
             ...(integrations?.any_connected ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
-            { label: t`Shift schedule`, keepOpen: true, onClick: () => { setPlanMenu(false); setShift(true) } },
           ]}
         />
       )}
-      {shift && <ShiftSheet weeks={planWeeks(plan).map((w) => { const m = weekMonday(w.week); return m ? weekLabel(m, today) : t`Week ${w.ordinal}` })} current={cw && !cw.extra ? cw.ordinal : 1} onClose={() => setShift(false)} onApply={(from, days) => {
-        setShift(false)
-        void run('shift', async () => {
-          replacePlan(await slidePlan(planId, from, days))
-          return plural(days, { one: 'Schedule moved # day later', other: 'Schedule moved # days later' })
-        })
-      }} />}
       {eventSheet && (
         <EventSheet
           busy={busy === 'event'}
@@ -387,28 +378,5 @@ function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen 
         </div>
       )}
     </div>
-  )
-}
-
-function ShiftSheet({ weeks, current, onClose, onApply }: { weeks: string[]; current: number; onClose: () => void; onApply: (from: number, days: number) => void }) {
-  const [from, setFrom] = useState(current)
-  const [days, setDays] = useState(7)
-  return (
-    <Sheet title={t`Shift schedule`} onClose={onClose} footer={<button className="btn primary block" onClick={() => onApply(from, days)}><Trans>Shift</Trans></button>}>
-      <label className="field">
-        <span><Trans>Starting</Trans></span>
-        <select value={from} onChange={(e) => setFrom(Number(e.target.value))}>
-          {weeks.map((label, i) => <option key={i} value={i + 1}>{label}</option>)}
-        </select>
-      </label>
-      <label className="field">
-        <span><Trans>Push back by</Trans></span>
-        <div className="chips">
-          {[1, 2, 3, 7, 14].map((d) => (
-            <button key={d} className={`chip wide${days === d ? ' on' : ''}`} onClick={() => setDays(d)}>{d === 7 ? t`1 wk` : d === 14 ? t`2 wk` : t`${d} d`}</button>
-          ))}
-        </div>
-      </label>
-    </Sheet>
   )
 }

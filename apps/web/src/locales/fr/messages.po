@@ -225,17 +225,9 @@ msgstr "{a} avant l’exercice suivant"
 msgid "{answered} of {total} answered"
 msgstr "{answered} sur {total} répondues"
 
-#: src/components/Plan.tsx
-msgid "{d} d"
-msgstr "{d} j"
-
 #: src/components/Integrations.tsx
 msgid "{d}d ago"
 msgstr "il y a {d} j"
-
-#: src/components/Plan.tsx
-msgid "{days, plural, one {Schedule moved # day later} other {Schedule moved # days later}}"
-msgstr "{days, plural, one {Séances décalées de # jour} other {Séances décalées de # jours}}"
 
 #: src/components/Admin.tsx
 msgid "{days} days ago"
@@ -534,10 +526,6 @@ msgstr "1 e-mail d’invitation n’est pas parti. Réessaie dans un instant."
 msgid "1 person let in"
 msgstr "1 personne entrée"
 
-#: src/components/Plan.tsx
-msgid "1 wk"
-msgstr "1 sem."
-
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds less"
 msgstr "15 secondes de moins"
@@ -545,10 +533,6 @@ msgstr "15 secondes de moins"
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds more"
 msgstr "15 secondes de plus"
-
-#: src/components/Plan.tsx
-msgid "2 wk"
-msgstr "2 sem."
 
 #: src/components/AdminInsights.tsx
 msgid "30 days"
@@ -3640,10 +3624,6 @@ msgstr "Barre de traction"
 msgid "Push"
 msgstr "Poussée"
 
-#: src/components/Plan.tsx
-msgid "Push back by"
-msgstr "Repousser de"
-
 #: src/components/ProfileCards.tsx
 msgid "Pushes hard"
 msgstr "Exigeant"
@@ -4099,14 +4079,6 @@ msgstr "Onglet Réglages"
 msgid "Sex"
 msgstr "Sexe"
 
-#: src/components/Plan.tsx
-msgid "Shift"
-msgstr "Décaler"
-
-#: src/components/Plan.tsx
-msgid "Shift schedule"
-msgstr "Décaler les séances"
-
 #: src/components/ProfileCards.tsx
 msgid "Short explanations"
 msgstr "Explications courtes"
@@ -4334,10 +4306,6 @@ msgstr "Commencer"
 #: src/components/AdminInsights.tsx
 msgid "Started over"
 msgstr "Reprises à zéro"
-
-#: src/components/Plan.tsx
-msgid "Starting"
-msgstr "Démarrage"
 
 #: src/components/LoginPage.tsx
 msgid "Starting again…"
@@ -5058,8 +5026,6 @@ msgid "Week"
 msgstr "Semaine"
 
 #. placeholder {0}: i + 1
-#. placeholder {0}: w.ordinal
-#: src/components/Plan.tsx
 #: src/components/Ridge.tsx
 msgid "Week {0}"
 msgstr "Semaine {0}"

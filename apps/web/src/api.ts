@@ -542,19 +542,6 @@ export async function deleteEvent(planId: string, eventId: string, series = fals
   return json<Plan>(res)
 }
 
-export async function slidePlan(
-  planId: string,
-  fromWeek: number,
-  days: number,
-): Promise<Plan> {
-  const res = await apiFetch(`${API_URL}/plans/${planId}/slide`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from_week: fromWeek, days }),
-  })
-  return json<Plan>(res)
-}
-
 /** Keep or veto a new exercise on the block-start card (veto swaps it back). */
 export async function answerNovelty(
   planId: string,

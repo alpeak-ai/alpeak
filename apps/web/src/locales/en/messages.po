@@ -225,17 +225,9 @@ msgstr "{a} before next exercise"
 msgid "{answered} of {total} answered"
 msgstr "{answered} of {total} answered"
 
-#: src/components/Plan.tsx
-msgid "{d} d"
-msgstr "{d} d"
-
 #: src/components/Integrations.tsx
 msgid "{d}d ago"
 msgstr "{d}d ago"
-
-#: src/components/Plan.tsx
-msgid "{days, plural, one {Schedule moved # day later} other {Schedule moved # days later}}"
-msgstr "{days, plural, one {Schedule moved # day later} other {Schedule moved # days later}}"
 
 #: src/components/Admin.tsx
 msgid "{days} days ago"
@@ -534,10 +526,6 @@ msgstr "1 invitation email didn't go out. Try again in a moment."
 msgid "1 person let in"
 msgstr "1 person let in"
 
-#: src/components/Plan.tsx
-msgid "1 wk"
-msgstr "1 wk"
-
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds less"
 msgstr "15 seconds less"
@@ -545,10 +533,6 @@ msgstr "15 seconds less"
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds more"
 msgstr "15 seconds more"
-
-#: src/components/Plan.tsx
-msgid "2 wk"
-msgstr "2 wk"
 
 #: src/components/AdminInsights.tsx
 msgid "30 days"
@@ -3640,10 +3624,6 @@ msgstr "Pull-up bar"
 msgid "Push"
 msgstr "Push"
 
-#: src/components/Plan.tsx
-msgid "Push back by"
-msgstr "Push back by"
-
 #: src/components/ProfileCards.tsx
 msgid "Pushes hard"
 msgstr "Pushes hard"
@@ -4099,14 +4079,6 @@ msgstr "Settings tab"
 msgid "Sex"
 msgstr "Sex"
 
-#: src/components/Plan.tsx
-msgid "Shift"
-msgstr "Shift"
-
-#: src/components/Plan.tsx
-msgid "Shift schedule"
-msgstr "Shift schedule"
-
 #: src/components/ProfileCards.tsx
 msgid "Short explanations"
 msgstr "Short explanations"
@@ -4334,10 +4306,6 @@ msgstr "Start workout"
 #: src/components/AdminInsights.tsx
 msgid "Started over"
 msgstr "Started over"
-
-#: src/components/Plan.tsx
-msgid "Starting"
-msgstr "Starting"
 
 #: src/components/LoginPage.tsx
 msgid "Starting again…"
@@ -5058,8 +5026,6 @@ msgid "Week"
 msgstr "Week"
 
 #. placeholder {0}: i + 1
-#. placeholder {0}: w.ordinal
-#: src/components/Plan.tsx
 #: src/components/Ridge.tsx
 msgid "Week {0}"
 msgstr "Week {0}"

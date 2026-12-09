@@ -10,7 +10,7 @@ import { Figure } from '../figure/Figure'
  *  mistake and where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these").
  *  `children`: what this exercise means in today's workout (why it's there, easier and harder
  *  options), kept here so the workout list stays short. */
-export function HowToSheet({ exerciseId, name, onClose, children }: { exerciseId: string; name: string; onClose: () => void; children?: ReactNode }) {
+export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { exerciseId: string; name: string; onClose: () => void; onBack?: () => void; children?: ReactNode }) {
   const [howTo, setHowTo] = useState<ExerciseHowTo | null>(null)
   const [failed, setFailed] = useState(false)
   const [movement, setMovement] = useState<Movement | null>(null)
@@ -22,7 +22,7 @@ export function HowToSheet({ exerciseId, name, onClose, children }: { exerciseId
     return () => { live = false }
   }, [exerciseId])
   return (
-    <Sheet title={name} onClose={onClose}>
+    <Sheet title={name} onClose={onClose} onBack={onBack}>
       <div className="how-to" data-testid="how-to">
         {failed ? (
           <p className="muted"><Trans>Can't load this right now. Try again when you're online.</Trans></p>

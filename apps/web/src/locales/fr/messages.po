@@ -887,6 +887,7 @@ msgstr "En déplacement : {0}"
 #: src/components/LogReview.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/Tour.tsx
+#: src/components/ui/Sheet.tsx
 msgid "Back"
 msgstr "Retour"
 

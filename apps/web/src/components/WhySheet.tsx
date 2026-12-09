@@ -57,10 +57,10 @@ export interface WhySection {
 /** The plain reasons behind a plan, a workout or an exercise, read off the decision trace.
  * Research stays one tap further down: each reason's "Evidence" opens its rule's claims and
  * checked sources. */
-export function WhySheet({ title, sections, onClose }: { title: string; sections: WhySection[]; onClose: () => void }) {
+export function WhySheet({ title, sections, onClose, onBack }: { title: string; sections: WhySection[]; onClose: () => void; onBack?: () => void }) {
   const shown = sections.filter((s) => s.why.length > 0)
   return (
-    <Sheet title={title} onClose={onClose}>
+    <Sheet title={title} onClose={onClose} onBack={onBack}>
       {shown.length === 0 ? (
         <p className="why-empty"><Trans>No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons.</Trans></p>
       ) : (

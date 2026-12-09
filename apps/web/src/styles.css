@@ -549,6 +549,8 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 10px 6px 20px; }
 .sheet-head h2 { font-size: 1.1562rem; font-weight: 700; }
+.sheet-head .sheet-back { margin-left: -12px; }
+.sheet-head .sheet-back + h2 { flex: 1; min-width: 0; }
 .sheet-body { padding: 6px 20px 16px; overflow-y: auto; }
 .sheet-foot { padding: 12px 20px 16px; border-top: 1px solid var(--line); }
 .action-list { display: flex; flex-direction: column; }

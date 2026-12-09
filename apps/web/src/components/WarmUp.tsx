@@ -50,11 +50,11 @@ export function WarmUpRow({ warmUp, figures, onOpen }: { warmUp: WarmUp; figures
 }
 
 /** The warm-up's steps, each opening its how-to. */
-export function WarmUpSheet({ warmUp, figures, onClose }: { warmUp: WarmUp; figures: Record<string, Movement> | null; onClose: () => void }) {
+export function WarmUpSheet({ warmUp, figures, onClose, onBack }: { warmUp: WarmUp; figures: Record<string, Movement> | null; onClose: () => void; onBack?: () => void }) {
   const [howTo, setHowTo] = useState<WarmUpStep | null>(null)
-  if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.name} onClose={() => setHowTo(null)} />
+  if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.name} onClose={onClose} onBack={() => setHowTo(null)} />
   return (
-    <Sheet title={t`Warm-up · ${warmUp.minutes} min`} onClose={onClose}>
+    <Sheet title={t`Warm-up · ${warmUp.minutes} min`} onClose={onClose} onBack={onBack}>
       <ol className="wo" data-testid="warm-up-steps">
         {warmUp.steps.map((s) => {
           const figure = figures?.[s.exercise_id]

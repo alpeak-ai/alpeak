@@ -152,6 +152,13 @@ To go back to ZITADEL's pages, set the applications back to the login they used 
 sign-in state live only in the browser (encrypted with a key derived from
 `ACCOUNT_HASH_KEY`) and in this server's memory (tries and limits).
 
+### App store review
+
+Store reviewers need to sign in but can't read a mailbox. Set `REVIEW_LOGIN_EMAIL` (an
+address that holds no real data) and `REVIEW_LOGIN_CODE` (6 random digits) on the API: that
+one address then signs in with that code and gets no email. Give both to the store in its
+review form. Leave them empty when you don't publish to a store.
+
 ## Turning it on
 
 Set on the API (Coolify environment, or `services/api/.env` locally):

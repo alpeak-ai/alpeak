@@ -10,7 +10,9 @@ Pinned:
 4. codes are limited per address; answers never tell whether an address has an account;
 5. Google: a linked account signs in; an unlinked one with a verified email is linked to
    the user with that email, or makes one; an unverified email is refused;
-6. the screen learns the address and the provider the app asked for; an unknown sign-in is
+6. store review: one set address signs in with its fixed code and gets no email; anyone
+   else, or a half-set code, still gets the emailed one;
+7. the screen learns the address and the provider the app asked for; an unknown sign-in is
    "expired"; ZITADEL down is "unavailable".
 """
 
@@ -152,6 +154,7 @@ def test_a_code_expires_after_ten_minutes():
     own_login.reset_limits()
     now = time.time()
     state, code = own_login.send_code(s, "R", "c@example.com", "1.2.3.4", now=now)
+    assert code
     with pytest.raises(own_login.LoginError) as err:
         own_login.check_code(s, "R", state, code, now=now + own_login.CODE_TTL_S + 1)
     assert err.value.kind == "expired"
@@ -269,7 +272,7 @@ def test_a_google_account_without_a_verified_email_is_refused(client, zitadel):
     assert out.status_code == 403 and not zitadel.users
 
 
-# --- 6. what the screen learns; failures ----------------------------------------------------
+# --- 7. what the screen learns; failures ----------------------------------------------------
 
 
 def test_the_screen_learns_the_address_and_the_provider_asked_for(client, zitadel):
@@ -289,3 +292,47 @@ def test_zitadel_down_is_unavailable(client, zitadel, smtp):
     res = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": _code(smtp)})
     assert res.status_code == 503 and res.json()["detail"] == "unavailable"
     assert client.get(f"/auth/login/{rid}").status_code == 503
+
+
+# --- 6. store review ------------------------------------------------------------------------
+
+
+@pytest.fixture
+def review_client(zitadel, smtp) -> Iterator[TestClient]:
+    own_login.reset_limits()
+    iss = Issuer()
+    env = {**_env(smtp), "OIDC_ISSUER": zitadel.url,
+           "REVIEW_LOGIN_EMAIL": "Review@Alpeak.test", "REVIEW_LOGIN_CODE": "482913"}
+    yield from signed_in_client(iss, admin_token=TOKEN, extra_env=env)
+    iss.close()
+
+
+def test_the_review_address_signs_in_with_its_fixed_code(review_client, zitadel, smtp):
+    rid = zitadel.new_request()
+    state = _send(review_client, rid, "review@alpeak.test").json()["state"]
+    assert smtp.messages == []
+    wrong = review_client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": "000000"})
+    assert wrong.status_code != 200
+    out = review_client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": "482913"})
+    assert out.status_code == 200
+    uid, _ = zitadel.user_by_email("review@alpeak.test")
+    assert zitadel.finished[rid] == uid
+
+
+def test_other_addresses_still_get_an_emailed_code(review_client, zitadel, smtp):
+    rid = zitadel.new_request()
+    state = _send(review_client, rid, "someone@example.com").json()["state"]
+    assert len(smtp.messages) == 1
+    out = review_client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": "482913"})
+    assert out.status_code != 200 or _code(smtp) == "482913"
+
+
+def test_a_half_set_review_code_stays_off():
+    from app.config import Settings
+
+    for code in ("", "12345", "abcdef", "1234567"):
+        s = Settings(review_login_email="r@alpeak.test", review_login_code=code)
+        assert own_login.review_code(s, "r@alpeak.test") == ""
+    s = Settings(review_login_email="r@alpeak.test", review_login_code="482913")
+    assert own_login.review_code(s, "r@alpeak.test") == "482913"
+    assert own_login.review_code(s, "x@alpeak.test") == ""

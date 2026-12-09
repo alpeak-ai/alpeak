@@ -3,7 +3,7 @@ import { revealSoon } from '../lib/reveal'
 import { Trans } from '@lingui/react/macro'
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
-import { getAdminMembers, getAllowance, getGarminSetup, getJoinSettings, getWaitlist, inviteFromWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberTier } from '../api'
+import { deleteMember, getAdminMembers, getAllowance, getGarminSetup, getJoinSettings, getWaitlist, inviteFromWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberTier } from '../api'
 import { useStore } from '../store'
 import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, GarminSetup, JoinSettings, MemberTier, WaitlistEntry } from '../types'
 import { errMsg } from '../lib/sessionOps'
@@ -225,6 +225,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   const [memberFilter, setMemberFilter] = useState('')
   const [confirm, setConfirm] = useState<'all' | 'remove' | null>(null)
   const [open, setOpen] = useState<string | null>(null) // the member row showing its controls
+  const [deleteAsk, setDeleteAsk] = useState<string | null>(null) // member asked "tap again to delete"
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [])
 
@@ -315,6 +316,29 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
     const name = memberName(row)
     return role === 'admin' ? t`${name} is now an admin` : t`${name} is no longer an admin`
   })
+
+  /** First tap asks, the second (within 5 s) deletes the account and everything in it. */
+  async function removeMember(m: AdminMember) {
+    if (deleteAsk !== m.user_id) {
+      setDeleteAsk(m.user_id)
+      setTimeout(() => setDeleteAsk((d) => (d === m.user_id ? null : d)), 5000)
+      return
+    }
+    setDeleteAsk(null)
+    setBusy(m.user_id)
+    try {
+      await deleteMember(m.user_id)
+      setMembers((list) => list?.filter((x) => x.user_id !== m.user_id) ?? null)
+      setOpen(null)
+      const name = memberName(m)
+      toast(t`${name}'s account is deleted`)
+      void reloadJoin()
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
 
   async function saveJoin(body: JoinSettings) {
     setSavingJoin(true)
@@ -716,6 +740,12 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
                         <button className="link-btn" disabled={busy === m.user_id || offline}
                           onClick={() => void changeRole(m, m.role === 'admin' ? 'member' : 'admin')}
                         >{m.role === 'admin' ? t`Remove admin` : t`Make admin`}</button>
+                        {/* is_you comes with the delete endpoint: an older server sends neither. */}
+                        {m.is_you === false && (
+                          <button className="link-btn danger" disabled={busy === m.user_id || offline}
+                            onClick={() => void removeMember(m)}
+                          >{deleteAsk === m.user_id ? t`Tap again to delete` : t`Delete account`}</button>
+                        )}
                       </div>
                     </div>
                   )}

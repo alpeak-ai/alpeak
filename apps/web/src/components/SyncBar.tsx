@@ -3,6 +3,8 @@ import { useStore } from '../store'
 import type { SyncJob, SyncStageStatus } from '../types'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
+import { activityTitle } from './Activities'
+import { fmtDay } from '../lib/plan'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -147,6 +149,19 @@ function SyncSheet({ job, onClose }: { job: SyncJob; onClose: () => void }) {
         </div>
       )}
       {job.state !== 'running' && job.summary && <p className="sync-summary">{job.summary}</p>}
+      {job.state !== 'running' && (job.activities?.length ?? 0) > 0 && (
+        <div className="recent-activities">
+          <h3><Trans>What came in</Trans></h3>
+          <ul className="plain-list">
+            {job.activities?.map((a, i) => (
+              <li key={i}>
+                <span className="grow">{activityTitle(a)}</span>
+                <span className="dim num">{[fmtDay(a.day), a.minutes ? t`${a.minutes} min` : '', a.source].filter(Boolean).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Sheet>
   )
 }

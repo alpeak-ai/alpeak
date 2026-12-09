@@ -188,7 +188,9 @@ class OidcAuthProvider:
         with self._lock:
             if self._discovery is not None:
                 return self._discovery
-            if time.monotonic() - self._discovery_failed_at < REFRESH_MIN_INTERVAL_SECONDS:
+            # 0 = never failed (monotonic can be under a minute right after a machine boots)
+            if (self._discovery_failed_at
+                    and time.monotonic() - self._discovery_failed_at < REFRESH_MIN_INTERVAL_SECONDS):
                 return {}
             url = f"{self.issuer}/.well-known/openid-configuration"
             try:

@@ -3,7 +3,7 @@ import { revealSoon, useRevealOnOpen } from '../lib/reveal'
 import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, slidePlan, undoChange } from '../api'
 import { Ridge } from './Ridge'
 import { useStore } from '../store'
-import type { AdaptPreview, PlannedEvent, Session } from '../types'
+import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
 import { addDays, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, planWeeks, weekLabel, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, OptionsCard, eventWhen, takeAwayRequest, withOption } from './EventCards'
 import type { AwayRequest } from './EventCards'
@@ -15,11 +15,12 @@ import { ActionSheet, Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
 import { NoveltyCard } from './NoveltyCard'
+import { ActivityRow, ActivitySheet, countedFrom, usePlanActivities, viaLine } from './Activities'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 export function Plan() {
-  const { plan, planLoaded, offline, replacePlan, toast, setTab, syncJob, startSync, integrations } = useStore()
+  const { plan, planLoaded, offline, replacePlan, toast, setTab, setCoachDraft, syncJob, startSync, integrations } = useStore()
   const syncing = syncJob?.state === 'running'
   const today = isoDay()
   const cw = plan ? currentWeek(plan, today) : null
@@ -43,6 +44,8 @@ export function Plan() {
   const [eventCard, setEventCard] = useState<{ preview: AdaptPreview; picked: number | null; version: number | null; conflict?: boolean } | null>(null)
   const [eventMenu, setEventMenu] = useState<PlannedEvent | null>(null)
   const [planWhy, setPlanWhy] = useState(false)
+  const [activityFor, setActivityFor] = useState<Activity | null>(null)
+  const activities = usePlanActivities(plan)
 
   if (!plan) {
     return (
@@ -125,6 +128,19 @@ export function Plan() {
     const mon = addDays(first, -dow)
     const sun = addDays(mon, 6)
     return planEvents.filter((e) => e.date >= mon && e.date <= sun)
+  }
+
+  // Imported workouts: one the plan counted shows on its workout's row, the rest on
+  // their own day.
+  const counted = countedFrom(activities)
+  const outside = activities.filter((a) => !a.session_id || !sessions.some((s) => s.id === a.session_id))
+  const activitiesIn = (sessions: Session[]) => {
+    if (!sessions.length) return []
+    const first = sessions[0].date
+    const dow = (new Date(`${first}T12:00:00`).getDay() + 6) % 7
+    const mon = addDays(first, -dow)
+    const sun = addDays(mon, 6)
+    return outside.filter((a) => a.day >= mon && a.day <= sun)
   }
 
   const thisMonday = weekStart(today)
@@ -227,14 +243,18 @@ export function Plan() {
             {isOpenW && (
               <div className="sessions">
                 {[
-                  ...week.sessions.map((s) => ({ date: s.date, s, e: null as PlannedEvent | null })),
-                  ...eventsIn(week.sessions).map((e) => ({ date: e.date, s: null as Session | null, e })),
-                ].sort((a, b) => a.date.localeCompare(b.date) || (a.e ? -1 : 1)).map(({ s, e }) => e ? (
+                  ...week.sessions.map((s) => ({ date: s.date, s, e: null as PlannedEvent | null, a: null as Activity | null })),
+                  ...eventsIn(week.sessions).map((e) => ({ date: e.date, s: null as Session | null, e, a: null as Activity | null })),
+                  ...activitiesIn(week.sessions).map((a) => ({ date: a.day, s: null as Session | null, e: null as PlannedEvent | null, a })),
+                ].sort((x, y) => x.date.localeCompare(y.date) || (x.e ? -1 : y.e ? 1 : x.a ? 1 : y.a ? -1 : 0)).map(({ s, e, a }) => a ? (
+                  <ActivityRow key={a.id} a={a} sessions={sessions} onOpen={() => setActivityFor(a)} />
+                ) : e ? (
                   <EventRow key={e.id} e={e} onOpen={() => setEventMenu(e)} />
                 ) : s && (
                   <SessionRow
                     key={s.id}
                     s={s}
+                    from={counted.get(s.id)}
                     today={today}
                     expanded={expanded === s.id}
                     onToggle={() => setExpanded((x) => (x === s.id ? null : s.id))}
@@ -298,6 +318,10 @@ export function Plan() {
           ]}
         />
       )}
+      {activityFor && (
+        <ActivitySheet a={activityFor} sessions={sessions} onClose={() => setActivityFor(null)}
+          onAsk={(text) => { setActivityFor(null); setCoachDraft(text); setTab('coach') }} />
+      )}
       {planWhy && <WhySheet title={t`Why this plan`} sections={[{ why: blockWhy }]} onClose={() => setPlanWhy(false)} />}
       {logFor && <LogSheet session={logFor} onClose={() => setLogFor(null)} />}
       {menuFor && (
@@ -315,8 +339,8 @@ export function Plan() {
   )
 }
 
-function SessionRow({ s, today, expanded, onToggle, onLog, onMenu, onOpen }: {
-  s: Session; today: string; expanded: boolean; onToggle: () => void; onLog: () => void; onMenu: () => void; onOpen: () => void
+function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen }: {
+  s: Session; from?: Activity; today: string; expanded: boolean; onToggle: () => void; onLog: () => void; onMenu: () => void; onOpen: () => void
 }) {
   const missed = s.date < today && isOpen(s)
   const state = s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : missed ? 'missed' : s.date === today ? 'today' : 'planned'
@@ -332,7 +356,9 @@ function SessionRow({ s, today, expanded, onToggle, onLog, onMenu, onOpen }: {
         </span>
         <span className="srow-body">
           <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill"><Trans>Extra</Trans></span>}</span>
-          <span className="srow-sub">{plural(s.prescriptions.length, { one: '# exercise', other: '# exercises' })} · {plural(setCount, { one: '# set', other: '# sets' })}</span>
+          <span className="srow-sub">{from
+            ? viaLine(from)
+            : <>{plural(s.prescriptions.length, { one: '# exercise', other: '# exercises' })} · {plural(setCount, { one: '# set', other: '# sets' })}</>}</span>
         </span>
         {label && <span className={`status ${state}`}>{state === 'done' && <Icon name="check" size={14} />}{label}</span>}
       </button>

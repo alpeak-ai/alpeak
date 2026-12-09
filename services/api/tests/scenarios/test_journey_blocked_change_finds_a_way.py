@@ -164,9 +164,10 @@ def test_when_nothing_works_the_athlete_gets_plain_words_and_a_way_forward(scena
     if out["applicable"]:  # a week laid out with more room (date-dependent): fine too
         assert out["adjusted"] and not ISO.search(_athlete_sees(out))
         return
-    assert out["blocked_why"] == ("Je ne peux pas faire ce changement tel quel : cela "
-                                  "reviendrait à travailler les mêmes muscles deux jours de "
-                                  "suite.")
+    # The muscles are named when there are few of them (plan_fix.MAX_NAMED).
+    assert re.fullmatch(r"Je ne peux pas faire ce changement tel quel : cela reviendrait à "
+                        r"travailler les mêmes muscles deux jours de suite( \([^)]+\))?\.",
+                        out["blocked_why"]), out["blocked_why"]
     assert "athlete will NOT see this card" in out["note"]
     seen = _athlete_sees(out)
     assert "Dis-moi quel jour t’arrange, ou s’il faut la sauter" in seen

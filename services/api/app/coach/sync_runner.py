@@ -26,6 +26,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
 from app.coach import allowance, red_flags
+from app.coach.chat_traits import clean_text
 from app.data.dedupe import unique_activities
 from app.i18n import N_, _, ngettext, use
 from app.integrations.registry import integrations_of
@@ -158,8 +159,15 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
         job.warn(f"{p.display_name}: {reason}", stage="activities")
     # The phone health stores repeat other providers' workouts: each one counts once.
     unique, same_as = unique_activities(activities, c.repo, user_id)
+    p_names = {p.name: p.display_name for p in sources}
     new_ids = {o.external_id for o in new_obs if o.kind == ObservationKind.activity}
     n_new = sum(1 for a in unique if a.external_id in new_ids)
+    job.activities = [
+        {"name": clean_text(a.name or "", 80) or None, "sport": a.sport, "kind": str(a.kind.value),
+         "day": a.day.isoformat(), "minutes": round((a.duration_seconds or 0) / 60) or None,
+         "source": p_names.get(a.provider, a.provider)}
+        for a in sorted(unique, key=lambda a: a.start, reverse=True) if a.external_id in new_ids
+    ][:20]
     n_strength = sum(1 for a in unique if a.kind == ActivityKind.strength and a.external_id in new_ids)
     job.finish("activities", (ngettext("{n} new activity", "{n} new activities", n_new)
                               + " · " + _("{n} strength", n=n_strength)

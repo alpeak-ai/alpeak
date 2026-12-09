@@ -5,6 +5,9 @@ import type {
   GiftConfig,
   GiftOrder,
   AdminMember,
+  AdminFeature,
+  FeatureMode,
+  MemberFeature,
   JoinSettings,
   WaitlistEntry,
   WaitlistInviteResult,
@@ -826,6 +829,34 @@ export async function setMemberRole(userId: string, role: 'member' | 'admin'): P
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ role }),
+  }))
+}
+
+/** Feature switches (Admin): the server default, what's set for everyone, and members
+ *  with a setting of their own. */
+export async function getFeatures(): Promise<AdminFeature[]> {
+  return json(await apiFetch(`${API_URL}/admin/features`))
+}
+
+/** For everyone: on / off / admins only, or null for the server default. */
+export async function setFeatureForEveryone(id: string, mode: FeatureMode | null): Promise<AdminFeature> {
+  return json(await apiFetch(`${API_URL}/admin/features/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode }),
+  }))
+}
+
+export async function getMemberFeatures(userId: string): Promise<MemberFeature[]> {
+  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/features`))
+}
+
+/** One member: on, off, or null for what everyone gets. */
+export async function setMemberFeature(userId: string, id: string, on: boolean | null): Promise<MemberFeature[]> {
+  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/features/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ on }),
   }))
 }
 

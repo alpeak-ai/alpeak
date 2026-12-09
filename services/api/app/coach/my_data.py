@@ -229,6 +229,9 @@ def delete_account(c, user_id: str) -> bool:
     consent.withdraw(c.repo, user_id)
     # Back as someone new if they sign in again: a member, like anyone.
     c.repo.delete_role(user_id)
+    from app import features
+
+    features.forget(c.repo, user_id)  # their own feature switches (Admin)
     # Synthesized knowledge is derived from this user's data: drop it too.
     c.curation.forget_athlete(user_id)
     c.knowledge.reindex()

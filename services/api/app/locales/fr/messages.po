@@ -3386,6 +3386,30 @@ msgstr "Mise à jour de ton entraînement"
 msgid "You've skipped the warm-up {count} times in a row, so the next ones are shorter: {minutes} min, moves only."
 msgstr "Tu as sauté l’échauffement {count} fois de suite, alors les prochains seront plus courts : {minutes} min, mouvements seuls."
 
+#: app/features.py
+msgid "Apple Health and Health Connect"
+msgstr "Apple Health et Health Connect"
+
+#: app/features.py
+msgid "The phone app reads workouts, sleep and recovery from the phone's health app."
+msgstr "L’application lit les séances, le sommeil et la récupération dans l’application Santé du téléphone."
+
+#: app/features.py
+msgid "“How do you like Alpeak?”"
+msgstr "« Alors, Alpeak te plaît ? »"
+
+#: app/features.py
+msgid "The short rating ask after a saved workout. Send feedback in Settings stays."
+msgstr "La petite note demandée après une séance enregistrée. « Donner ton avis » reste dans les Réglages."
+
+#: app/features.py
+msgid "Email after time away"
+msgstr "E-mail après une absence"
+
+#: app/features.py
+msgid "The coach's email after 10 days without opening the app (if they kept emails on)."
+msgstr "L’e-mail du coach après 10 jours sans ouvrir l’application (si les e-mails du coach sont activés)."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"

@@ -64,9 +64,9 @@ def set_auto_sync(provider_id: str, body: AutoSyncIn, user_id: str = Depends(get
     return _listing(user_id)
 
 
-def _phone_store(provider_id: str) -> PhoneHealthProvider:
+def _phone_store(provider_id: str, user_id: str) -> PhoneHealthProvider:
     provider = integrations_of(get_container()).get(provider_id)
-    if not isinstance(provider, PhoneHealthProvider):
+    if not isinstance(provider, PhoneHealthProvider) or not provider.available_to(user_id):
         raise HTTPException(404, "integration not found")
     return provider
 
@@ -74,7 +74,7 @@ def _phone_store(provider_id: str) -> PhoneHealthProvider:
 @router.post("/integrations/{provider_id}/connect", response_model=IntegrationsOut)
 def connect_phone_store(provider_id: str, user_id: str = Depends(get_user_id)) -> IntegrationsOut:
     """The athlete allowed the phone app to read Apple Health / Health Connect."""
-    _phone_store(provider_id).connect(user_id)
+    _phone_store(provider_id, user_id).connect(user_id)
     return _listing(user_id)
 
 
@@ -91,7 +91,7 @@ def upload_phone_store(
     """What the phone app read from Apple Health / Health Connect: workouts and per-day
     sleep, HRV and resting heart rate. Idempotent; the app then starts the usual sync
     (`POST /sync/jobs`), which matches the workouts into the plan."""
-    store = _phone_store(provider_id)
+    store = _phone_store(provider_id, user_id)
     from datetime import date
 
     from app.coach.turn_limits import TurnRefusedError

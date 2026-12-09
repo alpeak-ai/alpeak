@@ -1,8 +1,7 @@
 import { t } from '@lingui/core/macro'
-import { revealSoon } from '../lib/reveal'
 import { Trans } from '@lingui/react/macro'
 import { intlLocale } from '../i18n'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { deleteMember, getAdminMembers, getAllowance, getGarminSetup, getJoinSettings, getWaitlist, inviteFromWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberTier } from '../api'
 import { useStore } from '../store'
 import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, GarminSetup, JoinSettings, MemberTier, WaitlistEntry } from '../types'
@@ -14,18 +13,19 @@ import { useMembership } from './Membership'
 import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthDetails } from './ServerSheets'
 import { AdminFeedbackCard, AdminUseCard } from './AdminInsights'
 import { AdminWelcomeNoteCard } from './AdminWelcomeNote'
+import { AdminFeaturesScreen, MemberFeatures } from './AdminFeatures'
 
 /** The server's own tools, which used to sit in Settings: an admin's Settings looks
- *  exactly like a member's, so everything only an admin can see or do lives here. */
-function ServerCard() {
+ *  exactly like a member's, so everything only an admin can see or do lives here. Rows
+ *  in the overview's Server group; each opens a sheet. */
+function ServerRows() {
   const details = useHealthDetails()
   const coach = useCoachBadge()
   const [membership] = useMembership()
   const [sheet, setSheet] = useState<null | 'coach' | 'test' | 'language' | 'dev'>(null)
   return (
-    <section className="card admin-card settings-card" data-testid="admin-server">
-      <div className="admin-head"><h3><Trans>Server</Trans></h3></div>
-      <button className="setting" onClick={() => setSheet('coach')}>
+    <>
+      <button className="setting" onClick={() => setSheet('coach')} data-testid="admin-server">
         <span className="grow"><Trans>Coach model</Trans></span>
         <span className={`badge ${coach[0]}`}>{coach[1]}</span>
         <Icon name="chevron" size={16} />
@@ -52,27 +52,19 @@ function ServerCard() {
       {sheet === 'test' && membership && <TestPaymentSheet m={membership} onClose={() => setSheet(null)} />}
       {sheet === 'language' && <LanguageSheet languages={[...SHIPPED, ...PREVIEW]} onClose={() => setSheet(null)} />}
       {sheet === 'dev' && <DevSheet onClose={() => setSheet(null)} />}
-    </section>
+    </>
   )
 }
 
 /** Garmin's developer portal asks for two addresses: where people come back after
  *  connecting, and where Garmin sends new data. Shown once the program is set up. */
-function GarminSetupCard() {
+function GarminSetupCard({ setup }: { setup: GarminSetup }) {
   const { toast } = useStore()
-  const [setup, setSetup] = useState<GarminSetup | null>(null)
-  useEffect(() => {
-    let live = true
-    getGarminSetup().then((g) => { if (live) setSetup(g) }).catch(() => {})
-    return () => { live = false }
-  }, [])
-  if (!setup?.configured) return null
   const copy = async (text: string) => {
     try { await navigator.clipboard.writeText(text); toast(t`Copied`) } catch { toast(t`Couldn't copy. Select the address instead.`, 'error') }
   }
   return (
     <section className="card admin-card" data-testid="admin-garmin">
-      <div className="admin-head"><h3>Garmin</h3></div>
       {!setup.public_url_set && <p className="hint admin-error"><Trans>Set PUBLIC_URL on the server first: these addresses start with it.</Trans></p>}
       <p className="hint"><Trans>In Garmin's developer portal, use this as the app's redirect address:</Trans></p>
       <p><code className="admin-code">{setup.callback_url}</code> <button className="link-btn" onClick={() => void copy(setup.callback_url)}><Trans>Copy</Trans></button></p>
@@ -224,7 +216,9 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   const [waitFilter, setWaitFilter] = useState('')
   const [memberFilter, setMemberFilter] = useState('')
   const [confirm, setConfirm] = useState<'all' | 'remove' | null>(null)
-  const [open, setOpen] = useState<string | null>(null) // the member row showing its controls
+  const [garmin, setGarmin] = useState<GarminSetup | null>(null)
+  const route = useAdminRoute()
+  const go = route.go
   const [deleteAsk, setDeleteAsk] = useState<string | null>(null) // member asked "tap again to delete"
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [])
@@ -242,6 +236,8 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
         setWaitlistSynced(w.synced)
       })
       .catch((e) => live && setError(errMsg(e)))
+    // Garmin's addresses: only on the hosted service, once its program is set up.
+    getGarminSetup().then((g) => { if (live) setGarmin(g) }).catch(() => {})
     return () => { live = false }
   }, [])
 
@@ -329,7 +325,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
     try {
       await deleteMember(m.user_id)
       setMembers((list) => list?.filter((x) => x.user_id !== m.user_id) ?? null)
-      setOpen(null)
+      route.back('members')
       const name = memberName(m)
       toast(t`${name}'s account is deleted`)
       void reloadJoin()
@@ -488,6 +484,14 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
     }
   }
 
+  const subHeader = (title: string, parent: AdminScreen = 'home') => (
+    <header className="screen-head row section-head">
+      <button className="icon-btn back" aria-label={t`Back`} onClick={() => route.back(parent)}>
+        <Icon name="chevron" size={22} className="flip-x" />
+      </button>
+      <div className="grow"><h1>{title}</h1></div>
+    </header>
+  )
   const header = (
     <header className="screen-head row section-head">
       <button className="icon-btn back" aria-label={t`Back to Settings`} onClick={onBack}>
@@ -515,182 +519,109 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
     : active
   const memberCount = join.members ?? active.length
   const disabled = busy !== null || offline
+  const perDay = join.daily_new_members
 
-  return (
-    <div className="screen admin-page">
-      {header}
-
-      <div className="admin-stats">
-        <div className="card compact admin-stat">
-          <span className="admin-stat-value num">{memberCount}{join.mode === 'anyone' && join.max_members > 0 ? <span className="admin-stat-of"> / {join.max_members}</span> : null}</span>
-          <span className="muted">{memberCount === 1 ? t`member` : t`members`}</span>
-        </div>
-        <div className={`card compact admin-stat${ready.length ? ' admin-stat-hot' : ''}`}>
-          <span className="admin-stat-value num">{waiting.length}</span>
-          <span className="muted"><Trans>waiting</Trans></span>
-        </div>
-        <div className="card compact admin-stat">
-          <span className="admin-stat-value num">{usd(allowance.members_spent_usd)}</span>
-          <span className="muted"><Trans>this month</Trans></span>
-        </div>
-      </div>
-
-      <section className="card admin-card" data-testid="admin-waitlist">
-        <div className="admin-head">
-          <h3><Trans>Waiting to get in</Trans></h3>
+  if (route.screen === 'waiting') {
+    return (
+      <div className="screen admin-page">
+        {subHeader(t`Waiting to get in`)}
+        <section className="card admin-card" data-testid="admin-waitlist">
           {ready.length > 1 && (
-            <button className="btn primary small" disabled={disabled} onClick={() => void letEveryoneIn(ready)}>
-              {confirm === 'all' ? t`Tap again to let in ${ready.length}` : t`Let everyone in`}
-            </button>
+            <div className="admin-head">
+              <span className="muted num">{waiting.length}</span>
+              <button className="btn primary small" disabled={disabled} onClick={() => void letEveryoneIn(ready)}>
+                {confirm === 'all' ? t`Tap again to let in ${ready.length}` : t`Let everyone in`}
+              </button>
+            </div>
           )}
-        </div>
-        {join.mail === false && (
-          <p className="notice admin-notice"><Trans>Email isn't set up on the server, so people you let in or invite won't hear about it.</Trans></p>
-        )}
-        {!waitlistSynced && (
-          <p className="hint"><Trans>Couldn't bring in new sign-ups from the website just now. They'll show up next time.</Trans></p>
-        )}
-        {waiting.length === 0 ? (
-          <p className="hint"><Trans>Nobody is waiting.</Trans></p>
-        ) : (
-          <>
-            {waiting.length > 8 && (
-              <label className="field">
-                <span><Trans>Find</Trans></span>
-                <input type="search" placeholder={t`Address or domain`} value={waitFilter}
-                  onChange={(e) => { setWaitFilter(e.target.value); setConfirm(null) }} />
-              </label>
-            )}
-            <div className="admin-list">
-              {shownWaiting.map((w) => (
-                <div className="admin-row" key={w.key} data-testid={w.kind === 'account' ? 'admin-waiting-member' : 'admin-waiting-site'}>
-                  <div className="grow admin-member-id">
-                    <strong>{w.email}</strong>
-                    <span className="muted">
-                      {w.kind === 'account'
-                        ? (w.member.display_name && w.member.email ? `${w.member.display_name} · ` : '') + t`Signed up ${daysAgo(w.since)}`
-                        : w.invitedAt
-                          ? t`Invited ${daysAgo(w.invitedAt)}, not signed up yet`
-                          : t`From the website ${daysAgo(w.since)}`}
-                      {w.kind === 'site' && (
-                        <>
-                          {' · '}
-                          <button className="link-btn" disabled={disabled} aria-label={t`Remove ${w.email}`}
-                            onClick={() => void removeWaiting(w.email)}><Trans>Remove</Trans></button>
-                        </>
-                      )}
-                    </span>
+          {join.mail === false && (
+            <p className="notice admin-notice"><Trans>Email isn't set up on the server, so people you let in or invite won't hear about it.</Trans></p>
+          )}
+          {!waitlistSynced && (
+            <p className="hint"><Trans>Couldn't bring in new sign-ups from the website just now. They'll show up next time.</Trans></p>
+          )}
+          {waiting.length === 0 ? (
+            <p className="hint"><Trans>Nobody is waiting.</Trans></p>
+          ) : (
+            <>
+              {waiting.length > 8 && (
+                <label className="field">
+                  <span><Trans>Find</Trans></span>
+                  <input type="search" placeholder={t`Address or domain`} value={waitFilter}
+                    onChange={(e) => { setWaitFilter(e.target.value); setConfirm(null) }} />
+                </label>
+              )}
+              <div className="admin-list">
+                {shownWaiting.map((w) => (
+                  <div className="admin-row" key={w.key} data-testid={w.kind === 'account' ? 'admin-waiting-member' : 'admin-waiting-site'}>
+                    <div className="grow admin-member-id">
+                      <strong>{w.email}</strong>
+                      <span className="muted">
+                        {w.kind === 'account'
+                          ? (w.member.display_name && w.member.email ? `${w.member.display_name} · ` : '') + t`Signed up ${daysAgo(w.since)}`
+                          : w.invitedAt
+                            ? t`Invited ${daysAgo(w.invitedAt)}, not signed up yet`
+                            : t`From the website ${daysAgo(w.since)}`}
+                        {w.kind === 'site' && (
+                          <>
+                            {' · '}
+                            <button className="link-btn" disabled={disabled} aria-label={t`Remove ${w.email}`}
+                              onClick={() => void removeWaiting(w.email)}><Trans>Remove</Trans></button>
+                          </>
+                        )}
+                      </span>
+                    </div>
+                    {actionable(w) && (
+                      <button
+                        className={w.kind === 'account' ? 'btn primary small' : 'btn secondary small'}
+                        disabled={disabled}
+                        aria-label={w.kind === 'account' ? t`Let ${w.email} in` : t`Invite ${w.email}`}
+                        onClick={() => void act(w)}
+                      >{busy === w.key ? '…' : w.kind === 'account' ? t`Let in` : t`Invite`}</button>
+                    )}
                   </div>
-                  {actionable(w) && (
-                    <button
-                      className={w.kind === 'account' ? 'btn primary small' : 'btn secondary small'}
-                      disabled={disabled}
-                      aria-label={w.kind === 'account' ? t`Let ${w.email} in` : t`Invite ${w.email}`}
-                      onClick={() => void act(w)}
-                    >{busy === w.key ? '…' : w.kind === 'account' ? t`Let in` : t`Invite`}</button>
-                  )}
-                </div>
-              ))}
-            </div>
-            <div className="admin-actions">
-              {query && shownSites.length > 0 && (
-                <button className="link-btn danger" disabled={disabled} onClick={() => void removeShown(shownSites)}>
-                  {confirm === 'remove' ? t`Tap again to remove ${shownSites.length}` : t`Remove the ${shownSites.length} shown`}
-                </button>
-              )}
-              {waitlist.length > 0 && (
-                <button className="link-btn" onClick={() => void copyWaiting()}><Trans>Copy website addresses</Trans></button>
-              )}
-            </div>
-          </>
-        )}
-      </section>
+                ))}
+              </div>
+              <div className="admin-actions">
+                {query && shownSites.length > 0 && (
+                  <button className="link-btn danger" disabled={disabled} onClick={() => void removeShown(shownSites)}>
+                    {confirm === 'remove' ? t`Tap again to remove ${shownSites.length}` : t`Remove the ${shownSites.length} shown`}
+                  </button>
+                )}
+                {waitlist.length > 0 && (
+                  <button className="link-btn" onClick={() => void copyWaiting()}><Trans>Copy website addresses</Trans></button>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+    )
+  }
 
-      <AdminUseCard />
-      <AdminFeedbackCard />
-
-      <section className="card admin-card" data-testid="admin-join">
-        <div className="admin-head">
-          <h3><Trans>Who can join</Trans></h3>
-        </div>
-        <div className="seg small" role="radiogroup" aria-label={t`Who can join`}>
-          {([['anyone', t`Anyone`], ['invite_only', t`People I let in`]] as const).map(([mode, label]) => (
-            <button
-              key={mode}
-              role="radio"
-              aria-checked={join.mode === mode}
-              className={join.mode === mode ? 'on' : ''}
-              disabled={savingJoin || offline || join.mode === mode}
-              onClick={() => void saveJoin({ mode, daily_new_members: join.daily_new_members, max_members: join.max_members })}
-            >{label}</button>
-          ))}
-        </div>
-        {join.mode === 'anyone' && (
-          <>
-            <div className="admin-fields admin-join-fields">
-              <label className="field">
-                <span><Trans>New members <span className="admin-unit">a day</span></Trans></span>
-                <input type="number" inputMode="numeric" min="0" step="1" value={dailyDraft}
-                  disabled={savingJoin || offline}
-                  onChange={(e) => setDailyDraft(e.target.value)} onBlur={saveNumbers} />
-              </label>
-              <label className="field">
-                <span><Trans>Members <span className="admin-unit">in total</span></Trans></span>
-                <input type="number" inputMode="numeric" min="0" step="1" value={maxDraft}
-                  disabled={savingJoin || offline}
-                  onChange={(e) => setMaxDraft(e.target.value)} onBlur={saveNumbers} />
-              </label>
-            </div>
-            {join.let_in_today != null && (
-              <p className="admin-join-status num">
-                <Trans>Today {join.let_in_today} of {join.daily_new_members}</Trans>
-                {' · '}
-                {join.max_members > 0
-                  ? t`${memberCount} of ${join.max_members} members`
-                  : t`${memberCount} members, no limit`}
-              </p>
-            )}
-          </>
-        )}
-        <p className="hint">
-          {join.mode === 'anyone'
-            ? t`New people start their trial straight away. Past either number they wait, and get in on their own as room frees up, oldest first. 0 members in total means no limit.`
-            : t`New sign-ins wait until you let them in. Their trial starts then. Anyone still waiting after 30 days is removed.`}
-        </p>
-        <label className="admin-toggle" data-testid="admin-gifts">
-          <input type="checkbox" checked={!!join.gifts} disabled={savingJoin || offline}
-            onChange={(e) => void saveGifts(e.target.checked)} />
-          <span><Trans>Sell gifts (3, 6 or 12 months, at /gift)</Trans></span>
-        </label>
-      </section>
-
-      <AdminWelcomeNoteCard mail={!!join.mail} />
-
-      <section className="card admin-card">
-        <div className="admin-head">
-          <h3><Trans>Members</Trans></h3>
-          <span className="muted num">{active.length}</span>
-        </div>
-        {active.length > 8 && (
-          <label className="field">
-            <span><Trans>Find</Trans></span>
-            <input type="search" placeholder={t`Name or address`} value={memberFilter}
-              onChange={(e) => setMemberFilter(e.target.value)} />
-          </label>
-        )}
-        {active.length === 0 ? (
-          <p className="hint"><Trans>No one else has signed in yet.</Trans></p>
-        ) : (
-          <div className="admin-list">
-            {shownMembers.map((m) => {
-              const expanded = open === m.user_id
-              const name = memberName(m)
-              return (
-                <div className={`admin-member${expanded ? ' open' : ''}`} key={m.user_id}>
-                  <button className="admin-member-row" aria-expanded={expanded}
-                    onClick={(e) => { if (!expanded) revealSoon(e.currentTarget.parentElement); setOpen(expanded ? null : m.user_id) }}>
+  if (route.screen === 'members') {
+    return (
+      <div className="screen admin-page">
+        {subHeader(t`Members`)}
+        <section className="card admin-card" data-testid="admin-members">
+          {active.length > 8 && (
+            <label className="field">
+              <span><Trans>Find</Trans></span>
+              <input type="search" placeholder={t`Name or address`} value={memberFilter}
+                onChange={(e) => setMemberFilter(e.target.value)} />
+            </label>
+          )}
+          {active.length === 0 ? (
+            <p className="hint"><Trans>No one else has signed in yet.</Trans></p>
+          ) : shownMembers.length === 0 ? (
+            <p className="hint"><Trans>No member matches.</Trans></p>
+          ) : (
+            <div className="admin-list">
+              {shownMembers.map((m) => (
+                <div className="admin-member" key={m.user_id}>
+                  <button className="admin-member-row" onClick={() => go('member', m.user_id)}>
                     <span className="grow admin-member-id">
-                      <strong>{name}</strong>
+                      <strong>{memberName(m)}</strong>
                       <span className="muted">
                         {m.blocked ? t`Paused` : m.role === 'admin' ? `${t`Admin`} · ${tierLine(m)}` : tierLine(m)}
                         {' · '}{t`seen ${daysAgo(m.last_seen_at)}`}
@@ -700,99 +631,306 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
                       {usd(m.month_spent_usd)}
                       {m.allowance_usd != null && m.allowance_usd > 0 && <Bar used={m.month_spent_usd} of={m.allowance_usd} />}
                     </span>
-                    <Icon name="chevron" size={16} className={expanded ? 'rot-90' : ''} />
+                    <Icon name="chevron" size={16} />
                   </button>
-                  {expanded && (
-                    <div className="admin-member-more">
-                      <div className="seg small" role="radiogroup" aria-label={t`Plan for ${name}`}>
-                        {(['trial', 'coach', 'included', 'free'] as const).map((tier) => (
-                          <button
-                            key={tier}
-                            role="radio"
-                            aria-checked={m.effective_tier === tier}
-                            className={m.effective_tier === tier ? 'on' : ''}
-                            disabled={busy === m.user_id || offline || (tier !== 'trial' && m.effective_tier === tier)}
-                            title={tier === 'trial' ? t`Start a ${allowance.trial_days}-day trial from today` : undefined}
-                            onClick={() => void changeTier(m, tier)}
-                          >
-                            {tier === 'trial' ? t`Trial` : tier === 'coach' ? t`Coach` : tier === 'included' ? t`Included` : t`Free`}
-                          </button>
-                        ))}
-                      </div>
-                      <p className="admin-member-meta muted">
-                        {m.email && m.email !== name ? `${m.email} · ` : ''}
-                        <Trans>Joined {shortDate(m.created_at)}</Trans>
-                        {' · '}
-                        {m.allowance_usd == null ? t`no cap` : m.allowance_usd > 0 ? t`${usd(m.month_spent_usd)} of ${usd(m.allowance_usd)} this month` : t`no coach`}
-                      </p>
-                      {!!m.safety_flags?.length && (
-                        <p className="admin-member-meta muted">
-                          {holdLine(m.safety_flags)}
-                          {' · '}
-                          <button className="link-btn" disabled={busy === m.user_id || offline}
-                            onClick={() => void liftHold(m)}><Trans>Lift</Trans></button>
-                        </p>
-                      )}
-                      <div className="admin-actions">
-                        <button className="link-btn" disabled={busy === m.user_id || offline}
-                          onClick={() => void changeAccess(m, !m.blocked)}
-                        >{m.blocked ? t`Let back in` : t`Pause account`}</button>
-                        <button className="link-btn" disabled={busy === m.user_id || offline}
-                          onClick={() => void changeRole(m, m.role === 'admin' ? 'member' : 'admin')}
-                        >{m.role === 'admin' ? t`Remove admin` : t`Make admin`}</button>
-                        {/* is_you comes with the delete endpoint: an older server sends neither. */}
-                        {m.is_you === false && (
-                          <button className="link-btn danger" disabled={busy === m.user_id || offline}
-                            onClick={() => void removeMember(m)}
-                          >{deleteAsk === m.user_id ? t`Tap again to delete` : t`Delete account`}</button>
-                        )}
-                      </div>
-                    </div>
-                  )}
                 </div>
-              )
-            })}
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    )
+  }
+
+  if (route.screen === 'member') {
+    const m = active.find((x) => x.user_id === route.id)
+    if (!m) {
+      return <div className="screen admin-page">{subHeader(t`Member`, 'members')}<p className="hint"><Trans>This account isn't here any more.</Trans></p></div>
+    }
+    const name = memberName(m)
+    const mine = busy === m.user_id || offline
+    return (
+      <div className="screen admin-page" data-testid="admin-member">
+        {subHeader(name, 'members')}
+        <section className="card admin-card">
+          <dl className="admin-kv">
+            {m.email && m.email !== name && <div><dt><Trans>Email</Trans></dt><dd>{m.email}</dd></div>}
+            <div><dt><Trans>Joined</Trans></dt><dd>{shortDate(m.created_at)}</dd></div>
+            <div><dt><Trans>Last used the app</Trans></dt><dd>{daysAgo(m.last_used_at ?? m.last_seen_at)}</dd></div>
+            <div><dt><Trans>Role</Trans></dt><dd>{m.blocked ? t`Paused` : m.role === 'admin' ? t`Admin` : t`Member`}</dd></div>
+            <div>
+              <dt><Trans>Coach this month</Trans></dt>
+              <dd className="num">{m.allowance_usd == null ? `${usd(m.month_spent_usd)} · ${t`no cap`}` : m.allowance_usd > 0 ? `${usd(m.month_spent_usd)} / ${usd(m.allowance_usd)}` : t`no coach`}</dd>
+            </div>
+          </dl>
+          {m.allowance_usd != null && m.allowance_usd > 0 && <Bar used={m.month_spent_usd} of={m.allowance_usd} />}
+          {!!m.safety_flags?.length && (
+            <p className="admin-member-meta muted">
+              {holdLine(m.safety_flags)}
+              {' · '}
+              <button className="link-btn" disabled={mine} onClick={() => void liftHold(m)}><Trans>Lift</Trans></button>
+            </p>
+          )}
+        </section>
+
+        <section className="settings-group">
+          <h2 className="settings-group-title"><Trans>Plan</Trans></h2>
+          <div className="card admin-card">
+            <div className="seg small" role="radiogroup" aria-label={t`Plan for ${name}`}>
+              {(['trial', 'coach', 'included', 'free'] as const).map((tier) => (
+                <button
+                  key={tier}
+                  role="radio"
+                  aria-checked={m.effective_tier === tier}
+                  className={m.effective_tier === tier ? 'on' : ''}
+                  disabled={mine || (tier !== 'trial' && m.effective_tier === tier)}
+                  title={tier === 'trial' ? t`Start a ${allowance.trial_days}-day trial from today` : undefined}
+                  onClick={() => void changeTier(m, tier)}
+                >
+                  {tier === 'trial' ? t`Trial` : tier === 'coach' ? t`Coach` : tier === 'included' ? t`Included` : t`Free`}
+                </button>
+              ))}
+            </div>
+            {(m.effective_tier === 'trial' || m.tier !== m.effective_tier) && <p className="admin-member-meta muted">{tierLine(m)}</p>}
           </div>
-        )}
-      </section>
+        </section>
 
-      <section className="card admin-card">
-        <div className="admin-head">
-          <h3><Trans>Spending</Trans></h3>
-          {!allowance.stored && <span className="tag"><Trans>Defaults</Trans></span>}
-        </div>
-        <div className="admin-month">
-          <span className="num">
-            {usd(allowance.members_spent_usd)}
-            {allowance.members_ceiling_usd > 0 ? ` ${t`of`} ${usd(allowance.members_ceiling_usd)}` : ` · ${t`no ceiling`}`}
-          </span>
-          <span className="muted"><Trans>all members this month, you excluded</Trans></span>
-        </div>
-        {allowance.members_ceiling_usd > 0 && <Bar used={allowance.members_spent_usd} of={allowance.members_ceiling_usd} />}
-        <div className="admin-fields">
-          {FIELDS().map((f) => (
-            <label className="field" key={f.key}>
-              <span>{f.label} <span className="admin-unit">{f.unit}</span></span>
-              <input
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step={f.step}
-                value={draft[f.key]}
-                onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
-              />
-            </label>
-          ))}
-        </div>
-        <p className="hint"><Trans>All members 0 = no ceiling. Background jobs pause once they use their share of an allowance.</Trans></p>
-        {dirty && invalid && <p className="hint admin-error">{invalid}</p>}
-        <button className="btn primary block" disabled={!dirty || !!invalid || saving || offline} onClick={() => void save()}>
-          {saving ? t`Saving…` : t`Save caps`}
-        </button>
-      </section>
+        <MemberFeatures member={m} />
 
-      <GarminSetupCard />
-      <ServerCard />
+        <section className="settings-group">
+          <h2 className="settings-group-title"><Trans>Account</Trans></h2>
+          <div className="card admin-card">
+            <div className="admin-actions admin-member-actions">
+              <button className="link-btn" disabled={mine} onClick={() => void changeAccess(m, !m.blocked)}
+              >{m.blocked ? t`Let back in` : t`Pause account`}</button>
+              <button className="link-btn" disabled={mine}
+                onClick={() => void changeRole(m, m.role === 'admin' ? 'member' : 'admin')}
+              >{m.role === 'admin' ? t`Remove admin` : t`Make admin`}</button>
+              {/* is_you comes with the delete endpoint: an older server sends neither. */}
+              {m.is_you === false && (
+                <button className="link-btn danger" disabled={mine} onClick={() => void removeMember(m)}
+                >{deleteAsk === m.user_id ? t`Tap again to delete` : t`Delete account`}</button>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    )
+  }
+
+  if (route.screen === 'join') {
+    return (
+      <div className="screen admin-page">
+        {subHeader(t`Who can join`)}
+        <section className="card admin-card" data-testid="admin-join">
+          <div className="seg small" role="radiogroup" aria-label={t`Who can join`}>
+            {([['anyone', t`Anyone`], ['invite_only', t`People I let in`]] as const).map(([mode, label]) => (
+              <button
+                key={mode}
+                role="radio"
+                aria-checked={join.mode === mode}
+                className={join.mode === mode ? 'on' : ''}
+                disabled={savingJoin || offline || join.mode === mode}
+                onClick={() => void saveJoin({ mode, daily_new_members: join.daily_new_members, max_members: join.max_members })}
+              >{label}</button>
+            ))}
+          </div>
+          {join.mode === 'anyone' && (
+            <>
+              <div className="admin-fields admin-join-fields">
+                <label className="field">
+                  <span><Trans>New members <span className="admin-unit">a day</span></Trans></span>
+                  <input type="number" inputMode="numeric" min="0" step="1" value={dailyDraft}
+                    disabled={savingJoin || offline}
+                    onChange={(e) => setDailyDraft(e.target.value)} onBlur={saveNumbers} />
+                </label>
+                <label className="field">
+                  <span><Trans>Members <span className="admin-unit">in total</span></Trans></span>
+                  <input type="number" inputMode="numeric" min="0" step="1" value={maxDraft}
+                    disabled={savingJoin || offline}
+                    onChange={(e) => setMaxDraft(e.target.value)} onBlur={saveNumbers} />
+                </label>
+              </div>
+              {join.let_in_today != null && (
+                <p className="admin-join-status num">
+                  <Trans>Today {join.let_in_today} of {join.daily_new_members}</Trans>
+                  {' · '}
+                  {join.max_members > 0
+                    ? t`${memberCount} of ${join.max_members} members`
+                    : t`${memberCount} members, no limit`}
+                </p>
+              )}
+            </>
+          )}
+          <p className="hint">
+            {join.mode === 'anyone'
+              ? t`New people start their trial straight away. Past either number they wait, and get in on their own as room frees up, oldest first. 0 members in total means no limit.`
+              : t`New sign-ins wait until you let them in. Their trial starts then. Anyone still waiting after 30 days is removed.`}
+          </p>
+          <label className="admin-toggle" data-testid="admin-gifts">
+            <input type="checkbox" checked={!!join.gifts} disabled={savingJoin || offline}
+              onChange={(e) => void saveGifts(e.target.checked)} />
+            <span><Trans>Sell gifts (3, 6 or 12 months, at /gift)</Trans></span>
+          </label>
+        </section>
+      </div>
+    )
+  }
+
+  if (route.screen === 'welcome') {
+    return <div className="screen admin-page">{subHeader(t`Welcome note`)}<AdminWelcomeNoteCard mail={!!join.mail} /></div>
+  }
+  if (route.screen === 'use') {
+    return <div className="screen admin-page">{subHeader(t`How it's used`)}<AdminUseCard /></div>
+  }
+  if (route.screen === 'feedback') {
+    return <div className="screen admin-page">{subHeader(t`Feedback`)}<AdminFeedbackCard /></div>
+  }
+  if (route.screen === 'features') {
+    return (
+      <div className="screen admin-page" data-testid="admin-features">
+        {subHeader(t`Features`)}
+        <AdminFeaturesScreen members={active} onMember={(id) => go('member', id)} />
+      </div>
+    )
+  }
+  if (route.screen === 'garmin' && garmin?.configured) {
+    return <div className="screen admin-page">{subHeader('Garmin')}<GarminSetupCard setup={garmin} /></div>
+  }
+
+  if (route.screen === 'spending') {
+    return (
+      <div className="screen admin-page">
+        {subHeader(t`Spending`)}
+        <section className="card admin-card" data-testid="admin-spending">
+          <div className="admin-head">
+            <div className="admin-month">
+              <span className="num">
+                {usd(allowance.members_spent_usd)}
+                {allowance.members_ceiling_usd > 0 ? ` ${t`of`} ${usd(allowance.members_ceiling_usd)}` : ` · ${t`no ceiling`}`}
+              </span>
+              <span className="muted"><Trans>all members this month, you excluded</Trans></span>
+            </div>
+            {!allowance.stored && <span className="tag"><Trans>Defaults</Trans></span>}
+          </div>
+          {allowance.members_ceiling_usd > 0 && <Bar used={allowance.members_spent_usd} of={allowance.members_ceiling_usd} />}
+          <div className="admin-fields">
+            {FIELDS().map((f) => (
+              <label className="field" key={f.key}>
+                <span>{f.label} <span className="admin-unit">{f.unit}</span></span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step={f.step}
+                  value={draft[f.key]}
+                  onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
+          <p className="hint"><Trans>All members 0 = no ceiling. Background jobs pause once they use their share of an allowance.</Trans></p>
+          {dirty && invalid && <p className="hint admin-error">{invalid}</p>}
+          <button className="btn primary block" disabled={!dirty || !!invalid || saving || offline} onClick={() => void save()}>
+            {saving ? t`Saving…` : t`Save caps`}
+          </button>
+        </section>
+      </div>
+    )
+  }
+
+  // The overview: one row per screen, in groups, most acted on first.
+  const row = (screen: AdminScreen, label: string, right?: ReactNode, testId?: string) => (
+    <button className="setting" onClick={() => go(screen)} data-testid={testId}>
+      <span className="grow">{label}</span>
+      {right}
+      <Icon name="chevron" size={16} />
+    </button>
+  )
+  return (
+    <div className="screen admin-page" data-testid="admin-home">
+      {header}
+
+      <AdminGroup title={t`People`}>
+        {row('waiting', t`Waiting to get in`,
+          waiting.length ? <span className={`badge${ready.length ? ' warn' : ''} num`}>{waiting.length}</span> : <span className="muted"><Trans>Nobody</Trans></span>,
+          'admin-row-waiting')}
+        {row('members', t`Members`,
+          <span className="muted num">{join.mode === 'anyone' && join.max_members > 0 ? `${memberCount} / ${join.max_members}` : memberCount}</span>,
+          'admin-row-members')}
+      </AdminGroup>
+
+      <AdminGroup title={t`Joining`}>
+        {row('join', t`Who can join`, <span className="muted">{join.mode === 'anyone' ? t`Anyone, ${perDay} a day` : t`People I let in`}</span>, 'admin-row-join')}
+        {join.mail !== false && row('welcome', t`Welcome note`)}
+      </AdminGroup>
+
+      <AdminGroup title={t`How it's going`}>
+        {row('use', t`How it's used`)}
+        {row('feedback', t`Feedback`)}
+        {row('spending', t`Spending`,
+          <span className="muted num">{usd(allowance.members_spent_usd)}{allowance.members_ceiling_usd > 0 ? ` / ${usd(allowance.members_ceiling_usd)}` : ''}</span>,
+          'admin-row-spending')}
+      </AdminGroup>
+
+      <AdminGroup title={t`Server`}>
+        {row('features', t`Features`, undefined, 'admin-row-features')}
+        <ServerRows />
+        {garmin?.configured && row('garmin', t`Garmin addresses`)}
+      </AdminGroup>
     </div>
   )
+}
+
+function AdminGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="settings-group">
+      <h2 className="settings-group-title">{title}</h2>
+      <div className="card settings-card">{children}</div>
+    </section>
+  )
+}
+
+type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'features' | 'garmin'
+const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'join', 'welcome', 'use', 'feedback', 'spending', 'features', 'garmin']
+const BASE = '/settings/admin'
+
+/** /settings/admin/<screen>[/<id>]: each Admin screen has its own address, so the phone's
+ *  back gesture and a reload land where they should. */
+function parseAdminPath(path: string): { screen: AdminScreen; id?: string } {
+  const rest = path.startsWith(BASE) ? path.slice(BASE.length).split('/').filter(Boolean) : []
+  const [seg, id] = rest
+  if (seg === 'members' && id) return { screen: 'member', id: decodeURIComponent(id) }
+  const screen = SCREENS.find((s) => s === seg && s !== 'member')
+  return { screen: screen ?? 'home' }
+}
+
+function adminPath(screen: AdminScreen, id?: string): string {
+  if (screen === 'home') return BASE
+  if (screen === 'member') return `${BASE}/members/${encodeURIComponent(id ?? '')}`
+  return `${BASE}/${screen}`
+}
+
+function useAdminRoute() {
+  const [route, setRoute] = useState(() => parseAdminPath(window.location.pathname))
+  useEffect(() => {
+    const onPop = () => setRoute(parseAdminPath(window.location.pathname))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const go = useCallback((screen: AdminScreen, id?: string) => {
+    const path = adminPath(screen, id)
+    if (window.location.pathname !== path) window.history.pushState({ tab: 'settings', admin: true }, '', path)
+    setRoute({ screen, id })
+    window.scrollTo({ top: 0 })
+  }, [])
+  /** Back: the browser's own step when we came from there, else straight to `parent`. */
+  const back = useCallback((parent: AdminScreen) => {
+    const state = window.history.state as { admin?: boolean } | null
+    if (state?.admin) { window.history.back(); return }
+    window.history.replaceState({ tab: 'settings' }, '', adminPath(parent))
+    setRoute({ screen: parent })
+    window.scrollTo({ top: 0 })
+  }, [])
+  return { ...route, go, back }
 }

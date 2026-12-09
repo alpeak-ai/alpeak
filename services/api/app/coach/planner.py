@@ -1664,7 +1664,8 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
                      taken: set[str], focuses: set[str], limit: int = 3,
                      same_lift: bool = False) -> list[Exercise]:
     """`alternative_for`'s best `limit` picks, best first: what the athlete can swap an
-    exercise for. Distinct lifts only (no renamed copy of one already listed).
+    exercise for. Distinct lifts only (no renamed copy of one already listed), one per kind
+    of equipment before a second of any kind.
     `same_lift`: the same lift with other equipment (Dumbbell Bench Press for Barbell Bench
     Press) is allowed and comes first, for a swap made for the equipment, not for variety."""
     if ex.movement_pattern is None:
@@ -1687,10 +1688,19 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
                              c.equipment != ex.equipment,
                              -len(shared & set(c.primary_muscles)), _selection_rank(c)))
     out: list[Exercise] = []
+
+    def fits(c: Exercise) -> bool:
+        return c not in out and (same_lift or _a_variation(c, ex)) \
+            and all(_a_variation(c, o) for o in out)
+
+    # A real choice: one lift per kind of equipment first, so a
+    # dumbbell row offers a cable, machine or bodyweight row, not three more dumbbell rows;
+    # then the rest in rank order. The best pick stays first.
     for c in pool:
-        if len(out) >= limit:
-            break
-        if (same_lift or _a_variation(c, ex)) and all(_a_variation(c, o) for o in out):
+        if len(out) < limit and c.equipment not in {o.equipment for o in out} and fits(c):
+            out.append(c)
+    for c in pool:
+        if len(out) < limit and fits(c):
             out.append(c)
     return out
 

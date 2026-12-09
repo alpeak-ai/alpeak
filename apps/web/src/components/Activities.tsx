@@ -1,0 +1,127 @@
+import { useEffect, useState } from 'react'
+import { getActivities } from '../api'
+import { useStore } from '../store'
+import type { Activity, Plan, Session } from '../types'
+import { allSessions, focusLabel, fmtDay, weekStart } from '../lib/plan'
+import { muscleName } from '../lib/muscles'
+import { intlLocale } from '../i18n'
+import { Icon } from './ui/Icon'
+import { Sheet } from './ui/Sheet'
+import { t } from '@lingui/core/macro'
+import { Trans } from '@lingui/react/macro'
+
+/** The workouts that came in from a watch or phone over the plan's dates. Reloaded when
+ *  the plan changes (a sync marks workouts done) and when a sync ends. Empty while
+ *  offline, before sign-in or on an older server: it's extra information. */
+export function usePlanActivities(plan: Plan | null): Activity[] {
+  const { offline, syncJob } = useStore()
+  const [list, setList] = useState<Activity[]>([])
+  const days = plan ? allSessions(plan).map((s) => s.date).sort() : []
+  // From the Monday of its first week: the week list shows whole weeks.
+  const start = days[0] ? weekStart(days[0]) : undefined
+  const end = days[days.length - 1]
+  const synced = syncJob && syncJob.state !== 'running' ? syncJob.id : null
+  useEffect(() => {
+    if (!plan || !start || offline) return
+    let live = true
+    void getActivities({ start, end, planId: plan.id }).then((a) => { if (live) setList(a) })
+    return () => { live = false }
+  }, [plan?.id, plan?.version, start, end, offline, synced])
+  return plan ? list : []
+}
+
+/** Garmin's sport keys ("strength_training", "trail_running") as one word for the icon. */
+function sportIcon(a: { kind: string; sport: string | null; name: string | null }): string {
+  const s = `${a.sport ?? ''} ${a.name ?? ''}`.toLowerCase()
+  if (a.kind === 'strength') return 'dumbbell'
+  if (/hik|ski|climb|boulder|mountain/.test(s)) return 'mountain'
+  if (/run|walk|trail/.test(s)) return 'run'
+  return 'heart'
+}
+
+export function activityTitle(a: { name: string | null }): string {
+  return a.name || t`Workout`
+}
+
+/** "45 min · Garmin" */
+export function activityMeta(a: { minutes: number | null; source_name?: string; source?: string }): string {
+  const from = a.source_name ?? a.source ?? ''
+  return [a.minutes ? t`${a.minutes} min` : '', from].filter(Boolean).join(' · ')
+}
+
+function weekday(d: string): string {
+  return fmtDay(d, { weekday: 'long' })
+}
+
+/** One plain line on what it meant for the plan. */
+export function activityEffect(a: Activity, sessions: Session[]): string {
+  const counted = a.session_id ? sessions.find((s) => s.id === a.session_id) : undefined
+  if (counted) {
+    const name = focusLabel(counted.focus.replace(/\s*\(done [^)]*\)/, ''))
+    return counted.date === a.day
+      ? t`Counted as your ${name} workout.`
+      : t`Counted as your ${name} workout planned on ${weekday(counted.date)}.`
+  }
+  const next = a.overlap ? sessions.find((s) => s.id === a.overlap?.session_id) : undefined
+  if (a.overlap && next) {
+    const muscles = new Intl.ListFormat(intlLocale(), { type: 'conjunction' }).format(a.overlap.muscles.map(muscleName))
+    const name = focusLabel(next.focus)
+    return next.date === a.day
+      ? t`Outside your plan. It worked your ${muscles}, which today's ${name} workout trains too.`
+      : t`Outside your plan. It worked your ${muscles}, which ${weekday(next.date)}'s ${name} workout trains too.`
+  }
+  return t`Outside your plan. Nothing to change.`
+}
+
+/** An imported workout outside the plan, on its day in the week list. */
+export function ActivityRow({ a, sessions, onOpen }: { a: Activity; sessions: Session[]; onOpen: () => void }) {
+  return (
+    <div className="srow activity">
+      <button className="srow-main" onClick={onOpen} title={activityEffect(a, sessions)}>
+        <span className="srow-date">
+          <span className="dow">{fmtDay(a.day, { weekday: 'short' })}</span>
+          <span className="dnum num">{fmtDay(a.day, { day: 'numeric' })}</span>
+        </span>
+        <span className="srow-body">
+          <span className="srow-title">{activityTitle(a)}</span>
+          <span className="srow-sub">{activityMeta(a)}</span>
+        </span>
+        <span className="activity-icon" aria-hidden="true"><Icon name={sportIcon(a)} size={18} /></span>
+      </button>
+    </div>
+  )
+}
+
+/** Tapped: what it was, and what it meant for the plan. */
+export function ActivitySheet({ a, sessions, onClose, onAsk }: {
+  a: Activity; sessions: Session[]; onClose: () => void; onAsk?: (text: string) => void
+}) {
+  const time = new Date(a.start).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
+  const next = a.overlap ? sessions.find((s) => s.id === a.overlap?.session_id) : undefined
+  const ask = next && onAsk
+    ? () => onAsk((a.minutes ? t`I did “${activityTitle(a)}” (${a.minutes} min) on ${weekday(a.day)}. Should I change ${weekday(next.date)}'s workout?` : t`I did “${activityTitle(a)}” on ${weekday(a.day)}. Should I change ${weekday(next.date)}'s workout?`))
+    : null
+  return (
+    <Sheet
+      title={activityTitle(a)}
+      onClose={onClose}
+      footer={ask ? <button className="btn secondary block" onClick={ask}><Trans>Ask the coach</Trans></button> : undefined}
+    >
+      <p className="sub activity-when">
+        {fmtDay(a.day, { weekday: 'long', day: 'numeric', month: 'long' })} · {time}
+        {activityMeta(a) && ` · ${activityMeta(a)}`}
+      </p>
+      <p className="activity-effect">{activityEffect(a, sessions)}</p>
+    </Sheet>
+  )
+}
+
+/** "Via Garmin · 50 min": a plan workout counted from an imported one. */
+export function viaLine(a: Activity): string {
+  return [t`Via ${a.source_name}`, a.minutes ? t`${a.minutes} min` : ''].filter(Boolean).join(' · ')
+}
+
+/** The imported workout a plan workout was counted from, by session id. */
+export function countedFrom(activities: Activity[]): Map<string, Activity> {
+  return new Map(activities.filter((a) => a.session_id).map((a) => [a.session_id as string, a]))
+}

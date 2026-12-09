@@ -17,6 +17,7 @@ from app.error_tracking import init_error_tracking
 from app.i18n import LocaleMiddleware, set_form_resolver
 from app.observability import RequestLogMiddleware, configure_logging
 from app.routers import (
+    activities,
     adapt,
     admin,
     auth,
@@ -113,7 +114,7 @@ def create_app() -> FastAPI:
     modules = [
         health, chat, plans, sync, usage, log, adapt, readiness, profile, knowledge,
         rulebook, events, forecast, integrations, auth, admin, me, weights, waitlist, gifts,
-        billing, progress, setup, feedback, login,
+        billing, progress, setup, feedback, login, activities,
     ]
     if dev:
         modules.append(debug)  # wipe / raw dumps: dev and tests only (DEV_ENVS)

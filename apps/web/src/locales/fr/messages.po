@@ -141,8 +141,11 @@ msgid "{0} kg × {reps}"
 msgstr "{0} kg × {reps}"
 
 #. placeholder {0}: Math.round(s.seconds / 60)
+#. placeholder {0}: a.minutes
 #. placeholder {0}: s.seconds / 60
-#. placeholder {0}: warmUp.minutes
+#: src/components/Activities.tsx
+#: src/components/Integrations.tsx
+#: src/components/SyncBar.tsx
 #: src/components/WarmUp.tsx
 msgid "{0} min"
 msgstr "{0} min"
@@ -840,6 +843,10 @@ msgstr "Dès que possible"
 msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
 msgstr "Pose tes questions ou dis comment tu te sens : des courbatures, peu de temps, absent quelques jours. Le coach adapte ton entraînement."
 
+#: src/components/Activities.tsx
+msgid "Ask the coach"
+msgstr "Demander au coach"
+
 #: src/components/Today.tsx
 msgid "Ask your coach for your next plan."
 msgstr "Demande la suite à ton coach."
@@ -1393,6 +1400,15 @@ msgstr "Impossible d’enregistrer. Vérifie ta connexion et réessaie."
 #: src/api.ts
 msgid "Couldn't send that. Try again in a moment."
 msgstr "Impossible d’envoyer. Réessaie dans un instant."
+
+#. placeholder {0}: weekday(counted.date)
+#: src/components/Activities.tsx
+msgid "Counted as your {name} workout planned on {0}."
+msgstr "Ça compte pour ta séance « {name} » prévue {0}."
+
+#: src/components/Activities.tsx
+msgid "Counted as your {name} workout."
+msgstr "Ça compte pour ta séance « {name} »."
 
 #: src/components/ProfileCards.tsx
 msgid "Custom"
@@ -2290,6 +2306,21 @@ msgstr "J’accepte que mes données d’entraînement et de santé, y compris c
 msgid "I already have an account"
 msgstr "J’ai déjà un compte"
 
+#. placeholder {0}: activityTitle(a)
+#. placeholder {1}: a.minutes
+#. placeholder {2}: weekday(a.day)
+#. placeholder {3}: weekday(next.date)
+#: src/components/Activities.tsx
+msgid "I did “{0}” ({1} min) on {2}. Should I change {3}'s workout?"
+msgstr "J’ai fait « {0} » ({1} min) {2}. Je change ma séance de {3} ?"
+
+#. placeholder {0}: activityTitle(a)
+#. placeholder {1}: weekday(a.day)
+#. placeholder {2}: weekday(next.date)
+#: src/components/Activities.tsx
+msgid "I did “{0}” on {1}. Should I change {2}'s workout?"
+msgstr "J’ai fait « {0} » {1}. Je change ma séance de {2} ?"
+
 #: src/components/LogReview.tsx
 msgid "I did it"
 msgstr "Je l’ai fait"
@@ -2499,6 +2530,10 @@ msgstr "Dernière synchro"
 #: src/lib/plan.ts
 msgid "Last week"
 msgstr "La semaine dernière"
+
+#: src/components/Integrations.tsx
+msgid "Latest workouts"
+msgstr "Dernières activités"
 
 #: src/lib/muscles.ts
 msgid "lats"
@@ -3363,6 +3398,19 @@ msgstr "Autres objectifs"
 #: src/components/MakeItYours.tsx
 msgid "Other sports I do"
 msgstr "Mes autres sports"
+
+#. placeholder {0}: weekday(next.date)
+#: src/components/Activities.tsx
+msgid "Outside your plan. It worked your {muscles}, which {0}'s {name} workout trains too."
+msgstr "En plus de ton entraînement. Ça a fait travailler tes {muscles}, comme ta séance « {name} » de {0}."
+
+#: src/components/Activities.tsx
+msgid "Outside your plan. It worked your {muscles}, which today's {name} workout trains too."
+msgstr "En plus de ton entraînement. Ça a fait travailler tes {muscles}, comme ta séance « {name} » d’aujourd’hui."
+
+#: src/components/Activities.tsx
+msgid "Outside your plan. Nothing to change."
+msgstr "En plus de ton entraînement. Rien à changer."
 
 #: src/components/Membership.tsx
 msgid "Over the next few weeks, I'd like to "
@@ -4928,6 +4976,11 @@ msgstr "Version {__APP_VERSION__}"
 msgid "very low certainty"
 msgstr "certitude très faible"
 
+#. placeholder {0}: a.source_name
+#: src/components/Activities.tsx
+msgid "Via {0}"
+msgstr "Depuis {0}"
+
 #: src/components/Admin.tsx
 msgid "waiting"
 msgstr "en attente"
@@ -5042,6 +5095,10 @@ msgstr "Poids par kettlebell"
 #: src/components/You.tsx
 msgid "What"
 msgstr "Quoi"
+
+#: src/components/SyncBar.tsx
+msgid "What came in"
+msgstr "Nouvelles activités"
 
 #: src/components/ProfileCards.tsx
 msgid "What can you already do?"
@@ -5230,6 +5287,10 @@ msgstr "avec {0} en réserve"
 msgid "Worked out from the rest of your profile."
 msgstr "Déduit du reste de ton profil."
 
+#: src/components/Activities.tsx
+msgid "Workout"
+msgstr "Activité"
+
 #: src/components/Today.tsx
 msgid "Workout actions"
 msgstr "Actions sur la séance"
@@ -5246,6 +5307,10 @@ msgstr "Détails de la séance"
 #: src/components/LiveWorkout.tsx
 msgid "Workout done"
 msgstr "Séance terminée"
+
+#: src/components/Today.tsx
+msgid "workout from your watch or phone"
+msgstr "activité de ta montre ou de ton téléphone"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts

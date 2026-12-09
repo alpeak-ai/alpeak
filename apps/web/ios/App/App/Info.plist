@@ -6,6 +6,10 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Alpeak only reads your health data and never changes it.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Alpeak reads your workouts, sleep, resting heart rate and heart rate variability so your coach can plan around how you train and recover.</string>
 	<key>CFBundleDisplayName</key>

@@ -24,17 +24,13 @@ name: With a plan
       - tapOn: "Skip"
 # Today's first card is the plan's first workout: "Your first workout: today / tomorrow /
 # <day>", a button named "<focus> details" (which name a phone reads out depends on its
-# web view). The tab tap is repeated if it landed while the tour was still closing.
+# web view). The app is reopened instead of tapping the Today tab: on the Android 16
+# emulator the screen showed Today with its card while the test still read the screen
+# from before the tap (2026-12-08 screenshot); an app that opens fresh starts on Today.
 - waitForAnimationToEnd:
     timeout: 5000
-- repeat:
-    while:
-      notVisible: "Your first workout.*|.*[Dd]etails"
-    times: 3
-    commands:
-      - tapOn: "Today"
-      - waitForAnimationToEnd:
-          timeout: 5000
+- stopApp
+- launchApp
 - extendedWaitUntil:
     visible: "Your first workout.*|.*[Dd]etails"
     timeout: 20000

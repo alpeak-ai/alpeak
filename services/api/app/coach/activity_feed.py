@@ -12,7 +12,9 @@ What it meant for the programme, from the plan itself:
   day or two off its planned day keeps its planned date, the app shows both).
 - `overlap`: a workout outside the plan that worked muscles the next open plan workout
   (that day or the day after, not yet past) trains too: the coach keeps ~48 h between them when it
-  plans or changes a workout, so the athlete may want it lighter.
+  plans or changes a workout.
+- `eased`: the plan workout it made lighter on arrival (app/coach/sport_ease.py), what the
+  workout's Why says about it, and the version Undo needs.
 """
 
 from __future__ import annotations
@@ -65,6 +67,19 @@ def _overlap(day: date, loaded: frozenset[str], plan: Plan | None,
     return None
 
 
+def _eased(plan: Plan | None, external_id: str) -> dict[str, Any] | None:
+    """The plan workout this one made lighter (rule events.ease_after_sport.v1), with the
+    plan version that change left (Undo applies while the plan is still at it)."""
+    from app.coach.sport_ease import RULE
+
+    for s in plan.all_sessions() if plan is not None else []:
+        for w in s.why:
+            if w.rule == RULE and w.facts.get("activity_id") == external_id:
+                v = w.facts.get("version")
+                return {"session_id": s.id, "text": w.text, "undo_version": v if isinstance(v, int) else None}
+    return None
+
+
 def activities(repo: Repository, user_id: str, start: date, end: date, *,
                plan: Plan | None, catalog: ExerciseCatalog,
                provider_names: dict[str, str]) -> list[dict[str, Any]]:
@@ -100,5 +115,6 @@ def activities(repo: Repository, user_id: str, start: date, end: date, *,
             "minutes": minutes,
             "session_id": session_id,
             "overlap": None if session_id else _overlap(o.day, loaded, plan, catalog),
+            "eased": None if session_id else _eased(plan, o.external_id),
         })
     return out

@@ -3011,6 +3011,14 @@ msgstr "ce qu’il faut prendre en compte"
 msgid "Got it, I've noted {what}."
 msgstr "Compris, j’ai noté {what}."
 
+#: app/coach/sport_ease.py
+msgid "{weekday}'s workout is a little lighter after {activity}."
+msgstr "Ta séance de {weekday} est un peu allégée après {activity}."
+
+#: app/coach/sport_ease.py
+msgid "your session"
+msgstr "ta séance de sport"
+
 #: app/coach/start_day.py
 msgid "Tomorrow's your first workout: {focus}, about {minutes} minutes. It's ready on Today."
 msgstr "Demain, c’est ta première séance : {focus}, environ {minutes} minutes. Elle t’attend dans Aujourd’hui."
@@ -4286,6 +4294,16 @@ msgstr "Séances le {weekdays}, les jours où tu t’entraînes."
 msgctxt "rulebook"
 msgid "Keeps {muscles} work at least 48 h away from {activity}, which loads them too."
 msgstr "Garde le travail des {muscles} à au moins 48 h de {activity}, qui les sollicite aussi."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lighter after {activity}: one more rep in the tank for the muscles it worked."
+msgstr "Allégée après « {activity} » : une répétition de plus en réserve pour les muscles déjà sollicités."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lighter after {activity}: one set fewer and one more rep in the tank for the muscles it worked."
+msgstr "Allégée après « {activity} » : une série de moins et une répétition de plus en réserve pour les muscles déjà sollicités."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

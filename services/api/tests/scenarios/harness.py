@@ -348,6 +348,50 @@ def put_today_with(s: Scenario, exercise_id: str) -> tuple[str, str]:
     return plan.id, slot["id"]
 
 
+def lay_out_days(p, targets: list[date], clear: set[date]) -> list[str]:
+    """Put a planned workout on each of `targets` and leave the other `clear` days free,
+    without changing what any week holds: each workout comes from the target's own week
+    (one already on the day first, then a later one, then an earlier one, today's last),
+    and a workout in the way moves to a free day of its own week. Moving a workout into
+    another week changes two weeks' volume, so what the checks say (a week-to-week jump)
+    would depend on the weekday the test runs on. Mutates `p` (call inside `plan_service.update_plan`); returns the
+    session ids, one per target."""
+    from app.coach import ad_hoc
+    from app.models import SessionStatus
+
+    today = date.today()
+
+    def _monday(d: date) -> date:
+        return d - timedelta(days=d.weekday())
+
+    def _rank(x) -> tuple:  # later workouts first, then earlier ones, today's last
+        when = 0 if x.date > today else 1 if x.date < today else 2
+        return (when, abs((x.date - today).days))
+
+    ids: list[str] = []
+    for day in targets:
+        pool = [x for x in p.all_sessions() if x.status == SessionStatus.planned
+                and _monday(x.date) == _monday(day) and x.id not in ids
+                and (x.date == day or x.date not in targets)]
+        assert pool, f"no planned workout in the week of {day} to put on it"
+        chosen = min(pool, key=lambda x: (x.date != day, *_rank(x)))
+        ids.append(chosen.id)
+        if chosen.date != day:
+            ad_hoc.remove_session(p, chosen.id, keep_empty_weeks=True)
+            chosen.date = day
+            ad_hoc.place_session(p, chosen)
+    taken = set(targets) | clear
+    for x in [y for y in p.all_sessions() if y.date in taken and y.id not in ids]:
+        week = [_monday(x.date) + timedelta(days=k) for k in range(7)]
+        busy = {y.date for y in p.all_sessions()}
+        free = [d for d in week if d not in taken and d not in busy]
+        ad_hoc.remove_session(p, x.id, keep_empty_weeks=True)
+        if free:  # else the week has no room: the workout goes
+            x.date = min(free, key=lambda d: (d < today, abs((d - today).days)))
+            ad_hoc.place_session(p, x)
+    return ids
+
+
 def today_then_day_after(s: Scenario) -> tuple[str, str, str]:
     """A week with a workout today, nothing tomorrow, and a workout the day
     after that trains the same muscles, so moving today's workout to tomorrow alone would

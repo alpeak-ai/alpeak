@@ -620,6 +620,10 @@ msgstr "About you"
 msgid "abs"
 msgstr "abs"
 
+#: src/components/You.tsx
+msgid "Account"
+msgstr "Account"
+
 #: src/lib/traits.ts
 msgid "Activity"
 msgstr "Activity"
@@ -2114,6 +2118,10 @@ msgstr "Height, feet"
 msgid "Height, inches"
 msgstr "Height, inches"
 
+#: src/components/You.tsx
+msgid "Help"
+msgstr "Help"
+
 #: src/components/GuestSetup.tsx
 msgid "Here's what I'd build for you."
 msgstr "Here's what I'd build for you."
@@ -3568,6 +3576,7 @@ msgstr "Prefer not to say"
 msgid "Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear."
 msgstr "Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear."
 
+#: src/components/You.tsx
 #: src/lib/traits.ts
 msgid "Preferences"
 msgstr "Preferences"
@@ -4758,6 +4767,7 @@ msgstr "Too many tries. Ask for a new code."
 msgid "took {tk}"
 msgstr "took {tk}"
 
+#: src/components/You.tsx
 #: src/lib/traits.ts
 msgid "Training"
 msgstr "Training"
@@ -5595,8 +5605,8 @@ msgid "Your starting line"
 msgstr "Your starting line"
 
 #: src/components/You.tsx
-msgid "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need a membership."
-msgstr "Your trial runs until {trialEnds}. After that your plan, logging and sync stay, but chatting with your coach, weekly adjustments and learning from your workouts need a membership."
+msgid "Your trial runs until {trialEnds}."
+msgstr "Your trial runs until {trialEnds}."
 
 #: src/components/SetupFlow.tsx
 msgid "Your week"

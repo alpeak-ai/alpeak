@@ -156,3 +156,15 @@ test('away with no equipment changes those workouts, and removing it puts them b
   const restored = back.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)
   expect(restored?.prescriptions.map((p) => p.exercise_id)).toEqual(before)
 })
+
+test('a link to one workout opens it on the plan', async ({ page }) => {
+  // Thib, 2026-12-09: a workout on the Garmin calendar links back to it in Alpeak.
+  const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
+  const sessions = plans[plans.length - 1].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
+  const later = sessions.filter((x) => x.status === 'planned' && x.prescriptions.length > 0).at(-1)!
+  await page.goto(`/plan?workout=${later.id}`)
+  const sheet = page.getByRole('dialog')
+  await expect(sheet).toBeVisible()
+  await expect(sheet).toContainText(later.prescriptions[0].display_name)
+  await expect(page).toHaveURL(/\/plan$/)
+})

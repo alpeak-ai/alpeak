@@ -1981,12 +1981,21 @@ def _schedule_reply(out: dict, logged: list[dict]) -> str:
                 days=i18n.join_and(days)))
         for focus, days in days_by_focus.items()
     ] + others
+    if out.get("made_up"):
+        # A move the athlete insisted on: the move, then how the later workouts make up
+        # for it (app/coach/session_move.py), not each of their card rows.
+        parts = others[:1]
     revised = out.get("revised") or []
     if revised:
         paragraphs.append(i18n._("Done: {changes}.",
                                  changes="; ".join(_lower_first(r) for r in revised)))
     elif parts:
-        paragraphs.append(i18n._("Done: {changes}.", changes=i18n.join_and(parts)))
+        from app.coach.plan_fix import sentence
+
+        # A change ending on a short date ("… jeu. 10 déc.") keeps one full stop.
+        paragraphs.append(sentence(i18n._("Done: {changes}.", changes=i18n.join_and(parts))))
+    if out.get("made_up"):
+        paragraphs.append(out["made_up"])
     # The tool's reasons are written for the model (tool names, ids): reword them, or
     # leave them out (coach evals forearms_fried / change_my_plan, 2026-11-26).
     paragraphs += [i18n._("Not changed: {note}", note=note)

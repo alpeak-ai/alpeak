@@ -157,6 +157,10 @@ class ProposePlanChangeArgs(BaseModel):
     rationale: str = Field(default="", description=(
         "one short line to the athlete ('you'): why, in their terms; no app internals"))
     reply: str = ""
+    anyway: bool = Field(default=False, description=(
+        "true only when you told the athlete why the day they asked for doesn't fit and "
+        "they still want it ('keep Wednesday anyway'): one move lands on their day, later "
+        "workouts make up for it"))
 
 
 class ExplainArgs(BaseModel):
@@ -1185,6 +1189,14 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
     # A past workout never logged was missed: it trained nothing (safety._recovery_issues).
     result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=date.today())
+    # The athlete heard why their day doesn't fit and still wants it: their call, like
+    # "Do it anyway" in the app (app/coach/session_move.py).
+    insisted = (_anyway_move(plan, diff, result, ctx.catalog)
+                if parsed.anyway and diff.ops and not result.applied and not result.conflict
+                else None)
+    if insisted is not None:
+        diff, result = insisted.diff, adaptation.validate_and_apply(
+            plan, insisted.diff, ctx.catalog, today=date.today(), accepted=insisted.accepted)
     # Refused as asked: the closest version that passes, never the checks' words
     # ("move today's workout to tomorrow" came back as a blocked card).
     fix = None
@@ -1244,6 +1256,14 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
 
     out["summary"] = card_summary.lines(
         out["ops"], lengths, card_summary.upcoming_workouts(plan, date.today()))
+    if insisted is not None and result.applied:
+        out["accepted"] = insisted.accepted
+        out["note"] += (" The athlete chose this day after hearing why it doesn't fit, so "
+                        "it is on their day; don't warn again." + (
+                            " Later workouts make up for it (`made_up`): say so in one "
+                            "short sentence." if insisted.note else ""))
+        if insisted.note:
+            out["made_up"] = insisted.note
     if moved_up is not None:
         out["note"] += (f" The workouts after it each move up a training day so no week is "
                         f"left short ({moved_up.moved} moved): say so in one short sentence "
@@ -1256,7 +1276,9 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         out["refused_as_asked"] = refused_issues
         out["note"] += (f" {fix.note} Tell the athlete in one or two plain sentences what is "
                         "different from what they asked and why (`adjusted` says it in their "
-                        "language); never quote the plan checks, their numbers or ISO dates.")
+                        "language); never quote the plan checks, their numbers or ISO dates."
+                        + (" If they then still want the day they asked for, propose that "
+                           "move again with anyway=true." if fix.kind == "other_day" else ""))
     elif diff.ops and not result.applied and not result.conflict:
         from app.coach import plan_fix
 
@@ -1283,6 +1305,25 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         pending_proposal.clear(user)
         ctx.repo.save_user_model(user)
     return out
+
+
+def _anyway_move(plan: Plan, diff, refused, catalog):
+    """One move the athlete insists on after a warning, with the later workouts making up
+    for it (`session_move.Move`), or None: more than one move, other changes in it, or a
+    refusal that isn't only the rhythm of the week."""
+    from app.coach import session_move
+    from app.models import DiffOpType
+
+    issues = list(refused.new_issues or [])
+    if (len(diff.ops) != 1 or diff.ops[0].op != DiffOpType.move_session
+            or not diff.ops[0].session_id or not diff.ops[0].new_date or not issues
+            or any(getattr(i, "kind", None) not in session_move.OVERRIDABLE for i in issues)):
+        return None
+    try:
+        return session_move.plan_move(plan, diff.ops[0].session_id, diff.ops[0].new_date,
+                                      catalog, today=date.today(), anyway=True)
+    except (session_move.MoveRefused, LookupError):
+        return None
 
 
 def _without_moves_in_place(ops: list, base: Plan, notes: list[str]) -> list:

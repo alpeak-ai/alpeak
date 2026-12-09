@@ -56,6 +56,9 @@ class ActivitySummary(Base):
     # The app that recorded it, when the provider collects other apps' data (a phone health
     # store: "Garmin Connect", "Apple Watch").
     origin: str | None = None
+    # The device that recorded it, as the provider names it ("Forerunner 965"), when the
+    # provider says. Shown next to the provider's name where the provider asks for credit.
+    device: str | None = None
 
 
 class RecoverySnapshot(Base):

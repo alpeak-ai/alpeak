@@ -41,10 +41,10 @@ IMPORT_STAGES: list[tuple[str, str]] = [
     ("coach", N_("Coach review")),
 ]
 PUSH_STAGES: list[tuple[str, str]] = [
-    ("upload", N_("Send workouts to watch")),
+    ("upload", N_("Send workouts to {target}")),
 ]
-# The last stage of a two-way sync, present only when a watch can receive workouts.
-SEND_STAGE: tuple[str, str] = ("send", N_("Update workouts on your watch"))
+# The last stage of a two-way sync, present only when an account can receive workouts.
+SEND_STAGE: tuple[str, str] = ("send", N_("Update workouts in {target}"))
 
 _MAX_WARNINGS = 20
 
@@ -66,6 +66,8 @@ class SyncJob:
     stages: list[Stage]
     trigger: Literal["manual", "scheduled"] = "manual"
     session_id: str | None = None  # push of one workout rather than the plan's window
+    # Where workouts go, by the app's own name ("Garmin Connect™"); "" when none.
+    target: str = ""
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     state: JobState = "running"
     summary: str = ""
@@ -84,14 +86,15 @@ class SyncJob:
     @classmethod
     def create(
         cls, kind: JobKind, user_id: str, *, trigger: Literal["manual", "scheduled"] = "manual",
-        session_id: str | None = None, send: bool = False,
+        session_id: str | None = None, send: bool = False, target: str = "",
     ) -> SyncJob:
         if kind == "push":
             spec = PUSH_STAGES
         else:
             spec = IMPORT_STAGES + ([SEND_STAGE] if send and kind == "sync" else [])
         return cls(kind=kind, user_id=user_id, trigger=trigger, session_id=session_id,
-                   stages=[Stage(k, _(label)) for k, label in spec])
+                   target=target,
+                   stages=[Stage(k, _(label, target=target)) for k, label in spec])
 
     # ------------------------------------------------------------------ reporting
     def _stage(self, key: str) -> Stage:
@@ -205,6 +208,7 @@ class SyncJob:
                 "started_at": self.started_at.isoformat(),
                 "finished_at": self.finished_at.isoformat() if self.finished_at else None,
                 "session_id": self.session_id,
+                "target": self.target,
             }
 
 
@@ -237,13 +241,14 @@ class SyncJobRegistry:
 
     def start(
         self, kind: JobKind, user_id: str, *, trigger: Literal["manual", "scheduled"] = "manual",
-        session_id: str | None = None, send: bool = False,
+        session_id: str | None = None, send: bool = False, target: str = "",
     ) -> SyncJob:
         with self._lock:
             current = self._latest_locked(user_id)
             if current is not None and current.running:
                 raise SyncAlreadyRunning(current)
-            job = SyncJob.create(kind, user_id, trigger=trigger, session_id=session_id, send=send)
+            job = SyncJob.create(kind, user_id, trigger=trigger, session_id=session_id, send=send,
+                                 target=target)
             self._jobs[job.id] = job
             self._order.append(job.id)
             self._prune_locked(user_id)

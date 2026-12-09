@@ -29,7 +29,7 @@ from app.coach import allowance, red_flags
 from app.coach.chat_traits import clean_text
 from app.data.dedupe import unique_activities
 from app.i18n import N_, _, ngettext, use
-from app.integrations.registry import integrations_of
+from app.integrations.registry import app_name, integrations_of
 from app.models import ActivityKind, Feature, ObservationKind
 from app.tenancy import acting_as
 
@@ -165,7 +165,8 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
     job.activities = [
         {"name": clean_text(a.name or "", 80) or None, "sport": a.sport, "kind": str(a.kind.value),
          "day": a.day.isoformat(), "minutes": round((a.duration_seconds or 0) / 60) or None,
-         "source": p_names.get(a.provider, a.provider)}
+         "source": p_names.get(a.provider, a.provider),
+         "device": clean_text(a.device or "", 60) or None}
         for a in sorted(unique, key=lambda a: a.start, reverse=True) if a.external_id in new_ids
     ][:20]
     n_strength = sum(1 for a in unique if a.kind == ActivityKind.strength and a.external_id in new_ids)
@@ -301,7 +302,7 @@ def _send(c: Container, job: SyncJob, *, plan: Plan | None, user_id: str, failed
     Returns the summary part ("" when nothing had to change)."""
     target = integrations_of(c).workout_target(user_id)
     if plan is None or target is None:
-        job.skip("send", _("No watch to update"))
+        job.skip("send", _("Nowhere to send workouts"))
         return ""
     if red_flags.plan_pause(c.repo.get_user_model(user_id)) is not None:
         # "Your plan is on hold" must be true on the watch too.
@@ -309,7 +310,7 @@ def _send(c: Container, job: SyncJob, *, plan: Plan | None, user_id: str, failed
         return ""
     if target.name in failed:
         # The pull from the same account just failed: sending would fail the same way.
-        job.warn(_("Workouts not sent to {watch}: {reason}", watch=target.display_name,
+        job.warn(_("Workouts not sent to {watch}: {reason}", watch=app_name(target),
                    reason=failed[target.name]), stage="send")
         job.finish("send", _("Not sent"), status="warning")
         return ""
@@ -320,7 +321,7 @@ def _send(c: Container, job: SyncJob, *, plan: Plan | None, user_id: str, failed
         )
     except Exception as exc:  # the pull went through: a failed send is a warning, not a failure
         logger.exception("%s send during sync failed", target.name)
-        job.warn(_("Workouts not sent to {watch}: {reason}", watch=target.display_name,
+        job.warn(_("Workouts not sent to {watch}: {reason}", watch=app_name(target),
                    reason=explain_sync_error(exc, target)), stage="send")
         job.finish("send", _("Not sent"), status="warning")
         return ""
@@ -336,14 +337,16 @@ def _send(c: Container, job: SyncJob, *, plan: Plan | None, user_id: str, failed
         return ""
     if not changed and not failures:
         job.finish("send", _("Already up to date") + " · "
-                   + ngettext("{n} workout on your watch", "{n} workouts on your watch", len(sent)))
+                   + ngettext("{n} workout in {target}", "{n} workouts in {target}", len(sent),
+                              target=app_name(target)))
         return ""
     detail = (ngettext("{n} workout updated", "{n} workouts updated", len(changed)) + " · "
-              + _("{n} on your watch", n=len(sent)))
+              + _("{n} in {target}", n=len(sent), target=app_name(target)))
     if queued:
         detail += " · " + _("{n} more as earlier ones pass", n=len(queued))
     job.finish("send", detail)
-    return (ngettext("{n} workout updated on your watch", "{n} workouts updated on your watch", len(changed))
+    return (ngettext("{n} workout updated in {target}", "{n} workouts updated in {target}", len(changed),
+                     target=app_name(target))
             if changed else "")
 
 
@@ -425,7 +428,8 @@ def _run_push(c: Container, job: SyncJob, *, plan: Plan, session_id: str | None 
     if queued:
         detail += " · " + _("{n} queued for later", n=len(queued))
     job.finish("upload", detail)
-    job.complete(ngettext("{n} workout on your watch", "{n} workouts on your watch", len(sent))
+    job.complete(ngettext("{n} workout sent to {target}", "{n} workouts sent to {target}", len(sent),
+                          target=app_name(target))
                  + (" · " + _("{n} more as earlier ones pass", n=len(queued)) if queued else ""))
 
 

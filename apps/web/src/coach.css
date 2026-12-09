@@ -94,3 +94,5 @@
 :root.kb-open .coach-host.over .coach { bottom: var(--kb-bottom, 0px); }
 :root.kb-open .coach .composer-wrap { padding-bottom: 8px; }
 .coach-head-end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+/* Credit a provider asks for when its data feeds the coach ("Based in part on data from Garmin."). */
+.coach-head-credit { margin-left: auto; font-size: 0.75rem; color: var(--muted); text-align: right; }

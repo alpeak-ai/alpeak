@@ -44,10 +44,20 @@ export function activityTitle(a: { name: string | null }): string {
   return a.name || t`Workout`
 }
 
-/** "45 min · Garmin" */
-export function activityMeta(a: { minutes: number | null; source_name?: string; source?: string }): string {
+type Sourced = { source_name?: string; source?: string; device?: string | null }
+
+/** Where it came from, with the device when the provider names it: "Garmin Forerunner 965",
+ *  else "Garmin". Some providers ask for this credit wherever their data shows. */
+export function sourceLabel(a: Sourced): string {
   const from = a.source_name ?? a.source ?? ''
-  return [a.minutes ? t`${a.minutes} min` : '', from].filter(Boolean).join(' · ')
+  const device = a.device?.trim()
+  if (!device) return from
+  return device.toLowerCase().startsWith(from.toLowerCase()) ? device : `${from} ${device}`
+}
+
+/** "45 min · Garmin Forerunner 965" */
+export function activityMeta(a: { minutes: number | null } & Sourced): string {
+  return [a.minutes ? t`${a.minutes} min` : '', sourceLabel(a)].filter(Boolean).join(' · ')
 }
 
 function weekday(d: string): string {
@@ -125,9 +135,10 @@ export function ActivitySheet({ a, sessions, onClose, onAsk }: {
       onClose={onClose}
       footer={ask ? <button className="btn secondary block" onClick={ask}><Trans>Ask the coach</Trans></button> : undefined}
     >
+      <p className="sub activity-source">{sourceLabel(a)}</p>
       <p className="sub activity-when">
         {fmtDay(a.day, { weekday: 'long', day: 'numeric', month: 'long' })} · {time}
-        {activityMeta(a) && ` · ${activityMeta(a)}`}
+        {a.minutes ? ` · ${t`${a.minutes} min`}` : ''}
       </p>
       <p className="activity-effect">{undone ? t`Outside your plan. Nothing to change.` : activityEffect(a, sessions)}</p>
       {canUndo && <div className="row-end"><button className="btn ghost small" onClick={() => void undo()}><Trans>Undo</Trans></button></div>}
@@ -135,9 +146,9 @@ export function ActivitySheet({ a, sessions, onClose, onAsk }: {
   )
 }
 
-/** "Via Garmin · 50 min": a plan workout counted from an imported one. */
+/** "Via Garmin Forerunner 965 · 50 min": a plan workout counted from an imported one. */
 export function viaLine(a: Activity): string {
-  return [t`Via ${a.source_name}`, a.minutes ? t`${a.minutes} min` : ''].filter(Boolean).join(' · ')
+  return [t`Via ${sourceLabel(a)}`, a.minutes ? t`${a.minutes} min` : ''].filter(Boolean).join(' · ')
 }
 
 /** The imported workout a plan workout was counted from, by session id. */

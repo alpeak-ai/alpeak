@@ -3,21 +3,27 @@ import { useStore } from '../store'
 import type { SyncJob, SyncStageStatus } from '../types'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
-import { activityTitle } from './Activities'
+import { activityTitle, sourceLabel } from './Activities'
 import { fmtDay } from '../lib/plan'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 type Stage = SyncJob['stages'][number]
 
+/** Workouts go to an account (Garmin Connect™), not straight to a watch: say which. */
 function title(j: SyncJob): string {
   const one = j.kind === 'push' && !!j.session_id
-  const what = one ? t`Sending workout to your watch` : j.kind === 'push' ? t`Sending plan to your watch` : t`Syncing`
-  if (j.state === 'running') return what
-  if (j.state === 'failed') return j.kind === 'push' ? t`Send to watch failed` : t`Sync failed`
+  const to = j.target
+  if (j.state === 'running') {
+    if (j.kind !== 'push') return t`Syncing`
+    if (one) return to ? t`Sending workout to ${to}` : t`Sending workout`
+    return to ? t`Sending plan to ${to}` : t`Sending plan`
+  }
+  if (j.state === 'failed') return j.kind === 'push' ? t`Sending failed` : t`Sync failed`
   if (j.state === 'partial') return j.kind === 'push' ? t`Sent, with issues` : t`Synced, with issues`
-  if (one) return t`Workout on your watch`
-  return j.kind === 'push' ? t`Plan on your watch` : t`Synced`
+  if (j.kind !== 'push') return t`Synced`
+  if (one) return to ? t`Workout sent to ${to}` : t`Workout sent`
+  return to ? t`Plan sent to ${to}` : t`Plan sent`
 }
 
 /** 0..1 across the stages that run (skipped ones don't count). */
@@ -156,7 +162,7 @@ function SyncSheet({ job, onClose }: { job: SyncJob; onClose: () => void }) {
             {job.activities?.map((a, i) => (
               <li key={i}>
                 <span className="grow">{activityTitle(a)}</span>
-                <span className="dim num">{[fmtDay(a.day), a.minutes ? t`${a.minutes} min` : '', a.source].filter(Boolean).join(' · ')}</span>
+                <span className="dim num">{[fmtDay(a.day), a.minutes ? t`${a.minutes} min` : '', sourceLabel(a)].filter(Boolean).join(' · ')}</span>
               </li>
             ))}
           </ul>

@@ -106,7 +106,23 @@ def _dump(items) -> list[dict[str, Any]]:
     return [i.model_dump(mode="json") for i in items]
 
 
+def credited(observations, credits: dict[str, str]) -> list[dict[str, Any]]:
+    """Each record as JSON; a provider whose terms ask for credit wherever its data goes
+    gets it next to each of its records: "Garmin Forerunner 965", or "Garmin"."""
+    out = []
+    for o in observations:
+        row = o.model_dump(mode="json")
+        if credit := credits.get(o.source):
+            device = (o.payload or {}).get("device")
+            row["attribution"] = f"{credit} {device}" if device and not str(device).startswith(credit) else (
+                str(device) if device else credit)
+        out.append(row)
+    return out
+
+
 def export_user_data(c, user_id: str) -> dict[str, Any]:
+    from app.integrations.registry import integrations_of
+
     repo = c.repo
     mine = [a for a in repo.list_accounts() if a.user_id == user_id]
     # The live sign-in, if any (an earlier, deleted one may remain after coming back).
@@ -151,7 +167,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
         "plans": _dump(repo.list_plans(user_id)),
         "chat": chats[0],
         "other_conversations": [c for c in chats[1:] if c["messages"] or c["summary"]],
-        "workouts_and_health": _dump(repo.query_observations(ObservationQuery(user_id=user_id))),
+        "workouts_and_health": credited(repo.query_observations(ObservationQuery(user_id=user_id)),
+                                        integrations_of(c).attributions()),
         "readiness": _dump(repo.list_readiness(user_id, limit=100_000)),
         "sync_state": _dump(repo.list_sync_cursors(user_id)),
         "coach_use": _dump(repo.list_usage(user_id)),

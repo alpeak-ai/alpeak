@@ -106,6 +106,7 @@ def activities(repo: Repository, user_id: str, start: date, end: date, *,
             "id": f"{o.source}:{o.external_id}",
             "source": o.source,
             "source_name": provider_names.get(o.source) or o.source.replace("_", " ").title(),
+            "device": clean_text(p.get("device") or "", 60) or None,
             "day": o.day.isoformat(),
             "start": o.timestamp.isoformat(),
             # Typed on a device: one short plain line.

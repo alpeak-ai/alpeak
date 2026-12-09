@@ -51,6 +51,12 @@ class ProviderStatus:
     # Set from the athlete's switch by the registry, whatever the provider says.
     auto_sync: bool = True
     account: str = ""
+    # The provider's own app, by its full name, where it names one ("Garmin Connect™"):
+    # shown when connecting and wherever the app says where workouts are sent.
+    app_name: str = ""
+    # The brand to credit wherever its data is shown ("Garmin"), when the provider's
+    # terms ask for it; empty = no credit asked.
+    attribution: str = ""
     # A phone health store exists on one phone platform only ("ios" | "android"); the
     # app shows it there and nowhere else.
     platform: str | None = None
@@ -97,6 +103,12 @@ class Provider(Protocol):
         self, session: Session, *, dry_run: bool = False, plan_id: str = "", user_id: str = ...,
     ) -> PushResult: ...
     def pushed_plan_ids(self, user_id: str) -> list[str]: ...
+
+
+def app_name(provider: Provider) -> str:
+    """Where a provider keeps the athlete's workouts, by the app's own name ("Garmin
+    Connect™"), else the provider's name."""
+    return getattr(provider, "app_name", "") or provider.display_name
 
 
 @dataclass(frozen=True)
@@ -155,6 +167,11 @@ class IntegrationRegistry:
 
     def get(self, provider_id: str) -> Provider | None:
         return self.providers.get(provider_id)
+
+    def attributions(self) -> dict[str, str]:
+        """Provider id → the brand its terms ask to credit next to its data ("Garmin")."""
+        return {p.name: credit for p in self.providers.values()
+                if (credit := getattr(p, "attribution", ""))}
 
     def statuses(self, user_id: str) -> list[ProviderStatus]:
         # A provider this account can't use at all (Garmin before the official program)

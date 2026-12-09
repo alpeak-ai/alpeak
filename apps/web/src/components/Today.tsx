@@ -13,7 +13,7 @@ import {
 import { numericValue } from '../lib/traits'
 import { muscleName } from '../lib/muscles'
 import { errMsg } from '../lib/sessionOps'
-import { syncFailureReason } from '../lib/integrations'
+import { creditLine, syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, WorkoutSheet, canDoToday, needsWeight, useMoveWorkout } from './SessionSheets'
 import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
@@ -54,7 +54,7 @@ function SetupCard({ onOpen }: { onOpen: () => void }) {
 }
 
 export function Today() {
-  const { plan, planLoaded, profile, setTab, setCoachDraft, setCoachStarter } = useStore()
+  const { plan, planLoaded, profile, setTab, setCoachDraft, setCoachStarter, integrations } = useStore()
   const today = isoDay()
   const [logFor, setLogFor] = useState<Session | null>(null)
   const [liveFor, setLiveFor] = useState<Session | null>(null)
@@ -162,6 +162,7 @@ export function Today() {
               {rhr != null && <Stat label={t`Resting HR`} value={`${Math.round(rhr)}`} unit={t`bpm`} hint={t`7-day baseline`} />}
             </div>
           )}
+          {(hrv != null || rhr != null) && creditLine(integrations) && <p className="hint credit">{creditLine(integrations)}</p>}
         </ProgressLink>
       </WeekCard>
 
@@ -276,7 +277,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
     <section ref={card} key={lighter?.at} className={`card upnext${isToday && !done ? ' live' : ''}${done ? ' done' : ''}${lighter ? ' reshaped' : ''}`}>
       <div className="upnext-row">
         <button className="upnext-main" onClick={() => onOpen(s)} aria-label={t`${focus} details`}>
-          <p className="hero-label">{label}{s.status === 'synced' && <span className="pill"><Trans>On watch</Trans></span>}</p>
+          <p className="hero-label">{label}{s.status === 'synced' && <span className="pill"><Trans>Sent</Trans></span>}</p>
           <h2 className="upnext-title">{focusLabel(s.focus)}</h2>
           <p className="muted">
             {done ? (loggedCount === 0 && counted?.get(s.id) ? viaLine(counted.get(s.id) as Activity) : plural(loggedCount, { one: '# exercise logged', other: '# exercises logged' })) : sessionMeta(s)}

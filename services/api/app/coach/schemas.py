@@ -355,6 +355,7 @@ class SyncActivityOut(BaseModel):
     day: str
     minutes: int | None = None
     source: str = ""
+    device: str | None = None  # the device that recorded it, when the provider says
 
 
 class SyncJobOut(BaseModel):
@@ -372,6 +373,7 @@ class SyncJobOut(BaseModel):
     started_at: str
     finished_at: str | None = None
     session_id: str | None = None  # a single-workout push
+    target: str = ""  # where workouts go, by the app's name ("Garmin Connect™")
     # The workouts it brought in, newest first: name, sport, kind, day, minutes, source.
     activities: list[SyncActivityOut] = Field(default_factory=list)
 
@@ -563,6 +565,10 @@ class IntegrationOut(BaseModel):
     # Syncs on its own (data in, plan changes out); off = only when the athlete taps Sync.
     auto_sync: bool = True
     account: str = ""
+    # The provider's own app by its full name ("Garmin Connect™"), when it names one.
+    app_name: str = ""
+    # The brand to credit next to its data ("Garmin"); empty = none asked.
+    attribution: str = ""
     # Phone health stores: the one platform the app shows it on ("ios" | "android").
     platform: str | None = None
 

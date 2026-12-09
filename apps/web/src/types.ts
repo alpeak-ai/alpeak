@@ -542,6 +542,10 @@ export interface Integration {
   auto_sync?: boolean
   /** Phone health stores: the one platform the app shows it on ('ios' | 'android'). */
   platform?: string | null
+  /** The provider's own app by its full name ("Garmin Connect™"), when it names one. */
+  app_name?: string
+  /** The brand to credit next to its data ("Garmin"); empty = none asked. */
+  attribution?: string
 }
 
 export interface Integrations {
@@ -784,6 +788,8 @@ export interface SyncJob {
   finished_at: string | null
   /** Set when the push sends one workout rather than the plan's window. */
   session_id?: string | null
+  /** Where workouts go, by the app's name ("Garmin Connect™"); absent from older servers. */
+  target?: string
   /** The workouts it brought in, newest first (absent from older servers). */
   activities?: SyncActivity[]
 }
@@ -796,6 +802,8 @@ export interface SyncActivity {
   minutes: number | null
   /** The provider's name, e.g. "Garmin". */
   source: string
+  /** The device that recorded it, when the provider says (absent from older servers). */
+  device?: string | null
 }
 
 /** A workout that came in from a watch or phone (GET /activities). */
@@ -803,6 +811,8 @@ export interface Activity {
   id: string
   source: string
   source_name: string
+  /** The device that recorded it, when the provider says (absent from older servers). */
+  device?: string | null
   day: string
   start: string
   name: string | null

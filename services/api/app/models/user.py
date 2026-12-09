@@ -92,6 +92,27 @@ class CoachNote(Base):
     created_at: datetime = Field(default_factory=utcnow)
 
 
+class PushDevice(Base):
+    """A phone that gets notifications (app/push.py)."""
+
+    token: str
+    platform: str  # "ios" | "android"
+    # The phone's time zone (IANA, e.g. "Europe/Zurich"): quiet hours are theirs.
+    time_zone: str = ""
+    added_at: datetime = Field(default_factory=utcnow)
+
+
+class PendingPush(Base):
+    """A notification waiting for its hour (app/push.py)."""
+
+    kind: str  # "week" | "question" (the Settings switch it falls under)
+    text: str
+    # Where a tap takes them in the app ("/today", "/coach").
+    route: str = "/"
+    queued_at: datetime = Field(default_factory=utcnow)
+    not_before: datetime = Field(default_factory=utcnow)
+
+
 class UserModel(Base):
     """Structured profile (semantic memory, the stable part). Learnings are stored
     separately and layered on top."""
@@ -148,6 +169,14 @@ class UserModel(Base):
     coach_emails: bool = True
     # When the "your next workout is ready" email last went out: once per time away.
     comeback_mail_at: datetime | None = None
+    # Phone notifications (app/push.py): the phones that may get them, the two switches
+    # in Settings, the ones waiting for their hour, and when the last ones went out (the
+    # weekly cap).
+    push_devices: list[PushDevice] = Field(default_factory=list)
+    push_week: bool = True
+    push_questions: bool = True
+    push_outbox: list[PendingPush] = Field(default_factory=list)
+    push_sent: list[datetime] = Field(default_factory=list)
     # The day they chose to start their first programme on (setup: "When do you want to
     # start?"); None = as soon as their days allow. app/coach/start_day.py.
     start_on: date | None = None

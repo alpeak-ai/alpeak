@@ -18,10 +18,11 @@ Chat is LLM-only — no model, no chat answer:
 """
 
 import logging
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from app import i18n, roles
+from app import i18n, push, roles
 from app.auth import get_user_id
 from app.coach import allowance, budget, timing, turn_status
 from app.coach.feed import MAIN_CONVERSATION_ID
@@ -231,6 +232,7 @@ def chat(
     last_id = _last_id(c.repo, key)
     # Where the time goes (app.coach.timing): logged once per turn, and sent back as
     # Server-Timing for the latency probe (scripts/coach_latency.py).
+    started = datetime.now(UTC)
     with timing.turn("tap" if req.onboarding else "message") as t:
         try:
             resp = _chat(req, user_id)
@@ -241,6 +243,13 @@ def chat(
             # the usage numbers (`for_client`). A member of a production server gets
             # none; previews and tests keep it for the latency probe.
             response.headers["Server-Timing"] = timing.server_timing(t)
+    # They left the app while the coach worked on it: a notification says it's done
+    # (app/push.py). Best-effort.
+    try:
+        push.reply_ready(c.settings, c.repo, user_id, started=started,
+                         plan_changed=resp.plan_diff is not None or resp.created_plan)
+    except Exception:
+        logger.exception("the reply-ready notification failed")
     # What this turn stored (their message and the replies), with ids and server order,
     # so the client never shows its own copies out of order (first-user feedback F2).
     resp.messages = _since(c.repo, key, last_id, user_id)

@@ -123,4 +123,8 @@ def ease_after(c: Container, user_id: str, activities: list[ActivitySummary], *,
         c.repo.save_user_model(user)
         plans[-1] = after
         notes.append(note)
+        # On their phone too, from the morning (app/push.py); not if they saw it in the app.
+        from app import push
+
+        push.queue(c.settings, c.repo, user_id, push.WEEK, note, route="/today")
     return notes

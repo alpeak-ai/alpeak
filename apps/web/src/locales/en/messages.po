@@ -205,11 +205,6 @@ msgstr "{0} reps"
 msgid "{0} s"
 msgstr "{0} s"
 
-#. placeholder {0}: d.workouts
-#: src/components/Integrations.tsx
-msgid "{0} workouts"
-msgstr "{0} workouts"
-
 #. placeholder {0}: o.day.split(' ')[0]
 #. placeholder {1}: o.minutes
 #. placeholder {2}: o.window_minutes
@@ -562,10 +557,6 @@ msgstr "1 invitation email didn't go out. Try again in a moment."
 #: src/components/Admin.tsx
 msgid "1 person let in"
 msgstr "1 person let in"
-
-#: src/components/Integrations.tsx
-msgid "1 workout"
-msgstr "1 workout"
 
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds less"
@@ -1053,11 +1044,6 @@ msgstr "biceps"
 #: src/components/ProfileCards.tsx
 msgid "Body and health"
 msgstr "Body and health"
-
-#. placeholder {0}: n(Math.round(d.body_battery))
-#: src/components/Integrations.tsx
-msgid "Body Battery {0}"
-msgstr "Body Battery {0}"
 
 #: src/components/ProfileCards.tsx
 msgid "Body weight"
@@ -1988,11 +1974,6 @@ msgstr "French"
 msgid "From"
 msgstr "From"
 
-#. placeholder {0}: provider.attribution
-#: src/components/Integrations.tsx
-msgid "From {0}"
-msgstr "From {0}"
-
 #: src/components/AdminInsights.tsx
 msgid "from Settings"
 msgstr "from Settings"
@@ -2424,11 +2405,6 @@ msgstr "How's your week going?"
 #: src/components/Today.tsx
 msgid "HRV"
 msgstr "HRV"
-
-#. placeholder {0}: n(Math.round(d.hrv))
-#: src/components/Integrations.tsx
-msgid "HRV {0} ms"
-msgstr "HRV {0} ms"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -3399,10 +3375,6 @@ msgstr "Noted: {h} felt hard. Your next workouts take that into account."
 msgid "Nothing else fits here with your equipment. Ask your coach for ideas."
 msgstr "Nothing else fits here with your equipment. Ask your coach for ideas."
 
-#: src/components/Integrations.tsx
-msgid "Nothing in the last 7 days."
-msgstr "Nothing in the last 7 days."
-
 #: src/components/Today.tsx
 msgid "Nothing scheduled"
 msgstr "Nothing scheduled"
@@ -4001,11 +3973,6 @@ msgstr "rest day"
 msgid "Rest day."
 msgstr "Rest day."
 
-#. placeholder {0}: n(Math.round(d.resting_heart_rate))
-#: src/components/Integrations.tsx
-msgid "Resting heart rate {0}"
-msgstr "Resting heart rate {0}"
-
 #: src/components/ProfileCards.tsx
 #: src/components/Today.tsx
 #: src/lib/traits.ts
@@ -4449,11 +4416,6 @@ msgstr "Skipped it"
 #: src/lib/traits.ts
 msgid "Sleep"
 msgstr "Sleep"
-
-#. placeholder {0}: n(d.sleep_hours)
-#: src/components/Integrations.tsx
-msgid "Sleep {0} h"
-msgstr "Sleep {0} h"
 
 #: src/lib/integrations.ts
 msgid "Sleep & recovery"
@@ -5356,11 +5318,6 @@ msgid "What"
 msgstr "What"
 
 #: src/components/SyncBar.tsx
-msgid "What came in"
-msgstr "What came in"
-
-#: src/components/Integrations.tsx
-msgctxt "day by day"
 msgid "What came in"
 msgstr "What came in"
 

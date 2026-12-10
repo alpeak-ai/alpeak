@@ -26,8 +26,9 @@ from datetime import date
 from typing import Self
 
 from app import i18n, rulebook
+from app.coach import capability
 from app.data.exercise_db import ExerciseCatalog
-from app.models import MovementPattern, Plan, Prescription, SessionStatus
+from app.models import Exercise, MovementPattern, Plan, Prescription, SessionStatus
 
 # --- screening vocabulary ---
 _PAIN_WORDS = ("pain", "hurts", "hurting", "tweak", "strain", "pinch", "ache", "aches", "aching",
@@ -314,6 +315,21 @@ def _muscles_for(presc: Prescription, catalog: ExerciseCatalog) -> list[str]:
     return list(ex.primary_muscles) if ex and ex.primary_muscles else []
 
 
+#: Low-load drills (balance, mobility, breathing work): practice, not hard sets, so they
+#: need no ~48 h before the same muscle again. From 60, balance work belongs on 3 or more
+#: days a week (age.older_adults.v1), which on 4-5 training days means days in a row.
+_DRILL_CATEGORIES = frozenset({"mobility", "warm_up"})
+
+
+def is_drill(ex: Exercise | None) -> bool:
+    """`ex` is a low-load drill rather than hard work on its muscles."""
+    if ex is None:
+        return False
+    placed = capability.place(ex)
+    return ex.category in _DRILL_CATEGORIES or (
+        placed is not None and placed.family.key == "balance")
+
+
 def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
                   loaded_only: bool = False,
                   skip_skipped: bool = False,
@@ -378,7 +394,8 @@ def completed_volume(plan: Plan, catalog: ExerciseCatalog) -> dict[int, dict[str
 
 def _recovery_issues(plan: Plan, catalog: ExerciseCatalog, today: date | None = None
                      ) -> list[Issue]:
-    """Flag a muscle trained on back-to-back calendar days (violates ~48h recovery). With
+    """Flag a muscle trained on back-to-back calendar days (violates ~48h recovery); low-load
+    drills (`is_drill`) don't count. With
     `today`, a workout before it that was neither logged nor skipped counts as missed: it
     trained nothing, so a workout done the day after it is fine."""
     issues: list[Issue] = []
@@ -394,7 +411,8 @@ def _recovery_issues(plan: Plan, catalog: ExerciseCatalog, today: date | None = 
             continue  # missed: never logged, so nothing was trained
         muscles = by_date.setdefault(session.date, set())
         for p in session.prescriptions:
-            muscles.update(_muscles_for(p, catalog))
+            if not is_drill(catalog.get(p.exercise_id)):
+                muscles.update(_muscles_for(p, catalog))
     dates = sorted(by_date)
     for i in range(1, len(dates)):
         prev, cur = dates[i - 1], dates[i]

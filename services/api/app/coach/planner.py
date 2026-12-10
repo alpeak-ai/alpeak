@@ -1676,6 +1676,8 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
     pool = [
         c for c in catalog.by_pattern(ex.movement_pattern, user.equipment)
         if c.id != ex.id and c.id not in taken and (c.mechanic == "isolation") == isolation
+        # A stretch swaps for a stretch, a lift for a lift (both can be pattern "other").
+        and (c.category == "mobility") == (ex.category == "mobility")
         and not (ex.force and c.force and c.force != ex.force)
         and constraints.allows(c) and c.primary_muscles
         and (constraints.familiar(c) or history.offerable(c))

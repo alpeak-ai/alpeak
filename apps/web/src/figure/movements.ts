@@ -915,6 +915,196 @@ export const MOVEMENTS: Record<string, Movement> = {
       P({ hip: [110, 140], torso: 60, legN: R(150, G), legF: R(28, 166), footF: 128, arms: R(160, G, 1) }),
     ],
   },
+  // ---- Stretches and mobility moves (mobility sessions). Holds: two key positions a
+  // breath apart, so the figure eases into the stretch and back a little.
+  kneeling_hip_flexor_stretch: {
+    box: MID,
+    work: ['thighs'],
+    planted: ['ankleN', 'kneeF'],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [96, 132], torso: 0, legN: R(146, G), legF: R(42, 176), footF: 270, arms: ON_HIPS(0) }),
+      P({ hip: [106, 135], torso: 0, legN: R(146, G), legF: R(42, 176), footF: 270, arms: ON_HIPS(0) }),
+    ],
+  },
+  standing_hip_flexor_stretch: {
+    work: ['thighs'],
+    planted: ['ankleN', 'toeF'],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [114, 108], torso: 0, legN: R(152, G), legF: R(52, 166), footF: 128, arms: ON_HIPS(0) }),
+      P({ hip: [118, 112], torso: 0, legN: R(152, G), legF: R(52, 166), footF: 128, arms: ON_HIPS(0) }),
+    ],
+  },
+  lying_figure_four_stretch: {
+    box: MID,
+    work: ['thighs'],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: LIE, torso: 270, legN: A(-10, 80), legF: R(132, 127), armN: R(150, 141, 1), armF: R(150, 141, 1) }),
+      P({ hip: LIE, torso: 270, legN: A(-24, 70), legF: R(122, 130), armN: R(147, 144, 1), armF: R(147, 144, 1) }),
+    ],
+  },
+  seated_figure_four_stretch: {
+    work: ['thighs'],
+    planted: ['ankleN'],
+    props: [CHAIR],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: SEAT, torso: 4, legN: R(135, G), legF: R(140, 124), arms: rel(4, 150, 110) }),
+      P({ hip: SEAT, torso: 30, legN: R(135, G), legF: R(140, 124), arms: rel(30, 150, 110) }),
+    ],
+  },
+  lying_hamstring_stretch: {
+    box: MID,
+    work: ['thighs'],
+    move: [1.6, 2.0], hold: [0.5, 1.4],
+    frames: [
+      P({ hip: LIE, torso: 270, legN: A(-4, 84), legF: R(178, G), armN: R(138, 138, 1), armF: R(138, 138, 1) }),
+      P({ hip: LIE, torso: 270, legN: A(-6, -6), legF: R(178, G), armN: R(136, 138, 1), armF: R(136, 138, 1) }),
+    ],
+  },
+  seated_hamstring_stretch: {
+    work: ['thighs'],
+    planted: ['ankleN', 'ankleF'],
+    props: [CHAIR],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: SEAT, torso: 4, legN: R(166, G), legF: R(132, G), footN: 30, arms: rel(4, 160, 130) }),
+      P({ hip: SEAT, torso: 34, legN: R(166, G), legF: R(132, G), footN: 30, arms: rel(34, 160, 140) }),
+    ],
+  },
+  downward_dog: {
+    box: MID,
+    work: ['thighs', 'shins'],
+    planted: ['handN'],
+    move: [1.8, 1.8], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [112, 104], torso: 236, legs: R(160, 172), foot: 120, arms: R(46, 176, 1) }),
+      P({ hip: [118, 98], torso: 232, legs: R(161, G), foot: 98, arms: R(46, 176, 1) }),
+    ],
+  },
+  wall_calf_stretch: {
+    work: ['shins'],
+    planted: ['ankleN', 'ankleF', 'handN'],
+    props: [{ kind: 'wall', x: 200 }],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [118, 96], torso: 16, legN: R(152, G), legF: R(84, G), arms: R(199, 70, 1) }),
+      P({ hip: [126, 98], torso: 22, legN: R(152, G), legF: R(84, G), arms: R(199, 70, 1) }),
+    ],
+  },
+  standing_quad_stretch: {
+    work: ['thighs'],
+    planted: ['ankleN', 'handN'],
+    props: [{ kind: 'wall', x: 164 }],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [X - 1, 88], torso: 0, legN: R(X, G), legF: A(182, 345), footF: 300, armN: R(160, 88, 1), armF: R(112, 104, 1) }),
+      P({ hip: [X - 1, 88], torso: 2, legN: R(X, G), legF: A(188, 352), footF: 305, armN: R(160, 88, 1), armF: R(112, 102, 1) }),
+    ],
+  },
+  doorway_chest_stretch: {
+    box: TALL,
+    work: ['torso', 'upperArms'],
+    planted: ['handN'],
+    props: [{ kind: 'post', x: 92, top: -30 }],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [124, 88], torso: 0, legs: R(124, G), armN: R(94, -2, 1), armF: HANG }),
+      P({ hip: [134, 88], torso: 2, legN: R(150, G), legF: R(124, G), armN: R(94, -2, 1), armF: HANG }),
+    ],
+  },
+  seated_chest_opener: {
+    work: ['torso'],
+    planted: ['handN'],
+    props: [CHAIR],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: SEAT, torso: 2, ...SEAT_FEET, arms: R(76, 130, 1) }),
+      P({ hip: [96, 124], torso: -4, head: -10, ...SEAT_FEET, arms: R(76, 130, 1) }),
+    ],
+  },
+  childs_pose: {
+    box: LOW,
+    work: ['torso'],
+    frames: [P({ hip: [64, 153], torso: 108, legs: A(120, 270), foot: 270, arms: A(95, 95) })],
+  },
+  cobra: {
+    box: LOW,
+    work: ['torso'],
+    planted: ['handN', 'ankleN'],
+    move: [1.8, 1.8], hold: [0.5, 1.2],
+    frames: [
+      P({ hip: [110, 174], torso: 84, head: 78, legs: A(272, 272), foot: 270, arms: R(152, 176, 1) }),
+      P({ hip: [110, 174], torso: 58, head: 50, legs: A(272, 272), foot: 270, arms: R(152, 176, 1) }),
+    ],
+  },
+  knee_hug: {
+    box: MID,
+    work: ['torso'],
+    move: [1.6, 1.6], hold: [0.4, 1.0],
+    frames: [
+      P({ hip: LIE, torso: 270, legs: A(-4, 84), arms: R(144, 132, 1) }),
+      P({ hip: LIE, torso: 270, legs: A(-22, 70), arms: R(130, 134, 1) }),
+    ],
+  },
+  standing_side_bend: {
+    view: 'front',
+    box: TALL,
+    work: ['torso'],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [130, 85], torso: 0, legN: A(186, 180), legF: A(174, 180), armN: A(-4, 2), armF: A(172, 176) }),
+      P({ hip: [128, 85], torso: 16, legN: A(186, 180), legF: A(174, 180), armN: A(28, 52), armF: A(168, 172) }),
+    ],
+  },
+  seated_side_bend: {
+    view: 'front',
+    box: TALL,
+    work: ['torso'],
+    props: [{ kind: 'bench', x: 104, y: 132, w: 52 }],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [130, 119], torso: 0, legN: { a: [184, 180], s: [0.25, 1] }, legF: { a: [176, 180], s: [0.25, 1] }, armN: A(-4, 2), armF: A(172, 176) }),
+      P({ hip: [130, 119], torso: 16, legN: { a: [184, 180], s: [0.25, 1] }, legF: { a: [176, 180], s: [0.25, 1] }, armN: A(28, 52), armF: A(168, 172) }),
+    ],
+  },
+  butterfly_stretch: {
+    view: 'front',
+    box: MID,
+    work: ['thighs'],
+    planted: ['ankleN', 'ankleF'],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [130, 158], torso: 0, legN: R(122, 175, 1), legF: R(138, 175, -1), armN: R(124, 170, 1), armF: R(136, 170, -1) }),
+      P({ hip: [130, 158], torso: 8, legN: R(122, 175, 1), legF: R(138, 175, -1), armN: R(124, 170, 1), armF: R(136, 170, -1) }),
+    ],
+  },
+  neck_side_stretch: {
+    view: 'front',
+    work: ['torso'],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [130, 88], torso: 0, legN: A(184, 180), legF: A(176, 180), armN: A(184, 182), armF: A(176, 178) }),
+      P({ hip: [130, 88], torso: 0, head: -30, legN: A(184, 180), legF: A(176, 180), armN: A(184, 182), armF: A(176, 178) }),
+    ],
+  },
+  deep_squat_hold: {
+    work: ['thighs'],
+    planted: ['ankleN', 'handN'],
+    props: [{ kind: 'post', x: 170, top: 90 }],
+    move: [2.0, 2.0], hold: [0.6, 1.4],
+    frames: [
+      P({ hip: [100, 150], torso: 24, ...FEET, arms: R(168, 116, 1) }),
+      P({ hip: [98, 156], torso: 20, ...FEET, arms: R(168, 116, 1) }),
+    ],
+  },
+  belly_breathing: {
+    box: MID,
+    work: ['torso'],
+    frames: [P({ hip: LIE, torso: 270, legs: R(178, G), arms: A(92, 92) })],
+  },
 }
 
 /** Exercises with no figure, and why: the movement can't be seen from the side or front
@@ -934,6 +1124,9 @@ export const NO_FIGURE: Record<string, string> = {
   hip_circles: 'the hips circle towards the viewer, side and front views cannot show it',
   open_book: 'a twist, side and front views cannot show it',
   seated_trunk_turns: 'a twist, side and front views cannot show it',
+  thread_the_needle: 'a twist, side and front views cannot show it',
+  lying_spinal_twist: 'a twist, side and front views cannot show it',
+  standing_forward_fold: 'folded in half with the arms hanging, a stick figure reads as a fall',
 }
 
 /** Shared with variants.ts, which builds the rest of the catalog from these. */

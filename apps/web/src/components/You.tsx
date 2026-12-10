@@ -52,6 +52,9 @@ import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
 import { t } from '@lingui/core/macro'
 import { FeedbackSheet } from './Feedback'
+import { App } from '@capacitor/app'
+import { isNative } from '../native'
+import { compareVersions } from '../lib/appUpdate'
 
 /** Parse a typed value: a number, a comma-separated list ("barbell, dumbbells"), else text. */
 function parseValue(text: string): unknown {
@@ -382,12 +385,7 @@ export function Settings() {
         </section>
       )}
 
-      <p className="version">
-        <Trans>Version {__APP_VERSION__}</Trans>
-        {health && health.version !== __APP_VERSION__ && (
-          <span className="version-skew"> · <Trans>server {health.version} (reload to update)</Trans></span>
-        )}
-      </p>
+      <VersionLine server={health?.version ?? null} />
 
       {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} />}
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
@@ -404,6 +402,27 @@ export function Settings() {
 }
 
 /** One Settings group: a short heading over its own card of rows. */
+/** The quiet line at the bottom of Settings: which Alpeak this is, so anyone can tell (and
+ *  say, when something goes wrong). The phone app adds its own store version when it runs
+ *  a newer live update than it was installed with. A newer release out there is named
+ *  only when reopening would bring it; an older server (mid-deploy) is nothing to act on. */
+function VersionLine({ server }: { server: string | null }) {
+  const [installed, setInstalled] = useState<string | null>(null)
+  useEffect(() => {
+    if (!isNative) return
+    App.getInfo().then((info) => setInstalled(info.version), () => { /* not in this build */ })
+  }, [])
+  const running = __APP_VERSION__
+  const newer = server && compareVersions(server, running) > 0 ? server : null
+  return (
+    <p className="version">
+      <Trans>Version {running}</Trans>
+      {installed && installed !== running && <> <Trans>(phone app {installed})</Trans></>}
+      {newer && <span className="version-skew"> · <Trans>{newer} is out, reopen Alpeak to get it</Trans></span>}
+    </p>
+  )
+}
+
 function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="settings-group">

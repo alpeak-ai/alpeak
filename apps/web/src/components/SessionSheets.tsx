@@ -3,7 +3,7 @@ import { MoveWarning, undoChange } from '../api'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
 import {
-  actualRestBetweenSets, afterWorkout, allSessions, exerciseBlocks, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
+  actualRestBetweenSets, afterWorkout, exerciseBlocks, findSession, isMobility, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
   liftCue, scheme, steadyTime,
 } from '../lib/plan'
 import {
@@ -134,7 +134,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const move = useMoveWorkout()
   const [moving, setMoving] = useState(false)
   // The plan's current copy: starting weights change under an open sheet ("Set starting weights").
-  const session = (plan && allSessions(plan).find((s) => s.id === given.id)) || given
+  const session = (plan && findSession(plan, given.id)) || given
   const [why, setWhy] = useState<{ title: string; sections: WhySection[] } | null>(null)
   const [weights, setWeights] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
@@ -167,7 +167,8 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
     const options = session.status !== 'done'
       ? [p.easier && t`Too hard? Try ${p.easier.display_name}`, p.harder && t`Too easy? Try ${p.harder.display_name}`].filter(Boolean)
       : []
-    const swappable = !offline && (session.status === 'planned' || session.status === 'synced')
+    // A stretch stays as the coach picked it (one per body area): no swap.
+    const swappable = !offline && !isMobility(session) && (session.status === 'planned' || session.status === 'synced')
     return (
       <HowToSheet exerciseId={p.exercise_id} name={p.display_name} onClose={onClose} onBack={() => setHowTo(null)}>
         {(options.length > 0 || whyOf(p) || swappable) && (
@@ -221,7 +222,9 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
     >
       <p className="wo-sum num">
         {session.estimated_minutes != null && <><b><Trans>~{session.estimated_minutes} min</Trans></b><span className="sep">·</span></>}
-        {plural(main.length, { one: '# exercise', other: '# exercises' })}<span className="sep">·</span>{plural(sets, { one: '# set', other: '# sets' })}
+        {isMobility(session)
+          ? plural(main.length, { one: '# stretch', other: '# stretches' })
+          : <>{plural(main.length, { one: '# exercise', other: '# exercises' })}<span className="sep">·</span>{plural(sets, { one: '# set', other: '# sets' })}</>}
       </p>
       {session.load_note && session.status !== 'done' && <p className="load-note">{session.load_note}</p>}
       {shared && <p className="wo-cue wo-shared" data-testid="shared-cue">{shared}</p>}

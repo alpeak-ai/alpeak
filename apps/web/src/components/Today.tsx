@@ -8,7 +8,7 @@ import { useStore } from '../store'
 import type { Activity, Plan, PlannedEvent, Session } from '../types'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
 import {
-  afterWorkout, allSessions, addDays, currentWeek, focusLabel, fmtDay, isOpen, isoDay,
+  afterWorkout, allSessions, addDays, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, mobilitySessions,
   actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, fmtWork, relDay, scheme, steadyTime, todaySession, weekStart,
 } from '../lib/plan'
 import { numericValue } from '../lib/traits'
@@ -95,6 +95,10 @@ export function Today() {
   }
 
   const sessions = allSessions(plan)
+  // Short stretching workouts on rest days: shown and logged like workouts, never counted as one.
+  const stretches = mobilitySessions(plan).filter((s) => s.status !== 'skipped' || s.date >= today)
+  const stretchToday = stretches.find((s) => s.date === today && s.status !== 'skipped') ?? null
+  const onDay = (d: string) => [...sessions, ...stretches].filter((s) => s.date === d)
   const cw = currentWeek(plan, today)
   const ts = todaySession(plan, today)
   const next = nextSession(plan, today)
@@ -109,7 +113,7 @@ export function Today() {
   // A tapped day: its one workout opens directly; otherwise the day sheet lists what's
   // on it, or offers to plan (or log) one with the coach.
   const openDay = (d: string) => {
-    const on = sessions.filter((s) => s.date === d)
+    const on = onDay(d)
     if (on.length === 1 && !(plan.events ?? []).some((e) => e.date === d) && !outside.some((a) => a.day === d)) setDetailFor(on[0])
     else setDayFor(d)
   }
@@ -145,6 +149,10 @@ export function Today() {
       {/* What matters today, first: the workout, then how they feel (a rough day eases it). */}
       {upNext}
 
+      {stretchToday && (
+        <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={setLiveFor} onMenu={setMenuFor} />
+      )}
+
       {!(ts && ts.status === 'done') && <Readiness onEased={setEased} />}
 
       {/* After the first workout, once: may the coach tell them when it changes their week? */}
@@ -157,7 +165,7 @@ export function Today() {
       {/* The week, and one line into Progress: everything else (sets per muscle, watch
           numbers, every lift) is one tap away. The main exercises' targets live on Plan;
           the last workout is a tap on its day. */}
-      <WeekCard sessions={sessions} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
+      <WeekCard sessions={sessions} stretches={stretches} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
         <ProgressLink version={plan.version} plannedThisWeek={sessions.filter((s) => weekStart(s.date) === weekStart(today)).length}>
           {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
           {(hrv != null || rhr != null) && (
@@ -174,7 +182,7 @@ export function Today() {
         <DaySheet
           day={dayFor}
           today={today}
-          sessions={sessions.filter((s) => s.date === dayFor)}
+          sessions={onDay(dayFor)}
           events={(plan.events ?? []).filter((e) => e.date === dayFor)}
           activities={outside.filter((a) => a.day === dayFor)}
           onActivity={(a) => { setDayFor(null); setActivityFor(a) }}
@@ -189,7 +197,7 @@ export function Today() {
       )}
       {logFor && <LogSheet session={logFor} onClose={() => setLogFor(null)} />}
       {/* The plan's own copy: a change the coach makes mid-workout reaches the live screen. */}
-      {liveFor && <LiveWorkout session={(plan && allSessions(plan).find((x) => x.id === liveFor.id)) || liveFor} onClose={() => setLiveFor(null)} />}
+      {liveFor && <LiveWorkout session={(plan && findSession(plan, liveFor.id)) || liveFor} onClose={() => setLiveFor(null)} />}
       {menuFor && (
         <SessionMenu
           session={menuFor}
@@ -214,7 +222,7 @@ const sumSets = (s: Session) => afterWorkout(s).main.reduce((n, p) => n + p.sets
 
 function sessionMeta(s: Session): string {
   const n = afterWorkout(s).main.length
-  const parts = [plural(n, { one: '# exercise', other: '# exercises' })]
+  const parts = [isMobility(s) ? plural(n, { one: '# stretch', other: '# stretches' }) : plural(n, { one: '# exercise', other: '# exercises' })]
   const minutes = s.estimated_minutes
   if (minutes) parts.push(t`~${minutes} min`)
   else parts.push(plural(sumSets(s), { one: '# set', other: '# sets' }))
@@ -331,6 +339,36 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
           </>
         )}
       </div>
+    </section>
+  )
+}
+
+/** Today's short stretching workout (rule mobility.stretches.v1), under the workout card:
+ *  its own small card, so a rest day still has something to do, and never a "missed" one. */
+function StretchCard({ session: s, onOpen, onStart, onMenu }: {
+  session: Session; onOpen: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void
+}) {
+  const done = s.status === 'done'
+  const focus = focusLabel(s.focus)
+  const n = s.prescriptions.length
+  const meta = [s.estimated_minutes ? t`~${s.estimated_minutes} min` : null, plural(n, { one: '# stretch', other: '# stretches' })].filter(Boolean).join(' · ')
+  return (
+    <section className={`card upnext stretch${done ? ' done' : ''}`} data-testid="stretch-card">
+      <div className="upnext-row">
+        <button className="upnext-main" onClick={() => onOpen(s)} aria-label={t`${focus} details`}>
+          <p className="hero-label">{done ? t`Done today` : t`Today`}</p>
+          <h3 className="upnext-title">{focus}</h3>
+          <p className="muted">{meta}</p>
+        </button>
+        <button className="icon-btn" onClick={() => onMenu(s)} aria-label={t`Workout actions`}><Icon name="more" /></button>
+      </div>
+      {!done && (
+        <div className="row-end upnext-actions">
+          <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id)
+            ? t({ context: 'workout card button', message: 'Resume' })
+            : t({ context: 'workout card button', message: 'Start' })}</button>
+        </div>
+      )}
     </section>
   )
 }
@@ -510,7 +548,7 @@ function shownWeek(sessions: Session[], today: string): { start: string; next: b
   return upcoming ? { start: nextStart, next: true } : { start, next: false }
 }
 
-function WeekCard({ sessions, today, onDay, active, children }: { sessions: Session[]; today: string; onDay: (d: string) => void; active?: Set<string>; children?: ReactNode }) {
+function WeekCard({ sessions, stretches = [], today, onDay, active, children }: { sessions: Session[]; stretches?: Session[]; today: string; onDay: (d: string) => void; active?: Set<string>; children?: ReactNode }) {
   const { start, next } = shownWeek(sessions, today)
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
   const week = sessions.filter((s) => s.date >= start && s.date <= days[6])
@@ -527,9 +565,11 @@ function WeekCard({ sessions, today, onDay, active, children }: { sessions: Sess
       <div className="week-strip">
         {days.map((d) => {
           const on = week.filter((s) => s.date === d)
-          const s = on.find((x) => x.status === 'done') ?? on.find((x) => isOpen(x)) ?? on[0]
-          const state = !s ? 'rest' : s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : d < today && isOpen(s) ? 'missed' : 'planned'
-          const stateWord = { rest: t`rest day`, done: t`done`, skipped: t`skipped`, missed: t`missed`, planned: t`planned` }[state]
+          // A rest day with stretching: a lighter mark, a tick once done (a missed one is no miss).
+          const stretch = on.length ? undefined : stretches.find((x) => x.date === d && x.status !== 'skipped')
+          const s = on.find((x) => x.status === 'done') ?? on.find((x) => isOpen(x)) ?? on[0] ?? stretch
+          const state = !s ? 'rest' : stretch ? 'stretch' : s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : d < today && isOpen(s) ? 'missed' : 'planned'
+          const stateWord = { rest: t`rest day`, done: t`done`, skipped: t`skipped`, missed: t`missed`, planned: t`planned`, stretch: stretch?.status === 'done' ? t`done` : t`planned` }[state]
           const imported = active?.has(d) ?? false
           const what = (s ? `${focusLabel(s.focus)}, ${stateWord}` : stateWord) + (imported ? `, ${t`workout from your watch or phone`}` : '')
           return (
@@ -540,7 +580,7 @@ function WeekCard({ sessions, today, onDay, active, children }: { sessions: Sess
               aria-label={`${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}: ${what}`}
             >
               <span className="dow">{fmtDay(d, { weekday: 'narrow' })}</span>
-              <span className="dot">{state === 'done' ? <Icon name="check" size={14} /> : fmtDay(d, { day: 'numeric' })}</span>
+              <span className="dot">{state === 'done' || stretch?.status === 'done' ? <Icon name="check" size={14} /> : fmtDay(d, { day: 'numeric' })}</span>
               {imported && <span className="mark" aria-hidden="true" />}
             </button>
           )

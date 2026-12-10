@@ -8044,5 +8044,212 @@
       "Garde le bassin immobile et expire en tournant."
     ],
     "mistake": "Tourner depuis les hanches au lieu du haut du dos."
+  },
+  "kneeling_hip_flexor_stretch": {
+    "name": "Étirement des fléchisseurs de hanche à genou",
+    "steps": [
+      "Mets un genou au sol, l’autre pied à plat devant toi, avec un coussin sous le genou si tu veux.",
+      "Serre le fessier du côté du genou au sol et avance doucement les hanches jusqu’à sentir l’avant de la hanche s’ouvrir.",
+      "Tiens la position en respirant lentement. Change de côté."
+    ],
+    "mistake": "Creuser le bas du dos au lieu de rentrer légèrement le bassin."
+  },
+  "standing_hip_flexor_stretch": {
+    "name": "Étirement des fléchisseurs de hanche debout",
+    "steps": [
+      "Mets-toi en grande fente, talon arrière décollé, une main sur un mur ou une chaise si besoin.",
+      "Rentre le bassin et plie un peu le genou avant jusqu’à sentir l’avant de la hanche arrière s’étirer.",
+      "Tiens la position en respirant lentement. Change de côté."
+    ],
+    "mistake": "Pencher le buste en avant au lieu de rester bien droit."
+  },
+  "lying_figure_four_stretch": {
+    "name": "Étirement du fessier en 4, allongé",
+    "steps": [
+      "Allonge-toi sur le dos, genoux pliés, et pose une cheville sur le genou opposé.",
+      "Attrape l’arrière de la cuisse du dessous et ramène-la doucement vers ta poitrine.",
+      "Tiens la position, tête et épaules relâchées au sol. Change de côté."
+    ],
+    "mistake": "Décoller la tête et les épaules du sol pour tirer plus fort."
+  },
+  "seated_figure_four_stretch": {
+    "name": "Étirement du fessier en 4, assis",
+    "steps": [
+      "Assieds-toi bien droit au bord d’une chaise et pose une cheville sur le genou opposé.",
+      "Dos long, penche-toi en avant depuis les hanches jusqu’à sentir l’extérieur de la hanche s’étirer.",
+      "Tiens la position en respirant lentement. Change de côté."
+    ],
+    "mistake": "Arrondir le dos pour descendre plus bas au lieu de basculer depuis les hanches."
+  },
+  "lying_hamstring_stretch": {
+    "name": "Étirement des ischios allongé",
+    "steps": [
+      "Allonge-toi sur le dos, genoux pliés, pieds à plat.",
+      "Lève une jambe, attrape l’arrière de la cuisse et tends le genou jusqu’à sentir l’arrière de la cuisse s’étirer.",
+      "Tiens la position, bassin au sol. Change de côté."
+    ],
+    "mistake": "Verrouiller le genou et tirer jusqu’à avoir mal."
+  },
+  "seated_hamstring_stretch": {
+    "name": "Étirement des ischios assis",
+    "steps": [
+      "Assieds-toi au bord d’une chaise, une jambe tendue devant toi, talon au sol et orteils vers le haut.",
+      "Dos long, penche-toi en avant depuis les hanches jusqu’à sentir l’arrière de la cuisse s’étirer.",
+      "Tiens la position en respirant lentement. Change de côté."
+    ],
+    "mistake": "Arrondir le dos pour toucher les orteils au lieu de basculer depuis les hanches."
+  },
+  "downward_dog": {
+    "name": "Chien tête en bas",
+    "steps": [
+      "Commence à quatre pattes, mains un peu en avant des épaules.",
+      "Rentre les orteils et monte les hanches vers le haut et l’arrière en V inversé, genoux pliés autant qu’il faut.",
+      "Repousse le sol et laisse les talons descendre vers lui, en respirant lentement."
+    ],
+    "mistake": "Forcer les jambes tendues et arrondir le dos au lieu de plier les genoux."
+  },
+  "wall_calf_stretch": {
+    "name": "Étirement du mollet au mur",
+    "steps": [
+      "Mets-toi face à un mur, mains dessus, un pied un grand pas derrière l’autre.",
+      "Garde le talon arrière au sol et la jambe arrière tendue, et plie le genou avant vers le mur.",
+      "Tiens quand tu sens le mollet arrière s’étirer. Change de côté."
+    ],
+    "mistake": "Laisser le talon arrière décoller du sol."
+  },
+  "standing_quad_stretch": {
+    "name": "Étirement des quadriceps debout",
+    "steps": [
+      "Tiens-toi droit, une main sur un mur ou une chaise.",
+      "Plie un genou et attrape le pied derrière toi, genoux côte à côte.",
+      "Rentre un peu le bassin et tiens la position. Change de côté."
+    ],
+    "mistake": "Laisser le genou partir en avant et le dos se creuser."
+  },
+  "doorway_chest_stretch": {
+    "name": "Étirement des pectoraux dans l’encadrement d’une porte",
+    "steps": [
+      "Mets-toi dans l’encadrement d’une porte ou à côté d’un mur, un avant-bras posé dessus, coude à hauteur d’épaule.",
+      "Avance d’un pas et tourne doucement le buste de l’autre côté jusqu’à sentir l’avant de l’épaule et la poitrine s’étirer.",
+      "Tiens la position en respirant lentement. Change de côté."
+    ],
+    "mistake": "Pousser si loin que l’épaule pince."
+  },
+  "seated_chest_opener": {
+    "name": "Ouverture de poitrine assis",
+    "steps": [
+      "Assieds-toi bien droit au bord d’une chaise et attrape les côtés de l’assise derrière tes hanches.",
+      "Ramène les omoplates vers l’arrière et vers le bas, et soulève la poitrine.",
+      "Tiens la position en respirant lentement dans la poitrine."
+    ],
+    "mistake": "Remonter les épaules vers les oreilles."
+  },
+  "childs_pose": {
+    "name": "Posture de l’enfant",
+    "steps": [
+      "Mets-toi à genoux, genoux écartés et gros orteils qui se touchent.",
+      "Recule les fesses vers les talons et avance les mains, front posé au sol.",
+      "Respire lentement dans le dos et laisse-le se relâcher."
+    ],
+    "mistake": "Bloquer la respiration au lieu de respirer lentement dans le dos."
+  },
+  "thread_the_needle": {
+    "name": "Enfiler l’aiguille",
+    "steps": [
+      "À quatre pattes, lève un bras vers le plafond en le suivant du regard.",
+      "Puis glisse-le sous ta poitrine de l’autre côté, épaule et tempe posées au sol.",
+      "Tiens quelques respirations et reviens. Change de côté."
+    ],
+    "mistake": "Laisser les hanches partir sur le côté au lieu de les garder au-dessus des genoux."
+  },
+  "cobra": {
+    "name": "Cobra",
+    "steps": [
+      "Allonge-toi sur le ventre, mains sous les épaules.",
+      "Pousse doucement dans les mains et soulève la poitrine, bassin au sol et épaules basses.",
+      "Monte seulement tant que le dos est à l’aise, puis redescends lentement."
+    ],
+    "mistake": "Monter si haut que le bas du dos pince."
+  },
+  "knee_hug": {
+    "name": "Genoux contre la poitrine",
+    "steps": [
+      "Allonge-toi sur le dos et ramène les deux genoux vers la poitrine.",
+      "Attrape l’arrière des genoux et rapproche-les doucement jusqu’à sentir le bas du dos s’allonger.",
+      "Tiens la position, ou berce-toi lentement de gauche à droite."
+    ],
+    "mistake": "Tirer les genoux si fort que les fesses décollent du sol."
+  },
+  "lying_spinal_twist": {
+    "name": "Torsion allongée",
+    "steps": [
+      "Allonge-toi sur le dos, bras écartés, genoux pliés et serrés.",
+      "Laisse les deux genoux tomber lentement d’un côté, les deux épaules au sol.",
+      "Tiens la position en respirant lentement. Remonte les genoux et change de côté."
+    ],
+    "mistake": "Laisser l’épaule opposée décoller du sol."
+  },
+  "standing_side_bend": {
+    "name": "Inclinaison latérale debout",
+    "steps": [
+      "Tiens-toi droit, pieds écartés à la largeur des hanches, et tends un bras au-dessus de ta tête.",
+      "Penche-toi lentement de l’autre côté, en allant vers le haut puis par-dessus, hanches stables.",
+      "Tiens la position en respirant dans le côté. Change de côté."
+    ],
+    "mistake": "Partir en avant au lieu de s’incliner bien sur le côté."
+  },
+  "seated_side_bend": {
+    "name": "Inclinaison latérale assis",
+    "steps": [
+      "Assieds-toi bien droit sur une chaise, pieds à plat, et tends un bras au-dessus de ta tête.",
+      "Penche-toi lentement de l’autre côté, les deux fesses sur la chaise.",
+      "Tiens la position en respirant dans le côté. Change de côté."
+    ],
+    "mistake": "Décoller la fesse opposée de la chaise."
+  },
+  "butterfly_stretch": {
+    "name": "Étirement en papillon",
+    "steps": [
+      "Assieds-toi droit au sol, plantes de pieds collées et genoux qui s’ouvrent sur les côtés.",
+      "Attrape tes chevilles et penche-toi un peu en avant depuis les hanches, dos long.",
+      "Tiens la position et laisse les genoux descendre un peu à chaque expiration."
+    ],
+    "mistake": "Appuyer sur les genoux avec les coudes."
+  },
+  "neck_side_stretch": {
+    "name": "Étirement du cou sur le côté",
+    "steps": [
+      "Assieds-toi ou tiens-toi droit, épaules relâchées.",
+      "Penche lentement la tête pour rapprocher l’oreille d’une épaule, l’autre épaule restant basse.",
+      "Tiens la position en respirant lentement. Change de côté."
+    ],
+    "mistake": "Tirer sur la tête avec la main au lieu de la laisser s’incliner."
+  },
+  "deep_squat_hold": {
+    "name": "Squat profond avec appui",
+    "steps": [
+      "Mets-toi debout, pieds un peu plus écartés que les hanches, en te tenant à un encadrement de porte, une rampe ou une chaise stable.",
+      "Descends aussi bas que tu le peux confortablement, talons au sol et genoux dans l’axe des pieds.",
+      "Tiens la position en respirant lentement, puis remonte en t’aidant des mains."
+    ],
+    "mistake": "Laisser les talons décoller au lieu de descendre seulement tant qu’ils restent au sol."
+  },
+  "belly_breathing": {
+    "name": "Respiration ventrale",
+    "steps": [
+      "Allonge-toi sur le dos, genoux pliés, ou assieds-toi droit, une main sur le ventre.",
+      "Inspire lentement par le nez et laisse le ventre se soulever sous ta main.",
+      "Expire un peu plus longtemps que tu n’as inspiré, en relâchant tout."
+    ],
+    "mistake": "Soulever les épaules et la poitrine au lieu de laisser le ventre se gonfler."
+  },
+  "standing_forward_fold": {
+    "name": "Flexion avant debout",
+    "steps": [
+      "Tiens-toi debout, pieds écartés à la largeur des hanches, genoux souples.",
+      "Penche-toi en avant depuis les hanches et laisse pendre la tête et les bras, genoux pliés autant qu’il faut.",
+      "Tiens la position en respirant lentement, puis déroule le dos lentement pour te relever."
+    ],
+    "mistake": "Se relever d’un coup, ce qui peut faire tourner la tête."
   }
 }

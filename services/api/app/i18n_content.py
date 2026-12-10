@@ -59,10 +59,21 @@ _REPS = re.compile(r"^(\d+(?:\.\d+)?) reps?$")
 _DAYS = re.compile(r"^[A-Z][a-z]+day(, [A-Z][a-z]+day)*( and [A-Z][a-z]+day)?$")
 
 
+#: Stretching practices an athlete may already have (mobility.stretches.v1
+#: own_practice_words), as a fact in a trace line.
+PRACTICES = {
+    "yoga": i18n.N_("yoga"), "Pilates": i18n.N_("Pilates"), "stretching": i18n.N_("stretching"),
+    "mobility work": i18n.N_("mobility work"), "tai chi": i18n.N_("tai chi"),
+    "qi gong": i18n.N_("qi gong"),
+}
+
+
 def _fact(value: Any) -> Any:
     """A fact as the reader reads it: "2 reps", weekdays ("Monday, Thursday and Friday")."""
     if not isinstance(value, str) or i18n.current() == i18n.SOURCE:
         return value
+    if value in PRACTICES:
+        return i18n._(PRACTICES[value])
     if m := _REPS.match(value):
         n = float(m.group(1))
         return i18n.ngettext("{reps} rep", "{reps} reps", int(n) if n.is_integer() else 2, reps=m.group(1))

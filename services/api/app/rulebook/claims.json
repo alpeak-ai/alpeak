@@ -920,6 +920,32 @@
         "who2020_guidelines",
         "olivalozano2020_core"
       ]
+    },
+    {
+      "id": "flexibility_dose",
+      "title": "How much stretching, and for whom",
+      "topic": "recovery",
+      "tags": [
+        "stretching",
+        "flexibility",
+        "mobility",
+        "range of motion",
+        "older adults",
+        "yoga"
+      ],
+      "search": "(TITLE_ABS:stretching OR TITLE_ABS:flexibility OR TITLE_ABS:yoga) AND (TITLE_ABS:\"range of motion\" OR TITLE_ABS:balance) AND (TITLE_ABS:\"meta-analysis\" OR TITLE_ABS:\"position stand\")",
+      "variable": "days a week of stretching and how long each stretch is held",
+      "effect": "2-3 days a week, each stretch held 10-30 s (30-60 s from 60), about 60 s per stretch in all",
+      "population": "apparently healthy adults; older adults",
+      "evidence_level": "position-stand",
+      "certainty": "moderate",
+      "statement": "ACSM's 2011 position stand advises flexibility exercise on at least 2-3 days a week, each stretch held 10-30 s to the point of mild tightness (30-60 s for older adults), adding up to about 60 s per stretch. Resistance training through a full range improves range of motion about as much as stretching does, so stretching adds most for people who move little, older adults and those who ask for it. In older adults, yoga-type practice also improved balance and some strength.",
+      "sources": [
+        "garber2011_acsm",
+        "alizadeh2023_rom",
+        "afonso2021_rom",
+        "shin2021_yoga_older"
+      ]
     }
   ]
 }

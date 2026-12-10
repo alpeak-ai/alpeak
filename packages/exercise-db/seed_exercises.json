@@ -2192,10 +2192,10 @@
 "Let them come back slowly to your chest."
 ],
 "cue": "Keep your shoulders down and your back against the chair.",
-"mistake": "Letting the band pull your hands back too fast.",
 "needs": [
 "bands"
 ],
+"mistake": "Letting the band pull your hands back too fast.",
 "seated": true
 },
 {
@@ -2479,6 +2479,652 @@
 "cue": null,
 "mistake": "Twisting from your hips instead of your upper back.",
 "seated": true
+},
+{
+"id": "kneeling_hip_flexor_stretch",
+"name": "Kneeling Hip Flexor Stretch",
+"primary_muscles": [
+"hip flexors"
+],
+"secondary_muscles": [
+"quadriceps"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Kneel on one knee, the other foot flat in front of you, a cushion under the knee if you like.",
+"Squeeze the glute on the kneeling side and shift your hips gently forward until you feel the front of that hip open.",
+"Hold, breathing slowly. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Arching the lower back instead of tucking the hips under.",
+"seated": false
+},
+{
+"id": "standing_hip_flexor_stretch",
+"name": "Standing Hip Flexor Stretch",
+"primary_muscles": [
+"hip flexors"
+],
+"secondary_muscles": [
+"quadriceps"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Stand in a long split stance, back heel up, a hand on a wall or chair if you need it.",
+"Tuck your hips under and bend the front knee a little until you feel the front of the back hip stretch.",
+"Hold, breathing slowly. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Leaning the chest forward instead of staying tall.",
+"seated": false
+},
+{
+"id": "lying_figure_four_stretch",
+"name": "Lying Figure-Four Stretch",
+"primary_muscles": [
+"glutes"
+],
+"secondary_muscles": [
+"abductors"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Lie on your back, knees bent, and cross one ankle over the other knee.",
+"Hold behind the bottom thigh and draw it gently towards your chest.",
+"Hold with your head and shoulders relaxed on the floor. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Lifting the head and shoulders off the floor to pull harder.",
+"seated": false
+},
+{
+"id": "seated_figure_four_stretch",
+"name": "Seated Figure-Four Stretch",
+"primary_muscles": [
+"glutes"
+],
+"secondary_muscles": [
+"abductors"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit tall near the front of a chair and rest one ankle on the other knee.",
+"Keeping your back long, lean forward from the hips until you feel the outside of that hip stretch.",
+"Hold, breathing slowly. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Rounding the back to reach lower instead of leaning from the hips.",
+"seated": true
+},
+{
+"id": "lying_hamstring_stretch",
+"name": "Lying Hamstring Stretch",
+"primary_muscles": [
+"hamstrings"
+],
+"secondary_muscles": [
+"calves"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Lie on your back, both knees bent, feet flat.",
+"Lift one leg and hold behind the thigh, then straighten the knee until you feel the back of the thigh stretch.",
+"Hold, keeping your hips on the floor. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Locking the knee straight and pulling into pain.",
+"seated": false
+},
+{
+"id": "seated_hamstring_stretch",
+"name": "Seated Hamstring Stretch",
+"primary_muscles": [
+"hamstrings"
+],
+"secondary_muscles": [
+"calves"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit near the front of a chair, one leg straight out with the heel on the floor, toes up.",
+"Keeping your back long, lean forward from the hips until you feel the back of that thigh stretch.",
+"Hold, breathing slowly. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Rounding the back to reach the toes instead of leaning from the hips.",
+"seated": true
+},
+{
+"id": "downward_dog",
+"name": "Downward Dog",
+"primary_muscles": [
+"hamstrings"
+],
+"secondary_muscles": [
+"calves",
+"shoulders"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": false,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Start on hands and knees, hands a little ahead of your shoulders.",
+"Tuck your toes and lift your hips up and back into an upside-down V, knees bent as much as you need.",
+"Push the floor away and let your heels sink towards it, breathing slowly."
+],
+"needs": [],
+"cue": null,
+"mistake": "Forcing the legs straight and rounding the back instead of bending the knees.",
+"seated": false
+},
+{
+"id": "wall_calf_stretch",
+"name": "Wall Calf Stretch",
+"primary_muscles": [
+"calves"
+],
+"secondary_muscles": [],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Stand facing a wall with your hands on it, one foot a big step behind the other.",
+"Keep the back heel down and the back leg straight, and bend the front knee towards the wall.",
+"Hold when you feel the back calf stretch. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Letting the back heel lift off the floor.",
+"seated": false
+},
+{
+"id": "standing_quad_stretch",
+"name": "Standing Quad Stretch",
+"primary_muscles": [
+"quadriceps"
+],
+"secondary_muscles": [
+"hip flexors"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Stand tall with one hand on a wall or chair.",
+"Bend one knee and hold that foot behind you, knees side by side.",
+"Tuck your hips under a little and hold. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Letting the knee drift forward and the back arch.",
+"seated": false
+},
+{
+"id": "doorway_chest_stretch",
+"name": "Doorway Chest Stretch",
+"primary_muscles": [
+"chest"
+],
+"secondary_muscles": [
+"shoulders"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Stand in a doorway or next to a wall and rest one forearm on it, elbow at shoulder height.",
+"Step forward and turn your chest gently away until you feel the front of that shoulder and chest stretch.",
+"Hold, breathing slowly. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Pushing so far that the shoulder pinches.",
+"seated": false
+},
+{
+"id": "seated_chest_opener",
+"name": "Seated Chest Opener",
+"primary_muscles": [
+"chest"
+],
+"secondary_muscles": [
+"shoulders"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": false,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit tall near the front of a chair and hold the sides of the seat behind your hips.",
+"Draw your shoulder blades back and down and lift your chest.",
+"Hold, breathing slowly into your chest."
+],
+"needs": [],
+"cue": null,
+"mistake": "Shrugging the shoulders up towards the ears.",
+"seated": true
+},
+{
+"id": "childs_pose",
+"name": "Child's Pose",
+"primary_muscles": [
+"lats"
+],
+"secondary_muscles": [
+"lower back",
+"shoulders"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": false,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Kneel with your knees apart and big toes together.",
+"Sit back towards your heels and walk your hands forward, letting your forehead rest down.",
+"Breathe slowly into your back and let it soften."
+],
+"needs": [],
+"cue": null,
+"mistake": "Holding the breath instead of breathing slowly into the back.",
+"seated": false
+},
+{
+"id": "thread_the_needle",
+"name": "Thread the Needle",
+"primary_muscles": [
+"middle back"
+],
+"secondary_muscles": [
+"shoulders"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"On hands and knees, lift one arm up to the ceiling, following it with your eyes.",
+"Then slide it under your chest and across, resting that shoulder and the side of your head down.",
+"Hold for a few breaths, come back up. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Sinking the hips to one side instead of keeping them over the knees.",
+"seated": false
+},
+{
+"id": "cobra",
+"name": "Cobra",
+"primary_muscles": [
+"lower back"
+],
+"secondary_muscles": [
+"abdominals",
+"chest"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": false,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Lie on your front with your hands under your shoulders.",
+"Press gently through your hands and lift your chest, keeping your hips on the floor and your shoulders down.",
+"Go only as high as feels easy on your back, then lower slowly."
+],
+"needs": [],
+"cue": null,
+"mistake": "Pushing up so high that the lower back pinches.",
+"seated": false
+},
+{
+"id": "knee_hug",
+"name": "Knees-to-Chest Hug",
+"primary_muscles": [
+"lower back"
+],
+"secondary_muscles": [
+"glutes"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": false,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Lie on your back and bring both knees towards your chest.",
+"Hold behind your knees and draw them in gently until your lower back feels long.",
+"Hold, or rock slowly side to side."
+],
+"needs": [],
+"cue": null,
+"mistake": "Pulling the knees in hard enough to lift the hips off the floor.",
+"seated": false
+},
+{
+"id": "lying_spinal_twist",
+"name": "Lying Spinal Twist",
+"primary_muscles": [
+"lower back"
+],
+"secondary_muscles": [
+"obliques",
+"glutes"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Lie on your back, arms out to the sides, knees bent and together.",
+"Let both knees fall slowly to one side, keeping both shoulders on the floor.",
+"Hold, breathing slowly. Bring them back up and switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Letting the opposite shoulder lift off the floor.",
+"seated": false
+},
+{
+"id": "standing_side_bend",
+"name": "Standing Side Bend",
+"primary_muscles": [
+"lats"
+],
+"secondary_muscles": [
+"obliques"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Stand tall, feet hip-width apart, and reach one arm up over your head.",
+"Lean slowly to the other side, reaching up and over, hips staying level.",
+"Hold, breathing into your side. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Leaning forward instead of straight to the side.",
+"seated": false
+},
+{
+"id": "seated_side_bend",
+"name": "Seated Side Bend",
+"primary_muscles": [
+"lats"
+],
+"secondary_muscles": [
+"obliques"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit tall in a chair, feet flat, and reach one arm up over your head.",
+"Lean slowly to the other side, keeping both hips on the seat.",
+"Hold, breathing into your side. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Lifting the opposite hip off the seat.",
+"seated": true
+},
+{
+"id": "butterfly_stretch",
+"name": "Butterfly Stretch",
+"primary_muscles": [
+"adductors"
+],
+"secondary_muscles": [
+"glutes"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": false,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit tall on the floor with the soles of your feet together and your knees falling out to the sides.",
+"Hold your ankles and lean forward a little from the hips, back long.",
+"Hold and let your knees sink slowly with each breath out."
+],
+"needs": [],
+"cue": null,
+"mistake": "Pressing the knees down with the elbows.",
+"seated": false
+},
+{
+"id": "neck_side_stretch",
+"name": "Neck Side Stretch",
+"primary_muscles": [
+"neck"
+],
+"secondary_muscles": [
+"traps"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": true,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit or stand tall with your shoulders relaxed.",
+"Tilt your head slowly so your ear moves towards one shoulder, keeping the other shoulder down.",
+"Hold, breathing slowly. Switch sides."
+],
+"needs": [],
+"cue": null,
+"mistake": "Pulling on the head with the hand instead of letting it tilt.",
+"seated": true
+},
+{
+"id": "deep_squat_hold",
+"name": "Supported Deep Squat Hold",
+"primary_muscles": [
+"adductors"
+],
+"secondary_muscles": [
+"glutes",
+"calves"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": false,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Stand with feet a little wider than your hips and hold a door frame, rail or sturdy chair.",
+"Sit down as deep as you comfortably can, heels down and knees following your toes.",
+"Hold there, breathing slowly, then stand up using your hands."
+],
+"needs": [],
+"cue": null,
+"mistake": "Letting the heels lift instead of going only as deep as they stay down.",
+"seated": false
+},
+{
+"id": "belly_breathing",
+"name": "Belly Breathing",
+"primary_muscles": [
+"abdominals"
+],
+"secondary_muscles": [],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": false,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Lie on your back with your knees bent, or sit tall, one hand on your belly.",
+"Breathe in slowly through your nose and let your belly rise under your hand.",
+"Breathe out a little longer than you breathed in, letting everything soften."
+],
+"needs": [],
+"cue": null,
+"mistake": "Lifting the shoulders and chest instead of letting the belly rise.",
+"seated": true
+},
+{
+"id": "standing_forward_fold",
+"name": "Standing Forward Fold",
+"primary_muscles": [
+"hamstrings"
+],
+"secondary_muscles": [
+"lower back",
+"calves"
+],
+"equipment": "body only",
+"mechanic": "isolation",
+"force": "static",
+"level": "beginner",
+"category": "mobility",
+"movement_pattern": "other",
+"unilateral": false,
+"garmin_category": "warm_up",
+"garmin_exercise_name": null,
+"instructions": [
+"Stand with feet hip-width apart and knees soft.",
+"Fold forward from the hips and let your head and arms hang heavy, bending the knees as much as you need.",
+"Hold, breathing slowly, then roll up slowly to stand."
+],
+"needs": [],
+"cue": null,
+"mistake": "Standing up fast, which can make you dizzy.",
+"seated": false
 },
 {
 "id": "3_4_sit_up",

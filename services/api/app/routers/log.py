@@ -13,6 +13,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app import i18n
 from app.auth import get_user_id, plan_not_on_hold
 from app.coach import plan_service, progress, warm_up_skips
 from app.coach import session_log as log_service
@@ -38,7 +39,11 @@ def _feed_profile_from_log(c, user_id: str, session: Session, entries: dict[str,
     """A logged workout is profile evidence: store the performed sets as manual
     observations (manual wins, DESIGN.md §2.6) and rebuild the persisted profile so the
     new workout shows up in traits immediately. Best-effort — logging itself already
-    succeeded."""
+    succeeded. A stretching workout is not training evidence: nothing to feed."""
+    from app.coach import mobility
+
+    if mobility.is_mobility(session):
+        return
     try:
         obs = session_log_to_observations(user_id, session, entries)
         if obs:
@@ -221,6 +226,9 @@ def _move(c, plan_id: str, session_id: str, new_date, user_id: str, *, anyway: b
     today = date.today()
     if new_date == today - timedelta(days=1):
         today = new_date  # the athlete's today, west of the server's clock
+    stretch = next((s for s in plan.mobility_sessions() if s.id == session_id), None)
+    if stretch is not None:
+        return _move_mobility(c, plan_id, session_id, new_date, today), "", None
     try:
         move = session_move.plan_move(plan, session_id, new_date, c.catalog, today=today,
                                       anyway=anyway)
@@ -260,6 +268,30 @@ def _move(c, plan_id: str, session_id: str, new_date, user_id: str, *, anyway: b
     return result.plan, move.note, result.plan.version
 
 
+def _move_mobility(c, plan_id: str, session_id: str, new_date, today) -> Plan:
+    """A stretching workout (app/coach/mobility.py) just changes day: it is never counted
+    as a workout, so no plan check or other workout follows it."""
+    if new_date < today:
+        raise HTTPException(422, {"reason": "move_refused", "message": i18n._("Pick today or a later day.")})
+
+    def _mut(p: Plan) -> None:
+        s = p.find_session(session_id)
+        if s is None:
+            raise HTTPException(404, "session not found")
+        if s.status == SessionStatus.done:
+            raise HTTPException(422, {"reason": "move_refused",
+                                      "message": i18n._("This workout is already done.")})
+        s.date = new_date
+
+    try:
+        return plan_service.update_plan(c.repo, plan_id, _mut)
+    except PlanNotFoundError as exc:
+        raise HTTPException(404, "plan not found") from exc
+    except PlanVersionConflict as exc:
+        raise HTTPException(
+            409, {"reason": "version_conflict", "current_version": exc.current_version}) from exc
+
+
 @router.post("/plans/{plan_id}/sessions/{session_id}/reschedule", response_model=Session)
 def reschedule_session(
     plan_id: str,
@@ -274,7 +306,7 @@ def reschedule_session(
     c = get_container()
     _load_owned_plan(c, plan_id, user_id)
     plan, _, _ = _move(c, plan_id, session_id, req.new_date, user_id)
-    return next(s for s in plan.all_sessions() if s.id == session_id)
+    return next(s for s in [*plan.all_sessions(), *plan.mobility_sessions()] if s.id == session_id)
 
 
 @router.post("/plans/{plan_id}/sessions/{session_id}/move", response_model=MoveOut)

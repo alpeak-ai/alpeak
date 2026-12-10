@@ -89,7 +89,7 @@ class Heard(Base):
     #: be harder ("Mondays I'm fresh").
     effort: Literal["lighter", "harder"] | None = None
     #: What a goal detail asks the plan to train: one of the app's focus areas.
-    focus: Literal["posture", "mobility", "core", "balance", "cardio"] | None = None
+    focus: Literal["posture", "mobility", "stretching_days", "core", "balance", "cardio"] | None = None
 
     @field_validator("kind", mode="before")
     @classmethod
@@ -106,7 +106,7 @@ class Heard(Base):
         allowed = {"side": ("left", "right", "both"),
                    "severity": ("mild", "moderate", "severe"),
                    "effort": ("lighter", "harder"),
-                   "focus": ("posture", "mobility", "core", "balance", "cardio"),
+                   "focus": ("posture", "mobility", "stretching_days", "core", "balance", "cardio"),
                    }[info.field_name]
         if info.field_name == "effort":
             # Near words the model uses for the same thing ("light", "easier", "less").

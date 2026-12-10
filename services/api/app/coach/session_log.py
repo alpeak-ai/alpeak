@@ -24,7 +24,8 @@ class LogError(ValueError):
 
 
 def find_session(plan: Plan, session_id: str) -> Session | None:
-    return next((s for s in plan.all_sessions() if s.id == session_id), None)
+    """A workout or a mobility session (logged and marked done the same way)."""
+    return plan.find_session(session_id)
 
 
 def bump(plan: Plan) -> None:

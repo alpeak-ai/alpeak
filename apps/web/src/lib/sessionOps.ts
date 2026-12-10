@@ -13,6 +13,7 @@ export function patchSession(plan: Plan, sessionId: string, patch: Partial<Sessi
       weeks: b.weeks.map((w) => ({
         ...w,
         sessions: w.sessions.map((s) => (s.id === sessionId ? { ...s, ...patch } : s)),
+        ...(w.mobility ? { mobility: w.mobility.map((s) => (s.id === sessionId ? { ...s, ...patch } : s)) } : {}),
       })),
     })),
   }

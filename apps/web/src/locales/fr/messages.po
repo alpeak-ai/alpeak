@@ -44,6 +44,12 @@ msgstr "{0, plural, one {# rép.} other {# rép.}}"
 msgid "{0, plural, one {# set} other {# sets}}"
 msgstr "{0, plural, one {# série} other {# séries}}"
 
+#. placeholder {0}: main.length
+#: src/components/Plan.tsx
+#: src/components/SessionSheets.tsx
+msgid "{0, plural, one {# stretch} other {# stretches}}"
+msgstr "{0, plural, one {# étirement} other {# étirements}}"
+
 #. placeholder {0}: l.sessions
 #: src/components/Progress.tsx
 msgid "{0, plural, one {# workout} other {# workouts}}"
@@ -343,6 +349,10 @@ msgstr "{n, plural, one {# exercice} other {# exercices}}"
 msgid "{n, plural, one {# star} other {# stars}}"
 msgstr "{n, plural, one {# étoile} other {# étoiles}}"
 
+#: src/components/Today.tsx
+msgid "{n, plural, one {# stretch} other {# stretches}}"
+msgstr "{n, plural, one {# étirement} other {# étirements}}"
+
 #: src/components/Progress.tsx
 msgid "{n, plural, one {# week in a row} other {# weeks in a row}}"
 msgstr "{n, plural, one {# semaine d’affilée} other {# semaines d’affilée}}"
@@ -523,8 +533,11 @@ msgstr "<0>Arrête, télécharge ou supprime tes données</0> à tout moment dan
 msgid "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
 msgstr "<0>L’IA n’a jamais ton nom ni ton e-mail, et tes données n’entraînent jamais l’IA.</0> Elle lit ton entraînement, tes données de santé et ton chat pour que ton coach puisse te répondre et ajuster tes séances."
 
+#. placeholder {0}: s.estimated_minutes
 #. placeholder {0}: session.estimated_minutes
+#: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
 msgid "~{0} min"
 msgstr "~{0} min"
 
@@ -2946,10 +2959,6 @@ msgstr "manquée"
 msgid "Missed"
 msgstr "Manquée"
 
-#: src/lib/plan.ts
-msgid "Mobility"
-msgstr "Mobilité"
-
 #: src/components/EventCards.tsx
 msgid "moderate"
 msgstr "modéré"
@@ -3976,6 +3985,11 @@ msgstr "Restaurer mes achats"
 
 #: src/components/Today.tsx
 msgctxt "workout card button"
+msgid "Resume"
+msgstr "Reprendre"
+
+#: src/components/Today.tsx
+msgctxt "workout card button"
 msgid "Resume workout"
 msgstr "Reprendre"
 
@@ -4462,6 +4476,11 @@ msgstr "Sport ou activité"
 msgid "Start"
 msgstr "Démarrer"
 
+#: src/components/Today.tsx
+msgctxt "workout card button"
+msgid "Start"
+msgstr "Commencer"
+
 #. placeholder {0}: allowance.trial_days
 #: src/components/Admin.tsx
 msgid "Start a {0}-day trial from today"
@@ -4580,6 +4599,10 @@ msgstr "Force"
 #: src/lib/traits.ts
 msgid "Stress"
 msgstr "Stress"
+
+#: src/lib/plan.ts
+msgid "Stretching"
+msgstr "Étirements"
 
 #: src/components/Membership.tsx
 msgid "Subscribe"

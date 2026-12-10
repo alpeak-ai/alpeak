@@ -255,7 +255,7 @@
       "checked": {
         "on": "2026-11-26",
         "read": "abstract",
-        "note": "48 h spacing read in a secondary summary (Kravitz, UNM), not in the abstract"
+        "note": "48 h spacing read in a secondary summary (Kravitz, UNM), not in the abstract; flexibility dose (>=2-3 d/wk, holds 10-30 s, 30-60 s for older persons, 60 s per muscle group, 2-4 repetitions) read in the same summary and ACSM's 2021 stretching guidelines update"
       }
     },
     {
@@ -882,6 +882,56 @@
       "checked": {
         "on": "2026-12-08",
         "read": "abstract"
+      }
+    },
+    {
+      "id": "alizadeh2023_rom",
+      "kind": "meta-analysis",
+      "authors": "Alizadeh S, Daneshjoo A, Zahiri A, Hadjizadeh Anvar S, Goudini R, Hicks JP, Konrad A, Behm DG",
+      "year": 2023,
+      "title": "Resistance Training Induces Improvements in Range of Motion: A Systematic Review and Meta-Analysis",
+      "journal": "Sports Med 53(3):707-722",
+      "doi": "10.1007/s40279-022-01804-x",
+      "pmid": "36622555",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9935664/",
+      "population": "adults, trained and untrained",
+      "finding": "Resistance training with external loads improved range of motion (ES 0.73 vs no training; more in untrained people, 1.04, than trained, 0.43), no differently from stretch training (ES 0.08); adding stretching to resistance training changed nothing measurable (4 studies).",
+      "checked": {
+        "on": "2026-12-10",
+        "read": "full_text"
+      }
+    },
+    {
+      "id": "afonso2021_rom",
+      "kind": "meta-analysis",
+      "authors": "Afonso J, Ramirez-Campillo R, Moscão J, Rocha T, Zacca R, Martins A, Milheiro AA, Ferreira J, Sarmento H, Clemente FM",
+      "year": 2021,
+      "title": "Strength Training versus Stretching for Improving Range of Motion: A Systematic Review and Meta-Analysis",
+      "journal": "Healthcare (Basel) 9(4):427",
+      "doi": "10.3390/healthcare9040427",
+      "pmid": "33917036",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8067745/",
+      "population": "adults (11 RCTs, 452 participants)",
+      "finding": "Strength training and stretching did not differ in range-of-motion gains (ES -0.22, 95% CI -0.55 to 0.12); studies varied widely.",
+      "checked": {
+        "on": "2026-12-10",
+        "read": "full_text"
+      }
+    },
+    {
+      "id": "shin2021_yoga_older",
+      "kind": "meta-analysis",
+      "authors": "Shin S",
+      "year": 2021,
+      "title": "Meta-Analysis of the Effect of Yoga Practice on Physical Fitness in the Elderly",
+      "journal": "Int J Environ Res Public Health 18:11663",
+      "doi": "10.3390/ijerph182111663",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8583600/",
+      "population": "older adults",
+      "finding": "Yoga improved balance (ES about 0.64), upper and lower limb strength (about 0.65 and 0.55) and lower-body flexibility (about 0.49) in older adults; signs of publication bias.",
+      "checked": {
+        "on": "2026-12-10",
+        "read": "full_text"
       }
     }
   ]

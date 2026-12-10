@@ -28,6 +28,7 @@ from app.models import (
     LastUse,
     Learning,
     Membership,
+    NewsState,
     Observation,
     Plan,
     ProfileTrait,
@@ -221,6 +222,10 @@ class Repository(Protocol):
 
     def save_feature_switches(self, switches: FeatureSwitches) -> FeatureSwitches: ...
 
+    def get_news_state(self) -> NewsState | None: ...
+
+    def save_news_state(self, state: NewsState) -> NewsState: ...
+
     def get_scheduler_state(self) -> SchedulerState | None: ...
 
     def save_scheduler_state(self, state: SchedulerState) -> SchedulerState: ...
@@ -329,6 +334,7 @@ class InMemoryRepository:
         self._allowance_config: AllowanceConfig | None = None
         self._join_config: JoinConfig | None = None
         self._feature_switches: FeatureSwitches | None = None
+        self._news_state: NewsState | None = None
         self._scheduler_state: SchedulerState | None = None
         self._consents: dict[str, Consent] = {}
         self._roles: dict[str, UserRole] = {}
@@ -677,6 +683,13 @@ class InMemoryRepository:
     def save_feature_switches(self, switches: FeatureSwitches) -> FeatureSwitches:
         self._feature_switches = switches
         return switches
+
+    def get_news_state(self) -> NewsState | None:
+        return self._news_state
+
+    def save_news_state(self, state: NewsState) -> NewsState:
+        self._news_state = state
+        return state
 
     def get_scheduler_state(self) -> SchedulerState | None:
         return self._scheduler_state

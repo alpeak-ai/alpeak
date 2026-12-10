@@ -1,0 +1,195 @@
+"""Announcements of new features (app.news, app/routers/news.py): sent only when an admin
+chooses, to the members who were already here, shown once, and as a phone notification
+only through app/push.py (its switch, caps and quiet hours).
+
+The real app behind the two-token seam (tests/test_tenancy.py) on the in-memory store, and
+Google's side of phone notifications on a local server (tests/test_push.py).
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from app import news, push
+from app.container import get_container
+from app.data.repository import InMemoryRepository
+from app.data.repository_sql import SqliteRepository
+from app.models import Account, NewsState, PendingPush, UserModel
+from tests.test_push import _at, _settings, google  # noqa: F401  (fixture)
+from tests.test_tenancy import AS_BOB, BOB, OWNER, two_user_client
+
+STRETCHING = news.ANNOUNCEMENTS[0]
+assert STRETCHING.id == "stretching"
+
+
+@pytest.fixture
+def client():
+    yield from two_user_client()
+
+
+def _member(repo, user_id: str, joined: datetime) -> None:
+    repo.save_account(Account(subject=f"iss|{user_id}", user_id=user_id, created_at=joined, last_seen_at=joined,
+                              activated_at=joined))
+
+
+def test_every_announcement_has_words_and_a_way_to_try_it():
+    ids = [a.id for a in news.ANNOUNCEMENTS]
+    assert len(ids) == len(set(ids))
+    for a in news.ANNOUNCEMENTS:
+        assert a.title and a.body and a.action and a.route.startswith("/")
+        assert len(a.body) <= push.MAX_TEXT  # whole on a lock screen
+        assert not a.starter or a.route == "/coach"
+
+
+def test_nothing_shows_until_an_admin_sends_it_then_once(client):
+    repo = get_container().repo
+    _member(repo, BOB, datetime.now(UTC) - timedelta(days=30))
+    assert client.get("/me/news", headers=AS_BOB).json()["item"] is None
+    listed = client.get("/admin/news", headers=OWNER).json()
+    row = next(r for r in listed if r["id"] == "stretching")
+    assert row["sent_at"] is None and row["reaches"] >= 1
+    assert client.get("/admin/news", headers=AS_BOB).status_code == 403
+    assert client.post("/admin/news/stretching", json={}, headers=AS_BOB).status_code == 403
+
+    sent = client.post("/admin/news/stretching", json={"push": False}, headers=OWNER).json()
+    assert sent["sent_at"] and not sent["push"] and sent["seen"] == 0
+    assert client.post("/admin/news/stretching", json={}, headers=OWNER).status_code == 409
+    assert client.post("/admin/news/nope", json={}, headers=OWNER).status_code == 404
+
+    item = client.get("/me/news", headers=AS_BOB).json()["item"]
+    assert item["id"] == "stretching" and item["route"] == "/coach" and item["starter"]
+    client.post("/me/news/seen", headers=AS_BOB)
+    assert client.get("/me/news", headers=AS_BOB).json()["item"] is None  # never again
+    row = next(r for r in client.get("/admin/news", headers=OWNER).json() if r["id"] == "stretching")
+    assert row["seen"] == 1
+
+
+def test_it_reads_in_the_members_language(client):
+    _member(get_container().repo, BOB, datetime.now(UTC) - timedelta(days=30))
+    client.post("/admin/news/stretching", json={}, headers=OWNER)
+    client.put("/me/settings", json={"locale": "fr"}, headers=AS_BOB)
+    item = client.get("/me/news", headers={**AS_BOB, "Accept-Language": "fr"}).json()["item"]
+    assert item["title"] == "Des étirements dans tes séances"
+
+
+def test_members_who_joined_after_it_never_see_it():
+    repo = InMemoryRepository()
+    now = datetime(2026, 12, 10, 12, tzinfo=UTC)
+    _member(repo, "old", now - timedelta(days=3))
+    news.send(repo, STRETCHING, push=False, now=now)
+    _member(repo, "new", now + timedelta(hours=1))
+    assert [a.id for a in news.pending(repo, "old", now + timedelta(days=1))] == ["stretching"]
+    assert news.pending(repo, "new", now + timedelta(days=1)) == []
+    assert news.reach(repo, STRETCHING, news.state(repo).sent["stretching"]) == (1, 0)
+
+
+def test_waiting_members_deleted_and_blocked_accounts_are_left_out():
+    repo = InMemoryRepository()
+    now = datetime(2026, 12, 10, 12, tzinfo=UTC)
+    before = now - timedelta(days=3)
+    from app.models.account import Access
+
+    repo.save_account(Account(subject="i|w", user_id="w", created_at=before, access=Access.waiting))
+    repo.save_account(Account(subject="i|d", user_id="d", created_at=before, deleted_at=before))
+    repo.save_account(Account(subject="i|b", user_id="b", created_at=before, blocked_at=before))
+    news.send(repo, STRETCHING, push=False, now=now)
+    assert news.reach(repo, STRETCHING, news.state(repo).sent["stretching"]) == (0, 0)
+    assert all(news.pending(repo, u, now) == [] for u in ("w", "d", "b"))
+
+
+def test_it_stops_showing_after_a_month_or_when_withdrawn():
+    repo = InMemoryRepository()
+    now = datetime(2026, 12, 10, 12, tzinfo=UTC)
+    _member(repo, "u1", now - timedelta(days=3))
+    news.send(repo, STRETCHING, push=False, now=now)
+    assert news.pending(repo, "u1", now + news.SHOW_FOR - timedelta(hours=1))
+    assert news.pending(repo, "u1", now + news.SHOW_FOR) == []
+    news.withdraw(repo, "stretching")
+    assert news.pending(repo, "u1", now + timedelta(days=1)) == []
+
+
+def test_a_feature_switched_off_for_them_is_not_announced(monkeypatch):
+    from app import features
+
+    repo = InMemoryRepository()
+    now = datetime(2026, 12, 10, 12, tzinfo=UTC)
+    _member(repo, "u1", now - timedelta(days=3))
+    gated = news.Announcement("x", "X", "Y.", "Try it", feature="push")
+    monkeypatch.setattr(news, "ANNOUNCEMENTS", (gated,))
+    features.set_member(repo, "push", "u1", False)
+    news.send(repo, gated, push=False, now=now)
+    assert news.pending(repo, "u1", now) == []
+    features.set_member(repo, "push", "u1", None)
+    assert [a.id for a in news.pending(repo, "u1", now)] == ["x"]
+
+
+# ------------------------------------------------------------------ phone notifications
+
+
+def _phone(repo, user_id: str, joined: datetime, **switches) -> None:
+    _member(repo, user_id, joined)
+    user = UserModel(user_id=user_id, **switches)
+    push.add_device(user, f"phone-{user_id}", "android", "Europe/Zurich")
+    repo.save_user_model(user)
+
+
+def test_with_a_notification_it_goes_through_the_push_rules(google):  # noqa: F811
+    settings, repo = _settings(google), InMemoryRepository()
+    sent_at = _at(10, 9)
+    _phone(repo, "yes", sent_at - timedelta(days=5))
+    _phone(repo, "off", sent_at - timedelta(days=5), push_news=False)
+    _phone(repo, "later", sent_at + timedelta(hours=1))
+    _member(repo, "nophone", sent_at - timedelta(days=5))
+    _, queued = news.send(repo, STRETCHING, push=True, settings=settings, now=sent_at)
+    assert queued == 1
+    (waiting,) = repo.get_user_model("yes").push_outbox
+    assert waiting.kind == push.NEWS and waiting.route == "/news/stretching"
+    assert waiting.not_before == _at(10, 12, 30)
+    assert not repo.get_user_model("off").push_outbox
+    assert push.flush(settings, repo, repo.get_user_model("yes"), _at(10, 12, 31)) == 1
+    (msg,) = google.sent
+    assert msg["data"] == {"route": "/news/stretching"}
+    assert msg["notification"]["body"] == STRETCHING.body
+
+
+def test_the_coachs_news_goes_first_when_only_one_fits_the_day(google):  # noqa: F811
+    settings, repo = _settings(google), InMemoryRepository()
+    _phone(repo, "u1", _at(1, 9))
+    user = repo.get_user_model("u1")
+    user.push_outbox = [
+        PendingPush(kind=push.NEWS, text="New thing.", route="/news/x", queued_at=_at(10, 9),
+                    not_before=_at(10, 9)),
+        PendingPush(kind=push.WEEK, text="Tuesday's workout is now on Thursday.", route="/today",
+                    queued_at=_at(10, 9), not_before=_at(10, 9)),
+    ]
+    repo.save_user_model(user)
+    assert push.flush(settings, repo, repo.get_user_model("u1"), _at(10, 9, 5)) == 1
+    (msg,) = google.sent
+    assert msg["data"] == {"route": "/today"}
+
+
+def test_withdrawing_drops_the_notifications_still_waiting(google):  # noqa: F811
+    settings, repo = _settings(google), InMemoryRepository()
+    _phone(repo, "u1", _at(1, 9))
+    news.send(repo, STRETCHING, push=True, settings=settings, now=_at(10, 9))
+    assert repo.get_user_model("u1").push_outbox
+    news.withdraw(repo, "stretching")
+    assert not repo.get_user_model("u1").push_outbox
+
+
+def test_the_switch_is_in_settings(client):
+    r = client.put("/me/settings", json={"push_news": False}, headers=AS_BOB).json()
+    assert r["push_news"] is False and r["push_week"] is True
+    assert client.get("/me/settings", headers=AS_BOB).json()["push_news"] is False
+
+
+def test_what_was_sent_is_kept_in_the_database(tmp_path):
+    repo = SqliteRepository(f"sqlite:///{tmp_path}/n.db")
+    assert repo.get_news_state() is None
+    st = NewsState()
+    repo.save_news_state(st)
+    news.send(repo, STRETCHING, push=False, now=datetime(2026, 12, 10, tzinfo=UTC))
+    stored = repo.get_news_state()
+    assert stored is not None and "stretching" in stored.sent

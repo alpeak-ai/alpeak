@@ -92,7 +92,27 @@ def _when(slot: str) -> str:
         return _("in the evening")
     if slot.startswith("lunch") or slot in ("midday", "noon"):
         return _("around lunchtime")
+    if slot == "night":
+        return _("at night")
     return _("at {slot}", slot=slot)  # "at night", "at 7am"
+
+
+def _usual_time_question(value: dict) -> str | None:
+    """A window learned from their workouts (app/coach/training_time.py), in slot words."""
+    from app.coach.training_time import slots
+
+    by_part = slots(value)
+    week, weekend = by_part.get("weekdays"), by_part.get("weekend")
+    if week and weekend and week != weekend:
+        return _("Do you usually train {weekdays} on weekdays, and {weekend} at weekends?",
+                 weekdays=_when(week), weekend=_when(weekend))
+    if week and weekend:
+        return _("Do you usually train {when}?", when=_when(week))
+    if week:
+        return _("Do you usually train {when} on weekdays?", when=_when(week))
+    if weekend:
+        return _("Do you usually train {when} at weekends?", when=_when(weekend))
+    return None
 
 
 def question(trait: ProfileTrait) -> str | None:
@@ -115,6 +135,8 @@ def question(trait: ProfileTrait) -> str | None:
     if key in TRAINING_DAY_KEYS:
         return _("Do you usually train on {days}?", days=_days(value))
     if key == "preferred_training_time":
+        if isinstance(value, dict):
+            return _usual_time_question(value)
         return _("Do you like to train {when}?", when=_when(str(value)))
     if key == "equipment_access":
         return _("Can you train with {gear}?", gear=_gear(value))

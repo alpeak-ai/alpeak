@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from datetime import date as date_
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, Field, field_serializer
@@ -205,6 +206,10 @@ class LogSessionRequest(BaseModel):
     mark_done: bool = True
     #: From the live workout: the warm-up was done or skipped.
     warm_up: Literal["done", "skipped"] | None = None
+    #: From the live workout: when it started, with the device's UTC offset
+    #: ("2026-12-10T18:05:00+01:00"). Teaches the coach when they usually train
+    #: (app/coach/training_time.py); a log typed in later sends none.
+    started_at: datetime | None = None
 
 
 class DeleteLogOut(BaseModel):

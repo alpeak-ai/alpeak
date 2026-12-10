@@ -749,6 +749,10 @@ def concrete_steerable_value(key: str, value: Any) -> Any | None:
     if k == "preferred_equipment":
         return preferred_equipment_kinds(value) or None
     if k == "preferred_training_time":
+        if isinstance(value, dict):  # a window learned from workouts (training_time.py)
+            from app.coach.training_time import clean
+
+            return clean(value)
         if not isinstance(value, str):
             return None
         m = _TIME_OF_DAY.search(value)

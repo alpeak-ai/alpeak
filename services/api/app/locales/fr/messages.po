@@ -1019,6 +1019,26 @@ msgid "around lunchtime"
 msgstr "à midi"
 
 #: app/coach/confirm_questions.py
+msgid "at night"
+msgstr "tard le soir"
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {weekdays} on weekdays, and {weekend} at weekends?"
+msgstr "Tu t’entraînes plutôt {weekdays} en semaine, et {weekend} le week-end ?"
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {when}?"
+msgstr "Tu t’entraînes plutôt {when} ?"
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {when} on weekdays?"
+msgstr "En semaine, tu t’entraînes plutôt {when} ?"
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {when} at weekends?"
+msgstr "Le week-end, tu t’entraînes plutôt {when} ?"
+
+#: app/coach/confirm_questions.py
 msgid "Is your goal {goals}?"
 msgstr "Ton objectif est-il de {goals} ?"
 

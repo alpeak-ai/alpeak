@@ -11,7 +11,7 @@ import { useStore } from '../store'
 import { creditLine } from '../lib/integrations'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { weekdayName } from '../i18n'
+import { intlLocale, weekdayName } from '../i18n'
 
 /**
  * The Profile tab over the structured profile (DESIGN.md §5, §13). The overview is short:
@@ -138,6 +138,19 @@ const FIELDS = (): Record<string, FieldDef> => ({
       choices: [30, 45, 60, 75, 90].map((n) => ({ value: n, label: t`${n} min` })),
     },
   },
+  'schedule.training_time': {
+    label: t`Usual time`,
+    editor: {
+      kind: 'choice',
+      choices: [
+        { value: 'early morning', label: t`Early morning` },
+        { value: 'morning', label: t`Morning` },
+        { value: 'lunchtime', label: t`Lunchtime` },
+        { value: 'afternoon', label: t`Afternoon` },
+        { value: 'evening', label: t`Evening` },
+      ],
+    },
+  },
   'capabilities.experience_level': {
     label: t`Experience`,
     editor: {
@@ -194,6 +207,26 @@ function fmt(value: unknown, unit?: string): string {
       .join(' · ')
   }
   return cap(String(value))
+}
+
+/** "18:00-19:30" in the reader's own clock ("6:00 – 7:30 PM", "18:00 – 19:30"). */
+function timeRange(range: string): string {
+  const m = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/.exec(range)
+  if (!m) return range
+  const at = (h: string, min: string) => new Date(2000, 0, 1, Number(h), Number(min))
+  const f = new Intl.DateTimeFormat(intlLocale(), { hour: 'numeric', minute: '2-digit' })
+  return f.formatRange(at(m[1], m[2]), at(m[3], m[4]))
+}
+
+/** The usual training time learned from their workouts, weekdays and weekends apart. */
+export function usualTime(value: unknown): string | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const v = value as { weekdays?: string; weekend?: string }
+  const parts = [
+    v.weekdays ? t`Weekdays ${timeRange(v.weekdays)}` : '',
+    v.weekend ? t`Weekends ${timeRange(v.weekend)}` : '',
+  ].filter(Boolean)
+  return parts.length ? parts.join('\n') : null
 }
 
 function fieldAt(sp: StructuredProfile, path: string): ProfileField | undefined {
@@ -358,7 +391,8 @@ export function ProfileCards(props: Props) {
     // A choice shows its own label ("Prefer not to say"), not the stored value.
     const pick = def.editor?.kind === 'choice' && field && typeof field.value === 'string'
       ? def.editor.choices.find((c) => c.value === field.value) : undefined
-    const shown = pick && field ? { ...field, value: pick.label } : field
+    const learned = path === 'schedule.training_time' ? usualTime(field?.value) : null
+    const shown = pick && field ? { ...field, value: pick.label } : learned && field ? { ...field, value: learned } : field
     return <FieldRow key={path} label={def.label} unit={def.unit} field={shown} onTap={edit(path)} sub={sub} />
   }
   const saveField = async (path: string, value: unknown) => {
@@ -452,6 +486,7 @@ export function ProfileCards(props: Props) {
             {row('schedule.days_per_week')}
             {row('schedule.training_days')}
             {row('schedule.session_minutes')}
+            {sp.schedule.training_time && row('schedule.training_time')}
           </div>
         </Card>
         {notes.length > 0 && (

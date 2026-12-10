@@ -392,13 +392,15 @@ def _target_rir(presc) -> int | None:
 
 
 def session_log_to_observations(
-    user_id: str, session: Session, entries: dict[str, Actual]
+    user_id: str, session: Session, entries: dict[str, Actual],
+    local_start: datetime | None = None,
 ) -> list[Observation]:
     """Convert a manual session log (prescription_id → Actual) into per-set observations
     with source="manual" (manual entries win, DESIGN.md §2.6) so logged workouts feed the
     same extractors as provider data. One observation per performed set, mirroring
     `activity_to_observations`, with an idempotent external id per (session, prescription,
-    performed_at, set index)."""
+    performed_at, set index). `local_start`: when the workout started on the athlete's own
+    clock, from the live workout (app/coach/training_time.py reads it)."""
     observations: list[Observation] = []
     by_id = {p.id: p for p in session.prescriptions}
     for presc_id, actual in entries.items():
@@ -431,6 +433,8 @@ def session_log_to_observations(
                         **({"rir": _target_rir(presc)}
                            if actual.rpe is None and _target_rir(presc) is not None else {}),
                         "parent_external_id": f"manual:{session.id}",
+                        **({"local_start": local_start.replace(tzinfo=None).isoformat(
+                            timespec="minutes")} if local_start is not None else {}),
                         # Manual wins: the watch's copy of this slot that day isn't
                         # counted again (see superseded_set_ids).
                         **({"supersedes": supersedes_for(session, presc, day)}

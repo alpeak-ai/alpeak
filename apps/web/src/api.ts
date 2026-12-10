@@ -1,6 +1,5 @@
 import type {
   Activity,
-  ReceivedDay,
   AdminAllowance,
   AdminJoin,
   GiftConfig,
@@ -1031,16 +1030,6 @@ export async function getActivities(q: { start?: string; end?: string; planId?: 
     const res = await apiFetch(`${API_URL}/activities?${params}`)
     if (!res.ok) return []
     return (await json<{ activities: Activity[] }>(res)).activities ?? []
-  } catch { return [] }
-}
-
-/** GET /integrations/{id}/received: what a connection brought in, day by day, newest first.
- *  Empty when the server is older or unreachable: it's there for people who want to check. */
-export async function getReceived(providerId: string, days = 7): Promise<ReceivedDay[]> {
-  try {
-    const res = await apiFetch(`${API_URL}/integrations/${encodeURIComponent(providerId)}/received?days=${days}`)
-    if (!res.ok) return []
-    return (await json<{ days: ReceivedDay[] }>(res)).days ?? []
   } catch { return [] }
 }
 

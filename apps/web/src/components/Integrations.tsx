@@ -1,12 +1,12 @@
 import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
-import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities, getReceived, setAutoSync, API_URL } from '../api'
+import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities, setAutoSync, API_URL } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
 import { isNative } from '../native'
 import { capabilityLine, syncFailureReason } from '../lib/integrations'
 import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
-import type { Activity, Integration, Integrations, ReceivedDay } from '../types'
+import type { Activity, Integration, Integrations } from '../types'
 import { activityTitle } from './Activities'
 import { addDays, fmtDay, isoDay } from '../lib/plan'
 import { Icon } from './ui/Icon'
@@ -87,52 +87,6 @@ export function ConnectSheet({ provider, onClose, onBack, onConnected }: {
 }) {
   if (provider.connect_method === 'phone_app') return <PhoneStoreSheet provider={provider} onClose={onClose} onBack={onBack} onConnected={onConnected} />
   return <GarminConsentSheet provider={provider} onClose={onClose} onBack={onBack} />
-}
-
-/** "What came in": closed by default, for people who want to check what each recent day
- *  brought (sleep, HRV, resting heart rate, Body Battery, workouts). Loaded on first open. */
-function WhatCameIn({ provider }: { provider: Integration }) {
-  const { offline } = useStore()
-  const [open, setOpen] = useState(false)
-  const [days, setDays] = useState<ReceivedDay[] | null>(null)
-  useEffect(() => {
-    if (!open || offline) return
-    let live = true
-    void getReceived(provider.id).then((d) => { if (live) setDays(d) })
-    return () => { live = false }
-  }, [open, offline, provider.id, provider.last_sync_at])
-  return (
-    <details className="what-came-in" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary><Trans context="day by day">What came in</Trans></summary>
-      {provider.attribution && <p className="hint credit">{t`From ${provider.attribution}`}</p>}
-      {days === null ? (
-        open && !offline && <p className="hint"><Trans>Loading…</Trans></p>
-      ) : days.length === 0 ? (
-        <p className="hint"><Trans>Nothing in the last 7 days.</Trans></p>
-      ) : (
-        <ul className="plain-list">
-          {days.map((d) => (
-            <li key={d.day}>
-              <span className="came-in-day">{fmtDay(d.day)}</span>
-              <span className="dim grow came-in-what">{receivedParts(d).join(' · ')}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </details>
-  )
-}
-
-function receivedParts(d: ReceivedDay): string[] {
-  const n = (v: number) => new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 1 }).format(v)
-  const parts: string[] = []
-  if (d.sleep_hours != null) parts.push(t`Sleep ${n(d.sleep_hours)} h`)
-  if (d.hrv != null) parts.push(t`HRV ${n(Math.round(d.hrv))} ms`)
-  if (d.resting_heart_rate != null) parts.push(t`Resting heart rate ${n(Math.round(d.resting_heart_rate))}`)
-  if (d.body_battery != null) parts.push(t`Body Battery ${n(Math.round(d.body_battery))}`)
-  if (d.workouts === 1) parts.push(t`1 workout`)
-  else if (d.workouts > 1) parts.push(t`${d.workouts} workouts`)
-  return parts
 }
 
 /** The provider's own app icon, as its terms ask next to the app's name when connecting. */
@@ -332,7 +286,6 @@ function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; 
           </ul>
         </div>
       )}
-      <WhatCameIn provider={provider} />
       {failed && <p className="detail">{syncFailureReason(provider.last_sync_detail)}</p>}
       {provider.connect_method === 'phone_app' && phoneStore() === 'health_connect' && (
         <button className="btn ghost block" onClick={() => { void openStoreSettings().catch((e: unknown) => toast(errMsg(e), 'error')) }}><Trans>Choose what's shared</Trans></button>

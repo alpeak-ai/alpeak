@@ -19,6 +19,10 @@ msgstr ", {skipped} laissées de côté car elles ne semblent pas réelles"
 msgid ", left out 1 that doesn't look like a real one"
 msgstr ", 1 laissée de côté car elle ne semble pas réelle"
 
+#: src/components/You.tsx
+msgid "(phone app {installed})"
+msgstr "(application {installed})"
+
 #. placeholder {0}: main.length
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -428,6 +432,10 @@ msgstr "Compte de {name} supprimé"
 #: src/components/LiveWorkout.tsx
 msgid "{nDone} of {total} sets done"
 msgstr "{nDone} séries sur {total} faites"
+
+#: src/components/You.tsx
+msgid "{newer} is out, reopen Alpeak to get it"
+msgstr "la {newer} est sortie, rouvre Alpeak pour l’avoir"
 
 #: src/components/SessionSheets.tsx
 msgid "{otherLabel} instead"
@@ -4212,11 +4220,6 @@ msgstr "Envoyé, avec des problèmes"
 msgid "Server"
 msgstr "Serveur"
 
-#. placeholder {0}: health.version
-#: src/components/You.tsx
-msgid "server {0} (reload to update)"
-msgstr "serveur {0} (recharge pour mettre à jour)"
-
 #: src/components/AdminFeatures.tsx
 msgid "Server default: {def}"
 msgstr "Par défaut sur le serveur : {def}"
@@ -5204,8 +5207,8 @@ msgid "Values"
 msgstr "Valeurs"
 
 #: src/components/You.tsx
-msgid "Version {__APP_VERSION__}"
-msgstr "Version {__APP_VERSION__}"
+msgid "Version {running}"
+msgstr "Version {running}"
 
 #: src/components/WhySheet.tsx
 msgid "very low certainty"

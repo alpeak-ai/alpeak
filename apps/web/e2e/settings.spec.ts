@@ -17,3 +17,10 @@ test('settings rows sit in short groups, in order', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Admin' })).toBeVisible()
   await expect(page.locator('.settings-group').getByRole('button', { name: 'Admin' })).toHaveCount(0)
 })
+
+test('the bottom of settings says which version this is', async ({ page }) => {
+  await onboard(page)
+  await tab(page, 'Settings').click()
+  // Same release on the web and the server: just the number, nothing to act on.
+  await expect(page.locator('.version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
+})

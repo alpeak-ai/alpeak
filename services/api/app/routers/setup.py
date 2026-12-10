@@ -15,6 +15,7 @@ runs (app/coach/onboarding.py), so the preview says what the real build will.
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections import deque
@@ -31,6 +32,8 @@ from app.models import UserModel
 from app.models.plan import Session
 from app.models.profile import PlanningInputs
 from app.routers.waitlist import client_address
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -142,5 +145,10 @@ def setup_preview(req: PreviewIn) -> PreviewOut:
 def setup_preview_route(req: PreviewIn, request: Request) -> PreviewOut:
     out, repo, user = _preview(req)
     if out.recap is not None and _may_build(client_address(request), time.monotonic()):
-        out.week = first_week(repo, user)
+        try:
+            out.week = first_week(repo, user)
+        except Exception:
+            # Never an error screen in setup: the recap still comes back and the plan
+            # screen shows it without the days (as when the week limit is reached).
+            logger.exception("Setup preview: the first week failed to build")
     return out

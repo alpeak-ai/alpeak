@@ -2090,6 +2090,17 @@ def lead_in_days(schedule: list[int], block_start: date, from_day: date,
     return days
 
 
+def _day_has_work(kind: str, catalog: ExerciseCatalog, equipment: list[str],
+                  constraints: _Constraints) -> bool:
+    """A split day of this kind has at least one exercise the athlete can do."""
+    muscles = DAY_MUSCLES.get(kind)
+    if muscles is None:
+        return True
+    return any(constraints.allows(ex) and ex.primary_muscles
+               and set(ex.primary_muscles) <= muscles
+               for p in _DAY_PATTERNS[kind] for ex in catalog.by_pattern(p, equipment))
+
+
 def _lead_in_week(schedule: list[int], block_start: date, from_day: date | None,
                   any_day: bool, build) -> Week | None:
     """The short first week (schedule.start_this_week.v1): the chosen training days from
@@ -2197,6 +2208,10 @@ def _assemble(
 
     kinds = day_kinds(days, user.split_choice)
     ppl = wants_ppl(days, user.split_choice)
+    if ppl and not all(_day_has_work(k, catalog, user.equipment, constraints) for k in kinds):
+        # A push or pull day with nothing they can do (all pulling kept out for their upper
+        # back, say) would be an empty workout: upper and lower days spread what they can.
+        kinds, ppl = day_kinds(days), False
     constraints = replace(constraints, full_days=kinds.count("full"))
 
     def day_type(slot: int) -> str:

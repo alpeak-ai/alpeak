@@ -30,7 +30,8 @@ import pytest
 from app.coach import onboarding
 from app.models import UserModel
 from app.models.profile import PlanningInputs
-from app.routers.setup import PreviewIn, setup_preview
+from app.routers.setup import PreviewIn, first_week, setup_preview
+from app.routers.setup import _preview as preview_with_store
 
 Answers = dict[str, list[str]]
 
@@ -184,6 +185,42 @@ def test_every_combination_of_the_questions_that_shape_the_programme():
                 assert "upper-body and lower-body" in r.recap.plan, a
             count += 1
     assert count > 5000
+
+
+# "Something else" plans as get_fitter until the coach reads it (test below).
+PLAN_GOALS = [g for g in C["goal"] if g != "other"]
+
+
+@pytest.mark.parametrize("goal,age", list(itertools.product(PLAN_GOALS, C["age"])))
+def test_every_combination_builds_its_first_week(goal: str, age: str):
+    """The plan screen's week is the real programme build (first_week, as after sign-in).
+    From 60, 4 or 5 days a week failed it: the balance finisher on every workout counted as
+    calves on days in a row, the build refused its own programme and setup showed a server
+    error (2026-12-10). Goal x age x experience x days x split, every one built; length,
+    days chosen or any, equipment, body areas and the rest of the about screen rotating
+    alongside. Split by goal and age so the parallel run spreads it."""
+    about = _cycle(about_answers())
+    kits = _cycle(kit_answers())
+    injuries = _cycle(injury_answers())
+    minutes = _cycle(C["session_minutes"])
+    count = 0
+    for exp, d in itertools.product(C["experience"], C["days_per_week"]):
+        n = int(d)
+        for split in (C["split"] if n >= 4 else [None]):
+            kit, kg = next(kits)
+            a: Answers = {
+                "goal": [goal], "experience": [exp], **next(about), "age": [age],
+                "days_per_week": [d], "training_days": ["any"] if count % 2 else WEEKDAYS[:n],
+                "session_minutes": [next(minutes)], **kit, **next(injuries),
+            }
+            if split:
+                a["split"] = [split]
+            out, repo, user = preview_with_store(PreviewIn(answers=a, dumbbell_max_kg=kg))
+            assert out.recap is not None, (a, out.missing)
+            assert first_week(repo, user), a
+            count += 1
+    assert count == len(C["experience"]) * sum(
+        len(C["split"]) if int(d) >= 4 else 1 for d in C["days_per_week"])
 
 
 def test_a_goal_in_their_own_words_shows_an_all_round_programme_until_the_coach_reads_it():

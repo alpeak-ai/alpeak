@@ -812,6 +812,16 @@ export interface SyncActivity {
 }
 
 /** A workout that came in from a watch or phone (GET /activities). */
+/** One day of what a connection brought in (GET /integrations/{id}/received). */
+export interface ReceivedDay {
+  day: string
+  workouts: number
+  sleep_hours: number | null
+  hrv: number | null
+  resting_heart_rate: number | null
+  body_battery: number | null
+}
+
 export interface Activity {
   id: string
   source: string

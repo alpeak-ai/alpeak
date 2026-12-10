@@ -1597,6 +1597,11 @@ h1, h2, h3 { text-wrap: balance; }
 .week-strip .day .mark { position: absolute; bottom: -4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--muted); }
 .recent-activities { margin-top: 16px; }
 .recent-activities h3 { font-size: 0.9375rem; margin: 0 0 6px; }
+.what-came-in { margin-top: 16px; }
+.what-came-in summary { cursor: pointer; font-weight: 600; font-size: 0.9375rem; padding: 6px 0; }
+.what-came-in .hint { margin: 2px 0 6px; }
+.what-came-in .came-in-day { white-space: nowrap; }
+.what-came-in .came-in-what { white-space: normal; text-align: right; }
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .plain-list li { display: flex; gap: 12px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.9688rem; }
 .plain-list li:first-child { border-top: 0; }

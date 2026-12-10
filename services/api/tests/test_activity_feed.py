@@ -21,7 +21,8 @@ def _legs_day_ahead(plan):
     """An upcoming open workout that trains the legs, and the day before it."""
     cat = get_container().catalog
     for s in plan.all_sessions():
-        if s.date <= date.today() or s.status != SessionStatus.planned:
+        # Two days out at least: the day before it must still be ahead of today.
+        if s.date <= date.today() + timedelta(days=1) or s.status != SessionStatus.planned:
             continue
         muscles = {m for p in s.prescriptions if (ex := cat.get(p.exercise_id)) for m in ex.primary_muscles or []}
         if "quadriceps" in muscles:

@@ -228,6 +228,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .day.planned .dot { background: var(--surface-2); color: var(--fg); }
 .day.done .dot { background: var(--accent); color: var(--accent-fg); }
+.day.stretch .dot { background: transparent; border: 1.5px solid var(--surface-2); color: var(--fg); }
 .day.skipped .dot, .day.missed .dot { background: transparent; border: 1.5px dashed var(--dim); color: var(--dim); }
 .day.today .dot { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-strong); }
 .day.today .dow { color: var(--accent-text); }
@@ -1617,3 +1618,8 @@ h1, h2, h3 { text-wrap: balance; }
 .hint.credit { font-size: 0.8125rem; margin: 8px 0 0; }
 .app-tile { border-radius: 22%; flex: none; margin-right: 10px; }
 .app-tile-row { display: flex; align-items: center; margin: 0 0 12px; }
+
+/* Stretching workouts (rest days): smaller than a workout, never counted as one. */
+.upnext.stretch .upnext-title { font-size: 1.125rem; }
+.upnext.stretch .upnext-actions .btn { flex: 0 0 auto; }
+.srow.stretch .srow-title { font-weight: 560; }

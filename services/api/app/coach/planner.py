@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 
 from app import i18n, rulebook
-from app.coach import capability, novelty, plan_length, rest, safety
+from app.coach import capability, mobility, novelty, plan_length, rest, safety
 from app.coach.plan_brief import FOCUS_PICKS, SEATED_NOTE, PlanBrief
 from app.data.exercise_db import ExerciseCatalog, fits
 from app.models import (
@@ -582,6 +582,12 @@ class _Constraints:
     seated: bool = False
     # Full-body workouts a week (selection.trunk_every_full_day.v1 reads the other days).
     full_days: int = 0
+    # Mobility sessions on rest days (mobility.sessions.v1): they asked to work on
+    # mobility; weekdays taken by a weekly sport or a day they can't train; and stretching
+    # practices of their own (yoga, Pilates), each counting as one session.
+    mobility_focus: bool = False
+    busy_days: frozenset[int] = frozenset()
+    own_practice: tuple[str, ...] = ()
     # The answers above for each exercise, worked out once: building a plan asks the same
     # exercise thousands of times. Constraints never change (frozen; `replace` starts empty).
     _memo: dict[tuple[str, str], bool] = field(
@@ -1870,6 +1876,7 @@ def _build_plan(
     if kit != list(user.equipment):
         user = user.model_copy(update={"equipment": kit})
     constraints = _with_brief(_constraints_for(user, inputs, history), brief, catalog, user)
+    constraints = _with_weekly_events(constraints, inputs)
     # A ramp-up week after a break comes on top of the plan's weeks (block.length.ramp.v1).
     ramped = constraints.ramp and length.can_ramp
     weeks = length.weeks + (int(_RAMP_WEEKS["extra_weeks"]) if ramped else 0)
@@ -1991,7 +1998,8 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
         why.append(BOOK.rule("novelty.budget.v1").trace(
             None if n else "none", kind="novelty", budget=n, appetite=constraints.appetite,
             chosen=sum(1 for e in block.novelty if e.budgeted)))
-    block.why = why
+    # The mobility sessions' reasons (_add_mobility) come last.
+    block.why = why + [w for w in block.why if w.kind == "mobility"]
     return plan
 
 
@@ -2103,6 +2111,41 @@ def _day_has_work(kind: str, catalog: ExerciseCatalog, equipment: list[str],
                for p in _DAY_PATTERNS[kind] for ex in catalog.by_pattern(p, equipment))
 
 
+def mobility_picks(constraints: _Constraints, user: UserModel) -> dict[str, object]:
+    """How a mobility session's holds are picked for this athlete (mobility.sessions.v1)."""
+    return {
+        "seated": constraints.seated,
+        "standing_first": constraints.older or constraints.high_body_weight,
+        "after_birth": constraints.after_birth,
+        "no_kneeling": bool(constraints.knee_only_muscles or constraints.knee_only_patterns),
+        "allows": constraints.option_ok,
+        "hold_seconds": int(mobility.RULE["older_hold_seconds"] if constraints.older
+                            else mobility.RULE["hold_seconds"]),
+    }
+
+
+def _add_mobility(weeks: list[Week], block_start: date, schedule: list[int],
+                  constraints: _Constraints, catalog: ExerciseCatalog, user: UserModel,
+                  peak_day: date | None) -> list[Why]:
+    """The block's mobility sessions on rest days (mobility.sessions.v1), for the people
+    they help most; their own yoga or Pilates counts as one. Returns the block's why."""
+    variant = mobility.who(older=constraints.older, after_birth=constraints.after_birth,
+                           asked=constraints.mobility_focus)
+    if variant is None:
+        return []
+    own = list(constraints.own_practice)
+    n = max(0, int(mobility.RULE["days_per_week"]) - len(own))
+    weekdays = mobility.days(schedule, n, constraints.busy_days)
+    picks = mobility_picks(constraints, user)
+    rest_from = (peak_day - timedelta(days=plan_length.rest_days_before())
+                 if peak_day is not None else None)
+    mobility.add_to_weeks(weeks, block_start, weekdays, catalog=catalog, variant=variant,
+                          rest_from=rest_from, **picks)
+    built = sum(len(w.mobility) for w in weeks)
+    return mobility.block_why(variant, hold=int(picks["hold_seconds"]),  # type: ignore[arg-type]
+                              own=own, built=built)
+
+
 def _lead_in_week(schedule: list[int], block_start: date, from_day: date | None,
                   any_day: bool, build) -> Week | None:
     """The short first week (schedule.start_this_week.v1): the chosen training days from
@@ -2164,6 +2207,19 @@ def _priority_pick(phrase: str, catalog: ExerciseCatalog, constraints: _Constrai
     return best.id
 
 
+def _with_weekly_events(constraints: _Constraints, inputs: PlanningInputs | None) -> _Constraints:
+    """Weekly events as mobility constraints (mobility.sessions.v1): their days stay free
+    of mobility sessions, and a weekly yoga or Pilates class counts as one."""
+    recurring = [e for e in (inputs.recurring_events if inputs else [])
+                 if str(e.get("weekday", "")).capitalize() in WEEKDAYS]
+    if not recurring:
+        return constraints
+    busy = frozenset(WEEKDAYS.index(str(e["weekday"]).capitalize()) for e in recurring)
+    named = [str(e.get("activity") or e.get("name") or "") for e in recurring]
+    own = tuple(dict.fromkeys([*constraints.own_practice, *mobility.own_practice(named)]))
+    return replace(constraints, busy_days=constraints.busy_days | busy, own_practice=own)
+
+
 def _with_brief(constraints: _Constraints, brief: PlanBrief | None,
                 catalog: ExerciseCatalog, user: UserModel) -> _Constraints:
     """The plan brief (what the athlete told the coach) as planner constraints."""
@@ -2187,6 +2243,8 @@ def _with_brief(constraints: _Constraints, brief: PlanBrief | None,
         focus_ids=tuple(focus_ids),
         cardio_focus="cardio" in brief.focus,
         own_activity=brief.own_activity,
+        mobility_focus="mobility" in brief.focus,
+        own_practice=tuple(mobility.own_practice(brief.own_activity)),
     )
 
 
@@ -2361,6 +2419,9 @@ def _assemble(
             note = i18n._("Easy start: an extra rep in the tank while you settle in")
         built_weeks.append(Week(index=w + 1, is_deload=is_deload, sessions=sessions, note=note))
 
+    mobility_why = _add_mobility(built_weeks, block_start, schedule, constraints, catalog, user,
+                                 peak_day)
+
     lead_in = _lead_in_week(schedule, block_start, from_day, any_day, lambda slot, day: _build_session(
         day, slot, catalog, user.equipment, per_slot[slot], is_deload=False,
         day_type=day_type(slot), constraints=constraints, is_ramp=constraints.ramp,
@@ -2391,6 +2452,7 @@ def _assemble(
                 progression=ProgressionRule.double_progression,
                 weeks=built_weeks,
                 novelty=novelty_entries(built_weeks),
+                why=mobility_why,
             )
         ],
     )

@@ -24,7 +24,7 @@
         "checked": {
           "on": "2026-11-26",
           "read": "abstract",
-          "note": "48 h spacing read in a secondary summary (Kravitz, UNM), not in the abstract"
+          "note": "48 h spacing read in a secondary summary (Kravitz, UNM), not in the abstract; flexibility dose (>=2-3 d/wk, holds 10-30 s, 30-60 s for older persons, 60 s per muscle group, 2-4 repetitions) read in the same summary and ACSM's 2021 stretching guidelines update"
         }
       }
     },
@@ -216,6 +216,69 @@
           "note": null
         }
       }
+    },
+    {
+      "id": "alizadeh2023_rom",
+      "title": "Resistance Training Induces Improvements in Range of Motion: A Systematic Review and Meta-Analysis",
+      "author": "Alizadeh S, Daneshjoo A, Zahiri A, Hadjizadeh Anvar S, Goudini R, Hicks JP, Konrad A, Behm DG",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9935664/",
+      "publication_date": "2023-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.1007/s40279-022-01804-x",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 53(3):707-722",
+        "pmid": "36622555",
+        "finding": "Resistance training with external loads improved range of motion (ES 0.73 vs no training; more in untrained people, 1.04, than trained, 0.43), no differently from stretch training (ES 0.08); adding stretching to resistance training changed nothing measurable (4 studies).",
+        "checked": {
+          "on": "2026-12-10",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "afonso2021_rom",
+      "title": "Strength Training versus Stretching for Improving Range of Motion: A Systematic Review and Meta-Analysis",
+      "author": "Afonso J, Ramirez-Campillo R, Moscão J, Rocha T, Zacca R, Martins A, Milheiro AA, Ferreira J, Sarmento H, Clemente FM",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8067745/",
+      "publication_date": "2021-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.3390/healthcare9040427",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Healthcare (Basel) 9(4):427",
+        "pmid": "33917036",
+        "finding": "Strength training and stretching did not differ in range-of-motion gains (ES -0.22, 95% CI -0.55 to 0.12); studies varied widely.",
+        "checked": {
+          "on": "2026-12-10",
+          "read": "full_text",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "shin2021_yoga_older",
+      "title": "Meta-Analysis of the Effect of Yoga Practice on Physical Fitness in the Elderly",
+      "author": "Shin S",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8583600/",
+      "publication_date": "2021-01-01",
+      "source_type": "paper",
+      "confidence": 0.9,
+      "doi": "10.3390/ijerph182111663",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Int J Environ Res Public Health 18:11663",
+        "pmid": null,
+        "finding": "Yoga improved balance (ES about 0.64), upper and lower limb strength (about 0.65 and 0.55) and lower-body flexibility (about 0.49) in older adults; signs of publication bias.",
+        "checked": {
+          "on": "2026-12-10",
+          "read": "full_text",
+          "note": null
+        }
+      }
     }
   ],
   "entries": [
@@ -372,6 +435,35 @@
         "effect": "performance a few percent lower the next day, strength included",
         "rules": [
           "readiness.ease_today.v1"
+        ]
+      }
+    },
+    {
+      "id": "flexibility-dose",
+      "title": "How much stretching, and for whom",
+      "content": "ACSM's 2011 position stand advises flexibility exercise on at least 2-3 days a week, each stretch held 10-30 s to the point of mild tightness (30-60 s for older adults), adding up to about 60 s per stretch. Resistance training through a full range improves range of motion about as much as stretching does, so stretching adds most for people who move little, older adults and those who ask for it. In older adults, yoga-type practice also improved balance and some strength. Evidence (position-stand, moderate certainty, apparently healthy adults; older adults): Resistance exercise for each major muscle group on 2-3 days a week, with about 48 h between sessions for the same muscle group. Resistance training with external loads improved range of motion (ES 0.73 vs no training; more in untrained people, 1.04, than trained, 0.43), no differently from stretch training (ES 0.08); adding stretching to resistance training changed nothing measurable (4 studies). Strength training and stretching did not differ in range-of-motion gains (ES -0.22, 95% CI -0.55 to 0.12); studies varied widely. Yoga improved balance (ES about 0.64), upper and lower limb strength (about 0.65 and 0.55) and lower-body flexibility (about 0.49) in older adults; signs of publication bias.",
+      "tags": [
+        "stretching",
+        "flexibility",
+        "mobility",
+        "range of motion",
+        "older adults",
+        "yoga"
+      ],
+      "citations": [
+        "garber2011_acsm",
+        "alizadeh2023_rom",
+        "afonso2021_rom",
+        "shin2021_yoga_older"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "flexibility_dose",
+        "variable": "days a week of stretching and how long each stretch is held",
+        "effect": "2-3 days a week, each stretch held 10-30 s (30-60 s from 60), about 60 s per stretch in all",
+        "rules": [
+          "mobility.sessions.v1"
         ]
       }
     }

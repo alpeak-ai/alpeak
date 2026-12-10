@@ -1081,6 +1081,7 @@ msgstr "{new} au lieu de {old} pour cette séance."
 
 #: app/coach/exercise_swap.py
 #: app/coach/session_move.py
+#: app/routers/log.py
 msgid "This workout is already done."
 msgstr "Cette séance est déjà faite."
 
@@ -2921,6 +2922,7 @@ msgid "The {day} workout moves to {new_day}."
 msgstr "La séance du {day} passe au {new_day}."
 
 #: app/coach/session_move.py
+#: app/routers/log.py
 msgid "Pick today or a later day."
 msgstr "Choisis aujourd’hui ou un jour suivant."
 
@@ -3504,6 +3506,30 @@ msgstr "samedi"
 msgctxt "weekday"
 msgid "Sunday"
 msgstr "dimanche"
+
+#: app/i18n_content.py
+msgid "yoga"
+msgstr "yoga"
+
+#: app/i18n_content.py
+msgid "Pilates"
+msgstr "Pilates"
+
+#: app/i18n_content.py
+msgid "stretching"
+msgstr "stretching"
+
+#: app/i18n_content.py
+msgid "mobility work"
+msgstr "travail de mobilité"
+
+#: app/i18n_content.py
+msgid "tai chi"
+msgstr "tai-chi"
+
+#: app/i18n_content.py
+msgid "qi gong"
+msgstr "qi gong"
 
 #: app/i18n_content.py
 msgid "full body"
@@ -4971,3 +4997,33 @@ msgstr "Pas de cardio dans l’échauffement : tu arrives en ayant déjà boug�
 msgctxt "rulebook"
 msgid "A shorter warm-up, moves only, since you've been skipping it."
 msgstr "Un échauffement plus court, juste les mouvements, puisque tu le sautes souvent."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "From 60, two short stretching workouts a week on your rest days keep your hips, back and shoulders moving freely. Each stretch is held for {hold} seconds, twice."
+msgstr "À partir de 60 ans, deux petites séances d’étirements par semaine, les jours sans entraînement, gardent tes hanches, ton dos et tes épaules souples. Chaque étirement se tient {hold} secondes, deux fois."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Back after having a baby: two short stretching workouts a week on your rest days, starting with breathing and pelvic floor work, to loosen what pregnancy and carrying a baby tighten."
+msgstr "Après l’accouchement : deux petites séances d’étirements par semaine, les jours sans entraînement, qui commencent par la respiration et le périnée, pour détendre ce que la grossesse et le portage du bébé ont raidi."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You asked to work on mobility: two short stretching workouts a week on your rest days, each stretch held for {hold} seconds, twice."
+msgstr "Tu as demandé à travailler ta mobilité : deux petites séances par semaine, les jours sans entraînement, chaque étirement tenu {hold} secondes, deux fois."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You already do {activity}: it counts as one of your two stretching workouts each week, so there's one fewer here."
+msgstr "Tu fais déjà du {activity} : ça compte pour une de tes deux séances d’étirements de la semaine, il y en a donc une de moins ici."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You already do {activity}, which covers your stretching each week, so there are no extra stretching workouts."
+msgstr "Tu fais déjà du {activity}, ça suffit pour t’étirer chaque semaine : pas de séance d’étirements en plus."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Hold gently for {hold} seconds, breathing slowly: you should feel a stretch, never pain."
+msgstr "Tiens doucement {hold} secondes en respirant lentement : tu dois sentir l’étirement, jamais de douleur."

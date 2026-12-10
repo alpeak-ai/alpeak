@@ -46,7 +46,7 @@ const FOCUS: Record<string, MessageDescriptor> = {
   pull: msg`Pull`,
   legs: msg`Legs`,
   cardio: msg`Cardio`,
-  mobility: msg`Mobility`,
+  mobility: msg`Stretching`,
   logged_workout: msg`Logged workout`,
 }
 
@@ -85,6 +85,19 @@ export function planWeeks(plan: Plan): WeekRef[] {
 
 export function allSessions(plan: Plan): Session[] {
   return plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/** The short stretching workouts the coach adds on rest days (rule mobility.sessions.v1).
+ *  Kept apart from allSessions: they never count as workouts (week totals, misses, pick-ups). */
+export function mobilitySessions(plan: Plan): Session[] {
+  return plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.mobility ?? [])).sort((a, b) => a.date.localeCompare(b.date))
+}
+
+export const isMobility = (s: Session) => s.focus === 'mobility'
+
+/** Any session of the plan by id, workout or stretching. */
+export function findSession(plan: Plan, id: string): Session | undefined {
+  return allSessions(plan).find((s) => s.id === id) ?? mobilitySessions(plan).find((s) => s.id === id)
 }
 
 export const isOpen = (s: Session) => s.status === 'planned' || s.status === 'synced'

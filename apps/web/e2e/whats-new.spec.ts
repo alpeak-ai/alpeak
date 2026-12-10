@@ -22,7 +22,7 @@ test('an admin sends a new feature; the member sees it once and tries it', async
   const sheet = page.getByRole('dialog', { name: 'New in Alpeak' })
   await expect(sheet.getByRole('heading', { name: 'Stretching in your workouts' })).toBeVisible()
   if (process.env.SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.SHOTS}/whats-new-sheet.png` }) }
-  await sheet.getByRole('button', { name: 'Ask your coach' }).click()
+  await sheet.getByRole('button', { name: 'Add stretching' }).click()
   await expect(page).toHaveURL(/\/coach$/)
   await expect(page.getByRole('textbox')).toHaveValue("I'd like a few stretches at the end of my workouts.")
 

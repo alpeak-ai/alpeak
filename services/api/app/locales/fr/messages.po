@@ -4042,16 +4042,16 @@ msgid "Your workouts can now end with a few stretches for what you trained, abou
 msgstr "Tes séances peuvent maintenant se terminer par quelques étirements des muscles travaillés, 5 minutes environ."
 
 #: app/news.py
-msgid "Ask your coach"
-msgstr "Demander à ton coach"
+msgid "Add stretching"
+msgstr "Ajouter des étirements"
 
 #: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."
 msgstr "J’aimerais quelques étirements à la fin de mes séances."
 
 #: app/news.py
-msgid "Already on for people aged 60 and over and after having a baby; anyone else asks the coach."
-msgstr "Déjà en place à partir de 60 ans et après une naissance. Les autres le demandent au coach."
+msgid "Already on for people aged 60 and over and after having a baby. The button leaves a message in their chat for them to send."
+msgstr "Déjà en place à partir de 60 ans et après une naissance. Le bouton prépare un message dans leur chat, à envoyer eux-mêmes."
 
 #: app/push.py
 msgid "Your new week is ready."

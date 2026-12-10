@@ -461,7 +461,7 @@ msgstr "{planned, plural, one {# séance} other {# séances}}"
 
 #: src/components/AdminNews.tsx
 msgid "{reaches, plural, one {Reaches # member who joined before today} other {Reaches # members who joined before today}}"
-msgstr "{reaches, plural, one {Touche # membre inscrit avant aujourd’hui} other {Touche # membres inscrits avant aujourd’hui}}"
+msgstr "{reaches, plural, one {Concerne # membre inscrit avant aujourd’hui} other {Concerne # membres inscrits avant aujourd’hui}}"
 
 #: src/components/Progress.tsx
 msgid "{reps, plural, one {# rep} other {# reps}}"
@@ -1443,7 +1443,7 @@ msgstr "Impossible de charger les données d’administration : {error}"
 
 #: src/components/AdminNews.tsx
 msgid "Couldn't load the announcements: {failed}"
-msgstr "Impossible de charger les annonces : {failed}"
+msgstr "Impossible de charger les annonces : {failed}"
 
 #: src/components/WhySheet.tsx
 msgid "Couldn't load the evidence."
@@ -1705,7 +1705,7 @@ msgstr "Haltères uniquement"
 
 #: src/components/AdminNews.tsx
 msgid "Each member sees it once, the next time they open the app. A notification follows their settings: at most 2 a week, never at night, and none if they opened the app since."
-msgstr "Chaque membre la voit une fois, à sa prochaine ouverture de l’application. La notification suit ses réglages : 2 par semaine au plus, jamais la nuit, et aucune s’il a ouvert l’application entre-temps."
+msgstr "Chaque membre la voit une fois, à sa prochaine ouverture de l’application. La notification suit ses réglages : 2 par semaine au plus, jamais la nuit, et aucune s’il a ouvert l’application entre-temps."
 
 #: src/components/SetupFlow.tsx
 msgid "Each workout"
@@ -2059,7 +2059,7 @@ msgstr "Forme générale"
 
 #: src/components/PushAsk.tsx
 msgid "Get a note when your coach changes your week, or when there's something new?"
-msgstr "Tu veux une notification quand ton coach change ta semaine, ou quand il y a du nouveau ?"
+msgstr "Tu veux une notification quand ton coach change ta semaine, ou quand il y a du nouveau ?"
 
 #: src/components/LiveWorkout.tsx
 msgid "Get ready"

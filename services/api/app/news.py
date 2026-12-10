@@ -40,7 +40,7 @@ class Announcement:
     id: str
     title: str  # N_: a few words ("Stretching in your workouts")
     body: str  # N_: one sentence, also the phone notification's text
-    action: str  # N_: the button ("Try it", "Ask your coach")
+    action: str  # N_: the button ("Add stretching")
     # Where "try it" (and a tapped notification) takes them: an app path.
     route: str = "/today"
     # Or a message to the coach, left in the box for them to send (route "/coach").
@@ -55,10 +55,10 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         "stretching",
         i18n.N_("Stretching in your workouts"),
         i18n.N_("Your workouts can now end with a few stretches for what you trained, about 5 minutes."),
-        i18n.N_("Ask your coach"),
+        i18n.N_("Add stretching"),
         route="/coach",
         starter=i18n.N_("I'd like a few stretches at the end of my workouts."),
-        note=i18n.N_("Already on for people aged 60 and over and after having a baby; anyone else asks the coach."),
+        note=i18n.N_("Already on for people aged 60 and over and after having a baby. The button leaves a message in their chat for them to send."),
     ),
 )
 

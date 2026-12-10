@@ -105,7 +105,7 @@ class PushDevice(Base):
 class PendingPush(Base):
     """A notification waiting for its hour (app/push.py)."""
 
-    kind: str  # "week" | "question" (the Settings switch it falls under)
+    kind: str  # "week" | "question" | "news" (the Settings switch it falls under)
     text: str
     # Where a tap takes them in the app ("/today", "/coach").
     route: str = "/"
@@ -175,6 +175,8 @@ class UserModel(Base):
     push_devices: list[PushDevice] = Field(default_factory=list)
     push_week: bool = True
     push_questions: bool = True
+    # The third switch: a note when an admin announces a new feature (app.news).
+    push_news: bool = True
     push_outbox: list[PendingPush] = Field(default_factory=list)
     push_sent: list[datetime] = Field(default_factory=list)
     # The day they chose to start their first programme on (setup: "When do you want to
@@ -194,6 +196,8 @@ class UserModel(Base):
     # The first-run tour of the tabs (shown once a plan exists): True once finished or
     # skipped, on any device. Replaying it from Settings doesn't change it.
     tour_seen: bool = False
+    # Announcements of new features (app.news) already shown or opened: never again.
+    news_seen: list[str] = Field(default_factory=list)
     # Connected history during onboarding (app/coach/onboarding.py): None = nothing read
     # yet; "offered" = the one confirm message is the pending question; "changing" = they
     # tapped "Change something" and pick what to re-ask; "done" = settled. What was offered

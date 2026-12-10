@@ -36,6 +36,8 @@ from .membership import (
     JoinMode,
     LastUse,
     Membership,
+    NewsSent,
+    NewsState,
     SchedulerState,
     Tier,
 )
@@ -166,6 +168,8 @@ __all__ = [
     "Membership",
     "MovementPattern",
     "NewExercise",
+    "NewsSent",
+    "NewsState",
     "NoveltyStatus",
     "Observation",
     "ObservationKind",

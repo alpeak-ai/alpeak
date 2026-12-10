@@ -14,6 +14,7 @@ import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthD
 import { AdminFeedbackCard, AdminUseCard } from './AdminInsights'
 import { AdminWelcomeNoteCard } from './AdminWelcomeNote'
 import { AdminFeaturesScreen, MemberFeatures } from './AdminFeatures'
+import { AdminNewsScreen } from './AdminNews'
 
 /** The server's own tools, which used to sit in Settings: an admin's Settings looks
  *  exactly like a member's, so everything only an admin can see or do lives here. Rows
@@ -794,6 +795,14 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
       </div>
     )
   }
+  if (route.screen === 'news') {
+    return (
+      <div className="screen admin-page" data-testid="admin-news">
+        {subHeader(t`New features`)}
+        <AdminNewsScreen />
+      </div>
+    )
+  }
   if (route.screen === 'garmin' && garmin?.configured) {
     return <div className="screen admin-page">{subHeader('Garmin')}<GarminSetupCard setup={garmin} /></div>
   }
@@ -858,6 +867,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
         {row('members', t`Members`,
           <span className="muted num">{join.mode === 'anyone' && join.max_members > 0 ? `${memberCount} / ${join.max_members}` : memberCount}</span>,
           'admin-row-members')}
+        {row('news', t`New features`, undefined, 'admin-row-news')}
       </AdminGroup>
 
       <AdminGroup title={t`Joining`}>
@@ -891,8 +901,8 @@ function AdminGroup({ title, children }: { title: string; children: ReactNode })
   )
 }
 
-type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'features' | 'garmin'
-const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'join', 'welcome', 'use', 'feedback', 'spending', 'features', 'garmin']
+type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'features' | 'news' | 'garmin'
+const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'join', 'welcome', 'use', 'feedback', 'spending', 'features', 'news', 'garmin']
 const BASE = '/settings/admin'
 
 /** /settings/admin/<screen>[/<id>]: each Admin screen has its own address, so the phone's

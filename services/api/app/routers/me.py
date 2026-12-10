@@ -117,9 +117,11 @@ class SettingsOut(BaseModel):
     coach_emails: bool = True
     sends_email: bool = False
     # Phone notifications (app/push.py): changes to their week, questions from the coach,
-    # and whether this server sends any (no switches to show when it doesn't).
+    # new features an admin announces (app.news), and whether this server sends any (no
+    # switches to show when it doesn't).
     push_week: bool = True
     push_questions: bool = True
+    push_news: bool = True
     sends_push: bool = False
 
 
@@ -130,6 +132,7 @@ class SettingsIn(BaseModel):
     coach_emails: bool | None = None
     push_week: bool | None = None
     push_questions: bool | None = None
+    push_news: bool | None = None
 
 
 def _sends_email() -> bool:
@@ -144,7 +147,7 @@ def _settings_out(user) -> SettingsOut:
     return SettingsOut(locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED),
                        coach_emails=user.coach_emails, sends_email=_sends_email(),
                        push_week=user.push_week, push_questions=user.push_questions,
-                       sends_push=push.enabled(get_container().settings))
+                       push_news=user.push_news, sends_push=push.enabled(get_container().settings))
 
 
 @router.get("/me/settings", response_model=SettingsOut)
@@ -167,6 +170,8 @@ def save_settings(body: SettingsIn, user_id: str = Depends(get_user_id)) -> Sett
         user.push_week = body.push_week
     if body.push_questions is not None:
         user.push_questions = body.push_questions
+    if body.push_news is not None:
+        user.push_news = body.push_news
     repo.save_user_model(user)
     return _settings_out(user)
 

@@ -1614,3 +1614,9 @@ h1, h2, h3 { text-wrap: balance; }
 .upnext.stretch .upnext-title { font-size: 1.125rem; }
 .upnext.stretch .upnext-actions .btn { flex: 0 0 auto; }
 .srow.stretch .srow-title { font-weight: 560; }
+
+/* A new feature, announced once (WhatsNew.tsx), and its Admin screen (AdminNews.tsx). */
+.news-sheet h3 { font-size: 1.125rem; font-weight: 700; margin: 0 0 6px; }
+.news-sheet p { margin: 0; }
+.admin-news-body { margin: 0 0 6px; }
+.admin-news-actions { margin-top: 10px; gap: 8px; }

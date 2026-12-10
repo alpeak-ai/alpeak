@@ -1,5 +1,6 @@
 import { i18n, intlLocale } from '../i18n'
 import { PushAsk } from './PushAsk'
+import { WhatsNew } from './WhatsNew'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { saveReadiness, undoChange } from '../api'
@@ -157,6 +158,9 @@ export function Today() {
 
       {/* After the first workout, once: may the coach tell them when it changes their week? */}
       {started && <PushAsk />}
+
+      {/* A new feature an admin announced, once (a sheet, the next time they open the app). */}
+      <WhatsNew />
 
       {/* A new plan: telling the coach more is what makes it theirs (it was the step
           before Build, which is gone: the plan is built when setup ends). */}

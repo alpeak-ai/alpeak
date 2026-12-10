@@ -1084,3 +1084,27 @@ export interface GarminSetup {
   push_url: string
   public_url_set: boolean
 }
+
+/** A new feature announced to the members already here (services/api/app/news.py). */
+export interface NewsItem {
+  id: string
+  title: string
+  body: string
+  action: string
+  route: string
+  /** A message left in the coach's box for them to send (route "/coach"). */
+  starter: string
+}
+
+export interface AdminNews {
+  id: string
+  title: string
+  body: string
+  action: string
+  note: string
+  sent_at: string | null
+  push: boolean
+  withdrawn: boolean
+  reaches: number
+  seen: number
+}

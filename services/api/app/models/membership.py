@@ -98,6 +98,21 @@ class FeatureSwitches(Base):
     updated_at: datetime = Field(default_factory=utcnow)
 
 
+class NewsSent(Base):
+    """One announcement an admin sent (app.news)."""
+
+    at: datetime = Field(default_factory=utcnow)
+    push: bool = False  # also as a phone notification
+    withdrawn_at: datetime | None = None  # taken back: no longer shown
+
+
+class NewsState(Base):
+    """The announcements of new features sent so far (app.news): id -> when and how."""
+
+    sent: dict[str, NewsSent] = Field(default_factory=dict)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
 class SchedulerState(Base):
     """When the background scheduler last did each daily job (app.scheduler). Stored, so
     a restart or a deploy doesn't redo the day's work, and the copy that takes over

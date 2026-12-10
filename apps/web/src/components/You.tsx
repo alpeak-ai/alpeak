@@ -489,13 +489,14 @@ function NotificationRows() {
       </button>
     )
   }
-  const toggle = (key: 'push_week' | 'push_questions') => async () => {
+  const toggle = (key: 'push_week' | 'push_questions' | 'push_news') => async () => {
     setBusy(true)
     try { setS(await saveAccountSettings({ [key]: s[key] === false })) } catch (e) { toast(errMsg(e), 'error') }
     setBusy(false)
   }
   const week = s.push_week !== false
   const questions = s.push_questions !== false
+  const news = s.push_news !== false
   return (
     <>
       <button className="setting" role="switch" aria-checked={week} disabled={busy || offline} data-testid="push-week"
@@ -507,6 +508,11 @@ function NotificationRows() {
         onClick={toggle('push_questions')}>
         <span className="grow"><Trans>Questions from your coach</Trans></span>
         <span className="muted">{questions ? t`On` : t`Off`}</span>
+      </button>
+      <button className="setting" role="switch" aria-checked={news} disabled={busy || offline} data-testid="push-news"
+        onClick={toggle('push_news')}>
+        <span className="grow"><Trans>New features</Trans></span>
+        <span className="muted">{news ? t`On` : t`Off`}</span>
       </button>
     </>
   )

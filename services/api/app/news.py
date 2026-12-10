@@ -1,0 +1,216 @@
+"""Announcements of new features to the members who were already here.
+
+A new feature is announced only when an admin chooses to (Admin > What's new): nothing
+goes out by itself, and most changes are never announced.
+
+* **What one is.** Registered here (`ANNOUNCEMENTS`), in the code that ships the feature,
+  so its words are translated like every other sentence: a title, one sentence, and what
+  "try it" does (open a screen, or start a message to the coach for them to send).
+* **Who gets it.** Members who joined before it was sent (newer members met the feature
+  as part of the app; the one user of a server without sign-in was always here), who have the feature (its switch, app.features) and for whom it
+  makes sense (`applies`).
+* **In the app**, once: a card the next time they open Today, for `SHOW_FOR` after it was
+  sent. Closed or tried, it never comes back; several waiting = the newest one, and
+  closing it marks them all seen.
+* **As a phone notification** only when the admin ticks it, and only through app/push.py:
+  their "New features" switch, the weekly and daily caps (after the coach's own news),
+  quiet hours, and nothing if they opened the app since (they saw the card).
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+from app import i18n
+from app.data.repository import Repository
+from app.models import Account, NewsSent, NewsState, utcnow
+from app.models.account import Access
+
+logger = logging.getLogger("alpeak.news")
+
+#: How long after it was sent the card still shows to someone who hadn't opened the app.
+SHOW_FOR = timedelta(days=30)
+
+
+@dataclass(frozen=True)
+class Announcement:
+    id: str
+    title: str  # N_: a few words ("Stretching in your workouts")
+    body: str  # N_: one sentence, also the phone notification's text
+    action: str  # N_: the button ("Add stretching")
+    # Where "try it" (and a tapped notification) takes them: an app path.
+    route: str = "/today"
+    # Or a message to the coach, left in the box for them to send (route "/coach").
+    starter: str = ""
+    feature: str | None = None  # a feature switch they must have (app.features)
+    applies: Callable[[Repository, str], bool] | None = None
+    note: str = ""  # N_: one line for admins (who it reaches, what to know)
+
+
+ANNOUNCEMENTS: tuple[Announcement, ...] = (
+    Announcement(
+        "stretching",
+        i18n.N_("Stretching in your workouts"),
+        i18n.N_("Your workouts can now end with a few stretches for what you trained, about 5 minutes."),
+        i18n.N_("Add stretching"),
+        route="/coach",
+        starter=i18n.N_("I'd like a few stretches at the end of my workouts."),
+        note=i18n.N_("Already on for people aged 60 and over and after having a baby. The button leaves a message in their chat for them to send."),
+    ),
+)
+
+
+def get(news_id: str) -> Announcement | None:
+    return next((a for a in ANNOUNCEMENTS if a.id == news_id), None)
+
+
+def state(repo: Repository) -> NewsState:
+    return repo.get_news_state() or NewsState()
+
+
+def _aware(d: datetime) -> datetime:
+    return d if d.tzinfo else d.replace(tzinfo=UTC)
+
+
+#: The one user of a server without sign-in (app.tenancy.runs_own_server) has no account
+#: to date them: they were always here.
+_ALWAYS = datetime(2000, 1, 1, tzinfo=UTC)
+
+
+def _own_server_user(repo: Repository) -> dict[str, datetime]:
+    from app.models import SINGLE_USER_ID
+    from app.tenancy import runs_own_server
+
+    if runs_own_server(SINGLE_USER_ID) and not repo.accounts_for_user(SINGLE_USER_ID) \
+            and SINGLE_USER_ID in repo.list_user_ids():
+        return {SINGLE_USER_ID: _ALWAYS}
+    return {}
+
+
+def _members(repo: Repository) -> dict[str, datetime]:
+    return {**_own_server_user(repo), **_joined(repo.list_accounts())}
+
+
+def _joined(accounts: list[Account]) -> dict[str, datetime]:
+    """Each live member's first day (let in, else signed up)."""
+    out: dict[str, datetime] = {}
+    for a in accounts:
+        if a.deleted_at is not None or a.blocked_at is not None or a.access != Access.active:
+            continue
+        at = _aware(a.activated_at or a.created_at)
+        if a.user_id not in out or at < out[a.user_id]:
+            out[a.user_id] = at
+    return out
+
+
+def _reaches(repo: Repository, a: Announcement, user_id: str, joined: datetime | None,
+             sent_at: datetime) -> bool:
+    """Was this member here before it was sent, and does it make sense for them?"""
+    if joined is None or joined >= sent_at:
+        return False
+    if a.feature:
+        from app import features
+
+        if not features.is_on(a.feature, user_id, repo):
+            return False
+    return a.applies is None or a.applies(repo, user_id)
+
+
+def pending(repo: Repository, user_id: str, now: datetime | None = None) -> list[Announcement]:
+    """What this member hasn't seen yet, newest first."""
+    now = now or datetime.now(UTC)
+    st = state(repo)
+    live = [(a, st.sent[a.id]) for a in ANNOUNCEMENTS
+            if a.id in st.sent and st.sent[a.id].withdrawn_at is None
+            and now - _aware(st.sent[a.id].at) < SHOW_FOR]
+    if not live:
+        return []
+    seen = set(repo.get_user_model(user_id).news_seen)
+    live = [(a, s) for a, s in live if a.id not in seen]
+    if not live:
+        return []
+    joined = _joined(repo.accounts_for_user(user_id)).get(user_id) \
+        or _own_server_user(repo).get(user_id)
+    out = [(a, s) for a, s in live if _reaches(repo, a, user_id, joined, _aware(s.at))]
+    return [a for a, _ in sorted(out, key=lambda x: _aware(x[1].at), reverse=True)]
+
+
+def mark_seen(repo: Repository, user_id: str, ids: list[str]) -> None:
+    known = {a.id for a in ANNOUNCEMENTS}
+    user = repo.get_user_model(user_id)
+    new = [i for i in ids if i in known and i not in user.news_seen]
+    if new:
+        user.news_seen = [*user.news_seen, *new]
+        repo.save_user_model(user)
+
+
+def push_route(a: Announcement) -> str:
+    """A tapped notification opens the app here; the app then does what "try it" does."""
+    return f"/news/{a.id}"
+
+
+def send(repo: Repository, a: Announcement, *, push: bool, settings=None,
+         now: datetime | None = None) -> tuple[NewsSent, int]:
+    """Announce `a` to the members already here. Returns what was stored and how many
+    phone notifications were queued. Sent once: a second call raises ValueError."""
+    now = now or datetime.now(UTC)
+    st = state(repo)
+    if a.id in st.sent:
+        raise ValueError("already sent")
+    sent = NewsSent(at=now, push=push)
+    st.sent[a.id] = sent
+    st.updated_at = utcnow()
+    repo.save_news_state(st)
+    queued = 0
+    if push and settings is not None:
+        from app import push as push_mod
+
+        for user_id, joined in _members(repo).items():
+            if not _reaches(repo, a, user_id, joined, now):
+                continue
+            try:
+                locale = repo.get_user_model(user_id).locale
+                with i18n.use(locale):
+                    text = i18n._(a.body)
+                if push_mod.queue(settings, repo, user_id, push_mod.NEWS, text,
+                                  route=push_route(a), now=now):
+                    queued += 1
+            except Exception:  # one member's record never stops the others
+                logger.exception("couldn't queue the %s announcement for a member", a.id)
+    return sent, queued
+
+
+def withdraw(repo: Repository, news_id: str) -> NewsSent:
+    """Stop showing it, and drop its notifications still waiting for their hour."""
+    st = state(repo)
+    sent = st.sent.get(news_id)
+    if sent is None:
+        raise KeyError(news_id)
+    if sent.withdrawn_at is None:
+        sent.withdrawn_at = utcnow()
+        st.updated_at = utcnow()
+        repo.save_news_state(st)
+    route = f"/news/{news_id}"
+    for user_id in repo.list_user_ids():
+        user = repo.get_user_model(user_id)
+        if any(p.route == route for p in user.push_outbox):
+            user.push_outbox = [p for p in user.push_outbox if p.route != route]
+            repo.save_user_model(user)
+    return sent
+
+
+def reach(repo: Repository, a: Announcement, sent: NewsSent | None,
+          now: datetime | None = None) -> tuple[int, int]:
+    """(members it reaches, of whom have seen it). Before it is sent: as if sent now."""
+    at = _aware(sent.at) if sent else (now or datetime.now(UTC))
+    total = seen = 0
+    for user_id, joined in _members(repo).items():
+        if not _reaches(repo, a, user_id, joined, at):
+            continue
+        total += 1
+        if sent and a.id in repo.get_user_model(user_id).news_seen:
+            seen += 1
+    return total, seen

@@ -32,7 +32,7 @@ from app.config import Settings
 from app.data.repository import Repository
 from app.models import Access, Account, JoinConfig, JoinMode, Membership
 
-logger = logging.getLogger("ai-gym-coach.access")
+logger = logging.getLogger("alpeak.access")
 
 PENDING = "access_pending"
 WAITING_DAYS = 30

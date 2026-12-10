@@ -33,7 +33,7 @@ from app import mail
 from app.config import Settings
 from app.i18n import _, current, ngettext, use
 
-logger = logging.getLogger("ai-gym-coach.join_mail")
+logger = logging.getLogger("alpeak.join_mail")
 
 # Snowfield (docs/brand.md), written out: mail clients ignore CSS variables.
 ACCENT = "#0e5e74"

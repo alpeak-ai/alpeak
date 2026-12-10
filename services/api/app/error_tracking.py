@@ -25,7 +25,7 @@ from app.observability import current_request_id
 from app.tenancy import _current_user
 from app.version import app_version
 
-logger = logging.getLogger("ai-gym-coach.errors")
+logger = logging.getLogger("alpeak.errors")
 
 _KEEP_HEADERS = {"user-agent", "content-type", "content-length", "x-request-id"}
 # Pydantic and friends quote the offending value: "input_value='I hurt my knee...'".

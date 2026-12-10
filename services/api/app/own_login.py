@@ -48,7 +48,7 @@ from cryptography.fernet import Fernet, InvalidToken
 from app.auth_oidc import USER_AGENT
 from app.config import Settings
 
-logger = logging.getLogger("ai-gym-coach.own_login")
+logger = logging.getLogger("alpeak.own_login")
 
 CODE_DIGITS = 6
 CODE_TTL_S = 10 * 60

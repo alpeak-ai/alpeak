@@ -41,7 +41,7 @@ from app.models.plan import HOLD_SECONDS, WarmUpStyle, drop_why, estimate_sessio
 from app.models.profile import WEEKDAYS
 from app.models.structured_profile import never_match
 
-logger = logging.getLogger("ai-gym-coach.planner")
+logger = logging.getLogger("alpeak.planner")
 
 MP = MovementPattern
 BOOK = rulebook.get()

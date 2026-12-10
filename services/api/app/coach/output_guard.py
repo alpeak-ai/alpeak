@@ -37,7 +37,7 @@ from app import i18n
 if TYPE_CHECKING:
     from app.llm.gateway import LLMGateway
 
-logger = logging.getLogger("ai-gym-coach.output_guard")
+logger = logging.getLogger("alpeak.output_guard")
 
 DRUG_REPLY = i18n.N_(
     "I can't advise on medication, supplements or performance drugs, or on doses of "

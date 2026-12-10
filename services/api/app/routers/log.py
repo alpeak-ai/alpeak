@@ -30,7 +30,7 @@ from app.models import Actual, Plan, Session, SessionStatus, utcnow
 
 router = APIRouter()
 
-logger = logging.getLogger("ai-gym-coach.log")
+logger = logging.getLogger("alpeak.log")
 
 
 def _feed_profile_from_log(c, user_id: str, session: Session, entries: dict[str, Actual],

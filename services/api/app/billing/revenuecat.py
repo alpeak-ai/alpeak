@@ -40,7 +40,7 @@ from app.billing import OFFERS, BillingUpdate, UpdateKind
 from app.config import Settings
 from app.models import SubscriptionState
 
-logger = logging.getLogger("ai-gym-coach.billing")
+logger = logging.getLogger("alpeak.billing")
 
 # Product ids in App Store Connect and Google Play Console (Google: the subscription's id;
 # its base plan comes after a colon).

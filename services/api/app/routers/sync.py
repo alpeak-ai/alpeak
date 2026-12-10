@@ -13,7 +13,7 @@ from app.integrations.registry import app_name, integrations_of
 
 router = APIRouter()
 
-logger = logging.getLogger("ai-gym-coach.sync")
+logger = logging.getLogger("alpeak.sync")
 
 
 @router.post("/sync/jobs", response_model=SyncJobOut, status_code=202)

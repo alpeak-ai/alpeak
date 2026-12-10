@@ -24,7 +24,7 @@ from app.auth import get_user_id
 from app.billing import gifts
 from app.container import get_container
 
-logger = logging.getLogger("ai-gym-coach.gifts")
+logger = logging.getLogger("alpeak.gifts")
 router = APIRouter()
 _ = i18n._
 

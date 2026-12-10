@@ -48,7 +48,7 @@ if TYPE_CHECKING:
     from app.data.repository import Repository
     from app.llm.gateway import LLMGateway
 
-logger = logging.getLogger("ai-gym-coach.profile_suggester")
+logger = logging.getLogger("alpeak.profile_suggester")
 
 # Prompt budget: cap how much raw data goes into one suggestion call.
 _MAX_OBSERVATIONS_IN_PROMPT = 150

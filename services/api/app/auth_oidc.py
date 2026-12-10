@@ -52,7 +52,7 @@ from app import i18n, roles
 from app.data.repository import Repository
 from app.models import SINGLE_USER_ID, Access, Account, new_id, utcnow
 
-logger = logging.getLogger("ai-gym-coach.auth")
+logger = logging.getLogger("alpeak.auth")
 
 # Sent with every call to the provider. Some proxies in front of a provider (Cloudflare's
 # browser check) refuse Python's default "Python-urllib/x.y".

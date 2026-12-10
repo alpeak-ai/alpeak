@@ -45,9 +45,9 @@ def _lines(err: str) -> list[dict]:
 
 def test_info_lines_from_the_app_are_written(server_app, capsys):
     """Before: no logging config, so logger.info from the app went nowhere."""
-    logging.getLogger("ai-gym-coach.sync").info("daily pull starting (last: %s)", "none")
+    logging.getLogger("alpeak.sync").info("daily pull starting (last: %s)", "none")
     lines = _lines(capsys.readouterr().err)
-    line = next(item for item in lines if item["logger"] == "ai-gym-coach.sync")
+    line = next(item for item in lines if item["logger"] == "alpeak.sync")
     assert line["level"] == "INFO"
     assert line["msg"] == "daily pull starting (last: none)"
     assert line["ts"].endswith("+00:00")
@@ -65,7 +65,7 @@ def test_each_request_gets_an_id_and_one_line_with_the_user(server_app, capsys):
 
     err = capsys.readouterr().err
     assert "private-search-text" not in err
-    reqs = [item for item in _lines(err) if item["logger"] == "ai-gym-coach.request"]
+    reqs = [item for item in _lines(err) if item["logger"] == "alpeak.request"]
     assert len(reqs) == 1
     line = reqs[0]
     assert line["request_id"] == rid
@@ -101,19 +101,19 @@ def test_health_polls_are_not_logged(server_app, capsys):
     TestClient(server_app).get("/healthz")
     reqs = [
         item for item in _lines(capsys.readouterr().err)
-        if item["logger"] == "ai-gym-coach.request"
+        if item["logger"] == "alpeak.request"
     ]
     assert reqs == []
 
 
 def test_exceptions_are_one_json_object_with_the_traceback(server_app, capsys):
-    logger = logging.getLogger("ai-gym-coach.test")
+    logger = logging.getLogger("alpeak.test")
     try:
         raise ValueError("boom")
     except ValueError:
         # Not logger.exception: the suite guard (conftest) fails tests that log those.
         logger.warning("scheduled job failed", exc_info=True)
-    line = next(i for i in _lines(capsys.readouterr().err) if i["logger"] == "ai-gym-coach.test")
+    line = next(i for i in _lines(capsys.readouterr().err) if i["logger"] == "alpeak.test")
     assert "ValueError: boom" in line["exc"]
 
 

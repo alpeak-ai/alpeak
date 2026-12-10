@@ -33,7 +33,7 @@ from app.config import Settings, get_settings
 from app.models import SINGLE_USER_ID
 from app.tenancy import runs_own_server, set_current_user
 
-logger = logging.getLogger("ai-gym-coach.auth")
+logger = logging.getLogger("alpeak.auth")
 
 MODES = ("oidc", "token", "local")
 # Where the no-token mode may run at all.

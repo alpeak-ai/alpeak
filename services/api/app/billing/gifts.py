@@ -36,7 +36,7 @@ from app.config import Settings
 from app.data.repository import Repository
 from app.models import CoachPass, Gift, WaitlistEntry
 
-logger = logging.getLogger("ai-gym-coach.gifts")
+logger = logging.getLogger("alpeak.gifts")
 
 MAX_DAYS_AHEAD = 60
 MAX_MESSAGE = 300  # Stripe keeps metadata values up to 500 characters

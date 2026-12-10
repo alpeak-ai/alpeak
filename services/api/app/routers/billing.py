@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from app.billing.stripe import StripeProvider
     from app.data.repository import Repository
 
-logger = logging.getLogger("ai-gym-coach.billing")
+logger = logging.getLogger("alpeak.billing")
 
 router = APIRouter()
 

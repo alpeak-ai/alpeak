@@ -51,7 +51,7 @@ if TYPE_CHECKING:
     from app.coach.sync_jobs import SyncJob
     from app.data.repository import Repository
 
-logger = logging.getLogger("ai-gym-coach.phone_health")
+logger = logging.getLogger("alpeak.phone_health")
 
 Platform = Literal["ios", "android"]
 

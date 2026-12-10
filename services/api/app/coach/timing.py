@@ -25,7 +25,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 
-logger = logging.getLogger("ai-gym-coach.timing")
+logger = logging.getLogger("alpeak.timing")
 
 
 @dataclass

@@ -42,7 +42,7 @@ from app import mail
 from app.config import Settings
 from app.error_tracking import clean_text, serves_accounts
 
-logger = logging.getLogger("ai-gym-coach.alerts")
+logger = logging.getLogger("alpeak.alerts")
 
 GAP_SECONDS = 300.0
 REPEAT_SECONDS = 3600.0
@@ -264,7 +264,7 @@ def _last_flush() -> None:
 _model_lock = threading.Lock()
 _model_failures: deque[float] = deque()
 _burst_reported_at: float | None = None
-_model_logger = logging.getLogger("ai-gym-coach.model-service")
+_model_logger = logging.getLogger("alpeak.model-service")
 
 
 def status_code(exc: BaseException) -> int | None:

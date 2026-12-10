@@ -12,7 +12,7 @@ from .harness import Scenario
 def test_chat_answers_with_its_timing(scenario, caplog):
     s: Scenario = scenario("home_light_kit")
     q = s.onboarding()
-    caplog.set_level(logging.INFO, logger="ai-gym-coach.timing")
+    caplog.set_level(logging.INFO, logger="alpeak.timing")
     r = s.client.post("/chat", json={
         "message": "Here are my answers",
         "onboarding": {"kind": "form", "answers": {
@@ -25,6 +25,6 @@ def test_chat_answers_with_its_timing(scenario, caplog):
     assert q and r.status_code == 200, r.text
     header = r.headers["Server-Timing"]
     assert header.startswith("safety;dur=") and header.split(", ")[-1].startswith("total;dur=")
-    lines = [rec for rec in caplog.records if rec.name == "ai-gym-coach.timing"]
+    lines = [rec for rec in caplog.records if rec.name == "alpeak.timing"]
     assert len(lines) == 1 and lines[0].turn_kind == "tap"
     assert "safety=" in lines[0].steps

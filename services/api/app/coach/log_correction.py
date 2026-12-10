@@ -26,7 +26,7 @@ from app.data.repository import Repository
 from app.models import Actual, Plan, ProfileTrait, Session, SessionStatus, TraitSource, TraitStatus
 from app.models.structured_profile import LIKED_EXERCISES_KEY
 
-logger = logging.getLogger("ai-gym-coach.log_correction")
+logger = logging.getLogger("alpeak.log_correction")
 
 AVOIDED_KEY = "avoided_exercises"
 

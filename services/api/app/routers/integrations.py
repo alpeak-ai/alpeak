@@ -17,7 +17,7 @@ from app.integrations.phone_health import HealthUploadIn, PhoneHealthProvider
 from app.integrations.registry import integrations_of
 
 router = APIRouter()
-logger = logging.getLogger("ai-gym-coach.integrations")
+logger = logging.getLogger("alpeak.integrations")
 
 
 def _listing(user_id: str) -> IntegrationsOut:

@@ -149,7 +149,7 @@ def configure_logging(level: str = "INFO", fmt: str = "", app_env: str = "dev") 
     access.disabled = True
 
 
-_request_logger = logging.getLogger("ai-gym-coach.request")
+_request_logger = logging.getLogger("alpeak.request")
 
 # Polled every 30 s by Docker and by uptime checks: logged only when they fail.
 _QUIET_PATHS = ("/healthz", "/api/healthz")

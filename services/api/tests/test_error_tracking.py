@@ -114,10 +114,10 @@ def test_off_without_a_dsn():
 
 def test_missing_dsn_warns_only_a_server_with_accounts(caplog):
     """A self-hosted server (shared token) is one person's own: no hosted-service warning."""
-    with caplog.at_level("WARNING", logger="ai-gym-coach.errors"):
+    with caplog.at_level("WARNING", logger="alpeak.errors"):
         init_error_tracking(Settings(sentry_dsn="", app_env="production", app_token="t" * 40))
     assert "SENTRY_DSN" not in caplog.text
-    with caplog.at_level("WARNING", logger="ai-gym-coach.errors"):
+    with caplog.at_level("WARNING", logger="alpeak.errors"):
         init_error_tracking(Settings(
             sentry_dsn="", app_env="production", oidc_issuer="https://auth.example.com"))
     assert "error tracking is off" in caplog.text
@@ -158,7 +158,7 @@ def test_a_logged_exception_is_reported(tracked_app):
     try:
         raise ValueError("garmin pull failed")
     except ValueError:
-        logging.getLogger("ai-gym-coach.sync").exception("scheduled pull failed for a user")
+        logging.getLogger("alpeak.sync").exception("scheduled pull failed for a user")
     sentry_sdk.flush(timeout=5)
     assert any(
         v.get("value") == "garmin pull failed"

@@ -22,7 +22,7 @@ def debug_routes_on(app_env: str) -> bool:
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    app_name: str = "ai-gym-coach"
+    app_name: str = "alpeak"
     # dev, test, e2e, preview, or anything else = production (the default, so a server
     # started without it gets every production check). Local runs set APP_ENV=dev in .env.
     app_env: str = "production"

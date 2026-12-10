@@ -30,7 +30,7 @@ from app import i18n
 from app.data.repository import Repository
 from app.models import FeatureSwitches, utcnow
 
-logger = logging.getLogger("ai-gym-coach.features")
+logger = logging.getLogger("alpeak.features")
 
 Mode = Literal["on", "off", "admins"]
 MODES: tuple[Mode, ...] = ("on", "off", "admins")

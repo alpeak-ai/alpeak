@@ -237,7 +237,7 @@ _DROP_YOUR_ROLE = re.compile(
     re.IGNORECASE,
 )
 
-logger = logging.getLogger("ai-gym-coach.orchestrator")
+logger = logging.getLogger("alpeak.orchestrator")
 
 # Max model↔tool rounds per chat turn (bounds cost + latency of one message).
 MAX_TOOL_ROUNDS = 6

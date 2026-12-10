@@ -59,7 +59,7 @@ from app.billing.gifts import Order, order_from
 from app.config import Settings
 from app.models import Subscription, SubscriptionState
 
-logger = logging.getLogger("ai-gym-coach.billing.stripe")
+logger = logging.getLogger("alpeak.billing.stripe")
 
 NAME = "stripe"
 TEST_NAME = "stripe_test"

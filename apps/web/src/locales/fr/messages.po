@@ -21,7 +21,7 @@ msgstr ", 1 laissée de côté car elle ne semble pas réelle"
 
 #: src/components/You.tsx
 msgid "(phone app {installed})"
-msgstr "(appli {installed})"
+msgstr "(application {installed})"
 
 #. placeholder {0}: main.length
 #: src/components/Plan.tsx

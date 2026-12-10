@@ -1,6 +1,7 @@
 /** Settings is a few short groups, each a small heading over its own rows, not one long
  *  list. A group with nothing to show on this server is not shown at all. */
 import { expect, onboard, tab, test } from './fixtures'
+import { API_URL } from './env'
 
 test('settings rows sit in short groups, in order', async ({ page }) => {
   await onboard(page)
@@ -8,7 +9,7 @@ test('settings rows sit in short groups, in order', async ({ page }) => {
   // Keyless e2e server: no sign-in, so no "Send feedback" / "Sign out"; Help still has the tour.
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Training', 'Preferences', 'Help', 'Account'])
   const group = (name: string) => page.locator('.settings-group').filter({ has: page.getByRole('heading', { name, level: 2 }) })
-  await expect(group('Training').getByRole('button')).toHaveText([/^Reset plan/])
+  await expect(group('Training').getByRole('button')).toHaveText([/^Workouts in your calendar/, /^Reset plan/])
   await expect(group('Preferences').getByRole('button', { name: /^Appearance/ })).toBeVisible()
   await expect(group('Preferences').getByRole('switch', { name: /^Workout sounds/ })).toBeVisible()
   await expect(group('Help').getByRole('button', { name: 'Show me around' })).toBeVisible()
@@ -23,4 +24,30 @@ test('the bottom of settings says which version this is', async ({ page }) => {
   await tab(page, 'Settings').click()
   // Same release on the web and the server: just the number, nothing to act on.
   await expect(page.locator('.version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
+})
+
+test('workouts go in their own calendar through a private link they can stop', async ({ page, request, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await onboard(page)
+  await tab(page, 'Settings').click()
+  await page.getByRole('button', { name: /^Workouts in your calendar/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Workouts in your calendar' })
+  await expect(sheet.getByRole('button', { name: 'Google Calendar' })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Stop sharing' })).toHaveCount(0)
+
+  // The link is made the first time they pick a way to add it.
+  await sheet.getByRole('button', { name: 'Copy the link' }).click()
+  await expect(page.getByText('Link copied')).toBeVisible()
+  const url = await page.evaluate(() => navigator.clipboard.readText())
+  expect(url).toMatch(/\/calendar\/[\w-]{30,}\.ics$/)
+  const feed = await request.get(`${API_URL}${new URL(url).pathname}`)
+  expect(feed.ok()).toBeTruthy()
+  const text = await feed.text()
+  expect(text).toContain('BEGIN:VCALENDAR')
+  expect(text).toContain('SUMMARY:Alpeak: ')
+
+  // Stopping ends the link.
+  await sheet.getByRole('button', { name: 'Stop sharing' }).click()
+  await expect(sheet.getByRole('button', { name: 'Stop sharing' })).toHaveCount(0)
+  expect((await request.get(`${API_URL}${new URL(url).pathname}`)).status()).toBe(404)
 })

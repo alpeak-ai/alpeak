@@ -856,6 +856,10 @@ msgstr "Tout le monde"
 msgid "Anyone can join, up to {perDay} a day"
 msgstr "Tout le monde peut s’inscrire, jusqu’à {perDay} par jour"
 
+#: src/components/CalendarLink.tsx
+msgid "Anyone with this link can see your workouts."
+msgstr "Toute personne qui a ce lien voit tes entraînements."
+
 #: src/components/Admin.tsx
 msgid "Anyone, {perDay} a day"
 msgstr "Tout le monde, {perDay} par jour"
@@ -884,6 +888,10 @@ msgstr "Application et notification"
 #: src/components/You.tsx
 msgid "Appearance"
 msgstr "Apparence"
+
+#: src/components/CalendarLink.tsx
+msgid "Apple Calendar or Outlook"
+msgstr "Calendrier Apple ou Outlook"
 
 #: src/components/Consent.tsx
 msgid "Apps you connect"
@@ -1420,6 +1428,10 @@ msgstr "1 adresse copiée"
 #: src/components/Admin.tsx
 msgid "Copy"
 msgstr "Copier"
+
+#: src/components/CalendarLink.tsx
+msgid "Copy the link"
+msgstr "Copier le lien"
 
 #: src/components/Admin.tsx
 msgid "Copy website addresses"
@@ -2171,6 +2183,10 @@ msgstr "Beau début. La prochaine fois, on repart de ces chiffres."
 msgid "Good work. Your next workouts build on today."
 msgstr "Bien joué. Tes prochaines séances partent de celle-ci."
 
+#: src/components/CalendarLink.tsx
+msgid "Google Calendar"
+msgstr "Google Agenda"
+
 #: src/components/LoginPage.tsx
 msgid "Google sign-in didn't go through. Try again, or use your email."
 msgstr "La connexion avec Google n’a pas abouti. Réessaie, ou utilise ton e-mail."
@@ -2817,6 +2833,10 @@ msgstr "Aime {0}"
 #: src/components/ProfileCards.tsx
 msgid "Limitations"
 msgstr "Limitations"
+
+#: src/components/CalendarLink.tsx
+msgid "Link copied"
+msgstr "Lien copié"
 
 #: src/components/AdminInsights.tsx
 msgid "Live workouts started"
@@ -3517,6 +3537,7 @@ msgstr "Hors ligne. Tu vois ton entraînement tel qu’il était enregistré ; 
 msgid "on"
 msgstr "activé"
 
+#: src/components/CalendarLink.tsx
 #: src/components/SoundsRow.tsx
 #: src/components/You.tsx
 msgid "On"
@@ -4650,6 +4671,10 @@ msgstr "S’en tient aux exercices que tu connais, et ne les change que si néce
 msgid "Still training after 4 weeks"
 msgstr "S’entraînent encore après 4 semaines"
 
+#: src/components/CalendarLink.tsx
+msgid "Stop sharing"
+msgstr "Arrêter le partage"
+
 #: src/components/AdminNews.tsx
 msgid "Stop showing it"
 msgstr "Ne plus l’afficher"
@@ -4657,6 +4682,10 @@ msgstr "Ne plus l’afficher"
 #: src/components/You.tsx
 msgid "Stop using my data"
 msgstr "Ne plus utiliser mes données"
+
+#: src/components/CalendarLink.tsx
+msgid "Stopped"
+msgstr "C’est arrêté"
 
 #: src/components/SyncBar.tsx
 msgid "Stopped after {elapsed}"
@@ -5671,6 +5700,10 @@ msgstr "Séances"
 msgid "Workouts done (7 / 30 days)"
 msgstr "Séances faites (7 / 30 jours)"
 
+#: src/components/CalendarLink.tsx
+msgid "Workouts in your calendar"
+msgstr "Tes entraînements dans ton agenda"
+
 #: src/components/AdminInsights.tsx
 msgid "Workouts logged"
 msgstr "Séances enregistrées"
@@ -5936,6 +5969,10 @@ msgstr "Tes séances et ta récupération arrivent toutes seules. Le coach s’e
 #: src/components/ProfileCards.tsx
 msgid "Your workouts show {0}"
 msgstr "Tes séances indiquent {0}"
+
+#: src/components/CalendarLink.tsx
+msgid "Your workouts show up in your calendar, and follow when the coach moves them."
+msgstr "Tes entraînements apparaissent dans ton agenda, et suivent quand le coach les déplace."
 
 #: src/components/Integrations.tsx
 msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."

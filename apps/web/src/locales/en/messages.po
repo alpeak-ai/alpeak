@@ -856,6 +856,10 @@ msgstr "Anyone"
 msgid "Anyone can join, up to {perDay} a day"
 msgstr "Anyone can join, up to {perDay} a day"
 
+#: src/components/CalendarLink.tsx
+msgid "Anyone with this link can see your workouts."
+msgstr "Anyone with this link can see your workouts."
+
 #: src/components/Admin.tsx
 msgid "Anyone, {perDay} a day"
 msgstr "Anyone, {perDay} a day"
@@ -884,6 +888,10 @@ msgstr "App and notification"
 #: src/components/You.tsx
 msgid "Appearance"
 msgstr "Appearance"
+
+#: src/components/CalendarLink.tsx
+msgid "Apple Calendar or Outlook"
+msgstr "Apple Calendar or Outlook"
 
 #: src/components/Consent.tsx
 msgid "Apps you connect"
@@ -1420,6 +1428,10 @@ msgstr "Copied 1 address"
 #: src/components/Admin.tsx
 msgid "Copy"
 msgstr "Copy"
+
+#: src/components/CalendarLink.tsx
+msgid "Copy the link"
+msgstr "Copy the link"
 
 #: src/components/Admin.tsx
 msgid "Copy website addresses"
@@ -2171,6 +2183,10 @@ msgstr "Good start. Next time, we build on these numbers."
 msgid "Good work. Your next workouts build on today."
 msgstr "Good work. Your next workouts build on today."
 
+#: src/components/CalendarLink.tsx
+msgid "Google Calendar"
+msgstr "Google Calendar"
+
 #: src/components/LoginPage.tsx
 msgid "Google sign-in didn't go through. Try again, or use your email."
 msgstr "Google sign-in didn't go through. Try again, or use your email."
@@ -2817,6 +2833,10 @@ msgstr "Likes {0}"
 #: src/components/ProfileCards.tsx
 msgid "Limitations"
 msgstr "Limitations"
+
+#: src/components/CalendarLink.tsx
+msgid "Link copied"
+msgstr "Link copied"
 
 #: src/components/AdminInsights.tsx
 msgid "Live workouts started"
@@ -3517,6 +3537,7 @@ msgstr "Offline. Showing the saved plan; logs are queued."
 msgid "on"
 msgstr "on"
 
+#: src/components/CalendarLink.tsx
 #: src/components/SoundsRow.tsx
 #: src/components/You.tsx
 msgid "On"
@@ -4650,6 +4671,10 @@ msgstr "Sticks to exercises you know, and changes them only when needed."
 msgid "Still training after 4 weeks"
 msgstr "Still training after 4 weeks"
 
+#: src/components/CalendarLink.tsx
+msgid "Stop sharing"
+msgstr "Stop sharing"
+
 #: src/components/AdminNews.tsx
 msgid "Stop showing it"
 msgstr "Stop showing it"
@@ -4657,6 +4682,10 @@ msgstr "Stop showing it"
 #: src/components/You.tsx
 msgid "Stop using my data"
 msgstr "Stop using my data"
+
+#: src/components/CalendarLink.tsx
+msgid "Stopped"
+msgstr "Stopped"
 
 #: src/components/SyncBar.tsx
 msgid "Stopped after {elapsed}"
@@ -5671,6 +5700,10 @@ msgstr "Workouts"
 msgid "Workouts done (7 / 30 days)"
 msgstr "Workouts done (7 / 30 days)"
 
+#: src/components/CalendarLink.tsx
+msgid "Workouts in your calendar"
+msgstr "Workouts in your calendar"
+
 #: src/components/AdminInsights.tsx
 msgid "Workouts logged"
 msgstr "Workouts logged"
@@ -5936,6 +5969,10 @@ msgstr "Your workouts and recovery come in on their own. The coach uses them to 
 #: src/components/ProfileCards.tsx
 msgid "Your workouts show {0}"
 msgstr "Your workouts show {0}"
+
+#: src/components/CalendarLink.tsx
+msgid "Your workouts show up in your calendar, and follow when the coach moves them."
+msgstr "Your workouts show up in your calendar, and follow when the coach moves them."
 
 #: src/components/Integrations.tsx
 msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."

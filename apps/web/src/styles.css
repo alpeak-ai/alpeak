@@ -1620,3 +1620,6 @@ h1, h2, h3 { text-wrap: balance; }
 .news-sheet p { margin: 0; }
 .admin-news-body { margin: 0 0 6px; }
 .admin-news-actions { margin-top: 10px; gap: 8px; }
+
+/* Workouts in your calendar (CalendarLink.tsx): one way to add it per row. */
+.calendar-actions { display: grid; gap: 8px; margin: 14px 0 10px; }

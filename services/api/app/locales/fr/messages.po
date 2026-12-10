@@ -2526,6 +2526,10 @@ msgid "Short night, so today's workout is a little lighter"
 msgstr "Nuit courte, alors ta séance du jour est un peu allégée"
 
 #: app/coach/readiness_ease.py
+msgid "{lead}: {rest}"
+msgstr "{lead} : {rest}"
+
+#: app/coach/readiness_ease.py
 msgid "Rough day, so today's workout is a little lighter"
 msgstr "Journée difficile, alors ta séance du jour est un peu allégée"
 

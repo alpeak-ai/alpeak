@@ -95,7 +95,7 @@ def _note(entry: ReadinessEntry, signs: int, fewer: bool, warm_up: int = 0) -> s
         rest = i18n._("one set fewer and an extra rep in the tank on each exercise.")
     else:
         rest = i18n._("an extra rep in the tank on each exercise.")
-    note = f"{lead}: {rest}"
+    note = i18n._("{lead}: {rest}", lead=lead, rest=rest)
     if warm_up:
         note += " " + i18n._("And {minutes} more minutes of warm-up.", minutes=warm_up)
     return note

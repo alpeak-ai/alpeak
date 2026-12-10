@@ -98,3 +98,4 @@ def test_the_note_is_in_french_for_a_french_member(catalog):
     eased = readiness_ease.ease_today(repo, catalog, user, _check_in(user, today.date, sleep=1,
                                                                       energy=1), today.date)
     assert eased is not None and "séance" in eased.note
+    assert "allégée\u00a0: " in eased.note  # French spacing before the colon

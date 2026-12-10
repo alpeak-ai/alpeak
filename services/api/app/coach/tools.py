@@ -68,7 +68,7 @@ from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
 from app.models import Actual, Plan, TraitStatus
 
-logger = logging.getLogger("ai-gym-coach.tools")
+logger = logging.getLogger("alpeak.tools")
 
 
 @dataclass

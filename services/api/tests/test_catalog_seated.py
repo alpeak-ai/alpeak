@@ -13,7 +13,8 @@ def test_seated_work_never_trains_legs_or_needs_the_floor():
     seated = [ex for ex in get_catalog().all() if ex.seated]
     assert len(seated) >= 50
     for ex in seated:
-        assert not set(ex.primary_muscles) & LEGS, ex.name
+        # A chair stretch for the hamstrings or hips stretches the legs, it doesn't train them.
+        assert ex.category == "mobility" or not set(ex.primary_muscles) & LEGS, ex.name
         assert not {"bench", "box", "pull-up bar"} & set(ex.needs), ex.name
         assert not any(w in ex.name.lower() for w in ("lying", "on the floor", "standing calf",
                                                        "squat", "lunge")), ex.name

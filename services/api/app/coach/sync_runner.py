@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 
     from .sync_jobs import SyncJob
 
-logger = logging.getLogger("ai-gym-coach.sync")
+logger = logging.getLogger("alpeak.sync")
 
 _MAX_WINDOW_DAYS = 365
 # A sync re-reads this many days before the provider's last one: a watch can upload a

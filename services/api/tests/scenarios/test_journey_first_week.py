@@ -61,10 +61,13 @@ def test_from_60_a_gentler_start_joint_friendly_picks_and_a_balance_finisher():
     # An extra rep in reserve for the first two weeks, then the usual effort.
     assert _rir(o[0]) == _rir(o[1]) == {r + 1 for r in _rir(y[0])}
     assert _rir(o[2]) == _rir(y[2])
-    # A balance finisher closes every workout (deload included); never for a 25-year-old.
+    # A balance finisher closes every workout (deload included), then only the stretches
+    # (mobility.stretches.v1); never for a 25-year-old.
     for s in old.all_sessions():
-        assert s.prescriptions[-1].exercise_id == BALANCE_FINISHER
-        assert s.prescriptions[-1].why[0].rule == "age.older_adults.v1"
+        lifts = [p for p in s.prescriptions if p.why[0].rule != "mobility.stretches.v1"]
+        assert lifts[-1].exercise_id == BALANCE_FINISHER
+        assert lifts[-1].why[0].rule == "age.older_adults.v1"
+        assert s.prescriptions[:len(lifts)] == lifts
     assert not any(p.exercise_id == BALANCE_FINISHER
                    for s in young.all_sessions() for p in s.prescriptions)
     # Joint-friendly picks: no jumps, Olympic lifts or expert-level skills.

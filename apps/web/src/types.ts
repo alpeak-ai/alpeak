@@ -169,6 +169,8 @@ export interface Week {
   is_deload: boolean
   note: string | null
   sessions: Session[]
+  /** Short stretching workouts on rest days; not counted as workouts. */
+  mobility?: Session[]
 }
 
 /** An exercise new to the athlete this block (novelty budget), for the block-start card. */

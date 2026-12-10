@@ -39,7 +39,7 @@ from app.integrations.registry import Provider, integrations_of
 from app.models import SINGLE_USER_ID, Feature, SchedulerState
 from app.tenancy import acting_as, runs_own_server
 
-logger = logging.getLogger("ai-gym-coach.scheduler")
+logger = logging.getLogger("alpeak.scheduler")
 
 # How often the loop wakes (seconds): the daily jobs run once a day whatever this is; the
 # auto-send runs every wake, so plan changes reach the watch within a few minutes.

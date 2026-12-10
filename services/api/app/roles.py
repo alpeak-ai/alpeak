@@ -25,7 +25,7 @@ import weakref
 from app.data.repository import Repository
 from app.models import Membership, Role, Tier, UserRole, utcnow
 
-logger = logging.getLogger("ai-gym-coach.roles")
+logger = logging.getLogger("alpeak.roles")
 
 
 class RoleChangeError(ValueError):

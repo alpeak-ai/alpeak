@@ -33,7 +33,7 @@ from starlette.status import HTTP_403_FORBIDDEN
 
 from app.models import Access, Account, new_id, utcnow
 
-logger = logging.getLogger("ai-gym-coach.test_member")
+logger = logging.getLogger("alpeak.test_member")
 
 HEADER = "X-Test-Member"
 SUBJECT_PREFIX = "test|"

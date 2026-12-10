@@ -31,6 +31,7 @@ _DOMAINS = [
     ("forecast", "Forecasts"), ("readiness", "How you feel today"),
     ("change", "Edits"), ("safety", "Safety (locked)"), ("concurrent", "Reference"),
     ("maintenance", "Reference"), ("population", "Who the plan is for"), ("recovery", "Reference"),
+    ("mobility", "Mobility"),
 ]
 
 

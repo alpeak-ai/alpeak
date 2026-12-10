@@ -454,6 +454,10 @@ class Week(Base):
     is_deload: bool = False
     note: str | None = None
     sessions: list[Session] = Field(default_factory=list)
+    # Short stretching sessions on rest days (app/coach/mobility.py, mobility.stretches.v1):
+    # apart from the workouts, so they never count as training days, weekly sets or
+    # adherence, and moving one moves nothing else.
+    mobility: list[Session] = Field(default_factory=list)
 
 
 class NoveltyStatus(str, Enum):
@@ -640,7 +644,16 @@ class Plan(Base):
     lighter_weekdays: list[int] = Field(default_factory=list)
 
     def all_sessions(self) -> list[Session]:
+        """The workouts (not the mobility sessions: `mobility_sessions`)."""
         return [s for b in self.blocks for w in b.weeks for s in w.sessions]
+
+    def mobility_sessions(self) -> list[Session]:
+        return [s for b in self.blocks for w in b.weeks for s in w.mobility]
+
+    def find_session(self, session_id: str) -> Session | None:
+        """A workout or a mobility session, by id."""
+        return next((s for s in [*self.all_sessions(), *self.mobility_sessions()]
+                     if s.id == session_id), None)
 
     def start_date(self) -> date_ | None:
         """Date of the first planned (non ad hoc) session: when the block itself starts."""

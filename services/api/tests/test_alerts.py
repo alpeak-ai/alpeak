@@ -207,7 +207,7 @@ def test_a_failed_send_is_a_warning_and_never_loops(smtp, caplog):
     mailer = _installed(smtp)
     smtp.refuse = True
     logging.getLogger("app.test-alerts").error("broke")
-    with caplog.at_level(logging.WARNING, logger="ai-gym-coach.alerts"):
+    with caplog.at_level(logging.WARNING, logger="alpeak.alerts"):
         assert not mailer.flush()
     assert any("alert email not sent" in r.getMessage() for r in caplog.records)
     assert not mailer.flush()  # nothing queued by the failure itself

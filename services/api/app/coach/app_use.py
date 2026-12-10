@@ -26,7 +26,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from app.data.repository import Repository
 from app.models import SessionStatus
 
-logger = logging.getLogger("ai-gym-coach.app_use")
+logger = logging.getLogger("alpeak.app_use")
 
 # (method, route template) -> the name its daily total is kept under.
 _SESSION = "/plans/{plan_id}/sessions/{session_id}"

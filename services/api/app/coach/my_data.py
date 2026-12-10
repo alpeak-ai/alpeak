@@ -44,7 +44,7 @@ FORMAT_VERSION = 1
 # How long after a delete running work is still swept up (a sync job takes minutes).
 SWEEP_WINDOW_SECONDS = 3600
 
-logger = logging.getLogger("ai-gym-coach.my_data")
+logger = logging.getLogger("alpeak.my_data")
 _deleted_lock = threading.Lock()
 _recently_deleted: dict[str, float] = {}  # user_id -> monotonic time of the delete
 

@@ -45,7 +45,7 @@ from app.container import get_container
 from app.models import WaitlistEntry
 
 router = APIRouter()
-logger = logging.getLogger("ai-gym-coach.waitlist")
+logger = logging.getLogger("alpeak.waitlist")
 
 # Plain addresses only: letters, digits and . _ % + - before the @, a dotted domain after.
 # Nothing markup-shaped, and no leading = + - @ (how a spreadsheet formula starts), since

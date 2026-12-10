@@ -4,7 +4,7 @@ import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConf
 import { Ridge } from './Ridge'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
-import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, focusLabel, fmtDay, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
+import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, OptionsCard, eventWhen, takeAwayRequest, withOption } from './EventCards'
 import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
@@ -43,9 +43,9 @@ export function Plan() {
   useEffect(() => {
     if (!linked || !plan) return
     window.history.replaceState(null, '', window.location.pathname)
-    const s = allSessions(plan).find((x) => x.id === linked)
+    const s = findSession(plan, linked)
     if (!s) return
-    const w = allWeeks(plan).find((x) => x.week.sessions.some((y) => y.id === s.id))
+    const w = allWeeks(plan).find((x) => [...x.week.sessions, ...(x.week.mobility ?? [])].some((y) => y.id === s.id))
     if (w) setOpen((o) => new Set(o).add(w.ordinal))
     setDetailFor(s)
   }, [linked, plan])
@@ -253,7 +253,7 @@ export function Plan() {
             {isOpenW && (
               <div className="sessions">
                 {[
-                  ...week.sessions.map((s) => ({ date: s.date, s, e: null as PlannedEvent | null, a: null as Activity | null })),
+                  ...[...week.sessions, ...(week.mobility ?? [])].map((s) => ({ date: s.date, s, e: null as PlannedEvent | null, a: null as Activity | null })),
                   ...eventsIn(week.sessions).map((e) => ({ date: e.date, s: null as Session | null, e, a: null as Activity | null })),
                   ...activitiesIn(week.sessions).map((a) => ({ date: a.day, s: null as Session | null, e: null as PlannedEvent | null, a })),
                 ].sort((x, y) => x.date.localeCompare(y.date) || (x.e ? -1 : y.e ? 1 : x.a ? 1 : y.a ? -1 : 0)).map(({ s, e, a }) => a ? (
@@ -344,14 +344,16 @@ export function Plan() {
 function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen }: {
   s: Session; from?: Activity; today: string; expanded: boolean; onToggle: () => void; onLog: () => void; onMenu: () => void; onOpen: () => void
 }) {
-  const missed = s.date < today && isOpen(s)
+  const stretch = isMobility(s)
+  // A stretching workout left undone is no miss: it just passes.
+  const missed = s.date < today && isOpen(s) && !stretch
   const state = s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : missed ? 'missed' : s.date === today ? 'today' : 'planned'
   const label = { done: t`Done`, skipped: t`Skipped`, missed: t`Missed`, today: t`Today`, planned: s.status === 'synced' ? t`Sent` : '' }[state]
   const main = afterWorkout(s).main
   const setCount = main.reduce((n, p) => n + p.sets, 0)
   const ref = useRevealOnOpen<HTMLDivElement>(expanded)
   return (
-    <div ref={ref} className={`srow ${state}${expanded ? ' open' : ''}`}>
+    <div ref={ref} className={`srow ${state}${stretch ? ' stretch' : ''}${expanded ? ' open' : ''}`}>
       <button className="srow-main" onClick={onToggle} aria-expanded={expanded}>
         <span className="srow-date">
           <span className="dow">{fmtDay(s.date, { weekday: 'short' })}</span>
@@ -361,7 +363,9 @@ function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen 
           <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill"><Trans>Extra</Trans></span>}</span>
           <span className="srow-sub">{from
             ? viaLine(from)
-            : <>{plural(main.length, { one: '# exercise', other: '# exercises' })} · {plural(setCount, { one: '# set', other: '# sets' })}</>}</span>
+            : stretch
+              ? <>{plural(main.length, { one: '# stretch', other: '# stretches' })}{s.estimated_minutes ? ` · ${t`~${s.estimated_minutes} min`}` : ''}</>
+              : <>{plural(main.length, { one: '# exercise', other: '# exercises' })} · {plural(setCount, { one: '# set', other: '# sets' })}</>}</span>
         </span>
         {label && <span className={`status ${state}`}>{state === 'done' && <Icon name="check" size={14} />}{label}</span>}
       </button>

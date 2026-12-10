@@ -43,7 +43,7 @@ from app.config import Settings
 from app.data.repository import Repository
 from app.models import BillingEvent, CoachPass, Subscription, SubscriptionState
 
-logger = logging.getLogger("ai-gym-coach.billing")
+logger = logging.getLogger("alpeak.billing")
 
 OFF = ("", "none")
 # What's on sale: the monthly subscription, and fixed offers paid once for a number of

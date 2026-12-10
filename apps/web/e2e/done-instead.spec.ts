@@ -1,0 +1,83 @@
+/** "I did another exercise": one tap on the exercise's name, on the log screen or in the live
+ *  workout, picks what was really done (the swap choices first, any exercise by name), and
+ *  the log keeps it under that exercise. */
+import { API_URL } from './env'
+import { expect, onboard, startWorkout, tab, test, type Page } from './fixtures'
+
+type Rx = { id: string; exercise_id: string; display_name: string; planned_exercise_id?: string | null; actuals: unknown[] }
+type PlanShape = { blocks: { weeks: { sessions: { id: string; date: string; status: string; prescriptions: Rx[] }[] }[] }[] }
+const sessionsOf = (plan: PlanShape) =>
+  plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
+
+async function doneSlots(page: Page): Promise<Rx[]> {
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
+  return sessionsOf(plans[0]).filter((x) => x.status === 'done').flatMap((x) => x.prescriptions)
+}
+
+test('on the log screen: tap the name, find the exercise done, saved under it', async ({ page }) => {
+  await onboard(page)
+  await tab(page, 'Plan').click()
+  await page.getByRole('button', { name: /\d+ exercises · \d+ sets/ }).first().click()
+  await page.getByRole('button', { name: 'Log', exact: true }).first().click()
+  const review = page.getByTestId('log-review')
+  const heading = review.getByRole('heading', { level: 1 })
+  const planned = (await heading.textContent())!
+
+  await review.getByTestId('log-exercise-name').click()
+  const sheet = page.getByRole('dialog', { name: 'Which exercise did you do?' })
+  await expect(sheet.getByTestId('done-instead-options').getByRole('button').first()).toBeVisible()
+  await sheet.getByTestId('done-instead-search').fill('decline barbell bench')
+  await sheet.getByRole('button', { name: 'Decline Barbell Bench Press', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+
+  await expect(heading).toHaveText('Decline Barbell Bench Press')
+  await expect(review.getByText(`Instead of ${planned}`)).toBeVisible()
+  // A barbell is one load, not "kg each"; its weight is typed in, not the planned one's.
+  const kg = review.getByRole('textbox', { name: 'Decline Barbell Bench Press kg' })
+  await expect(review.getByText('kg', { exact: true })).toBeVisible()
+  await kg.fill('60')
+  await review.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(review).toHaveCount(0)
+
+  const slot = (await doneSlots(page)).find((p) => p.exercise_id === 'decline_barbell_bench_press')
+  expect(slot?.planned_exercise_id).toBeTruthy()
+  expect(slot?.actuals).toEqual([expect.objectContaining({ weight_kg: 60 })])
+
+  // Reopened, it says what was done; going back to the plan's exercise is in the same list.
+  await page.getByRole('button', { name: 'Session actions' }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Edit log' }).click()
+  await expect(heading).toHaveText('Decline Barbell Bench Press')
+  await review.getByTestId('log-exercise-name').click()
+  await page.getByRole('dialog', { name: 'Which exercise did you do?' }).getByRole('button', { name: `As planned: ${planned}` }).click()
+  await expect(heading).toHaveText(planned)
+  await expect(review.getByText(/^Instead of /)).toHaveCount(0)
+})
+
+test('in the live workout: tap the name, pick another one, logged as it', async ({ page }) => {
+  await onboard(page)
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
+  const first = sessionsOf(plans[0])[0]
+  await page.clock.install({ time: new Date(`${first.date}T09:00:00+01:00`) })
+  await page.clock.resume()
+  await page.reload()
+  await tab(page, 'Today').click()
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  const heading = live.getByRole('heading', { level: 1 })
+  const planned = (await heading.textContent())!
+
+  await live.getByTestId('live-exercise-name').click()
+  const sheet = page.getByRole('dialog', { name: 'Which exercise did you do?' })
+  const option = sheet.getByTestId('done-instead-options').getByRole('button').first()
+  const picked = (await option.textContent())!
+  await option.click()
+  await expect(heading).toHaveText(picked)
+  await expect(live.getByText(`Instead of ${planned}`)).toBeVisible()
+
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish' }).click()
+  await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
+  await expect(page.getByTestId('live-summary')).toHaveCount(0)
+  await expect.poll(async () => (await doneSlots(page)).find((p) => p.display_name === picked)?.planned_exercise_id ?? null)
+    .toBeTruthy()
+})

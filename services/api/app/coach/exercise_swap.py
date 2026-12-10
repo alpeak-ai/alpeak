@@ -42,34 +42,47 @@ class Swapped:
     message: str
 
 
-def _target(plan: Plan, session_id: str, prescription_id: str):
+def _target(plan: Plan, session_id: str, prescription_id: str, *, done: bool = False):
     session = next((s for s in plan.all_sessions() if s.id == session_id), None)
     presc = next((p for p in session.prescriptions if p.id == prescription_id), None) \
         if session is not None else None
     if session is None or presc is None:
         raise LookupError(prescription_id)
-    if session.status not in (SessionStatus.planned, SessionStatus.synced):
+    if not done and session.status not in (SessionStatus.planned, SessionStatus.synced):
         raise SwapError(i18n._("This workout is already done."))
     return session, presc
 
 
+def check_slot(plan: Plan, session_id: str, prescription_id: str) -> None:
+    """LookupError unless the workout and its exercise are in the plan."""
+    _target(plan, session_id, prescription_id, done=True)
+
+
 def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str,
-            prescription_id: str, *, limit: int = 4) -> list[Exercise]:
-    """What the exercise can be swapped for, best first (none: nothing else fits)."""
+            prescription_id: str, *, limit: int = 4, done: bool = False) -> list[Exercise]:
+    """What the exercise can be swapped for, best first (none: nothing else fits).
+
+    `done`: what the athlete may have done in its place, for the log ("did the barbell
+    version instead"): the exercise as planned first, then the same list for it, on any
+    workout, done ones too, leaving out only the other exercises of the workout."""
     from app.coach import novelty, planner
     from app.coach.profile import ProfileService
 
-    session, presc = _target(plan, session_id, prescription_id)
-    ex = catalog.get(presc.exercise_id)
+    session, presc = _target(plan, session_id, prescription_id, done=done)
+    ex = catalog.get(presc.planned_exercise_id or presc.exercise_id if done else presc.exercise_id)
     if ex is None:
         return []
     user = repo.get_user_model(plan.user_id)
     others = [p for p in repo.list_plans(plan.user_id) if p.id != plan.id]
     history = novelty.history_for(others, user, catalog)
     inputs = ProfileService(repo).get_planning_inputs(plan.user_id)
-    taken = {p.exercise_id for p in session.prescriptions}
-    return planner.alternatives_for(ex, catalog, user, inputs, history, taken=taken,
-                                    focuses={session.focus}, limit=limit)
+    taken = {p.exercise_id for p in session.prescriptions if not (done and p.id == presc.id)}
+    if done:
+        taken.add(ex.id)
+    found = planner.alternatives_for(ex, catalog, user, inputs, history, taken=taken,
+                                     focuses={session.focus}, limit=limit)
+    # For the log, the exercise as planned comes first: what to go back to.
+    return [ex, *found] if done else found
 
 
 def swap(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str,

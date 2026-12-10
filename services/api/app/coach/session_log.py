@@ -44,6 +44,27 @@ def performed_at_for(session: Session) -> datetime:
     return datetime(session.date.year, session.date.month, session.date.day, 12, 0, tzinfo=UTC)
 
 
+def name_done(presc: Prescription, done: Exercise) -> bool:
+    """The athlete did `done` in this slot: the slot takes its name (the plan, the history,
+    the profile and the next weights then follow what was really done) and remembers the
+    planned exercise (`planned_exercise_id`), so Garmin sets recorded under the planned
+    name still match it and deleting the log puts it back. Naming the planned exercise
+    again undoes it. True when the slot changed."""
+    if done.id == presc.exercise_id:
+        return False
+    if presc.planned_exercise_id == done.id:
+        presc.planned_exercise_id = presc.planned_display_name = None
+    elif presc.planned_exercise_id is None and not presc.added_in_log:
+        presc.planned_exercise_id = presc.exercise_id
+        presc.planned_display_name = presc.display_name
+    presc.exercise_id = done.id
+    presc.display_name = done.name
+    # A weight the coach set for the planned exercise is not one for this one.
+    presc.start_kg = presc.start_from = presc.first_guess_kg = None
+    presc.easier = presc.harder = None
+    return True
+
+
 def log_session(
     plan: Plan,
     session_id: str,
@@ -51,6 +72,7 @@ def log_session(
     *,
     mark_done: bool = True,
     warm_up: str | None = None,
+    done_instead: dict[str, Exercise] | None = None,
 ) -> Session:
     """Attach performed `Actual`s to prescriptions in a session.
 
@@ -58,15 +80,20 @@ def log_session(
     session. Logging a session marks it `done` by default (the common case: you log it when
     you've finished it). Appends rather than replaces, so re-logging adds another performed
     record (history is kept; the latest is what the adaptation loop reads).
+
+    `done_instead` maps prescription_id → the exercise really done in that slot, when it
+    wasn't the planned one (the log screen's "did another exercise"): see `name_done`.
     """
     session = find_session(plan, session_id)
     if session is None:
         raise LogError(f"session {session_id!r} not in plan {plan.id!r}")
 
     by_id = {p.id: p for p in session.prescriptions}
-    unknown = set(entries) - set(by_id)
+    unknown = (set(entries) | set(done_instead or {})) - set(by_id)
     if unknown:
         raise LogError(f"prescriptions not in session: {sorted(unknown)}")
+    for presc_id, done in (done_instead or {}).items():
+        name_done(by_id[presc_id], done)
 
     when = performed_at_for(session)
     for presc_id, actual in entries.items():
@@ -181,15 +208,8 @@ def correct_logged_exercise(
         presc = next((p for p in session.prescriptions if p.id == prescription_id), None)
         if presc is None:
             raise LogError(f"prescription {prescription_id!r} not in session {session_id!r}")
-        if done_instead is not None and done_instead.id != presc.exercise_id:
-            if presc.planned_exercise_id == done_instead.id:
-                # Back to what was planned: the swap is undone.
-                presc.planned_exercise_id = presc.planned_display_name = None
-            elif presc.planned_exercise_id is None and not presc.added_in_log:
-                presc.planned_exercise_id = presc.exercise_id
-                presc.planned_display_name = presc.display_name
-            presc.exercise_id = done_instead.id
-            presc.display_name = done_instead.name
+        if done_instead is not None:
+            name_done(presc, done_instead)
 
     if actuals or not_done:
         presc.replaced_actuals.extend(a for a in presc.actuals if a.source == "garmin")

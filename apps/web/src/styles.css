@@ -1329,6 +1329,10 @@ h1, h2, h3 { text-wrap: balance; }
 .live-fig .fig svg { max-height: 24vh; width: 100%; }
 .live-name { font-family: var(--font-display); font-size: 1.8125rem; line-height: 1.1; font-weight: 700; margin: 0; }
 .live-cue { color: var(--muted); font-size: 0.9688rem; line-height: 1.4; margin: 4px 0 0; }
+/* The exercise name opens "which exercise did you do?" (another one done in its place). */
+.live-name-pick { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.live-name-icon { margin-left: 0.2em; vertical-align: -0.1em; color: var(--muted); }
+.live-instead { color: var(--muted); font-size: 0.875rem; margin: 2px 0 0; }
 .live-link { color: var(--accent-text); font-weight: 600; padding: 0; }
 .live-setno { color: var(--accent-text); font-weight: 700; font-size: 0.9062rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 18px 0 10px; }
 .live-steppers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

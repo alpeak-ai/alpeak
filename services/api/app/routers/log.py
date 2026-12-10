@@ -104,12 +104,20 @@ def log_session(
         )
         for e in req.entries
     }
+    done_instead = {}
+    for e in req.entries:
+        if e.exercise_id is None:
+            continue
+        ex = c.catalog.get(e.exercise_id)
+        if ex is None:
+            raise HTTPException(422, "unknown exercise")
+        done_instead[e.prescription_id] = ex
     session: Session | None = None
 
     def _mut(p) -> None:
         nonlocal session
         session = log_service.log_session(p, session_id, entries, mark_done=req.mark_done,
-                                         warm_up=req.warm_up)
+                                         warm_up=req.warm_up, done_instead=done_instead)
 
     try:
         plan_service.update_plan(c.repo, plan_id, _mut)
@@ -126,6 +134,34 @@ def log_session(
     if req.warm_up == "skipped":
         _shorten_skipped_warm_ups(c, user_id, plan_id)
     return session  # type: ignore[return-value]
+
+
+class FollowedOut(BaseModel):
+    """The workouts ahead now have the exercise done in place of the planned one
+    (app/coach/done_instead.py): the plan, the one line saying so, and the version Undo
+    (POST /plans/{id}/undo?version=) puts back."""
+
+    plan: Plan
+    note: str
+    undo_version: int
+
+
+@router.post("/plans/{plan_id}/sessions/{session_id}/follow-done-instead",
+             response_model=FollowedOut | None)
+def follow_done_instead(plan_id: str, session_id: str,
+                        user_id: str = Depends(get_user_id),
+                        _hold: None = Depends(plan_not_on_hold)) -> FollowedOut | None:
+    """After a log where another exercise was done in place of a planned one: the second
+    time it's the same one, the workouts still to do take it (with Undo). None when
+    nothing changes."""
+    from app.coach import done_instead
+
+    c = get_container()
+    plan = _load_owned_plan(c, plan_id, user_id)
+    out = done_instead.follow(c.repo, c.catalog, plan, session_id, date.today())
+    if out is None:
+        return None
+    return FollowedOut(plan=out.plan, note=out.note, undo_version=out.undo_version)
 
 
 def _shorten_skipped_warm_ups(c, user_id: str, plan_id: str) -> None:

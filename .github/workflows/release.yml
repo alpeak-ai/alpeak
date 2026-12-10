@@ -20,6 +20,7 @@
 #      package starts private, so each is made public once in its settings.
 #   6. `github-release` then creates a GitHub Release for the tag: the PRs merged since the
 #      previous tag (GitHub's generated notes) and the image names.
+#   7. Only the 10 newest releases are kept (tags + GitHub Releases), plus the live one.
 name: Release
 
 on:
@@ -172,6 +173,28 @@ jobs:
           git push --atomic origin HEAD:main "v$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "### Released $v" >> "$GITHUB_STEP_SUMMARY"
+
+      # Old releases go: only the 10 newest release tags (and their GitHub Releases) stay,
+      # plus the one production runs, so a rollback can still build it. If the live version
+      # can't be read, nothing is deleted. Tags are protected, so they are deleted with the
+      # release app's push (on the tag rule's bypass list); Releases with the workflow token.
+      - name: Remove old releases
+        if: steps.bump.outputs.version != ''
+        # A clean-up problem never fails the release itself.
+        continue-on-error: true
+        env:
+          KEEP: 10
+        run: |
+          live=$(curl -fsS --max-time 20 https://app.alpeak.ai/version.json | jq -er .version) || {
+            echo "::warning::live version unknown: no old releases removed"; exit 0; }
+          git fetch -q --tags origin
+          old=$(git tag --list 'v[0-9]*' --sort=-v:refname | tail -n +$((KEEP + 1)) | grep -vxF "v$live" || true)
+          [ -n "$old" ] || exit 0
+          git push -q origin --delete $old
+          for t in $old; do
+            gh release delete "$t" --repo "$REPO" --yes 2>/dev/null || true
+          done
+          echo "Removed $(echo "$old" | wc -l) old releases (live: $live)" >> "$GITHUB_STEP_SUMMARY"
 
   # Ready-made images of the release for self-hosters (deploy/selfhost.compose.yml,
   # ./alpeak). Built from the release tag on native amd64 and arm64 runners (a Raspberry Pi

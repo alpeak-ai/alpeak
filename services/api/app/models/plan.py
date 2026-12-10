@@ -454,7 +454,7 @@ class Week(Base):
     is_deload: bool = False
     note: str | None = None
     sessions: list[Session] = Field(default_factory=list)
-    # Short stretching sessions on rest days (app/coach/mobility.py, mobility.sessions.v1):
+    # Short stretching sessions on rest days (app/coach/mobility.py, mobility.stretches.v1):
     # apart from the workouts, so they never count as training days, weekly sets or
     # adherence, and moving one moves nothing else.
     mobility: list[Session] = Field(default_factory=list)

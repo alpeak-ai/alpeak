@@ -5000,28 +5000,38 @@ msgstr "Un échauffement plus court, juste les mouvements, puisque tu le sautes 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "From 60, two short stretching workouts a week on your rest days keep your hips, back and shoulders moving freely. Each stretch is held for {hold} seconds, twice."
-msgstr "À partir de 60 ans, deux petites séances d’étirements par semaine, les jours sans entraînement, gardent tes hanches, ton dos et tes épaules souples. Chaque étirement se tient {hold} secondes, deux fois."
+msgid "From 60, every workout ends with a few stretches for the muscles it worked, each held for {hold} seconds: it keeps your hips, back and shoulders moving freely."
+msgstr "À partir de 60 ans, chaque séance se termine par quelques étirements des muscles travaillés, tenus {hold} secondes chacun : ça garde tes hanches, ton dos et tes épaules bien mobiles."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Back after having a baby: two short stretching workouts a week on your rest days, starting with breathing and pelvic floor work, to loosen what pregnancy and carrying a baby tighten."
-msgstr "Après l’accouchement : deux petites séances d’étirements par semaine, les jours sans entraînement, qui commencent par la respiration et le périnée, pour détendre ce que la grossesse et le portage du bébé ont raidi."
+msgid "Back after having a baby: every workout ends with a few stretches, to loosen what pregnancy and carrying a baby tighten."
+msgstr "Après ta grossesse, chaque séance se termine par quelques étirements, pour assouplir ce que la grossesse et le portage de ton bébé ont raidi."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You asked to work on mobility: two short stretching workouts a week on your rest days, each stretch held for {hold} seconds, twice."
-msgstr "Tu as demandé à travailler ta mobilité : deux petites séances par semaine, les jours sans entraînement, chaque étirement tenu {hold} secondes, deux fois."
+msgid "You asked to work on mobility: every workout ends with a few stretches for the muscles it worked, each held for {hold} seconds."
+msgstr "Tu as demandé à travailler ta mobilité : chaque séance se termine par quelques étirements des muscles travaillés, tenus {hold} secondes chacun."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You already do {activity}: it counts as one of your two stretching workouts each week, so there's one fewer here."
+msgid "You already do {activity}, so your workouts end with two stretches rather than three."
+msgstr "Tu fais déjà du {activity}, donc tes séances se terminent par deux étirements au lieu de trois."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You asked for stretching days: two short stretching workouts a week on your rest days, each stretch held for {hold} seconds, twice."
+msgstr "Tu as demandé des séances d’étirements : deux courtes séances par semaine, tes jours de repos, chaque étirement tenu {hold} secondes, deux fois."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You already do {activity}: it counts as one of your two stretching days each week, so there's one fewer here."
 msgstr "Tu fais déjà du {activity} : ça compte pour une de tes deux séances d’étirements de la semaine, il y en a donc une de moins ici."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You already do {activity}, which covers your stretching each week, so there are no extra stretching workouts."
-msgstr "Tu fais déjà du {activity}, ça suffit pour t’étirer chaque semaine : pas de séance d’étirements en plus."
+msgid "You already do {activity}, which covers your stretching days each week, so there are none extra here."
+msgstr "Tu fais déjà du {activity}, ce qui couvre tes séances d’étirements de la semaine : pas besoin d’en ajouter ici."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

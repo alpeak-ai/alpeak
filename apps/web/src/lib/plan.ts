@@ -87,7 +87,7 @@ export function allSessions(plan: Plan): Session[] {
   return plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
 }
 
-/** The short stretching workouts the coach adds on rest days (rule mobility.sessions.v1).
+/** The short stretching workouts the coach adds on rest days (rule mobility.stretches.v1).
  *  Kept apart from allSessions: they never count as workouts (week totals, misses, pick-ups). */
 export function mobilitySessions(plan: Plan): Session[] {
   return plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.mobility ?? [])).sort((a, b) => a.date.localeCompare(b.date))

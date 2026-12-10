@@ -59,7 +59,7 @@ _REPS = re.compile(r"^(\d+(?:\.\d+)?) reps?$")
 _DAYS = re.compile(r"^[A-Z][a-z]+day(, [A-Z][a-z]+day)*( and [A-Z][a-z]+day)?$")
 
 
-#: Stretching practices an athlete may already have (mobility.sessions.v1
+#: Stretching practices an athlete may already have (mobility.stretches.v1
 #: own_practice_words), as a fact in a trace line.
 PRACTICES = {
     "yoga": i18n.N_("yoga"), "Pilates": i18n.N_("Pilates"), "stretching": i18n.N_("stretching"),

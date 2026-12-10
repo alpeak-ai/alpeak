@@ -36,9 +36,11 @@ _WEEKDAY = {"monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 
 FOCUS_PICKS: dict[str, tuple[str, ...]] = {
     "posture": ("face_pull", "cable_rear_delt_fly", "reverse_flyes", "lying_rear_delt_raise",
                 "seated_bent_over_rear_delt_raise", "band_pull_apart"),
-    # Mobility gets its own short sessions on rest days (mobility.sessions.v1), not one
-    # move at the end of each workout.
+    # Mobility: a few stretches close each workout (mobility.stretches.v1), picked for
+    # the day, not one fixed move.
     "mobility": (),
+    # Separate stretching workouts on rest days, only when asked (mobility.stretches.v1).
+    "stretching_days": (),
     "core": ("dead_bug", "bird_dog", "plank"),
     "balance": ("single_leg_balance",),
 }

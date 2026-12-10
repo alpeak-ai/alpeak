@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from functools import lru_cache
@@ -582,10 +582,12 @@ class _Constraints:
     seated: bool = False
     # Full-body workouts a week (selection.trunk_every_full_day.v1 reads the other days).
     full_days: int = 0
-    # Mobility sessions on rest days (mobility.sessions.v1): they asked to work on
-    # mobility; weekdays taken by a weekly sport or a day they can't train; and stretching
-    # practices of their own (yoga, Pilates), each counting as one session.
+    # Stretches (mobility.stretches.v1): they asked to work on mobility (stretches end each
+    # workout); they asked for stretching days on rest days; weekdays taken by a weekly
+    # sport or a day they can't train; and stretching practices of their own (yoga,
+    # Pilates), which shorten the stretches and count as one stretching day.
     mobility_focus: bool = False
+    stretch_days: bool = False
     busy_days: frozenset[int] = frozenset()
     own_practice: tuple[str, ...] = ()
     # The answers above for each exercise, worked out once: building a plan asks the same
@@ -825,6 +827,7 @@ def _build_session(
     cardio: Exercise | None = None,
     cardio_minutes: int = 0,
     intervals: bool = False,
+    stretches: Sequence[Exercise] = (),
 ) -> Session:
     constraints = constraints or _Constraints()
     if day_type in DAY_MUSCLES:
@@ -1102,6 +1105,12 @@ def _build_session(
                      if finisher.id == BALANCE_FINISHER else
                      BOOK.rule(_AFTER_BIRTH_RULE).trace("finisher", kind="population")]
         prescriptions.append(presc)
+
+    for ex in stretches:
+        # From 60, after a birth, or asked for: a few stretches for what the workout
+        # trained close it (mobility.stretches.v1).
+        if ex.id not in used:
+            prescriptions.append(mobility.finish_prescription(ex))
 
     focus = DAY_FOCUS.get(day_type, "full_body")
     session = _finish(session_date, focus, prescriptions, catalog, goal,
@@ -2112,7 +2121,7 @@ def _day_has_work(kind: str, catalog: ExerciseCatalog, equipment: list[str],
 
 
 def mobility_picks(constraints: _Constraints, user: UserModel) -> dict[str, object]:
-    """How a mobility session's holds are picked for this athlete (mobility.sessions.v1)."""
+    """How a mobility session's holds are picked for this athlete (mobility.stretches.v1)."""
     return {
         "seated": constraints.seated,
         "standing_first": constraints.older or constraints.high_body_weight,
@@ -2126,24 +2135,27 @@ def mobility_picks(constraints: _Constraints, user: UserModel) -> dict[str, obje
 
 def _add_mobility(weeks: list[Week], block_start: date, schedule: list[int],
                   constraints: _Constraints, catalog: ExerciseCatalog, user: UserModel,
-                  peak_day: date | None) -> list[Why]:
-    """The block's mobility sessions on rest days (mobility.sessions.v1), for the people
-    they help most; their own yoga or Pilates counts as one. Returns the block's why."""
+                  peak_day: date | None, *, finishing: bool) -> list[Why]:
+    """Stretching days on rest days, only when the athlete asked for them
+    (mobility.stretches.v1); their own yoga or Pilates counts as one. Returns the block's
+    why, with the stretches that close each workout (`finishing`) first."""
     variant = mobility.who(older=constraints.older, after_birth=constraints.after_birth,
-                           asked=constraints.mobility_focus)
-    if variant is None:
-        return []
-    own = list(constraints.own_practice)
-    n = max(0, int(mobility.RULE["days_per_week"]) - len(own))
-    weekdays = mobility.days(schedule, n, constraints.busy_days)
+                           asked=constraints.mobility_focus) if finishing else None
     picks = mobility_picks(constraints, user)
-    rest_from = (peak_day - timedelta(days=plan_length.rest_days_before())
-                 if peak_day is not None else None)
-    mobility.add_to_weeks(weeks, block_start, weekdays, catalog=catalog, variant=variant,
-                          rest_from=rest_from, **picks)
+    own = list(constraints.own_practice)
+    finish_hold = int(mobility.RULE["hold_seconds"])
+    if constraints.stretch_days:
+        n = max(0, int(mobility.RULE["days_per_week"]) - len(own))
+        weekdays = mobility.days(schedule, n, constraints.busy_days)
+        rest_from = (peak_day - timedelta(days=plan_length.rest_days_before())
+                     if peak_day is not None else None)
+        mobility.add_to_weeks(weeks, block_start, weekdays, catalog=catalog, variant="days",
+                              rest_from=rest_from, **picks)
     built = sum(len(w.mobility) for w in weeks)
-    return mobility.block_why(variant, hold=int(picks["hold_seconds"]),  # type: ignore[arg-type]
-                              own=own, built=built)
+    return mobility.block_why(variant, hold=finish_hold, own=own,
+                              days_asked=constraints.stretch_days,
+                              day_hold=int(picks["hold_seconds"]),  # type: ignore[arg-type]
+                              built_days=built)
 
 
 def _lead_in_week(schedule: list[int], block_start: date, from_day: date | None,
@@ -2208,7 +2220,7 @@ def _priority_pick(phrase: str, catalog: ExerciseCatalog, constraints: _Constrai
 
 
 def _with_weekly_events(constraints: _Constraints, inputs: PlanningInputs | None) -> _Constraints:
-    """Weekly events as mobility constraints (mobility.sessions.v1): their days stay free
+    """Weekly events as mobility constraints (mobility.stretches.v1): their days stay free
     of mobility sessions, and a weekly yoga or Pilates class counts as one."""
     recurring = [e for e in (inputs.recurring_events if inputs else [])
                  if str(e.get("weekday", "")).capitalize() in WEEKDAYS]
@@ -2244,6 +2256,7 @@ def _with_brief(constraints: _Constraints, brief: PlanBrief | None,
         cardio_focus="cardio" in brief.focus,
         own_activity=brief.own_activity,
         mobility_focus="mobility" in brief.focus,
+        stretch_days="stretching_days" in brief.focus,
         own_practice=tuple(mobility.own_practice(brief.own_activity)),
     )
 
@@ -2296,6 +2309,16 @@ def _assemble(
         cardio_minutes("fitness", minutes) if constraints.cardio_focus else 0)
     cardio = {slot: pick_cardio(catalog, user.equipment, slot, constraints) if cardio_min
               else None for slot in range(len(schedule))}
+    # Stretches closing each workout, for the people they help most (mobility.stretches.v1).
+    stretch_variant = mobility.who(older=constraints.older, after_birth=constraints.after_birth,
+                                   asked=constraints.mobility_focus)
+    stretch_count = mobility.finish_count(window=minutes, own=bool(constraints.own_practice))
+    stretch_picks = mobility_picks(constraints, user)
+    stretches = {slot: mobility.finish_stretches(
+        day_type(slot), catalog=catalog, count=stretch_count, turn=slot,
+        seated=bool(stretch_picks["seated"]), standing_first=bool(stretch_picks["standing_first"]),
+        no_kneeling=bool(stretch_picks["no_kneeling"]), allows=stretch_picks["allows"],
+    ) if stretch_variant else [] for slot in range(len(schedule))}
     # Minutes of cardio per workout: a fat-loss finisher keeps its full length unless the
     # fewest lifts still overrun the window, then it drops to the short one.
     cardio_by_slot = {slot: cardio_min for slot in range(len(schedule))}
@@ -2307,14 +2330,14 @@ def _assemble(
             is_deload=False, day_type=day_type(slot), constraints=constraints, goal=goal_text,
         )
         window = minutes
-        if (finisher is not None or cardio[slot] is not None) and minutes:
-            # The finishers' minutes (balance or pelvic floor, cardio) come out of the
-            # window first.
+        if (finisher is not None or cardio[slot] is not None or stretches[slot]) and minutes:
+            # The finishers' minutes (balance or pelvic floor, cardio, stretches) come out
+            # of the window first.
             with_it = _build_session(
                 block_start + timedelta(days=wd), slot, catalog, user.equipment, params,
                 is_deload=False, day_type=day_type(slot), constraints=constraints,
                 goal=goal_text, finisher=finisher, cardio=cardio[slot],
-                cardio_minutes=cardio_min,
+                cardio_minutes=cardio_min, stretches=stretches[slot],
             )
             # (work only: the warm-up is the same on both and fit_count counts it)
             extra = (estimate_session_seconds(with_it.prescriptions)
@@ -2332,19 +2355,31 @@ def _assemble(
                 block_start + timedelta(days=wd), slot, catalog, user.equipment,
                 per_slot[slot], is_deload=False, day_type=day_type(slot),
                 constraints=constraints, goal=goal_text, finisher=finisher,
-                cardio=cardio[slot], cardio_minutes=cardio_min,
+                cardio=cardio[slot], cardio_minutes=cardio_min, stretches=stretches[slot],
             )
             if capped.estimated_minutes <= minutes:
                 break
             fits -= 1
             per_slot[slot] = replace(params, max_exercises=fits)
+        while window and len(stretches[slot]) > 1:
+            # Still over the window at the fewest lifts: the stretches give way one by one
+            # (mobility.stretches.v1), the lifts never do.
+            capped = _build_session(
+                block_start + timedelta(days=wd), slot, catalog, user.equipment,
+                per_slot[slot], is_deload=False, day_type=day_type(slot),
+                constraints=constraints, goal=goal_text, finisher=finisher,
+                cardio=cardio[slot], cardio_minutes=cardio_min, stretches=stretches[slot],
+            )
+            if capped.estimated_minutes <= minutes:
+                break
+            stretches[slot] = stretches[slot][:-1]
         short = int(_CARDIO["short_finisher_minutes"])
         if cardio[slot] is not None and minutes and cardio_min > short:
             capped = _build_session(
                 block_start + timedelta(days=wd), slot, catalog, user.equipment,
                 per_slot[slot], is_deload=False, day_type=day_type(slot),
                 constraints=constraints, goal=goal_text, finisher=finisher,
-                cardio=cardio[slot], cardio_minutes=cardio_min,
+                cardio=cardio[slot], cardio_minutes=cardio_min, stretches=stretches[slot],
             )
             if capped.estimated_minutes > minutes:
                 cardio_by_slot[slot] = short
@@ -2377,6 +2412,7 @@ def _assemble(
                 finisher=finisher,
                 cardio=cardio[slot],
                 cardio_minutes=cardio_by_slot[slot],
+                stretches=stretches[slot],
                 # Not in a lighter or ramp-up week, nor the easy first weeks from 60; the
                 # easy start for someone new to lifting is about the lifts, so their
                 # efforts start right away (cardio.intervals_fat_loss.v1).
@@ -2420,13 +2456,13 @@ def _assemble(
         built_weeks.append(Week(index=w + 1, is_deload=is_deload, sessions=sessions, note=note))
 
     mobility_why = _add_mobility(built_weeks, block_start, schedule, constraints, catalog, user,
-                                 peak_day)
+                                 peak_day, finishing=any(stretches.values()))
 
     lead_in = _lead_in_week(schedule, block_start, from_day, any_day, lambda slot, day: _build_session(
         day, slot, catalog, user.equipment, per_slot[slot], is_deload=False,
         day_type=day_type(slot), constraints=constraints, is_ramp=constraints.ramp,
         goal=goal_text, age_easy=easy_weeks > 0, finisher=finisher,
-        cardio=cardio[slot], cardio_minutes=cardio_by_slot[slot],
+        cardio=cardio[slot], cardio_minutes=cardio_by_slot[slot], stretches=stretches[slot],
     ))
     if lead_in is not None:
         for slot, session in enumerate(lead_in.sessions):

@@ -335,7 +335,8 @@ def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
                   skip_skipped: bool = False,
                   as_programmed: bool = False) -> dict[int, dict[str, int]]:
     """Hard sets per primary muscle per week. A set counts once per primary muscle the
-    exercise trains (secondary muscles are intentionally not counted toward the landmark —
+    exercise trains, low-load drills left out (stretches, balance work: `is_drill`)
+    (secondary muscles are intentionally not counted toward the landmark —
     the landmark literature is about direct/primary volume). `loaded_only` leaves out
     timed work (holds, intervals: `work_seconds`), for the progression check;
     `skip_skipped` leaves out skipped workouts (they train nothing). A workout moved into
@@ -365,6 +366,8 @@ def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
                             for muscle in _muscles_for(src, catalog):
                                 counts[muscle] = counts.get(muscle, 0) + sets
                         continue
+                    if is_drill(catalog.get(p.exercise_id)):
+                        continue  # a stretch or a balance drill is practice, not a hard set
                     for muscle in _muscles_for(p, catalog):
                         counts[muscle] = counts.get(muscle, 0) + p.sets
     return by_week

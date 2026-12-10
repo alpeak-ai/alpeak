@@ -343,7 +343,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   )
 }
 
-/** Today's short stretching workout (rule mobility.sessions.v1), under the workout card:
+/** Today's short stretching workout (rule mobility.stretches.v1), under the workout card:
  *  its own small card, so a rest day still has something to do, and never a "missed" one. */
 function StretchCard({ session: s, onOpen, onStart, onMenu }: {
   session: Session; onOpen: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void

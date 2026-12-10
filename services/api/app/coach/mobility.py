@@ -1,13 +1,14 @@
-"""Mobility sessions: short stretching sessions on rest days, built into the plan for the
-people they help most (rule book `mobility.sessions.v1`).
+"""Stretches built into the plan for the people they help most (rule book
+`mobility.stretches.v1`).
 
 Lifting through a full range already improves range of motion about as much as stretching
-does, so these are not for everyone by default. They are built in from 60, after a birth,
-and when the athlete asked to work on mobility; a yoga, Pilates or stretching practice the
-athlete already has counts as one of them. Anyone can ask the coach for one on a given day
-(`session_for`).
+does, so these are not for everyone by default. From 60, after a birth, and when the athlete
+asked to work on mobility, every workout ends with a few stretches for what it trained
+(`finish_stretches`), inside the workout's time; two instead of three on a short workout or
+when the athlete already does yoga, Pilates or stretching.
 
-A mobility session sits on its week's `Week.mobility`, apart from the workouts: it never
+Separate stretching days on rest days come only when the athlete asks for them; their own
+practice counts as one. A stretching day sits on its week's `Week.mobility`, apart from the workouts: it never
 counts as a training day, in weekly sets, in adherence or in the recovery rules, and
 moving it moves nothing else. Each one is a few holds, one per body region, picked to suit
 the person: chair versions for someone who trains seated, standing ones first from 60 or at
@@ -28,7 +29,7 @@ if TYPE_CHECKING:
     from app.data.exercise_db import ExerciseCatalog
     from app.models import Exercise
 
-RULE = rulebook.get().rule("mobility.sessions.v1")
+RULE = rulebook.get().rule("mobility.stretches.v1")
 FOCUS = "mobility"
 
 
@@ -51,7 +52,7 @@ def practice_word(activity: str) -> str | None:
 
 
 def who(*, older: bool, after_birth: bool, asked: bool) -> str | None:
-    """Why this athlete gets mobility sessions built in (the rule's text variant), or None."""
+    """Why this athlete's workouts end with stretches (the rule's text variant), or None."""
     if asked:
         return "focus"
     if after_birth:
@@ -83,6 +84,48 @@ def _mode(*, seated: bool, standing_first: bool) -> tuple[str, ...]:
     if standing_first:
         return ("standing", "chair", "floor")
     return ("floor", "standing")
+
+
+def finish_count(*, window: int | None, own: bool) -> int:
+    """How many stretches close each workout: fewer on a short workout or when the athlete
+    stretches on their own already (yoga, Pilates)."""
+    short = own or (window is not None and 0 < window <= int(RULE["finish_short_window_minutes"]))
+    return int(RULE["finish_count_short"] if short else RULE["finish_count"])
+
+
+def finish_stretches(day_type: str, *, catalog: ExerciseCatalog, count: int, turn: int = 0,
+                     seated: bool = False, standing_first: bool = False,
+                     no_kneeling: bool = False, allows=lambda ex: True) -> list[Exercise]:
+    """The stretches that close a workout of `day_type`: one for each area it trained most
+    (the rule's `finish_regions`), then other areas when one has nothing that fits (a
+    chair, a sore knee); the `turn`-th fitting pick in each, so the week's workouts vary."""
+    kneeling = set(RULE["kneeling"]) if no_kneeling else set()
+    order = _mode(seated=seated, standing_first=standing_first)
+    regions = {r["region"]: r for r in RULE["regions"] if r["region"] != "close"}
+    if standing_first:
+        # Not down to the floor at the end of a workout when standing or a chair works.
+        order = tuple(k for k in order if k != "floor")
+    first = [n for n in RULE["finish_regions"].get(day_type, RULE["finish_regions"]["full"])
+             if n in regions]
+    picks: list[Exercise] = []
+    for name in [*first, *(n for n in regions if n not in first)]:
+        if len(picks) >= count:
+            break
+        pool = [ex for kind in order for i in regions[name][kind]
+                if (ex := catalog.get(i)) is not None and i not in kneeling and allows(ex)
+                and ex not in picks]
+        if not pool and standing_first:
+            continue
+        if pool:
+            picks.append(pool[turn % len(pool)])
+    return picks
+
+
+def finish_prescription(ex: Exercise) -> Prescription:
+    """One hold per side, so the stretches stay about 5 minutes inside the workout."""
+    presc = _prescribe(ex, int(RULE["hold_seconds"]))
+    presc.sets = 1
+    return presc
 
 
 def session_for(day: date, *, catalog: ExerciseCatalog, variant: str | None, turn: int = 0,
@@ -146,12 +189,20 @@ def add_to_weeks(weeks: list[Week], block_start: date, weekdays: list[int], *,
                 week.mobility.append(session)
 
 
-def block_why(variant: str, *, hold: int, own: list[str], built: int) -> list[Why]:
-    """What the plan's "Why?" says about its mobility sessions."""
+def block_why(variant: str | None, *, hold: int, own: list[str], days_asked: bool,
+              day_hold: int, built_days: int) -> list[Why]:
+    """What the plan's "Why?" says about its stretches: at the end of each workout, and
+    on stretching days when the athlete asked for them."""
     out: list[Why] = []
-    if built:
+    activity = (practice_word(own[0]) or own[0].lower()) if own else ""
+    if variant is not None:
         out.append(RULE.trace(variant, kind="mobility", hold=hold))
-    if own:
-        out.append(RULE.trace("own" if built else "own_all", kind="mobility",
-                              activity=practice_word(own[0]) or own[0].lower()))
+        if own:
+            out.append(RULE.trace("own", kind="mobility", activity=activity))
+    if days_asked:
+        if built_days:
+            out.append(RULE.trace("days", kind="mobility", hold=day_hold))
+        if own:
+            out.append(RULE.trace("days_own" if built_days else "days_own_all",
+                                  kind="mobility", activity=activity))
     return out

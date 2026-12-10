@@ -3327,9 +3327,9 @@
       "note": "A rough check-in (readiness.ease_today.v1) adds `rough_day_extra_minutes` of easy movement; a cold gym or an early start the athlete told the coach about adds `cold_extra_minutes` of easy cardio (muscle temperature, warmup_fades_after_stopping). Walking, running or cycling to the gym drops the cardio part. After `skips_to_shorten` skipped warm-ups in a row the coach keeps the moves only and says so once, with Undo. The coach makes these changes with its warm_up action (skip, shorter, longer, moves only, back to normal) for one workout or the rest of the plan."
     },
     {
-      "id": "mobility.sessions.v1",
+      "id": "mobility.stretches.v1",
       "domain": "mobility",
-      "title": "Short stretching workouts on rest days, for the people they help most",
+      "title": "Stretches to end each workout for the people they help most, stretching days on request",
       "basis": "evidence",
       "status": "active",
       "when": {},
@@ -3340,6 +3340,41 @@
         "rounds": 2,
         "rest_seconds": 15,
         "max_minutes": 20,
+        "finish_count": 3,
+        "finish_count_short": 2,
+        "finish_short_window_minutes": 30,
+        "finish_regions": {
+          "lower": [
+            "hip_front",
+            "hamstrings",
+            "calves"
+          ],
+          "legs": [
+            "hip_front",
+            "hamstrings",
+            "calves"
+          ],
+          "upper": [
+            "chest",
+            "back",
+            "spine"
+          ],
+          "push": [
+            "chest",
+            "spine",
+            "back"
+          ],
+          "pull": [
+            "back",
+            "chest",
+            "spine"
+          ],
+          "full": [
+            "hip_front",
+            "hamstrings",
+            "chest"
+          ]
+        },
         "own_practice_words": {
           "yoga": "yoga",
           "pilates": "Pilates",
@@ -3467,21 +3502,28 @@
         "rounds": [
           1,
           4
+        ],
+        "finish_count": [
+          2,
+          4
         ]
       },
       "why": {
-        "older": "From 60, two short stretching workouts a week on your rest days keep your hips, back and shoulders moving freely. Each stretch is held for {hold} seconds, twice.",
-        "after_birth": "Back after having a baby: two short stretching workouts a week on your rest days, starting with breathing and pelvic floor work, to loosen what pregnancy and carrying a baby tighten.",
-        "focus": "You asked to work on mobility: two short stretching workouts a week on your rest days, each stretch held for {hold} seconds, twice.",
-        "own": "You already do {activity}: it counts as one of your two stretching workouts each week, so there's one fewer here.",
-        "own_all": "You already do {activity}, which covers your stretching each week, so there are no extra stretching workouts.",
+        "older": "From 60, every workout ends with a few stretches for the muscles it worked, each held for {hold} seconds: it keeps your hips, back and shoulders moving freely.",
+        "after_birth": "Back after having a baby: every workout ends with a few stretches, to loosen what pregnancy and carrying a baby tighten.",
+        "focus": "You asked to work on mobility: every workout ends with a few stretches for the muscles it worked, each held for {hold} seconds.",
+        "own": "You already do {activity}, so your workouts end with two stretches rather than three.",
+        "days": "You asked for stretching days: two short stretching workouts a week on your rest days, each stretch held for {hold} seconds, twice.",
+        "days_own": "You already do {activity}: it counts as one of your two stretching days each week, so there's one fewer here.",
+        "days_own_all": "You already do {activity}, which covers your stretching days each week, so there are none extra here.",
         "exercise": "Hold gently for {hold} seconds, breathing slowly: you should feel a stretch, never pain."
       },
-      "note": "ACSM 2011: flexibility work on at least 2-3 days a week, holds of 10-30 s (30-60 s from 60), about 60 s per muscle group in all (2 rounds of 30 s). Lifting through a full range already improves range of motion about as much as stretching (Alizadeh 2023, Afonso 2021), so sessions are built in only for people they help most: from 60, after a birth, or when the athlete asks for mobility; anyone can ask the coach for one. A yoga, Pilates or stretching practice the athlete already has counts as one session. Standing and chair versions come first from 60 and at a high body weight; kneeling moves are left out for a sore knee.",
+      "note": "ACSM 2011: flexibility work on at least 2-3 days a week, holds of 10-30 s (30-60 s from 60), about 60 s per muscle group in all. Lifting through a full range already improves range of motion about as much as stretching (Alizadeh 2023, Afonso 2021), so stretches are built in only for the people they help most: from 60, after a birth, or when the athlete asks for mobility. They close each workout (2-3 workouts a week meets the 2-3 days), one stretch per area the workout trained, one 30 s hold per side (the low end of the dose, kept to about 5 minutes so it fits the workout's time), and on a workout that would run over its time the stretches go one by one, down to one; two stretches on a short (30 min) workout or when the athlete already does yoga, Pilates or stretching. Separate stretching days on rest days only when the athlete asks for them; their own practice counts as one. Standing and chair versions come first from 60 and at a high body weight; kneeling moves are left out for a sore knee.",
       "claims": [
         "flexibility_dose"
       ],
       "used_by": [
+        "mobility.finish_stretches",
         "mobility.weeks",
         "mobility.session_for"
       ]

@@ -469,6 +469,8 @@ export interface ActualEntry {
   /** Sets of it skipped in the live workout (sets 0: the whole exercise), and why. */
   skipped_sets?: number | null
   skip_reason?: SkipReason | null
+  /** The exercise really done in this slot, when it wasn't the planned one. */
+  exercise_id?: string | null
 }
 
 /** Why a set was skipped (one tap in the live workout). */

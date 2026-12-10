@@ -1051,6 +1051,32 @@ export async function swapOptions(planId: string, sessionId: string, prescriptio
     await apiFetch(swapPath(planId, sessionId, prescriptionId)))).options
 }
 
+/** An exercise that can be done in a slot: how a weight on it is logged (per dumbbell or
+ *  the whole load) and whether it takes one. */
+export interface DoneOption { exercise_id: string; display_name: string; load_per?: 'dumbbell' | 'kettlebell' | null; weighted?: boolean }
+
+/** GET …/prescriptions/{id}/swap?done=true — what may have been done in its place, best
+ *  first; with `q`, any exercise found by name. Empty when it can't ask. */
+export async function doneInsteadOptions(planId: string, sessionId: string, prescriptionId: string, q = ''): Promise<DoneOption[]> {
+  const params = new URLSearchParams({ done: 'true' })
+  if (q.trim()) params.set('q', q.trim())
+  try {
+    const res = await apiFetch(`${swapPath(planId, sessionId, prescriptionId)}?${params}`)
+    if (!res.ok) return []
+    return (await json<{ options: DoneOption[] }>(res)).options ?? []
+  } catch { return [] }
+}
+
+/** POST …/sessions/{id}/follow-done-instead — after a log with another exercise done: the
+ *  second time it's the same one, the workouts ahead take it (null: nothing changed). */
+export async function followDoneInstead(planId: string, sessionId: string): Promise<{ plan: Plan; note: string; undo_version: number } | null> {
+  try {
+    const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/follow-done-instead`, { method: 'POST' })
+    if (!res.ok) return null
+    return await json<{ plan: Plan; note: string; undo_version: number } | null>(res)
+  } catch { return null }
+}
+
 /** POST …/prescriptions/{id}/swap — swap it: everywhere and remembered ("not_for_me"), or
  *  for this workout only ("this_workout"). */
 export async function swapExercise(

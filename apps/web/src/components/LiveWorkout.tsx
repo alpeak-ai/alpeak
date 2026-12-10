@@ -18,6 +18,8 @@ import { stepTime } from './WarmUp'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
+import { DoneInsteadSheet } from './DoneInsteadSheet'
+import { asDone, useAfterInstead, type Instead } from '../lib/doneInstead'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
@@ -57,6 +59,8 @@ interface Saved {
   lighter?: Record<string, number>
   /** The easy cardio offered after the workout that they said they did. */
   afterDone?: Record<string, boolean>
+  /** Another exercise done in place of a planned one (tap on its name). */
+  instead?: Record<string, Instead>
 }
 
 type Work = { start: number; until: number; lead: boolean }
@@ -135,9 +139,18 @@ function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
  *  reps filled in and one Done; then the whole screen is the rest, with what comes next.
  *  How it felt is one tap after an exercise's last set, and the summary saves it as the
  *  workout's log. Kept on this device while it runs, so leaving loses nothing. */
-export function LiveWorkout({ session, onClose }: { session: Session; onClose: () => void }) {
+export function LiveWorkout({ session: planned, onClose }: { session: Session; onClose: () => void }) {
   const { plan, offline, replacePlan, reloadPlan, refreshPending, toast, coachOverWorkout, setCoachOverWorkout } = useStore()
   const afterSkips = useAfterSkips()
+  const afterInstead = useAfterInstead()
+  const [instead, setInstead] = useState<Record<string, Instead>>(() => savedWorkout(planned.id)?.instead ?? {})
+  /** The exercise whose name was tapped: "which exercise did you do?" is open for it. */
+  const [picking, setPicking] = useState<string | null>(null)
+  // The workout as done: an exercise picked in place of a planned one shows (and is
+  // logged) as that one, with its own weights.
+  const session = useMemo(() => Object.keys(instead).length
+    ? { ...planned, prescriptions: planned.prescriptions.map((p) => asDone(p, instead[p.id])) }
+    : planned, [planned, instead])
   // Easy steady cardio after the lifting (a brisk walk) is not a set to step through: the
   // summary offers it once the workout is done.
   const { main: list, after: afterList } = useMemo(() => afterWorkout(session), [session])
@@ -258,8 +271,8 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     return () => { live = false }
   }, [])
   useEffect(() => {
-    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone })
-  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone])
+    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead })
+  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead])
   useEffect(() => {
     if (summary) return
     setNow(Date.now())
@@ -324,6 +337,12 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
   if (!plan) return null
   /** A sheet over the live screen (how-to, the whole workout): the workout stays under it. */
   let overlay: ReactNode = howTo ? <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} /> : null
+  const pickingWas = picking ? planned.prescriptions.find((q) => q.id === picking) : undefined
+  if (pickingWas && plan) {
+    overlay = <DoneInsteadSheet planId={plan.id} session={planned} presc={pickingWas}
+      shown={byId.get(pickingWas.id)?.exercise_id ?? pickingWas.exercise_id}
+      onPick={(x) => pickInstead(pickingWas.id, x)} onClose={() => setPicking(null)} />
+  }
 
   const doneSets = list.reduce((n, x) => n + (sets[x.id] ?? []).filter((r) => r.done).length, 0)
   const allSets = list.reduce((n, x) => n + (sets[x.id] ?? []).length, 0)
@@ -510,13 +529,35 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     setStep(j)
   }
 
+  /** The exercise done in the slot, when another one was picked in place of the plan's. */
+  function doneInstead(x: Prescription): { exercise_id?: string } {
+    const was = planned.prescriptions.find((q) => q.id === x.id)
+    return was && was.exercise_id !== x.exercise_id ? { exercise_id: x.exercise_id } : {}
+  }
+
+  /** Another exercise done in place of a planned one: its sets not done yet take its own
+   *  weight (the last one logged for it, else a guess or nothing), not the planned one's. */
+  function pickInstead(pid: string, x: Instead) {
+    const was = planned.prescriptions.find((q) => q.id === pid)
+    if (!was) return
+    const as = asDone(was, x)
+    const back = as.exercise_id === was.exercise_id
+    setInstead((cur) => {
+      const out = { ...cur }
+      if (back) delete out[pid]; else out[pid] = x
+      return out
+    })
+    const fresh = firstSets({ ...as, actuals: back ? as.actuals : [] }, plan ? lastLoadFor(plan, as.display_name, session.date) : null)
+    setSets((cur) => ({ ...cur, [pid]: (cur[pid] ?? fresh).map((r, i) => closed(r) ? r : { ...r, kg: fresh[Math.min(i, fresh.length - 1)].kg }) }))
+  }
+
   /** What is saved: per exercise, the sets done and the heaviest one's reps and weight. */
   function entriesOf(): ActualEntry[] {
     return list.flatMap((x) => {
       const doneRows = (sets[x.id] ?? []).filter((r) => r.done)
       const skipped = (sets[x.id] ?? []).filter((r) => r.skipped && !r.done).length
       const why = skipped ? skipWhy[x.id] ?? null : null
-      const skips = skipped ? { skipped_sets: skipped, skip_reason: why } : {}
+      const skips = { ...(skipped ? { skipped_sets: skipped, skip_reason: why } : {}), ...doneInstead(x) }
       if (!doneRows.length) return skipped ? [{ prescription_id: x.id, sets: 0, ...skips }] : []
       const top = doneRows.reduce((a, b) => ((num(b.kg) ?? 0) > (num(a.kg) ?? 0) ? b : a))
       const reps = num(top.reps)
@@ -552,6 +593,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       void refreshPending()
       await afterSkips(plan, session, list.filter((x) => (sets[x.id] ?? []).some((r) => r.skipped && !r.done))
         .map((x) => ({ presc: x, why: skipWhy[x.id] ?? null })))
+      if (r !== 'queued') await afterInstead(plan, planned, entries.some((e) => e.exercise_id))
       void reloadPlan()
     } catch (e) {
       toast(errMsg(e), 'error')
@@ -932,7 +974,12 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
       {dots}
       <div className="live-body" key={`${p.id}-${cur.set}`}>
         {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure movement={movement} bare /></button>}
-        <h1 className="live-name">{p.display_name}</h1>
+        <h1 className="live-name">
+          <button className="live-name-pick" onClick={() => setPicking(p.id)} aria-label={t`${p.display_name}, change exercise`} data-testid="live-exercise-name">
+            {p.display_name}<Icon name="down" size={22} className="live-name-icon" />
+          </button>
+        </h1>
+        {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
         <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button></p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}

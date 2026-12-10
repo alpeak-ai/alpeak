@@ -42,6 +42,7 @@ const TASTE_KEYS = new Set([
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { IntegrationsSheet, integrationsBadge } from './Integrations'
+import { CalendarRow, CalendarSheet, useCalendarLink } from './CalendarLink'
 import { AdminPage } from './Admin'
 import { LanguageSheet } from './LanguageSheet'
 import { AppearanceSheet, themeLabel } from './AppearanceSheet'
@@ -255,7 +256,7 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'integrations' | 'restart' | 'reset-plan' | 'data' | 'language' | 'appearance' | 'membership' | 'feedback'
+type SettingsSheet = 'integrations' | 'calendar' | 'restart' | 'reset-plan' | 'data' | 'language' | 'appearance' | 'membership' | 'feedback'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
@@ -267,6 +268,7 @@ export function Settings() {
   // page, and this one row (at the very end) is the way there.
   const admin = useIsAdmin()
   const [membership, reloadMembership] = useMembership()
+  const [calendar, setCalendar] = useCalendarLink()
   // Back from the pay page (/settings?paid=1): open Membership, which waits for the payment.
   const [paid] = useState(() => new URLSearchParams(window.location.search).get('paid') === '1')
   // The three-month reminder email links to /settings?data=1: open Your data to download.
@@ -310,6 +312,7 @@ export function Settings() {
             <Icon name="chevron" size={16} />
           </button>
         )}
+        {plan && <CalendarRow link={calendar} onOpen={() => setSheet('calendar')} />}
         {plan && (
           <button className="setting" onClick={() => setSheet('reset-plan')}>
             <span className="grow"><Trans>Reset plan</Trans></span>
@@ -388,6 +391,9 @@ export function Settings() {
       <VersionLine server={health?.version ?? null} />
 
       {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} />}
+      {sheet === 'calendar' && calendar && (
+        <CalendarSheet link={calendar} onChange={setCalendar} onClose={() => setSheet(null)} />
+      )}
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
       {sheet === 'reset-plan' && <ResetPlanSheet onClose={() => setSheet(null)} />}
       {sheet === 'feedback' && <FeedbackSheet where="settings" onClose={() => setSheet(null)} />}

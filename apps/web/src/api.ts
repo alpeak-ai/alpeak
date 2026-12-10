@@ -1164,3 +1164,31 @@ export async function sendNews(id: string, push: boolean): Promise<AdminNews> {
 export async function withdrawNews(id: string): Promise<AdminNews> {
   return json<AdminNews>(await apiFetch(`${API_URL}/admin/news/${encodeURIComponent(id)}/withdraw`, { method: 'POST' }))
 }
+
+/** Workouts in their own calendar: the private link's secret, when they made one. */
+export interface CalendarLink {
+  available: boolean
+  token: string | null
+}
+
+/** GET /me/calendar. Older servers have none: answers "not available". */
+export async function getCalendarLink(): Promise<CalendarLink> {
+  const res = await apiFetch(`${API_URL}/me/calendar`)
+  if (res.status === 404) return { available: false, token: null }
+  return json<CalendarLink>(res)
+}
+
+/** POST /me/calendar: a new link (the old one stops working). */
+export async function newCalendarLink(): Promise<CalendarLink> {
+  return json<CalendarLink>(await apiFetch(`${API_URL}/me/calendar`, { method: 'POST' }))
+}
+
+/** DELETE /me/calendar: stop sharing. */
+export async function stopCalendarLink(): Promise<CalendarLink> {
+  return json<CalendarLink>(await apiFetch(`${API_URL}/me/calendar`, { method: 'DELETE' }))
+}
+
+/** The address a calendar app subscribes to. */
+export function calendarFeedUrl(token: string): string {
+  return new URL(`${API_URL}/calendar/${token}.ics`, window.location.origin).href
+}

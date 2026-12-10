@@ -48,6 +48,8 @@ PUBLIC_ROUTES = {
     # Give Alpeak: prices, and starting a gift's checkout (stores nothing; no model).
     ("GET", "/gifts/config"),
     ("POST", "/gifts/checkout"),
+    # A calendar app reading someone's workouts by their private link (reads only; no model).
+    ("GET", "/calendar/{token}.ics"),
 }
 
 # What the gateway logs before any model call it lets through or refuses.

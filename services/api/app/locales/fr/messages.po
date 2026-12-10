@@ -299,6 +299,18 @@ msgstr "Séances {kit}"
 msgid "Back to your usual workout."
 msgstr "Retour à ta séance habituelle."
 
+#: app/coach/calendar_feed.py
+msgid "Alpeak workouts"
+msgstr "Entraînements Alpeak"
+
+#: app/coach/calendar_feed.py
+msgid "{workout} (done)"
+msgstr "{workout} (fait)"
+
+#: app/coach/calendar_feed.py
+msgid "Alpeak: {workout}"
+msgstr "Alpeak : {workout}"
+
 #: app/coach/capability.py
 msgid "Pull-ups"
 msgstr "Tractions"
@@ -3490,6 +3502,14 @@ msgstr "Notifications sur le téléphone"
 #: app/features.py
 msgid "A notification when the coach changes their week or asks a question (at most 2 a week)."
 msgstr "Une notification quand le coach change sa semaine ou lui pose une question (2 par semaine au plus)."
+
+#: app/features.py
+msgid "Workouts in their calendar"
+msgstr "Les entraînements dans leur agenda"
+
+#: app/features.py
+msgid "A private link in Settings that puts their workouts in Google, Apple or Outlook Calendar."
+msgstr "Un lien privé dans les réglages qui met leurs entraînements dans Google Agenda, Calendrier Apple ou Outlook."
 
 #: app/i18n.py
 msgctxt "list"

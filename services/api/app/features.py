@@ -70,6 +70,11 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Phone notifications"),
         i18n.N_("A notification when the coach changes their week or asks a question (at most 2 a week)."),
     ),
+    Feature(
+        "calendar_feed",
+        i18n.N_("Workouts in their calendar"),
+        i18n.N_("A private link in Settings that puts their workouts in Google, Apple or Outlook Calendar."),
+    ),
 )
 
 

@@ -200,9 +200,17 @@ class ActualIn(BaseModel):
     source: str = "manual"  # "manual" | "garmin"
 
 
+class LoggedActualIn(ActualIn):
+    """One exercise as the app logs it: also the exercise really done in the slot, when it
+    wasn't the planned one ("did the barbell version instead"). The slot takes its name
+    (session_log.name_done). The coach corrects that with correct_logged_workout instead."""
+
+    exercise_id: str | None = Field(default=None, max_length=200)
+
+
 class LogSessionRequest(BaseModel):
     # A workout has a handful of exercises; 100 leaves room for any real one.
-    entries: list[ActualIn] = Field(default_factory=list, max_length=100)
+    entries: list[LoggedActualIn] = Field(default_factory=list, max_length=100)
     mark_done: bool = True
     #: From the live workout: the warm-up was done or skipped.
     warm_up: Literal["done", "skipped"] | None = None

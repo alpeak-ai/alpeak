@@ -1094,6 +1094,11 @@ msgstr "La politique de confidentialité a changé. Lis la version actuelle."
 msgid "Alpeak is for adults ({min_age} and over)."
 msgstr "Alpeak est réservé aux adultes ({min_age} ans et plus)."
 
+#: app/coach/done_instead.py
+msgid "{new} from now on, in place of {old}."
+msgstr "{new} remplace {old} dans tes prochaines séances."
+
+#: app/coach/done_instead.py
 #: app/coach/exercise_swap.py
 #: app/coach/taste_rework.py
 msgid "In place of {old}."

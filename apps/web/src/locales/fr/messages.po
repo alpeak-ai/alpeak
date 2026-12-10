@@ -210,6 +210,12 @@ msgstr "{0} répétitions"
 msgid "{0} s"
 msgstr "{0} s"
 
+#. placeholder {0}: p.display_name
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "{0}, change exercise"
+msgstr "{0}, changer d’exercice"
+
 #. placeholder {0}: o.day.split(' ')[0]
 #. placeholder {1}: o.minutes
 #. placeholder {2}: o.window_minutes
@@ -905,6 +911,11 @@ msgstr "Environ {0}"
 #: src/components/AdminFeatures.tsx
 msgid "As everyone: {gets}"
 msgstr "Comme tout le monde : {gets}"
+
+#. placeholder {0}: planned.display_name
+#: src/components/DoneInsteadSheet.tsx
+msgid "As planned: {0}"
+msgstr "Comme prévu : {0}"
 
 #: src/components/SetupFlow.tsx
 msgid "As soon as I can"
@@ -2418,6 +2429,7 @@ msgid "How the movement looks"
 msgstr "Comment se fait le mouvement"
 
 #: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
 msgid "How to"
 msgstr "Comment faire"
 
@@ -2562,6 +2574,12 @@ msgstr "Blessures"
 #: src/components/WhySheet.tsx
 msgid "Injury"
 msgstr "Blessure"
+
+#. placeholder {0}: p.planned_display_name
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Instead of {0}"
+msgstr "Prévu : {0}"
 
 #: src/components/SwapSheet.tsx
 msgid "Instead of {name}"
@@ -3307,6 +3325,10 @@ msgstr "Sans matériel"
 #: src/components/setupCoach.ts
 msgid "No equipment is fine: bodyweight moves that get harder as you do."
 msgstr "Sans matériel, aucun souci : des exercices au poids du corps qui se corsent à mesure que tu progresses."
+
+#: src/components/DoneInsteadSheet.tsx
+msgid "No exercise by that name."
+msgstr "Aucun exercice à ce nom."
 
 #: src/components/ProfileCards.tsx
 msgid "No favourites yet"
@@ -4193,6 +4215,10 @@ msgstr "Enregistrement…"
 #: src/components/ProfileCards.tsx
 msgid "Say what you can do"
 msgstr "Dis ce que tu sais faire"
+
+#: src/components/DoneInsteadSheet.tsx
+msgid "Search exercises"
+msgstr "Chercher un exercice"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
@@ -5203,6 +5229,7 @@ msgstr "Propose autre chose"
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/You.tsx
+#: src/lib/doneInstead.ts
 msgid "Undo"
 msgstr "Annuler"
 
@@ -5210,6 +5237,7 @@ msgstr "Annuler"
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/You.tsx
+#: src/lib/doneInstead.ts
 msgid "Undone"
 msgstr "Annulé"
 
@@ -5556,6 +5584,10 @@ msgstr "Où ?"
 #: src/components/WhySheet.tsx
 msgid "Which days"
 msgstr "Quels jours"
+
+#: src/components/DoneInsteadSheet.tsx
+msgid "Which exercise did you do?"
+msgstr "Tu as fait quel exercice ?"
 
 #: src/components/Admin.tsx
 msgid "Who can join"

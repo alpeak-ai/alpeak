@@ -1,7 +1,7 @@
 from datetime import timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app.auth import get_user_id, plan_not_on_hold
@@ -145,6 +145,10 @@ def answer_novelty(
 class SwapOption(BaseModel):
     exercise_id: str
     display_name: str
+    # How a weight on it is logged ("dumbbell": per implement; None: the whole load) and
+    # whether it takes one at all, so a log screen that switches to it shows the right box.
+    load_per: str | None = None
+    weighted: bool = True
 
 
 class SwapOptionsOut(BaseModel):
@@ -171,24 +175,41 @@ def _owned(plan_id: str, user_id: str) -> Plan:
     return plan
 
 
+def _option(e) -> SwapOption:
+    from app import i18n_content
+    from app.models import Prescription
+    from app.models.effort import is_bodyweight
+
+    as_slot = Prescription(exercise_id=e.id, display_name=e.name)
+    return SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name),
+                      load_per=as_slot.load_per, weighted=not is_bodyweight(as_slot))
+
+
 @router.get(_SWAP_PATH, response_model=SwapOptionsOut)
 def swap_options(plan_id: str, session_id: str, prescription_id: str,
+                 done: bool = False, q: str = Query(default="", max_length=100),
                  user_id: str = Depends(get_user_id)) -> SwapOptionsOut:
-    """What an exercise can be swapped for (app.coach.exercise_swap.options), best first."""
-    from app import i18n_content
+    """What an exercise can be swapped for (app.coach.exercise_swap.options), best first.
+    `done`: what may have been done in its place, for the log, on any workout; with `q`,
+    any exercise of the catalog whose name holds the words (they did what they did)."""
     from app.coach import exercise_swap
+    from app.routers.profile import search_exercises
 
     c = get_container()
     plan = _owned(plan_id, user_id)
     try:
-        found = exercise_swap.options(c.repo, c.catalog, plan, session_id, prescription_id)
+        if done and q.strip():
+            exercise_swap.check_slot(plan, session_id, prescription_id)
+            found = [e for e in (c.catalog.get(h.id) for h in search_exercises(q, 12, user_id))
+                     if e is not None]
+        else:
+            found = exercise_swap.options(c.repo, c.catalog, plan, session_id, prescription_id,
+                                          limit=6 if done else 4, done=done)
     except LookupError as exc:
         raise HTTPException(404, "exercise not found") from exc
     except exercise_swap.SwapError as exc:
         raise HTTPException(422, str(exc)) from exc
-    return SwapOptionsOut(options=[
-        SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name))
-        for e in found])
+    return SwapOptionsOut(options=[_option(e) for e in found])
 
 
 @router.post(_SWAP_PATH, response_model=SwapOut)

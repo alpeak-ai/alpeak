@@ -13,6 +13,8 @@ import { HowToSheet } from './HowToSheet'
 import { LoadPerHint } from './LoadPerHint'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
+import { DoneInsteadSheet } from './DoneInsteadSheet'
+import { asDone, insteadEntry, useAfterInstead, type Instead } from '../lib/doneInstead'
 
 /** How an exercise felt, as the live workout asks it: the reps left in the tank it stands
  *  for (stored as effort, 10 − left), which the next workouts' weights are set from. */
@@ -23,16 +25,19 @@ const feelOf = (rpe: number | null | undefined): Feel | null =>
 
 /** One exercise as reviewed: the numbers done (filled in as planned, or as the watch or an
  *  earlier log has them), how it felt, or skipped and why. */
-type Row = { sets: string; reps: string; kg: string; feel: Feel | null; rpe: number | null; skipped: boolean; why: SkipReason | null }
+type Row = { sets: string; reps: string; kg: string; feel: Feel | null; rpe: number | null; skipped: boolean; why: SkipReason | null; instead?: Instead }
 
 /** A workout logged after the fact, one exercise at a time like the live workout: each
  *  screen is filled in, so a workout done as planned is Next, Next, Save (or Save at once);
  *  any number can change, how it felt is one tap, and an exercise not done is "Skipped it"
- *  with why, which the coach acts on the same way as in the live workout. Also how a workout
- *  the watch recorded gets how it felt. */
+ *  with why, which the coach acts on the same way as in the live workout. Another exercise
+ *  done in its place is one tap on its name. Also how a workout the watch recorded gets how
+ *  it felt. */
 export function LogSheet({ session, onClose }: { session: Session; onClose: () => void }) {
   const { plan, offline, replacePlan, reloadPlan, refreshPending, toast } = useStore()
   const afterSkips = useAfterSkips()
+  const afterInstead = useAfterInstead()
+  const [picking, setPicking] = useState(false)
   const list = session.prescriptions
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
@@ -63,11 +68,21 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   if (!plan || !list.length) return null
   if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} />
 
-  const p = list[Math.min(at, list.length - 1)]
-  const row = rows[p.id]
+  const planned = list[Math.min(at, list.length - 1)]
+  const row = rows[planned.id]
+  // The slot as done: another exercise picked in its place shows (and logs) as that one.
+  const p = asDone(planned, row.instead)
   const timed = isTimed(p)
   const last = at >= list.length - 1
   const set = (patch: Partial<Row>) => setRows((r) => ({ ...r, [p.id]: { ...r[p.id], ...patch } }))
+  /** Another exercise done in its place: its weight is its own (the last one logged for
+   *  it, else typed in), not the planned exercise's. */
+  const pickInstead = (x: Instead) => {
+    const as = asDone(planned, x)
+    const prev = lastLoadFor(plan, as.display_name, session.date)
+    const kg = prev != null ? String(prev) : as.start_kg != null ? String(as.start_kg) : !isTimed(as) && as.guess_kg != null ? String(as.guess_kg) : ''
+    set({ instead: x.exercise_id === planned.exercise_id && !planned.planned_exercise_id ? undefined : x, kg })
+  }
   const num = (v: string) => (v.trim() === '' ? null : parseDecimal(v))
   const bump = (f: 'sets' | 'reps' | 'kg', by: number) => {
     const n = Math.max(0, Math.round(((num(row[f]) ?? 0) + by) * 10) / 10)
@@ -77,7 +92,8 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
 
   function entryOf(x: Prescription): ActualEntry {
     const r = rows[x.id]
-    if (r.skipped) return { prescription_id: x.id, sets: 0, skipped_sets: x.sets, skip_reason: r.why }
+    const instead = insteadEntry(x, r.instead)
+    if (r.skipped) return { prescription_id: x.id, sets: 0, skipped_sets: x.sets, skip_reason: r.why, ...instead }
     // How it felt: the tap, else what an earlier log said (kept exactly when unchanged).
     const rpe = r.feel ? (feelOf(r.rpe) === r.feel ? r.rpe : 10 - LEFT[r.feel]) : null
     return {
@@ -86,6 +102,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       ...(isTimed(x) ? { reps: null, duration_seconds: num(r.reps) } : { reps: num(r.reps) }),
       weight_kg: num(r.kg),
       rpe,
+      ...instead,
     }
   }
 
@@ -100,7 +117,8 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       onClose()
       if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe ?? null))
       void refreshPending()
-      await afterSkips(plan, session, list.filter((x) => rows[x.id].skipped).map((x) => ({ presc: x, why: rows[x.id].why })))
+      await afterSkips(plan, session, list.filter((x) => rows[x.id].skipped).map((x) => ({ presc: asDone(x, rows[x.id].instead), why: rows[x.id].why })))
+      if (r !== 'queued') await afterInstead(plan, session, entries.some((e) => e.exercise_id))
       void reloadPlan()
     } catch (e) {
       toast(errMsg(e), 'error')
@@ -124,6 +142,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   )
 
   return (
+    <>
     <div className="live-screen" role="dialog" aria-modal="true" aria-label={`${focusLabel(session.focus)} · ${fmtDay(session.date)}`} data-testid="log-review">
       <div className="live-top">
         <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
@@ -132,16 +151,19 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       </div>
       <div className="live-dots" role="group" aria-label={t`Exercises`}>
         {list.map((x, i) => (
-          <button key={x.id} aria-label={x.display_name} aria-current={i === at ? 'step' : undefined}
+          <button key={x.id} aria-label={asDone(x, rows[x.id].instead).display_name} aria-current={i === at ? 'step' : undefined}
             className={`${i === at ? 'on' : ''}${i < at ? ' done' : ''}`} onClick={() => setAt(i)} />
         ))}
       </div>
       <div className="live-body" key={p.id}>
         {movement && <button className="live-fig small" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure movement={movement} bare /></button>}
         <h1 className="live-name">
-          {!movement ? <button className="ex-link" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}>{p.display_name}</button> : p.display_name}
+          <button className="live-name-pick" onClick={() => setPicking(true)} aria-label={t`${p.display_name}, change exercise`} data-testid="log-exercise-name">
+            {p.display_name}<Icon name="down" size={22} className="live-name-icon" />
+          </button>
         </h1>
-        <p className="live-cue">{scheme(p)}</p>
+        {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
+        <p className="live-cue">{scheme(p)}{!movement && <> · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button></>}</p>
         {p.load_per && !row.skipped && <LoadPerHint per={p.load_per} />}
         {row.skipped ? (
           <section className="live-why" aria-label={t`Why skip ${p.display_name}?`} data-testid="log-why">
@@ -187,5 +209,12 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
         </div>
       </div>
     </div>
+    {picking && (
+      <div className="live-overlay">
+        <DoneInsteadSheet planId={plan.id} session={session} presc={planned} shown={p.exercise_id}
+          onPick={pickInstead} onClose={() => setPicking(false)} />
+      </div>
+    )}
+    </>
   )
 }

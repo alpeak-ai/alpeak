@@ -66,6 +66,11 @@ msgstr "{0, plural, one {Cadeau ajouté : # mois d’Alpeak} other {Cadeau ajou
 msgid "{0, plural, one {new best} other {new bests}}"
 msgstr "{0, plural, one {nouveau record} other {nouveaux records}}"
 
+#. placeholder {0}: row.reaches
+#: src/components/AdminNews.tsx
+msgid "{0, plural, one {Sent to # member} other {Sent to # members}}"
+msgstr "{0, plural, one {Envoyé à # membre} other {Envoyé à # membres}}"
+
 #. placeholder {0}: r.synced
 #: src/store.tsx
 msgid "{0, plural, one {Synced # saved workout} other {Synced # saved workouts}}"
@@ -453,6 +458,10 @@ msgstr "{pendingLogs, plural, one {# séance en attente de synchronisation} othe
 #: src/components/Today.tsx
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr "{planned, plural, one {# séance} other {# séances}}"
+
+#: src/components/AdminNews.tsx
+msgid "{reaches, plural, one {Reaches # member who joined before today} other {Reaches # members who joined before today}}"
+msgstr "{reaches, plural, one {Touche # membre inscrit avant aujourd’hui} other {Touche # membres inscrits avant aujourd’hui}}"
 
 #: src/components/Progress.tsx
 msgid "{reps, plural, one {# rep} other {# reps}}"
@@ -862,6 +871,10 @@ msgstr "Une gêne ou une blessure à prendre en compte ?"
 #: src/components/MakeItYours.tsx
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Tout ce que tu dis au coach façonne ton entraînement, dès maintenant et chaque semaine ensuite."
+
+#: src/components/AdminNews.tsx
+msgid "App and notification"
+msgstr "Application et notification"
 
 #: src/components/AppearanceSheet.tsx
 #: src/components/You.tsx
@@ -1428,6 +1441,10 @@ msgstr "Copie impossible. Sélectionne plutôt les adresses."
 msgid "Couldn't load admin data: {error}"
 msgstr "Impossible de charger les données d’administration : {error}"
 
+#: src/components/AdminNews.tsx
+msgid "Couldn't load the announcements: {failed}"
+msgstr "Impossible de charger les annonces : {failed}"
+
 #: src/components/WhySheet.tsx
 msgid "Couldn't load the evidence."
 msgstr "Impossible de charger les sources."
@@ -1685,6 +1702,10 @@ msgstr "Haltères"
 #: src/components/ProfileCards.tsx
 msgid "Dumbbells only"
 msgstr "Haltères uniquement"
+
+#: src/components/AdminNews.tsx
+msgid "Each member sees it once, the next time they open the app. A notification follows their settings: at most 2 a week, never at night, and none if they opened the app since."
+msgstr "Chaque membre la voit une fois, à sa prochaine ouverture de l’application. La notification suit ses réglages : 2 par semaine au plus, jamais la nuit, et aucune s’il a ouvert l’application entre-temps."
 
 #: src/components/SetupFlow.tsx
 msgid "Each workout"
@@ -2037,8 +2058,8 @@ msgid "General fitness"
 msgstr "Forme générale"
 
 #: src/components/PushAsk.tsx
-msgid "Get a note when your coach changes your week?"
-msgstr "Tu veux une notification quand ton coach change ta semaine ?"
+msgid "Get a note when your coach changes your week, or when there's something new?"
+msgstr "Tu veux une notification quand ton coach change ta semaine, ou quand il y a du nouveau ?"
 
 #: src/components/LiveWorkout.tsx
 msgid "Get ready"
@@ -2491,6 +2512,10 @@ msgstr "à la place de {0}"
 #: src/components/Consent.tsx
 msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Stripe, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 msgstr "Dans Réglages → Tes données, tu peux empêcher l’application d’utiliser tes données, toutes les télécharger ou supprimer ton compte. La suppression efface tes données et ton identifiant de connexion. Nous ne gardons que ton type d’abonnement, des compteurs d’utilisation, une note indiquant que tu as retiré ton accord et une empreinte brouillée de ton e-mail, pour qu’il ne serve pas à ouvrir un nouvel essai gratuit. La suppression résilie aussi une formule prise sur le site ; une formule prise dans l’application ne se résilie que dans l’App Store ou Google Play. Stripe, Apple et Google gardent la trace de tes paiements aussi longtemps que la loi fiscale l’exige. Les copies de sauvegarde chiffrées sont conservées jusqu’à six mois, puis disparaissent aussi. Une correction à faire ? Écris-nous. Tu as aussi le droit de contacter l’autorité de protection des données de ton pays."
+
+#: src/components/AdminNews.tsx
+msgid "In the app"
+msgstr "Dans l’application"
 
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
@@ -3129,9 +3154,18 @@ msgstr "Nouvelle date"
 msgid "New exercises"
 msgstr "Nouveaux exercices"
 
+#: src/components/Admin.tsx
+#: src/components/You.tsx
+msgid "New features"
+msgstr "Nouveautés"
+
 #: src/components/SignIn.tsx
 msgid "New here? Start with a few questions"
 msgstr "Pas encore de compte ? Réponds à quelques questions"
+
+#: src/components/WhatsNew.tsx
+msgid "New in Alpeak"
+msgstr "Nouveau dans Alpeak"
 
 #: src/components/NoveltyCard.tsx
 #: src/components/WhySheet.tsx
@@ -3253,6 +3287,10 @@ msgstr "Aucune blessure notée"
 #: src/components/Forecast.tsx
 msgid "No logs yet"
 msgstr "Pas encore d’enregistrement"
+
+#: src/components/AdminNews.tsx
+msgid "No longer shown"
+msgstr "N’est plus affichée"
 
 #: src/components/Admin.tsx
 msgid "No member matches."
@@ -3378,6 +3416,10 @@ msgstr "Rien d’autre ne convient ici avec ton matériel. Demande des idées à
 #: src/components/Today.tsx
 msgid "Nothing scheduled"
 msgstr "Rien de prévu"
+
+#: src/components/AdminNews.tsx
+msgid "Nothing to announce yet."
+msgstr "Rien à annoncer pour l’instant."
 
 #: src/components/SetupFlow.tsx
 msgid "Nothing to note"
@@ -4129,6 +4171,10 @@ msgstr "Voir ma première séance"
 msgid "seen {0}"
 msgstr "vu {0}"
 
+#: src/components/AdminNews.tsx
+msgid "Seen by {seen} of {reaches}"
+msgstr "Vue par {seen} sur {reaches}"
+
 #: src/components/Admin.tsx
 msgid "Sell gifts (3, 6 or 12 months, at /gift)"
 msgstr "Vendre des cadeaux (3, 6 ou 12 mois, sur /gift)"
@@ -4192,6 +4238,14 @@ msgstr "Envoie tes séances"
 #: src/components/Today.tsx
 msgid "Sent"
 msgstr "Envoyée"
+
+#: src/components/AdminNews.tsx
+msgid "Sent {day}, in the app"
+msgstr "Envoyée le {day}, dans l’application"
+
+#: src/components/AdminNews.tsx
+msgid "Sent {day}, in the app and as a notification"
+msgstr "Envoyée le {day}, dans l’application et en notification"
 
 #: src/components/SyncBar.tsx
 msgid "Sent, with issues"
@@ -4576,6 +4630,10 @@ msgstr "S’en tient aux exercices que tu connais, et ne les change que si néce
 msgid "Still training after 4 weeks"
 msgstr "S’entraînent encore après 4 semaines"
 
+#: src/components/AdminNews.tsx
+msgid "Stop showing it"
+msgstr "Ne plus l’afficher"
+
 #: src/components/You.tsx
 msgid "Stop using my data"
 msgstr "Ne plus utiliser mes données"
@@ -4684,6 +4742,10 @@ msgstr "La synchronisation s’arrête. Les séances et l’historique déjà im
 #: src/components/Integrations.tsx
 msgid "Syncing…"
 msgstr "Synchronisation…"
+
+#: src/components/AdminNews.tsx
+msgid "Taken back"
+msgstr "Retirée"
 
 #: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"

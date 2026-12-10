@@ -20,6 +20,11 @@ def wipe_user_data(user_id: str = Depends(require_admin)) -> dict[str, str]:
     # Synthesized knowledge is derived from this user's data: drop it too.
     c.curation.forget_athlete(user_id)
     c.knowledge.reindex()
+    # Announcements sent from Admin (app.news): a wiped server announces nothing, so a
+    # browser test that sent one never leaves it popping up in the next test.
+    from app.models import NewsState
+
+    c.repo.save_news_state(NewsState())
     return {"status": "ok", "message": f"Wiped all data for user {user_id}"}
 
 

@@ -5,6 +5,7 @@ import { useLingui } from '@lingui/react'
 import { syncAccountLocale } from './i18n/account'
 import { StoreProvider, tabFromPath, useStore } from './store'
 import { startPush } from './push'
+import { openNewsFromPush, useTryNews } from './components/WhatsNew'
 import type { Tab } from './store'
 import { Today } from './components/Today'
 import { Plan } from './components/Plan'
@@ -44,8 +45,17 @@ function Shell() {
   const { _ } = useLingui()
   // Which tabs get opened, as daily totals that say nobody's name (app/coach/app_use.py).
   useEffect(() => { if (plan) countUse(`tab_${tab}`) }, [tab, !!plan]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Notifications from the coach (push.ts): a tap opens the tab it points to.
-  useEffect(() => { if (plan) startPush((path) => setTab(tabFromPath(path))) }, [!!plan]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Notifications from the coach (push.ts): a tap opens the tab it points to; one about a
+  // new feature (/news/<id>) does what its "try it" does (WhatsNew.tsx).
+  const tryNews = useTryNews()
+  useEffect(() => {
+    if (!plan) return
+    startPush((path) => {
+      const news = /^\/news\/([\w-]+)$/.exec(path)
+      if (news) void openNewsFromPush(news[1], tryNews, () => setTab('today'))
+      else setTab(tabFromPath(path))
+    })
+  }, [!!plan]) // eslint-disable-line react-hooks/exhaustive-deps
   // A gift opened before signing in (GiftPage): redeemed now that the account exists.
   useEffect(() => {
     const code = takeGiftCode()

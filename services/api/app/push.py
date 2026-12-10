@@ -7,11 +7,13 @@ A notification is news about their own training, never a nudge. So:
   (app/coach/sport_ease.py), moved a missed workout (app/coach/missed_week.py), built the
   next plan (app/coach/next_plan.py), asks a check-in question (app/coach/check_ins.py:
   first week, end of plan), or finished working on their message after they left the app
-  (`reply_ready`). No streaks, reminders to log, offers or feature news.
-* **Two switches** in Settings: changes to their week (`week`) and questions from the
-  coach (`question`). The phone's own permission comes first.
+  (`reply_ready`). And a new feature, only when an admin chooses to announce it with a
+  notification (app/news.py). No streaks, reminders to log or offers.
+* **Three switches** in Settings: changes to their week (`week`), questions from the
+  coach (`question`) and new features (`news`). The phone's own permission comes first.
 * **At most `WEEKLY_CAP` a week and `DAILY_CAP` a day**: past it, the news waits in the
   app (it is always in the chat and on Today). A reply they are waiting for doesn't count.
+  News of a feature goes last: it never takes the day's place from the coach's news.
 * **Never in their quiet hours** (`QUIET_FROM`-`QUIET_UNTIL`, the phone's time zone).
   Changes go out from `WEEK_AT`, questions at `QUESTION_AT` (the hour that drew the most
   response in Bidargaddi et al. 2018, JMIR mHealth 6(11):e10123), or right away when
@@ -51,7 +53,8 @@ logger = logging.getLogger(__name__)
 
 WEEK = "week"
 QUESTION = "question"
-KINDS = (WEEK, QUESTION)
+NEWS = "news"
+KINDS = (WEEK, QUESTION, NEWS)
 
 WEEKLY_CAP = 2
 DAILY_CAP = 1
@@ -194,7 +197,15 @@ def capped(user: UserModel, now: datetime, zone: ZoneInfo) -> bool:
 
 
 def switch_on(user: UserModel, kind: str) -> bool:
-    return user.push_questions if kind == QUESTION else user.push_week
+    if kind == QUESTION:
+        return user.push_questions
+    if kind == NEWS:
+        return user.push_news
+    return user.push_week
+
+
+def _hour(kind: str) -> dtime:
+    return WEEK_AT if kind == WEEK else QUESTION_AT
 
 
 # ------------------------------------------------------------------ queue and send
@@ -220,7 +231,7 @@ def queue(settings: Settings, repo: Repository, user_id: str, kind: str, text: s
         return False
     now = now or datetime.now(UTC)
     zone = zone_of(user, settings.tz)
-    slot = next_slot(now, zone, QUESTION_AT if kind == QUESTION else WEEK_AT)
+    slot = next_slot(now, zone, _hour(kind))
     waiting = next((p for p in user.push_outbox if p.kind == kind
                     and _aware(p.not_before).astimezone(zone).date() == slot.astimezone(zone).date()),
                    None)
@@ -256,7 +267,8 @@ def flush(settings: Settings, repo: Repository, user: UserModel,
     keep: list[PendingPush] = []
     sent = 0
     changed = False
-    for p in user.push_outbox:
+    # The coach's news first: a feature's news only takes a place nobody else needs.
+    for p in sorted(user.push_outbox, key=lambda p: p.kind == NEWS):
         if _aware(p.not_before) > now:
             keep.append(p)
             continue
@@ -265,7 +277,7 @@ def flush(settings: Settings, repo: Repository, user: UserModel,
                 or not _allowed(settings, repo, user) or seen(repo, user.user_id, p.queued_at):
             continue
         if quiet(now.astimezone(zone)):  # the loop came late: wait for the morning
-            p.not_before = next_slot(now, zone, QUESTION_AT if p.kind == QUESTION else WEEK_AT)
+            p.not_before = next_slot(now, zone, _hour(p.kind))
             keep.append(p)
             continue
         if capped(user, now, zone):

@@ -4033,6 +4033,26 @@ msgstr "échauffement en mouvements seuls, sans cardio"
 msgid "the usual warm-up"
 msgstr "l’échauffement habituel"
 
+#: app/news.py
+msgid "Stretching in your workouts"
+msgstr "Des étirements dans tes séances"
+
+#: app/news.py
+msgid "Your workouts can now end with a few stretches for what you trained, about 5 minutes."
+msgstr "Tes séances peuvent maintenant se terminer par quelques étirements des muscles travaillés, 5 minutes environ."
+
+#: app/news.py
+msgid "Ask your coach"
+msgstr "Demander à ton coach"
+
+#: app/news.py
+msgid "I'd like a few stretches at the end of my workouts."
+msgstr "J’aimerais quelques étirements à la fin de mes séances."
+
+#: app/news.py
+msgid "Already on for people aged 60 and over and after having a baby; anyone else asks the coach."
+msgstr "Déjà en place à partir de 60 ans et après une naissance. Les autres le demandent au coach."
+
 #: app/push.py
 msgid "Your new week is ready."
 msgstr "Ta nouvelle semaine est prête."

@@ -6,6 +6,8 @@ import type {
   GiftOrder,
   AdminMember,
   AdminFeature,
+  AdminNews,
+  NewsItem,
   FeatureMode,
   MemberFeature,
   JoinSettings,
@@ -971,6 +973,8 @@ export type AccountSettings = {
    *  and whether this server sends any. */
   push_week?: boolean
   push_questions?: boolean
+  /** A note when an admin announces a new feature (services/api/app/news.py). */
+  push_news?: boolean
   sends_push?: boolean
 }
 
@@ -981,7 +985,7 @@ export async function getAccountSettings(): Promise<AccountSettings> {
 
 /** PUT /me/settings. */
 export async function saveAccountSettings(body: {
-  locale?: string | null; coach_emails?: boolean; push_week?: boolean; push_questions?: boolean
+  locale?: string | null; coach_emails?: boolean; push_week?: boolean; push_questions?: boolean; push_news?: boolean
 }): Promise<AccountSettings> {
   return json<AccountSettings>(await apiFetch(`${API_URL}/me/settings`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -1127,4 +1131,31 @@ export type AdminUse = {
 
 export async function getAdminUse(): Promise<AdminUse> {
   return json(await apiFetch(`${API_URL}/admin/use`))
+}
+
+/** GET /me/news: the newest announcement of a new feature they haven't seen, or null. */
+export async function getNews(): Promise<NewsItem | null> {
+  return (await json<{ item: NewsItem | null }>(await apiFetch(`${API_URL}/me/news`))).item
+}
+
+/** POST /me/news/seen: closed or tried; it never shows again. */
+export async function markNewsSeen(): Promise<void> {
+  await apiFetch(`${API_URL}/me/news/seen`, { method: 'POST' })
+}
+
+/** GET /admin/news: every announcement, sent or not. */
+export async function getAdminNews(): Promise<AdminNews[]> {
+  return json<AdminNews[]>(await apiFetch(`${API_URL}/admin/news`))
+}
+
+/** POST /admin/news/{id}: send it to the members already here (and to their phones). */
+export async function sendNews(id: string, push: boolean): Promise<AdminNews> {
+  return json<AdminNews>(await apiFetch(`${API_URL}/admin/news/${encodeURIComponent(id)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ push }),
+  }))
+}
+
+/** POST /admin/news/{id}/withdraw: stop showing it. */
+export async function withdrawNews(id: string): Promise<AdminNews> {
+  return json<AdminNews>(await apiFetch(`${API_URL}/admin/news/${encodeURIComponent(id)}/withdraw`, { method: 'POST' }))
 }

@@ -100,6 +100,7 @@ SAME_IN_FRENCH = {
         "Squats", "push press", "pistol squat", "goblet squat", "glute-ham raise (machine)",
         "Nordic curl", "biceps", "triceps", "obliques", "bpm", "min", "Effort", "Endurance",
         "Limitations", "Pause", "Plan", "Progression", "tempo {0}", "Version {__APP_VERSION__}",
+        "Body Battery {0}",  # the watch maker's own name for it, the same in French
     )
 }
 

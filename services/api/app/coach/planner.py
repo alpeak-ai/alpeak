@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 
 from app import i18n, rulebook
-from app.coach import capability, mobility, novelty, plan_length, rest, safety
+from app.coach import capability, hard_efforts, mobility, novelty, plan_length, rest, safety
 from app.coach.plan_brief import FOCUS_PICKS, SEATED_NOTE, PlanBrief
 from app.data.exercise_db import ExerciseCatalog, fits
 from app.models import (
@@ -320,15 +320,6 @@ def cardio_minutes(goal: str | None, session_minutes: int | None) -> int:
 _INTERVALS = BOOK.rule("cardio.intervals_fat_loss.v1")
 
 
-def interval_day(goal: str | None, slot: int) -> bool:
-    """Whether this weekly slot's finisher is short hard efforts rather than steady cardio:
-    every other workout of a fat-loss plan (cardio.intervals_fat_loss.v1)."""
-    if rest.goal_kind(goal).value not in _INTERVALS["goals"]:
-        return False
-    first, every = int(_INTERVALS["from_slot"]), int(_INTERVALS["every"])
-    return slot >= first and (slot - first) % every == 0
-
-
 def interval_rounds(minutes: int) -> int:
     """Rounds of hard + easy that fit the finisher's minutes, ending on a hard effort
     (cardio.intervals_fat_loss.v1)."""
@@ -590,6 +581,12 @@ class _Constraints:
     stretch_days: bool = False
     busy_days: frozenset[int] = frozenset()
     own_practice: tuple[str, ...] = ()
+    # Short hard efforts (cardio.hard_efforts.v1): they asked for HIIT; they prefer steady
+    # cardio; hard training of their own (a HIIT class), and the weekdays of a weekly one.
+    hiit_asked: bool = False
+    steady_cardio: bool = False
+    own_hard: tuple[str, ...] = ()
+    hard_class_days: frozenset[int] = frozenset()
     # The answers above for each exercise, worked out once: building a plan asks the same
     # exercise thousands of times. Constraints never change (frozen; `replace` starts empty).
     _memo: dict[tuple[str, str], bool] = field(
@@ -828,6 +825,7 @@ def _build_session(
     cardio_minutes: int = 0,
     intervals: bool = False,
     stretches: Sequence[Exercise] = (),
+    circuit: Sequence[Exercise] = (),
 ) -> Session:
     constraints = constraints or _Constraints()
     if day_type in DAY_MUSCLES:
@@ -1074,7 +1072,11 @@ def _build_session(
         used.add(fx.id)
         prescriptions.append(presc)
 
-    if cardio is not None and cardio_minutes and cardio.id not in used:
+    if circuit and cardio_minutes:
+        # Short hard efforts as a circuit of moves done for time, after the lifting
+        # (cardio.hard_efforts.v1): in place of the day's cardio.
+        prescriptions += hard_efforts.circuit(circuit, cardio_minutes)
+    elif cardio is not None and cardio_minutes and cardio.id not in used:
         # Moving more, not only lifting: a few minutes of easy cardio at the end
         # (cardio.weekly_minutes.v1).
         presc = _prescribe(cardio, params, is_deload=False, power=False)
@@ -1086,14 +1088,14 @@ def _build_session(
         presc.why = [_CARDIO.trace("exercise", kind="cardio", minutes=cardio_minutes,
                                    weekly_minutes=int(_CARDIO["weekly_minutes"]))]
         if intervals:
-            # Every other fat-loss workout: the same minutes as short hard efforts with easy
-            # moving between them (cardio.intervals_fat_loss.v1).
+            # Short hard efforts with easy moving between them, in the same minutes
+            # (cardio.hard_efforts.v1; the dose from cardio.intervals_fat_loss.v1).
             presc.sets = interval_rounds(cardio_minutes)
             presc.work_seconds = int(_INTERVALS["work_seconds"])
             presc.rest_seconds = int(_INTERVALS["easy_seconds"])
             presc.intensity_type = IntensityType.rpe
             presc.intensity_value = float(_INTERVALS["effort_rpe"])
-            presc.why = [_INTERVALS.trace("exercise", kind="cardio")]
+            presc.why = [hard_efforts.interval_why(rest.goal_kind(goal).value)]
         prescriptions.append(presc)
 
     if finisher is not None and finisher.id not in used:
@@ -1299,7 +1301,8 @@ def _finish(session_date: date, focus: str, prescriptions: list[Prescription],
             catalog: ExerciseCatalog, goal: str | None, *,
             warm_up_style: WarmUpStyle | None = None) -> Session:
     for p in prescriptions:
-        p.superset_group = None
+        # A hard-efforts circuit stays one (cardio.hard_efforts.v1); the lifts are re-paired.
+        p.superset_group = hard_efforts.CIRCUIT_TAG if hard_efforts.in_circuit(p) else None
     # Superset the two trailing accessories to save time (never the finishers: cardio,
     # balance or pelvic floor work come on their own at the end).
     session_why: list[Why] = []
@@ -1936,6 +1939,13 @@ def _build_plan(
 _OUTSIDE = BOOK.rule("goal.fat_loss_outside.v1")
 
 
+def wants_hard(goal: str | None, constraints: _Constraints) -> bool:
+    """Whether this plan would have short hard efforts (cardio.hard_efforts.v1)."""
+    return hard_efforts.wants_any(
+        rest.goal_kind(goal).value, asked=constraints.hiit_asked, steady=constraints.steady_cardio
+    )
+
+
 def fat_loss_outside_why(activity: str | None) -> Why:
     """A fat-loss plan's word on what happens outside the workouts, with the weekly walking
     target from how much they move now (goal.fat_loss_outside.v1)."""
@@ -1990,6 +2000,24 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
                                      weekly_minutes=int(_CARDIO["weekly_minutes"])))
     if rest.goal_focus(block.goal) == rest.FAT_LOSS:
         why.append(fat_loss_outside_why(constraints.activity))
+    built_hard = any(
+        w.rule in (hard_efforts.RULE.id, hard_efforts.FAT_LOSS_RULE)
+        for w0 in block.weeks
+        for ses in w0.sessions
+        for p in ses.prescriptions
+        for w in p.why
+    )
+    if (
+        built_hard
+        or constraints.steady_cardio
+        or (constraints.own_hard and wants_hard(block.goal, constraints))
+    ):
+        why += hard_efforts.block_why(
+            built=built_hard,
+            asked=constraints.hiit_asked,
+            steady=constraints.steady_cardio,
+            own=constraints.own_hard,
+        )
     if constraints.after_birth:
         rule = BOOK.rule(_AFTER_BIRTH_RULE)
         why.append(rule.trace("block", kind="population", easy_weeks=int(rule["easy_weeks"]),
@@ -2229,7 +2257,19 @@ def _with_weekly_events(constraints: _Constraints, inputs: PlanningInputs | None
     busy = frozenset(WEEKDAYS.index(str(e["weekday"]).capitalize()) for e in recurring)
     named = [str(e.get("activity") or e.get("name") or "") for e in recurring]
     own = tuple(dict.fromkeys([*constraints.own_practice, *mobility.own_practice(named)]))
-    return replace(constraints, busy_days=constraints.busy_days | busy, own_practice=own)
+    hard_days = frozenset(
+        WEEKDAYS.index(str(e["weekday"]).capitalize())
+        for e, n in zip(recurring, named, strict=True)
+        if hard_efforts.own_hard([n])
+    )
+    own_hard = tuple(dict.fromkeys([*constraints.own_hard, *hard_efforts.own_hard(named)]))
+    return replace(
+        constraints,
+        busy_days=constraints.busy_days | busy,
+        own_practice=own,
+        own_hard=own_hard,
+        hard_class_days=constraints.hard_class_days | hard_days,
+    )
 
 
 def _with_brief(constraints: _Constraints, brief: PlanBrief | None,
@@ -2258,6 +2298,9 @@ def _with_brief(constraints: _Constraints, brief: PlanBrief | None,
         mobility_focus="mobility" in brief.focus,
         stretch_days="stretching_days" in brief.focus,
         own_practice=tuple(mobility.own_practice(brief.own_activity)),
+        hiit_asked=hard_efforts.ASKED_FOCUS in brief.focus,
+        steady_cardio=hard_efforts.STEADY_FOCUS in brief.focus,
+        own_hard=tuple(hard_efforts.own_hard(brief.own_activity)),
     )
 
 
@@ -2306,9 +2349,56 @@ def _assemble(
     if finisher is not None and constraints.seated and not finisher.seated:
         finisher = None  # a standing balance drill has no seated version here
     cardio_min = cardio_minutes(goal_text, minutes) or (
-        cardio_minutes("fitness", minutes) if constraints.cardio_focus else 0)
-    cardio = {slot: pick_cardio(catalog, user.equipment, slot, constraints) if cardio_min
-              else None for slot in range(len(schedule))}
+        cardio_minutes("fitness", minutes) if constraints.cardio_focus else 0
+    )
+    # Short hard efforts on some workouts (cardio.hard_efforts.v1): which ones, intervals
+    # or a circuit, and their minutes when the goal has no cardio finisher.
+    goal_kind = rest.goal_kind(goal_text).value
+    hard_slots = (
+        hard_efforts.slots(
+            schedule,
+            [day_type(s) for s in range(len(schedule))],
+            goal_kind=goal_kind,
+            asked=constraints.hiit_asked,
+            steady=constraints.steady_cardio,
+            own=len(constraints.own_hard),
+            hard_class_days=constraints.hard_class_days,
+        )
+        if not constraints.after_birth or constraints.hiit_asked
+        else []
+    )
+    hard_min = cardio_min or hard_efforts.finisher_minutes(minutes)
+    cardio = {
+        slot: pick_cardio(catalog, user.equipment, slot, constraints)
+        if cardio_min or slot in hard_slots
+        else None
+        for slot in range(len(schedule))
+    }
+    circuit_ok = not (
+        constraints.seated
+        or constraints.after_birth
+        or (constraints.older and not constraints.hiit_asked)
+    )
+    hard_kind: dict[int, str] = {}
+    circuits: dict[int, list[Exercise]] = {}
+    for turn, slot in enumerate(hard_slots):
+        pick = cardio[slot]
+        machine = pick is not None and pick.equipment == "machine"
+        kind = hard_efforts.kind_for(
+            turn, asked=constraints.hiit_asked, machine=machine, circuit_ok=circuit_ok
+        )
+        moves = (
+            hard_efforts.circuit_moves(
+                catalog, minutes=hard_min, turn=turn, allows=constraints.option_ok
+            )
+            if kind == "circuit"
+            else []
+        )
+        if kind == "circuit" and not moves:
+            kind = "intervals"
+        if kind == "intervals" and cardio[slot] is None:
+            continue
+        hard_kind[slot], circuits[slot] = kind, moves
     # Stretches closing each workout, for the people they help most (mobility.stretches.v1).
     stretch_variant = mobility.who(older=constraints.older, after_birth=constraints.after_birth,
                                    asked=constraints.mobility_focus)
@@ -2321,7 +2411,9 @@ def _assemble(
     ) if stretch_variant else [] for slot in range(len(schedule))}
     # Minutes of cardio per workout: a fat-loss finisher keeps its full length unless the
     # fewest lifts still overrun the window, then it drops to the short one.
-    cardio_by_slot = {slot: cardio_min for slot in range(len(schedule))}
+    cardio_by_slot = {
+        slot: hard_min if slot in hard_kind else cardio_min for slot in range(len(schedule))
+    }
     per_slot: dict[int, PlanParams] = {}
     probes: list[tuple[str, list[Prescription]]] = []
     for slot, wd in enumerate(schedule):
@@ -2334,10 +2426,20 @@ def _assemble(
             # The finishers' minutes (balance or pelvic floor, cardio, stretches) come out
             # of the window first.
             with_it = _build_session(
-                block_start + timedelta(days=wd), slot, catalog, user.equipment, params,
-                is_deload=False, day_type=day_type(slot), constraints=constraints,
-                goal=goal_text, finisher=finisher, cardio=cardio[slot],
-                cardio_minutes=cardio_min, stretches=stretches[slot],
+                block_start + timedelta(days=wd),
+                slot,
+                catalog,
+                user.equipment,
+                params,
+                is_deload=False,
+                day_type=day_type(slot),
+                constraints=constraints,
+                goal=goal_text,
+                finisher=finisher,
+                cardio=cardio[slot],
+                cardio_minutes=cardio_by_slot[slot],
+                stretches=stretches[slot],
+                circuit=circuits.get(slot, ()),
             )
             # (work only: the warm-up is the same on both and fit_count counts it)
             extra = (estimate_session_seconds(with_it.prescriptions)
@@ -2352,10 +2454,20 @@ def _assemble(
         # so the capped day is checked against the window itself.
         while window and fits > MIN_EXERCISES_PER_SESSION and fits < len(probe.prescriptions):
             capped = _build_session(
-                block_start + timedelta(days=wd), slot, catalog, user.equipment,
-                per_slot[slot], is_deload=False, day_type=day_type(slot),
-                constraints=constraints, goal=goal_text, finisher=finisher,
-                cardio=cardio[slot], cardio_minutes=cardio_min, stretches=stretches[slot],
+                block_start + timedelta(days=wd),
+                slot,
+                catalog,
+                user.equipment,
+                per_slot[slot],
+                is_deload=False,
+                day_type=day_type(slot),
+                constraints=constraints,
+                goal=goal_text,
+                finisher=finisher,
+                cardio=cardio[slot],
+                cardio_minutes=cardio_by_slot[slot],
+                stretches=stretches[slot],
+                circuit=circuits.get(slot, ()),
             )
             if capped.estimated_minutes <= minutes:
                 break
@@ -2365,21 +2477,41 @@ def _assemble(
             # Still over the window at the fewest lifts: the stretches give way one by one
             # (mobility.stretches.v1), the lifts never do.
             capped = _build_session(
-                block_start + timedelta(days=wd), slot, catalog, user.equipment,
-                per_slot[slot], is_deload=False, day_type=day_type(slot),
-                constraints=constraints, goal=goal_text, finisher=finisher,
-                cardio=cardio[slot], cardio_minutes=cardio_min, stretches=stretches[slot],
+                block_start + timedelta(days=wd),
+                slot,
+                catalog,
+                user.equipment,
+                per_slot[slot],
+                is_deload=False,
+                day_type=day_type(slot),
+                constraints=constraints,
+                goal=goal_text,
+                finisher=finisher,
+                cardio=cardio[slot],
+                cardio_minutes=cardio_by_slot[slot],
+                stretches=stretches[slot],
+                circuit=circuits.get(slot, ()),
             )
             if capped.estimated_minutes <= minutes:
                 break
             stretches[slot] = stretches[slot][:-1]
         short = int(_CARDIO["short_finisher_minutes"])
-        if cardio[slot] is not None and minutes and cardio_min > short:
+        if cardio[slot] is not None and minutes and cardio_by_slot[slot] > short:
             capped = _build_session(
-                block_start + timedelta(days=wd), slot, catalog, user.equipment,
-                per_slot[slot], is_deload=False, day_type=day_type(slot),
-                constraints=constraints, goal=goal_text, finisher=finisher,
-                cardio=cardio[slot], cardio_minutes=cardio_min, stretches=stretches[slot],
+                block_start + timedelta(days=wd),
+                slot,
+                catalog,
+                user.equipment,
+                per_slot[slot],
+                is_deload=False,
+                day_type=day_type(slot),
+                constraints=constraints,
+                goal=goal_text,
+                finisher=finisher,
+                cardio=cardio[slot],
+                cardio_minutes=cardio_by_slot[slot],
+                stretches=stretches[slot],
+                circuit=circuits.get(slot, ()),
             )
             if capped.estimated_minutes > minutes:
                 cardio_by_slot[slot] = short
@@ -2396,6 +2528,7 @@ def _assemble(
                                         or peak_day is not None)
         is_ramp = constraints.ramp and w == 0 and not is_deload
         age_easy = w < easy_weeks and not is_deload
+        easy_week = is_deload or is_ramp or (age_easy and constraints.age_rule is not None)
         sessions = [
             _build_session(
                 block_start + timedelta(weeks=w, days=wd),
@@ -2413,11 +2546,11 @@ def _assemble(
                 cardio=cardio[slot],
                 cardio_minutes=cardio_by_slot[slot],
                 stretches=stretches[slot],
-                # Not in a lighter or ramp-up week, nor the easy first weeks from 60; the
-                # easy start for someone new to lifting is about the lifts, so their
-                # efforts start right away (cardio.intervals_fat_loss.v1).
-                intervals=interval_day(goal_text, slot) and not (
-                    is_deload or is_ramp or (age_easy and constraints.age_rule is not None)),
+                # Not in a lighter or ramp-up week, nor the easy first weeks from 60 (steady
+                # cardio then); the easy start for someone new to lifting is about the
+                # lifts, so their efforts start right away (cardio.hard_efforts.v1).
+                intervals=hard_kind.get(slot) == "intervals" and not easy_week,
+                circuit=circuits.get(slot, ()) if not easy_week else (),
             )
             for slot, wd in enumerate(schedule)
         ]

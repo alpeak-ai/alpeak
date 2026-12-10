@@ -1105,6 +1105,85 @@ export const MOVEMENTS: Record<string, Movement> = {
     work: ['torso'],
     frames: [P({ hip: LIE, torso: 270, legs: R(178, G), arms: A(92, 92) })],
   },
+  // Short hard efforts (cardio.hard_efforts.v1): low-impact moves first, jumping versions
+  // for those who ask for them.
+  step_jacks: {
+    view: 'front',
+    box: TALL,
+    work: ['thighs', 'upperArms'],
+    move: [0.35, 0.35, 0.35, 0.35], hold: [0.05, 0.05, 0.05, 0.05],
+    ghost: null,
+    frames: [
+      P({ hip: [130, 88], torso: 0, legN: R(120, G, 1), legF: R(140, G, -1), armN: A(190, 186), armF: A(170, 174) }),
+      P({ hip: [127, 90], torso: -2, legN: R(100, G, 1), legF: R(136, G, -1), armN: A(330, 340), armF: A(30, 20) }),
+      P({ hip: [130, 88], torso: 0, legN: R(120, G, 1), legF: R(140, G, -1), armN: A(190, 186), armF: A(170, 174) }),
+      P({ hip: [133, 90], torso: 2, legN: R(124, G, 1), legF: R(160, G, -1), armN: A(330, 340), armF: A(30, 20) }),
+    ],
+  },
+  jumping_jacks: {
+    view: 'front',
+    box: TALL,
+    work: ['thighs', 'upperArms'],
+    move: [0.3, 0.3], hold: [0.04, 0.04],
+    ghost: null,
+    frames: [
+      P({ hip: [130, 88], torso: 0, legN: R(120, G, 1), legF: R(140, G, -1), armN: A(190, 186), armF: A(170, 174) }),
+      P({ hip: [130, 91], torso: 0, legN: R(100, G, 1), legF: R(160, G, -1), armN: A(330, 340), armF: A(30, 20) }),
+    ],
+  },
+  shadow_boxing: {
+    work: ['upperArms', 'torso'],
+    planted: ['ankleN', 'ankleF'],
+    move: [0.25, 0.25], hold: [0.1, 0.1],
+    ghost: null,
+    frames: [
+      P({ hip: [121, 92], torso: 6, legN: R(142, G), legF: R(100, 170), footF: 120, armN: R(195, 38, 1), armF: R(142, 52, 1) }),
+      P({ hip: [121, 92], torso: 6, legN: R(142, G), legF: R(100, 170), footF: 120, armN: R(142, 52, 1), armF: R(195, 38, 1) }),
+    ],
+  },
+  skater_steps: {
+    view: 'front',
+    work: ['thighs'],
+    move: [0.55, 0.55], hold: [0.15, 0.15],
+    ghost: null,
+    frames: [
+      P({ hip: [104, 104], torso: -10, legN: R(96, G, 1), legF: R(122, 166, -1), footF: 100, armN: A(150, 140), armF: A(160, 150) }),
+      P({ hip: [156, 104], torso: 10, legN: R(138, 166, 1), legF: R(164, G, -1), armN: A(200, 210), armF: A(210, 220) }),
+    ],
+  },
+  step_back_burpee: {
+    work: ['thighs', 'torso', 'upperArms'],
+    move: [0.6, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.6], hold: [0.2, 0.1, 0, 0.1, 0, 0.25, 0, 0.1, 0, 0.1],
+    ghost: null,
+    frames: [
+      P({ hip: [149, 88], torso: 0, legs: R(150, G), arms: R(156, 100, 1) }),
+      P({ hip: [118, 146], torso: 58, legs: R(150, G), arms: R(177, G, 1) }),
+      P({ hip: [124, 128], torso: 70, legN: R(150, G), legF: R(100, 150), footF: 150, arms: R(177, G, 1) }),
+      P({ hip: [124, 126], torso: 70, legN: R(150, G), legF: R(46, 166), footF: 165, arms: R(177, G, 1) }),
+      P({ hip: [124, 124], torso: 70, legN: R(100, 150), legF: R(46, 166), footN: 150, footF: 165, arms: R(177, G, 1) }),
+      P({ ...straight([46, 166], 66), foot: 165, arms: R(177, G, 1) }),
+      P({ hip: [124, 124], torso: 70, legN: R(100, 150), legF: R(46, 166), footN: 150, footF: 165, arms: R(177, G, 1) }),
+      P({ hip: [124, 126], torso: 70, legN: R(150, G), legF: R(46, 166), footF: 165, arms: R(177, G, 1) }),
+      P({ hip: [124, 128], torso: 70, legN: R(150, G), legF: R(100, 150), footF: 150, arms: R(177, G, 1) }),
+      P({ hip: [118, 146], torso: 58, legs: R(150, G), arms: R(177, G, 1) }),
+    ],
+  },
+  burpee: {
+    box: TALL,
+    work: ['thighs', 'torso', 'upperArms'],
+    move: [0.25, 0.25, 0.25, 0.25, 0.3, 0.3, 0.3, 0.3], hold: [0.05, 0, 0.1, 0, 0, 0, 0.05, 0],
+    ghost: null,
+    frames: [
+      P({ hip: [118, 146], torso: 58, legs: R(150, G), arms: R(177, G, 1) }),
+      P({ hip: [124, 126], torso: 70, legs: R(100, 150), foot: 150, arms: R(177, G, 1) }),
+      P({ ...straight([46, 166], 66), foot: 165, arms: R(177, G, 1) }),
+      P({ hip: [124, 126], torso: 70, legs: R(100, 150), foot: 150, arms: R(177, G, 1) }),
+      P({ hip: [118, 146], torso: 58, legs: R(150, G), arms: R(177, G, 1) }),
+      P({ hip: [143, 100], torso: 15, legs: R(150, G), arms: R(190, 64, 1) }),
+      P({ hip: [149, 76], torso: 0, legs: R(150, 166), foot: 140, arms: R(151, -44, 1) }),
+      P({ hip: [146, 92], torso: 8, legs: R(150, G), arms: R(192, 64, 1) }),
+    ],
+  },
 }
 
 /** Exercises with no figure, and why: the movement can't be seen from the side or front

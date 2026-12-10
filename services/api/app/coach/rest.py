@@ -110,8 +110,14 @@ def _round15(seconds: float) -> int:
 def is_interval(ex: Exercise | None, presc: Prescription) -> bool:
     """Short hard efforts on a cardio machine (cardio.intervals_fat_loss.v1): the time
     between efforts is easy moving set by that rule, not a rest."""
-    return (ex is not None and ex.category == "cardio" and is_timed(presc) and presc.sets > 1
-            and presc.intensity_type == IntensityType.rpe)
+    return (
+        ex is not None
+        and ex.category == "cardio"
+        and is_timed(presc)
+        and presc.sets > 1
+        and presc.intensity_type == IntensityType.rpe
+        and presc.superset_group is None
+    )
 
 
 def rest_between_sets(

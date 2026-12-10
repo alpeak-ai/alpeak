@@ -88,7 +88,9 @@ class CoachNote(Base):
     weekday: str | None = None
     when: str | None = None
     effort: str | None = None  # a schedule note: "lighter" | "harder"
-    focus: str | None = None  # a goal detail: posture | mobility | stretching_days | core | balance | cardio
+    # A goal detail: posture | mobility | stretching_days | core | balance | cardio | hiit
+    # | steady_cardio.
+    focus: str | None = None
     created_at: datetime = Field(default_factory=utcnow)
 
 

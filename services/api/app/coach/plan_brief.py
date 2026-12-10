@@ -41,9 +41,17 @@ FOCUS_PICKS: dict[str, tuple[str, ...]] = {
     "mobility": (),
     # Separate stretching workouts on rest days, only when asked (mobility.stretches.v1).
     "stretching_days": (),
+    # Short hard efforts at the end of some workouts, or none: steady cardio instead
+    # (cardio.hard_efforts.v1).
+    "hiit": (),
+    "steady_cardio": (),
     "core": ("dead_bug", "bird_dog", "plank"),
     "balance": ("single_leg_balance",),
 }
+
+
+#: Cardio preferences that undo each other (cardio.hard_efforts.v1).
+_OPPOSITE = {"hiit": "steady_cardio", "steady_cardio": "hiit"}
 
 
 @dataclass(frozen=True)
@@ -94,11 +102,21 @@ def from_notes(notes: list[CoachNote]) -> PlanBrief:
                 lighter.add(day)  # life context too: "by Friday I'm dead from work"
             elif n.kind == "schedule_note":
                 lighter.discard(day)  # "Fridays are fine now" / "push me on Fridays"
-        elif n.kind == "goal_detail" and n.focus and (
-                n.focus in FOCUS_PICKS or n.focus == "cardio") and n.focus not in focus:
+        elif (
+            n.kind == "goal_detail"
+            and n.focus
+            and (n.focus in FOCUS_PICKS or n.focus == "cardio")
+            and n.focus not in focus
+        ):
+            # Liking HIIT and preferring steady cardio undo each other: the newest wins.
+            other = _OPPOSITE.get(n.focus)
+            if other in focus:
+                focus.remove(other)
             focus.append(n.focus)
-    return PlanBrief(tuple(priority[:3]), frozenset(lighter), tuple(focus[:2]),
-                     tuple(own[-3:]), seated)
+    # The cardio preference (HIIT or steady) never takes the place of a focus area.
+    prefs = [f for f in focus if f in _OPPOSITE]
+    focus = [f for f in focus if f not in _OPPOSITE][:2] + prefs
+    return PlanBrief(tuple(priority[:3]), frozenset(lighter), tuple(focus), tuple(own[-3:]), seated)
 
 
 def _add(seen: list[str], value: object) -> None:

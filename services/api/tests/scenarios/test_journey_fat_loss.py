@@ -253,8 +253,10 @@ def test_the_short_finisher_gets_fewer_rounds(scenario):
     assert planner.interval_rounds(5) == 4   # 4 x 30 s + 3 x 1 min = 5:00
 
 
-@pytest.mark.parametrize("goal", ["get fitter", "stay healthy"])
+@pytest.mark.parametrize("goal", ["feel healthier, move better"])
 def test_other_goals_keep_steady_cardio(scenario, goal):
+    # Getting fitter gets short hard efforts too (cardio.hard_efforts.v1,
+    # tests/test_hard_efforts.py).
     s: Scenario = scenario("new_to_training_fat_loss")
     s.declare_intake(goals=[goal], session_minutes=45, days_per_week=3)
     for session in s.sessions(s.build_plan()):

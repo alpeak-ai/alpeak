@@ -2546,6 +2546,97 @@
       ]
     },
     {
+      "id": "cardio.hard_efforts.v1",
+      "domain": "cardio",
+      "title": "Short hard efforts: for getting fitter, losing fat or on request, after the lifting and never the day before a leg workout",
+      "basis": "evidence",
+      "status": "active",
+      "when": {},
+      "then": {
+        "goals": [
+          "fat_loss",
+          "fitness"
+        ],
+        "every": 2,
+        "from_slot": 1,
+        "asked_minutes": 10,
+        "asked_short_minutes": 5,
+        "leg_day_types": [
+          "full",
+          "lower",
+          "legs"
+        ],
+        "circuit_work_seconds": 40,
+        "circuit_rest_seconds": 20,
+        "circuit_round_rest_seconds": 60,
+        "circuit_moves": 4,
+        "circuit_moves_short": 3,
+        "circuit_effort_rpe": 8,
+        "circuit_picks": [
+          "step_jacks",
+          "shadow_boxing",
+          "skater_steps",
+          "step_back_burpee",
+          "marching_in_place"
+        ],
+        "own_words": [
+          "hiit",
+          "crossfit",
+          "cross training",
+          "cross-training",
+          "bootcamp",
+          "boot camp",
+          "spinning",
+          "spin class",
+          "tabata",
+          "interval",
+          "fractionné",
+          "f45",
+          "circuit training",
+          "body attack",
+          "bodyattack",
+          "rpm"
+        ]
+      },
+      "range": {
+        "asked_minutes": [
+          6,
+          15
+        ],
+        "circuit_work_seconds": [
+          20,
+          45
+        ],
+        "circuit_rest_seconds": [
+          15,
+          40
+        ],
+        "circuit_effort_rpe": [
+          7,
+          9
+        ]
+      },
+      "why": {
+        "fitness": "Short hard efforts instead of steady cardio today: they build your fitness at least as well in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace.",
+        "asked": "Short hard efforts to finish, since you like them. Hard means you can only say a few words; between efforts, keep moving at an easy pace.",
+        "circuit": "A short circuit to finish: {work} seconds hard on each move, {rest} seconds rest, then the next. Hard means you can only say a few words. It comes after the lifting, so it takes nothing from your strength.",
+        "block": "Some workouts end with a few minutes of short hard efforts instead of steady cardio. They come after the lifting and never the day before a leg workout, so your legs recover in time.",
+        "block_asked": "You like hard efforts, so some workouts end with a few minutes of them. They come after the lifting and never the day before a leg workout, so your legs recover in time.",
+        "block_own": "The hard training you already do on your own counts, so your workouts have fewer rounds of hard efforts.",
+        "block_steady": "You prefer steady cardio, so your workouts end with steady cardio rather than short hard efforts."
+      },
+      "note": "hard_efforts_with_lifting: intervals raise aerobic fitness at least as much as steady cardio in less time (Milanović 2015) and, done after lifting, cost no muscle and little leg strength (Sabag 2018, Eddens 2018). So plans for losing fat (cardio.intervals_fat_loss.v1 gives that goal's reason and the interval dose) and getting fitter turn the finisher of every other workout (from_slot, from_slot + every, ...) into short hard efforts, and anyone who asks for HIIT gets the same, any goal, with asked_minutes (asked_short_minutes on a workout under 45 min) when their goal has no cardio finisher. A hard finisher never lands on a workout the day before a workout with leg lifts (leg_day_types) or before the athlete's own weekly hard class; it moves to another workout that fits or is left out. Hard training the athlete already does on their own (own_words in what they told the coach) counts: one fewer hard finisher per activity. Someone who prefers steady cardio gets none. Two flavours, low-impact by default (convention: emergency-room injuries rose with HIIT's popularity, mostly knees, ankles and shoulders from jumps and fast moves, in one US registry study, Rynecki 2019, not a source here): cardio intervals on the cardio rule's picks, or, with no cardio machine in their equipment or when they asked (every other hard finisher), a circuit of circuit_moves moves (circuit_moves_short on a short finisher) from circuit_picks, circuit_work_seconds on each and circuit_rest_seconds between, circuit_round_rest_seconds between rounds, as many rounds as fit. No jumping moves unless the athlete asks for them. From 60 (unless asked), after a birth or training seated: cardio intervals only, no circuit (convention, cautious: in one trial, Generation 100, Stensvold 2020, supervised intervals were safe at 70-77 but only about half kept them up; not a source here). Not in a lighter week, a ramp-up week or the easy first weeks from 60: those get steady cardio.",
+      "claims": [
+        "hard_efforts_with_lifting"
+      ],
+      "used_by": [
+        "hard_efforts.slots",
+        "hard_efforts.circuit",
+        "planner._assemble",
+        "planner._build_session"
+      ]
+    },
+    {
       "id": "population.after_birth.v1",
       "domain": "population",
       "title": "Back after having a baby: a gentle start, core and pelvic floor work, no jumping",

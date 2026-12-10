@@ -73,10 +73,16 @@ def keeps_moving(p: Prescription) -> bool:
     """Short hard efforts on cardio (cardio.intervals_fat_loss.v1): the time between them
     is easy moving, not a rest. Marked by its effort target (steady cardio has none), so a
     coach's "3 x 5 min on the bike" stays steady."""
+
+    return p.sets > 1 and p.superset_group is None and hard_effort(p)
+
+
+def hard_effort(p: Prescription) -> bool:
+    """Short hard efforts on cardio (cardio.hard_efforts.v1): intervals, or a move of a
+    circuit done for time. Marked by its effort target (steady cardio has none)."""
     from app.models.plan import IntensityType, is_timed
 
-    return (p.sets > 1 and p.intensity_type == IntensityType.rpe and is_timed(p)
-            and is_cardio(p))
+    return p.intensity_type == IntensityType.rpe and is_timed(p) and is_cardio(p)
 
 
 def is_bodyweight(p: Prescription) -> bool:
@@ -122,9 +128,18 @@ def cue(p: Prescription) -> str:
     if keeps_moving(p):
         # Short hard efforts (cardio.intervals_fat_loss.v1): the rest between them is easy
         # moving, not stopping.
-        return _("{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}",
-                 rounds=p.sets, work=_secs(p.work_seconds or HOLD_SECONDS),
-                 easy=_secs(p.rest_seconds or 0))
+        return _(
+            "{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}",
+            rounds=p.sets,
+            work=_secs(p.work_seconds or HOLD_SECONDS),
+            easy=_secs(p.rest_seconds or 0),
+        )
+    if hard_effort(p):
+        # A move of a hard-efforts circuit (cardio.hard_efforts.v1): hard, for time.
+        return _(
+            "Hard for {time}: you can only say a few words",
+            time=_secs(p.work_seconds or HOLD_SECONDS),
+        )
     if is_timed(p) and is_cardio(p):
         # Moving more (cardio.weekly_minutes.v1): an easy pace, not a load or a hold.
         return _("Easy pace for {time}: you can still talk", time=_secs(p.work_seconds or HOLD_SECONDS))

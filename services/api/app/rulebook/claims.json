@@ -946,6 +946,30 @@
         "afonso2021_rom",
         "shin2021_yoga_older"
       ]
+    },
+    {
+      "id": "hard_efforts_with_lifting",
+      "title": "Short hard efforts alongside lifting",
+      "topic": "periodization",
+      "tags": [
+        "intervals",
+        "HIIT",
+        "cardio",
+        "concurrent",
+        "fitness"
+      ],
+      "search": "(TITLE_ABS:\"interval training\" OR TITLE_ABS:HIIT) AND (TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\" OR TITLE_ABS:VO2max OR TITLE_ABS:\"older adults\")",
+      "variable": "adding short hard intervals to a lifting plan",
+      "effect": "a little more aerobic fitness than steady cardio in less time; no cost to muscle; leg strength protected by lifting first",
+      "population": "adults, sedentary to active",
+      "evidence_level": "meta-analysis",
+      "certainty": "low",
+      "statement": "Interval training raises aerobic fitness about as much as steady cardio, possibly a little more (about 1 mL/kg/min) in less time. Added to lifting, it doesn't cost muscle or upper-body strength; lower-body strength gains are a little smaller, and lifting first in the session protects them.",
+      "sources": [
+        "milanovic2015_hiit_vo2",
+        "sabag2018_hiit_resistance",
+        "eddens2018_sequence"
+      ]
     }
   ]
 }

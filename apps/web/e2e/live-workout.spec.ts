@@ -101,9 +101,12 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   await expect(summary.getByTestId('live-start')).toContainText(name)
   await expect(summary).not.toContainText(/\b0 new bests\b/)
   await expect(summary).not.toContainText(/RPE|reps in reserve|trait|model/i)
+  const logged = page.waitForRequest((r) => r.method() === 'POST' && /\/sessions\/[^/]+\/log$/.test(new URL(r.url()).pathname))
   await summary.getByRole('button', { name: 'Save workout' }).click()
   await expect(summary).toHaveCount(0)
   await expect(page.getByText('Done today')).toBeVisible()
+  // It says when it started, on the phone's own clock: the coach learns when they usually train.
+  expect((await logged).postDataJSON().started_at).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+0[12]:00$/)
 
   // Saved as the workout's log: "too easy" is kept as 4 reps left in the tank.
   await page.reload()

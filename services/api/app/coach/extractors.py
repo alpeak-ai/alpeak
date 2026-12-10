@@ -1230,6 +1230,34 @@ class EnduranceExtractor:
         return results
 
 
+class TrainingTimeExtractor:
+    """When the athlete usually starts a workout, weekdays and weekends apart
+    (app/coach/training_time.py): the `preferred_training_time` trait, proposed for
+    confirmation like the training days."""
+
+    @staticmethod
+    def extract(ctx: ExtractionContext) -> ExtractedTraits:
+        from app.coach import training_time
+
+        results = ExtractedTraits()
+        value, n = training_time.as_trait_value(ctx.observations, ctx.as_of)
+        if not value:
+            return results
+        days = sum(n[p] for p in value)
+        results.add_trait(ProfileTrait(
+            user_id=ctx.user_id,
+            key="preferred_training_time",
+            value=value,
+            source=TraitSource.inferred_activity,
+            confidence=0.8 if days >= 8 else 0.6,
+            evidence=[f"{p}: {n[p]} workouts" for p in value],
+            half_life=TRAIT_HALF_LIVES.get("preferred_training_time", 30),
+            status=TraitStatus.active if days >= 8 else TraitStatus.candidate,
+            metadata={"days": {p: n[p] for p in value}},
+        ))
+        return results
+
+
 class ProfileExtractor:
     """Main orchestrator for profile feature extraction (DESIGN.md §5).
 
@@ -1258,6 +1286,7 @@ class ProfileExtractor:
             MovementVolumeExtractor.extract,
             SessionHabitsExtractor.extract,
             EnduranceExtractor.extract,
+            TrainingTimeExtractor.extract,
         ]
         
         for extractor in extractors:

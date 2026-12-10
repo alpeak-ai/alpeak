@@ -329,11 +329,16 @@ export async function logSession(
   entries: ActualEntry[],
   markDone = true,
   warmUp?: WarmUpOutcome,
+  startedAt?: string,
 ): Promise<Session> {
   const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/log`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ entries, mark_done: markDone, ...(warmUp ? { warm_up: warmUp } : {}) }),
+    body: JSON.stringify({
+      entries, mark_done: markDone,
+      ...(warmUp ? { warm_up: warmUp } : {}),
+      ...(startedAt ? { started_at: startedAt } : {}),
+    }),
   })
   return json<Session>(res)
 }

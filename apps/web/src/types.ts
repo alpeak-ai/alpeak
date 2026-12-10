@@ -716,6 +716,9 @@ export interface StructuredProfile {
     days_per_week: ProfileField<number>
     training_days: ProfileField<string[]>
     session_minutes: ProfileField<number>
+    /** A time of day they said ("evening"), or the window learned from when their workouts
+     *  started ({ weekdays: "18:00-19:30", weekend: "09:00-10:30" }). Missing on older servers. */
+    training_time?: ProfileField<string | { weekdays?: string; weekend?: string }>
     planned_events: ProfileField<unknown[]>
   }
   /** Three tiers: preferred ranks first, available is the limit, never is a hard exclusion. */

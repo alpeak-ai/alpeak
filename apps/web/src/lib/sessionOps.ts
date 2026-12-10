@@ -20,16 +20,16 @@ export function patchSession(plan: Plan, sessionId: string, patch: Partial<Sessi
 }
 
 /** Log a session; on network failure the log is queued locally (manual wins on reconnect). */
-export async function saveLog(planId: string, session: Session, entries: ActualEntry[], offline: boolean, warmUp?: WarmUpOutcome): Promise<'saved' | 'queued'> {
+export async function saveLog(planId: string, session: Session, entries: ActualEntry[], offline: boolean, warmUp?: WarmUpOutcome, startedAt?: string): Promise<'saved' | 'queued'> {
   if (!offline) {
     try {
-      await logSession(planId, session.id, entries, true, warmUp)
+      await logSession(planId, session.id, entries, true, warmUp, startedAt)
       return 'saved'
     } catch {
       /* fall through to the queue */
     }
   }
-  await queueLog(planId, session.id, entries, true, warmUp)
+  await queueLog(planId, session.id, entries, true, warmUp, startedAt)
   return 'queued'
 }
 

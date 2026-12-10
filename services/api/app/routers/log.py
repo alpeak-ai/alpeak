@@ -8,7 +8,7 @@ update immediately.
 from __future__ import annotations
 
 import logging
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -34,8 +34,19 @@ router = APIRouter()
 logger = logging.getLogger("alpeak.log")
 
 
+def _local_start(started_at: datetime | None) -> datetime | None:
+    """The live workout's start on the athlete's own clock, when it came with a UTC offset
+    and is recent (a stale or offset-less time teaches nothing about their habits)."""
+    if started_at is None or started_at.utcoffset() is None:
+        return None
+    if abs(utcnow() - started_at) > timedelta(days=3):
+        return None
+    return started_at.replace(tzinfo=None)
+
+
 def _feed_profile_from_log(c, user_id: str, session: Session, entries: dict[str, Actual],
-                           plan_id: str | None = None) -> None:
+                           plan_id: str | None = None,
+                           local_start: datetime | None = None) -> None:
     """A logged workout is profile evidence: store the performed sets as manual
     observations (manual wins, DESIGN.md §2.6) and rebuild the persisted profile so the
     new workout shows up in traits immediately. Best-effort — logging itself already
@@ -45,7 +56,7 @@ def _feed_profile_from_log(c, user_id: str, session: Session, entries: dict[str,
     if mobility.is_mobility(session):
         return
     try:
-        obs = session_log_to_observations(user_id, session, entries)
+        obs = session_log_to_observations(user_id, session, entries, local_start)
         if obs:
             c.repo.add_observations(obs)
         from app.coach.profile import ProfileService
@@ -110,7 +121,8 @@ def log_session(
         ) from exc
     except log_service.LogError as exc:
         raise HTTPException(404, str(exc)) from exc
-    _feed_profile_from_log(c, user_id, session, entries, plan_id)
+    _feed_profile_from_log(c, user_id, session, entries, plan_id,
+                           local_start=_local_start(req.started_at))
     if req.warm_up == "skipped":
         _shorten_skipped_warm_ups(c, user_id, plan_id)
     return session  # type: ignore[return-value]

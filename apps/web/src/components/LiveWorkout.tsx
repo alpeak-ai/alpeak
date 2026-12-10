@@ -4,6 +4,7 @@ import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
 import { countUse, getHowTo, sessionBests } from '../api'
+import { localIso } from '../lib/healthUpload'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
 import { afterWorkout, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
@@ -542,7 +543,7 @@ export function LiveWorkout({ session, onClose }: { session: Session; onClose: (
     const entries = entriesOf()
     try {
       const warmUp = warmSteps.length ? (warm === 'done' ? 'done' : 'skipped') : undefined
-      const r = await saveLog(plan.id, session, entries, offline, warmUp)
+      const r = await saveLog(plan.id, session, entries, offline, warmUp, localIso(new Date(startedAt)))
       replacePlan(patchSession(plan, session.id, { status: 'done' }))
       store(null)
       toast(r === 'queued' ? t`Saved offline, will sync` : t`Workout logged`)

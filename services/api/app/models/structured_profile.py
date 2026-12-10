@@ -201,6 +201,10 @@ class Schedule(Base):
     days_per_week: ProfileField = _field("days_per_week")
     training_days: ProfileField = _field("primary_training_days")
     session_minutes: ProfileField = _field("session_minutes")
+    #: When they usually train: a slot word they said ("evening"), or the window learned
+    #: from when their workouts started, {"weekdays": "18:00-19:30", "weekend": ...}
+    #: (app/coach/training_time.py).
+    training_time: ProfileField = _field("preferred_training_time")
     #: Weekly commitments the plan builds around ("bouldering every Wednesday"): the
     #: declared `recurring_events` trait (one-off events live on the plan, §9).
     planned_events: ProfileField = _field("recurring_events")

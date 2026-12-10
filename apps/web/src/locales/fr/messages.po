@@ -763,6 +763,10 @@ msgid "After: {0}"
 msgstr "Après la séance : {0}"
 
 #: src/components/ProfileCards.tsx
+msgid "Afternoon"
+msgstr "Après-midi"
+
+#: src/components/ProfileCards.tsx
 #: src/components/SetupFlow.tsx
 #: src/lib/traits.ts
 msgid "Age"
@@ -1715,6 +1719,10 @@ msgstr "Chaque séance"
 msgid "Earlier summary"
 msgstr "Récapitulatif précédent"
 
+#: src/components/ProfileCards.tsx
+msgid "Early morning"
+msgstr "Tôt le matin"
+
 #: src/components/WhySheet.tsx
 msgid "Easing back in"
 msgstr "Reprise en douceur"
@@ -1797,6 +1805,10 @@ msgstr "Matériel"
 #: src/lib/skips.ts
 msgid "Equipment taken"
 msgstr "Matériel pris"
+
+#: src/components/ProfileCards.tsx
+msgid "Evening"
+msgstr "Soir"
 
 #: src/components/EventCards.tsx
 msgid "Event"
@@ -2906,6 +2918,10 @@ msgid "Lower body"
 msgstr "Bas du corps"
 
 #: src/components/ProfileCards.tsx
+msgid "Lunchtime"
+msgstr "Midi"
+
+#: src/components/ProfileCards.tsx
 msgid "Machines"
 msgstr "Machines"
 
@@ -3047,6 +3063,10 @@ msgstr "Plus de secondes"
 #: src/components/LiveWorkout.tsx
 msgid "More weight"
 msgstr "Plus lourd"
+
+#: src/components/ProfileCards.tsx
+msgid "Morning"
+msgstr "Matin"
 
 #: src/lib/traits.ts
 msgid "Motivation"
@@ -5240,6 +5260,10 @@ msgstr "Utilisateur {short}"
 msgid "Usual lifts"
 msgstr "Mouvements habituels"
 
+#: src/components/ProfileCards.tsx
+msgid "Usual time"
+msgstr "Heure habituelle"
+
 #: src/components/ValueEditor.tsx
 #: src/components/You.tsx
 msgid "Value"
@@ -5326,6 +5350,16 @@ msgstr "Semaine {0}, semaine allégée"
 #: src/lib/plan.ts
 msgid "Week of {day}"
 msgstr "Semaine du {day}"
+
+#. placeholder {0}: timeRange(v.weekdays)
+#: src/components/ProfileCards.tsx
+msgid "Weekdays {0}"
+msgstr "En semaine {0}"
+
+#. placeholder {0}: timeRange(v.weekend)
+#: src/components/ProfileCards.tsx
+msgid "Weekends {0}"
+msgstr "Week-end {0}"
 
 #: src/components/EventCards.tsx
 msgid "Weekly"

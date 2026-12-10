@@ -183,6 +183,7 @@ def project(
     sp.schedule.session_minutes = pick.field(
         "session_minutes", intake=user.session_minutes, convert=_steerable,
     )
+    sp.schedule.training_time = pick.field("preferred_training_time", convert=_steerable)
     from app.coach import events
 
     weekly = events.recurring_from(traits)
@@ -422,7 +423,8 @@ def _note(f: ProfileField) -> str:
 #: Structured fields the prompt shows; the trait list under it skips these keys.
 RENDERED_TRAIT_KEYS = frozenset({
     "goal", "goals", "primary_goal", "target_event", "days_per_week", "avg_sessions_per_week",
-    "primary_training_days", "session_minutes", "equipment_access", EQUIPMENT_PRESET_KEY,
+    "primary_training_days", "session_minutes", "preferred_training_time",
+    "equipment_access", EQUIPMENT_PRESET_KEY,
     "preferred_equipment", NEVER_EQUIPMENT_KEY, NEVER_EXERCISES_KEY, LIKED_EXERCISES_KEY,
     "avoided_exercises", COMFORT_ZONE_KEY, "preferred_exercises", "experience_level", "age",
     "sex", BODY_MASS_KEY, "injuries", "safety_constraints", "weekly_sets_by_pattern",
@@ -468,6 +470,8 @@ def render_for_prompt(sp: StructuredProfile) -> list[str]:
         if s.training_days.known else "",
         f"~{_fmt(s.session_minutes.value)} min{_note(s.session_minutes)}"
         if s.session_minutes.known else "",
+        f"usually starts {_fmt(s.training_time.value)}{_note(s.training_time)} (move "
+        "workouts within this time when you can)" if s.training_time.known else "",
         f"weekly events {_fmt(s.planned_events.value)}" if s.planned_events.known else "")
     e = sp.equipment
     add("Equipment",

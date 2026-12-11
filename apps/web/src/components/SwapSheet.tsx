@@ -35,7 +35,7 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
     onClose()
   }
 
-  // Nothing close enough: the coach can still suggest something, with the question typed.
+  // Nothing close enough: the question goes to the coach straight away (Coach sends a draft).
   const askCoach = () => {
     setCoachDraft(t`What can I do instead of ${name}?`)
     setTab('coach')

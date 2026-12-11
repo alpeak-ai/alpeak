@@ -66,7 +66,7 @@ def with_stretches(session: Session, *, catalog: ExerciseCatalog,
     picks = planner.mobility_picks(constraints, user) if user is not None else {}
     used = {p.exercise_id for p in session.prescriptions}
     found = mobility.finish_stretches(
-        _DAY_TYPE.get(session.focus, "full"), catalog=catalog, count=count, turn=turn,
+        day_type(session), catalog=catalog, count=count, turn=turn,
         seated=bool(picks.get("seated")), standing_first=bool(picks.get("standing_first")),
         no_kneeling=bool(picks.get("no_kneeling")),
         allows=picks.get("allows") or (lambda ex: True),  # type: ignore[arg-type]
@@ -76,16 +76,22 @@ def with_stretches(session: Session, *, catalog: ExerciseCatalog,
         return None
     lifts = [p.model_copy(deep=True) for p in session.prescriptions]
     goal = user.goals[0] if user is not None and user.goals else None
-    return _fitted(session, lifts, added, window, catalog, goal)
+    return fit_lifts(session, lifts, added, window, catalog, goal, can_drop=True)
 
 
-def _fitted(session: Session, lifts: list[Prescription], added: list[Prescription],
-            window: int | None, catalog: ExerciseCatalog, goal: str | None
-            ) -> list[Prescription]:
-    """The stretches stay inside the athlete's usual workout length, as when the planner
-    builds them in: they give way one by one first, then the exercises after the first
-    lose a set (never below two), then a cardio finisher gets shorter (never below half).
-    A workout already over its length gets no longer than it needs to."""
+def day_type(session: Session) -> str:
+    """The day type the rule books name for a session ("upper", "push", "full")."""
+    return _DAY_TYPE.get(session.focus, "full")
+
+
+def fit_lifts(session: Session, lifts: list[Prescription], added: list[Prescription],
+              window: int | None, catalog: ExerciseCatalog, goal: str | None, *,
+              can_drop: bool = False) -> list[Prescription]:
+    """What is `added` after the lifts stays inside the athlete's usual workout length, as
+    when the planner builds it in: with `can_drop` (stretches) it gives way one by one
+    first, then the exercises after the first lose a set (never below two), then a cardio
+    finisher gets shorter (never below half). A workout already over its length gets no
+    longer than it needs to."""
     from app.coach import session_edit, session_length
 
     def minutes(ps: list[Prescription]) -> int:
@@ -98,7 +104,7 @@ def _fitted(session: Session, lifts: list[Prescription], added: list[Prescriptio
     def over() -> bool:
         return session_length.is_over(minutes(lifts + added), limit)
 
-    while len(added) > 1 and over():
+    while can_drop and len(added) > 1 and over():
         added = added[:-1]
     for p in reversed(lifts[1:]):
         if not over():

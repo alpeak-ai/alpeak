@@ -327,6 +327,30 @@ def interval_rounds(minutes: int) -> int:
     return max(1, (minutes * 60 + easy) // (work + easy))
 
 
+def cardio_prescription(cardio: Exercise, minutes: int, goal: str | None, *,
+                        intervals: bool = False, params: PlanParams | None = None
+                        ) -> Prescription:
+    """A few minutes of cardio at the end of a workout: easy moving (cardio.weekly_minutes.v1)
+    or, with `intervals`, short hard efforts with easy moving between them in the same
+    minutes (cardio.hard_efforts.v1; the dose from cardio.intervals_fat_loss.v1)."""
+    presc = _prescribe(cardio, params or DEFAULT_PARAMS, is_deload=False, power=False)
+    presc.sets = 1
+    presc.rep_low = presc.rep_high = None
+    presc.work_seconds = minutes * 60
+    presc.intensity_type, presc.intensity_value = IntensityType.none, None
+    presc.tempo = None
+    presc.why = [_CARDIO.trace("exercise", kind="cardio", minutes=minutes,
+                               weekly_minutes=int(_CARDIO["weekly_minutes"]))]
+    if intervals:
+        presc.sets = interval_rounds(minutes)
+        presc.work_seconds = int(_INTERVALS["work_seconds"])
+        presc.rest_seconds = int(_INTERVALS["easy_seconds"])
+        presc.intensity_type = IntensityType.rpe
+        presc.intensity_value = float(_INTERVALS["effort_rpe"])
+        presc.why = [hard_efforts.interval_why(rest.goal_kind(goal).value)]
+    return presc
+
+
 def pick_cardio(catalog: ExerciseCatalog, equipment: list[str] | None, slot: int,
                 constraints: _Constraints) -> Exercise | None:
     """The day's cardio: the rule's picks the kit allows, taken in turn across the week."""
@@ -1079,26 +1103,8 @@ def _build_session(
         # (cardio.hard_efforts.v1): in place of the day's cardio.
         prescriptions += hard_efforts.circuit(circuit, cardio_minutes)
     elif cardio is not None and cardio_minutes and cardio.id not in used:
-        # Moving more, not only lifting: a few minutes of easy cardio at the end
-        # (cardio.weekly_minutes.v1).
-        presc = _prescribe(cardio, params, is_deload=False, power=False)
-        presc.sets = 1
-        presc.rep_low = presc.rep_high = None
-        presc.work_seconds = cardio_minutes * 60
-        presc.intensity_type, presc.intensity_value = IntensityType.none, None
-        presc.tempo = None
-        presc.why = [_CARDIO.trace("exercise", kind="cardio", minutes=cardio_minutes,
-                                   weekly_minutes=int(_CARDIO["weekly_minutes"]))]
-        if intervals:
-            # Short hard efforts with easy moving between them, in the same minutes
-            # (cardio.hard_efforts.v1; the dose from cardio.intervals_fat_loss.v1).
-            presc.sets = interval_rounds(cardio_minutes)
-            presc.work_seconds = int(_INTERVALS["work_seconds"])
-            presc.rest_seconds = int(_INTERVALS["easy_seconds"])
-            presc.intensity_type = IntensityType.rpe
-            presc.intensity_value = float(_INTERVALS["effort_rpe"])
-            presc.why = [hard_efforts.interval_why(rest.goal_kind(goal).value)]
-        prescriptions.append(presc)
+        prescriptions.append(cardio_prescription(cardio, cardio_minutes, goal,
+                                                 intervals=intervals, params=params))
 
     if finisher is not None and finisher.id not in used:
         # From 60: a short balance finisher every workout (age.older_adults.v1); back

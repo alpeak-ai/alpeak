@@ -2243,11 +2243,6 @@ msgstr "Non modifié : {note}"
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
-msgid "Could you tell me again what you'd like, in a few words?"
-msgstr "Peux-tu me redire ce que tu souhaites, en quelques mots ?"
-
-#: app/coach/orchestrator.py
-#: app/coach/reply_guard.py
 msgid "Never mind"
 msgstr "Laisser tomber"
 
@@ -3120,6 +3115,10 @@ msgstr "Ta première séance, c’est demain"
 #: app/coach/start_loads.py
 msgid "Weights set from your last workout"
 msgstr "Poids fixés d’après ta dernière séance"
+
+#: app/coach/stretch_edit.py
+msgid "Stretches at the end of each workout"
+msgstr "Des étirements à la fin de chaque séance"
 
 #: app/coach/sync_jobs.py
 msgid "Update workouts in {target}"

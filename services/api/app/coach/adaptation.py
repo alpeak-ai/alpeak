@@ -479,7 +479,7 @@ class ShortLoopOp(BaseModel):
     )
     action: str = Field(
         description="set_exercises | add_exercise | adjust | remove | swap | ease | harder "
-        "| skip_session | move | add_session | warm_up"
+        "| skip_session | move | add_session | warm_up | stretches"
     )
     exercises: list[ExerciseSpec] | None = Field(
         default=None,
@@ -507,6 +507,12 @@ class ShortLoopOp(BaseModel):
         description="warm_up: 'skip' (no warm-up), 'shorter', 'longer' (a cold or stiff "
         "day), 'moves_only' (they arrive warm: no easy cardio first) or 'normal' (back to "
         "the usual warm-up)",
+    )
+    stretches: str | None = Field(
+        default=None,
+        description="stretches: 'end_of_workouts' (a few stretches for what each workout "
+        "trained close every workout still to do, picked by the server) or 'none' (take "
+        "them out). session_id is optional: from that workout on",
     )
     sets: int | None = Field(default=None, description="adjust: new working sets")
     rep_low: int | None = Field(default=None, description="adjust: new bottom of the rep range")
@@ -924,6 +930,33 @@ def _resolve_short_loop(
                               f"{warm_up_model.change_words(change)}",
                     evidence=[op.rationale] if op.rationale else [],
                 ))
+            continue
+
+        if action in ("stretches", "stretch", "stretching"):
+            from app.coach import stretch_edit
+
+            change = stretch_edit.change_of(op.stretches)
+            if change is None:
+                notes.append("stretches: say 'end_of_workouts' or 'none'")
+                continue
+            sid = op.session_id if op.session_id in valid_sessions else None
+            start, _week = _locate(scratch, sid) if sid else (None, None)
+            workouts = stretch_edit.workouts_to_do(
+                scratch, today, start.date if start is not None else None)
+            changed = 0
+            for turn, target in enumerate(workouts):
+                new = (stretch_edit.with_stretches(target, catalog=catalog,
+                                                   constraints=screen.constraints,
+                                                   user=user, turn=turn)
+                       if change == stretch_edit.ADD
+                       else stretch_edit.without_stretches(target, catalog))
+                if new is not None and emit_edit(target, new, op.rationale):
+                    changed += 1
+            if not changed:
+                notes.append(
+                    "stretches: every workout still to do already ends with stretches"
+                    if change == stretch_edit.ADD
+                    else "stretches: no workout still to do has stretches to take out")
             continue
 
         if action == "skip_session":

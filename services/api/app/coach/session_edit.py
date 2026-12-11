@@ -28,7 +28,7 @@ from datetime import date
 from pydantic import BaseModel, Field, model_validator
 
 from app import i18n
-from app.coach import capability, planner, rest, safety
+from app.coach import capability, mobility, planner, rest, safety
 from app.data.exercise_db import ExerciseCatalog, fits
 from app.models import (
     DiffOp,
@@ -367,16 +367,27 @@ def find_exercises(
     pattern = pattern.strip().lower().replace(" ", "_")
     words = [w for w in query.lower().split() if w]
     out: list[tuple[tuple, Exercise]] = []
+    # Stretches are found by name or as pattern "mobility" ("a hamstring stretch").
+    stretches = pattern in ("mobility", "stretch", "stretching") or any(w.startswith("stretch") for w in words)
+    if pattern in ("stretch", "stretching"):
+        pattern = "mobility"
     for index, ex in enumerate(catalog.all()):
-        if ex.category not in ("strength", "powerlifting", "olympic weightlifting"):
+        if ex.category == "mobility":
+            if not stretches or (pattern and pattern != "mobility") \
+                    or ex.id not in mobility.stretch_ids():
+                continue
+        elif ex.category not in ("strength", "powerlifting", "olympic weightlifting") \
+                or pattern == "mobility":
             continue
         prim = [m.lower() for m in ex.primary_muscles or []]
         if muscle and not any(muscle in m or m in muscle for m in prim):
             continue
-        if pattern and (ex.movement_pattern is None or ex.movement_pattern.value != pattern):
+        if pattern and pattern != "mobility" and (
+                ex.movement_pattern is None or ex.movement_pattern.value != pattern):
             continue
         name = ex.name.lower()
-        if words and not all(w in name for w in words):
+        if words and not all(w in name for w in words
+                             if not (w.startswith("stretch") and ex.category == "mobility")):
             continue
         if screen.why_not(ex) is not None:
             continue
@@ -742,10 +753,16 @@ def build_prescriptions(
                     p.work_seconds = fresh.work_seconds
         else:
             assert ex is not None
-            p = planner._prescribe(ex, planner.DEFAULT_PARAMS, is_deload=deload, power=False)
-            load = planner._starting_load(ex, p, screen.constraints)
-            if load:
-                planner.set_start(p, ex, load, screen.constraints)
+            if ex.id in mobility.stretch_ids():
+                # A stretch is one hold per side, as when the planner closes a workout
+                # with it (mobility.stretches.v1).
+                p = mobility.finish_prescription(ex)
+            else:
+                p = planner._prescribe(ex, planner.DEFAULT_PARAMS, is_deload=deload,
+                                       power=False)
+                load = planner._starting_load(ex, p, screen.constraints)
+                if load:
+                    planner.set_start(p, ex, load, screen.constraints)
         replaces: int | None = None
         if p.exercise_id in seen_ex:
             first = next(i for i, q in enumerate(out) if q.exercise_id == p.exercise_id)

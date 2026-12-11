@@ -918,6 +918,10 @@ msgstr "Apparence"
 msgid "Apple Calendar or Outlook"
 msgstr "Calendrier Apple ou Outlook"
 
+#: src/components/LoginPage.tsx
+msgid "Apple sign-in didn't go through. Try again, or use your email."
+msgstr "La connexion avec Apple n’a pas abouti. Réessaie, ou utilise ton e-mail."
+
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "Applications connectées"
@@ -1440,6 +1444,7 @@ msgstr "Continuer vers {target}"
 msgid "Continue to payment"
 msgstr "Passer au paiement"
 
+#: src/components/LoginPage.tsx
 #: src/components/SignIn.tsx
 msgid "Continue with Apple"
 msgstr "Continuer avec Apple"
@@ -3603,6 +3608,10 @@ msgstr "Ouvrir mon cadeau"
 #: src/components/Integrations.tsx
 msgid "Opening {target}…"
 msgstr "Ouverture de {target}…"
+
+#: src/components/LoginPage.tsx
+msgid "Opening Apple…"
+msgstr "Ouverture d’Apple…"
 
 #: src/components/LoginPage.tsx
 msgid "Opening Google…"

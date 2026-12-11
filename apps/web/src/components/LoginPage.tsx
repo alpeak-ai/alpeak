@@ -11,17 +11,18 @@ import { BrandMark } from './ui/BrandMark'
 
 /** /auth/login: Alpeak's own sign-in screen. ZITADEL keeps the accounts and hands a
  *  sign-in it started here (?authRequest=…, set as the application's login page in
- *  ZITADEL); the API (app.own_login) checks an emailed code or Google, then gives back the
+ *  ZITADEL); the API (app.own_login) checks an emailed code, Apple or Google, then gives back the
  *  app's usual callback address, where the sign-in ends as before (auth.ts). */
 
 type Step =
   | { kind: 'loading' }
   | { kind: 'email' }
   | { kind: 'code'; email: string; state: string }
-  | { kind: 'going'; to: 'google' | 'app' | 'restart' }
+  | { kind: 'going'; to: Provider | 'app' | 'restart' }
   | { kind: 'ended'; why: 'expired' | 'unavailable' | 'no-request' }
 
 type Info = { login_hint: string; idp_id: string; google_idp_id: string; apple_idp_id: string }
+type Provider = 'apple' | 'google'
 
 class LoginFailed extends Error {
   constructor(public kind: string, public left?: number) { super(kind) }
@@ -43,8 +44,15 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return data as T
 }
 
-/** The provider the person picked on this screen, kept for a fresh start. */
+/** The provider the person picked on this screen, kept for a fresh start, and which one it
+ *  is, so the screen names it when the person comes back. */
 const PICKED_IDP = 'alpeak.login-idp'
+const PICKED_KIND = 'alpeak.login-provider'
+
+const opening = (p: Provider) => (p === 'apple' ? t`Opening Apple…` : t`Opening Google…`)
+const didntGoThrough = (p: Provider) => (p === 'apple'
+  ? t`Apple sign-in didn't go through. Try again, or use your email.`
+  : t`Google sign-in didn't go through. Try again, or use your email.`)
 /** When this screen last started a sign-in again on its own: once, not in a loop. */
 const RESTARTED_AT = 'alpeak.login-restarted-at'
 const RESTART_GAP_MS = 2 * 60_000
@@ -104,9 +112,10 @@ export function LoginPage() {
       : t`Couldn't reach Alpeak. Check your connection and try again.`)
   }
 
-  const goGoogle = async (idp: string) => {
+  const goProvider = async (idp: string, kind: Provider) => {
     session(PICKED_IDP, idp)
-    setStep({ kind: 'going', to: 'google' })
+    session(PICKED_KIND, kind)
+    setStep({ kind: 'going', to: kind })
     try {
       const out = await call<{ auth_url: string }>(`${base}/idp`, { idp_id: idp })
       window.location.assign(out.auth_url)
@@ -120,6 +129,7 @@ export function LoginPage() {
     if (!rid || started.current) return
     started.current = true
     const back = params.get('idp')
+    const picked: Provider = session(PICKED_KIND) === 'apple' ? 'apple' : 'google'
     if (back === 'done') {
       setStep({ kind: 'going', to: 'app' })
       call<{ callback_url: string }>(`${base}/idp/done`, { intent_id: params.get('id') ?? '', intent_token: params.get('token') ?? '' })
@@ -127,7 +137,7 @@ export function LoginPage() {
         .catch((e) => {
           setStep({ kind: 'email' })
           if (e instanceof LoginFailed && e.kind === 'failed') {
-            setError(t`Google sign-in didn't go through. Try again, or use your email.`)
+            setError(didntGoThrough(picked))
             return void load(false)
           }
           fail(e)
@@ -136,7 +146,7 @@ export function LoginPage() {
       return
     }
     void load(back !== 'failed')
-    if (back === 'failed') setError(t`Google sign-in didn't go through. Try again, or use your email.`)
+    if (back === 'failed') setError(didntGoThrough(picked))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -145,7 +155,7 @@ export function LoginPage() {
       const i = await call<Info>(base)
       setInfo(i)
       setEmail((e) => e || i.login_hint)
-      if (followProvider && i.idp_id) return void goGoogle(i.idp_id)
+      if (followProvider && i.idp_id) return void goProvider(i.idp_id, i.idp_id === i.apple_idp_id ? 'apple' : 'google')
       setStep((s) => (s.kind === 'loading' ? { kind: 'email' } : s))
     } catch (e) {
       fail(e)
@@ -190,21 +200,28 @@ export function LoginPage() {
         {step.kind === 'loading' && <div className="login-wait" aria-busy="true" />}
 
         {step.kind === 'going' && (
-          <p className="muted" aria-busy="true">{step.to === 'google' ? t`Opening Google…` : step.to === 'restart' ? t`Starting again…` : t`Signing you in…`}</p>
+          <p className="muted" aria-busy="true">{step.to === 'apple' || step.to === 'google' ? opening(step.to) : step.to === 'restart' ? t`Starting again…` : t`Signing you in…`}</p>
         )}
 
         {step.kind === 'email' && (
           <>
             <h1 className="welcome-title"><Trans>Sign in or create your account</Trans></h1>
+            {info?.apple_idp_id && (
+              <button className="btn block signin-provider signin-apple" disabled={busy}
+                onClick={() => void goProvider(info.apple_idp_id, 'apple')}>
+                <ProviderMark kind="apple" />
+                {t`Continue with Apple`}
+              </button>
+            )}
             {info?.google_idp_id && (
-              <>
-                <button className="btn block signin-provider signin-google" disabled={busy}
-                  onClick={() => void goGoogle(info.google_idp_id)}>
-                  <ProviderMark kind="google" />
-                  {t`Continue with Google`}
-                </button>
-                <p className="login-or muted"><Trans>or with your email</Trans></p>
-              </>
+              <button className="btn block signin-provider signin-google" disabled={busy}
+                onClick={() => void goProvider(info.google_idp_id, 'google')}>
+                <ProviderMark kind="google" />
+                {t`Continue with Google`}
+              </button>
+            )}
+            {(info?.apple_idp_id || info?.google_idp_id) && (
+              <p className="login-or muted"><Trans>or with your email</Trans></p>
             )}
             <form className="login-form" onSubmit={(e) => { e.preventDefault(); void sendCode(email) }}>
               <label className="field">

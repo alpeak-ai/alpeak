@@ -10,11 +10,11 @@ import { weightStep } from '../lib/weights'
 import { Figure } from '../figure/Figure'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
-import { LoadPerHint } from './LoadPerHint'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
 import { DoneInsteadSheet } from './DoneInsteadSheet'
-import { asDone, insteadEntry, useAfterInstead, type Instead } from '../lib/doneInstead'
+import { LikeAsk } from './LikeAsk'
+import { asDone, insteadEntry, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
 
 /** How an exercise felt, as the live workout asks it: the reps left in the tank it stands
  *  for (stored as effort, 10 − left), which the next workouts' weights are set from. */
@@ -25,18 +25,19 @@ const feelOf = (rpe: number | null | undefined): Feel | null =>
 
 /** One exercise as reviewed: the numbers done (filled in as planned, or as the watch or an
  *  earlier log has them), how it felt, or skipped and why. */
-type Row = { sets: string; reps: string; kg: string; feel: Feel | null; rpe: number | null; skipped: boolean; why: SkipReason | null; instead?: Instead }
+type Row = { sets: string; reps: string; kg: string; feel: Feel | null; rpe: number | null; liked: boolean | null; skipped: boolean; why: SkipReason | null; instead?: Instead }
 
 /** A workout logged after the fact, one exercise at a time like the live workout: each
  *  screen is filled in, so a workout done as planned is Next, Next, Save (or Save at once);
  *  any number can change, how it felt is one tap, and an exercise not done is "Skipped it"
  *  with why, which the coach acts on the same way as in the live workout. Another exercise
- *  done in its place is one tap on its name. Also how a workout the watch recorded gets how
+ *  done in its place is one tap on its name; liked it or not is one more (optional) tap. Also how a workout the watch recorded gets how
  *  it felt. */
 export function LogSheet({ session, onClose }: { session: Session; onClose: () => void }) {
   const { plan, offline, replacePlan, reloadPlan, refreshPending, toast } = useStore()
   const afterSkips = useAfterSkips()
   const afterInstead = useAfterInstead()
+  const afterTaste = useAfterTaste()
   const [picking, setPicking] = useState(false)
   const list = session.prescriptions
   const [busy, setBusy] = useState(false)
@@ -55,7 +56,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       // fills it in (so the two ways to log a workout agree).
       kg: a?.weight_kg != null ? String(a.weight_kg) : prev != null ? String(prev) : p.start_kg != null ? String(p.start_kg)
         : !isTimed(p) && p.guess_kg != null ? String(p.guess_kg) : '',
-      feel: feelOf(a?.rpe), rpe: a?.rpe ?? null,
+      feel: feelOf(a?.rpe), rpe: a?.rpe ?? null, liked: a?.liked ?? null,
       skipped: skippedWhole, why: (a?.skip_reason as SkipReason | null | undefined) ?? null,
     } satisfies Row]
   })))
@@ -93,7 +94,8 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   function entryOf(x: Prescription): ActualEntry {
     const r = rows[x.id]
     const instead = insteadEntry(x, r.instead)
-    if (r.skipped) return { prescription_id: x.id, sets: 0, skipped_sets: x.sets, skip_reason: r.why, ...instead }
+    const liked = r.liked == null ? {} : { liked: r.liked }
+    if (r.skipped) return { prescription_id: x.id, sets: 0, skipped_sets: x.sets, skip_reason: r.why, ...instead, ...liked }
     // How it felt: the tap, else what an earlier log said (kept exactly when unchanged).
     const rpe = r.feel ? (feelOf(r.rpe) === r.feel ? r.rpe : 10 - LEFT[r.feel]) : null
     return {
@@ -103,6 +105,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       weight_kg: num(r.kg),
       rpe,
       ...instead,
+      ...liked,
     }
   }
 
@@ -119,6 +122,8 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       void refreshPending()
       await afterSkips(plan, session, list.filter((x) => rows[x.id].skipped).map((x) => ({ presc: asDone(x, rows[x.id].instead), why: rows[x.id].why })))
       if (r !== 'queued') await afterInstead(plan, session, entries.some((e) => e.exercise_id))
+      // Newly marked as not liked: the workouts ahead swap it.
+      if (r !== 'queued') await afterTaste(plan, session, list.some((x) => rows[x.id].liked === false && lastActual(x)?.liked !== false))
       void reloadPlan()
     } catch (e) {
       toast(errMsg(e), 'error')
@@ -159,12 +164,11 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
         {movement && <button className="live-fig small" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure movement={movement} bare /></button>}
         <h1 className="live-name">
           <button className="live-name-pick" onClick={() => setPicking(true)} aria-label={t`${p.display_name}, change exercise`} data-testid="log-exercise-name">
-            {p.display_name}<Icon name="down" size={22} className="live-name-icon" />
+            {p.display_name}<span className="live-name-icon" aria-hidden="true"><Icon name="down" size={20} /></span>
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
         <p className="live-cue">{scheme(p)}{!movement && <> · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button></>}</p>
-        {p.load_per && !row.skipped && <LoadPerHint per={p.load_per} />}
         {row.skipped ? (
           <section className="live-why" aria-label={t`Why skip ${p.display_name}?`} data-testid="log-why">
             <h2>{t`Why skip ${p.display_name}?`}</h2>
@@ -181,10 +185,10 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
             <div className={`live-steppers log${showKg ? '' : ' two'}`}>
               {stepper('sets', t`sets`, 1)}
               {stepper('reps', timed ? t`seconds` : t`reps`, timed ? 5 : 1)}
-              {showKg && stepper('kg', p.load_per ? t`kg each` : t`kg`, weightStep(p, num(row.kg) ?? 0))}
+              {showKg && stepper('kg', p.load_per === 'dumbbell' ? t`kg per dumbbell` : p.load_per === 'kettlebell' ? t`kg per kettlebell` : t`kg`, weightStep(p, num(row.kg) ?? 0))}
             </div>
             <section className="live-ask log" aria-label={t`How did ${p.display_name} feel?`} data-testid="log-feel">
-              <h2>{t`How did ${p.display_name} feel?`}</h2>
+              <h2 aria-hidden="true">{t`How did it feel?`}</h2>
               <div className="live-ask-row" role="radiogroup">
                 {(['easy', 'right', 'hard'] as Feel[]).map((f) => (
                   <button key={f} role="radio" aria-checked={row.feel === f} className={row.feel === f ? 'on' : ''}
@@ -193,6 +197,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
                   </button>
                 ))}
               </div>
+              <LikeAsk name={p.display_name} value={row.liked} onChange={(liked) => set({ liked })} testId="log-like" />
             </section>
           </>
         )}

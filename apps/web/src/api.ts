@@ -1077,6 +1077,16 @@ export async function followDoneInstead(planId: string, sessionId: string): Prom
   } catch { return null }
 }
 
+/** POST …/follow-taste — after a save with exercises marked as not liked: the workouts
+ *  ahead swap them (with Undo). Null when nothing changes. */
+export async function followTaste(planId: string, sessionId: string): Promise<{ plan: Plan; note: string; undo_version: number } | null> {
+  try {
+    const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/follow-taste`, { method: 'POST' })
+    if (!res.ok) return null
+    return await json<{ plan: Plan; note: string; undo_version: number } | null>(res)
+  } catch { return null }
+}
+
 /** POST …/prescriptions/{id}/swap — swap it: everywhere and remembered ("not_for_me"), or
  *  for this workout only ("this_workout"). */
 export async function swapExercise(

@@ -51,8 +51,11 @@ class Reworked:
     undo_version: int
 
 
-def swaps(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date) -> list[Swap]:
-    """What a rework would change in `plan`'s workouts from `today` on (empty: nothing)."""
+def swaps(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date, *,
+          drop: set[str] | None = None) -> list[Swap]:
+    """What a rework would change in `plan`'s workouts from `today` on (empty: nothing).
+    With `drop` (exercise ids): only those exercises change, each for its best pick (an
+    exercise the athlete just said they didn't like, app/coach/exercise_taste.py)."""
     from app.coach import novelty, planner
     from app.coach.profile import ProfileService
 
@@ -70,6 +73,9 @@ def swaps(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date) -
         return ex.id not in {c.id for c in catalog.by_pattern(ex.movement_pattern, user.equipment)}
 
     def better(ex: Exercise, options: list[Exercise]) -> Exercise | None:
+        if drop is not None:
+            liked = next((c for c in options if planner._is_preferred(c, rules.preferred)), None)
+            return liked or (options[0] if options else None)
         if ruled_out(ex):
             return options[0] if options else None
         if planner._is_preferred(ex, rules.preferred):
@@ -92,6 +98,8 @@ def swaps(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date) -
             ex = catalog.get(presc.exercise_id)
             if ex is None or ex.movement_pattern is None:
                 continue  # finishers and anything the catalog doesn't know stay
+            if drop is not None and ex.id not in drop:
+                continue
             options = planner.alternatives_for(ex, catalog, user, inputs, history,
                                                taken=taken, focuses={session.focus}, limit=6,
                                                same_lift=True)

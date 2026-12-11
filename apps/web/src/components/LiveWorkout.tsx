@@ -19,7 +19,8 @@ import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
 import { DoneInsteadSheet } from './DoneInsteadSheet'
-import { asDone, useAfterInstead, type Instead } from '../lib/doneInstead'
+import { asDone, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
+import { LikeAsk } from './LikeAsk'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
@@ -61,6 +62,8 @@ interface Saved {
   afterDone?: Record<string, boolean>
   /** Another exercise done in place of a planned one (tap on its name). */
   instead?: Record<string, Instead>
+  /** Liked doing it, or not (thumbs under how it felt). */
+  liked?: Record<string, boolean>
 }
 
 type Work = { start: number; until: number; lead: boolean }
@@ -143,7 +146,9 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const { plan, offline, replacePlan, reloadPlan, refreshPending, toast, coachOverWorkout, setCoachOverWorkout } = useStore()
   const afterSkips = useAfterSkips()
   const afterInstead = useAfterInstead()
+  const afterTaste = useAfterTaste()
   const [instead, setInstead] = useState<Record<string, Instead>>(() => savedWorkout(planned.id)?.instead ?? {})
+  const [liked, setLiked] = useState<Record<string, boolean>>(() => savedWorkout(planned.id)?.liked ?? {})
   /** The exercise whose name was tapped: "which exercise did you do?" is open for it. */
   const [picking, setPicking] = useState<string | null>(null)
   // The workout as done: an exercise picked in place of a planned one shows (and is
@@ -271,8 +276,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     return () => { live = false }
   }, [])
   useEffect(() => {
-    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead })
-  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead])
+    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead, liked })
+  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead, liked])
   useEffect(() => {
     if (summary) return
     setNow(Date.now())
@@ -557,7 +562,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       const doneRows = (sets[x.id] ?? []).filter((r) => r.done)
       const skipped = (sets[x.id] ?? []).filter((r) => r.skipped && !r.done).length
       const why = skipped ? skipWhy[x.id] ?? null : null
-      const skips = { ...(skipped ? { skipped_sets: skipped, skip_reason: why } : {}), ...doneInstead(x) }
+      const skips = { ...(skipped ? { skipped_sets: skipped, skip_reason: why } : {}), ...doneInstead(x),
+        ...(liked[x.id] != null ? { liked: liked[x.id] } : {}) }
       if (!doneRows.length) return skipped ? [{ prescription_id: x.id, sets: 0, ...skips }] : []
       const top = doneRows.reduce((a, b) => ((num(b.kg) ?? 0) > (num(a.kg) ?? 0) ? b : a))
       const reps = num(top.reps)
@@ -594,6 +600,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       await afterSkips(plan, session, list.filter((x) => (sets[x.id] ?? []).some((r) => r.skipped && !r.done))
         .map((x) => ({ presc: x, why: skipWhy[x.id] ?? null })))
       if (r !== 'queued') await afterInstead(plan, planned, entries.some((e) => e.exercise_id))
+      if (r !== 'queued') await afterTaste(plan, planned, entries.some((e) => e.liked === false))
       void reloadPlan()
     } catch (e) {
       toast(errMsg(e), 'error')
@@ -688,6 +695,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           </button>
         ))}
       </div>
+      <LikeAsk name={x.display_name} value={liked[x.id]} testId="live-like"
+        onChange={(v) => setLiked((cur) => { const out = { ...cur }; if (v == null) delete out[x.id]; else out[x.id] = v; return out })} />
     </section>
   )
 
@@ -976,7 +985,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure movement={movement} bare /></button>}
         <h1 className="live-name">
           <button className="live-name-pick" onClick={() => setPicking(p.id)} aria-label={t`${p.display_name}, change exercise`} data-testid="live-exercise-name">
-            {p.display_name}<Icon name="down" size={22} className="live-name-icon" />
+            {p.display_name}<span className="live-name-icon" aria-hidden="true"><Icon name="down" size={20} /></span>
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}

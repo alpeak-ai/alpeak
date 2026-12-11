@@ -463,6 +463,9 @@ def _did(actuals) -> str:
     if skipped:
         why = sorted({a.skip_reason.replace("_", " ") for a in actuals if a.skip_reason})
         text += f", skipped {skipped}" + (f" ({', '.join(why)})" if why else "")
+    liked = [a.liked for a in actuals if a.liked is not None]
+    if liked:
+        text += ", liked it" if liked[-1] else ", didn't like it"
     return text
 
 

@@ -76,6 +76,16 @@ def _feed_profile_from_log(c, user_id: str, session: Session, entries: dict[str,
         logger.exception("profile update after session log failed")
 
 
+class TasteFollowedOut(BaseModel):
+    """The workouts ahead no longer have the exercises just marked as not liked
+    (app/coach/exercise_taste.py): the plan, the one line saying so, and the version Undo
+    (POST /plans/{id}/undo?version=) puts back."""
+
+    plan: Plan
+    note: str
+    undo_version: int
+
+
 def _load_owned_plan(c, plan_id: str, user_id: str):
     plan = c.repo.get_plan(plan_id)
     if plan is None or plan.user_id != user_id:
@@ -101,6 +111,7 @@ def log_session(
             sets=e.sets, reps=e.reps, weight_kg=e.weight_kg, rpe=e.rpe,
             duration_seconds=e.duration_seconds, source=e.source,
             skipped_sets=e.skipped_sets or None, skip_reason=e.skip_reason,
+            liked=e.liked,
         )
         for e in req.entries
     }
@@ -133,6 +144,7 @@ def log_session(
                            local_start=_local_start(req.started_at))
     if req.warm_up == "skipped":
         _shorten_skipped_warm_ups(c, user_id, plan_id)
+    _remember_taste(c, user_id, session)
     return session  # type: ignore[return-value]
 
 
@@ -162,6 +174,36 @@ def follow_done_instead(plan_id: str, session_id: str,
     if out is None:
         return None
     return FollowedOut(plan=out.plan, note=out.note, undo_version=out.undo_version)
+
+
+@router.post("/plans/{plan_id}/sessions/{session_id}/follow-taste",
+             response_model=TasteFollowedOut | None)
+def follow_taste(plan_id: str, session_id: str,
+                 user_id: str = Depends(get_user_id),
+                 _hold: None = Depends(plan_not_on_hold)) -> TasteFollowedOut | None:
+    """After a log with exercises marked as not liked: the workouts still to do swap them
+    for the planner's next pick (with Undo). None when nothing changes."""
+    from app.coach import exercise_taste
+
+    c = get_container()
+    plan = _load_owned_plan(c, plan_id, user_id)
+    out = exercise_taste.follow(c.repo, c.catalog, plan, session_id, date.today())
+    if out is None:
+        return None
+    return TasteFollowedOut(plan=out.plan, note=out.note, undo_version=out.undo_version)
+
+
+def _remember_taste(c, user_id: str, session: Session | None) -> None:
+    """Liked or disliked on the log screen: joins the exercises they like or avoid
+    (app/coach/exercise_taste.py). Best effort: the log is saved whatever happens here."""
+    if session is None:
+        return
+    try:
+        from app.coach import exercise_taste
+
+        exercise_taste.remember(c.repo, c.catalog, user_id, session)
+    except Exception:
+        logger.exception("saving exercise likes after a log failed")
 
 
 def _shorten_skipped_warm_ups(c, user_id: str, plan_id: str) -> None:

@@ -48,6 +48,9 @@ class Actual(Base):
     # coach reads both (athlete_state._did), and a reason can change the workouts ahead.
     skipped_sets: int | None = None
     skip_reason: str | None = None  # SKIP_REASONS
+    # Whether the athlete liked doing it (the log screen's thumbs; None: not said). Saved
+    # as an exercise like/dislike too (app/coach/exercise_taste.py), so plans follow it.
+    liked: bool | None = None
     performed_at: datetime | None = None
     source: str = "manual"  # "manual" | "garmin"
 

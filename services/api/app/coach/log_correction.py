@@ -126,7 +126,7 @@ def _declared(user_id: str, key: str, value: list[str], reason: str) -> ProfileT
     )
 
 
-def _current(repo: Repository, user_id: str, key: str) -> list[str]:
+def current_list(repo: Repository, user_id: str, key: str) -> list[str]:
     t = next((t for t in repo.list_traits(user_id) if t.key == key), None)
     if t is None or t.status in (TraitStatus.rejected, TraitStatus.superseded):
         return []
@@ -145,10 +145,10 @@ def record_preference(repo: Repository, catalog: ExerciseCatalog, user_id: str, 
     def low(xs: list[str]) -> set[str]:
         return {x.lower() for x in xs}
 
-    liked = [x for x in _current(repo, user_id, LIKED_EXERCISES_KEY)
+    liked = [x for x in current_list(repo, user_id, LIKED_EXERCISES_KEY)
              if x.lower() not in low(avoid_new)]
     liked = list(dict.fromkeys([*liked, *liked_new]))
-    avoided = [x for x in _current(repo, user_id, AVOIDED_KEY) if x.lower() not in low(liked_new)]
+    avoided = [x for x in current_list(repo, user_id, AVOIDED_KEY) if x.lower() not in low(liked_new)]
     avoided = list(dict.fromkeys([*avoided, *avoid_new]))
     if liked_new or avoid_new:
         repo.save_trait(_declared(user_id, LIKED_EXERCISES_KEY, liked, reason))

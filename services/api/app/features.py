@@ -75,6 +75,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Workouts in their calendar"),
         i18n.N_("A private link in Settings that puts their workouts in Google, Apple or Outlook Calendar."),
     ),
+    Feature(
+        "hard_efforts",
+        i18n.N_("Hard efforts in workouts"),
+        i18n.N_("Short intervals or a body-weight circuit after the lifting, on some workouts."),
+        default="admins",
+    ),
 )
 
 

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from functools import lru_cache
 
-from app import i18n, rulebook
+from app import features, i18n, rulebook
 from app.coach import capability, hard_efforts, mobility, novelty, plan_length, rest, safety
 from app.coach.plan_brief import FOCUS_PICKS, SEATED_NOTE, PlanBrief
 from app.data.exercise_db import ExerciseCatalog, fits
@@ -587,6 +587,8 @@ class _Constraints:
     steady_cardio: bool = False
     own_hard: tuple[str, ...] = ()
     hard_class_days: frozenset[int] = frozenset()
+    # The "hard_efforts" feature switch: off, only the fat-loss intervals stay.
+    hard_efforts_on: bool = True
     # The answers above for each exercise, worked out once: building a plan asks the same
     # exercise thousands of times. Constraints never change (frozen; `replace` starts empty).
     _memo: dict[tuple[str, str], bool] = field(
@@ -1889,6 +1891,15 @@ def _build_plan(
         user = user.model_copy(update={"equipment": kit})
     constraints = _with_brief(_constraints_for(user, inputs, history), brief, catalog, user)
     constraints = _with_weekly_events(constraints, inputs)
+    if not features.is_on("hard_efforts", user.user_id):
+        constraints = replace(
+            constraints,
+            hard_efforts_on=False,
+            hiit_asked=False,
+            steady_cardio=False,
+            own_hard=(),
+            hard_class_days=frozenset(),
+        )
     # A ramp-up week after a break comes on top of the plan's weeks (block.length.ramp.v1).
     ramped = constraints.ramp and length.can_ramp
     weeks = length.weeks + (int(_RAMP_WEEKS["extra_weeks"]) if ramped else 0)
@@ -2007,7 +2018,7 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
         for p in ses.prescriptions
         for w in p.why
     )
-    if (
+    if constraints.hard_efforts_on and (
         built_hard
         or constraints.steady_cardio
         or (constraints.own_hard and wants_hard(block.goal, constraints))
@@ -2364,8 +2375,9 @@ def _assemble(
             own=len(constraints.own_hard),
             hard_class_days=constraints.hard_class_days,
         )
-        if not constraints.after_birth or constraints.hiit_asked
-        else []
+        if constraints.hard_efforts_on
+        and (not constraints.after_birth or constraints.hiit_asked)
+        else hard_efforts.fat_loss_only(len(schedule), goal_kind)
     )
     hard_min = cardio_min or hard_efforts.finisher_minutes(minutes)
     cardio = {
@@ -2374,7 +2386,7 @@ def _assemble(
         else None
         for slot in range(len(schedule))
     }
-    circuit_ok = not (
+    circuit_ok = constraints.hard_efforts_on and not (
         constraints.seated
         or constraints.after_birth
         or (constraints.older and not constraints.hiit_asked)

@@ -208,3 +208,13 @@ def block_why(*, built: bool, asked: bool, steady: bool, own: Sequence[str]) -> 
     if own:
         out.append(RULE.trace("block_own", kind="cardio"))
     return out
+
+
+def fat_loss_only(workouts: int, goal_kind: str) -> list[int]:
+    """With the "hard_efforts" feature switched off: only the fat-loss intervals of
+    cardio.intervals_fat_loss.v1, on every other workout as before this rule."""
+    rule = rulebook.get().rule(FAT_LOSS_RULE)
+    if goal_kind not in rule["goals"]:
+        return []
+    first, every = int(rule["from_slot"]), int(rule["every"])
+    return [s for s in range(workouts) if s >= first and (s - first) % every == 0]

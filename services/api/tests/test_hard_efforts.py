@@ -31,6 +31,12 @@ def catalog():
     return get_catalog()
 
 
+@pytest.fixture(autouse=True)
+def switched_on(monkeypatch):
+    """Members get it once the "hard_efforts" feature is on (admins only by default)."""
+    monkeypatch.setenv("FEATURE_HARD_EFFORTS", "on")
+
+
 def _plan(catalog, goal="get fitter", brief=None, inputs=None, **kw):
     user = UserModel(
         user_id="u",
@@ -195,3 +201,22 @@ def test_jumping_versions_exist_for_those_who_ask(catalog):
         ex = catalog.get(i)
         assert ex is not None and ex.category == "cardio" and ex.garmin_exercise_name
         assert i not in hard_efforts.RULE["circuit_picks"]
+
+
+def test_switched_off_only_the_fat_loss_intervals_stay(catalog, monkeypatch):
+    monkeypatch.setenv("FEATURE_HARD_EFFORTS", "off")
+    fitter = _regular_week(_plan(catalog, brief=HIIT))
+    assert not any(_hard(s) for s in fitter.sessions)
+    fat_loss = _plan(catalog, goal="lose fat", equipment=HOME)
+    week = _regular_week(fat_loss)
+    kinds = ["hard" if _hard(s) else "steady" for s in week.sessions]
+    assert kinds == ["steady", "hard", "steady"], kinds
+    assert not any(hard_efforts.in_circuit(p) for s in week.sessions for p in s.prescriptions)
+    assert not any(w.rule == hard_efforts.RULE.id for w in fat_loss.blocks[0].why)
+
+
+def test_admins_try_it_first():
+    from app import features
+
+    f = features.get("hard_efforts")
+    assert f is not None and f.default == "admins"

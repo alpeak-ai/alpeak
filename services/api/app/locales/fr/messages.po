@@ -3516,6 +3516,14 @@ msgstr "Les entraînements dans leur agenda"
 msgid "A private link in Settings that puts their workouts in Google, Apple or Outlook Calendar."
 msgstr "Un lien privé dans les réglages qui met leurs entraînements dans Google Agenda, Calendrier Apple ou Outlook."
 
+#: app/features.py
+msgid "Hard efforts in workouts"
+msgstr "Efforts intenses dans les séances"
+
+#: app/features.py
+msgid "Short intervals or a body-weight circuit after the lifting, on some workouts."
+msgstr "Du fractionné court ou un circuit au poids du corps après la muscu, sur certaines séances."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"

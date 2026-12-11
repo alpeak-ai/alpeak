@@ -12,6 +12,9 @@
 #      GitHub App (environment `release`, on main's bypass list), or with the workflow token
 #      while the app isn't set up. It only touches version files that
 #      `scripts/version.py check` vouches for.
+#      When the phone apps' native parts changed since the last store build (fingerprint
+#      of apps/web/scripts/native-inputs.mjs), the same commit is also tagged app-vX.Y.Z:
+#      Xcode Cloud builds those tags only. Other releases reach the apps as live updates.
 #   4. A release never deploys by itself: production builds the release the maintainer
 #      names in its ALPEAK_VERSION and redeploys.
 #   5. The `images` job publishes ready-made api and web images of the new tag to GitHub's
@@ -153,6 +156,11 @@ jobs:
           echo "labels=$labels" >> "$GITHUB_OUTPUT"
           echo "Bump from: ${labels:-no labels (patch)}"
 
+      # For the phone apps' native fingerprint (apps/web/scripts/native-inputs.mjs).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
       - name: Bump, commit, tag, push
         id: bump
         env:
@@ -170,9 +178,27 @@ jobs:
           python3 scripts/version.py check
           git commit -qam "Release $v" -m "[skip ci]"
           git tag "v$v"
-          git push --atomic origin HEAD:main "v$v"
+          # Phone apps: a store build (Xcode Cloud builds `app-v*` tags) only when the native
+          # shell changed since the last one. Web-only releases reach the installed apps as a
+          # live update (src/liveUpdate.ts), which needs no store build. The tag's message
+          # holds the shell's fingerprint, so the next release compares against it.
+          (cd apps/web && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error)
+          shell=$(node apps/web/scripts/native-inputs.mjs)
+          last=$(git tag --list 'app-v*' --sort=-v:refname | head -1)
+          was=$([ -n "$last" ] && git tag --list --format='%(contents:subject)' "$last" | sed -n 's/^shell //p' || true)
+          app=""
+          if [ "$shell" != "$was" ]; then
+            app="app-v$v"
+            git tag -a "$app" -m "shell $shell"
+          fi
+          git push --atomic origin HEAD:main "v$v" $app
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "### Released $v" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$app" ]; then
+            echo "Phone apps: native parts changed since ${last:-the first store build}, store build tagged $app" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Phone apps: no native change since $last, installed apps get this release as a live update" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # Old releases go: only the 10 newest release tags (and their GitHub Releases) stay,
       # plus the one production runs, so a rollback can still build it. If the live version

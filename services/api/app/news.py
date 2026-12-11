@@ -45,7 +45,7 @@ class Announcement:
     route: str = "/today"
     # Or a message to the coach, left in the box for them to send (route "/coach").
     starter: str = ""
-    feature: str | None = None  # a feature switch they must have (app.features)
+    switch: str | None = None  # a feature switch they must have (app.features)
     applies: Callable[[Repository, str], bool] | None = None
     note: str = ""  # N_: one line for admins (who it reaches, what to know)
 
@@ -59,6 +59,16 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         route="/coach",
         starter=i18n.N_("I'd like a few stretches at the end of my workouts."),
         note=i18n.N_("Already on for people aged 60 and over and after having a baby. The button leaves a message in their chat for them to send."),
+    ),
+    Announcement(
+        "hard_efforts",
+        i18n.N_("Hard efforts in your workouts"),
+        i18n.N_("Some workouts can now end with a few minutes of short hard efforts: intervals, or a circuit you can do anywhere."),
+        i18n.N_("Add hard efforts"),
+        route="/coach",
+        starter=i18n.N_("I'd like some short hard efforts at the end of my workouts."),
+        switch="hard_efforts",
+        note=i18n.N_("Already in programmes to get fitter or lose fat. Asking adds them from their next programme."),
     ),
 )
 
@@ -111,10 +121,10 @@ def _reaches(repo: Repository, a: Announcement, user_id: str, joined: datetime |
     """Was this member here before it was sent, and does it make sense for them?"""
     if joined is None or joined >= sent_at:
         return False
-    if a.feature:
+    if a.switch:
         from app import features
 
-        if not features.is_on(a.feature, user_id, repo):
+        if not features.is_on(a.switch, user_id, repo):
             return False
     return a.applies is None or a.applies(repo, user_id)
 

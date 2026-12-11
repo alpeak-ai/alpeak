@@ -1,150 +1,203 @@
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { useEffect, useState } from 'react'
-import { getFeatures, getMemberFeatures, setFeatureForEveryone, setMemberFeature } from '../api'
+import {
+  getAccountSettings, getAdminNews, getFeatures, sendNews, setFeatureForEveryone, setMemberFeature, withdrawNews,
+} from '../api'
+import { intlLocale } from '../i18n'
 import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
-import type { AdminFeature, AdminMember, FeatureMode, MemberFeature } from '../types'
+import type { AdminFeature, AdminMember, AdminNews, FeatureMode } from '../types'
 
-/** Feature switches (services/api/app/features.py): a server default per feature, what
- *  admins set for everyone, and a member's own setting, which wins. Changes apply at once. */
+/** Admin > Features: one place to try a feature, release it and tell members about it.
+ *
+ *  Each feature (services/api/app/features.py) is at one of three steps, from what
+ *  everyone gets: Off, Testing (admins, plus the testers added here) or Released. A
+ *  feature's announcement (services/api/app/news.py) is sent when it is released, or later
+ *  from its card. A tester is a member's own setting: on while testing, or off for one
+ *  member once released. Announcements with no switch (already live for everyone) show as
+ *  released cards with only their announcement. */
 
 export function modeLabel(mode: FeatureMode): string {
-  return mode === 'on' ? t`Everyone` : mode === 'admins' ? t`Admins only` : t({ message: 'Off', context: 'feature switch' })
+  return mode === 'on' ? t`Released` : mode === 'admins' ? t`Testing` : t({ message: 'Off', context: 'feature switch' })
 }
 
-/** Admin > Features: every switch, for everyone, and who has a setting of their own. */
+type Item = { feature: AdminFeature | null; news: AdminNews | null }
+
 export function AdminFeaturesScreen({ members, onMember }: { members: AdminMember[]; onMember: (id: string) => void }) {
-  const { toast, offline } = useStore()
-  const [list, setList] = useState<AdminFeature[] | null>(null)
+  const [features, setFeatures] = useState<AdminFeature[] | null>(null)
+  const [news, setNews] = useState<AdminNews[]>([])
   const [failed, setFailed] = useState<string | null>(null)
-  const [busy, setBusy] = useState<string | null>(null)
+  const [phones, setPhones] = useState(false)
   useEffect(() => {
     let live = true
-    getFeatures().then((f) => live && setList(f)).catch((e) => live && setFailed(errMsg(e)))
+    getFeatures().then((f) => live && setFeatures(f)).catch((e) => live && setFailed(errMsg(e)))
+    getAdminNews().then((n) => live && setNews(n)).catch(() => {})
+    getAccountSettings().then((s) => live && setPhones(!!s.sends_push)).catch(() => {})
     return () => { live = false }
   }, [])
   if (failed) return <p className="hint"><Trans>Couldn't load the features: {failed}</Trans></p>
-  if (!list) return <div className="card skeleton" style={{ height: 160 }} />
+  if (!features) return <div className="card skeleton" style={{ height: 160 }} />
 
-  const names = new Map(members.map((m) => [m.user_id, m.display_name || m.email || t`Member`]))
-  async function change(f: AdminFeature, mode: FeatureMode | null) {
-    setBusy(f.id)
-    try {
-      const row = await setFeatureForEveryone(f.id, mode)
-      setList((l) => l?.map((x) => (x.id === row.id ? row : x)) ?? null)
-      const name = row.name
-      const now = modeLabel(row.everyone_gets)
-      toast(t`${name}: ${now}`)
-    } catch (e) {
-      toast(errMsg(e), 'error')
-    } finally {
-      setBusy(null)
-    }
-  }
+  const items: Item[] = [
+    ...features.map((f) => ({ feature: f, news: news.find((n) => n.feature === f.id) ?? null })),
+    ...news.filter((n) => !n.feature || !features.some((f) => f.id === n.feature)).map((n) => ({ feature: null, news: n })),
+  ]
+  // Testing first (what needs a decision), then released, then off.
+  const rank = (i: Item) => (i.feature ? { admins: 0, on: 1, off: 2 }[i.feature.everyone_gets] : 1)
+  items.sort((a, b) => rank(a) - rank(b))
 
   return (
     <>
-      {list.map((f) => {
-        const own = f.members.filter((m) => names.has(m.user_id))
-        const def = modeLabel(f.server_default)
-        return (
-          <section className="card admin-card" key={f.id} data-testid={`admin-feature-${f.id}`}>
-            <div className="admin-head"><h3>{f.name}</h3></div>
-            <p className="hint admin-feature-what">{f.description}</p>
-            <div className="seg small admin-feature-seg" role="radiogroup" aria-label={t`${f.name} for everyone`}>
-              {([null, 'on', 'admins', 'off'] as const).map((mode) => {
-                const on = f.everyone === mode
-                return (
-                  <button key={mode ?? 'default'} role="radio" aria-checked={on} className={on ? 'on' : ''}
-                    disabled={busy === f.id || offline || on}
-                    onClick={() => void change(f, mode)}
-                  >{mode === null ? t`Default` : modeLabel(mode)}</button>
-                )
-              })}
-            </div>
-            <p className="admin-member-meta muted">
-              <Trans>Server default: {def}</Trans>
-              {own.length > 0 && (
-                <>
-                  {' · '}
-                  {own.map((m, i) => (
-                    <span key={m.user_id}>
-                      {i > 0 ? ', ' : ''}
-                      <button className="link-btn" onClick={() => onMember(m.user_id)}>{names.get(m.user_id)}</button>
-                      {' '}({m.on ? t`on` : t`off`})
-                    </span>
-                  ))}
-                </>
-              )}
-            </p>
-          </section>
-        )
-      })}
-      <p className="hint"><Trans>A member's own setting, on their page under Members, wins over these.</Trans></p>
+      {items.map((i) => (
+        <FeatureCard key={i.feature?.id ?? `news-${i.news?.id}`} item={i} members={members} phones={phones} onMember={onMember}
+          onFeature={(row) => setFeatures((l) => l?.map((x) => (x.id === row.id ? row : x)) ?? null)}
+          onNews={(row) => setNews((l) => l.map((x) => (x.id === row.id ? row : x)))} />
+      ))}
+      <p className="hint"><Trans>The card shows once, the next time a member opens the app. A notification follows their settings: at most 2 a week, never at night, and none if they opened the app since.</Trans></p>
     </>
   )
 }
 
-/** A member's page: each feature, as everyone gets it or on/off for them only. */
-export function MemberFeatures({ member }: { member: AdminMember }) {
+function FeatureCard({ item, members, phones, onMember, onFeature, onNews }: {
+  item: Item; members: AdminMember[]; phones: boolean; onMember: (id: string) => void
+  onFeature: (row: AdminFeature) => void; onNews: (row: AdminNews) => void
+}) {
   const { toast, offline } = useStore()
-  const [list, setList] = useState<MemberFeature[] | null>(null)
-  const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    let live = true
-    getMemberFeatures(member.user_id).then((f) => live && setList(f)).catch(() => live && setFailed(true))
-    return () => { live = false }
-  }, [member.user_id])
-  // An older server has no switches yet: nothing to show.
-  if (failed || (list && list.length === 0)) return null
-  if (!list) return <div className="card skeleton" style={{ height: 120 }} />
+  const [releasing, setReleasing] = useState(false)
+  const { feature: f, news: n } = item
+  const step: FeatureMode = f ? f.everyone_gets : 'on'
+  const name = f?.name ?? n?.title ?? ''
 
-  async function change(f: MemberFeature, on: boolean | null) {
+  async function run(work: () => Promise<string>) {
     setBusy(true)
     try {
-      const rows = await setMemberFeature(member.user_id, f.id, on)
-      setList(rows)
-      const name = f.name
-      const row = rows.find((r) => r.id === f.id)
-      toast(row?.on ? t`${name} is on for this member` : t`${name} is off for this member`)
+      toast(await work())
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
       setBusy(false)
     }
   }
+  const setStep = (mode: FeatureMode, done: string) => run(async () => {
+    if (f) onFeature(await setFeatureForEveryone(f.id, mode))
+    return done
+  })
+  const announce = async (push: boolean) => {
+    if (!n) return ''
+    const row = await sendNews(n.id, push)
+    onNews(row)
+    return plural(row.reaches, { one: 'Announced to # member', other: 'Announced to # members' })
+  }
+  const release = (how: 'quiet' | 'app' | 'push') => run(async () => {
+    if (f) onFeature(await setFeatureForEveryone(f.id, 'on'))
+    setReleasing(false)
+    return how === 'quiet' ? t`${name} is released` : await announce(how === 'push')
+  })
+
+  // Members with their own setting that differs from the step: testers while testing or
+  // off, people left out once released.
+  const names = new Map(members.map((m) => [m.user_id, m.display_name || m.email || t`Member`]))
+  const testerOn = step !== 'on'
+  const exceptions = (f?.members ?? []).filter((m) => m.on === testerOn && names.has(m.user_id))
+  const others = members.filter((m) => !(f?.members ?? []).some((x) => x.user_id === m.user_id && x.on === testerOn))
+  const setMember = (userId: string, on: boolean | null) => run(async () => {
+    if (!f) return ''
+    await setMemberFeature(userId, f.id, on)
+    const row = (await getFeatures()).find((x) => x.id === f.id)
+    if (row) onFeature(row)
+    const who = names.get(userId) ?? t`Member`
+    return on === null ? t`${who}: back to everyone's setting` : on ? t`${name} is on for ${who}` : t`${name} is off for ${who}`
+  })
+
+  const day = n?.sent_at ? new Date(n.sent_at).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' }) : ''
+  const seen = n?.seen ?? 0
+  const reaches = n?.reaches ?? 0
+  const off = t({ message: 'Off', context: 'feature switch' })
 
   return (
-    <section className="settings-group" data-testid="member-features">
-      <h2 className="settings-group-title"><Trans>Features</Trans></h2>
-      <div className="card admin-card">
-        <div className="admin-list">
-          {list.map((f) => {
-            const gets = f.everyone_gets ? t`on` : t`off`
+    <section className="card admin-card" data-testid={f ? `admin-feature-${f.id}` : `admin-news-${n?.id}`}>
+      <div className="admin-head">
+        <h3>{name}</h3>
+        <span className={`tag feature-step-${step}`}>{modeLabel(step)}</span>
+      </div>
+      <p className="hint admin-feature-what">{f?.description ?? n?.body}</p>
+
+      {f && (step === 'admins' || exceptions.length > 0 || others.length > 0) && (
+        <div className="feature-people">
+          <span className="muted">{testerOn ? t`Testers:` : t`Left out:`}</span>
+          {step === 'admins' && <span className="tag-chip static"><Trans>Admins</Trans></span>}
+          {exceptions.map((m) => {
+            const who = names.get(m.user_id) ?? ''
             return (
-              <div className="admin-row admin-feature-row" key={f.id}>
-                <div className="grow admin-member-id">
-                  <strong>{f.name}</strong>
-                  <span className="muted">{f.own === null ? t`As everyone: ${gets}` : f.own ? t`On for them only` : t`Off for them only`}</span>
-                </div>
-                <div className="seg small" role="radiogroup" aria-label={f.name}>
-                  {([null, true, false] as const).map((v) => {
-                    const on = f.own === v
-                    return (
-                      <button key={String(v)} role="radio" aria-checked={on} className={on ? 'on' : ''}
-                        disabled={busy || offline || on}
-                        onClick={() => void change(f, v)}
-                      >{v === null ? t`Default` : v ? t({ message: 'On', context: 'feature switch' }) : t({ message: 'Off', context: 'feature switch' })}</button>
-                    )
-                  })}
-                </div>
-              </div>
+            <span className="tag-chip" key={m.user_id}>
+              <button className="link-btn" onClick={() => onMember(m.user_id)}>{who}</button>
+              <button aria-label={t`Remove ${who}`} disabled={busy || offline}
+                onClick={() => void setMember(m.user_id, null)}>×</button>
+            </span>
             )
           })}
+          {others.length > 0 && (
+            <select className="feature-add" value="" disabled={busy || offline} aria-label={testerOn ? t`Add a tester` : t`Leave someone out`}
+              onChange={(e) => e.target.value && void setMember(e.target.value, testerOn)}>
+              <option value="">{testerOn ? t`+ Add a tester` : t`+ Leave someone out`}</option>
+              {others.map((m) => <option key={m.user_id} value={m.user_id}>{names.get(m.user_id)}</option>)}
+            </select>
+          )}
         </div>
-      </div>
+      )}
+
+      {releasing && n && !n.sent_at ? (
+        <div className="feature-release" data-testid="feature-release">
+          <p className="admin-member-meta"><Trans>Tell members with a “New in Alpeak” card?</Trans></p>
+          <div className="feature-news-preview">
+            <strong>{n.title}</strong>
+            <span>{n.body}</span>
+          </div>
+          {n.note && <p className="hint">{n.note}</p>}
+          <div className="row-end admin-news-actions">
+            <button className="btn secondary" disabled={busy || offline} onClick={() => void release('quiet')}>{t`Release quietly`}</button>
+            <button className={`btn ${phones ? 'secondary' : 'primary'}`} disabled={busy || offline} onClick={() => void release('app')}>{t`Release with a card`}</button>
+            {phones && <button className="btn primary" disabled={busy || offline} onClick={() => void release('push')}>{t`Release with a card and a notification`}</button>}
+          </div>
+          <button className="link-btn" onClick={() => setReleasing(false)}><Trans>Cancel</Trans></button>
+        </div>
+      ) : step === 'on' ? (
+        <>
+          {n && n.sent_at && (
+            <p className="admin-member-meta muted">
+              {n.withdrawn ? <Trans>Announced {day} · Seen by {seen} of {reaches} · No longer shown</Trans>
+                : <Trans>Announced {day} · Seen by {seen} of {reaches}</Trans>}
+            </p>
+          )}
+          <div className="row-end admin-news-actions">
+            {f && <button className="btn secondary" disabled={busy || offline} onClick={() => void setStep('admins', t`${name} is back to testing`)}>{t`Back to testing`}</button>}
+            {n && n.sent_at && !n.withdrawn && (
+              <button className="btn secondary" disabled={busy || offline} data-testid="news-withdraw"
+                onClick={() => void run(async () => { onNews(await withdrawNews(n.id)); return t`No longer shown` })}>{t`Stop showing it`}</button>
+            )}
+            {n && !n.sent_at && (
+              <>
+                <button className="btn secondary" disabled={busy || offline} data-testid="news-send-app"
+                  onClick={() => void run(() => announce(false))}>{t`Show a card`}</button>
+                {phones && (
+                  <button className="btn primary" disabled={busy || offline} data-testid="news-send-push"
+                    onClick={() => void run(() => announce(true))}>{t`Card and notification`}</button>
+                )}
+              </>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="row-end admin-news-actions">
+          {step === 'admins'
+            ? <button className="btn secondary" disabled={busy || offline} onClick={() => void setStep('off', t`${name}: ${off}`)}>{t`Turn off`}</button>
+            : <button className="btn secondary" disabled={busy || offline} onClick={() => void setStep('admins', t`${name}: testing`)}>{t`Start testing`}</button>}
+          <button className="btn primary" disabled={busy || offline} data-testid="feature-release-btn"
+            onClick={() => (n && !n.sent_at ? setReleasing(true) : void release('quiet'))}>{t`Release to everyone`}</button>
+        </div>
+      )}
     </section>
   )
 }

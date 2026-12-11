@@ -4107,12 +4107,32 @@ msgid "Add stretching"
 msgstr "Ajouter des étirements"
 
 #: app/news.py
+msgid "Hard efforts in your workouts"
+msgstr "Des efforts intenses dans tes séances"
+
+#: app/news.py
+msgid "Some workouts can now end with a few minutes of short hard efforts: intervals, or a circuit you can do anywhere."
+msgstr "Certaines séances peuvent maintenant finir par quelques minutes d’efforts courts et intenses : du fractionné, ou un circuit à faire n’importe où."
+
+#: app/news.py
+msgid "Add hard efforts"
+msgstr "Ajouter des efforts intenses"
+
+#: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."
 msgstr "J’aimerais quelques étirements à la fin de mes séances."
 
 #: app/news.py
 msgid "Already on for people aged 60 and over and after having a baby. The button leaves a message in their chat for them to send."
 msgstr "Déjà en place à partir de 60 ans et après une naissance. Le bouton prépare un message dans leur chat, à envoyer eux-mêmes."
+
+#: app/news.py
+msgid "I'd like some short hard efforts at the end of my workouts."
+msgstr "J’aimerais quelques efforts courts et intenses à la fin de mes séances."
+
+#: app/news.py
+msgid "Already in programmes to get fitter or lose fat. Asking adds them from their next programme."
+msgstr "Déjà en place pour se remettre en forme ou perdre du poids. Pour les autres, ça arrive au prochain cycle s’ils le demandent."
 
 #: app/push.py
 msgid "Your new week is ready."

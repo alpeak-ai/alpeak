@@ -1104,6 +1104,8 @@ export interface AdminNews {
   body: string
   action: string
   note: string
+  /** The feature switch it announces, if any (services/api/app/news.py). */
+  feature?: string | null
   sent_at: string | null
   push: boolean
   withdrawn: boolean

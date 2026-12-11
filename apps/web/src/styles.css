@@ -1606,9 +1606,16 @@ h1, h2, h3 { text-wrap: balance; }
 /* Admin feature switches (components/AdminFeatures.tsx): the name over its switch, so
    long names aren't cut on a phone. */
 .admin-feature-what { margin: -4px 0 12px; }
-.admin-feature-row { flex-direction: column; align-items: stretch; gap: 8px; }
-.admin-feature-row .admin-member-id strong { white-space: normal; }
-.admin-feature-seg { flex-wrap: wrap; }
+.tag.feature-step-admins { background: var(--warn-bg, #fdf1dc); color: var(--warn, #8a5a00); }
+.tag.feature-step-on { background: var(--accent-bg, #e2f0f3); color: var(--accent, #10606f); }
+.feature-people { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 0.9375rem; }
+.feature-people .tag-chip .link-btn { padding: 0; font-weight: inherit; }
+.feature-add { height: 32px; border-radius: 16px; padding: 0 10px; border: 1px dashed var(--line); background: transparent; color: var(--dim); font: inherit; font-size: 0.9375rem; }
+.feature-release { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.feature-release .admin-member-meta { margin: 0; font-weight: 650; }
+.feature-news-preview { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.feature-release > .link-btn { align-self: flex-end; }
+.admin-news-actions { flex-wrap: wrap; gap: 8px; }
 .admin-member-actions { margin-top: 0; }
 .hint.credit { font-size: 0.8125rem; margin: 8px 0 0; }
 .app-tile { border-radius: 22%; flex: none; margin-right: 10px; }

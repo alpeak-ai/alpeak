@@ -13,8 +13,7 @@ import { useMembership } from './Membership'
 import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthDetails } from './ServerSheets'
 import { AdminFeedbackCard, AdminUseCard } from './AdminInsights'
 import { AdminWelcomeNoteCard } from './AdminWelcomeNote'
-import { AdminFeaturesScreen, MemberFeatures } from './AdminFeatures'
-import { AdminNewsScreen } from './AdminNews'
+import { AdminFeaturesScreen } from './AdminFeatures'
 
 /** The server's own tools, which used to sit in Settings: an admin's Settings looks
  *  exactly like a member's, so everything only an admin can see or do lives here. Rows
@@ -696,8 +695,6 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
-        <MemberFeatures member={m} />
-
         <section className="settings-group">
           <h2 className="settings-group-title"><Trans>Account</Trans></h2>
           <div className="card admin-card">
@@ -787,19 +784,12 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   if (route.screen === 'feedback') {
     return <div className="screen admin-page">{subHeader(t`Feedback`)}<AdminFeedbackCard /></div>
   }
-  if (route.screen === 'features') {
+  // "news": the old New features screen, now part of Features.
+  if (route.screen === 'features' || route.screen === 'news') {
     return (
       <div className="screen admin-page" data-testid="admin-features">
         {subHeader(t`Features`)}
         <AdminFeaturesScreen members={active} onMember={(id) => go('member', id)} />
-      </div>
-    )
-  }
-  if (route.screen === 'news') {
-    return (
-      <div className="screen admin-page" data-testid="admin-news">
-        {subHeader(t`New features`)}
-        <AdminNewsScreen />
       </div>
     )
   }
@@ -867,7 +857,6 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
         {row('members', t`Members`,
           <span className="muted num">{join.mode === 'anyone' && join.max_members > 0 ? `${memberCount} / ${join.max_members}` : memberCount}</span>,
           'admin-row-members')}
-        {row('news', t`New features`, undefined, 'admin-row-news')}
       </AdminGroup>
 
       <AdminGroup title={t`Joining`}>

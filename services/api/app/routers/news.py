@@ -60,6 +60,7 @@ class AdminNewsOut(BaseModel):
     body: str
     action: str
     note: str
+    feature: str | None = None  # the feature switch it announces (app.features)
     sent_at: datetime | None = None
     push: bool = False
     withdrawn: bool = False
@@ -73,7 +74,7 @@ def _admin_out(a: Announcement) -> AdminNewsOut:
     total, seen = news.reach(repo, a, sent)
     return AdminNewsOut(
         id=a.id, title=i18n._(a.title), body=i18n._(a.body), action=i18n._(a.action),
-        note=i18n._(a.note) if a.note else "",
+        note=i18n._(a.note) if a.note else "", feature=a.switch,
         sent_at=sent.at if sent else None, push=bool(sent and sent.push),
         withdrawn=bool(sent and sent.withdrawn_at), reaches=total, seen=seen,
     )

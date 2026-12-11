@@ -11,9 +11,10 @@ import { Icon } from './ui/Icon'
  *  calendar app subscribes to once. Nothing is read from their calendar. */
 export function useCalendarLink(): [CalendarLink | null, (next: CalendarLink) => void] {
   const [link, setLink] = useState<CalendarLink | null>(null)
+  const { backOnScreen } = useStore()
   useEffect(() => {
     getCalendarLink().then(setLink).catch(() => setLink(null))
-  }, [])
+  }, [backOnScreen])
   return [link, setLink]
 }
 

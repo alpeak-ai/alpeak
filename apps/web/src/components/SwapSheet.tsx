@@ -16,6 +16,7 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
   const { plan, replacePlan, toast, setCoachDraft, setTab } = useStore()
   const [reason, setReason] = useState<Reason | null>(null)
   const [options, setOptions] = useState<{ exercise_id: string; display_name: string }[] | null>(null)
+  const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const name = presc.display_name
 
@@ -24,12 +25,19 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
     let live = true
     swapOptions(plan.id, session.id, presc.id)
       .then((o) => live && setOptions(o))
-      .catch(() => live && setOptions([]))
+      .catch(() => { if (live) { setFailed(true); setOptions([]) } })
     return () => { live = false }
   }, [reason, plan, session.id, presc.id])
 
   const hurts = () => {
     setCoachDraft(t`${name} hurts when I do it.`)
+    setTab('coach')
+    onClose()
+  }
+
+  // Nothing close enough: the question goes to the coach straight away (Coach sends a draft).
+  const askCoach = () => {
+    setCoachDraft(t`What can I do instead of ${name}?`)
     setTab('coach')
     onClose()
   }
@@ -65,7 +73,14 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
       {options === null ? (
         <div className="card skeleton" style={{ height: 120 }} />
       ) : options.length === 0 ? (
-        <p className="muted">{t`Nothing else fits here with your equipment. Ask your coach for ideas.`}</p>
+        <>
+        <p className="muted" data-testid="swap-none">
+          {failed ? t`Something went wrong. Try again.` : t`No close swap for this one.`}
+        </p>
+        <div className="action-list">
+          <button className="action-row accent" onClick={askCoach}>{t`Ask the coach`}</button>
+        </div>
+        </>
       ) : (
         <>
         {/* The list comes best first for this athlete (lifts they do or named, their

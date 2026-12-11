@@ -941,6 +941,7 @@ msgid "Ask anything, or say how you feel: sore, short on time, away for a few da
 msgstr "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
 
 #: src/components/Activities.tsx
+#: src/components/SwapSheet.tsx
 msgid "Ask the coach"
 msgstr "Ask the coach"
 
@@ -3328,6 +3329,10 @@ msgstr "no cap"
 msgid "no ceiling"
 msgstr "no ceiling"
 
+#: src/components/SwapSheet.tsx
+msgid "No close swap for this one."
+msgstr "No close swap for this one."
+
 #: src/components/Admin.tsx
 msgid "no coach"
 msgstr "no coach"
@@ -3484,10 +3489,6 @@ msgstr "Noted: {e} felt easy. Your next workouts take that into account."
 #: src/components/LiveWorkout.tsx
 msgid "Noted: {h} felt hard. Your next workouts take that into account."
 msgstr "Noted: {h} felt hard. Your next workouts take that into account."
-
-#: src/components/SwapSheet.tsx
-msgid "Nothing else fits here with your equipment. Ask your coach for ideas."
-msgstr "Nothing else fits here with your equipment. Ask your coach for ideas."
 
 #: src/components/Today.tsx
 msgid "Nothing scheduled"
@@ -4565,6 +4566,7 @@ msgstr "Something to work around: {named}."
 
 #: src/api.ts
 #: src/components/GiftPage.tsx
+#: src/components/SwapSheet.tsx
 #: src/lib/sessionOps.ts
 msgid "Something went wrong. Try again."
 msgstr "Something went wrong. Try again."
@@ -5494,6 +5496,10 @@ msgstr "What"
 #: src/components/SyncBar.tsx
 msgid "What came in"
 msgstr "What came in"
+
+#: src/components/SwapSheet.tsx
+msgid "What can I do instead of {name}?"
+msgstr "What can I do instead of {name}?"
 
 #: src/components/ProfileCards.tsx
 msgid "What can you already do?"

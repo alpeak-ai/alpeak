@@ -1693,22 +1693,44 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
     constraints = _constraints_for(user, inputs, history)
     isolation = ex.mechanic == "isolation"
     shared = set(ex.primary_muscles)
-    pool = [
-        c for c in catalog.by_pattern(ex.movement_pattern, user.equipment)
-        if c.id != ex.id and c.id not in taken and (c.mechanic == "isolation") == isolation
-        # A stretch swaps for a stretch, a lift for a lift (both can be pattern "other").
-        and (c.category == "mobility") == (ex.category == "mobility")
-        and not (ex.force and c.force and c.force != ex.force)
-        and constraints.allows(c) and c.primary_muscles
-        and (constraints.familiar(c) or history.offerable(c))
-        and all(set(c.primary_muscles) <= _FOCUS_MUSCLES[f] for f in focuses
-                if f in _FOCUS_MUSCLES)
-    ]
-    pool.sort(key=lambda c: (same_lift and _a_variation(c, ex),
-                             not constraints.familiar(c),
-                             c.equipment not in constraints.preferred_equipment,
-                             c.equipment != ex.equipment,
-                             -len(shared & set(c.primary_muscles)), _selection_rank(c)))
+
+    def allowed(c: Exercise) -> bool:
+        return (c.id != ex.id and c.id not in taken
+                # A stretch swaps for a stretch, a lift for a lift (both can be pattern "other").
+                and (c.category == "mobility") == (ex.category == "mobility")
+                and constraints.allows(c) and bool(c.primary_muscles)
+                and not constraints.below_level(c)
+                and (constraints.familiar(c) or history.offerable(c))
+                and all(set(c.primary_muscles) <= _FOCUS_MUSCLES[f] for f in focuses
+                        if f in _FOCUS_MUSCLES))
+
+    same_pattern = [c for c in catalog.by_pattern(ex.movement_pattern, user.equipment)
+                    if allowed(c)]
+    # Closest first: the same pattern and mechanic. An isolation lift is named by the muscle
+    # it trains more than by its pattern label, so other isolation lifts for that muscle
+    # count too (a leg extension: the single-leg extension).
+    def same_force(c: Exercise) -> bool:
+        return not (ex.force and c.force and c.force != ex.force)
+
+    close = [c for c in same_pattern if (c.mechanic == "isolation") == isolation and same_force(c)]
+    if isolation:
+        close += [c for c in catalog.by_pattern(MovementPattern.isolation, user.equipment)
+                  if c.mechanic == "isolation" and same_force(c)
+                  and shared & set(c.primary_muscles) and c not in close and allowed(c)]
+    # Then, so a full gym never comes up empty, the same pattern for the same muscles with the
+    # other mechanic, or held instead of moved (a leg extension: a split squat or sissy squat;
+    # a Pallof press: a woodchop). A push never stands in for a pull.
+    wider = [c for c in same_pattern if c not in close and shared & set(c.primary_muscles)
+             and (same_force(c) or "static" in (ex.force, c.force))]
+
+    def rank(pool: list[Exercise]) -> list[Exercise]:
+        return sorted(pool, key=lambda c: (same_lift and _a_variation(c, ex),
+                                           not constraints.familiar(c),
+                                           c.equipment not in constraints.preferred_equipment,
+                                           c.equipment != ex.equipment,
+                                           -len(shared & set(c.primary_muscles)),
+                                           _selection_rank(c)))
+
     out: list[Exercise] = []
 
     def fits(c: Exercise) -> bool:
@@ -1717,13 +1739,15 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
 
     # A real choice: one lift per kind of equipment first, so a
     # dumbbell row offers a cable, machine or bodyweight row, not three more dumbbell rows;
-    # then the rest in rank order. The best pick stays first.
-    for c in pool:
-        if len(out) < limit and c.equipment not in {o.equipment for o in out} and fits(c):
-            out.append(c)
-    for c in pool:
-        if len(out) < limit and fits(c):
-            out.append(c)
+    # then the rest in rank order. The best pick stays first, and the wider pool only fills
+    # what the close one leaves.
+    for pool in (rank(close), rank(wider)):
+        for c in pool:
+            if len(out) < limit and c.equipment not in {o.equipment for o in out} and fits(c):
+                out.append(c)
+        for c in pool:
+            if len(out) < limit and fits(c):
+                out.append(c)
     return out
 
 

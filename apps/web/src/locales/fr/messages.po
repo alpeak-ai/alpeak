@@ -941,6 +941,7 @@ msgid "Ask anything, or say how you feel: sore, short on time, away for a few da
 msgstr "Pose tes questions ou dis comment tu te sens : des courbatures, peu de temps, absent quelques jours. Le coach adapte ton entraînement."
 
 #: src/components/Activities.tsx
+#: src/components/SwapSheet.tsx
 msgid "Ask the coach"
 msgstr "Demander au coach"
 
@@ -3328,6 +3329,10 @@ msgstr "pas de plafond"
 msgid "no ceiling"
 msgstr "pas de plafond"
 
+#: src/components/SwapSheet.tsx
+msgid "No close swap for this one."
+msgstr "Pas d’équivalent proche pour cet exercice."
+
 #: src/components/Admin.tsx
 msgid "no coach"
 msgstr "pas de coach"
@@ -3484,10 +3489,6 @@ msgstr "C’est noté : {e} trop facile. Tes prochaines séances en tiennent co
 #: src/components/LiveWorkout.tsx
 msgid "Noted: {h} felt hard. Your next workouts take that into account."
 msgstr "C’est noté : {h} trop dur. Tes prochaines séances en tiennent compte."
-
-#: src/components/SwapSheet.tsx
-msgid "Nothing else fits here with your equipment. Ask your coach for ideas."
-msgstr "Rien d’autre ne convient ici avec ton matériel. Demande des idées à ton coach."
 
 #: src/components/Today.tsx
 msgid "Nothing scheduled"
@@ -4565,6 +4566,7 @@ msgstr "À prendre en compte : {named}."
 
 #: src/api.ts
 #: src/components/GiftPage.tsx
+#: src/components/SwapSheet.tsx
 #: src/lib/sessionOps.ts
 msgid "Something went wrong. Try again."
 msgstr "Un souci est survenu. Réessaie."
@@ -5494,6 +5496,10 @@ msgstr "Quoi"
 #: src/components/SyncBar.tsx
 msgid "What came in"
 msgstr "Nouvelles activités"
+
+#: src/components/SwapSheet.tsx
+msgid "What can I do instead of {name}?"
+msgstr "Je peux faire quoi à la place de {name} ?"
 
 #: src/components/ProfileCards.tsx
 msgid "What can you already do?"

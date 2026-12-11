@@ -233,9 +233,9 @@ class Prescription(Base):
         """Easy steady cardio (a brisk walk, the bike at an easy pace): moving more, not a
         set to do. After lifting, the app offers it once the workout is done instead of
         as an exercise in the live workout (cardio.weekly_minutes.v1)."""
-        from app.models.effort import is_cardio, keeps_moving
+        from app.models.effort import hard_effort, is_cardio
 
-        return is_timed(self) and is_cardio(self) and not keeps_moving(self)
+        return is_timed(self) and is_cardio(self) and not hard_effort(self)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

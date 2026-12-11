@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, timedelta
 
 from app.coach import change_commit, pull_sync, sport_ease
+from app.coach.athlete_state import sport_muscles
 from app.container import get_container
 from app.data.observation import activity_to_observations
 from app.models import ActivityKind, ActivitySummary, SessionStatus
@@ -37,8 +38,10 @@ def _run(day: date, minutes: int, ext: str = "run-1") -> ActivitySummary:
 
 
 def _legs_lifts(cont, session):
+    """The lifts a 40-min run eases: every muscle the run loads, not only the quads."""
+    loaded = sport_muscles("running", "Morning run", 40)
     return {p.id: p for p in session.prescriptions
-            if (ex := cont.catalog.get(p.exercise_id)) and "quadriceps" in (ex.primary_muscles or [])
+            if (ex := cont.catalog.get(p.exercise_id)) and loaded & set(ex.primary_muscles or [])
             and ex.category not in ("cardio", "mobility", "balance")}
 
 

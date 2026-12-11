@@ -209,7 +209,8 @@ Read meaning, not keywords:
 - "ski season starts in February" -> event (when "February")
 - "I want to fix my posture" -> goal_detail (focus "posture"; focus is one of posture,
   mobility, stretching_days (separate stretching workouts on rest days), core, balance,
-  cardio, only when the goal asks for it; only what the goal means to them beyond
+  cardio, hiit (they like or want HIIT, intervals, short hard efforts), steady_cardio (they
+  prefer steady cardio to intervals, "no more HIIT"), only when the goal asks for it; only what the goal means to them beyond
   the goal itself: "I want to build muscle" alone is a fact)
 - "new job, I'm stressed and sleeping badly" -> life_context
 - "I run twice a week", "yoga on Sundays", "I play football with friends" ->

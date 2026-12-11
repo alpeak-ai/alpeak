@@ -842,4 +842,10 @@ MISTAKES: dict[str, str] = {
     "deep_squat_hold": "Letting the heels lift instead of going only as deep as they stay down.",
     "belly_breathing": "Lifting the shoulders and chest instead of letting the belly rise.",
     "standing_forward_fold": "Standing up fast, which can make you dizzy.",
+    "step_jacks": "Letting the arms drop halfway instead of reaching all the way up.",
+    "shadow_boxing": "Throwing punches with the arms only, shoulders still and fists dropping.",
+    "skater_steps": "Standing up tall between steps instead of staying low.",
+    "step_back_burpee": "Letting the hips sag in the plank.",
+    "jumping_jacks": "Landing flat-footed and stiff-legged.",
+    "burpee": "Landing in the plank with the hips sagging and the back arched.",
 }

@@ -3516,6 +3516,14 @@ msgstr "Les entraînements dans leur agenda"
 msgid "A private link in Settings that puts their workouts in Google, Apple or Outlook Calendar."
 msgstr "Un lien privé dans les réglages qui met leurs entraînements dans Google Agenda, Calendrier Apple ou Outlook."
 
+#: app/features.py
+msgid "Hard efforts in workouts"
+msgstr "Efforts intenses dans les séances"
+
+#: app/features.py
+msgid "Short intervals or a body-weight circuit after the lifting, on some workouts."
+msgstr "Du fractionné court ou un circuit au poids du corps après la muscu, sur certaines séances."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -3961,6 +3969,10 @@ msgstr "Choisis un poids que tu pourrais soulever {low} à {high} fois de plus q
 #: app/models/effort.py
 msgid "{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}"
 msgstr "{rounds} tours : intense pendant {work}, au point de ne pouvoir dire que quelques mots, puis facile pendant {easy}"
+
+#: app/models/effort.py
+msgid "Hard for {time}: you can only say a few words"
+msgstr "Intense pendant {time} : tu ne peux dire que quelques mots"
 
 #: app/models/effort.py
 msgid "Easy pace for {time}: you can still talk"
@@ -4811,6 +4823,41 @@ msgstr "{minutes} minutes de cardio léger : tu respires plus fort, mais peux e
 msgctxt "rulebook"
 msgid "Short hard efforts instead of steady cardio today: they take off about as much fat in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
 msgstr "Des efforts courts et intenses aujourd’hui à la place du cardio régulier : ils font perdre à peu près autant de gras en moins de temps, et alterner les deux évite la routine. Intense veut dire que tu ne peux dire que quelques mots ; entre les efforts, continue à bouger tranquillement."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short hard efforts instead of steady cardio today: they build your fitness at least as well in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
+msgstr "Des efforts courts et intenses aujourd’hui à la place du cardio régulier : ils développent ton cardio au moins aussi bien en moins de temps, et alterner les deux évite la routine. Intense veut dire que tu ne peux dire que quelques mots ; entre les efforts, continue à bouger tranquillement."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short hard efforts to finish, since you like them. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
+msgstr "Des efforts courts et intenses pour finir, puisque tu aimes ça. Intense veut dire que tu ne peux dire que quelques mots ; entre les efforts, continue à bouger tranquillement."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A short circuit to finish: {work} seconds hard on each move, {rest} seconds rest, then the next. Hard means you can only say a few words. It comes after the lifting, so it takes nothing from your strength."
+msgstr "Un petit circuit pour finir : {work} secondes à fond sur chaque mouvement, {rest} secondes de repos, puis le suivant. À fond veut dire que tu ne peux dire que quelques mots. Il vient après la muscu, donc il ne prend rien sur ta force."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Some workouts end with a few minutes of short hard efforts instead of steady cardio. They come after the lifting and never the day before a leg workout, so your legs recover in time."
+msgstr "Certaines séances se terminent par quelques minutes d’efforts courts et intenses à la place du cardio régulier. Ils viennent après la muscu et jamais la veille d’une séance de jambes, pour que tes jambes aient le temps de récupérer."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You like hard efforts, so some workouts end with a few minutes of them. They come after the lifting and never the day before a leg workout, so your legs recover in time."
+msgstr "Tu aimes les efforts intenses, alors certaines séances se terminent par quelques minutes d’efforts courts. Ils viennent après la muscu et jamais la veille d’une séance de jambes, pour que tes jambes aient le temps de récupérer."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "The hard training you already do on your own counts, so your workouts have fewer rounds of hard efforts."
+msgstr "Les séances intenses que tu fais déjà par toi-même comptent : il y a donc moins d’efforts intenses dans tes séances Alpeak."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You prefer steady cardio, so your workouts end with steady cardio rather than short hard efforts."
+msgstr "Tu préfères le cardio régulier, alors tes séances se terminent par du cardio régulier plutôt que par des efforts courts et intenses."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

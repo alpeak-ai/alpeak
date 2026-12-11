@@ -35,7 +35,7 @@ def _plan(goal="hypertrophy", days=3, inputs=None, **user):
 # ------------------------------------------------------------------ the book itself
 class TestBook:
     def test_size_and_links(self):
-        assert 40 <= len(BOOK.rules) <= 120
+        assert 40 <= len(BOOK.rules) <= 130
         cited = {c for r in BOOK.rules for c in r.claims}
         # A claim may wait for its rule: a topic the evidence run opened reaches the coach's
         # chat through its knowledge pack before a rule is built on it.

@@ -405,6 +405,69 @@
           "note": "added by the evidence engine"
         }
       }
+    },
+    {
+      "id": "milanovic2015_hiit_vo2",
+      "title": "Effectiveness of High-Intensity Interval Training (HIT) and Continuous Endurance Training for VO2max Improvements: A Systematic Review and Meta-Analysis of Controlled Trials",
+      "author": "Milanović Z, Sporiš G, Weston M",
+      "url": "https://link.springer.com/article/10.1007/s40279-015-0365-0",
+      "publication_date": "2015-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-015-0365-0",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 45(10):1469-1481",
+        "pmid": null,
+        "finding": "Both interval and continuous endurance training raised VO2max; intervals by a possibly small extra 1.2 mL/kg/min (±0.9) over continuous training.",
+        "checked": {
+          "on": "2026-12-10",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "sabag2018_hiit_resistance",
+      "title": "The compatibility of concurrent high intensity interval training and resistance training for muscular strength and hypertrophy: a systematic review and meta-analysis",
+      "author": "Sabag A, et al.",
+      "url": "https://researchers.westernsydney.edu.au/en/publications/the-compatibility-of-concurrent-high-intensity-interval-training-/",
+      "publication_date": "2018-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": null,
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "J Sports Sci (2018)",
+        "pmid": "29658408",
+        "finding": "Adding interval training to resistance training did not change muscle growth or upper-body strength gains; lower-body strength gains were a little smaller (ES -0.25), mostly with cycling intervals (ES -0.38) rather than running (ES -0.18).",
+        "checked": {
+          "on": "2026-12-10",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "eddens2018_sequence",
+      "title": "The Role of Intra-Session Exercise Sequence in the Interference Effect: A Systematic Review with Meta-Analysis",
+      "author": "Eddens L, van Someren K, Howatson G",
+      "url": "https://link.springer.com/article/10.1007/s40279-017-0784-1",
+      "publication_date": "2018-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-017-0784-1",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 48(1):177-188",
+        "pmid": "28917030",
+        "finding": "Lifting before the endurance work gave 6.9% more lower-body strength gain (95% CI 2.0 to 11.9) than the other way round; no difference for muscle growth (1.2%) or aerobic fitness (-0.3%).",
+        "checked": {
+          "on": "2026-12-10",
+          "read": "abstract",
+          "note": null
+        }
+      }
     }
   ],
   "entries": [
@@ -742,6 +805,33 @@
         "variable": "strength plus cardio vs either alone",
         "effect": "fat loss and lean mass kept",
         "rules": []
+      }
+    },
+    {
+      "id": "hard-efforts-with-lifting",
+      "title": "Short hard efforts alongside lifting",
+      "content": "Interval training raises aerobic fitness about as much as steady cardio, possibly a little more (about 1 mL/kg/min) in less time. Added to lifting, it doesn't cost muscle or upper-body strength; lower-body strength gains are a little smaller, and lifting first in the session protects them. Evidence (meta-analysis, low certainty, adults, sedentary to active): Both interval and continuous endurance training raised VO2max; intervals by a possibly small extra 1.2 mL/kg/min (±0.9) over continuous training. Adding interval training to resistance training did not change muscle growth or upper-body strength gains; lower-body strength gains were a little smaller (ES -0.25), mostly with cycling intervals (ES -0.38) rather than running (ES -0.18). Lifting before the endurance work gave 6.9% more lower-body strength gain (95% CI 2.0 to 11.9) than the other way round; no difference for muscle growth (1.2%) or aerobic fitness (-0.3%).",
+      "tags": [
+        "intervals",
+        "HIIT",
+        "cardio",
+        "concurrent",
+        "fitness"
+      ],
+      "citations": [
+        "milanovic2015_hiit_vo2",
+        "sabag2018_hiit_resistance",
+        "eddens2018_sequence"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "hard_efforts_with_lifting",
+        "variable": "adding short hard intervals to a lifting plan",
+        "effect": "a little more aerobic fitness than steady cardio in less time; no cost to muscle; leg strength protected by lifting first",
+        "rules": [
+          "cardio.hard_efforts.v1"
+        ]
       }
     }
   ],

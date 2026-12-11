@@ -8251,5 +8251,59 @@
       "Tiens la position en respirant lentement, puis déroule le dos lentement pour te relever."
     ],
     "mistake": "Se relever d’un coup, ce qui peut faire tourner la tête."
+  },
+  "step_jacks": {
+    "name": "Jumping jacks sans saut",
+    "steps": [
+      "Tiens-toi droit, pieds joints, bras le long du corps.",
+      "Fais un pas sur le côté pendant que les deux bras montent au-dessus de la tête, puis ramène le pied quand ils redescendent.",
+      "Change de côté à chaque fois et garde un rythme rapide et régulier."
+    ],
+    "mistake": "Laisser les bras s’arrêter à mi-hauteur au lieu de tendre jusqu’en haut."
+  },
+  "shadow_boxing": {
+    "name": "Shadow boxing",
+    "steps": [
+      "Place un pied un peu devant l’autre, genoux souples, poings levés à hauteur du menton.",
+      "Frappe droit devant avec un bras, puis l’autre, en tournant les épaules dans chaque coup.",
+      "Reste léger sur les appuis et ramène chaque poing au menton avant le coup suivant."
+    ],
+    "mistake": "Frapper seulement avec les bras, épaules figées et poings qui tombent."
+  },
+  "skater_steps": {
+    "name": "Pas de patineur",
+    "steps": [
+      "Tiens-toi genoux souples, buste droit.",
+      "Fais un grand pas sur le côté et croise l’autre jambe derrière toi en balançant les bras comme un patineur de vitesse.",
+      "Repars de l’autre côté et continue d’un côté à l’autre. Descends plus bas pour corser."
+    ],
+    "mistake": "Se redresser entre deux pas au lieu de rester bas."
+  },
+  "step_back_burpee": {
+    "name": "Burpee sans saut",
+    "steps": [
+      "Tiens-toi droit, puis accroupis-toi et pose les mains à plat devant les pieds.",
+      "Recule les pieds un par un jusqu’en planche, puis ramène-les un par un.",
+      "Relève-toi complètement et enchaîne directement le suivant."
+    ],
+    "mistake": "Laisser les hanches s’affaisser en planche."
+  },
+  "jumping_jacks": {
+    "name": "Jumping jacks",
+    "steps": [
+      "Tiens-toi droit, pieds joints, bras le long du corps.",
+      "Saute en écartant les pieds pendant que les bras montent au-dessus de la tête.",
+      "Saute pour revenir pieds joints quand les bras redescendent, en te réceptionnant en douceur sur l’avant des pieds."
+    ],
+    "mistake": "Atterrir à plat, jambes raides."
+  },
+  "burpee": {
+    "name": "Burpee",
+    "steps": [
+      "Accroupis-toi et pose les mains à plat devant les pieds.",
+      "Saute pour envoyer les pieds en arrière en planche, puis saute pour les ramener vers les mains.",
+      "Saute en l’air bras au-dessus de la tête, réceptionne-toi en douceur et enchaîne directement le suivant."
+    ],
+    "mistake": "Atterrir en planche hanches affaissées, dos cambré."
   }
 }

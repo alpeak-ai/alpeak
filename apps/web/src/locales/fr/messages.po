@@ -1656,6 +1656,14 @@ msgstr "Perte de niveau"
 msgid "Developer"
 msgstr "Développeur"
 
+#: src/components/LikeAsk.tsx
+msgid "Did you like {name}?"
+msgstr "{name}, ça t’a plu ?"
+
+#: src/components/LikeAsk.tsx
+msgid "Did you like it?"
+msgstr "Ça t’a plu ?"
+
 #: src/components/LiveWorkout.tsx
 msgid "Discard this workout"
 msgstr "Abandonner cette séance"
@@ -2369,6 +2377,10 @@ msgstr "La façon de faire habituelle des coachs. Aucune étude ne teste directe
 msgid "How did {0} feel?"
 msgstr "Comment c’était, {0} ?"
 
+#: src/components/LogReview.tsx
+msgid "How did it feel?"
+msgstr "C’était comment ?"
+
 #: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "How did it feel?"
@@ -2674,17 +2686,16 @@ msgid "kg"
 msgstr "kg"
 
 #: src/components/LiveWorkout.tsx
-#: src/components/LogReview.tsx
 msgid "kg each"
 msgstr "kg chacun"
 
 #: src/components/KnownWeights.tsx
-#: src/components/LoadPerHint.tsx
+#: src/components/LogReview.tsx
 msgid "kg per dumbbell"
 msgstr "kg par haltère"
 
 #: src/components/KnownWeights.tsx
-#: src/components/LoadPerHint.tsx
+#: src/components/LogReview.tsx
 msgid "kg per kettlebell"
 msgstr "kg par kettlebell"
 
@@ -2849,6 +2860,10 @@ msgstr "Semaine allégée : des poids plus légers, pour être en forme la sema
 msgid "Liked"
 msgstr "J’aime"
 
+#: src/components/LikeAsk.tsx
+msgid "Liked it"
+msgstr "J’ai aimé"
+
 #. placeholder {0}: w.weight_low
 #. placeholder {1}: w.weight_high
 #: src/components/Forecast.tsx
@@ -2897,14 +2912,6 @@ msgstr "Enregistrer une séance faite"
 #: src/components/SessionSheets.tsx
 msgid "Log deleted"
 msgstr "Enregistrement supprimé"
-
-#: src/components/LoadPerHint.tsx
-msgid "Log one dumbbell's weight, not the pair: 2 × 20 kg → 20."
-msgstr "Note le poids d’un seul haltère, pas de la paire : 2 × 20 kg → 20."
-
-#: src/components/LoadPerHint.tsx
-msgid "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
-msgstr "Note le poids d’un seul kettlebell, pas de la paire : 2 × 20 kg → 20."
 
 #: src/components/SessionSheets.tsx
 msgid "Log workout"
@@ -3439,6 +3446,7 @@ msgstr "Non connecté"
 msgid "not done lately"
 msgstr "pas fait récemment"
 
+#: src/components/LikeAsk.tsx
 #: src/components/SwapSheet.tsx
 #: src/lib/skips.ts
 msgid "Not for me"
@@ -5475,14 +5483,6 @@ msgstr "Poids en kg"
 #: src/components/SetupFlow.tsx
 msgid "Weight in lb"
 msgstr "Poids en lb"
-
-#: src/components/LoadPerHint.tsx
-msgid "Weight is per dumbbell"
-msgstr "Poids par haltère"
-
-#: src/components/LoadPerHint.tsx
-msgid "Weight is per kettlebell"
-msgstr "Poids par kettlebell"
 
 #: src/components/Admin.tsx
 msgid "Welcome note"

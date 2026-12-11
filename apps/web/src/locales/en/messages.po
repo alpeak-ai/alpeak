@@ -1656,6 +1656,14 @@ msgstr "Detraining"
 msgid "Developer"
 msgstr "Developer"
 
+#: src/components/LikeAsk.tsx
+msgid "Did you like {name}?"
+msgstr "Did you like {name}?"
+
+#: src/components/LikeAsk.tsx
+msgid "Did you like it?"
+msgstr "Did you like it?"
+
 #: src/components/LiveWorkout.tsx
 msgid "Discard this workout"
 msgstr "Discard this workout"
@@ -2369,6 +2377,10 @@ msgstr "How coaches usually do it. No study tests this choice directly."
 msgid "How did {0} feel?"
 msgstr "How did {0} feel?"
 
+#: src/components/LogReview.tsx
+msgid "How did it feel?"
+msgstr "How did it feel?"
+
 #: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "How did it feel?"
@@ -2674,17 +2686,16 @@ msgid "kg"
 msgstr "kg"
 
 #: src/components/LiveWorkout.tsx
-#: src/components/LogReview.tsx
 msgid "kg each"
 msgstr "kg each"
 
 #: src/components/KnownWeights.tsx
-#: src/components/LoadPerHint.tsx
+#: src/components/LogReview.tsx
 msgid "kg per dumbbell"
 msgstr "kg per dumbbell"
 
 #: src/components/KnownWeights.tsx
-#: src/components/LoadPerHint.tsx
+#: src/components/LogReview.tsx
 msgid "kg per kettlebell"
 msgstr "kg per kettlebell"
 
@@ -2849,6 +2860,10 @@ msgstr "Lighter week: easier loads, fresher by next week."
 msgid "Liked"
 msgstr "Liked"
 
+#: src/components/LikeAsk.tsx
+msgid "Liked it"
+msgstr "Liked it"
+
 #. placeholder {0}: w.weight_low
 #. placeholder {1}: w.weight_high
 #: src/components/Forecast.tsx
@@ -2897,14 +2912,6 @@ msgstr "Log a workout I did"
 #: src/components/SessionSheets.tsx
 msgid "Log deleted"
 msgstr "Log deleted"
-
-#: src/components/LoadPerHint.tsx
-msgid "Log one dumbbell's weight, not the pair: 2 × 20 kg → 20."
-msgstr "Log one dumbbell's weight, not the pair: 2 × 20 kg → 20."
-
-#: src/components/LoadPerHint.tsx
-msgid "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
-msgstr "Log one kettlebell's weight, not the pair: 2 × 20 kg → 20."
 
 #: src/components/SessionSheets.tsx
 msgid "Log workout"
@@ -3439,6 +3446,7 @@ msgstr "Not connected"
 msgid "not done lately"
 msgstr "not done lately"
 
+#: src/components/LikeAsk.tsx
 #: src/components/SwapSheet.tsx
 #: src/lib/skips.ts
 msgid "Not for me"
@@ -5475,14 +5483,6 @@ msgstr "Weight in kg"
 #: src/components/SetupFlow.tsx
 msgid "Weight in lb"
 msgstr "Weight in lb"
-
-#: src/components/LoadPerHint.tsx
-msgid "Weight is per dumbbell"
-msgstr "Weight is per dumbbell"
-
-#: src/components/LoadPerHint.tsx
-msgid "Weight is per kettlebell"
-msgstr "Weight is per kettlebell"
 
 #: src/components/Admin.tsx
 msgid "Welcome note"

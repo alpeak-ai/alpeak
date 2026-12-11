@@ -845,15 +845,6 @@ h1, h2, h3 { text-wrap: balance; }
 .novelty-list .row-end { margin-top: 8px; }
 .pill.new { margin-left: 6px; vertical-align: 1px; background: var(--accent); color: var(--accent-fg); }
 
-/* Dumbbell / kettlebell load convention (kg per implement) */
-.load-per { margin: -4px 0 8px; font-size: 0.875rem; color: var(--muted); }
-.wo-ex .load-per { margin: 2px 0 0; }
-.load-per-btn {
-  display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0;
-  background: none; color: inherit; font: inherit; cursor: pointer;
-}
-.load-per-text { display: block; margin-top: 2px; }
-
 /* Integrations (Settings) */
 .integrations-lead { margin: 0 0 8px; }
 .integration-list { display: flex; flex-direction: column; }
@@ -1331,7 +1322,13 @@ h1, h2, h3 { text-wrap: balance; }
 .live-cue { color: var(--muted); font-size: 0.9688rem; line-height: 1.4; margin: 4px 0 0; }
 /* The exercise name opens "which exercise did you do?" (another one done in its place). */
 .live-name-pick { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
-.live-name-icon { margin-left: 0.2em; vertical-align: -0.1em; color: var(--muted); }
+/* The name is a button (what was really done): a filled round chevron says so at a glance. */
+.live-name-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.875rem; height: 1.875rem;
+  margin-left: 0.3em; vertical-align: 0.05em; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+}
+.live-name-pick:active .live-name-icon { background: color-mix(in srgb, var(--accent) 26%, transparent); }
 .live-instead { color: var(--muted); font-size: 0.875rem; margin: 2px 0 0; }
 .live-link { color: var(--accent-text); font-weight: 600; padding: 0; }
 .live-setno { color: var(--accent-text); font-weight: 700; font-size: 0.9062rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 18px 0 10px; }
@@ -1579,6 +1576,16 @@ h1, h2, h3 { text-wrap: balance; }
 .live-steppers.log > :nth-child(3) { grid-column: 1 / -1; }
 .live-steppers.log .live-stepper input { font-size: 1.875rem; }
 .live-ask.log { margin-top: 18px; }
+/* Liked it or not: one quiet line under how it felt. */
+.live-like { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.live-like > span { flex: 1; font-weight: 600; font-size: 1rem; }
+.live-like button {
+  width: 46px; height: 46px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--accent-fg) 16%, transparent); color: inherit;
+}
+.live-like button.on { background: var(--accent-fg); color: var(--accent); }
+.live-ask.log .live-like button, [data-testid="live-summary"] .live-like button { background: var(--surface-2); color: var(--fg); }
+.live-ask.log .live-like button.on, [data-testid="live-summary"] .live-like button.on { background: var(--accent); color: var(--accent-fg); }
 .live-ask.log .live-ask-row button { background: var(--surface-2); color: var(--fg); }
 .live-ask.log .live-ask-row button.on { background: var(--accent); color: var(--accent-fg); }
 .live-why-row button.on { background: var(--accent); color: var(--accent-fg); }

@@ -206,6 +206,9 @@ class LoggedActualIn(ActualIn):
     (session_log.name_done). The coach corrects that with correct_logged_workout instead."""
 
     exercise_id: str | None = Field(default=None, max_length=200)
+    #: Liked doing it, or not (None: not said). Joins the exercises they like or avoid
+    #: (app/coach/exercise_taste.py).
+    liked: bool | None = None
 
 
 class LogSessionRequest(BaseModel):

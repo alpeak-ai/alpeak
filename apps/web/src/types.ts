@@ -10,6 +10,8 @@ export interface Actual {
   /** Sets skipped (live workout or log review), and why. */
   skipped_sets?: number | null
   skip_reason?: string | null
+  /** Liked doing it, or not (the log's thumbs); null: not said. */
+  liked?: boolean | null
   performed_at: string | null
   source: string
 }
@@ -471,6 +473,8 @@ export interface ActualEntry {
   skip_reason?: SkipReason | null
   /** The exercise really done in this slot, when it wasn't the planned one. */
   exercise_id?: string | null
+  /** Liked doing it, or not; left out: not said. */
+  liked?: boolean | null
 }
 
 /** Why a set was skipped (one tap in the live workout). */

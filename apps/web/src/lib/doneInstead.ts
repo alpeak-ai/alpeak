@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro'
-import { followDoneInstead, undoChange, type DoneOption } from '../api'
+import { followDoneInstead, followTaste, undoChange, type DoneOption } from '../api'
 import { useStore } from '../store'
 import type { Plan, Prescription, Session } from '../types'
 import { errMsg } from './sessionOps'
@@ -48,6 +48,27 @@ export function useAfterInstead() {
   return async (plan: Plan, session: Session, changed: boolean) => {
     if (offline || !changed) return
     const out = await followDoneInstead(plan.id, session.id)
+    if (!out) return
+    replacePlan(out.plan)
+    const planId = plan.id
+    toast(out.note, 'ok', {
+      label: t`Undo`,
+      run: () => {
+        undoChange(planId, out.undo_version)
+          .then((p) => { replacePlan(p); toast(t`Undone`) })
+          .catch((e) => toast(errMsg(e), 'error'))
+      },
+    })
+  }
+}
+
+/** After a save with exercises newly marked as not liked: the workouts ahead swap them for
+ *  another pick, said in one line with Undo (app/coach/exercise_taste.py). */
+export function useAfterTaste() {
+  const { offline, replacePlan, toast } = useStore()
+  return async (plan: Plan, session: Session, disliked: boolean) => {
+    if (offline || !disliked) return
+    const out = await followTaste(plan.id, session.id)
     if (!out) return
     replacePlan(out.plan)
     const planId = plan.id

@@ -81,6 +81,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Short intervals or a body-weight circuit after the lifting, on some workouts."),
         default="admins",
     ),
+    Feature(
+        "exercise_likes",
+        i18n.N_("“Did you like it?” on exercises"),
+        i18n.N_("Thumbs up or down per exercise when logging; a thumbs down swaps it out of the workouts ahead."),
+        default="admins",
+    ),
 )
 
 

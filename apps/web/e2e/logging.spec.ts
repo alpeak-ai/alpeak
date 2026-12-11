@@ -77,3 +77,33 @@ test('done as planned is a few taps: Next through, then Save workout', async ({ 
   await expect(review).toHaveCount(0)
   await expect.poll(() => doneCount(page)).toBe(1)
 })
+
+test('liked it or not: one tap each, kept, and a thumbs down leaves the workouts ahead (with Undo)', async ({ page }) => {
+  await openFirstSession(page)
+  await page.getByRole('button', { name: 'Log', exact: true }).first().click()
+  const review = page.getByTestId('log-review')
+  const first = (await review.getByRole('heading', { level: 1 }).textContent())!
+  const like = review.getByTestId('log-like')
+  await like.getByRole('radio', { name: 'Not for me' }).click()
+  await expect(like.getByRole('radio', { name: 'Not for me' })).toHaveAttribute('aria-checked', 'true')
+  // Tap again takes it back; then a thumbs down for real.
+  await like.getByRole('radio', { name: 'Not for me' }).click()
+  await expect(like.getByRole('radio', { name: 'Not for me' })).toHaveAttribute('aria-checked', 'false')
+  await like.getByRole('radio', { name: 'Not for me' }).click()
+  await review.getByRole('button', { name: 'Next' }).click()
+  await review.getByTestId('log-like').getByRole('radio', { name: 'Liked it' }).click()
+  await review.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(review).toHaveCount(0)
+  // The workouts ahead swap it, said in one line with Undo.
+  await expect(page.getByText(new RegExp(`in place of ${first}\\.`))).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+
+  // Reopened, both answers are there.
+  await page.reload()
+  await openFirstSession(page)
+  await page.getByRole('button', { name: 'Session actions' }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Edit log' }).click()
+  await expect(review.getByTestId('log-like').getByRole('radio', { name: 'Not for me' })).toHaveAttribute('aria-checked', 'true')
+  await review.getByRole('button', { name: 'Next' }).click()
+  await expect(review.getByTestId('log-like').getByRole('radio', { name: 'Liked it' })).toHaveAttribute('aria-checked', 'true')
+})

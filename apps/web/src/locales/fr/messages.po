@@ -55,6 +55,11 @@ msgstr "{0, plural, one {# étirement} other {# étirements}}"
 msgid "{0, plural, one {# workout} other {# workouts}}"
 msgstr "{0, plural, one {# séance} other {# séances}}"
 
+#. placeholder {0}: row.reaches
+#: src/components/AdminFeatures.tsx
+msgid "{0, plural, one {Announced to # member} other {Announced to # members}}"
+msgstr "{0, plural, one {Annoncé à # membre} other {Annoncé à # membres}}"
+
 #. placeholder {0}: r.months
 #: src/App.tsx
 #: src/components/Membership.tsx
@@ -65,11 +70,6 @@ msgstr "{0, plural, one {Cadeau ajouté : # mois d’Alpeak} other {Cadeau ajou
 #: src/components/LiveWorkout.tsx
 msgid "{0, plural, one {new best} other {new bests}}"
 msgstr "{0, plural, one {nouveau record} other {nouveaux records}}"
-
-#. placeholder {0}: row.reaches
-#: src/components/AdminNews.tsx
-msgid "{0, plural, one {Sent to # member} other {Sent to # members}}"
-msgstr "{0, plural, one {Envoyé à # membre} other {Envoyé à # membres}}"
 
 #. placeholder {0}: r.synced
 #: src/store.tsx
@@ -128,11 +128,6 @@ msgstr "{0} jours par semaine"
 #: src/components/Integrations.tsx
 msgid "{0} disconnected"
 msgstr "{0} déconnecté"
-
-#. placeholder {0}: f.name
-#: src/components/AdminFeatures.tsx
-msgid "{0} for everyone"
-msgstr "{0} pour tout le monde"
 
 #. placeholder {0}: gain.name
 #: src/components/Progress.tsx
@@ -401,6 +396,10 @@ msgstr "{name} peut de nouveau utiliser l’application"
 msgid "{name} hurts when I do it."
 msgstr "J’ai mal quand je fais {name}."
 
+#: src/components/AdminFeatures.tsx
+msgid "{name} is back to testing"
+msgstr "{name} repasse en test"
+
 #: src/components/Admin.tsx
 msgid "{name} is in. Email isn't set up, so tell them yourself."
 msgstr "{name} est entré. L’e-mail n’est pas configuré, préviens cette personne toi-même."
@@ -426,20 +425,28 @@ msgid "{name} is now Free"
 msgstr "{name} est maintenant en Gratuit"
 
 #: src/components/AdminFeatures.tsx
-msgid "{name} is off for this member"
-msgstr "{name} : désactivé pour ce membre"
+msgid "{name} is off for {who}"
+msgstr "{name} est désactivé pour {who}"
 
 #: src/components/AdminFeatures.tsx
-msgid "{name} is on for this member"
-msgstr "{name} : activé pour ce membre"
+msgid "{name} is on for {who}"
+msgstr "{name} est activé pour {who}"
 
 #: src/components/Admin.tsx
 msgid "{name} is paused"
 msgstr "{name} est en pause"
 
 #: src/components/AdminFeatures.tsx
-msgid "{name}: {now}"
-msgstr "{name} : {now}"
+msgid "{name} is released"
+msgstr "{name} est ouvert à tous"
+
+#: src/components/AdminFeatures.tsx
+msgid "{name}: {off}"
+msgstr "{name} : {off}"
+
+#: src/components/AdminFeatures.tsx
+msgid "{name}: testing"
+msgstr "{name} : en test"
 
 #: src/components/Admin.tsx
 msgid "{name}'s account is deleted"
@@ -464,10 +471,6 @@ msgstr "{pendingLogs, plural, one {# séance en attente de synchronisation} othe
 #: src/components/Today.tsx
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr "{planned, plural, one {# séance} other {# séances}}"
-
-#: src/components/AdminNews.tsx
-msgid "{reaches, plural, one {Reaches # member who joined before today} other {Reaches # members who joined before today}}"
-msgstr "{reaches, plural, one {Concerne # membre inscrit avant aujourd’hui} other {Concerne # membres inscrits avant aujourd’hui}}"
 
 #: src/components/Progress.tsx
 msgid "{reps, plural, one {# rep} other {# reps}}"
@@ -523,9 +526,21 @@ msgstr "{wDone}/{0} faites"
 msgid "{weekday}'s workout"
 msgstr "Séance de {weekday}"
 
+#: src/components/AdminFeatures.tsx
+msgid "{who}: back to everyone's setting"
+msgstr "{who} : comme tout le monde"
+
 #: src/lib/plan.ts
 msgid "/side"
 msgstr "/côté"
+
+#: src/components/AdminFeatures.tsx
+msgid "+ Add a tester"
+msgstr "+ Ajouter un testeur"
+
+#: src/components/AdminFeatures.tsx
+msgid "+ Leave someone out"
+msgstr "+ Exclure quelqu’un"
 
 #. placeholder {0}: kg(gain)
 #: src/components/Progress.tsx
@@ -629,10 +644,6 @@ msgstr "Une ligne ou deux d’explication, en mots simples."
 msgid "A little about you"
 msgstr "Un peu sur toi"
 
-#: src/components/AdminFeatures.tsx
-msgid "A member's own setting, on their page under Members, wins over these."
-msgstr "Le réglage propre à un membre, sur sa page dans Membres, passe avant."
-
 #: src/components/AdminInsights.tsx
 msgid "A workout in their first week"
 msgstr "Une séance la première semaine"
@@ -683,6 +694,10 @@ msgstr "Ajouter"
 #: src/components/ProfileCards.tsx
 msgid "Add “{typed}”"
 msgstr "Ajouter « {typed} »"
+
+#: src/components/AdminFeatures.tsx
+msgid "Add a tester"
+msgstr "Ajouter un testeur"
 
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
@@ -743,13 +758,13 @@ msgstr "Assiduité"
 msgid "Admin"
 msgstr "Admin"
 
+#: src/components/AdminFeatures.tsx
+msgid "Admins"
+msgstr "Les admins"
+
 #: src/components/AdminInsights.tsx
 msgid "Admins and test members aren't counted."
 msgstr "Les admins et les membres de test ne sont pas comptés."
-
-#: src/components/AdminFeatures.tsx
-msgid "Admins only"
-msgstr "Admins seulement"
 
 #: src/components/Consent.tsx
 msgid "Adults, 18 and over. The coach plans training; it isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor."
@@ -838,6 +853,14 @@ msgstr "Et celle-ci comme adresse d’envoi pour chaque type de données (séanc
 msgid "Ankle"
 msgstr "Cheville"
 
+#: src/components/AdminFeatures.tsx
+msgid "Announced {day} · Seen by {seen} of {reaches}"
+msgstr "Annoncé le {day} · Vu par {seen} sur {reaches}"
+
+#: src/components/AdminFeatures.tsx
+msgid "Announced {day} · Seen by {seen} of {reaches} · No longer shown"
+msgstr "Annoncé le {day} · Vu par {seen} sur {reaches} · Plus affiché"
+
 #: src/components/SetupFlow.tsx
 msgid "Another day"
 msgstr "Un autre jour"
@@ -886,10 +909,6 @@ msgstr "Une gêne ou une blessure à prendre en compte ?"
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Tout ce que tu dis au coach façonne ton entraînement, dès maintenant et chaque semaine ensuite."
 
-#: src/components/AdminNews.tsx
-msgid "App and notification"
-msgstr "Application et notification"
-
 #: src/components/AppearanceSheet.tsx
 #: src/components/You.tsx
 msgid "Appearance"
@@ -907,10 +926,6 @@ msgstr "Applications connectées"
 #: src/components/EventCards.tsx
 msgid "Around {0}"
 msgstr "Environ {0}"
-
-#: src/components/AdminFeatures.tsx
-msgid "As everyone: {gets}"
-msgstr "Comme tout le monde : {gets}"
 
 #. placeholder {0}: planned.display_name
 #: src/components/DoneInsteadSheet.tsx
@@ -986,6 +1001,10 @@ msgstr "Retour au profil"
 #: src/components/Admin.tsx
 msgid "Back to Settings"
 msgstr "Retour aux réglages"
+
+#: src/components/AdminFeatures.tsx
+msgid "Back to testing"
+msgstr "Repasser en test"
 
 #: src/components/GuestSetup.tsx
 msgid "Back to the start"
@@ -1167,6 +1186,7 @@ msgstr "Impossible de joindre Alpeak"
 msgid "Can't train"
 msgstr "Indisponible"
 
+#: src/components/AdminFeatures.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/You.tsx
@@ -1176,6 +1196,10 @@ msgstr "Annuler"
 #: src/components/Admin.tsx
 msgid "Caps saved"
 msgstr "Plafonds enregistrés"
+
+#: src/components/AdminFeatures.tsx
+msgid "Card and notification"
+msgstr "Carte et notification"
 
 #: src/lib/plan.ts
 msgid "Cardio"
@@ -1468,10 +1492,6 @@ msgstr "Copie impossible. Sélectionne plutôt les adresses."
 msgid "Couldn't load admin data: {error}"
 msgstr "Impossible de charger les données d’administration : {error}"
 
-#: src/components/AdminNews.tsx
-msgid "Couldn't load the announcements: {failed}"
-msgstr "Impossible de charger les annonces : {failed}"
-
 #: src/components/WhySheet.tsx
 msgid "Couldn't load the evidence."
 msgstr "Impossible de charger les sources."
@@ -1563,10 +1583,6 @@ msgstr "Jours par semaine"
 #: src/lib/traits.ts
 msgid "Days since training"
 msgstr "Jours sans entraînement"
-
-#: src/components/AdminFeatures.tsx
-msgid "Default"
-msgstr "Par défaut"
 
 #: src/components/Admin.tsx
 msgid "Defaults"
@@ -1730,10 +1746,6 @@ msgstr "Haltères"
 msgid "Dumbbells only"
 msgstr "Haltères uniquement"
 
-#: src/components/AdminNews.tsx
-msgid "Each member sees it once, the next time they open the app. A notification follows their settings: at most 2 a week, never at night, and none if they opened the app since."
-msgstr "Chaque membre la voit une fois, à sa prochaine ouverture de l’application. La notification suit ses réglages : 2 par semaine au plus, jamais la nuit, et aucune s’il a ouvert l’application entre-temps."
-
 #: src/components/SetupFlow.tsx
 msgid "Each workout"
 msgstr "Chaque séance"
@@ -1861,10 +1873,6 @@ msgstr "Tes semaines, par date. Ouvre une séance pour voir ses exercices, ou «
 msgid "Every week: the next plan is built around it too"
 msgstr "Chaque semaine : tes prochains cycles en tiendront compte aussi"
 
-#: src/components/AdminFeatures.tsx
-msgid "Everyone"
-msgstr "Tout le monde"
-
 #: src/components/WhySheet.tsx
 msgid "Evidence"
 msgstr "Sources"
@@ -1917,7 +1925,6 @@ msgid "Family, a work trip, a holiday…"
 msgstr "En famille, un voyage pro, des vacances…"
 
 #: src/components/Admin.tsx
-#: src/components/AdminFeatures.tsx
 msgid "Features"
 msgstr "Fonctionnalités"
 
@@ -2553,10 +2560,6 @@ msgstr "à la place de {0}"
 msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Stripe, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 msgstr "Dans Réglages → Tes données, tu peux empêcher l’application d’utiliser tes données, toutes les télécharger ou supprimer ton compte. La suppression efface tes données et ton identifiant de connexion. Nous ne gardons que ton type d’abonnement, des compteurs d’utilisation, une note indiquant que tu as retiré ton accord et une empreinte brouillée de ton e-mail, pour qu’il ne serve pas à ouvrir un nouvel essai gratuit. La suppression résilie aussi une formule prise sur le site ; une formule prise dans l’application ne se résilie que dans l’App Store ou Google Play. Stripe, Apple et Google gardent la trace de tes paiements aussi longtemps que la loi fiscale l’exige. Les copies de sauvegarde chiffrées sont conservées jusqu’à six mois, puis disparaissent aussi. Une correction à faire ? Écris-nous. Tu as aussi le droit de contacter l’autorité de protection des données de ton pays."
 
-#: src/components/AdminNews.tsx
-msgid "In the app"
-msgstr "Dans l’application"
-
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
 msgid "Included"
@@ -2729,6 +2732,10 @@ msgstr "Dernières activités"
 msgid "lats"
 msgstr "dorsaux"
 
+#: src/components/AdminFeatures.tsx
+msgid "Leave someone out"
+msgstr "Exclure quelqu’un"
+
 #: src/components/ProfileCards.tsx
 msgid "left knee"
 msgstr "genou gauche"
@@ -2740,6 +2747,10 @@ msgstr "genou gauche (sépare par des virgules)"
 #: src/components/ProfileCards.tsx
 msgid "Left out unless you ask for them."
 msgstr "Laissés de côté, sauf si tu les demandes."
+
+#: src/components/AdminFeatures.tsx
+msgid "Left out:"
+msgstr "Exclus :"
 
 #: src/lib/plan.ts
 msgid "Legs"
@@ -3212,7 +3223,6 @@ msgstr "Nouvelle date"
 msgid "New exercises"
 msgstr "Nouveaux exercices"
 
-#: src/components/Admin.tsx
 #: src/components/You.tsx
 msgid "New features"
 msgstr "Nouveautés"
@@ -3350,7 +3360,7 @@ msgstr "Aucune blessure notée"
 msgid "No logs yet"
 msgstr "Pas encore d’enregistrement"
 
-#: src/components/AdminNews.tsx
+#: src/components/AdminFeatures.tsx
 msgid "No longer shown"
 msgstr "N’est plus affichée"
 
@@ -3479,10 +3489,6 @@ msgstr "Rien d’autre ne convient ici avec ton matériel. Demande des idées à
 msgid "Nothing scheduled"
 msgstr "Rien de prévu"
 
-#: src/components/AdminNews.tsx
-msgid "Nothing to announce yet."
-msgstr "Rien à annoncer pour l’instant."
-
 #: src/components/SetupFlow.tsx
 msgid "Nothing to note"
 msgstr "Rien à signaler"
@@ -3525,10 +3531,6 @@ msgstr "obliques"
 msgid "of"
 msgstr "sur"
 
-#: src/components/AdminFeatures.tsx
-msgid "off"
-msgstr "désactivé"
-
 #: src/components/SoundsRow.tsx
 #: src/components/You.tsx
 msgid "Off"
@@ -3538,10 +3540,6 @@ msgstr "Désactivés"
 msgctxt "feature switch"
 msgid "Off"
 msgstr "Désactivé"
-
-#: src/components/AdminFeatures.tsx
-msgid "Off for them only"
-msgstr "Désactivé pour ce membre seulement"
 
 #: src/components/You.tsx
 msgid "Off in your phone's settings"
@@ -3555,24 +3553,11 @@ msgstr "Hors ligne. Coach indisponible."
 msgid "Offline. Showing the saved plan; logs are queued."
 msgstr "Hors ligne. Tu vois ton entraînement tel qu’il était enregistré ; ce que tu notes partira au retour du réseau."
 
-#: src/components/AdminFeatures.tsx
-msgid "on"
-msgstr "activé"
-
 #: src/components/CalendarLink.tsx
 #: src/components/SoundsRow.tsx
 #: src/components/You.tsx
 msgid "On"
 msgstr "Activés"
-
-#: src/components/AdminFeatures.tsx
-msgctxt "feature switch"
-msgid "On"
-msgstr "Activé"
-
-#: src/components/AdminFeatures.tsx
-msgid "On for them only"
-msgstr "Activé pour ce membre seulement"
 
 #: src/components/Forecast.tsx
 msgid "On track"
@@ -3958,6 +3943,26 @@ msgstr "Lecture de ton message"
 msgid "Recovery"
 msgstr "Récupération"
 
+#: src/components/AdminFeatures.tsx
+msgid "Release quietly"
+msgstr "Ouvrir sans rien dire"
+
+#: src/components/AdminFeatures.tsx
+msgid "Release to everyone"
+msgstr "Ouvrir à tous"
+
+#: src/components/AdminFeatures.tsx
+msgid "Release with a card"
+msgstr "Ouvrir avec une carte"
+
+#: src/components/AdminFeatures.tsx
+msgid "Release with a card and a notification"
+msgstr "Ouvrir avec une carte et une notification"
+
+#: src/components/AdminFeatures.tsx
+msgid "Released"
+msgstr "Ouvert à tous"
+
 #: src/components/Admin.tsx
 #: src/components/Plan.tsx
 #: src/components/ProfileCards.tsx
@@ -3972,6 +3977,10 @@ msgstr "Retirer {0}"
 #: src/components/ProfileCards.tsx
 msgid "Remove {n}"
 msgstr "Retirer {n}"
+
+#: src/components/AdminFeatures.tsx
+msgid "Remove {who}"
+msgstr "Retirer {who}"
 
 #: src/components/Admin.tsx
 msgid "Remove admin"
@@ -4238,10 +4247,6 @@ msgstr "Voir ma première séance"
 msgid "seen {0}"
 msgstr "vu {0}"
 
-#: src/components/AdminNews.tsx
-msgid "Seen by {seen} of {reaches}"
-msgstr "Vue par {seen} sur {reaches}"
-
 #: src/components/Admin.tsx
 msgid "Sell gifts (3, 6 or 12 months, at /gift)"
 msgstr "Vendre des cadeaux (3, 6 ou 12 mois, sur /gift)"
@@ -4306,14 +4311,6 @@ msgstr "Envoie tes séances"
 msgid "Sent"
 msgstr "Envoyée"
 
-#: src/components/AdminNews.tsx
-msgid "Sent {day}, in the app"
-msgstr "Envoyée le {day}, dans l’application"
-
-#: src/components/AdminNews.tsx
-msgid "Sent {day}, in the app and as a notification"
-msgstr "Envoyée le {day}, dans l’application et en notification"
-
 #: src/components/SyncBar.tsx
 msgid "Sent, with issues"
 msgstr "Envoyé, avec des problèmes"
@@ -4321,10 +4318,6 @@ msgstr "Envoyé, avec des problèmes"
 #: src/components/Admin.tsx
 msgid "Server"
 msgstr "Serveur"
-
-#: src/components/AdminFeatures.tsx
-msgid "Server default: {def}"
-msgstr "Par défaut sur le serveur : {def}"
 
 #: src/components/Plan.tsx
 msgid "Session actions"
@@ -4427,6 +4420,10 @@ msgstr "Épaule"
 #: src/lib/muscles.ts
 msgid "shoulders"
 msgstr "épaules"
+
+#: src/components/AdminFeatures.tsx
+msgid "Show a card"
+msgstr "Montrer une carte"
 
 #. placeholder {0}: items.length
 #: src/components/AdminInsights.tsx
@@ -4627,6 +4624,10 @@ msgstr "Tout recommencer"
 msgid "Start over?"
 msgstr "Tout recommencer ?"
 
+#: src/components/AdminFeatures.tsx
+msgid "Start testing"
+msgstr "Lancer le test"
+
 #: src/components/Today.tsx
 msgid "Start with the coach"
 msgstr "Commencer avec le coach"
@@ -4701,7 +4702,7 @@ msgstr "S’entraînent encore après 4 semaines"
 msgid "Stop sharing"
 msgstr "Arrêter le partage"
 
-#: src/components/AdminNews.tsx
+#: src/components/AdminFeatures.tsx
 msgid "Stop showing it"
 msgstr "Ne plus l’afficher"
 
@@ -4818,10 +4819,6 @@ msgstr "La synchronisation s’arrête. Les séances et l’historique déjà im
 msgid "Syncing…"
 msgstr "Synchronisation…"
 
-#: src/components/AdminNews.tsx
-msgid "Taken back"
-msgstr "Retirée"
-
 #: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"
 msgstr "Parler à ton coach"
@@ -4864,6 +4861,10 @@ msgstr "Dis-m’en plus"
 msgid "Tell me what you want from training"
 msgstr "Dis-moi ce que tu attends de l’entraînement"
 
+#: src/components/AdminFeatures.tsx
+msgid "Tell members with a “New in Alpeak” card?"
+msgstr "Prévenir les membres avec une carte « Nouveau dans Alpeak » ?"
+
 #: src/components/LiveWorkout.tsx
 msgid "Tell your coach how it's going"
 msgstr "Dis à ton coach comment ça se passe"
@@ -4880,6 +4881,14 @@ msgstr "tempo {0}"
 #: src/components/Admin.tsx
 msgid "Test payment"
 msgstr "Paiement test"
+
+#: src/components/AdminFeatures.tsx
+msgid "Testers:"
+msgstr "Testeurs :"
+
+#: src/components/AdminFeatures.tsx
+msgid "Testing"
+msgstr "En test"
 
 #: src/components/GiftPage.tsx
 msgid "Thank you"
@@ -4938,6 +4947,10 @@ msgstr "L’IA n’a jamais ton nom, ton e-mail ni les détails de ton compte. T
 #: src/components/Membership.tsx
 msgid "the App Store"
 msgstr "l’App Store"
+
+#: src/components/AdminFeatures.tsx
+msgid "The card shows once, the next time a member opens the app. A notification follows their settings: at most 2 a week, never at night, and none if they opened the app since."
+msgstr "La carte s’affiche une seule fois, la prochaine fois qu’un membre ouvre l’application. Une notification suit ses réglages : 2 par semaine au plus, jamais la nuit, et aucune s’il a ouvert l’application entre-temps."
 
 #: src/api.ts
 msgid "The coach is offline right now."
@@ -5221,6 +5234,10 @@ msgstr "Réessaie plus tard."
 #: src/components/Coach.tsx
 msgid "Try something else"
 msgstr "Propose autre chose"
+
+#: src/components/AdminFeatures.tsx
+msgid "Turn off"
+msgstr "Désactiver"
 
 #: src/components/Activities.tsx
 #: src/components/Coach.tsx

@@ -79,7 +79,7 @@ test('the owner chooses who can join, and the daily number of new members', asyn
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
 })
 
-test('a feature is switched off for everyone in Admin, and back to the server default', async ({ page }) => {
+test('a released feature goes back to testing, and out to everyone again', async ({ page }) => {
   await page.goto('/settings')
   await skipWelcome(page)
   await page.getByTestId('setup-flow').getByRole('button', { name: 'Settings' }).click()
@@ -89,15 +89,16 @@ test('a feature is switched off for everyone in Admin, and back to the server de
   await expect(page).toHaveURL(/\/settings\/admin\/features$/)
   const phone = page.getByTestId('admin-feature-phone_health')
   await expect(phone.getByRole('heading', { name: 'Apple Health and Health Connect' })).toBeVisible()
-  await expect(phone.getByRole('radio', { name: 'Default' })).toHaveAttribute('aria-checked', 'true')
-  await expect(phone.getByText('Server default: Everyone')).toBeVisible()
-  await phone.getByRole('radio', { name: 'Off' }).click()
-  await expect(page.getByText('Apple Health and Health Connect: Off')).toBeVisible()
+  await expect(phone.getByText('Released', { exact: true })).toBeVisible()
+  await phone.getByRole('button', { name: 'Back to testing' }).click()
+  await expect(page.getByText('Apple Health and Health Connect is back to testing')).toBeVisible()
+  await expect(phone.getByText('Testers:')).toBeVisible()
   await page.screenshot({ path: 'test-results/admin-features.png', fullPage: true })
   // Kept on the server.
   await page.reload()
   await skipWelcome(page)
-  await expect(page.getByTestId('admin-feature-phone_health').getByRole('radio', { name: 'Off' })).toHaveAttribute('aria-checked', 'true')
-  await page.getByTestId('admin-feature-phone_health').getByRole('radio', { name: 'Default' }).click()
-  await expect(page.getByText('Apple Health and Health Connect: Everyone')).toBeVisible()
+  await expect(page.getByTestId('admin-feature-phone_health').getByText('Testing', { exact: true })).toBeVisible()
+  // No announcement for it: released straight away.
+  await page.getByTestId('admin-feature-phone_health').getByRole('button', { name: 'Release to everyone' }).click()
+  await expect(page.getByText('Apple Health and Health Connect is released')).toBeVisible()
 })

@@ -123,6 +123,7 @@ function FeatureCard({ item, members, phones, onMember, onFeature, onNews }: {
         <span className={`tag feature-step-${step}`}>{modeLabel(step)}</span>
       </div>
       <p className="hint admin-feature-what">{f?.description ?? n?.body}</p>
+      {!n && <p className="admin-member-meta muted"><Trans>No “New in Alpeak” card for this one: it works behind the scenes or needs the phone app.</Trans></p>}
 
       {f && (step === 'admins' || exceptions.length > 0 || others.length > 0) && (
         <div className="feature-people">

@@ -90,7 +90,7 @@ def _announcement(news_id: str) -> Announcement:
 @router.get("/admin/news", response_model=list[AdminNewsOut])
 def list_news(_: str = Depends(require_admin)) -> list[AdminNewsOut]:
     # Newest first: the last registered is the latest feature.
-    return [_admin_out(a) for a in reversed(news.ANNOUNCEMENTS)]
+    return [_admin_out(a) for a in reversed(news.ANNOUNCEMENTS) if news.available(a)]
 
 
 class SendIn(BaseModel):

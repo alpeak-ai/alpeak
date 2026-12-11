@@ -4119,6 +4119,26 @@ msgid "Add hard efforts"
 msgstr "Ajouter des efforts intenses"
 
 #: app/news.py
+msgid "Your workouts in your calendar"
+msgstr "Tes séances dans ton agenda"
+
+#: app/news.py
+msgid "A private link puts your workouts in Google, Apple or Outlook Calendar, and keeps them up to date."
+msgstr "Un lien privé ajoute tes séances à Google, Apple ou Outlook Agenda, et les tient à jour."
+
+#: app/news.py
+msgid "Open Settings"
+msgstr "Ouvrir les réglages"
+
+#: app/news.py
+msgid "Connect your Garmin"
+msgstr "Connecte ta Garmin"
+
+#: app/news.py
+msgid "Your workouts, sleep and recovery come in from your watch, and your workouts go to it."
+msgstr "Tes séances, ton sommeil et ta récupération arrivent depuis ta montre, et tes séances partent dessus."
+
+#: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."
 msgstr "J’aimerais quelques étirements à la fin de mes séances."
 

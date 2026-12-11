@@ -70,11 +70,36 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         switch="hard_efforts",
         note=i18n.N_("Already in programmes to get fitter or lose fat. Asking adds them from their next programme."),
     ),
+    Announcement(
+        "calendar_feed",
+        i18n.N_("Your workouts in your calendar"),
+        i18n.N_("A private link puts your workouts in Google, Apple or Outlook Calendar, and keeps them up to date."),
+        i18n.N_("Open Settings"),
+        route="/settings",
+        switch="calendar_feed",
+    ),
+    Announcement(
+        "garmin",
+        i18n.N_("Connect your Garmin"),
+        i18n.N_("Your workouts, sleep and recovery come in from your watch, and your workouts go to it."),
+        i18n.N_("Open Settings"),
+        route="/settings",
+        switch="garmin",
+    ),
 )
 
 
+def available(a: Announcement) -> bool:
+    """Its feature switch exists on this server (Garmin's is only on the hosted service)."""
+    if not a.switch:
+        return True
+    from app import features
+
+    return features.get(a.switch) is not None
+
+
 def get(news_id: str) -> Announcement | None:
-    return next((a for a in ANNOUNCEMENTS if a.id == news_id), None)
+    return next((a for a in ANNOUNCEMENTS if a.id == news_id and available(a)), None)
 
 
 def state(repo: Repository) -> NewsState:
@@ -124,7 +149,7 @@ def _reaches(repo: Repository, a: Announcement, user_id: str, joined: datetime |
     if a.switch:
         from app import features
 
-        if not features.is_on(a.switch, user_id, repo):
+        if not available(a) or not features.is_on(a.switch, user_id, repo):
             return False
     return a.applies is None or a.applies(repo, user_id)
 

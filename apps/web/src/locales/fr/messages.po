@@ -3316,6 +3316,10 @@ msgstr "Suivant : comment faire {0}"
 msgid "No"
 msgstr "Non"
 
+#: src/components/AdminFeatures.tsx
+msgid "No “New in Alpeak” card for this one: it works behind the scenes or needs the phone app."
+msgstr "Pas de carte « Nouveau dans Alpeak » pour celle-ci : elle agit en coulisses ou demande l’application mobile."
+
 #: src/components/Admin.tsx
 msgid "no cap"
 msgstr "pas de plafond"

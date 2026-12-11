@@ -171,6 +171,15 @@ BLOCKED_NUDGE = (
     + TO_ATHLETE
 )
 
+WAY_OUT_NUDGE = (
+    "[app] You couldn't make that change this turn, and nothing in the plan changed. Don't "
+    "call any tool now. In one or two short sentences, say plainly that you couldn't do "
+    "exactly that, and offer the closest thing you can do that still gives them what they "
+    "want (another exercise, another day, a smaller change): something the plan can really "
+    "hold. End with a 'Quick replies:' line whose first reply asks for that alternative. "
+    "Never say anything changed, and never mention the checks, ids, tools or the app."
+    + TO_ATHLETE
+)
 APPLY_NUDGE = (
     "[app] Your reply asks the athlete to apply or confirm the change, but it is saved "
     "when you reply: there is nothing to tap. Rewrite it: what you changed, as done, and "
@@ -241,7 +250,6 @@ def unbacked_reply(failures: list[dict], pending: bool = False) -> str:
     why = failure_reason(failures)
     if why:
         text += " " + i18n._("What went wrong: {why}.", why=why)
-    text += " " + i18n._("Could you tell me again what you'd like, in a few words?")
     # Parsed into the chips by quick_replies.split_trailer, like a model's own trailer.
     return text + "\nQuick replies: " + i18n._("Show me the plan") + " | " + i18n._("Never mind")
 

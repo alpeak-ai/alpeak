@@ -33,6 +33,12 @@ RULE = rulebook.get().rule("mobility.stretches.v1")
 FOCUS = "mobility"
 
 
+def stretch_ids() -> frozenset[str]:
+    """Every stretch the rule picks from (not the breathing or pelvic-floor work)."""
+    return frozenset(i for r in RULE["regions"] for kind in ("floor", "standing", "chair")
+                     for i in r.get(kind, []))
+
+
 def is_mobility(session: Session) -> bool:
     return session.focus == FOCUS
 

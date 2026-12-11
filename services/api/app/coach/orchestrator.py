@@ -1262,6 +1262,40 @@ class Orchestrator:
         self.repo.save_user_model(user)
         return preview, why
 
+    def _way_out(self, msgs: list[dict], system, total: UsageOut, spent_usd) -> str | None:
+        """When the turn couldn't make the change it was asked for: one more model call,
+        with no tool run, for the closest thing the coach can do instead, offered as a
+        quick reply (a problem comes back with a way forward, never "tell me again").
+        None when the turn's cost cap is reached, the call fails, or the answer isn't
+        usable (it claims a change, quotes the checks, calls a tool or says nothing):
+        the caller's fixed words then."""
+        from app.coach import tools as chat_tools
+
+        spent = spent_usd() if callable(spent_usd) else spent_usd
+        if total.cost_usd + spent >= self.settings.chat_turn_max_usd > 0:
+            return None
+        try:
+            res = self.gateway.complete_with_tools(
+                messages=[*msgs, {"role": "user", "content": reply_guard.WAY_OUT_NUDGE}],
+                system=system,
+                # The thread holds tool calls, so the tools stay listed; none is run.
+                tools=chat_tools.tool_dicts(),
+                feature=Feature.chat,
+                max_tokens=CHAT_TURN_MAX_TOKENS,
+            )
+        except Exception:
+            logger.exception("the way-out reply failed; fixed words instead")
+            return None
+        total.tokens_in += res.tokens_in
+        total.tokens_out += res.tokens_out
+        total.cost_usd += res.cost_usd
+        text = (res.text or "").strip()
+        if (res.tool_calls or reply_guard.is_blank(text) or reply_guard.claims_change(text)
+                or reply_guard.quotes_checks(text) or reply_guard.mentions_apply(text)):
+            logger.warning("the way-out reply wasn't usable; fixed words instead")
+            return None
+        return text
+
     def _preview_out(self, plan: Plan, loop: str, result) -> AdaptPreviewOut:
         """Shape a validated (not persisted) proposal as the preview the client applies."""
         from app.coach import card_summary
@@ -1462,7 +1496,8 @@ class Orchestrator:
                         "chat reply still claims a plan change with no proposal; "
                         "failed tools=%s", _failed_tools(failures),
                     )
-                    reply = reply_guard.unbacked_reply(failures)
+                    reply = (self._way_out(msgs, system, total, spent_usd)
+                             or reply_guard.unbacked_reply(failures))
                 break
             for call in res.tool_calls:
                 name = call.get("name", "")
@@ -1531,7 +1566,9 @@ class Orchestrator:
                 "chat tool loop hit %d rounds without a reply; failed tools=%s",
                 MAX_TOOL_ROUNDS, _failed_tools(failures),
             )
-            reply = _out_of_rounds_reply(preview, failures)
+            reply = ((self._way_out(msgs, system, total, spent_usd)
+                      if preview is None or not preview.ops else None)
+                     or _out_of_rounds_reply(preview, failures))
         if event_out is not None and preview_out is None:
             # A planned event: the reply's dates and options come from the tool result
             # (the card lists the options), so the wording always matches the card.
@@ -2069,7 +2106,6 @@ def _out_of_rounds_reply(preview: AdaptPreviewOut | None, failures: list[dict]) 
     text = i18n._("Sorry, I couldn't turn that into a change to your plan, so nothing has changed.")
     if why:
         text += " " + i18n._("What went wrong: {why}.", why=why)
-    text += " " + i18n._("Could you tell me again what you'd like, in a few words?")
     # Parsed into the chips by quick_replies.split_trailer, like a model's own trailer.
     return text + "\nQuick replies: " + i18n._("Show me the plan") + " | " + i18n._("Never mind")
 

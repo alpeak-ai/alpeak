@@ -10,14 +10,14 @@ import { Sheet } from './ui/Sheet'
  *  it never comes back. A tapped notification about it (path /news/<id>) does what the
  *  button does. */
 
-/** Does what "try it" says: open its tab, or leave a message in the coach's box for them
- *  to send. */
+/** Does what "try it" says: open its tab, or send their ask to the coach straight away
+ *  (the chat opens on it, so they learn they can ask the coach for this). */
 export function useTryNews(): (item: NewsItem) => void {
-  const { setTab, setCoachStarter } = useStore()
+  const { setTab, setCoachDraft } = useStore()
   return useCallback((item: NewsItem) => {
-    if (item.starter) setCoachStarter(item.starter)
+    if (item.starter) setCoachDraft(item.starter)
     setTab(tabFromPath(item.route))
-  }, [setTab, setCoachStarter])
+  }, [setTab, setCoachDraft])
 }
 
 /** A tapped notification: the announcement if it's still waiting, else just Today. */

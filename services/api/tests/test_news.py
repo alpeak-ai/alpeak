@@ -125,6 +125,21 @@ def test_a_feature_switched_off_for_them_is_not_announced(monkeypatch):
     assert [a.id for a in news.pending(repo, "u1", now)] == ["x"]
 
 
+def test_every_switch_an_announcement_names_exists_or_it_is_hidden(client):
+    """Announcements link to their feature on Admin > Features; one whose switch this server
+    doesn't have (Garmin's is only on the hosted service) is not listed or sendable."""
+    from app import features
+
+    listed = {n["id"]: n for n in client.get("/admin/news", headers=OWNER).json()}
+    for a in news.ANNOUNCEMENTS:
+        if a.switch and features.get(a.switch) is None:
+            assert a.id not in listed
+            assert client.post(f"/admin/news/{a.id}", json={}, headers=OWNER).status_code == 404
+        else:
+            assert listed[a.id]["feature"] == a.switch
+    assert listed["calendar_feed"]["feature"] == "calendar_feed"
+
+
 # ------------------------------------------------------------------ phone notifications
 
 

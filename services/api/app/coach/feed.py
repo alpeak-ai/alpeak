@@ -137,7 +137,7 @@ def analysis_done_message(
         return onboarding.history_arrived(repo, user, sessions)
 
     by_key = {t.key: t for t in traits}
-    summary = _summary_lines(by_key)
+    summary = _summary_lines(by_key, sessions)
     if sessions:
         lines = [i18n._(_SAID[3], sessions=i18n.ngettext(
             "{n} strength session", "{n} strength sessions", sessions))]
@@ -164,14 +164,20 @@ def _strength_session_count(repo: Repository, user_id: str) -> int:
     return n
 
 
-def _summary_lines(by_key: dict) -> list[str]:
+#: Strength sessions in the history before the coach describes a weekly pattern (how
+#: often, which days, how long): one or two sessions show no habit.
+PATTERN_SESSIONS = 3
+
+
+def _summary_lines(by_key: dict, sessions: int = PATTERN_SESSIONS) -> list[str]:
     """A coach's read of the profile in plain words — never raw trait keys (§7 Phase A)."""
     out: list[str] = []
     freq = _val(by_key, "avg_sessions_per_week")
     days = _val(by_key, "primary_training_days")
     minutes = _val(by_key, "session_minutes")
-    if freq:
-        line = "- " + i18n._("You train about {n} times a week", n=round(freq))
+    if freq and sessions >= PATTERN_SESSIONS:
+        n = max(1, round(freq))
+        line = "- " + i18n.ngettext("You train about {n} time a week", "You train about {n} times a week", n)
         if isinstance(days, list) and days:
             order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
             line += ", " + i18n._("mostly {days}", days=", ".join(

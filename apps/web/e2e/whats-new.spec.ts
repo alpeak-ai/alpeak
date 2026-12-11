@@ -22,6 +22,7 @@ test('an admin sends a new feature; the member sees it once and tries it', async
   if (process.env.SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.SHOTS}/whats-new-sheet.png` }) }
   await sheet.getByRole('button', { name: 'Add stretching' }).click()
   await expect(page).toHaveURL(/\/coach$/)
+  // Sent straight away when the coach is up; with no model (these tests), left in the box.
   await expect(page.getByRole('textbox')).toHaveValue("I'd like a few stretches at the end of my workouts.")
 
   // Never again.

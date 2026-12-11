@@ -417,6 +417,23 @@ class TestCoachFeed:
         repo2 = InMemoryRepository()
         assert analysis_done_message(repo2, SINGLE_USER_ID, observations_ingested=0) is not None
 
+    def test_one_session_is_no_weekly_pattern(self):
+        """A history of 1-2 strength sessions doesn't get "you train about N times a week,
+        mostly ..." (seen on a real account: "about 1 times a week, mostly Tuesday,
+        Thursday, Saturday" from one session)."""
+        from app.coach.feed import PATTERN_SESSIONS, _summary_lines
+
+        def trait(key, value):
+            return ProfileTrait(user_id=SINGLE_USER_ID, key=key, value=value,
+                                source=TraitSource.derived, confidence=0.9, status=TraitStatus.active)
+
+        by_key = {t.key: t for t in (trait("avg_sessions_per_week", 1.0),
+                                     trait("primary_training_days", ["Tuesday", "Thursday"]),
+                                     trait("session_minutes", 45))}
+        assert not any("a week" in line for line in _summary_lines(by_key, sessions=1))
+        [line] = [x for x in _summary_lines(by_key, sessions=PATTERN_SESSIONS) if "a week" in x]
+        assert "about 1 time a week" in line
+
     def test_chat_messages_endpoint_returns_main_conversation(self, client):
         from app.container import get_container
 

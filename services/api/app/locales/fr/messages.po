@@ -1166,8 +1166,10 @@ msgid "Tell me if any of that is off, and I'll shape your training around it."
 msgstr "Dis-moi si quelque chose ne va pas, et j’adapterai ton entraînement en conséquence."
 
 #: app/coach/feed.py
-msgid "You train about {n} times a week"
-msgstr "Tu t’entraînes environ {n} fois par semaine"
+msgid "You train about {n} time a week"
+msgid_plural "You train about {n} times a week"
+msgstr[0] "Tu t’entraînes environ {n} fois par semaine"
+msgstr[1] "Tu t’entraînes environ {n} fois par semaine"
 
 #: app/coach/feed.py
 msgid "Recovery: {readings}"

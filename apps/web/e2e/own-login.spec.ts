@@ -7,7 +7,7 @@ import { expect, test, type Page } from './fixtures'
 
 const RID = 'V2_123'
 
-async function fakeLogin(page: Page, opts: { google?: string; idp?: string; expired?: boolean; done?: 'failed' } = {}) {
+async function fakeLogin(page: Page, opts: { google?: string; apple?: string; idp?: string; expired?: boolean; done?: 'failed' } = {}) {
   const seen: { path: string; body: unknown }[] = []
   await page.route(`**/auth/login/${RID}**`, async (route) => {
     const url = new URL(route.request().url())
@@ -18,7 +18,7 @@ async function fakeLogin(page: Page, opts: { google?: string; idp?: string; expi
     if (opts.expired) return route.fulfill({ status: 410, json: { detail: 'expired' } })
     if (path === '/idp/done' && opts.done) return route.fulfill({ status: 502, json: { detail: opts.done } })
     if (path === '') {
-      return route.fulfill({ json: { login_hint: '', idp_id: opts.idp ?? '', google_idp_id: opts.google ?? '', apple_idp_id: '' } })
+      return route.fulfill({ json: { login_hint: '', idp_id: opts.idp ?? '', google_idp_id: opts.google ?? '', apple_idp_id: opts.apple ?? '' } })
     }
     if (path === '/code') return route.fulfill({ json: { state: 'sealed' } })
     if (path === '/verify') {
@@ -86,6 +86,18 @@ test('a Google sign-in that fails leaves the screen ready to try again', async (
   await page.goto(`/auth/login?authRequest=${RID}&idp=done&id=i-1&token=t-1`)
   await expect(page.getByRole('alert')).toHaveText("Google sign-in didn't go through. Try again, or use your email.")
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})
+
+test('Apple has its own button, and a failed Apple sign-in names Apple', async ({ page }) => {
+  const seen = await fakeLogin(page, { google: 'g-1', apple: 'a-1', done: 'failed' })
+  await page.goto(`/auth/login?authRequest=${RID}`)
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue with Apple' }).click()
+  await page.waitForURL('**/?google=1')
+  expect(seen.find((s) => s.path === '/idp')?.body).toEqual({ idp_id: 'a-1' })
+  // Back from Apple (same tab, so the screen remembers which provider it was).
+  await page.goto(`/auth/login?authRequest=${RID}&idp=done&id=i-1&token=t-1`)
+  await expect(page.getByRole('alert')).toHaveText("Apple sign-in didn't go through. Try again, or use your email.")
 })
 
 test('the sign-in screen can switch language', async ({ page }) => {

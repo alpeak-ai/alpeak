@@ -68,7 +68,7 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         route="/coach",
         starter=i18n.N_("I'd like some short hard efforts at the end of my workouts."),
         switch="hard_efforts",
-        note=i18n.N_("Already in programmes to get fitter or lose fat. Asking adds them from their next programme."),
+        note=i18n.N_("Already in programmes to get fitter or lose fat. Asking adds them to the workouts left."),
     ),
     Announcement(
         "calendar_feed",

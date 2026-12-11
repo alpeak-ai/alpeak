@@ -479,7 +479,7 @@ class ShortLoopOp(BaseModel):
     )
     action: str = Field(
         description="set_exercises | add_exercise | adjust | remove | swap | ease | harder "
-        "| skip_session | move | add_session | warm_up | stretches"
+        "| skip_session | move | add_session | warm_up | stretches | hard_efforts"
     )
     exercises: list[ExerciseSpec] | None = Field(
         default=None,
@@ -513,6 +513,12 @@ class ShortLoopOp(BaseModel):
         description="stretches: 'end_of_workouts' (a few stretches for what each workout "
         "trained close every workout still to do, picked by the server) or 'none' (take "
         "them out). session_id is optional: from that workout on",
+    )
+    hard_efforts: str | None = Field(
+        default=None,
+        description="hard_efforts: 'add' (a few minutes of short hard efforts, intervals or "
+        "a circuit, at the end of some workouts still to do, placed by the server) or "
+        "'none' (back to easy cardio). session_id is optional: from that workout on",
     )
     sets: int | None = Field(default=None, description="adjust: new working sets")
     rep_low: int | None = Field(default=None, description="adjust: new bottom of the rep range")
@@ -655,6 +661,11 @@ def short_loop_context(
         "known_injuries": list(injuries or []),
         "sessions": sessions,
     }
+
+
+def sessions_named(plan: Plan, by_id: dict[str, Any]) -> list[Session]:
+    """The plan's workouts named in `by_id`, in date order."""
+    return sorted((s for s in plan.all_sessions() if s.id in by_id), key=lambda s: s.date)
 
 
 def _locate(plan: Plan, session_id: str | None):
@@ -930,6 +941,30 @@ def _resolve_short_loop(
                               f"{warm_up_model.change_words(change)}",
                     evidence=[op.rationale] if op.rationale else [],
                 ))
+            continue
+
+        if action in ("hard_efforts", "hard_effort", "hiit", "intervals"):
+            from app.coach import hard_edit
+
+            change = hard_edit.change_of(op.hard_efforts)
+            if change is None:
+                notes.append("hard_efforts: say 'add' or 'none'")
+                continue
+            sid = op.session_id if op.session_id in valid_sessions else None
+            start, _week = _locate(scratch, sid) if sid else (None, None)
+            found = hard_edit.changes(
+                scratch, today, change=change, catalog=catalog,
+                constraints=screen.constraints, user=user,
+                from_day=start.date if start is not None else None)
+            changed = 0
+            for target in sessions_named(scratch, found):
+                if emit_edit(target, found[target.id], op.rationale):
+                    changed += 1
+            if not changed:
+                notes.append(
+                    "hard_efforts: the workouts still to do already have them, or none can "
+                    "take them; nothing changed" if change == hard_edit.ADD
+                    else "hard_efforts: no workout still to do has hard efforts to take out")
             continue
 
         if action in ("stretches", "stretch", "stretching"):

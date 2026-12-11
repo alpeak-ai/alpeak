@@ -1329,6 +1329,14 @@ msgstr "en alternant haut et bas du corps,"
 msgid "with {days} days a week, full-body sessions mean"
 msgstr "avec {days} jours par semaine de séances pour tout le corps,"
 
+#: app/coach/hard_edit.py
+msgid "Short hard efforts at the end of some workouts"
+msgstr "Des efforts courts et intenses à la fin de certaines séances"
+
+#: app/coach/hard_edit.py
+msgid "Steady cardio rather than hard efforts"
+msgstr "Du cardio régulier plutôt que des efforts intenses"
+
 #: app/coach/join_mail.py
 msgid "Your first day is free. No card needed."
 msgid_plural "Your first {n} days are free. No card needed."
@@ -4152,8 +4160,8 @@ msgid "I'd like some short hard efforts at the end of my workouts."
 msgstr "J’aimerais quelques efforts courts et intenses à la fin de mes séances."
 
 #: app/news.py
-msgid "Already in programmes to get fitter or lose fat. Asking adds them from their next programme."
-msgstr "Déjà en place pour se remettre en forme ou perdre du poids. Pour les autres, ça arrive au prochain cycle s’ils le demandent."
+msgid "Already in programmes to get fitter or lose fat. Asking adds them to the workouts left."
+msgstr "Déjà en place pour se remettre en forme ou perdre du poids. Pour les autres, ça s’ajoute aux séances restantes s’ils le demandent."
 
 #: app/push.py
 msgid "Your new week is ready."

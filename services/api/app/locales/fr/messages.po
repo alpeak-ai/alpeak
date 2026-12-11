@@ -1095,12 +1095,13 @@ msgid "Alpeak is for adults ({min_age} and over)."
 msgstr "Alpeak est réservé aux adultes ({min_age} ans et plus)."
 
 #: app/coach/done_instead.py
+#: app/coach/exercise_taste.py
 msgid "{new} from now on, in place of {old}."
 msgstr "{new} remplace {old} dans tes prochaines séances."
 
 #: app/coach/done_instead.py
 #: app/coach/exercise_swap.py
-#: app/coach/taste_rework.py
+#: app/coach/exercise_taste.py
 msgid "In place of {old}."
 msgstr "À la place de {old}."
 
@@ -3525,6 +3526,14 @@ msgstr "Efforts intenses dans les séances"
 #: app/features.py
 msgid "Short intervals or a body-weight circuit after the lifting, on some workouts."
 msgstr "Du fractionné court ou un circuit au poids du corps après la muscu, sur certaines séances."
+
+#: app/features.py
+msgid "“Did you like it?” on exercises"
+msgstr "« Ça t’a plu ? » sur les exercices"
+
+#: app/features.py
+msgid "Thumbs up or down per exercise when logging; a thumbs down swaps it out of the workouts ahead."
+msgstr "Pouce levé ou baissé sur chaque exercice quand on note sa séance ; pouce baissé, il sort des prochaines séances."
 
 #: app/i18n.py
 msgctxt "list"

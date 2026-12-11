@@ -11,6 +11,9 @@ it with the rest of the workout, and in the same lists record_exercise_preferenc
   (`taste_rework.swaps`, same movement and kind, inside their equipment, level and
   injuries), saved with Undo (change_commit.undo) and told in one line.
 
+Behind the "exercise_likes" feature switch: off, a thumbs up/down sent anyway changes
+nothing (the app doesn't show them).
+
 The swap is made when the app asks right after the save (POST …/follow-taste), the way
 done_instead.follow works; the like/dislike itself is saved with the log, so a log queued
 offline still teaches it.
@@ -50,8 +53,11 @@ def _tastes(session: Session) -> dict[str, bool]:
 def remember(repo: Repository, catalog: ExerciseCatalog, user_id: str, session: Session) -> None:
     """Save the session's likes/dislikes as exercise preferences (the lists the planner
     and the coach read). Nothing to save, nothing written."""
+    from app import features
     from app.coach import log_correction
 
+    if not features.is_on("exercise_likes", user_id):
+        return
     tastes = _tastes(session)
     prefer = [ex.name for i, v in tastes.items() if v and (ex := catalog.get(i)) is not None]
     avoid = [ex.name for i, v in tastes.items() if not v and (ex := catalog.get(i)) is not None]
@@ -70,8 +76,11 @@ def follow(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: s
            today: date) -> Followed | None:
     """The exercises of this workout marked as not liked leave the workouts still to do.
     None when nothing changes (none disliked, none ahead, or the plan checks refuse it)."""
+    from app import features
     from app.coach import pending_proposal, plan_service, taste_rework
 
+    if not features.is_on("exercise_likes", plan.user_id):
+        return None
     session = plan.find_session(session_id)
     if session is None:
         return None

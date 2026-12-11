@@ -21,6 +21,7 @@ import { afterWorkoutSaved } from './Feedback'
 import { DoneInsteadSheet } from './DoneInsteadSheet'
 import { asDone, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
 import { LikeAsk } from './LikeAsk'
+import { useFeature } from '../lib/features'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
@@ -147,6 +148,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const afterSkips = useAfterSkips()
   const afterInstead = useAfterInstead()
   const afterTaste = useAfterTaste()
+  const likes = useFeature('exercise_likes')
   const [instead, setInstead] = useState<Record<string, Instead>>(() => savedWorkout(planned.id)?.instead ?? {})
   const [liked, setLiked] = useState<Record<string, boolean>>(() => savedWorkout(planned.id)?.liked ?? {})
   /** The exercise whose name was tapped: "which exercise did you do?" is open for it. */
@@ -695,8 +697,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           </button>
         ))}
       </div>
-      <LikeAsk name={x.display_name} value={liked[x.id]} testId="live-like"
-        onChange={(v) => setLiked((cur) => { const out = { ...cur }; if (v == null) delete out[x.id]; else out[x.id] = v; return out })} />
+      {likes && <LikeAsk name={x.display_name} value={liked[x.id]} testId="live-like"
+        onChange={(v) => setLiked((cur) => { const out = { ...cur }; if (v == null) delete out[x.id]; else out[x.id] = v; return out })} />}
     </section>
   )
 

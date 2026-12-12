@@ -184,6 +184,9 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const [swaps, setSwaps] = useState<Record<string, Instead[]>>(() => savedWorkout(planned.id)?.swaps ?? {})
   /** The exercise whose "Taken?" is open. */
   const [taken, setTaken] = useState<string | null>(null)
+  /** Short hard efforts ended the workout: a few easy minutes before the summary, so it
+   *  ends on a good note (people remember a workout by how it ended). */
+  const [easy, setEasy] = useState<{ until: number; total: number } | null>(null)
   const [instead, setInstead] = useState<Record<string, Instead>>(() => savedWorkout(planned.id)?.instead ?? {})
   const [liked, setLiked] = useState<Record<string, boolean>>(() => savedWorkout(planned.id)?.liked ?? {})
   /** The exercise whose name was tapped: "which exercise did you do?" is open for it. */
@@ -367,9 +370,10 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     if (howTo || overview || coachOverWorkout) return
     // A warm-up step's time up: the next one starts by itself.
     if (inWarmUp) { if (warmUntil && now >= warmUntil) onTime.current.warmOver(); return }
+    if (easy) { if (now >= easy.until) { setEasy(null); finish() } return }
     if (rest && now >= rest.until && !asking.current) onTime.current.restOver()
     else if (!rest && work && now >= work.until) onTime.current.workOver()
-  }, [rest, work, now, summary, howTo, overview, coachOverWorkout, inWarmUp, warmUntil])
+  }, [rest, work, now, summary, howTo, overview, coachOverWorkout, inWarmUp, warmUntil, easy]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The summary asks which of today's sets are new bests, as they will be saved.
   useEffect(() => {
@@ -502,6 +506,14 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     if (to < 0) {
       // Every set done: the last exercise's question is on the summary.
       setAfter(null)
+      // The last thing was short hard efforts: a few easy minutes first, not the summary
+      // straight after the hardest moment.
+      const easySecs = p.rest_seconds ?? 0
+      if (gym && isTimed(p) && p.sets > 1 && easySecs > 0) {
+        setWork(null)
+        setEasy({ until: Date.now() + easySecs * 1000, total: easySecs })
+        return
+      }
       finish()
       return
     }
@@ -934,6 +946,39 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     if (cur.set === 0) return tip.cue ?? null
     if (cur.set === 1 && tip.feel) return t`Feel it in ${tip.feel}.`
     return null
+  }
+
+  if (easy) {
+    const left = easy.until - now
+    const frac = Math.max(0, Math.min(1, left / (easy.total * 1000)))
+    const R = 92
+    const C = 2 * Math.PI * R
+    return withOverlay(
+      <div className="live-screen rest" role="dialog" aria-modal="true" aria-label={t`Easy to finish`} data-testid="live-easy">
+        <div className="live-top">
+          <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
+          {title}
+          {chat}
+          <span />
+        </div>
+        <div className="live-body live-rest-body">
+          <div className="live-timer" role="timer" aria-live="polite">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="100" cy="100" r={R} className="track" />
+              <circle cx="100" cy="100" r={R} className="bar" style={{ strokeDasharray: C, strokeDashoffset: C * (1 - frac) }} />
+            </svg>
+            <div className="live-timer-text">
+              <span className="live-timer-label">{t`Easy to finish`}</span>
+              <b>{fmtClock(left)}</b>
+            </div>
+          </div>
+          <p className="live-cue">{t`${p.display_name}, at an easy pace`}</p>
+        </div>
+        <div className="live-foot">
+          <button className="live-cta light" onClick={() => { setEasy(null); finish() }}>{t`Finish`}</button>
+        </div>
+      </div>
+    )
   }
 
   if (rest) {

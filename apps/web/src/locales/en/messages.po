@@ -205,6 +205,11 @@ msgstr "{0} s"
 
 #. placeholder {0}: p.display_name
 #: src/components/LiveWorkout.tsx
+msgid "{0}, at an easy pace"
+msgstr "{0}, at an easy pace"
+
+#. placeholder {0}: p.display_name
+#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 msgid "{0}, change exercise"
 msgstr "{0}, change exercise"
@@ -1804,6 +1809,10 @@ msgstr "Easy {r} between efforts, keep moving"
 #: src/components/WarmUp.tsx
 msgid "Easy pace"
 msgstr "Easy pace"
+
+#: src/components/LiveWorkout.tsx
+msgid "Easy to finish"
+msgstr "Easy to finish"
 
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx

@@ -141,3 +141,26 @@ def test_switched_off_means_no_feed(client):
     assert client.get(f"/calendar/{token}.ics").status_code == 404
     assert client.get("/me/calendar").json() == {"available": False, "token": None}
     assert client.post("/me/calendar").status_code == 404
+
+
+def test_google_gets_a_name_a_time_zone_and_a_head_answer(client):
+    """Google Calendar names the calendar from the feed and reads floating times in
+    X-WR-TIMEZONE; some apps check the link with HEAD before fetching it."""
+    from app import push
+    from app.container import get_container
+
+    _plan()
+    token = client.post("/me/calendar").json()["token"]
+    text = _feed(client, token)
+    assert "NAME:Alpeak workouts\r\n" in text and "X-WR-CALNAME:Alpeak workouts\r\n" in text
+    assert "X-WR-TIMEZONE:Europe/Paris\r\n" in text  # no phone yet: the server's zone
+
+    repo = get_container().repo
+    user = repo.get_user_model(SINGLE_USER_ID)
+    push.add_device(user, "phone-token", "ios", "America/New_York")
+    repo.save_user_model(user)
+    assert "X-WR-TIMEZONE:America/New_York\r\n" in _feed(client, token)
+
+    r = client.head(f"/calendar/{token}.ics", headers={"Authorization": ""})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/calendar")
+    assert client.head("/calendar/" + "x" * 30 + ".ics", headers={"Authorization": ""}).status_code == 404

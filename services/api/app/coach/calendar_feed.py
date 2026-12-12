@@ -10,7 +10,8 @@ the coach makes show up there on the calendar's next refresh.
 * The feed is the latest programme's workouts from four weeks back on, skipped ones left
   out. Each sits at the athlete's usual start time for that part of the week when it is
   known (app/coach/training_time.py), as a floating local time ("18:00" wherever they
-  are), for as long as the workout takes; otherwise it is an all-day event.
+  are, X-WR-TIMEZONE naming their phone's zone for Google, which needs one), for as long
+  as the workout takes; otherwise it is an all-day event.
 * Text is in the athlete's language. Only what a calendar needs: the workout's name and
   its exercises, no health details, no notes.
 * A deleted or blocked account, or the feature switched off, has no feed.
@@ -23,8 +24,9 @@ from __future__ import annotations
 import secrets
 from datetime import UTC, date, datetime, timedelta
 
-from app import features, i18n, i18n_content
+from app import features, i18n, i18n_content, push
 from app.coach import training_time
+from app.config import get_settings
 from app.data.repository import Repository
 from app.models import Plan, Session, SessionStatus, SyncCursor
 
@@ -91,7 +93,11 @@ def feed(repo: Repository, user_id: str, today: date | None = None,
         ]
     lines = [
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Alpeak//Workouts//EN",
-        "CALSCALE:GREGORIAN", "METHOD:PUBLISH", f"X-WR-CALNAME:{_text(name)}",
+        "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        # The calendar's name: NAME (RFC 7986) and the older X-WR-CALNAME most apps read.
+        f"NAME:{_text(name)}", f"X-WR-CALNAME:{_text(name)}",
+        # Floating times ("18:00") are read in this zone: their phone's, else the server's.
+        f"X-WR-TIMEZONE:{push.zone_of(user, get_settings().tz).key}",
         # Ask calendar apps to come back every few hours (Apple and Outlook listen).
         "REFRESH-INTERVAL;VALUE=DURATION:PT4H", "X-PUBLISHED-TTL:PT4H",
     ]

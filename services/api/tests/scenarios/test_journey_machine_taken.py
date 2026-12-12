@@ -39,3 +39,18 @@ def test_swap_choices_open_with_a_weight(scenario):
     for o in options:
         if not o["weighted"]:
             assert o["guess_kg"] is None, o
+
+
+def test_taken_is_offered_only_at_shared_stations(scenario):
+    """Machines, cables and barbell racks or benches get queued for; dumbbells, kettlebells
+    and bodyweight work can be done with whatever is free."""
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    plan = s.build_plan()
+    seen = set()
+    for session in s.sessions(plan):
+        for p in session["prescriptions"]:
+            eq = s.exercise(p["exercise_id"]).equipment
+            assert p["needs_station"] == (eq in ("barbell", "cable", "machine")), (p["exercise_id"], eq)
+            seen.add(p["needs_station"])
+    assert seen == {True, False}, "a full-gym plan has both kinds"

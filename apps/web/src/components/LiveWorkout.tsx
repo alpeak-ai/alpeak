@@ -1113,7 +1113,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
         <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button>
-          {gym && !running && <> · <button className="live-link" data-testid="live-taken" onClick={() => setTaken(p.id)}>{t`Taken?`}</button></>}</p>
+          {gym && !running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => setTaken(p.id)}>{t`Taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
           {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}

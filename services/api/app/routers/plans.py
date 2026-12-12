@@ -152,6 +152,8 @@ class SwapOption(BaseModel):
     # A first guess at its weight for this athlete at the slot's reps (load.first_guess.v2),
     # so a swap made mid-workout opens with a number; None when it takes no chosen load.
     guess_kg: float | None = None
+    # Done at a shared station (machine, cable, barbell): "Taken?" stays on offer for it.
+    needs_station: bool = False
 
 
 class SwapOptionsOut(BaseModel):
@@ -196,7 +198,7 @@ def _option(e, slot=None, user=None) -> SwapOption:
         guess = start_loads.first_guess(sized, user)
     return SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name),
                       load_per=as_slot.load_per, weighted=not is_bodyweight(as_slot),
-                      guess_kg=guess)
+                      guess_kg=guess, needs_station=as_slot.needs_station)
 
 
 @router.get(_SWAP_PATH, response_model=SwapOptionsOut)

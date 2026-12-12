@@ -51,7 +51,8 @@ def stop_calendar(user_id: str = Depends(get_user_id)) -> CalendarLinkOut:
     return _out(user_id)
 
 
-@router.get("/calendar/{token}.ics")
+# HEAD too: some calendar apps check the link before they fetch it.
+@router.api_route("/calendar/{token}.ics", methods=["GET", "HEAD"])
 def calendar_ics(token: str) -> Response:
     repo = get_container().repo
     user_id = calendar_feed.owner_of(repo, token)

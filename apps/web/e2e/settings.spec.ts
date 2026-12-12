@@ -51,6 +51,18 @@ test('workouts go in their own calendar through a private link they can stop', a
   expect(text).toContain('BEGIN:VCALENDAR')
   expect(text).toContain('SUMMARY:Alpeak: ')
 
+  // Google gets the https link pasted in its "From URL" page (a webcal:// link left an
+  // empty calendar named after the link). Google itself isn't opened in tests.
+  await context.route('https://calendar.google.com/**', (r) => r.fulfill({ body: 'Google Calendar' }))
+  const [google] = await Promise.all([
+    page.waitForEvent('popup'),
+    sheet.getByRole('button', { name: 'Google Calendar' }).click(),
+  ])
+  expect(google.url()).toContain('calendar.google.com/calendar/u/0/r/settings/addbyurl')
+  await google.close()
+  await expect(page.getByText('Link copied: paste it in Google Calendar')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url)
+
   // Stopping ends the link.
   await sheet.getByRole('button', { name: 'Stop sharing' }).click()
   await expect(sheet.getByRole('button', { name: 'Stop sharing' })).toHaveCount(0)

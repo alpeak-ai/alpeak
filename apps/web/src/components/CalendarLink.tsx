@@ -57,8 +57,15 @@ export function CalendarSheet({ link, onChange, onClose }: {
       <p className="detail"><Trans>Your workouts show up in your calendar, and follow when the coach moves them.</Trans></p>
       <div className="calendar-actions">
         <button className="btn secondary" disabled={busy || offline} onClick={async () => {
+          // Google fetches a webcal:// link over plain http, gets the redirect to https and
+          // gives up: an empty calendar named after the link. Its "From URL" page with the
+          // https link pasted in is the way that works.
           const u = await url()
-          if (u) window.open(`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal(u))}`, '_blank', 'noopener')
+          if (!u) return
+          let copied = true
+          try { await navigator.clipboard.writeText(u) } catch { copied = false }
+          window.open('https://calendar.google.com/calendar/u/0/r/settings/addbyurl', '_blank', 'noopener')
+          toast(copied ? t`Link copied: paste it in Google Calendar` : u)
         }}><Trans>Google Calendar</Trans></button>
         <button className="btn secondary" disabled={busy || offline} onClick={async () => {
           const u = await url()

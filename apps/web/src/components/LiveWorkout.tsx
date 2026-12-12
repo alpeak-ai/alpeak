@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
-import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
-import { countUse, getHowTo, sessionBests } from '../api'
+import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
+import { countUse, doneInsteadOptions, getHowTo, sessionBests } from '../api'
 import { localIso } from '../lib/healthUpload'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { fitStep, weightStep } from '../lib/weights'
 import { Figure } from '../figure/Figure'
@@ -19,6 +19,7 @@ import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
 import { DoneInsteadSheet } from './DoneInsteadSheet'
+import { TakenSheet } from './TakenSheet'
 import { asDone, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
 import { LikeAsk } from './LikeAsk'
 import { useFeature } from '../lib/features'
@@ -65,6 +66,10 @@ interface Saved {
   instead?: Record<string, Instead>
   /** Liked doing it, or not (thumbs under how it felt). */
   liked?: Record<string, boolean>
+  /** Exercises moved to the end ("Taken?" > Do it later), in the order they were moved. */
+  later?: string[]
+  /** Swap choices per exercise, fetched as the workout started (for a gym with no signal). */
+  swaps?: Record<string, Instead[]>
 }
 
 type Work = { start: number; until: number; lead: boolean }
@@ -123,6 +128,31 @@ const fmtClock = (ms: number) => {
 
 /** The sets in the order they are done: each exercise's sets in a row, and exercises done
  *  back to back alternate set by set (A1, B1, A2, B2…). */
+/** The workout's exercises with those moved to the end ("Do it later") last, in the order
+ *  they were moved. Two done back to back move together. */
+export function withLater(list: Prescription[], later: string[]): Prescription[] {
+  if (!later.length) return list
+  const groups: Prescription[][] = []
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i]
+    if (p.superset_group && list[i + 1]?.superset_group === p.superset_group) { groups.push([p, list[i + 1]]); i++ } else groups.push([p])
+  }
+  const rank = (g: Prescription[]) => Math.max(...g.map((x) => later.indexOf(x.id)))
+  return [...groups.filter((g) => rank(g) < 0), ...groups.filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b))].flat()
+}
+
+/** The weight the next workout still to do sets for `exerciseId`, from the plan as it is after
+ *  a save (null: no workout ahead has it, or it has no weight set). */
+export function nextWeight(plan: Plan, done: Session, exerciseId: string): number | null {
+  const ahead = allSessions(plan).filter((o) => o.id !== done.id && o.date >= done.date && isOpen(o))
+    .sort((a, b) => a.date.localeCompare(b.date))
+  for (const o of ahead) {
+    const p = o.prescriptions.find((q) => q.exercise_id === exerciseId)
+    if (p) return p.start_kg ?? null
+  }
+  return null
+}
+
 function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
   const out: Step[] = []
   for (let i = 0; i < list.length; i++) {
@@ -149,6 +179,14 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const afterInstead = useAfterInstead()
   const afterTaste = useAfterTaste()
   const likes = useFeature('exercise_likes')
+  const gym = useFeature('gym_moment')
+  const [later, setLater] = useState<string[]>(() => savedWorkout(planned.id)?.later ?? [])
+  const [swaps, setSwaps] = useState<Record<string, Instead[]>>(() => savedWorkout(planned.id)?.swaps ?? {})
+  /** The exercise whose "Taken?" is open. */
+  const [taken, setTaken] = useState<string | null>(null)
+  /** Short hard efforts ended the workout: a few easy minutes before the summary, so it
+   *  ends on a good note (people remember a workout by how it ended). */
+  const [easy, setEasy] = useState<{ until: number; total: number } | null>(null)
   const [instead, setInstead] = useState<Record<string, Instead>>(() => savedWorkout(planned.id)?.instead ?? {})
   const [liked, setLiked] = useState<Record<string, boolean>>(() => savedWorkout(planned.id)?.liked ?? {})
   /** The exercise whose name was tapped: "which exercise did you do?" is open for it. */
@@ -160,7 +198,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     : planned, [planned, instead])
   // Easy steady cardio after the lifting (a brisk walk) is not a set to step through: the
   // summary offers it once the workout is done.
-  const { main: list, after: afterList } = useMemo(() => afterWorkout(session), [session])
+  const { main: inOrder, after: afterList } = useMemo(() => afterWorkout(session), [session])
+  const list = useMemo(() => withLater(inOrder, later), [inOrder, later])
   const byId = useMemo(() => new Map(list.map((p) => [p.id, p])), [list])
   const resumed = useMemo(() => savedWorkout(session.id), [session.id])
   useEffect(() => { if (!resumed) countUse('live_workout_started') }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -278,8 +317,19 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     return () => { live = false }
   }, [])
   useEffect(() => {
-    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead, liked })
-  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead, liked])
+    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps })
+  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps])
+  // "Taken?" must work in a gym with no signal: each exercise's swap choices are fetched
+  // while the workout starts, and kept with it.
+  useEffect(() => {
+    if (!gym || offline || !plan) return
+    let live = true
+    for (const x of planned.prescriptions) {
+      if (swaps[x.id]) continue
+      doneInsteadOptions(plan.id, planned.id, x.id).then((o) => live && o.length && setSwaps((cur) => ({ ...cur, [x.id]: o })))
+    }
+    return () => { live = false }
+  }, [gym, offline, plan?.id, planned.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (summary) return
     setNow(Date.now())
@@ -320,9 +370,10 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     if (howTo || overview || coachOverWorkout) return
     // A warm-up step's time up: the next one starts by itself.
     if (inWarmUp) { if (warmUntil && now >= warmUntil) onTime.current.warmOver(); return }
+    if (easy) { if (now >= easy.until) { setEasy(null); finish() } return }
     if (rest && now >= rest.until && !asking.current) onTime.current.restOver()
     else if (!rest && work && now >= work.until) onTime.current.workOver()
-  }, [rest, work, now, summary, howTo, overview, coachOverWorkout, inWarmUp, warmUntil])
+  }, [rest, work, now, summary, howTo, overview, coachOverWorkout, inWarmUp, warmUntil, easy]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The summary asks which of today's sets are new bests, as they will be saved.
   useEffect(() => {
@@ -349,6 +400,14 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     overlay = <DoneInsteadSheet planId={plan.id} session={planned} presc={pickingWas}
       shown={byId.get(pickingWas.id)?.exercise_id ?? pickingWas.exercise_id}
       onPick={(x) => pickInstead(pickingWas.id, x)} onClose={() => setPicking(null)} />
+  }
+  const takenWas = taken ? planned.prescriptions.find((q) => q.id === taken) : undefined
+  if (takenWas && plan) {
+    const partner = list.find((q) => q.id !== takenWas.id && !!takenWas.superset_group && q.superset_group === takenWas.superset_group)
+    const canLater = list.some((q) => q.id !== takenWas.id && q.id !== partner?.id && (sets[q.id] ?? []).some((r) => !closed(r)))
+    overlay = <TakenSheet planId={plan.id} session={planned} presc={takenWas} cached={swaps[takenWas.id]}
+      shown={byId.get(takenWas.id)?.exercise_id ?? takenWas.exercise_id} canLater={canLater}
+      onLater={() => doLater(takenWas.id)} onPick={(x) => pickInstead(takenWas.id, x)} onClose={() => setTaken(null)} />
   }
 
   const doneSets = list.reduce((n, x) => n + (sets[x.id] ?? []).filter((r) => r.done).length, 0)
@@ -447,6 +506,14 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     if (to < 0) {
       // Every set done: the last exercise's question is on the summary.
       setAfter(null)
+      // The last thing was short hard efforts: a few easy minutes first, not the summary
+      // straight after the hardest moment.
+      const easySecs = p.rest_seconds ?? 0
+      if (gym && isTimed(p) && p.sets > 1 && easySecs > 0) {
+        setWork(null)
+        setEasy({ until: Date.now() + easySecs * 1000, total: easySecs })
+        return
+      }
       finish()
       return
     }
@@ -526,6 +593,16 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     }))
   }
 
+  /** "Taken?" > Do it later: the exercise (with its back-to-back partner) moves to the end
+   *  of the workout and comes back by itself; the next exercise still to do is on screen. */
+  function doLater(pid: string) {
+    const next = [...later.filter((x) => x !== pid), pid]
+    const order = stepsOf(withLater(inOrder, next), sets)
+    const j = order.findIndex((s) => !closed(sets[s.pid]?.[s.set]))
+    setLater(next)
+    setStep(j < 0 ? 0 : j)
+  }
+
   /** Jump to an exercise: its first set still to do. */
   function goTo(pid: string) {
     const i = steps.findIndex((s) => s.pid === pid && !closed(sets[pid]?.[s.set]))
@@ -586,6 +663,11 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     })))
   }
 
+  /** The first lift done today with a weight: the one the summary toast talks about. */
+  function leadLift(): Prescription | null {
+    return list.find((x) => !isTimed(x) && (sets[x.id] ?? []).some((r) => r.done && (num(r.kg) ?? 0) > 0)) ?? null
+  }
+
   async function save() {
     if (!plan) return
     setBusy(true)
@@ -595,7 +677,13 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       const r = await saveLog(plan.id, session, entries, offline, warmUp, localIso(new Date(startedAt)))
       replacePlan(patchSession(plan, session.id, { status: 'done' }))
       store(null)
-      toast(r === 'queued' ? t`Saved offline, will sync` : t`Workout logged`)
+      // With the gym moment on, the toast says what today changed: the next workout's
+      // weight for the first lift done today (set by the server from these sets).
+      const lead = gym && r !== 'queued' ? leadLift() : null
+      const fresh = lead ? await reloadPlan() : null
+      const next = lead && fresh ? nextWeight(fresh, session, lead.exercise_id) : null
+      toast(r === 'queued' ? t`Saved offline, will sync`
+        : next != null && lead ? t`Workout logged. Next ${lead.display_name}: ${formatNumber(next)} kg.` : t`Workout logged`)
       onClose()
       if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe))
       void refreshPending()
@@ -860,6 +948,39 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     return null
   }
 
+  if (easy) {
+    const left = easy.until - now
+    const frac = Math.max(0, Math.min(1, left / (easy.total * 1000)))
+    const R = 92
+    const C = 2 * Math.PI * R
+    return withOverlay(
+      <div className="live-screen rest" role="dialog" aria-modal="true" aria-label={t`Easy to finish`} data-testid="live-easy">
+        <div className="live-top">
+          <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
+          {title}
+          {chat}
+          <span />
+        </div>
+        <div className="live-body live-rest-body">
+          <div className="live-timer" role="timer" aria-live="polite">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="100" cy="100" r={R} className="track" />
+              <circle cx="100" cy="100" r={R} className="bar" style={{ strokeDasharray: C, strokeDashoffset: C * (1 - frac) }} />
+            </svg>
+            <div className="live-timer-text">
+              <span className="live-timer-label">{t`Easy to finish`}</span>
+              <b>{fmtClock(left)}</b>
+            </div>
+          </div>
+          <p className="live-cue">{t`${p.display_name}, at an easy pace`}</p>
+        </div>
+        <div className="live-foot">
+          <button className="live-cta light" onClick={() => { setEasy(null); finish() }}>{t`Finish`}</button>
+        </div>
+      </div>
+    )
+  }
+
   if (rest) {
     const left = rest.until - now
     const frac = Math.max(0, Math.min(1, left / (rest.total * 1000)))
@@ -991,7 +1112,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
-        <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button></p>
+        <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button>
+          {gym && !running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => setTaken(p.id)}>{t`Taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
           {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}

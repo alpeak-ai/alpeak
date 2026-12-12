@@ -205,6 +205,10 @@ class UserModel(Base):
     # Workouts a rough check-in already eased (app/coach/readiness_ease.py): editing the
     # check-in later never eases the same workout twice.
     readiness_eased: list[str] = Field(default_factory=list)
+    # The first sync that brought strength history, once it set starting weights from it
+    # (app/coach/history_note.py): Today says so once, until they close it.
+    history_note: dict[str, Any] | None = None
+    history_note_seen: bool = False
     # Their phone calendar as plain blocks, the next three weeks (app/coach/calendar_read.py);
     # empty when they haven't turned it on or stopped it.
     calendar_blocks: list[CalendarBlock] = Field(default_factory=list)

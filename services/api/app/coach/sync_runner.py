@@ -222,6 +222,11 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
         from app.coach import sport_ease
 
         sport_ease.ease_after(c, user_id, unique)
+    if plan is not None:
+        # Last night's sleep and recovery may be in now: a rough night eases today's workout.
+        from app.coach import recovery_ease
+
+        recovery_ease.ease_from_data(c, user_id)
     if folded:
         # The next sync starts from here. Not when the workouts couldn't be matched: the
         # next one reads them again.
@@ -295,6 +300,10 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
     )
     if msg:
         post_assistant_message(c.repo, msg, user_id=user_id)
+        # The history sets the starting weights ahead, and Today says so once.
+        from app.coach import history_note
+
+        history_note.after_history(c.repo, user_id, msg)
 
 
 def _send(c: Container, job: SyncJob, *, plan: Plan | None, user_id: str, failed: dict[str, str]) -> str:

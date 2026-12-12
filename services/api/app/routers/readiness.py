@@ -81,3 +81,57 @@ def list_readiness(
 ) -> list[ReadinessEntry]:
     """Return recent readiness entries (most recent first)."""
     return get_container().repo.list_readiness(user_id, limit=limit)
+
+
+class SyncedSleepOut(BaseModel):
+    """Last night's sleep from the person's health data, for the check-in's Sleep row
+    (behind the feature switch `recovery_data`; empty when it's off or nothing synced)."""
+    sleep_hours: float | None = None
+    #: The Sleep row's stars for those hours (the check-in's 1-5, more = better).
+    sleep_stars: int | None = None
+
+
+@router.get("/readiness/synced", response_model=SyncedSleepOut)
+def synced_sleep(user_id: str = Depends(get_user_id)) -> SyncedSleepOut:
+    """Last night's sleep as synced (phone health app, Garmin), so the check-in doesn't ask
+    for what the data already shows."""
+    from app import features
+    from app.coach import recovery_ease
+
+    c = get_container()
+    if not features.is_on(recovery_ease.FEATURE, user_id, c.repo):
+        return SyncedSleepOut()
+    hours = recovery_ease.last_night_hours(c, user_id, date.today())
+    if hours is None:
+        return SyncedSleepOut()
+    return SyncedSleepOut(sleep_hours=round(hours, 2), sleep_stars=recovery_ease.sleep_stars(hours))
+
+
+class HistoryNoteOut(BaseModel):
+    """The first sync's strength history, once it set the starting weights ahead
+    (app/coach/history_note.py): shown on Today once, until closed. Empty otherwise."""
+    sessions: int | None = None
+    workouts_changed: int | None = None
+
+
+@router.get("/me/history-note", response_model=HistoryNoteOut)
+def history_note(user_id: str = Depends(get_user_id)) -> HistoryNoteOut:
+    from app import features
+    from app.coach import history_note as note
+
+    repo = get_container().repo
+    user = repo.get_user_model(user_id)
+    if user.history_note is None or user.history_note_seen \
+            or not features.is_on(note.FEATURE, user_id, repo):
+        return HistoryNoteOut()
+    return HistoryNoteOut(sessions=int(user.history_note.get("sessions") or 0),
+                          workouts_changed=int(user.history_note.get("workouts_changed") or 0))
+
+
+@router.post("/me/history-note/seen", response_model=HistoryNoteOut)
+def history_note_seen(user_id: str = Depends(get_user_id)) -> HistoryNoteOut:
+    repo = get_container().repo
+    user = repo.get_user_model(user_id)
+    user.history_note_seen = True
+    repo.save_user_model(user)
+    return HistoryNoteOut()

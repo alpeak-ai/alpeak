@@ -3,7 +3,8 @@ import { PushAsk } from './PushAsk'
 import { WhatsNew } from './WhatsNew'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import { saveReadiness, undoChange } from '../api'
+import { getHistoryNote, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
+import { useFeature } from '../lib/features'
 import { syncQueue } from '../offlineQueue'
 import { useStore } from '../store'
 import type { Activity, Plan, PlannedEvent, Session } from '../types'
@@ -67,6 +68,9 @@ export function Today() {
   const activities = usePlanActivities(plan)
   // A rough check-in just made today's workout lighter: the card says what changed, with Undo.
   const [eased, setEased] = useState<Eased | null>(null)
+  // Sleep and recovery data ease the workout on their own and say so on its card: the raw
+  // baseline numbers leave Today (they stay in Progress and Profile).
+  const recoveryData = useFeature('recovery_data')
 
   const traits = profile?.traits ?? []
   const byKey = useMemo(() => new Map(traits.filter((t) => t.status !== 'rejected').map((t) => [t.key, t])), [traits])
@@ -150,6 +154,8 @@ export function Today() {
       {/* What matters today, first: the workout, then how they feel (a rough day eases it). */}
       {upNext}
 
+      <HistoryNote />
+
       {stretchToday && (
         <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={setLiveFor} onMenu={setMenuFor} />
       )}
@@ -172,13 +178,13 @@ export function Today() {
       <WeekCard sessions={sessions} stretches={stretches} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
         <ProgressLink version={plan.version} plannedThisWeek={sessions.filter((s) => weekStart(s.date) === weekStart(today)).length}>
           {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
-          {(hrv != null || rhr != null) && (
+          {!recoveryData && (hrv != null || rhr != null) && (
             <div className="stats">
               {hrv != null && <Stat label={t`HRV`} value={`${Math.round(hrv)}`} unit="ms" hint={t`7-day baseline`} />}
               {rhr != null && <Stat label={t`Resting HR`} value={`${Math.round(rhr)}`} unit={t`bpm`} hint={t`7-day baseline`} />}
             </div>
           )}
-          {(hrv != null || rhr != null) && creditLine(integrations) && <p className="hint credit">{creditLine(integrations)}</p>}
+          {!recoveryData && (hrv != null || rhr != null) && creditLine(integrations) && <p className="hint credit">{creditLine(integrations)}</p>}
         </ProgressLink>
       </WeekCard>
 
@@ -251,7 +257,8 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   onUndone?: () => void
   onLog: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
 }) {
-  const { offline, replacePlan, toast } = useStore()
+  const { offline, replacePlan, toast, plan } = useStore()
+  const planId = plan?.id
   const [weights, setWeights] = useState(false)
   const [moving, setMoving] = useState(false)
   const [undoing, setUndoing] = useState(false)
@@ -282,7 +289,10 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
     : isToday ? (done ? t`Done today` : t`Today`) : t`Next · ${rel}`
   const focus = focusLabel(s.focus)
   const loggedCount = s.prescriptions.filter((p) => p.actuals.length).length
-  const lighter = eased && isToday && !done ? eased : null
+  // Eased on its own by last night's sleep and recovery data (app/coach/recovery_ease.py):
+  // the same line and Undo as a rough check-in's.
+  const fromData = isToday && !done && planId ? recoveryEased(s, planId) : null
+  const lighter = eased && isToday && !done ? eased : fromData
   const undo = (e: Eased) => {
     setUndoing(true)
     undoChange(e.planId, e.version)
@@ -603,6 +613,38 @@ function WeekCard({ sessions, stretches = [], today, onDay, active, children }: 
 
 /** A run or match made this workout lighter on arrival (rule events.ease_after_sport.v1):
  *  its Why line says so. */
+/** The first sync's strength history set the weights ahead: said once, until closed. */
+function HistoryNote() {
+  const [sessions, setSessions] = useState<number | null>(null)
+  useEffect(() => {
+    let live = true
+    getHistoryNote().then((n) => { if (live && n.workouts_changed) setSessions(n.sessions ?? 0) }).catch(() => {})
+    return () => { live = false }
+  }, [])
+  if (sessions == null) return null
+  const close = () => { setSessions(null); void markHistoryNoteSeen().catch(() => {}) }
+  return (
+    <section className="card compact" data-testid="history-note">
+      <div className="readiness-done">
+        <span className="grow">{sessions > 0
+          ? plural(sessions, {
+            one: 'Your history is in: # strength workout. The weights on your next workouts now come from your own lifts.',
+            other: 'Your history is in: # strength workouts. The weights on your next workouts now come from your own lifts.',
+          })
+          : t`Your history is in. The weights on your next workouts now come from your own lifts.`}</span>
+        <button className="icon-btn" onClick={close} aria-label={t`Close`}><Icon name="close" /></button>
+      </div>
+    </section>
+  )
+}
+
+/** Today's workout as last night's sleep and recovery data left it, with Undo. */
+function recoveryEased(s: Session, planId: string): Eased | null {
+  const w = s.why?.find((x) => x.rule === 'readiness.ease_from_data.v1')
+  const version = Number(w?.facts?.version)
+  return w && Number.isFinite(version) ? { note: w.text, planId, version, at: 0 } : null
+}
+
 function afterSport(s: Session): string | null {
   return s.why?.find((w) => w.rule === 'events.ease_after_sport.v1')?.text ?? null
 }
@@ -617,6 +659,11 @@ const SCALE_DEFS = [
   { key: 'stress', label: msg`Calm`, flip: true },
 ] as const
 const scales = () => SCALE_DEFS.map((s) => ({ ...s, label: i18n._(s.label) }))
+/** Hours of sleep as people say them, to the nearest 5 minutes: 5.67 → "5h40". */
+function sleptLabel(hours: number): string {
+  const m = 5 * Math.round(hours * 12)
+  return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`
+}
 const stars = (flip: boolean, stored: number | null | undefined) => (stored == null ? null : flip ? 6 - stored : stored)
 
 function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
@@ -624,7 +671,19 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   const [vals, setVals] = useState<Record<string, number | null>>({})
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
+  // Last night's sleep from their health data: the Sleep row comes filled in (still theirs to change).
+  const [slept, setSlept] = useState<number | null>(null)
   const SCALES = scales()
+  useEffect(() => {
+    if (!open) return
+    let live = true
+    getSyncedSleep().then((r) => {
+      if (!live || r.sleep_stars == null || r.sleep_hours == null) return
+      setSlept(r.sleep_hours)
+      setVals((v) => (v.sleep == null ? { ...v, sleep: r.sleep_stars } : v))
+    }).catch(() => {})
+    return () => { live = false }
+  }, [open])
 
   // Checked in: nothing more to show (a rough day's change to the workout says so on
   // its card, with Undo).
@@ -670,7 +729,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
       <div className="scales">
         {SCALES.map((s) => (
           <div className="scale" key={s.key}>
-            <span className="scale-label">{s.label}</span>
+            <span className="scale-label">{s.label}{s.key === 'sleep' && slept != null && <span className="muted"> · {sleptLabel(slept)}</span>}</span>
             <div className="stars" role="radiogroup" aria-label={s.label}>
               {[1, 2, 3, 4, 5].map((n) => {
                 const now = stars(s.flip, vals[s.key])

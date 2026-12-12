@@ -605,6 +605,15 @@ export async function giveConsent(version: string): Promise<ConsentStatus> {
   }))
 }
 
+/** POST /me/came-from: the link code this new member followed, and the app they joined in. */
+export async function postCameFrom(ref: string | null, platform: string): Promise<void> {
+  await apiFetch(`${API_URL}/me/came-from`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref, platform }),
+  })
+}
+
 /** DELETE /me/consent: take my OK back. The app stops using my data until I agree again. */
 export async function withdrawConsent(): Promise<ConsentStatus> {
   return json<ConsentStatus>(await apiFetch(`${API_URL}/me/consent`, { method: 'DELETE' }))
@@ -1173,6 +1182,9 @@ export type AdminUse = {
   first_week_workout: { did: number; of: number }
   training_after_4_weeks: { did: number; of: number }
   totals: { name: string; last_7_days: number; last_30_days: number }[]
+  /** Where members came from: the link code (null: none) and the app they joined in.
+   *  Missing from older servers. */
+  came_from?: { ref: string | null; platform: string; joined: number; with_plan: number; paying: number }[]
 }
 
 export async function getAdminUse(): Promise<AdminUse> {

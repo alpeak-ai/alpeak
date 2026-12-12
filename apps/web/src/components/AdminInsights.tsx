@@ -80,9 +80,33 @@ export function AdminUseCard() {
           </tbody>
         </table>
       )}
+      {(use.came_from?.length ?? 0) > 0 && (
+        <>
+          <h4><Trans>Where members come from</Trans></h4>
+          <table className="admin-use-table" data-testid="admin-came-from">
+            <thead><tr><th /><th className="num"><Trans>Joined</Trans></th><th className="num"><Trans>Have a plan</Trans></th><th className="num"><Trans>Paying</Trans></th></tr></thead>
+            <tbody>
+              {use.came_from!.map((r) => (
+                <tr key={`${r.ref ?? ''}|${r.platform}`}>
+                  <td>{r.ref ?? t`No link code`} · {PLATFORM_NAMES[r.platform] ? _(PLATFORM_NAMES[r.platform]) : r.platform}</td>
+                  <td className="num">{r.joined}</td>
+                  <td className="num">{r.with_plan}</td>
+                  <td className="num">{r.paying}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
       <p className="hint"><Trans>Admins and test members aren't counted.</Trans></p>
     </section>
   )
+}
+
+const PLATFORM_NAMES: Record<string, MessageDescriptor> = {
+  web: msg`website`,
+  ios: msg`iPhone app`,
+  android: msg`Android app`,
 }
 
 const SHOWN = 10

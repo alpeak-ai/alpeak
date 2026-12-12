@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { deleteMyAccount, giveConsent, getConsent } from '../api'
+import { sendCameFrom } from '../cameFrom'
 import { serverSendsEmail, signInEnabled, signOut } from '../auth'
 import { clearPendingAgreement, readPendingAgreement } from '../pendingSetup'
 import { testMemberId } from '../testMember'
@@ -38,12 +39,13 @@ export function ConsentGate({ children }: { children: ReactNode }) {
     getConsent()
       .then(async (c) => {
         setVersion(c.version)
-        if (!c.required) { clearPendingAgreement(); setGate('ok'); return }
+        if (!c.required) { clearPendingAgreement(); sendCameFrom(); setGate('ok'); return }
         // Agreed on the "Save your plan" sheet before signing in: record it, no second ask.
         if (readPendingAgreement() === c.version) {
           try {
             await giveConsent(c.version)
             clearPendingAgreement()
+            sendCameFrom()
             setGate('ok')
             return
           } catch (e) {
@@ -59,7 +61,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
   if (gate === 'blocked') return <BlockedScreen />
   if (gate === 'waiting') return <WaitingScreen onCheck={() => setCheck((n) => n + 1)} />
   if (gate === 'unverified') return <UnverifiedScreen />
-  if (gate === 'ask') return <ConsentScreen version={version} onDone={() => setGate('ok')} />
+  if (gate === 'ask') return <ConsentScreen version={version} onDone={() => { sendCameFrom(); setGate('ok') }} />
   return <>{children}</>
 }
 
@@ -183,6 +185,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
         <p><Trans>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account.</Trans></p>
         <h3><Trans>What it's for</Trans></h3>
         <p><Trans>Building your plan, adjusting it as you train and answering your questions. To see what to improve, we also count how often each part of the app is used, as daily totals that don't say who did what. Your data is never sold or used for ads.</Trans></p>
+        <p><Trans>If you joined through a link with a short code in it, like an ad or a post, we keep that code to see which links bring people, only as totals.</Trans></p>
         <h3><Trans>Who it's for</Trans></h3>
         <p><Trans>Adults, 18 and over. The coach plans training; it isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor.</Trans></p>
         <h3><Trans>Apps you connect</Trans></h3>

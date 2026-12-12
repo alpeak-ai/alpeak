@@ -26,6 +26,7 @@ from app.data.exercise_db import get_catalog
 from app.models import (
     SINGLE_USER_ID,
     Account,
+    CameFrom,
     ConversationSummary,
     ExperienceLevel,
     Feature,
@@ -86,6 +87,7 @@ def _seed(repo, user_id: str, mark: str) -> None:
     repo.add_waitlist_entry(WaitlistEntry(email=f"{mark}@example.com"))
     repo.add_feedback(Feedback(user_id=user_id, rating=4, text=f"more rowing {mark}"))
     repo.save_feedback_asks(FeedbackAsks(user_id=user_id, shown_at=[datetime.now(UTC)]))
+    repo.save_came_from(CameFrom(user_id=user_id, ref=f"ad-{mark}"))
 
 
 def _tables(repo) -> dict[str, list[str]]:
@@ -113,7 +115,7 @@ def test_deleting_my_account_leaves_nothing_of_me(app_client):
     # The seed reached every per-user table (so the check below means something).
     assert set(_with(before, MARK)) >= {
         "accounts", "user_models", "plans", "traits", "learnings", "messages", "summaries",
-        "observations", "readiness", "sync_cursors", "feedback",
+        "observations", "readiness", "sync_cursors", "feedback", "came_from",
     }
     owner_rows = {n: [r for r in rows if BOB not in r] for n, rows in before.items()}
 

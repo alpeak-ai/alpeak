@@ -16,6 +16,7 @@ from app.models import (
     AdminAction,
     AllowanceConfig,
     BillingEvent,
+    CameFrom,
     ChatMessage,
     CoachPass,
     Consent,
@@ -269,6 +270,12 @@ class Repository(Protocol):
 
     def save_feedback_asks(self, asks: FeedbackAsks) -> FeedbackAsks: ...
 
+    def get_came_from(self, user_id: str) -> CameFrom | None: ...
+
+    def save_came_from(self, came_from: CameFrom) -> CameFrom: ...
+
+    def list_came_from(self) -> list[CameFrom]: ...
+
     def count_use(self, day: str, name: str) -> None:
         """Add one to the day's total for `name` (no user: totals only)."""
         ...
@@ -342,6 +349,7 @@ class InMemoryRepository:
         self._gifts: dict[str, Gift] = {}
         self._feedback: list[Feedback] = []
         self._feedback_asks: dict[str, FeedbackAsks] = {}
+        self._came_from: dict[str, CameFrom] = {}
         self._use_counts: dict[tuple[str, str], int] = {}
         self._admin_actions: list[AdminAction] = []
 
@@ -741,6 +749,16 @@ class InMemoryRepository:
         self._feedback_asks[asks.user_id] = asks
         return asks
 
+    def get_came_from(self, user_id: str) -> CameFrom | None:
+        return self._came_from.get(user_id)
+
+    def save_came_from(self, came_from: CameFrom) -> CameFrom:
+        self._came_from[came_from.user_id] = came_from
+        return came_from
+
+    def list_came_from(self) -> list[CameFrom]:
+        return list(self._came_from.values())
+
     def count_use(self, day: str, name: str) -> None:
         self._use_counts[(day, name)] = self._use_counts.get((day, name), 0) + 1
 
@@ -776,6 +794,7 @@ class InMemoryRepository:
             self._last_use.pop(user_id, None)
             self._feedback = [f for f in self._feedback if f.user_id != user_id]
             self._feedback_asks.pop(user_id, None)
+            self._came_from.pop(user_id, None)
         # Usage rows stay: they are this month's spend against the allowance, and starting
         # over must not reset it.
         plan_ids_to_remove = [p.id for p in self._plans.values() if p.user_id == user_id]

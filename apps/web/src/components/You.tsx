@@ -53,9 +53,9 @@ import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
 import { t } from '@lingui/core/macro'
 import { FeedbackSheet } from './Feedback'
-import { App } from '@capacitor/app'
 import { isNative } from '../native'
 import { compareVersions } from '../lib/appUpdate'
+import { onUpdateReady } from '../liveUpdate'
 
 /** Parse a typed value: a number, a comma-separated list ("barbell, dumbbells"), else text. */
 function parseValue(text: string): unknown {
@@ -409,22 +409,19 @@ export function Settings() {
 
 /** One Settings group: a short heading over its own card of rows. */
 /** The quiet line at the bottom of Settings: which Alpeak this is, so anyone can tell (and
- *  say, when something goes wrong). The phone app adds its own store version when it runs
- *  a newer live update than it was installed with. A newer release out there is named
- *  only when reopening would bring it; an older server (mid-deploy) is nothing to act on. */
+ *  say, when something goes wrong). A newer release is named only once reopening brings
+ *  it: in the phone app, once it's downloaded (liveUpdate.ts); on the website, once the
+ *  server runs it. An older server (mid-deploy) is nothing to act on. */
 function VersionLine({ server }: { server: string | null }) {
-  const [installed, setInstalled] = useState<string | null>(null)
-  useEffect(() => {
-    if (!isNative) return
-    App.getInfo().then((info) => setInstalled(info.version), () => { /* not in this build */ })
-  }, [])
+  const [ready, setReady] = useState<string | null>(null)
+  useEffect(() => (isNative ? onUpdateReady(setReady) : undefined), [])
   const running = __APP_VERSION__
-  const newer = server && compareVersions(server, running) > 0 ? server : null
+  const out = isNative ? ready : server
+  const newer = out && compareVersions(out, running) > 0 ? out : null
   return (
     <p className="version">
       <Trans>Version {running}</Trans>
-      {installed && installed !== running && <> <Trans>(phone app {installed})</Trans></>}
-      {newer && <span className="version-skew"> · <Trans>{newer} is out, reopen Alpeak to get it</Trans></span>}
+      {newer && <span className="version-skew"> · <Trans>{newer} is ready, reopen Alpeak to get it</Trans></span>}
     </p>
   )
 }

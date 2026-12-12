@@ -19,10 +19,6 @@ msgstr ", left out {skipped} that don't look like real ones"
 msgid ", left out 1 that doesn't look like a real one"
 msgstr ", left out 1 that doesn't look like a real one"
 
-#: src/components/You.tsx
-msgid "(phone app {installed})"
-msgstr "(phone app {installed})"
-
 #. placeholder {0}: main.length
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -457,8 +453,8 @@ msgid "{nDone} of {total} sets done"
 msgstr "{nDone} of {total} sets done"
 
 #: src/components/You.tsx
-msgid "{newer} is out, reopen Alpeak to get it"
-msgstr "{newer} is out, reopen Alpeak to get it"
+msgid "{newer} is ready, reopen Alpeak to get it"
+msgstr "{newer} is ready, reopen Alpeak to get it"
 
 #: src/components/SessionSheets.tsx
 msgid "{otherLabel} instead"

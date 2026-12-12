@@ -24,8 +24,9 @@ import { isNative, nativePlatform } from './native'
 const SHELL_KEY = 'alpeak.nativeShell'
 /** The workout in progress on this device (components/LiveWorkout.tsx): never switch then. */
 const LIVE_WORKOUT_KEY = 'alpeak.liveWorkout'
-/** Checks on coming back to the app at most this often. */
-const CHECK_EVERY_MS = 30 * 60 * 1000
+/** Checks on coming back to the app at most this often (a small file, so a release
+ *  reaches someone who reopens the app soon after it). */
+const CHECK_EVERY_MS = 2 * 60 * 1000
 
 /** Where the server keeps its bundles: next to the API (/api -> /app-updates/). */
 function updatesBase(): string | null {
@@ -43,6 +44,17 @@ export function onUpdateRequired(listener: Listener): () => void {
   listeners.add(listener)
   if (updateRequired) listener(updateRequired.url)
   return () => listeners.delete(listener)
+}
+
+/** A newer bundle on this phone, switched to the next time the app is reopened. */
+let ready: string | null = null
+const readyListeners = new Set<(version: string | null) => void>()
+
+/** The newer release this phone already has, waiting for the app to be reopened. */
+export function onUpdateReady(listener: (version: string | null) => void): () => void {
+  readyListeners.add(listener)
+  listener(ready)
+  return () => readyListeners.delete(listener)
 }
 
 let lastCheck = 0
@@ -85,6 +97,8 @@ async function check(): Promise<void> {
     let bundle = bundles.find((b) => b.version === m.version && b.status === 'success')
     bundle ??= await CapacitorUpdater.download({ url: d.url, version: m.version, checksum: m.sha256 })
     await switchLater(bundle.id)
+    ready = m.version
+    readyListeners.forEach((l) => l(ready))
   } catch {
     // Offline, or the server has no bundles (a self-hosted server without them): keep
     // the bundle in use and try again later.

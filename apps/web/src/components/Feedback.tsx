@@ -3,6 +3,7 @@ import { plural, t } from '@lingui/core/macro'
 import { dismissFeedback, feedbackPrompt, sendFeedback } from '../api'
 import type { FeedbackWhere } from '../api'
 import { useStore } from '../store'
+import { maybeAskStoreReview, storeReviewReady } from '../storeReview'
 import { Sheet } from './ui/Sheet'
 
 /** "How do you like Alpeak so far?": stars, then one optional line. Asked rarely, right
@@ -19,7 +20,7 @@ export function afterWorkoutSaved(efforts: (number | null | undefined)[]): void 
   const rated = efforts.filter((e): e is number => e != null)
   if (rated.length && rated.filter((e) => e >= 10).length * 2 >= rated.length) return
   void feedbackPrompt().then((ask) => {
-    if (!ask) return
+    if (!ask) { maybeAskStoreReview(); return }
     // Once the "Workout logged" toast is gone (store.tsx: 2.6 s), so nothing overlaps.
     window.setTimeout(() => listeners.forEach((l) => l()), 2800)
   })
@@ -29,7 +30,7 @@ export function afterWorkoutSaved(efforts: (number | null | undefined)[]): void 
 export function FeedbackHost() {
   const [open, setOpen] = useState(false)
   useEffect(() => {
-    const l = () => setOpen(true)
+    const l = () => { storeReviewReady(); setOpen(true) }
     listeners.add(l)
     return () => { listeners.delete(l) }
   }, [])

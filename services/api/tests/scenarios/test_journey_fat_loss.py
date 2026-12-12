@@ -337,10 +337,18 @@ def test_other_goals_get_no_walking_target(scenario):
 
 def test_upper_and_lower_days_pair_lifts_for_different_muscles(scenario):
     """Four days a week (upper / lower): most lifts share a body part, so they pair with a
-    lift for other muscles (a squat with a hamstring curl, a fly with a lateral raise)."""
+    lift for other muscles (a squat with a hamstring curl, a fly with a lateral raise).
+    A lift stays alone only when no other one left alone is done in the same spot
+    (time.same_spot_pairs.v1: a calf raise machine and a plank aren't paired)."""
+    from app.coach import planner
+
     s: Scenario = scenario("wedding_cut")
     s.declare_intake()
+    catalog = s.container.catalog
     for session in s.weeks(s.build_plan())[1]["sessions"]:
         lifts = _lifts(s, session)
-        alone = [p["display_name"] for p in lifts if not p["superset_group"]]
-        assert len(alone) <= 1, (session["focus"], alone)
+        alone = [p for p in lifts if not p["superset_group"]]
+        exs = [catalog.get(p["exercise_id"]) for p in alone[1:]]
+        pairable = [(a.name, b.name) for i, a in enumerate(exs) for b in exs[i + 1:]
+                    if planner.same_spot(a, b)]
+        assert not pairable, (session["focus"], [p["display_name"] for p in alone])

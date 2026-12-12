@@ -372,8 +372,8 @@ def build_session(
         if load:
             planner.set_start(presc, ex, load, constraints)
         prescriptions.append(presc)
-    if len(prescriptions) >= 2:
-        prescriptions[-1].superset_group = prescriptions[-2].superset_group = "A"
+    # Two of the last lifts back to back, when two share a spot (time.same_spot_pairs.v1).
+    prescriptions = planner.superset_trailing(prescriptions, catalog) or prescriptions
     session = Session(
         date=day,
         focus={"upper": "upper_body", "lower": "lower_body"}.get(day_type, "full_body"),

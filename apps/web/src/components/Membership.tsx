@@ -184,6 +184,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
   const [kind, setKind] = useState<Kind>(initial.pass_ends_on || subscribed(initial) ? 'months_3' : 'monthly')
   const [busy, setBusy] = useState(false)
   const [waiting, setWaiting] = useState(paid)
+  const [restoring, setRestoring] = useState(false)
   // The purchase just landed: show the thanks instead of the usual sheet.
   const [welcome, setWelcome] = useState(false)
 
@@ -277,7 +278,9 @@ export function MembershipSheet({ initial, paid, onClose }: {
   async function waitForCoach(restoring = false): Promise<boolean> {
     setWaiting(true)
     let ok = false
-    for (let i = 0; i < 15; i++) {
+    // A restore of this account's own purchase is on our server already (RevenueCat keeps
+    // purchases with the account that bought them): a short look is enough.
+    for (let i = 0; i < (restoring ? 3 : 15); i++) {
       await new Promise((r) => setTimeout(r, 2000))
       try {
         const next = await getMembership()
@@ -309,13 +312,19 @@ export function MembershipSheet({ initial, paid, onClose }: {
   async function restore() {
     setBusy(true)
     try {
-      const back = await restoreStorePurchases() && await waitForCoach(true)
+      setRestoring(true)
+      const found = await restoreStorePurchases()
+      const back = found && await waitForCoach(true)
+      const google = thisStore() === 'play_store'
       toast(back ? t`Your membership is back.`
-        : thisStore() === 'play_store' ? t`Nothing to restore on this Google account.`
-          : t`Nothing to restore on this Apple account.`)
+        // Found in the store but not ours: bought while signed in to another Alpeak account.
+        : found ? (google ? t`This Google account's membership belongs to another Alpeak account. Sign in with that one to use it.`
+          : t`This Apple account's membership belongs to another Alpeak account. Sign in with that one to use it.`)
+          : google ? t`Nothing to restore on this Google account.` : t`Nothing to restore on this Apple account.`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
+      setRestoring(false)
       setBusy(false)
     }
   }
@@ -343,7 +352,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
       {welcome && !waiting ? <Welcome m={m} onDone={onClose} /> : <>
       {waiting && !landed(m)
         ? <p className="detail membership-waiting" data-testid="membership-status">
-            <span className="spinner" aria-hidden /> {t`Confirming your payment…`}
+            <span className="spinner" aria-hidden /> {restoring ? t`Looking for your membership…` : t`Confirming your payment…`}
           </p>
         : <p className="detail" data-testid="membership-status">{statusLine(m)}</p>}
       {canBuy && !waiting && options.length > 0 && (

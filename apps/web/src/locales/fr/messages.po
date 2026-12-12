@@ -2943,6 +2943,10 @@ msgstr "Séances enregistrées supprimées"
 msgid "Longest recent run"
 msgstr "Plus longue course récente"
 
+#: src/components/Membership.tsx
+msgid "Looking for your membership…"
+msgstr "Recherche de ton abonnement…"
+
 #: src/components/ProfileCards.tsx
 msgid "Lose weight"
 msgstr "Perdre du poids"
@@ -5045,9 +5049,17 @@ msgstr "Ce compte ne peut pas se connecter. Écris-nous si tu penses que c’est
 msgid "This account isn't here any more."
 msgstr "Ce compte n’existe plus."
 
+#: src/components/Membership.tsx
+msgid "This Apple account's membership belongs to another Alpeak account. Sign in with that one to use it."
+msgstr "L’abonnement de ce compte Apple est lié à un autre compte Alpeak. Connecte-toi avec celui-là pour l’utiliser."
+
 #: src/components/SessionSheets.tsx
 msgid "This can't be undone."
 msgstr "C’est irréversible."
+
+#: src/components/Membership.tsx
+msgid "This Google account's membership belongs to another Alpeak account. Sign in with that one to use it."
+msgstr "L’abonnement de ce compte Google est lié à un autre compte Alpeak. Connecte-toi avec celui-là pour l’utiliser."
 
 #: src/components/Consent.tsx
 msgid "This removes your sign-in and anything we stored about you. You can sign up again any time."

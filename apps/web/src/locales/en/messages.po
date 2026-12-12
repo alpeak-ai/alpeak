@@ -2943,6 +2943,10 @@ msgstr "Logs deleted"
 msgid "Longest recent run"
 msgstr "Longest recent run"
 
+#: src/components/Membership.tsx
+msgid "Looking for your membership…"
+msgstr "Looking for your membership…"
+
 #: src/components/ProfileCards.tsx
 msgid "Lose weight"
 msgstr "Lose weight"
@@ -5045,9 +5049,17 @@ msgstr "This account can't sign in. Write to us if you think that's a mistake."
 msgid "This account isn't here any more."
 msgstr "This account isn't here any more."
 
+#: src/components/Membership.tsx
+msgid "This Apple account's membership belongs to another Alpeak account. Sign in with that one to use it."
+msgstr "This Apple account's membership belongs to another Alpeak account. Sign in with that one to use it."
+
 #: src/components/SessionSheets.tsx
 msgid "This can't be undone."
 msgstr "This can't be undone."
+
+#: src/components/Membership.tsx
+msgid "This Google account's membership belongs to another Alpeak account. Sign in with that one to use it."
+msgstr "This Google account's membership belongs to another Alpeak account. Sign in with that one to use it."
 
 #: src/components/Consent.tsx
 msgid "This removes your sign-in and anything we stored about you. You can sign up again any time."

@@ -274,8 +274,9 @@ export function MembershipSheet({ initial, paid, onClose }: {
   const picked = store?.find((o) => o.kind === kind) ?? null
 
   /** After the store took the money, our server hears from RevenueCat in a few seconds. */
-  async function waitForCoach(restoring = false) {
+  async function waitForCoach(restoring = false): Promise<boolean> {
     setWaiting(true)
+    let ok = false
     for (let i = 0; i < 15; i++) {
       await new Promise((r) => setTimeout(r, 2000))
       try {
@@ -283,12 +284,14 @@ export function MembershipSheet({ initial, paid, onClose }: {
         setM(next)
         if (landed(next)) {
           if (!restoring) setWelcome(true)
+          ok = true
           break
         }
       } catch { /* try again */ }
     }
     setWaiting(false)
     void reloadStatus()
+    return ok
   }
 
   async function buyHere() {
@@ -306,8 +309,10 @@ export function MembershipSheet({ initial, paid, onClose }: {
   async function restore() {
     setBusy(true)
     try {
-      await restoreStorePurchases()
-      await waitForCoach(true)
+      const back = await restoreStorePurchases() && await waitForCoach(true)
+      toast(back ? t`Your membership is back.`
+        : thisStore() === 'play_store' ? t`Nothing to restore on this Google account.`
+          : t`Nothing to restore on this Apple account.`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -412,9 +417,13 @@ export function MembershipSheet({ initial, paid, onClose }: {
               {m.store_subscription.store === 'play_store' ? t`Change or cancel in Google Play` : t`Change or cancel in the App Store`}
             </button>
           )}
-          <button className="action-row" disabled={busy || offline} onClick={() => { void restore() }}>
-            <Trans>Restore purchases</Trans>
-          </button>
+          {/* Store rule: a way to get back what this store account already bought (a new
+              phone, a reinstall, another sign-in). Pointless once a member, so hidden then. */}
+          {!landed(m) && (
+            <button className="action-row" disabled={busy || offline} onClick={() => { void restore() }}>
+              <Trans>Already a member? Restore your membership</Trans>
+            </button>
+          )}
         </div>
       )}
       {/* Coach included = nothing to manage, unless it's a test purchase to cancel. Only

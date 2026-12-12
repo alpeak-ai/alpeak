@@ -833,6 +833,10 @@ msgstr "Alpeak se met à jour. De retour dans un instant."
 msgid "Alpeak is updating. Try again in a few seconds."
 msgstr "Alpeak se met à jour. Réessaie dans quelques secondes."
 
+#: src/components/Membership.tsx
+msgid "Already a member? Restore your membership"
+msgstr "Déjà membre ? Récupérer mon abonnement"
+
 #: src/components/KnownWeights.tsx
 msgid "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
 msgstr "Tu connais déjà un poids que tu gères pour quelques répétitions propres ? Ajoute-le avec le nombre de répétitions. Laisse vide ce que tu ne sais pas : tu commenceras léger et les séances suivantes s’ajusteront selon tes sensations."
@@ -3511,6 +3515,14 @@ msgstr "Rien de prévu"
 msgid "Nothing to note"
 msgstr "Rien à signaler"
 
+#: src/components/Membership.tsx
+msgid "Nothing to restore on this Apple account."
+msgstr "Rien à récupérer sur ce compte Apple."
+
+#: src/components/Membership.tsx
+msgid "Nothing to restore on this Google account."
+msgstr "Rien à récupérer sur ce compte Google."
+
 #: src/components/Integrations.tsx
 msgid "Nothing was shared. To connect, allow at least workouts or sleep in Health Connect, then try again."
 msgstr "Rien n’a été partagé. Pour connecter, autorise au moins les séances ou le sommeil dans Health Connect, puis réessaie."
@@ -4114,10 +4126,6 @@ msgstr "Jour de repos."
 #: src/lib/traits.ts
 msgid "Resting HR"
 msgstr "FC au repos"
-
-#: src/components/Membership.tsx
-msgid "Restore purchases"
-msgstr "Restaurer mes achats"
 
 #: src/components/Today.tsx
 msgctxt "workout card button"
@@ -5954,6 +5962,10 @@ msgstr "Ton dernier paiement n’est pas passé. Mets à jour ta carte pour gard
 #: src/components/Progress.tsx
 msgid "Your lifts"
 msgstr "Tes exercices"
+
+#: src/components/Membership.tsx
+msgid "Your membership is back."
+msgstr "Ton abonnement est de retour."
 
 #: src/components/Membership.tsx
 msgid "Your membership is on us. There's nothing to pay."

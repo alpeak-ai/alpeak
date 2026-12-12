@@ -833,6 +833,10 @@ msgstr "Alpeak is updating. Back in a moment."
 msgid "Alpeak is updating. Try again in a few seconds."
 msgstr "Alpeak is updating. Try again in a few seconds."
 
+#: src/components/Membership.tsx
+msgid "Already a member? Restore your membership"
+msgstr "Already a member? Restore your membership"
+
 #: src/components/KnownWeights.tsx
 msgid "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
 msgstr "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
@@ -3511,6 +3515,14 @@ msgstr "Nothing scheduled"
 msgid "Nothing to note"
 msgstr "Nothing to note"
 
+#: src/components/Membership.tsx
+msgid "Nothing to restore on this Apple account."
+msgstr "Nothing to restore on this Apple account."
+
+#: src/components/Membership.tsx
+msgid "Nothing to restore on this Google account."
+msgstr "Nothing to restore on this Google account."
+
 #: src/components/Integrations.tsx
 msgid "Nothing was shared. To connect, allow at least workouts or sleep in Health Connect, then try again."
 msgstr "Nothing was shared. To connect, allow at least workouts or sleep in Health Connect, then try again."
@@ -4114,10 +4126,6 @@ msgstr "Rest day."
 #: src/lib/traits.ts
 msgid "Resting HR"
 msgstr "Resting HR"
-
-#: src/components/Membership.tsx
-msgid "Restore purchases"
-msgstr "Restore purchases"
 
 #: src/components/Today.tsx
 msgctxt "workout card button"
@@ -5954,6 +5962,10 @@ msgstr "Your last payment didn't go through. Update your card to keep your membe
 #: src/components/Progress.tsx
 msgid "Your lifts"
 msgstr "Your lifts"
+
+#: src/components/Membership.tsx
+msgid "Your membership is back."
+msgstr "Your membership is back."
 
 #: src/components/Membership.tsx
 msgid "Your membership is on us. There's nothing to pay."

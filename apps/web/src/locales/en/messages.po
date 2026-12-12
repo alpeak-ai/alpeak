@@ -696,7 +696,6 @@ msgid "Add a tester"
 msgstr "Add a tester"
 
 #: src/components/EventCards.tsx
-#: src/components/Plan.tsx
 msgid "Add an event"
 msgstr "Add an event"
 
@@ -977,6 +976,11 @@ msgstr "Avoids {0}"
 #: src/components/EventCards.tsx
 msgid "Away"
 msgstr "Away"
+
+#: src/components/Plan.tsx
+#: src/components/Today.tsx
+msgid "Away or busy"
+msgstr "Away or busy"
 
 #. placeholder {0}: ev.activity
 #: src/components/EventCards.tsx
@@ -4593,6 +4597,10 @@ msgstr "Sleep"
 #: src/lib/integrations.ts
 msgid "Sleep & recovery"
 msgstr "Sleep & recovery"
+
+#: src/components/Integrations.tsx
+msgid "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg day."
+msgstr "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg day."
 
 #: src/components/ProfileCards.tsx
 msgid "slipping lately"

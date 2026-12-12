@@ -31,6 +31,22 @@ test('the week strip has seven tappable days that open a day sheet', async ({ pa
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
+test('a day ahead offers Away or busy, which opens the Plan sheet on Away from that day', async ({ page, request }) => {
+  const plans = await (await request.get(`${API_URL}/plans`)).json()
+  const dates = sessionDates(plans[0])
+  const day = new Date(new Date(`${dates[dates.length - 1]}T12:00:00+01:00`).getTime() + 24 * 3600 * 1000)
+  await page.clock.setFixedTime(day)
+  await page.reload()
+  const today = day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Europe/Paris' })
+  await page.getByRole('button', { name: new RegExp(`^${today}:`) }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Away or busy' }).click()
+
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByRole('heading', { name: 'Add an event' })).toBeVisible()
+  await expect(sheet.getByRole('tab', { name: 'Away' })).toHaveAttribute('aria-selected', 'true')
+  await expect(sheet.getByLabel('From')).toHaveValue(day.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }))
+})
+
 test('the next workout opens its details with every exercise', async ({ page }) => {
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   await page.getByRole('button', { name: /details$/ }).first().click()

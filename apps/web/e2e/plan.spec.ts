@@ -91,8 +91,9 @@ test('an event fits the week straight away, with Undo instead of Apply', async (
   const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
 
   await page.getByRole('button', { name: 'Plan actions' }).click()
-  await page.getByRole('button', { name: 'Add an event' }).click()
+  await page.getByRole('button', { name: 'Away or busy' }).click()
   const sheet = page.getByRole('dialog')
+  await sheet.getByRole('tab', { name: 'Sport or activity' }).click()
   await sheet.getByPlaceholder(/Bouldering/).fill('Bouldering')
   await sheet.getByLabel('Day').fill(iso)
   await sheet.getByRole('button', { name: 'Hard' }).click()
@@ -132,9 +133,10 @@ test('away with no equipment changes those workouts, and removing it puts them b
   const before = first.prescriptions.map((p) => p.exercise_id)
 
   await page.getByRole('button', { name: 'Plan actions' }).click()
-  await page.getByRole('button', { name: 'Add an event' }).click()
+  await page.getByRole('button', { name: 'Away or busy' }).click()
   const sheet = page.getByRole('dialog')
-  await sheet.getByRole('tab', { name: 'Away' }).click()
+  // From the Plan menu, the sheet opens on Away.
+  await expect(sheet.getByRole('tab', { name: 'Away' })).toHaveAttribute('aria-selected', 'true')
   await sheet.getByPlaceholder(/Family/).fill('Family')
   await sheet.getByLabel('From').fill(first.date)
   await sheet.getByLabel('Until').fill(upcoming[1].date)

@@ -307,6 +307,21 @@ export async function getSyncedSleep(): Promise<{ sleep_hours: number | null; sl
   } catch { return none }
 }
 
+/** The first sync's strength history, once it set the starting weights ahead (shown on
+ *  Today once). Nulls when there is none, it was closed, or an older server. */
+export async function getHistoryNote(): Promise<{ sessions: number | null; workouts_changed: number | null }> {
+  const none = { sessions: null, workouts_changed: null }
+  try {
+    const res = await apiFetch(`${API_URL}/me/history-note`)
+    if (!res.ok) return none
+    return await json<{ sessions: number | null; workouts_changed: number | null }>(res)
+  } catch { return none }
+}
+
+export async function markHistoryNoteSeen(): Promise<void> {
+  await apiFetch(`${API_URL}/me/history-note/seen`, { method: 'POST' })
+}
+
 export async function getUsage(): Promise<UsageSummary> {
   return json<UsageSummary>(await apiFetch(`${API_URL}/usage`))
 }

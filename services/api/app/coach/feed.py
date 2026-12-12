@@ -164,6 +164,11 @@ def _strength_session_count(repo: Repository, user_id: str) -> int:
     return n
 
 
+def strength_session_count(repo: Repository, user_id: str) -> int:
+    """Strength workouts in the athlete's synced history."""
+    return _strength_session_count(repo, user_id)
+
+
 #: Strength sessions in the history before the coach describes a weekly pattern (how
 #: often, which days, how long): one or two sessions show no habit.
 PATTERN_SESSIONS = 3

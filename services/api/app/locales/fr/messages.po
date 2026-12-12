@@ -3583,8 +3583,8 @@ msgid "Workouts follow sleep and recovery"
 msgstr "Les séances suivent le sommeil et la récupération"
 
 #: app/features.py
-msgid "A short night or low recovery in their health data makes today's workout lighter on its own, and the check-in fills in their sleep."
-msgstr "Une nuit courte ou une récupération faible dans ses données de santé allège la séance du jour automatiquement, et le check-in reprend son sommeil."
+msgid "A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."
+msgstr "Une nuit courte ou une récupération faible dans ses données de santé allège la séance du jour automatiquement, le check-in reprend son sommeil, et la première synchronisation fixe les poids de départ d’après son historique (Aujourd’hui le dit)."
 
 #: app/i18n.py
 msgctxt "list"

@@ -2890,7 +2890,7 @@ msgstr "Lien copié"
 
 #: src/components/CalendarLink.tsx
 msgid "Link copied: paste it in Google Calendar"
-msgstr "Lien copié : colle-le dans Google Agenda"
+msgstr "Lien copié : colle-le dans Google Agenda"
 
 #: src/components/AdminInsights.tsx
 msgid "Live workouts started"

@@ -8,11 +8,12 @@ Keeping the numbers here is what makes plans coherent, safe, and reproducible.
 from __future__ import annotations
 
 import logging
+import re
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
-from functools import lru_cache
+from functools import cache, lru_cache
 
 from app import features, i18n, rulebook
 from app.coach import capability, hard_efforts, mobility, novelty, plan_length, rest, safety
@@ -1323,9 +1324,10 @@ def _finish(session_date: date, focus: str, prescriptions: list[Prescription],
         prescriptions = paired + [p for p in prescriptions if p not in lifts]
         session_why.append(_PAIRED.trace(kind="time"))
     elif len(lifts) >= trailing:
-        for p in lifts[-trailing:]:
-            p.superset_group = "A"
-        session_why.append(BOOK.rule("time.superset_accessories.v1").trace(kind="time"))
+        paired = superset_trailing(prescriptions, catalog)
+        if paired is not None:
+            prescriptions = paired
+            session_why.append(BOOK.rule("time.superset_accessories.v1").trace(kind="time"))
     session = Session(date=session_date, focus=focus, prescriptions=prescriptions,
                       why=session_why, warm_up_style=warm_up_style)
     rest.assign_rests(session, catalog, goal)
@@ -1335,6 +1337,7 @@ def _finish(session_date: date, focus: str, prescriptions: list[Prescription],
 _FINISHER_CATEGORIES = frozenset({"cardio", "mobility", "balance"})
 _PAIRED = BOOK.rule("time.paired_sets.v1")
 _EASY_PAIR = BOOK.rule("selection.easy_to_pair.v1")
+_SAME_SPOT = BOOK.rule("time.same_spot_pairs.v1")
 _LOWER_REGION = frozenset({MP.squat, MP.hinge, MP.lunge})
 _LEG_MUSCLES = frozenset({"quadriceps", "hamstrings", "glutes", "calves", "adductors",
                           "abductors"})
@@ -1388,6 +1391,65 @@ def _legs_push_pull_first(order: list[MovementPattern],
     return picked + [p for p in order if p not in picked]
 
 
+_DONE_LYING = re.compile(r"\b(lie|lying|kneel\w*|plank|on all fours|hands and knees|get-up)\b",
+                         re.IGNORECASE)
+
+
+@cache
+def _spot_of(equipment: str | None, needs: tuple[str, ...],
+             words: str) -> str:
+    if equipment in _SAME_SPOT["stations"]:
+        return "station"
+    if equipment in _SAME_SPOT["carried"] and not needs and not _DONE_LYING.search(words):
+        return "anywhere"
+    return "open"
+
+
+def spot(ex: Exercise | None) -> str:
+    """station | anywhere | open: where in a gym an exercise is done
+    (time.same_spot_pairs.v1). Cable and machine exercises at their station, which seldom
+    has floor space or a bench next to it; floor work, bench work, a barbell and bodyweight
+    moves in the open area; dumbbell or kettlebell moves done standing or sitting
+    anywhere, as the weights go where the athlete goes."""
+    if ex is None:
+        return "open"
+    return _spot_of(ex.equipment, tuple(ex.needs),
+                    " ".join([ex.name, *ex.instructions]))
+
+
+def same_spot(a: Exercise | None, b: Exercise | None) -> bool:
+    """`a` and `b` can be done back to back without crossing the gym
+    (time.same_spot_pairs.v1): both at a station (a cable or machine), both in the open
+    area, or one of them a dumbbell or kettlebell move done standing or sitting."""
+    here, there = spot(a), spot(b)
+    return here == there or "anywhere" in (here, there)
+
+
+def superset_trailing(prescriptions: list[Prescription],
+                      catalog: ExerciseCatalog) -> list[Prescription] | None:
+    """`prescriptions` with two of the last lifts done back to back
+    (time.superset_accessories.v1), or None when no two of them are done in one spot
+    (time.same_spot_pairs.v1): a cable exercise and a plank stay apart. The last two when
+    they share a spot; otherwise the latest pair from the last few lifts that does, the
+    earlier one moved next to its partner (finishers stay where they are)."""
+    lifts = [p for p in prescriptions if not _is_finisher(catalog.get(p.exercise_id))]
+    trailing = int(BOOK.rule("time.superset_accessories.v1")["trailing"])
+    if len(lifts) < trailing:
+        return None
+    window = lifts[-int(_SAME_SPOT["window"]):] if len(lifts) > trailing else lifts
+    exs = [catalog.get(p.exercise_id) for p in window]
+    pairs = [(j, i) for j in range(len(window)) for i in range(j)
+             if same_spot(exs[i], exs[j]) and (len(lifts) == trailing or window[i] is not lifts[0])]
+    if not pairs:
+        return None
+    j, i = max(pairs)
+    first, partner = window[i], window[j]
+    out = [p for p in prescriptions if p is not first]
+    out.insert(out.index(partner), first)
+    first.superset_group = partner.superset_group = "A"
+    return out
+
+
 def pairs_every_lift(goal: str | None) -> bool:
     """A goal whose workouts pair every lift with one for another body part
     (time.paired_sets.v1): fat loss."""
@@ -1435,12 +1497,13 @@ def _pair_by_region(lifts: list[Prescription], catalog: ExerciseCatalog) -> list
         # part most of the rest share, so the lifts left over can still be paired; lifts
         # with the same number of sets first: a round is one set of each.
         # Core work is the partner of last resort, so it stays at the end of the workout
-        # (selection.core_last.v1).
+        # (selection.core_last.v1). Only a partner done in the same spot: no cable or machine
+        # exercise with floor, bench or barbell work (time.same_spot_pairs.v1).
         options = [(remaining[i].sets == first.sets, r != "trunk", r != region,
                     regions.count(r), -i)
                    for i, (r, o) in enumerate(zip(regions, others, strict=True))
-                   if r != region or (muscles and o is not None and o.primary_muscles
-                                      and not muscles & set(o.primary_muscles))]
+                   if same_spot(ex, o) and (r != region or (muscles and o is not None and o.primary_muscles
+                                      and not muscles & set(o.primary_muscles)))]
         partner = remaining[-max(options)[4]] if options else None
         if partner is None:
             out.append(first)

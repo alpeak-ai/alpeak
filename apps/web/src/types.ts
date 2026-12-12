@@ -65,6 +65,8 @@ export interface Prescription {
   per_side: boolean
   /** "dumbbell" / "kettlebell": weights on it are for ONE implement, not the pair; null = whole load. */
   load_per?: 'dumbbell' | 'kettlebell' | null
+  /** Done at a spot others may be using (machine, cable, barbell rack or bench). */
+  needs_station?: boolean
   superset_group: string | null
   notes: string | null
   tempo: string | null

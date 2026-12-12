@@ -78,7 +78,7 @@ def _at(day: date, hh: int, mm: int = 0) -> str:
 
 
 def _first_workout(plan):
-    return sorted(plan.all_sessions(), key=lambda s: s.date)[0]
+    return min(plan.all_sessions(), key=lambda s: s.date)
 
 
 def _put(client, blocks):
@@ -126,7 +126,7 @@ def test_meetings_outside_the_usual_time_or_on_rest_days_change_nothing(client):
 
 
 def test_without_a_usual_time_only_a_full_day_counts(client):
-    cont, plan = _plan()
+    _cont, plan = _plan()
     first = _first_workout(plan)
     assert _put(client, [{"start": _at(first.date, 18), "end": _at(first.date, 20), "kind": "busy"}]
                 ).json()["note"] == ""
@@ -135,7 +135,7 @@ def test_without_a_usual_time_only_a_full_day_counts(client):
 
 
 def test_a_day_travelling_moves_the_week_in_french(client):
-    cont, plan = _plan(locale="fr")
+    _cont, plan = _plan(locale="fr")
     first = _first_workout(plan)
     r = _put(client, [{"start": _at(first.date, 7), "end": _at(first.date, 11), "kind": "travel"}])
     assert "Tu voyages" in r.json()["note"]

@@ -116,9 +116,12 @@ export async function buyInStore(option: StoreOption): Promise<boolean> {
   }
 }
 
-/** Asks the store for this account's purchases again (a new phone, a reinstall). */
-export async function restoreStorePurchases(): Promise<void> {
-  await Purchases.restorePurchases()
+/** Asks the store for this account's purchases again (a new phone, a reinstall). False
+ *  when the store has nothing current for this store account (nothing to restore). */
+export async function restoreStorePurchases(): Promise<boolean> {
+  const { customerInfo: c } = await Purchases.restorePurchases()
+  return c.activeSubscriptions.length > 0 || Object.keys(c.entitlements.active).length > 0
+    || c.nonSubscriptionTransactions.length > 0
 }
 
 /** The store's own page for the person's subscriptions (change or cancel there). */

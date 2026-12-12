@@ -130,8 +130,10 @@ msgstr "{0} déconnecté"
 msgid "{0} is up {kg} kg since {since}."
 msgstr "{0} : +{kg} kg depuis le {since}."
 
+#. placeholder {0}: formatNumber(o.guess_kg)
 #. placeholder {0}: kg(n)
 #: src/components/Progress.tsx
+#: src/components/TakenSheet.tsx
 msgid "{0} kg"
 msgstr "{0} kg"
 
@@ -994,6 +996,11 @@ msgstr "En déplacement : {0}"
 msgid "Back"
 msgstr "Retour"
 
+#. placeholder {0}: planned.display_name
+#: src/components/TakenSheet.tsx
+msgid "Back to {0}"
+msgstr "Revenir à {0}"
+
 #: src/components/LoginPage.tsx
 msgid "Back to Alpeak"
 msgstr "Retour à Alpeak"
@@ -1696,6 +1703,10 @@ msgstr "N’aime pas"
 #: src/components/SyncBar.tsx
 msgid "Dismiss"
 msgstr "Ignorer"
+
+#: src/components/TakenSheet.tsx
+msgid "Do it later"
+msgstr "Plus tard"
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
@@ -2614,6 +2625,10 @@ msgstr "Prévu : {0}"
 msgid "Instead of {name}"
 msgstr "À la place de {name}"
 
+#: src/components/TakenSheet.tsx
+msgid "Instead, for now"
+msgstr "À la place, pour cette fois"
+
 #: src/components/ProfileCards.tsx
 msgid "Intermediate"
 msgstr "Intermédiaire"
@@ -3363,6 +3378,7 @@ msgid "no ceiling"
 msgstr "pas de plafond"
 
 #: src/components/SwapSheet.tsx
+#: src/components/TakenSheet.tsx
 msgid "No close swap for this one."
 msgstr "Pas d’équivalent proche pour cet exercice."
 
@@ -4874,6 +4890,11 @@ msgstr "La synchronisation s’arrête. Les séances et l’historique déjà im
 #: src/components/Integrations.tsx
 msgid "Syncing…"
 msgstr "Synchronisation…"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/TakenSheet.tsx
+msgid "Taken?"
+msgstr "Occupé ?"
 
 #: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"

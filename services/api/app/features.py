@@ -88,6 +88,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Thumbs up or down per exercise when logging; a thumbs down swaps it out of the workouts ahead."),
         default="admins",
     ),
+    Feature(
+        "gym_moment",
+        i18n.N_("Machine taken"),
+        i18n.N_("In the live workout: “Taken?” moves an exercise to the end or swaps it for now, with a weight filled in, even without signal."),
+        default="admins",
+    ),
 )
 
 

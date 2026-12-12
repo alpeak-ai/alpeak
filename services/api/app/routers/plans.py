@@ -149,6 +149,9 @@ class SwapOption(BaseModel):
     # whether it takes one at all, so a log screen that switches to it shows the right box.
     load_per: str | None = None
     weighted: bool = True
+    # A first guess at its weight for this athlete at the slot's reps (load.first_guess.v2),
+    # so a swap made mid-workout opens with a number; None when it takes no chosen load.
+    guess_kg: float | None = None
 
 
 class SwapOptionsOut(BaseModel):
@@ -175,14 +178,25 @@ def _owned(plan_id: str, user_id: str) -> Plan:
     return plan
 
 
-def _option(e) -> SwapOption:
+def _option(e, slot=None, user=None) -> SwapOption:
+    """One choice; with the `slot` it would fill (and the athlete), its first-guess weight at
+    that slot's reps and effort."""
     from app import i18n_content
+    from app.coach import start_loads
     from app.models import Prescription
     from app.models.effort import is_bodyweight
 
     as_slot = Prescription(exercise_id=e.id, display_name=e.name)
+    guess = None
+    if slot is not None:
+        sized = Prescription(exercise_id=e.id, display_name=e.name, sets=slot.sets,
+                             rep_low=slot.rep_low, rep_high=slot.rep_high,
+                             intensity_type=slot.intensity_type,
+                             intensity_value=slot.intensity_value)
+        guess = start_loads.first_guess(sized, user)
     return SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name),
-                      load_per=as_slot.load_per, weighted=not is_bodyweight(as_slot))
+                      load_per=as_slot.load_per, weighted=not is_bodyweight(as_slot),
+                      guess_kg=guess)
 
 
 @router.get(_SWAP_PATH, response_model=SwapOptionsOut)
@@ -209,7 +223,10 @@ def swap_options(plan_id: str, session_id: str, prescription_id: str,
         raise HTTPException(404, "exercise not found") from exc
     except exercise_swap.SwapError as exc:
         raise HTTPException(422, str(exc)) from exc
-    return SwapOptionsOut(options=[_option(e) for e in found])
+    slot = next((p for s in plan.all_sessions() if s.id == session_id
+                 for p in s.prescriptions if p.id == prescription_id), None)
+    user = c.repo.get_user_model(user_id)
+    return SwapOptionsOut(options=[_option(e, slot, user) for e in found])
 
 
 @router.post(_SWAP_PATH, response_model=SwapOut)

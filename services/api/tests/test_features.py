@@ -47,13 +47,16 @@ def _mine(c, headers) -> dict[str, bool]:
 
 
 def test_everything_registered_is_on_by_default_and_admins_see_it(client):
-    built_in = ["phone_health", "feedback_ask", "comeback_email", "push", "calendar_feed"]
+    built_in = ["phone_health", "feedback_ask", "comeback_email", "push"]
     # (The hosted service's add-ons may add their own after these.)
     mine = _mine(client, AS_BOB)
     assert all(mine[f] is True for f in built_in)
+    # Still being built: off until an admin turns it on.
+    assert mine["calendar_feed"] is False
     listed = client.get("/admin/features", headers=OWNER).json()
-    assert [f["id"] for f in listed][:5] == built_in
-    assert all(f["server_default"] == "on" and f["everyone"] is None for f in listed[:5])
+    assert [f["id"] for f in listed][:5] == [*built_in, "calendar_feed"]
+    assert all(f["server_default"] == "on" and f["everyone"] is None for f in listed[:4])
+    assert listed[4]["server_default"] == "off"
     assert client.get("/admin/features", headers=AS_BOB).status_code == 403
 
 

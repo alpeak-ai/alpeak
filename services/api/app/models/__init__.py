@@ -95,6 +95,7 @@ from .profile import (
 from .readiness import ReadinessEntry
 from .usage import Feature, UsageEvent
 from .user import (
+    CalendarBlock,
     CoachNote,
     ExperienceLevel,
     Learning,
@@ -126,6 +127,7 @@ __all__ = [
     "Block",
     "BodyMeasurement",
     "BodyMetric",
+    "CalendarBlock",
     "ChatMessage",
     "ChatRole",
     "CheckIn",

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from app.i18n import N_
 
@@ -104,6 +104,19 @@ class PushDevice(Base):
     added_at: datetime = Field(default_factory=utcnow)
 
 
+class CalendarBlock(Base):
+    """One event from the phone's calendar as a plain block: local times and a kind
+    ("busy" | "travel" | "sport"), never its title (app/coach/calendar_read.py): anything
+    else sent is refused."""
+
+    model_config = ConfigDict(validate_assignment=True, extra="forbid")
+
+    start: datetime
+    end: datetime
+    kind: Literal["busy", "travel", "sport"] = "busy"
+    all_day: bool = False
+
+
 class PendingPush(Base):
     """A notification waiting for its hour (app/push.py)."""
 
@@ -192,6 +205,11 @@ class UserModel(Base):
     # Workouts a rough check-in already eased (app/coach/readiness_ease.py): editing the
     # check-in later never eases the same workout twice.
     readiness_eased: list[str] = Field(default_factory=list)
+    # Their phone calendar as plain blocks, the next three weeks (app/coach/calendar_read.py);
+    # empty when they haven't turned it on or stopped it.
+    calendar_blocks: list[CalendarBlock] = Field(default_factory=list)
+    # Calendar clashes the coach already acted on ("busy:2026-12-19"): never twice.
+    calendar_handled: list[str] = Field(default_factory=list)
     # The first-open welcome (DESIGN.md §7): what the athlete picked ("connect" | "skip");
     # None = not shown yet. Remembered here so it doesn't come back on another device.
     welcome_choice: str | None = None

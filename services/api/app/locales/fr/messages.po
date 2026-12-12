@@ -311,6 +311,18 @@ msgstr "{workout} (fait)"
 msgid "Alpeak: {workout}"
 msgstr "Alpeak : {workout}"
 
+#: app/coach/calendar_read.py
+msgid "Your calendar is full on {day} when you usually train, so I moved your week around it."
+msgstr "Ton agenda est plein le {day} à l’heure où tu t’entraînes d’habitude, alors j’ai réorganisé ta semaine."
+
+#: app/coach/calendar_read.py
+msgid "You're travelling on {day}, so I moved your week around it."
+msgstr "Tu voyages le {day}, alors j’ai réorganisé ta semaine."
+
+#: app/coach/calendar_read.py
+msgid "You have sport on {day}, so I made room for it in your week."
+msgstr "Tu as du sport le {day}, alors je lui ai fait de la place dans ta semaine."
+
 #: app/coach/capability.py
 msgid "Pull-ups"
 msgstr "Tractions"
@@ -744,6 +756,10 @@ msgid "The holidays are coming up. What do they look like for your training?"
 msgstr "Les fêtes approchent. Côté entraînement, ça va ressembler à quoi pour toi ?"
 
 #: app/coach/check_ins.py
+msgid "Your calendar shows you away from {start} to {end}. Will you train while you're there?"
+msgstr "D’après ton agenda, tu pars du {start} au {end}. Tu t’entraînes là-bas ?"
+
+#: app/coach/check_ins.py
 msgid "Two weeks in. Outside your workouts, how are the walking and eating going? That's where most of the weight loss happens."
 msgstr "Deux semaines déjà. En dehors de tes séances, comment se passent la marche et l’alimentation ? C’est là que se joue l’essentiel de la perte de poids."
 
@@ -844,6 +860,18 @@ msgstr "Comme d’habitude"
 #: app/coach/check_ins.py
 msgid "More time than usual"
 msgstr "Plus de temps que d’habitude"
+
+#: app/coach/check_ins.py
+msgid "Yes, I'll train there"
+msgstr "Oui, je m’entraîne là-bas"
+
+#: app/coach/check_ins.py
+msgid "No training while away"
+msgstr "Pas d’entraînement"
+
+#: app/coach/check_ins.py
+msgid "I'm not going"
+msgstr "Je ne pars pas"
 
 #: app/coach/check_ins.py
 msgid "Loved it"
@@ -3519,12 +3547,12 @@ msgid "A notification when the coach changes their week or asks a question (at m
 msgstr "Une notification quand le coach change sa semaine ou lui pose une question (2 par semaine au plus)."
 
 #: app/features.py
-msgid "Workouts in their calendar"
-msgstr "Les entraînements dans leur agenda"
+msgid "Calendar"
+msgstr "Agenda"
 
 #: app/features.py
-msgid "A private link in Settings that puts their workouts in Google, Apple or Outlook Calendar."
-msgstr "Un lien privé dans les réglages qui met leurs entraînements dans Google Agenda, Calendrier Apple ou Outlook."
+msgid "Workouts in their calendar through a private link, and the coach working around their phone calendar."
+msgstr "Leurs entraînements dans leur agenda grâce à un lien privé, et le coach qui s’adapte à l’agenda de leur téléphone."
 
 #: app/features.py
 msgid "Hard efforts in workouts"

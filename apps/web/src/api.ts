@@ -296,6 +296,17 @@ export async function getTodayReadiness(): Promise<Record<string, unknown> | nul
   } catch { return null }
 }
 
+/** Last night's sleep from the person's health data, for the check-in's Sleep row
+ *  (empty when the `recovery_data` switch is off, nothing synced, or an older server). */
+export async function getSyncedSleep(): Promise<{ sleep_hours: number | null; sleep_stars: number | null }> {
+  const none = { sleep_hours: null, sleep_stars: null }
+  try {
+    const res = await apiFetch(`${API_URL}/readiness/synced`)
+    if (!res.ok) return none
+    return await json<{ sleep_hours: number | null; sleep_stars: number | null }>(res)
+  } catch { return none }
+}
+
 export async function getUsage(): Promise<UsageSummary> {
   return json<UsageSummary>(await apiFetch(`${API_URL}/usage`))
 }

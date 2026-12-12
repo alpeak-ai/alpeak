@@ -138,6 +138,7 @@ class BackgroundScheduler:
             logger.info("daily pull starting (last: %s)", state.last_pull_day)
             self._run_daily_pull()
             self._run_push_top_up()
+            self._run_recovery_ease(today=today)
             self._mark(last_pull_day=today)
         # At most one synthesis check a day (after the pull, so new observations are in);
         # the cadence inside decides whether it actually runs. Marked before running so a
@@ -169,6 +170,15 @@ class BackgroundScheduler:
         if plans:
             start_day.send_eve_note(c.settings, c.repo, c.repo.get_user_model(user_id),
                                     plans[-1], today=today)
+
+    def _run_recovery_ease(self, user_id: str | None = None, *, today: date | None = None) -> None:
+        """After the morning pull: a rough night in the health data eases today's workout
+        (app/coach/recovery_ease.py, behind its feature switch)."""
+        from app.coach import recovery_ease
+
+        day = today or date.today()
+        self._for_each_user(lambda uid: recovery_ease.ease_from_data(self.container, uid, today=day),
+                            user_id)
 
     def _run_check_ins(self, user_id: str | None = None, *, today: date | None = None) -> None:
         day = today or date.today()

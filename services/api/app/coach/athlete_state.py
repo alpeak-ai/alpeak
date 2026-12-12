@@ -77,6 +77,11 @@ def _metric(obs: Observation) -> str:
     return str(getattr(m, "value", m) or "")
 
 
+def metric_of(obs: Observation) -> str:
+    """The health metric an observation carries ("sleep_hours", "hrv", ...)."""
+    return _metric(obs)
+
+
 def _kind(payload: dict) -> str:
     k = payload.get("kind")
     return str(getattr(k, "value", k) or "")

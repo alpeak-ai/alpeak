@@ -434,14 +434,22 @@ def _recovery(repo: Repository, user: UserModel, today: date) -> dict | None:
     health = [o for o in observations if o.kind == ObservationKind.health]
     if not health:
         return None
+    need, window = RECOVERY_LOW_DAYS, RECOVERY_WINDOW
+    from app import features
+    from app.coach import recovery_ease
+
+    if features.is_on(recovery_ease.FEATURE, user.user_id, repo):
+        # The data already eases each rough day's workout on its own: ask only when it
+        # lasts (a week of mostly low days), not after three.
+        need, window = recovery_ease.low_streak_days()
     low = 0
-    for back in range(RECOVERY_WINDOW):
+    for back in range(window):
         day = today - timedelta(days=back)
         rec = athlete_state.recovery_on(repo, user, health, day)
         # Device numbers only: soreness and today's ratings are asked about elsewhere.
         if any(not r.startswith(("sore", "rated")) for r in rec.reasons):
             low += 1
-    return {"signal": "device"} if low >= RECOVERY_LOW_DAYS else None
+    return {"signal": "device"} if low >= need else None
 
 
 def _behind(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date

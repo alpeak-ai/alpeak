@@ -3578,6 +3578,14 @@ msgstr "Machine occupée"
 msgid "In the live workout: “Taken?” moves an exercise to the end or swaps it for now, with a weight filled in, even without signal."
 msgstr "Pendant la séance : « Occupé ? » repousse un exercice à la fin ou le remplace pour cette fois, avec un poids déjà proposé, même sans réseau."
 
+#: app/features.py
+msgid "Workouts follow sleep and recovery"
+msgstr "Les séances suivent le sommeil et la récupération"
+
+#: app/features.py
+msgid "A short night or low recovery in their health data makes today's workout lighter on its own, and the check-in fills in their sleep."
+msgstr "Une nuit courte ou une récupération faible dans ses données de santé allège la séance du jour automatiquement, et le check-in reprend son sommeil."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5142,6 +5150,36 @@ msgstr "Tu as demandé à travailler cela, donc {exercise} termine chaque séanc
 msgctxt "rulebook"
 msgid "A rough night or a flat day costs a few percent of strength, so today's workout is a little lighter."
 msgstr "Une mauvaise nuit ou un coup de mou te coûte quelques pour cent de force, alors ta séance du jour est un peu allégée."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short night ({slept}), so today's workout is a little lighter: one more rep in the tank on each exercise."
+msgstr "Nuit courte ({slept}) : ta séance du jour est un peu allégée, avec une répétition de plus en réserve sur chaque exercice."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short night, so today's workout is a little lighter: one more rep in the tank on each exercise."
+msgstr "Nuit courte : ta séance du jour est un peu allégée, avec une répétition de plus en réserve sur chaque exercice."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You haven't fully recovered yet, so today's workout is a little lighter: one more rep in the tank on each exercise."
+msgstr "Tu n’as pas encore bien récupéré : ta séance du jour est un peu allégée, avec une répétition de plus en réserve sur chaque exercice."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You haven't fully recovered yet, so today's workout is lighter: one set fewer and one more rep in the tank on each exercise."
+msgstr "Tu n’as pas encore bien récupéré : ta séance du jour est allégée, avec une série de moins et une répétition de plus en réserve sur chaque exercice."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short night ({slept}) and you haven't fully recovered, so today's workout is lighter: one set fewer and one more rep in the tank on each exercise."
+msgstr "Nuit courte ({slept}) et récupération pas encore complète : ta séance du jour est allégée, avec une série de moins et une répétition de plus en réserve sur chaque exercice."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer and one more rep in the tank on each exercise."
+msgstr "Nuit courte et récupération pas encore complète : ta séance du jour est allégée, avec une série de moins et une répétition de plus en réserve sur chaque exercice."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

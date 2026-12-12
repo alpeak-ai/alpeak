@@ -94,6 +94,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("In the live workout: “Taken?” moves an exercise to the end or swaps it for now, with a weight filled in, even without signal."),
         default="admins",
     ),
+    Feature(
+        "recovery_data",
+        i18n.N_("Workouts follow sleep and recovery"),
+        i18n.N_("A short night or low recovery in their health data makes today's workout lighter on its own, and the check-in fills in their sleep."),
+        default="admins",
+    ),
 )
 
 

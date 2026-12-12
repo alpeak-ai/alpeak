@@ -59,7 +59,7 @@ def test_the_stores_are_named_for_what_is_bought_in_the_phone_app():
     assert "only the App Store or Google Play can cancel it" in TERMS
     assert "RevenueCat checks the purchase with them" in PRIVACY
     membership = (ROOT / "apps/web/src/components/Membership.tsx").read_text()
-    assert 'href="/privacypolicy.html"' in membership and "Restore purchases" in membership
+    assert 'href="/privacypolicy.html"' in membership and "Restore your membership" in membership
 
 
 def test_the_refund_policy_says_what_the_terms_say():

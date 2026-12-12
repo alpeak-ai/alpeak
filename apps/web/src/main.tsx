@@ -11,6 +11,8 @@ import { UpdateRequired } from './components/UpdateRequired'
 import { activate, i18n, initialLocale } from './i18n'
 import { reloadOnStaleBuild } from './lib/updating'
 import { startLiveUpdates } from './liveUpdate'
+import { isNative } from './native'
+import { openNewTabLinksInBrowser } from './nativeLinks'
 import { applyWinterIcon } from './lib/season'
 import { initTheme } from './theme'
 import '@fontsource-variable/bricolage-grotesque'
@@ -54,6 +56,9 @@ function Root() {
     </>
   )
 }
+
+// The phone app: new-tab links (terms, privacy notice) open in the system browser sheet.
+if (isNative) openNewTabLinksInBrowser()
 
 void activate(initialLocale()).finally(() => {
   createRoot(document.getElementById('root')!).render(

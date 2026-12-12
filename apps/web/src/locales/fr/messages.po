@@ -849,6 +849,10 @@ msgstr "Une blessure, une zone douloureuse, un problème de santé."
 msgid "And this as the push address for every kind of data (workouts, sleep, daily summaries, HRV, deregistrations):"
 msgstr "Et celle-ci comme adresse d’envoi pour chaque type de données (séances, sommeil, résumés du jour, VFC, déconnexions) :"
 
+#: src/components/AdminInsights.tsx
+msgid "Android app"
+msgstr "application Android"
+
 #: src/components/SetupFlow.tsx
 msgid "Ankle"
 msgstr "Cheville"
@@ -2557,6 +2561,10 @@ msgstr "J’ai 18 ans ou plus."
 msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
 msgstr "Je suis ton coach. Parle-moi un peu de toi : je construis tes séances autour de ta semaine, puis je les ajuste au fil de l’eau."
 
+#: src/components/Consent.tsx
+msgid "If you joined through a link with a short code in it, like an ad or a post, we keep that code to see which links bring people, only as totals."
+msgstr "Si ton inscription vient d’un lien avec un petit code, comme une pub ou un post, on garde ce code pour voir quels liens amènent du monde, uniquement en totaux."
+
 #: src/components/SetupFlow.tsx
 msgid "If you know it"
 msgstr "Si tu le sais"
@@ -2632,6 +2640,10 @@ msgstr "Invité {0}, pas encore inscrit"
 msgid "Invited. Email isn't set up, so tell them yourself."
 msgstr "Invité. L’e-mail n’est pas configuré, préviens cette personne toi-même."
 
+#: src/components/AdminInsights.tsx
+msgid "iPhone app"
+msgstr "application iPhone"
+
 #: src/components/SyncBar.tsx
 msgid "Issues"
 msgstr "Problèmes"
@@ -2642,6 +2654,7 @@ msgid "It hurts"
 msgstr "Ça me fait mal"
 
 #: src/components/Admin.tsx
+#: src/components/AdminInsights.tsx
 msgid "Joined"
 msgstr "Date d’inscription"
 
@@ -3385,6 +3398,10 @@ msgstr "Aucune blessure"
 msgid "No injuries noted"
 msgstr "Aucune blessure notée"
 
+#: src/components/AdminInsights.tsx
+msgid "No link code"
+msgstr "Sans code"
+
 #: src/components/Forecast.tsx
 msgid "No logs yet"
 msgstr "Pas encore d’enregistrement"
@@ -3744,6 +3761,10 @@ msgstr "Payer et envoyer"
 #: src/components/Membership.tsx
 msgid "Pay once, never renews."
 msgstr "Un seul paiement, sans renouvellement."
+
+#: src/components/AdminInsights.tsx
+msgid "Paying"
+msgstr "Payants"
 
 #: src/components/Membership.tsx
 msgid "Paying means you agree to the <0>terms</0> and the <1>privacy notice</1>."
@@ -5450,6 +5471,10 @@ msgstr "On construit la semaine autour de toi."
 msgid "We'll start gently and build from there."
 msgstr "On commence en douceur, et on construit à partir de là."
 
+#: src/components/AdminInsights.tsx
+msgid "website"
+msgstr "site web"
+
 #: src/components/Plan.tsx
 msgid "Week"
 msgstr "Semaine"
@@ -5619,6 +5644,10 @@ msgstr "D’où vient « {0} »"
 #: src/components/EventCards.tsx
 msgid "Where (optional)"
 msgstr "Où (facultatif)"
+
+#: src/components/AdminInsights.tsx
+msgid "Where members come from"
+msgstr "D’où viennent les membres"
 
 #: src/components/SetupFlow.tsx
 msgid "Where you start"

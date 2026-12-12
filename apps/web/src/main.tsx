@@ -2,6 +2,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { I18nProvider, useLingui } from '@lingui/react'
 import { App } from './App'
+import { noteRef } from './cameFrom'
 import { ConsentGate } from './components/Consent'
 import { AuthGate } from './components/SignIn'
 import { GiftPage } from './components/GiftPage'
@@ -20,6 +21,7 @@ import './styles.css'
 import './coach.css'
 
 reloadOnStaleBuild()
+noteRef()
 applyWinterIcon()
 initTheme()
 

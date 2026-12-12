@@ -37,7 +37,7 @@ from pydantic import BaseModel, Field
 
 from app import roles
 from app.auth import require_admin
-from app.coach import access, allowance, app_use, red_flags, test_member, use_clock
+from app.coach import access, allowance, app_use, came_from, red_flags, test_member, use_clock
 from app.container import get_container
 from app.models import (
     Access,
@@ -440,6 +440,14 @@ class UseTotalOut(BaseModel):
     last_30_days: int
 
 
+class CameFromOut(BaseModel):
+    ref: str | None
+    platform: str
+    joined: int
+    with_plan: int
+    paying: int
+
+
 class UseOut(BaseModel):
     members: int
     joined_7d: int
@@ -452,6 +460,7 @@ class UseOut(BaseModel):
     first_week_workout: ShareOut
     training_after_4_weeks: ShareOut
     totals: list[UseTotalOut]
+    came_from: list[CameFromOut] = []
 
 
 @router.get("/admin/use", response_model=UseOut)
@@ -467,4 +476,7 @@ def use(_: str = Depends(require_admin)) -> UseOut:
                                         of=n.training_after_4_weeks.of),
         totals=[UseTotalOut(name=name, last_7_days=w, last_30_days=m)
                 for name, w, m in app_use.totals(repo)],
+        came_from=[CameFromOut(ref=t.ref, platform=t.platform, joined=t.joined,
+                               with_plan=t.with_plan, paying=t.paying)
+                   for t in came_from.totals(repo)],
     )

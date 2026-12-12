@@ -14,6 +14,9 @@
 * GET /me/plan — what their coaching includes now (trial, Coach, Free) and what they
   pay for (subscription state, one-month pass), whether this server takes payments, and
   the prices on sale (none when the provider can't be reached right now).
+* POST /me/came-from — where a new member came from: the `?ref=` code of the link they
+  followed (if any) and the app they joined in; kept once, in their first days only
+  (app.coach.came_from). Always 204, so the app never has to care.
 * POST /me/start-over — Settings → Start over: all training data goes (plans, workouts,
   health data, profile, chat); the account, membership and consent stay (409 while the
   coach is still answering). The next open is a new member's setup.
@@ -26,11 +29,11 @@ from __future__ import annotations
 import json
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app import i18n
 from app.auth import get_user_id
-from app.coach import consent, my_data
+from app.coach import came_from, consent, my_data
 from app.container import get_container
 
 router = APIRouter()
@@ -55,6 +58,17 @@ def delete_me(user_id: str = Depends(get_user_id)) -> dict[str, str | bool]:
         raise HTTPException(status_code=502, detail={
             "reason": "payments_unavailable", "message": str(exc)}) from exc
     return {"status": "deleted", "sign_in_deleted": sign_in_deleted}
+
+
+class CameFromIn(BaseModel):
+    ref: str | None = Field(default=None, max_length=64)
+    platform: str = Field(default="web", max_length=16)
+
+
+@router.post("/me/came-from", status_code=204)
+def came_from_(body: CameFromIn, user_id: str = Depends(get_user_id)) -> Response:
+    came_from.record(get_container().repo, user_id, body.ref, body.platform)
+    return Response(status_code=204)
 
 
 @router.post("/me/start-over")

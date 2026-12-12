@@ -47,3 +47,14 @@ class UseCount(Base):
     day: str  # YYYY-MM-DD, UTC
     name: str
     count: int = 0
+
+
+class CameFrom(Base):
+    """Where one person came from when they joined (app.coach.came_from): the short
+    `?ref=` code of the link or ad they followed, if any, and the app they joined in.
+    Recorded once, shown to admins only as totals, deleted with the account."""
+
+    user_id: str
+    ref: str | None = None
+    platform: str = "web"  # web, ios or android
+    at: datetime = Field(default_factory=utcnow)

@@ -174,6 +174,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
         "coach_use": _dump(repo.list_usage(user_id)),
         "feedback": [f.model_dump(mode="json", exclude={"user_id"})
                      for f in repo.list_feedback(user_id)],
+        "came_from": (cf.model_dump(mode="json", exclude={"user_id"})
+                      if (cf := repo.get_came_from(user_id)) else None),
     }
 
 

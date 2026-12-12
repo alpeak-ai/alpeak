@@ -835,7 +835,7 @@ msgstr "Alpeak se met à jour. Réessaie dans quelques secondes."
 
 #: src/components/Membership.tsx
 msgid "Already a member? Restore your membership"
-msgstr "Déjà membre ? Récupérer mon abonnement"
+msgstr "Déjà membre ? Récupérer mon abonnement"
 
 #: src/components/KnownWeights.tsx
 msgid "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."

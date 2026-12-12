@@ -5,6 +5,7 @@ import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../hea
 import { isNative } from '../native'
 import { capabilityLine, syncFailureReason } from '../lib/integrations'
 import { errMsg } from '../lib/sessionOps'
+import { useFeature } from '../lib/features'
 import { useStore } from '../store'
 import type { Activity, Integration, Integrations } from '../types'
 import { activityTitle } from './Activities'
@@ -46,13 +47,17 @@ export function integrationsBadge(i: Integrations | null): [Conn, string] {
 /** Settings → Connected apps: every data / workout provider, connect or manage one. */
 export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
   const { integrations } = useStore()
+  const recoveryData = useFeature('recovery_data')
   const [open, setOpen] = useState<string | null>(null)
   const provider = integrations?.providers.find((p) => p.id === open) ?? null
   // Back returns to the list; Close closes both (one tap back to Settings).
   if (provider) return <ProviderSheet provider={provider} onClose={onClose} onBack={() => setOpen(null)} />
   return (
     <Sheet title={t`Connected apps`} onClose={onClose}>
-      <p className="hint integrations-lead"><Trans>Connect where your workouts and recovery come from. The coach uses all of them.</Trans></p>
+      {/* What connecting gets them, in two everyday moments (once the data eases workouts on its own). */}
+      <p className="hint integrations-lead">{recoveryData
+        ? t`Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg day.`
+        : t`Connect where your workouts and recovery come from. The coach uses all of them.`}</p>
       <div className="integration-list">
         {(integrations?.providers ?? []).map((p) => {
           const [conn, text] = providerBadge(p)

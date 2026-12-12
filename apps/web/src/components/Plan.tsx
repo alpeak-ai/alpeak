@@ -38,6 +38,8 @@ export function Plan() {
   // The holiday check-in's "Away" tap opens the sheet on Away, with the days filled in.
   const [awayAsk] = useState<AwayRequest | null>(() => takeAwayRequest())
   useEffect(() => { if (awayAsk) setEventSheet(true) }, [awayAsk])
+  // From the Plan menu ("Away or busy"): the sheet opens on Away.
+  const [fromMenu, setFromMenu] = useState(false)
   // A link to one workout (/plan?workout=<id>, e.g. from a watch app's calendar) opens it.
   const [linked] = useState(() => new URLSearchParams(window.location.search).get('workout'))
   useEffect(() => {
@@ -284,7 +286,7 @@ export function Plan() {
           title={t`Plan`}
           onClose={() => setPlanMenu(false)}
           actions={[
-            { label: t`Add an event`, keepOpen: true, onClick: () => { setPlanMenu(false); setEventSheet(true) } },
+            { label: t`Away or busy`, keepOpen: true, onClick: () => { setPlanMenu(false); setFromMenu(true); setEventSheet(true) } },
             { label: t`Review my progress`, onClick: review },
             ...(integrations?.any_connected ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
           ]}
@@ -293,8 +295,8 @@ export function Plan() {
       {eventSheet && (
         <EventSheet
           busy={busy === 'event'}
-          initial={awayAsk ?? undefined}
-          onClose={() => setEventSheet(false)}
+          initial={awayAsk ?? (fromMenu ? {} : undefined)}
+          onClose={() => { setEventSheet(false); setFromMenu(false) }}
           onSave={(body) => void run('event', async () => {
             const out = await addEvent(planId, body)
             replacePlan(out.plan)

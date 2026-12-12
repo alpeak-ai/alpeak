@@ -22,7 +22,7 @@ import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
-import { eventMeta } from './EventCards'
+import { eventMeta, openAwaySheet } from './EventCards'
 import { ProgressLink } from './Progress'
 import { MakeItYours } from './MakeItYours'
 import { msg, plural, t } from '@lingui/core/macro'
@@ -199,6 +199,7 @@ export function Today() {
           onClose={() => setDayFor(null)}
           onOpen={(s) => { setDayFor(null); setDetailFor(s) }}
           onAsk={(text) => { setDayFor(null); goCoach(text) }}
+          onAway={(d) => { setDayFor(null); openAwaySheet(d); setTab('plan') }}
         />
       )}
       {activityFor && (
@@ -388,10 +389,12 @@ function StretchCard({ session: s, onOpen, onStart, onMenu }: {
 }
 
 /** One day from the week strip: its workouts and events, or a way to add one. */
-function DaySheet({ day, today, sessions, events, activities = [], onActivity, onClose, onOpen, onAsk }: {
+function DaySheet({ day, today, sessions, events, activities = [], onActivity, onClose, onOpen, onAsk, onAway }: {
   day: string; today: string; sessions: Session[]; events: PlannedEvent[]
   activities?: Activity[]; onActivity?: (a: Activity) => void
   onClose: () => void; onOpen: (s: Session) => void; onAsk: (text: string) => void
+  /** Away or busy from this day: the Plan's sheet, on Away, starting that day. */
+  onAway?: (day: string) => void
 }) {
   const long = fmtDay(day, { weekday: 'long', day: 'numeric', month: 'long' })
   const past = day < today
@@ -440,6 +443,9 @@ function DaySheet({ day, today, sessions, events, activities = [], onActivity, o
           <button className="btn secondary block" onClick={() => onAsk(isToday ? t`Can you add a workout today?` : t`Can you add a workout on ${long}?`)}>
             {sessions.length ? t`Add another workout with the coach` : t`Plan a workout with the coach`}
           </button>
+        )}
+        {!past && onAway && (
+          <button className="btn secondary block" onClick={() => onAway(day)}><Trans>Away or busy</Trans></button>
         )}
       </div>
     </Sheet>

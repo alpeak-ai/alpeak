@@ -88,6 +88,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Thumbs up or down per exercise when logging; a thumbs down swaps it out of the workouts ahead."),
         default="admins",
     ),
+    Feature(
+        "recovery_data",
+        i18n.N_("Workouts follow sleep and recovery"),
+        i18n.N_("A short night or low recovery in their health data makes today's workout lighter on its own, and the check-in fills in their sleep."),
+        default="admins",
+    ),
 )
 
 

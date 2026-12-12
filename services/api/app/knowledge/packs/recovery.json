@@ -383,7 +383,8 @@
         "variable": "heart rate variability",
         "effect": "trends over several days, not single readings",
         "rules": [
-          "recovery.hrv_trend.v1"
+          "recovery.hrv_trend.v1",
+          "readiness.ease_from_data.v1"
         ]
       }
     },
@@ -434,7 +435,8 @@
         "variable": "acute sleep loss",
         "effect": "performance a few percent lower the next day, strength included",
         "rules": [
-          "readiness.ease_today.v1"
+          "readiness.ease_today.v1",
+          "readiness.ease_from_data.v1"
         ]
       }
     },

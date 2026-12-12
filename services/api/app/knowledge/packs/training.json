@@ -746,7 +746,8 @@
         "rules": [
           "effort.rir.v1",
           "events.ease_after_sport.v1",
-          "readiness.ease_today.v1"
+          "readiness.ease_today.v1",
+          "readiness.ease_from_data.v1"
         ]
       }
     },

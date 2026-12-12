@@ -3,19 +3,25 @@
 * GET /me/calendar: the athlete's link secret, or null; and whether they have the feature.
 * POST /me/calendar: a new link (the old one stops working).
 * DELETE /me/calendar: stop sharing.
+* PUT /me/calendar/blocks: the phone's calendar as plain blocks (no titles), next three
+  weeks; the coach acts on the first clash with a planned workout (app/coach/calendar_read.py)
+  and says what it did, with Undo. DELETE /me/calendar/blocks: stop (blocks dropped).
 * GET /calendar/{token}.ics: the feed itself. No sign-in (a calendar app fetches it): the
   secret in the link is the key. Unknown, ended or switched-off links answer 404.
 """
 
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app import features
 from app.auth import get_user_id
-from app.coach import calendar_feed
+from app.coach import calendar_feed, calendar_read
 from app.container import get_container
+from app.models import CalendarBlock
 
 router = APIRouter()
 
@@ -62,3 +68,27 @@ def calendar_ics(token: str) -> Response:
         calendar_feed.feed(repo, user_id), media_type="text/calendar; charset=utf-8",
         headers={"Cache-Control": "private, max-age=900", "X-Robots-Tag": "noindex"},
     )
+
+
+class CalendarBlocksIn(BaseModel):
+    blocks: list[CalendarBlock] = Field(default_factory=list, max_length=calendar_read.MAX_BLOCKS * 2)
+
+
+@router.put("/me/calendar/blocks", response_model=calendar_read.Reacted)
+def calendar_blocks(body: CalendarBlocksIn, user_id: str = Depends(get_user_id)
+                    ) -> calendar_read.Reacted:
+    c = get_container()
+    if not features.is_on(calendar_feed.FEATURE, user_id, c.repo):
+        raise HTTPException(404, "not available")
+    user = c.repo.get_user_model(user_id)
+    return calendar_read.react(c.repo, c.catalog, user, body.blocks, date.today())
+
+
+@router.delete("/me/calendar/blocks", status_code=204)
+def stop_calendar_blocks(user_id: str = Depends(get_user_id)) -> Response:
+    repo = get_container().repo
+    user = repo.get_user_model(user_id)
+    if user.calendar_blocks:
+        user.calendar_blocks = []
+        repo.save_user_model(user)
+    return Response(status_code=204)

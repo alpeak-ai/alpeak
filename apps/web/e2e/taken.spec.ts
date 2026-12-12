@@ -50,3 +50,25 @@ test('taken: do it later, then swap it for now', async ({ page, request }) => {
     await gymMoment(request, null)
   }
 })
+
+test('the saved workout says the next weight for the first lift', async ({ page, request }) => {
+  await onboard(page)
+  await gymMoment(request, 'on')
+  try {
+    const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
+    const first = plans[0].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))[0]
+    await page.clock.install({ time: new Date(`${first.date}T09:00:00+01:00`) })
+    await page.clock.resume()
+    await page.reload()
+    await tab(page, 'Today').click()
+    await startWorkout(page)
+    const live = page.getByTestId('live-workout')
+    const name = (await live.getByRole('heading', { level: 1 }).textContent())!
+    await live.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.getByRole('button', { name: 'Finish' }).click()
+    await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
+    await expect(page.getByText(new RegExp(`^Workout logged\\. Next ${name}: [\\d.,]+ kg\\.$`))).toBeVisible()
+  } finally {
+    await gymMoment(request, null)
+  }
+})

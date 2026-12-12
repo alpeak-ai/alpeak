@@ -128,7 +128,8 @@ interface Store {
   /** The coach opened over the live workout (its chat button): the workout stays underneath. */
   coachOverWorkout: boolean
   setCoachOverWorkout: (on: boolean) => void
-  reloadPlan: () => Promise<void>
+  /** Fetch the plan again; resolves to it (null when there is none or it can't ask). */
+  reloadPlan: () => Promise<Plan | null>
   reloadProfile: () => Promise<void>
   /** Where onboarding stands (no plan yet): the question now, the recap card, how many
    *  answers are in, and whether to show the welcome. Null until loaded / with a plan. */
@@ -271,8 +272,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setOffline(false)
       setPlan(latest)
       writeCachedPlan(latest)
+      return latest
     } catch {
       setOffline(true)
+      return null
     } finally {
       setPlanLoaded(true)
     }

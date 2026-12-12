@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
-import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
+import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
 import { countUse, doneInsteadOptions, getHowTo, sessionBests } from '../api'
 import { localIso } from '../lib/healthUpload'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { fitStep, weightStep } from '../lib/weights'
 import { Figure } from '../figure/Figure'
@@ -139,6 +139,18 @@ export function withLater(list: Prescription[], later: string[]): Prescription[]
   }
   const rank = (g: Prescription[]) => Math.max(...g.map((x) => later.indexOf(x.id)))
   return [...groups.filter((g) => rank(g) < 0), ...groups.filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b))].flat()
+}
+
+/** The weight the next workout still to do sets for `exerciseId`, from the plan as it is after
+ *  a save (null: no workout ahead has it, or it has no weight set). */
+export function nextWeight(plan: Plan, done: Session, exerciseId: string): number | null {
+  const ahead = allSessions(plan).filter((o) => o.id !== done.id && o.date >= done.date && isOpen(o))
+    .sort((a, b) => a.date.localeCompare(b.date))
+  for (const o of ahead) {
+    const p = o.prescriptions.find((q) => q.exercise_id === exerciseId)
+    if (p) return p.start_kg ?? null
+  }
+  return null
 }
 
 function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
@@ -639,6 +651,11 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     })))
   }
 
+  /** The first lift done today with a weight: the one the summary toast talks about. */
+  function leadLift(): Prescription | null {
+    return list.find((x) => !isTimed(x) && (sets[x.id] ?? []).some((r) => r.done && (num(r.kg) ?? 0) > 0)) ?? null
+  }
+
   async function save() {
     if (!plan) return
     setBusy(true)
@@ -648,7 +665,13 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       const r = await saveLog(plan.id, session, entries, offline, warmUp, localIso(new Date(startedAt)))
       replacePlan(patchSession(plan, session.id, { status: 'done' }))
       store(null)
-      toast(r === 'queued' ? t`Saved offline, will sync` : t`Workout logged`)
+      // With the gym moment on, the toast says what today changed: the next workout's
+      // weight for the first lift done today (set by the server from these sets).
+      const lead = gym && r !== 'queued' ? leadLift() : null
+      const fresh = lead ? await reloadPlan() : null
+      const next = lead && fresh ? nextWeight(fresh, session, lead.exercise_id) : null
+      toast(r === 'queued' ? t`Saved offline, will sync`
+        : next != null && lead ? t`Workout logged. Next ${lead.display_name}: ${formatNumber(next)} kg.` : t`Workout logged`)
       onClose()
       if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe))
       void refreshPending()

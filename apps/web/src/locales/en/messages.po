@@ -5806,6 +5806,12 @@ msgstr "Workout length"
 msgid "Workout logged"
 msgstr "Workout logged"
 
+#. placeholder {0}: lead.display_name
+#. placeholder {1}: formatNumber(next)
+#: src/components/LiveWorkout.tsx
+msgid "Workout logged. Next {0}: {1} kg."
+msgstr "Workout logged. Next {0}: {1} kg."
+
 #: src/components/SyncBar.tsx
 msgid "Workout sent"
 msgstr "Workout sent"

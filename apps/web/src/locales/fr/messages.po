@@ -5806,6 +5806,12 @@ msgstr "Durée de séance"
 msgid "Workout logged"
 msgstr "Séance enregistrée"
 
+#. placeholder {0}: lead.display_name
+#. placeholder {1}: formatNumber(next)
+#: src/components/LiveWorkout.tsx
+msgid "Workout logged. Next {0}: {1} kg."
+msgstr "Séance enregistrée. {0}, la prochaine fois : {1} kg."
+
 #: src/components/SyncBar.tsx
 msgid "Workout sent"
 msgstr "Séance envoyée"

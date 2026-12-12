@@ -476,6 +476,10 @@ msgstr "{reps, plural, one {# rép.} other {# rép.}}"
 msgid "{reps} reps"
 msgstr "{reps} rép."
 
+#: src/components/Today.tsx
+msgid "{sessions, plural, one {Your history is in: # strength workout. The weights on your next workouts now come from your own lifts.} other {Your history is in: # strength workouts. The weights on your next workouts now come from your own lifts.}}"
+msgstr "{sessions, plural, one {Ton historique est arrivé : # séance de musculation. Les poids de tes prochaines séances partent maintenant de tes propres séries.} other {Ton historique est arrivé : # séances de musculation. Les poids de tes prochaines séances partent maintenant de tes propres séries.}}"
+
 #: src/components/ProfileCards.tsx
 msgid "{set} of {total} movements set"
 msgstr "{set} mouvements sur {total} renseignés"
@@ -1306,6 +1310,7 @@ msgstr "S’efface après 4 jours, ou dès que tu dis que ça va."
 #: src/components/Plan.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/SyncBar.tsx
+#: src/components/Today.tsx
 #: src/components/ui/Sheet.tsx
 msgid "Close"
 msgstr "Fermer"
@@ -5991,6 +5996,10 @@ msgstr "Ton objectif, ta semaine, ton matériel…"
 #: src/components/Tour.tsx
 msgid "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
 msgstr "Tes objectifs, ton planning, ton matériel et ce qu’il faut prendre en compte. Sous Niveau, choisis ce que tu sais déjà faire, comme les pompes ou les tractions, pour que tes séances démarrent au bon niveau."
+
+#: src/components/Today.tsx
+msgid "Your history is in. The weights on your next workouts now come from your own lifts."
+msgstr "Ton historique est arrivé. Les poids de tes prochaines séances partent maintenant de tes propres séries."
 
 #: src/components/Membership.tsx
 msgid "Your last payment didn't go through. Update it in {store} to keep your membership."

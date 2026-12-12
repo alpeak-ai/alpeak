@@ -476,6 +476,10 @@ msgstr "{reps, plural, one {# rep} other {# reps}}"
 msgid "{reps} reps"
 msgstr "{reps} reps"
 
+#: src/components/Today.tsx
+msgid "{sessions, plural, one {Your history is in: # strength workout. The weights on your next workouts now come from your own lifts.} other {Your history is in: # strength workouts. The weights on your next workouts now come from your own lifts.}}"
+msgstr "{sessions, plural, one {Your history is in: # strength workout. The weights on your next workouts now come from your own lifts.} other {Your history is in: # strength workouts. The weights on your next workouts now come from your own lifts.}}"
+
 #: src/components/ProfileCards.tsx
 msgid "{set} of {total} movements set"
 msgstr "{set} of {total} movements set"
@@ -1306,6 +1310,7 @@ msgstr "Clears after 4 days, or as soon as you say it's fine."
 #: src/components/Plan.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/SyncBar.tsx
+#: src/components/Today.tsx
 #: src/components/ui/Sheet.tsx
 msgid "Close"
 msgstr "Close"
@@ -5991,6 +5996,10 @@ msgstr "Your goal, your week, your equipment…"
 #: src/components/Tour.tsx
 msgid "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
 msgstr "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
+
+#: src/components/Today.tsx
+msgid "Your history is in. The weights on your next workouts now come from your own lifts."
+msgstr "Your history is in. The weights on your next workouts now come from your own lifts."
 
 #: src/components/Membership.tsx
 msgid "Your last payment didn't go through. Update it in {store} to keep your membership."

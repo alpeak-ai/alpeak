@@ -300,6 +300,10 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
     )
     if msg:
         post_assistant_message(c.repo, msg, user_id=user_id)
+        # The history sets the starting weights ahead, and Today says so once.
+        from app.coach import history_note
+
+        history_note.after_history(c.repo, user_id, msg)
 
 
 def _send(c: Container, job: SyncJob, *, plan: Plan | None, user_id: str, failed: dict[str, str]) -> str:

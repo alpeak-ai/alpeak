@@ -3,7 +3,7 @@ import { PushAsk } from './PushAsk'
 import { WhatsNew } from './WhatsNew'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import { getSyncedSleep, saveReadiness, undoChange } from '../api'
+import { getHistoryNote, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { useFeature } from '../lib/features'
 import { syncQueue } from '../offlineQueue'
 import { useStore } from '../store'
@@ -153,6 +153,8 @@ export function Today() {
 
       {/* What matters today, first: the workout, then how they feel (a rough day eases it). */}
       {upNext}
+
+      <HistoryNote />
 
       {stretchToday && (
         <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={setLiveFor} onMenu={setMenuFor} />
@@ -605,6 +607,31 @@ function WeekCard({ sessions, stretches = [], today, onDay, active, children }: 
 
 /** A run or match made this workout lighter on arrival (rule events.ease_after_sport.v1):
  *  its Why line says so. */
+/** The first sync's strength history set the weights ahead: said once, until closed. */
+function HistoryNote() {
+  const [sessions, setSessions] = useState<number | null>(null)
+  useEffect(() => {
+    let live = true
+    getHistoryNote().then((n) => { if (live && n.workouts_changed) setSessions(n.sessions ?? 0) }).catch(() => {})
+    return () => { live = false }
+  }, [])
+  if (sessions == null) return null
+  const close = () => { setSessions(null); void markHistoryNoteSeen().catch(() => {}) }
+  return (
+    <section className="card compact" data-testid="history-note">
+      <div className="readiness-done">
+        <span className="grow">{sessions > 0
+          ? plural(sessions, {
+            one: 'Your history is in: # strength workout. The weights on your next workouts now come from your own lifts.',
+            other: 'Your history is in: # strength workouts. The weights on your next workouts now come from your own lifts.',
+          })
+          : t`Your history is in. The weights on your next workouts now come from your own lifts.`}</span>
+        <button className="icon-btn" onClick={close} aria-label={t`Close`}><Icon name="close" /></button>
+      </div>
+    </section>
+  )
+}
+
 /** Today's workout as last night's sleep and recovery data left it, with Undo. */
 function recoveryEased(s: Session, planId: string): Eased | null {
   const w = s.why?.find((x) => x.rule === 'readiness.ease_from_data.v1')

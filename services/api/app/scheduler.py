@@ -381,6 +381,10 @@ class BackgroundScheduler:
         )
         if analysis_msg:
             post_assistant_message(c.repo, analysis_msg, user_id=user_id)
+            # The history sets the starting weights ahead, and Today says so once.
+            from app.coach import history_note
+
+            history_note.after_history(c.repo, user_id, analysis_msg)
 
         try:
             plans = c.repo.list_plans(user_id)

@@ -91,7 +91,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         "recovery_data",
         i18n.N_("Workouts follow sleep and recovery"),
-        i18n.N_("A short night or low recovery in their health data makes today's workout lighter on its own, and the check-in fills in their sleep."),
+        i18n.N_("A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."),
         default="admins",
     ),
 )

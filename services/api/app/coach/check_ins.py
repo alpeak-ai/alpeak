@@ -13,6 +13,9 @@ is a reason to ask:
   is something in the way (sleep, stress, pain)?
 - **moving**: losing fat, after week 2: how is the walking and eating going outside the
   workouts (goal.fat_loss_outside.v1)? What happens there does most of the work.
+- **trip**: their phone calendar shows two days or more travelling over planned workouts
+  (app/coach/calendar_read.py): will they train there? A tap opens Away with the days
+  filled in; a calendar can't tell what equipment they'll have, so it's never guessed.
 - **end_of_plan**: the lighter last week starts: how did the plan go, what to keep or
   change? Its answers shape the next plan.
 
@@ -33,7 +36,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import Field, field_validator
 
-from app import i18n
+from app import i18n, i18n_content
 from app.models import Base, CheckIn, Plan, SessionStatus, UserModel
 from app.models.plan import Week
 
@@ -43,7 +46,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-Kind = Literal["first_week", "missed", "recovery", "behind", "moving", "end_of_plan"]
+Kind = Literal["first_week", "missed", "recovery", "behind", "moving", "end_of_plan", "trip"]
 
 #: Days between two check-ins (the end-of-plan one may come sooner: END_GAP_DAYS).
 GAP_DAYS = 6
@@ -73,6 +76,7 @@ ANSWER_VALUES: dict[str, tuple[str, ...]] = {
     "moving": ("most_days", "some_days", "hardly"),
     "eating": ("going_well", "hard"),
     "holidays": ("away", "fewer", "same", "more"),
+    "trip": ("training_there", "no_training", "not_away"),
 }
 
 
@@ -94,6 +98,7 @@ class CheckInAnswer(Base):
     eating: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["eating"]))
     holidays: str | None = Field(default=None,
                                  description=" | ".join(ANSWER_VALUES["holidays"]))
+    trip: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["trip"]))
 
     @field_validator("*", mode="before")
     @classmethod
@@ -123,6 +128,8 @@ each from its own list (anything else: leave it out):
 - eating: going_well | hard (eating a little less)
 - holidays: away | fewer | same | more (the holidays: away somewhere, less time to train,
   as usual, more time than usual)
+- trip: training_there | no_training | not_away (the days away their calendar shows:
+  training while there, no training at all, not away after all)
 Likes, dislikes, pain, events and life changes still go in "heard" as usual.
 """
 
@@ -132,7 +139,7 @@ class Tap:
     label: str  # English source; shown and matched in the reader's language
     field: str
     value: str
-    # "send" answers in the chat; "open_away" opens the Away sheet for the holiday days.
+    # "send" answers in the chat; "open_away" opens the Away sheet for the days in facts.
     action: str = "send"
 
 
@@ -160,6 +167,9 @@ TAPS: dict[str, tuple[Tap, ...]] = {
                  Tap(i18n.N_("Less time than usual"), "holidays", "fewer"),
                  Tap(i18n.N_("Same as usual"), "holidays", "same"),
                  Tap(i18n.N_("More time than usual"), "holidays", "more")),
+    "trip": (Tap(i18n.N_("Yes, I'll train there"), "trip", "training_there", action="open_away"),
+             Tap(i18n.N_("No training while away"), "trip", "no_training"),
+             Tap(i18n.N_("I'm not going"), "trip", "not_away")),
     "end_of_plan": (Tap(i18n.N_("Loved it"), "enjoyment", "enjoying"),
                     Tap(i18n.N_("Too hard"), "difficulty", "too_hard"),
                     Tap(i18n.N_("Too easy"), "difficulty", "too_easy"),
@@ -187,6 +197,10 @@ def question_for(kind: str, facts: dict[str, str | int]) -> str:
                       lift=str(facts.get("lift", "")))
     if kind == "holidays":
         return i18n._("The holidays are coming up. What do they look like for your training?")
+    if kind == "trip":
+        return i18n._("Your calendar shows you away from {start} to {end}. Will you train "
+                      "while you're there?", start=i18n_content.short_date(date.fromisoformat(str(facts["from"]))),
+                      end=i18n_content.short_date(date.fromisoformat(str(facts["until"]))))
     if kind == "moving":
         return i18n._("Two weeks in. Outside your workouts, how are the walking and eating "
                       "going? That's where most of the weight loss happens.")
@@ -263,6 +277,7 @@ _KIND_WORDS = {
     "moving": "how the walking and eating are going outside the workouts (fat loss)",
     "end_of_plan": "how the plan went, now that its lighter last week has started",
     "holidays": "what the holidays look like for their training",
+    "trip": "days away their phone calendar shows: whether they'll train there",
 }
 
 
@@ -305,6 +320,13 @@ def context_note(plan: Plan | None, today: date,
             "there, then record it with plan_event (away_equipment), or unavailable=true if "
             "they won't train at all. Less or more time: the change is on the card. Same as "
             "usual: nothing changes, say so in a few words. Never mention food or eating.")
+    if c.kind == "trip":
+        lines.append(
+            f"The days away are {c.facts.get('from')} to {c.facts.get('until')}. Training "
+            "there: the app opens Away for those days, where they pick their equipment; say "
+            "so in a line and don't guess what they'll have. No training at all: record it "
+            "with plan_event, unavailable=true, for exactly those days. Not going: nothing "
+            "changes, say so in a few words. Never name or guess what the trip is.")
     if c.kind == "end_of_plan":
         lines.append(
             "Then, if they haven't said, ask once what's coming up in the next weeks (a trip, "
@@ -459,8 +481,30 @@ def _holidays(plan: Plan, today: date) -> dict | None:
     return {"from": max(start, today).isoformat(), "until": end.isoformat()}
 
 
+def _trip(repo: Repository, user: UserModel, plan: Plan, today: date) -> dict | None:
+    """The next trip in their phone calendar (two days or more travelling) with planned
+    workouts in it, not asked about yet and not already on the plan as days away."""
+    from app import features
+    from app.coach import calendar_read
+
+    if not user.calendar_blocks or not features.is_on(calendar_read.FEATURE, user.user_id, repo):
+        return None
+    block = _block(plan)
+    asked = {str(c.facts.get("from")) for c in (block.check_ins if block else [])
+             if c.kind == "trip"}
+    for t in calendar_read.trips(calendar_read.keep(user.calendar_blocks, today)):
+        if t.end < today or t.start.isoformat() in asked:
+            continue
+        if any(e.date <= t.end and (e.end_date or e.date) >= t.start
+               and (e.unavailable or e.equipment is not None) for e in plan.events):
+            continue
+        if any(t.start <= s.date <= t.end for s in _ahead(plan, today)):
+            return {"from": max(t.start, today).isoformat(), "until": t.end.isoformat()}
+    return None
+
+
 def due(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
-        today: date) -> tuple[str, dict] | None:
+        today: date, *, only: str | None = None) -> tuple[str, dict] | None:
     """The check-in to ask today, if any: (kind, facts)."""
     block = _block(plan)
     if block is None:
@@ -469,6 +513,11 @@ def due(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
     if last is not None and last.answered_on is None and (today - last.asked_on).days <= OPEN_DAYS:
         return None  # still waiting on the last one
     gap = (today - last.asked_on).days if last is not None else None
+    # Days away come up on a date: asked when seen, whatever was asked lately.
+    if (facts := _trip(repo, user, plan, today)) is not None:
+        return "trip", facts
+    if only is not None:
+        return None
     end = _end_of_plan(plan, today)
     if end is not None and (gap is None or gap >= END_GAP_DAYS):
         return "end_of_plan", end
@@ -491,7 +540,7 @@ def due(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
 
 
 def ask(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
-        today: date) -> CheckIn | None:
+        today: date, *, only: str | None = None) -> CheckIn | None:
     """Post today's check-in to the coach chat (with its taps) and keep it on the plan.
     None when nothing is due."""
     from app.coach import plan_service, red_flags
@@ -499,8 +548,8 @@ def ask(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
 
     if red_flags.plan_pause(user) is not None:
         return None  # the plan is on hold for a health reason: no coaching questions
-    picked = due(repo, catalog, user, plan, today)
-    if picked is None:
+    picked = due(repo, catalog, user, plan, today, only=only)
+    if picked is None or (only is not None and picked[0] != only):
         return None
     kind, facts = picked
     with i18n.use(user.locale):

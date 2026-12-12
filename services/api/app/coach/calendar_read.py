@@ -14,7 +14,7 @@ when the athlete stops it. From them:
   once, with Undo, like any coach change. A sport block becomes a sport event, so heavy
   work for the same muscles isn't the day before.
 * A trip (two days or more travelling) is never acted on here: what they'll have there
-  can't be read from a calendar, so the coach asks (`trips`).
+  can't be read from a calendar, so the coach asks, once per trip (check_ins "trip").
 * Each clash is acted on once (`UserModel.calendar_handled`); taking the change back with
   Undo never brings it back.
 * One change per refresh, so its Undo is the one the athlete sees. The next clash waits
@@ -29,8 +29,16 @@ from typing import Literal
 
 from pydantic import Field
 
-from app import i18n
-from app.coach import event_service, events, pending_proposal, plan_service, training_time
+from app import i18n, i18n_content
+from app.coach import (
+    calendar_feed,
+    check_ins,
+    event_service,
+    events,
+    pending_proposal,
+    plan_service,
+    training_time,
+)
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanVersionConflict, Repository
 from app.models import CalendarBlock, Plan, PlanDiff, PlannedEvent, SessionStatus, UserModel
@@ -38,6 +46,7 @@ from app.models.common import Base
 
 logger = logging.getLogger(__name__)
 
+FEATURE = calendar_feed.FEATURE
 DAYS_AHEAD = 21
 MAX_BLOCKS = 300
 #: Without a known usual time: a day this busy (between 6:00 and 22:00) has no room left.
@@ -185,6 +194,9 @@ def react(repo: Repository, catalog: ExerciseCatalog, user: UserModel, blocks: l
             break
         plan = repo.get_plan(plan.id) or plan
     repo.save_user_model(user)
+    if out.trips:
+        plan = repo.get_plan(plan.id) or plan
+        check_ins.ask(repo, catalog, user, plan, today, only="trip")
     return out
 
 
@@ -229,7 +241,7 @@ def _act(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan
 
 
 def _note(clash: Clash) -> str:
-    day = i18n.day_name(clash.day)
+    day = i18n_content.short_date(clash.day)
     if clash.kind == "travel":
         return i18n._("You're travelling on {day}, so I moved your week around it.", day=day)
     if clash.kind == "sport":

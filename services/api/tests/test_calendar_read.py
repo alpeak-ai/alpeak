@@ -153,7 +153,26 @@ def test_a_trip_is_asked_about_never_acted_on(client):
     out = r.json()
     assert out["note"] == ""
     assert out["trips"] == [{"start": first.date.isoformat(), "end": end.isoformat()}]
-    assert cont.repo.get_plan(plan.id).version == plan.version
+    # No workout moved; the coach asks, with the days filled in for Away.
+    after = cont.repo.get_plan(plan.id)
+    assert [s.date for s in after.all_sessions()] == [s.date for s in plan.all_sessions()]
+    msgs = _messages(cont)
+    assert "Your calendar shows you away from" in msgs[-1].content
+    taps = msgs[-1].quick_replies
+    assert [t["label"] for t in taps] == ["Yes, I'll train there", "No training while away",
+                                          "I'm not going"]
+    assert taps[0]["action"] == "open_away"
+    assert (taps[0]["from"], taps[0]["until"]) == (first.date.isoformat(), end.isoformat())
+    # Asked once per trip.
+    _put(client, [{"start": _at(first.date, 0), "end": _at(end + timedelta(days=1), 0),
+                   "kind": "travel", "all_day": True}])
+    assert len(_messages(cont)) == len(msgs)
+
+
+def _messages(cont):
+    from app.coach.feed import MAIN_CONVERSATION_ID, conversation_key
+
+    return cont.repo.get_messages(conversation_key(SINGLE_USER_ID, MAIN_CONVERSATION_ID))
 
 
 def test_only_three_weeks_kept_and_stopping_drops_them(client):

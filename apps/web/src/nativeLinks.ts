@@ -23,5 +23,7 @@ export function openNewTabLinksInBrowser(): void {
     if (!url) return
     e.preventDefault()
     void Browser.open({ url })
-  })
+    // Capture: sheets stop clicks from bubbling (so they don't close), which would hide
+    // a link inside a sheet (the terms under the purchase options) from a bubbling listener.
+  }, true)
 }

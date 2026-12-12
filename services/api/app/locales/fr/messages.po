@@ -3571,6 +3571,14 @@ msgid "Thumbs up or down per exercise when logging; a thumbs down swaps it out o
 msgstr "Pouce levé ou baissé sur chaque exercice quand on note sa séance ; pouce baissé, il sort des prochaines séances."
 
 #: app/features.py
+msgid "Machine taken"
+msgstr "Machine occupée"
+
+#: app/features.py
+msgid "In the live workout: “Taken?” moves an exercise to the end or swaps it for now, with a weight filled in, even without signal."
+msgstr "Pendant la séance : « Occupé ? » repousse un exercice à la fin ou le remplace pour cette fois, avec un poids déjà proposé, même sans réseau."
+
+#: app/features.py
 msgid "Workouts follow sleep and recovery"
 msgstr "Les séances suivent le sommeil et la récupération"
 

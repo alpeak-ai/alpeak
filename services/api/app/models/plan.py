@@ -87,6 +87,20 @@ def drop_why(trail: list[Why], *kinds: str) -> None:
 PER_IMPLEMENT = ("dumbbell", "kettlebell")
 
 
+#: Equipment used at a spot other people queue for (a machine, a cable station, a rack or
+#: bench for the barbell): where "Taken?" in the live workout makes sense. Dumbbells,
+#: kettlebells and bodyweight work can almost always be done with what's free.
+SHARED_STATION = ("barbell", "cable", "machine")
+
+
+def needs_station(exercise_id: str) -> bool:
+    """Whether `exercise_id` is done at a shared station (SHARED_STATION). Unknown ids: no."""
+    from app.data.exercise_db import get_catalog  # lazy: the catalog imports these models
+
+    ex = get_catalog().get(exercise_id)
+    return ex is not None and ex.equipment in SHARED_STATION
+
+
 def load_per(exercise_id: str) -> str | None:
     """The implement a weight on `exercise_id` is per ("dumbbell" / "kettlebell"), or None
     when it is the whole load. Unknown ids (free-text ad hoc names) count as whole loads."""
@@ -269,6 +283,13 @@ class Prescription(Base):
         weight in the app is compared only within its own exercise, so the convention just
         has to be the same each time; Garmin keeps whatever number is typed on the watch."""
         return load_per(self.exercise_id)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def needs_station(self) -> bool:
+        """Done at a spot others may be using (machine, cable, barbell rack or bench): the
+        live workout offers "Taken?" on these only."""
+        return needs_station(self.exercise_id)
 
 
 class WarmUpStyle(Base):

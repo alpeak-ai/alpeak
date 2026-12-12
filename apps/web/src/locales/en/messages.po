@@ -130,8 +130,10 @@ msgstr "{0} disconnected"
 msgid "{0} is up {kg} kg since {since}."
 msgstr "{0} is up {kg} kg since {since}."
 
+#. placeholder {0}: formatNumber(o.guess_kg)
 #. placeholder {0}: kg(n)
 #: src/components/Progress.tsx
+#: src/components/TakenSheet.tsx
 msgid "{0} kg"
 msgstr "{0} kg"
 
@@ -200,6 +202,11 @@ msgstr "{0} reps"
 #: src/components/WarmUp.tsx
 msgid "{0} s"
 msgstr "{0} s"
+
+#. placeholder {0}: p.display_name
+#: src/components/LiveWorkout.tsx
+msgid "{0}, at an easy pace"
+msgstr "{0}, at an easy pace"
 
 #. placeholder {0}: p.display_name
 #: src/components/LiveWorkout.tsx
@@ -998,6 +1005,11 @@ msgstr "Away: {0}"
 msgid "Back"
 msgstr "Back"
 
+#. placeholder {0}: planned.display_name
+#: src/components/TakenSheet.tsx
+msgid "Back to {0}"
+msgstr "Back to {0}"
+
 #: src/components/LoginPage.tsx
 msgid "Back to Alpeak"
 msgstr "Back to Alpeak"
@@ -1702,6 +1714,10 @@ msgstr "Dislikes"
 msgid "Dismiss"
 msgstr "Dismiss"
 
+#: src/components/TakenSheet.tsx
+msgid "Do it later"
+msgstr "Do it later"
+
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Do it today"
@@ -1798,6 +1814,10 @@ msgstr "Easy {r} between efforts, keep moving"
 #: src/components/WarmUp.tsx
 msgid "Easy pace"
 msgstr "Easy pace"
+
+#: src/components/LiveWorkout.tsx
+msgid "Easy to finish"
+msgstr "Easy to finish"
 
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -2619,6 +2639,10 @@ msgstr "Instead of {0}"
 msgid "Instead of {name}"
 msgstr "Instead of {name}"
 
+#: src/components/TakenSheet.tsx
+msgid "Instead, for now"
+msgstr "Instead, for now"
+
 #: src/components/ProfileCards.tsx
 msgid "Intermediate"
 msgstr "Intermediate"
@@ -3368,6 +3392,7 @@ msgid "no ceiling"
 msgstr "no ceiling"
 
 #: src/components/SwapSheet.tsx
+#: src/components/TakenSheet.tsx
 msgid "No close swap for this one."
 msgstr "No close swap for this one."
 
@@ -4881,6 +4906,11 @@ msgid "Syncing…"
 msgstr "Syncing…"
 
 #: src/components/LiveWorkout.tsx
+#: src/components/TakenSheet.tsx
+msgid "Taken?"
+msgstr "Taken?"
+
+#: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"
 msgstr "Talk to your coach"
 
@@ -5789,6 +5819,12 @@ msgstr "Workout length"
 #: src/components/LogReview.tsx
 msgid "Workout logged"
 msgstr "Workout logged"
+
+#. placeholder {0}: lead.display_name
+#. placeholder {1}: formatNumber(next)
+#: src/components/LiveWorkout.tsx
+msgid "Workout logged. Next {0}: {1} kg."
+msgstr "Workout logged. Next {0}: {1} kg."
 
 #: src/components/SyncBar.tsx
 msgid "Workout sent"

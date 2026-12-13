@@ -2,9 +2,12 @@
  *  workouts are left to the hardest week, and takes you to that week. Off, it's a picture. */
 import type { APIRequestContext } from '@playwright/test'
 import { API_URL } from './env'
-import { expect, onboard, tab, test } from './fixtures'
+import { expect, onboard, startWorkout, tab, test } from './fixtures'
 
-async function climb(request: APIRequestContext, mode: 'on' | null) {
+type Day = { id: string; date: string }
+type PlanShape = { id: string; blocks: { weeks: { sessions: Day[] }[] }[] }
+
+async function climb(request: APIRequestContext, mode: 'on' | 'off' | null) {
   const r = await request.put(`${API_URL}/admin/features/climb`, { data: { mode } })
   expect(r.ok()).toBeTruthy()
 }
@@ -29,7 +32,41 @@ test('the flag at the end of the programme shows the workouts left and opens the
 
 test('with the switch off, the flag is only a picture', async ({ page }) => {
   await onboard(page)
+  await climb(page.request, 'off')
+  await page.reload()
   await tab(page, 'Plan').click()
   await expect(page.getByTestId('ridge')).toBeVisible()
   await expect(page.getByTestId('ridge-flag')).toHaveCount(0)
+})
+
+test('the last workout of the programme is celebrated, and the flag says so after', async ({ page }) => {
+  await onboard(page)
+  await climb(page.request, 'on')
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
+  const plan = plans[plans.length - 1]
+  const days = plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
+  const last = days[days.length - 1]
+  for (const d of days.slice(0, -1)) {
+    const r = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${d.id}/status`, { data: { status: 'done' } })
+    expect(r.ok()).toBeTruthy()
+  }
+  await page.clock.install({ time: new Date(`${last.date}T09:00:00+01:00`) })
+  await page.clock.resume()
+  await page.reload()
+  await tab(page, 'Plan').click()
+  // The last week has started: the next climb shows behind the flag.
+  await expect(page.getByTestId('ridge-next')).toBeVisible()
+  await tab(page, 'Today').click()
+  await startWorkout(page)
+  await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish' }).click()
+  const summary = page.getByTestId('live-summary')
+  const moment = summary.getByTestId('climb-moment')
+  await expect(moment).toContainText('You made it to the top!')
+  await expect(moment).toContainText(`${days.length} workouts, from the first to the last`)
+  await expect(moment).toContainText('Your next climb starts higher')
+  await summary.getByRole('button', { name: 'Save workout' }).click()
+  await tab(page, 'Plan').click()
+  await page.getByTestId('ridge-flag').click()
+  await expect(page.getByTestId('summit-sheet')).toContainText('You made it to the top!')
 })

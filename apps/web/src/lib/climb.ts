@@ -44,3 +44,29 @@ export function reachesTheTop(plan: Plan, sessionId: string): boolean {
   const left = planWeeks(plan).flatMap(({ week }) => week.sessions).filter(open)
   return left.length === 1 && left[0].id === sessionId
 }
+
+/** A moment on the climb worth stopping for, reached by finishing `sessionId` now:
+ *  the first week done, halfway up, the last week started, or the top. */
+export type ClimbMoment = { kind: 'top' | 'last_stretch' | 'halfway' | 'first_week'; done: number; left: number; weeks: number }
+
+export function climbMoment(plan: Plan, sessionId: string): ClimbMoment | null {
+  const weeks = planWeeks(plan)
+  const all = weeks.flatMap(({ week }) => week.sessions)
+  const me = all.find((s) => s.id === sessionId)
+  if (!me || !open(me)) return null
+  const counted = all.filter((s) => s.status !== 'skipped')
+  const before = counted.filter(done).length
+  const after = before + 1
+  const left = counted.length - after
+  const base = { done: after, left, weeks: weeks.length }
+  if (left === 0) return { kind: 'top', ...base }
+  const last = weeks[weeks.length - 1]?.week.sessions ?? []
+  const restAfter = all.filter((s) => s.id !== sessionId && open(s))
+  const lastIds = new Set(last.map((s) => s.id))
+  if (weeks.length > 2 && !lastIds.has(sessionId) && restAfter.length > 0 && restAfter.every((s) => lastIds.has(s.id))) return { kind: 'last_stretch', ...base }
+  const half = counted.length / 2
+  if (counted.length >= 6 && before < half && after >= half) return { kind: 'halfway', ...base }
+  const first = weeks[0]?.week.sessions ?? []
+  if (weeks.length > 2 && first.some((s) => s.id === sessionId) && first.every((s) => s.id === sessionId || !open(s))) return { kind: 'first_week', ...base }
+  return null
+}

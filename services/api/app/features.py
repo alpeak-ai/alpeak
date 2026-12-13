@@ -97,7 +97,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         "climb",
         i18n.N_("Climb to the top"),
-        i18n.N_("On the plan's mountain, the dot climbs with each workout done and the flag shows how many workouts are left to the hardest week; the workout summary marks reaching it."),
+        i18n.N_("The plan's mountain climbs to the last workout: the dot moves up with each workout done, the flag shows how many are left, and the first week, halfway, the last stretch and the top get a real well done on the workout summary."),
         default="admins",
     ),
     Feature(

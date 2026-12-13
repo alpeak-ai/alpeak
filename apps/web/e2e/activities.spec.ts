@@ -14,6 +14,16 @@ const workout = (id: string, d: string, hour: number, minutes: number, sport: st
 test('a run shows on its day and a strength workout on the plan workout it counted as', async ({ page }) => {
   await onboard(page)
   const plan = (await (await page.request.get(`${API_URL}/plans`)).json())[0]
+  // A plan made on a Sunday starts on Monday: today's strength workout needs a plan
+  // workout today to count as.
+  type S = { id: string; date: string; status: string }
+  const sessions: S[] = plan.blocks.flatMap((b: { weeks: { sessions: S[] }[] }) => b.weeks.flatMap((w) => w.sessions))
+  const first = sessions.find((x) => x.status === 'planned')!
+  if (first.date !== day(0)) {
+    const moved = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${first.id}/move`,
+      { data: { new_date: day(0), anyway: true } })
+    expect(moved.ok()).toBeTruthy()
+  }
   await page.request.post(`${API_URL}/integrations/health_connect/connect`)
   await page.request.post(`${API_URL}/integrations/health_connect/upload`, { data: { workouts: [
     workout('hc-lift', day(0), 6, 50, 'traditionalStrengthTraining'),

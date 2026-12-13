@@ -119,6 +119,31 @@ def label(event: PlannedEvent) -> str:
     return event.activity.lower()
 
 
+#: Common sports in both app languages (English, French, accents folded): an activity the
+#: athlete typed in one reads in the other when the app is in the other ("escalade" in an
+#: English app reads "climbing"). Anything else keeps the athlete's own words.
+_SPORT_NAMES = (
+    ("climbing", "escalade"), ("bouldering", "bloc"), ("running", "course a pied"),
+    ("running", "course"), ("cycling", "velo"), ("swimming", "natation"),
+    ("hiking", "randonnee"), ("hiking", "rando"), ("skiing", "ski"), ("dance", "danse"),
+    ("football", "foot"), ("walking", "marche"), ("mountain biking", "vtt"),
+)
+
+
+def _reader_name(activity: str) -> str:
+    """The athlete's activity word in the reader's language when it's a common sport."""
+    key = "".join(c for c in unicodedata.normalize("NFKD", activity.strip().lower())
+                  if not unicodedata.combining(c))
+    fr = i18n.current().startswith("fr")
+    for en, fr_name in _SPORT_NAMES:
+        if not fr and key == fr_name:
+            return en
+        if fr and key == en:
+            return {"course a pied": "course à pied", "velo": "vélo",
+                    "randonnee": "randonnée"}.get(fr_name, fr_name)
+    return activity
+
+
 #: French elision in front of a vowel ("de escalade" → "d’escalade").
 _ELIDE = re.compile(r"\bde ([aeiouéèêàâîôûAEIOUÉÈÊÀÂÎÔÛ])")
 
@@ -130,6 +155,7 @@ def in_sentence(event: PlannedEvent) -> str:
     name = label(event)
     if event.unavailable or event.equipment is not None:
         return name
+    name = _reader_name(name)
     return _ELIDE.sub(r"d’\1", i18n.pgettext("planned sport in a sentence", "{activity}",
                                                activity=name))
 
@@ -139,7 +165,7 @@ def shown(event: PlannedEvent) -> str:
     moderate)'. `describe` is the model's English version."""
     from app import i18n_content
 
-    name = event.activity.strip()
+    name = _reader_name(event.activity.strip())
     name = name[:1].upper() + name[1:]
     day = i18n_content.short_date(event.date)
     if event.end_date and event.end_date > event.date:
@@ -199,10 +225,12 @@ def make_event(
     note: str | None = None,
     peak: bool = False,
     equipment: list[str] | None = None,
+    said: str = "",
     today: date,
 ) -> PlannedEvent:
     """An event from what the athlete said: the day as they said it ('wednesday', 'next
-    friday') or an ISO date; the weekday wins when both disagree."""
+    friday') or an ISO date; the weekday wins when both disagree. `said` is the athlete's
+    own message: a stretch of days (away or can't train) runs at least as long as it says."""
     activity = (activity or "").strip() or ("away" if unavailable else "event")
     try:
         start, _ = ad_hoc.resolve_op_day(day or None, iso or None, today)
@@ -215,8 +243,12 @@ def make_event(
         end = _end_day(end_day, start)
         if end < start:
             end = None
-        elif (end - start).days >= MAX_EVENT_DAYS:
-            raise EventError(f"an event covers at most {MAX_EVENT_DAYS} days")
+    if said and (unavailable or equipment is not None):
+        heard = stretch_end_in(said, start)
+        if heard is not None and heard > (end or start):
+            end = heard
+    if end is not None and (end - start).days >= MAX_EVENT_DAYS:
+        raise EventError(f"an event covers at most {MAX_EVENT_DAYS} days")
     if minutes is not None and minutes <= 0:
         minutes = None
     if equipment is not None and not unavailable:
@@ -277,18 +309,46 @@ def _end_day(text: str, start: date) -> date:
     return start + timedelta(days=(wd - start.weekday()) % 7)
 
 
+_UNTIL = re.compile(r"\b(?:until|till|til|through|back on|back the|jusqu['’]?\s*(?:au|a|le)?|retour le)\b(.*)")
+
+
+def stretch_end_in(text: str, start: date) -> date | None:
+    """The last day of a stretch as the athlete's own message puts it, or None when it
+    says no length: "until 27/12" / "back on the 27th", "the week after" (to the end of
+    the week after the start's), "for two weeks", "10 days". The model's reading of the
+    message can come out shorter than what was said; this is the athlete's words read in
+    code. A weekday alone is not read here (it is often the start, not the end)."""
+    folded = "".join(ch for ch in unicodedata.normalize("NFKD", (text or "").lower())
+                     if not unicodedata.combining(ch))
+    if (m := _UNTIL.search(folded)) is not None:
+        found = ad_hoc._on_calendar(m.group(1), start, past=False)
+        if found is not None and found >= start:
+            return found
+    if _FOLLOWING.search(folded):
+        return ad_hoc.monday(start) + timedelta(days=13)
+    if (m := _SPAN.search(folded)) is not None:
+        n = int(m.group(1)) if m.group(1).isdigit() else _NUMBER_WORDS.get(m.group(1))
+        if n:
+            days = n * 7 if m.group(2).startswith(("week", "semaine")) else n
+            return start + timedelta(days=days - 1)
+    return None
+
+
 def same_stretch(a: PlannedEvent, b: PlannedEvent) -> bool:
     """Two events that are the same stretch of days said twice: both days away still
-    training (other equipment), or both days off, with ranges that overlap or touch. A
-    weekly event is never one."""
+    training (other equipment), or both days off, with ranges that overlap or touch; or
+    one of each starting the same day (the newer reading wins). A weekly event is never
+    one."""
     from app.coach import away
 
     if a.series or b.series:
         return False
-    if away.is_away(a) != away.is_away(b) or a.unavailable != b.unavailable:
+    if not (away.is_away(a) or a.unavailable) or not (away.is_away(b) or b.unavailable):
         return False
-    if not (away.is_away(a) or a.unavailable):
-        return False
+    if away.is_away(a) != away.is_away(b):
+        # One saved as days off, one as days away training: the same trip said again
+        # only when it starts the same day (a wedding inside a trip is its own event).
+        return a.date == b.date
     a_end, b_end = a.end_date or a.date, b.end_date or b.date
     return a.date <= b_end + timedelta(days=1) and b.date <= a_end + timedelta(days=1)
 

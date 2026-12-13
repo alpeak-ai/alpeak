@@ -153,3 +153,96 @@ def test_an_away_stand_in_is_real_training_never_a_stretch(kit, days):
             assert ex is not None and ex.category not in away._NOT_A_STAND_IN, ex
             assert all(o is None or o.category not in away._LOADED
                        or ex.category in away._LOADED for o in olds), (ex.name, olds)
+
+
+THIB = ("I'm flying on Saturday morning and will have very limited equipment for the week "
+        "after that, can you adjust the next couple weeks?")
+
+
+@pytest.mark.parametrize(("said", "end"), [
+    (THIB, date(2026, 12, 27)),  # the week after wins over the couple of weeks to adjust
+    ("Until 27/12", date(2026, 12, 27)),
+    ("back on the 27th of December", date(2026, 12, 27)),
+    ("je pars samedi, jusqu'au 27 décembre", date(2026, 12, 27)),
+    ("away for two weeks", date(2027, 1, 1)),
+    ("flying out saturday", None),  # a weekday alone is the start, not the end
+])
+def test_the_athletes_own_message_says_how_long(said, end):
+    assert events.stretch_end_in(said, SAT) == end
+
+
+@pytest.mark.parametrize(("words", "trains"), [
+    (THIB, True),
+    ("away next week, I'll only have a pair of dumbbells", True),
+    ("je n'aurai que le poids du corps", True),
+    ("I'm away and can't train at all, no gym there", False),
+    ("off to a wedding on Saturday", False),
+    ("je ne pourrai pas m'entraîner, pas de salle de sport", False),
+])
+def test_talk_of_equipment_means_training_there(words, trains):
+    from app.coach import away
+    assert away.trains_there(words) is trains
+
+
+def test_a_trip_read_as_days_off_is_away_when_they_talk_equipment(client):  # noqa: F811
+    # The model read Thib's message as "can't train" ending Sunday: his own words say
+    # he'll train with little equipment until the end of the week after.
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    sat = _trip_days(plan)
+    out = execute_tool("plan_event", {"activity": "travel", "date": sat.isoformat(),
+                                      "end_day": "sunday", "unavailable": True},
+                       _ctx(c, plan, THIB))
+    assert out["ok"], out
+    assert out["kit_unknown"] is True
+    trips = c.repo.get_plan(plan.id).events
+    assert len(trips) == 1 and not trips[0].unavailable
+    assert trips[0].equipment is not None
+    assert trips[0].end_date == ad_hoc.monday(sat) + timedelta(days=13)
+    # The trip's card is about the trip: every workout in it, nothing else.
+    inside = {s.id for s in c.repo.get_plan(plan.id).all_sessions()
+              if sat <= s.date <= trips[0].end_date}
+    assert {op["session_id"] for op in out["ops"]} <= inside
+
+
+def test_the_same_trip_saved_as_days_off_is_updated_not_doubled(client):  # noqa: F811
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    sat = _trip_days(plan)
+    first = execute_tool("plan_event", {"activity": "travel", "date": sat.isoformat(),
+                                        "end_day": "sunday", "unavailable": True},
+                         _ctx(c, plan, "flying on Saturday"))
+    assert first["ok"]
+    again = execute_tool("plan_event", {"activity": "travel", "date": sat.isoformat(),
+                                        "end_day": "the week after",
+                                        "away_equipment": "dumbbells"},
+                         _ctx(c, plan, "for the week after, I'll have dumbbells"))
+    assert again["ok"] and again["updated"] is True
+    saved = c.repo.get_plan(plan.id).events
+    assert len(saved) == 1 and saved[0].equipment == ["dumbbell"], saved
+
+
+def test_the_reply_never_promises_more_than_the_card():
+    out = {"shown": "Travel, Sat 19 Dec to Sun 27 Dec", "options": [
+        {"label": "Workouts with body weight", "recommended": True, "kind": "ease"}],
+        "kit_unknown": True}
+    reply = _event_reply(out, "Two things I've taken from what you told me: with only "
+                              "bodyweight available out there, the next two weeks get "
+                              "rearranged around the trip. Have a good flight!")
+    assert "rearranged" not in reply and "Two things" not in reply
+    assert "Have a good flight!" in reply
+
+
+def test_a_common_sport_reads_in_the_apps_language():
+    from app import i18n
+    climb = events.make_event(activity="escalade", day="wednesday", intensity="moderate",
+                              today=date(2026, 12, 13))
+    with i18n.use("en"):
+        assert events.in_sentence(climb) == "climbing"
+        assert events.shown(climb).startswith("Climbing,")
+    with i18n.use("fr"):
+        assert "escalade" in events.in_sentence(climb)

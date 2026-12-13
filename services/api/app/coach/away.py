@@ -22,6 +22,8 @@ equipment, so a replacement starts without one.
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from datetime import date
 
 from app import i18n, i18n_content
@@ -80,6 +82,26 @@ def kit_named(kit: str, words: str) -> bool:
         (k for k, ws in _KIT_WORDS.items() if any(w in kit.lower() for w in ws)), None)
     keys = [key] if key else list(_KIT_WORDS)
     return any(w in text for k in keys for w in _KIT_WORDS[k])
+
+
+_EQUIPMENT_TALK = ("equipment", "kit", "gear", "materiel", "dumbbell", "haltere", "band",
+                   "elastique", "kettlebell", "hotel gym", "gym", "salle de sport",
+                   "bodyweight", "body weight", "poids du corps")
+_NO_TRAINING = re.compile(
+    r"\b(?:can['’]?t|cannot|won['’]?t|will not|unable to|not going to|no)\s+"
+    r"(?:be able to\s+)?(?:train|training|work ?out|exercise|sport)"
+    r"|\bpas\s+(?:pouvoir\s+|m['’]?\s*)?(?:m['’]?\s*)?entrain|\bpas\s+d['’]?\s*entrainement"
+    r"|\bpas\s+de\s+sport")
+
+
+def trains_there(words: str) -> bool:
+    """Whether the athlete's words say they'll train while away: they talk about the
+    equipment they'll have ("very limited equipment", "only dumbbells") and don't say they
+    can't train. A stretch the coach read as "can't train" is then away mode instead."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", (words or "").lower())
+                   if not unicodedata.combining(c))
+    return (any(re.search(rf"\b{re.escape(w)}", text) for w in _EQUIPMENT_TALK)
+            and _NO_TRAINING.search(text) is None)
 
 
 #: What the athlete can tap when they didn't say what they'll have (kit, label).

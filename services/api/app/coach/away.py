@@ -104,6 +104,14 @@ def trains_there(words: str) -> bool:
             and _NO_TRAINING.search(text) is None)
 
 
+def says_no_training(words: str) -> bool:
+    """Whether the athlete's words say they can't train ("I can't work out on the 19th",
+    « je ne pourrai pas m'entraîner »)."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", (words or "").lower())
+                   if not unicodedata.combining(c))
+    return _NO_TRAINING.search(text) is not None
+
+
 #: What the athlete can tap when they didn't say what they'll have (kit, label).
 KIT_CHOICES = ("nothing", "dumbbells", "bands", "hotel_gym")
 
@@ -274,6 +282,18 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: Plann
     out.note = i18n._("Your workouts in those days now work {kit}. The usual ones are back "
                       "after.", kit=kit)
     tried = adaptation.validate_and_apply(plan, PlanDiff(ops=ops), catalog, today=today)
+    if not tried.applied:
+        # Alpeak's own picks follow its own rules: each workout that can't take its away
+        # version within them is dropped instead, so the card always applies.
+        kept_ops: list[DiffOp] = []
+        for op in ops:
+            trial = adaptation.validate_and_apply(plan, PlanDiff(ops=[*kept_ops, op]), catalog,
+                                                  today=today)
+            kept_ops.append(op if trial.applied else DiffOp(
+                op=DiffOpType.set_session_status, session_id=op.session_id,
+                new_status="skipped", rationale=rationale))
+        ops = kept_ops
+        tried = adaptation.validate_and_apply(plan, PlanDiff(ops=ops), catalog, today=today)
     out.options = [Option(
         kind="away", label=i18n._("Workouts {kit}", kit=kit), summary=summary, ops=ops,
         changes=changed_workouts(tried.plan, ops) if tried.applied else [],

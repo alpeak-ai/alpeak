@@ -38,6 +38,8 @@ DEFAULT_MINUTES = 60
 UPCOMING_DAYS = 14
 #: Longest stretch one event may cover (a holiday is two weeks at most here).
 MAX_EVENT_DAYS = 14
+#: Note on a stretch away whose equipment the athlete hasn't said yet (they were asked).
+KIT_ASKED = "equipment asked"
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 #: Muscle words the athlete or the coach may name → catalog muscles.
@@ -334,23 +336,31 @@ def stretch_end_in(text: str, start: date) -> date | None:
     return None
 
 
-def same_stretch(a: PlannedEvent, b: PlannedEvent) -> bool:
-    """Two events that are the same stretch of days said twice: both days away still
-    training (other equipment), or both days off, with ranges that overlap or touch; or
-    one of each starting the same day (the newer reading wins). A weekly event is never
-    one."""
-    from app.coach import away
+def is_stretch(event: PlannedEvent) -> bool:
+    """Days that change what the athlete can do: days off, or days away still training
+    with other equipment (a sport only adds load around its day)."""
+    return not event.series and (event.unavailable or event.equipment is not None)
 
-    if a.series or b.series:
-        return False
-    if not (away.is_away(a) or a.unavailable) or not (away.is_away(b) or b.unavailable):
-        return False
-    if away.is_away(a) != away.is_away(b):
-        # One saved as days off, one as days away training: the same trip said again
-        # only when it starts the same day (a wedding inside a trip is its own event).
-        return a.date == b.date
-    a_end, b_end = a.end_date or a.date, b.end_date or b.date
-    return a.date <= b_end + timedelta(days=1) and b.date <= a_end + timedelta(days=1)
+
+def overlaps(a: PlannedEvent, b: PlannedEvent) -> bool:
+    return a.date <= (b.end_date or b.date) and b.date <= (a.end_date or a.date)
+
+
+def outside(event: PlannedEvent, cut: PlannedEvent) -> list[PlannedEvent]:
+    """The parts of `event` on days `cut` doesn't cover (none, one or two): what the
+    athlete said before still holds on the days the newer message doesn't name."""
+    end, cut_end = event.end_date or event.date, cut.end_date or cut.date
+    parts: list[PlannedEvent] = []
+    if event.date < cut.date:
+        last = cut.date - timedelta(days=1)
+        parts.append(event.model_copy(update={
+            "id": new_id(), "end_date": last if last > event.date else None, "originals": {}}))
+    if end > cut_end:
+        first = cut_end + timedelta(days=1)
+        parts.append(event.model_copy(update={
+            "id": new_id(), "date": first, "end_date": end if end > first else None,
+            "originals": {}}))
+    return parts
 
 
 def plan_days(plan: Plan) -> tuple[date, date] | None:

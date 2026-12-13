@@ -462,7 +462,12 @@ TOOLS: list[ToolSpec] = [
         "differently (time, place) is no event: change it with propose_plan_change. Give the day as they said it; the server works out the dates, "
         "saves the event, and returns 2-3 scored ways to fit the week around it (sets kept, "
         "48 h recovery for the muscles it loads, how much moves), best first; the best one is "
-        "saved when you reply and the card offers the others. Don't move sessions yourself for an event; don't restate the options.",
+        "saved when you reply and the card offers the others. Don't move sessions yourself for an event; don't restate the options. "
+        "Each call covers only the days the athlete names now: a day off inside a trip already "
+        "saved (\"I can't train on the 19th\") is a call for that day alone, and the trip's "
+        "other days stay as they were. Call it straight away with what they said: never ask "
+        "them for dates or equipment first (the server asks when it needs to). Your reply "
+        "text is replaced by the server's when this tool succeeds.",
         PlanEventArgs,
     ),
     ToolSpec(
@@ -1909,13 +1914,11 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     # Equipment is never assumed: a kit the athlete didn't name is asked for, with the
     # workouts fitted to body weight meanwhile.
     said = f"{ctx.athlete_words} {ctx.message}"
-    if parsed.unavailable and not parsed.every_week and away.trains_there(ctx.message):
-        # They talked about the equipment they'll have: days away still training, not
-        # days off (the athlete's words decide, not the model's reading).
-        parsed = parsed.model_copy(update={
-            "unavailable": False, "away_equipment": parsed.away_equipment or "unknown"})
+    inherited = False
+    if not parsed.every_week:
+        parsed, inherited = _stretch_as_said(parsed, ctx, plan, today)
     kit = parsed.away_equipment.strip()
-    kit_unknown = bool(kit) and not parsed.unavailable and (
+    kit_unknown = bool(kit) and not parsed.unavailable and not inherited and (
         kit.lower() == "unknown"
         or not away.kit_named(kit, said))
     try:
@@ -1923,8 +1926,10 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
             activity=parsed.activity, day=parsed.day, iso=parsed.date,
             end_day=parsed.end_day, minutes=parsed.minutes, intensity=parsed.intensity,
             unavailable=parsed.unavailable, muscles=parsed.muscles, peak=parsed.peak,
-            equipment=(away.equipment_for("nothing" if kit_unknown else parsed.away_equipment)
+            equipment=(away.equipment_for(parsed.away_equipment.split(",")) if inherited
+                       else away.equipment_for("nothing" if kit_unknown else parsed.away_equipment)
                        if parsed.away_equipment and not parsed.unavailable else None),
+            note=events.KIT_ASKED if kit_unknown and not parsed.unavailable else None,
             said=ctx.message, today=today,
         )
     except events.EventError as exc:
@@ -1943,9 +1948,44 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
         "shown": events.shown(rec.added[0] if rec.added else event),
         "weeks": len(rec.added),
         "fits": rec.reschedule.fits,
-        "updated": bool(rec.replaced),
+        "updated": bool(rec.replaced) and not rec.kept,
+        "kept": [events.shown(k) for k in rec.kept],
         "kit_unknown": kit_unknown and away.is_away(rec.added[0] if rec.added else event),
     }
+
+
+def _stretch_as_said(parsed: PlanEventArgs, ctx: ToolContext, plan: Plan,
+                     today: date) -> tuple[PlanEventArgs, bool]:
+    """The athlete's own words decide what kind of days these are, not the model's
+    reading: "can't train" is days off; talk of the equipment they'll have is days away
+    still training. A follow-up that names neither (the trip's end date, what they'll
+    have there) keeps what they said before about the trip starting that day, and its
+    end when it gives none. Also returns whether the equipment came from before."""
+    from app.coach import ad_hoc, away, events
+
+    if away.says_no_training(ctx.message):
+        parsed = parsed.model_copy(update={"unavailable": True, "away_equipment": ""})
+    elif away.trains_there(ctx.message):
+        parsed = parsed.model_copy(update={
+            "unavailable": False, "away_equipment": parsed.away_equipment or "unknown"})
+    try:
+        start, _ = ad_hoc.resolve_op_day(parsed.day or None, parsed.date or None, today)
+    except ad_hoc.AdHocError:
+        return parsed, False
+    before = next((e for e in plan.events if events.is_stretch(e) and e.date == start), None)
+    if before is None:
+        return parsed, False
+    inherited = False
+    if not (away.says_no_training(ctx.message) or away.trains_there(ctx.message)
+            or parsed.away_equipment.strip()):
+        parsed = parsed.model_copy(update={
+            "unavailable": before.unavailable,
+            "away_equipment": "" if before.unavailable else ",".join(before.equipment or [])})
+        inherited = not before.unavailable and (before.note or "") != events.KIT_ASKED
+    if (not parsed.end_day and before.end_date
+            and events.stretch_end_in(ctx.message, start) is None):
+        parsed = parsed.model_copy(update={"end_day": before.end_date.isoformat()})
+    return parsed, inherited
 
 
 def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:

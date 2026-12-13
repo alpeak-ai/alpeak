@@ -2370,10 +2370,6 @@ msgid "Noted: **{what}**."
 msgstr "C’est noté : **{what}**."
 
 #: app/coach/orchestrator.py
-msgid "What will you have there?"
-msgstr "Tu auras quoi comme matériel là-bas ?"
-
-#: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
 msgid "Never mind"
 msgstr "Laisser tomber"
@@ -2409,6 +2405,14 @@ msgstr "J’ai réorganisé ta semaine en conséquence : {option}."
 #: app/coach/orchestrator.py
 msgid "Your week works as it is."
 msgstr "Ta semaine peut rester telle quelle."
+
+#: app/coach/orchestrator.py
+msgid "The rest stays as it was: {kept}."
+msgstr "Le reste ne change pas : {kept}."
+
+#: app/coach/orchestrator.py
+msgid "What will you have there?"
+msgstr "Tu auras quoi comme matériel là-bas ?"
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
@@ -2948,12 +2952,18 @@ msgid "No open workouts near {event}, so nothing in the plan needs to change."
 msgstr "Aucune autre séance prévue autour de {event} : rien ne change dans ton entraînement."
 
 #: app/coach/rescheduler.py
-msgid "I couldn't find a way to fit the week around {event}."
-msgstr "Je n’ai pas trouvé comment organiser la semaine autour de {event}."
+msgid "Your week stays as it is around {event}."
+msgstr "Ta semaine reste telle quelle autour de {event}."
 
 #: app/coach/rescheduler.py
-msgid "Every way to move the week around {event} breaks a recovery rule."
-msgstr "Toutes les façons de réorganiser la semaine autour de {event} enfreignent une règle de récupération."
+msgid "Skip {n} workout"
+msgid_plural "Skip {n} workouts"
+msgstr[0] "Sauter {n} séance"
+msgstr[1] "Sauter {n} séances"
+
+#: app/coach/rescheduler.py
+msgid "Skip {weekday}'s {focus}"
+msgstr "Sauter la séance {focus} du {weekday}"
 
 #: app/coach/rescheduler.py
 msgid "lighter {muscles} work on {weekday}"
@@ -2985,6 +2995,10 @@ msgid "Nothing in your week needs to change for {event}."
 msgstr "Rien à changer dans ta semaine pour {event}."
 
 #: app/coach/rescheduler.py
+msgid "Around {event}"
+msgstr "Autour de {event}"
+
+#: app/coach/rescheduler.py
 msgid "skip {weekday}'s {focus}"
 msgstr "sauter la séance {focus} du {weekday}"
 
@@ -3013,8 +3027,8 @@ msgstr[0] "{n} séance sautée"
 msgstr[1] "{n} séances sautées"
 
 #: app/coach/rescheduler.py
-msgid "Around {event}"
-msgstr "Autour de {event}"
+msgid "Skip {focus} on {day} ({event})"
+msgstr "Sauter la séance {focus} du {day} pour {event}"
 
 #: app/coach/rescheduler.py
 msgid "Some {muscles} work within 48 h of {event} (lighter)"
@@ -3031,10 +3045,6 @@ msgstr "déplacer la séance {focus} du {weekday} au {new_day}, avec un travail 
 #: app/coach/rescheduler.py
 msgid "move {weekday}'s {focus} to {new_day}"
 msgstr "déplacer la séance {focus} du {weekday} au {new_day}"
-
-#: app/coach/rescheduler.py
-msgid "Skip {focus} on {day} ({event})"
-msgstr "Sauter la séance {focus} du {day} pour {event}"
 
 #: app/coach/rescheduler.py
 msgid "{exercise}: one set fewer ({event} close by)"

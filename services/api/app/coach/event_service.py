@@ -29,6 +29,7 @@ class Recorded:
     reschedule: rescheduler.Reschedule
     recurring: bool = False
     replaced: list[str] = field(default_factory=list)
+    kept: list[PlannedEvent] = field(default_factory=list)  # older days that still hold
 
 
 def record(repo: Repository, catalog: ExerciseCatalog, plan_id: str, event: PlannedEvent, *,
@@ -39,19 +40,25 @@ def record(repo: Repository, catalog: ExerciseCatalog, plan_id: str, event: Plan
     today = today or date.today()
     added: list[PlannedEvent] = []
     replaced: list[str] = []
+    kept: list[PlannedEvent] = []
     if not every_week:
-        event, replaced = _update_stretch(repo, catalog, plan_id, event)
+        event, replaced, kept = _make_room(repo, catalog, plan_id, event)
 
     def _mut(p: Plan) -> None:
         p.events = [e for e in p.events if e.id not in replaced]
         batch = events.weekly_copies(p, event) if every_week else [event]
         added[:] = events.add_events(p, batch)
+        events.add_events(p, kept)
         p.version += 1
         p.updated_at = utcnow()
 
     if away.is_away(event):
         every_week = False  # a stretch away is never weekly
     plan = plan_service.update_plan(repo, plan_id, _mut)
+    for part in kept:
+        _refit(repo, catalog, plan_id, part, today)
+    if kept:
+        plan = repo.get_plan(plan_id) or plan
     if every_week and added:
         remember_recurring(repo, plan.user_id, added[0])
     first = added[0] if added else event
@@ -59,36 +66,57 @@ def record(repo: Repository, catalog: ExerciseCatalog, plan_id: str, event: Plan
         reschedule = away.options(repo, catalog, plan, first, today=today)
         if first.originals:
             plan = _save_originals(repo, plan_id, first)
-        return Recorded(plan=plan, added=added, reschedule=reschedule, replaced=replaced)
-    return Recorded(plan=plan, added=added, recurring=every_week, replaced=replaced,
+        return Recorded(plan=plan, added=added, reschedule=reschedule, replaced=replaced,
+                        kept=kept)
+    return Recorded(plan=plan, added=added, recurring=every_week, replaced=replaced, kept=kept,
                     reschedule=rescheduler.options(plan, first, catalog, today=today))
 
 
-def _update_stretch(repo: Repository, catalog: ExerciseCatalog, plan_id: str,
-                    event: PlannedEvent) -> tuple[PlannedEvent, list[str]]:
-    """A stretch of days said again (the same trip with its real end, or with what they'll
-    have there) updates the one already saved instead of adding a second: the two become
-    one event over both ranges, the newer details win, and the workouts the old one
-    changed go back first so the new one changes them afresh. Returns the event to save
-    and the ids it replaces."""
+def _make_room(repo: Repository, catalog: ExerciseCatalog, plan_id: str,
+               event: PlannedEvent) -> tuple[PlannedEvent, list[str], list[PlannedEvent]]:
+    """Day by day, the newest word wins: a stretch (days off, or days away) said now
+    replaces what was said before on the days it names, and only those. The rest of an
+    older stretch stays as it was ("I can't work out on the 19th" inside a trip takes the
+    19th off; the trip's other days keep their away workouts). The workouts an older away
+    stretch changed go back first. Returns the event to save (keeping an older, more
+    telling name for the same trip), the ids it replaces and the older parts that stay."""
     plan = repo.get_plan(plan_id)
-    if plan is None:
-        return event, []
-    same = [e for e in plan.events if events.same_stretch(e, event)]
-    if not same:
-        return event, []
-    for e in same:
+    if plan is None or not events.is_stretch(event):
+        return event, [], []
+    hit = [e for e in plan.events if events.is_stretch(e) and events.overlaps(e, event)]
+    if not hit:
+        return event, [], []
+    for e in hit:
         _restore_away(repo, catalog, plan_id, e.id)
-    first = min([event.date, *(e.date for e in same)])
-    last = max([event.end_date or event.date, *((e.end_date or e.date) for e in same)])
     generic = {"away", "event"}
-    activity = event.activity if event.activity.lower() not in generic else next(
-        (e.activity for e in same if e.activity.lower() not in generic), event.activity)
-    merged = event.model_copy(update={
-        "date": first, "end_date": last if last > first else None, "activity": activity,
-        "originals": {},
-    })
-    return merged, [e.id for e in same]
+    if event.activity.lower() in generic:
+        named = next((e.activity for e in hit if e.activity.lower() not in generic), None)
+        if named:
+            event = event.model_copy(update={"activity": named})
+    kept = [part for e in hit for part in events.outside(e, event)]
+    return event.model_copy(update={"originals": {}}), [e.id for e in hit], kept
+
+
+def _refit(repo: Repository, catalog: ExerciseCatalog, plan_id: str, part: PlannedEvent,
+           today: date) -> None:
+    """Fit the workouts of an older away stretch's remaining days again (their old
+    workouts were put back when the newer message took some of its days)."""
+    from app.models import LoopType, PlanDiff
+
+    plan = repo.get_plan(plan_id)
+    stored = next((e for e in plan.events if e.id == part.id), None) if plan else None
+    if plan is None or stored is None or not away.is_away(stored):
+        return
+    r = away.options(repo, catalog, plan, stored, today=today)
+    best = next((o for o in r.options if o.recommended), None)
+    if best is None or not best.ops:
+        return
+    result = plan_service.apply_diff_versioned(
+        repo, catalog, plan_id,
+        PlanDiff(ops=best.ops, scope="block", rationale=r.rationale, loop_type=LoopType.short),
+        expected_version=plan.version)
+    if result.applied and stored.originals:
+        _save_originals(repo, plan_id, stored)
 
 
 def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: PlannedEvent, *,

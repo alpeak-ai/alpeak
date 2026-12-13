@@ -2051,22 +2051,16 @@ def _count(n: int) -> str:
     word = _COUNT.get(n)
     return i18n._(word) if word else str(n)
 
-# A model sentence that names a day or a date may contradict the tool's dates: left out.
-_NAMES_A_DAY = re.compile(
-    r"\b(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?\b|\b\d{1,2}(st|nd|rd|th)?\s"
-    r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\d{4}-\d{2}-\d{2}|tomorrow|today"
-    # The same in French, the other language replies are written in.
-    r"|\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)s?\b|\b(lun|mar|mer|jeu|ven|sam|dim)\.\s"
-    r"|\b\d{1,2}(er)?\s(janv|f[ée]vr|mars|avr|mai|juin|juil|ao[uû]t|sept|oct|nov|d[ée]c)"
-    r"|\bdemain\b|\baujourd",
-    re.IGNORECASE,
-)
 
 
 def _event_reply(out: dict, model_reply: str) -> str:
-    """The coach's reply for a turn that planned an event, built from the tool result: what
-    was noted, and the options card (or that nothing needs to move). The model's own
-    sentences follow when they name no day (a coaching tip, a question)."""
+    """The coach's reply for a turn that planned an event, built from the tool result
+    alone: what was noted, what the plan now does about it (the card shows each changed
+    workout), what still holds from before, and the one question when something is
+    missing. The model's own sentences are left out: only the result says what the plan
+    does, so the reply can't promise more than the card, contradict it, ask again for
+    what was said, or talk in plan-rule terms. `model_reply` is kept for the signature."""
+    del model_reply
     what = str(out.get("shown") or out.get("described") or i18n._("it"))
     head = (i18n._("Updated: **{what}**.", what=what) if out.get("updated")
             else i18n._("Noted: **{what}**.", what=what))
@@ -2084,40 +2078,17 @@ def _event_reply(out: dict, model_reply: str) -> str:
             body += " " + i18n._("If another way on the card suits you better, tap it.")
     else:
         body = str(out.get("note") or i18n._("Nothing in the plan needs to change."))
-    asks = ""
+    parts = [head + " " + body]
+    if out.get("kept"):
+        parts.append(i18n._("The rest stays as it was: {kept}.",
+                            kept=i18n.join_and([str(k) for k in out["kept"]])))
     if out.get("kit_unknown"):
         # Equipment is never assumed: the workouts fit body weight until they say.
-        asks = i18n._("What will you have there?")
+        parts.append(i18n._("What will you have there?"))
         _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))
-    # The model's own sentences follow only when they add something true: never one that
-    # names a day (the card has the dates), says the change failed (it was saved), tells
-    # its own version of what changes (the head and the card say what really did), asks
-    # again for the dates the event already has, or asks a second question.
-    extra = [s for s in re.split(r"(?<=[.!?])\s+", model_reply or "")
-             if s.strip() and not _NAMES_A_DAY.search(s) and "option" not in s.lower()
-             and not _SAYS_FAILED.search(s) and not _ASKS_WHEN.search(s)
-             and not _SAYS_CHANGED.search(s) and not (asks and "?" in s)]
-    tail = " ".join([*extra[:2], asks]).strip()
-    return "\n\n".join(p for p in (head + " " + body, tail) if p)
+    return "\n\n".join(parts)
 
 
-# A sentence saying a change didn't happen (English and French).
-_SAYS_FAILED = re.compile(
-    r"\b(?:couldn['’]?t|could not|can['’]?t|cannot|unable to|wasn['’]?t able|"
-    r"nothing (?:has )?changed|no changes?\b|n['’]ai pas pu|impossible|rien n['’]a (?:été )?chang)",
-    re.IGNORECASE)
-# A sentence telling what the plan does about it ("the next two weeks get rearranged"):
-# only the tool result says that, so the reply never promises more than the card holds.
-_SAYS_CHANGED = re.compile(
-    r"\b(?:rearrang|re-?arrang|reshuffl|reschedul|adjust|adapt|fitted|moved?\b|shift|swapp|"
-    r"lighten|eased|changed?\b|changes to|updated?\b|r[ée]organis|ajust|adapt[ée]|d[ée]cal|"
-    r"all[ée]g|modifi|chang[ée])",
-    re.IGNORECASE)
-# A question about when or how long (the event already has its days).
-_ASKS_WHEN = re.compile(
-    r"(?:\bhow long\b|\buntil when\b|\bwhen\b|\bwhich days?\b|\bwhat dates?\b"
-    r"|\bcombien de temps\b|\bjusqu['’]?(?:à|a) quand\b|\bquand\b|\bquels? jours?\b)[^?]*\?",
-    re.IGNORECASE)
 
 
 def _kit_label(kit: str) -> str:

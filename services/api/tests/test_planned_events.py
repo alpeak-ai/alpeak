@@ -255,8 +255,8 @@ def test_the_event_reply_comes_from_the_tool_result():
     assert "I've fitted your week around it: move Tuesday's lower body to Wednesday." in reply
     assert "If another way on the card suits you better, tap it." in reply
     assert "Apply" not in reply
-    assert "See you Thursday" not in reply  # the model's dated sentence is dropped
-    assert "Fuel up well" in reply
+    # Only the tool result speaks about the plan: the model's own sentences are left out.
+    assert "See you Thursday" not in reply and "Fuel up well" not in reply
 
 
 def test_a_sport_named_in_french_loads_the_same_muscles_as_in_english():
@@ -351,8 +351,7 @@ def test_the_event_reply_reads_in_french_with_no_english_left():
     assert reply.startswith("C’est noté\u00a0: **Escalade, mer. 16 déc. (60 min, modérée)**")
     for english in ("Wed", "Dec", "moderate", "loads"):
         assert english not in reply
-    assert "mercredi" not in reply  # the model's dated sentence is dropped in French too
-    assert "Bonne séance" in reply
+    assert "mercredi" not in reply and "Bonne séance" not in reply
     with i18n.use("fr"):
         assert events.in_sentence(ev) == "ta séance d’escalade"
 

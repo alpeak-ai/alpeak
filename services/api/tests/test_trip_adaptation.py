@@ -12,7 +12,7 @@ from app.coach import ad_hoc, events
 from app.coach.orchestrator import _HOLD_CHIPS, _event_reply
 from app.coach.tools import ToolContext, execute_tool
 from app.models import SINGLE_USER_ID
-from tests.test_planned_events import _api_plan, client  # noqa: F401  (fixture)
+from tests.test_planned_events import _api_plan, catalog, client  # noqa: F401  (fixtures)
 
 SAT = date(2026, 12, 19)
 
@@ -104,7 +104,7 @@ def test_a_trip_said_again_updates_it_and_limited_equipment_is_asked_for(client)
                                 "nothing has changed. Have a good trip!")
     assert reply.startswith("Updated: **")
     assert "couldn't" not in reply and "nothing has changed" not in reply
-    assert "Have a good trip!" in reply
+    assert "Have a good trip!" not in reply  # only the result speaks
 
 
 def test_equipment_they_named_is_used_without_asking(client):  # noqa: F811
@@ -130,7 +130,7 @@ def test_an_away_stand_in_is_real_training_never_a_stretch(kit, days):
     from app.data.exercise_db import get_catalog
     from app.models import PlanningInputs, UserModel
 
-    catalog = get_catalog()
+    catalog = get_catalog()  # noqa: F811
     user = UserModel(days_per_week=days, goals=["hypertrophy"],
                      equipment=["barbell", "dumbbell", "cable", "machine", "body only"])
     plan = planner.generate_plan(user, catalog, weeks=4, start=date(2026, 11, 30))
@@ -234,7 +234,7 @@ def test_the_reply_never_promises_more_than_the_card():
                               "bodyweight available out there, the next two weeks get "
                               "rearranged around the trip. Have a good flight!")
     assert "rearranged" not in reply and "Two things" not in reply
-    assert "Have a good flight!" in reply
+    assert reply.rstrip().endswith("What will you have there?")
 
 
 def test_a_common_sport_reads_in_the_apps_language():
@@ -246,3 +246,63 @@ def test_a_common_sport_reads_in_the_apps_language():
         assert events.shown(climb).startswith("Climbing,")
     with i18n.use("fr"):
         assert "escalade" in events.in_sentence(climb)
+
+
+def test_a_day_off_inside_a_trip_takes_only_that_day(client):  # noqa: F811
+    # "I can't work out on the 19th" inside a trip: the 19th is off, the trip's other days
+    # keep their away workouts (it used to turn the whole trip into days off).
+    from app.container import get_container
+    from app.models import SessionStatus
+
+    c = get_container()
+    plan = _api_plan(4)
+    sat = _trip_days(plan)
+    end = sat + timedelta(days=8)
+    first = execute_tool("plan_event", {"activity": "travel", "date": sat.isoformat(),
+                                        "end_day": end.isoformat(), "away_equipment": "dumbbells"},
+                         _ctx(c, plan, "away from saturday until the 27th with dumbbells"))
+    assert first["ok"]
+    from app.coach import plan_service
+    from app.models import PlanDiff
+    plan_service.apply_diff_versioned(c.repo, c.catalog, plan.id,
+                                      PlanDiff.model_validate({"ops": first["ops"]}),
+                                      expected_version=first["expected_version"])
+    day = next(s.date for s in c.repo.get_plan(plan.id).all_sessions() if sat <= s.date <= end)
+    off = execute_tool("plan_event", {"activity": "travel", "date": day.isoformat(),
+                                      "unavailable": True},
+                       _ctx(c, plan, f"I can't workout on the {day.day}th"))
+    assert off["ok"], off
+    saved = c.repo.get_plan(plan.id)
+    offs = [e for e in saved.events if e.unavailable]
+    trips = [e for e in saved.events if e.equipment is not None]
+    assert [(e.date, e.end_date) for e in offs] == [(day, None)]
+    assert all(not e.covers(day) for e in trips) and trips
+    assert min(e.date for e in trips + offs) == sat
+    assert max(e.end_date or e.date for e in trips + offs) == end
+    # The other days of the trip still have their dumbbell workouts.
+    for s in saved.all_sessions():
+        if sat <= s.date <= end and s.date != day and s.status == SessionStatus.planned:
+            assert all(c.catalog.get(p.exercise_id).equipment in ("dumbbell", "body only", None)
+                       for p in s.prescriptions if c.catalog.get(p.exercise_id)), s.date
+    # The day off always has a working answer, and the reply speaks plainly.
+    assert off["options"], off
+    reply = _event_reply(off, "")
+    assert "rule" not in reply.lower() and "couldn't" not in reply
+    assert "The rest stays as it was" in reply
+
+
+def test_a_day_off_always_gets_a_working_answer(catalog):  # noqa: F811
+    # Even when no way of moving the week passes the plan checks, the workouts on days
+    # they can't train are dropped: never a dead end, never rule talk.
+    from app.coach import rescheduler
+    from app.models import Plan
+    from tests.test_planned_events import _plan
+    plan: Plan = _plan(catalog, 4)
+    s = next(x for x in plan.all_sessions())
+    ev = events.make_event(activity="sick", iso=s.date.isoformat(), unavailable=True,
+                           end_day=(s.date + timedelta(days=6)).isoformat(),
+                           today=s.date - timedelta(days=1))
+    out = rescheduler.Reschedule(event=ev)
+    r = rescheduler._always(out, plan, ev, catalog, s.date - timedelta(days=1))
+    assert r.options and r.options[0].kind == "skip" and r.options[0].ops
+    assert "rule" not in (r.note or "").lower()

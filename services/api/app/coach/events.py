@@ -16,6 +16,7 @@ the model.
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import date, timedelta
 from typing import Any
 
@@ -237,15 +238,35 @@ def make_event(
     )
 
 
+_NUMBER_WORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "couple": 2, "three": 3, "four": 4,
+                 "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4}
+_FOLLOWING = re.compile(
+    r"\b(?:the\s+)?(?:week|weekend)\s+after\b|\bfollowing\s+week\b|\bnext\s+week\b"
+    r"|\bsemaine\s+(?:d['’]?\s*apres|suivante|prochaine|d['’]?\s*ensuite)\b"
+    r"|\bla\s+semaine\s+qui\s+suit\b")
+_SPAN = re.compile(r"\b(\d+|[a-z]+)\s+(?:of\s+)?(days?|weeks?|jours?|semaines?)\b")
+
+
 def _end_day(text: str, start: date) -> date:
-    """The last day of a stretch: an ISO date, or the first such weekday on or after the
-    start ("Thursday to next Sunday" ends that Sunday, not a week later: the "next" is
-    relative to today, which the start already took care of)."""
+    """The last day of a stretch: an ISO or calendar date ("27/12", "27 Dec"), a length
+    ("for a week", "two weeks", "10 days"), "the week after" (to the end of the week after
+    the start's), or the first such weekday on or after the start ("Thursday to next
+    Sunday" ends that Sunday, not a week later: the "next" is relative to today, which the
+    start already took care of)."""
     try:
         return date.fromisoformat(text.strip()[:10])
     except ValueError:
         pass
-    words = text.lower().split()
+    folded = "".join(ch for ch in unicodedata.normalize("NFKD", text.lower())
+                     if not unicodedata.combining(ch))
+    if (m := _SPAN.search(folded)) is not None:
+        n = int(m.group(1)) if m.group(1).isdigit() else _NUMBER_WORDS.get(m.group(1))
+        if n:
+            days = n * 7 if m.group(2).startswith(("week", "semaine")) else n
+            return start + timedelta(days=days - 1)
+    if _FOLLOWING.search(folded):
+        return ad_hoc.monday(start) + timedelta(days=13)
+    words = folded.split()
     names = list(WEEKDAYS)
     wd = next((names.index(w.strip(".,")) for w in words if w.strip(".,") in names), None)
     if wd is None:
@@ -254,6 +275,22 @@ def _end_day(text: str, start: date) -> date:
         except ad_hoc.AdHocError as e:
             raise EventError(str(e)) from e
     return start + timedelta(days=(wd - start.weekday()) % 7)
+
+
+def same_stretch(a: PlannedEvent, b: PlannedEvent) -> bool:
+    """Two events that are the same stretch of days said twice: both days away still
+    training (other equipment), or both days off, with ranges that overlap or touch. A
+    weekly event is never one."""
+    from app.coach import away
+
+    if a.series or b.series:
+        return False
+    if away.is_away(a) != away.is_away(b) or a.unavailable != b.unavailable:
+        return False
+    if not (away.is_away(a) or a.unavailable):
+        return False
+    a_end, b_end = a.end_date or a.date, b.end_date or b.date
+    return a.date <= b_end + timedelta(days=1) and b.date <= a_end + timedelta(days=1)
 
 
 def plan_days(plan: Plan) -> tuple[date, date] | None:

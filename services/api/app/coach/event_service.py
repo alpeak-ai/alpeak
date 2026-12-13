@@ -38,8 +38,12 @@ def record(repo: Repository, catalog: ExerciseCatalog, plan_id: str, event: Plan
     work out the options. Raises PlanNotFoundError / PlanVersionConflict."""
     today = today or date.today()
     added: list[PlannedEvent] = []
+    replaced: list[str] = []
+    if not every_week:
+        event, replaced = _update_stretch(repo, catalog, plan_id, event)
 
     def _mut(p: Plan) -> None:
+        p.events = [e for e in p.events if e.id not in replaced]
         batch = events.weekly_copies(p, event) if every_week else [event]
         added[:] = events.add_events(p, batch)
         p.version += 1
@@ -55,9 +59,36 @@ def record(repo: Repository, catalog: ExerciseCatalog, plan_id: str, event: Plan
         reschedule = away.options(repo, catalog, plan, first, today=today)
         if first.originals:
             plan = _save_originals(repo, plan_id, first)
-        return Recorded(plan=plan, added=added, reschedule=reschedule)
-    return Recorded(plan=plan, added=added, recurring=every_week,
+        return Recorded(plan=plan, added=added, reschedule=reschedule, replaced=replaced)
+    return Recorded(plan=plan, added=added, recurring=every_week, replaced=replaced,
                     reschedule=rescheduler.options(plan, first, catalog, today=today))
+
+
+def _update_stretch(repo: Repository, catalog: ExerciseCatalog, plan_id: str,
+                    event: PlannedEvent) -> tuple[PlannedEvent, list[str]]:
+    """A stretch of days said again (the same trip with its real end, or with what they'll
+    have there) updates the one already saved instead of adding a second: the two become
+    one event over both ranges, the newer details win, and the workouts the old one
+    changed go back first so the new one changes them afresh. Returns the event to save
+    and the ids it replaces."""
+    plan = repo.get_plan(plan_id)
+    if plan is None:
+        return event, []
+    same = [e for e in plan.events if events.same_stretch(e, event)]
+    if not same:
+        return event, []
+    for e in same:
+        _restore_away(repo, catalog, plan_id, e.id)
+    first = min([event.date, *(e.date for e in same)])
+    last = max([event.end_date or event.date, *((e.end_date or e.date) for e in same)])
+    generic = {"away", "event"}
+    activity = event.activity if event.activity.lower() not in generic else next(
+        (e.activity for e in same if e.activity.lower() not in generic), event.activity)
+    merged = event.model_copy(update={
+        "date": first, "end_date": last if last > first else None, "activity": activity,
+        "originals": {},
+    })
+    return merged, [e.id for e in same]
 
 
 def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: PlannedEvent, *,

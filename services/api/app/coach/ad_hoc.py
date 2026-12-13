@@ -168,6 +168,55 @@ _WEEKDAYS = {
 }
 
 
+_MONTHS = {
+    **{m: i + 1 for i, m in enumerate((
+        "january", "february", "march", "april", "may", "june", "july", "august",
+        "september", "october", "november", "december"))},
+    **{m: i + 1 for i, m in enumerate((
+        "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"))},
+    "sept": 9,
+    **{m: i + 1 for i, m in enumerate((
+        "janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout",
+        "septembre", "octobre", "novembre", "decembre"))},
+    "janv": 1, "fevr": 2, "fev": 2, "avr": 4, "juil": 7, "oct": 10, "nov": 11, "dec": 12,
+}
+
+
+def _on_calendar(raw: str, today: date, past: bool) -> date | None:
+    """A calendar date as people write it: "27/12", "27.12.2026", "27 Dec", "December 27th",
+    "27 décembre" (accents already folded). Numbers read day first (as written in Europe)
+    unless that can't be a date. With no year: the next such day from today (the last one
+    with `past`)."""
+    day = month = year = None
+    if m := re.search(r"\b(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?\b", raw):
+        a, b = int(m.group(1)), int(m.group(2))
+        day, month = (a, b) if b <= 12 else (b, a)
+        year = int(m.group(3)) if m.group(3) else None
+    else:
+        for m in re.finditer(r"\b(\d{1,2})(?:st|nd|rd|th|er)?\s+(?:of\s+)?([a-z]+)\b", raw):
+            if m.group(2) in _MONTHS:
+                day, month = int(m.group(1)), _MONTHS[m.group(2)]
+                break
+    for m in re.finditer(r"\b([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\b", raw):
+        if day is None and m.group(1) in _MONTHS:
+            day, month = int(m.group(2)), _MONTHS[m.group(1)]
+    if day is None or month is None:
+        return None
+    if year is not None and year < 100:
+        year += 2000
+    try:
+        if year is not None:
+            return date(year, month, day)
+        found = date(today.year, month, day)
+    except ValueError:
+        return None
+    if past and found > today:
+        return date(today.year - 1, month, day)
+    if not past and found < today:
+        return date(today.year + 1, month, day)
+    return found
+
+
 def resolve_day(text: str | None, today: date, *, past: bool = False) -> date:
     """Turn what the athlete said into a date, in code (models get weekday arithmetic
     wrong). Accepts an ISO date, today / tomorrow / yesterday, or a weekday name, optionally
@@ -195,6 +244,8 @@ def resolve_day(text: str | None, today: date, *, past: bool = False) -> date:
         return today + timedelta(days=1)
     if "yesterday" in words or "hier" in words:
         return today - timedelta(days=1)
+    if (on := _on_calendar(raw, today, past)) is not None:
+        return on
     wd = next((_WEEKDAYS[w] for w in words if w in _WEEKDAYS), None)
     if wd is None:
         raise AdHocError(f"can't tell which day {text!r} is")

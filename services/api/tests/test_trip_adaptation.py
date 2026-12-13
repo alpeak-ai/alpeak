@@ -1,0 +1,155 @@
+"""A trip said in chat becomes the right days, said again it updates the same trip, and
+equipment the athlete didn't name is asked for, never assumed. The reply never says two
+opposite things (a change saved and "nothing changed")."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+import pytest
+
+from app.coach import ad_hoc, events
+from app.coach.orchestrator import _HOLD_CHIPS, _event_reply
+from app.coach.tools import ToolContext, execute_tool
+from app.models import SINGLE_USER_ID
+from tests.test_planned_events import _api_plan, client  # noqa: F401  (fixture)
+
+SAT = date(2026, 12, 19)
+
+
+@pytest.mark.parametrize(("said", "end"), [
+    ("the week after that", date(2026, 12, 27)),
+    ("until 27/12", date(2026, 12, 27)),
+    ("27 Dec", date(2026, 12, 27)),
+    ("December 27th", date(2026, 12, 27)),
+    ("27 décembre", date(2026, 12, 27)),
+    ("la semaine d'après", date(2026, 12, 27)),
+    ("for a week", date(2026, 12, 25)),
+    ("the next couple weeks", date(2027, 1, 1)),
+    ("10 days", date(2026, 12, 28)),
+    ("sunday", date(2026, 12, 20)),
+])
+def test_the_end_of_a_stretch_reads_as_people_say_it(said, end):
+    assert events._end_day(said, SAT) == end
+
+
+def test_a_calendar_date_is_the_next_one_from_today():
+    today = date(2026, 12, 13)
+    assert ad_hoc.resolve_day("19/12", today) == SAT
+    assert ad_hoc.resolve_day("3/1", today) == date(2027, 1, 3)  # day first, next year
+    assert ad_hoc.resolve_day("sat 19 dec", today) == SAT
+
+
+def _ctx(c, plan, words: str) -> ToolContext:
+    return ToolContext(repo=c.repo, catalog=c.catalog, memory=None, user_id=SINGLE_USER_ID,
+                       conversation_id="main", plan_provider=lambda: c.repo.get_plan(plan.id),
+                       athlete_words=words, message=words)
+
+
+def _trip_days(plan):
+    """A Saturday with workouts the week after it."""
+    open_days = sorted(s.date for s in plan.all_sessions() if s.date > date.today())
+    start = open_days[0]
+    while start.weekday() != 5:
+        start += timedelta(days=1)
+    return start
+
+
+def test_a_trip_said_again_updates_it_and_limited_equipment_is_asked_for(client):  # noqa: F811
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    sat = _trip_days(plan)
+    words = "I'm flying on Saturday morning and will have very limited equipment"
+    first = execute_tool("plan_event", {"activity": "travel", "date": sat.isoformat(),
+                                        "end_day": "sunday", "away_equipment": "nothing"},
+                         _ctx(c, plan, words))
+    assert first["ok"], first
+    # "Very limited" names no equipment: asked, with body-weight workouts meanwhile.
+    assert first["kit_unknown"] is True
+    _HOLD_CHIPS.set(())
+    reply = _event_reply(first, "One thing I need: how long are you away?")
+    assert reply.rstrip().endswith("What will you have there?")
+    assert "how long" not in reply
+    assert "No equipment" in _HOLD_CHIPS.get() and "Dumbbells" in _HOLD_CHIPS.get()
+
+    # The best way is saved with that reply (as the chat does).
+    from app.coach import plan_service
+    from app.models import PlanDiff
+    saved = plan_service.apply_diff_versioned(
+        c.repo, c.catalog, plan.id, PlanDiff.model_validate({"ops": first["ops"]}),
+        expected_version=first["expected_version"])
+    assert saved.applied
+
+    end = sat + timedelta(days=8)
+    again = execute_tool("plan_event", {"activity": "away", "date": sat.isoformat(),
+                                        "end_day": end.strftime("%d/%m"),
+                                        "away_equipment": "dumbbells"},
+                         _ctx(c, plan, f"{words} Until {end.strftime('%d/%m')}. Dumbbells"))
+    assert again["ok"], again
+    assert again["updated"] is True and again["kit_unknown"] is False
+    saved = c.repo.get_plan(plan.id)
+    trips = [e for e in saved.events if e.equipment is not None]
+    assert len(trips) == 1, trips  # one trip, not two
+    assert (trips[0].date, trips[0].end_date) == (sat, end)
+    assert trips[0].activity == "travel"  # the first, more telling name stays
+    assert trips[0].equipment == ["dumbbell"]
+    inside = [s for s in saved.all_sessions() if sat <= s.date <= end]
+    # The card's one way changes every workout of the whole trip (saved with the reply).
+    changed = {op["session_id"] for op in again["ops"]}
+    assert inside and changed == {s.id for s in inside}
+    assert {c["session_id"] for c in again["options"][0]["changes"]} == changed
+    reply = _event_reply(again, "I couldn't work the away dates into the plan this time, so "
+                                "nothing has changed. Have a good trip!")
+    assert reply.startswith("Updated: **")
+    assert "couldn't" not in reply and "nothing has changed" not in reply
+    assert "Have a good trip!" in reply
+
+
+def test_equipment_they_named_is_used_without_asking(client):  # noqa: F811
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    sat = _trip_days(plan)
+    out = execute_tool("plan_event", {"activity": "family", "date": sat.isoformat(),
+                                      "end_day": "the week after", "away_equipment": "nothing"},
+                       _ctx(c, plan, "At my parents' from Saturday for the week after, no equipment"))
+    assert out["ok"] and out["kit_unknown"] is False
+    trip = next(e for e in c.repo.get_plan(plan.id).events if e.equipment is not None)
+    assert trip.end_date == ad_hoc.monday(sat) + timedelta(days=13)
+
+
+@pytest.mark.parametrize("kit", ["nothing", "dumbbells", "bands", "hotel_gym", "kettlebell"])
+@pytest.mark.parametrize("days", [2, 3, 4])
+def test_an_away_stand_in_is_real_training_never_a_stretch(kit, days):
+    # A lift swapped for the away equipment becomes another lift for the same muscles
+    # (a pull-up never becomes a stretch), over every workout of a whole plan.
+    from app.coach import away, novelty, planner, safety
+    from app.data.exercise_db import get_catalog
+    from app.models import PlanningInputs, UserModel
+
+    catalog = get_catalog()
+    user = UserModel(days_per_week=days, goals=["hypertrophy"],
+                     equipment=["barbell", "dumbbell", "cable", "machine", "body only"])
+    plan = planner.generate_plan(user, catalog, weeks=4, start=date(2026, 11, 30))
+    history = novelty.history_for([], user, catalog)
+    from app.coach import adaptation
+    from app.models.diff import DiffOp, DiffOpType, PlanDiff
+    for s in plan.all_sessions():
+        new = away.adapt_session(s, catalog, away.equipment_for(kit), user, PlanningInputs(),
+                                 history, rationale="away")
+        if new:
+            # Alpeak's own change follows its own rules: the plan checks take it.
+            after = adaptation.apply_diff(plan, PlanDiff(ops=[DiffOp(
+                op=DiffOpType.set_exercises, session_id=s.id, new_prescriptions=new)]), catalog)
+            assert not safety.pattern_gaps(plan, after, catalog), [p.exercise_id for p in new]
+        for p in new or []:
+            if p.exercise_id in {q.exercise_id for q in s.prescriptions}:
+                continue
+            ex = catalog.get(p.exercise_id)
+            olds = [catalog.get(o) for o in p.stands_for]
+            assert ex is not None and ex.category not in away._NOT_A_STAND_IN, ex
+            assert all(o is None or o.category not in away._LOADED
+                       or ex.category in away._LOADED for o in olds), (ex.name, olds)

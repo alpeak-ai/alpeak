@@ -23,6 +23,7 @@ import { TakenSheet } from './TakenSheet'
 import { asDone, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
 import { LikeAsk } from './LikeAsk'
 import { useFeature } from '../lib/features'
+import { reachesTheTop } from '../lib/climb'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
@@ -281,6 +282,11 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const [firsts, setFirsts] = useState<string[]>([])
   /** The summary's line on the days people usually give up (server's, true numbers). */
   const [milestone, setMilestone] = useState<string | null>(null)
+  const climb = useFeature('climb')
+  // Read from the plan as it was before this save (it reloads with this session done).
+  const before = useRef<Plan | null>(null)
+  if (!before.current && plan && !summary) before.current = plan
+  const atTheTop = climb && !!before.current && reachesTheTop(before.current, session.id)
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */
@@ -886,7 +892,13 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               </ul>
             </section>
           )}
-          {milestone && (
+          {atTheTop && (
+            <p className="live-milestone live-top" data-testid="live-top">
+              <Icon name="mountain" size={16} />
+              <span>{t`You reached the top of this programme.`}</span>
+            </p>
+          )}
+          {milestone && !atTheTop && (
             <p className="live-milestone" data-testid="live-milestone">
               <Icon name="mountain" size={16} />
               <span>{milestone}</span>

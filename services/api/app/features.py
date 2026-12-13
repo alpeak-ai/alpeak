@@ -95,6 +95,12 @@ FEATURES: tuple[Feature, ...] = (
         default="admins",
     ),
     Feature(
+        "climb",
+        i18n.N_("Climb to the top"),
+        i18n.N_("On the plan's mountain, the dot climbs with each workout done and the flag shows how many workouts are left to the hardest week; the workout summary marks reaching it."),
+        default="admins",
+    ),
+    Feature(
         "recovery_data",
         i18n.N_("Workouts follow sleep and recovery"),
         i18n.N_("A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."),

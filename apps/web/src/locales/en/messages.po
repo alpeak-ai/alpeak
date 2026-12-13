@@ -46,6 +46,11 @@ msgstr "{0, plural, one {# set} other {# sets}}"
 msgid "{0, plural, one {# stretch} other {# stretches}}"
 msgstr "{0, plural, one {# stretch} other {# stretches}}"
 
+#. placeholder {0}: top.left
+#: src/components/SummitSheet.tsx
+msgid "{0, plural, one {# workout to the top} other {# workouts to the top}}"
+msgstr "{0, plural, one {# workout to the top} other {# workouts to the top}}"
+
 #. placeholder {0}: l.sessions
 #: src/components/Progress.tsx
 msgid "{0, plural, one {# workout} other {# workouts}}"
@@ -250,6 +255,10 @@ msgstr "{days} days ago"
 #: src/components/Progress.tsx
 msgid "{done, plural, one {# of {plannedThisWeek} workouts done this week.} other {# of {plannedThisWeek} workouts done this week.}}"
 msgstr "{done, plural, one {# of {plannedThisWeek} workouts done this week.} other {# of {plannedThisWeek} workouts done this week.}}"
+
+#: src/components/SummitSheet.tsx
+msgid "{done, plural, one {# workout done in this programme.} other {# workouts done in this programme.}}"
+msgstr "{done, plural, one {# workout done in this programme.} other {# workouts done in this programme.}}"
 
 #: src/components/Progress.tsx
 msgid "{done, plural, one {# workout done this week.} other {# workouts done this week.}}"
@@ -4331,6 +4340,10 @@ msgstr "See each workout"
 msgid "See my first workout"
 msgstr "See my first workout"
 
+#: src/components/SummitSheet.tsx
+msgid "See the last week"
+msgstr "See the last week"
+
 #. placeholder {0}: daysAgo(m.last_seen_at)
 #: src/components/Admin.tsx
 msgid "seen {0}"
@@ -5092,6 +5105,11 @@ msgstr "The sets you entered for {0} are removed from your history and profile. 
 #: src/components/SessionSheets.tsx
 msgid "The sets you logged for {0} are removed from your history and profile. The workout goes back to planned."
 msgstr "The sets you logged for {0} are removed from your history and profile. The workout goes back to planned."
+
+#: src/components/Ridge.tsx
+#: src/components/SummitSheet.tsx
+msgid "The top"
+msgstr "The top"
 
 #: src/components/GiftPage.tsx
 msgid "Their email"
@@ -5947,6 +5965,14 @@ msgstr "You have a base: we start just below what you can do and build from ther
 msgid "You know your way around: real weights from the first week."
 msgstr "You know your way around: real weights from the first week."
 
+#: src/components/SummitSheet.tsx
+msgid "You reached the top"
+msgstr "You reached the top"
+
+#: src/components/LiveWorkout.tsx
+msgid "You reached the top of this programme."
+msgstr "You reached the top of this programme."
+
 #: src/lib/traits.ts
 msgid "You told the coach this."
 msgstr "You told the coach this."
@@ -6052,6 +6078,15 @@ msgstr "Your last payment didn't go through. Update it in {store} to keep your m
 #: src/components/Membership.tsx
 msgid "Your last payment didn't go through. Update your card to keep your membership."
 msgstr "Your last payment didn't go through. Update your card to keep your membership."
+
+#. placeholder {0}: fmtDay(top.lastDay, { weekday: 'long', day: 'numeric', month: 'long' })
+#: src/components/SummitSheet.tsx
+msgid "Your last workout of this programme, {0}."
+msgstr "Your last workout of this programme, {0}."
+
+#: src/components/SummitSheet.tsx
+msgid "Your last workout of this programme."
+msgstr "Your last workout of this programme."
 
 #: src/components/Progress.tsx
 msgid "Your lifts"

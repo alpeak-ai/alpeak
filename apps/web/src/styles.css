@@ -1641,3 +1641,11 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Workouts in your calendar (CalendarLink.tsx): one way to add it per row. */
 .calendar-actions { display: grid; gap: 8px; margin: 14px 0 10px; }
+/* The flag at the top of the plan's ridge opens what's waiting there (climb switch). */
+.ridge-flag-btn { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -18px; border: 0; padding: 0; background: transparent; border-radius: 50%; cursor: pointer; }
+.ridge-flag-btn:focus-visible { outline: 2px solid var(--accent); }
+.ridge-flag.reached { fill: var(--accent-strong, var(--accent)); }
+.summit { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 8px 0 4px; }
+.summit .icon { color: var(--accent); }
+.summit-big { font-size: 1.35rem; font-weight: 650; margin: 4px 0 0; }
+.summit .sub { margin: 0 0 8px; }

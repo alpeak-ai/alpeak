@@ -3579,6 +3579,14 @@ msgid "In the live workout: “Taken?” moves an exercise to the end or swaps i
 msgstr "Pendant la séance : « Occupé ? » repousse un exercice à la fin ou le remplace pour cette fois, avec un poids déjà proposé, même sans réseau."
 
 #: app/features.py
+msgid "Climb to the top"
+msgstr "Grimper jusqu’au sommet"
+
+#: app/features.py
+msgid "On the plan's mountain, the dot climbs with each workout done and the flag shows how many workouts are left to the hardest week; the workout summary marks reaching it."
+msgstr "Sur la montagne du programme, le point monte à chaque séance faite et le drapeau montre combien de séances il reste jusqu’à la semaine la plus dure ; le bilan de séance marque le moment où tu y arrives."
+
+#: app/features.py
 msgid "Workouts follow sleep and recovery"
 msgstr "Les séances suivent le sommeil et la récupération"
 

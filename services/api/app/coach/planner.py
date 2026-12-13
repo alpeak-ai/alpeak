@@ -1498,11 +1498,15 @@ def _pair_by_region(lifts: list[Prescription], catalog: ExerciseCatalog) -> list
         # with the same number of sets first: a round is one set of each.
         # Core work is the partner of last resort, so it stays at the end of the workout
         # (selection.core_last.v1). Only a partner done in the same spot: no cable or machine
-        # exercise with floor, bench or barbell work (time.same_spot_pairs.v1).
+        # exercise with floor, bench or barbell work (time.same_spot_pairs.v1). And core work
+        # pairs only once no other lift is left: pulled forward into a pair, it would come
+        # before them (a dead bug paired with a row ahead of the leg press).
         options = [(remaining[i].sets == first.sets, r != "trunk", r != region,
                     regions.count(r), -i)
                    for i, (r, o) in enumerate(zip(regions, others, strict=True))
-                   if same_spot(ex, o) and (r != region or (muscles and o is not None and o.primary_muscles
+                   if same_spot(ex, o)
+                   and (r != "trunk" or all(q == "trunk" for j, q in enumerate(regions) if j != i))
+                   and (r != region or (muscles and o is not None and o.primary_muscles
                                       and not muscles & set(o.primary_muscles)))]
         partner = remaining[-max(options)[4]] if options else None
         if partner is None:

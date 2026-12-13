@@ -147,6 +147,13 @@ def apply_diff(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog | None = Non
                 from app.coach import trace
 
                 trace.note_change(presc, op.rationale, exercise_changed=True)
+                if op.new_exercise_id != presc.exercise_id:
+                    # Another lift: the old one's weight means nothing for it (a squat's
+                    # 80 kg is no leg extension weight). Its first guess stands in until a
+                    # known weight or a logged set refreshes it (start_loads).
+                    presc.start_kg = presc.start_from = None
+                    presc.first_guess_kg = None
+                    presc.why[:] = [w for w in presc.why if w.rule != "load.e1rm_start.v1"]
                 presc.exercise_id = op.new_exercise_id
                 presc.display_name = op.new_display_name or presc.display_name
                 if session is not None:

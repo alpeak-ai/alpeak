@@ -639,6 +639,14 @@ h1, h2, h3 { text-wrap: balance; }
 .wo-block { padding: 10px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .wo-block:first-child { border-top: 0; }
 .wo-ex, .wo-warm { display: flex; flex-direction: column; }
+.wo-ex:has(> .wo-swap) { flex-direction: row; align-items: center; }
+/* Swap, at the end of a row of a workout still to do: a full-size tap target. */
+.wo-swap {
+  flex: none; width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center;
+  background: none; border: 0; border-radius: 10px; color: var(--muted); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.wo-swap:active { background: var(--surface-2); }
 /* One exercise row: the whole row opens the how-to (still of the movement, chevron). */
 .wo-row {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px 0; margin: 0;

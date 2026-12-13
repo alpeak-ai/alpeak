@@ -24,14 +24,21 @@ name: Sign-in return link
       visible: "Skip"
     commands:
       - tapOn: "Skip"
-- stopApp
-- openLink: "ai.alpeak.app:/auth/signed-out"
-- runFlow:
-    when:
-      visible: "Open"
+# On the Android 16 emulator the test sometimes can't read the screen of an app the link
+# just opened (it keeps reading the closed one) although the app is up and loading: the
+# whole close-and-open-by-link step is tried again. Every try still opens the app by
+# the link only, so a link that doesn't reach the app still fails.
+- retry:
+    maxRetries: 2
     commands:
-      - tapOn: "Open"
-- extendedWaitUntil:
-    visible: "Your first workout.*|.*[Dd]etails"
-    timeout: 30000
+      - stopApp
+      - openLink: "ai.alpeak.app:/auth/signed-out"
+      - runFlow:
+          when:
+            visible: "Open"
+          commands:
+            - tapOn: "Open"
+      - extendedWaitUntil:
+          visible: "Your first workout.*|.*[Dd]etails"
+          timeout: 30000
 - takeScreenshot: 20-opened-by-link

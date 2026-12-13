@@ -4,6 +4,11 @@
 # and Coach load, and (Android) the system back button walks back through the tabs
 # instead of dropping the app.
 appId: ai.alpeak.app
+# Android: read the screen from the web view's own page as well as from the phone's
+# accessibility tree (Maestro merges both). On the Android 16 emulator the accessibility
+# tree of the web view is often stale or empty, so the app was on screen and answering
+# while the test saw nothing (2026-12-13: all three flows on main).
+androidWebViewHierarchy: devtools
 name: With a plan
 ---
 - runScript:
@@ -47,9 +52,22 @@ name: With a plan
     index: 0
 # The workout's exercises, each a row that opens its how-to (a phone reads the row by
 # that name, "How to do <exercise>", not by its dose).
-- extendedWaitUntil:
-    visible: "How to do .*"
-    timeout: 15000
+# (Android: the rows' names come from the page as ids when the accessibility tree is stale.)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "How to do .*"
+          timeout: 15000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "How to do .*"
+          timeout: 15000
 - takeScreenshot: 12-workout-details
 # Closing sheets is covered by the browser tests (the close button is an icon with no
 # text to find here): reopen the app, which also checks the plan survives a restart.

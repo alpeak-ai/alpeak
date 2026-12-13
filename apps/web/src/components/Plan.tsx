@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { revealSoon, useRevealOnOpen } from '../lib/reveal'
 import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, undoChange } from '../api'
 import { Ridge } from './Ridge'
+import { SummitSheet, WeekMarkSheet } from './SummitSheet'
+import { useFeature } from '../lib/features'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
 import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
@@ -30,6 +32,9 @@ export function Plan() {
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [planMenu, setPlanMenu] = useState(false)
+  const climb = useFeature('climb')
+  const [summit, setSummit] = useState(false)
+  const [weekMark, setWeekMark] = useState<number | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   // The progress review, saved as soon as it comes back (no Apply step): `version` is the
   // plan's after it (Undo is offered while the plan is still there), `undone` after Undo.
@@ -162,6 +167,11 @@ export function Plan() {
     if (opening) revealSoon(document.getElementById(`week-${n}`))
   }
 
+  const goToWeek = (n: number) => {
+    setOpen((o) => new Set(o).add(n))
+    requestAnimationFrame(() => document.getElementById(`week-${n}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }))
+  }
+
   return (
     <div className="screen">
       <header className="screen-head row">
@@ -177,10 +187,9 @@ export function Plan() {
         )}
       </header>
 
-      <Ridge plan={plan} today={today} onWeek={(n) => {
-        setOpen((o) => new Set(o).add(n))
-        requestAnimationFrame(() => document.getElementById(`week-${n}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }))
-      }} />
+      <Ridge plan={plan} today={today} onWeek={goToWeek} climb={climb} onSummit={() => setSummit(true)} onWeekMark={setWeekMark} />
+      {summit && <SummitSheet plan={plan} onClose={() => setSummit(false)} onWeek={goToWeek} />}
+      {weekMark !== null && <WeekMarkSheet plan={plan} index={weekMark} onClose={() => setWeekMark(null)} onWeek={goToWeek} />}
 
       {offline && <div className="notice"><Trans>Offline. Showing the saved plan; logs are queued.</Trans></div>}
 

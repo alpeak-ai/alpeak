@@ -1649,3 +1649,40 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Workouts in your calendar (CalendarLink.tsx): one way to add it per row. */
 .calendar-actions { display: grid; gap: 8px; margin: 14px 0 10px; }
+/* The flag at the top of the plan's ridge opens what's waiting there (climb switch). */
+.ridge-flag-btn { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -18px; border: 0; padding: 0; background: transparent; border-radius: 50%; cursor: pointer; }
+.ridge-flag-btn:focus-visible { outline: 2px solid var(--accent); }
+.ridge-flag.reached { fill: var(--accent-strong, var(--accent)); }
+.summit { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 8px 0 4px; }
+.summit p { margin: 0; }
+.summit .climb-moment-next { margin-top: 6px; color: var(--accent-text); font-weight: 600; }
+.summit-big { font-size: 1.35rem; font-weight: 650; margin: 4px 0 0; }
+.summit .sub { margin: 0 0 8px; }
+.ridge-back { fill: var(--accent); opacity: .06; }
+.ridge-next { fill: var(--dim); opacity: .16; animation: ridge-next 1.2s ease-out both; }
+@keyframes ridge-next { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .ridge-next { animation: none; } }
+/* A moment on the climb (first week, halfway, last stretch, the top) on the workout summary. */
+.climb-moment { margin: 16px 0 4px; padding: 16px; border-radius: 16px; text-align: center; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); animation: climb-moment .6s ease-out both; }
+.climb-moment h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 6px 0 4px; }
+.climb-moment p { margin: 0; color: var(--fg); line-height: 1.4; }
+.climb-moment .climb-moment-next { margin-top: 8px; color: var(--accent-text); font-weight: 600; }
+.climb-moment-peak { width: 72px; height: 44px; overflow: visible; }
+.climb-moment-peak .land { fill: var(--accent); opacity: .5; }
+.climb-moment.top .climb-moment-peak .land { opacity: .8; }
+.climb-moment-peak .snow { fill: #fff; }
+.climb-moment-peak .flag { fill: var(--accent-strong, var(--accent)); stroke: var(--accent-strong, var(--accent)); stroke-width: 1.5; stroke-linejoin: round; }
+.climb-moment.top { padding: 20px 16px; }
+.climb-moment.top h2 { font-size: 1.6rem; }
+@keyframes climb-moment { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .climb-moment { animation: none; } }
+.ridge-snow { fill: #fff; }
+:root[data-theme='dark'] .ridge-snow { fill: #d6e6ec; opacity: .4; }
+.ridge-flag.open { fill: var(--surface); }
+.ridge.climb svg { height: 128px; }
+.ridge-snow-edge { fill: none; stroke: var(--accent); stroke-opacity: .25; stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* A marker per week on the climb (the last week's is the flag): filled once the week is behind you. */
+.ridge-mark { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.ridge-mark::after { content: ''; position: absolute; left: 11px; top: 11px; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; background: var(--bg); border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.ridge-mark.passed::after { background: var(--accent-strong, var(--accent)); border-color: var(--bg); box-shadow: 0 0 0 1px var(--accent-strong, var(--accent)); }
+.ridge-mark:focus-visible { outline: 2px solid var(--accent); border-radius: 50%; }

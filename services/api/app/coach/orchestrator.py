@@ -2090,12 +2090,13 @@ def _event_reply(out: dict, model_reply: str) -> str:
         asks = i18n._("What will you have there?")
         _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))
     # The model's own sentences follow only when they add something true: never one that
-    # names a day (the card has the dates), says the change failed (it was saved), asks
+    # names a day (the card has the dates), says the change failed (it was saved), tells
+    # its own version of what changes (the head and the card say what really did), asks
     # again for the dates the event already has, or asks a second question.
     extra = [s for s in re.split(r"(?<=[.!?])\s+", model_reply or "")
              if s.strip() and not _NAMES_A_DAY.search(s) and "option" not in s.lower()
              and not _SAYS_FAILED.search(s) and not _ASKS_WHEN.search(s)
-             and not (asks and "?" in s)]
+             and not _SAYS_CHANGED.search(s) and not (asks and "?" in s)]
     tail = " ".join([*extra[:2], asks]).strip()
     return "\n\n".join(p for p in (head + " " + body, tail) if p)
 
@@ -2104,6 +2105,13 @@ def _event_reply(out: dict, model_reply: str) -> str:
 _SAYS_FAILED = re.compile(
     r"\b(?:couldn['’]?t|could not|can['’]?t|cannot|unable to|wasn['’]?t able|"
     r"nothing (?:has )?changed|no changes?\b|n['’]ai pas pu|impossible|rien n['’]a (?:été )?chang)",
+    re.IGNORECASE)
+# A sentence telling what the plan does about it ("the next two weeks get rearranged"):
+# only the tool result says that, so the reply never promises more than the card holds.
+_SAYS_CHANGED = re.compile(
+    r"\b(?:rearrang|re-?arrang|reshuffl|reschedul|adjust|adapt|fitted|moved?\b|shift|swapp|"
+    r"lighten|eased|changed?\b|changes to|updated?\b|r[ée]organis|ajust|adapt[ée]|d[ée]cal|"
+    r"all[ée]g|modifi|chang[ée])",
     re.IGNORECASE)
 # A question about when or how long (the event already has its days).
 _ASKS_WHEN = re.compile(

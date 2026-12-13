@@ -1908,10 +1908,16 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     today = date.today()
     # Equipment is never assumed: a kit the athlete didn't name is asked for, with the
     # workouts fitted to body weight meanwhile.
+    said = f"{ctx.athlete_words} {ctx.message}"
+    if parsed.unavailable and not parsed.every_week and away.trains_there(ctx.message):
+        # They talked about the equipment they'll have: days away still training, not
+        # days off (the athlete's words decide, not the model's reading).
+        parsed = parsed.model_copy(update={
+            "unavailable": False, "away_equipment": parsed.away_equipment or "unknown"})
     kit = parsed.away_equipment.strip()
     kit_unknown = bool(kit) and not parsed.unavailable and (
         kit.lower() == "unknown"
-        or not away.kit_named(kit, f"{ctx.athlete_words} {ctx.message}"))
+        or not away.kit_named(kit, said))
     try:
         event = events.make_event(
             activity=parsed.activity, day=parsed.day, iso=parsed.date,
@@ -1919,7 +1925,7 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
             unavailable=parsed.unavailable, muscles=parsed.muscles, peak=parsed.peak,
             equipment=(away.equipment_for("nothing" if kit_unknown else parsed.away_equipment)
                        if parsed.away_equipment and not parsed.unavailable else None),
-            today=today,
+            said=ctx.message, today=today,
         )
     except events.EventError as exc:
         return {"ok": False, "detail": str(exc)}

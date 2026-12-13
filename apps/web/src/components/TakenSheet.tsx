@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { formatNumber } from '../i18n'
+import { guessLabel } from '../lib/weights'
 import { doneInsteadOptions } from '../api'
 import { plannedOf, type Instead } from '../lib/doneInstead'
 import type { Prescription, Session } from '../types'
@@ -58,7 +58,7 @@ export function TakenSheet({ planId, session, presc, shown, cached, canLater, on
           {list.map((o) => (
             <button key={o.exercise_id} className="action-row" onClick={() => pick(o)}>
               {o.display_name}
-              {o.guess_kg != null && <span className="muted num"> · {t`${formatNumber(o.guess_kg)} kg`}</span>}
+              {o.guess_kg != null && <span className="muted num"> · {guessLabel(o.guess_kg, o.load_per)}</span>}
             </button>
           ))}
         </div>

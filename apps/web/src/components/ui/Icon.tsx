@@ -8,6 +8,7 @@ const PATHS: Record<string, string> = {
   minus: 'M6 12h12',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   chevron: 'M9 6l6 6-6 6',
+  swap: 'M7 4L3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8',
   down: 'M6 9l6 6 6-6',
   // Liked it / not for me (the log's thumbs).
   thumbup: 'M7 10v10H4V10zM7 10l4-7c1.5 0 2.5 1 2.2 2.6L12.6 9H18a2 2 0 0 1 2 2.3l-1.2 6.6A2.5 2.5 0 0 1 16.3 20H7',

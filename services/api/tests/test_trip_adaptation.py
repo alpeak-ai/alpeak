@@ -329,6 +329,26 @@ def test_days_told_about_go_to_plan_event_not_an_edit(client):  # noqa: F811
     assert "plan_event" not in str(out.get("detail", ""))
 
 
+def test_the_equipment_answer_is_for_the_whole_trip(client):  # noqa: F811
+    # Live run 2026-12-13: after "What will you have there?", "a pair of light dumbbells"
+    # came with an end on the Sunday and split the trip in two.
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    sat = _trip_days(plan)
+    first = execute_tool("plan_event", {"activity": "travel", "date": sat.isoformat(),
+                                        "end_day": "the week after"}, _ctx(c, plan, THIB))
+    assert first["ok"] and first["kit_unknown"]
+    end = c.repo.get_plan(plan.id).events[0].end_date
+    again = execute_tool("plan_event", {"activity": "travel", "date": sat.isoformat(),
+                                        "end_day": "sunday", "away_equipment": "dumbbells"},
+                         _ctx(c, plan, "i'll have a pair of light dumbbells"))
+    assert again["ok"], again
+    saved = c.repo.get_plan(plan.id).events
+    assert [(e.date, e.end_date, e.equipment) for e in saved] == [(sat, end, ["dumbbell"])]
+
+
 @pytest.mark.parametrize("given_end", ["", "copied"])
 def test_a_day_off_on_the_first_day_of_a_trip_is_that_day_only(client, given_end):  # noqa: F811
     # Live run, 2026-12-13: "I can't work out on Saturday though, I'm flying" after a trip

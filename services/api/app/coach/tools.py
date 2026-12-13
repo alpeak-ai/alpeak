@@ -2030,8 +2030,12 @@ def _stretch_as_said(parsed: PlanEventArgs, ctx: ToolContext, plan: Plan,
     same_kind = (bool(parsed.unavailable) == before.unavailable
                  and bool(parsed.max_minutes) == bool(before.max_minutes))
     if same_kind:
-        # More about the same stretch (what they'll have, why): it keeps its end.
-        if not parsed.end_day and before.end_date and said_end is None:
+        # More about the same stretch (what they'll have, why): it keeps its end. The
+        # answer to "What will you have there?" is about the whole trip, whatever end the
+        # model read into it (live run: "a pair of light dumbbells" split the trip).
+        answers_kit = (before.note or "") == events.KIT_ASKED
+        if (before.end_date and said_end is None
+                and (not parsed.end_day or answers_kit)):
             parsed = parsed.model_copy(update={"end_day": before.end_date.isoformat()})
     elif (said_end is None and before.end_date and parsed.end_day
           and events.end_of(parsed.end_day, start) == before.end_date):

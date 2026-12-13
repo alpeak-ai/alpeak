@@ -1194,6 +1194,14 @@ msgid "Your week as it is"
 msgstr "Ta semaine telle quelle"
 
 #: app/coach/days.py
+msgid "No workouts on those days, so your week stays as it is."
+msgstr "Pas de séance ces jours-là, ta semaine ne change pas."
+
+#: app/coach/days.py
+msgid "No workout that day, so your week stays as it is."
+msgstr "Pas de séance ce jour-là, ta semaine ne change pas."
+
+#: app/coach/days.py
 #: app/coach/rescheduler.py
 msgid "Nothing in your week needs to change for {event}."
 msgstr "Rien à changer dans ta semaine pour {event}."

@@ -329,6 +329,24 @@ def test_days_told_about_go_to_plan_event_not_an_edit(client):  # noqa: F811
     assert "plan_event" not in str(out.get("detail", ""))
 
 
+def test_no_unasked_edit_on_top_of_the_days_fitted_this_turn(client):  # noqa: F811
+    # Live run 2026-12-13: a hotel-gym trip came back as two workout moves nobody asked for.
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    sat = _trip_days(plan)
+    ctx = _ctx(c, plan, "Work trip from Saturday to Monday, the hotel has a gym.")
+    assert execute_tool("plan_event", {"activity": "work trip", "date": sat.isoformat(),
+                                       "end_day": "monday", "away_equipment": "hotel gym"},
+                        ctx)["ok"]
+    s = next(x for x in c.repo.get_plan(plan.id).all_sessions() if x.status.value == "planned")
+    out = execute_tool("propose_plan_change", {"ops": [
+        {"op": "move_session", "session_id": s.id, "new_date": s.date.isoformat()}],
+        "rationale": "x"}, ctx)
+    assert out["ok"] is False and "already fitted" in out["detail"]
+
+
 def test_the_equipment_answer_is_for_the_whole_trip(client):  # noqa: F811
     # Live run 2026-12-13: after "What will you have there?", "a pair of light dumbbells"
     # came with an end on the Sunday and split the trip in two.

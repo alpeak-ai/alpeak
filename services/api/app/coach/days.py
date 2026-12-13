@@ -312,10 +312,16 @@ def fit(repo: Repository, catalog: ExerciseCatalog, plan: Plan, focus: PlannedEv
         for o in out.options[1:]:
             o.recommended = False
         out.note = out.rationale = _note(focus)
-    elif not out.note:
+    elif not out.note or is_day_record(focus):
         out.fits = True
-        out.note = i18n._("Nothing in your week needs to change for {event}.",
-                          event=events.in_sentence(focus))
+        # A day record's own name ("indisponible", "away, can't train") reads badly in a
+        # sentence: say what holds instead.
+        out.note = (i18n._("No workouts on those days, so your week stays as it is.")
+                    if is_day_record(focus) and focus.end_date and focus.end_date > focus.date
+                    else i18n._("No workout that day, so your week stays as it is.")
+                    if is_day_record(focus)
+                    else i18n._("Nothing in your week needs to change for {event}.",
+                                event=events.in_sentence(focus)))
     return Fitted(reschedule=out, originals=originals)
 
 

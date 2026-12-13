@@ -532,6 +532,8 @@ class ToolContext:
     day_checked: bool = False
     extra_day_asked: bool = False
     dislikes_checked: bool = False
+    # plan_event saved days this turn: the week is already fitted around them in one pass.
+    days_fitted: bool = False
 
 
 # Tools that write at once, during the turn (a plan change is saved when the turn ends). One turn
@@ -1182,6 +1184,13 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             "say. Don't guess and don't list a new plan.")}
     if (note := _extra_without_a_day(args, ctx)) is not None:
         return {"ok": False, "needs_detail": True, "detail": note}
+    if ctx.days_fitted and not _ASKS_AN_EDIT.search(ctx.message or ""):
+        # The days were saved and the week fitted around them this turn: an edit on top,
+        # that they didn't ask for, would undo that fit (live run: a hotel-gym trip came
+        # back as two workout moves nobody asked for).
+        return {"ok": False, "detail": (
+            "not proposed: the week is already fitted around the days plan_event saved "
+            "this turn. Reply to the athlete now; change nothing else they didn't ask for.")}
     if _is_about_days(ctx.message, plan):
         # Days they can't train, or the equipment for days away they were asked about:
         # those are day records, and the week is fitted around them in one pass (an edit
@@ -1981,6 +1990,7 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "conflict": True,
                 "detail": "plan changed concurrently — try again"}
     preview = event_service.preview_out(rec.plan, rec.reschedule)
+    ctx.days_fitted = True
     return {
         "ok": True,
         **preview.model_dump(mode="json"),

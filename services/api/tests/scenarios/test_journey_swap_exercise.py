@@ -88,3 +88,34 @@ def test_only_a_listed_exercise_can_be_swapped_in(scenario):
                       json={"exercise_id": "barbell_deadlift", "reason": "this_workout"})
     assert r.status_code == 422
     assert s.client.get(f"/plans/nope/sessions/{session['id']}/prescriptions/x/swap").status_code == 404
+
+
+def test_the_new_exercise_does_not_keep_the_old_weight(scenario):
+    """A barbell squat at 80 kg swapped for leg extensions used to keep 80 kg. The new
+    exercise starts from what is known of it, or else from the first guess its option
+    showed."""
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    plan = s.build_plan()
+    lift = s.client.get("/weights").json()["lifts"][0]
+    r = s.client.post("/weights", json={"lifts": [
+        {"exercise_id": lift["exercise_id"], "weight_kg": 80, "reps": 5}]})
+    assert r.status_code == 200, r.text
+    plan = s.plan(plan["id"])
+    todo = [x for x in s.sessions(plan) if x["status"] == "planned"]
+    session, presc = next((x, p) for x in todo for p in x["prescriptions"]
+                          if p["exercise_id"] == lift["exercise_id"] and p.get("start_kg"))
+    options = s.client.get(_path(plan, session, presc)).json()["options"]
+    weighted = [o for o in options if o["weighted"]]
+    assert weighted, options
+    pick = weighted[0]
+    r = s.client.post(_path(plan, session, presc),
+                      json={"exercise_id": pick["exercise_id"], "reason": "this_workout"})
+    assert r.status_code == 200, r.text
+    after = next(x for x in s.sessions(r.json()["plan"]) if x["id"] == session["id"])
+    new = next(p for p in after["prescriptions"] if p["id"] == presc["id"])
+    assert new["exercise_id"] == pick["exercise_id"]
+    # Only the old lift's weight was given: nothing is known of the new one.
+    assert new.get("start_kg") is None and new.get("start_from") is None, new
+    assert new.get("guess_kg") == pick["guess_kg"]
+    assert not any(w.get("rule") == "load.e1rm_start.v1" for w in new.get("why", []))

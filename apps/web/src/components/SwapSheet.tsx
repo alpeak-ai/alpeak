@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { swapExercise, swapOptions } from '../api'
+import { swapExercise, swapOptions, type DoneOption } from '../api'
+import { guessLabel } from '../lib/weights'
 import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
@@ -15,7 +16,7 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
 }) {
   const { plan, replacePlan, toast, setCoachDraft, setTab } = useStore()
   const [reason, setReason] = useState<Reason | null>(null)
-  const [options, setOptions] = useState<{ exercise_id: string; display_name: string }[] | null>(null)
+  const [options, setOptions] = useState<DoneOption[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const name = presc.display_name
@@ -94,7 +95,11 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
         <div className="action-list" data-testid="swap-options">
           {options.map((o) => (
             <button key={o.exercise_id} className="action-row" disabled={!!busy} onClick={() => void pick(o.exercise_id)}>
-              {busy === o.exercise_id ? <span className="spinner" /> : o.display_name}
+              {busy === o.exercise_id ? <span className="spinner" /> : <>
+                {o.display_name}
+                {/* Where it would start for them, so the choice is concrete. */}
+                {o.guess_kg != null && <span className="muted num"> · {guessLabel(o.guess_kg, o.load_per)}</span>}
+              </>}
             </button>
           ))}
         </div>

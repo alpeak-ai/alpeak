@@ -1082,8 +1082,8 @@ const swapPath = (planId: string, sessionId: string, prescriptionId: string) =>
   `${API_URL}/plans/${planId}/sessions/${sessionId}/prescriptions/${prescriptionId}/swap`
 
 /** GET …/prescriptions/{id}/swap — what an exercise can be swapped for, best first. */
-export async function swapOptions(planId: string, sessionId: string, prescriptionId: string): Promise<{ exercise_id: string; display_name: string }[]> {
-  return (await json<{ options: { exercise_id: string; display_name: string }[] }>(
+export async function swapOptions(planId: string, sessionId: string, prescriptionId: string): Promise<DoneOption[]> {
+  return (await json<{ options: DoneOption[] }>(
     await apiFetch(swapPath(planId, sessionId, prescriptionId)))).options
 }
 

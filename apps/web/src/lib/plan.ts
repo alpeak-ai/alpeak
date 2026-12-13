@@ -50,7 +50,16 @@ const FOCUS: Record<string, MessageDescriptor> = {
   logged_workout: msg`Logged workout`,
 }
 
+const DONE_ON = /\s*\(done (\d{4}-\d{2}-\d{2})\)/
+
+/** The day a done workout was trained, when it was done on another day than planned: the
+ *  server notes it in the focus ("upper_body (done 2026-11-26)"). */
+export function trainedOn(s: { focus: string }): string | null {
+  return DONE_ON.exec(s.focus)?.[1] ?? null
+}
+
 export function focusLabel(focus: string): string {
+  focus = focus.replace(DONE_ON, '')
   const known = FOCUS[focus]
   if (known) return i18n._(known)
   const s = focus.replace(/_/g, ' ')

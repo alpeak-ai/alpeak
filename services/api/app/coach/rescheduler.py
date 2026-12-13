@@ -63,12 +63,25 @@ class OptionScore(Base):
     eased: int
 
 
+class ChangedWorkout(Base):
+    """One workout an option changes, as the card lists it: its day after the change, its
+    focus and what changes in it (change_log lines)."""
+
+    session_id: str
+    date: date
+    focus: str
+    lines: list[str] = Field(default_factory=list)
+    tag: str = "changed"
+
+
 class Option(Base):
     """One way to fit the plan around the event, as an applicable diff."""
 
     kind: str  # keep | move | ease | skip (the biggest kind of change in it)
     label: str
     summary: list[str] = Field(default_factory=list)
+    # What it does to each workout, in the order of the days.
+    changes: list[ChangedWorkout] = Field(default_factory=list)
     ops: list[DiffOp] = Field(default_factory=list)
     score: OptionScore
     recommended: bool = False
@@ -642,9 +655,21 @@ def _option(plan: Plan, chosen: list[_Candidate], ev: PlannedEvent, weeks: int,
         # Every op must have landed (a refused move would make the card lie).
         if not _landed(result.plan, ops):
             return None
+        changes = changed_workouts(result.plan, ops)
+    else:
+        changes = []
     return Option(kind=kind, label=_label(chosen, ev, weeks),
                   summary=_summary(chosen, ev, each_week=bool(ev.series) and weeks > 1),
-                  ops=ops, score=sc)
+                  ops=ops, score=sc, changes=changes)
+
+
+def changed_workouts(after: Plan, ops: list[DiffOp]) -> list[ChangedWorkout]:
+    """The workouts `ops` changed in `after`, with what changed (their change marks)."""
+    ids = {op.session_id for op in ops if op.session_id}
+    out = [ChangedWorkout(session_id=s.id, date=s.date, focus=s.focus, lines=s.change.lines,
+                          tag=s.change.tag)
+           for s in after.all_sessions() if s.id in ids and s.change is not None]
+    return sorted(out, key=lambda c: c.date)
 
 
 def _landed(after: Plan, ops: list[DiffOp]) -> bool:

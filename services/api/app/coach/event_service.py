@@ -195,6 +195,7 @@ def preview_out(plan: Plan, r: rescheduler.Reschedule) -> AdaptPreviewOut:
             kind=o.kind, label=o.label, summary=o.summary,
             ops=[op.model_dump(mode="json") for op in o.ops], recommended=o.recommended,
             score=o.score.model_dump(),
+            changes=[c.model_dump(mode="json") for c in o.changes],
         ) for o in r.options],
         note=r.note,
     )

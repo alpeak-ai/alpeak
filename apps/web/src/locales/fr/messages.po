@@ -1001,6 +1001,10 @@ msgstr "Calendrier Apple ou Outlook"
 msgid "Apple sign-in didn't go through. Try again, or use your email."
 msgstr "La connexion avec Apple n’a pas abouti. Réessaie, ou utilise ton e-mail."
 
+#: src/components/EventCards.tsx
+msgid "Apply"
+msgstr "Appliquer"
+
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "Applications connectées"
@@ -1311,6 +1315,15 @@ msgstr "Modifier ou résilier dans Google Play"
 #: src/components/Membership.tsx
 msgid "Change or cancel in the App Store"
 msgstr "Modifier ou résilier dans l’App Store"
+
+#: src/components/SessionSheets.tsx
+msgid "Changed"
+msgstr "Modifiée"
+
+#: src/components/Plan.tsx
+msgctxt "changed workout"
+msgid "Changed"
+msgstr "Modifiée"
 
 #: src/components/WhySheet.tsx
 msgid "Changed since"
@@ -2341,6 +2354,11 @@ msgstr "ischio-jambiers"
 msgid "hard"
 msgstr "difficile"
 
+#: src/components/Plan.tsx
+msgctxt "changed workout"
+msgid "Harder"
+msgstr "Plus dure"
+
 #: src/components/ProfileCards.tsx
 msgid "Have"
 msgstr "J’ai"
@@ -2960,6 +2978,11 @@ msgstr "plus léger"
 msgid "Lighter"
 msgstr "Plus léger"
 
+#: src/components/Plan.tsx
+msgctxt "changed workout"
+msgid "Lighter"
+msgstr "Plus légère"
+
 #. placeholder {0}: lighterSets.length
 #: src/components/LiveWorkout.tsx
 msgid "Lighter set {n} of {0}"
@@ -3279,6 +3302,11 @@ msgstr "Déplacer à un autre jour"
 #: src/components/SessionSheets.tsx
 msgid "Move workout"
 msgstr "Déplacer la séance"
+
+#: src/components/Plan.tsx
+msgctxt "changed workout"
+msgid "Moved"
+msgstr "Déplacée"
 
 #. placeholder {0}: fmtDay(date)
 #: src/components/SessionSheets.tsx
@@ -3979,6 +4007,7 @@ msgid "Plan tab"
 msgstr "Onglet Entraînement"
 
 #: src/components/Coach.tsx
+#: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 msgid "Plan updated"
 msgstr "Entraînement mis à jour"
@@ -5456,6 +5485,7 @@ msgid "Undo"
 msgstr "Annuler"
 
 #: src/components/Coach.tsx
+#: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/You.tsx

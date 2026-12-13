@@ -79,9 +79,10 @@ test('"Why this plan?" explains it in plain words', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
-test('an event fits the week straight away, with Undo instead of Apply', async ({ page }) => {
-  // Thib, 2026-12-05: no Apply step. The best way to fit the week is saved at once; the
-  // card lights it, offers the others and an Undo that puts the week back.
+test('an event fits the week straight away; Apply says what changed, on the card and the workouts', async ({ page }) => {
+  // The best way to fit the week is in the plan as soon as the card shows; the card lights
+  // it, offers the others and Undo. Apply (Thib, 2026-12-13) closes the choice and says it's
+  // done and what changed, workout by workout (AGENTS.md rule 13: feedback after an action).
   const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
   const sessions = plans[plans.length - 1].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
   const upcoming = sessions.filter((x) => x.status === 'planned').map((x) => x.date).sort()
@@ -100,16 +101,44 @@ test('an event fits the week straight away, with Undo instead of Apply', async (
   await sheet.getByRole('button', { name: 'Save and fit the week' }).click()
   const card = page.getByTestId('event-options-card')
   await expect(card).toBeVisible()
-  await expect(card.getByRole('button', { name: 'Apply' })).toHaveCount(0)
   const lit = card.getByRole('radio', { checked: true })
   await expect(lit).toHaveCount(1)
   await expect(lit).toContainText('Best')
+  await expect(card.getByRole('button', { name: 'Apply' })).toBeVisible()
   await card.getByRole('button', { name: 'Undo' }).click()
   await expect(card.getByRole('radio', { checked: true })).toHaveCount(0)
   await expect(card.getByRole('button', { name: 'Undo' })).toHaveCount(0)
+  // Nothing in the plan: nothing to apply, the card just closes.
+  await expect(card.getByRole('button', { name: 'Apply' })).toHaveCount(0)
+  await expect(card.getByRole('button', { name: 'Close' })).toBeVisible()
   // Another way can still be picked after Undo: it is saved at once too.
-  await card.getByRole('radio').last().click()
-  await expect(card.getByRole('radio').last()).toHaveAttribute('aria-checked', 'true')
+  await card.getByRole('radio').first().click()
+  await expect(card.getByRole('radio').first()).toHaveAttribute('aria-checked', 'true')
+  const label = (await card.locator('.option-title').first().innerText()).replace(/\s*Best$/, '')
+
+  await card.getByRole('button', { name: 'Apply' }).click()
+  const done = page.getByTestId('event-done-card')
+  await expect(done).toContainText('Plan updated')
+  await expect(done).toContainText(label)
+  const changes = done.getByTestId('change-list').getByRole('listitem')
+  await expect(changes.first()).toBeVisible()
+  await expect(changes.first()).toContainText(/ · /)
+  await expect(done.getByRole('button', { name: 'Undo' })).toBeVisible()
+
+  // The changed workout says so in the plan, and its sheet says what changed.
+  const pill = page.getByTestId('changed-pill').first()
+  await expect(pill).toBeVisible()
+  await pill.click()
+  await page.getByRole('button', { name: 'Workout details' }).first().click()
+  await expect(page.getByTestId('workout-changed')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+
+  await done.getByRole('button', { name: 'Undo' }).click()
+  await expect(done).toContainText('Undone')
+  await expect(done.getByTestId('change-list')).toHaveCount(0)
+  await expect(page.getByTestId('changed-pill')).toHaveCount(0)
+  await done.getByRole('button', { name: 'Close' }).click()
+  await expect(done).toHaveCount(0)
 })
 
 test('the plan is drawn as a ridge, and a week tapped on it opens below', async ({ page }) => {

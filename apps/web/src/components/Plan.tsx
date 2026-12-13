@@ -5,7 +5,7 @@ import { Ridge } from './Ridge'
 import { SummitSheet, WeekMarkSheet } from './SummitSheet'
 import { useFeature } from '../lib/features'
 import { useStore } from '../store'
-import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
+import type { Activity, AdaptPreview, ChangeTag, PlannedEvent, Session } from '../types'
 import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, OptionsCard, eventWhen, takeAwayRequest, withOption } from './EventCards'
 import type { AwayRequest } from './EventCards'
@@ -58,7 +58,7 @@ export function Plan() {
   }, [linked, plan])
   // An event's ways to fit the week: `picked` is the one in the plan (the best, saved at
   // once), null when none is; `version` the plan's after it.
-  const [eventCard, setEventCard] = useState<{ preview: AdaptPreview; picked: number | null; version: number | null; conflict?: boolean } | null>(null)
+  const [eventCard, setEventCard] = useState<{ preview: AdaptPreview; picked: number | null; version: number | null; conflict?: boolean; done?: boolean; undone?: boolean } | null>(null)
   const [eventMenu, setEventMenu] = useState<PlannedEvent | null>(null)
   const [planWhy, setPlanWhy] = useState(false)
   const [activityFor, setActivityFor] = useState<Activity | null>(null)
@@ -235,8 +235,12 @@ export function Plan() {
             conflict={eventCard.conflict}
             onUndo={eventCard.version !== null && plan.version === eventCard.version ? () => void run('undo', async () => {
               replacePlan(await undoChange(planId, eventCard.version))
-              setEventCard({ ...eventCard, picked: null, version: null })
+              // After Apply the card stays on its way, now undone; before, no way is lit.
+              setEventCard({ ...eventCard, picked: eventCard.done ? eventCard.picked : null, version: null, undone: eventCard.done })
             }) : undefined}
+            onApply={() => setEventCard({ ...eventCard, done: true })}
+            done={eventCard.done}
+            undone={eventCard.undone}
             onClose={() => setEventCard(null)}
           />
         </section>
@@ -352,6 +356,10 @@ export function Plan() {
   )
 }
 
+function changeTag(tag: ChangeTag): string | null {
+  return ({ lighter: t({ message: 'Lighter', context: 'changed workout' }), harder: t({ message: 'Harder', context: 'changed workout' }), moved: t({ message: 'Moved', context: 'changed workout' }), changed: t({ message: 'Changed', context: 'changed workout' }), skipped: null } as Record<ChangeTag, string | null>)[tag]
+}
+
 function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen }: {
   s: Session; from?: Activity; today: string; expanded: boolean; onToggle: () => void; onLog: () => void; onMenu: () => void; onOpen: () => void
 }) {
@@ -363,6 +371,8 @@ function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen 
   const main = afterWorkout(s).main
   const setCount = main.reduce((n, p) => n + p.sets, 0)
   const ref = useRevealOnOpen<HTMLDivElement>(expanded)
+  // A workout ahead that a change touched says so on its row (what changed: in its sheet).
+  const tag = s.change && (state === 'planned' || state === 'today') ? changeTag(s.change.tag) : null
   return (
     <div ref={ref} className={`srow ${state}${stretch ? ' stretch' : ''}${expanded ? ' open' : ''}`}>
       <button className="srow-main" onClick={onToggle} aria-expanded={expanded}>
@@ -371,7 +381,7 @@ function SessionRow({ s, from, today, expanded, onToggle, onLog, onMenu, onOpen 
           <span className="dnum num">{fmtDay(s.date, { day: 'numeric' })}</span>
         </span>
         <span className="srow-body">
-          <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill"><Trans>Extra</Trans></span>}</span>
+          <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill"><Trans>Extra</Trans></span>}{tag && <span className="pill changed" data-testid="changed-pill">{tag}</span>}</span>
           <span className="srow-sub">{from
             ? viaLine(from)
             : stretch

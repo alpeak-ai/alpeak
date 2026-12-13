@@ -40,6 +40,8 @@ export interface Msg {
   quickReplies?: QuickReply[]
   /** On a planned-event card: the option the athlete picked (default: the recommended). */
   picked?: number
+  /** On a planned-event card: Apply was tapped (the card now says what changed). */
+  applied?: boolean
   /** Plan rules the reply explained from: "Why?" chips that open their evidence. */
   reasons?: ChatReason[]
   /** A message of theirs that never reached the coach (no connection, server error):
@@ -660,11 +662,14 @@ export function Coach({ active = true }: { active?: boolean }) {
             {m.planDiff && !m.dismissed && (m.planDiff.options?.length ?? 0) > 0 && (
               <OptionsCard
                 preview={m.planDiff}
-                picked={m.undone || !m.planDiff.applied ? null : m.picked ?? Math.max(0, (m.planDiff.options ?? []).findIndex((o) => o.recommended))}
+                picked={(m.undone && !m.applied) || !m.planDiff.applied ? null : m.picked ?? Math.max(0, (m.planDiff.options ?? []).findIndex((o) => o.recommended))}
                 onPick={(j) => void pickOption(i, j)}
                 busy={busy}
                 conflict={m.conflict}
                 onUndo={m.planDiff.applied && !m.undone && plan?.version === m.planDiff.expected_version ? () => void undo(i) : undefined}
+                onApply={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, applied: true } : x)))}
+                done={m.applied}
+                undone={m.undone}
               />
             )}
             {/* A change that can't be applied is never shown: the reply says why and what

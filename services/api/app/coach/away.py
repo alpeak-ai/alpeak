@@ -188,8 +188,10 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: Plann
     """The away stretch's one option: every open workout in those days with exercises
     for the away equipment. Also records on `event.originals` what each changed workout
     was (the caller saves the event)."""
+    from app.coach import adaptation
     from app.coach.profile import ProfileService
-    from app.coach.rescheduler import Option, OptionScore, Reschedule
+    from app.coach.rescheduler import Option, OptionScore, Reschedule, changed_workouts
+    from app.models import PlanDiff
 
     today = today or date.today()
     equipment = list(event.equipment or [BODY_ONLY])
@@ -223,8 +225,10 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: Plann
     out.rationale = rationale
     out.note = i18n._("Your workouts in those days now work {kit}. The usual ones are back "
                       "after.", kit=kit)
+    tried = adaptation.validate_and_apply(plan, PlanDiff(ops=ops), catalog, today=today)
     out.options = [Option(
         kind="away", label=i18n._("Workouts {kit}", kit=kit), summary=summary, ops=ops,
+        changes=changed_workouts(tried.plan, ops) if tried.applied else [],
         recommended=True,
         score=OptionScore(total=1.0, volume_kept=(kept / planned) if planned else 1.0,
                           sets_kept=kept, sets_planned=planned, close_sets=0.0, same_day=0,

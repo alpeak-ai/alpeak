@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { AdaptPreview, AwayKit, EventIntensity, PlannedEvent, PlannedEventIn } from '../types'
-import { fmtDay, isoDay } from '../lib/plan'
+import type { AdaptPreview, AwayKit, ChangedWorkout, EventIntensity, PlannedEvent, PlannedEventIn } from '../types'
+import { fmtDay, focusLabel, isoDay } from '../lib/plan'
 import { muscleName } from '../lib/muscles'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
@@ -64,7 +64,22 @@ function intensityWord(i: string): string {
 /** The card for a planned event: the ways to fit the week around it, best first. The way
  *  that is in the plan (`picked`: the best one, saved straight away) is lit; tapping
  *  another one switches to it, and Undo puts the week back as it was. */
-export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, onClose }: {
+/** What a change did, workout by workout: "Tue 8 Dec · Full body" then one line per
+ *  exercise ("Seated cable row: 2 sets instead of 3, a bit easier"). */
+export function ChangeList({ changes }: { changes: ChangedWorkout[] }) {
+  return (
+    <ul className="change-list" data-testid="change-list">
+      {changes.map((c) => (
+        <li key={c.session_id}>
+          <span className="change-day">{fmtDay(c.date)} · {focusLabel(c.focus)}</span>
+          {c.lines.map((l) => <span key={l} className="change-line">{l}</span>)}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, onClose, onApply, done, undone }: {
   preview: AdaptPreview
   /** The option in the plan now; null when none is (undone, or nothing saved yet). */
   picked: number | null
@@ -73,9 +88,37 @@ export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, o
   conflict?: boolean
   onUndo?: () => void
   onClose?: () => void
+  /** Done with the card: the picked way stays in the plan (shown as "Apply"). */
+  onApply?: () => void
+  /** After Apply: the card says it's done and what changed, workout by workout. */
+  done?: boolean
+  /** After Apply, then Undo. */
+  undone?: boolean
 }) {
   const options = preview.options ?? []
   const ev = preview.event
+  const inPlan = picked !== null && (options[picked]?.ops.length ?? 0) > 0
+  if (done && picked !== null && options[picked]) {
+    const o = options[picked]
+    const kept = !undone
+    return (
+      <div className="diff" data-testid="event-done-card">
+        <div className="diff-head">
+          <Icon name={kept ? 'check' : 'sync'} size={16} /> {kept ? t`Plan updated` : t`Undone`}
+          {onUndo && kept && (
+            <button className="btn ghost small diff-undo" disabled={busy} onClick={onUndo}><Trans>Undo</Trans></button>
+          )}
+        </div>
+        <p className="diff-why"><strong>{o.label}</strong>{ev ? ` · ${eventName(ev)}, ${eventWhen(ev)}` : ''}</p>
+        {kept && o.changes?.length ? <ChangeList changes={o.changes} /> : null}
+        {onClose && (
+          <div className="row-end">
+            <button className="btn ghost small" onClick={onClose}><Trans>Close</Trans></button>
+          </div>
+        )}
+      </div>
+    )
+  }
   return (
     <div className="diff" data-testid="event-options-card">
       <div className="diff-head">
@@ -119,7 +162,11 @@ export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, o
         </ul>
       )}
       {conflict && <p className="error-text"><Trans>The plan changed since this card. Ask again.</Trans></p>}
-      {onClose && (
+      {inPlan && onApply ? (
+        <div className="row-end">
+          <button className="btn primary small" disabled={busy} onClick={onApply} data-testid="event-apply"><Trans>Apply</Trans></button>
+        </div>
+      ) : onClose && (
         <div className="row-end">
           <button className="btn ghost small" onClick={onClose}><Trans>Close</Trans></button>
         </div>

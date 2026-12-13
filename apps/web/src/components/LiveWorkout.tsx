@@ -23,6 +23,8 @@ import { TakenSheet } from './TakenSheet'
 import { asDone, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
 import { LikeAsk } from './LikeAsk'
 import { useFeature } from '../lib/features'
+import { climbMoment } from '../lib/climb'
+import { ClimbMomentCard } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
@@ -281,6 +283,11 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const [firsts, setFirsts] = useState<string[]>([])
   /** The summary's line on the days people usually give up (server's, true numbers). */
   const [milestone, setMilestone] = useState<string | null>(null)
+  const climb = useFeature('climb')
+  // Read from the plan as it was before this save (it reloads with this session done).
+  const before = useRef<Plan | null>(null)
+  if (!before.current && plan && !summary) before.current = plan
+  const moment = climb && before.current ? climbMoment(before.current, session.id) : null
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */
@@ -870,6 +877,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               ? bests.length > 0 && <div><b>{bests.length}</b><small>{plural(bests.length, { one: 'new best', other: 'new bests' })}</small></div>
               : better.length > 0 && <div><b>{better.length}</b><small>{t`heavier than last time`}</small></div>}
           </div>
+          {moment && <ClimbMomentCard m={moment} />}
           {!!bests?.length && (
             <p className="live-bests" data-testid="live-bests">
               <Icon name="bolt" size={16} />
@@ -886,7 +894,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               </ul>
             </section>
           )}
-          {milestone && (
+          {milestone && !moment && (
             <p className="live-milestone" data-testid="live-milestone">
               <Icon name="mountain" size={16} />
               <span>{milestone}</span>

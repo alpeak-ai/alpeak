@@ -70,3 +70,23 @@ test('the last workout of the programme is celebrated, and the flag says so afte
   await page.getByTestId('ridge-flag').click()
   await expect(page.getByTestId('summit-sheet')).toContainText('You made it to the top!')
 })
+
+test('each week has a marker on the climb that shows how that week went', async ({ page }) => {
+  await onboard(page)
+  await climb(page.request, 'on')
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
+  const plan = plans[plans.length - 1]
+  const first = plan.blocks[0].weeks[0].sessions
+  for (const d of first) await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${d.id}/status`, { data: { status: 'done' } })
+  await page.reload()
+  await tab(page, 'Plan').click()
+  const marks = page.getByTestId('ridge-week-mark')
+  await expect(marks.first()).toHaveClass(/passed/)
+  await expect(marks.nth(1)).not.toHaveClass(/passed/)
+  await marks.first().click()
+  const sheet = page.getByTestId('week-mark-sheet')
+  await expect(sheet).toContainText('Week 1 done!')
+  await expect(sheet).toContainText(/of the way up/)
+  await sheet.getByRole('button', { name: 'See the week' }).click()
+  await expect(sheet).toHaveCount(0)
+})

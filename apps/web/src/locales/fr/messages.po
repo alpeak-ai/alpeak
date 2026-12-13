@@ -26,6 +26,11 @@ msgstr ", 1 laissée de côté car elle ne semble pas réelle"
 msgid "{0, plural, one {{1} workouts, from the first to the last. # week of showing up for yourself. Take a moment and enjoy the view.} other {{2} workouts, from the first to the last. # weeks of showing up for yourself. Take a moment and enjoy the view.}}"
 msgstr "{0, plural, one {{1} séances, de la première à la dernière : # semaine où tu as tenu bon. Prends le temps de savourer la vue.} other {{2} séances, de la première à la dernière : # semaines où tu as tenu bon. Prends le temps de savourer la vue.}}"
 
+#. placeholder {0}: done.length
+#: src/components/SummitSheet.tsx
+msgid "{0, plural, one {# already done. Nice work.} other {# already done. Nice work.}}"
+msgstr "{0, plural, one {# déjà faite. Bien joué.} other {# déjà faites. Bien joué.}}"
+
 #. placeholder {0}: main.length
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -58,13 +63,32 @@ msgstr "{0, plural, one {# étirement} other {# étirements}}"
 msgid "{0, plural, one {# workout behind you, and every one of them counts.} other {# workouts behind you, and every one of them counts.}}"
 msgstr "{0, plural, one {# séance derrière toi, et chacune compte.} other {# séances derrière toi, et chacune compte.}}"
 
+#. placeholder {0}: open.length
+#: src/components/SummitSheet.tsx
+msgid "{0, plural, one {# workout to go this week} other {# workouts to go this week}}"
+msgstr "{0, plural, one {Encore # séance cette semaine} other {Encore # séances cette semaine}}"
+
 #. placeholder {0}: top.left
 #: src/components/SummitSheet.tsx
 msgid "{0, plural, one {# workout to the top} other {# workouts to the top}}"
 msgstr "{0, plural, one {Plus que # séance jusqu’au sommet} other {Plus que # séances jusqu’au sommet}}"
 
+#. placeholder {0}: done.length
+#. placeholder {1}: minutes(done)
+#. placeholder {2}: minutes(done)
+#: src/components/SummitSheet.tsx
+msgid "{0, plural, one {# workout, about {1} minutes of training.} other {# workouts, about {2} minutes of training.}}"
+msgstr "{0, plural, one {# séance, environ {1} minutes d’entraînement.} other {# séances, environ {2} minutes d’entraînement.}}"
+
+#. placeholder {0}: done.length
+#: src/components/SummitSheet.tsx
+msgid "{0, plural, one {# workout.} other {# workouts.}}"
+msgstr "{0, plural, one {# séance.} other {# séances.}}"
+
 #. placeholder {0}: l.sessions
+#. placeholder {0}: list.length
 #: src/components/Progress.tsx
+#: src/components/SummitSheet.tsx
 msgid "{0, plural, one {# workout} other {# workouts}}"
 msgstr "{0, plural, one {# séance} other {# séances}}"
 
@@ -675,6 +699,10 @@ msgstr "Une salle complète : tous les exercices sont possibles."
 msgid "A hard limit the plan never crosses, whatever else changes."
 msgstr "Une limite stricte que ton entraînement ne franchit jamais, quoi qu’il arrive."
 
+#: src/components/SummitSheet.tsx
+msgid "A lighter week, so your body can catch up."
+msgstr "Une semaine allégée, pour laisser ton corps récupérer."
+
 #: src/components/ProfileCards.tsx
 msgid "A line or two of why, in plain words."
 msgstr "Une ligne ou deux d’explication, en mots simples."
@@ -690,6 +718,11 @@ msgstr "Une séance la première semaine"
 #: src/lib/muscles.ts
 msgid "abductors"
 msgstr "abducteurs"
+
+#. placeholder {0}: minutes(list)
+#: src/components/SummitSheet.tsx
+msgid "About {0} minutes of training."
+msgstr "Environ {0} minutes d’entraînement."
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
@@ -4379,6 +4412,10 @@ msgstr "Voir ma première séance"
 msgid "See the last week"
 msgstr "Voir la dernière semaine"
 
+#: src/components/SummitSheet.tsx
+msgid "See the week"
+msgstr "Voir la semaine"
+
 #. placeholder {0}: daysAgo(m.last_seen_at)
 #: src/components/Admin.tsx
 msgid "seen {0}"
@@ -5091,6 +5128,10 @@ msgstr "Ça ne ressemble pas à une adresse e-mail."
 msgid "That height looks off."
 msgstr "Cette taille semble incorrecte."
 
+#: src/components/SummitSheet.tsx
+msgid "That took you {pct}% of the way up."
+msgstr "De quoi faire {pct} % de la montée."
+
 #: src/components/Coach.tsx
 #: src/components/SetupFlow.tsx
 msgid "That weight looks off."
@@ -5593,6 +5634,14 @@ msgstr "Semaine {0}"
 #: src/components/Ridge.tsx
 msgid "Week {0}, lighter week"
 msgstr "Semaine {0}, semaine allégée"
+
+#: src/components/SummitSheet.tsx
+msgid "Week {n}"
+msgstr "Semaine {n}"
+
+#: src/components/SummitSheet.tsx
+msgid "Week {n} done!"
+msgstr "Semaine {n} bouclée !"
 
 #: src/lib/plan.ts
 msgid "Week of {day}"

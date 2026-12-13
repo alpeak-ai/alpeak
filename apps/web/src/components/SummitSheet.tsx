@@ -44,3 +44,50 @@ export function SummitSheet({ plan, onClose, onWeek }: { plan: Plan; onClose: ()
     </Sheet>
   )
 }
+
+/** A week's marker on the climb: how that week went (or what it holds), in workouts and
+ *  minutes, and how far up the mountain it takes you. */
+export function WeekMarkSheet({ plan, index, onClose, onWeek }: { plan: Plan; index: number; onClose: () => void; onWeek: (ordinal: number) => void }) {
+  const weeks = planWeeks(plan)
+  const ref = weeks[index]
+  if (!ref) return null
+  const n = index + 1
+  const list = ref.week.sessions
+  const done = list.filter((s) => s.status === 'done')
+  const open = list.filter((s) => s.status !== 'done' && s.status !== 'skipped')
+  const minutes = (xs: typeof list) => Math.round(xs.reduce((m, s) => m + (s.estimated_minutes ?? 0), 0) / 5) * 5
+  const all = weeks.flatMap(({ week }) => week.sessions).filter((s) => s.status !== 'skipped')
+  const upTo = weeks.slice(0, index + 1).flatMap(({ week }) => week.sessions).filter((s) => s.status !== 'skipped').length
+  const pct = all.length ? Math.round((100 * upTo) / all.length) : 0
+  const passed = done.length > 0 && open.length === 0
+  const started = done.length > 0
+  return (
+    <Sheet title={t`Week ${n}`} onClose={onClose}>
+      <div className="summit" data-testid="week-mark-sheet">
+        {passed ? (
+          <>
+            <p className="summit-big">{t`Week ${n} done!`}</p>
+            <p>
+              {minutes(done) > 0
+                ? plural(done.length, { one: `# workout, about ${minutes(done)} minutes of training.`, other: `# workouts, about ${minutes(done)} minutes of training.` })
+                : plural(done.length, { one: '# workout.', other: '# workouts.' })}
+            </p>
+            <p className="climb-moment-next">{t`That took you ${pct}% of the way up.`}</p>
+          </>
+        ) : started ? (
+          <>
+            <p className="summit-big">{plural(open.length, { one: '# workout to go this week', other: '# workouts to go this week' })}</p>
+            <p>{plural(done.length, { one: '# already done. Nice work.', other: '# already done. Nice work.' })}</p>
+          </>
+        ) : (
+          <>
+            <p className="summit-big">{plural(list.length, { one: '# workout', other: '# workouts' })}</p>
+            {minutes(list) > 0 && <p>{t`About ${minutes(list)} minutes of training.`}</p>}
+          </>
+        )}
+        {ref.week.is_deload && <p className="sub">{t`A lighter week, so your body can catch up.`}</p>}
+        <button className="btn ghost small" onClick={() => { onClose(); onWeek(ref.ordinal) }}><Trans>See the week</Trans></button>
+      </div>
+    </Sheet>
+  )
+}

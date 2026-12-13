@@ -20,8 +20,10 @@ const CH = 128
  *  With `climb`, the programme is one climb to its last workout: the dot moves up with the
  *  workouts done (not the calendar) and the flag at the top opens how far it still is
  *  (`onSummit`). */
-export function Ridge({ plan, today, onWeek, climb = false, onSummit }: {
+export function Ridge({ plan, today, onWeek, climb = false, onSummit, onWeekMark }: {
   plan: Plan; today: string; onWeek: (ordinal: number) => void; climb?: boolean; onSummit?: () => void
+  /** With `climb`: a week's marker on the line was tapped (index in planWeeks). */
+  onWeekMark?: (index: number) => void
 }) {
   const weeks = planWeeks(plan)
   const shape = useMemo(() => {
@@ -96,8 +98,10 @@ export function Ridge({ plan, today, onWeek, climb = false, onSummit }: {
     const back = climb
       ? `M 0 ${B - 4} C ${W * 0.2} ${B - 24}, ${W * 0.35} ${B - 14}, ${W * 0.55} ${B - 40} S ${W * 0.85} ${T + 44}, ${W} ${T + 40} L ${W} ${h} L 0 ${h} Z`
       : ''
+    // The next climb: a long shoulder rising from behind the flag to a higher, off-centre top
+    // with a steeper far side, like a real peak.
     const next = climb
-      ? `M ${PEAK + 6} ${h} C ${W - 40} ${T + 10}, ${W - 26} ${T - 22}, ${W - 14} ${T - 22} S ${W + 10} ${T + 20}, ${W + 30} ${h} Z`
+      ? `M ${PEAK - 4} ${h} C ${PEAK + 14} ${T + 40}, ${W - 44} ${T + 18}, ${W - 34} ${T + 4} L ${W - 26} ${T + 8} C ${W - 22} ${T - 6}, ${W - 18} ${T - 20}, ${W - 12} ${T - 24} C ${W - 6} ${T - 14}, ${W + 6} ${T + 16}, ${W + 24} ${h} Z`
       : ''
     // A rounded snow cap on the top, with a soft edge line under it.
     const top = pts[pts.length - 1] ?? { x: PEAK, y: T }
@@ -157,6 +161,15 @@ export function Ridge({ plan, today, onWeek, climb = false, onSummit }: {
         <button className="ridge-flag-btn" data-testid="ridge-flag" onClick={onSummit} aria-label={t`The top`}
           style={{ left: `${(summit.x / W) * 100}%`, top: `${summit.y - 8}px` }} />
       )}
+      {climb && onWeekMark && shape.pts.slice(0, -1).map((q, i) => {
+        const wk = weeks[i].week.sessions
+        const passed = wk.length > 0 && wk.every((x) => x.status === 'done' || x.status === 'skipped') && wk.some((x) => x.status === 'done')
+        return (
+          <button key={i} className={`ridge-mark${passed ? ' passed' : ''}`} data-testid="ridge-week-mark"
+            onClick={() => onWeekMark(i)} aria-label={t`Week ${i + 1}`}
+            style={{ left: `${(q.x / W) * 100}%`, top: `${q.y}px` }} />
+        )
+      })}
       <span className="ridge-you" style={{ left: `${(now.x / W) * 100}%`, top: `${now.y}px` }} aria-hidden="true" />
       <figcaption className="ridge-weeks" style={climb ? { paddingRight: `${((W - PEAK) / W) * 100}%` } : undefined}>
         {weeks.map(({ week, ordinal }, i) => (

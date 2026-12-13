@@ -1681,3 +1681,8 @@ h1, h2, h3 { text-wrap: balance; }
 .ridge-flag.open { fill: var(--surface); }
 .ridge.climb svg { height: 128px; }
 .ridge-snow-edge { fill: none; stroke: var(--accent); stroke-opacity: .25; stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* A marker per week on the climb (the last week's is the flag): filled once the week is behind you. */
+.ridge-mark { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.ridge-mark::after { content: ''; position: absolute; left: 11px; top: 11px; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; background: var(--bg); border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.ridge-mark.passed::after { background: var(--accent-strong, var(--accent)); border-color: var(--bg); box-shadow: 0 0 0 1px var(--accent-strong, var(--accent)); }
+.ridge-mark:focus-visible { outline: 2px solid var(--accent); border-radius: 50%; }

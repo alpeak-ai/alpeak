@@ -728,6 +728,61 @@ msgstr "Nouvelles séries et répétitions pour {names}"
 msgid "New sets and reps for {count} exercises"
 msgstr "Nouvelles séries et répétitions pour {count} exercices"
 
+#: app/coach/change_log.py
+msgid "{exercise}: {what}"
+msgstr "{exercise} : {what}"
+
+#: app/coach/change_log.py
+msgid "Skipped"
+msgstr "Sautée"
+
+#: app/coach/change_log.py
+msgid "Back in your week"
+msgstr "De retour dans ta semaine"
+
+#: app/coach/change_log.py
+msgid "Moved from {day}"
+msgstr "Déplacée du {day}"
+
+#: app/coach/change_log.py
+msgid "Added {exercise}"
+msgstr "En plus : {exercise}"
+
+#: app/coach/change_log.py
+msgid "Removed {exercise}"
+msgstr "En moins : {exercise}"
+
+#: app/coach/change_log.py
+msgid "{new} instead of {old}"
+msgstr "{new} à la place de {old}"
+
+#: app/coach/change_log.py
+msgid "Warm-up changed"
+msgstr "Échauffement modifié"
+
+#: app/coach/change_log.py
+msgid "{n} set instead of {old}"
+msgid_plural "{n} sets instead of {old}"
+msgstr[0] "{n} série au lieu de {old}"
+msgstr[1] "{n} séries au lieu de {old}"
+
+#: app/coach/change_log.py
+msgid "{new} reps instead of {old}"
+msgstr "{new} répétitions au lieu de {old}"
+
+#: app/coach/change_log.py
+msgid "a bit easier"
+msgstr "un peu plus facile"
+
+#: app/coach/change_log.py
+msgid "a bit harder"
+msgstr "un peu plus dur"
+
+#: app/coach/change_log.py
+msgctxt "between changes to one exercise"
+msgid ", "
+msgstr ", "
+
 #: app/coach/check_ins.py
 msgid "This is the last week of your plan, and it's a lighter one. How did the plan go? Anything you liked, didn't like, or want different next time?"
 msgstr "C’est la dernière semaine de ce cycle, et elle est plus légère. Comment ça s’est passé ? Quelque chose que tu as aimé, pas aimé, ou que tu veux différent la prochaine fois ?"

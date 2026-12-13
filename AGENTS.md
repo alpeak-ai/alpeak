@@ -97,3 +97,11 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
     is refused by a plan check; the app makes the change and says in one plain sentence what
     it sees (a problem, a risk). Changes the app or the coach make on their own (reschedules,
     reworks, eases, the coach's own exercise picks) follow every rule. A tool, not a dictator.
+13. **Built for users: basic UX always.** Every screen follows basic UX principles unless
+    the owner has agreed otherwise: an action shows that it happened and what it did (a
+    plan change says "Plan updated", lists what changed and offers Undo; the changed
+    workouts say so too), the result is clear, buttons say what they do, and the copy is
+    plain, with no internals or numbers the user doesn't need. Before asking to merge a
+    change that touches the UI, go through the real flow as a user (an e2e test, plus
+    screenshots of each step: before, the tap, after) and check it against this rule. Show
+    the walkthrough with the pull request.

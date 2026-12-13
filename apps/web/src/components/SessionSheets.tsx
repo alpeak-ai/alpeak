@@ -227,6 +227,12 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
           : <>{plural(main.length, { one: '# exercise', other: '# exercises' })}<span className="sep">·</span>{plural(sets, { one: '# set', other: '# sets' })}</>}
       </p>
       {session.load_note && session.status !== 'done' && <p className="load-note">{session.load_note}</p>}
+      {session.change && session.status !== 'done' && session.change.lines.length > 0 && (
+        <div className="wo-changed" data-testid="workout-changed">
+          <p className="wo-changed-head"><Icon name="sync" size={14} /> <Trans>Changed</Trans></p>
+          {session.change.lines.map((l) => <p key={l} className="change-line">{l}</p>)}
+        </div>
+      )}
       {shared && <p className="wo-cue wo-shared" data-testid="shared-cue">{shared}</p>}
       {(hasWhy || askWeights) && (
         <div className="link-row">

@@ -323,6 +323,9 @@ class RescheduleOptionOut(BaseModel):
     ops: list[dict] = Field(default_factory=list)
     recommended: bool = False
     score: dict = Field(default_factory=dict)
+    # What it does to each workout ({session_id, date, focus, lines, tag}), for the card
+    # shown after Apply.
+    changes: list[dict] = Field(default_factory=list)
 
 
 MAX_APPLY_OPS = 80

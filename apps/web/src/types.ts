@@ -141,6 +141,8 @@ export interface Session {
   lighter_sets?: Record<string, LighterSet[]>
   /** The live workout's warm-up: done (true) or skipped (false); null when not known. */
   warm_up_done?: boolean | null
+  /** What the last plan change did to it; null when it is as built. */
+  change?: SessionChange | null
   /** Why the session looks the way it does (decision trace). */
   why?: Why[]
   /** Said once, on the next workout: "Weights set from your last workout". */
@@ -253,6 +255,26 @@ export interface RescheduleOption {
   ops: Record<string, unknown>[]
   recommended: boolean
   score: Record<string, number>
+  /** What it does to each workout (its day after the change, its focus, plain lines). */
+  changes?: ChangedWorkout[]
+}
+
+/** One workout a change touches, as a card lists it. */
+export interface ChangedWorkout {
+  session_id: string
+  date: string
+  focus: string
+  lines: string[]
+  tag: ChangeTag
+}
+
+export type ChangeTag = 'lighter' | 'harder' | 'moved' | 'skipped' | 'changed'
+
+/** What the last plan change did to a workout. */
+export interface SessionChange {
+  lines: string[]
+  tag: ChangeTag
+  at: string
 }
 
 export interface PlannedEventOut {

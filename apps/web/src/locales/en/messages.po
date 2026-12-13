@@ -1001,6 +1001,10 @@ msgstr "Apple Calendar or Outlook"
 msgid "Apple sign-in didn't go through. Try again, or use your email."
 msgstr "Apple sign-in didn't go through. Try again, or use your email."
 
+#: src/components/EventCards.tsx
+msgid "Apply"
+msgstr "Apply"
+
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "Apps you connect"
@@ -1311,6 +1315,15 @@ msgstr "Change or cancel in Google Play"
 #: src/components/Membership.tsx
 msgid "Change or cancel in the App Store"
 msgstr "Change or cancel in the App Store"
+
+#: src/components/SessionSheets.tsx
+msgid "Changed"
+msgstr "Changed"
+
+#: src/components/Plan.tsx
+msgctxt "changed workout"
+msgid "Changed"
+msgstr "Changed"
 
 #: src/components/WhySheet.tsx
 msgid "Changed since"
@@ -2341,6 +2354,11 @@ msgstr "hamstrings"
 msgid "hard"
 msgstr "hard"
 
+#: src/components/Plan.tsx
+msgctxt "changed workout"
+msgid "Harder"
+msgstr "Harder"
+
 #: src/components/ProfileCards.tsx
 msgid "Have"
 msgstr "Have"
@@ -2960,6 +2978,11 @@ msgstr "lighter"
 msgid "Lighter"
 msgstr "Lighter"
 
+#: src/components/Plan.tsx
+msgctxt "changed workout"
+msgid "Lighter"
+msgstr "Lighter"
+
 #. placeholder {0}: lighterSets.length
 #: src/components/LiveWorkout.tsx
 msgid "Lighter set {n} of {0}"
@@ -3279,6 +3302,11 @@ msgstr "Move to another day"
 #: src/components/SessionSheets.tsx
 msgid "Move workout"
 msgstr "Move workout"
+
+#: src/components/Plan.tsx
+msgctxt "changed workout"
+msgid "Moved"
+msgstr "Moved"
 
 #. placeholder {0}: fmtDay(date)
 #: src/components/SessionSheets.tsx
@@ -3979,6 +4007,7 @@ msgid "Plan tab"
 msgstr "Plan tab"
 
 #: src/components/Coach.tsx
+#: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 msgid "Plan updated"
 msgstr "Plan updated"
@@ -5456,6 +5485,7 @@ msgid "Undo"
 msgstr "Undo"
 
 #: src/components/Coach.tsx
+#: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/You.tsx

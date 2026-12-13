@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import BaseModel, Field, field_validator
 
 from app import i18n, i18n_content
-from app.coach import capability, red_flags, reply_language, rest, safety, session_edit
+from app.coach import capability, change_log, red_flags, reply_language, rest, safety, session_edit
 from app.coach.long_loop import LongLoopEngine
 from app.coach.planner import is_expert_level
 from app.coach.profile import AthleteProfile
@@ -303,6 +303,8 @@ def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, *,
             rejected_reason="would introduce a safety/coherence issue",
             new_issues=new_issues,
         )
+    # Every changed workout says what changed (app/coach/change_log.py).
+    change_log.mark(plan, candidate, {op.session_id for op in diff.ops if op.session_id})
     return DiffResult(plan=candidate, diff=diff, applied=True)
 
 

@@ -345,6 +345,46 @@ class LighterSet(Base):
     rest_seconds: int = 0
 
 
+class ChangeItem(Base):
+    """One thing a plan change did to a workout, kept as facts so it reads in the reader's
+    language (`SessionChange.lines`)."""
+
+    # moved | skipped | unskipped | adjusted | swapped | added | removed | warm_up
+    kind: str
+    exercise_id: str | None = None
+    name: str | None = None
+    new_exercise_id: str | None = None
+    new_name: str | None = None
+    sets: tuple[int, int] | None = None  # (before, after)
+    reps: tuple[str, str] | None = None  # ("8-10", "6-8")
+    effort: Literal["easier", "harder"] | None = None
+    day_from: date_ | None = None
+
+
+class SessionChange(Base):
+    """What the last change of this workout did (app/coach/change_log.py): the app says
+    every change it makes, on the card that made it and on the workout itself."""
+
+    items: list[ChangeItem] = Field(default_factory=list)
+    at: datetime = Field(default_factory=utcnow)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def lines(self) -> list[str]:
+        """One plain line per exercise / move, in the current language."""
+        from app.coach import change_log
+
+        return change_log.lines(self.items)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def tag(self) -> str:
+        """lighter | harder | moved | skipped | changed: the one word the workout row shows."""
+        from app.coach import change_log
+
+        return change_log.tag(self.items)
+
+
 class Session(Base):
     id: str = Field(default_factory=new_id)
     date: date_
@@ -374,6 +414,9 @@ class Session(Base):
     #: The live workout's warm-up: done (True) or skipped (False); None when not known.
     #: Its lighter sets are never logged.
     warm_up_done: bool | None = None
+    #: What the last plan change did to this workout (None: as built). Shown on the
+    #: workout so a change is never silent.
+    change: SessionChange | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property

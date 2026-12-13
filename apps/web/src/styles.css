@@ -789,6 +789,13 @@ h1, h2, h3 { text-wrap: balance; }
 .option-title { font-weight: 600; font-size: 1rem; }
 .option-title .pill { margin-left: 8px; vertical-align: 1px; }
 .option-sub { font-size: 0.9062rem; color: var(--muted); }
+/* What a change did, workout by workout (after Apply, and in the workout's sheet). */
+.change-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.change-list li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.change-day { font-weight: 600; }
+.change-line { font-size: 0.9375rem; color: var(--muted); margin: 0; }
+.wo-changed { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
+.wo-changed-head { margin: 0 0 2px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .srow.event .srow-title { font-weight: 560; }
 .srow.event .srow-date .dow, .srow.event .srow-date .dnum { color: var(--muted); }
 .srow.event { background: var(--surface-2); }

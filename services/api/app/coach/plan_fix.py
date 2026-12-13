@@ -95,6 +95,8 @@ def reasons(issues: list) -> list[str]:
         out.append(i18n._("too many sets of {exercise} in one workout",
                           exercise=i18n.join_and([i18n_content.exercise_name(e, n)
                                                   for e, n in exercises.items()])))
+    if any(getattr(i, "kind", None) == "pattern_gap" for i in issues):
+        out.append(i18n._("a workout with two exercises for one movement and none for another"))
     if any(getattr(i, "kind", None) == "empty" for i in issues):
         out.append(i18n._("leaving a workout with no exercises"))
     return out

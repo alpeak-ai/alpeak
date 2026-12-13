@@ -2176,11 +2176,11 @@ def _event_schedules(
     never on a day they can't train, few sets for a sport's muscles within 48 h of it (the
     week wraps: Sunday is next to Monday), not on a hard sport's day, and as close to
     `base` (their own days, else the standard spread) as that allows. Scored with the
-    rescheduler's weights (events.option_score.v1)."""
+    rescheduler's weights (events.option_score.v2)."""
     from itertools import combinations
 
     spacing = BOOK.rule("events.spacing.v1")
-    weights = BOOK.rule("events.option_score.v1")["weights"]
+    weights = BOOK.rule("events.option_score.v2")["weights"]
     def wd(e: dict) -> int:
         return WEEKDAYS.index(str(e["weekday"]).capitalize())
 

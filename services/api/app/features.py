@@ -106,6 +106,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."),
         default="admins",
     ),
+    Feature(
+        "balanced_workouts",
+        i18n.N_("Balanced workouts"),
+        i18n.N_("Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."),
+        default="admins",
+    ),
 )
 
 

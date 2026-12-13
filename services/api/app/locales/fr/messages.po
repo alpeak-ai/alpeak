@@ -1133,6 +1133,35 @@ msgstr "{new} remplace {old} dans tes prochaines séances."
 msgid "In place of {old}."
 msgstr "À la place de {old}."
 
+#: app/coach/events.py
+msgctxt "planned sport in a sentence"
+msgid "{activity}"
+msgstr "ta séance de {activity}"
+
+#: app/coach/events.py
+msgid "{start} to {end}"
+msgstr "du {start} au {end}"
+
+#: app/coach/events.py
+#: app/coach/session_edit.py
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: app/coach/events.py
+msgctxt "event intensity"
+msgid "easy"
+msgstr "facile"
+
+#: app/coach/events.py
+msgctxt "event intensity"
+msgid "moderate"
+msgstr "modérée"
+
+#: app/coach/events.py
+msgctxt "event intensity"
+msgid "hard"
+msgstr "intense"
+
 #: app/coach/exercise_swap.py
 msgid "{new} from now on. {old} won't come back."
 msgstr "{new} à partir de maintenant. {old} ne reviendra pas."
@@ -2455,6 +2484,10 @@ msgid "too many sets of {exercise} in one workout"
 msgstr "faire trop de séries de {exercise} en une seule séance"
 
 #: app/coach/plan_fix.py
+msgid "a workout with two exercises for one movement and none for another"
+msgstr "une séance avec deux exercices pour le même mouvement et plus aucun pour un autre"
+
+#: app/coach/plan_fix.py
 msgid "leaving a workout with no exercises"
 msgstr "laisser une séance sans aucun exercice"
 
@@ -2833,24 +2866,33 @@ msgid "pushing"
 msgstr "poussée"
 
 #: app/coach/rescheduler.py
+msgid "whole-body"
+msgstr "tout le corps"
+
+#: app/coach/rescheduler.py
 msgid "same-muscle"
 msgstr "mêmes muscles"
 
 #: app/coach/rescheduler.py
 msgid "No open workouts near {event}, so nothing in the plan needs to change."
-msgstr "Aucune séance à venir près de {event}, donc rien ne change dans ton entraînement."
+msgstr "Aucune autre séance prévue autour de {event} : rien ne change dans ton entraînement."
 
 #: app/coach/rescheduler.py
 msgid "I couldn't find a way to fit the week around {event}."
 msgstr "Je n’ai pas trouvé comment organiser la semaine autour de {event}."
 
 #: app/coach/rescheduler.py
-msgid "The plan already works around {event}: nothing needs to move."
-msgstr "Ton entraînement tient déjà compte de {event} : rien ne bouge."
-
-#: app/coach/rescheduler.py
 msgid "Every way to move the week around {event} breaks a recovery rule."
 msgstr "Toutes les façons de réorganiser la semaine autour de {event} enfreignent une règle de récupération."
+
+#: app/coach/rescheduler.py
+msgid "lighter {muscles} work on {weekday}"
+msgstr "travail de {muscles} plus léger {weekday}"
+
+#: app/coach/rescheduler.py
+msgctxt "between changes"
+msgid "; "
+msgstr " ; "
 
 #: app/coach/rescheduler.py
 msgid "each week"
@@ -2863,6 +2905,14 @@ msgstr "Garde {pct} % des séries de la semaine ({kept} sur {planned})"
 #: app/coach/rescheduler.py
 msgid "Nothing moves"
 msgstr "Rien ne bouge"
+
+#: app/coach/rescheduler.py
+msgid "No workout within 48 h of {event} works the same muscles, so your week stays as it is."
+msgstr "Aucune séance dans les 48 h autour de {event} ne fait travailler les mêmes muscles : ta semaine reste telle quelle."
+
+#: app/coach/rescheduler.py
+msgid "Nothing in your week needs to change for {event}."
+msgstr "Rien à changer dans ta semaine pour {event}."
 
 #: app/coach/rescheduler.py
 msgid "skip {weekday}'s {focus}"
@@ -2913,16 +2963,12 @@ msgid "move {weekday}'s {focus} to {new_day}"
 msgstr "déplacer la séance {focus} du {weekday} au {new_day}"
 
 #: app/coach/rescheduler.py
-msgid "lighter {muscles} work on {weekday}"
-msgstr "travail de {muscles} plus léger le {weekday}"
-
-#: app/coach/rescheduler.py
 msgid "Skip {focus} on {day} ({event})"
-msgstr "Sauter {focus} le {day} ({event})"
+msgstr "Sauter la séance {focus} du {day} pour {event}"
 
 #: app/coach/rescheduler.py
 msgid "{exercise}: one set fewer ({event} close by)"
-msgstr "{exercise} : une série de moins ({event} tout proche)"
+msgstr "{exercise} : une série de moins, {event} est proche"
 
 #: app/coach/rescheduler.py
 msgid "{exercise}: one more rep in reserve"
@@ -2951,10 +2997,6 @@ msgstr "Échauffement"
 #: app/coach/session_edit.py
 msgid "none"
 msgstr "aucun"
-
-#: app/coach/session_edit.py
-msgid "{minutes} min"
-msgstr "{minutes} min"
 
 #: app/coach/session_edit.py
 msgid "{minutes} min, moves only"
@@ -3593,6 +3635,14 @@ msgstr "Les séances suivent le sommeil et la récupération"
 #: app/features.py
 msgid "A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."
 msgstr "Une nuit courte ou une récupération faible dans ses données de santé allège la séance du jour automatiquement, le check-in reprend son sommeil, et la première synchronisation fixe les poids de départ d’après son historique (Aujourd’hui le dit)."
+
+#: app/features.py
+msgid "Balanced workouts"
+msgstr "Séances équilibrées"
+
+#: app/features.py
+msgid "Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."
+msgstr "Les changements qu’Alpeak fait de lui-même ne laissent jamais une séance avec deux exercices pour le même mouvement et plus aucun pour un autre (deux tirages horizontaux, aucun tirage vertical). Ce que la personne demande passe quand même, avec un petit mot."
 
 #: app/i18n.py
 msgctxt "list"
@@ -4616,6 +4666,11 @@ msgstr "Classé selon les séries gardées dans la semaine, la récupération au
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "Treats {activity} as whole-body work, so the workouts next to it ease."
+msgstr "{activity} compte comme un effort pour tout le corps : les séances autour sont allégées."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "Built around your {activity} on {weekday}: it counts as training for {muscles}."
 msgstr "Construit autour de ce que tu fais le {weekday} ({activity}) : cela compte comme un entraînement pour les {muscles}."
 
@@ -4898,6 +4953,11 @@ msgstr "Première estimation : {kg} kg. Si ta première série te paraît trop 
 msgctxt "rulebook"
 msgid "{reason}"
 msgstr "{reason}"
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Keeps one exercise for each movement this workout trains."
+msgstr "Garde un exercice pour chaque mouvement que cette séance fait travailler."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

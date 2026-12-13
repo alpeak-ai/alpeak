@@ -288,7 +288,8 @@ class Issue(str):
 
     kind: "recovery" (a muscle on back-to-back days), "weekly" (a muscle over the weekly
     ceiling), "jump" (a week-over-week volume jump), "session_sets" (too many sets of one
-    exercise in a workout) or "empty" (a workout with no exercises)."""
+    exercise in a workout), "empty" (a workout with no exercises) or "pattern_gap" (a
+    change doubling one main movement in a workout and dropping another, `pattern_gaps`)."""
 
     kind: str
     muscle: str
@@ -499,6 +500,56 @@ def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None, *,
             weekly_volume(plan, catalog, loaded_only=True, skip_skipped=True,
                           as_programmed=True)))
 
+    return issues
+
+
+#: The main movements a workout's lifts are built from: a change may not double one of
+#: them in a workout while taking another away (change.balanced_patterns.v1).
+MAIN_PATTERNS = frozenset({
+    MovementPattern.horizontal_push, MovementPattern.vertical_push,
+    MovementPattern.horizontal_pull, MovementPattern.vertical_pull,
+    MovementPattern.squat, MovementPattern.hinge,
+})
+
+
+def pattern_gaps(before: Plan, after: Plan, catalog: ExerciseCatalog) -> list[Issue]:
+    """Workouts a change leaves with two lifts for one main movement and none left for
+    another it had (two rows, no pulldown): the workout loses its balance while keeping
+    its length. Only workouts the change touched, still to do; adding a second lift of a
+    movement without taking one away passes. Binds Alpeak's own choices: an exercise the
+    athlete asked for goes in with a heads-up (tools._asked_for_unbalanced)."""
+    from collections import Counter
+
+    def patterns(session) -> Counter:
+        return Counter(
+            ex.movement_pattern for p in session.prescriptions
+            if (ex := catalog.get(p.exercise_id)) is not None
+            and ex.movement_pattern in MAIN_PATTERNS)
+
+    old = {s.id: s for s in before.all_sessions()}
+    issues: list[Issue] = []
+    for s in after.all_sessions():
+        prev = old.get(s.id)
+        if prev is None or s.status.value not in ("planned", "synced"):
+            continue
+        if [p.exercise_id for p in prev.prescriptions] == [p.exercise_id for p in s.prescriptions]:
+            continue
+        was, now = patterns(prev), patterns(s)
+        lost = sorted(p.value for p in was if now[p] == 0)
+        doubled = sorted(p.value for p in now if now[p] >= 2 and now[p] > was[p])
+        if lost and doubled:
+            # The lift the change brought in (the one the athlete may have asked for).
+            had = {p.exercise_id for p in prev.prescriptions}
+            same = [p for p in s.prescriptions
+                    if (ex := catalog.get(p.exercise_id)) is not None
+                    and ex.movement_pattern is not None
+                    and ex.movement_pattern.value == doubled[0]]
+            twice = next((p for p in same if p.exercise_id not in had), same[0])
+            issues.append(Issue(
+                f"Session {s.date}: two {doubled[0].replace('_', ' ')} lifts and no "
+                f"{lost[0].replace('_', ' ')} left; swap within the same movement.",
+                "pattern_gap", exercise=twice.exercise_id, name=twice.display_name,
+                days=(s.date,)))
     return issues
 
 

@@ -1109,6 +1109,25 @@ def _extra_without_a_day(args: dict, ctx: ToolContext) -> str | None:
             "propose it once they say.")
 
 
+def _asked_for_unbalanced(result: adaptation.DiffResult, ctx: ToolContext) -> list:
+    """The `pattern_gap` issues a refused change has only because of an exercise the
+    athlete named in this message (their choice), when nothing else refused it."""
+    from app.coach.safety import Issue
+
+    issues = list(result.new_issues or [])
+    gaps = [i for i in issues if isinstance(i, Issue) and i.kind == "pattern_gap"]
+    if result.applied or not gaps or len(gaps) != len(issues):
+        return []
+
+    def names(i: Issue) -> list[str]:
+        ex = ctx.catalog.get(i.exercise)
+        return [n for n in (i.name, ex.name if ex is not None else "") if n]
+
+    named = [i for i in gaps
+             if athlete_confirmed(ctx, names(i), f"balance:{i.exercise}", phrases=True)]
+    return named if len(named) == len(gaps) else []
+
+
 def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     """Resolve the model's ops into a typed PlanDiff, validate on a copy (no persist),
     and return the preview + expected_version for the version-checked apply."""
@@ -1200,6 +1219,14 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     if insisted is not None:
         diff, result = insisted.diff, adaptation.validate_and_apply(
             plan, insisted.diff, ctx.catalog, today=date.today(), accepted=insisted.accepted)
+    # Two lifts for one movement and none for another (change.balanced_patterns.v1) binds
+    # the coach's own picks; an exercise the athlete asked for by name is their call: it
+    # goes in, and the reply says what the workout lost.
+    unbalanced = _asked_for_unbalanced(result, ctx) if diff.ops else []
+    if unbalanced:
+        result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=date.today(),
+                                               accepted=[*(insisted.accepted if insisted else []),
+                                                         *unbalanced])
     # Refused as asked: the closest version that passes, never the checks' words
     # ("move today's workout to tomorrow" came back as a blocked card).
     fix = None
@@ -1269,6 +1296,12 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
                             "short sentence." if insisted.note else ""))
         if insisted.note:
             out["made_up"] = insisted.note
+    if unbalanced and result.applied:
+        out["unbalanced"] = [str(i) for i in unbalanced]
+        out["note"] += (" The athlete asked for this exercise, so it is in, but the workout "
+                        "now has two exercises for one movement and none for another "
+                        "(`unbalanced`): say so in one short plain sentence, as a heads-up, "
+                        "not a warning they must answer.")
     if moved_up is not None:
         out["note"] += (f" The workouts after it each move up a training day so no week is "
                         f"left short ({moved_up.moved} moved): say so in one short sentence "
@@ -1894,6 +1927,7 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
         "ok": True,
         **preview.model_dump(mode="json"),
         "described": events.describe(rec.added[0] if rec.added else event),
+        "shown": events.shown(rec.added[0] if rec.added else event),
         "weeks": len(rec.added),
         "fits": rec.reschedule.fits,
     }

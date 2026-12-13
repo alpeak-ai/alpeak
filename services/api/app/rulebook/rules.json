@@ -936,7 +936,7 @@
       "note": "Acted on when a workout from a watch or phone arrives: an endurance or sport session of at least `min_minutes` that loads muscles (athlete_state.sport_muscles), and a planned workout later that day or the next training some of them. Only the lifts for those muscles change: `extra_rir` more rep in the tank, and from `fewer_sets_from_minutes` one set fewer on lifts with more than `min_sets` sets. Finishers are left alone. Once per workout; Undo puts it back. Convention: the same-muscle spacing of events.spacing.v1 applied after the fact, kept small because how much a given session tires the next day's lifts varies a lot between people."
     },
     {
-      "id": "events.option_score.v1",
+      "id": "events.option_score.v2",
       "domain": "events",
       "title": "The best ways to fit your week around an event",
       "basis": "convention",
@@ -948,7 +948,8 @@
           "same_day": 5,
           "move": 3,
           "day_shift": 1,
-          "ease": 1
+          "ease": 1,
+          "off_day_move": 4
         },
         "eased_factor": 0.5,
         "max_options": 3
@@ -959,7 +960,34 @@
         "rescheduler._score",
         "rescheduler.options"
       ],
-      "note": "Score = 100 x share of the week's sets kept, minus 3 per set for the event's muscles within 48 h (weighted by intensity), 5 per lifting session on a hard event's day, 3 per session moved, 1 per day it moves and 1 per eased lift. Eased lifts (one set fewer, one more rep in reserve) count half."
+      "note": "Score = 100 x share of the week's sets kept, minus 3 per set for the event's muscles within 48 h (weighted by intensity), 5 per lifting session on a hard event's day, 3 per session moved, 1 per day it moves, 4 more when it moves to a weekday the plan never trains on (the athlete's training days are the ones they picked), and 1 per eased lift. So a moderate event eases the lifts next to it, and a hard one moves them. Eased lifts (one set fewer, one more rep in reserve) count half."
+    },
+    {
+      "id": "events.unknown_sport.v1",
+      "domain": "events",
+      "title": "A sport the app doesn't know counts as whole-body work",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "muscles": [
+          "quadriceps",
+          "hamstrings",
+          "glutes",
+          "lats",
+          "middle back",
+          "chest",
+          "shoulders"
+        ],
+        "unless_intensity": "easy"
+      },
+      "why": "Treats {activity} as whole-body work, so the workouts next to it ease.",
+      "claims": [
+        "recovery_48h_same_muscle"
+      ],
+      "used_by": [
+        "events.muscles_for"
+      ],
+      "note": "A planned sport is matched against the sport map in English and French. When nothing matches and the athlete named no muscles, a moderate or hard sport of at least 20 minutes loads every big muscle group, so the rescheduler eases or moves the workouts within 48 h instead of saying nothing needs to change. Convention: missing a recovery costs more than one easier set, which Undo puts back."
     },
     {
       "id": "events.recurring.v1",
@@ -2393,6 +2421,31 @@
         "adaptation.apply_diff"
       ],
       "note": "Edits the athlete asks for win over the plan's defaults, inside the safety limits."
+    },
+    {
+      "id": "change.balanced_patterns.v1",
+      "domain": "change",
+      "title": "A change keeps every movement a workout had",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "patterns": [
+          "horizontal_push",
+          "vertical_push",
+          "horizontal_pull",
+          "vertical_pull",
+          "squat",
+          "hinge"
+        ]
+      },
+      "why": "Keeps one exercise for each movement this workout trains.",
+      "claims": [],
+      "used_by": [
+        "safety.pattern_gaps",
+        "adaptation.validate_and_apply",
+        "tools._asked_for_unbalanced"
+      ],
+      "note": "Binds the changes Alpeak makes itself (the coach's own exercise picks, reworks, reschedules): a change to a workout still to do may not leave it with two lifts for one main movement and none left for another it had (two rows and no pulldown). An exercise the athlete asked for by name goes in anyway, and the reply gives a one-line heads-up (the app warns, the athlete decides). Swaps within the movement and an added second lift always pass. Behind the balanced_workouts switch. Convention: the planner already builds each workout from distinct movements (selection.pattern_order)."
     },
     {
       "id": "concurrent.endurance.v1",

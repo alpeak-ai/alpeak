@@ -327,6 +327,18 @@ def test_a_moderate_sport_eases_the_workouts_beside_it_on_the_days_they_are(cata
     assert best.label == "Lighter pulling work on Tuesday and Thursday"
 
 
+def test_a_sport_saved_before_its_name_was_known_is_read_again(catalog):
+    # An event saved back when the sport map didn't know its name has no muscles; the
+    # rescheduler reads it again instead of saying "nothing changes".
+    plan = _days_shifted(_plan(catalog, 3), 1)
+    ev = events.make_event(activity="escalade", iso=(WEDNESDAY + timedelta(weeks=1)).isoformat(),
+                           minutes=60, intensity="moderate", today=MONDAY)
+    ev.muscles = []
+    plan.events.append(ev)
+    r = rescheduler.options(plan, ev, catalog, today=MONDAY)
+    assert not r.fits and r.options[0].kind == "ease"
+
+
 def test_the_event_reply_reads_in_french_with_no_english_left():
     from app import i18n
 
@@ -423,6 +435,27 @@ def test_api_saves_the_event_and_an_option_applies(client):
     assert gone.status_code == 200 and gone.json()["events"] == []
     trait = next(t for t in c.repo.list_traits(SINGLE_USER_ID) if t.key == events.RECURRING_KEY)
     assert trait.value == {}
+
+
+def test_api_options_save_the_muscles_of_an_old_event(client):
+    from app.container import get_container
+
+    plan = _api_plan(3)
+    first = plan.start_date()
+    assert first is not None
+    ev = events.make_event(activity="escalade", iso=(first + timedelta(days=9)).isoformat(),
+                           minutes=60, intensity="moderate", today=first)
+    ev.muscles = []
+    c = get_container()
+    stored = c.repo.get_plan(plan.id)
+    assert stored is not None
+    stored.events.append(ev)
+    c.repo.save_plan(stored)
+    r = client.get(f"/plans/{plan.id}/events/{ev.id}/options")
+    assert r.status_code == 200, r.text
+    saved = c.repo.get_plan(plan.id)
+    assert saved is not None
+    assert next(e for e in saved.events if e.id == ev.id).muscles
 
 
 def test_api_refuses_a_past_day(client):

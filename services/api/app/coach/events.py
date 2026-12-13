@@ -96,6 +96,21 @@ def muscles_for(activity: str, minutes: int | None, named: list[str] | None = No
     return sorted(out)
 
 
+def refresh_muscles(events_: list[PlannedEvent]) -> list[PlannedEvent]:
+    """Fill in the muscles of sports saved with none (saved before the sport map knew their
+    name, e.g. a sport named in French): read again with today's map, in place. Returns
+    the events that changed (empty: nothing to save)."""
+    changed: list[PlannedEvent] = []
+    for e in events_:
+        if e.muscles or e.unavailable or e.equipment is not None:
+            continue
+        found = muscles_for(e.activity, e.minutes, None, e.intensity)
+        if found:
+            e.muscles = found
+            changed.append(e)
+    return changed
+
+
 def label(event: PlannedEvent) -> str:
     """'bouldering' / 'away' — how the event reads in a sentence."""
     if event.unavailable:

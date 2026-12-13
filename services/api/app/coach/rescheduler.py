@@ -456,6 +456,9 @@ def options(plan: Plan, event: PlannedEvent, catalog: ExerciseCatalog, *,
     work = plan.model_copy(deep=True)
     if event.id not in {e.id for e in work.events}:
         events.add_events(work, [event])
+    # A sport saved before the sport map knew its name is read again (never "loads nothing").
+    events.refresh_muscles(work.events)
+    event = next((e for e in work.events if e.id == event.id), event)
     group = ([e for e in work.events if e.series == event.series and e.date >= today]
              if event.series else [event])
     weeks: list[_Week] = []

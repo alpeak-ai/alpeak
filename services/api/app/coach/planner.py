@@ -1431,15 +1431,20 @@ def superset_trailing(prescriptions: list[Prescription],
     (time.superset_accessories.v1), or None when no two of them are done in one spot
     (time.same_spot_pairs.v1): a cable exercise and a plank stay apart. The last two when
     they share a spot; otherwise the latest pair from the last few lifts that does, the
-    earlier one moved next to its partner (finishers stay where they are)."""
+    earlier one moved next to its partner when that keeps big lifts before small ones
+    (finishers stay where they are)."""
     lifts = [p for p in prescriptions if not _is_finisher(catalog.get(p.exercise_id))]
     trailing = int(BOOK.rule("time.superset_accessories.v1")["trailing"])
     if len(lifts) < trailing:
         return None
     window = lifts[-int(_SAME_SPOT["window"]):] if len(lifts) > trailing else lifts
     exs = [catalog.get(p.exercise_id) for p in window]
+    # The earlier one only moves past lifts as big as itself, so the workout still runs big
+    # to small (selection.big_lifts_first.v1).
+    tiers = [_lift_tier(e) for e in exs]
     pairs = [(j, i) for j in range(len(window)) for i in range(j)
-             if same_spot(exs[i], exs[j]) and (len(lifts) == trailing or window[i] is not lifts[0])]
+             if same_spot(exs[i], exs[j]) and (len(lifts) == trailing or window[i] is not lifts[0])
+             and all(t == tiers[i] for t in tiers[i + 1:j])]
     if not pairs:
         return None
     j, i = max(pairs)

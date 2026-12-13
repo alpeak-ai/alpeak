@@ -1,7 +1,9 @@
 /** Workouts from a watch or phone show on the plan: a run on its own day (tap for what it
  *  meant for the plan), a strength workout on the plan workout it counted as, and the
- *  sync's details list what came in. Real upload, real sync, real matching. */
+ *  sync's details list what came in. Real upload, real sync, real matching. The plan's first
+ *  workout is put where each test needs it, so they pass on every day of the week. */
 import { API_URL, TZ } from './env'
+import type { Page } from '@playwright/test'
 import { expect, onboard, tab, test } from './fixtures'
 
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA', { timeZone: TZ })
@@ -11,31 +13,43 @@ const workout = (id: string, d: string, hour: number, minutes: number, sport: st
   end: `${d}T${String(hour + Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00+01:00`,
 })
 
-test('a run shows on its day and a strength workout on the plan workout it counted as', async ({ page }) => {
-  await onboard(page)
-  const plan = (await (await page.request.get(`${API_URL}/plans`)).json())[0]
-  // A plan made on a Sunday starts on Monday: today's strength workout needs a plan
-  // workout today to count as.
-  type S = { id: string; date: string; status: string }
-  const sessions: S[] = plan.blocks.flatMap((b: { weeks: { sessions: S[] }[] }) => b.weeks.flatMap((w) => w.sessions))
-  const first = sessions.find((x) => x.status === 'planned')!
-  if (first.date !== day(0)) {
-    const moved = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${first.id}/move`,
-      { data: { new_date: day(0), anyway: true } })
-    expect(moved.ok()).toBeTruthy()
+type S = { id: string; date: string; focus: string }
+type PlanShape = { id: string; blocks: { weeks: { sessions: S[] }[] }[] }
+const firstSession = (plan: PlanShape) =>
+  plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))[0]
+
+/** The plan's first workout on `date`: a plan made on a Sunday starts next week, so the
+ *  layout around today is the same on every day of the week. */
+async function firstWorkoutOn(page: Page, date: string): Promise<{ plan: PlanShape; first: S }> {
+  const plan: PlanShape = (await (await page.request.get(`${API_URL}/plans`)).json())[0]
+  const first = firstSession(plan)
+  if (first.date !== date) {
+    const res = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${first.id}/move`, { data: { new_date: date, anyway: true } })
+    expect(res.ok()).toBe(true)
   }
+  return { plan, first }
+}
+
+async function upload(page: Page, planId: string, workouts: ReturnType<typeof workout>[]) {
   await page.request.post(`${API_URL}/integrations/health_connect/connect`)
-  await page.request.post(`${API_URL}/integrations/health_connect/upload`, { data: { workouts: [
-    workout('hc-lift', day(0), 6, 50, 'traditionalStrengthTraining'),
-    workout('hc-run', day(-1), 7, 60, 'running'),
-  ] } })
-  expect((await page.request.post(`${API_URL}/sync/jobs?kind=sync&plan_id=${plan.id}&days=14`)).status()).toBe(202)
+  await page.request.post(`${API_URL}/integrations/health_connect/upload`, { data: { workouts } })
+  expect((await page.request.post(`${API_URL}/sync/jobs?kind=sync&plan_id=${planId}&days=14`)).status()).toBe(202)
   // The sync runs after the response: wait for it to end.
   let job = { state: 'running', activities: [] as { name: string }[] }
   await expect.poll(async () => {
     job = await (await page.request.get(`${API_URL}/sync/jobs/latest`)).json()
     return job.state
   }).not.toBe('running')
+  return job
+}
+
+test('a run shows on its day and a strength workout on the plan workout it counted as', async ({ page }) => {
+  await onboard(page)
+  const { plan } = await firstWorkoutOn(page, day(0))
+  const job = await upload(page, plan.id, [
+    workout('hc-lift', day(0), 6, 50, 'traditionalStrengthTraining'),
+    workout('hc-run', day(0), 4, 60, 'running'),
+  ])
   expect(job.activities.map((a) => a.name).sort()).toEqual(['Running', 'Traditional strength training'])
 
   await page.reload()
@@ -49,4 +63,22 @@ test('a run shows on its day and a strength workout on the plan workout it count
   await expect(sheet.getByRole('heading', { name: 'Running' })).toBeVisible()
   await expect(sheet).toContainText('Outside your plan.')
   await expect(sheet).not.toContainText(/health_connect|observation|session_id/i)
+})
+
+test('a strength workout done the day before counts as the next one, even before the plan starts', async ({ page }) => {
+  // Set up on a Sunday, the plan starts on Monday: a workout that Sunday counts as Monday's,
+  // and Monday's row shows where it came from (it once showed nothing, and the raw date).
+  await onboard(page)
+  const { plan, first } = await firstWorkoutOn(page, day(1))
+  await upload(page, plan.id, [workout('hc-lift', day(0), 6, 50, 'traditionalStrengthTraining')])
+
+  await page.reload()
+  await tab(page, 'Plan').click()
+  const row = page.locator('.srow').filter({ hasText: 'Via Health Connect · 50 min' })
+  await expect(row).toBeVisible()
+  await expect(row).toContainText(`${Number(day(1).slice(8))}`)
+  await expect(row).not.toContainText(/\(done|\d{4}-\d{2}-\d{2}/)
+  const stored: PlanShape = await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()
+  const counted = stored.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)
+  expect(counted?.date).toBe(day(1))
 })

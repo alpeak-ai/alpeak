@@ -72,6 +72,20 @@ def equipment_for(kit: str | list[str] | None) -> list[str]:
     return [BODY_ONLY]
 
 
+def kit_named(kit: str, words: str) -> bool:
+    """Whether the athlete's own `words` name the kit the coach picked (or any kit, for an
+    empty pick). Equipment is never assumed: "limited equipment" names none."""
+    text = (words or "").lower()
+    key = kit.strip().lower() if kit.strip().lower() in KITS else next(
+        (k for k, ws in _KIT_WORDS.items() if any(w in kit.lower() for w in ws)), None)
+    keys = [key] if key else list(_KIT_WORDS)
+    return any(w in text for k in keys for w in _KIT_WORDS[k])
+
+
+#: What the athlete can tap when they didn't say what they'll have (kit, label).
+KIT_CHOICES = ("nothing", "dumbbells", "bands", "hotel_gym")
+
+
 def is_away(event: PlannedEvent) -> bool:
     return event.equipment is not None and not event.unavailable
 
@@ -82,7 +96,9 @@ def _open_sessions(plan: Plan, event: PlannedEvent, today: date):
             and s.status in (SessionStatus.planned, SessionStatus.synced)]
 
 
-_NOT_A_STAND_IN = frozenset({"cardio", "plyometrics", "stretching", "warm_up"})
+_NOT_A_STAND_IN = frozenset({"cardio", "plyometrics", "stretching", "mobility", "warm_up"})
+#: Loaded work: a stand-in for one of these is one of these too (never a stretch).
+_LOADED = frozenset({"strength", "powerlifting", "olympic weightlifting", "strongman"})
 _FAMILIES = (frozenset({"horizontal_pull", "vertical_pull"}),
              frozenset({"horizontal_push", "vertical_push"}),
              frozenset({"squat", "lunge"}))
@@ -94,11 +110,13 @@ def _family(ex) -> frozenset[str]:
 
 
 def _replacement(presc: Prescription, catalog: ExerciseCatalog, equipment: list[str],
-                 constraints, history: novelty.History, taken: set[str]):
+                 constraints, history: novelty.History, taken: set[str],
+                 present: frozenset[str] = frozenset()):
     """(the stand-in, needed): an exercise for `equipment` that works the same muscles,
     at the athlete's level and inside their limits: the same movement first, then the
     same kind (a big lift for a big lift), the step closest to their level, one they
-    know. None when nothing fits."""
+    know, and never a second lift for a main movement the workout already has (`present`)
+    when another fits (rule change.balanced_patterns.v1). None when nothing fits."""
     ex = catalog.get(presc.exercise_id)
     if ex is None or fits(ex, equipment):
         return ex, False
@@ -106,13 +124,17 @@ def _replacement(presc: Prescription, catalog: ExerciseCatalog, equipment: list[
     pool = [c for c in catalog.available(equipment)
             if c.id not in taken and c.id != ex.id and c.primary_muscles
             and shared & set(c.primary_muscles) and c.category not in _NOT_A_STAND_IN
+            and (ex.category not in _LOADED or c.category in _LOADED)
             and constraints.allows(c)
             and (constraints.familiar(c) or history.offerable(c))]
 
     def key(c):
         v = constraints.verdict(c)
         gap = abs(v.gap) if v.placed else 0
-        return (c.movement_pattern != ex.movement_pattern, _family(c) != _family(ex),
+        pattern = getattr(c.movement_pattern, "value", c.movement_pattern)
+        doubles = pattern in present and pattern in safety.MAIN_PATTERNS and (
+            c.movement_pattern != ex.movement_pattern)
+        return (doubles, c.movement_pattern != ex.movement_pattern, _family(c) != _family(ex),
                 constraints.below_level(c), (c.mechanic == "isolation") != (
                     ex.mechanic == "isolation"),
                 gap, -len(shared & set(c.primary_muscles)), not constraints.familiar(c),
@@ -131,8 +153,12 @@ def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user,
     constraints = planner._constraints_for(away_user, inputs, history)
     out: list[Prescription] = []
     changed = False
-    for p in session.prescriptions:
-        new, needed = _replacement(p, catalog, equipment, constraints, history, taken)
+    for i, p in enumerate(session.prescriptions):
+        present = frozenset(
+            str(getattr(e.movement_pattern, "value", e.movement_pattern))
+            for q in [*out, *session.prescriptions[i + 1:]]
+            if (e := catalog.get(q.exercise_id)) is not None)
+        new, needed = _replacement(p, catalog, equipment, constraints, history, taken, present)
         if not needed:
             out.append(p.model_copy(deep=True))
             continue

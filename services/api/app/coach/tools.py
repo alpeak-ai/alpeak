@@ -295,8 +295,9 @@ class PlanEventArgs(BaseModel):
         default="",
         description="only when they'll be away for some days and still want to train there: "
         "what they'll have, one of nothing | dumbbells | bands | hotel_gym | kettlebell | "
-        "full_gym. The workouts in those days change to fit it, and the usual ones come "
-        "back after. Empty otherwise.",
+        "full_gym, or unknown when they didn't name it (\"limited equipment\", \"not "
+        "much\"): the server then asks them. The workouts in those days change to fit it, "
+        "and the usual ones come back after. Empty otherwise.",
     )
 
 
@@ -1905,12 +1906,18 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
     today = date.today()
+    # Equipment is never assumed: a kit the athlete didn't name is asked for, with the
+    # workouts fitted to body weight meanwhile.
+    kit = parsed.away_equipment.strip()
+    kit_unknown = bool(kit) and not parsed.unavailable and (
+        kit.lower() == "unknown"
+        or not away.kit_named(kit, f"{ctx.athlete_words} {ctx.message}"))
     try:
         event = events.make_event(
             activity=parsed.activity, day=parsed.day, iso=parsed.date,
             end_day=parsed.end_day, minutes=parsed.minutes, intensity=parsed.intensity,
             unavailable=parsed.unavailable, muscles=parsed.muscles, peak=parsed.peak,
-            equipment=(away.equipment_for(parsed.away_equipment)
+            equipment=(away.equipment_for("nothing" if kit_unknown else parsed.away_equipment)
                        if parsed.away_equipment and not parsed.unavailable else None),
             today=today,
         )
@@ -1930,6 +1937,8 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
         "shown": events.shown(rec.added[0] if rec.added else event),
         "weeks": len(rec.added),
         "fits": rec.reschedule.fits,
+        "updated": bool(rec.replaced),
+        "kit_unknown": kit_unknown and away.is_away(rec.added[0] if rec.added else event),
     }
 
 

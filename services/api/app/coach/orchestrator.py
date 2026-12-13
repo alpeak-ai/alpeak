@@ -38,6 +38,7 @@ from app import i18n, i18n_content, rulebook
 from app.coach import (
     adaptation,
     athlete_state,
+    away,
     card_words,
     change_commit,
     check_ins,
@@ -2067,7 +2068,8 @@ def _event_reply(out: dict, model_reply: str) -> str:
     was noted, and the options card (or that nothing needs to move). The model's own
     sentences follow when they name no day (a coaching tip, a question)."""
     what = str(out.get("shown") or out.get("described") or i18n._("it"))
-    head = i18n._("Noted: **{what}**.", what=what)
+    head = (i18n._("Updated: **{what}**.", what=what) if out.get("updated")
+            else i18n._("Noted: **{what}**.", what=what))
     if out.get("weeks", 1) > 1:
         head += " " + i18n._("I've put it on each of the {weeks} weeks left in this plan.",
                              weeks=out["weeks"])
@@ -2082,10 +2084,37 @@ def _event_reply(out: dict, model_reply: str) -> str:
             body += " " + i18n._("If another way on the card suits you better, tap it.")
     else:
         body = str(out.get("note") or i18n._("Nothing in the plan needs to change."))
+    asks = ""
+    if out.get("kit_unknown"):
+        # Equipment is never assumed: the workouts fit body weight until they say.
+        asks = i18n._("What will you have there?")
+        _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))
+    # The model's own sentences follow only when they add something true: never one that
+    # names a day (the card has the dates), says the change failed (it was saved), asks
+    # again for the dates the event already has, or asks a second question.
     extra = [s for s in re.split(r"(?<=[.!?])\s+", model_reply or "")
-             if s.strip() and not _NAMES_A_DAY.search(s) and "option" not in s.lower()]
-    tail = " ".join(extra[:2]).strip()
+             if s.strip() and not _NAMES_A_DAY.search(s) and "option" not in s.lower()
+             and not _SAYS_FAILED.search(s) and not _ASKS_WHEN.search(s)
+             and not (asks and "?" in s)]
+    tail = " ".join([*extra[:2], asks]).strip()
     return "\n\n".join(p for p in (head + " " + body, tail) if p)
+
+
+# A sentence saying a change didn't happen (English and French).
+_SAYS_FAILED = re.compile(
+    r"\b(?:couldn['’]?t|could not|can['’]?t|cannot|unable to|wasn['’]?t able|"
+    r"nothing (?:has )?changed|no changes?\b|n['’]ai pas pu|impossible|rien n['’]a (?:été )?chang)",
+    re.IGNORECASE)
+# A question about when or how long (the event already has its days).
+_ASKS_WHEN = re.compile(
+    r"(?:\bhow long\b|\buntil when\b|\bwhen\b|\bwhich days?\b|\bwhat dates?\b"
+    r"|\bcombien de temps\b|\bjusqu['’]?(?:à|a) quand\b|\bquand\b|\bquels? jours?\b)[^?]*\?",
+    re.IGNORECASE)
+
+
+def _kit_label(kit: str) -> str:
+    return {"nothing": i18n._("No equipment"), "dumbbells": i18n._("Dumbbells"),
+            "bands": i18n._("Resistance bands"), "hotel_gym": i18n._("Hotel gym")}.get(kit, kit)
 
 
 _WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

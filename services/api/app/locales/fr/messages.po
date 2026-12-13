@@ -1866,6 +1866,7 @@ msgid "Home with resistance bands"
 msgstr "À la maison avec des élastiques"
 
 #: app/coach/onboarding.py
+#: app/coach/orchestrator.py
 msgid "No equipment"
 msgstr "Sans matériel"
 
@@ -1918,10 +1919,12 @@ msgid "A full gym"
 msgstr "Salle complète"
 
 #: app/coach/onboarding.py
+#: app/coach/orchestrator.py
 msgid "Dumbbells"
 msgstr "Haltères"
 
 #: app/coach/onboarding.py
+#: app/coach/orchestrator.py
 msgid "Resistance bands"
 msgstr "Élastiques"
 
@@ -2335,10 +2338,6 @@ msgid "four"
 msgstr "quatre"
 
 #: app/coach/orchestrator.py
-msgid "Noted: **{what}**."
-msgstr "C’est noté : **{what}**."
-
-#: app/coach/orchestrator.py
 msgid "Sorry, I couldn't turn that into a change to your plan, so nothing has changed."
 msgstr "Désolé, je n’ai pas réussi à en faire une modification de ton entraînement, donc rien n’a changé."
 
@@ -2361,6 +2360,18 @@ msgstr "Séance du **{day}** enregistrée : {names}."
 #: app/coach/orchestrator.py
 msgid "Not changed: {note}"
 msgstr "Non modifié : {note}"
+
+#: app/coach/orchestrator.py
+msgid "Updated: **{what}**."
+msgstr "C’est mis à jour : **{what}**."
+
+#: app/coach/orchestrator.py
+msgid "Noted: **{what}**."
+msgstr "C’est noté : **{what}**."
+
+#: app/coach/orchestrator.py
+msgid "What will you have there?"
+msgstr "Tu auras quoi comme matériel là-bas ?"
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py
@@ -2452,6 +2463,10 @@ msgstr "Si une autre solution t’arrange mieux, choisis-la ci-dessous."
 #: app/coach/orchestrator.py
 msgid "Nothing in the plan needs to change."
 msgstr "Rien dans ton entraînement n’a besoin de changer."
+
+#: app/coach/orchestrator.py
+msgid "Hotel gym"
+msgstr "Salle de sport de l’hôtel"
 
 #: app/coach/orchestrator.py
 #: app/coach/reply_guard.py

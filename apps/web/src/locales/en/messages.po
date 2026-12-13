@@ -950,11 +950,6 @@ msgstr "Apple sign-in didn't go through. Try again, or use your email."
 msgid "Apps you connect"
 msgstr "Apps you connect"
 
-#. placeholder {0}: ev.activity.toLowerCase()
-#: src/components/EventCards.tsx
-msgid "Around {0}"
-msgstr "Around {0}"
-
 #. placeholder {0}: planned.display_name
 #: src/components/DoneInsteadSheet.tsx
 msgid "As planned: {0}"

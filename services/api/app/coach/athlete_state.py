@@ -59,17 +59,40 @@ UPCOMING_DAYS = 14
 #: Off-plan endurance/sport sessions shorter than this don't count as loading the legs.
 MIN_LOADING_MINUTES = 20
 
-# Sport words (Garmin typeKey or activity name) → the primary muscles they load. Walking and
-# yoga-type activities load nothing worth planning around.
+# Sport words (Garmin typeKey or activity name, English or French, accents dropped) → the
+# primary muscles they load. A planned sport is named in the athlete's own language, so
+# both languages the app speaks are listed.
 _SPORT_MUSCLES: list[tuple[tuple[str, ...], frozenset[str]]] = [
     (("run", "trail", "hike", "hiking", "soccer", "football", "basketball", "tennis",
-      "padel", "squash", "badminton", "ski", "hockey", "rugby", "volleyball"),
+      "padel", "squash", "badminton", "ski", "hockey", "rugby", "volleyball", "handball",
+      "course", "footing", "jogging", "randonn", "rando ", "foot", "basket", "volley",
+      "match", "danse", "dance", "crossfit", "hyrox"),
      frozenset({"quadriceps", "hamstrings", "calves", "glutes"})),
-    (("cycl", "bike", "biking", "spin"), frozenset({"quadriceps", "glutes"})),
-    (("row",), frozenset({"lats", "middle back", "quadriceps"})),
-    (("swim",), frozenset({"lats", "shoulders"})),
-    (("climb", "boulder"), frozenset({"lats", "biceps", "forearms"})),
+    (("cycl", "bike", "biking", "spin", "velo", "vtt"), frozenset({"quadriceps", "glutes"})),
+    (("row", "aviron", "kayak", "canoe", "paddle"),
+     frozenset({"lats", "middle back", "quadriceps"})),
+    (("swim", "natation", "nage", "piscine"), frozenset({"lats", "shoulders"})),
+    (("climb", "boulder", "escalade", "grimpe", "bloc"), frozenset({"lats", "biceps", "forearms"})),
+    (("box", "judo", "karate", "jiu", "lutte", "wrestl", "martial", "mma"),
+     frozenset({"shoulders", "chest", "quadriceps", "glutes"})),
+    (("pilates", "gainage"), frozenset({"abdominals"})),
 ]
+#: Activities that load nothing worth planning around (a walk, yoga, stretching).
+_NO_LOAD = ("walk", "marche", "promenade", "balade", "yoga", "stretch", "etirement",
+            "mobility", "mobilite", "meditat", "golf", "sauna")
+def _fold(text: str) -> str:
+    """Lower case, accents dropped ("Randonnée" → "randonnee")."""
+    import unicodedata
+
+    plain = unicodedata.normalize("NFKD", text.lower())
+    return "".join(c for c in plain if not unicodedata.combining(c))
+
+
+def sport_known(text: str) -> bool:
+    """True when the sport map, or the list of activities that load nothing, names it."""
+    folded = f" {_fold(text)} "
+    return any(w in folded for words, _ in _SPORT_MUSCLES for w in words) or any(
+        w in folded for w in _NO_LOAD)
 
 
 def _metric(obs: Observation) -> str:
@@ -91,7 +114,9 @@ def sport_muscles(sport: str | None, name: str | None, minutes: float) -> frozen
     """Muscles an off-plan endurance or sport session loaded (empty for short/easy ones)."""
     if minutes < MIN_LOADING_MINUTES:
         return frozenset()
-    text = f"{sport or ''} {name or ''}".lower()
+    text = f" {_fold(f'{sport or ""} {name or ""}')} "
+    if any(w in text for w in _NO_LOAD):
+        return frozenset()
     for words, muscles in _SPORT_MUSCLES:
         if any(w in text for w in words):
             return muscles

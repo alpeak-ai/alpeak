@@ -733,7 +733,7 @@ straight away (a fact, like a logged workout), and what it does to the sessions 
 proposal: the deterministic rescheduler tries every placement of each affected week's open
 sessions on the free days of their own week (≤6 sessions and 7 days, so it is exact and
 instant, no solver), plus skipping one and easing the lifts that load the event's muscles
-(one set fewer, one more rep in reserve). Each candidate is scored (`events.option_score.v1`:
+(one set fewer, one more rep in reserve). Each candidate is scored (`events.option_score.v2`:
 100 × share of the week's sets kept, minus 3 per set for the event's muscles within 48 h of
 it, weighted by intensity (`events.spacing.v1`), 5 per lifting session on a hard event's
 day, 3 per session moved and 1 per day it moves), checked by the safety validator on a copy,

@@ -15,13 +15,18 @@ the model.
 
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from typing import Any
 
+from app import i18n
 from app.coach import ad_hoc
-from app.coach.athlete_state import MIN_LOADING_MINUTES, sport_muscles
+from app.coach.athlete_state import MIN_LOADING_MINUTES, sport_known, sport_muscles
 from app.models import EventIntensity, Plan, PlannedEvent, ProfileTrait, SessionStatus
 from app.models.common import new_id
+from app.rulebook import get as rulebook
+
+_UNKNOWN_SPORT = rulebook().rule("events.unknown_sport.v1")
 
 #: The declared trait holding weekly events: {series id: {weekday, activity, minutes,
 #: intensity, muscles, unavailable}}.
@@ -73,15 +78,21 @@ def intensity_of(text: str | None) -> EventIntensity:
     return EventIntensity.moderate
 
 
-def muscles_for(activity: str, minutes: int | None, named: list[str] | None = None
-                ) -> list[str]:
+def muscles_for(activity: str, minutes: int | None, named: list[str] | None = None,
+                intensity: EventIntensity = EventIntensity.moderate) -> list[str]:
     """The muscles an event loads: the sport map's, plus any named for it. Named muscles
     add to a known sport and never replace it (a model naming "shoulders" for bouldering
-    must not drop the grip and pulling the climbing loads)."""
-    out: set[str] = set(sport_muscles(activity, None,
-                                      max(minutes or DEFAULT_MINUTES, MIN_LOADING_MINUTES)))
+    must not drop the grip and pulling the climbing loads). A sport the map doesn't know,
+    with nothing named for it, loads the whole body unless it is easy
+    (`events.unknown_sport.v1`): guessing "nothing" would leave the workouts beside it
+    untouched, and an easier set is a cheap mistake next to a missed recovery."""
+    length = max(minutes or DEFAULT_MINUTES, MIN_LOADING_MINUTES)
+    out: set[str] = set(sport_muscles(activity, None, length))
     for word in named or []:
         out.update(_MUSCLE_WORDS.get(word.strip().lower(), ()))
+    if (not out and not sport_known(activity)
+            and intensity.value != _UNKNOWN_SPORT["unless_intensity"]):
+        out = set(_UNKNOWN_SPORT["muscles"])
     return sorted(out)
 
 
@@ -90,6 +101,46 @@ def label(event: PlannedEvent) -> str:
     if event.unavailable:
         return (event.activity if event.activity not in ("", "event") else "away").lower()
     return event.activity.lower()
+
+
+#: French elision in front of a vowel ("de escalade" → "d’escalade").
+_ELIDE = re.compile(r"\bde ([aeiouéèêàâîôûAEIOUÉÈÊÀÂÎÔÛ])")
+
+
+def in_sentence(event: PlannedEvent) -> str:
+    """How a planned sport reads inside a sentence, in the reader's language: "climbing"
+    in English, « ta séance d’escalade » in French (the activity is in the athlete's own
+    words, so it carries no article of its own). A stretch away keeps its label."""
+    name = label(event)
+    if event.unavailable or event.equipment is not None:
+        return name
+    return _ELIDE.sub(r"d’\1", i18n.pgettext("planned sport in a sentence", "{activity}",
+                                               activity=name))
+
+
+def shown(event: PlannedEvent) -> str:
+    """The event as the athlete reads it, in their language: 'Climbing, Wed 16 Dec (60 min,
+    moderate)'. `describe` is the model's English version."""
+    from app import i18n_content
+
+    name = event.activity.strip()
+    name = name[:1].upper() + name[1:]
+    day = i18n_content.short_date(event.date)
+    if event.end_date and event.end_date > event.date:
+        day = i18n._("{start} to {end}", start=day, end=i18n_content.short_date(event.end_date))
+    if event.unavailable or event.equipment is not None:
+        return f"{name}, {day}"
+    bits = [i18n._("{minutes} min", minutes=event.minutes) if event.minutes else "",
+            _intensity_word(event.intensity)]
+    return f"{name}, {day} ({', '.join(b for b in bits if b)})"
+
+
+def _intensity_word(intensity: EventIntensity) -> str:
+    return {
+        EventIntensity.easy: i18n.pgettext("event intensity", "easy"),
+        EventIntensity.moderate: i18n.pgettext("event intensity", "moderate"),
+        EventIntensity.hard: i18n.pgettext("event intensity", "hard"),
+    }[intensity]
 
 
 def when(event: PlannedEvent) -> str:
@@ -165,7 +216,8 @@ def make_event(
         date=start, end_date=end if end and end > start else None, activity=activity,
         minutes=None if unavailable else minutes,
         intensity=intensity_of(intensity),
-        muscles=[] if unavailable else muscles_for(activity, minutes, muscles),
+        muscles=[] if unavailable else muscles_for(activity, minutes, muscles,
+                                                   intensity_of(intensity)),
         unavailable=unavailable, note=note, peak=peak and not unavailable,
     )
 

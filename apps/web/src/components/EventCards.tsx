@@ -7,6 +7,11 @@ import { Icon } from './ui/Icon'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
+/** The event as the athlete named it, with a capital ("escalade" → "Escalade"). */
+export function eventName(e: PlannedEvent): string {
+  return e.activity.charAt(0).toUpperCase() + e.activity.slice(1)
+}
+
 /** "Wed 3 Dec" or "Fri 5 – Sun 7 Dec". */
 export function eventWhen(e: PlannedEvent): string {
   const first = fmtDay(e.date)
@@ -74,7 +79,7 @@ export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, o
   return (
     <div className="diff" data-testid="event-options-card">
       <div className="diff-head">
-        <Icon name="plan" size={16} /> {ev?.equipment ? (ev.activity && ev.activity !== 'Away' ? t`Away: ${ev.activity}` : t`Away`) : ev ? t`Around ${ev.activity.toLowerCase()}` : t`Fit the week`}
+        <Icon name="plan" size={16} /> {ev?.equipment ? (ev.activity && ev.activity !== 'Away' ? t`Away: ${ev.activity}` : t`Away`) : ev ? eventName(ev) : t`Fit the week`}
         {onUndo && picked !== null && options[picked]?.ops.length > 0 && (
           <button className="btn ghost small diff-undo" disabled={busy} onClick={onUndo}><Trans>Undo</Trans></button>
         )}
@@ -231,8 +236,8 @@ export function EventRow({ e, onOpen }: { e: PlannedEvent; onOpen: () => void })
           <span className="dnum num">{fmtDay(e.date, { day: 'numeric' })}</span>
         </span>
         <span className="srow-body">
-          <span className="srow-title">{e.activity}{e.series && <span className="pill"><Trans>Weekly</Trans></span>}</span>
-          <span className="srow-sub">{e.end_date && e.end_date > e.date ? `${eventWhen(e)} · ` : ''}{eventMeta(e)}{!e.unavailable && e.muscles.length ? ` · ${e.muscles.map(muscleName).join(', ')}` : ''}</span>
+          <span className="srow-title">{eventName(e)}{e.series && <span className="pill"><Trans>Weekly</Trans></span>}</span>
+          <span className="srow-sub">{e.end_date && e.end_date > e.date ? `${eventWhen(e)} · ` : ''}{eventMeta(e)}{/* A long list (a sport counted as whole-body) says nothing: left off. */}{!e.unavailable && e.muscles.length && e.muscles.length <= 3 ? ` · ${e.muscles.map(muscleName).join(', ')}` : ''}</span>
         </span>
         <span className="status event"><Trans>Event</Trans></span>
       </button>

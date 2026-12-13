@@ -2484,6 +2484,10 @@ msgid "too many sets of {exercise} in one workout"
 msgstr "faire trop de séries de {exercise} en une seule séance"
 
 #: app/coach/plan_fix.py
+msgid "a workout with two exercises for one movement and none for another"
+msgstr "une séance avec deux exercices pour le même mouvement et plus aucun pour un autre"
+
+#: app/coach/plan_fix.py
 msgid "leaving a workout with no exercises"
 msgstr "laisser une séance sans aucun exercice"
 
@@ -3631,6 +3635,14 @@ msgstr "Les séances suivent le sommeil et la récupération"
 #: app/features.py
 msgid "A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."
 msgstr "Une nuit courte ou une récupération faible dans ses données de santé allège la séance du jour automatiquement, le check-in reprend son sommeil, et la première synchronisation fixe les poids de départ d’après son historique (Aujourd’hui le dit)."
+
+#: app/features.py
+msgid "Balanced workouts"
+msgstr "Séances équilibrées"
+
+#: app/features.py
+msgid "Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."
+msgstr "Les changements qu’Alpeak fait de lui-même ne laissent jamais une séance avec deux exercices pour le même mouvement et plus aucun pour un autre (deux tirages horizontaux, aucun tirage vertical). Ce que la personne demande passe quand même, avec un petit mot."
 
 #: app/i18n.py
 msgctxt "list"
@@ -4941,6 +4953,11 @@ msgstr "Première estimation : {kg} kg. Si ta première série te paraît trop 
 msgctxt "rulebook"
 msgid "{reason}"
 msgstr "{reason}"
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Keeps one exercise for each movement this workout trains."
+msgstr "Garde un exercice pour chaque mouvement que cette séance fait travailler."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

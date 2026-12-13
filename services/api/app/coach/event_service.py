@@ -69,7 +69,21 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: Plann
         if event.originals:
             plan = _save_originals(repo, plan.id, event)
         return plan, reschedule
+    if events.refresh_muscles([e.model_copy() for e in plan.events]):
+        plan = _refresh_muscles(repo, plan.id)
+        event = next((e for e in plan.events if e.id == event.id), event)
     return plan, rescheduler.options(plan, event, catalog, today=today)
+
+
+def _refresh_muscles(repo: Repository, plan_id: str) -> Plan:
+    """Save the muscles of sports saved with none (`events.refresh_muscles`), so the plan,
+    the coach and the event row all read the same."""
+    def _mut(p: Plan) -> None:
+        if events.refresh_muscles(p.events):
+            p.version += 1
+            p.updated_at = utcnow()
+
+    return plan_service.update_plan(repo, plan_id, _mut)
 
 
 def _save_originals(repo: Repository, plan_id: str, event: PlannedEvent) -> Plan:

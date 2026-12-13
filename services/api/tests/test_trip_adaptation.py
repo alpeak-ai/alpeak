@@ -166,6 +166,10 @@ THIB = ("I'm flying on Saturday morning and will have very limited equipment for
     ("je pars samedi, jusqu'au 27 décembre", date(2026, 12, 27)),
     ("away for two weeks", date(2027, 1, 1)),
     ("flying out saturday", None),  # a weekday alone is the start, not the end
+    # Live run 2026-12-13: "next week" is that one week, not two.
+    ("I'm stuck at home all next week with no equipment", date(2026, 12, 20)),  # its Sunday
+    ("Work trip Monday to Thursday next week", None),  # the end is named: model's stands
+    ("for the next 3 days", date(2026, 12, 21)),
 ])
 def test_the_athletes_own_message_says_how_long(said, end):
     assert events.stretch_end_in(said, SAT) == end
@@ -178,6 +182,10 @@ def test_the_athletes_own_message_says_how_long(said, end):
     ("I'm away and can't train at all, no gym there", False),
     ("off to a wedding on Saturday", False),
     ("je ne pourrai pas m'entraîner, pas de salle de sport", False),
+    # Asking to keep the workouts going is training there, equipment still to ask.
+    ("I'm travelling from Saturday for a week, can you adapt my workouts?", True),
+    ("je pars samedi, tu peux adapter mes séances ?", True),
+    ("I can't work out on Saturday though, I'm flying.", False),
 ])
 def test_talk_of_equipment_means_training_there(words, trains):
     from app.coach import away
@@ -294,6 +302,58 @@ def test_a_day_off_inside_a_trip_takes_only_that_day(client):  # noqa: F811
     reply = _event_reply(off, "")
     assert "rule" not in reply.lower() and "couldn't" not in reply
     assert "The rest stays as it was" in reply
+
+
+def test_the_length_said_wins_even_when_shorter_than_the_models():
+    flu = events.make_event(activity="flu", day="today", end_day="wednesday", unavailable=True,
+                            said="I won't be able to train for the next 3 days",
+                            today=date(2026, 12, 13))
+    assert (flu.date, flu.end_date) == (date(2026, 12, 13), date(2026, 12, 15))
+
+
+def test_days_told_about_go_to_plan_event_not_an_edit(client):  # noqa: F811
+    # Live run 2026-12-13: « Je ne peux pas m'entraîner jeudi » came back as an edit that
+    # moved Wednesday's workout onto Thursday.
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    s = next(x for x in plan.all_sessions() if x.status.value == "planned")
+    op = {"op": "move_session", "session_id": s.id, "new_date": s.date.isoformat()}
+    out = execute_tool("propose_plan_change", {"ops": [op], "rationale": "x"},
+                       _ctx(c, plan, "Je ne peux pas m'entraîner jeudi."))
+    assert out["ok"] is False and "plan_event" in out["detail"]
+    # Their own named edit still goes through to the plan checks.
+    out = execute_tool("propose_plan_change", {"ops": [op], "rationale": "x"},
+                       _ctx(c, plan, "I can't train Thursday, move it to Friday"))
+    assert "plan_event" not in str(out.get("detail", ""))
+
+
+@pytest.mark.parametrize("given_end", ["", "copied"])
+def test_a_day_off_on_the_first_day_of_a_trip_is_that_day_only(client, given_end):  # noqa: F811
+    # Live run, 2026-12-13: "I can't work out on Saturday though, I'm flying" after a trip
+    # from Saturday turned the whole week into days off (the trip's end was carried over).
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    sat = _trip_days(plan)
+    end = sat + timedelta(days=6)
+    first = execute_tool("plan_event", {"activity": "travel", "date": sat.isoformat(),
+                                        "end_day": end.isoformat(), "away_equipment": "dumbbells"},
+                         _ctx(c, plan, "I'm away from Saturday for a week, I'll only have a "
+                                       "pair of dumbbells."))
+    assert first["ok"]
+    args = {"activity": "flight", "date": sat.isoformat(), "unavailable": True}
+    if given_end:
+        args["end_day"] = end.isoformat()
+    off = execute_tool("plan_event", args,
+                       _ctx(c, plan, "I can't work out on Saturday though, I'm flying."))
+    assert off["ok"], off
+    saved = c.repo.get_plan(plan.id).events
+    assert [(e.date, e.end_date) for e in saved if e.unavailable] == [(sat, None)]
+    trips = [e for e in saved if e.equipment is not None]
+    assert [(e.date, e.end_date) for e in trips] == [(sat + timedelta(days=1), end)]
 
 
 def test_a_day_off_always_gets_a_working_answer(catalog):  # noqa: F811

@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -694,6 +695,29 @@ different changer modifie modifier modifiez ajuste ajuster refais revois différ
 _CHANGE_WORDS = frozenset(_CHANGE_LIST.split())
 
 
+#: The athlete asking for a particular change themselves ("move it to Friday instead").
+_ASKS_AN_EDIT = re.compile(
+    r"\b(?:move|shift|put|swap|replace|instead|push|pull|drop|add)\b"
+    r"|\b(?:deplace|decale|mets|remplace|echange|a la place|enleve|ajoute)", re.IGNORECASE)
+
+
+def _is_about_days(message: str | None, plan: Plan) -> bool:
+    """Whether the message tells about days rather than asks for an edit: they can't train,
+    or (after being asked) what they'll have while away. Their own named edit still goes
+    through: the user decides (AGENTS.md rule 12)."""
+    from app.coach import away, days
+
+    text = "".join(c for c in unicodedata.normalize("NFKD", (message or "").lower())
+                   if not unicodedata.combining(c))
+    if not text or _ASKS_AN_EDIT.search(text):
+        return False
+    if away.says_no_training(text):
+        return True
+    asked = any(days.is_day_record(e) and (e.note or "") == events.KIT_ASKED
+                for e in plan.events)
+    return asked and away.trains_there(text)
+
+
 def says_nothing_to_change(message: str | None) -> bool:
     """The message asks for a plan change and says nothing about what ("Change my plan",
     "can you update my workouts?", "change mon programme stp")."""
@@ -1158,6 +1182,14 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             "say. Don't guess and don't list a new plan.")}
     if (note := _extra_without_a_day(args, ctx)) is not None:
         return {"ok": False, "needs_detail": True, "detail": note}
+    if _is_about_days(ctx.message, plan):
+        # Days they can't train, or the equipment for days away they were asked about:
+        # those are day records, and the week is fitted around them in one pass (an edit
+        # made here moved a workout onto the very day they couldn't train).
+        return {"ok": False, "detail": (
+            "not proposed: the athlete is telling you about their days (days they can't "
+            "train, or what they'll have while away). Call plan_event with only the days "
+            "they named instead; it fits the week around them.")}
     parsed = ProposePlanChangeArgs.model_validate(args)
     user = ctx.repo.get_user_model(ctx.user_id)
     injuries = tuple(_protected(user))
@@ -1985,17 +2017,27 @@ def _stretch_as_said(parsed: PlanEventArgs, ctx: ToolContext, plan: Plan,
     if before is None:
         return parsed, False
     inherited = False
-    if not (away.says_no_training(ctx.message) or away.trains_there(ctx.message)
-            or parsed.away_equipment.strip() or parsed.max_minutes):
+    names_kind = bool(away.says_no_training(ctx.message) or away.trains_there(ctx.message)
+                      or parsed.away_equipment.strip() or parsed.max_minutes)
+    if not names_kind:
         parsed = parsed.model_copy(update={
             "unavailable": before.unavailable,
             "away_equipment": ",".join(before.equipment) if before.equipment is not None
             and not before.unavailable else "",
             "max_minutes": before.max_minutes})
         inherited = not before.unavailable and (before.note or "") != events.KIT_ASKED
-    if (not parsed.end_day and before.end_date
-            and events.stretch_end_in(ctx.message, start) is None):
-        parsed = parsed.model_copy(update={"end_day": before.end_date.isoformat()})
+    said_end = events.stretch_end_in(ctx.message, start)
+    same_kind = (bool(parsed.unavailable) == before.unavailable
+                 and bool(parsed.max_minutes) == bool(before.max_minutes))
+    if same_kind:
+        # More about the same stretch (what they'll have, why): it keeps its end.
+        if not parsed.end_day and before.end_date and said_end is None:
+            parsed = parsed.model_copy(update={"end_day": before.end_date.isoformat()})
+    elif (said_end is None and before.end_date and parsed.end_day
+          and events.end_of(parsed.end_day, start) == before.end_date):
+        # Other days inside it ("I can't train on the Saturday, I fly"): only the days
+        # named, not the whole stretch the model copied the end from.
+        parsed = parsed.model_copy(update={"end_day": ""})
     return parsed, inherited
 
 

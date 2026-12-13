@@ -738,6 +738,8 @@ h1, h2, h3 { text-wrap: balance; }
 .seg button.on.neg { background: var(--danger-bg); color: var(--danger); box-shadow: none; }
 .seg button:disabled { opacity: 1; }
 .seg.small { flex: none; }
+/* Four kinds of day: two rows of two on a phone, so no label is cut. */
+.seg.grid2 { display: grid; grid-template-columns: 1fr 1fr; }
 .seg.small button { flex: none; height: 30px; padding: 0 10px; font-size: 0.9062rem; }
 .gear-rows { display: flex; flex-direction: column; }
 .gear-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }

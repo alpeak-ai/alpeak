@@ -31,7 +31,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app import i18n
+from app import i18n, i18n_content
 from app.coach import adaptation, away, events, novelty, rescheduler, safety
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
@@ -302,6 +302,7 @@ def fit(repo: Repository, catalog: ExerciseCatalog, plan: Plan, focus: PlannedEv
                                                accepted=allowed)
         out.options = [rescheduler.Option(
             kind=focus_kind(focus), label=_label(days, focus), ops=base, recommended=True,
+            summary=_days_summary(plan, base),
             accepted=sorted(allowed),
             changes=rescheduler.changed_workouts(result.plan, base) if result.applied else [],
             score=_score(plan, base))]
@@ -310,7 +311,7 @@ def fit(repo: Repository, catalog: ExerciseCatalog, plan: Plan, focus: PlannedEv
         out.options[0].recommended = True
         for o in out.options[1:]:
             o.recommended = False
-        out.note = out.rationale = events.shown(focus)
+        out.note = out.rationale = _note(focus)
     elif not out.note:
         out.fits = True
         out.note = i18n._("Nothing in your week needs to change for {event}.",
@@ -342,8 +343,31 @@ def _with(base: list[DiffOp], option: rescheduler.Option, plan: Plan, after: Pla
         f"{option.label}; {_lower(_label(days, None))}" if option.kind != "keep"
         else _label(days, None))
     return option.model_copy(update={
-        "ops": ops, "label": label, "accepted": sorted({*option.accepted, *allowed}),
+        "ops": ops, "label": label,
+        "summary": option.summary or _days_summary(plan, ops), "accepted": sorted({*option.accepted, *allowed}),
         "changes": rescheduler.changed_workouts(result.plan, ops)})
+
+
+def _note(focus: PlannedEvent) -> str:
+    """What the card says under the days: what their workouts become."""
+    if kind(focus) == OTHER_EQUIPMENT:
+        return i18n._("Your workouts in those days now work {kit}. The usual ones are back "
+                      "after.", kit=away.kit_words(list(focus.equipment or [])))
+    return events.shown(focus)
+
+
+def _days_summary(plan: Plan, ops: list[DiffOp]) -> list[str]:
+    """One line per workout a day's version changes: "Monday: Push-ups, Lunges, Plank"."""
+    by_id = {s.id: s for s in plan.all_sessions()}
+    out: list[str] = []
+    for op in ops:
+        s = by_id.get(op.session_id)
+        if s is None or op.op != DiffOpType.set_exercises or not op.new_prescriptions:
+            continue
+        names = ", ".join(i18n_content.exercise_name(p.exercise_id, p.display_name)
+                          for p in op.new_prescriptions[:3])
+        out.append(i18n._("{day}: {names}", day=i18n.day_name(s.date), names=names))
+    return out
 
 
 def focus_kind(focus: PlannedEvent) -> str:

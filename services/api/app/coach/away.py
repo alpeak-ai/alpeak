@@ -87,6 +87,14 @@ def kit_named(kit: str, words: str) -> bool:
 _EQUIPMENT_TALK = ("equipment", "kit", "gear", "materiel", "dumbbell", "haltere", "band",
                    "elastique", "kettlebell", "hotel gym", "gym", "salle de sport",
                    "bodyweight", "body weight", "poids du corps")
+#: Words saying they want their workouts kept going while away ("can you adapt my
+#: workouts?", "keep training", « adapter mes séances »).
+_KEEP_TRAINING = re.compile(
+    r"\b(?:adapt|adjust|change|fit|rework)\w*\s+(?:my\s+|the\s+)?(?:workouts?|training|sessions?)"
+    r"|\b(?:keep|still|continue)\s+(?:on\s+)?(?:training|working out|to train|train)"
+    r"|\btrain\s+(?:there|while)"
+    r"|\badapt\w*\s+(?:mes\s+|les\s+)?(?:seances|entrainements?)"
+    r"|\bcontinuer\s+(?:a\s+)?(?:m['’]?\s*)?entrain|\bgarder\s+le\s+rythme")
 _NO_TRAINING = re.compile(
     r"\b(?:can['’]?t|cannot|won['’]?t|will not|unable to|not going to|no)\s+"
     r"(?:be able to\s+)?(?:train|training|work ?out|exercise|sport)"
@@ -96,11 +104,12 @@ _NO_TRAINING = re.compile(
 
 def trains_there(words: str) -> bool:
     """Whether the athlete's words say they'll train while away: they talk about the
-    equipment they'll have ("very limited equipment", "only dumbbells") and don't say they
-    can't train. A stretch the coach read as "can't train" is then away mode instead."""
+    equipment they'll have ("very limited equipment", "only dumbbells") or ask to keep their
+    workouts going ("can you adapt my workouts?"), and don't say they can't train. A stretch the coach read as "can't train" is then away mode instead."""
     text = "".join(c for c in unicodedata.normalize("NFKD", (words or "").lower())
                    if not unicodedata.combining(c))
-    return (any(re.search(rf"\b{re.escape(w)}", text) for w in _EQUIPMENT_TALK)
+    return ((any(re.search(rf"\b{re.escape(w)}", text) for w in _EQUIPMENT_TALK)
+             or _KEEP_TRAINING.search(text) is not None)
             and _NO_TRAINING.search(text) is None)
 
 

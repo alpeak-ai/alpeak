@@ -9,6 +9,9 @@ import { Trans } from '@lingui/react/macro'
 
 /** The event as the athlete named it, with a capital ("escalade" → "Escalade"). */
 export function eventName(e: PlannedEvent): string {
+  // The app's own default names are stored in English: shown in the reader's language.
+  const own = ({ away: t`Away`, 'short on time': t`Short on time`, busy: t`Busy` } as Record<string, string>)[e.activity.trim().toLowerCase()]
+  if (own) return own
   return e.activity.charAt(0).toUpperCase() + e.activity.slice(1)
 }
 
@@ -22,6 +25,7 @@ export function eventWhen(e: PlannedEvent): string {
 export function eventMeta(e: PlannedEvent): string {
   if (e.unavailable) return t`Can't train`
   if (e.equipment) return awayMeta(e.equipment)
+  if (e.max_minutes) return t`Workouts up to ${e.max_minutes} min`
   const minutes = e.minutes
   return [minutes ? t`${minutes} min` : '', e.intensity ? intensityWord(e.intensity) : ''].filter(Boolean).join(' · ')
 }
@@ -178,20 +182,20 @@ export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, o
 /** The preview with the picked option's ops, ready for /adapt/apply. */
 export function withOption(preview: AdaptPreview, picked: number): AdaptPreview {
   const o = preview.options?.[picked]
-  return o ? { ...preview, ops: o.ops } : preview
+  return o ? { ...preview, ops: o.ops, accepted: o.accepted ?? [] } : preview
 }
 
 const INTENSITY: EventIntensity[] = ['easy', 'moderate', 'hard']
 
-/** Add something coming up: a sport the plan works around, days off, or days away still
- *  training with other equipment. */
+/** Add something coming up: a sport the plan works around, days off, days away still
+ *  training with other equipment, or days with less time for each workout. */
 export function EventSheet({ onClose, onSave, busy, initial }: {
   onClose: () => void
   onSave: (body: PlannedEventIn) => void
   busy: boolean
   initial?: AwayRequest
 }) {
-  const [mode, setMode] = useState<'sport' | 'off' | 'away'>(initial ? 'away' : 'sport')
+  const [mode, setMode] = useState<'sport' | 'off' | 'away' | 'short'>(initial ? 'away' : 'sport')
   const [activity, setActivity] = useState('')
   const [date, setDate] = useState(initial?.from && initial.from > isoDay() ? initial.from : isoDay())
   const [end, setEnd] = useState(initial?.until ?? '')
@@ -199,17 +203,19 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
   const [intensity, setIntensity] = useState<EventIntensity>('moderate')
   const [weekly, setWeekly] = useState(false)
   const [kit, setKit] = useState<AwayKit>('nothing')
+  const [maxMinutes, setMaxMinutes] = useState('30')
   const stretch = mode !== 'sport'
-  const ok = !!date && (stretch || activity.trim().length > 0)
+  const ok = !!date && (stretch || activity.trim().length > 0) && (mode !== 'short' || Number(maxMinutes) >= 10)
   const save = () => onSave({
-    activity: activity.trim() || (stretch ? 'Away' : ''),
+    activity: activity.trim() || (mode === 'short' ? 'short on time' : stretch ? 'Away' : ''),
     date,
     end_date: stretch && end && end > date ? end : null,
     minutes: stretch ? null : Number(minutes) || null,
     intensity,
     unavailable: mode === 'off',
-    every_week: mode === 'away' ? false : weekly,
+    every_week: mode === 'away' || mode === 'short' ? false : weekly,
     kit: mode === 'away' ? kit : null,
+    max_minutes: mode === 'short' ? Math.min(240, Number(maxMinutes)) : null,
   })
   return (
     <Sheet
@@ -217,14 +223,15 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
       onClose={onClose}
       footer={<button className="btn primary block" disabled={!ok || busy} onClick={save}>{busy ? t`Saving…` : t`Save and fit the week`}</button>}
     >
-      <div className="seg" role="tablist" aria-label={t`Kind of event`}>
+      <div className="seg grid2" role="tablist" aria-label={t`Kind of event`}>
         <button role="tab" aria-selected={mode === 'sport'} className={mode === 'sport' ? 'on' : ''} onClick={() => setMode('sport')}><Trans>Sport or activity</Trans></button>
         <button role="tab" aria-selected={mode === 'away'} className={mode === 'away' ? 'on' : ''} onClick={() => setMode('away')}><Trans>Away</Trans></button>
+        <button role="tab" aria-selected={mode === 'short'} className={mode === 'short' ? 'on' : ''} onClick={() => setMode('short')}><Trans>Less time</Trans></button>
         <button role="tab" aria-selected={mode === 'off'} className={mode === 'off' ? 'on' : ''} onClick={() => setMode('off')}><Trans>Can't train</Trans></button>
       </div>
       <label className="field" style={{ marginTop: 14 }}>
         <span>{mode === 'sport' ? t`What` : mode === 'away' ? t`Where (optional)` : t`Why (optional)`}</span>
-        <input value={activity} placeholder={mode === 'sport' ? t`Bouldering, football, a long ride…` : mode === 'away' ? t`Family, a work trip, a holiday…` : t`Travel, illness, a wedding…`} onChange={(e) => setActivity(e.target.value)} />
+        <input value={activity} placeholder={mode === 'sport' ? t`Bouldering, football, a long ride…` : mode === 'away' ? t`Family, a work trip, a holiday…` : mode === 'short' ? t`A busy week at work, guests…` : t`Travel, illness, a wedding…`} onChange={(e) => setActivity(e.target.value)} />
       </label>
       <div className="field-row">
         <label className="field">
@@ -253,6 +260,12 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
           </div>
         </div>
       )}
+      {mode === 'short' && (
+        <label className="field">
+          <span><Trans>Minutes per workout</Trans></span>
+          <input inputMode="numeric" value={maxMinutes} data-testid="event-max-minutes" onChange={(e) => setMaxMinutes(e.target.value.replace(/\D/g, ''))} />
+        </label>
+      )}
       {mode === 'sport' && (
         <div className="field" role="group" aria-label={t`How hard`}>
           <span><Trans>How hard</Trans></span>
@@ -263,7 +276,7 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
           </div>
         </div>
       )}
-      {mode !== 'away' && (
+      {(mode === 'sport' || mode === 'off') && (
         <label className="check-row">
           <input type="checkbox" checked={weekly} onChange={(e) => setWeekly(e.target.checked)} />
           <span>{weekly ? t`Every week: the next plan is built around it too` : t`Every week`}</span>

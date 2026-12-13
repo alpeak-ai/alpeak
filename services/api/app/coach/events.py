@@ -258,9 +258,11 @@ def make_event(
         if end < start:
             end = None
     if said and (unavailable or equipment is not None or max_minutes):
+        # The athlete's own words, read in code, decide the length when they give one
+        # ("for 3 days", "until the 27th"): the model's reading can be off either way.
         heard = stretch_end_in(said, start)
-        if heard is not None and heard > (end or start):
-            end = heard
+        if heard is not None:
+            end = heard if heard > start else None
     if end is not None and (end - start).days >= MAX_EVENT_DAYS:
         raise EventError(f"an event covers at most {MAX_EVENT_DAYS} days")
     if minutes is not None and minutes <= 0:
@@ -294,9 +296,13 @@ def make_event(
 _NUMBER_WORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "couple": 2, "three": 3, "four": 4,
                  "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4}
 _FOLLOWING = re.compile(
-    r"\b(?:the\s+)?(?:week|weekend)\s+after\b|\bfollowing\s+week\b|\bnext\s+week\b"
-    r"|\bsemaine\s+(?:d['’]?\s*apres|suivante|prochaine|d['’]?\s*ensuite)\b"
+    r"\b(?:the\s+)?(?:week|weekend)\s+after\b|\bfollowing\s+week\b"
+    r"|\bsemaine\s+(?:d['’]?\s*apres|suivante|d['’]?\s*ensuite)\b"
     r"|\bla\s+semaine\s+qui\s+suit\b")
+_DAY_NAMES = {*WEEKDAYS, "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi",
+              "dimanche"}
+#: "All next week" is that one week, Monday to Sunday (not the week after it too).
+_NEXT_WEEK = re.compile(r"\bnext\s+week\b|\bsemaine\s+prochaine\b|\bprochaine\s+semaine\b")
 _SPAN = re.compile(r"\b(\d+|[a-z]+)\s+(?:of\s+)?(days?|weeks?|jours?|semaines?)\b")
 
 
@@ -330,6 +336,14 @@ def _end_day(text: str, start: date) -> date:
     return start + timedelta(days=(wd - start.weekday()) % 7)
 
 
+def end_of(text: str, start: date) -> date | None:
+    """`_end_day`, or None when it can't tell."""
+    try:
+        return _end_day(text, start)
+    except EventError:
+        return None
+
+
 _UNTIL = re.compile(r"\b(?:until|till|til|through|back on|back the|jusqu['’]?\s*(?:au|a|le)?|retour le)\b(.*)")
 
 
@@ -352,6 +366,11 @@ def stretch_end_in(text: str, start: date) -> date | None:
         if n:
             days = n * 7 if m.group(2).startswith(("week", "semaine")) else n
             return start + timedelta(days=days - 1)
+    if _NEXT_WEEK.search(folded) and not any(w.strip(".,!?") in _DAY_NAMES
+                                             for w in folded.split()):
+        # "All next week" with no day named: to that week's Sunday ("Monday to Thursday
+        # next week" names its end, the model's reading of it stands).
+        return ad_hoc.monday(start) + timedelta(days=6)
     return None
 
 

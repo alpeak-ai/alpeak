@@ -230,6 +230,8 @@ export interface PlannedEvent {
   note: string | null
   /** Away, still training: the equipment they'll have there ("body only" = none). */
   equipment?: string[] | null
+  /** Short on time: each workout fits in this many minutes. */
+  max_minutes?: number | null
 }
 
 export interface PlannedEventIn {
@@ -242,6 +244,8 @@ export interface PlannedEventIn {
   every_week?: boolean
   /** Away, still training: what they'll have there. */
   kit?: AwayKit | null
+  /** Short on time: each workout fits in this many minutes. */
+  max_minutes?: number | null
 }
 
 export type AwayKit = 'nothing' | 'dumbbells' | 'hotel_gym' | 'bands'
@@ -257,6 +261,8 @@ export interface RescheduleOption {
   score: Record<string, number>
   /** What it does to each workout (its day after the change, its focus, plain lines). */
   changes?: ChangedWorkout[]
+  /** Plan checks this option knowingly passes (the days leave no other way); sent back on apply. */
+  accepted?: string[]
 }
 
 /** One workout a change touches, as a card lists it. */
@@ -535,6 +541,8 @@ export interface AdaptPreview {
    *  (`ops` above are the recommended option's). */
   event?: PlannedEvent | null
   options?: RescheduleOption[]
+  /** The picked option's knowingly passed checks, sent back on apply. */
+  accepted?: string[]
   note?: string | null
   /** Sessions the change makes run past the athlete's usual workout length. */
   over_time?: OverTime[]

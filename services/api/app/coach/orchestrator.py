@@ -1231,7 +1231,9 @@ class Orchestrator:
             plan_diff=preview,
             citations=[],
             quick_replies=(
-                [quick_replies.QuickReply(label=c) for c in held]
+                # The trip's own question ("What will you have there?"): it goes with
+                # the card, so Undo takes it away too.
+                [quick_replies.QuickReply(label=c, card=preview is not None) for c in held]
                 if (held := _HOLD_CHIPS.get())
                 else quick_replies.build(model_labels=model_labels, plan_diff=preview)),
             tool_calls=trace,

@@ -265,6 +265,7 @@ msgid "Away, {kit}."
 msgstr "En déplacement, {kit}."
 
 #: app/coach/away.py
+#: app/coach/days.py
 msgid "Your workouts in those days now work {kit}. The usual ones are back after."
 msgstr "Tes séances de ces jours-là se font maintenant {kit}. Les habituelles reviennent après."
 
@@ -289,6 +290,7 @@ msgid "Your workouts in those days already work {kit}."
 msgstr "Tes séances de ces jours-là se font déjà {kit}."
 
 #: app/coach/away.py
+#: app/coach/days.py
 msgid "{day}: {names}"
 msgstr "{day} : {names}"
 

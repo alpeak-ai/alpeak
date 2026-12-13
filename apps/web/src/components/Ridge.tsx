@@ -48,17 +48,8 @@ export function Ridge({ plan, today, onWeek, climb = false, onSummit }: {
         upTo += v
         return { x: step * (i + 1), y: rise(upTo / sum) }
       })
-      // Rock, not a chart: ledges between the weeks (the same every time for a plan), a
-      // sharp top and a broken way down on the far side.
-      all = [{ x: 0, y: B }]
-      pts.forEach((q, i) => {
-        const a = all[all.length - 1]
-        const j = (k: number) => [3, -4, 4.5, -2.5][(i + k) % 4]
-        all.push({ x: a.x + (q.x - a.x) * 0.3, y: a.y + (q.y - a.y) * 0.45 + j(0) })
-        all.push({ x: a.x + (q.x - a.x) * 0.62, y: a.y + (q.y - a.y) * 0.55 + j(1) })
-        all.push(q)
-      })
-      all.push({ x: PEAK + 9, y: T + 20 }, { x: PEAK + 16, y: T + 15 }, { x: PEAK + 34, y: T + 46 }, { x: PEAK + 44, y: T + 42 }, { x: W, y: B - 14 })
+      // Soft slopes: the line runs smoothly through each week to the top, then down the far side.
+      all = [{ x: 0, y: B }, ...pts, { x: PEAK + 24, y: T + 30 }, { x: W, y: B - 10 }]
     } else {
       const max = Math.max(...load, 1)
       const min = Math.min(...load)
@@ -86,16 +77,9 @@ export function Ridge({ plan, today, onWeek, climb = false, onSummit }: {
       return { a, b, c1: { x: a.x + dx, y: a.y + slope(k) * dx }, c2: { x: b.x - dx, y: b.y - slope(k + 1) * dx } }
     })
     let d = `M ${all[0].x} ${all[0].y}`
-    if (climb) for (const q of all.slice(1)) d += ` L ${q.x.toFixed(1)} ${q.y.toFixed(1)}`
-    else for (const h of handles) d += ` C ${h.c1.x} ${h.c1.y}, ${h.c2.x} ${h.c2.y}, ${h.b.x} ${h.b.y}`
+    for (const h of handles) d += ` C ${h.c1.x} ${h.c1.y}, ${h.c2.x} ${h.c2.y}, ${h.b.x} ${h.b.y}`
     // The line's height at `x` (x grows with t on every piece; found by halving).
     const yAt = (x: number) => {
-      if (climb) {
-        const k = Math.max(1, all.findIndex((q) => q.x >= x))
-        const a = all[k - 1]
-        const b = all[k] ?? a
-        return b.x === a.x ? b.y : a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x)
-      }
       const h = handles.find((q) => q.b.x >= x) ?? handles[handles.length - 1]
       const bez = (t: number, p0: number, p1: number, p2: number, p3: number) =>
         (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3 * p3
@@ -110,18 +94,16 @@ export function Ridge({ plan, today, onWeek, climb = false, onSummit }: {
     // Behind the climb: a fainter range for depth, and the next climb (a higher top past the
     // flag) that shows once the last week has started.
     const back = climb
-      ? `M 0 ${B - 8} L ${W * 0.14} ${B - 26} L ${W * 0.22} ${B - 18} L ${W * 0.42} ${B - 44} L ${W * 0.52} ${B - 36} L ${W * 0.66} ${T + 52} L ${W * 0.74} ${T + 60} L ${W} ${T + 44} L ${W} ${h} L 0 ${h} Z`
+      ? `M 0 ${B - 4} C ${W * 0.2} ${B - 24}, ${W * 0.35} ${B - 14}, ${W * 0.55} ${B - 40} S ${W * 0.85} ${T + 44}, ${W} ${T + 40} L ${W} ${h} L 0 ${h} Z`
       : ''
     const next = climb
-      ? `M ${PEAK + 4} ${h} L ${W - 22} ${T - 24} L ${W - 14} ${T - 18} L ${W + 30} ${h} Z`
+      ? `M ${PEAK + 6} ${h} C ${W - 40} ${T + 10}, ${W - 26} ${T - 22}, ${W - 14} ${T - 22} S ${W + 10} ${T + 20}, ${W + 30} ${h} Z`
       : ''
-    // Snow on the top, with a broken edge.
-    const line = T + (B - T) * 0.2
-    const sx = PEAK
-    let snow = `M ${sx - 40} ${line} L ${sx - 40} 0 L ${sx + 30} 0 L ${sx + 30} ${line}`
-    for (let x = sx + 30, k = 0; x >= sx - 40; x -= 6, k++) snow += ` L ${x} ${line + (k % 2 ? 5 : -3)}`
-    snow += ' Z'
-    return { pts, d, step, yAt, back, next, snow, h }
+    // A rounded snow cap on the top, with a soft edge line under it.
+    const top = pts[pts.length - 1] ?? { x: PEAK, y: T }
+    const edge = `M ${top.x - 26} ${top.y + 15} C ${top.x - 18} ${top.y + 11}, ${top.x - 12} ${top.y + 17}, ${top.x - 5} ${top.y + 13} S ${top.x + 6} ${top.y + 16}, ${top.x + 16} ${top.y + 12}`
+    const snow = `${edge} L ${top.x + 16} 0 L ${top.x - 26} 0 Z`
+    return { pts, d, step, yAt, back, next, snow, edge, h }
   }, [plan, climb])
   if (weeks.length < 2) return null
 
@@ -160,6 +142,7 @@ export function Ridge({ plan, today, onWeek, climb = false, onSummit }: {
           <>
             <clipPath id={`${id}-snow`}><path d={`${shape.d} L ${W} ${shape.h} L 0 ${shape.h} Z`} /></clipPath>
             <path className="ridge-snow" d={shape.snow} clipPath={`url(#${id}-snow)`} />
+            <path className="ridge-snow-edge" d={shape.edge} clipPath={`url(#${id}-snow)`} />
           </>
         )}
         <path className="ridge-line ahead" d={shape.d} />

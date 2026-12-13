@@ -1658,7 +1658,7 @@ h1, h2, h3 { text-wrap: balance; }
 .summit .climb-moment-next { margin-top: 6px; color: var(--accent-text); font-weight: 600; }
 .summit-big { font-size: 1.35rem; font-weight: 650; margin: 4px 0 0; }
 .summit .sub { margin: 0 0 8px; }
-.ridge-back { fill: var(--accent); opacity: .07; }
+.ridge-back { fill: var(--accent); opacity: .06; }
 .ridge-next { fill: var(--dim); opacity: .16; animation: ridge-next 1.2s ease-out both; }
 @keyframes ridge-next { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .ridge-next { animation: none; } }
@@ -1676,7 +1676,8 @@ h1, h2, h3 { text-wrap: balance; }
 .climb-moment.top h2 { font-size: 1.6rem; }
 @keyframes climb-moment { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .climb-moment { animation: none; } }
-.ridge-snow { fill: #fff; opacity: .85; }
+.ridge-snow { fill: #fff; }
 :root[data-theme='dark'] .ridge-snow { fill: #d6e6ec; opacity: .4; }
 .ridge-flag.open { fill: var(--surface); }
 .ridge.climb svg { height: 128px; }
+.ridge-snow-edge { fill: none; stroke: var(--accent); stroke-opacity: .25; stroke-width: 1; vector-effect: non-scaling-stroke; }

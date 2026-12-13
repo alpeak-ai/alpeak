@@ -130,10 +130,8 @@ msgstr "{0} disconnected"
 msgid "{0} is up {kg} kg since {since}."
 msgstr "{0} is up {kg} kg since {since}."
 
-#. placeholder {0}: formatNumber(o.guess_kg)
 #. placeholder {0}: kg(n)
 #: src/components/Progress.tsx
-#: src/components/TakenSheet.tsx
 msgid "{0} kg"
 msgstr "{0} kg"
 
@@ -377,6 +375,18 @@ msgstr "{n} days a week: upper-body and lower-body days, so each gets a rest in 
 #: src/components/setupCoach.ts
 msgid "{n} days a week: whole-body workouts, so every muscle gets work each time."
 msgstr "{n} days a week: whole-body workouts, so every muscle gets work each time."
+
+#: src/lib/weights.ts
+msgid "{n} kg"
+msgstr "{n} kg"
+
+#: src/lib/weights.ts
+msgid "{n} kg per dumbbell"
+msgstr "{n} kg per dumbbell"
+
+#: src/lib/weights.ts
+msgid "{n} kg per kettlebell"
+msgstr "{n} kg per kettlebell"
 
 #: src/components/ProfileCards.tsx
 msgid "{n} min"
@@ -4835,6 +4845,11 @@ msgstr "Stretching"
 #: src/components/Membership.tsx
 msgid "Subscribe"
 msgstr "Subscribe"
+
+#. placeholder {0}: p.display_name
+#: src/components/SessionSheets.tsx
+msgid "Swap {0}"
+msgstr "Swap {0}"
 
 #: src/components/SwapSheet.tsx
 msgid "Swap {name}"

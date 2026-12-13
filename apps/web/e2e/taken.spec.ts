@@ -72,7 +72,7 @@ test('taken: swap it for now, with a weight to start from', async ({ page, reque
     await expect(heading).toHaveText(picked)
     await expect(live.getByText(`Instead of ${list[i].display_name}`)).toBeVisible()
     if (label.includes(' · ')) {
-      const kg = label.split(' · ')[1].replace(/\s*kg$/, '')
+      const kg = label.split(' · ')[1].replace(/\s*kg( per (dumbbell|kettlebell))?$/, '')
       await expect(live.getByRole('textbox', { name: /kg/ }).first()).toHaveValue(kg)
     }
   } finally {

@@ -155,6 +155,8 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const sets = main.reduce((n, p) => n + p.sets, 0)
   const hasWhy = (session.why?.length ?? 0) > 0 || session.prescriptions.some((p) => (p.why?.length ?? 0) > 0)
   const shared = sharedCue(main)
+  // A stretch stays as the coach picked it (one per body area): no swap.
+  const swappable = !offline && !isMobility(session) && (session.status === 'planned' || session.status === 'synced')
   // A sheet opened from this one: Back returns here, Close closes both (one tap gets out).
   if (why) return <WhySheet title={why.title} sections={why.sections} onClose={onClose} onBack={() => setWhy(null)} />
   if (weights) return <KnownWeightsSheet onClose={onClose} onBack={() => setWeights(false)} />
@@ -167,8 +169,6 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
     const options = session.status !== 'done'
       ? [p.easier && t`Too hard? Try ${p.easier.display_name}`, p.harder && t`Too easy? Try ${p.harder.display_name}`].filter(Boolean)
       : []
-    // A stretch stays as the coach picked it (one per body area): no swap.
-    const swappable = !offline && !isMobility(session) && (session.status === 'planned' || session.status === 'synced')
     return (
       <HowToSheet exerciseId={p.exercise_id} name={p.display_name} onClose={onClose} onBack={() => setHowTo(null)}>
         {(options.length > 0 || whyOf(p) || swappable) && (
@@ -278,8 +278,14 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                         {meta.length > 0 && <span className="wo-meta num">{meta.join(' · ')}</span>}
                         {p.notes && <span className="wo-meta">{p.notes}</span>}
                       </span>
-                      <Icon name="chevron" size={16} className="wo-chev" />
+                      {!swappable && <Icon name="chevron" size={16} className="wo-chev" />}
                     </button>
+                    {/* Swapping is right on the row, where people look for it. */}
+                    {swappable && (
+                      <button className="wo-swap" aria-label={t`Swap ${p.display_name}`} data-testid="row-swap" onClick={() => setSwapFor(p)}>
+                        <Icon name="swap" size={18} />
+                      </button>
+                    )}
                   </div>
                 )
               })}

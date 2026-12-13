@@ -127,4 +127,11 @@ def swap(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str
     if reason == "not_for_me":
         log_correction.record_preference(repo, catalog, plan.user_id, prefer=[], avoid=[old.name],
                                          reason="swapped it out in the app")
-    return Swapped(plan=result.plan, message=message)
+    # The new lift starts from what is known of it (a weight given, sets logged), or from
+    # its first guess: never from the old lift's weight (adaptation.apply_diff clears it).
+    from app.coach import start_loads
+
+    out = result.plan
+    if start_loads.refresh_latest(repo, plan.user_id, today=today):
+        out = repo.get_plan(plan.id) or out
+    return Swapped(plan=out, message=message)

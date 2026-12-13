@@ -299,6 +299,8 @@ _FOLLOWING = re.compile(
     r"\b(?:the\s+)?(?:week|weekend)\s+after\b|\bfollowing\s+week\b"
     r"|\bsemaine\s+(?:d['’]?\s*apres|suivante|d['’]?\s*ensuite)\b"
     r"|\bla\s+semaine\s+qui\s+suit\b")
+#: "This weekend" / « ce week-end »: Saturday and Sunday.
+_WEEKEND = re.compile(r"\bweek-?ends?\b")
 _DAY_NAMES = {*WEEKDAYS, "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi",
               "dimanche"}
 #: "All next week" is that one week, Monday to Sunday (not the week after it too).
@@ -366,6 +368,10 @@ def stretch_end_in(text: str, start: date) -> date | None:
         if n:
             days = n * 7 if m.group(2).startswith(("week", "semaine")) else n
             return start + timedelta(days=days - 1)
+    if _WEEKEND.search(folded) and start.weekday() >= 4:
+        # A weekend runs to its Sunday (live run: "away this weekend, can't train" was
+        # saved as the Saturday alone).
+        return start + timedelta(days=6 - start.weekday())
     if _NEXT_WEEK.search(folded) and not any(w.strip(".,!?") in _DAY_NAMES
                                              for w in folded.split()):
         # "All next week" with no day named: to that week's Sunday ("Monday to Thursday

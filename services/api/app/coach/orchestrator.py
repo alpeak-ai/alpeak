@@ -2073,9 +2073,13 @@ def _event_reply(out: dict, model_reply: str) -> str:
     if options:
         best = next((o for o in options if o.get("recommended")), options[0])
         # The best way is saved with this reply (no Apply step); the card offers the others.
-        body = (i18n._("I've fitted your week around it: {option}.",
-                       option=_lower_first(best["label"]))
-                if best.get("kind") != "keep" else i18n._("Your week works as it is."))
+        body = (i18n._("Your week works as it is.") if best.get("kind") == "keep"
+                # Equipment not said yet: say what holds until they answer, not as if
+                # it were what they told us.
+                else i18n._("Until you tell me, your workouts there need no equipment.")
+                if out.get("kit_unknown")
+                else i18n._("I've fitted your week around it: {option}.",
+                            option=_lower_first(best["label"])))
         if len(options) > 1:
             body += " " + i18n._("If another way on the card suits you better, tap it.")
     else:

@@ -170,6 +170,8 @@ THIB = ("I'm flying on Saturday morning and will have very limited equipment for
     ("I'm stuck at home all next week with no equipment", date(2026, 12, 20)),  # its Sunday
     ("Work trip Monday to Thursday next week", None),  # the end is named: model's stands
     ("for the next 3 days", date(2026, 12, 21)),
+    ("I'm away this weekend, can't train.", date(2026, 12, 20)),
+    ("je suis pas là ce week-end", date(2026, 12, 20)),
 ])
 def test_the_athletes_own_message_says_how_long(said, end):
     assert events.stretch_end_in(said, SAT) == end

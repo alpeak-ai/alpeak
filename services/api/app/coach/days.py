@@ -300,8 +300,16 @@ def fit(repo: Repository, catalog: ExerciseCatalog, plan: Plan, focus: PlannedEv
                                                                  catalog), catalog, today=today))
         result = adaptation.validate_and_apply(plan, PlanDiff(ops=base), catalog, today=today,
                                                accepted=allowed)
+        # A day off with no workout on it changes nothing itself; the ops only keep the
+        # other days as they were (they were put back above and refitted): "your week
+        # works as it is", not "workouts with dumbbells".
+        idle = focus.unavailable and not any(
+            focus.covers(s.date) and s.status == SessionStatus.planned
+            for s in plan.all_sessions())
         out.options = [rescheduler.Option(
-            kind=focus_kind(focus), label=_label(days, focus), ops=base, recommended=True,
+            kind="keep" if idle else focus_kind(focus),
+            label=_label({}, None) if idle else _label(days, focus), ops=base,
+            recommended=True,
             summary=_days_summary(plan, base),
             accepted=sorted(allowed),
             changes=rescheduler.changed_workouts(result.plan, base) if result.applied else [],

@@ -2443,10 +2443,6 @@ msgid "I've put it on each of the {weeks} weeks left in this plan."
 msgstr "Je l’ai ajouté à chacune des {weeks} semaines restantes de ce cycle."
 
 #: app/coach/orchestrator.py
-msgid "I've fitted your week around it: {option}."
-msgstr "J’ai réorganisé ta semaine en conséquence : {option}."
-
-#: app/coach/orchestrator.py
 msgid "Your week works as it is."
 msgstr "Ta semaine peut rester telle quelle."
 
@@ -2503,6 +2499,14 @@ msgstr "une séance {focus} en plus le {day}"
 #: app/coach/orchestrator.py
 msgid "{count} extra {focus} sessions, on {days}"
 msgstr "{count} séances {focus} en plus, le {days}"
+
+#: app/coach/orchestrator.py
+msgid "Until you tell me, your workouts there need no equipment."
+msgstr "En attendant, tes séances là-bas se font sans matériel."
+
+#: app/coach/orchestrator.py
+msgid "I've fitted your week around it: {option}."
+msgstr "J’ai réorganisé ta semaine en conséquence : {option}."
 
 #: app/coach/orchestrator.py
 msgid "If another way on the card suits you better, tap it."

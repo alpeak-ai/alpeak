@@ -1,7 +1,8 @@
 import { i18n, intlLocale } from '../i18n'
 import { PushAsk } from './PushAsk'
+import { CalendarAsk } from './CalendarAsk'
 import { WhatsNew } from './WhatsNew'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { getHistoryNote, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { useFeature } from '../lib/features'
@@ -68,6 +69,8 @@ export function Today() {
   const activities = usePlanActivities(plan)
   // A rough check-in just made today's workout lighter: the card says what changed, with Undo.
   const [eased, setEased] = useState<Eased | null>(null)
+  const [calendarSettled, setCalendarSettled] = useState(false)
+  const calendarSettledCb = useCallback(() => setCalendarSettled(true), [])
   // Sleep and recovery data ease the workout on their own and say so on its card: the raw
   // baseline numbers leave Today (they stay in Progress and Profile).
   const recoveryData = useFeature('recovery_data')
@@ -162,8 +165,12 @@ export function Today() {
 
       {!(ts && ts.status === 'done') && <Readiness onEased={setEased} />}
 
+      {/* Once, with a plan: may the coach plan around their calendar? One ask at a time,
+          so the notifications one waits for this card to go. */}
+      <CalendarAsk onSettled={calendarSettledCb} />
+
       {/* After the first workout, once: may the coach tell them when it changes their week? */}
-      {started && <PushAsk />}
+      {started && calendarSettled && <PushAsk />}
 
       {/* A new feature an admin announced, once (a sheet, the next time they open the app). */}
       <WhatsNew />

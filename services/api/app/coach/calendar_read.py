@@ -69,6 +69,7 @@ class Trip(Base):
 
 class Reacted(Base):
     note: str = ""
+    plan_id: str | None = None
     undo_version: int | None = None
     plan_version: int | None = None
     trips: list[Trip] = Field(default_factory=list)
@@ -191,6 +192,7 @@ def react(repo: Repository, catalog: ExerciseCatalog, user: UserModel, blocks: l
         if acted is not None:
             out.note, out.undo_version = acted
             out.plan_version = acted[1]
+            out.plan_id = plan.id
             break
         plan = repo.get_plan(plan.id) or plan
     repo.save_user_model(user)

@@ -831,6 +831,10 @@ msgstr "all members this month, you excluded"
 msgid "All your data is deleted: your plan, logged workouts, profile and chat with the coach. Connected apps are disconnected."
 msgstr "All your data is deleted: your plan, logged workouts, profile and chat with the coach. Connected apps are disconnected."
 
+#: src/components/CalendarAsk.tsx
+msgid "Allow"
+msgstr "Allow"
+
 #: src/components/UpdatingNotice.tsx
 msgid "Alpeak is updating. Back in a moment."
 msgstr "Alpeak is updating. Back in a moment."
@@ -1178,6 +1182,10 @@ msgstr "Building your plan, adjusting it as you train and answering your questio
 #: src/components/ProfileCards.tsx
 msgid "burpees"
 msgstr "burpees"
+
+#: src/components/CalendarAsk.tsx
+msgid "Busy evenings and trips move your workouts. Event names stay on your phone."
+msgstr "Busy evenings and trips move your workouts. Event names stay on your phone."
 
 #: src/components/Membership.tsx
 msgid "Buy"
@@ -2598,6 +2606,10 @@ msgstr "If you joined through a link with a short code in it, like an ad or a po
 msgid "If you know it"
 msgstr "If you know it"
 
+#: src/components/Consent.tsx
+msgid "If you let the phone app read your calendar, it looks at the next three weeks on your phone and sends only when you're busy, travelling or doing sport, never the names, places, notes or guests of your events. Your coach moves workouts around them. Only the next three weeks are kept. Turn calendar access off in your phone's settings and what was sent is deleted the next time you open the app."
+msgstr "If you let the phone app read your calendar, it looks at the next three weeks on your phone and sends only when you're busy, travelling or doing sport, never the names, places, notes or guests of your events. Your coach moves workouts around them. Only the next three weeks are kept. Turn calendar access off in your phone's settings and what was sent is deleted the next time you open the app."
+
 #: src/components/You.tsx
 msgid "If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app."
 msgstr "If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app."
@@ -3520,6 +3532,7 @@ msgstr "Not for me"
 msgid "Not known yet"
 msgstr "Not known yet"
 
+#: src/components/CalendarAsk.tsx
 #: src/components/Consent.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/PushAsk.tsx
@@ -3621,12 +3634,22 @@ msgstr "of"
 msgid "Off"
 msgstr "Off"
 
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar planning"
+msgid "Off"
+msgstr "Off"
+
 #: src/components/AdminFeatures.tsx
 msgctxt "feature switch"
 msgid "Off"
 msgstr "Off"
 
 #: src/components/You.tsx
+msgid "Off in your phone's settings"
+msgstr "Off in your phone's settings"
+
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar planning"
 msgid "Off in your phone's settings"
 msgstr "Off in your phone's settings"
 
@@ -3641,6 +3664,11 @@ msgstr "Offline. Showing the saved plan; logs are queued."
 #: src/components/CalendarLink.tsx
 #: src/components/SoundsRow.tsx
 #: src/components/You.tsx
+msgid "On"
+msgstr "On"
+
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar planning"
 msgid "On"
 msgstr "On"
 
@@ -3874,6 +3902,10 @@ msgstr "Plan a workout with the coach"
 msgid "Plan actions"
 msgstr "Plan actions"
 
+#: src/components/CalendarAsk.tsx
+msgid "Plan around my calendar"
+msgstr "Plan around my calendar"
+
 #: src/components/SetupFlow.tsx
 msgid "Plan for"
 msgstr "Plan for"
@@ -3910,6 +3942,10 @@ msgstr "Plan tab"
 #: src/components/Plan.tsx
 msgid "Plan updated"
 msgstr "Plan updated"
+
+#: src/components/CalendarAsk.tsx
+msgid "Plan your workouts around your calendar?"
+msgstr "Plan your workouts around your calendar?"
 
 #: src/components/Today.tsx
 msgid "planned"
@@ -5354,6 +5390,7 @@ msgstr "Turn off"
 #: src/components/Today.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
+#: src/store.tsx
 msgid "Undo"
 msgstr "Undo"
 
@@ -5362,6 +5399,7 @@ msgstr "Undo"
 #: src/components/SessionSheets.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
+#: src/store.tsx
 msgid "Undone"
 msgstr "Undone"
 

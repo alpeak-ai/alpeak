@@ -43,6 +43,7 @@ import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { IntegrationsSheet, integrationsBadge } from './Integrations'
 import { CalendarRow, CalendarSheet, useCalendarLink } from './CalendarLink'
+import { CalendarReadRow } from './CalendarAsk'
 import { AdminPage } from './Admin'
 import { LanguageSheet } from './LanguageSheet'
 import { AppearanceSheet, themeLabel } from './AppearanceSheet'
@@ -312,6 +313,7 @@ export function Settings() {
             <Icon name="chevron" size={16} />
           </button>
         )}
+        {plan && <CalendarReadRow />}
         {plan && <CalendarRow link={calendar} onOpen={() => setSheet('calendar')} />}
         {plan && (
           <button className="setting" onClick={() => setSheet('reset-plan')}>

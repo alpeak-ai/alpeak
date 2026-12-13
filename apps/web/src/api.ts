@@ -50,6 +50,7 @@ import type {
 } from './types'
 
 import type { HealthUpload } from './lib/healthUpload'
+import type { CalendarBlock } from './lib/calendarBlocks'
 import { accessToken, signedOut, signInEnabled } from './auth'
 import { API_URL } from './apiUrl'
 import { retryingFetch } from './lib/updating'
@@ -1265,6 +1266,28 @@ export async function newCalendarLink(): Promise<CalendarLink> {
 /** DELETE /me/calendar: stop sharing. */
 export async function stopCalendarLink(): Promise<CalendarLink> {
   return json<CalendarLink>(await apiFetch(`${API_URL}/me/calendar`, { method: 'DELETE' }))
+}
+
+/** What the coach did with the phone's calendar (app/coach/calendar_read.py): one line
+ *  and the Undo for the change it saved, if any. */
+export interface CalendarReacted {
+  note: string
+  plan_id: string | null
+  undo_version: number | null
+  trips: { start: string; end: string }[]
+}
+
+/** PUT /me/calendar/blocks — the phone's calendar as plain blocks (no titles). */
+export async function sendCalendarBlocks(blocks: CalendarBlock[]): Promise<CalendarReacted> {
+  return json<CalendarReacted>(await apiFetch(`${API_URL}/me/calendar/blocks`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ blocks }),
+  }))
+}
+
+/** DELETE /me/calendar/blocks — calendar access was taken away: the server drops the blocks. */
+export async function dropCalendarBlocks(): Promise<void> {
+  const res = await apiFetch(`${API_URL}/me/calendar/blocks`, { method: 'DELETE' })
+  if (!res.ok && res.status !== 404) throw new Error(`calendar: ${res.status}`)
 }
 
 /** The address a calendar app subscribes to. */

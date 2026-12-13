@@ -259,6 +259,92 @@ def test_the_event_reply_comes_from_the_tool_result():
     assert "Fuel up well" in reply
 
 
+def test_a_sport_named_in_french_loads_the_same_muscles_as_in_english():
+    # A planned sport comes in the athlete's own words, in either language the app speaks.
+    pairs = [("climbing", "escalade"), ("running", "course à pied"), ("swimming", "natation"),
+             ("cycling", "sortie vélo"), ("hiking", "randonnée"), ("rowing", "aviron")]
+    for en, fr in pairs:
+        a = events.make_event(activity=en, day="wednesday", today=MONDAY)
+        b = events.make_event(activity=fr, day="wednesday", today=MONDAY)
+        assert a.muscles and a.muscles == b.muscles, (en, fr)
+
+
+def test_a_sport_nobody_listed_still_loads_the_body_unless_easy():
+    # Guessing "loads nothing" would leave the workouts next to it untouched.
+    odd = events.make_event(activity="kitesurf", day="wednesday", intensity="hard", today=MONDAY)
+    assert {"quadriceps", "lats", "chest"} <= set(odd.muscles)
+    easy = events.make_event(activity="kitesurf", day="wednesday", intensity="easy",
+                             today=MONDAY)
+    assert easy.muscles == []
+    for calm in ("yoga", "walk with friends", "balade en forêt", "stretching"):
+        assert events.make_event(activity=calm, day="wednesday", today=MONDAY).muscles == []
+    # Named muscles are taken as said.
+    named = events.make_event(activity="kitesurf", day="wednesday", muscles=["legs"],
+                              today=MONDAY)
+    assert "chest" not in named.muscles and "quadriceps" in named.muscles
+
+
+def _days_shifted(plan, by: int):
+    for s in plan.all_sessions():
+        s.date += timedelta(days=by)
+    return plan
+
+
+@pytest.mark.parametrize("sport", ["climbing", "escalade", "course à pied", "natation",
+                                   "kitesurf", "football"])
+def test_a_sport_between_two_workouts_never_reads_as_already_fine_when_they_share_muscles(
+        catalog, sport):
+    # Tue / Thu / Sat with a sport on the Wednesday between: a workout a day either side
+    # that trains what the sport loads gets an option, and the card says so; "nothing
+    # changes" only when no workout within 48 h shares a muscle with it, and says why.
+    plan = _days_shifted(_plan(catalog, 3), 1)
+    ev = events.make_event(activity=sport, iso=(WEDNESDAY + timedelta(weeks=1)).isoformat(),
+                           minutes=60, intensity="moderate", today=MONDAY)
+    week = _week(plan, MONDAY + timedelta(weeks=1))
+    near = [s for s in week if abs((s.date - ev.date).days) <= 1]
+    shares = any(_loads(s, ev.muscles, catalog) for s in near)
+    r = rescheduler.options(plan, ev, catalog, today=MONDAY)
+    assert r.fits is not shares, (sport, r.note)
+    if r.fits:
+        assert "48 h" in r.note
+    else:
+        best = r.options[0]
+        assert best.recommended and best.ops
+
+
+def test_a_moderate_sport_eases_the_workouts_beside_it_on_the_days_they_are(catalog):
+    # A moderate climb between Tuesday and Thursday workouts: lighter pulling on both days
+    # beats moving the week onto days the athlete doesn't train.
+    plan = _days_shifted(_plan(catalog, 3), 1)
+    ev = events.make_event(activity="escalade", iso=(WEDNESDAY + timedelta(weeks=1)).isoformat(),
+                           minutes=60, intensity="moderate", today=MONDAY)
+    best = rescheduler.options(plan, ev, catalog, today=MONDAY).options[0]
+    assert best.kind == "ease"
+    assert not [op for op in best.ops if op.op == DiffOpType.move_session]
+    days = {s.id: s.date for s in plan.all_sessions()}
+    assert {days[op.session_id] for op in best.ops} == {ev.date - timedelta(days=1),
+                                                        ev.date + timedelta(days=1)}
+    assert best.label == "Lighter pulling work on Tuesday and Thursday"
+
+
+def test_the_event_reply_reads_in_french_with_no_english_left():
+    from app import i18n
+
+    ev = events.make_event(activity="escalade", iso="2026-12-16", minutes=60,
+                           intensity="moderate", today=MONDAY)
+    with i18n.use("fr"):
+        reply = _event_reply({"shown": events.shown(ev), "described": events.describe(ev),
+                              "weeks": 1, "note": "Rien à changer."},
+                             "C’est noté pour mercredi 16 décembre. Bonne séance !")
+    assert reply.startswith("C’est noté\u00a0: **Escalade, mer. 16 déc. (60 min, modérée)**")
+    for english in ("Wed", "Dec", "moderate", "loads"):
+        assert english not in reply
+    assert "mercredi" not in reply  # the model's dated sentence is dropped in French too
+    assert "Bonne séance" in reply
+    with i18n.use("fr"):
+        assert events.in_sentence(ev) == "ta séance d’escalade"
+
+
 # ------------------------------------------------------------------ API
 
 BASE_ENV = {

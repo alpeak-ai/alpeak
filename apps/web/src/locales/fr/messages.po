@@ -1005,11 +1005,6 @@ msgstr "La connexion avec Apple n’a pas abouti. Réessaie, ou utilise ton e-ma
 msgid "Apps you connect"
 msgstr "Applications connectées"
 
-#. placeholder {0}: ev.activity.toLowerCase()
-#: src/components/EventCards.tsx
-msgid "Around {0}"
-msgstr "Environ {0}"
-
 #. placeholder {0}: planned.display_name
 #: src/components/DoneInsteadSheet.tsx
 msgid "As planned: {0}"

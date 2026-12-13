@@ -1894,6 +1894,7 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
         "ok": True,
         **preview.model_dump(mode="json"),
         "described": events.describe(rec.added[0] if rec.added else event),
+        "shown": events.shown(rec.added[0] if rec.added else event),
         "weeks": len(rec.added),
         "fits": rec.reschedule.fits,
     }

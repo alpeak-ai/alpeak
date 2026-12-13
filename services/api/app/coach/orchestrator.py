@@ -2053,7 +2053,11 @@ def _count(n: int) -> str:
 # A model sentence that names a day or a date may contradict the tool's dates: left out.
 _NAMES_A_DAY = re.compile(
     r"\b(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?\b|\b\d{1,2}(st|nd|rd|th)?\s"
-    r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\d{4}-\d{2}-\d{2}|tomorrow|today",
+    r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\d{4}-\d{2}-\d{2}|tomorrow|today"
+    # The same in French, the other language replies are written in.
+    r"|\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)s?\b|\b(lun|mar|mer|jeu|ven|sam|dim)\.\s"
+    r"|\b\d{1,2}(er)?\s(janv|f[ée]vr|mars|avr|mai|juin|juil|ao[uû]t|sept|oct|nov|d[ée]c)"
+    r"|\bdemain\b|\baujourd",
     re.IGNORECASE,
 )
 
@@ -2062,7 +2066,7 @@ def _event_reply(out: dict, model_reply: str) -> str:
     """The coach's reply for a turn that planned an event, built from the tool result: what
     was noted, and the options card (or that nothing needs to move). The model's own
     sentences follow when they name no day (a coaching tip, a question)."""
-    what = str(out.get("described") or i18n._("it"))
+    what = str(out.get("shown") or out.get("described") or i18n._("it"))
     head = i18n._("Noted: **{what}**.", what=what)
     if out.get("weeks", 1) > 1:
         head += " " + i18n._("I've put it on each of the {weeks} weeks left in this plan.",

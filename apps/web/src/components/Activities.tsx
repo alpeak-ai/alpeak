@@ -3,7 +3,7 @@ import { getActivities, undoChange } from '../api'
 import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
 import type { Activity, Plan, Session } from '../types'
-import { allSessions, focusLabel, fmtDay, weekStart } from '../lib/plan'
+import { allSessions, focusLabel, fmtDay, trainedOn, weekStart } from '../lib/plan'
 import { muscleName } from '../lib/muscles'
 import { intlLocale } from '../i18n'
 import { Icon } from './ui/Icon'
@@ -17,9 +17,14 @@ import { Trans } from '@lingui/react/macro'
 export function usePlanActivities(plan: Plan | null): Activity[] {
   const { offline, syncJob } = useStore()
   const [list, setList] = useState<Activity[]>([])
-  const days = plan ? allSessions(plan).map((s) => s.date).sort() : []
-  // From the Monday of its first week: the week list shows whole weeks.
-  const start = days[0] ? weekStart(days[0]) : undefined
+  const sessions = plan ? allSessions(plan) : []
+  const days = sessions.map((s) => s.date).sort()
+  // From the Monday of its first week (the week list shows whole weeks), or earlier when a
+  // workout was done before its planned day: one done on the Sunday before the plan starts
+  // counts as Monday's, and its row shows where it came from.
+  const trained = sessions.map(trainedOn).filter((d): d is string => !!d).sort()
+  const first = [days[0], trained[0]].filter(Boolean).sort()[0]
+  const start = first ? weekStart(first) : undefined
   const end = days[days.length - 1]
   const synced = syncJob && syncJob.state !== 'running' ? syncJob.id : null
   useEffect(() => {
@@ -68,7 +73,7 @@ function weekday(d: string): string {
 export function activityEffect(a: Activity, sessions: Session[]): string {
   const counted = a.session_id ? sessions.find((s) => s.id === a.session_id) : undefined
   if (counted) {
-    const name = focusLabel(counted.focus.replace(/\s*\(done [^)]*\)/, ''))
+    const name = focusLabel(counted.focus)
     return counted.date === a.day
       ? t`Counted as your ${name} workout.`
       : t`Counted as your ${name} workout planned on ${weekday(counted.date)}.`

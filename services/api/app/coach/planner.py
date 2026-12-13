@@ -1431,15 +1431,20 @@ def superset_trailing(prescriptions: list[Prescription],
     (time.superset_accessories.v1), or None when no two of them are done in one spot
     (time.same_spot_pairs.v1): a cable exercise and a plank stay apart. The last two when
     they share a spot; otherwise the latest pair from the last few lifts that does, the
-    earlier one moved next to its partner (finishers stay where they are)."""
+    earlier one moved next to its partner when that keeps big lifts before small ones
+    (finishers stay where they are)."""
     lifts = [p for p in prescriptions if not _is_finisher(catalog.get(p.exercise_id))]
     trailing = int(BOOK.rule("time.superset_accessories.v1")["trailing"])
     if len(lifts) < trailing:
         return None
     window = lifts[-int(_SAME_SPOT["window"]):] if len(lifts) > trailing else lifts
     exs = [catalog.get(p.exercise_id) for p in window]
+    # The earlier one only moves past lifts as big as itself, so the workout still runs big
+    # to small (selection.big_lifts_first.v1).
+    tiers = [_lift_tier(e) for e in exs]
     pairs = [(j, i) for j in range(len(window)) for i in range(j)
-             if same_spot(exs[i], exs[j]) and (len(lifts) == trailing or window[i] is not lifts[0])]
+             if same_spot(exs[i], exs[j]) and (len(lifts) == trailing or window[i] is not lifts[0])
+             and all(t == tiers[i] for t in tiers[i + 1:j])]
     if not pairs:
         return None
     j, i = max(pairs)
@@ -1498,11 +1503,15 @@ def _pair_by_region(lifts: list[Prescription], catalog: ExerciseCatalog) -> list
         # with the same number of sets first: a round is one set of each.
         # Core work is the partner of last resort, so it stays at the end of the workout
         # (selection.core_last.v1). Only a partner done in the same spot: no cable or machine
-        # exercise with floor, bench or barbell work (time.same_spot_pairs.v1).
+        # exercise with floor, bench or barbell work (time.same_spot_pairs.v1). And core work
+        # pairs only once no other lift is left: pulled forward into a pair, it would come
+        # before them (a dead bug paired with a row ahead of the leg press).
         options = [(remaining[i].sets == first.sets, r != "trunk", r != region,
                     regions.count(r), -i)
                    for i, (r, o) in enumerate(zip(regions, others, strict=True))
-                   if same_spot(ex, o) and (r != region or (muscles and o is not None and o.primary_muscles
+                   if same_spot(ex, o)
+                   and (r != "trunk" or all(q == "trunk" for j, q in enumerate(regions) if j != i))
+                   and (r != region or (muscles and o is not None and o.primary_muscles
                                       and not muscles & set(o.primary_muscles)))]
         partner = remaining[-max(options)[4]] if options else None
         if partner is None:

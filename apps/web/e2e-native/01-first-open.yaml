@@ -4,6 +4,11 @@
 # your training" card, and Settings shows the version. Text is what the athlete sees,
 # as in the browser tests (apps/web/e2e).
 appId: ai.alpeak.app
+# Android: read the screen from the web view's own page as well as from the phone's
+# accessibility tree (Maestro merges both). On the Android 16 emulator the accessibility
+# tree of the web view is often stale or empty, so the app was on screen and answering
+# while the test saw nothing (2026-12-13: all three flows on main).
+androidWebViewHierarchy: devtools
 name: First open
 ---
 - runScript:

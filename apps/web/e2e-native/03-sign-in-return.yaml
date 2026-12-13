@@ -3,6 +3,11 @@
 # app: proof the iOS URL type and the Android intent filter are registered. (The sign-in
 # itself needs a real account, so it isn't driven here.)
 appId: ai.alpeak.app
+# Android: read the screen from the web view's own page as well as from the phone's
+# accessibility tree (Maestro merges both). On the Android 16 emulator the accessibility
+# tree of the web view is often stale or empty, so the app was on screen and answering
+# while the test saw nothing (2026-12-13: all three flows on main).
+androidWebViewHierarchy: devtools
 name: Sign-in return link
 ---
 - runScript:

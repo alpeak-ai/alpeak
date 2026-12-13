@@ -675,6 +675,9 @@ class PlannedEvent(Base):
     # Away, still training (app/coach/away.py): the equipment they will have there
     # (`["body only"]` for none). None = not an away stretch.
     equipment: list[str] | None = None
+    # Short on time those days (app/coach/days.py): the longest a workout may take, in
+    # minutes. None = their usual time.
+    max_minutes: int | None = None
     # The workouts as they were before the away stretch changed them (session id ->
     # prescriptions), so taking the event off puts them back.
     originals: dict[str, list[Prescription]] = Field(default_factory=dict)

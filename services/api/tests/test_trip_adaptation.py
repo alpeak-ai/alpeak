@@ -272,6 +272,11 @@ def test_a_day_off_inside_a_trip_takes_only_that_day(client):  # noqa: F811
                                       "unavailable": True},
                        _ctx(c, plan, f"I can't workout on the {day.day}th"))
     assert off["ok"], off
+    # The best way is saved with the reply (as the chat does): the whole trip, refitted.
+    applied = plan_service.apply_diff_versioned(
+        c.repo, c.catalog, plan.id, PlanDiff.model_validate({"ops": off["ops"]}),
+        expected_version=off["expected_version"])
+    assert applied.applied, applied.rejected_reason
     saved = c.repo.get_plan(plan.id)
     offs = [e for e in saved.events if e.unavailable]
     trips = [e for e in saved.events if e.equipment is not None]
@@ -306,3 +311,72 @@ def test_a_day_off_always_gets_a_working_answer(catalog):  # noqa: F811
     r = rescheduler._always(out, plan, ev, catalog, s.date - timedelta(days=1))
     assert r.options and r.options[0].kind == "skip" and r.options[0].ops
     assert "rule" not in (r.note or "").lower()
+
+
+# ------------------------------------------------------------------ one pass over the days
+
+def _say(c, plan, args, words):
+    out = execute_tool("plan_event", args, _ctx(c, plan, words))
+    assert out["ok"], out
+    from app.coach import plan_service
+    from app.models import PlanDiff
+    if out["ops"]:
+        r = plan_service.apply_diff_versioned(c.repo, c.catalog, plan.id,
+                                              PlanDiff.model_validate({"ops": out["ops"]}),
+                                              expected_version=out["expected_version"],
+                                              accepted=out.get("accepted", []))
+        assert r.applied, r.rejected_reason
+    return out
+
+
+def test_a_short_week_fits_every_workout_in_the_time(client):  # noqa: F811
+    from app.coach import days
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    mon = _trip_days(plan) + timedelta(days=2)
+    out = _say(c, plan, {"activity": "busy week", "date": mon.isoformat(),
+                         "end_day": "sunday", "max_minutes": 30},
+               "Busy week from Monday, only 30 minutes a day")
+    saved = c.repo.get_plan(plan.id)
+    rec = next(e for e in saved.events if e.max_minutes)
+    assert days.kind(rec) == days.SHORT
+    inside = [s for s in saved.all_sessions() if rec.covers(s.date)]
+    assert inside and all(s.estimated_minutes <= 32 for s in inside), [
+        s.estimated_minutes for s in inside]
+    assert "30 min" in _event_reply(out, "")
+    # Taking it off puts the usual workouts back.
+    from app.coach import event_service
+    event_service.remove(c.repo, plan.id, rec.id, catalog=c.catalog)
+    back = c.repo.get_plan(plan.id)
+    assert any(s.estimated_minutes > 32 for s in back.all_sessions() if rec.covers(s.date))
+
+
+def test_a_workout_moved_onto_a_trip_day_gets_the_trip_version(client):  # noqa: F811
+    # One pass: a day off inside a trip moves or drops its workout; a workout moved onto
+    # another trip day uses what they'll have there, never the gym version.
+    from app.container import get_container
+    from app.data.exercise_db import fits
+    from app.models import SessionStatus
+
+    c = get_container()
+    plan = _api_plan(4)
+    sat = _trip_days(plan)
+    end = sat + timedelta(days=8)
+    _say(c, plan, {"activity": "travel", "date": sat.isoformat(), "end_day": end.isoformat(),
+                   "away_equipment": "dumbbells"}, "away until the 27th, only dumbbells")
+    for d in [s.date for s in c.repo.get_plan(plan.id).all_sessions() if sat <= s.date <= end]:
+        _say(c, plan, {"activity": "travel", "date": d.isoformat(), "unavailable": True},
+             f"I can't work out on the {d.day}th")
+        break
+    saved = c.repo.get_plan(plan.id)
+    trips = [e for e in saved.events if e.equipment is not None]
+    for s in saved.all_sessions():
+        if s.status != SessionStatus.planned:
+            continue
+        assert not any(e.unavailable and e.covers(s.date) for e in saved.events), s.date
+        kit = next((e.equipment for e in trips if e.covers(s.date)), None)
+        if kit is not None:
+            assert all(fits(c.catalog.get(p.exercise_id), kit) for p in s.prescriptions
+                       if c.catalog.get(p.exercise_id)), (s.date, [p.exercise_id for p in s.prescriptions])

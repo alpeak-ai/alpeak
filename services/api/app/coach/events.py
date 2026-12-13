@@ -146,6 +146,13 @@ def _reader_name(activity: str) -> str:
     return activity
 
 
+def _generic_name(name: str) -> str:
+    """The app's own default names, in the reader's language (the athlete's words stay)."""
+    return {"away": i18n.pgettext("planned days", "away"),
+            "short on time": i18n.pgettext("planned days", "short on time"),
+            "busy": i18n.pgettext("planned days", "busy")}.get(name.strip().lower(), name)
+
+
 #: French elision in front of a vowel ("de escalade" → "d’escalade").
 _ELIDE = re.compile(r"\bde ([aeiouéèêàâîôûAEIOUÉÈÊÀÂÎÔÛ])")
 
@@ -155,8 +162,8 @@ def in_sentence(event: PlannedEvent) -> str:
     in English, « ta séance d’escalade » in French (the activity is in the athlete's own
     words, so it carries no article of its own). A stretch away keeps its label."""
     name = label(event)
-    if event.unavailable or event.equipment is not None:
-        return name
+    if event.unavailable or event.equipment is not None or event.max_minutes:
+        return _generic_name(name)
     name = _reader_name(name)
     return _ELIDE.sub(r"d’\1", i18n.pgettext("planned sport in a sentence", "{activity}",
                                                activity=name))
@@ -167,13 +174,15 @@ def shown(event: PlannedEvent) -> str:
     moderate)'. `describe` is the model's English version."""
     from app import i18n_content
 
-    name = _reader_name(event.activity.strip())
+    name = _generic_name(_reader_name(event.activity.strip()))
     name = name[:1].upper() + name[1:]
     day = i18n_content.short_date(event.date)
     if event.end_date and event.end_date > event.date:
         day = i18n._("{start} to {end}", start=day, end=i18n_content.short_date(event.end_date))
     if event.unavailable or event.equipment is not None:
         return f"{name}, {day}"
+    if event.max_minutes:
+        return f"{name}, {day} ({i18n._('{minutes} min', minutes=event.max_minutes)})"
     bits = [i18n._("{minutes} min", minutes=event.minutes) if event.minutes else "",
             _intensity_word(event.intensity)]
     return f"{name}, {day} ({', '.join(b for b in bits if b)})"
@@ -203,6 +212,8 @@ def describe(event: PlannedEvent) -> str:
         return text + " (can't train)" + (" every week" if event.series else "")
     if event.equipment is not None:
         return text + f" (away, training with: {', '.join(event.equipment)})"
+    if event.max_minutes:
+        return text + f" (short on time: workouts at most {event.max_minutes} min)"
     bits = [f"{event.minutes} min" if event.minutes else "", event.intensity.value]
     text += " (" + ", ".join(b for b in bits if b) + ")"
     if event.muscles:
@@ -227,6 +238,7 @@ def make_event(
     note: str | None = None,
     peak: bool = False,
     equipment: list[str] | None = None,
+    max_minutes: int | None = None,
     said: str = "",
     today: date,
 ) -> PlannedEvent:
@@ -245,7 +257,7 @@ def make_event(
         end = _end_day(end_day, start)
         if end < start:
             end = None
-    if said and (unavailable or equipment is not None):
+    if said and (unavailable or equipment is not None or max_minutes):
         heard = stretch_end_in(said, start)
         if heard is not None and heard > (end or start):
             end = heard
@@ -259,6 +271,13 @@ def make_event(
             date=start, end_date=end if end and end > start else None,
             activity=(activity if activity != "event" else "away"), minutes=None,
             muscles=[], note=note, equipment=list(equipment) or ["body only"],
+        )
+    if max_minutes and not unavailable:
+        # Short on time those days: no sport to plan around, only less time.
+        return PlannedEvent(
+            date=start, end_date=end if end and end > start else None,
+            activity=(activity if activity != "event" else "short on time"), minutes=None,
+            muscles=[], note=note, max_minutes=int(max_minutes),
         )
     if not unavailable and minutes is None:
         minutes = DEFAULT_MINUTES
@@ -334,12 +353,6 @@ def stretch_end_in(text: str, start: date) -> date | None:
             days = n * 7 if m.group(2).startswith(("week", "semaine")) else n
             return start + timedelta(days=days - 1)
     return None
-
-
-def is_stretch(event: PlannedEvent) -> bool:
-    """Days that change what the athlete can do: days off, or days away still training
-    with other equipment (a sport only adds load around its day)."""
-    return not event.series and (event.unavailable or event.equipment is not None)
 
 
 def overlaps(a: PlannedEvent, b: PlannedEvent) -> bool:

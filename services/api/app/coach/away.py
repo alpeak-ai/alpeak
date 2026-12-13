@@ -224,7 +224,7 @@ def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user,
     return out
 
 
-def _kit_words(equipment: list[str]) -> str:
+def kit_words(equipment: list[str]) -> str:
     """'with no equipment' / 'with dumbbells' / 'at a hotel gym': how the kit reads after
     a verb."""
     have = set(equipment)
@@ -255,7 +255,7 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: Plann
     others = [p for p in repo.list_plans(plan.user_id) if p.id != plan.id]
     history = novelty.history_for(others, user, catalog)
     inputs = ProfileService(repo).get_planning_inputs(plan.user_id)
-    kit = _kit_words(equipment)
+    kit = kit_words(equipment)
     rationale = i18n._("Away, {kit}.", kit=kit)
     ops: list[DiffOp] = []
     summary: list[str] = []
@@ -317,7 +317,8 @@ def restore_ops(plan: Plan, event: PlannedEvent, *, today: date | None = None
         if s is None or s.date < today or s.status not in (SessionStatus.planned,
                                                            SessionStatus.synced):
             continue
-        if [p.exercise_id for p in s.prescriptions] == [p.exercise_id for p in original]:
+        if ([(p.exercise_id, p.sets) for p in s.prescriptions]
+                == [(p.exercise_id, p.sets) for p in original]):
             continue
         ops.append(DiffOp(op=DiffOpType.set_exercises, session_id=sid,
                           new_prescriptions=[p.model_copy(deep=True) for p in original],

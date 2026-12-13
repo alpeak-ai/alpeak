@@ -85,6 +85,9 @@ class Option(Base):
     ops: list[DiffOp] = Field(default_factory=list)
     score: OptionScore
     recommended: bool = False
+    # Plan-check warnings this way knowingly goes past, because it follows what the
+    # athlete said (fewer sets on a short day, a day off): the save accepts these only.
+    accepted: list[str] = Field(default_factory=list)
 
 
 class Reschedule(Base):
@@ -565,6 +568,7 @@ def _always(out: Reschedule, plan: Plan, event: PlannedEvent, catalog: ExerciseC
     diff = PlanDiff(ops=ops, scope="block", rationale=i18n._("Around {event}", event=name),
                     loop_type=LoopType.short)
     result = adaptation.validate_and_apply(plan, diff, catalog, today=today)
+    issues: set = set()
     if not result.applied:
         # Their own days off: the plan's warnings never keep a workout on a day they
         # can't train.
@@ -579,6 +583,7 @@ def _always(out: Reschedule, plan: Plan, event: PlannedEvent, catalog: ExerciseC
                     focus=_focus(blocked[0])))
     out.options = [Option(
         kind="skip", label=label, summary=[], ops=ops, recommended=True,
+        accepted=sorted(issues),
         changes=changed_workouts(result.plan, ops) if result.applied else [],
         score=OptionScore(total=0.0, volume_kept=0.0, sets_kept=0, sets_planned=planned,
                           close_sets=0.0, same_day=0, moved=0, days_shifted=0,

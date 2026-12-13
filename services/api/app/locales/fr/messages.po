@@ -260,6 +260,7 @@ msgid "with what you'll have"
 msgstr "avec ce que tu auras sur place"
 
 #: app/coach/away.py
+#: app/coach/days.py
 msgid "Away, {kit}."
 msgstr "En déplacement, {kit}."
 
@@ -292,6 +293,7 @@ msgid "{day}: {names}"
 msgstr "{day} : {names}"
 
 #: app/coach/away.py
+#: app/coach/days.py
 msgid "Workouts {kit}"
 msgstr "Séances {kit}"
 
@@ -1177,6 +1179,23 @@ msgstr "La politique de confidentialité a changé. Lis la version actuelle."
 msgid "Alpeak is for adults ({min_age} and over)."
 msgstr "Alpeak est réservé aux adultes ({min_age} ans et plus)."
 
+#: app/coach/days.py
+msgid "Fits in {minutes} min."
+msgstr "Tient en {minutes} min."
+
+#: app/coach/days.py
+msgid "Workouts in {minutes} min"
+msgstr "Séances en {minutes} min"
+
+#: app/coach/days.py
+msgid "Your week as it is"
+msgstr "Ta semaine telle quelle"
+
+#: app/coach/days.py
+#: app/coach/rescheduler.py
+msgid "Nothing in your week needs to change for {event}."
+msgstr "Rien à changer dans ta semaine pour {event}."
+
 #: app/coach/done_instead.py
 #: app/coach/exercise_taste.py
 msgid "{new} from now on, in place of {old}."
@@ -1216,6 +1235,21 @@ msgstr "modérée"
 msgctxt "event intensity"
 msgid "hard"
 msgstr "intense"
+
+#: app/coach/events.py
+msgctxt "planned days"
+msgid "away"
+msgstr "en déplacement"
+
+#: app/coach/events.py
+msgctxt "planned days"
+msgid "short on time"
+msgstr "peu de temps"
+
+#: app/coach/events.py
+msgctxt "planned days"
+msgid "busy"
+msgstr "occupé"
 
 #: app/coach/exercise_swap.py
 msgid "{new} from now on. {old} won't come back."
@@ -2989,10 +3023,6 @@ msgstr "Rien ne bouge"
 #: app/coach/rescheduler.py
 msgid "No workout within 48 h of {event} works the same muscles, so your week stays as it is."
 msgstr "Aucune séance dans les 48 h autour de {event} ne fait travailler les mêmes muscles : ta semaine reste telle quelle."
-
-#: app/coach/rescheduler.py
-msgid "Nothing in your week needs to change for {event}."
-msgstr "Rien à changer dans ta semaine pour {event}."
 
 #: app/coach/rescheduler.py
 msgid "Around {event}"

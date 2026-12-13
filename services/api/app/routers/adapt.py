@@ -234,7 +234,7 @@ def adapt_apply(
     try:
         result = plan_service.apply_diff_versioned(
             c.repo, c.catalog, plan_id, diff, expected_version=req.expected_version,
-            today=date.today(),
+            today=date.today(), accepted=req.accepted,
         )
     except PlanNotFoundError as exc:
         raise HTTPException(404, "plan not found") from exc

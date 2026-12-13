@@ -48,7 +48,8 @@ def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user
             end_day=req.end_date.isoformat() if req.end_date else "",
             minutes=req.minutes, intensity=req.intensity, unavailable=req.unavailable,
             muscles=req.muscles, note=req.note, peak=req.peak,
-            equipment=away.equipment_for(req.kit) if req.kit else None, today=today,
+            equipment=away.equipment_for(req.kit) if req.kit else None,
+            max_minutes=req.max_minutes, today=today,
         )
     except events.EventError as e:
         raise HTTPException(422, str(e)) from e

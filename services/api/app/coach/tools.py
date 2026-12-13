@@ -291,6 +291,12 @@ class PlanEventArgs(BaseModel):
         "competition, a fitness test, a big hike. Their next plan then ends on that day "
         "with a lighter last week. Not for an ordinary game or session.",
     )
+    max_minutes: int | None = Field(
+        default=None,
+        description="only when they'll have less time than usual those days and still "
+        "want to train ('only 30 minutes a day next week'): the longest a workout may take. "
+        "The workouts in those days get shorter to fit, the usual ones come back after.",
+    )
     away_equipment: str = Field(
         default="",
         description="only when they'll be away for some days and still want to train there: "
@@ -1930,6 +1936,8 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
                        else away.equipment_for("nothing" if kit_unknown else parsed.away_equipment)
                        if parsed.away_equipment and not parsed.unavailable else None),
             note=events.KIT_ASKED if kit_unknown and not parsed.unavailable else None,
+            max_minutes=(parsed.max_minutes if not parsed.unavailable
+                         and not parsed.away_equipment else None),
             said=ctx.message, today=today,
         )
     except events.EventError as exc:
@@ -1944,6 +1952,7 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     return {
         "ok": True,
         **preview.model_dump(mode="json"),
+        "accepted": list(preview.accepted),
         "described": events.describe(rec.added[0] if rec.added else event),
         "shown": events.shown(rec.added[0] if rec.added else event),
         "weeks": len(rec.added),
@@ -1961,7 +1970,7 @@ def _stretch_as_said(parsed: PlanEventArgs, ctx: ToolContext, plan: Plan,
     still training. A follow-up that names neither (the trip's end date, what they'll
     have there) keeps what they said before about the trip starting that day, and its
     end when it gives none. Also returns whether the equipment came from before."""
-    from app.coach import ad_hoc, away, events
+    from app.coach import ad_hoc, away, days, events
 
     if away.says_no_training(ctx.message):
         parsed = parsed.model_copy(update={"unavailable": True, "away_equipment": ""})
@@ -1972,15 +1981,17 @@ def _stretch_as_said(parsed: PlanEventArgs, ctx: ToolContext, plan: Plan,
         start, _ = ad_hoc.resolve_op_day(parsed.day or None, parsed.date or None, today)
     except ad_hoc.AdHocError:
         return parsed, False
-    before = next((e for e in plan.events if events.is_stretch(e) and e.date == start), None)
+    before = next((e for e in plan.events if days.is_day_record(e) and e.date == start), None)
     if before is None:
         return parsed, False
     inherited = False
     if not (away.says_no_training(ctx.message) or away.trains_there(ctx.message)
-            or parsed.away_equipment.strip()):
+            or parsed.away_equipment.strip() or parsed.max_minutes):
         parsed = parsed.model_copy(update={
             "unavailable": before.unavailable,
-            "away_equipment": "" if before.unavailable else ",".join(before.equipment or [])})
+            "away_equipment": ",".join(before.equipment) if before.equipment is not None
+            and not before.unavailable else "",
+            "max_minutes": before.max_minutes})
         inherited = not before.unavailable and (before.note or "") != events.KIT_ASKED
     if (not parsed.end_day and before.end_date
             and events.stretch_end_in(ctx.message, start) is None):

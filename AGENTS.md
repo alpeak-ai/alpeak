@@ -92,3 +92,8 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
     - Start the maintainers' private tooling (live tests, previews, phone builds) only on a
       branch or tag of this repository, never on a pull request ref or a bare commit id
       that could come from a fork.
+
+12. **The app warns, the athlete decides:** nothing the athlete does or asks for themselves
+    is refused by a plan check; the app makes the change and says in one plain sentence what
+    it sees (a problem, a risk). Changes the app or the coach make on their own (reschedules,
+    reworks, eases, the coach's own exercise picks) follow every rule. A tool, not a dictator.

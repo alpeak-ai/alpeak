@@ -2,7 +2,7 @@
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 
-124 rules, 42 mechanism claims, 57 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
+125 rules, 42 mechanism claims, 57 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
 
 ## Goal
 
@@ -236,6 +236,7 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
 | `change.coach.v1` | **A change you asked for.** —. Edits the athlete asks for win over the plan's defaults, inside the safety limits. | preference | — |
+| `change.balanced_patterns.v1` | **A change keeps every movement a workout had.** patterns …. Binds the changes Alpeak makes itself (the coach's own exercise picks, reworks, reschedules): a change to a workout still to do may not leave it with two lifts for one main movement and none left for another it had (two rows and no pulldown). An exercise the athlete asked for by name goes in anyway, and the reply gives a one-line heads-up (the app warns, the athlete decides). Swaps within the movement and an added second lift always pass. Behind the balanced_workouts switch. Convention: the planner already builds each workout from distinct movements (selection.pattern_order). | convention | — |
 
 ## Safety (locked)
 

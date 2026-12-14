@@ -1961,7 +1961,9 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": "no active plan yet"}
     today = date.today()
     if not parsed.every_week and _writer_on(ctx):
-        return _write_weeks(ctx, plan, today)
+        written = _write_weeks(ctx, plan, today)
+        if written is not None:
+            return written
     # Equipment is never assumed: a kit the athlete didn't name is asked for, with the
     # workouts fitted to body weight meanwhile.
     said = f"{ctx.athlete_words} {ctx.message}"
@@ -2067,14 +2069,18 @@ def _writer_on(ctx: ToolContext) -> bool:
         Feature.week_writing) and week_writer.is_on(ctx.repo, ctx.user_id))
 
 
-def _write_weeks(ctx: ToolContext, plan: Plan, today: date) -> dict:
+def _write_weeks(ctx: ToolContext, plan: Plan, today: date) -> dict | None:
     """The weeks written again from the programme and every note about their days, with
-    this message as the newest (switch week_writer, app/coach/week_writer.py)."""
+    this message as the newest (switch week_writer, app/coach/week_writer.py). None when
+    the model's weeks kept breaking a plan rule: the days are then fitted the usual way."""
     from app.coach import event_service, week_writer
 
     try:
         w = week_writer.write(ctx.repo, ctx.catalog, ctx.gateway, plan, ctx.message,
                               today=today)
+    except week_writer.WriterGaveUp as exc:
+        logger.warning("week writer gave up, fitting the usual way: %s", exc)
+        return None
     except PlanVersionConflict:
         return {"ok": False, "conflict": True,
                 "detail": "plan changed concurrently — try again"}
@@ -2095,7 +2101,9 @@ def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": "no active plan yet"}
     if not parsed.every_week and _writer_on(ctx) and any(
             not e.series for e in plan.events):
-        return _write_weeks(ctx, plan, date.today())
+        written = _write_weeks(ctx, plan, date.today())
+        if written is not None:
+            return written
     day = None
     if parsed.day:
         try:

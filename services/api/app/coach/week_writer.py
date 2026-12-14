@@ -97,6 +97,13 @@ class Written:
     ask_equipment: bool
 
 
+ATTEMPTS = 3
+
+
+class WriterGaveUp(Exception):
+    """The model's weeks still broke a plan rule after every attempt."""
+
+
 def is_on(repo: Repository, user_id: str) -> bool:
     from app import features
     return features.is_on("week_writer", user_id, repo)
@@ -120,19 +127,29 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
     problems = ""
     out: WriterOut | None = None
     ops: list[DiffOp] = []
-    for _attempt in range(2):
+    ok = False
+    for _attempt in range(ATTEMPTS):
         out = _ask(gateway, plan, notes, pool, first, last, today, problems, dialogue)
         if out is None:
             raise LLMUnusableError("week writer output was unusable")
         placed, wrong = _placed(out, pool, first, last, today)
         written = _events(out, first, last)
         ops = _ops(plan, pool, placed, written, catalog, ctx)
-        result = adaptation.validate_and_apply(plan, PlanDiff(ops=ops), catalog, today=today)
+        # Checked against the weeks as written: its own days and sports, not the old ones.
+        probe = plan.model_copy(deep=True)
+        probe.events = [e for e in probe.events
+                        if e.series or not _inside(e, first, last)] + written
+        result = adaptation.validate_and_apply(probe, PlanDiff(ops=ops), catalog, today=today)
         if result.applied and not wrong:
+            ok = True
             break
         problems = "; ".join([*wrong, *([result.rejected_reason or ""] if not result.applied
                                          else [])])
         logger.info("week writer retry: %s", problems)
+    if not ok:
+        # Its own picks must follow the rules (AGENTS.md rule 12): the caller fits the days
+        # the usual way instead.
+        raise WriterGaveUp(problems)
     assert out is not None
     written = _events(out, first, last)
 

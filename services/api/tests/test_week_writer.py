@@ -127,3 +127,31 @@ def test_a_sport_day_is_its_own_event_with_the_sports_muscles():
     [e] = week_writer._events(out, first, last)
     assert (e.date, e.intensity.value, e.unavailable, e.equipment) == (wed, "hard", False, None)
     assert e.muscles  # climbing loads the back and arms
+
+
+def test_weeks_that_keep_breaking_a_rule_are_never_saved(client):  # noqa: F811
+    """The model's own picks follow the rules: after every attempt still puts a workout on
+    a day they can't train, nothing is saved and the caller fits the days the usual way."""
+    import pytest
+
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    today, first, last, pool = _window(plan)
+    s = _first_open(pool)
+    asked = []
+
+    class Stubborn:
+        def complete_json(self, **kw):
+            asked.append(kw)
+            return WriterOut(days=[WriterDay(date=s.date.isoformat(), kind="off")],
+                             workouts=[WriterWorkout(id=x.id, date=x.date.isoformat())
+                                       for x in pool.values()], summary="x"), None
+
+    with pytest.raises(week_writer.WriterGaveUp):
+        week_writer.write(c.repo, c.catalog, Stubborn(), plan, "Friday is off", today=today)
+    assert len(asked) == week_writer.ATTEMPTS
+    assert "can't train" in asked[-1]["messages"][-1]["content"]
+    saved = c.repo.get_plan(plan.id)
+    assert saved is not None and not saved.day_notes and saved.version == plan.version

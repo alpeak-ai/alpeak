@@ -143,8 +143,8 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
         if result.applied and not wrong:
             ok = True
             break
-        problems = "; ".join([*wrong, *([result.rejected_reason or ""] if not result.applied
-                                         else [])])
+        problems = "; ".join([*wrong, *((result.new_issues or [result.rejected_reason or ""])
+                                        if not result.applied else [])])
         logger.info("week writer retry: %s", problems)
     if not ok:
         # Its own picks must follow the rules (AGENTS.md rule 12): the caller fits the days
@@ -272,9 +272,12 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         + (f"\n\nYour last answer didn't work: {problems}. Fix that." if problems else ""))
     out, res = gateway.complete_json(
         schema=WriterOut, messages=[*(dialogue or [])[-6:], {"role": "user", "content": user}],
-        feature=Feature.week_writing, system=reply_language.add(system), max_tokens=4000)
+        feature=Feature.week_writing, system=reply_language.add(system), max_tokens=8000)
     if out is None:
-        logger.warning("week writer answer unusable: %s", (getattr(res, "text", "") or "")[:600])
+        text = getattr(res, "text", "") or ""
+        logger.warning("week writer answer unusable (%d chars, %s tokens out, truncated %s): %s",
+                       len(text), getattr(res, "tokens_out", "?"),
+                       getattr(res, "truncated", "?"), text[-300:])
     return out
 
 

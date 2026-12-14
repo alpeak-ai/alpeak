@@ -3,7 +3,7 @@ import { PushAsk } from './PushAsk'
 import { WhatsNew } from './WhatsNew'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import { deleteEvent, fitEvent, getHistoryNote, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
+import { deleteEvent, fitEvent, getHistoryNote, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { useFeature } from '../lib/features'
 import { syncQueue } from '../offlineQueue'
 import { useStore } from '../store'
@@ -392,14 +392,14 @@ function StretchCard({ session: s, onOpen, onStart, onMenu }: {
 }
 
 /** One day from the week strip: its workouts and events, or a way to add one. */
-function DaySheet({ day, today, sessions, events, activities = [], onActivity, onClose, onOpen, onAsk, onAway }: {
+function DaySheet({ day, today, sessions: all, events, activities = [], onActivity, onClose, onOpen, onAsk, onAway }: {
   day: string; today: string; sessions: Session[]; events: PlannedEvent[]
   activities?: Activity[]; onActivity?: (a: Activity) => void
   onClose: () => void; onOpen: (s: Session) => void; onAsk: (text: string) => void
   /** Away or busy from this day: the Plan's sheet, on Away, starting that day. */
   onAway?: (day: string) => void
 }) {
-  const { plan, replacePlan, toast } = useStore()
+  const { plan, replacePlan, reloadPlan, toast } = useStore()
   const long = fmtDay(day, { weekday: 'long', day: 'numeric', month: 'long' })
   const past = day < today
   const isToday = day === today
@@ -407,11 +407,28 @@ function DaySheet({ day, today, sessions, events, activities = [], onActivity, o
   const record = events.find((e) => isDayRecord(e))
   const sports = events.filter((e) => !isDayRecord(e))
   const off = !!record?.unavailable
+  // Ahead, a skipped workout isn't shown: the day is a rest day, and it can come back.
+  const sessions = past ? all : all.filter((s) => s.status !== 'skipped')
+  const dropped = past || off ? [] : all.filter((s) => s.status === 'skipped')
   // Where this day's workout went, when it was moved for it.
   const movedAway = off && plan ? findMovedFrom(plan, day) : []
   // A stretch of days: its button says it removes all of them, not just this one.
   const span = record ? Math.round((Date.parse(record.end_date ?? record.date) - Date.parse(record.date)) / 86400000) + 1 : 1
   const [busy, setBusy] = useState(false)
+  const bringBack = async (s: Session) => {
+    if (!plan) return
+    setBusy(true)
+    try {
+      await setSessionStatus(plan.id, s.id, 'planned')
+      await reloadPlan()
+      toast(t`Workout back on ${fmtDay(s.date, { weekday: 'long' })}`)
+      onClose()
+    } catch (e) {
+      toast(errMsg(e))
+    } finally {
+      setBusy(false)
+    }
+  }
   const remove = async () => {
     if (!record || !plan) return
     setBusy(true)
@@ -445,6 +462,11 @@ function DaySheet({ day, today, sessions, events, activities = [], onActivity, o
       )}
       {sessions.length === 0 && events.length === 0 && activities.length === 0 && (
         <p className="muted">{past ? t`No workout logged.` : t`Rest day.`}</p>
+      )}
+      {dropped.length > 0 && (
+        <div className="row-end">
+          <button className="btn ghost small" disabled={busy} onClick={() => void bringBack(dropped[0])}><Trans>Bring the workout back</Trans></button>
+        </div>
       )}
       {(sessions.length > 0 || sports.length > 0 || activities.length > 0) && (
         <div className="action-list">
@@ -632,7 +654,7 @@ function WeekCard({ sessions, stretches = [], events = [], today, onDay, active,
           const s = on.find((x) => x.status === 'done') ?? on.find((x) => isOpen(x)) ?? on[0] ?? stretch
           // A day they can't train looks off (its workout is moved or skipped for it).
           const off = s?.status !== 'done' && events.some((e) => e.unavailable && eventCovers(e, d))
-          const state = off ? 'off' : !s ? 'rest' : stretch ? 'stretch' : s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : d < today && isOpen(s) ? 'missed' : 'planned'
+          const state = off ? 'off' : !s ? 'rest' : stretch ? 'stretch' : s.status === 'done' ? 'done' : s.status === 'skipped' ? (d >= today ? 'rest' : 'skipped') : d < today && isOpen(s) ? 'missed' : 'planned'
           const stateWord = { off: t`can't train`, rest: t`rest day`, done: t`done`, skipped: t`skipped`, missed: t`missed`, planned: t`planned`, stretch: stretch?.status === 'done' ? t`done` : t`planned` }[state]
           const imported = active?.has(d) ?? false
           const what = (s && !off ? `${focusLabel(s.focus)}, ${stateWord}` : stateWord) + (imported ? `, ${t`workout from your watch or phone`}` : '')

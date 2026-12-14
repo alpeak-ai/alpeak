@@ -668,7 +668,9 @@ export function Coach({ active = true }: { active?: boolean }) {
                 conflict={m.conflict}
                 onUndo={m.planDiff.applied && !m.undone && plan?.version === m.planDiff.expected_version ? () => void undo(i) : undefined}
                 onApply={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, applied: true } : x)))}
-                done={m.applied}
+                // Settled once they've moved on (wrote again) or when there's no other
+                // way to pick: no Apply left on a card a later message already handled.
+                done={m.applied || (m.planDiff.options?.length ?? 0) === 1 || messages.slice(i + 1).some((x) => x.role === 'user')}
                 undone={m.undone}
               />
             )}

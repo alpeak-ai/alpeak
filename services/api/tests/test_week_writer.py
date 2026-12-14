@@ -138,7 +138,7 @@ def test_weeks_that_keep_breaking_a_rule_are_never_saved(client):  # noqa: F811
 
     c = get_container()
     plan = _api_plan(4)
-    today, first, last, pool = _window(plan)
+    today, _first, _last, pool = _window(plan)
     s = _first_open(pool)
     asked = []
 

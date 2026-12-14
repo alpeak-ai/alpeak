@@ -134,3 +134,30 @@ test('the first workout says "tomorrow" the day before, not the weekday', async 
   await page.reload()
   await expect(page.getByText(/^Your first workout: tomorrow$/)).toBeVisible()
 })
+
+test('a day they can\'t train looks off, says so, and a workout left on it can be moved', async ({ page, request }) => {
+  // Thib, 2026-12-14: a "can't train" Saturday still looked like a training day with the
+  // workout on it, and the day sheet's "travel" row said nothing he could act on.
+  const plans = await (await request.get(`${API_URL}/plans`)).json()
+  const plan = plans[plans.length - 1]
+  const day = sessionDates(plan)[0]
+  // Put the plan's first workout day on this week's strip (the clock), then mark it off
+  // without fitting the week, as an older card could leave it.
+  await page.clock.setFixedTime(new Date(`${day}T08:00:00+01:00`))
+  await request.post(`${API_URL}/plans/${plan.id}/events`, { data: { activity: 'travel', date: day, unavailable: true } })
+  await page.reload()
+  const long = new Date(`${day}T12:00:00+01:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Europe/Paris' })
+  const strip = page.getByRole('button', { name: new RegExp(`^${long}: can't train`) })
+  await expect(strip).toBeVisible()
+  await strip.click()
+  const sheet = page.getByRole('dialog')
+  const record = sheet.getByTestId('day-record')
+  await expect(record).toContainText("You can't train this day")
+  await expect(record).toContainText('Travel')
+  await expect(sheet.getByRole('button', { name: 'Away or busy' })).toHaveCount(0)
+  await expect(record).toContainText('This workout is still on it.')
+  await expect(record.getByRole('button', { name: 'I can train after all' })).toBeVisible()
+  await record.getByRole('button', { name: 'Move it' }).click()
+  await expect(page).toHaveURL(/\/plan$/)
+  await expect(page.getByTestId('event-options-card')).toBeVisible()
+})

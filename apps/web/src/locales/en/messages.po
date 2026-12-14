@@ -719,6 +719,10 @@ msgstr "A little about you"
 msgid "A workout in their first week"
 msgstr "A workout in their first week"
 
+#: src/components/Today.tsx
+msgid "a workout is still on it"
+msgstr "a workout is still on it"
+
 #: src/lib/muscles.ts
 msgid "abductors"
 msgstr "abductors"
@@ -1082,6 +1086,10 @@ msgstr "Back"
 msgid "Back to {0}"
 msgstr "Back to {0}"
 
+#: src/components/Today.tsx
+msgid "Back to a normal day"
+msgstr "Back to a normal day"
+
 #: src/components/LoginPage.tsx
 msgid "Back to Alpeak"
 msgstr "Back to Alpeak"
@@ -1282,6 +1290,10 @@ msgstr "Can't load this right now. Try again when you're online."
 #: src/components/GuestSetup.tsx
 msgid "Can't reach Alpeak"
 msgstr "Can't reach Alpeak"
+
+#: src/components/Today.tsx
+msgid "can't train"
+msgstr "can't train"
 
 #: src/components/EventCards.tsx
 msgid "Can't train"
@@ -2636,6 +2648,10 @@ msgstr "I agree that my training and health data, including from apps I connect 
 msgid "I already have an account"
 msgstr "I already have an account"
 
+#: src/components/Today.tsx
+msgid "I can train after all"
+msgstr "I can train after all"
+
 #. placeholder {0}: activityTitle(a)
 #. placeholder {1}: a.minutes
 #. placeholder {2}: weekday(a.day)
@@ -3302,6 +3318,10 @@ msgstr "Motivation"
 #: src/components/SessionSheets.tsx
 msgid "Move"
 msgstr "Move"
+
+#: src/components/Today.tsx
+msgid "Move it"
+msgstr "Move it"
 
 #: src/components/SessionSheets.tsx
 msgid "Move it anyway"
@@ -5298,6 +5318,10 @@ msgstr "This version of the app no longer works. Update it to carry on with your
 msgid "This week"
 msgstr "This week"
 
+#: src/components/Today.tsx
+msgid "This workout is still on it."
+msgstr "This workout is still on it."
+
 #: src/components/LiveWorkout.tsx
 msgid "time"
 msgstr "time"
@@ -6094,6 +6118,10 @@ msgstr "You agree to this when you start. You can withdraw it any time in Settin
 #: src/components/You.tsx
 msgid "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
 msgstr "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
+
+#: src/components/Today.tsx
+msgid "You can't train this day"
+msgstr "You can't train this day"
 
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx

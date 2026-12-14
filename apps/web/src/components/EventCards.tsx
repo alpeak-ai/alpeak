@@ -43,6 +43,30 @@ const KITS: AwayKit[] = ['nothing', 'dumbbells', 'hotel_gym', 'bands']
 
 /** Days to open the Away sheet with (the holiday check-in's tap). */
 export interface AwayRequest { from?: string; until?: string }
+/** Whether `e` is on `day` (a stretch covers every day from its first to its last). */
+export function eventCovers(e: PlannedEvent, day: string): boolean {
+  return e.date <= day && (e.end_date ?? e.date) >= day
+}
+
+/** A day record (can't train, other equipment, less time), as opposed to a sport. */
+export function isDayRecord(e: PlannedEvent): boolean {
+  return e.unavailable || e.equipment != null || !!e.max_minutes
+}
+
+const CARD_KEY = 'alpeak.openEventCard'
+/** Open the Plan on an event's "Fit the week around it" card (from Today's day sheet). */
+export function openEventCard(eventId: string) {
+  try { sessionStorage.setItem(CARD_KEY, eventId) } catch { /* private mode */ }
+}
+
+export function takeEventCardRequest(): string | null {
+  try {
+    const id = sessionStorage.getItem(CARD_KEY)
+    sessionStorage.removeItem(CARD_KEY)
+    return id
+  } catch { return null }
+}
+
 const AWAY_KEY = 'alpeak.openAway'
 export function openAwaySheet(from?: string, until?: string) {
   try { sessionStorage.setItem(AWAY_KEY, JSON.stringify({ from, until })) } catch { /* private mode */ }

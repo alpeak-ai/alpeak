@@ -1619,6 +1619,12 @@ h1, h2, h3 { text-wrap: balance; }
 .activity-when { margin-top: 0; }
 .activity-effect { margin: 12px 0 4px; }
 .week-strip .day { position: relative; }
+.week-strip .day.off .dot { background: transparent; color: var(--dim); text-decoration: line-through; }
+.week-strip .day .mark.warn { background: var(--danger); }
+.day-record { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); margin-bottom: 12px; }
+.day-record-title { font-weight: 620; }
+.day-record-warn { color: var(--danger); margin-top: 6px; }
+.day-record .row-end { margin-top: 10px; gap: 8px; }
 .week-strip .day .mark { position: absolute; bottom: -4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--muted); }
 .recent-activities { margin-top: 16px; }
 .recent-activities h3 { font-size: 0.9375rem; margin: 0 0 6px; }

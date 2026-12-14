@@ -596,6 +596,13 @@ export async function eventOptions(planId: string, eventId: string): Promise<Ada
   return json<AdaptPreview>(res)
 }
 
+/** Fit the plan around an event already on it, the best way saved at once (Undo on the
+ *  answer's `expected_version`): a day off is never left with a workout on it. */
+export async function fitEvent(planId: string, eventId: string): Promise<AdaptPreview> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/events/${eventId}/fit`, { method: 'POST' })
+  return json<AdaptPreview>(res)
+}
+
 /** Remove a planned event (`series`: every week of a weekly one). */
 export async function deleteEvent(planId: string, eventId: string, series = false): Promise<Plan> {
   const res = await apiFetch(`${API_URL}/plans/${planId}/events/${eventId}?series=${series}`, { method: 'DELETE' })

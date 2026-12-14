@@ -1620,10 +1620,9 @@ h1, h2, h3 { text-wrap: balance; }
 .activity-effect { margin: 12px 0 4px; }
 .week-strip .day { position: relative; }
 .week-strip .day.off .dot { background: transparent; color: var(--dim); text-decoration: line-through; }
-.week-strip .day .mark.warn { background: var(--danger); }
 .day-record { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); margin-bottom: 12px; }
 .day-record-title { font-weight: 620; }
-.day-record-warn { color: var(--danger); margin-top: 6px; }
+.day-record-moved { display: block; margin-top: 6px; text-align: left; }
 .day-record .row-end { margin-top: 10px; gap: 8px; }
 .week-strip .day .mark { position: absolute; bottom: -4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--muted); }
 .recent-activities { margin-top: 16px; }
@@ -1701,3 +1700,4 @@ h1, h2, h3 { text-wrap: balance; }
 .ridge-mark::after { content: ''; position: absolute; left: 11px; top: 11px; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; background: var(--bg); border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .ridge-mark.passed::after { background: var(--accent-strong, var(--accent)); border-color: var(--bg); box-shadow: 0 0 0 1px var(--accent-strong, var(--accent)); }
 .ridge-mark:focus-visible { outline: 2px solid var(--accent); border-radius: 50%; }
+.week-off { margin-top: 10px; font-size: 0.9rem; }

@@ -3,11 +3,11 @@ import { PushAsk } from './PushAsk'
 import { WhatsNew } from './WhatsNew'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import { deleteEvent, getHistoryNote, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
+import { deleteEvent, fitEvent, getHistoryNote, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { useFeature } from '../lib/features'
 import { syncQueue } from '../offlineQueue'
 import { useStore } from '../store'
-import type { Activity, Plan, PlannedEvent, Session } from '../types'
+import type { Activity, AdaptPreview, Plan, PlannedEvent, Session } from '../types'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
 import {
   afterWorkout, allSessions, addDays, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, mobilitySessions,
@@ -22,7 +22,7 @@ import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
-import { eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet, openEventCard } from './EventCards'
+import { ChangeList, eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet } from './EventCards'
 import { ProgressLink } from './Progress'
 import { MakeItYours } from './MakeItYours'
 import { msg, plural, t } from '@lingui/core/macro'
@@ -64,6 +64,7 @@ export function Today() {
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [dayFor, setDayFor] = useState<string | null>(null)
+  const fitted = useClearDaysOff()
   const [activityFor, setActivityFor] = useState<Activity | null>(null)
   const activities = usePlanActivities(plan)
   // A rough check-in just made today's workout lighter: the card says what changed, with Undo.
@@ -152,6 +153,8 @@ export function Today() {
       <Attention />
 
       {/* What matters today, first: the workout, then how they feel (a rough day eases it). */}
+      {fitted.card}
+
       {upNext}
 
       <HistoryNote />
@@ -200,7 +203,6 @@ export function Today() {
           onOpen={(s) => { setDayFor(null); setDetailFor(s) }}
           onAsk={(text) => { setDayFor(null); goCoach(text) }}
           onAway={(d) => { setDayFor(null); openAwaySheet(d); setTab('plan') }}
-          onFit={(id) => { setDayFor(null); openEventCard(id); setTab('plan') }}
         />
       )}
       {activityFor && (
@@ -390,14 +392,12 @@ function StretchCard({ session: s, onOpen, onStart, onMenu }: {
 }
 
 /** One day from the week strip: its workouts and events, or a way to add one. */
-function DaySheet({ day, today, sessions, events, activities = [], onActivity, onClose, onOpen, onAsk, onAway, onFit }: {
+function DaySheet({ day, today, sessions, events, activities = [], onActivity, onClose, onOpen, onAsk, onAway }: {
   day: string; today: string; sessions: Session[]; events: PlannedEvent[]
   activities?: Activity[]; onActivity?: (a: Activity) => void
   onClose: () => void; onOpen: (s: Session) => void; onAsk: (text: string) => void
   /** Away or busy from this day: the Plan's sheet, on Away, starting that day. */
   onAway?: (day: string) => void
-  /** The Plan's card fitting the week around this day's record. */
-  onFit?: (eventId: string) => void
 }) {
   const { plan, replacePlan, toast } = useStore()
   const long = fmtDay(day, { weekday: 'long', day: 'numeric', month: 'long' })
@@ -407,8 +407,10 @@ function DaySheet({ day, today, sessions, events, activities = [], onActivity, o
   const record = events.find((e) => isDayRecord(e))
   const sports = events.filter((e) => !isDayRecord(e))
   const off = !!record?.unavailable
-  // A workout still on a day they can't train: say so and offer the fix.
-  const stuck = off && !past && sessions.some((s) => s.status === 'planned')
+  // Where this day's workout went, when it was moved for it.
+  const movedAway = off && plan ? findMovedFrom(plan, day) : []
+  // A stretch of days: its button says it removes all of them, not just this one.
+  const span = record ? Math.round((Date.parse(record.end_date ?? record.date) - Date.parse(record.date)) / 86400000) + 1 : 1
   const [busy, setBusy] = useState(false)
   const remove = async () => {
     if (!record || !plan) return
@@ -427,13 +429,16 @@ function DaySheet({ day, today, sessions, events, activities = [], onActivity, o
     <Sheet title={relDay(day, today) === fmtDay(day) ? long : `${relDay(day, today)} · ${fmtDay(day, { day: 'numeric', month: 'short' })}`} onClose={onClose}>
       {record && (
         <div className={`day-record${off ? ' off' : ''}`} data-testid="day-record">
-          <p className="day-record-title">{off ? t`You can't train this day` : eventMeta(record)}</p>
-          <p className="muted">{eventName(record)}{record.end_date && record.end_date > record.date ? ` · ${fmtDay(record.date, { day: 'numeric', month: 'short' })} – ${fmtDay(record.end_date, { day: 'numeric', month: 'short' })}` : ''}</p>
-          {stuck && <p className="day-record-warn">{t`This workout is still on it.`}</p>}
+          <p className="day-record-title">{eventName(record)}{record.end_date && record.end_date > record.date ? ` · ${fmtDay(record.date, { day: 'numeric', month: 'short' })} – ${fmtDay(record.end_date, { day: 'numeric', month: 'short' })}` : ''}</p>
+          <p className="muted">{off ? t`No training this day.` : eventMeta(record)}</p>
+          {movedAway.map((s) => (
+            <button key={s.id} className="link-btn day-record-moved" onClick={() => onOpen(s)}>
+              {t`Your ${focusLabel(s.focus)} moved to ${fmtDay(s.date, { weekday: 'long', day: 'numeric', month: 'long' })}.`}
+            </button>
+          ))}
           {!past && (
             <div className="row-end">
-              <button className="btn ghost small" disabled={busy} onClick={() => void remove()}>{off ? t`I can train after all` : t`Back to a normal day`}</button>
-              {stuck && onFit && <button className="btn primary small" disabled={busy} onClick={() => onFit(record.id)}><Trans>Move it</Trans></button>}
+              <button className="btn ghost small" disabled={busy} onClick={() => void remove()}>{off ? (span > 1 ? t`I'm not away after all` : t`I can train after all`) : t`Back to a normal day`}</button>
             </div>
           )}
         </div>
@@ -476,7 +481,7 @@ function DaySheet({ day, today, sessions, events, activities = [], onActivity, o
           <button className="btn secondary block" onClick={() => onAsk(isToday ? t`I trained today but it isn't logged. Can you help me log it?` : t`I trained on ${long} but it isn't logged. Can you help me log it?`)}>
             <Trans>Log a workout I did</Trans>
           </button>
-        ) : (
+        ) : off ? null : (
           <button className="btn secondary block" onClick={() => onAsk(isToday ? t`Can you add a workout today?` : t`Can you add a workout on ${long}?`)}>
             {sessions.length ? t`Add another workout with the coach` : t`Plan a workout with the coach`}
           </button>
@@ -625,14 +630,12 @@ function WeekCard({ sessions, stretches = [], events = [], today, onDay, active,
           // A rest day with stretching: a lighter mark, a tick once done (a missed one is no miss).
           const stretch = on.length ? undefined : stretches.find((x) => x.date === d && x.status !== 'skipped')
           const s = on.find((x) => x.status === 'done') ?? on.find((x) => isOpen(x)) ?? on[0] ?? stretch
-          // A day they can't train looks off, whatever is planned (a workout still on it
-          // gets a warning mark; the day sheet offers to move it).
+          // A day they can't train looks off (its workout is moved or skipped for it).
           const off = s?.status !== 'done' && events.some((e) => e.unavailable && eventCovers(e, d))
-          const stuck = off && on.some((x) => isOpen(x)) && d >= today
           const state = off ? 'off' : !s ? 'rest' : stretch ? 'stretch' : s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : d < today && isOpen(s) ? 'missed' : 'planned'
           const stateWord = { off: t`can't train`, rest: t`rest day`, done: t`done`, skipped: t`skipped`, missed: t`missed`, planned: t`planned`, stretch: stretch?.status === 'done' ? t`done` : t`planned` }[state]
           const imported = active?.has(d) ?? false
-          const what = (s && !off ? `${focusLabel(s.focus)}, ${stateWord}` : stateWord) + (stuck ? `, ${t`a workout is still on it`}` : '') + (imported ? `, ${t`workout from your watch or phone`}` : '')
+          const what = (s && !off ? `${focusLabel(s.focus)}, ${stateWord}` : stateWord) + (imported ? `, ${t`workout from your watch or phone`}` : '')
           return (
             <button
               key={d}
@@ -643,11 +646,18 @@ function WeekCard({ sessions, stretches = [], events = [], today, onDay, active,
               <span className="dow">{fmtDay(d, { weekday: 'narrow' })}</span>
               <span className="dot">{state === 'done' || stretch?.status === 'done' ? <Icon name="check" size={14} /> : fmtDay(d, { day: 'numeric' })}</span>
               {imported && <span className="mark" aria-hidden="true" />}
-              {stuck && <span className="mark warn" aria-hidden="true" />}
             </button>
           )
         })}
       </div>
+      {/* Why days are crossed out: what they said about them, in their words. */}
+      {events.filter((e) => e.unavailable && e.date <= days[6] && (e.end_date ?? e.date) >= days[0]).map((e) => (
+        <p key={e.id} className="muted week-off">
+          {e.end_date && e.end_date > e.date
+            ? t`${eventName(e)} · ${fmtDay(e.date, { day: 'numeric', month: 'short' })} – ${fmtDay(e.end_date, { day: 'numeric', month: 'short' })} · no training`
+            : t`${eventName(e)} · ${fmtDay(e.date, { weekday: 'long' })} · no training`}
+        </p>
+      ))}
       {children}
     </section>
   )
@@ -848,4 +858,73 @@ function Attention() {
   }
   if (items.length === 0) return null
   return <section className="card attention" data-testid="attention" aria-label={t`Needs attention`}><div className="needs">{items}</div></section>
+}
+
+/** The open workouts a change moved away from `day`. */
+function findMovedFrom(plan: Plan, day: string): Session[] {
+  return allSessions(plan).filter((s) => s.date !== day && isOpen(s)
+    && (s.change?.items ?? []).some((i) => i.kind === 'moved' && i.day_from === day))
+}
+
+
+/** A day they can't train that still has a workout on it (saved before the app cleared
+ *  such days itself): fitted at once, the same way the card would, and said on a
+ *  "Plan updated" card: each workout, where it went, and Undo. */
+function useClearDaysOff(): { card: ReactNode } {
+  const { plan, replacePlan, reloadPlan, toast, offline } = useStore()
+  const tried = useRef(new Set<string>())
+  const [done, setDone] = useState<{ preview: AdaptPreview; event: PlannedEvent; version: number | null; undone?: boolean } | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!plan || offline) return
+    const today = isoDay(new Date())
+    const open = allSessions(plan).filter((s) => isOpen(s) && s.date >= today)
+    const hit = (plan.events ?? []).find((e) => e.unavailable && !tried.current.has(e.id)
+      && open.some((s) => eventCovers(e, s.date)))
+    if (!hit) return
+    tried.current.add(hit.id)
+    void (async () => {
+      try {
+        const out = await fitEvent(plan.id, hit.id)
+        if (!out.applied) return
+        await reloadPlan()
+        setDone({ preview: out, event: hit, version: out.expected_version ?? null })
+      } catch { /* tried again next time the app opens */ }
+    })()
+  }, [plan, offline, reloadPlan])
+  if (!done) return { card: null }
+  const pick = (done.preview.options ?? []).find((o) => o.recommended) ?? done.preview.options?.[0]
+  const changes = pick?.changes ?? []
+  const e = done.event
+  const when = e.end_date && e.end_date > e.date
+    ? `${fmtDay(e.date, { day: 'numeric', month: 'short' })} – ${fmtDay(e.end_date, { day: 'numeric', month: 'short' })}`
+    : fmtDay(e.date, { weekday: 'long', day: 'numeric', month: 'short' })
+  const undo = async () => {
+    if (!plan || done.version == null) return
+    setBusy(true)
+    try {
+      replacePlan(await undoChange(plan.id, done.version))
+      setDone({ ...done, undone: true })
+    } catch (err) {
+      toast(errMsg(err), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return {
+    card: (
+      <section className="card" data-testid="days-off-fitted">
+        <p className={done.undone ? 'sub' : 'ok-text'}>{done.undone ? <Trans>Undone</Trans> : <><Icon name="check" size={14} /> <Trans>Plan updated</Trans></>}</p>
+        <h3>{t`Your workouts around ${eventName(e)} (${when})`}</h3>
+        {/* A workout dropped for the days off says why, not just "Skipped". */}
+        {!done.undone && <ChangeList changes={changes.map((c) => c.tag === 'skipped' && eventCovers(e, c.date) ? { ...c, lines: [t`Dropped: you can't train that day`] } : c)} />}
+        <div className="row-end">
+          {!done.undone && done.version != null && plan?.version === done.version && (
+            <button className="btn ghost small" disabled={busy} onClick={() => void undo()}><Trans>Undo these changes</Trans></button>
+          )}
+          <button className="btn secondary small" onClick={() => setDone(null)}><Trans>OK</Trans></button>
+        </div>
+      </section>
+    ),
+  }
 }

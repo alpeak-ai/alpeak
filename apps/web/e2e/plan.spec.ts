@@ -126,10 +126,10 @@ test('an event fits the week straight away; Apply says what changed, on the card
   await expect(done.getByRole('button', { name: 'Undo' })).toBeVisible()
 
   // The changed workout says so in the plan, and its sheet says what changed.
-  // Its label says what it changed for, in the athlete's words (Thib: not a bare "Changed").
-  const pill = page.getByTestId('changed-pill').first()
-  await expect(pill).toHaveText('Around Bouldering')
-  await pill.click()
+  // No bare "Changed" label, and none for a sport (Thib: "Around Escalade" said nothing);
+  // the workout's sheet says what changed.
+  await expect(page.getByTestId('changed-pill')).toHaveCount(0)
+  await page.locator('.srow[data-changed="true"]').first().getByRole('button').first().click()
   await page.getByRole('button', { name: 'Workout details' }).first().click()
   await expect(page.getByTestId('workout-changed')).toBeVisible()
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()

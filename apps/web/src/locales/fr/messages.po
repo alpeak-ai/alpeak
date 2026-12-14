@@ -1026,11 +1026,6 @@ msgstr "Appliquer"
 msgid "Apps you connect"
 msgstr "Applications connectées"
 
-#. placeholder {0}: eventName(hit)
-#: src/components/Plan.tsx
-msgid "Around {0}"
-msgstr "{0} oblige"
-
 #. placeholder {0}: planned.display_name
 #: src/components/DoneInsteadSheet.tsx
 msgid "As planned: {0}"

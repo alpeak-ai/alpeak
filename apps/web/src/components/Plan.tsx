@@ -364,24 +364,16 @@ export function Plan() {
   )
 }
 
-/** Why a workout ahead changed, in their life's words: the day off, trip, short day or
- *  sport that the change was made around (its name, e.g. "Travel", "Escalade"). None when
- *  no day they told the app about explains it: a bare "Changed" says nothing. */
+/** Why a workout ahead changed, in their life's words: the day off, trip or short day it
+ *  was changed for (its name, e.g. "Travel"). None otherwise: a bare "Changed" says nothing. */
 function lifeReason(s: Session, events: PlannedEvent[]): string | null {
   if (!s.change) return null
+  // Only a day they named (a trip, a day off, less time) labels the workout: its name
+  // says what the day is. Anything else gets no label (Thib: "Around Escalade" said nothing).
   const covers = (e: PlannedEvent, d: string) => e.date <= d && (e.end_date ?? e.date) >= d
-  const near = (e: PlannedEvent, d: string) => {
-    const gap = (x: string, y: string) => Math.abs(Date.parse(x) - Date.parse(y)) / 86400000
-    return gap(e.date, d) <= 1 || gap(e.end_date ?? e.date, d) <= 1 || covers(e, d)
-  }
-  // Moved off a day: the day it left. Else what this day is, then a sport next to it.
   const from = (s.change.items ?? []).find((i) => i.kind === 'moved')?.day_from
-  const days = from ? [from, s.date] : [s.date]
-  const hit = events.find((e) => days.some((d) => covers(e, d)))
-    ?? events.find((e) => !e.unavailable && days.some((d) => near(e, d)))
-  if (!hit) return null
-  // A day record names the day itself ("Travel"); a sport is what the week moved around.
-  return isDayRecord(hit) ? eventName(hit) : t`Around ${eventName(hit)}`
+  const hit = events.find((e) => isDayRecord(e) && [s.date, ...(from ? [from] : [])].some((d) => covers(e, d)))
+  return hit ? eventName(hit) : null
 }
 
 function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, onMenu, onOpen }: {
@@ -412,7 +404,7 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
     )
   }
   return (
-    <div ref={ref} className={`srow ${state}${stretch ? ' stretch' : ''}${expanded ? ' open' : ''}`}>
+    <div ref={ref} className={`srow ${state}${stretch ? ' stretch' : ''}${expanded ? ' open' : ''}`} data-changed={s.change ? 'true' : undefined}>
       <button className="srow-main" onClick={onToggle} aria-expanded={expanded}>
         <span className="srow-date">
           <span className="dow">{fmtDay(s.date, { weekday: 'short' })}</span>

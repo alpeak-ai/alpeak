@@ -105,3 +105,13 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
     change that touches the UI, go through the real flow as a user (an e2e test, plus
     screenshots of each step: before, the tap, after) and check it against this rule. Show
     the walkthrough with the pull request.
+14. **Blind user review before any screen change is handed over:** the author of a screen
+    reads it through the code and can't judge it (a day sheet shipped saying "This workout
+    is still on it."). Give the phone screenshots of the flow and one line of the person's
+    real-life situation, nothing else (no code, no PR text, no feature or file names), to a
+    fresh reviewer: `scripts/user_review.py prompt` makes the brief; a coding agent runs it
+    in a new subagent, never in its own context. Fix every BLOCKS/CONFUSES it finds, or
+    raise it with the owner; re-review a fix with a new reviewer. Put the result in the PR
+    description's `## User review` section and the verdict in the merge request to the
+    owner. CI's `User review` check fails a UI pull request without it. How:
+    [`docs/user-review.md`](docs/user-review.md).

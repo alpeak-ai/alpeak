@@ -211,6 +211,8 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
             "exercises": [p.display_name for p in prescriptions]})
     sports = [events.describe(e) for e in plan.events
               if e.series and _inside(e, first, last)]
+    days_now = [events.describe(e) for e in plan.events
+                if not e.series and _inside(e, first, last)]
     weeks = [f"{(first + timedelta(days=7 * i)).isoformat()} to "
              f"{(first + timedelta(days=7 * i + 6)).isoformat()}" for i in range(WEEKS)]
     system = (
@@ -223,8 +225,11 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "- days: only the unusual days, one entry per date: off (can't train), equipment "
         "(training with other equipment than usual: say which), short (less time: "
         "max_minutes), sport (another sport or activity: its intensity). A stretch (\"from Saturday for a week\", \"next week\", \"the next 3 "
-        "days\") is every date in it. Resolve dates from today exactly; a weekday alone is "
-        "its next occurrence (today counts).\n"
+        "days\") is every date in it, days without a workout included. Resolve dates from "
+        "today exactly; a weekday alone is its next occurrence (today counts), and a day "
+        "named after another (\"that Saturday\") is in the same week as it.\n"
+        "- Their days as you wrote them last time are given: keep the dates you gave the "
+        "older notes then; only the newest note is new to place.\n"
         "- workouts: every workout listed, each with the date it goes on or null to skip it. "
         "Think about each week as a whole, as a good coach would: workouts, sports and days "
         "off together. A sport counts as training: no workout on a moderate or hard sport "
@@ -244,6 +249,7 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         f"Weeks you write: {'; '.join(weeks)}.\n"
         f"Workouts:\n{json.dumps(workouts, ensure_ascii=False, indent=1)}\n"
         f"Sports already planned around (leave them): {sports or 'none'}\n"
+        f"Their days as you wrote them last time: {days_now or 'none'}\n"
         "What they told you about their days, oldest first:\n"
         + "\n".join(f"- ({n.on.isoformat()}) {n.said}" for n in notes)
         + (f"\n\nYour last answer didn't work: {problems}. Fix that." if problems else ""))

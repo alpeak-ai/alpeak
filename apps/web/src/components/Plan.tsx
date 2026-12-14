@@ -105,7 +105,9 @@ export function Plan() {
     const best = Math.max(0, (preview.options ?? []).findIndex((o) => o.recommended))
     const diff = withOption(preview, best)
     let version: number | null = null
-    if (preview.options?.length && diff.ops.length) {
+    if (preview.applied) {
+      version = preview.expected_version ?? null
+    } else if (preview.options?.length && diff.ops.length) {
       const p = await adaptApply(planId, diff)
       replacePlan(p)
       version = p.version

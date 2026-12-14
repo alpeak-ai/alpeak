@@ -279,6 +279,8 @@ export type ChangeTag = 'lighter' | 'harder' | 'moved' | 'skipped' | 'changed'
 /** What the last plan change did to a workout. */
 export interface SessionChange {
   lines: string[]
+  /** The facts behind the lines (a move keeps the day it came from). */
+  items?: { kind: string; day_from?: string | null }[]
   tag: ChangeTag
   at: string
 }

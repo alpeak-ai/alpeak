@@ -1218,6 +1218,14 @@ msgstr "{new} remplace {old} dans tes prochaines séances."
 msgid "In place of {old}."
 msgstr "À la place de {old}."
 
+#: app/coach/event_service.py
+msgid "You can't train that day."
+msgstr "Tu ne peux pas t’entraîner ce jour-là."
+
+#: app/coach/event_service.py
+msgid "Skip the workouts on the days you can't train"
+msgstr "Annuler les séances des jours où tu ne peux pas t’entraîner"
+
 #: app/coach/events.py
 msgctxt "planned sport in a sentence"
 msgid "{activity}"

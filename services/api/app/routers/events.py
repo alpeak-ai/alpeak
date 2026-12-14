@@ -77,6 +77,22 @@ def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_i
     return event_service.preview_out(plan, reschedule)
 
 
+@router.post("/plans/{plan_id}/events/{event_id}/fit", response_model=AdaptPreviewOut)
+def event_fit(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
+              ) -> AdaptPreviewOut:
+    """Fit the plan around an event already on it and save the best way at once (Undo on
+    the card): a day off that still has a workout on it is never left like that."""
+    c = get_container()
+    plan = _plan(plan_id, user_id)
+    event = next((e for e in plan.events if e.id == event_id), None)
+    if event is None:
+        raise HTTPException(404, "event not found")
+    try:
+        return event_service.fit_now(c.repo, c.catalog, user_id, plan, event)
+    except PlanVersionConflict as e:
+        raise HTTPException(409, {"reason": "version_conflict"}) from e
+
+
 @router.delete("/plans/{plan_id}/events/{event_id}", response_model=Plan)
 def delete_event(plan_id: str, event_id: str, series: bool = False,
                  user_id: str = Depends(get_user_id)) -> Plan:

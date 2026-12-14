@@ -118,6 +118,19 @@ msgstr "{0, plural, one {# séance enregistrée synchronisée} other {# séances
 msgid "{0, plural, one {The top is right there: # workout to go.} other {The top is right there: # workouts to go.}}"
 msgstr "{0, plural, one {Le sommet est juste là : plus que # séance.} other {Le sommet est juste là : plus que # séances.}}"
 
+#. placeholder {0}: eventName(e)
+#. placeholder {1}: fmtDay(e.date, { day: 'numeric', month: 'short' })
+#. placeholder {2}: fmtDay(e.end_date, { day: 'numeric', month: 'short' })
+#: src/components/Today.tsx
+msgid "{0} · {1} – {2} · no training"
+msgstr "{0} · {1} – {2} · pas d’entraînement"
+
+#. placeholder {0}: eventName(e)
+#. placeholder {1}: fmtDay(e.date, { weekday: 'long' })
+#: src/components/Today.tsx
+msgid "{0} · {1} · no training"
+msgstr "{0} · {1} · pas d’entraînement"
+
 #. placeholder {0}: p.display_name
 #. placeholder {1}: lighterSets.length
 #: src/components/LiveWorkout.tsx
@@ -718,10 +731,6 @@ msgstr "Un peu sur toi"
 #: src/components/AdminInsights.tsx
 msgid "A workout in their first week"
 msgstr "Une séance la première semaine"
-
-#: src/components/Today.tsx
-msgid "a workout is still on it"
-msgstr "une séance y est encore prévue"
 
 #: src/lib/muscles.ts
 msgid "abductors"
@@ -1873,6 +1882,10 @@ msgstr "Télécharger mes données"
 msgid "Drop"
 msgstr "Retirer"
 
+#: src/components/Today.tsx
+msgid "Dropped: you can't train that day"
+msgstr "Annulée : tu ne peux pas t’entraîner ce jour-là"
+
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Dumbbells"
@@ -2695,6 +2708,10 @@ msgstr "J’ai 18 ans ou plus, et j’accepte que l’IA utilise mes données d�
 msgid "I'm 18 or older."
 msgstr "J’ai 18 ans ou plus."
 
+#: src/components/Today.tsx
+msgid "I'm not away after all"
+msgstr "Finalement, je ne pars pas"
+
 #: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
 msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
@@ -3319,10 +3336,6 @@ msgstr "Motivation"
 msgid "Move"
 msgstr "Déplacer"
 
-#: src/components/Today.tsx
-msgid "Move it"
-msgstr "La déplacer"
-
 #: src/components/SessionSheets.tsx
 msgid "Move it anyway"
 msgstr "La déplacer quand même"
@@ -3609,6 +3622,10 @@ msgid "No time"
 msgstr "Pas le temps"
 
 #: src/components/Today.tsx
+msgid "No training this day."
+msgstr "Pas d’entraînement ce jour-là."
+
+#: src/components/Today.tsx
 msgid "No workout logged."
 msgstr "Aucune séance enregistrée."
 
@@ -3773,6 +3790,10 @@ msgstr "Hors ligne. Coach indisponible."
 #: src/components/Plan.tsx
 msgid "Offline. Showing the saved plan; logs are queued."
 msgstr "Hors ligne. Tu vois ton entraînement tel qu’il était enregistré ; ce que tu notes partira au retour du réseau."
+
+#: src/components/Today.tsx
+msgid "OK"
+msgstr "OK"
 
 #: src/components/CalendarLink.tsx
 #: src/components/SoundsRow.tsx
@@ -4045,6 +4066,7 @@ msgstr "Onglet Entraînement"
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
+#: src/components/Today.tsx
 msgid "Plan updated"
 msgstr "Entraînement mis à jour"
 
@@ -5318,10 +5340,6 @@ msgstr "Cette version de l’application ne marche plus. Mets-la à jour pour co
 msgid "This week"
 msgstr "Cette semaine"
 
-#: src/components/Today.tsx
-msgid "This workout is still on it."
-msgstr "Une séance est encore prévue ce jour-là."
-
 #: src/components/LiveWorkout.tsx
 msgid "time"
 msgstr "durée"
@@ -5528,10 +5546,15 @@ msgstr "Désactiver"
 msgid "Undo"
 msgstr "Annuler"
 
+#: src/components/Today.tsx
+msgid "Undo these changes"
+msgstr "Annuler ces changements"
+
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
 msgid "Undone"
@@ -6119,10 +6142,6 @@ msgstr "Tu donnes ton accord au départ. Tu peux le retirer à tout moment dans 
 msgid "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
 msgstr "Tu repasses les questions du début et tu repars sur un nouvel entraînement. Tes séances enregistrées, ton profil et ta discussion avec le coach restent."
 
-#: src/components/Today.tsx
-msgid "You can't train this day"
-msgstr "Tu ne peux pas t’entraîner ce jour-là"
-
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
@@ -6161,6 +6180,12 @@ msgstr "Tu es sur la liste"
 #: src/components/SummitSheet.tsx
 msgid "You're past halfway. The view is getting good."
 msgstr "Tu as passé la moitié, et la vue commence à valoir le coup."
+
+#. placeholder {0}: focusLabel(s.focus)
+#. placeholder {1}: fmtDay(s.date, { weekday: 'long', day: 'numeric', month: 'long' })
+#: src/components/Today.tsx
+msgid "Your {0} moved to {1}."
+msgstr "Ta séance {0} est déplacée au {1}."
 
 #: src/components/You.tsx
 msgid "Your account and membership stay. This can't be undone."
@@ -6348,6 +6373,11 @@ msgstr "Tes séances"
 #: src/components/Welcome.tsx
 msgid "Your workouts and recovery come in on their own. The coach uses them to set up your training."
 msgstr "Tes séances et ta récupération arrivent toutes seules. Le coach s’en sert pour configurer ton entraînement."
+
+#. placeholder {0}: eventName(e)
+#: src/components/Today.tsx
+msgid "Your workouts around {0} ({when})"
+msgstr "Tes séances autour de « {0} » ({when})"
 
 #. placeholder {0}: ladder.rung_names[measured.rung] ?? measured.rung_name
 #: src/components/ProfileCards.tsx

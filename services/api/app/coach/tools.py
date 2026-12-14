@@ -534,6 +534,8 @@ class ToolContext:
     dislikes_checked: bool = False
     # plan_event saved days this turn: the week is already fitted around them in one pass.
     days_fitted: bool = False
+    # The model gateway, for tools that ask a model themselves (the week writer).
+    gateway: object | None = None
 
 
 # Tools that write at once, during the turn (a plan change is saved when the turn ends). One turn
@@ -1958,6 +1960,10 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
     today = date.today()
+    if not parsed.every_week and _writer_on(ctx):
+        written = _write_weeks(ctx, plan, today)
+        if written is not None:
+            return written
     # Equipment is never assumed: a kit the athlete didn't name is asked for, with the
     # workouts fitted to body weight meanwhile.
     said = f"{ctx.athlete_words} {ctx.message}"
@@ -2055,6 +2061,37 @@ def _stretch_as_said(parsed: PlanEventArgs, ctx: ToolContext, plan: Plan,
     return parsed, inherited
 
 
+def _writer_on(ctx: ToolContext) -> bool:
+    from app.coach import week_writer
+    from app.models.usage import Feature
+    gw = ctx.gateway
+    return (gw is not None and not getattr(gw, "is_offline", lambda _f: True)(
+        Feature.week_writing) and week_writer.is_on(ctx.repo, ctx.user_id))
+
+
+def _write_weeks(ctx: ToolContext, plan: Plan, today: date) -> dict | None:
+    """The weeks written again from the programme and every note about their days, with
+    this message as the newest (switch week_writer, app/coach/week_writer.py). None when
+    the model's weeks kept breaking a plan rule: the days are then fitted the usual way."""
+    from app.coach import event_service, week_writer
+
+    try:
+        w = week_writer.write(ctx.repo, ctx.catalog, ctx.gateway, plan, ctx.message,
+                              today=today)
+    except week_writer.WriterGaveUp as exc:
+        logger.warning("week writer gave up, fitting the usual way: %s", exc)
+        return None
+    except PlanVersionConflict:
+        return {"ok": False, "conflict": True,
+                "detail": "plan changed concurrently — try again"}
+    preview = event_service.preview_out(w.plan, w.reschedule)
+    ctx.days_fitted = True
+    return {"ok": True, **preview.model_dump(mode="json"),
+            "accepted": list(preview.accepted), "writer": True, "writer_summary": w.summary,
+            "shown": w.summary, "kit_unknown": w.ask_equipment, "kept": [],
+            "updated": False, "weeks": 1, "fits": w.reschedule.fits}
+
+
 def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
     from app.coach import ad_hoc, event_service, events
 
@@ -2062,6 +2099,11 @@ def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
     plan = ctx.plan_provider()
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
+    if not parsed.every_week and _writer_on(ctx) and any(
+            not e.series for e in plan.events):
+        written = _write_weeks(ctx, plan, date.today())
+        if written is not None:
+            return written
     day = None
     if parsed.day:
         try:

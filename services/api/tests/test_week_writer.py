@@ -1,0 +1,157 @@
+"""The week writer's code side (app/coach/week_writer.py): what it builds from a written
+week. The model's answer is given here as the plain data it returns; the model itself is
+exercised by the live scenarios (tag life_days)."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+from app.coach import days, week_writer
+from app.coach.week_writer import WriterDay, WriterOut, WriterWorkout
+from app.data.exercise_db import fits
+from app.models import DiffOpType, PlanDiff, SessionStatus
+from tests.test_planned_events import _api_plan, catalog, client  # noqa: F401  (fixtures)
+
+
+def _window(plan):
+    today = date.today()
+    first = today - timedelta(days=today.weekday())
+    last = first + timedelta(days=7 * week_writer.WEEKS - 1)
+    return today, first, last, week_writer._pool(plan, first, last, today)
+
+
+def _first_open(pool):
+    return min(pool.values(), key=lambda s: s.date)
+
+
+def test_a_day_off_then_bands_puts_the_workout_back_in_its_bands_version(client):  # noqa: F811
+    from app.coach import adaptation
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    today, first, last, pool = _window(plan)
+    s = _first_open(pool)
+    ctx = days._context(c.repo, c.catalog, plan)
+    # "Friday is off": skipped.
+    off = WriterOut(days=[WriterDay(date=s.date.isoformat(), kind="off")],
+                    workouts=[WriterWorkout(id=x.id, date=None if x.id == s.id
+                                            else x.date.isoformat()) for x in pool.values()],
+                    summary="x")
+    placed, wrong = week_writer._placed(off, pool, first, last, today)
+    assert not wrong and placed[s.id] is None
+    ops = week_writer._ops(plan, pool, placed, week_writer._events(off, first, last),
+                           c.catalog, ctx)
+    assert [(o.op, o.session_id) for o in ops] == [(DiffOpType.set_session_status, s.id)]
+    after = adaptation.apply_diff(plan, PlanDiff(ops=ops), c.catalog)
+    s_after = next(x for x in after.all_sessions() if x.id == s.id)
+    s_after.base_date, s_after.base_prescriptions = s.date, list(s.prescriptions)
+    # "Actually Friday with bands": nothing remembered, it's written again from the
+    # programme: back on its day, planned, every exercise doable with bands.
+    pool2 = week_writer._pool(after, first, last, today)
+    assert s.id in pool2
+    bands = WriterOut(days=[WriterDay(date=s.date.isoformat(), kind="equipment",
+                                      equipment=["bands"])],
+                      workouts=[WriterWorkout(id=x.id, date=(x.base_date or x.date).isoformat())
+                                for x in pool2.values()], summary="x")
+    placed2, wrong2 = week_writer._placed(bands, pool2, first, last, today)
+    assert not wrong2 and placed2[s.id] == s.date
+    written = week_writer._events(bands, first, last)
+    assert written[0].equipment == ["bands"]
+    ops2 = week_writer._ops(after, pool2, placed2, written, c.catalog, ctx)
+    back = adaptation.apply_diff(after, PlanDiff(ops=ops2), c.catalog)
+    w = next(x for x in back.all_sessions() if x.id == s.id)
+    assert w.status == SessionStatus.planned and w.date == s.date
+    assert all(fits(c.catalog.get(p.exercise_id), ["bands"]) for p in w.prescriptions
+               if c.catalog.get(p.exercise_id))
+
+
+def test_a_run_of_the_same_days_is_one_event_and_off_days_never_hold_a_workout(client):  # noqa: F811
+    plan = _api_plan(4)
+    today, first, last, pool = _window(plan)
+    s = _first_open(pool)
+    d = s.date
+    out = WriterOut(days=[WriterDay(date=(d + timedelta(days=i)).isoformat(), kind="off",
+                                    label="Flu") for i in range(3)],
+                    workouts=[WriterWorkout(id=x.id, date=x.date.isoformat())
+                              for x in pool.values()], summary="x")
+    written = week_writer._events(out, first, last)
+    assert [(e.date, e.end_date, e.unavailable) for e in written] == [
+        (d, d + timedelta(days=2), True)]
+    placed, wrong = week_writer._placed(out, pool, first, last, today)
+    # The model left a workout on a day off: the code skips it and says why (the model
+    # gets that back once).
+    assert placed[s.id] is None and any("can't train" in w for w in wrong)
+
+
+def test_a_short_day_trims_the_workout_from_its_programme_version(client):  # noqa: F811
+    from app.container import get_container
+    from app.models.plan import session_seconds
+
+    c = get_container()
+    plan = _api_plan(4)
+    today, first, last, pool = _window(plan)
+    s = _first_open(pool)
+    out = WriterOut(days=[WriterDay(date=s.date.isoformat(), kind="short", max_minutes=20)],
+                    workouts=[WriterWorkout(id=x.id, date=x.date.isoformat())
+                              for x in pool.values()], summary="x")
+    placed, _ = week_writer._placed(out, pool, first, last, today)
+    ops = week_writer._ops(plan, pool, placed, week_writer._events(out, first, last),
+                           c.catalog, days._context(c.repo, c.catalog, plan))
+    [op] = [o for o in ops if o.session_id == s.id]
+    assert op.op == DiffOpType.set_exercises
+    shorter = s.model_copy(update={"prescriptions": op.new_prescriptions})
+    assert session_seconds(shorter) < session_seconds(s)
+
+
+def test_the_switch_is_off_without_a_working_model(client):  # noqa: F811
+    from app.coach.tools import ToolContext, _writer_on
+    from app.container import get_container
+    from app.models import SINGLE_USER_ID
+
+    c = get_container()
+    plan = _api_plan(4)
+    ctx = ToolContext(repo=c.repo, catalog=c.catalog, memory=None, user_id=SINGLE_USER_ID,
+                      conversation_id="main", plan_provider=lambda: plan, gateway=c.gateway)
+    # Keyless tests run offline: the day records path answers.
+    assert _writer_on(ctx) is False
+
+
+def test_a_sport_day_is_its_own_event_with_the_sports_muscles():
+    today = date.today()
+    first = today - timedelta(days=today.weekday())
+    last = first + timedelta(days=27)
+    wed = first + timedelta(days=9)
+    out = WriterOut(days=[WriterDay(date=wed.isoformat(), kind="sport", label="climbing",
+                                    intensity="hard", minutes=120)], summary="x")
+    [e] = week_writer._events(out, first, last)
+    assert (e.date, e.intensity.value, e.unavailable, e.equipment) == (wed, "hard", False, None)
+    assert e.muscles  # climbing loads the back and arms
+
+
+def test_weeks_that_keep_breaking_a_rule_are_never_saved(client):  # noqa: F811
+    """The model's own picks follow the rules: after every attempt still puts a workout on
+    a day they can't train, nothing is saved and the caller fits the days the usual way."""
+    import pytest
+
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    today, _first, _last, pool = _window(plan)
+    s = _first_open(pool)
+    asked = []
+
+    class Stubborn:
+        def complete_json(self, **kw):
+            asked.append(kw)
+            return WriterOut(days=[WriterDay(date=s.date.isoformat(), kind="off")],
+                             workouts=[WriterWorkout(id=x.id, date=x.date.isoformat())
+                                       for x in pool.values()], summary="x"), None
+
+    with pytest.raises(week_writer.WriterGaveUp):
+        week_writer.write(c.repo, c.catalog, Stubborn(), plan, "Friday is off", today=today)
+    assert len(asked) == week_writer.ATTEMPTS
+    assert "can't train" in asked[-1]["messages"][-1]["content"]
+    saved = c.repo.get_plan(plan.id)
+    assert saved is not None and not saved.day_notes and saved.version == plan.version

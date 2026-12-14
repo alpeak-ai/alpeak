@@ -7,7 +7,7 @@ import { useFeature } from '../lib/features'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, ChangeTag, PlannedEvent, Session } from '../types'
 import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
-import { EventRow, EventSheet, OptionsCard, eventWhen, takeAwayRequest, withOption } from './EventCards'
+import { EventRow, EventSheet, OptionsCard, eventName, eventWhen, takeAwayRequest, takeEventCardRequest, withOption } from './EventCards'
 import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
 import { ForecastCard } from './Forecast'
@@ -96,6 +96,11 @@ export function Plan() {
   }
 
   /** An event's card, with its best way saved straight away (the athlete can switch). */
+  // From Today's day sheet: open that event's card ("Fit the week around it").
+  const [cardAsk] = useState<string | null>(() => takeEventCardRequest())
+  useEffect(() => {
+    if (cardAsk && planId) void run('event-options', async () => { await showCard(await eventOptions(planId, cardAsk)) })
+  }, [cardAsk, planId])
   const showCard = async (preview: AdaptPreview) => {
     const best = Math.max(0, (preview.options ?? []).findIndex((o) => o.recommended))
     const diff = withOption(preview, best)
@@ -320,7 +325,7 @@ export function Plan() {
       )}
       {eventMenu && (
         <ActionSheet
-          title={`${eventMenu.activity} · ${eventWhen(eventMenu)}`}
+          title={`${eventName(eventMenu)} · ${eventWhen(eventMenu)}`}
           onClose={() => setEventMenu(null)}
           actions={[
             { label: t`Fit the week around it`, onClick: () => void run('event-options', async () => { await showCard(await eventOptions(planId, eventMenu.id)) }) },

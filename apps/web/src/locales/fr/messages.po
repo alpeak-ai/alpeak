@@ -719,6 +719,10 @@ msgstr "Un peu sur toi"
 msgid "A workout in their first week"
 msgstr "Une séance la première semaine"
 
+#: src/components/Today.tsx
+msgid "a workout is still on it"
+msgstr "une séance y est encore prévue"
+
 #: src/lib/muscles.ts
 msgid "abductors"
 msgstr "abducteurs"
@@ -1082,6 +1086,10 @@ msgstr "Retour"
 msgid "Back to {0}"
 msgstr "Revenir à {0}"
 
+#: src/components/Today.tsx
+msgid "Back to a normal day"
+msgstr "Revenir à une journée normale"
+
 #: src/components/LoginPage.tsx
 msgid "Back to Alpeak"
 msgstr "Retour à Alpeak"
@@ -1282,6 +1290,10 @@ msgstr "Impossible de charger ceci pour le moment. Réessaie une fois en ligne."
 #: src/components/GuestSetup.tsx
 msgid "Can't reach Alpeak"
 msgstr "Impossible de joindre Alpeak"
+
+#: src/components/Today.tsx
+msgid "can't train"
+msgstr "pas d’entraînement possible"
 
 #: src/components/EventCards.tsx
 msgid "Can't train"
@@ -2636,6 +2648,10 @@ msgstr "J’accepte que mes données d’entraînement et de santé, y compris c
 msgid "I already have an account"
 msgstr "J’ai déjà un compte"
 
+#: src/components/Today.tsx
+msgid "I can train after all"
+msgstr "Finalement, je peux m’entraîner"
+
 #. placeholder {0}: activityTitle(a)
 #. placeholder {1}: a.minutes
 #. placeholder {2}: weekday(a.day)
@@ -3302,6 +3318,10 @@ msgstr "Motivation"
 #: src/components/SessionSheets.tsx
 msgid "Move"
 msgstr "Déplacer"
+
+#: src/components/Today.tsx
+msgid "Move it"
+msgstr "La déplacer"
 
 #: src/components/SessionSheets.tsx
 msgid "Move it anyway"
@@ -5298,6 +5318,10 @@ msgstr "Cette version de l’application ne marche plus. Mets-la à jour pour co
 msgid "This week"
 msgstr "Cette semaine"
 
+#: src/components/Today.tsx
+msgid "This workout is still on it."
+msgstr "Une séance est encore prévue ce jour-là."
+
 #: src/components/LiveWorkout.tsx
 msgid "time"
 msgstr "durée"
@@ -6094,6 +6118,10 @@ msgstr "Tu donnes ton accord au départ. Tu peux le retirer à tout moment dans 
 #: src/components/You.tsx
 msgid "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
 msgstr "Tu repasses les questions du début et tu repars sur un nouvel entraînement. Tes séances enregistrées, ton profil et ta discussion avec le coach restent."
+
+#: src/components/Today.tsx
+msgid "You can't train this day"
+msgstr "Tu ne peux pas t’entraîner ce jour-là"
 
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx

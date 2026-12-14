@@ -1337,6 +1337,7 @@ class Orchestrator:
             user_id=user_id,
             conversation_id=conversation_id,
             plan_provider=lambda: _latest_plan(self.repo, user_id),
+            gateway=self.gateway,
         )
         with timing.step("context"):
             bundle = self.memory.assemble_context(conversation_id, user_id, plan)
@@ -2063,6 +2064,13 @@ def _event_reply(out: dict, model_reply: str) -> str:
     does, so the reply can't promise more than the card, contradict it, ask again for
     what was said, or talk in plan-rule terms. `model_reply` is kept for the signature."""
     del model_reply
+    if out.get("writer"):
+        # The week writer's own words about the week it wrote (the card lists each change).
+        parts = [str(out.get("writer_summary") or i18n._("Nothing in the plan needs to change."))]
+        if out.get("kit_unknown"):
+            parts.append(i18n._("What will you have there?"))
+            _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))
+        return "\n\n".join(parts)
     what = str(out.get("shown") or out.get("described") or i18n._("it"))
     head = (i18n._("Updated: **{what}**.", what=what) if out.get("updated")
             else i18n._("Noted: **{what}**.", what=what))

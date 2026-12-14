@@ -77,6 +77,12 @@ FEATURES: tuple[Feature, ...] = (
         default="off",
     ),
     Feature(
+        "week_writer",
+        i18n.N_("Weeks written around their days"),
+        i18n.N_("Days off, trips and short days said in chat: a strong model writes the weeks again from the programme and everything they said."),
+        default="admins",
+    ),
+    Feature(
         "hard_efforts",
         i18n.N_("Hard efforts in workouts"),
         i18n.N_("Short intervals or a body-weight circuit after the lifting, on some workouts."),

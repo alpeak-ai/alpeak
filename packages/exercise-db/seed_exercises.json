@@ -23171,7 +23171,7 @@
 ],
 "equipment": "machine",
 "mechanic": "isolation",
-"force": "push",
+"force": "pull",
 "level": "beginner",
 "category": "strength",
 "movement_pattern": "isolation",

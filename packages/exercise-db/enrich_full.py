@@ -109,6 +109,12 @@ EQUIPMENT_FIX = {
     # A barbell bench press with bands added, not a band exercise.
     "bench_press_with_bands": "barbell",
 }
+#: Push/pull labels that disagree with every other lift for the same muscle. Swaps keep a
+#: push for a push, so a lone odd label leaves a lift with nothing to swap for.
+FORCE_FIX = {
+    # Every other hip abduction lift is filed as a pull.
+    "thigh_abductor": "pull",
+}
 #: Resistance-band moves free-exercise-db files under "bands" (mapped to "cable" for the
 #: gym). A band is home kit (2026-11-28: a home athlete with a band couldn't get one), so
 #: band-only moves are body weight plus the "bands" kit, and a gym still has them all.
@@ -127,6 +133,7 @@ def with_kit(rec: dict) -> dict:
     """`rec` with its equipment fixed and its `needs` filled in (curated entries too)."""
     rec = dict(rec)
     rec["equipment"] = EQUIPMENT_FIX.get(rec["id"], rec["equipment"])
+    rec["force"] = FORCE_FIX.get(rec["id"], rec.get("force"))
     if rec["equipment"] == "cable" and _BAND.search(rec["name"].lower()):
         rec["equipment"] = "body only"
     rec["needs"] = kit_needs(rec) if rec["equipment"] == "body only" else \

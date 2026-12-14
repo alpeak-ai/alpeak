@@ -13,7 +13,7 @@ are kept on the event (`originals`), so taking the event off puts them back
 (`restore_ops`), as long as a workout still has the away exercises.
 
 The choice of each replacement is the planner's (`planner.alternatives_for`): the same
-movement and kind, inside the athlete's level, injuries and dislikes, with the away
+job (same main muscle, push for push), inside the athlete's level, injuries and dislikes, with the away
 equipment instead of theirs. When nothing of the same kind fits (an isolation curl with
 only body weight), any exercise of the same movement that fits takes it; when nothing
 fits at all, the exercise is left out for those days. Weights don't carry across

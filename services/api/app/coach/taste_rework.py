@@ -6,7 +6,7 @@ planned stay as they are until the athlete chooses to rework them (the app offer
 right after the save, and only when something would change).
 
 The rework swaps exercises in the workouts still to do, the way the planner would pick
-them today (`planner.alternatives_for`: same movement and kind, inside their equipment,
+them today (`planner.alternatives_for`: the same job (same main muscle, push for push), inside their equipment,
 level, injuries and never-lists):
 
 * an exercise they now rule out (disliked, never, equipment they never want or no longer

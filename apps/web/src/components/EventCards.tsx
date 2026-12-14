@@ -137,7 +137,8 @@ export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, o
             <button className="btn ghost small diff-undo" disabled={busy} onClick={onUndo}><Trans>Undo</Trans></button>
           )}
         </div>
-        <p className="diff-why"><strong>{o.label}</strong>{ev ? ` · ${eventName(ev)}, ${eventWhen(ev)}` : ''}</p>
+        {/* A label that only repeats the reply above (a week written as a whole) is left out. */}
+        <p className="diff-why">{o.label !== preview.rationale && <strong>{o.label}</strong>}{ev ? `${o.label !== preview.rationale ? ' · ' : ''}${eventName(ev)}, ${eventWhen(ev)}` : ''}</p>
         {kept && o.changes?.length ? <ChangeList changes={o.changes} /> : null}
         {onClose && (
           <div className="row-end">
@@ -323,7 +324,7 @@ export function EventRow({ e, onOpen }: { e: PlannedEvent; onOpen: () => void })
           <span className="srow-title">{eventName(e)}{e.series && <span className="pill"><Trans>Weekly</Trans></span>}</span>
           <span className="srow-sub">{e.end_date && e.end_date > e.date ? `${eventWhen(e)} · ` : ''}{eventMeta(e)}{/* A long list (a sport counted as whole-body) says nothing: left off. */}{!e.unavailable && e.muscles.length && e.muscles.length <= 3 ? ` · ${e.muscles.map(muscleName).join(', ')}` : ''}</span>
         </span>
-        <span className="status event"><Trans>Event</Trans></span>
+        <span className="status event">{e.unavailable ? t`Day off` : e.equipment != null ? t`Away` : e.max_minutes ? t`Less time` : t`Sport`}</span>
       </button>
     </div>
   )

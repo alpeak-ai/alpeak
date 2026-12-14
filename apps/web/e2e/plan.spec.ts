@@ -126,9 +126,10 @@ test('an event fits the week straight away; Apply says what changed, on the card
   await expect(done.getByRole('button', { name: 'Undo' })).toBeVisible()
 
   // The changed workout says so in the plan, and its sheet says what changed.
-  const pill = page.getByTestId('changed-pill').first()
-  await expect(pill).toBeVisible()
-  await pill.click()
+  // No bare "Changed" label, and none for a sport (Thib: "Around Escalade" said nothing);
+  // the workout's sheet says what changed.
+  await expect(page.getByTestId('changed-pill')).toHaveCount(0)
+  await page.locator('.srow[data-changed="true"]').first().getByRole('button').first().click()
   await page.getByRole('button', { name: 'Workout details' }).first().click()
   await expect(page.getByTestId('workout-changed')).toBeVisible()
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
@@ -231,4 +232,24 @@ test('a link to one workout opens it on the plan', async ({ page }) => {
   await expect(sheet).toBeVisible()
   await expect(sheet).toContainText(later.prescriptions[0].display_name)
   await expect(page).toHaveURL(/\/plan$/)
+})
+
+test('a skipped workout ahead is a rest day, and it can come back', async ({ page, request }) => {
+  // Thib, 2026-12-14: a skipped Sunday still showed its workout and opened it; he wants to
+  // see what he'll do, and only bring a skipped one back if he changes his mind.
+  const plans = (await (await request.get(`${API_URL}/plans`)).json()) as Plan[]
+  const plan = plans[plans.length - 1]
+  const first = plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))[0]
+  await request.post(`${API_URL}/plans/${plan.id}/sessions/${first.id}/status`, { data: { status: 'skipped' } })
+  await page.reload()
+  const rest = page.locator('.srow.rest').first()
+  await expect(rest).toContainText('Rest day')
+  await expect(rest).not.toContainText(/exercises|Skipped/)
+  await rest.getByRole('button').click()
+  await page.getByRole('button', { name: 'Bring the workout back' }).click()
+  await expect(page.locator('.srow.rest')).toHaveCount(0)
+  await expect.poll(async () => {
+    const after = (await (await request.get(`${API_URL}/plans/${plan.id}`)).json()) as Plan
+    return after.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)?.status
+  }).toBe('planned')
 })

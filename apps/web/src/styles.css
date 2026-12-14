@@ -1701,3 +1701,4 @@ h1, h2, h3 { text-wrap: balance; }
 .ridge-mark.passed::after { background: var(--accent-strong, var(--accent)); border-color: var(--bg); box-shadow: 0 0 0 1px var(--accent-strong, var(--accent)); }
 .ridge-mark:focus-visible { outline: 2px solid var(--accent); border-radius: 50%; }
 .week-off { margin-top: 10px; font-size: 0.9rem; }
+.srow.rest .srow-title { color: var(--muted); font-weight: 500; }

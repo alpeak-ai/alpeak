@@ -593,7 +593,7 @@ msgstr "{totD} / {totP} séries"
 msgid "{v}% of your best single"
 msgstr "{v} % de ton max sur une répétition"
 
-#. placeholder {0}: week.sessions.length
+#. placeholder {0}: week.sessions.filter((x) => x.status !== 'skipped').length
 #: src/components/Plan.tsx
 msgid "{wDone}/{0} done"
 msgstr "{wDone}/{0} faites"
@@ -1236,6 +1236,11 @@ msgstr "bpm"
 msgid "Bring in the workouts and sleep your phone already has, from your watch, ring or other apps. The coach plans around how you train and recover."
 msgstr "Importe les séances et le sommeil que ton téléphone a déjà, depuis ta montre, ta bague ou d’autres applications. Le coach planifie selon ta façon de t’entraîner et de récupérer."
 
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Bring the workout back"
+msgstr "Remettre la séance"
+
 #: src/components/Integrations.tsx
 msgid "Brings in"
 msgstr "Importe"
@@ -1346,11 +1351,6 @@ msgid "Change or cancel in the App Store"
 msgstr "Modifier ou résilier dans l’App Store"
 
 #: src/components/SessionSheets.tsx
-msgid "Changed"
-msgstr "Modifiée"
-
-#: src/components/Plan.tsx
-msgctxt "changed workout"
 msgid "Changed"
 msgstr "Modifiée"
 
@@ -1692,6 +1692,10 @@ msgstr "Données téléchargées"
 msgid "Day"
 msgstr "Jour"
 
+#: src/components/EventCards.tsx
+msgid "Day off"
+msgstr "Indisponible"
+
 #: src/components/Progress.tsx
 msgid "Day one vs now"
 msgstr "Premier jour vs aujourd’hui"
@@ -1997,10 +2001,6 @@ msgstr "Matériel pris"
 #: src/components/ProfileCards.tsx
 msgid "Evening"
 msgstr "Soir"
-
-#: src/components/EventCards.tsx
-msgid "Event"
-msgstr "Événement"
 
 #: src/components/Plan.tsx
 msgid "Event removed"
@@ -2386,11 +2386,6 @@ msgstr "ischio-jambiers"
 #: src/components/EventCards.tsx
 msgid "hard"
 msgstr "difficile"
-
-#: src/components/Plan.tsx
-msgctxt "changed workout"
-msgid "Harder"
-msgstr "Plus dure"
 
 #: src/components/ProfileCards.tsx
 msgid "Have"
@@ -3023,11 +3018,6 @@ msgstr "plus léger"
 msgid "Lighter"
 msgstr "Plus léger"
 
-#: src/components/Plan.tsx
-msgctxt "changed workout"
-msgid "Lighter"
-msgstr "Plus légère"
-
 #. placeholder {0}: lighterSets.length
 #: src/components/LiveWorkout.tsx
 msgid "Lighter set {n} of {0}"
@@ -3351,11 +3341,6 @@ msgstr "Déplacer à un autre jour"
 #: src/components/SessionSheets.tsx
 msgid "Move workout"
 msgstr "Déplacer la séance"
-
-#: src/components/Plan.tsx
-msgctxt "changed workout"
-msgid "Moved"
-msgstr "Déplacée"
 
 #. placeholder {0}: fmtDay(date)
 #: src/components/SessionSheets.tsx
@@ -4335,6 +4320,10 @@ msgstr "Repos {r} par tour, sans pause entre"
 msgid "rest day"
 msgstr "jour de repos"
 
+#: src/components/Plan.tsx
+msgid "Rest day"
+msgstr "Jour de repos"
+
 #: src/components/Today.tsx
 msgid "Rest day."
 msgstr "Jour de repos."
@@ -4849,6 +4838,10 @@ msgstr "Sources"
 #: src/components/Admin.tsx
 msgid "Spending"
 msgstr "Dépenses"
+
+#: src/components/EventCards.tsx
+msgid "Sport"
+msgstr "Sport"
 
 #: src/components/EventCards.tsx
 msgid "Sport or activity"
@@ -6003,6 +5996,13 @@ msgstr "Activité"
 #: src/components/Today.tsx
 msgid "Workout actions"
 msgstr "Actions sur la séance"
+
+#. placeholder {0}: fmtDay(s.date, { weekday: 'long' })
+#. placeholder {0}: fmtDay(session.date, { weekday: 'long' })
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "Workout back on {0}"
+msgstr "La séance revient {0}"
 
 #: src/components/SessionSheets.tsx
 msgid "Workout deleted"

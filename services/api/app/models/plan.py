@@ -417,6 +417,10 @@ class Session(Base):
     #: What the last plan change did to this workout (None: as built). Shown on the
     #: workout so a change is never silent.
     change: SessionChange | None = None
+    # The programme's own day and exercises, kept the first time the week writer
+    # (app/coach/week_writer.py) places this workout: it always writes from these.
+    base_date: date_ | None = None
+    base_prescriptions: list[Prescription] | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -649,6 +653,14 @@ class EventIntensity(str, Enum):
     hard = "hard"
 
 
+class DayNote(Base):
+    """Something the athlete said about their days ("I can't train Friday"), in their
+    words, with the day they said it: what the week writer writes the weeks from."""
+
+    said: str
+    on: date_
+
+
 class PlannedEvent(Base):
     """A commitment ahead that the plan works around (DESIGN.md §9 planned events): a
     sport ("bouldering Wednesday", 90 min, hard), or a stretch the athlete can't train
@@ -704,6 +716,8 @@ class Plan(Base):
     blocks: list[Block] = Field(default_factory=list)
     # Commitments ahead the plan works around (DESIGN.md §9 planned events).
     events: list[PlannedEvent] = Field(default_factory=list)
+    # What the athlete said about their days, oldest first (app/coach/week_writer.py).
+    day_notes: list[DayNote] = Field(default_factory=list)
     version: int = 1
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)

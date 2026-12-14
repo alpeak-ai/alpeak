@@ -33,6 +33,8 @@ FEATURE_TIER: dict[Feature, ModelTier] = {
     Feature.summarization: ModelTier.cheap,  # rolling conversation summary (§8 compaction)
     Feature.plan_generation: ModelTier.mid,
     Feature.adaptation: ModelTier.mid,
+    # The week writer reads every note about their days and places the workouts: Large.
+    Feature.week_writing: ModelTier.mid,
     Feature.embedding: ModelTier.cheap,
     Feature.other: ModelTier.cheap,
 }

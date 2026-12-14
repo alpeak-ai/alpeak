@@ -261,6 +261,7 @@ msgstr "avec ce que tu auras sur place"
 
 #: app/coach/away.py
 #: app/coach/days.py
+#: app/coach/week_writer.py
 msgid "Away, {kit}."
 msgstr "En déplacement, {kit}."
 
@@ -3680,6 +3681,10 @@ msgstr "Mise à jour de ton entraînement"
 msgid "You've skipped the warm-up {count} times in a row, so the next ones are shorter: {minutes} min, moves only."
 msgstr "Tu as sauté l’échauffement {count} fois de suite, alors les prochains seront plus courts : {minutes} min, mouvements seuls."
 
+#: app/coach/week_writer.py
+msgid "Fitted around your days."
+msgstr "Adapté à tes journées."
+
 #: app/features.py
 msgid "Apple Health and Health Connect"
 msgstr "Apple Health et Health Connect"
@@ -3719,6 +3724,14 @@ msgstr "Agenda"
 #: app/features.py
 msgid "Workouts in their calendar through a private link, and the coach working around their phone calendar."
 msgstr "Leurs entraînements dans leur agenda grâce à un lien privé, et le coach qui s’adapte à l’agenda de leur téléphone."
+
+#: app/features.py
+msgid "Weeks written around their days"
+msgstr "Semaines écrites autour de ses journées"
+
+#: app/features.py
+msgid "Days off, trips and short days said in chat: a strong model writes the weeks again from the programme and everything they said."
+msgstr "Jours sans entraînement, voyages et journées courtes dits dans le chat : un modèle puissant réécrit les semaines à partir de son entraînement et de tout ce que la personne a dit."
 
 #: app/features.py
 msgid "Hard efforts in workouts"

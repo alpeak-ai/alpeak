@@ -2066,7 +2066,7 @@ def _event_reply(out: dict, model_reply: str) -> str:
     del model_reply
     if out.get("writer"):
         # The week writer's own words about the week it wrote (the card lists each change).
-        parts = [str(out.get("summary") or i18n._("Nothing in the plan needs to change."))]
+        parts = [str(out.get("writer_summary") or i18n._("Nothing in the plan needs to change."))]
         if out.get("kit_unknown"):
             parts.append(i18n._("What will you have there?"))
             _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))

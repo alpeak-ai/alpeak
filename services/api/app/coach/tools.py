@@ -2081,7 +2081,7 @@ def _write_weeks(ctx: ToolContext, plan: Plan, today: date) -> dict:
     preview = event_service.preview_out(w.plan, w.reschedule)
     ctx.days_fitted = True
     return {"ok": True, **preview.model_dump(mode="json"),
-            "accepted": list(preview.accepted), "writer": True, "summary": w.summary,
+            "accepted": list(preview.accepted), "writer": True, "writer_summary": w.summary,
             "shown": w.summary, "kit_unknown": w.ask_equipment, "kept": [],
             "updated": False, "weeks": 1, "fits": w.reschedule.fits}
 

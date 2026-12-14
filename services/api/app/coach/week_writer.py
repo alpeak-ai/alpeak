@@ -76,7 +76,8 @@ class WriterDay(BaseModel):
 
 class WriterWorkout(BaseModel):
     id: str
-    date: str | None = Field(description="ISO date it goes on, or null when it's skipped")
+    date: str | None = Field(default=None,
+                             description="ISO date it goes on, or null when it's skipped")
 
 
 class WriterOut(BaseModel):
@@ -84,7 +85,7 @@ class WriterOut(BaseModel):
     workouts: list[WriterWorkout] = Field(default_factory=list)
     ask_equipment: bool = Field(default=False, description="true when they train away but "
                                 "never said what equipment they'll have")
-    summary: str = Field(description="one or two short sentences to the athlete saying what "
+    summary: str = Field(default="", description="one or two short sentences to the athlete saying what "
                          "their week now looks like, in plain words, in their language")
 
 
@@ -246,9 +247,11 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "What they told you about their days, oldest first:\n"
         + "\n".join(f"- ({n.on.isoformat()}) {n.said}" for n in notes)
         + (f"\n\nYour last answer didn't work: {problems}. Fix that." if problems else ""))
-    out, _ = gateway.complete_json(
+    out, res = gateway.complete_json(
         schema=WriterOut, messages=[*(dialogue or [])[-6:], {"role": "user", "content": user}],
-        feature=Feature.week_writing, system=reply_language.add(system), max_tokens=3000)
+        feature=Feature.week_writing, system=reply_language.add(system), max_tokens=4000)
+    if out is None:
+        logger.warning("week writer answer unusable: %s", (getattr(res, "text", "") or "")[:600])
     return out
 
 

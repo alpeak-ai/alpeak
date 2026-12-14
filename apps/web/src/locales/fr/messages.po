@@ -671,6 +671,10 @@ msgstr "7 jours"
 msgid "7-day baseline"
 msgstr "Moy. sur 7 jours"
 
+#: src/components/EventCards.tsx
+msgid "A busy week at work, guests…"
+msgstr "Une grosse semaine au boulot, des invités…"
+
 #: src/components/GiftPage.tsx
 msgid "A coach that builds your workouts around your goal, your days and your equipment, and changes them when your week does."
 msgstr "Un coach qui construit tes séances selon ton objectif, tes jours dispo et ton matériel, et qui les adapte quand ta semaine change."
@@ -1242,6 +1246,10 @@ msgstr "Construire ton entraînement, l’ajuster au fil de tes séances et rép
 #: src/components/ProfileCards.tsx
 msgid "burpees"
 msgstr "burpees"
+
+#: src/components/EventCards.tsx
+msgid "Busy"
+msgstr "Occupé"
 
 #: src/components/Membership.tsx
 msgid "Buy"
@@ -2917,6 +2925,10 @@ msgstr "Les jambes deux fois par semaine, le reste une fois."
 msgid "Less"
 msgstr "Moins"
 
+#: src/components/EventCards.tsx
+msgid "Less time"
+msgstr "Moins de temps"
+
 #: src/components/LiveWorkout.tsx
 msgid "Less weight"
 msgstr "Moins lourd"
@@ -3202,6 +3214,10 @@ msgstr "minutes"
 #: src/components/EventCards.tsx
 msgid "Minutes"
 msgstr "Minutes"
+
+#: src/components/EventCards.tsx
+msgid "Minutes per workout"
+msgstr "Minutes par séance"
 
 #: src/components/Today.tsx
 msgid "missed"
@@ -4606,6 +4622,10 @@ msgstr "Sexe"
 #: src/components/ProfileCards.tsx
 msgid "Short explanations"
 msgstr "Explications courtes"
+
+#: src/components/EventCards.tsx
+msgid "Short on time"
+msgstr "Peu de temps"
 
 #: src/components/Coach.tsx
 msgid "Short on time today"
@@ -6027,6 +6047,11 @@ msgstr "Séances par semaine, sur les {0} dernières semaines : {1}"
 #: src/components/AdminInsights.tsx
 msgid "Workouts skipped or reopened"
 msgstr "Séances sautées ou rouvertes"
+
+#. placeholder {0}: e.max_minutes
+#: src/components/EventCards.tsx
+msgid "Workouts up to {0} min"
+msgstr "Séances de {0} min max"
 
 #: src/components/SetupFlow.tsx
 msgid "Wrist"

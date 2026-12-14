@@ -421,6 +421,7 @@ export async function adaptApply(
       scope: preview.scope,
       rationale: preview.rationale,
       ops: preview.ops,
+      accepted: preview.accepted ?? [],
       expected_version: expectedVersion ?? preview.expected_version ?? null,
     }),
   })

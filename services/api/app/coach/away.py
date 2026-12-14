@@ -87,6 +87,14 @@ def kit_named(kit: str, words: str) -> bool:
 _EQUIPMENT_TALK = ("equipment", "kit", "gear", "materiel", "dumbbell", "haltere", "band",
                    "elastique", "kettlebell", "hotel gym", "gym", "salle de sport",
                    "bodyweight", "body weight", "poids du corps")
+#: Words saying they want their workouts kept going while away ("can you adapt my
+#: workouts?", "keep training", « adapter mes séances »).
+_KEEP_TRAINING = re.compile(
+    r"\b(?:adapt|adjust|change|fit|rework)\w*\s+(?:my\s+|the\s+)?(?:workouts?|training|sessions?)"
+    r"|\b(?:keep|still|continue)\s+(?:on\s+)?(?:training|working out|to train|train)"
+    r"|\btrain\s+(?:there|while)"
+    r"|\badapt\w*\s+(?:mes\s+|les\s+)?(?:seances|entrainements?)"
+    r"|\bcontinuer\s+(?:a\s+)?(?:m['’]?\s*)?entrain|\bgarder\s+le\s+rythme")
 _NO_TRAINING = re.compile(
     r"\b(?:can['’]?t|cannot|won['’]?t|will not|unable to|not going to|no)\s+"
     r"(?:be able to\s+)?(?:train|training|work ?out|exercise|sport)"
@@ -96,12 +104,21 @@ _NO_TRAINING = re.compile(
 
 def trains_there(words: str) -> bool:
     """Whether the athlete's words say they'll train while away: they talk about the
-    equipment they'll have ("very limited equipment", "only dumbbells") and don't say they
-    can't train. A stretch the coach read as "can't train" is then away mode instead."""
+    equipment they'll have ("very limited equipment", "only dumbbells") or ask to keep their
+    workouts going ("can you adapt my workouts?"), and don't say they can't train. A stretch the coach read as "can't train" is then away mode instead."""
     text = "".join(c for c in unicodedata.normalize("NFKD", (words or "").lower())
                    if not unicodedata.combining(c))
-    return (any(re.search(rf"\b{re.escape(w)}", text) for w in _EQUIPMENT_TALK)
+    return ((any(re.search(rf"\b{re.escape(w)}", text) for w in _EQUIPMENT_TALK)
+             or _KEEP_TRAINING.search(text) is not None)
             and _NO_TRAINING.search(text) is None)
+
+
+def says_no_training(words: str) -> bool:
+    """Whether the athlete's words say they can't train ("I can't work out on the 19th",
+    « je ne pourrai pas m'entraîner »)."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", (words or "").lower())
+                   if not unicodedata.combining(c))
+    return _NO_TRAINING.search(text) is not None
 
 
 #: What the athlete can tap when they didn't say what they'll have (kit, label).
@@ -216,7 +233,7 @@ def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user,
     return out
 
 
-def _kit_words(equipment: list[str]) -> str:
+def kit_words(equipment: list[str]) -> str:
     """'with no equipment' / 'with dumbbells' / 'at a hotel gym': how the kit reads after
     a verb."""
     have = set(equipment)
@@ -247,7 +264,7 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: Plann
     others = [p for p in repo.list_plans(plan.user_id) if p.id != plan.id]
     history = novelty.history_for(others, user, catalog)
     inputs = ProfileService(repo).get_planning_inputs(plan.user_id)
-    kit = _kit_words(equipment)
+    kit = kit_words(equipment)
     rationale = i18n._("Away, {kit}.", kit=kit)
     ops: list[DiffOp] = []
     summary: list[str] = []
@@ -274,6 +291,18 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: Plann
     out.note = i18n._("Your workouts in those days now work {kit}. The usual ones are back "
                       "after.", kit=kit)
     tried = adaptation.validate_and_apply(plan, PlanDiff(ops=ops), catalog, today=today)
+    if not tried.applied:
+        # Alpeak's own picks follow its own rules: each workout that can't take its away
+        # version within them is dropped instead, so the card always applies.
+        kept_ops: list[DiffOp] = []
+        for op in ops:
+            trial = adaptation.validate_and_apply(plan, PlanDiff(ops=[*kept_ops, op]), catalog,
+                                                  today=today)
+            kept_ops.append(op if trial.applied else DiffOp(
+                op=DiffOpType.set_session_status, session_id=op.session_id,
+                new_status="skipped", rationale=rationale))
+        ops = kept_ops
+        tried = adaptation.validate_and_apply(plan, PlanDiff(ops=ops), catalog, today=today)
     out.options = [Option(
         kind="away", label=i18n._("Workouts {kit}", kit=kit), summary=summary, ops=ops,
         changes=changed_workouts(tried.plan, ops) if tried.applied else [],
@@ -297,7 +326,8 @@ def restore_ops(plan: Plan, event: PlannedEvent, *, today: date | None = None
         if s is None or s.date < today or s.status not in (SessionStatus.planned,
                                                            SessionStatus.synced):
             continue
-        if [p.exercise_id for p in s.prescriptions] == [p.exercise_id for p in original]:
+        if ([(p.exercise_id, p.sets) for p in s.prescriptions]
+                == [(p.exercise_id, p.sets) for p in original]):
             continue
         ops.append(DiffOp(op=DiffOpType.set_exercises, session_id=sid,
                           new_prescriptions=[p.model_copy(deep=True) for p in original],

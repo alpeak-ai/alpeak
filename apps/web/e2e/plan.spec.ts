@@ -188,6 +188,39 @@ test('away with no equipment changes those workouts, and removing it puts them b
   expect(restored?.prescriptions.map((p) => p.exercise_id)).toEqual(before)
 })
 
+test('less time on some days fits those workouts in the minutes, and the plan row says so', async ({ page }) => {
+  const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
+  const plan = plans[plans.length - 1]
+  const sessions = plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
+  const upcoming = sessions.filter((x) => x.status === 'planned' && x.prescriptions.length > 2).sort((a, b) => a.date.localeCompare(b.date))
+  const first = upcoming[0]
+
+  await page.getByRole('button', { name: 'Plan actions' }).click()
+  await page.getByRole('button', { name: 'Away or busy' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('tab', { name: 'Less time' }).click()
+  // A day record is never weekly: no "Every week" box here.
+  await expect(sheet.getByText('Every week')).toHaveCount(0)
+  await sheet.getByLabel('From').fill(first.date)
+  await sheet.getByLabel('Until').fill(upcoming[1].date)
+  await sheet.getByTestId('event-max-minutes').fill('20')
+  await sheet.getByRole('button', { name: 'Save and fit the week' }).click()
+  const card = page.getByTestId('event-options-card')
+  await expect(card).toContainText('Short on time')
+  await expect(card).toContainText('Workouts up to 20 min')
+  await expect(card.getByRole('radio', { checked: true })).toHaveCount(1)
+  await card.getByRole('button', { name: 'Apply' }).click()
+  await expect(page.getByTestId('event-done-card')).toContainText('Plan updated')
+
+  // Saved: the workouts on those days are shorter, and the plan lists the days.
+  const changed = (await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()) as Plan
+  const after = changed.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)!
+  const sets = (x: typeof first) => x.prescriptions.reduce((n, p) => n + p.sets, 0)
+  expect(sets(after)).toBeLessThan(sets(first))
+  expect(changed.events?.[0]?.max_minutes).toBe(20)
+  await expect(page.locator('.srow.event').first()).toContainText('Workouts up to 20 min')
+})
+
 test('a link to one workout opens it on the plan', async ({ page }) => {
   // Thib, 2026-12-09: a workout on the Garmin calendar links back to it in Alpeak.
   const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]

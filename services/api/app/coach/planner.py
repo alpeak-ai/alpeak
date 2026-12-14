@@ -1723,7 +1723,7 @@ def _novelty_swaps(probes: list[tuple[str, list[Prescription]]], catalog: Exerci
             return all(day not in DAY_MUSCLES or set(c.primary_muscles) <= DAY_MUSCLES[day]
                        for day in days[ex_id])
 
-        pool = [c for c in catalog.by_pattern(old.movement_pattern, equipment) if fits(c)]
+        pool = [c for c in same_job_pool(old, catalog, equipment) if fits(c)]
         if not pool:
             continue
         shared = set(old.primary_muscles)
@@ -1744,6 +1744,45 @@ def _novelty_swaps(probes: list[tuple[str, list[Prescription]]], catalog: Exerci
 
 _FOCUS_MUSCLES = {"upper_body": _UPPER_MUSCLES, "lower_body": _LOWER_MUSCLES,
                   "push": _PUSH_MUSCLES, "pull": _PULL_MUSCLES, "legs": _LOWER_MUSCLES}
+
+
+def _named_by_muscle(ex: Exercise) -> bool:
+    """`ex` is a lift for one muscle: an isolation lift, or one the catalog files under
+    pattern `isolation`, a label that says nothing about how it moves."""
+    return ex.mechanic == "isolation" or ex.movement_pattern == MovementPattern.isolation
+
+
+def same_force(c: Exercise, ex: Exercise) -> bool:
+    """`c` pushes where `ex` pushes and pulls where it pulls (unlabelled counts as either)."""
+    return not (ex.force and c.force and c.force != ex.force)
+
+
+def does_the_same_job(c: Exercise, ex: Exercise) -> bool:
+    """`c` can stand in for `ex`: it works `ex`'s main muscle and never turns a push into a
+    pull. Every swap anywhere (the swap list, a vetoed or stale lift's replacement) passes
+    this, however short the list ends up: a short list beats a wrong one.
+    A lift for one muscle is named by that muscle, so `c` must have it as a main muscle of
+    its own. A compound lift is named by its movement (see `same_job_pool`) and `c` must
+    still work its main muscle (a glute-led kneeling squat: a back squat, which works the
+    glutes too)."""
+    worked = set(c.primary_muscles)
+    if not _named_by_muscle(ex):
+        worked |= set(c.secondary_muscles)
+    return bool(set(ex.primary_muscles) & worked) \
+        and (same_force(c, ex) or "static" in (ex.force, c.force))
+
+
+def same_job_pool(ex: Exercise, catalog: ExerciseCatalog,
+                  equipment: list[str] | None) -> list[Exercise]:
+    """Every lift inside `equipment` that does `ex`'s job (`does_the_same_job`). A lift for
+    one muscle draws on every lift for that muscle, whatever their pattern label (a leg
+    extension: other quad isolation lifts, then squats and lunges for the quads); a compound
+    lift draws on its own movement pattern (a squat: other squats)."""
+    if ex.movement_pattern is None:
+        return []
+    source = (catalog.available(equipment) if _named_by_muscle(ex)
+              else catalog.by_pattern(ex.movement_pattern, equipment))
+    return [c for c in source if c.id != ex.id and does_the_same_job(c, ex)]
 
 
 def alternative_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
@@ -1782,24 +1821,12 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
                 and all(set(c.primary_muscles) <= _FOCUS_MUSCLES[f] for f in focuses
                         if f in _FOCUS_MUSCLES))
 
-    same_pattern = [c for c in catalog.by_pattern(ex.movement_pattern, user.equipment)
-                    if allowed(c)]
-    # Closest first: the same pattern and mechanic. An isolation lift is named by the muscle
-    # it trains more than by its pattern label, so other isolation lifts for that muscle
-    # count too (a leg extension: the single-leg extension).
-    def same_force(c: Exercise) -> bool:
-        return not (ex.force and c.force and c.force != ex.force)
-
-    close = [c for c in same_pattern if (c.mechanic == "isolation") == isolation and same_force(c)]
-    if isolation:
-        close += [c for c in catalog.by_pattern(MovementPattern.isolation, user.equipment)
-                  if c.mechanic == "isolation" and same_force(c)
-                  and shared & set(c.primary_muscles) and c not in close and allowed(c)]
-    # Then, so a full gym never comes up empty, the same pattern for the same muscles with the
-    # other mechanic, or held instead of moved (a leg extension: a split squat or sissy squat;
-    # a Pallof press: a woodchop). A push never stands in for a pull.
-    wider = [c for c in same_pattern if c not in close and shared & set(c.primary_muscles)
-             and (same_force(c) or "static" in (ex.force, c.force))]
+    candidates = [c for c in same_job_pool(ex, catalog, user.equipment) if allowed(c)]
+    # Closest first: the same mechanic and force. Then, so a full gym never comes up empty,
+    # the other mechanic or held instead of moved (a Pallof press: a woodchop).
+    close = [c for c in candidates
+             if (c.mechanic == "isolation") == isolation and same_force(c, ex)]
+    wider = [c for c in candidates if c not in close]
 
     def rank(pool: list[Exercise]) -> list[Exercise]:
         return sorted(pool, key=lambda c: (same_lift and _a_variation(c, ex),

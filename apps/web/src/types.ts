@@ -1012,6 +1012,7 @@ export interface WelcomeNote {
   fr: string
   /** Older servers leave it out. */
   de?: string
+  it?: string
   by: string
 }
 

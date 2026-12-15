@@ -77,7 +77,7 @@ class JoinConfig(Base):
     max_members: int = Field(default=100, ge=0, le=100_000)
     # Gifts (app/billing/gifts.py) on sale: off until an admin turns them on.
     gifts: bool = False
-    # A short personal note at the end of the joining emails, per language ("en", "fr", "de"),
+    # A short personal note at the end of the joining emails, per language ("en", "fr", "de", "it"),
     # and the name it is signed with. Empty = no note. Set on the Admin page, so a
     # self-hosted server never sends someone else's words.
     welcome_note: dict[str, str] = Field(default_factory=dict)

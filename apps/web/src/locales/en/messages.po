@@ -2738,6 +2738,10 @@ msgstr "Issues"
 msgid "It hurts"
 msgstr "It hurts"
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "Italian"
+msgstr "Italian"
+
 #: src/components/Admin.tsx
 #: src/components/AdminInsights.tsx
 msgid "Joined"

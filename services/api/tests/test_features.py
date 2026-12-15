@@ -67,8 +67,18 @@ def test_everything_registered_is_on_by_default_and_admins_see_it(client):
     assert features.server_default(listed[4]) == "off"
 
 
-def test_a_self_hosted_server_has_no_admin_screen_for_them(client):
+@pytest.fixture
+def self_hosted(monkeypatch):
+    """No hosted add-ons, even in the hosted service's own test runs."""
+    monkeypatch.setitem(sys.modules, "app.hosted", None)
+    extensions.hosted.cache_clear()
+    yield from two_user_client()
+    extensions.hosted.cache_clear()
+
+
+def test_a_self_hosted_server_has_no_admin_screen_for_them(self_hosted):
     """Admin > Features is the hosted service's (alpeak-ops): nothing here serves it."""
+    client = self_hosted
     assert client.get("/admin/features", headers=OWNER).status_code == 404
     assert client.put("/admin/features/phone_health", json={"mode": "off"},
                       headers=OWNER).status_code in (404, 405)

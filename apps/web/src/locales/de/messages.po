@@ -3101,6 +3101,10 @@ msgstr ""
 msgid "Make the coach yours"
 msgstr ""
 
+#: src/components/Coach.tsx
+msgid "Making sure it all fits together"
+msgstr ""
+
 #: src/components/ProfileCards.tsx
 msgid "Male"
 msgstr ""
@@ -3690,6 +3694,10 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#: src/components/Plan.tsx
+msgid "On it: your plan updates in a moment."
+msgstr ""
+
 #: src/components/Forecast.tsx
 msgid "On track"
 msgstr ""
@@ -3956,6 +3964,7 @@ msgstr ""
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
+#: src/store.tsx
 msgid "Plan updated"
 msgstr ""
 
@@ -4236,6 +4245,10 @@ msgstr ""
 msgid "Rework"
 msgstr ""
 
+#: src/components/Coach.tsx
+msgid "Reworking your weeks"
+msgstr ""
+
 #: src/components/LiveWorkout.tsx
 msgid "Right"
 msgstr ""
@@ -4349,6 +4362,10 @@ msgstr ""
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 msgid "seconds"
+msgstr ""
+
+#: src/store.tsx
+msgid "See"
 msgstr ""
 
 #: src/components/Coach.tsx
@@ -4830,6 +4847,10 @@ msgstr ""
 
 #: src/components/AdminInsights.tsx
 msgid "Still training after 4 weeks"
+msgstr ""
+
+#: src/components/Coach.tsx
+msgid "Still working on it"
 msgstr ""
 
 #: src/components/CalendarLink.tsx

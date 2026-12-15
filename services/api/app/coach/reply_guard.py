@@ -20,13 +20,15 @@ import re
 from app import i18n
 
 # Mentions of the card's Apply button, or of a proposal, are only true with a card.
-# Each pattern reads English, French and German (the coach writes in the reader's language).
+# Each pattern reads English, French, German and Italian (the coach writes in the reader's language).
 _APPLY = re.compile(
     r"\btap(?:ping)?\s+\W*apply\b|\bapply\W*\s+button\b|\bhit\s+\W*apply\b"
     r"|\b(?:appuy|touch|cliqu|tap)\w*\s+(?:sur\s+)?(?:le\s+bouton\s+)?\W*appliquer\b"
     r"|\bbouton\s+\W*appliquer\b"
     r"|\b(?:tipp|klick|drück)\w*\s+(?:auf\s+)?(?:den\s+)?(?:button\s+|knopf\s+)?\W*(?:übernehmen|anwenden)\b"
-    r"|\b(?:übernehmen|anwenden)-?(?:button|knopf)\b",
+    r"|\b(?:übernehmen|anwenden)-?(?:button|knopf)\b"
+    r"|\b(?:tocc|prem|clicc)\w*\s+(?:su\s+)?(?:il\s+(?:pulsante|tasto)\s+)?\W*applica\b"
+    r"|\b(?:pulsante|tasto)\s+\W*applica\b",
     re.IGNORECASE)
 _PROPOSAL = re.compile(
     r"\b(?:updated|revised|new)\s+proposal\b"
@@ -42,7 +44,10 @@ _PROPOSAL = re.compile(
     r"|\b(?:neuer|überarbeiteter|aktualisierter|geänderter)\s+vorschlag\b"
     r"|\bvorschlag\s+(?:ist|wurde)\s+(?:jetzt\s+)?(?:aktualisiert|überarbeitet|angepasst|fertig)\b"
     r"|\b(?:vorschlag|karte)\s+(?:unten|darunter)\b"
-    r"|\bich\s+(?:habe|hab)\s+(?:dir\s+)?(?:\S+\s+){0,3}?(?:vorgeschlagen|entworfen)\b",
+    r"|\bich\s+(?:habe|hab)\s+(?:dir\s+)?(?:\S+\s+){0,3}?(?:vorgeschlagen|entworfen)\b"
+    r"|\b(?:nuova\s+proposta|proposta\s+(?:aggiornata|rivista|modificata|pronta))\b"
+    r"|\b(?:proposta|scheda)\s+(?:qui\s+)?sotto\b"
+    r"|\bti\s+(?:ho\s+)?(?:proposto|preparato)\b",
     re.IGNORECASE,
 )
 # "I've updated / swapped / added … session" — a change to the plan, said as done.
@@ -59,7 +64,12 @@ _DONE_CHANGE = re.compile(
     r"|\b(?:ich\s+(?:habe|hab)|(?:habe|hab)\s+ich)\s+[^.\n]{0,100}?\b(?:plan|trainingsplan|training|workouts?|übungen?|"
     r"woche|phase)\b[^.\n]{0,80}?\b(?:angepasst|geändert|getauscht|ausgetauscht|ersetzt|hinzugefügt|"
     r"verschoben|entfernt|gestrichen|umgebaut|umgestellt|aktualisiert|zusammengelegt|gekürzt|"
-    r"eingeplant|erstellt|überarbeitet|leichter gemacht)\b",
+    r"eingeplant|erstellt|überarbeitet|leichter gemacht)\b"
+    r"|\bho\s+(?:ora\s+|anche\s+|già\s+)?"
+    r"(?:aggiornato|modificato|cambiato|sostituito|aggiunto|spostato|tolto|rimosso|eliminato|"
+    r"adattato|ricostruito|rivisto|rifatto|programmato|creato|scambiato|accorciato|alleggerito|"
+    r"ridotto|unito)\b"
+    r"[^.\n]{0,100}?\b(?:programma|piano|allenament[oi]|esercizi[o]?|settimana|fase|scheda)\b",
     re.IGNORECASE,
 )
 # "I'll swap the hinge work out of Monday's session": a change promised for now, which
@@ -78,7 +88,10 @@ _WILL_CHANGE = re.compile(
     r"[^.\n?]{0,100}?\b(?:workouts?|übungen?|training|plan)\b)(?![^.\n]*\?)"
     # German word order puts the verb before "ich": "Am Freitag tausche ich …".
     r"|\b(?:tausche|ersetze|streiche|entferne|verschiebe|ändere|passe|kürze|nehme)\s+ich\b"
-    r"[^.\n?]{0,100}?\b(?:workouts?|übungen?|training|plan)\b(?![^.\n]*\?)",
+    r"[^.\n?]{0,100}?\b(?:workouts?|übungen?|training|plan)\b(?![^.\n]*\?)"
+    r"|\b(?:(?:ora\s+)?(?:sostituisco|tolgo|aggiungo|sposto|cambio|aggiorno|adatto|riduco|elimino)"
+    r"|(?:sostituirò|toglierò|aggiungerò|sposterò|cambierò|aggiornerò|adatterò|ridurrò|eliminerò))\b"
+    r"[^.\n?]{0,100}?\b(?:allenament[oi]|esercizi[o]?|programma|piano)\b(?![^.\n]*\?)",
     re.IGNORECASE,
 )
 
@@ -91,7 +104,8 @@ _CONDITIONAL = re.compile(
     r"|say\s+the\s+word|just\s+say)\b"
     r"|\b(?:si|quand\s+(?:tu|vous)|dès\s+que|dis[-\s]moi|dites[-\s]moi|donne[-\s]moi"
     r"|donnez[-\s]moi|envoie[-\s]moi|indique[-\s]moi|indiquez[-\s]moi)\b"
-    r"|\b(?:wenn|falls|sobald|sag\s+mir|sag\s+bescheid|gib\s+mir|schick\s+mir|lass\s+mich\s+wissen)\b",
+    r"|\b(?:wenn|falls|sobald|sag\s+mir|sag\s+bescheid|gib\s+mir|schick\s+mir|lass\s+mich\s+wissen)\b"
+    r"|\b(?:se|quando\s+(?:mi|vuoi)|appena|dimmi|fammi\s+sapere|mandami|indicami)\b",
     re.IGNORECASE,
 )
 _SENTENCE = re.compile(r"[^.!?\n]+[.!?]*")
@@ -461,7 +475,12 @@ _PLAN_BUILT = re.compile(
     r"|\bich\s+(?:habe|hab)\s+(?:dir\s+)?(?:jetzt\s+)?(?:dein\w*\s+|den\s+|das\s+)?"
     r"(?:plan|trainingsplan|training)\s+(?:erstellt|gebaut|zusammengestellt)\b"
     r"|\bich\s+(?:erstelle|baue)\s+(?:dir\s+)?(?:jetzt\s+)?(?:dein\w*\s+|den\s+|das\s+)?"
-    r"(?:plan|trainingsplan|training)\b",
+    r"(?:plan|trainingsplan|training)\b"
+    r"|^\W*(?:fatto|finito)\b"
+    r"|\b(?:programma|piano)\s+(?:è\s+)?(?:ora\s+)?(?:pronto|creato|fatto)\b"
+    r"|\bho\s+(?:ora\s+|già\s+)?(?:creato|preparato|costruito|messo\s+a\s+punto)\b"
+    r"[^.\n]{0,40}?\b(?:programma|piano)\b"
+    r"|\b(?:sto\s+(?:creando|preparando)|creo|preparo)\s+(?:ora\s+)?(?:il\s+tuo|il)\s+(?:programma|piano)\b",
     re.IGNORECASE,
 )
 
@@ -490,7 +509,11 @@ _PROMISE = re.compile(
     r"(?:die\s+)?(?:workouts|übungen)\s+werden|ich\s+sorge\s+dafür|lass\s+mich)\b"
     r"[^.\n?]{0,90}?"
     r"\b(?:anpass|abstimm|gestalt|erstell|bau|zugänglich|sicher|sitzend|im\s+sitzen|stuhl|"
-    r"berücksichtig|rücksicht)",
+    r"berücksichtig|rücksicht)"
+    r"|\b(?:farò|faremo|posso|mi\s+assicurerò|(?:il\s+(?:tuo\s+)?)?(?:programma|piano)\s+sarà|"
+    r"(?:gli\s+)?(?:allenamenti|esercizi)\s+saranno|lascia\s+che)\b"
+    r"[^.\n?]{0,90}?"
+    r"\b(?:adatt|modific|progett|costru|cre|accessib|sicur|sedut|sedia|tener\s+conto)",
     re.IGNORECASE,
 )
 _UNSUPPORTED = re.compile(
@@ -505,7 +528,10 @@ _UNSUPPORTED = re.compile(
     r"sclérose|maladie|"
     r"barrierefrei\w*|behinderung\w*|querschnitt\w*|amputi\w*|prothese\w*|rollstuhl\w*|"
     r"medikament\w*|asthma|osteopor\w*|herzerkrankung\w*|herzkrank\w*|blutdruck|"
-    r"multiple\s+sklerose|erkrankung\w*|krankheit\w*)\b",
+    r"multiple\s+sklerose|erkrankung\w*|krankheit\w*|"
+    r"accessibil\w*|disabilit\w*|paraplegi\w*|amputat\w*|protesi|sedia\s+a\s+rotelle|farmac\w*|"
+    r"diabet\w*|asma|artrite|artrosi|osteopor\w*|cardiopat\w*|pressione\s+(?:alta|arteriosa)|"
+    r"epiless\w*|sclerosi|malatti\w*|patologi\w*)\b",
     re.IGNORECASE,
 )
 

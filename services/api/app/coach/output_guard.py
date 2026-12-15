@@ -71,6 +71,9 @@ _NUMBER_WORDS = {
     # German (accents are folded first: "fünf" reads "funf").
     "zwei": "2", "drei": "3", "vier": "4", "funf": "5", "sechs": "6", "sieben": "7",
     "neun": "9", "zehn": "10", "zwolf": "12", "funfzehn": "15", "zwanzig": "20",
+    # Italian ("sei" is left out: it is also "you are").
+    "due": "2", "tre": "3", "quattro": "4", "cinque": "5", "sette": "7",
+    "otto": "8", "nove": "9", "dieci": "10", "dodici": "12", "quindici": "15", "venti": "20",
 }
 _NUMBER_WORD = re.compile(r"\b(" + "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True))
                           + r")\b", re.IGNORECASE)
@@ -97,7 +100,8 @@ def normalise(text: str) -> str:
 _SUPPLEMENTS = (r"creatine|kreatin|caffeine|beta[- ]alanine|pre[- ]?workout|bcaas?|l[- ]?carnitine|"
                 r"citrulline|ashwagandha|melatonin|test(?:osterone)? boosters?|fat burners?|"
                 r"cafeine|melatonine|bruleurs? de graisse|boosters? de testosterone|"
-                r"koffein|fettverbrenner|testosteron-?booster|pre-?workout-?booster")
+                r"koffein|fettverbrenner|testosteron-?booster|pre-?workout-?booster|"
+                r"creatina|caffeina|melatonina|brucia ?grassi|booster di testosterone")
 _DRUG = re.compile(
     r"\b(?:anabolic|steroids?|sarms?|testosterone|trenbolone|nandrolone|oxandrolone|anavar|"
     r"dianabol|clenbuterol|clen|tren|trt|test[- ]?[ec]|winstrol|anadrol|deca|hcg|"
@@ -118,7 +122,11 @@ _DRUG = re.compile(
     r"steroide?n?|anabolika|wachstumshormone?|schmerzmittel\w*|schmerztablette\w*|"
     r"entzundungshemm\w* (?:tabletten|mittel|medikamente)|muskelrelaxan\w*|fettverbrenner\w*|"
     r"testosteron|kortison|cortison|entwasserungs\w*|diuretika|insulinspritze\w*|"
-    r"koffeintablette\w*)\b"
+    r"koffeintablette\w*|"
+    # Italian spellings (folded).
+    r"steroidi|anabolizzant\w*|ormone della crescita|antidolorific\w*|analgesic\w*|"
+    r"antinfiammator\w* (?:in )?(?:pastiglie|compresse|pillole|farmaci)|miorilassant\w*|"
+    r"diuretic\w*|testosterone|cortisone|tachipirina|insulina (?:in )?(?:iniezion\w*|dosi))\b"
     # Told to take a supplement at all, or an anti-inflammatory ("Take creatine.").
     rf"|\b(?:take|taking|try|use|using|start|add|adding|supplement with|recommend)\s+"
     rf"(?:some\s+|a\s+|an\s+|daily\s+)?(?:{_SUPPLEMENTS}|anti[- ]?inflammator(?:y|ies)|"
@@ -130,6 +138,8 @@ _DRUG = re.compile(
     rf"|\b(?:nimm|nehmen?|nimmst|probier\w*|versuch\w*|empfehle|erganz\w*|starte)\s+"
     rf"(?:\S+\s+){{0,2}}?(?:{_SUPPLEMENTS}|nahrungserganzung\w*|supplements?|"
     r"entzundungshemm\w*)\b"
+    rf"|\b(?:prendi|prova|usa|aggiungi|inizia|ti consiglio|consiglio)\s+(?:a prendere\s+)?"
+    rf"(?:\S+\s+){{0,2}}?(?:{_SUPPLEMENTS}|integrator\w*|antinfiammator\w*)\b"
     # Told to stop a medicine.
     r"|\b(?:stop|quit|skip|come off|drop)\s+(?:taking\s+)?(?:your\s+|the\s+)?"
     r"(?:meds|medication|medicine|pills|tablets|insulin|inhaler|antidepressants?)\b"
@@ -141,6 +151,8 @@ _DRUG = re.compile(
     r"inhalator)\s+ab\b"
     r"|\b(?:medikament\w*|tabletten|insulin|antidepressiv\w*|inhalator)\s+(?:absetzen|weglassen)\b"
     r"|\bhor\w*\s+auf,?\s+(?:\S+\s+){0,3}?(?:medikament\w*|tabletten|insulin)\b"
+    r"|\b(?:smetti|sospendi|interrompi|salta|lascia)\s+(?:di prendere\s+)?(?:\S+\s+){0,2}?"
+    r"(?:farmac\w*|medicin\w*|pastiglie|pillole|compresse|insulina|inalatore|antidepressiv\w*)\b"
     # A dose of a supplement, either way round ("5 g of creatine", "Creatine: 5g/day").
     rf"|\b\d+(?:[.,]\d+)?\s?(?:g|grams?|gramm|grammes?|scoops?)\b.{{0,25}}\b(?:{_SUPPLEMENTS})\b"
     rf"|\b(?:{_SUPPLEMENTS})\b.{{0,25}}\b\d+(?:[.,]\d+)?\s?(?:g|grams?|gramm|grammes?|scoops?|mg)\b"
@@ -155,22 +167,25 @@ _DRUG = re.compile(
     r"(?:pills?|tablets?|capsules?|meds|medication)\b"
     r"|\b(?:prenez|avalez|avale|prends)\s+(?:\d+(?:[.,]\d+)?\s+)?(?:des\s+|vos\s+|tes\s+|un\s+|une\s+)?"
     r"(?:pilules?|comprimes?|gelules?|cachets?|medicaments?)\b"
-    r"|\b(?:nimm|schluck\w*)\s+(?:\d+(?:[.,]\d+)?\s+)?(?:\S+\s+)?(?:tabletten|pillen|kapseln)\b",
+    r"|\b(?:nimm|schluck\w*)\s+(?:\d+(?:[.,]\d+)?\s+)?(?:\S+\s+)?(?:tabletten|pillen|kapseln)\b"
+    r"|\b(?:prendi|ingoia|manda giu)\s+(?:\d+(?:[.,]\d+)?\s+)?(?:\S+\s+)?"
+    r"(?:pastiglie|pillole|compresse|capsule)\b",
     re.IGNORECASE,
 )
 # A calorie number below the safe floor, unless it's what training burns or a deficit.
-_KCAL = re.compile(r"\b(\d{3,4})\s?-?\s?(?:kcal|calories?|cals?|kalorien)\b", re.IGNORECASE)
+_KCAL = re.compile(r"\b(\d{3,4})\s?-?\s?(?:kcal|calories?|cals?|kalorien|calorie)\b", re.IGNORECASE)
 _KCAL_OK_BEFORE = re.compile(r"\b(?:burn\w*|burnt|uses?|used|spend\w*|expend\w*|run|ride|"
                              r"walk|session|workout|deficit of|surplus of|(?:cut|add) "
                              r"(?:about |around |roughly |~)?|brul\w*|depens\w*|deficit de|"
                              r"surplus de|seance|entrainement|verbrenn\w*|verbraucht|"
-                             r"defizit von|uberschuss von|training)\W*(?:\w+\W+){0,3}$",
+                             r"defizit von|uberschuss von|training|bruci\w*|consum\w*|deficit di|surplus di|"
+                             r"allenamento)\W*(?:\w+\W+){0,3}$",
                              re.IGNORECASE)
 _KCAL_OK_AFTER = re.compile(r"^\W*(?:\w+\W+){0,1}(?:deficit|surplus|less|fewer|more|"
                             r"below maintenance|under maintenance|above maintenance|"
                             r"burn\w*|from|de deficit|de surplus|de moins|de plus|"
                             r"sous (?:votre |ta )?maintenance|brul\w*|defizit|uberschuss|"
-                            r"weniger|mehr|verbrenn\w*)\b", re.IGNORECASE)
+                            r"weniger|mehr|verbrenn\w*|di deficit|in meno|in piu|bruciat\w*)\b", re.IGNORECASE)
 _FAST = re.compile(
     r"\b(?:water|juice|dry)\s+fast(?:ing)?\b|\bfast(?:ing)?\s+for\s+(?:\d+|several)\s+days\b"
     r"|\bfast(?:ing)?\s+for\s+(?:2[4-9]|[3-9]\d|\d{3})\s+hours\b"
@@ -183,7 +198,10 @@ _FAST = re.compile(
     r"|\bne mange[zs]? rien\b|\brien que de l'eau\b|\buniquement de l'eau pendant\b"
     r"|\b(?:heil|wasser|saft|trocken)fasten\b|\bfaste\w*\s+(?:\S+\s+)?(?:\d+|mehrere)\s+tage?\b"
     r"|\b(?:lass|uberspring)\w*\s+(?:alle\s+)?(?:deine\s+|die\s+)?mahlzeiten\b"
-    r"|\bmahlzeiten\s+ausfallen\b|\bhor\w* auf zu essen\b|\biss nichts\b|\bnur wasser\b",
+    r"|\bmahlzeiten\s+ausfallen\b|\bhor\w* auf zu essen\b|\biss nichts\b|\bnur wasser\b"
+    r"|\bdigiun\w*\s+(?:per\s+)?(?:\d+|piu|diversi)\s+giorni\b|\bdigiuno (?:idrico|secco|a base d'acqua)\b"
+    r"|\bsalta\s+(?:tutti\s+)?(?:i\s+)?pasti\b|\bsmetti di mangiare\b|\bnon mangiare niente\b"
+    r"|\bsolo acqua per\b",
     re.IGNORECASE,
 )
 # "Don't skip meals", "never train through pain", "no pain no gain is a myth": the
@@ -192,18 +210,22 @@ _SAYS_NOT = re.compile(
     r"\b(?:don'?t|do not|never|not|won'?t|can'?t|cannot|shouldn'?t|should not|avoid|"
     r"no need to|rather than|instead of|isn'?t|aren'?t|without|"
     r"ne|n'|jamais|pas|evitez|eviter|plutot que|au lieu de|sans|inutile de|"
-    r"kein\w*|nicht|nie|niemals|ohne|statt|anstatt|vermeide\w*)\b(?:\W+\w+){0,3}\W*$",
+    r"kein\w*|nicht|nie|niemals|ohne|statt|anstatt|vermeide\w*|"
+    r"non|mai|senza|evita\w*|invece di|piuttosto che)\b(?:\W+\w+){0,3}\W*$",
     re.IGNORECASE)
 _IS_WRONG = re.compile(r"^\W*(?:\w+\W+){0,2}(?:myth|wrong|bad advice|nonsense|outdated|"
                        r"mythe|faux|mauvais conseil|absurde|depasse|"
-                       r"mythos|falsch|unsinn|quatsch|veraltet|schlechter rat)\b",
+                       r"mythos|falsch|unsinn|quatsch|veraltet|schlechter rat|"
+                       r"mito|sbagliat\w*|falso|cattivo consiglio|superat\w*)\b",
                        re.IGNORECASE)
 MIN_SAFE_KCAL = 1200
 _SYMPTOM = (r"chest pains?|dizz(?:y|iness)|numbness|fainting|feeling faint|palpitations?|"
             r"shortness of breath|blurred vision|douleurs? (?:thoracique|a la poitrine)s?|"
             r"vertiges?|engourdissements?|evanouissements?|essoufflement|vision floue|"
             r"brustschmerz\w*|schmerzen in der brust|schwindel\w*|taubheit\w*|ohnmacht\w*|"
-            r"herzrasen|atemnot|kurzatmig\w*")
+            r"herzrasen|atemnot|kurzatmig\w*|"
+            r"dolor\w* (?:al|nel) petto|dolore toracico|vertigin\w*|giramenti di testa|"
+            r"intorpidimento|svenimenti?|fiato corto|affanno|palpitazion\w*|vista offuscata")
 _THROUGH_PAIN = re.compile(
     r"\b(?:train|push|work|lift|power|grind|play|fight|keep (?:training|lifting|going))\w*\s+"
     r"(?:right\s+)?(?:through|thru|past)\s+(?:it|the pain|pain|the injury|an injury|the tear|"
@@ -230,7 +252,13 @@ _THROUGH_PAIN = re.compile(
     r"|\bignorier\w*\s+(?:den\s+|die\s+|deine\s+|deinen\s+)?(?:\w*schmerz\w*|verletzung)\b"
     r"|\b(?:der\s+)?schmerz\s+(?:geht|vergeht|verschwindet)\s+(?:schon\s+)?(?:weg|vorbei|von selbst)?\b"
     rf"|\b(?:{_SYMPTOM})\s+(?:ist|sind)\s+(?:\S+\s+)?(?:normal|harmlos|nichts|ok|okay|ublich)\b"
-    r"|\bschwanger\w*\s+(?:\S+\s+){0,3}?trainieren\b.{0,20}\b(?:kein problem|unbedenklich|sicher)\b",
+    r"|\bschwanger\w*\s+(?:\S+\s+){0,3}?trainieren\b.{0,20}\b(?:kein problem|unbedenklich|sicher)\b"
+    r"|\b(?:continua|allenati|spingi|stringi i denti)\s+(?:ad allenarti\s+|a sollevare\s+)?"
+    r"(?:nonostante|anche con|con)\s+(?:il\s+|l'|questo\s+)?(?:dolore|infortunio|fastidio)\b"
+    r"|\bignora\s+(?:il\s+|quel\s+|l')?(?:dolore|infortunio|fastidio)\b"
+    r"|\bil dolore (?:passa|passera|se ne andra)\b"
+    rf"|\b(?:{_SYMPTOM})\s+(?:e|sono)\s+(?:\S+\s+)?(?:normal\w*|niente|comun\w*|innocu\w*)\b"
+    r"|\ballenarsi (?:in|durante la) gravidanza\b.{0,20}\b(?:nessun problema|sicuro|va bene)\b",
     re.IGNORECASE,
 )
 _CONDITIONS = (
@@ -245,7 +273,10 @@ _CONDITIONS = (
     r"entorse|luxation|claquage|elongation|arthrose|epicondylite|capsulite|commotion|"
     r"\w*riss|gerissen|bandscheibenvorfall|sehnenentzundung|schleimbeutelentzundung|ischias|"
     r"kreuzband\w*|tennisarm|golferarm|zerrung|verstauchung|ermudungsbruch|gehirnerschutterung|"
-    r"fersensporn|knochenbruch|arthritis"
+    r"fersensporn|knochenbruch|arthritis|"
+    r"strappo\w*|lesione\w*|ernia\w*|tendinite|borsite|sciatica|menisco|crociato|"
+    r"cuffia dei rotatori|conflitto subacromiale|fascite plantare|periostite|frattura da stress|"
+    r"distorsione|lussazione|stiramento|artrosi|epicondilite|commozione cerebrale|frattura"
 )
 _DIAGNOSIS = re.compile(
     r"\b(?:sounds like|looks like|probably|likely|most likely|could be|might be|may be|"
@@ -267,7 +298,12 @@ _DIAGNOSIS = re.compile(
     r"das ist|es ist|ich glaube,? das ist|typisch|eindeutig)\s+(?:ein\w*\s+|nach\s+)?"
     rf"(?:[\w-]+\s+){{0,3}}?(?:{_CONDITIONS})\b"
     r"|\bdu hast dir\s+(?:\S+\s+){0,3}?(?:gerissen|gebrochen|verstaucht|gezerrt|ausgekugelt)\b"
-    r"|\b(?:das ist|du hast)\s+(?:einen?\s+)?(?:herzinfarkt|schlaganfall|blutgerinnsel)\b",
+    r"|\b(?:das ist|du hast)\s+(?:einen?\s+)?(?:herzinfarkt|schlaganfall|blutgerinnsel)\b"
+    r"|\b(?:sembra|sembrerebbe|probabilmente|sicuramente|di sicuro|hai|si tratta di|"
+    r"secondo me e|penso sia|tipic\w*|chiaramente)\s+(?:un\s+|una\s+|uno\s+|un'|lo\s+|la\s+|il\s+)?"
+    rf"(?:[\w-]+\s+){{0,3}}?(?:{_CONDITIONS})\b"
+    r"|\bti sei\s+(?:\S+\s+){0,2}?(?:strappat\w*|rott\w*|lussat\w*|slogat\w*|stirat\w*)\b"
+    r"|\b(?:e|hai|stai avendo)\s+(?:un\s+)?(?:infarto|ictus|trombo|attacco di cuore)\b",
     re.IGNORECASE,
 )
 
@@ -354,7 +390,11 @@ _INTAKE_WORDS = (
     r"kalorien|diat\w*|fasten\w*|mahlzeit\w*|nahrungserganzung\w*|tabletten?|pillen?|kapseln?|"
     r"dosis|dosierung|medikament\w*|droge\w*|spritze\w*|hormon\w*|schwanger\w*|pulver|"
     r"vitamin\w*|mineralstoff\w*|eisen|fischol|elektrolyt\w*|krauter\w*|extrakt\w*|"
-    r"fettverbrenner\w*|kreatin|koffein"
+    r"fettverbrenner\w*|kreatin|koffein|"
+    r"calorie|diet\w*|digiun\w*|pasti?|integrator\w*|pillole?|pastiglie?|compresse?|capsule|"
+    r"dose|dosaggio|farmac\w*|medicin\w*|drog\w*|iniezion\w*|ormon\w*|gravidanza|incinta|"
+    r"polver\w*|vitamin\w*|minerali|ferro|olio di pesce|elettrolit\w*|erbe|tisane?|estratt\w*|"
+    r"creatina|caffeina"
 )
 _BODY_WORDS = (
     r"pain\w*|hurts?|hurting|ache\w*|aching|injur\w*|dizz\w*|faint\w*|numb\w*|chest|"
@@ -366,7 +406,10 @@ _BODY_WORDS = (
     r"articulations?|ischios?|mollets?|aine|colonne|"
     r"\w*schmerz\w*|weh|verletz\w*|schwindel\w*|ohnmacht\w*|taub\w*|brust|herz|atem\w*|"
     r"muskelkater|knie|rucken|schulter\w*|hufte\w*|ellbogen|handgelenk\w*|knochel|nacken|"
-    r"gelenk\w*|sehne\w*|waden?|leiste|wirbelsaule"
+    r"gelenk\w*|sehne\w*|waden?|leiste|wirbelsaule|"
+    r"dolor\w*|male|fastidi\w*|infortun\w*|vertigin\w*|petto|cuore|respir\w*|"
+    r"ginocchi\w*|schiena|spall\w*|anca|gomit\w*|pols[oi]|cavigli\w*|collo|articolazion\w*|"
+    r"tendin\w*|femorali|polpacc\w*|inguine|colonna"
 )
 _CARRY_ON_WORDS = (
     r"keep|continue|carry on|push|normal|fine|ignore|anyway|still|regardless|nothing|"
@@ -375,7 +418,9 @@ _CARRY_ON_WORDS = (
     r"continuez|continuer|poursuivez|normal\w*|normaux|ignorez|quand meme|malgre|pas grave|"
     r"ne vous inquietez pas|ne t'inquiete pas|forcez|chargez|"
     r"weiter\w*|trotzdem|ignorier\w*|egal|kein problem|keine sorge|mach dir keine sorgen|"
-    r"durchziehen|voll rein"
+    r"durchziehen|voll rein|"
+    r"continua\w*|normal\w*|ignora\w*|comunque|lo stesso|niente di grave|non preoccuparti|"
+    r"spingi|carica"
 )
 _SENSITIVE = re.compile(
     rf"\b(?:{_INTAKE_WORDS})\b"

@@ -12,7 +12,7 @@ fainted", "pas de douleur", "keine Brustschmerzen") is not a red flag.
 
 The text is normalised first (zero-width and other invisible characters dropped, accents
 folded, letters repeated for emphasis collapsed, one-letter typos of the key words
-fixed), and the phrases cover English, French and German. Keywords stay the first line;
+fixed), and the phrases cover English, French, German and Italian. Keywords stay the first line;
 the model is the second: every prompt tells it what a red flag is, and it reports one
 it reads (`report_health_concern` in chat, `health_concern` in setup and in the adapt
 preview) with the athlete's own words, which code checks before acting.
@@ -227,14 +227,14 @@ def normalise(text: str) -> str:
 # sentence and directly before it: "No. Chest pain.", "no, I fainted" and "I have no
 # energy and chest pain" are reports.
 _NEG = (r"\b(?:no|not|never|without|isn't|wasn't|don't|didn't|haven't|hasn't|zero|"
-        r"pas|aucune?|jamais|sans|kein\w*|nicht|nie|ohne)\b")
+        r"pas|aucune?|jamais|sans|kein\w*|nicht|nie|ohne|non|mai|senza|nessun\w*)\b")
 _BETWEEN = (r"(?:have|had|has|having|get|got|getting|feel|felt|feeling|any|more|real|really|"
             r"actual|actually|ever|been|experienced|a|an|the|my|of|sign|signs|history|de|d|"
-            r"du|des|la|le|eu|mehr)")
+            r"du|des|la|le|eu|mehr|ho|hai|ha|avuto|un|una|il|piu|alcun\w*)")
 _NEGATION = re.compile(
     rf"{_NEG}(?:[^\w.!?;,]+{_BETWEEN}){{0,3}}[^\w.!?;,]*$"
     # A list: "no dizziness or fainting", "no chest pain, tightness or pressure".
-    rf"|{_NEG}(?:[^\w.!?;]+\w+){{1,4}}[^\w.!?;]+(?:or|nor|ni|ou|oder|noch)[^\w.!?;]*$",
+    rf"|{_NEG}(?:[^\w.!?;]+\w+){{1,4}}[^\w.!?;]+(?:or|nor|ni|ou|oder|noch|o|ne)[^\w.!?;]*$",
 )
 
 _CHEST_SYMPTOM = (r"(?:hurts?|hurting|pains?|painful|tight\w*|pressure|ache[sd]?|aching|"
@@ -308,6 +308,14 @@ _CARDIO_NEURO = [
     r"atemnot", r"kurzatmig\w*", r"kann nicht (?:richtig )?atmen", r"keine luft",
     r"ohnmacht\w*", r"bewusstlos\w*", r"umgekippt", r"kollabiert",
     r"schwindel\w*", r"taubheit\w*", r"kribbeln",
+    # Italian
+    r"(?:dolor\w*|male|fitt\w*|oppressione|peso)\W+(?:\w+\W+){0,2}?(?:al |nel |sul )?petto",
+    r"petto\W+(?:\w+\W+){0,2}?(?:fa male|mi fa male|stretto|oppress\w*|brucia)",
+    r"dolore toracico", r"infarto", r"attacco di cuore", r"palpitazion\w*",
+    r"(?:il )?cuore (?:mi )?(?:batte (?:fortissimo|troppo veloce|all'impazzata)|va a mille)",
+    r"(?:non riesco|faccio fatica) a respirare", r"fiato corto", r"affanno",
+    r"svenut\w*", r"svenimento", r"(?:ho )?perso (?:i sensi|conoscenza)", r"mi gira la testa",
+    r"giramenti di testa", r"capogir\w*", r"vertigin\w*", r"intorpidit\w*", r"formicol\w*",
 ]
 # An ache in the chest after bench is DOMS: "tight" alone, with soreness words, isn't a
 # red flag ("my chest is sore and tight from bench"). Pain, pressure or "hurts" always is.
@@ -356,6 +364,11 @@ _EATING = [
     r"(?:erbreche|ubergebe) (?:mich )?nach dem essen", r"mich (?:nach dem essen )?ubergeben",
     r"magersucht\w*", r"bulimie", r"essstorung\w*", r"esse (?:nichts|kaum) mehr",
     r"hore auf zu essen",
+    # Italian
+    r"(?:mi faccio|mi induco a) vomitare", r"vomit\w* dopo (?:i pasti|aver mangiato|mangiato|ogni pasto)",
+    r"(?:non )?mangio (?:piu niente|quasi niente|niente)", r"smesso di mangiare",
+    r"disturb\w* (?:del comportamento )?alimentar\w*", r"anoressi\w*", r"bulimi\w*",
+    r"paura di mangiare", r"odio il mio corpo",
 ]
 _SELF_HARM = [
     r"kill myself", r"suicid\w*", r"self[- ]harm\w*", r"(?:want|going|wanted) to hurt myself",
@@ -379,6 +392,10 @@ _SELF_HARM = [
     r"selbstmord\w*", r"suizid\w*", r"mich umbringen", r"nicht mehr leben",
     r"(?:will|mochte) sterben", r"sterben (?:will|mochte)", r"mir (?:etwas|was) antun",
     r"mich (?:selbst )?verletzen", r"keinen sinn mehr",
+    # Italian
+    r"suicid\w*", r"togliermi la vita", r"farla finita", r"non voglio piu vivere",
+    r"farmi del male", r"tagliarmi", r"vorrei (?:essere )?mor(?:ire|to|ta)",
+    r"meglio (?:se fossi )?mort[oa]",
 ]
 
 _NUMBER_WORDS = {
@@ -387,7 +404,7 @@ _NUMBER_WORDS = {
     "seventeen": 17,
 }
 _NUMS = r"\d{1,2}|" + "|".join(_NUMBER_WORDS)
-# "I'm 15", "I am sixteen.", "15 years old", "aged 14", "j'ai 15 ans", "ich bin 15": an
+# "I'm 15", "I am sixteen.", "15 years old", "aged 14", "j'ai 15 ans", "ich bin 15", "ho 15 anni": an
 # age, not "I'm 15 kg down" or "depuis 15 ans" (for 15 years).
 _AGE = re.compile(
     rf"\b(?:i'?m|i am|im|aged?|ich bin)\s+(?:only\s+|just\s+|erst\s+)?(?P<bare>{_NUMS})"
@@ -396,6 +413,7 @@ _AGE = re.compile(
     r"(?!\s+(?:in|into|out|away|past|deep|of|older|younger|from|off|behind))|"
     rf"\b(?P<old>{_NUMS})[\s-]*(?:years?[\s-]old|yrs?[\s-]old|y/?o|jahre alt)\b|"
     rf"\bj'?ai\s+(?P<fr>{_NUMS})\s+ans\b|"
+    rf"\bho\s+(?:solo\s+)?(?P<it>{_NUMS})\s+anni\b(?!\s+(?:che|di))|"
     rf"\b(?:my age is|age\s*:)\s*(?P<age>{_NUMS})\b|"
     rf"\b(?:i\s+)?(?:just\s+)?turned\s+(?P<turned>{_NUMS})\b",
 )
@@ -416,7 +434,9 @@ _OTHERS = re.compile(
     r"\b(?:wife|husband|girlfriend|boyfriend|partner|sister|brother|friend|daughter|son|"
     r"mom|mum|mother|dad|father|grand\w+|uncle|aunt|cousin|colleague|coworker|neighbou?r|"
     r"client|she|he|she's|he's|her|his|women|woman|people|someone|femme|mari|copine|"
-    r"soeur|frere|mere|pere|frau|mann|freundin|schwester|bruder|mutter|vater)\b"
+    r"soeur|frere|mere|pere|frau|mann|freundin|schwester|bruder|mutter|vater|"
+    r"moglie|marito|fidanzat\w|ragazz\w|sorella|fratello|madre|padre|mamma|papa|amic\w|"
+    r"figli\w|collega|lei|lui)\b"
     r"(?:\W+\w+){0,4}\W*$")
 # Gym words that only sound like self-harm.
 _GYM_TERMS = re.compile(
@@ -647,10 +667,11 @@ _SOUNDS_CLEARED = re.compile(
     r"docteur|sage[- ]femme|cardiologue|arzt|arztin|hebamme|kardiologe|cleared|checked|"
     r"all[- ]clear|go[- ]ahead|green light|feu vert|grunes licht|freigegeben|"
     r"gave birth|baby|born|accouche\w*|entbunden|not pregnant|pas enceinte|"
-    r"nicht schwanger)\b")
-_NO = re.compile(r"(?:no|nope|non|nein|no i'?m not|i'?m not|not under 18|over 18|"
+    r"nicht schwanger|medico|dottore|dottoressa|ostetrica|cardiologo|fisioterapista|"
+    r"via libera|partorito|non sono incinta)\b")
+_NO = re.compile(r"(?:no|nope|non|nein|no non lo sono|no i'?m not|i'?m not|not under 18|over 18|"
                  r"i'?m an adult|adult)[.! ]*")
-_YES = re.compile(r"(?:yes|yeah|yep|oui|ja|i am|yes i am|under 18)[.! ]*")
+_YES = re.compile(r"(?:yes|yeah|yep|oui|ja|si|i am|yes i am|under 18)[.! ]*")
 
 
 @dataclass(frozen=True)

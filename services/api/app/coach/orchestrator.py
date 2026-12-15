@@ -96,6 +96,9 @@ _CONFIRM = (
     " ja ", " ja,", " ja!", " ja.", " jap", " klar", " passt", " perfekt", "alles klar",
     "einverstanden", "los geht", "leg los", "mach das", "mach es", "mach's", "machen wir",
     "erstell es", "bau es",
+    # Italian ("si" alone is also a pronoun, so only as a whole reply word).
+    " si ", " si,", " si!", " si.", "sì", "va bene", "perfetto", "d'accordo", "certo",
+    "procedi", "andiamo", "fallo", "crealo", "vai pure",
 )
 # "Build it" at the recap card, said in a few words (typed instead of the button).
 _BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan", "make the plan",
@@ -108,7 +111,9 @@ _BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan",
               "construire l’entraînement",
               "mein training erstellen", "erstell mein training", "erstelle mein training",
               "mein training bauen", "bau mein training", "trainingsplan erstellen",
-              "erstell meinen trainingsplan", "erstelle meinen trainingsplan")
+              "erstell meinen trainingsplan", "erstelle meinen trainingsplan",
+              "crea il mio programma", "crea il programma", "creami il programma",
+              "crea il mio piano", "crea il piano")
 _SHORT_GO_AHEAD_WORDS = 6
 #: Room for one chat model turn. A plan change that reshapes whole sessions is a long tool
 #: call: at 2048 the "more arms and shoulders" request was cut off four times running and
@@ -120,7 +125,8 @@ _LONGEST_TYPED_TAP_WORDS = 16
 # "Looks right" at the history confirm, typed instead of tapped.
 _LOOKS_RIGHT = ("looks right", "right", "correct", "that's right", "thats right", "spot on",
                 "exactly", "accurate", "c'est juste", "c'est ça", "exact", "c'est correct",
-                "stimmt", "richtig", "genau", "passt", "korrekt", "das stimmt", "stimmt so")
+                "stimmt", "richtig", "genau", "passt", "korrekt", "das stimmt", "stimmt so",
+                "giusto", "esatto", "corretto", "è giusto", "proprio così")
 # The always-on science-based system prompt (non-negotiable coaching principles that
 # constrain every plan).
 SCIENCE_CORE = (
@@ -949,7 +955,7 @@ class Orchestrator:
         if not (_matches(text, _CONFIRM) or _matches(text, _LOOKS_RIGHT)):
             return None
         if _matches(text, (" no", "not ", "change", "wrong", "off", " nein", "nicht", "falsch",
-                           "ändern")):
+                           "ändern", "non ", "sbagliato", "cambia")):
             return None
         return onboarding.Answer(kind="answer", step=onboarding.HISTORY, values=["yes"])
 
@@ -966,7 +972,7 @@ class Orchestrator:
             return False
         if not (_matches(message, _CONFIRM) or _matches(message, _BUILD_NOW)):
             return False
-        if _matches(message, (" nein", "nicht", "noch nicht")):  # "passt nicht", "ja, aber nicht …"
+        if _matches(message, (" nein", "nicht", "noch nicht", "non ", "non ancora")):  # "passt nicht", "ja, aber nicht …"
             return False
         return onboarding.complete(user, onboarding.prepare(self.repo, user))
 

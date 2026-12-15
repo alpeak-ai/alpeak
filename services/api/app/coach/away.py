@@ -49,12 +49,13 @@ KITS: dict[str, tuple[str, ...]] = {
 _KIT_WORDS: dict[str, tuple[str, ...]] = {
     "nothing": ("nothing", "none", "no equipment", "bodyweight", "body weight", "body only",
                 "rien", "sans matériel", "poids du corps",
-                "nichts", "ohne ausrüstung", "ohne geräte", "eigengewicht", "körpergewicht"),
-    "dumbbells": ("dumbbell", "haltère", "haltere", "hantel"),
-    "bands": ("band", "élastique", "elastique"),
+                "nichts", "ohne ausrüstung", "ohne geräte", "eigengewicht", "körpergewicht",
+                "niente", "senza attrezzi", "senza attrezzatura", "corpo libero"),
+    "dumbbells": ("dumbbell", "haltère", "haltere", "hantel", "manubri"),
+    "bands": ("band", "élastique", "elastique", "elastic"),
     "hotel_gym": ("hotel", "hôtel"),
     "kettlebell": ("kettlebell",),
-    "full_gym": ("gym", "salle", "fitnessstudio"),
+    "full_gym": ("gym", "salle", "fitnessstudio", "palestra"),
 }
 
 
@@ -88,7 +89,8 @@ def kit_named(kit: str, words: str) -> bool:
 _EQUIPMENT_TALK = ("equipment", "kit", "gear", "materiel", "dumbbell", "haltere", "band",
                    "elastique", "kettlebell", "hotel gym", "gym", "salle de sport",
                    "bodyweight", "body weight", "poids du corps", "ausrustung", "gerate",
-                   "hantel", "kurzhantel", "fitnessstudio", "eigengewicht", "korpergewicht")
+                   "hantel", "kurzhantel", "fitnessstudio", "eigengewicht", "korpergewicht",
+                   "attrezz", "manubri", "elastic", "palestra", "corpo libero")
 #: Words saying they want their workouts kept going while away ("can you adapt my
 #: workouts?", "keep training", « adapter mes séances »).
 _KEEP_TRAINING = re.compile(
@@ -99,14 +101,19 @@ _KEEP_TRAINING = re.compile(
     r"|\bcontinuer\s+(?:a\s+)?(?:m['’]?\s*)?entrain|\bgarder\s+le\s+rythme"
     r"|\b(?:workouts?|training|trainings)\s+(?:\S+\s+){0,2}?(?:anpassen|umbauen|umplanen)"
     r"|\b(?:weiter\s+)?trainieren\s+(?:dort|vor ort|im urlaub|unterwegs)|\bweiter\s*trainieren"
-    r"|\bdranbleiben")
+    r"|\bdranbleiben"
+    r"|\badatt\w*\s+(?:i\s+(?:miei\s+)?|gli\s+)?allenamenti"
+    r"|\bcontinuare\s+ad?\s+allenarmi|\ballenarmi\s+(?:li|la|in vacanza|in viaggio)"
+    r"|\bnon\s+perdere\s+il\s+ritmo")
 _NO_TRAINING = re.compile(
     r"\b(?:can['’]?t|cannot|won['’]?t|will not|unable to|not going to|no)\s+"
     r"(?:be able to\s+)?(?:train|training|work ?out|exercise|sport)"
     r"|\bpas\s+(?:pouvoir\s+|m['’]?\s*)?(?:m['’]?\s*)?entrain|\bpas\s+d['’]?\s*entrainement"
     r"|\bpas\s+de\s+sport"
     r"|\b(?:kann|konnen|werde)\s+(?:\S+\s+){0,3}?(?:nicht|kaum)\s+(?:\S+\s+){0,2}?trainieren"
-    r"|\bkein(?:e|en)?\s+(?:training|sport|workouts?)\b")
+    r"|\bkein(?:e|en)?\s+(?:training|sport|workouts?)\b"
+    r"|\bnon\s+(?:\S+\s+){0,2}?(?:potro|posso|riusciro|riesco)\s+(?:\S+\s+){0,1}?allenarmi"
+    r"|\bniente\s+(?:allenamenti|allenamento|sport|palestra)\b")
 
 
 def trains_there(words: str) -> bool:

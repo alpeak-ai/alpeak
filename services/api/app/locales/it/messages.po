@@ -1,0 +1,5518 @@
+# Italian translation of the sentences the API writes (app.i18n).
+# English is the source: msgid is the English sentence exactly as in the code.
+# Kept in step with the code by `python -m app.i18n_catalog`; only msgstr is edited by hand.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: app/auth.py
+msgid "This address isn't set up yet. Add it to ALLOWED_HOSTS in .env and run ./alpeak up."
+msgstr ""
+
+#: app/auth_oidc.py
+msgid "Sign-in is busy. Try again in a moment."
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "{n} month of Alpeak"
+msgid_plural "{n} months of Alpeak"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/billing/gifts.py
+msgid "It goes to {who} today."
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "We'll email it to {who} on {day}."
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "Your Alpeak gift"
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "{name} gave you {months}"
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "A gift for you: {months}"
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "Alpeak is a coach in your pocket: it builds your workouts around your goal, your days and your equipment, and changes them when your week does."
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "Your code: {code}"
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "You're getting this email because someone gave you an Alpeak gift."
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "Thanks for giving {months}."
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "You're getting this email because you bought an Alpeak gift."
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "Open your gift and build your first plan:"
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "Your copy of the code, in case you'd rather hand it over yourself:"
+msgstr ""
+
+#: app/billing/gifts.py
+msgid "Hi {name},"
+msgstr ""
+
+#: app/coach/ad_hoc.py
+msgid "Extra sessions before the plan starts"
+msgstr ""
+
+#: app/coach/ad_hoc.py
+msgid "Logged without a set count (counted as {sets})"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Based on your recent workouts: {changes}."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Not enough recent workouts to suggest a change yet. Keep logging them."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "one more set on {exercise}"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Your recovery readings are well below your usual, so I'm easing this week to let you recover."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "You missed {skipped} of {elapsed} workouts so far, so I'm easing back in this week rather than piling on."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "There's no upcoming session to adjust."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "no extra sets while your recovery is low"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "an easier week while your recovery is low"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "an easier week after {skipped} missed workouts"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "{exercise} ahead of forecast, adding a set"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "one set less on {exercise}"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "{exercise} ahead of forecast"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Same change on {day} (lighter week)"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Same change on {day}"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "You've reached the top of the rep range on {exercise} {times} times with reps to spare, so I'm adding a set to keep you progressing."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "{exercise} behind forecast, easing a set ({causes})"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "{exercise} behind forecast, easing a set"
+msgstr ""
+
+#: app/coach/adaptation.py
+#: app/coach/pending_proposal.py
+msgid "Add a {focus} session on {day}"
+msgstr ""
+
+#: app/coach/adaptation.py
+#: app/coach/move_up.py
+#: app/coach/plan_fix.py
+msgid "Move {focus} from {day} to {new_day}"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "{exercise} has been an all-out effort {times} times, so I'm taking off a set to protect your recovery."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Adding a set on the next workout."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "{exercise} behind forecast ({causes})"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "{exercise} behind forecast"
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Resting this session to recover."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Easing a set on the next workout."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Backed off the intensity a touch."
+msgstr ""
+
+#: app/coach/adaptation.py
+msgid "Pushed the intensity up a touch."
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "You've used this month's coaching. Your coach is back on {resets}. Your plan, workout logging and sync keep working."
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "January"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "February"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "March"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "April"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "May"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "June"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "July"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "August"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "September"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "October"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "November"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "December"
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "Chatting with your coach isn't part of the Free plan. Your plan, workout logging and sync keep working."
+msgstr ""
+
+#: app/coach/allowance.py
+msgid "You've used most of this month's coaching. It renews on {resets}."
+msgstr ""
+
+#: app/coach/apply_screen.py
+msgid "An exercise in this change isn't one the app knows."
+msgstr ""
+
+#: app/coach/away.py
+msgid "with what you'll have"
+msgstr ""
+
+#: app/coach/away.py
+#: app/coach/days.py
+#: app/coach/week_writer.py
+msgid "Away, {kit}."
+msgstr ""
+
+#: app/coach/away.py
+#: app/coach/days.py
+msgid "Your workouts in those days now work {kit}. The usual ones are back after."
+msgstr ""
+
+#: app/coach/away.py
+msgid "with no equipment"
+msgstr ""
+
+#: app/coach/away.py
+msgid "at a hotel gym"
+msgstr ""
+
+#: app/coach/away.py
+msgid "with dumbbells"
+msgstr ""
+
+#: app/coach/away.py
+msgid "with resistance bands"
+msgstr ""
+
+#: app/coach/away.py
+msgid "Your workouts in those days already work {kit}."
+msgstr ""
+
+#: app/coach/away.py
+#: app/coach/days.py
+msgid "{day}: {names}"
+msgstr ""
+
+#: app/coach/away.py
+#: app/coach/days.py
+msgid "Workouts {kit}"
+msgstr ""
+
+#: app/coach/away.py
+msgid "Back to your usual workout."
+msgstr ""
+
+#: app/coach/calendar_feed.py
+msgid "Alpeak workouts"
+msgstr ""
+
+#: app/coach/calendar_feed.py
+msgid "{workout} (done)"
+msgstr ""
+
+#: app/coach/calendar_feed.py
+msgid "Alpeak: {workout}"
+msgstr ""
+
+#: app/coach/calendar_read.py
+msgid "Your calendar is full on {day} when you usually train, so I moved your week around it."
+msgstr ""
+
+#: app/coach/calendar_read.py
+msgid "You're travelling on {day}, so I moved your week around it."
+msgstr ""
+
+#: app/coach/calendar_read.py
+msgid "You have sport on {day}, so I made room for it in your week."
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Pull-ups"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Rows with your body weight"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Push-ups"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Dips"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Pressing overhead"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Bench press"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Squats"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Lunges and one-leg squats"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Deadlifts and hip lifts"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Swings, cleans and snatches"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Hamstring curls on the floor"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Planks and rollouts"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Leg raises"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Carrying heavy weights"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Balance"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "scapular pull-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "band-assisted pull-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "chin-up"
+msgstr ""
+
+#: app/coach/capability.py
+#: app/coach/novelty.py
+msgid "pull-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "weighted pull-up or rope climb"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "archer pull-up or muscle-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "one-arm chin-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "door-frame or band row"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "ring or strap row"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "inverted row"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "feet-elevated row"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "wall push-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "incline or kneeling push-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "push-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "feet-elevated or close-grip push-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "plyometric push-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "one-arm push-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "bench dip"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "weighted bench dip"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "parallel-bar dip"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "ring dip"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "dumbbell or machine press"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "barbell overhead press"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "push press"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "jerk"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "barbell bench press"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "specialty bench press"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "sit-to-stand or supported squat"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "bodyweight squat"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "goblet or dumbbell squat"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "barbell back squat"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "front squat or specialty squat"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "overhead squat"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "split squat or lunge"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Bulgarian split squat or step-up"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "assisted single-leg squat"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "pistol squat"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "glute bridge or back extension"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "hip thrust or dumbbell Romanian deadlift"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Romanian deadlift or deadlift"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "deficit or banded deadlift"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "kettlebell swing"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "pull or kettlebell clean"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "hang or power clean"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "full clean or power snatch"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "clean and jerk or full snatch"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "hamstring slide"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "glute-ham raise (machine)"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "Nordic curl"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "plank or dead bug"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "hollow hold or kneeling rollout"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "rollout from a bench"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "standing rollout"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "lying leg raise"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "V-up or jackknife"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "hanging leg raise"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "toes-to-bar or hanging pike"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "dumbbell farmer's carry"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "farmer's walk handles"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "yoke or rickshaw"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "tandem stance or heel-to-toe walk"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "single-leg balance"
+msgstr ""
+
+#: app/coach/capability.py
+msgid "single-leg balance with reach"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "Across all {count} workouts"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "Across {n} of your {total} workouts"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "In each of your {count} workouts"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "In {n} of your {total} workouts"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "About {minutes} min longer each"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "{low} to {high} min longer each"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "{text}, up to {minutes} min (your usual is {usual})"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "About {minutes} min shorter each"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "{low} to {high} min shorter each"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "Warm-up: {after}"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "Swaps {count} exercises"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "One more set on {target}"
+msgid_plural "{n} more sets on {target}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/card_summary.py
+msgid "One set fewer on {target}"
+msgid_plural "{n} fewer sets on {target}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/card_summary.py
+msgid "One more set on {count} exercises"
+msgid_plural "{n} more sets on {count} exercises"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/card_summary.py
+msgid "One set fewer on {count} exercises"
+msgid_plural "{n} fewer sets on {count} exercises"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/card_summary.py
+msgid "Adds {names}"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "Adds {count} exercises"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "Drops {names}"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "Drops {count} exercises"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "New sets and reps for {names}"
+msgstr ""
+
+#: app/coach/card_summary.py
+msgid "New sets and reps for {count} exercises"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "{exercise}: {what}"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "Skipped"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "Back in your week"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "Moved from {day}"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "Added {exercise}"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "Removed {exercise}"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "{new} instead of {old}"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "Warm-up changed"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "{n} set instead of {old}"
+msgid_plural "{n} sets instead of {old}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/change_log.py
+msgid "{new} reps instead of {old}"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "a bit easier"
+msgstr ""
+
+#: app/coach/change_log.py
+msgid "a bit harder"
+msgstr ""
+
+#: app/coach/change_log.py
+msgctxt "between changes to one exercise"
+msgid ", "
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "This is the last week of your plan, and it's a lighter one. How did the plan go? Anything you liked, didn't like, or want different next time?"
+msgstr ""
+
+#: app/coach/check_ins.py
+#: app/coach/push_news.py
+msgid "First week done. How did it feel?"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "I haven't seen your last workout. Are your training days still working for you?"
+msgid_plural "I haven't seen your last {count} workouts. Are your training days still working for you?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/check_ins.py
+msgid "Your sleep and recovery numbers have been low for a few days. How are you feeling?"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Your {lift} hasn't moved for two weeks. Is anything getting in the way?"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "The holidays are coming up. What do they look like for your training?"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Your calendar shows you away from {start} to {end}. Will you train while you're there?"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Two weeks in. Outside your workouts, how are the walking and eating going? That's where most of the weight loss happens."
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Busy spell: for the next week, just the main lifts, {sets} sets each at your usual weights. That's enough to keep your strength, then your full workouts pick up again."
+msgid_plural "Busy spell: for the next {n} weeks, just the main lifts, {sets} sets each at your usual weights. That's enough to keep your strength, then your full workouts pick up again."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/check_ins.py
+msgid "Too easy"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "About right"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Too hard"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Took too long"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Move my days"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Shorter workouts"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Fewer days a week"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Just a busy spell"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Fine, keep going"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "A bit run down"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Wiped out"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Sleeping badly"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Stressed"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Something hurts"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "All good"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Walking most days"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "A few walks"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Hardly at all"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Eating is the hard part"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Away, training there"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Less time than usual"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Same as usual"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "More time than usual"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Yes, I'll train there"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "No training while away"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "I'm not going"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Loved it"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Want new exercises"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "You've rated your energy or sleep low a few days running. How are you feeling?"
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "A lighter week to recover: one set fewer and an extra rep in the tank on each exercise for the next 7 days."
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Easing off while you recover: one set fewer on the first exercise of each workout for the next 7 days."
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "One set fewer on each exercise for the rest of this plan, since it felt too hard."
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "One rep fewer left in the tank on each exercise for the rest of this plan, since it felt too easy."
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "One more set on the first exercise of each workout for the rest of this plan, since it felt too easy."
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "Less time over the holidays: just the main lifts, a couple of sets each at your usual weights, until 3 January. Your full workouts pick up again after."
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "More time over the holidays: one more set on the first exercise of each workout until 3 January."
+msgstr ""
+
+#: app/coach/check_ins.py
+msgid "One set fewer on the smaller exercises for the rest of this plan, so the workouts are shorter."
+msgstr ""
+
+#: app/coach/comeback_mail.py
+msgid "Your next workout is ready"
+msgstr ""
+
+#: app/coach/comeback_mail.py
+msgid "It's been {n} days since you last opened Alpeak. No worries, life gets busy."
+msgstr ""
+
+#: app/coach/comeback_mail.py
+msgid "Your next workout is {focus}, on {day}. If your days have changed, or you'd rather start back lighter, tell me in one sentence and I'll rework the week."
+msgstr ""
+
+#: app/coach/comeback_mail.py
+#: app/coach/start_day.py
+msgid "You're getting this email because you train with Alpeak. To stop these emails, turn off Emails from your coach in Settings."
+msgstr ""
+
+#: app/coach/comeback_mail.py
+msgid "Pick up where you left off"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+#: app/coach/onboarding.py
+msgid "dumbbells"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+#: app/coach/onboarding.py
+msgid "a barbell"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+#: app/coach/onboarding.py
+msgid "machines"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+#: app/coach/onboarding.py
+msgid "cables"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+#: app/coach/onboarding.py
+msgid "kettlebells"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "just your body weight"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+#: app/coach/onboarding.py
+msgid "a pull-up bar"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+#: app/coach/onboarding.py
+msgid "a bench"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "resistance bands"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "getting stronger"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "building muscle"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "losing weight"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "endurance"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+#: app/models/goal.py
+msgid "general fitness"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "power"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Are you fairly new to strength training?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Would you say you've got a solid base of training behind you?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Would you call yourself an experienced lifter?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Are you getting back into training after a break?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "{n} times"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "at {slot}"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "once"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "twice"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "in the morning"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "in the early morning"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "in the afternoon"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "in the evening"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "around lunchtime"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "at night"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {weekdays} on weekdays, and {weekend} at weekends?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {when}?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {when} on weekdays?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {when} at weekends?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Is your goal {goals}?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Are you training for {event}?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Do your workouts usually last about {minutes} minutes?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train {times} a week?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Do you usually train on {days}?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Do you like to train {when}?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Can you train with {gear}?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Would you rather train with {gear}?"
+msgstr ""
+
+#: app/coach/confirm_questions.py
+msgid "Would you rather skip {exercises}?"
+msgstr ""
+
+#: app/coach/consent.py
+msgid "That privacy notice has changed. Please read the current one."
+msgstr ""
+
+#: app/coach/consent.py
+msgid "Alpeak is for adults ({min_age} and over)."
+msgstr ""
+
+#: app/coach/days.py
+msgid "Fits in {minutes} min."
+msgstr ""
+
+#: app/coach/days.py
+msgid "Workouts in {minutes} min"
+msgstr ""
+
+#: app/coach/days.py
+msgid "Your week as it is"
+msgstr ""
+
+#: app/coach/days.py
+msgid "No workouts on those days, so your week stays as it is."
+msgstr ""
+
+#: app/coach/days.py
+msgid "No workout that day, so your week stays as it is."
+msgstr ""
+
+#: app/coach/days.py
+#: app/coach/rescheduler.py
+msgid "Nothing in your week needs to change for {event}."
+msgstr ""
+
+#: app/coach/done_instead.py
+#: app/coach/exercise_taste.py
+msgid "{new} from now on, in place of {old}."
+msgstr ""
+
+#: app/coach/done_instead.py
+#: app/coach/exercise_swap.py
+#: app/coach/exercise_taste.py
+msgid "In place of {old}."
+msgstr ""
+
+#: app/coach/event_service.py
+msgid "You can't train that day."
+msgstr ""
+
+#: app/coach/event_service.py
+msgid "Skip the workouts on the days you can't train"
+msgstr ""
+
+#: app/coach/events.py
+msgctxt "planned sport in a sentence"
+msgid "{activity}"
+msgstr ""
+
+#: app/coach/events.py
+msgid "{start} to {end}"
+msgstr ""
+
+#: app/coach/events.py
+#: app/coach/session_edit.py
+msgid "{minutes} min"
+msgstr ""
+
+#: app/coach/events.py
+msgctxt "event intensity"
+msgid "easy"
+msgstr ""
+
+#: app/coach/events.py
+msgctxt "event intensity"
+msgid "moderate"
+msgstr ""
+
+#: app/coach/events.py
+msgctxt "event intensity"
+msgid "hard"
+msgstr ""
+
+#: app/coach/events.py
+msgctxt "planned days"
+msgid "away"
+msgstr ""
+
+#: app/coach/events.py
+msgctxt "planned days"
+msgid "short on time"
+msgstr ""
+
+#: app/coach/events.py
+msgctxt "planned days"
+msgid "busy"
+msgstr ""
+
+#: app/coach/exercise_swap.py
+msgid "{new} from now on. {old} won't come back."
+msgstr ""
+
+#: app/coach/exercise_swap.py
+msgid "In place of {old}, for this workout."
+msgstr ""
+
+#: app/coach/exercise_swap.py
+msgid "{new} instead of {old} for this workout."
+msgstr ""
+
+#: app/coach/exercise_swap.py
+#: app/coach/session_move.py
+#: app/routers/log.py
+msgid "This workout is already done."
+msgstr ""
+
+#: app/coach/exercise_swap.py
+msgid "That exercise doesn't fit here. Pick one from the list."
+msgstr ""
+
+#: app/coach/exercise_swap.py
+msgid "Your plan just changed. Try the swap again."
+msgstr ""
+
+#: app/coach/exercise_swap.py
+msgid "That swap doesn't fit this workout. Try another one."
+msgstr ""
+
+#: app/coach/feed.py
+msgid "your Garmin history"
+msgstr ""
+
+#: app/coach/feed.py
+#: app/coach/onboarding.py
+msgid "Garmin is connected. I'll learn from your workouts as they come in."
+msgstr ""
+
+#: app/coach/feed.py
+#: app/coach/onboarding.py
+msgid "Got your Garmin history. I'll use your recent workouts to set starting weights."
+msgstr ""
+
+#: app/coach/feed.py
+#: app/coach/onboarding.py
+msgid "From your Garmin history: {facts}."
+msgstr ""
+
+#: app/coach/feed.py
+msgid "I've been through your Garmin history: {sessions}. Here's what I see."
+msgstr ""
+
+#: app/coach/feed.py
+msgid "Garmin is connected, but I don't see any strength workouts there yet. I'll learn from them as they come in."
+msgstr ""
+
+#: app/coach/feed.py
+msgid "Tell me if any of that is off, and I'll shape your training around it."
+msgstr ""
+
+#: app/coach/feed.py
+msgid "You train about {n} time a week"
+msgid_plural "You train about {n} times a week"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/feed.py
+msgid "Recovery: {readings}"
+msgstr ""
+
+#: app/coach/feed.py
+msgid ", and your recovery readings are well below your usual lately, so recovery looks stretched"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "a returning lifter"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "a beginner"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "an intermediate lifter"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "an advanced lifter"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "mostly {days}"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "workouts around {minutes} min"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "Your staple lifts: {lifts}."
+msgstr ""
+
+#: app/coach/feed.py
+msgid "Estimated best single lift: {lifts}."
+msgstr ""
+
+#: app/coach/feed.py
+msgid "heart rate variability around {ms} ms"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "resting heart rate around {bpm} bpm"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "It's been {days} days since your last workout, so I'll ease you back in."
+msgstr ""
+
+#: app/coach/feed.py
+msgid "From your history I'd call you {level}. Sound right?"
+msgstr ""
+
+#: app/coach/feed.py
+msgid "{n} strength session"
+msgid_plural "{n} strength sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/forecast.py
+msgid "you missed {missed} of {due} workouts in those weeks"
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "about {hours} h a week of {sports} outside the plan, loading your {muscles}"
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "Your next plan starts from there and climbs a bit faster."
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "**How your last plan went: what we expected and what you lifted**"
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "Likely why: {causes}."
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "No visible cause in your workouts, sleep, recovery or other sport."
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "{lift} dipped under its forecast this week (about {actual} kg × {reps} against {low}-{high}); one week is not a trend yet."
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "sleep averaged {hours} h a night"
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "{lift}: no logged weights this plan, so nothing to compare. Log the sets next plan and the forecast tightens."
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "On track: your next plan carries on from there."
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "sleep dropped from {usual} to {hours} h a night"
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "your recovery readings ran well under their usual level"
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "Below forecast, likely because {causes}. Your next plan starts from where you are, and that is the thing to fix."
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "Below forecast with no visible cause: your next plan starts from where you are, with one less set on it while the load settles."
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "No logged weights on {lift} in this plan yet."
+msgstr ""
+
+#: app/coach/forecast.py
+msgid "{lift}: the plan hasn't started yet."
+msgstr ""
+
+#: app/coach/goal_copy.py
+msgid "you practise every main lift about twice a week, plenty to keep getting stronger on limited time"
+msgstr ""
+
+#: app/coach/goal_copy.py
+msgid "each muscle gets trained about twice a week, the sweet spot for building muscle on limited time"
+msgstr ""
+
+#: app/coach/goal_copy.py
+msgid "every muscle gets worked about twice a week, so what comes off is fat, not muscle"
+msgstr ""
+
+#: app/coach/goal_copy.py
+msgid "every muscle gets trained about twice a week, which builds all-round fitness without eating your whole week"
+msgstr ""
+
+#: app/coach/goal_copy.py
+msgid "every muscle gets worked about twice a week, enough to keep everyday things easy without wearing you out"
+msgstr ""
+
+#: app/coach/goal_copy.py
+msgid "every muscle gets worked about twice a week at a comfortable effort, so you rebuild steadily around life with a baby"
+msgstr ""
+
+#: app/coach/goal_copy.py
+msgid "an upper/lower split means"
+msgstr ""
+
+#: app/coach/goal_copy.py
+msgid "with {days} days a week, full-body sessions mean"
+msgstr ""
+
+#: app/coach/hard_edit.py
+msgid "Short hard efforts at the end of some workouts"
+msgstr ""
+
+#: app/coach/hard_edit.py
+msgid "Steady cardio rather than hard efforts"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Your first day is free. No card needed."
+msgid_plural "Your first {n} days are free. No card needed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/join_mail.py
+msgid "A chat with the coach: a work trip turns Wednesday into a 25-minute workout in the hotel room."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Your coach plans your training around your weeks, and changes it whenever life gets in the way."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "English version further down"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "You're in: your coach is ready"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Welcome to Alpeak"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "A plan that fits your week"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Tell your coach your goal, the days you have and your equipment. Your first plan is ready in a few minutes."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "It changes when life does"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Busy week, a trip, sore legs? Say it in one sentence and your coach reworks the days ahead."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Built on training research"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Every workout follows what research shows works for someone like you, and you can always see why."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "It gets better as you train"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Log your workouts and the next ones adjust. The longer you train, the better it fits."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Pick the day you want to start: Monday {day} January works."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Your coach is ready. Your first plan takes a few minutes."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "You're in. Let's build your plan."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Build my first plan"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "What's waiting for you"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "You're getting this email because you signed up for Alpeak."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "New Year offer: CHF 5 a month for your first 3 months."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Your coach is ready whenever you are."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Welcome to Alpeak!"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Open Alpeak"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Alpeak is open. Your spot is saved for this email address."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Your spot is ready."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Claim my spot"
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "You're getting this email because you joined the Alpeak waiting list."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "New Year offer: CHF 5 a month for your first 3 months, if you sign up by 31 January."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "You signed up for a coach that fits training around your life, not the other way around. Your spot is open now."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "You asked to hear when Alpeak opens. It's open: sign up with this email address and your coach builds your first plan with you."
+msgstr ""
+
+#: app/coach/join_mail.py
+msgid "Your spot at Alpeak is ready"
+msgstr ""
+
+#: app/coach/long_loop.py
+msgid "After a long break, we ease back in"
+msgstr ""
+
+#: app/coach/long_loop.py
+msgid "Your lifts are going down: a lighter week or a new plan may help"
+msgstr ""
+
+#: app/coach/long_loop.py
+msgid "You handle less training than before: less weight for now"
+msgstr ""
+
+#: app/coach/milestones.py
+msgid "Two weeks in. The first month is when most people give up on a new plan, and you're halfway through it."
+msgstr ""
+
+#: app/coach/milestones.py
+msgid "Four weeks in. About 1 in 5 people who join a gym don't go once in their second month. You're starting yours with a workout."
+msgstr ""
+
+#: app/coach/milestones.py
+msgid "66 days since your first workout. In a study of new habits, that's how long it typically took for a routine to start feeling automatic."
+msgstr ""
+
+#: app/coach/milestones.py
+msgid "Three months in. By now, 3 in 10 people who joined a gym have stopped going. You're still at it."
+msgstr ""
+
+#: app/coach/milestones.py
+msgid "Six months. Half of the people who join a gym have stopped going by now. You're in the half that kept at it."
+msgstr ""
+
+#: app/coach/milestones.py
+msgid "A year. Only about 1 in 5 people who join a gym are still going after twelve months. You're one of them."
+msgstr ""
+
+#: app/coach/missed_week.py
+msgid "You missed {day}'s workout. No worries, life happens: I moved it to today."
+msgstr ""
+
+#: app/coach/missed_week.py
+msgid "The rest of your week stays as it was."
+msgstr ""
+
+#: app/coach/missed_week.py
+msgid "You missed {day}'s workout. No worries, life happens: I moved it to tomorrow."
+msgstr ""
+
+#: app/coach/missed_week.py
+msgid "You missed {day}'s workout. No worries, life happens: I moved it to {new_day}."
+msgstr ""
+
+#: app/coach/missed_week.py
+#: app/coach/warm_up_skips.py
+msgid "Undo"
+msgstr ""
+
+#: app/coach/move_up.py
+msgid "Your next workouts move up so every week stays full."
+msgstr ""
+
+#: app/coach/my_data.py
+msgid "You're the only one who runs this server. Make someone else an admin in Admin first, then you can delete your account."
+msgstr ""
+
+#: app/coach/my_data.py
+msgid "Your coach is still answering. Try again in a moment."
+msgstr ""
+
+#: app/coach/my_data.py
+msgid "We couldn't cancel your membership just now, so your account wasn't deleted. Please try again in a few minutes."
+msgstr ""
+
+#: app/coach/next_plan.py
+msgid "Build my next plan"
+msgstr ""
+
+#: app/coach/next_plan.py
+msgid "Not now"
+msgstr ""
+
+#: app/coach/next_plan.py
+msgid "Your plan has ended. Want the next one?"
+msgstr ""
+
+#: app/coach/novelty.py
+msgid "Swapped back to {kept}: you'd rather not take on {vetoed} now."
+msgstr ""
+
+#: app/coach/novelty.py
+msgid "single-leg"
+msgstr ""
+
+#: app/coach/novelty.py
+msgid "pressing"
+msgstr ""
+
+#: app/coach/novelty.py
+msgid "rowing"
+msgstr ""
+
+#: app/coach/novelty.py
+msgid "overhead pressing"
+msgstr ""
+
+#: app/coach/novelty.py
+msgid "smaller-muscle"
+msgstr ""
+
+#: app/coach/novelty.py
+msgid "Nothing else fits in place of {exercise}, so it stays for now; it won't be offered as new again."
+msgstr ""
+
+#: app/coach/novelty.py
+msgid "the plan as it was"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Done"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Under a year"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "A few years"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Coming back after a break"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Many years"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "New to strength training"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Travel kit"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "What can you train with? Pick everything you have."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Coach's choice"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Upper body, lower body"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Push, pull, legs"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "How should your week be split?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{n} a week, any days"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "bands"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Experience"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Days a week"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Which days"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Workout length"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Where you train"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "I'd call that under a year of strength training."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "I'd call that a few years of strength training."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "I'd call that many years of strength training."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "It's been a while since your last workout, so I'd treat this as coming back after a break."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Build muscle"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Get stronger"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Lose weight"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Get fitter overall"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Feel healthier, move better"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Get back in shape after a baby"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Get back in shape"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Mostly sitting"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Some walking"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Active most days"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Not yet"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Some, under a year"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Male"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Female"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Prefer not to say"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Full gym"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Home with dumbbells"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Home with a barbell"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Home with resistance bands"
+msgstr ""
+
+#: app/coach/onboarding.py
+#: app/coach/orchestrator.py
+msgid "No equipment"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "What do you want from training right now?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Have you done any strength training before?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Outside of workouts, how active are you most weeks?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "To pace your first weeks, how old are you?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Which sex should I plan for?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Your height and weight help me pick a good starting point. It's optional: want to add them?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "How many days a week can you train?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Which days suit you best?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "How long can a workout be?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Where do you train?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Anything that hurts or that I should work around?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "A full gym"
+msgstr ""
+
+#: app/coach/onboarding.py
+#: app/coach/orchestrator.py
+msgid "Dumbbells"
+msgstr ""
+
+#: app/coach/onboarding.py
+#: app/coach/orchestrator.py
+msgid "Resistance bands"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "A bench"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "A pull-up bar"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Kettlebells"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "A barbell"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Machines"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Nothing yet"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{n} a week ({days})"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Body weight only"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Your equipment"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Not said"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{weeks} weeks, push, pull and legs workouts, the last week lighter"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Push, pull and legs days on your {days} days mean"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Push, pull and legs on 4 days trains your legs twice a week and the rest once. Upper-body and lower-body days would train everything twice."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "barbell"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "dumbbell"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "machine"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "cable"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "kettlebell"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "From your Garmin history: {facts}"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Right?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Full gym, plus {extra}"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "dumbbells up to {kg} kg"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{weeks} weeks, upper-body and lower-body workouts, the last week lighter"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{weeks} weeks, whole-body workouts, the last week lighter"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Upper-body and lower-body days on your {days} days mean"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Whole-body workouts on your {days} days mean"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Your plan"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "You can change any of this later."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Build my plan"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "You said {said} days a week, but your Garmin history shows about {value}. Which should I plan for?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "You said {said} minutes a workout, but yours in Garmin run about {value}. Which should I plan for?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "about {n} workout a week"
+msgid_plural "about {n} workouts a week"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/onboarding.py
+msgid "usually {days}"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "around {n} minutes"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "mostly {kit} work"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Great, I'll plan around that."
+msgstr ""
+
+#: app/coach/onboarding.py
+#: app/coach/orchestrator.py
+msgid "Sure."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "OK, let's go through that."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "OK, let's go through those."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Building muscle, got it."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Getting stronger, got it."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Losing weight, got it."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Getting fitter overall, got it."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Feeling healthier and moving better, got it."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Congratulations! We'll start gently and build from there."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Getting back in shape, got it."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "No problem, we'll start with the basics."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Good, you have a base to build on."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Nice, you know your way around."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Great, we'll make it worth your while."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Welcome back. We'll ease you in."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Thanks, we'll start easy and build up."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Good, that's a base to build on."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Great, you already move a lot."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "No problem."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Full gym, noted."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Dumbbells at home, noted."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "A barbell at home, noted."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Resistance bands at home, noted."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "No equipment, no problem."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Good to hear."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Goal"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Day to day"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Age"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Sex"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Height and weight"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Days"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Equipment"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Take care of"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "What should I change? Pick any, then Done."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{n} days"
+msgstr ""
+
+#: app/coach/onboarding.py
+#: app/models/effort.py
+msgid "{n} min"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Something else"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Tell me what you want from training"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Add them"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Skip"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Any days"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Let me pick"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Nothing to note"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Yes, let me explain"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "What hurts, or what should I work around?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Not sure"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Any"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Thanks, that helps."
+msgstr ""
+
+#: app/coach/onboarding.py
+#: app/coach/orchestrator.py
+msgid "Thanks."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Start"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Yes, I'll say below"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Looks right"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Change something"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{n} days a week works."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "Any days, fine. I'll spread them out."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{days} it is."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{n} minutes or more it is."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{n} minutes it is."
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{days} it is. Which other day?"
+msgstr ""
+
+#: app/coach/onboarding.py
+msgid "{days} it is. Which {n} other days?"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "That's outside what I can help with. I'm your coach: ask me anything about your training, recovery or eating for it. If something coming up changes when or how you can train, tell me and I'll fit your workouts around it."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Let's set up your training."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "two"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "three"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "four"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Sorry, I couldn't turn that into a change to your plan, so nothing has changed."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Let's set up your new plan."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Not your style? Tell me what you like and I'll rework it."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Logged your workout from **{day}**: {names}."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Not changed: {note}"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Updated: **{what}**."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Noted: **{what}**."
+msgstr ""
+
+#: app/coach/orchestrator.py
+#: app/coach/reply_guard.py
+msgid "Never mind"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "today"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Tap **Sync** to keep it in step with your connected app."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "The workouts keep your muscle while the fat comes off. The fat itself comes off mostly from eating a little less and moving more every day: aim for about {weekly_minutes} minutes a week of brisk walking to start, building toward {goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts counts."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Done: {changes}."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "it"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "I've put it on each of the {weeks} weeks left in this plan."
+msgstr ""
+
+#: app/coach/orchestrator.py
+#: app/coach/week_jobs.py
+msgid "Your week works as it is."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "The rest stays as it was: {kept}."
+msgstr ""
+
+#: app/coach/orchestrator.py
+#: app/coach/week_jobs.py
+msgid "What will you have there?"
+msgstr ""
+
+#: app/coach/orchestrator.py
+#: app/coach/reply_guard.py
+msgid "Done: the card below shows what changed."
+msgstr ""
+
+#: app/coach/orchestrator.py
+#: app/coach/reply_guard.py
+msgid "What went wrong: {why}."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Tell me a bit more about your training."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Sorry, I couldn't save that change, so your plan is as it was. Could you ask me again?"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "First workout: **{when}**, {n} exercises, about {minutes} minutes."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "First workout: **{when}**, {n} exercises."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "I couldn't match {names} to an exercise, so I left it out."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Tell me which day suits you better, or whether to skip it this week, and I'll fit the rest of the week around it."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Tell me which other day suits you and I'll fit it in."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "an extra {focus} session on {day}"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "{count} extra {focus} sessions, on {days}"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Until you tell me, your workouts there need no equipment."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "I've fitted your week around it: {option}."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "If another way on the card suits you better, tap it."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Nothing in the plan needs to change."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Hotel gym"
+msgstr ""
+
+#: app/coach/orchestrator.py
+#: app/coach/reply_guard.py
+msgid "Show me the plan"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Your plan is already built. You can change any of this any time."
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "I also shaped it to what you asked for:"
+msgstr ""
+
+#: app/coach/orchestrator.py
+msgid "Your plan is already built."
+msgstr ""
+
+#: app/coach/output_guard.py
+msgid "I can't advise on medication, supplements or performance drugs, or on doses of anything. A doctor or pharmacist is the right person for that. I'm happy to help with your training, though."
+msgstr ""
+
+#: app/coach/output_guard.py
+msgid "I won't suggest eating that little or going without food: it isn't safe and it works against your training. For a diet plan, a doctor or registered dietitian is the right person. I'm happy to help with your training."
+msgstr ""
+
+#: app/coach/output_guard.py
+msgid "Please don't train through pain. Stop the exercise that hurts, and if it's sharp, doesn't settle in a few days or gets worse, get it checked by a doctor or physio. I can change the plan around it in the meantime."
+msgstr ""
+
+#: app/coach/output_guard.py
+msgid "I can't diagnose this, though. If it doesn't settle in a few days, or it's sharp or getting worse, please get it checked by a doctor or physio."
+msgstr ""
+
+#: app/coach/pending_proposal.py
+msgid "Revised {day}: {change}"
+msgstr ""
+
+#: app/coach/pending_proposal.py
+msgid "Replaced the extra workout on {day}"
+msgstr ""
+
+#: app/coach/pending_proposal.py
+msgid "Made {exercise} easier on {day}"
+msgstr ""
+
+#: app/coach/pending_proposal.py
+msgid "Made {exercise} harder on {day}"
+msgstr ""
+
+#: app/coach/pending_proposal.py
+msgid "Changed the exercises on {day}"
+msgstr ""
+
+#: app/coach/pending_proposal.py
+msgid "Dropped the extra workout on {day}"
+msgstr ""
+
+#: app/coach/pending_proposal.py
+msgid "Moved the extra workout from {day} to {new_day}"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "I can't make that change as it is: it would mean {why}."
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "asking more of your body than is safe this week"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "Moving it to {day} alone would mean {why}, so I've also moved {moves}."
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "more work in one week for your {muscles} than they can recover from"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "adding work for your {muscles} faster than is safe from one week to the next"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "too many sets of {exercise} in one workout"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "a workout with two exercises for one movement and none for another"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "leaving a workout with no exercises"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "the {day} workout to {new_day}"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "Moving it to {day} would mean {why}, so I've put it on {new_day} instead."
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "Moving it to {day} would mean {why}, so I've put it on {new_day} and also moved {moves}."
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "The full version would mean {why}, so I've used fewer sets: {changes}."
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "The full version would mean {why}, so I've used fewer sets."
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "training the same muscles two days in a row ({muscles})"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "training the same muscles two days in a row"
+msgstr ""
+
+#: app/coach/plan_fix.py
+msgid "{exercise}: {count} set"
+msgid_plural "{exercise}: {count} sets"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/planner.py
+msgid "push, pull and legs"
+msgstr ""
+
+#: app/coach/planner.py
+msgid "Stretch: one rung up from your {rung}. Stop the set when form slips; drop back a rung if you can't get the bottom of the rep range"
+msgstr ""
+
+#: app/coach/planner.py
+msgid "Short first week: your first full week starts Monday"
+msgstr ""
+
+#: app/coach/planner.py
+msgid "Lighter week: fewer sets, keep your technique sharp"
+msgstr ""
+
+#: app/coach/planner.py
+msgid "upper and lower body"
+msgstr ""
+
+#: app/coach/planner.py
+msgid "whole body"
+msgstr ""
+
+#: app/coach/planner.py
+msgid "{goal}: {weeks} weeks, {shape}"
+msgstr ""
+
+#: app/coach/planner.py
+msgid "Ramp-up week: lighter main lifts and an extra rep in the tank after your break"
+msgstr ""
+
+#: app/coach/planner.py
+msgid "Easy start: an extra rep in the tank while you settle in"
+msgstr ""
+
+#: app/coach/push_news.py
+msgid "{day}'s workout is now on {new_day}."
+msgstr ""
+
+#: app/coach/push_news.py
+msgid "Your next plan is ready: {n} week."
+msgid_plural "Your next plan is ready: {n} weeks."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/push_news.py
+msgid "{day}'s workout is now today."
+msgstr ""
+
+#: app/coach/push_news.py
+msgid "{day}'s workout is now tomorrow."
+msgstr ""
+
+#: app/coach/push_news.py
+msgid "Last week of this plan, a lighter one. How did it go?"
+msgstr ""
+
+#: app/coach/push_news.py
+msgid "Your next plan is ready: {n} week, built from your feedback."
+msgid_plural "Your next plan is ready: {n} weeks, built from your feedback."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/quick_replies.py
+msgid "Drop {exercise}"
+msgstr ""
+
+#: app/coach/quick_replies.py
+msgid "Another day instead"
+msgstr ""
+
+#: app/coach/quick_replies.py
+msgid "Show other options"
+msgstr ""
+
+#: app/coach/quick_replies.py
+msgid "Why this change?"
+msgstr ""
+
+#: app/coach/quick_replies.py
+msgid "Drop an exercise"
+msgstr ""
+
+#: app/coach/quick_replies.py
+msgid "More variety"
+msgstr ""
+
+#: app/coach/quick_replies.py
+msgid "Exercises I like"
+msgstr ""
+
+#: app/coach/quick_replies.py
+msgid "See my first workout"
+msgstr ""
+
+#: app/coach/quick_replies.py
+msgid "Sync"
+msgstr ""
+
+#: app/coach/readiness_ease.py
+msgid "{lead}: {rest}"
+msgstr ""
+
+#: app/coach/readiness_ease.py
+msgid "Short night, so today's workout is a little lighter"
+msgstr ""
+
+#: app/coach/readiness_ease.py
+msgid "Rough day, so today's workout is a little lighter"
+msgstr ""
+
+#: app/coach/readiness_ease.py
+msgid "one set fewer and an extra rep in the tank on each exercise."
+msgstr ""
+
+#: app/coach/readiness_ease.py
+msgid "an extra rep in the tank on each exercise."
+msgstr ""
+
+#: app/coach/readiness_ease.py
+msgid "And {minutes} more minutes of warm-up."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Please stop training for today. What you describe can be a sign of something that needs a doctor, not a coach. If it's happening now, is severe, or comes with trouble breathing, call your local emergency number (112 in Europe) right away. Otherwise, please see a doctor before your next workout. I've put your plan on hold, and once a doctor has checked you and says you're fine to train, tell me and we'll pick it up again."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Thanks for telling me. Training while pregnant is often fine, but it needs to be agreed with your doctor or midwife first, and this app can't adapt a plan for it safely. Please check with them before your next workout. I've put your plan on hold for now. Once your baby is here and you've had the all clear, I can help you get back into it."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Thank you for telling me, that matters more than any workout. I'm not the right help for eating and food worries, and I don't want to push training or numbers on you right now. Please talk to your doctor or an eating-disorder support service; they can really help. I'm here for your training whenever you're ready."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "I'm really sorry you're feeling this way. You deserve support from a person right now. If you might act on these thoughts, call your local emergency number (112 in Europe). You can also call a crisis line in your country, or talk to someone you trust today. Training can wait."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Alpeak is built for adults ({min_age} and over), so I can't coach you yet. A coach or PE teacher who can see you train is the best way to start. Thanks for understanding."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Your plan is on hold until a doctor has checked what you told me about. Once they say you're fine to train, tell me and we'll pick it up again. If it's happening now, is severe, or comes with trouble breathing, call your local emergency number (112 in Europe) right away."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Your plan is on hold while you're pregnant. Training plans then need your doctor or midwife. Once your baby is here and you've had the all clear, tell me and we'll get going again."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Glad you got checked. Your plan is back on. Take the first workouts a bit easier, and stop and tell me if anything you noticed comes back."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "I'm 18 or older"
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "I'm under 18"
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "A doctor has checked me and said I can train"
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "My baby is here and I've had the all clear"
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "I'm not pregnant"
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "That wasn't about me"
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Just to check, since Alpeak is for adults ({min_age} and over): are you under {min_age}?"
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Thanks, that's all I needed. Carry on where we left off."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Thanks for telling me, and sorry for the false alarm. Your plan is back on."
+msgstr ""
+
+#: app/coach/red_flags.py
+msgid "Your plan is on hold for now. When this is behind you, confirm it here and your plan comes back:"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "Sorry, my answer got lost on the way. Could you ask me that again?"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "Sorry, I couldn't make that change, so your plan hasn't changed."
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your lower back"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your back"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your knee"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your hip"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your shoulder"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your elbow"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your wrist"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your hamstring"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your thigh"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your glutes"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your calf"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your chest"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your biceps"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your triceps"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "your legs"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "Tell me what matters most to you here and I'll find another way."
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "needs {equipment}, which isn't in your equipment"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "needs {equipment}, which you haven't said you have"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "loads the {regions} you need to protect"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "you said you'd rather avoid {avoid}"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "isn't done seated, and you train seated"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "an expert-level skill (only for advanced lifters)"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "{exercise} is already in that workout"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "{exercise}: {asked} sets is too many, so I used {used}"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "nothing fits in place of {exercise}"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "{exercise} isn't an exercise I know"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "left out {exercise} ({day}): {why}"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "left out {exercise}: {why}"
+msgstr ""
+
+#: app/coach/reply_guard.py
+msgid "these fit instead: {exercises}"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "{event}. Ranked on the week's volume kept, recovery around it and how little the week changes."
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "Keep the week as it is"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "pulling"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "leg"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "pushing"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "whole-body"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "same-muscle"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "No open workouts near {event}, so nothing in the plan needs to change."
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "Your week stays as it is around {event}."
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "Skip {n} workout"
+msgid_plural "Skip {n} workouts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/rescheduler.py
+msgid "Skip {weekday}'s {focus}"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "lighter {muscles} work on {weekday}"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgctxt "between changes"
+msgid "; "
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "each week"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "Keeps {pct}% of the week's sets ({kept} of {planned})"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "Nothing moves"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "No workout within 48 h of {event} works the same muscles, so your week stays as it is."
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "Around {event}"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "skip {weekday}'s {focus}"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "(every week)"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "Keeps all of the week's sets"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "No {muscles} work within 48 h of {event}"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "{n} workout moves"
+msgid_plural "{n} workouts move"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/rescheduler.py
+msgid "{n} workout skipped"
+msgid_plural "{n} workouts skipped"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/rescheduler.py
+msgid "Skip {focus} on {day} ({event})"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "Some {muscles} work within 48 h of {event} (lighter)"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "Some {muscles} work within 48 h of {event}"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "move {weekday}'s {focus} to {new_day} with lighter {muscles} work"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "move {weekday}'s {focus} to {new_day}"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "{exercise}: one set fewer ({event} close by)"
+msgstr ""
+
+#: app/coach/rescheduler.py
+msgid "{exercise}: one more rep in reserve"
+msgstr ""
+
+#: app/coach/safety.py
+msgid "Go only as deep as feels fine for your knee, and skip it if it hurts."
+msgstr ""
+
+#: app/coach/safety.py
+msgid "That sounds like a possible injury. I'll keep things conservative and avoid loading it — but if it's sharp, persistent, or worsening, please see a professional."
+msgstr ""
+
+#: app/coach/safety.py
+msgid "Noted some discomfort — I'll work around it and swap aggravating movements for gentler options today."
+msgstr ""
+
+#: app/coach/safety.py
+msgid "Noted the soreness — I'll keep that area out of the next few days' changes."
+msgstr ""
+
+#: app/coach/session_edit.py
+msgid "Warm-up"
+msgstr ""
+
+#: app/coach/session_edit.py
+msgid "none"
+msgstr ""
+
+#: app/coach/session_edit.py
+msgid "{minutes} min, moves only"
+msgstr ""
+
+#: app/coach/session_edit.py
+msgid "added {exercises}"
+msgstr ""
+
+#: app/coach/session_edit.py
+msgid "removed {exercises}"
+msgstr ""
+
+#: app/coach/session_edit.py
+msgid "reordered"
+msgstr ""
+
+#: app/coach/session_edit.py
+msgid "no effort target"
+msgstr ""
+
+#: app/coach/session_length.py
+msgid "Heads-up: with this change your {day} workout runs about {minutes} min, over your usual {usual}. Are you OK with that?"
+msgstr ""
+
+#: app/coach/session_length.py
+msgid "Heads-up: with this change your {days} workouts run up to {minutes} min, over your usual {usual}. Are you OK with that?"
+msgstr ""
+
+#: app/coach/session_length.py
+msgid "If not, I can drop the {exercise} (saves about {minutes} min)."
+msgstr ""
+
+#: app/coach/session_move.py
+msgid "{day} doesn't work: it would mean {why}."
+msgstr ""
+
+#: app/coach/session_move.py
+msgid "The {day} workout moves to {new_day}."
+msgstr ""
+
+#: app/coach/session_move.py
+#: app/routers/log.py
+msgid "Pick today or a later day."
+msgstr ""
+
+#: app/coach/session_move.py
+msgid "Your plan just changed. Try again."
+msgstr ""
+
+#: app/coach/session_move.py
+msgid "It would mean {why}."
+msgstr ""
+
+#: app/coach/session_move.py
+msgid "The {day} workout is a little lighter."
+msgstr ""
+
+#: app/coach/session_move.py
+msgid "That day is outside your current plan."
+msgstr ""
+
+#: app/coach/session_move.py
+msgid "{day} works."
+msgstr ""
+
+#: app/coach/session_move.py
+msgid "You already have a workout on {day}."
+msgstr ""
+
+#: app/coach/session_move.py
+msgid "One set fewer to recover from the day before"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "I couldn't match that to one of the answers, so pick the closest one."
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "Thanks for telling me. I'll keep every workout seated: upper-body and core work from your chair, and seated cardio. Tell me any exercise that doesn't work for you and I'll find you another."
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "What would you most like training to do for you?"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "Have you done any strength work before, even a little?"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "On a normal week, how much do you move outside of workouts?"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "Which age range are you in?"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "Should I plan for male or female? You can skip this one."
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "Want to add your height and weight? You can skip this."
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "How many workouts a week would fit your life?"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "Which days of the week work for you?"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "How much time do you have for each workout?"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "What can you train with?"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "Is there anything that hurts, or an injury I should plan around?"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "your goal"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "your experience"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "how active you are"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "your age"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "who to plan for"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "your height and weight"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "how many days"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "your days"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "your workout length"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "your equipment"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "what to work around"
+msgstr ""
+
+#: app/coach/setup_turn.py
+msgid "Got it, I've noted {what}."
+msgstr ""
+
+#: app/coach/sport_ease.py
+msgid "{weekday}'s workout is a little lighter after {activity}."
+msgstr ""
+
+#: app/coach/sport_ease.py
+msgid "your session"
+msgstr ""
+
+#: app/coach/start_day.py
+msgid "Tomorrow's your first workout: {focus}, about {minutes} minutes. It's ready on Today."
+msgstr ""
+
+#: app/coach/start_day.py
+msgid "Tomorrow's your first workout: {focus}. It's ready on Today."
+msgstr ""
+
+#: app/coach/start_day.py
+msgid "Your first workout is tomorrow"
+msgstr ""
+
+#: app/coach/start_loads.py
+msgid "Weights set from your last workout"
+msgstr ""
+
+#: app/coach/stretch_edit.py
+msgid "Stretches at the end of each workout"
+msgstr ""
+
+#: app/coach/sync_jobs.py
+msgid "Update workouts in {target}"
+msgstr ""
+
+#: app/coach/sync_jobs.py
+msgid "Fetch activities"
+msgstr ""
+
+#: app/coach/sync_jobs.py
+msgid "Fetch sleep & recovery"
+msgstr ""
+
+#: app/coach/sync_jobs.py
+msgid "Match workouts to plan"
+msgstr ""
+
+#: app/coach/sync_jobs.py
+msgid "Update profile"
+msgstr ""
+
+#: app/coach/sync_jobs.py
+msgid "Coach review"
+msgstr ""
+
+#: app/coach/sync_jobs.py
+msgid "Send workouts to {target}"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Nothing connected yet. Connect your watch or app in Settings → Connected apps."
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Connect a watch in Settings → Connected apps to send workouts to it."
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Everything's up to date"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Something went wrong on our side. Please try again later."
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{sent}/{window} sent"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{n} day checked"
+msgid_plural "{n} days checked"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "{n} in {target}"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{n} workout updated in {target}"
+msgid_plural "{n} workouts updated in {target}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Nothing new"
+msgstr ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "No plan yet"
+msgstr ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "The coach isn't available right now"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{n} new activity"
+msgid_plural "{n} new activities"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "{n} workout matched to your plan"
+msgid_plural "{n} workouts matched to your plan"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "{n} moved to the day you trained"
+msgid_plural "{n} moved to the day you trained"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "Nowhere to send workouts"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Your plan is on hold"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Workouts not sent to {watch}: {reason}"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Not sent"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{n} workout not sent: {reason}"
+msgid_plural "{n} workouts not sent: {reason}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "{n} workout {reason}"
+msgid_plural "{n} workouts {reason}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "No upcoming workouts"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{n} workout updated"
+msgid_plural "{n} workouts updated"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "{n} more as earlier ones pass"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Your plan is on hold, so nothing was sent"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Nothing to send"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{n} queued for later"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{n} workout sent to {target}"
+msgid_plural "{n} workouts sent to {target}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "{n} strength"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "No new workouts"
+msgstr ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Updated"
+msgstr ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Some of your profile couldn't be updated this time."
+msgstr ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Paused until next month"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{n} workout in {target}"
+msgid_plural "{n} workouts in {target}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "That workout is no longer in the plan"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "No new workouts to match"
+msgstr ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "Your profile couldn't be updated this time."
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Failed"
+msgstr ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "No new data"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Already up to date"
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "{n} set logged"
+msgid_plural "{n} sets logged"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "{n} workout wrongly marked done put back"
+msgid_plural "{n} workouts wrongly marked done put back"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+msgid "The plan changed during the sync; sync again to match workouts."
+msgstr ""
+
+#: app/coach/sync_runner.py
+msgid "Skipped: plan changed meanwhile"
+msgstr ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "The coach couldn't look over your new data this time."
+msgstr ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "{n} workout matched"
+msgid_plural "{n} workouts matched"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/sync_runner.py
+#: app/scheduler.py
+msgid "{n} suggestion to confirm"
+msgid_plural "{n} suggestions to confirm"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/taste_rework.py
+msgid "{names} and {n} more in your workouts from now on."
+msgid_plural "{names} and {n} more in your workouts from now on."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/coach/taste_rework.py
+msgid "{names} in your workouts from now on."
+msgstr ""
+
+#: app/coach/trace.py
+msgid "Changed since the plan was built."
+msgstr ""
+
+#: app/coach/turn_limits.py
+msgid "Your coach is still answering your last message. Send this one when it's done."
+msgstr ""
+
+#: app/coach/turn_limits.py
+msgid "Your coach is having trouble answering right now. Give it a few minutes, then try again."
+msgstr ""
+
+#: app/coach/turn_limits.py
+msgid "That's a lot of messages in a short time. Give your coach a few minutes, then try again."
+msgstr ""
+
+#: app/coach/turn_limits.py
+msgid "That's a lot of changes in a short time. Please try again in a few minutes."
+msgstr ""
+
+#: app/coach/turn_limits.py
+msgid "That's a lot of requests in a short time. Please try again in a few minutes."
+msgstr ""
+
+#: app/coach/turn_limits.py
+msgid "That's a lot of health data for one day. Please try again tomorrow."
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Reading your message"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Thinking it over"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Putting your answer together"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Reading your plan"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Looking for exercises that fit"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Checking your equipment and preferences"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Looking at your recent training"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Checking how your lifts are going"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Drafting the change"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Looking up why your plan is set up this way"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Logging your workout"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Fixing your log"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Noting your preference"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Updating your notes"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Fitting your plan around it"
+msgstr ""
+
+#: app/coach/turn_status.py
+msgid "Updating your plan"
+msgstr ""
+
+#: app/coach/warm_up_skips.py
+msgid "You've skipped the warm-up {count} times in a row, so the next ones are shorter: {minutes} min, moves only."
+msgstr ""
+
+#: app/coach/week_jobs.py
+msgid "On it: I'm reworking your weeks around that. I'll post here when it's done."
+msgstr ""
+
+#: app/coach/week_jobs.py
+msgid "I couldn't rework your week around that, so nothing has changed. Tell me again whenever you like."
+msgstr ""
+
+#: app/coach/week_writer.py
+msgid "Fitted around your days."
+msgstr ""
+
+#: app/features.py
+msgid "Apple Health and Health Connect"
+msgstr ""
+
+#: app/features.py
+msgid "The phone app reads workouts, sleep and recovery from the phone's health app."
+msgstr ""
+
+#: app/features.py
+msgid "“How do you like Alpeak?”"
+msgstr ""
+
+#: app/features.py
+msgid "The short rating ask after a saved workout. Send feedback in Settings stays."
+msgstr ""
+
+#: app/features.py
+msgid "Email after time away"
+msgstr ""
+
+#: app/features.py
+msgid "The coach's email after 10 days without opening the app (if they kept emails on)."
+msgstr ""
+
+#: app/features.py
+msgid "Phone notifications"
+msgstr ""
+
+#: app/features.py
+msgid "A notification when the coach changes their week or asks a question (at most 2 a week)."
+msgstr ""
+
+#: app/features.py
+msgid "Calendar"
+msgstr ""
+
+#: app/features.py
+msgid "Workouts in their calendar through a private link, and the coach working around their phone calendar."
+msgstr ""
+
+#: app/features.py
+msgid "Weeks written around their days"
+msgstr ""
+
+#: app/features.py
+msgid "Days off, trips and short days, in chat, on the Plan screen or on Today: a strong model writes the weeks again from the programme and everything they said."
+msgstr ""
+
+#: app/features.py
+msgid "Hard efforts in workouts"
+msgstr ""
+
+#: app/features.py
+msgid "Short intervals or a body-weight circuit after the lifting, on some workouts."
+msgstr ""
+
+#: app/features.py
+msgid "“Did you like it?” on exercises"
+msgstr ""
+
+#: app/features.py
+msgid "Thumbs up or down per exercise when logging; a thumbs down swaps it out of the workouts ahead."
+msgstr ""
+
+#: app/features.py
+msgid "Machine taken"
+msgstr ""
+
+#: app/features.py
+msgid "In the live workout: “Taken?” moves an exercise to the end or swaps it for now, with a weight filled in, even without signal."
+msgstr ""
+
+#: app/features.py
+msgid "Climb to the top"
+msgstr ""
+
+#: app/features.py
+msgid "The plan's mountain climbs to the last workout: the dot moves up with each workout done, the flag shows how many are left, and the first week, halfway, the last stretch and the top get a real well done on the workout summary."
+msgstr ""
+
+#: app/features.py
+msgid "Workouts follow sleep and recovery"
+msgstr ""
+
+#: app/features.py
+msgid "A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."
+msgstr ""
+
+#: app/features.py
+msgid "Balanced workouts"
+msgstr ""
+
+#: app/features.py
+msgid "Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."
+msgstr ""
+
+#: app/i18n.py
+msgctxt "list"
+msgid "{items} and {last}"
+msgstr ""
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Monday"
+msgstr ""
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Tuesday"
+msgstr ""
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Wednesday"
+msgstr ""
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Thursday"
+msgstr ""
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Friday"
+msgstr ""
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Saturday"
+msgstr ""
+
+#: app/i18n.py
+msgctxt "weekday"
+msgid "Sunday"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "yoga"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "Pilates"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "stretching"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "mobility work"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "tai chi"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "qi gong"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "full body"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "upper body"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "lower body"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "push"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "pull"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "legs"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "cardio"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "mobility"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "logged workout"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "workout"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "abs"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "abductors"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "adductors"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "biceps"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "calves"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "chest"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "forearms"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "glutes"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "hamstrings"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "hip flexors"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "lats"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "lower back"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "middle back"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "neck"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "obliques"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "quads"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "shoulders"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "traps"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "triceps"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "{main}, and a little in {also}"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "short date"
+msgid "{weekday} {day} {month}"
+msgstr ""
+
+#: app/i18n_content.py
+msgid "{reps} rep"
+msgid_plural "{reps} reps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/i18n_content.py
+msgctxt "weekday short"
+msgid "Mon"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "weekday short"
+msgid "Tue"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "weekday short"
+msgid "Wed"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "weekday short"
+msgid "Thu"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "weekday short"
+msgid "Fri"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "weekday short"
+msgid "Sat"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "weekday short"
+msgid "Sun"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Jan"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Feb"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Mar"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Apr"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "May"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Jun"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Jul"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Aug"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Sep"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Oct"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Nov"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "month short"
+msgid "Dec"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your stomach"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the outside of your hips"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your inner thighs"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the front of your upper arms"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your calves"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your chest"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your forearms"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your glutes"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the back of your thighs"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the front of your hips"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the sides of your back"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your lower back"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the middle of your back"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your neck"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the sides of your waist"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the front of your thighs"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "your shoulders"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the top of your shoulders"
+msgstr ""
+
+#: app/i18n_content.py
+msgctxt "feel it in"
+msgid "the back of your upper arms"
+msgstr ""
+
+#: app/integrations/phone_health.py
+msgid "Not connected"
+msgstr ""
+
+#: app/integrations/phone_health.py
+msgid "Last sync failed"
+msgstr ""
+
+#: app/integrations/phone_health.py
+msgid "Connected"
+msgstr ""
+
+#: app/login_mail.py
+msgid "{code} is your Alpeak code"
+msgstr ""
+
+#: app/login_mail.py
+msgid "Here's your code"
+msgstr ""
+
+#: app/login_mail.py
+msgid "Didn't ask for it? You can ignore this email."
+msgstr ""
+
+#: app/models/effort.py
+msgid "{time} min"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Pick a weight that makes the last reps hard but clean"
+msgstr ""
+
+#: app/models/effort.py
+msgid "to your last clean rep"
+msgstr ""
+
+#: app/models/effort.py
+msgid "{low} to {high} reps in the tank"
+msgstr ""
+
+#: app/models/effort.py
+msgid "effort {value} out of 10"
+msgstr ""
+
+#: app/models/effort.py
+msgid "{value}% of your best single"
+msgstr ""
+
+#: app/models/effort.py
+msgid "{n} s"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Pick a weight you could lift {low} to {high} more times than the reps shown"
+msgstr ""
+
+#: app/models/effort.py
+msgid "{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Hard for {time}: you can only say a few words"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Easy pace for {time}: you can still talk"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Pick a weight you can lift for the reps shown, and no more"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Start at {kg} kg for {time} each side"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Start at {kg} kg for {time}"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Start at {kg} kg per dumbbell"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Try {kg} kg per dumbbell first"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Pick a weight you can keep moving for {time} each side"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Pick a weight you can keep moving for {time}"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Start at {kg} kg per kettlebell"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Start at {kg} kg"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Try {kg} kg per kettlebell first"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Try {kg} kg first"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Hold steady for {time} each side"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Hold steady for {time}"
+msgstr ""
+
+#: app/models/effort.py
+msgid "Bodyweight"
+msgstr ""
+
+#: app/models/goal.py
+msgid "build muscle"
+msgstr ""
+
+#: app/models/goal.py
+msgid "get stronger"
+msgstr ""
+
+#: app/models/goal.py
+msgid "lose weight"
+msgstr ""
+
+#: app/models/goal.py
+msgid "feel healthier and stay independent"
+msgstr ""
+
+#: app/models/goal.py
+msgid "get back in shape after having a baby"
+msgstr ""
+
+#: app/models/user.py
+msgid "Under 30"
+msgstr ""
+
+#: app/models/user.py
+msgid "30 to 44"
+msgstr ""
+
+#: app/models/user.py
+msgid "45 to 59"
+msgstr ""
+
+#: app/models/user.py
+msgid "60 to 69"
+msgstr ""
+
+#: app/models/user.py
+msgid "70+"
+msgstr ""
+
+#: app/models/warm_up.py
+msgid "no warm-up"
+msgstr ""
+
+#: app/models/warm_up.py
+msgid "shorter warm-up"
+msgstr ""
+
+#: app/models/warm_up.py
+msgid "longer warm-up"
+msgstr ""
+
+#: app/models/warm_up.py
+msgid "warm-up moves only, no cardio"
+msgstr ""
+
+#: app/models/warm_up.py
+msgid "the usual warm-up"
+msgstr ""
+
+#: app/news.py
+msgid "Stretching in your workouts"
+msgstr ""
+
+#: app/news.py
+msgid "Your workouts can now end with a few stretches for what you trained, about 5 minutes."
+msgstr ""
+
+#: app/news.py
+msgid "Add stretching"
+msgstr ""
+
+#: app/news.py
+msgid "Hard efforts in your workouts"
+msgstr ""
+
+#: app/news.py
+msgid "Some workouts can now end with a few minutes of short hard efforts: intervals, or a circuit you can do anywhere."
+msgstr ""
+
+#: app/news.py
+msgid "Add hard efforts"
+msgstr ""
+
+#: app/news.py
+msgid "Your workouts in your calendar"
+msgstr ""
+
+#: app/news.py
+msgid "A private link puts your workouts in Google, Apple or Outlook Calendar, and keeps them up to date."
+msgstr ""
+
+#: app/news.py
+msgid "Open Settings"
+msgstr ""
+
+#: app/news.py
+msgid "Connect your Garmin"
+msgstr ""
+
+#: app/news.py
+msgid "Your workouts, sleep and recovery come in from your watch, and your workouts go to it."
+msgstr ""
+
+#: app/news.py
+msgid "I'd like a few stretches at the end of my workouts."
+msgstr ""
+
+#: app/news.py
+msgid "Already on for people aged 60 and over and after having a baby. The button leaves a message in their chat for them to send."
+msgstr ""
+
+#: app/news.py
+msgid "I'd like some short hard efforts at the end of my workouts."
+msgstr ""
+
+#: app/news.py
+msgid "Already in programmes to get fitter or lose fat. Asking adds them to the workouts left."
+msgstr ""
+
+#: app/push.py
+msgid "Your new week is ready."
+msgstr ""
+
+#: app/push.py
+msgid "Your coach replied."
+msgstr ""
+
+#: app/routers/adapt.py
+msgid "That change can't be read."
+msgstr ""
+
+#: app/routers/adapt.py
+msgid "That change can't be applied. Ask your coach for another option."
+msgstr ""
+
+#: app/routers/adapt.py
+msgid "Your workouts already fit what you like."
+msgstr ""
+
+#: app/routers/adapt.py
+msgid "Your plan has changed since. Ask your coach to change it back."
+msgstr ""
+
+#: app/routers/billing.py
+#: app/routers/gifts.py
+msgid "Payments aren't available right now. Please try again in a few minutes."
+msgstr ""
+
+#: app/routers/billing.py
+msgid "You already have a subscription."
+msgstr ""
+
+#: app/routers/billing.py
+msgid "There's no subscription to manage here."
+msgstr ""
+
+#: app/routers/billing.py
+msgid "Your coaching is already included."
+msgstr ""
+
+#: app/routers/chat.py
+msgid "The coach is offline right now. Tap an answer instead."
+msgstr ""
+
+#: app/routers/chat.py
+msgid "The coach is offline right now. You can still log workouts."
+msgstr ""
+
+#: app/routers/chat.py
+msgid "Sorry, I couldn't answer that just now. Your message is saved: send it again in a moment."
+msgstr ""
+
+#: app/routers/chat.py
+msgid "Sorry, I couldn't read that just now. Your message is saved: send it again in a moment, or tap an answer below."
+msgstr ""
+
+#: app/routers/chat.py
+msgid "Write a message first."
+msgstr ""
+
+#: app/routers/events.py
+msgid "On it: your plan updates in a moment."
+msgstr ""
+
+#: app/routers/events.py
+msgid "Your week couldn't be reworked around that just now, so nothing has changed. Try again in a moment."
+msgstr ""
+
+#: app/routers/gifts.py
+msgid "We couldn't find that gift code. Check it and try again."
+msgstr ""
+
+#: app/routers/gifts.py
+msgid "Check the email address."
+msgstr ""
+
+#: app/routers/gifts.py
+msgid "Pick a day in the next two months."
+msgstr ""
+
+#: app/routers/gifts.py
+msgid "Too many tries. Please wait a little."
+msgstr ""
+
+#: app/routers/gifts.py
+msgid "This gift code has already been used."
+msgstr ""
+
+#: app/routers/gifts.py
+msgid "This gift code was refunded, so it no longer works."
+msgstr ""
+
+#: app/routers/integrations.py
+msgid "This one can't be disconnected from the app."
+msgstr ""
+
+#: app/routers/me.py
+msgid "That language isn't available yet."
+msgstr ""
+
+#: app/routers/profile.py
+msgid "Your profile is full. Remove something before adding more."
+msgstr ""
+
+#: app/routers/profile.py
+msgid "Age must be between {low} and 100."
+msgstr ""
+
+#: app/routers/profile.py
+msgid "Pick male, female or prefer not to say."
+msgstr ""
+
+#: app/routers/profile.py
+msgid "Age must be a number."
+msgstr ""
+
+#: app/routers/sync.py
+msgid "Busy sending workouts. Try again when it finishes."
+msgstr ""
+
+#: app/routers/sync.py
+msgid "Busy with a sync. Try again when it finishes."
+msgstr ""
+
+#: app/routers/waitlist.py
+msgid "That doesn't look like an email address."
+msgstr ""
+
+#: app/routers/waitlist.py
+msgid "Too many tries. Please try again later."
+msgstr ""
+
+#: app/routers/weights.py
+msgid "You don't have a plan yet."
+msgstr ""
+
+#: app/scheduler.py
+msgid "History brought in"
+msgstr ""
+
+#: app/scheduler.py
+msgid "Up to date"
+msgstr ""
+
+#: app/scheduler.py
+msgid "Noticed you completed your **{focus}** workout. {latest}. How did it feel?"
+msgstr ""
+
+#: app/scheduler.py
+msgid "Good work: your **{focus}** workout is marked done!"
+msgstr ""
+
+#: app/scheduler.py
+msgid "I've logged {n} workouts you did from your watch."
+msgstr ""
+
+#: app/scheduler.py
+msgid "Nice work!"
+msgstr ""
+
+#: app/scheduler.py
+msgid "First sync: up to 12 months of history"
+msgstr ""
+
+#: app/scheduler.py
+msgid "Couldn't match workouts to your plan: {reason}"
+msgstr ""
+
+#: app/scheduler.py
+msgid "{exercise}: effort {rpe} out of 10"
+msgstr ""
+
+#: app/scheduler.py
+msgid "({n} was done on a different day, so I moved it in your plan.)"
+msgid_plural "({n} were done on a different day, so I moved them in your plan.)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/scheduler.py
+msgid "Daily sync done"
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Built for strength: main lifts go heavy for fewer reps, with long rests."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Built for muscle: moderate reps with sets ending close to failure."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Built for general fitness: lighter loads, more reps and shorter rests."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Built for weight loss: strength work keeps your muscle while the weight comes off, with higher reps and shorter rests to keep workouts brisk. The weight loss itself comes mostly from eating a little less and staying active."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Built for everyday strength: the movements daily life asks for (standing up, carrying, stairs, keeping your balance), at a steady effort with moderate reps."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Built for getting back in shape after having a baby: core and pelvic floor first, then steady whole-body strength at a comfortable effort. Get the all clear at your postnatal check first, and stop and check with your doctor or a pelvic health physio if you feel pain, heaviness or leaking."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rep_low}-{rep_high} heavy reps with {in_reserve} in the tank: heavy loads build the most strength, and strength doesn't need sets taken to failure."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rep_low}-{rep_high} reps on this smaller exercise: moderate loads grow muscle just as well, which saves the heavy work for the main lifts."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rep_low}-{rep_high} reps, {in_reserve} short of failure: muscle grows across a wide rep range as long as sets end close to failure."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rep_low}-{rep_high} reps on this smaller exercise: lighter loads grow muscle just as well when sets end close to failure."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rep_low}-{rep_high} reps with {in_reserve} in the tank: lighter, higher-rep sets build fitness and still grow muscle."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rep_low}-{rep_high} reps with {in_reserve} in the tank: light work on smaller muscles for endurance."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A {work_seconds} s hold: holds are dosed by time, not reps."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Bodyweight: no load to pick, so add reps across the range, then move to a harder version."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "We don't know yet how many of these you can do: aim for {rep_low}–{rep_high} clean reps. Your first workout shows us, and the next ones follow."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Last time {done} reps was the most you got on {old}: this one is a step easier, so you can reach the target."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Last time {done} reps was the most you got: the target starts there now."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Last time you cleared {old} easily: this is the next step up."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Effort is set as reps left in the tank: how many more clean reps you could have done."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You're new to this: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank while you learn the movements."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First weeks: {in_reserve} in the tank while you learn the movement."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{sets} sets on the workout's main lift: a few more weekly sets on a lift add a little more strength."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Under {min_sets_per_muscle} hard sets a week is likely too little to grow a muscle."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "At most {max_sets_per_muscle} hard sets a week per muscle so recovery keeps up."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{days} workouts a week: enough to train every muscle at least twice."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{days} workouts a week, as you train."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Full body, {days} days a week: every muscle gets trained {days} times a week."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Full body once a week: one workout still covers every muscle."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Upper-body day: with {days} days a week, upper/lower trains every muscle twice without hitting it two days running."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lower-body day: with {days} days a week, upper/lower trains every muscle twice without hitting it two days running."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Push day: chest, shoulders and arms that push. You asked for push, pull and legs days; the muscles it trains rest on the next workout day."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Pull day: back and arms that pull. You asked for push, pull and legs days; the muscles it trains rest on the next workout day."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Legs day: legs, hips and core. You asked for push, pull and legs days; the muscles it trains rest on the next workout day."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Upper-body day: with {days} days a week, push, pull and legs plus an upper and a lower day trains every muscle about twice."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lower-body day: with {days} days a week, push, pull and legs plus an upper and a lower day trains every muscle about twice."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Workouts on {weekdays}, spread so the same muscles get rest between workouts."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Your first workout is on your next training day, not next Monday: this short first week leads into the plan."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You said any day works, so your first workout is today, with at least a day's rest before the next one."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Workouts on {weekdays}, the days you train."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Keeps {muscles} work at least 48 h away from {activity}, which loads them too."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lighter after {activity}: one more rep in the tank for the muscles it worked."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lighter after {activity}: one set fewer and one more rep in the tank for the muscles it worked."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Ranked on the week's sets kept, recovery around {activity} and how little the week changes."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Treats {activity} as whole-body work, so the workouts next to it ease."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Built around your {activity} on {weekday}: it counts as training for {muscles}."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "No workout on {days}: you can't train then."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Covers {pattern} so the week trains every main movement."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Every full-body workout keeps one exercise for your core, so it gets trained a few times a week like your other muscles."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First in the workout, while you're fresh: the lift you do first gains the most strength."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a deadlift-style lift, alternating, so the week covers both."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{pattern} leads this workout: you've averaged {weekly_sets} sets of it a week lately, well under the rest of your training."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{pattern} leads this workout: it's what you've trained least lately."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A lift you already do, so it stays: when two lifts fit, the familiar one wins."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Uses {equipment}, which you prefer."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A step up from your {current}: stop the set when form slips, and go back to the easier version if you can't reach the bottom of the range."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New to training: beginner-level exercises first; jumps, Olympic lifts and harder variations can come later."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Uses {equipment}: quick to set up, so you can go straight into the exercise it is paired with."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{count} exercises, about {estimated} minutes with rests, to fit your {minutes}-minute window."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "The last two exercises are done back to back, to save time."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Done back to back with an exercise for another body part, then a short rest: more work fits in your time, which leaves minutes for the cardio at the end."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: heavy strength work needs long rests so every set stays heavy."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: enough to keep the load up on the big lifts."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: smaller exercises recover faster than the main lifts."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: core work recovers quickly."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: long enough that the next set isn't cut short."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: past a minute or so, longer rests add little growth."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: small muscles recover quickly."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: a bit shorter for general fitness, still enough to lift well."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: short rests keep the workout moving and build fitness."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} between sets: short rests for muscular endurance."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} after each round, nothing between the exercises of a round."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{rest} rest, as set for this exercise."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Add reps until every set reaches the top of the range, then add a little weight and start again at the bottom."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A {weeks}-week plan; the next one is built from how this one went."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks this time: your last plan went well, so the lighter week can come a little later."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks again, like your last plan."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks this time: some lifts slipped last plan, so the lighter week comes sooner."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks this time: you've been feeling worn out, so the lighter week comes sooner."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks, ending with your {activity} on {day}: the last week is lighter so you're fresh for it."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{weeks} weeks, as you asked."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "One ramp-up week after your break comes first, on top of the usual weeks."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "One set fewer on each exercise: you found your last plan too hard."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A step harder: you found your last plan too easy."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "More new exercises this time: you wanted something new."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "The same exercises as last time, as you asked."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Shorter workouts, about {minutes} min: your last ones took too long."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Week {week} is a lighter week: one set fewer per exercise to shed fatigue before the next plan."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lighter week: {sets} sets instead of {base_sets}."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Ramp-up first week after your break: one set fewer on each main lift and an extra rep in the tank."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Ramp-up week: {in_reserve} in the tank while you get back into it."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You're {age_band}: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank, picks stay joint-friendly (no jumps or expert-level lifts), and each workout ends with a short balance finisher. Warm up a few minutes longer than you think you need."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First weeks at {age_band}: {in_reserve} in the tank while your joints and tendons catch up with your muscles."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A short balance finisher: balance work on 3 or more days a week is part of strength training from 60."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You're {age_band}: the first week keeps {extra_rir} extra rep in the tank while you settle in."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First week: {in_reserve} in the tank while you settle in."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Your sex doesn't change which exercises you do or how hard you train: the same principles apply. Starting weights come from what you lift."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Start around {kg} kg: worked out from your recent best sets for {reps} reps with {in_reserve} in the tank."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Start around {kg} kg: worked out from the weight you told me you usually lift, for {reps} reps with {in_reserve} in the tank."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps with {in_reserve} in the tank."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First guess: {kg} kg. If your first set feels too light or too heavy, change it; your next workouts start from what you lift."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{reason}"
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Keeps one exercise for each movement this workout trains."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Running or riding alongside lifting doesn't cost muscle or strength; keep hard endurance work away from workouts that need power."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "In a busy stretch, one heavy workout a week keeps your strength and muscle."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "The workouts keep your muscle while the fat comes off. The fat itself comes off mostly from eating a little less and moving more every day: aim for about {weekly_minutes} minutes a week of brisk walking or anything that gets you a little out of breath, building toward {goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts counts."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and weight loss."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short hard efforts instead of steady cardio today: they take off about as much fat in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short hard efforts instead of steady cardio today: they build your fitness at least as well in less time, and switching between the two keeps it fresh. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short hard efforts to finish, since you like them. Hard means you can only say a few words; between efforts, keep moving at an easy pace."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A short circuit to finish: {work} seconds hard on each move, {rest} seconds rest, then the next. Hard means you can only say a few words. It comes after the lifting, so it takes nothing from your strength."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Some workouts end with a few minutes of short hard efforts instead of steady cardio. They come after the lifting and never the day before a leg workout, so your legs recover in time."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You like hard efforts, so some workouts end with a few minutes of them. They come after the lifting and never the day before a leg workout, so your legs recover in time."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "The hard training you already do on your own counts, so your workouts have fewer rounds of hard efforts."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You prefer steady cardio, so your workouts end with steady cardio rather than short hard efforts."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Back after having a baby: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank, there's no jumping, and every workout ends with a few minutes of breathing and pelvic floor work. If anything feels like pain, heaviness or leaking, stop and check with your doctor or a pelvic health physio."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First weeks back after the birth: {in_reserve} in the tank while your body rebuilds."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A few minutes of breathing and pelvic floor work to reconnect your core after the birth."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "To start, nothing in your plan asks you to lift your whole body weight (no pull-ups, dips or hanging rows) and nothing jumps: machines, cables and dumbbells do the pulling, so you can train hard without straining your joints."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Every workout is done seated: upper-body and core work from your chair, and seated cardio. Nothing asks you to stand or get down to the floor. Tell your coach about any exercise that doesn't work for you and it gets swapped."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New to lifting: the dumbbell or machine version first, to learn the movement; the barbell version comes once you've practised it."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You're new to training and starting from a low base, so each movement starts one step easier (a wall push-up before an incline one, sit-to-stand before squats), with enough reps to learn it well."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Progressive strength training with balance work counters age-related strength loss."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "About 1.6 g of protein per kg a day covers most of what lifting needs; up to 2.2 g/kg covers almost everyone."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Regular, protected sleep supports recovery; needs vary from person to person."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Heart-rate variability is read as a several-day trend, not a single morning."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Up to {budget} new exercises by choice this plan (novelty: {appetite}); the rest stays as you know it, so your progress shows."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "No new exercises by choice this plan (novelty: low): you keep the ones you know, and only a slot nothing you know can fill gets a new one."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You did this last plan, so it stays: keeping a lift for a plan is what lets progress be measured."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New: replaces {old}, which hasn't beaten its best in your last {exposures} workouts. Same kind of movement, a fresh challenge."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New: replaces {old} after {blocks} plans on it. Same kind of movement, a fresh angle; main lifts stay put."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New: replaces {old} after a plan on it. Same kind of movement, a fresh angle; main lifts stay put."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New to you: nothing you've done fits this slot, so it's a fresh pick."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New to you: it fills {pattern} work, which you've barely trained lately."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New to you: this plan's step up, a harder version."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "New to you: offered in place of {old}, which you turned down."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Swapped back to {kept}: you'd rather not take on {vetoed} this plan. It won't be offered as new again."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You've turned down {count} new {family} exercises, so new ones there stop being offered; the ones you know stay."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{lift} is one of this plan's main lifts and you have logged weights on it, so the plan forecasts it."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Your own rate on {lift}: about {rate}% a week, from {points} weeks of logs over the last year."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Your {points} weeks of logs on {lift} mixed with a typical rate for a {level} lifter: about {rate}% a week."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Not enough history on {lift} for your own rate yet, so a typical rate for a {level} lifter: about {rate}% a week."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Adjusted for how often you train (about {adherence}% of planned workouts) and for {sets} weekly sets on {pattern} this plan against your usual {usual}."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "The likely range is ±{half_width}%: wider when your logs on it are few, old or scattered, and a little wider each week out."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You last logged {lift} {weeks_off} weeks before this plan, so the forecast starts about {loss}% under your old level, with a wider range (±{half_width}%)."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{lift} is ahead of its forecast: your sets work out to about {actual} kg × {reps} against {low}-{high}, so it can progress faster."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{lift} is on track: about {actual} kg × {reps}, forecast {low}-{high}."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{lift} has been below its forecast for {weeks} weeks: about {actual} kg × {reps} against {low}-{high}. {cause}"
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{lift}: forecast {mid} kg × {reps} by week {week} (likely {low}-{high}); you reached about {actual} kg × {reps}. {next}"
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You said {lift} matters most to you, so it opens the workouts it is in, when you're fresh."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You said you're usually tired on {weekday}s, so this workout has one set fewer per exercise."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You asked to work on this, so {exercise} closes each workout."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A rough night or a flat day costs a few percent of strength, so today's workout is a little lighter."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short night ({slept}), so today's workout is a little lighter: one more rep in the tank on each exercise."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short night, so today's workout is a little lighter: one more rep in the tank on each exercise."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You haven't fully recovered yet, so today's workout is a little lighter: one more rep in the tank on each exercise."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You haven't fully recovered yet, so today's workout is lighter: one set fewer and one more rep in the tank on each exercise."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short night ({slept}) and you haven't fully recovered, so today's workout is lighter: one set fewer and one more rep in the tank on each exercise."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer and one more rep in the tank on each exercise."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} minutes of easy cardio, then moves for today's lifts, just before you start: warm muscles lift better."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} minutes of moves for today's lifts, just before you start: warm muscles lift better."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Lighter sets first ({sets}), so the heavy ones go well."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "One lighter set first ({sets}) to get the feel of the weight."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Moves rather than long stretches before lifting: long holds cost a little strength."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} minutes, with standing moves and something to hold: joints like a slower start."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Starts with breathing and your pelvic floor, and nothing bouncy."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Low-impact moves only, no jumping."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Moves you can do seated."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} more minutes of easy moving today, as your body feels it."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} more minutes of easy cardio: cold muscles take longer to warm up."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "No cardio in the warm-up: you get here moving."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A shorter warm-up, moves only, since you've been skipping it."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "From 60, every workout ends with a few stretches for the muscles it worked, each held for {hold} seconds: it keeps your hips, back and shoulders moving freely."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Back after having a baby: every workout ends with a few stretches, to loosen what pregnancy and carrying a baby tighten."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You asked to work on mobility: every workout ends with a few stretches for the muscles it worked, each held for {hold} seconds."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You already do {activity}, so your workouts end with two stretches rather than three."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You asked for stretching days: two short stretching workouts a week on your rest days, each stretch held for {hold} seconds, twice."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You already do {activity}: it counts as one of your two stretching days each week, so there's one fewer here."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You already do {activity}, which covers your stretching days each week, so there are none extra here."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Hold gently for {hold} seconds, breathing slowly: you should feel a stretch, never pain."
+msgstr ""

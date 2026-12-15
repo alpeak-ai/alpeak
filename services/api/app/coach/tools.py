@@ -1961,9 +1961,7 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": "no active plan yet"}
     today = date.today()
     if not parsed.every_week and _writer_on(ctx):
-        written = _write_weeks(ctx, plan, today)
-        if written is not None:
-            return written
+        return _write_weeks(ctx, plan, today, _iso_day(parsed.end_day) or _iso_day(parsed.date))
     # Equipment is never assumed: a kit the athlete didn't name is asked for, with the
     # workouts fitted to body weight meanwhile.
     said = f"{ctx.athlete_words} {ctx.message}"
@@ -2061,26 +2059,34 @@ def _stretch_as_said(parsed: PlanEventArgs, ctx: ToolContext, plan: Plan,
     return parsed, inherited
 
 
+def _iso_day(text: str) -> date | None:
+    try:
+        return date.fromisoformat((text or "")[:10])
+    except ValueError:
+        return None
+
+
 def _writer_on(ctx: ToolContext) -> bool:
     from app.coach import week_writer
-    from app.models.usage import Feature
-    gw = ctx.gateway
-    return (gw is not None and not getattr(gw, "is_offline", lambda _f: True)(
-        Feature.week_writing) and week_writer.is_on(ctx.repo, ctx.user_id))
+    return week_writer.available(ctx.repo, ctx.gateway, ctx.user_id)
 
 
-def _write_weeks(ctx: ToolContext, plan: Plan, today: date) -> dict | None:
+def _write_weeks(ctx: ToolContext, plan: Plan, today: date, through: date | None = None
+                 ) -> dict:
     """The weeks written again from the programme and every note about their days, with
-    this message as the newest (switch week_writer, app/coach/week_writer.py). None when
-    the model's weeks kept breaking a plan rule: the days are then fitted the usual way."""
+    this message as the newest (switch week_writer, app/coach/week_writer.py). When the
+    model's weeks kept breaking a plan rule nothing is saved: the week stays as it was and
+    the reply says so (`writer_gave_up`)."""
     from app.coach import event_service, week_writer
 
     try:
         w = week_writer.write(ctx.repo, ctx.catalog, ctx.gateway, plan, ctx.message,
-                              today=today)
+                              today=today, through=through)
     except week_writer.WriterGaveUp as exc:
-        logger.warning("week writer gave up, fitting the usual way: %s", exc)
-        return None
+        logger.warning("week writer gave up, week left as it was: %s", exc)
+        ctx.days_fitted = True
+        return {"ok": False, "writer_gave_up": True,
+                "detail": "the week couldn't be written around that: nothing changed"}
     except PlanVersionConflict:
         return {"ok": False, "conflict": True,
                 "detail": "plan changed concurrently — try again"}
@@ -2101,9 +2107,7 @@ def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": "no active plan yet"}
     if not parsed.every_week and _writer_on(ctx) and any(
             not e.series for e in plan.events):
-        written = _write_weeks(ctx, plan, date.today())
-        if written is not None:
-            return written
+        return _write_weeks(ctx, plan, date.today())
     day = None
     if parsed.day:
         try:

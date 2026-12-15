@@ -485,7 +485,7 @@ class LLMGateway:
         client = self._mistral_client()
         thinking = [0]
         kwargs: dict = {"model": model, "max_tokens": max_tokens, "messages": msgs,
-                        **_mistral_reasoning(model)}
+                        **_mistral_reasoning(model, feature)}
         if tools:
             kwargs["tools"] = tools
 
@@ -632,7 +632,7 @@ class LLMGateway:
         if tools:
             body["tools"] = tools
         # Mistral's own API speaks this protocol too: Large keeps its low reasoning there.
-        body.update(_mistral_reasoning(model))
+        body.update(_mistral_reasoning(model, feature))
         body = {**_extra_body(s.openai_compatible_extra_body), **body}
         thinking = [0]
         client = httpx.Client(timeout=httpx.Timeout(s.llm_timeout_seconds))
@@ -943,9 +943,17 @@ def _openai_chunk(data: dict, thinking: list[int]) -> streaming.Chunk:
     return chunk
 
 
-def _mistral_reasoning(model: str) -> dict:
+#: Work that has to be right the first time thinks more: the week writer plans whole weeks
+#: in one answer (its token budget leaves room for the thinking).
+THINK_HARD = frozenset({Feature.week_writing})
+
+
+def _mistral_reasoning(model: str, feature: Feature | None = None) -> dict:
     """Least reasoning for Mistral Large: it is a hybrid reasoning model, and at its
     default effort it spent its whole token budget thinking (evidence engine live run,
     2026-11-27). Large accepts only low/medium/high ("none" is a 400, live eval run
-    2026-11-27). Coaching replies and extraction need little; Small stays as it was."""
-    return {"reasoning_effort": "low"} if model.startswith("mistral-large") else {}
+    2026-11-27). Coaching replies and extraction need little; Small stays as it was.
+    `THINK_HARD` work gets high."""
+    if not model.startswith("mistral-large"):
+        return {}
+    return {"reasoning_effort": "high" if feature in THINK_HARD else "low"}

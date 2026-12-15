@@ -91,6 +91,43 @@ def record(repo: Repository, catalog: ExerciseCatalog, plan_id: str, event: Plan
                                                          today))
 
 
+class GaveUp(Exception):
+    """The week writer couldn't write the weeks: nothing was saved."""
+
+
+def write_days(repo: Repository, catalog: ExerciseCatalog, gateway, turns, user_id: str,
+               plan: Plan, said: str, *, through: date | None = None,
+               today: date | None = None) -> tuple[Plan, rescheduler.Reschedule] | None:
+    """The weeks written again by the week writer (app/coach/week_writer.py) with `said` as
+    the newest note about their days: the plan with its notes and days saved, and the card
+    (not applied yet). None when the writer isn't theirs or the model can't answer now
+    (keyless install, allowance used up): the day records answer then. Raises GaveUp
+    (nothing saved), TurnRefusedError, PlanVersionConflict."""
+    from app.coach import week_writer
+    from app.llm.gateway import LLMNotConfiguredError, LLMUnusableError
+
+    if not week_writer.available(repo, gateway, user_id):
+        return None
+    try:
+        with turns.turn(user_id):
+            w = week_writer.write(repo, catalog, gateway, plan, said,
+                                  today=today or date.today(), through=through)
+    except week_writer.WriterGaveUp as exc:
+        logger.warning("week writer gave up, week left as it was: %s", exc)
+        raise GaveUp(str(exc)) from exc
+    except LLMUnusableError as exc:
+        raise GaveUp(str(exc)) from exc
+    except LLMNotConfiguredError:
+        return None
+    return w.plan, w.reschedule
+
+
+def written(plan: Plan, first: date, last: date) -> list[PlannedEvent]:
+    """The days the writer saved between `first` and `last`."""
+    return [e for e in plan.events if e.note == "written" and not e.series
+            and e.date <= last and (e.end_date or e.date) >= first]
+
+
 def stranded(plan: Plan, today: date) -> list:
     """Open workouts from today on that sit on a day they said they can't train."""
     off = [e for e in plan.events if e.unavailable]

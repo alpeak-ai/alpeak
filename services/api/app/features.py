@@ -79,7 +79,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         "week_writer",
         i18n.N_("Weeks written around their days"),
-        i18n.N_("Days off, trips and short days said in chat: a strong model writes the weeks again from the programme and everything they said."),
+        i18n.N_("Days off, trips and short days, in chat, on the Plan screen or on Today: a strong model writes the weeks again from the programme and everything they said."),
         default="admins",
     ),
     Feature(

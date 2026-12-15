@@ -129,9 +129,9 @@ def test_a_sport_day_is_its_own_event_with_the_sports_muscles():
     assert e.muscles  # climbing loads the back and arms
 
 
-def test_weeks_that_keep_breaking_a_rule_are_never_saved(client):  # noqa: F811
-    """The model's own picks follow the rules: after every attempt still puts a workout on
-    a day they can't train, nothing is saved and the caller fits the days the usual way."""
+def test_weeks_that_break_a_rule_are_never_saved(client):  # noqa: F811
+    """The model's own picks follow the rules: when its answer puts a workout on a day
+    they can't train, nothing is saved, the week stays as it was, and the reply says so."""
     import pytest
 
     from app.container import get_container
@@ -151,7 +151,20 @@ def test_weeks_that_keep_breaking_a_rule_are_never_saved(client):  # noqa: F811
 
     with pytest.raises(week_writer.WriterGaveUp):
         week_writer.write(c.repo, c.catalog, Stubborn(), plan, "Friday is off", today=today)
-    assert len(asked) == week_writer.ATTEMPTS
-    assert "can't train" in asked[-1]["messages"][-1]["content"]
+    # One answer, thought through: no retry.
+    assert len(asked) == 1
     saved = c.repo.get_plan(plan.id)
     assert saved is not None and not saved.day_notes and saved.version == plan.version
+
+
+def test_a_stretch_is_every_day_from_its_first_to_its_last():
+    today = date.today()
+    first = today - timedelta(days=today.weekday())
+    last = first + timedelta(days=27)
+    sat = first + timedelta(days=5)
+    out = WriterOut(days=[WriterDay(date=sat.isoformat(), until=(sat + timedelta(days=8))
+                                    .isoformat(), kind="equipment", equipment=["dumbbells"],
+                                    label="Trip")], summary="x")
+    [e] = week_writer._events(out, first, last)
+    assert (e.date, e.end_date) == (sat, sat + timedelta(days=8))
+    assert e.equipment is not None and not e.unavailable

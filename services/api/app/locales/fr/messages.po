@@ -2428,6 +2428,10 @@ msgid "Never mind"
 msgstr "Laisser tomber"
 
 #: app/coach/orchestrator.py
+msgid "I couldn't rework your week around that just now, so nothing has changed. Try telling me again in a moment."
+msgstr "Je n’ai pas réussi à réorganiser ta semaine pour ça, donc rien n’a changé. Redis-le-moi dans un instant."
+
+#: app/coach/orchestrator.py
 msgid "today"
 msgstr "aujourd’hui"
 
@@ -3738,8 +3742,8 @@ msgid "Weeks written around their days"
 msgstr "Semaines écrites autour de ses journées"
 
 #: app/features.py
-msgid "Days off, trips and short days said in chat: a strong model writes the weeks again from the programme and everything they said."
-msgstr "Jours sans entraînement, voyages et journées courtes dits dans le chat : un modèle puissant réécrit les semaines à partir de son entraînement et de tout ce que la personne a dit."
+msgid "Days off, trips and short days, in chat, on the Plan screen or on Today: a strong model writes the weeks again from the programme and everything they said."
+msgstr "Jours sans entraînement, voyages et journées chargées, dans le chat, l’onglet Entraînement ou Aujourd’hui : un modèle puissant réécrit les semaines à partir de son programme d’entraînement et de tout ce que la personne a dit."
 
 #: app/features.py
 msgid "Hard efforts in workouts"
@@ -4479,6 +4483,10 @@ msgstr "Désolé, je n’ai pas pu lire ça tout de suite. Ton message est enreg
 #: app/routers/chat.py
 msgid "Write a message first."
 msgstr "Écris d’abord un message."
+
+#: app/routers/events.py
+msgid "Your week couldn't be reworked around that just now, so nothing has changed. Try again in a moment."
+msgstr "Ta semaine n’a pas pu être réorganisée pour le moment, donc rien n’a changé. Réessaie dans un instant."
 
 #: app/routers/gifts.py
 msgid "We couldn't find that gift code. Check it and try again."

@@ -1573,7 +1573,13 @@ class Orchestrator:
             reply = ((self._way_out(msgs, system, total, spent_usd)
                       if preview is None or not preview.ops else None)
                      or _out_of_rounds_reply(preview, failures))
-        if event_out is not None and preview_out is None:
+        if event_out is None and any(f.get("writer_gave_up") for f in failures):
+            # The week writer couldn't write the weeks: nothing was saved, and the reply
+            # says so instead of whatever the model made of the failure.
+            reply = i18n._("I couldn't rework your week around that just now, so nothing "
+                           "has changed. Try telling me again in a moment.")
+            preview = None
+        elif event_out is not None and preview_out is None:
             # A planned event: the reply's dates and options come from the tool result
             # (the card lists the options), so the wording always matches the card.
             reply = _event_reply(event_out, reply)

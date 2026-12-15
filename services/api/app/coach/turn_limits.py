@@ -82,6 +82,11 @@ class TurnLimiter:
             with self._lock:
                 self._running.discard(user_id)
 
+    def in_turn(self, user_id: str) -> bool:
+        """A model turn of theirs is running now."""
+        with self._lock:
+            return user_id in self._running
+
     def _start(self, user_id: str) -> None:
         now = time.monotonic()
         limit = self._settings.llm_rate_limit_turns

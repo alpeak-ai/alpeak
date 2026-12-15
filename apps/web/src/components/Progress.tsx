@@ -46,10 +46,14 @@ export function progressHighlight(p: Progress): string | null {
   return null
 }
 
+/** This week's workouts done and planned, counted from the plan as Today's week card
+ *  counts them (`weekCounts`), so the two screens always say the same. */
+export type WeekCount = { done: number; planned: number }
+
 /** The coach's two lines on how it's going, from what was done (no model, plain words):
  *  this week's workouts against the plan's, then the new bests or the biggest gain. */
-export function coachSummary(p: Progress, plannedThisWeek: number): string {
-  const done = p.weeks[p.weeks.length - 1]?.workouts ?? 0
+export function coachSummary(p: Progress, thisWeek: WeekCount): string {
+  const { done, planned: plannedThisWeek } = thisWeek
   const week = plannedThisWeek > 0
     ? plural(done, { one: `# of ${plannedThisWeek} workouts done this week.`, other: `# of ${plannedThisWeek} workouts done this week.` })
     : plural(done, { one: '# workout done this week.', other: '# workouts done this week.' })
@@ -176,7 +180,7 @@ function Spark({ lift }: { lift: ProgressLift }) {
 /** The last line of Today's week card: a new best or gain when there is one, else "Your
  *  progress"; opens the Progress screen, which also holds what Today passes in (sets per
  *  muscle, watch numbers). Nothing before the first workout. */
-export function ProgressLink({ version, plannedThisWeek, children }: { version: number; plannedThisWeek: number; children?: ReactNode }) {
+export function ProgressLink({ version, thisWeek, children }: { version: number; thisWeek: WeekCount; children?: ReactNode }) {
   const [p, setP] = useState<Progress | null>(null)
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -193,20 +197,20 @@ export function ProgressLink({ version, plannedThisWeek, children }: { version: 
         <span className="grow">{highlight ?? t`Your progress`}</span>
         <Icon name="chevron" />
       </button>
-      {open && <ProgressSheet p={p} plannedThisWeek={plannedThisWeek} onClose={() => setOpen(false)}>{children}</ProgressSheet>}
+      {open && <ProgressSheet p={p} thisWeek={thisWeek} onClose={() => setOpen(false)}>{children}</ProgressSheet>}
     </>
   )
 }
 
 /** The Progress screen: the coach's line, workouts per week, new bests, and every lift's
  *  best set with its trend. */
-export function ProgressSheet({ p, plannedThisWeek, onClose, children }: { p: Progress; plannedThisWeek: number; onClose: () => void; children?: ReactNode }) {
+export function ProgressSheet({ p, thisWeek, onClose, children }: { p: Progress; thisWeek: WeekCount; onClose: () => void; children?: ReactNode }) {
   return (
     <Sheet title={t`Your progress`} onClose={onClose}>
       <div data-testid="progress">
         <p className="pg-coach">
           <span className="pg-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-          <span>{coachSummary(p, plannedThisWeek)}</span>
+          <span>{coachSummary(p, thisWeek)}</span>
         </p>
 
         <DayOne lifts={p.lifts} />

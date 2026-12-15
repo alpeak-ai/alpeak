@@ -11,7 +11,7 @@ import type { Activity, AdaptPreview, Plan, PlannedEvent, Session } from '../typ
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
 import {
   afterWorkout, allSessions, addDays, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, mobilitySessions,
-  actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, fmtWork, relDay, scheme, steadyTime, todaySession, weekStart,
+  actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, fmtWork, relDay, scheme, steadyTime, todaySession, weekCounts, weekStart,
 } from '../lib/plan'
 import { numericValue } from '../lib/traits'
 import { muscleName } from '../lib/muscles'
@@ -179,7 +179,7 @@ export function Today() {
           numbers, every lift) is one tap away. The main exercises' targets live on Plan;
           the last workout is a tap on its day. */}
       <WeekCard sessions={sessions} stretches={stretches} events={plan.events ?? []} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
-        <ProgressLink version={plan.version} plannedThisWeek={sessions.filter((s) => weekStart(s.date) === weekStart(today)).length}>
+        <ProgressLink version={plan.version} thisWeek={weekCounts(sessions, weekStart(today))}>
           {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
           {!recoveryData && (hrv != null || rhr != null) && (
             <div className="stats">
@@ -637,8 +637,7 @@ function WeekCard({ sessions, stretches = [], events = [], today, onDay, active,
   const { start, next } = shownWeek(sessions, today)
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i))
   const week = sessions.filter((s) => s.date >= start && s.date <= days[6])
-  const done = week.filter((s) => s.status === 'done').length
-  const planned = week.filter((s) => s.status !== 'skipped').length
+  const { done, planned } = weekCounts(sessions, start)
   return (
     <section className="card" aria-label={next ? t`Next week` : t`This week`}>
       <div className="card-head">

@@ -118,3 +118,32 @@ def test_weeks_in_a_row_counts_up_to_this_week_without_breaking_before_sunday():
     gap = {mondays[0], mondays[2]}  # a week off in between
     assert weeks_in_a_row(gap, wed) == 1
     assert weeks_in_a_row(set(), wed) == 0
+
+
+def test_a_workout_done_from_a_synced_watch_workout_counts_on_progress(scenario):
+    """A plan workout marked done by a synced watch or phone workout (no named sets came
+    in with it) counts on Progress, as it does on Today's week: one count of the week's
+    workouts on both screens."""
+    from app.coach import plan_service
+    from app.models import SessionStatus
+
+    s: Scenario = scenario("steady_intermediate")
+    plan = s.build_plan(started_weeks_ago=2)
+    past = s.past_sessions(plan)
+    synced, skipped = past[0], past[1]
+
+    def _mut(p) -> None:
+        for x in p.all_sessions():
+            if x.id == synced["id"]:
+                x.status, x.activity_id = SessionStatus.done, "garmin-123"
+            elif x.id == skipped["id"]:
+                x.status = SessionStatus.skipped
+
+    plan_service.update_plan(s.container.repo, plan["id"], _mut)
+    out = s.client.get("/progress").json()
+    day = date.fromisoformat(synced["date"])
+    monday = (day - timedelta(days=day.weekday())).isoformat()
+    week = next(w for w in out["weeks"] if w["start"] == monday)
+    # The synced workout counts; the skipped one doesn't.
+    assert week["workouts"] == 1
+    assert out["workouts"] == 1

@@ -208,3 +208,13 @@ def test_in_french_the_email_reads_in_french(app_client, smtp):
     to = {m["To"]: m for m in smtp.messages}
     assert to["lou@example.test"]["Subject"] == "Alex t’offre 6 mois d’Alpeak"
     assert "« Bonne année »" in _body(to["lou@example.test"])
+
+
+def test_in_german_the_email_reads_in_german(app_client, smtp):
+    _gifts_on()
+    order = gifts.Order(kind="months_6", to_email="lena@example.test", send_on=date.today(),
+                        from_name="Alex", message="Frohes neues Jahr", locale="de")
+    _post(app_client, _event("evt_g5", "checkout.session.completed", _paid(order, pi="pi_g5")))
+    to = {m["To"]: m for m in smtp.messages}
+    assert to["lena@example.test"]["Subject"] == "Alex schenkt dir 6 Monate Alpeak"
+    assert "„Frohes neues Jahr“" in _body(to["lena@example.test"])

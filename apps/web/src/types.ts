@@ -1010,6 +1010,8 @@ export interface JoinSettings {
 export interface WelcomeNote {
   en: string
   fr: string
+  /** Older servers leave it out. */
+  de?: string
   by: string
 }
 

@@ -2452,6 +2452,7 @@ msgid "I've put it on each of the {weeks} weeks left in this plan."
 msgstr ""
 
 #: app/coach/orchestrator.py
+#: app/coach/week_jobs.py
 msgid "Your week works as it is."
 msgstr ""
 
@@ -2460,6 +2461,7 @@ msgid "The rest stays as it was: {kept}."
 msgstr ""
 
 #: app/coach/orchestrator.py
+#: app/coach/week_jobs.py
 msgid "What will you have there?"
 msgstr ""
 
@@ -3583,6 +3585,10 @@ msgid_plural "{n} suggestions to confirm"
 msgstr[0] ""
 msgstr[1] ""
 
+#: app/coach/tailoring.py
+msgid " (in place of {exercise}, so the workout keeps its length)"
+msgstr ""
+
 #: app/coach/taste_rework.py
 msgid "{names} and {n} more in your workouts from now on."
 msgid_plural "{names} and {n} more in your workouts from now on."
@@ -3689,6 +3695,14 @@ msgstr ""
 msgid "You've skipped the warm-up {count} times in a row, so the next ones are shorter: {minutes} min, moves only."
 msgstr ""
 
+#: app/coach/week_jobs.py
+msgid "On it: I'm reworking your weeks around that. I'll post here when it's done."
+msgstr ""
+
+#: app/coach/week_jobs.py
+msgid "I couldn't rework your week around that, so nothing has changed. Tell me again whenever you like."
+msgstr ""
+
 #: app/coach/week_writer.py
 msgid "Fitted around your days."
 msgstr ""
@@ -3738,7 +3752,7 @@ msgid "Weeks written around their days"
 msgstr ""
 
 #: app/features.py
-msgid "Days off, trips and short days said in chat: a strong model writes the weeks again from the programme and everything they said."
+msgid "Days off, trips and short days, in chat, on the Plan screen or on Today: a strong model writes the weeks again from the programme and everything they said."
 msgstr ""
 
 #: app/features.py
@@ -4478,6 +4492,14 @@ msgstr ""
 
 #: app/routers/chat.py
 msgid "Write a message first."
+msgstr ""
+
+#: app/routers/events.py
+msgid "On it: your plan updates in a moment."
+msgstr ""
+
+#: app/routers/events.py
+msgid "Your week couldn't be reworked around that just now, so nothing has changed. Try again in a moment."
 msgstr ""
 
 #: app/routers/gifts.py

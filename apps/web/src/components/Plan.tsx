@@ -184,7 +184,7 @@ export function Plan() {
       <header className="screen-head row">
         <div className="grow">
           <h1><Trans>Plan</Trans></h1>
-          <p className="sub">{plan.title} · <span className="num">{done}/{sessions.length}</span> <Trans>workouts</Trans></p>
+          <p className="sub">{plan.title} · <span className="num">{done}/{sessions.filter((s) => s.status !== 'skipped').length}</span> <Trans>workouts</Trans></p>
           {blockWhy.length > 0 && <button className="why-link" onClick={() => setPlanWhy(true)}><Trans>Why this plan?</Trans></button>}
         </div>
         {!offline && (

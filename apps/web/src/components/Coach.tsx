@@ -960,6 +960,13 @@ const STAGED: Record<Exclude<Waiting, null>, [number, MessageDescriptor][]> = {
   tap: [[1200, msg`Noting that`]],
   build: [[0, msg`Building your plan`], [3000, msg`Picking exercises that fit you`], [7000, msg`Setting up your first week`]],
 }
+/** A line that has held this long starts taking turns with these, for as long as the wait
+ *  runs (a plan change written around their days can take half a minute): the screen never
+ *  looks stuck. */
+const HOLD_MS = 5000
+const TURN_MS = 3500
+const STILL: MessageDescriptor[] = [msg`Still working on it`, msg`Making sure it all fits together`]
+
 /** How often the chat screen asks what the coach is doing (GET /chat/progress), and how
  *  often once the reply is being written (it grows a few words at a time). */
 const PROGRESS_POLL_MS = 900
@@ -973,10 +980,13 @@ export function useCoachStatus(waiting: Waiting): { line: string | null; draft: 
   const [server, setServer] = useState<string | null>(null)
   const [draft, setDraft] = useState<string | null>(null)
   const [elapsed, setElapsed] = useState(0)
+  // When the line last changed (the server's step, or the next staged line).
+  const since = useRef<{ line: string | null; at: number }>({ line: null, at: 0 })
   useEffect(() => {
     setServer(null)
     setDraft(null)
     setElapsed(0)
+    since.current = { line: null, at: 0 }
     if (!waiting) return
     const start = Date.now()
     let stop = false
@@ -1000,10 +1010,14 @@ export function useCoachStatus(waiting: Waiting): { line: string | null; draft: 
     void poll()
     return () => { stop = true; window.clearInterval(tick) }
   }, [waiting])
+  const lines = waiting ? STAGED[waiting].filter(([at]) => elapsed >= at) : []
+  const base = server ?? (lines.length ? i18n._(lines[lines.length - 1][1]) : null)
+  if (since.current.line !== base) since.current = { line: base, at: elapsed }
   if (!waiting) return { line: null, draft: null }
-  if (server) return { line: server, draft }
-  const lines = STAGED[waiting].filter(([at]) => elapsed >= at)
-  return { line: lines.length ? i18n._(lines[lines.length - 1][1]) : null, draft }
+  const held = elapsed - since.current.at
+  if (!base || waiting === 'tap' || held < HOLD_MS) return { line: base, draft }
+  const turn = Math.floor((held - HOLD_MS) / TURN_MS) % (STILL.length + 1)
+  return { line: turn < STILL.length ? i18n._(STILL[turn]) : base, draft }
 }
 
 interface CardRow {

@@ -3183,6 +3183,10 @@ msgstr "Rendre admin"
 msgid "Make the coach yours"
 msgstr "Un coach à ton image"
 
+#: src/components/Coach.tsx
+msgid "Making sure it all fits together"
+msgstr "Je vérifie que tout s’enchaîne bien"
+
 #: src/components/ProfileCards.tsx
 msgid "Male"
 msgstr "Homme"
@@ -4959,6 +4963,10 @@ msgstr "S’en tient aux exercices que tu connais, et ne les change que si néce
 #: src/components/AdminInsights.tsx
 msgid "Still training after 4 weeks"
 msgstr "S’entraînent encore après 4 semaines"
+
+#: src/components/Coach.tsx
+msgid "Still working on it"
+msgstr "J’y travaille encore"
 
 #: src/components/CalendarLink.tsx
 msgid "Stop sharing"

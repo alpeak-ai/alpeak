@@ -109,7 +109,7 @@ def test_nothing_said_nothing_changes(scenario):
 def test_switched_off_nothing_changes(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan, sessions, liked_id, disliked_id = _repeats(s)
-    r = s.client.put("/admin/features/exercise_likes", json={"mode": "off"})
+    r = s.client.put("/debug/features/exercise_likes", json={"mode": "off"})
     assert r.status_code == 200, r.text
     _log(s, plan["id"], sessions[0], {liked_id: True, disliked_id: False})
     assert s.exercise(liked_id).name not in (s.value("liked_exercises") or [])

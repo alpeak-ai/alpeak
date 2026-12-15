@@ -9,7 +9,7 @@ test('settings rows sit in short groups, in order', async ({ page }) => {
   // Keyless e2e server: no sign-in, so no "Send feedback" / "Sign out"; Help still has the tour.
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Training', 'Preferences', 'Help', 'Account'])
   const group = (name: string) => page.locator('.settings-group').filter({ has: page.getByRole('heading', { name, level: 2 }) })
-  // Workouts in your calendar is off by default (Admin > Features), so not listed here.
+  // Workouts in your calendar is off by default (the hosted Admin, or FEATURE_<ID>), so not listed here.
   await expect(group('Training').getByRole('button')).toHaveText([/^Reset plan/])
   await expect(group('Preferences').getByRole('button', { name: /^Appearance/ })).toBeVisible()
   await expect(group('Preferences').getByRole('switch', { name: /^Workout sounds/ })).toBeVisible()
@@ -29,8 +29,8 @@ test('the bottom of settings says which version this is', async ({ page }) => {
 
 test('workouts go in their own calendar through a private link they can stop', async ({ page, request, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  // Off by default (Admin > Features): switched on for this test, back to default after.
-  const r = await request.put(`${API_URL}/admin/features/calendar_feed`, { data: { mode: 'on' } })
+  // Off by default (the hosted Admin, or FEATURE_<ID>): switched on for this test, back to default after.
+  const r = await request.put(`${API_URL}/debug/features/calendar_feed`, { data: { mode: 'on' } })
   expect(r.ok()).toBeTruthy()
   try {
   await onboard(page)
@@ -68,6 +68,6 @@ test('workouts go in their own calendar through a private link they can stop', a
   await expect(sheet.getByRole('button', { name: 'Stop sharing' })).toHaveCount(0)
   expect((await request.get(`${API_URL}${new URL(url).pathname}`)).status()).toBe(404)
   } finally {
-    await request.put(`${API_URL}/admin/features/calendar_feed`, { data: { mode: null } })
+    await request.put(`${API_URL}/debug/features/calendar_feed`, { data: { mode: null } })
   }
 })

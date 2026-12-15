@@ -1,6 +1,7 @@
 """Announcements of new features (app.news, app/routers/news.py): sent only when an admin
-chooses, to the members who were already here, shown once, and as a phone notification
-only through app/push.py (its switch, caps and quiet hours).
+chooses (the hosted service's Admin screen, alpeak-ops), to the members who were already
+here, shown once, and as a phone notification only through app/push.py (its switch, caps
+and quiet hours).
 
 The real app behind the two-token seam (tests/test_tenancy.py) on the in-memory store, and
 Google's side of phone notifications on a local server (tests/test_push.py).
@@ -44,31 +45,24 @@ def test_every_announcement_has_words_and_a_way_to_try_it():
 
 
 def test_nothing_shows_until_an_admin_sends_it_then_once(client):
+    """Sent from the hosted service's Admin (alpeak-ops); browser tests use the debug route."""
     repo = get_container().repo
     _member(repo, BOB, datetime.now(UTC) - timedelta(days=30))
     assert client.get("/me/news", headers=AS_BOB).json()["item"] is None
-    listed = client.get("/admin/news", headers=OWNER).json()
-    row = next(r for r in listed if r["id"] == "stretching")
-    assert row["sent_at"] is None and row["reaches"] >= 1
-    assert client.get("/admin/news", headers=AS_BOB).status_code == 403
-    assert client.post("/admin/news/stretching", json={}, headers=AS_BOB).status_code == 403
-
-    sent = client.post("/admin/news/stretching", json={"push": False}, headers=OWNER).json()
-    assert sent["sent_at"] and not sent["push"] and sent["seen"] == 0
-    assert client.post("/admin/news/stretching", json={}, headers=OWNER).status_code == 409
-    assert client.post("/admin/news/nope", json={}, headers=OWNER).status_code == 404
+    assert client.post("/debug/news/stretching", headers=AS_BOB).status_code == 403
+    assert client.post("/debug/news/nope", headers=OWNER).status_code == 404
+    assert client.post("/debug/news/stretching", headers=OWNER).status_code == 200
 
     item = client.get("/me/news", headers=AS_BOB).json()["item"]
     assert item["id"] == "stretching" and item["route"] == "/coach" and item["starter"]
     client.post("/me/news/seen", headers=AS_BOB)
     assert client.get("/me/news", headers=AS_BOB).json()["item"] is None  # never again
-    row = next(r for r in client.get("/admin/news", headers=OWNER).json() if r["id"] == "stretching")
-    assert row["seen"] == 1
+    assert news.reach(repo, STRETCHING, news.state(repo).sent["stretching"])[1] == 1
 
 
 def test_it_reads_in_the_members_language(client):
     _member(get_container().repo, BOB, datetime.now(UTC) - timedelta(days=30))
-    client.post("/admin/news/stretching", json={}, headers=OWNER)
+    client.post("/debug/news/stretching", headers=OWNER)
     client.put("/me/settings", json={"locale": "fr"}, headers=AS_BOB)
     item = client.get("/me/news", headers={**AS_BOB, "Accept-Language": "fr"}).json()["item"]
     assert item["title"] == "Des étirements dans tes séances"
@@ -125,19 +119,14 @@ def test_a_feature_switched_off_for_them_is_not_announced(monkeypatch):
     assert [a.id for a in news.pending(repo, "u1", now)] == ["x"]
 
 
-def test_every_switch_an_announcement_names_exists_or_it_is_hidden(client):
-    """Announcements link to their feature on Admin > Features; one whose switch this server
-    doesn't have (Garmin's is only on the hosted service) is not listed or sendable."""
+def test_every_switch_an_announcement_names_exists_or_it_is_hidden():
+    """One whose switch this server doesn't have (Garmin's is only on the hosted service)
+    is not available to send."""
     from app import features
 
-    listed = {n["id"]: n for n in client.get("/admin/news", headers=OWNER).json()}
     for a in news.ANNOUNCEMENTS:
-        if a.switch and features.get(a.switch) is None:
-            assert a.id not in listed
-            assert client.post(f"/admin/news/{a.id}", json={}, headers=OWNER).status_code == 404
-        else:
-            assert listed[a.id]["feature"] == a.switch
-    assert listed["calendar_feed"]["feature"] == "calendar_feed"
+        assert news.available(a) is (not a.switch or features.get(a.switch) is not None)
+    assert news.available(news.get("calendar_feed"))  # type: ignore[arg-type]
 
 
 # ------------------------------------------------------------------ phone notifications

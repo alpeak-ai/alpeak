@@ -388,7 +388,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Back on the screen (the phone app or a browser tab left open for days): what the server
   // decides per person can have changed meanwhile, such as a feature an admin switched on
-  // for them (Admin > Features). Ask again rather than keep what the app read when it opened.
+  // for them (the hosted Admin, or FEATURE_<ID>). Ask again rather than keep what the app read when it opened.
   const [backOnScreen, setBackOnScreen] = useState(0)
   useEffect(() => {
     const onVisible = () => {

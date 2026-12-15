@@ -8,7 +8,7 @@ type Day = { id: string; date: string }
 type PlanShape = { id: string; blocks: { weeks: { sessions: Day[] }[] }[] }
 
 async function climb(request: APIRequestContext, mode: 'on' | 'off' | null) {
-  const r = await request.put(`${API_URL}/admin/features/climb`, { data: { mode } })
+  const r = await request.put(`${API_URL}/debug/features/climb`, { data: { mode } })
   expect(r.ok()).toBeTruthy()
 }
 

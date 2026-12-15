@@ -39,7 +39,7 @@ def client():
     c.headers["Authorization"] = f"Bearer {os.environ['APP_TOKEN']}"
     from app import features
 
-    # Off by default while it's built; an admin turns it on in Admin > Features.
+    # Off by default while it's built; an admin turns it on in the hosted Admin, or FEATURE_<ID>.
     features.set_everyone(get_container().repo, "calendar_feed", "on")
     yield c
     for k in BASE_ENV:

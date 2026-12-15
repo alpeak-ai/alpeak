@@ -13,7 +13,7 @@ const sessionsOf = (plan: PlanShape) =>
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ })
 
 async function setForEveryone(request: APIRequestContext, mode: 'on' | 'off' | null) {
-  expect((await request.put(`${API_URL}/admin/features/recovery_data`, { data: { mode } })).ok()).toBeTruthy()
+  expect((await request.put(`${API_URL}/debug/features/recovery_data`, { data: { mode } })).ok()).toBeTruthy()
 }
 
 test('a short night eases today\'s workout on its own, and the check-in knows the night', async ({ page, request }) => {

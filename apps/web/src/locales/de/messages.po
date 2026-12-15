@@ -4627,6 +4627,10 @@ msgstr "Die Anmeldung ist kurz nicht verfügbar"
 msgid "Signed"
 msgstr "Unterschrift"
 
+#: src/components/You.tsx
+msgid "Signed in as"
+msgstr "Angemeldet als"
+
 #. placeholder {0}: daysAgo(w.since)
 #: src/components/Admin.tsx
 msgid "Signed up {0}"

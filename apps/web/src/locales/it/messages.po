@@ -4627,6 +4627,10 @@ msgstr "L’accesso è fermo per un momento"
 msgid "Signed"
 msgstr "Firmato"
 
+#: src/components/You.tsx
+msgid "Signed in as"
+msgstr "Il tuo account"
+
 #. placeholder {0}: daysAgo(w.since)
 #: src/components/Admin.tsx
 msgid "Signed up {0}"

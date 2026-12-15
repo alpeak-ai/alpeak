@@ -4626,6 +4626,10 @@ msgstr "La connexion est en panne pour un moment"
 msgid "Signed"
 msgstr "Signé"
 
+#: src/components/You.tsx
+msgid "Signed in as"
+msgstr "Ton compte"
+
 #. placeholder {0}: daysAgo(w.since)
 #: src/components/Admin.tsx
 msgid "Signed up {0}"

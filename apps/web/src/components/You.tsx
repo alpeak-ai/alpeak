@@ -356,6 +356,7 @@ export function Settings() {
       </SettingsGroup>
 
       <SettingsGroup title={t`Account`}>
+        <AccountEmailRow />
         <button className="setting" onClick={() => setSheet('data')}>
           <span className="grow"><Trans>Your data</Trans></span>
           <Icon name="chevron" size={16} />
@@ -432,6 +433,24 @@ function SettingsGroup({ title, children }: { title: string; children: ReactNode
       <h2 className="settings-group-title">{title}</h2>
       <div className="card settings-card">{children}</div>
     </section>
+  )
+}
+
+/** The email they signed in with, first in Account: which account this is. Nothing
+ *  to tap; nothing at all without sign-in. */
+function AccountEmailRow() {
+  const [email, setEmail] = useState<string | null>(null)
+  useEffect(() => {
+    let live = true
+    getAccountSettings().then((r) => { if (live) setEmail(r.email ?? null) }).catch(() => {})
+    return () => { live = false }
+  }, [])
+  if (!email) return null
+  return (
+    <div className="setting">
+      <span className="grow"><Trans>Signed in as</Trans></span>
+      <span className="muted setting-email" title={email}>{email}</span>
+    </div>
   )
 }
 

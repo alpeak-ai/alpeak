@@ -114,7 +114,7 @@ def test_the_saved_language(client):
     assert client.get("/me/settings", headers=OWNER).json() == {"locale": None, "supported": ["en", "fr", "de", "it"],
                                                                   "coach_emails": True, "sends_email": False,
                                                                   "push_week": True, "push_questions": True, "push_news": True,
-                                                                  "sends_push": False}
+                                                                  "sends_push": False, "email": None}
     r = client.put("/me/settings", json={"locale": "fr-CH"}, headers=OWNER)
     assert r.status_code == 200 and r.json()["locale"] == "fr"
     assert client.get("/me/settings", headers=OWNER).json()["locale"] == "fr"
@@ -124,6 +124,19 @@ def test_the_saved_language(client):
 
     assert get_container().repo.get_user_model(BOB).locale is None
     assert client.put("/me/settings", json={"locale": None}, headers=OWNER).json()["locale"] is None
+
+
+def test_settings_show_the_email_they_signed_in_with(client):
+    """Settings names the account they are signed in as: their own email, never another's."""
+    from app.container import get_container
+    from app.models.account import Account
+    from tests.test_tenancy import AS_BOB, BOB, SINGLE_USER_ID
+
+    repo = get_container().repo
+    repo.save_account(Account(subject="iss|owner", user_id=SINGLE_USER_ID, email="owner@example.test"))
+    repo.save_account(Account(subject="iss|bob", user_id=BOB, email="bob@example.test"))
+    assert client.get("/me/settings", headers=OWNER).json()["email"] == "owner@example.test"
+    assert client.get("/me/settings", headers=AS_BOB).json()["email"] == "bob@example.test"
 
 
 def test_server_text_follows_the_request_language(client):

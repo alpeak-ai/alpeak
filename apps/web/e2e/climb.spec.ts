@@ -12,7 +12,7 @@ type PlanShape = { id: string; blocks: { weeks: { index: number; sessions: Day[]
 const planWeeks = (plan: PlanShape) => plan.blocks.flatMap((b) => b.weeks).filter((w) => w.index > 0)
 
 async function climb(request: APIRequestContext, mode: 'on' | 'off' | null) {
-  const r = await request.put(`${API_URL}/admin/features/climb`, { data: { mode } })
+  const r = await request.put(`${API_URL}/debug/features/climb`, { data: { mode } })
   expect(r.ok()).toBeTruthy()
 }
 

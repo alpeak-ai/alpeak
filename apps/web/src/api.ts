@@ -5,11 +5,7 @@ import type {
   GiftConfig,
   GiftOrder,
   AdminMember,
-  AdminFeature,
-  AdminNews,
   NewsItem,
-  FeatureMode,
-  MemberFeature,
   JoinSettings,
   WaitlistEntry,
   WaitlistInviteResult,
@@ -133,6 +129,12 @@ export function plainDetail(text: string): string {
   const message = (detail as { message?: unknown } | null | undefined)?.message
   if (typeof message === 'string' && message) return message
   return ''
+}
+
+/** A call to the API for screens the hosted service adds (src/hosted): the same sign-in,
+ *  offline handling and errors as every call here. `path` starts with "/". */
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  return json<T>(await apiFetch(`${API_URL}${path}`, init))
 }
 
 async function json<T>(res: Response): Promise<T> {
@@ -882,34 +884,6 @@ export async function setMemberRole(userId: string, role: 'member' | 'admin'): P
   }))
 }
 
-/** Feature switches (Admin): the server default, what's set for everyone, and members
- *  with a setting of their own. */
-export async function getFeatures(): Promise<AdminFeature[]> {
-  return json(await apiFetch(`${API_URL}/admin/features`))
-}
-
-/** For everyone: on / off / admins only, or null for the server default. */
-export async function setFeatureForEveryone(id: string, mode: FeatureMode | null): Promise<AdminFeature> {
-  return json(await apiFetch(`${API_URL}/admin/features/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode }),
-  }))
-}
-
-export async function getMemberFeatures(userId: string): Promise<MemberFeature[]> {
-  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/features`))
-}
-
-/** One member: on, off, or null for what everyone gets. */
-export async function setMemberFeature(userId: string, id: string, on: boolean | null): Promise<MemberFeature[]> {
-  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/features/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ on }),
-  }))
-}
-
 /** Lift a member's health holds (an under-18 hold set by mistake, or a paused plan). */
 export async function liftMemberHold(userId: string): Promise<AdminMember> {
   return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/safety-hold`, {
@@ -1233,23 +1207,6 @@ export async function getNews(): Promise<NewsItem | null> {
 /** POST /me/news/seen: closed or tried; it never shows again. */
 export async function markNewsSeen(): Promise<void> {
   await apiFetch(`${API_URL}/me/news/seen`, { method: 'POST' })
-}
-
-/** GET /admin/news: every announcement, sent or not. */
-export async function getAdminNews(): Promise<AdminNews[]> {
-  return json<AdminNews[]>(await apiFetch(`${API_URL}/admin/news`))
-}
-
-/** POST /admin/news/{id}: send it to the members already here (and to their phones). */
-export async function sendNews(id: string, push: boolean): Promise<AdminNews> {
-  return json<AdminNews>(await apiFetch(`${API_URL}/admin/news/${encodeURIComponent(id)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ push }),
-  }))
-}
-
-/** POST /admin/news/{id}/withdraw: stop showing it. */
-export async function withdrawNews(id: string): Promise<AdminNews> {
-  return json<AdminNews>(await apiFetch(`${API_URL}/admin/news/${encodeURIComponent(id)}/withdraw`, { method: 'POST' }))
 }
 
 /** Workouts in their own calendar: the private link's secret, when they made one. */

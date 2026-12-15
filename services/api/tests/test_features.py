@@ -1,6 +1,6 @@
 """Feature switches (app.features, app/routers/features.py): a server default, what admins
-set for everyone, and a member's own setting, in that order; changed in Admin without a
-redeploy.
+set for everyone, and a member's own setting, in that order. The hosted service's Admin
+screen sets the last two (alpeak-ops); a self-hosted server has FEATURE_<ID> only.
 
 The real app behind the two-token seam (tests/test_tenancy.py) on the in-memory store,
 plus the SQLite store for the stored settings.
@@ -46,6 +46,14 @@ def _mine(c, headers) -> dict[str, bool]:
     return c.get("/me/features", headers=headers).json()["features"]
 
 
+def _everyone(fid: str, mode) -> None:
+    features.set_everyone(get_container().repo, fid, mode)
+
+
+def _own(fid: str, user: str, on) -> None:
+    features.set_member(get_container().repo, fid, user, on)
+
+
 def test_everything_registered_is_on_by_default_and_admins_see_it(client):
     built_in = ["phone_health", "feedback_ask", "comeback_email", "push"]
     # (The hosted service's add-ons may add their own after these.)
@@ -53,53 +61,73 @@ def test_everything_registered_is_on_by_default_and_admins_see_it(client):
     assert all(mine[f] is True for f in built_in)
     # Still being built: off until an admin turns it on.
     assert mine["calendar_feed"] is False
-    listed = client.get("/admin/features", headers=OWNER).json()
-    assert [f["id"] for f in listed][:5] == [*built_in, "calendar_feed"]
-    assert all(f["server_default"] == "on" and f["everyone"] is None for f in listed[:4])
-    assert listed[4]["server_default"] == "off"
-    assert client.get("/admin/features", headers=AS_BOB).status_code == 403
+    listed = features.all_features()
+    assert [f.id for f in listed][:5] == [*built_in, "calendar_feed"]
+    assert all(features.server_default(f) == "on" for f in listed[:4])
+    assert features.server_default(listed[4]) == "off"
+
+
+@pytest.fixture
+def self_hosted(monkeypatch):
+    """No hosted add-ons, even in the hosted service's own test runs."""
+    monkeypatch.setitem(sys.modules, "app.hosted", None)
+    extensions.hosted.cache_clear()
+    yield from two_user_client()
+    extensions.hosted.cache_clear()
+
+
+def test_a_self_hosted_server_has_no_admin_screen_for_them(self_hosted):
+    """Admin > Features is the hosted service's (alpeak-ops): nothing here serves it."""
+    client = self_hosted
+    assert client.get("/admin/features", headers=OWNER).status_code == 404
+    assert client.put("/admin/features/phone_health", json={"mode": "off"},
+                      headers=OWNER).status_code in (404, 405)
+    assert client.get(f"/admin/members/{BOB}/features", headers=OWNER).status_code == 404
+    assert client.get("/admin/news", headers=OWNER).status_code == 404
+
+
+def test_browser_tests_switch_them_through_debug_routes(client):
+    r = client.put("/debug/features/phone_health", json={"mode": "off"}, headers=OWNER)
+    assert r.status_code == 200
+    assert _mine(client, AS_BOB)["phone_health"] is False
+    assert client.put("/debug/features/phone_health", json={"mode": None},
+                      headers=AS_BOB).status_code == 403
+    assert client.put("/debug/features/nope", json={"mode": "on"}, headers=OWNER).status_code == 404
+    client.put("/debug/features/phone_health", json={"mode": None}, headers=OWNER)
+    assert _mine(client, AS_BOB)["phone_health"] is True
 
 
 def test_member_setting_wins_over_everyone_which_wins_over_the_default(client):
     _bob_account()
-    r = client.put("/admin/features/phone_health", json={"mode": "off"}, headers=OWNER)
-    assert r.json()["everyone"] == "off" and r.json()["everyone_gets"] == "off"
+    _everyone("phone_health", "off")
     assert _mine(client, AS_BOB)["phone_health"] is False
     assert _mine(client, OWNER)["phone_health"] is False
 
-    rows = client.put(f"/admin/members/{BOB}/features/phone_health", json={"on": True},
-                      headers=OWNER).json()
-    row = next(x for x in rows if x["id"] == "phone_health")
-    assert row == {**row, "own": True, "everyone_gets": False, "on": True}
+    _own("phone_health", BOB, True)
     assert _mine(client, AS_BOB)["phone_health"] is True
-    listed = {f["id"]: f for f in client.get("/admin/features", headers=OWNER).json()}
-    assert listed["phone_health"]["members"] == [{"user_id": BOB, "on": True}]
+    assert get_container().repo.get_feature_switches().members == {"phone_health": {BOB: True}}
 
     # Back to defaults, one step at a time.
-    client.put(f"/admin/members/{BOB}/features/phone_health", json={"on": None}, headers=OWNER)
+    _own("phone_health", BOB, None)
     assert _mine(client, AS_BOB)["phone_health"] is False
-    client.put("/admin/features/phone_health", json={"mode": None}, headers=OWNER)
+    _everyone("phone_health", None)
     assert _mine(client, AS_BOB)["phone_health"] is True
     assert get_container().repo.get_feature_switches().members == {}
 
 
 def test_admins_only_reaches_admins(client):
-    client.put("/admin/features/feedback_ask", json={"mode": "admins"}, headers=OWNER)
+    _everyone("feedback_ask", "admins")
     assert _mine(client, OWNER)["feedback_ask"] is True
     assert _mine(client, AS_BOB)["feedback_ask"] is False
 
 
-def test_unknown_features_and_members_are_refused(client):
-    assert client.put("/admin/features/nope", json={"mode": "on"}, headers=OWNER).status_code == 404
-    assert client.put("/admin/features/phone_health", json={"mode": "maybe"},
-                      headers=OWNER).status_code == 422
-    assert client.get("/admin/members/nobody/features", headers=OWNER).status_code == 404
+def test_unknown_features_are_refused():
     with pytest.raises(KeyError):
         features.is_on("nope", BOB)
 
 
 def test_switched_off_phone_stores_are_hidden_and_refuse_uploads(client):
-    client.put("/admin/features/phone_health", json={"mode": "off"}, headers=OWNER)
+    _everyone("phone_health", "off")
     ids = [p["id"] for p in client.get("/integrations", headers=AS_BOB).json()["providers"]]
     assert "apple_health" not in ids and "health_connect" not in ids
     assert client.post("/integrations/apple_health/connect", headers=AS_BOB).status_code == 404
@@ -124,13 +152,13 @@ def test_the_server_default_comes_from_the_environment(monkeypatch, hosted):
 def test_hosted_features_are_listed_and_switchable(hosted):
     for c in two_user_client():
         assert _mine(c, AS_BOB)["try_it"] is False
-        c.put("/admin/features/try_it", json={"mode": "on"}, headers=OWNER)
+        _everyone("try_it", "on")
         assert _mine(c, AS_BOB)["try_it"] is True
 
 
 def test_a_deleted_account_takes_its_settings_with_it(client):
     _bob_account()
-    client.put(f"/admin/members/{BOB}/features/feedback_ask", json={"on": False}, headers=OWNER)
+    _own("feedback_ask", BOB, False)
     assert client.delete(f"/admin/members/{BOB}", headers=OWNER).status_code == 200
     assert get_container().repo.get_feature_switches().members == {}
 
@@ -203,10 +231,6 @@ def test_a_members_own_setting_wins_for_every_feature_whatever_everyone_gets(mon
                             want = _expected(default, everyone, own, admin)
                             assert features.is_on(fid, user) is want, case
                             assert _mine(c, headers)[fid] is want, case
-                            # What Admin shows for that member is what they get.
-                            rows = c.get(f"/admin/members/{user}/features", headers=OWNER).json()
-                            row = next(r for r in rows if r["id"] == fid)
-                            assert (row["on"], row["own"]) == (want, own), case
             features.set_everyone(repo, fid, None)
             features.set_member(repo, fid, BOB, None)
             features.set_member(repo, fid, SINGLE_USER_ID, None)
@@ -215,13 +239,13 @@ def test_a_members_own_setting_wins_for_every_feature_whatever_everyone_gets(mon
 def test_switching_phone_stores_on_for_one_member_lists_them_for_that_member_only(client):
     """The same path Garmin takes on the hosted service: a provider's available_to."""
     _bob_account()
-    client.put("/admin/features/phone_health", json={"mode": "off"}, headers=OWNER)
+    _everyone("phone_health", "off")
 
     def listed(headers) -> set[str]:
         return {p["id"] for p in client.get("/integrations", headers=headers).json()["providers"]}
 
     assert "apple_health" not in listed(AS_BOB)
-    client.put(f"/admin/members/{BOB}/features/phone_health", json={"on": True}, headers=OWNER)
+    _own("phone_health", BOB, True)
     assert {"apple_health", "health_connect"} <= listed(AS_BOB)
     assert "apple_health" not in listed(OWNER)  # nobody else
     assert client.post("/integrations/apple_health/connect", headers=AS_BOB).status_code == 200
@@ -229,7 +253,8 @@ def test_switching_phone_stores_on_for_one_member_lists_them_for_that_member_onl
 
 def test_no_code_reads_a_features_switch_by_itself():
     """A feature is decided by features.is_on only: code reading FEATURE_<ID> or a
-    feature's older variable directly would skip what Admin sets for everyone or one member."""
+    feature's older variable directly would skip what the hosted Admin sets for everyone or
+    one member."""
     import pathlib
     import re
 

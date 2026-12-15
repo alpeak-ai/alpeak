@@ -125,6 +125,13 @@ export function currentWeek(plan: Plan, today = isoDay()): WeekRef | null {
   return upcoming ?? weeks[weeks.length - 1]
 }
 
+/** A week's workouts done and planned (skipped ones left out), Monday `start` to Sunday:
+ *  Today's week card and the Progress screen both count with this. */
+export function weekCounts(sessions: { date: string; status: string }[], start: string): { done: number; planned: number } {
+  const week = sessions.filter((s) => s.date >= start && s.date <= addDays(start, 6))
+  return { done: week.filter((s) => s.status === 'done').length, planned: week.filter((s) => s.status !== 'skipped').length }
+}
+
 /** Monday of the week containing `s`. */
 export function weekStart(s: string): string {
   const d = parseDay(s)

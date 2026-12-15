@@ -56,7 +56,12 @@ test('day one vs now: a lift done three times shows its first set against the be
   } }))
   await onboard(page)
   await tab(page, 'Today').click()
+  // The week's count comes from the plan, as Today's week card counts it, never from
+  // what the progress numbers say (a synced or skipped workout would set them apart).
+  const week = await page.getByRole('region', { name: /^(This|Next) week$/ }).locator('.card-head').innerText()
   await page.getByTestId('progress-card').click()
+  const count = week.match(/(\d+) of (\d+) done/)
+  await expect(page.locator('.pg-coach')).toContainText(count ? `${count[1]} of ${count[2]} workouts done this week.` : '0 workouts done this week.')
   const dayOne = page.getByTestId('day-one')
   const rows = dayOne.getByRole('listitem')
   // Biggest gain first, relative: +50% on the squat, +50% on push-ups; two workouts isn't enough.

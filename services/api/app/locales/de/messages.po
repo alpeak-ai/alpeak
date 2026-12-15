@@ -1437,7 +1437,7 @@ msgstr "{lift}: in dieser Phase keine Gewichte eingetragen, also nichts zu vergl
 
 #: app/coach/forecast.py
 msgid "On track: your next plan carries on from there."
-msgstr "Im Plan: Deine nächste Phase macht da weiter."
+msgstr "Auf Kurs: Deine nächste Phase macht da weiter."
 
 #: app/coach/forecast.py
 msgid "sleep dropped from {usual} to {hours} h a night"
@@ -5354,7 +5354,7 @@ msgstr "{lift} liegt über der Prognose: Deine Sätze entsprechen etwa {actual} 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{lift} is on track: about {actual} kg × {reps}, forecast {low}-{high}."
-msgstr "{lift} liegt im Plan: etwa {actual} kg × {reps}, Prognose {low}–{high}."
+msgstr "{lift} ist auf Kurs: etwa {actual} kg × {reps}, Prognose {low}–{high}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

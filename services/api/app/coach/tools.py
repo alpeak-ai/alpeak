@@ -679,7 +679,7 @@ def take_open_questions(repo: Repository, user_id: str) -> frozenset[str]:
     return keys
 
 
-# Words a bare "change my plan" is made of, in English, French and German. A message made only of
+# Words a bare "change my plan" is made of, in English, French, German and Italian. A message made only of
 # these asks for a change without saying which one; any other word (a day, an exercise,
 # "shorter", "more arms", "variety") says what they want.
 _BARE_WORDS = """
@@ -697,12 +697,17 @@ différente nouveau nouvelle bonjour salut coach
 kannst du könntest bitte ich möchte würde will gern gerne mein meine meinen den die das dem
 ein eine einen plan trainingsplan training workout workouts etwas was anderes andere
 anders neues neuer hallo hi hey servus mal ein bisschen bisschen
+cambia cambiare cambiami modifica modificare modificami aggiorna rifai rivedi sistema
+il lo la i gli le mio mia miei mie programma piano allenamento allenamenti scheda
+puoi potresti per favore perfavore vorrei voglio mi ti qualcosa altro diverso diversa
+nuovo nuova un una po' po ciao ehi coach
 """
 _BARE_CHANGE = frozenset(_BARE_WORDS.split())
 _CHANGE_LIST = """
 change changes changed modify update adjust switch tweak redo rework rethink
 different changer modifie modifier modifiez ajuste ajuster refais revois différent différente
 ändern ändere änderst anpassen umbauen anders anderes andere
+cambia cambiare cambiami modifica modificare modificami rifai rivedi diverso diversa
 """
 _CHANGE_WORDS = frozenset(_CHANGE_LIST.split())
 
@@ -710,7 +715,8 @@ _CHANGE_WORDS = frozenset(_CHANGE_LIST.split())
 #: The athlete asking for a particular change themselves ("move it to Friday instead").
 _ASKS_AN_EDIT = re.compile(
     r"\b(?:move|shift|put|swap|replace|instead|push|pull|drop|add)\b"
-    r"|\b(?:deplace|decale|mets|remplace|echange|a la place|enleve|ajoute)", re.IGNORECASE)
+    r"|\b(?:deplace|decale|mets|remplace|echange|a la place|enleve|ajoute)"
+    r"|\b(?:sposta|metti|sostituisci|scambia|invece|togli|aggiungi|anticipa|posticipa)\b", re.IGNORECASE)
 
 
 def _is_about_days(message: str | None, plan: Plan, *, writer: bool = False) -> bool:

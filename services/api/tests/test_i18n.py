@@ -201,3 +201,21 @@ def test_the_coachs_progress_line_follows_the_reader(client):
     with i18n.use("fr"):
         assert turn_status.current("owner-line") == "Lecture de ton entraînement"
     turn_status.clear("owner-line")
+
+
+def test_a_date_reads_the_way_each_language_writes_it() -> None:
+    """The first of the month is "1er" in French, "1°" in Italian; German days take a
+    full stop ("1. Februar")."""
+    from datetime import date
+
+    from app.coach.allowance import day_month
+
+    first, eighth = date(2027, 2, 1), date(2027, 2, 8)
+    with i18n.use("en"):
+        assert day_month(first) == "1 February"
+    with i18n.use("fr"):
+        assert day_month(first).startswith("1er ") and day_month(eighth).startswith("8 ")
+    with i18n.use("it"):
+        assert day_month(first) == "1° febbraio" and day_month(eighth) == "8 febbraio"
+    with i18n.use("de"):
+        assert day_month(first) == "1. Februar" and day_month(eighth) == "8. Februar"

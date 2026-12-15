@@ -454,8 +454,15 @@ _MONTHS = (i18n.N_("January"), i18n.N_("February"), i18n.N_("March"), i18n.N_("A
 
 
 def _day(d: date) -> str:
-    """'3 December', in the reader's language."""
-    return f"{d.day} {i18n._(_MONTHS[d.month - 1])}"
+    """'3 December', in the reader's language: the day as each language writes it ("1er"
+    in French, "1°" in Italian, "1." in German)."""
+    lang = i18n.current()
+    day = str(d.day)
+    if lang == "de":
+        day += "."
+    elif d.day == 1 and lang in ("fr", "it"):
+        day += "er" if lang == "fr" else "°"
+    return f"{day} {i18n._(_MONTHS[d.month - 1])}"
 
 
 def day_month(d: date) -> str:

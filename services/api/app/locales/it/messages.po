@@ -151,13 +151,13 @@ msgstr "{exercise}: sotto il previsto, tolgo una serie"
 #: app/coach/adaptation.py
 #: app/coach/pending_proposal.py
 msgid "Add a {focus} session on {day}"
-msgstr "Aggiungi un allenamento {focus} {day}"
+msgstr "Aggiungi un allenamento {day}: {focus}"
 
 #: app/coach/adaptation.py
 #: app/coach/move_up.py
 #: app/coach/plan_fix.py
 msgid "Move {focus} from {day} to {new_day}"
-msgstr "Sposta {focus} da {day} a {new_day}"
+msgstr "Sposta l’allenamento di {day} ({focus}) a {new_day}"
 
 #: app/coach/adaptation.py
 msgid "{exercise} has been an all-out effort {times} times, so I'm taking off a set to protect your recovery."
@@ -1140,7 +1140,7 @@ msgstr "Di solito ti alleni {when} nel weekend?"
 
 #: app/coach/confirm_questions.py
 msgid "Is your goal {goals}?"
-msgstr "Il tuo obiettivo è {goals}?"
+msgstr "Il tuo obiettivo: {goals}?"
 
 #: app/coach/confirm_questions.py
 msgid "Are you training for {event}?"
@@ -1205,7 +1205,7 @@ msgstr "Niente allenamento quel giorno, quindi la settimana resta com’è."
 #: app/coach/days.py
 #: app/coach/rescheduler.py
 msgid "Nothing in your week needs to change for {event}."
-msgstr "Per {event} non serve cambiare niente nella tua settimana."
+msgstr "Per l’evento ({event}) non serve cambiare niente nella tua settimana."
 
 #: app/coach/done_instead.py
 #: app/coach/exercise_taste.py
@@ -2505,11 +2505,11 @@ msgstr "Dimmi quale altro giorno ti va bene e lo inserisco."
 
 #: app/coach/orchestrator.py
 msgid "an extra {focus} session on {day}"
-msgstr "un allenamento {focus} in più {day}"
+msgstr "un allenamento in più {day} ({focus})"
 
 #: app/coach/orchestrator.py
 msgid "{count} extra {focus} sessions, on {days}"
-msgstr "{count} allenamenti {focus} in più, {days}"
+msgstr "{count} allenamenti in più ({focus}), {days}"
 
 #: app/coach/orchestrator.py
 msgid "Until you tell me, your workouts there need no equipment."
@@ -3012,11 +3012,11 @@ msgstr "sugli stessi muscoli"
 
 #: app/coach/rescheduler.py
 msgid "No open workouts near {event}, so nothing in the plan needs to change."
-msgstr "Nessun allenamento da fare vicino a {event}, quindi nel programma non serve cambiare niente."
+msgstr "Nessun allenamento da fare vicino all’evento ({event}), quindi nel programma non serve cambiare niente."
 
 #: app/coach/rescheduler.py
 msgid "Your week stays as it is around {event}."
-msgstr "Nei giorni di {event} la tua settimana resta com’è."
+msgstr "Nei giorni dell’evento ({event}) la tua settimana resta com’è."
 
 #: app/coach/rescheduler.py
 msgid "Skip {n} workout"
@@ -3026,7 +3026,7 @@ msgstr[1] "Salta {n} allenamenti"
 
 #: app/coach/rescheduler.py
 msgid "Skip {weekday}'s {focus}"
-msgstr "Salta l’allenamento {focus} di {weekday}"
+msgstr "Salta l’allenamento di {weekday} ({focus})"
 
 #: app/coach/rescheduler.py
 msgid "lighter {muscles} work on {weekday}"
@@ -3051,15 +3051,15 @@ msgstr "Non si sposta niente"
 
 #: app/coach/rescheduler.py
 msgid "No workout within 48 h of {event} works the same muscles, so your week stays as it is."
-msgstr "Nessun allenamento nelle 48 h prima e dopo {event} fa lavorare gli stessi muscoli, quindi la tua settimana resta com’è."
+msgstr "Nessun allenamento nelle 48 h prima e dopo l’evento ({event}) fa lavorare gli stessi muscoli, quindi la tua settimana resta com’è."
 
 #: app/coach/rescheduler.py
 msgid "Around {event}"
-msgstr "Nei giorni di {event}"
+msgstr "Nei giorni dell’evento ({event})"
 
 #: app/coach/rescheduler.py
 msgid "skip {weekday}'s {focus}"
-msgstr "salta l’allenamento {focus} di {weekday}"
+msgstr "salta l’allenamento di {weekday} ({focus})"
 
 #: app/coach/rescheduler.py
 msgid "(every week)"
@@ -3071,7 +3071,7 @@ msgstr "Mantiene tutte le serie della settimana"
 
 #: app/coach/rescheduler.py
 msgid "No {muscles} work within 48 h of {event}"
-msgstr "Nessun lavoro per {muscles} nelle 48 h prima e dopo {event}"
+msgstr "Nessun lavoro per {muscles} nelle 48 h prima e dopo l’evento ({event})"
 
 #: app/coach/rescheduler.py
 msgid "{n} workout moves"
@@ -3087,27 +3087,27 @@ msgstr[1] "{n} allenamenti saltati"
 
 #: app/coach/rescheduler.py
 msgid "Skip {focus} on {day} ({event})"
-msgstr "Salta {focus} {day} ({event})"
+msgstr "Salta l’allenamento di {day} ({focus}, {event})"
 
 #: app/coach/rescheduler.py
 msgid "Some {muscles} work within 48 h of {event} (lighter)"
-msgstr "Un po’ di lavoro per {muscles} nelle 48 h prima e dopo {event} (più leggero)"
+msgstr "Un po’ di lavoro per {muscles} nelle 48 h prima e dopo l’evento ({event}) (più leggero)"
 
 #: app/coach/rescheduler.py
 msgid "Some {muscles} work within 48 h of {event}"
-msgstr "Un po’ di lavoro per {muscles} nelle 48 h prima e dopo {event}"
+msgstr "Un po’ di lavoro per {muscles} nelle 48 h prima e dopo l’evento ({event})"
 
 #: app/coach/rescheduler.py
 msgid "move {weekday}'s {focus} to {new_day} with lighter {muscles} work"
-msgstr "sposta l’allenamento {focus} di {weekday} a {new_day} con lavoro più leggero per {muscles}"
+msgstr "sposta l’allenamento di {weekday} ({focus}) a {new_day} con lavoro più leggero per {muscles}"
 
 #: app/coach/rescheduler.py
 msgid "move {weekday}'s {focus} to {new_day}"
-msgstr "sposta l’allenamento {focus} di {weekday} a {new_day}"
+msgstr "sposta l’allenamento di {weekday} ({focus}) a {new_day}"
 
 #: app/coach/rescheduler.py
 msgid "{exercise}: one set fewer ({event} close by)"
-msgstr "{exercise}: una serie in meno ({event} è vicino)"
+msgstr "{exercise}: una serie in meno (evento vicino: {event})"
 
 #: app/coach/rescheduler.py
 msgid "{exercise}: one more rep in reserve"
@@ -3312,7 +3312,7 @@ msgstr "Ok, ne terrò conto: {what}."
 
 #: app/coach/sport_ease.py
 msgid "{weekday}'s workout is a little lighter after {activity}."
-msgstr "L’allenamento di {weekday} è un po’ più leggero dopo {activity}."
+msgstr "L’allenamento di {weekday} è un po’ più leggero dopo l’attività ({activity})."
 
 #: app/coach/sport_ease.py
 msgid "your session"
@@ -4584,11 +4584,11 @@ msgstr "Aggiornato"
 
 #: app/scheduler.py
 msgid "Noticed you completed your **{focus}** workout. {latest}. How did it feel?"
-msgstr "Ho visto che hai completato l’allenamento **{focus}**. {latest}. Com’è andata?"
+msgstr "Ho visto che hai completato l’allenamento: **{focus}**. {latest}. Com’è andata?"
 
 #: app/scheduler.py
 msgid "Good work: your **{focus}** workout is marked done!"
-msgstr "Bel lavoro: l’allenamento **{focus}** è segnato come fatto!"
+msgstr "Bel lavoro: allenamento segnato come fatto (**{focus}**)!"
 
 #: app/scheduler.py
 msgid "I've logged {n} workouts you did from your watch."
@@ -4818,32 +4818,32 @@ msgstr "Allenamenti {weekdays}, i giorni in cui ti alleni."
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Keeps {muscles} work at least 48 h away from {activity}, which loads them too."
-msgstr "Tiene il lavoro per {muscles} ad almeno 48 h da {activity}, che li affatica a sua volta."
+msgstr "Tiene il lavoro per {muscles} ad almeno 48 h dall’attività ({activity}), che li affatica a sua volta."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Lighter after {activity}: one more rep in the tank for the muscles it worked."
-msgstr "Più leggero dopo {activity}: una ripetizione di riserva in più per i muscoli che ha fatto lavorare."
+msgstr "Più leggero dopo l’attività ({activity}): una ripetizione di riserva in più per i muscoli che ha fatto lavorare."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Lighter after {activity}: one set fewer and one more rep in the tank for the muscles it worked."
-msgstr "Più leggero dopo {activity}: una serie in meno e una ripetizione di riserva in più per i muscoli che ha fatto lavorare."
+msgstr "Più leggero dopo l’attività ({activity}): una serie in meno e una ripetizione di riserva in più per i muscoli che ha fatto lavorare."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Ranked on the week's sets kept, recovery around {activity} and how little the week changes."
-msgstr "Opzioni ordinate in base alle serie della settimana che restano, al recupero prima e dopo {activity} e a quanto poco cambia la settimana."
+msgstr "Opzioni ordinate in base alle serie della settimana che restano, al recupero prima e dopo l’attività ({activity}) e a quanto poco cambia la settimana."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Treats {activity} as whole-body work, so the workouts next to it ease."
-msgstr "Considera {activity} un lavoro per tutto il corpo, quindi gli allenamenti vicini si alleggeriscono."
+msgstr "Considera l’attività ({activity}) un lavoro per tutto il corpo, quindi gli allenamenti vicini si alleggeriscono."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "Built around your {activity} on {weekday}: it counts as training for {muscles}."
-msgstr "Organizzato in base a {activity} di {weekday}: conta come allenamento per {muscles}."
+msgstr "Organizzato in base all’attività di {weekday} ({activity}): conta come allenamento per {muscles}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5013,7 +5013,7 @@ msgstr "{weeks} settimane questa volta: la stanchezza si è fatta sentire, quind
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "{weeks} weeks, ending with your {activity} on {day}: the last week is lighter so you're fresh for it."
-msgstr "{weeks} settimane, che finiscono con {activity} {day}: l’ultima settimana è più leggera, così ci arrivi con energie fresche."
+msgstr "{weeks} settimane, fino al tuo appuntamento di {day} ({activity}): l’ultima settimana è più leggera, così ci arrivi con energie fresche."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

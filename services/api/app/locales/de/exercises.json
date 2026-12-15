@@ -79,7 +79,7 @@
     "mistake": "Über die Zehen drücken statt über die Fersen."
   },
   "back_extension": {
-    "name": "Rückenstrecker 45 Grad",
+    "name": "Rückenstrecken an der 45°-Bank",
     "steps": [
       "Stell das Polster knapp unter die Hüfte und hak die Fersen unter der Fußstütze ein.",
       "Senk den Oberkörper mit geradem Rücken nach vorn, bis du eine Dehnung spürst.",
@@ -522,7 +522,7 @@
     "mistake": "Die Luft anhalten, wenn die Beine anfangen zu brennen."
   },
   "low_step_up": {
-    "name": "Niedriger Step-up auf der untersten Stufe",
+    "name": "Step-up auf die unterste Stufe",
     "steps": [
       "Stell dich vor die unterste Treppenstufe und halt dich am Geländer.",
       "Steig mit einem Fuß hoch, drück dich darüber hoch und zieh den anderen Fuß nach.",
@@ -628,7 +628,7 @@
     "mistake": "Beim Anspannen die Luft anhalten."
   },
   "pelvic_tilt": {
-    "name": "Becken kippen",
+    "name": "Beckenkippen",
     "steps": [
       "Leg dich auf den Rücken, Knie gebeugt, Füße flach.",
       "Atme aus und drück den unteren Rücken sanft in den Boden, indem du das Becken kippst.",
@@ -671,7 +671,7 @@
     "mistake": "Nach vorn zusammensacken, statt beim Marschieren aufrecht zu stehen."
   },
   "stationary_bike": {
-    "name": "Heimtrainer",
+    "name": "Ergometer (Rad)",
     "steps": [
       "Stell den Sattel so ein, dass das Knie unten leicht gebeugt ist.",
       "Tritt in einem Tempo, bei dem du dich noch unterhalten kannst."
@@ -908,7 +908,7 @@
     "mistake": "Die hintere Ferse vom Boden abheben lassen."
   },
   "standing_quad_stretch": {
-    "name": "Oberschenkel-Dehnung im Stehen",
+    "name": "Dehnung vorderer Oberschenkel im Stehen",
     "steps": [
       "Steh aufrecht, eine Hand an Wand oder Stuhl.",
       "Beug ein Knie und halt den Fuß hinter dir, die Knie nebeneinander.",
@@ -1016,7 +1016,7 @@
     "mistake": "Mit der Hand am Kopf ziehen, statt ihn einfach sinken zu lassen."
   },
   "deep_squat_hold": {
-    "name": "Tiefe Hocke mit Halt",
+    "name": "Tiefe Hocke halten",
     "steps": [
       "Stell dich etwas weiter als hüftbreit hin und halt dich an einem Türrahmen, Geländer oder stabilen Stuhl fest.",
       "Setz dich so tief, wie es angenehm geht, Fersen unten, Knie folgen den Zehen.",
@@ -1457,7 +1457,7 @@
     "mistake": "Die Handgelenke unter der Stange nach hinten abknicken lassen."
   },
   "barbell_curl": {
-    "name": "Langhantel-Curls",
+    "name": "Langhantelcurls",
     "steps": [
       "Steh mit einer Langhantel an den Oberschenkeln, Handflächen nach vorn, Hände schulterbreit.",
       "Beug die Arme und bring die Stange zu den Schultern, ohne die Ellbogen zu bewegen.",
@@ -1467,7 +1467,7 @@
     "mistake": "Die Ellbogen nach vorn wandern lassen, wenn die Stange hochkommt."
   },
   "barbell_curls_lying_against_an_incline": {
-    "name": "Langhantel-Curls bäuchlings auf der Schrägbank",
+    "name": "Langhantelcurls bäuchlings auf der Schrägbank",
     "steps": [
       "Leg dich bäuchlings auf eine Schrägbank, die Langhantel mit gerade nach unten hängenden Armen, Handflächen nach vorn.",
       "Beug die Arme und bring die Stange Richtung Schultern.",
@@ -2177,7 +2177,7 @@
     "mistake": "Sich mit dem Körper ins Kabel lehnen, um zu drücken."
   },
   "cable_preacher_curl": {
-    "name": "Scott-Curls am Kabelzug",
+    "name": "Scottcurls am Kabelzug",
     "steps": [
       "Setz dich an eine Scott-Bank vor ein tiefes Kabel, Oberarme auf dem Polster, eine Stange in den Händen.",
       "Beug die Arme und bring die Stange Richtung Schultern.",
@@ -2617,7 +2617,7 @@
     "mistake": "Die Hüfte durchhängen lassen, wenn die Arme müde werden."
   },
   "close_grip_standing_barbell_curl": {
-    "name": "Enge Langhantel-Curls im Stehen",
+    "name": "Enge Langhantelcurls im Stehen",
     "steps": [
       "Steh mit einer Langhantel, die Hände eng.",
       "Beug die Arme und bring sie zu den Schultern.",
@@ -3167,7 +3167,7 @@
     "mistake": "Den Ellbogen zur Seite ausweichen lassen."
   },
   "dumbbell_one_arm_upright_row": {
-    "name": "Einarmiges Aufrechtes Rudern mit Kurzhantel",
+    "name": "Einarmiges aufrechtes Rudern mit Kurzhantel",
     "steps": [
       "Steh mit einer Kurzhantel vor dem Oberschenkel.",
       "Zieh sie Richtung Kinn, der Ellbogen führt.",
@@ -3827,7 +3827,7 @@
     "mistake": "Die Knie zu stark beugen und die Stange hochhocken."
   },
   "hanging_pike": {
-    "name": "Hängender Pike",
+    "name": "Pike im Hang",
     "steps": [
       "Häng dich mit gestreckten Armen an eine Stange.",
       "Heb die gestreckten Beine Richtung Stange.",
@@ -3907,7 +3907,7 @@
     "mistake": "Die Knie zu spät anziehen und an den Hürden hängen bleiben."
   },
   "hyperextensions_back_extensions": {
-    "name": "Rückenstrecker auf der Bank",
+    "name": "Rückenstrecken (Hyperextensions)",
     "steps": [
       "Fixier die Knöchel an der Bank, das Polster an der Hüfte.",
       "Senk den Oberkörper mit geradem Rücken Richtung Boden.",
@@ -4264,7 +4264,7 @@
       "Immer weiter."
     ],
     "cue": "Rücken gerade.",
-    "mistake": "In die Hocke gehen, statt aus der Hüfte vorzubeugen."
+    "mistake": "In die Hocke gehen, statt sich aus der Hüfte vorzubeugen."
   },
   "kettlebell_halo": {
     "name": "Kettlebell Halo",
@@ -4687,7 +4687,7 @@
     "mistake": "Oben zu früh stoppen, statt die Arme ganz zu strecken."
   },
   "leverage_shrug": {
-    "name": "Schulterheben an der Hebelmaschine",
+    "name": "Shrugs an der Hebelmaschine",
     "steps": [
       "Stell dich in die Maschine und halt die Griffe.",
       "Zieh die Schultern Richtung Ohren.",
@@ -5657,7 +5657,7 @@
     "mistake": "Die Brust nach vorn lehnen, statt gerade nach unten zu sitzen."
   },
   "plyo_kettlebell_pushups": {
-    "name": "Plyo-Liegestütz mit Kettlebell",
+    "name": "Explosiver Liegestütz mit Kettlebell",
     "steps": [
       "Geh in die Liegestützposition, eine Hand auf einer Kettlebell.",
       "Drück dich kräftig hoch und wechsle in der Luft die Hände über der Kettlebell.",
@@ -5667,7 +5667,7 @@
     "mistake": "Beim Wechseln die Hüfte durchhängen lassen."
   },
   "plyo_push_up": {
-    "name": "Plyo-Liegestütz",
+    "name": "Explosiver Liegestütz",
     "steps": [
       "Geh in die Liegestützposition.",
       "Senk dich ab, dann drück dich so kräftig hoch, dass die Hände abheben.",
@@ -6107,7 +6107,7 @@
     "mistake": "Die Stange beim Drücken Richtung Gesicht wandern lassen."
   },
   "rickshaw_carry": {
-    "name": "Rikscha tragen",
+    "name": "Rikscha-Carry",
     "steps": [
       "Stell dich in den Rahmen und heb die Griffe an.",
       "Geh schnell vorwärts.",
@@ -6847,7 +6847,7 @@
     "mistake": "Die Ellbogen beugen, statt die Schultern zu bewegen."
   },
   "smith_machine_behind_the_back_shrug": {
-    "name": "Schulterheben hinter dem Rücken an der Multipresse",
+    "name": "Shrugs hinter dem Rücken an der Multipresse",
     "steps": [
       "Stell dich vor die Stange der Multipresse und halt sie hinter dir.",
       "Zieh die Schultern hoch.",
@@ -6947,7 +6947,7 @@
     "mistake": "Die Knie oben hart durchstrecken."
   },
   "smith_machine_one_arm_upright_row": {
-    "name": "Einarmiges Aufrechtes Rudern an der Multipresse",
+    "name": "Einarmiges aufrechtes Rudern an der Multipresse",
     "steps": [
       "Stell dich an die Multipresse und halt die Stange mit einer Hand.",
       "Zieh sie Richtung Kinn.",
@@ -7067,7 +7067,7 @@
     "mistake": "Die Arme zu früh beugen, statt sie lang zu lassen."
   },
   "snatch_shrug": {
-    "name": "Schulterheben im Reißgriff",
+    "name": "Shrugs im Reißgriff",
     "steps": [
       "Halt die Stange im weiten Griff an den Oberschenkeln.",
       "Zieh die Schultern schnell hoch und geh auf die Zehen.",
@@ -7327,7 +7327,7 @@
     "mistake": "Sich nach vorn lehnen und mit dem Körpergewicht drücken."
   },
   "standing_cable_lift": {
-    "name": "Kabelzug von unten nach oben",
+    "name": "Holzhacker am Kabelzug (von unten)",
     "steps": [
       "Stell dich seitlich zu einem tiefen Kabel, den Griff in beiden Händen.",
       "Zieh ihn quer vor dem Körper nach oben bis über die gegenüberliegende Schulter.",
@@ -7867,7 +7867,7 @@
     "mistake": "Die Startbreite weiter einstellen, als deine Hüfte mitmacht."
   },
   "tire_flip": {
-    "name": "Reifen flippen",
+    "name": "Reifen umwerfen (Tire Flip)",
     "steps": [
       "Geh in die Hocke und greif den Reifen unten.",
       "Drück dich hoch und nach vorn, um ihn aufzustellen.",

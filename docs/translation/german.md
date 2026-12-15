@@ -26,14 +26,16 @@ Languages being translated. It ships when it moves to "shipped".
 - **Write from the idea, not line by line from the English.** Then reread the German alone,
   as a native reader. A sentence that only makes sense because you know the English behind it
   gets rewritten.
-- **The coach says "ich"; for the two of you, "wir"** ("Wir fangen locker an").
+- **The coach says "ich"; for the two of you, "wir"** ("Wir fangen locker an"). The "coach is
+  working" statuses too, in the app and from the server: "Ich lese deine Nachricht", "Ich denke
+  nach", never a passive or a bare verb. "Tut mir leid", never "Sorry".
 - **Concise, never bossy.** "Wenn du bis 31. Januar dabei bist", not "Melde dich bis
   31. Januar an".
 - **No hand-holding, no reassurance, no captions that explain the obvious**, no question
   headline answered with "Ja". Open source is just "Open Source", never "der Code".
 - **Plain words** (AGENTS.md rule 9): no "RIR", "1RM", "Volumen", "Deload", "Superset". Write
-  "noch 2 Wiederholungen übrig", "dein Maximum für eine Wiederholung", "Sätze pro Woche",
-  "leichtere Woche", "direkt hintereinander".
+  "2 Wiederholungen in Reserve", "dein Maximum für eine Wiederholung", "Sätze pro Woche",
+  "leichtere Woche", "im Wechsel".
 
 ## One word per idea
 
@@ -43,10 +45,14 @@ used as evidence for terms only; no text is copied).
 | Idea | Write | Not |
 | --- | --- | --- |
 | the training plan | dein Training; "Trainingsplan" when the full name is needed | Plan alone, Programm |
-| one block of weeks | Phase ("deine nächste Phase") | Zyklus, Block |
+| one block of weeks | Phase ("deine nächste Phase", "Neu in dieser Phase", "Dauer der Phase"): wherever the English "plan" means the current block | Zyklus, Block |
 | one session | Workout (das) | Session, Einheit alone |
 | set / rep | Satz, Sätze / Wiederholungen ("Wdh." where space is tight) | Set, Reps |
 | rep range | Wiederholungsbereich | Rep-Range |
+| reps in reserve (effort) | Wiederholungen in Reserve ("2–3 Wiederholungen in Reserve", "eine Wiederholung mehr in Reserve") | übrig, RIR |
+| two exercises back to back | im Wechsel ("im Wechsel mit …") | direkt hintereinander, Superset, Supersatz |
+| away (travel) | unterwegs | weg (as a label) |
+| muscles | Bauchmuskeln, Gesäß, Quadrizeps, Trapezmuskel, Beinbeuger, Latissimus ("Po" only in "your glutes" phrases) | Bauch, Oberschenkel vorn(e), Trapez |
 | weight on the bar | Gewicht | Last, Belastung |
 | rest | Pause ("Pausenzeit" in settings) | Erholungszeit |
 | warm-up | Aufwärmen, Aufwärmsätze | Warm-up |

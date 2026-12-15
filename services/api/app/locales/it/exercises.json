@@ -3,7 +3,7 @@
     "name": "Squat con bilanciere",
     "steps": [
       "Appoggia il bilanciere sulla parte alta della schiena, mani appena fuori dalle spalle, piedi circa alla larghezza delle spalle.",
-      "Scendi sedendoti tra i talloni, con le ginocchia che seguono le punte dei piedi, finché le cosce non sono almeno parallele al pavimento.",
+      "Scendi come per sederti, portando il bacino in basso tra i talloni, con le ginocchia che seguono le punte dei piedi, finché le cosce non sono almeno parallele al pavimento.",
       "Spingi con tutto il piede per tornare su."
     ],
     "cue": "Tieni il petto alto e la schiena piatta per tutto il movimento.",
@@ -13,7 +13,7 @@
     "name": "Goblet squat",
     "steps": [
       "Tieni un manubrio o un kettlebell in verticale contro il petto, piedi un po’ più larghi delle anche.",
-      "Scendi sedendoti tra i talloni, gomiti all’interno delle ginocchia, più in basso che puoi con la schiena piatta.",
+      "Scendi come per sederti, portando il bacino in basso tra i talloni, gomiti all’interno delle ginocchia, più in basso che puoi con la schiena piatta.",
       "Spingi con tutto il piede per tornare su in piedi."
     ],
     "cue": "Tieni il peso vicino al petto.",
@@ -96,7 +96,7 @@
       "Spingi le anche avanti con decisione per farlo salire all’altezza del petto, poi lascialo ricadere e ripeti."
     ],
     "cue": "La spinta viene dalle anche, non dalle braccia.",
-    "mistake": "Fare uno squat invece di piegarti all’indietro con le anche."
+    "mistake": "Fare uno squat invece di piegarsi all’indietro con le anche."
   },
   "barbell_bench_press": {
     "name": "Panca piana con bilanciere",
@@ -326,7 +326,7 @@
       "Riportala al petto. Fai tutte le ripetizioni, poi girati dall’altra parte."
     ],
     "cue": "Non farti ruotare dal cavo: resta frontale.",
-    "mistake": "Avere fretta nella spinta invece di fermarti a braccia tese."
+    "mistake": "Avere fretta nella spinta invece di fermarsi a braccia tese."
   },
   "dumbbell_curl": {
     "name": "Curl con manubri",
@@ -578,7 +578,7 @@
     "name": "Bird dog",
     "steps": [
       "A quattro zampe, schiena piatta.",
-      "Allunga un braccio in avanti e la gamba opposta indietro, bacino in linea. Tieni per un respiro e torna.",
+      "Allunga un braccio in avanti e la gamba opposta indietro, bacino in linea. Mantieni la posizione per un respiro e torna.",
       "Cambia lato."
     ],
     "mistake": "Alzare troppo la gamba, così la zona lombare si inarca."
@@ -829,7 +829,7 @@
   "seated_trunk_turns": {
     "name": "Rotazioni del busto da seduti",
     "steps": [
-      "Siediti con il busto eretto verso il bordo di una sedia, piedi a terra, braccia incrociate sul petto.",
+      "Siediti sulla parte anteriore di una sedia, con il busto eretto, piedi a terra, braccia incrociate sul petto.",
       "Ruota petto e testa da un lato fin dove è comodo, poi dall’altro.",
       "Tieni ferme le anche ed espira mentre ruoti."
     ],
@@ -840,7 +840,7 @@
     "steps": [
       "In ginocchio su una gamba, l’altro piede appoggiato davanti a te, un cuscino sotto il ginocchio se vuoi.",
       "Stringi il gluteo dal lato del ginocchio a terra e porta delicatamente il bacino in avanti finché non senti aprirsi la parte anteriore di quell’anca.",
-      "Tieni respirando lentamente. Cambia lato."
+      "Mantieni la posizione respirando lentamente. Cambia lato."
     ],
     "mistake": "Inarcare la zona lombare invece di portare il bacino in retroversione."
   },
@@ -849,7 +849,7 @@
     "steps": [
       "In piedi a gambe divaricate in avanti e indietro, tallone dietro sollevato, una mano su un muro o una sedia se serve.",
       "Porta il bacino in retroversione e piega un po’ il ginocchio davanti finché non senti allungarsi la parte anteriore dell’anca dietro.",
-      "Tieni respirando lentamente. Cambia lato."
+      "Mantieni la posizione respirando lentamente. Cambia lato."
     ],
     "mistake": "Sporgere il petto in avanti invece di restare con il busto eretto."
   },
@@ -865,11 +865,11 @@
   "seated_figure_four_stretch": {
     "name": "Allungamento del piriforme da seduti",
     "steps": [
-      "Siediti con il busto eretto verso il bordo di una sedia e appoggia una caviglia sull’altro ginocchio.",
+      "Siediti sulla parte anteriore di una sedia, con il busto eretto e appoggia una caviglia sull’altro ginocchio.",
       "Con la schiena lunga, inclinati in avanti dalle anche finché non senti allungarsi l’esterno di quell’anca.",
-      "Tieni respirando lentamente. Cambia lato."
+      "Mantieni la posizione respirando lentamente. Cambia lato."
     ],
-    "mistake": "Arrotondare la schiena per scendere di più invece di inclinarti dalle anche."
+    "mistake": "Arrotondare la schiena per scendere di più invece di inclinarsi dalle anche."
   },
   "lying_hamstring_stretch": {
     "name": "Allungamento dei femorali da sdraiati",
@@ -885,9 +885,9 @@
     "steps": [
       "Siediti verso il bordo di una sedia, una gamba tesa in avanti con il tallone a terra e le punte in su.",
       "Con la schiena lunga, inclinati in avanti dalle anche finché non senti allungarsi il retro di quella coscia.",
-      "Tieni respirando lentamente. Cambia lato."
+      "Mantieni la posizione respirando lentamente. Cambia lato."
     ],
-    "mistake": "Arrotondare la schiena per arrivare alle punte invece di inclinarti dalle anche."
+    "mistake": "Arrotondare la schiena per arrivare alle punte invece di inclinarsi dalle anche."
   },
   "downward_dog": {
     "name": "Cane a testa in giù",
@@ -903,7 +903,7 @@
     "steps": [
       "In piedi di fronte a un muro con le mani appoggiate, un piede un grande passo dietro l’altro.",
       "Tieni il tallone dietro a terra e la gamba dietro tesa, e piega il ginocchio davanti verso il muro.",
-      "Tieni quando senti allungarsi il polpaccio dietro. Cambia lato."
+      "Mantieni la posizione quando senti allungarsi il polpaccio dietro. Cambia lato."
     ],
     "mistake": "Lasciare che il tallone dietro si stacchi da terra."
   },
@@ -921,16 +921,16 @@
     "steps": [
       "In piedi in un vano della porta o accanto a un muro, appoggia un avambraccio, gomito all’altezza della spalla.",
       "Fai un passo avanti e ruota delicatamente il petto dall’altra parte finché non senti allungarsi la parte anteriore di spalla e petto.",
-      "Tieni respirando lentamente. Cambia lato."
+      "Mantieni la posizione respirando lentamente. Cambia lato."
     ],
     "mistake": "Spingere così tanto che la spalla dà fastidio."
   },
   "seated_chest_opener": {
     "name": "Apertura del petto da seduti",
     "steps": [
-      "Siediti con il busto eretto verso il bordo di una sedia e afferra i lati della seduta dietro le anche.",
+      "Siediti sulla parte anteriore di una sedia, con il busto eretto e afferra i lati della seduta dietro le anche.",
       "Porta le scapole indietro e in basso e solleva il petto.",
-      "Tieni respirando lentamente nel petto."
+      "Mantieni la posizione respirando lentamente nel petto."
     ],
     "mistake": "Alzare le spalle verso le orecchie."
   },
@@ -948,7 +948,7 @@
     "steps": [
       "A quattro zampe, alza un braccio verso il soffitto seguendolo con lo sguardo.",
       "Poi fallo scivolare sotto il petto verso l’altro lato, appoggiando quella spalla e il lato della testa.",
-      "Tieni per qualche respiro e torna su. Cambia lato."
+      "Mantieni la posizione per qualche respiro e torna su. Cambia lato."
     ],
     "mistake": "Far scendere il bacino da un lato invece di tenerlo sopra le ginocchia."
   },
@@ -975,7 +975,7 @@
     "steps": [
       "Sdraiati sulla schiena, braccia aperte, ginocchia piegate e unite.",
       "Lascia cadere piano entrambe le ginocchia da un lato, tenendo le spalle a terra.",
-      "Tieni respirando lentamente. Riportale su e cambia lato."
+      "Mantieni la posizione respirando lentamente. Riportale su e cambia lato."
     ],
     "mistake": "Lasciare che la spalla opposta si stacchi da terra."
   },
@@ -984,7 +984,7 @@
     "steps": [
       "In piedi, piedi alla larghezza delle anche, porta un braccio sopra la testa.",
       "Inclinati piano dall’altra parte, allungandoti in alto e oltre, con il bacino in linea.",
-      "Tieni respirando nel fianco. Cambia lato."
+      "Mantieni la posizione respirando nel fianco. Cambia lato."
     ],
     "mistake": "Inclinarsi in avanti invece che dritto di lato."
   },
@@ -993,7 +993,7 @@
     "steps": [
       "Siediti con il busto eretto, piedi a terra, e porta un braccio sopra la testa.",
       "Inclinati piano dall’altra parte, tenendo entrambe le anche sulla sedia.",
-      "Tieni respirando nel fianco. Cambia lato."
+      "Mantieni la posizione respirando nel fianco. Cambia lato."
     ],
     "mistake": "Staccare l’anca opposta dalla sedia."
   },
@@ -1011,7 +1011,7 @@
     "steps": [
       "Seduti o in piedi con il busto eretto e le spalle rilassate.",
       "Inclina piano la testa portando l’orecchio verso una spalla, tenendo bassa l’altra spalla.",
-      "Tieni respirando lentamente. Cambia lato."
+      "Mantieni la posizione respirando lentamente. Cambia lato."
     ],
     "mistake": "Tirare la testa con la mano invece di lasciarla inclinare."
   },
@@ -1020,7 +1020,7 @@
     "steps": [
       "In piedi con i piedi un po’ più larghi delle anche, tieniti a uno stipite, a un corrimano o a una sedia stabile.",
       "Scendi più in basso che puoi senza forzare, talloni a terra e ginocchia che seguono le punte.",
-      "Tieni respirando lentamente, poi torna su aiutandoti con le mani."
+      "Mantieni la posizione respirando lentamente, poi torna su aiutandoti con le mani."
     ],
     "mistake": "Lasciar staccare i talloni invece di scendere solo fin dove restano a terra."
   },
@@ -1038,7 +1038,7 @@
     "steps": [
       "In piedi con i piedi alla larghezza delle anche e le ginocchia morbide.",
       "Piegati in avanti dalle anche e lascia pendere testa e braccia, piegando le ginocchia quanto serve.",
-      "Tieni respirando lentamente, poi srotolati piano fino a tornare in piedi."
+      "Mantieni la posizione respirando lentamente, poi srotolati piano fino a tornare in piedi."
     ],
     "mistake": "Rialzarsi di scatto, che può far girare la testa."
   },
@@ -1124,7 +1124,7 @@
       "Riportala verso le ginocchia usando gli addominali."
     ],
     "cue": "Fermati prima che la zona lombare ceda.",
-    "mistake": "Rotolare in avanti con il bacino alto invece di muoverti come un blocco unico."
+    "mistake": "Rotolare in avanti con il bacino alto invece di muoversi come un blocco unico."
   },
   "advanced_kettlebell_windmill": {
     "name": "Windmill con kettlebell avanzato",
@@ -1434,7 +1434,7 @@
       "Riportalo indietro usando gli addominali."
     ],
     "cue": "Fermati prima che la zona lombare ceda.",
-    "mistake": "Rotolare in avanti con il bacino alto invece di muoverti come un blocco unico."
+    "mistake": "Rotolare in avanti con il bacino alto invece di muoversi come un blocco unico."
   },
   "barbell_ab_rollout_on_knees": {
     "name": "Rollout con bilanciere in ginocchio",
@@ -1490,7 +1490,7 @@
     "name": "Squat completo con bilanciere",
     "steps": [
       "Appoggia il bilanciere sulla parte alta della schiena, mani appena fuori dalle spalle, piedi circa alla larghezza delle spalle.",
-      "Scendi sedendoti tra i talloni più in basso che puoi con la schiena piatta.",
+      "Scendi come per sederti, portando il bacino in basso tra i talloni più in basso che puoi con la schiena piatta.",
       "Spingi con tutto il piede per tornare su."
     ],
     "cue": "Petto alto e ginocchia che seguono le punte.",
@@ -1614,7 +1614,7 @@
       "Abbassale piano."
     ],
     "cue": "Tieni le braccia tese.",
-    "mistake": "Avere fretta senza fermarti un attimo in alto."
+    "mistake": "Avere fretta senza fermarsi un attimo in alto."
   },
   "barbell_side_bend": {
     "name": "Piegamenti laterali con bilanciere",
@@ -1640,7 +1640,7 @@
     "name": "Squat con bilanciere",
     "steps": [
       "Appoggia il bilanciere sulla parte alta della schiena, mani appena fuori dalle spalle, piedi circa alla larghezza delle spalle.",
-      "Scendi sedendoti tra i talloni finché le cosce non sono almeno parallele al pavimento.",
+      "Scendi come per sederti, portando il bacino in basso tra i talloni finché le cosce non sono almeno parallele al pavimento.",
       "Spingi con tutto il piede per tornare su."
     ],
     "cue": "Tieni il petto alto e la schiena piatta.",
@@ -1864,7 +1864,7 @@
       "Torna su con il braccio bloccato, poi abbassalo. Cambia lato."
     ],
     "cue": "Tieni lo sguardo sul kettlebell. Esercizio avanzato: inizia con poco peso.",
-    "mistake": "Spingere su il kettlebell con il braccio invece di piegarti sotto."
+    "mistake": "Spingere su il kettlebell con il braccio invece di piegarsi sotto."
   },
   "board_press": {
     "name": "Board press",
@@ -1920,7 +1920,7 @@
     "name": "Squat a corpo libero",
     "steps": [
       "In piedi con i piedi circa alla larghezza delle spalle.",
-      "Scendi sedendoti tra i talloni fin dove è comodo.",
+      "Scendi come per sederti, portando il bacino in basso tra i talloni fin dove è comodo.",
       "Spingi con tutto il piede per tornare su."
     ],
     "cue": "Petto alto e talloni a terra.",
@@ -1944,7 +1944,7 @@
       "Torna su e fai il crunch dall’altro lato."
     ],
     "cue": "Muoviti piano, con gli addominali.",
-    "mistake": "Tirare il cavo con le braccia invece di piegarti in vita."
+    "mistake": "Tirare il cavo con le braccia invece di piegarsi in vita."
   },
   "bottoms_up_clean_from_the_hang_position": {
     "name": "Girata bottoms-up dalla sospensione",
@@ -2244,7 +2244,7 @@
       "Torna su piano."
     ],
     "cue": "Muoviti con gli addominali, non con le braccia.",
-    "mistake": "Avere fretta senza fermarti un attimo in basso."
+    "mistake": "Avere fretta senza fermarsi un attimo in basso."
   },
   "cable_seated_lateral_raise": {
     "name": "Alzata laterale al cavo da seduti",
@@ -2294,7 +2294,7 @@
       "Abbassale piano."
     ],
     "cue": "Tieni le gambe tese e ferme.",
-    "mistake": "Avere fretta senza fermarti un attimo in alto."
+    "mistake": "Avere fretta senza fermarsi un attimo in alto."
   },
   "calf_press": {
     "name": "Calf press",
@@ -2314,7 +2314,7 @@
       "Lasciala tornare piano."
     ],
     "cue": "Ginocchia tese ma non bloccate.",
-    "mistake": "Rimbalzare in basso invece di fermarti nell’allungamento."
+    "mistake": "Rimbalzare in basso invece di fermarsi nell’allungamento."
   },
   "calf_raise_on_a_dumbbell": {
     "name": "Calf raise su manubrio",
@@ -2924,7 +2924,7 @@
       "Abbassali piano sotto il gradino."
     ],
     "cue": "Ginocchia tese ma morbide.",
-    "mistake": "Rimbalzare in basso invece di fermarti nell’allungamento."
+    "mistake": "Rimbalzare in basso invece di fermarsi nell’allungamento."
   },
   "double_kettlebell_alternating_hang_clean": {
     "name": "Girata alternata dalla sospensione con due kettlebell",
@@ -2974,7 +2974,7 @@
       "Torna su. Fai tutte le ripetizioni, poi cambia lato."
     ],
     "cue": "Tieni bloccato il braccio in alto.",
-    "mistake": "Piegare il ginocchio davanti per scendere invece di piegarti dalle anche."
+    "mistake": "Piegare il ginocchio davanti per scendere invece di piegarsi dalle anche."
   },
   "double_leg_butt_kick": {
     "name": "Salti con calciata ai glutei",
@@ -3244,7 +3244,7 @@
       "Abbassale piano."
     ],
     "cue": "Dritte su e giù, senza ruotare.",
-    "mistake": "Piegare i gomiti per aiutarti a tirare su i manubri."
+    "mistake": "Piegare i gomiti per aiutarsi a tirare su i manubri."
   },
   "dumbbell_side_bend": {
     "name": "Piegamenti laterali con manubrio",
@@ -3260,7 +3260,7 @@
     "name": "Squat con manubri",
     "steps": [
       "In piedi con un manubrio per mano lungo i fianchi.",
-      "Scendi sedendoti tra i talloni.",
+      "Scendi come per sederti, portando il bacino in basso tra i talloni.",
       "Torna su."
     ],
     "cue": "Tieni il petto alto.",
@@ -3914,7 +3914,7 @@
       "Risali finché il corpo non è in linea retta."
     ],
     "cue": "Non inarcarti oltre la linea.",
-    "mistake": "Salire di scatto invece di sollevarti con controllo."
+    "mistake": "Salire di scatto invece di sollevarsi con controllo."
   },
   "hyperextensions_with_no_hyperextension_bench": {
     "name": "Iperestensioni con un compagno",
@@ -3924,7 +3924,7 @@
       "Risali finché il corpo non è dritto."
     ],
     "cue": "Muoviti piano e tieni la schiena piatta.",
-    "mistake": "Salire di scatto invece di sollevarti in modo fluido."
+    "mistake": "Salire di scatto invece di sollevarsi in modo fluido."
   },
   "incline_barbell_triceps_extension": {
     "name": "French press con bilanciere su panca inclinata",
@@ -4264,7 +4264,7 @@
       "Continua."
     ],
     "cue": "Tieni la schiena piatta.",
-    "mistake": "Accovacciarsi invece di piegarti dalle anche."
+    "mistake": "Accovacciarsi invece di piegarsi dalle anche."
   },
   "kettlebell_halo": {
     "name": "Halo con kettlebell",
@@ -4394,7 +4394,7 @@
       "Fai il percorso al contrario per tornare giù. Fai tutte le ripetizioni, poi cambia."
     ],
     "cue": "Tieni lo sguardo sul kettlebell.",
-    "mistake": "Avere fretta nei passaggi invece di fermarti in ogni posizione."
+    "mistake": "Avere fretta nei passaggi invece di fermarsi in ogni posizione."
   },
   "kettlebell_turkish_get_up_squat_style": {
     "name": "Turkish get-up con kettlebell, con squat",
@@ -4614,7 +4614,7 @@
       "Distendi di nuovo le gambe."
     ],
     "cue": "Tieni la zona lombare a terra.",
-    "mistake": "Usare lo slancio per far oscillare le gambe invece di muoverti piano."
+    "mistake": "Usare lo slancio per far oscillare le gambe invece di muoversi piano."
   },
   "leverage_chest_press": {
     "name": "Chest press a leva",
@@ -4864,7 +4864,7 @@
       "Abbassala piano."
     ],
     "cue": "Usa un disco molto leggero.",
-    "mistake": "Alzare la testa di scatto invece di muoverti piano."
+    "mistake": "Alzare la testa di scatto invece di muoversi piano."
   },
   "lying_face_up_plate_neck_resistance": {
     "name": "Flessione del collo con disco a pancia in su",
@@ -4874,7 +4874,7 @@
       "Scendi piano."
     ],
     "cue": "Usa un disco molto leggero.",
-    "mistake": "Alzare il mento di scatto invece di muoverti piano."
+    "mistake": "Alzare il mento di scatto invece di muoversi piano."
   },
   "lying_high_bench_barbell_curl": {
     "name": "Curl con bilanciere a pancia in giù su panca alta",
@@ -5164,7 +5164,7 @@
       "Scendi piano. Fai tutte le ripetizioni, poi cambia."
     ],
     "cue": "Movimento piccolo.",
-    "mistake": "Tirare il collo invece di sollevarti con il fianco."
+    "mistake": "Tirare il collo invece di sollevarsi con il fianco."
   },
   "olympic_squat": {
     "name": "Squat olimpico",
@@ -5204,7 +5204,7 @@
       "Torna su. Fai tutte le ripetizioni, poi cambia."
     ],
     "cue": "Piegati solo di lato.",
-    "mistake": "Tirare giù la maniglia con il braccio invece di piegarti di lato."
+    "mistake": "Tirare giù la maniglia con il braccio invece di piegarsi di lato."
   },
   "one_arm_incline_lateral_raise": {
     "name": "Alzata laterale a un braccio su panca inclinata",
@@ -5264,7 +5264,7 @@
       "Abbassalo. Fai tutte le ripetizioni, poi cambia."
     ],
     "cue": "Tieni lo sguardo sul kettlebell.",
-    "mistake": "Inclinarsi indietro mentre spingi invece di inclinarti leggermente di lato."
+    "mistake": "Inclinarsi indietro mentre spingi invece di inclinarsi leggermente di lato."
   },
   "one_arm_kettlebell_para_press": {
     "name": "Para press a un braccio con kettlebell",
@@ -5504,7 +5504,7 @@
       "Scendi piano."
     ],
     "cue": "Tieni i piedi a terra.",
-    "mistake": "Tirare su il busto di scatto con il disco invece di arrotolarti."
+    "mistake": "Tirare su il busto di scatto con il disco invece di arrotolarsi."
   },
   "overhead_cable_curl": {
     "name": "Curl ai cavi alti",
@@ -5804,7 +5804,7 @@
       "Scendi piano fino a braccia tese."
     ],
     "cue": "Tieni le spalle basse.",
-    "mistake": "Accorciare il movimento invece di distenderti del tutto in basso."
+    "mistake": "Accorciare il movimento invece di distendersi del tutto in basso."
   },
   "push_up_wide": {
     "name": "Piegamenti a presa larga",
@@ -6414,7 +6414,7 @@
       "Scendi piano."
     ],
     "cue": "Usa un peso molto leggero.",
-    "mistake": "Alzare la testa di scatto invece di muoverti piano."
+    "mistake": "Alzare la testa di scatto invece di muoversi piano."
   },
   "seated_leg_curl": {
     "name": "Leg curl seduto",
@@ -6564,7 +6564,7 @@
       "Torna camminando e ripeti."
     ],
     "cue": "Resta agile sui piedi.",
-    "mistake": "Partire nello sprint con il busto dritto invece di inclinarti in avanti per accelerare."
+    "mistake": "Partire nello sprint con il busto dritto invece di inclinarsi in avanti per accelerare."
   },
   "side_jackknife": {
     "name": "Jackknife laterale",
@@ -6744,7 +6744,7 @@
       "Scendi piano. Fai tutte le ripetizioni, poi cambia."
     ],
     "cue": "Tieni il bacino in linea.",
-    "mistake": "Inarcare la zona lombare invece di sollevarti con i glutei."
+    "mistake": "Inarcare la zona lombare invece di sollevarsi con i glutei."
   },
   "single_leg_push_off": {
     "name": "Spinta a una gamba dal box",
@@ -6884,7 +6884,7 @@
       "Scendi piano."
     ],
     "cue": "Fermati un attimo in alto.",
-    "mistake": "Rimbalzare in basso invece di fermarti nell’allungamento."
+    "mistake": "Rimbalzare in basso invece di fermarsi nell’allungamento."
   },
   "smith_machine_close_grip_bench_press": {
     "name": "Panca a presa stretta al multipower",
@@ -6924,7 +6924,7 @@
       "Scendi piano."
     ],
     "cue": "Stringi i glutei.",
-    "mistake": "Inarcare la zona lombare in alto invece di fermarti in linea."
+    "mistake": "Inarcare la zona lombare in alto invece di fermarsi in linea."
   },
   "smith_machine_incline_bench_press": {
     "name": "Panca inclinata al multipower",
@@ -7364,7 +7364,7 @@
       "Scendi. Fai tutte le ripetizioni, poi cambia lato."
     ],
     "cue": "Braccio fermo dal gomito alla spalla.",
-    "mistake": "Raddrizzare il busto di slancio per aiutarti a sollevare il manubrio."
+    "mistake": "Raddrizzare il busto di slancio per aiutarsi a sollevare il manubrio."
   },
   "standing_dumbbell_calf_raise": {
     "name": "Calf raise in piedi con manubri",

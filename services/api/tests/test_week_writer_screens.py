@@ -204,3 +204,78 @@ def test_in_chat_a_writer_that_gives_up_changes_nothing(client, writer):  # noqa
     assert out["ok"] is False and out["writer_gave_up"] is True
     saved = c.repo.get_plan(plan.id)
     assert saved is not None and saved.version == plan.version and not saved.events
+
+
+def _keep_answer(plan, weeks=week_writer.MAX_WEEKS):
+    """Every workout stays on its programmed day (the writer's answer for these tests)."""
+    def answer():
+        today = date.today()
+        first = today - timedelta(days=today.weekday())
+        pool = week_writer._pool(plan, first, first + timedelta(days=7 * weeks - 1), today)
+        return WriterOut(workouts=[WriterWorkout(id=x.id, date=(x.base_date or x.date)
+                                                 .isoformat()) for x in pool.values()],
+                         summary="Your weeks work around it.")
+    return answer
+
+
+def test_a_weekly_sport_goes_on_with_every_week_it_touches_written(client, writer):  # noqa: F811
+    from app.coach import events
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    day = date.today() + timedelta(days=1)
+    m = writer(_keep_answer(plan))
+    r = client.post(f"/plans/{plan.id}/events", json={
+        "activity": "climbing", "date": day.isoformat(), "intensity": "hard",
+        "minutes": 120, "every_week": True})
+    assert r.status_code == 200, r.text
+    assert f"I do climbing, hard, 120 min, every {day:%A}" in m.asked[-1]
+    saved = c.repo.get_plan(plan.id)
+    assert saved is not None
+    weekly = [e for e in saved.events if e.series]
+    assert len(weekly) >= 4 and len({e.series for e in weekly}) == 1
+    # It wrote every week the sport touches (to the end of the plan), not only four.
+    last = max(e.date for e in weekly)
+    assert (last - timedelta(days=last.weekday())).isoformat() in m.asked[-1]
+    # Kept for the next plan.
+    assert any(t.key == events.RECURRING_KEY for t in c.repo.list_traits(saved.user_id))
+    # "Remove every week": taken off with the weeks written again, and forgotten.
+    m = writer(_keep_answer(saved))
+    r = client.delete(f"/plans/{plan.id}/events/{weekly[0].id}?series=true")
+    assert r.status_code == 200, r.text
+    assert "I've stopped climbing" in m.asked[-1]
+    after = c.repo.get_plan(plan.id)
+    assert after is not None and not any(e.series for e in after.events)
+    trait = next(t for t in c.repo.list_traits(saved.user_id)
+                 if t.key == events.RECURRING_KEY)
+    assert not trait.value
+
+
+def test_a_weekly_sport_the_writer_cant_fit_is_not_saved(client, writer):  # noqa: F811
+    from app.container import get_container
+
+    plan = _api_plan(4)
+    writer(lambda: None)  # an unreadable answer
+    r = client.post(f"/plans/{plan.id}/events", json={
+        "activity": "climbing", "date": (date.today() + timedelta(days=1)).isoformat(),
+        "intensity": "hard", "every_week": True})
+    assert r.status_code == 503
+    saved = get_container().repo.get_plan(plan.id)
+    assert saved is not None and not saved.events and saved.version == plan.version
+
+
+def test_a_written_sport_day_never_doubles_a_weekly_one():
+    today = date.today()
+    first = today - timedelta(days=today.weekday())
+    tue = first + timedelta(days=8)
+    plan = _plan_with_weekly(tue)
+    out = WriterOut(days=[WriterDay(date=tue.isoformat(), kind="sport", label="climbing",
+                                    intensity="hard")], summary="x")
+    assert week_writer._events(out, first, first + timedelta(days=27), plan) == []
+
+
+def _plan_with_weekly(day):
+    from app.models import Plan
+    return Plan(user_id="u", title="t", events=[PlannedEvent(date=day, activity="climbing",
+                                                  series="s1")])

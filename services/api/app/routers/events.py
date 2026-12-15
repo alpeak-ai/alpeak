@@ -32,13 +32,14 @@ GAVE_UP = i18n.N_("Your week couldn't be reworked around that just now, so nothi
                   "changed. Try again in a moment.")
 
 
-def _write(user_id: str, plan: Plan, said: str, through: date | None = None):
+def _write(user_id: str, plan: Plan, said: str, through: date | None = None, *,
+           add: list[PlannedEvent] | None = None, drop: set[str] | None = None):
     """The week writer's answer for the Plan screen and Today (None: the day records
     answer instead). Errors as HTTP answers."""
     c = get_container()
     try:
         return event_service.write_days(c.repo, c.catalog, c.gateway, c.turns, user_id, plan,
-                                        said, through=through)
+                                        said, through=through, add=add, drop=drop)
     except event_service.GaveUp as e:
         raise HTTPException(503, i18n._(GAVE_UP)) from e
     except TurnRefusedError as e:
@@ -79,15 +80,19 @@ def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user
         )
     except events.EventError as e:
         raise HTTPException(422, str(e)) from e
-    if not req.every_week:
-        # The week writer, when it's theirs: the sheet's answer is the newest note.
-        out = _write(user_id, plan, week_writer.note_for(event), event.end_date or event.date)
-        if out is not None:
-            saved, reschedule = out
-            return PlannedEventOut(
-                plan=saved, added=event_service.written(saved, event.date,
-                                                        event.end_date or event.date),
-                preview=event_service.preview_out(saved, reschedule))
+    weekly = req.every_week and not (away.is_away(event) or event.unavailable
+                                     or event.max_minutes)
+    # The week writer, when it's theirs: the sheet's answer is the newest note (a weekly
+    # sport goes on with the weeks written around it).
+    copies = events.weekly_copies(plan, event) if weekly else []
+    out = _write(user_id, plan, week_writer.note_for(event, weekly=weekly),
+                 event.end_date or event.date, add=copies)
+    if out is not None:
+        saved, reschedule = out
+        return PlannedEventOut(
+            plan=saved, added=copies or event_service.written(
+                saved, event.date, event.end_date or event.date),
+            preview=event_service.preview_out(saved, reschedule))
     try:
         rec = event_service.record(c.repo, c.catalog, plan_id, event,
                                    every_week=req.every_week, today=today)
@@ -108,7 +113,7 @@ def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_i
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    if not event.series and (out := _write(user_id, plan, "", event.end_date or event.date)):
+    if out := _write(user_id, plan, "", event.end_date or event.date):
         return event_service.preview_out(*out)
     plan, reschedule = event_service.options(c.repo, c.catalog, plan, event)
     return event_service.preview_out(plan, reschedule)
@@ -124,7 +129,7 @@ def event_fit(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    if not event.series and (out := _write(user_id, plan, "", event.end_date or event.date)):
+    if out := _write(user_id, plan, "", event.end_date or event.date):
         preview = event_service.preview_out(*out)
         return (change_commit.commit(c.repo, c.catalog, user_id, preview) or preview
                 ) if preview.ops else preview
@@ -144,11 +149,20 @@ def delete_event(plan_id: str, event_id: str, series: bool = False,
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    if not series and not event.series and event.note == "written" and (
-            out := _write(user_id, plan, week_writer.note_for(event, removed=True),
-                          event.end_date or event.date)):
+    out = None
+    if event.series:
+        # A weekly sport (or one week of it) comes off with the weeks written again.
+        gone = ({e.id for e in plan.events if e.series == event.series} if series
+                else {event.id})
+        said = (week_writer.note_for(event, removed=True, weekly=True) if series
+                else week_writer.note_for(event, removed=True))
+        out = _write(user_id, plan, said, event.date, drop=gone)
+    elif event.note == "written":
         # Days the writer wrote: the newest note takes them back and the weeks are
         # written again (the workouts come back as the programme had them).
+        out = _write(user_id, plan, week_writer.note_for(event, removed=True),
+                     event.end_date or event.date)
+    if out is not None:
         saved, reschedule = out
         preview = event_service.preview_out(saved, reschedule)
         if preview.ops:

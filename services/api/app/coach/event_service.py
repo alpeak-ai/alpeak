@@ -97,7 +97,8 @@ class GaveUp(Exception):
 
 def write_days(repo: Repository, catalog: ExerciseCatalog, gateway, turns, user_id: str,
                plan: Plan, said: str, *, through: date | None = None,
-               today: date | None = None) -> tuple[Plan, rescheduler.Reschedule] | None:
+               today: date | None = None, add: list[PlannedEvent] | None = None,
+               drop: set[str] | None = None) -> tuple[Plan, rescheduler.Reschedule] | None:
     """The weeks written again by the week writer (app/coach/week_writer.py) with `said` as
     the newest note about their days: the plan with its notes and days saved, and the card
     (not applied yet). None when the writer isn't theirs or the model can't answer now
@@ -111,7 +112,8 @@ def write_days(repo: Repository, catalog: ExerciseCatalog, gateway, turns, user_
     try:
         with turns.turn(user_id):
             w = week_writer.write(repo, catalog, gateway, plan, said,
-                                  today=today or date.today(), through=through)
+                                  today=today or date.today(), through=through, add=add,
+                                  drop=drop)
     except week_writer.WriterGaveUp as exc:
         logger.warning("week writer gave up, week left as it was: %s", exc)
         raise GaveUp(str(exc)) from exc
@@ -119,7 +121,19 @@ def write_days(repo: Repository, catalog: ExerciseCatalog, gateway, turns, user_
         raise GaveUp(str(exc)) from exc
     except LLMNotConfiguredError:
         return None
+    keep_weekly(repo, user_id, plan, w.plan, add, drop)
     return w.plan, w.reschedule
+
+
+def keep_weekly(repo: Repository, user_id: str, before: Plan, after: Plan,
+                add: list[PlannedEvent] | None, drop: set[str] | None) -> None:
+    """A weekly sport put on or taken off is also kept for the next plan, or forgotten
+    (the planner builds around the `recurring_events` trait)."""
+    if add and add[0].series:
+        remember_recurring(repo, user_id, add[0])
+    for series in {e.series for e in before.events if drop and e.id in drop and e.series}:
+        if not any(e.series == series for e in after.events):
+            forget_recurring(repo, user_id, series)
 
 
 def written(plan: Plan, first: date, last: date) -> list[PlannedEvent]:

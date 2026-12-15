@@ -129,10 +129,18 @@ def _span(e: PlannedEvent) -> str:
     return f"on {_day(e.date)}"
 
 
-def note_for(e: PlannedEvent, *, removed: bool = False) -> str:
+def note_for(e: PlannedEvent, *, removed: bool = False, weekly: bool = False) -> str:
     """What the athlete said on the Plan screen or Today, as a note in their days: the
     sheet's own fields, dates spelled out, so the model reads it like a chat message."""
     name = e.activity.strip()
+    if weekly:
+        when = f"every {e.date:%A} from {_day(e.date)}"
+        if removed:
+            return (f"(on the Plan screen) I've stopped {name or 'my weekly sport'}: no more "
+                    f"{name or 'sport'} {when}.")
+        return (f"(on the Plan screen) I do {name or 'another sport'}, "
+                f"{e.intensity.value}" + (f", {e.minutes} min" if e.minutes else "")
+                + f", {when}.")
     if removed:
         return (f"(on the Plan screen) Forget what I said about {name or 'these days'} "
                 f"{_span(e)}: those days are normal again.")
@@ -159,16 +167,25 @@ def _legacy(plan: Plan, first: date, last: date, today: date) -> list[DayNote]:
 
 def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said: str, *,
           today: date | None = None, dialogue: list[dict] | None = None,
-          through: date | None = None) -> Written:
+          through: date | None = None, add: list[PlannedEvent] | None = None,
+          drop: set[str] | None = None) -> Written:
     """Add `said` to the athlete's notes about their days and have the weeks written again
     from the programme. Saves the notes, the unusual days (as plan events, which the Plan
     screen and the coach read) and each workout's programme version; returns the card for
     the workouts. `through`: a day the weeks must reach (a trip further ahead than the
-    usual four weeks). Raises WriterGaveUp / LLMNotConfiguredError /
-    PlanVersionConflict."""
+    usual four weeks). `add` / `drop`: weekly sports put on or taken off with this note,
+    saved only with the weeks written around them (it writes every week they touch).
+    Raises WriterGaveUp / LLMNotConfiguredError / PlanVersionConflict."""
     from app.coach import plan_service
 
     today = today or date.today()
+    add, drop = list(add or []), set(drop or ())
+    gone = [e for e in plan.events if e.id in drop]
+    if add or drop:
+        plan = plan.model_copy(update={"events": [e for e in plan.events
+                                                  if e.id not in drop] + add})
+        reach = max((e.end_date or e.date) for e in [*add, *gone])
+        through = max(through or reach, reach)
     first = today - timedelta(days=today.weekday())
     last = first + timedelta(days=7 * WEEKS - 1)
     if through is not None and through > last:
@@ -182,7 +199,7 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
     if out is None:
         raise WriterGaveUp("its answer was unusable")
     placed, wrong = _placed(out, pool, first, last, today)
-    written = _events(out, first, last)
+    written = _events(out, first, last, plan)
     ops = _ops(plan, pool, placed, written, catalog, ctx)
     # Checked against the weeks as written: its own days and sports, not the old ones.
     probe = plan.model_copy(deep=True)
@@ -194,10 +211,10 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
         # the week stays as it was.
         raise WriterGaveUp("; ".join([*wrong, *((result.new_issues or [
             result.rejected_reason or ""]) if not result.applied else [])]))
-    written = _events(out, first, last)
-
     def _mut(p: Plan) -> None:
         p.day_notes = notes
+        p.events = [e for e in p.events if e.id not in drop] + [
+            e for e in add if all(x.id != e.id for x in p.events)]
         # The unusual days are the model's reading of every note: they replace the
         # one-off days and sports in these weeks (weekly sports stay, and are shown to it).
         p.events = [e for e in p.events
@@ -385,9 +402,11 @@ def _placed(out: WriterOut, pool: dict[str, Session], first: date, last: date, t
     return placed, wrong
 
 
-def _events(out: WriterOut, first: date, last: date) -> list[PlannedEvent]:
+def _events(out: WriterOut, first: date, last: date, plan: Plan | None = None
+            ) -> list[PlannedEvent]:
     """The unusual days as plan events, a run of the same kind of day as one (a sport is one
-    day each)."""
+    day each; a weekly sport already on that day isn't written twice)."""
+    weekly = {e.date for e in (plan.events if plan else []) if e.series}
     rows = sorted(((d, x) for d, x in _each_day(out) if first <= d <= last),
                   key=lambda r: r[0])
     merged: list[tuple[date, date, WriterDay]] = []
@@ -402,6 +421,8 @@ def _events(out: WriterOut, first: date, last: date) -> list[PlannedEvent]:
     out_events: list[PlannedEvent] = []
     for a, b, x in merged:
         if x.kind == "sport":
+            if a in weekly:
+                continue
             try:
                 ev = events.make_event(activity=x.label.strip() or "sport", iso=a.isoformat(),
                                        intensity=x.intensity, minutes=x.minutes,

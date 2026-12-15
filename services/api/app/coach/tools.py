@@ -1960,8 +1960,20 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
     today = date.today()
-    if not parsed.every_week and _writer_on(ctx):
-        return _write_weeks(ctx, plan, today, _iso_day(parsed.end_day) or _iso_day(parsed.date))
+    if _writer_on(ctx):
+        copies: list = []
+        if parsed.every_week and not parsed.unavailable and not parsed.away_equipment \
+                and not parsed.max_minutes:
+            # A weekly sport goes on with every week it touches written around it.
+            try:
+                copies = events.weekly_copies(plan, events.make_event(
+                    activity=parsed.activity, day=parsed.day, iso=parsed.date,
+                    minutes=parsed.minutes, intensity=parsed.intensity,
+                    muscles=parsed.muscles, peak=parsed.peak, today=today))
+            except events.EventError as exc:
+                return {"ok": False, "detail": str(exc)}
+        return _write_weeks(ctx, plan, today, _iso_day(parsed.end_day) or _iso_day(parsed.date),
+                            add=copies)
     # Equipment is never assumed: a kit the athlete didn't name is asked for, with the
     # workouts fitted to body weight meanwhile.
     said = f"{ctx.athlete_words} {ctx.message}"
@@ -2071,8 +2083,8 @@ def _writer_on(ctx: ToolContext) -> bool:
     return week_writer.available(ctx.repo, ctx.gateway, ctx.user_id)
 
 
-def _write_weeks(ctx: ToolContext, plan: Plan, today: date, through: date | None = None
-                 ) -> dict:
+def _write_weeks(ctx: ToolContext, plan: Plan, today: date, through: date | None = None, *,
+                 add: list | None = None, drop: set[str] | None = None) -> dict:
     """The weeks written again from the programme and every note about their days, with
     this message as the newest (switch week_writer, app/coach/week_writer.py). When the
     model's weeks kept breaking a plan rule nothing is saved: the week stays as it was and
@@ -2081,7 +2093,7 @@ def _write_weeks(ctx: ToolContext, plan: Plan, today: date, through: date | None
 
     try:
         w = week_writer.write(ctx.repo, ctx.catalog, ctx.gateway, plan, ctx.message,
-                              today=today, through=through)
+                              today=today, through=through, add=add, drop=drop)
     except week_writer.WriterGaveUp as exc:
         logger.warning("week writer gave up, week left as it was: %s", exc)
         ctx.days_fitted = True
@@ -2090,6 +2102,7 @@ def _write_weeks(ctx: ToolContext, plan: Plan, today: date, through: date | None
     except PlanVersionConflict:
         return {"ok": False, "conflict": True,
                 "detail": "plan changed concurrently — try again"}
+    event_service.keep_weekly(ctx.repo, ctx.user_id, plan, w.plan, add, drop)
     preview = event_service.preview_out(w.plan, w.reschedule)
     ctx.days_fitted = True
     return {"ok": True, **preview.model_dump(mode="json"),
@@ -2105,9 +2118,6 @@ def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
     plan = ctx.plan_provider()
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
-    if not parsed.every_week and _writer_on(ctx) and any(
-            not e.series for e in plan.events):
-        return _write_weeks(ctx, plan, date.today())
     day = None
     if parsed.day:
         try:
@@ -2115,6 +2125,15 @@ def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
         except ad_hoc.AdHocError as exc:
             return {"ok": False, "detail": str(exc)}
     hit = events.find_event(plan, activity=parsed.activity, day=day)
+    if _writer_on(ctx) and (hit is None or not hit.series) and any(
+            not e.series for e in plan.events):
+        return _write_weeks(ctx, plan, date.today())
+    if _writer_on(ctx) and hit is not None and hit.series:
+        # A weekly sport (every week, or the one week named) comes off with the weeks
+        # written again.
+        gone = ({e.id for e in plan.events if e.series == hit.series} if parsed.every_week
+                else {hit.id})
+        return _write_weeks(ctx, plan, date.today(), hit.date, drop=gone)
     if hit is None:
         listed = "; ".join(events.describe(e) for e in events.upcoming(plan, date.today(), 60))
         return {"ok": False, "detail": "no such planned event"

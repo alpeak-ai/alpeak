@@ -473,7 +473,9 @@ TOOLS: list[ToolSpec] = [
         "saved when you reply and the card offers the others. Don't move sessions yourself for an event; don't restate the options. "
         "Each call covers only the days the athlete names now: a day off inside a trip already "
         "saved (\"I can't train on the 19th\") is a call for that day alone, and the trip's "
-        "other days stay as they were. Call it straight away with what they said: never ask "
+        "other days stay as they were. Call it even when no workout falls on those days (the "
+        "app keeps the day for later changes), and when they correct what they'll have on "
+        "days already saved. Call it straight away with what they said: never ask "
         "them for dates or equipment first (the server asks when it needs to). Your reply "
         "text is replaced by the server's when this tool succeeds.",
         PlanEventArgs,
@@ -706,10 +708,12 @@ _ASKS_AN_EDIT = re.compile(
     r"|\b(?:deplace|decale|mets|remplace|echange|a la place|enleve|ajoute)", re.IGNORECASE)
 
 
-def _is_about_days(message: str | None, plan: Plan) -> bool:
+def _is_about_days(message: str | None, plan: Plan, *, writer: bool = False) -> bool:
     """Whether the message tells about days rather than asks for an edit: they can't train,
-    or (after being asked) what they'll have while away. Their own named edit still goes
-    through: the user decides (AGENTS.md rule 12)."""
+    or what they'll have while away (after being asked; with the week writer, whenever they
+    say it: the writer reads it with what they said before, so "I'll have dumbbells there"
+    or "I can train Friday, with bands only" redoes those days). Their own named edit still
+    goes through: the user decides (AGENTS.md rule 12)."""
     from app.coach import away, days
 
     text = "".join(c for c in unicodedata.normalize("NFKD", (message or "").lower())
@@ -718,8 +722,8 @@ def _is_about_days(message: str | None, plan: Plan) -> bool:
         return False
     if away.says_no_training(text):
         return True
-    asked = any(days.is_day_record(e) and (e.note or "") == events.KIT_ASKED
-                for e in plan.events)
+    asked = writer or any(days.is_day_record(e) and (e.note or "") == events.KIT_ASKED
+                          for e in plan.events)
     return asked and away.trains_there(text)
 
 
@@ -1194,7 +1198,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": (
             "not proposed: the week is already fitted around the days plan_event saved "
             "this turn. Reply to the athlete now; change nothing else they didn't ask for.")}
-    if _is_about_days(ctx.message, plan):
+    if _is_about_days(ctx.message, plan, writer=_writer_on(ctx)):
         # Days they can't train, or the equipment for days away they were asked about:
         # those are day records, and the week is fitted around them in one pass (an edit
         # made here moved a workout onto the very day they couldn't train).

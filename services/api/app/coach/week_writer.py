@@ -324,7 +324,12 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "(training with other equipment than usual: say which), short (less time: "
         "max_minutes), sport (another sport or activity: its intensity). A stretch (\"from Saturday for a week\", \"next week\", \"the next 3 "
         "days\") is one entry with date and until, covering every day in it, days without "
-        "a workout included. Travel days belong to the trip they start or end (same kind "
+        "a workout included; one said from now (\"the next 3 days\", \"until Thursday\") "
+        "starts today. Every day they named is in days, even one with no workout on it. A "
+        "single day named inside a stretch is its own entry (the stretch keeps its other "
+        "days). A trip runs without a gap from the day they leave to the day they're back: "
+        "when they place it by a later stretch, the days between leaving and that stretch "
+        "belong to the trip too. Travel days belong to the trip they start or end (same kind "
         "as the trip), not days off, unless they say they can't train that day. Resolve "
         "dates from today exactly; a weekday alone is its next occurrence (today counts), "
         "a day named after another (\"that Saturday\") is in the same week as it, and "
@@ -337,8 +342,7 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "off together. A sport counts as training: no workout on a moderate or hard sport "
         "day, and not the day right before or after a hard one when another day works. Keep "
         "workouts on their programmed days when nothing gets in the way; when something "
-        "does, you may shift the week's rhythm (e.g. Tuesday/Thursday/Saturday becomes "
-        "Monday/Friday around a Wednesday climb and a Saturday flight), keeping a rest day "
+        "does, you may shift the week's rhythm, keeping a rest day "
         "between workouts where possible and each workout in its own week. Skip a workout "
         "only when no day of its week works. Never put two workouts on one day. Workouts on equipment or short days stay there: the app builds their "
         "version for that day.\n"
@@ -382,10 +386,14 @@ def _iso(text: str | None) -> date | None:
 
 
 def _each_day(out: WriterOut) -> list[tuple[date, WriterDay]]:
-    """Every unusual day, a stretch spelled out day by day (the newest entry wins a day
-    named twice)."""
+    """Every unusual day, a stretch spelled out day by day. A single day named inside a
+    stretch is that day (a day off during a trip); otherwise the later entry wins a day
+    named twice."""
     by_day: dict[date, WriterDay] = {}
-    for x in out.days:
+    def stretch(x: WriterDay) -> bool:
+        return bool(_iso(x.until)) and x.until != x.date
+
+    for x in sorted(out.days, key=stretch, reverse=True):  # stretches first, then days
         a = _iso(x.date)
         if a is None:
             continue

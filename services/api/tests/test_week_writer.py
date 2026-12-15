@@ -169,3 +169,34 @@ def test_a_stretch_is_every_day_from_its_first_to_its_last():
     [e] = week_writer._events(out, first, last)
     assert (e.date, e.end_date) == (sat, sat + timedelta(days=8))
     assert e.equipment is not None and not e.unavailable
+
+
+def test_a_day_named_inside_a_stretch_is_that_day_whatever_the_order():
+    """A travel day off on a trip's first day: the day off holds, the trip keeps the rest,
+    whether the answer lists the day before or after the trip."""
+    today = date.today()
+    first = today - timedelta(days=today.weekday())
+    last = first + timedelta(days=27)
+    sat = first + timedelta(days=5)
+    trip = WriterDay(date=sat.isoformat(), until=(sat + timedelta(days=6)).isoformat(),
+                     kind="equipment", equipment=["dumbbells"], label="Trip")
+    travel = WriterDay(date=sat.isoformat(), kind="off", label="Travel")
+    for listed in ([travel, trip], [trip, travel]):
+        evs = week_writer._events(WriterOut(days=listed, summary="x"), first, last)
+        assert [(e.date, e.end_date, e.unavailable) for e in evs] == [
+            (sat, None, True), (sat + timedelta(days=1), sat + timedelta(days=6), False)]
+
+
+def test_what_they_will_have_on_their_days_goes_to_the_writer_unasked():
+    """With the writer, "I'll have dumbbells there" or "I can train Friday, bands only"
+    is about their days even when the app never asked; their own named edit still goes."""
+    from app.coach.tools import _is_about_days
+    from app.models import Plan
+
+    plan = Plan(user_id="u", title="p", start_date=date.today(), weeks=[])
+    for said in ("Actually I can train on Friday, but only with resistance bands.",
+                 "wait i have a pair of light dumbbells out there. can you redo it with those"):
+        assert _is_about_days(said, plan, writer=True)
+        assert not _is_about_days(said, plan)
+    assert not _is_about_days("Swap squats for something with my dumbbells", plan,
+                              writer=True)

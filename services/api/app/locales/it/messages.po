@@ -3587,7 +3587,7 @@ msgstr[1] "{n} suggerimenti da confermare"
 
 #: app/coach/tailoring.py
 msgid " (in place of {exercise}, so the workout keeps its length)"
-msgstr ""
+msgstr " (al posto di {exercise}, così l’allenamento mantiene la sua durata)"
 
 #: app/coach/taste_rework.py
 msgid "{names} and {n} more in your workouts from now on."

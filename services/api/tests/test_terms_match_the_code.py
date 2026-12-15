@@ -76,3 +76,22 @@ def test_the_refund_policy_says_what_the_terms_say():
     assert 'href="/refunds.html"' in TERMS and 'href="/terms.html"' in REFUNDS
     assert "info@alpeak.ai" in REFUNDS and "info@alpeak.ai" in REFUNDS_FR and "info@alpeak.ai" in REFUNDS_IT
     assert "info@alpeak.ai" in REFUNDS_DE
+
+
+TERMS_DE = (ROOT / "apps/web/public/de/terms.html").read_text()
+PRIVACY_DE = (ROOT / "apps/web/public/de/privacypolicy.html").read_text()
+
+
+def test_the_german_terms_and_privacy_policy_keep_the_english_facts():
+    """The German pages are translations: same versions, same numbers, English prevails."""
+    terms_version = TERMS.split("Version ")[1].split(".")[0:2]
+    assert "Version " + ".".join(terms_version) + "." in TERMS_DE
+    assert f"Version {consent.CURRENT_VERSION}." in PRIVACY_DE
+    for page in (TERMS_DE, PRIVACY_DE):
+        assert "gilt die englische" in page and "Paddle" not in page
+    assert "30 Tagen kostenlos" in TERMS_DE and "ohne Kreditkarte" in TERMS_DE
+    assert "14 Tagen nach einer Zahlung" in TERMS_DE and "3, 6 oder 12 Monate" in TERMS_DE
+    assert "mindestens 30 Tage" in TERMS_DE and "ab 18 Jahren" in TERMS_DE
+    assert "Bis du dein Konto löschst" in PRIVACY_DE and "90 Tage" in PRIVACY_DE
+    assert "bis zu 30 Tage" in PRIVACY_DE and "bis zu sechs Monate" in PRIVACY_DE
+    assert 'href="/de/privacypolicy.html"' in TERMS_DE and 'href="/de/terms.html"' in PRIVACY_DE

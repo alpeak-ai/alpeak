@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
     "build:native": "tsc && vite build --mode native",
     "cap:sync": "npm run build:native && cap sync",
+    "capacitor:sync:before": "node scripts/patch-native-plugins.mjs",
     "e2e": "playwright test",
     "i18n": "lingui extract --clean && lingui compile --typescript",
     "i18n:check": "node scripts/i18n-check.mjs"

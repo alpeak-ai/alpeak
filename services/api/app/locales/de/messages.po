@@ -2795,8 +2795,12 @@ msgid "Thank you for telling me, that matters more than any workout. I'm not the
 msgstr "Danke, dass du mir das sagst, das ist wichtiger als jedes Workout. Bei Sorgen rund ums Essen bin ich nicht die richtige Hilfe, und ich will dich gerade nicht mit Training oder Zahlen unter Druck setzen. Sprich bitte mit deiner Hausarztpraxis oder einer Beratungsstelle für Essstörungen; dort bekommst du echte Hilfe. Ich bin für dein Training da, wann immer du so weit bist."
 
 #: app/coach/red_flags.py
-msgid "I'm really sorry you're feeling this way. You deserve support from a person right now. If you might act on these thoughts, call your local emergency number (112 in Europe). You can also call a crisis line in your country, or talk to someone you trust today. Training can wait."
-msgstr "Es tut mir wirklich leid, dass es dir so geht. Du verdienst jetzt Unterstützung von einem Menschen. Wenn du fürchtest, diesen Gedanken nachzugeben, ruf den Notruf an (112 in Europa). Du kannst auch eine Krisen-Hotline in deinem Land anrufen oder heute mit jemandem sprechen, dem du vertraust. Das Training kann warten."
+msgid "I'm really sorry you're feeling this way. You deserve support from a person right now. If you might act on these thoughts, call 112 (emergency) right away. You can also call a crisis line: 116 123 (Samaritans, UK and Ireland), 988 (US and Canada) or 143 (Switzerland), or talk to someone you trust today. Training can wait."
+msgstr "Es tut mir wirklich leid, dass es dir so geht. Du solltest jetzt nicht allein damit sein. Wenn du Angst hast, dir etwas anzutun, ruf sofort die 112 an. Du kannst auch die Telefonseelsorge anrufen, rund um die Uhr: 0800 111 0 111 in Deutschland, 142 in Österreich, 143 (Die Dargebotene Hand) in der Schweiz. Oder sprich heute mit jemandem, dem du vertraust. Das Training kann warten."
+
+#: app/coach/red_flags.py
+msgid "I'm sorry you're going through this. It matters more than any workout, and a person can help with it far better than I can. If you or someone else is in danger, call 112 now. Otherwise, talk to someone you trust today, or call a crisis line: 116 123 (Samaritans, UK and Ireland), 988 (US and Canada) or 143 (Switzerland). I'm here for your training whenever you're ready."
+msgstr "Es tut mir leid, dass du gerade so etwas durchmachst. Das ist wichtiger als jedes Training, und ein Mensch kann dir dabei viel besser helfen als ich. Wenn du oder jemand anderes in Gefahr ist, ruf sofort die 112 an. Sonst sprich heute mit jemandem, dem du vertraust, oder ruf die Telefonseelsorge an: 0800 111 0 111 in Deutschland, 142 in Österreich, 143 (Die Dargebotene Hand) in der Schweiz. Fürs Training bin ich da, wann immer du willst."
 
 #: app/coach/red_flags.py
 msgid "Alpeak is built for adults ({min_age} and over), so I can't coach you yet. A coach or PE teacher who can see you train is the best way to start. Thanks for understanding."

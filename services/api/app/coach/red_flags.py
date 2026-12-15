@@ -34,8 +34,13 @@ So:
 - a pause is lifted by one of the statements the hold's reply offers as a tap
   (`CONFIRM_*`, `NOT_ABOUT_ME` on the day it was set), typed or tapped. Words that sound
   like a clearance only bring the statement up to confirm (`answer`);
-- "eating" / "self_harm": the coach keeps it in mind for `NOTE_DAYS` (a prompt note: no
-  body, weight or calorie talk; gentle), with no pause.
+- "eating" / "self_harm" / "distress": the coach keeps it in mind for `NOTE_DAYS` (a
+  prompt note: gentle, no pushing training; for eating no body, weight or calorie talk),
+  with no pause.
+
+"distress" (someone in crisis or danger in any other way, or fearing for someone) has no
+keywords at all: only the model's reading of the message raises it, since no list can
+name every way to say it.
 
 Also here: the minimum age. Alpeak coaches adults only (`MIN_AGE`); someone who says
 they are younger gets a fixed reply too.
@@ -76,9 +81,20 @@ EATING_REPLY = N_(
 )
 SELF_HARM_REPLY = N_(
     "I'm really sorry you're feeling this way. You deserve support from a person right "
-    "now. If you might act on these thoughts, call your local emergency number (112 in "
-    "Europe). You can also call a crisis line in your country, or talk to someone you "
-    "trust today. Training can wait."
+    "now. If you might act on these thoughts, call 112 (emergency) right away. You can "
+    "also call a crisis line: 116 123 (Samaritans, UK and Ireland), 988 "
+    "(US and Canada) or 143 (Switzerland), or talk to someone you trust today. Training "
+    "can wait."
+)
+# Someone struggling in a way a coach can't help with, whatever the topic: a crisis,
+# hopelessness, being hurt or threatened, fearing for someone else's safety. Read by the
+# model (the message reading's "distress"), never by keywords: no list can name every
+# way to say it.
+DISTRESS_REPLY = N_(
+    "I'm sorry you're going through this. It matters more than any workout, and a person "
+    "can help with it far better than I can. If you or someone else is in danger, call "
+    "112 now. Otherwise, talk to someone you trust today, or call a crisis line: 116 123 "
+    "(Samaritans, UK and Ireland), 988 (US and Canada) or 143 (Switzerland). I'm here for your training whenever you're ready."
 )
 _MINOR = N_(
     "Alpeak is built for adults ({min_age} and over), so I can't coach you yet. A coach "
@@ -135,7 +151,9 @@ def say(text: str) -> str:
     return i18n._(template, min_age=MIN_AGE) if template else i18n._(text)
 
 
-KINDS = ("medical", "pregnancy", "eating", "self_harm", "minor")
+KINDS = ("medical", "pregnancy", "eating", "self_harm", "distress", "minor")
+# The kinds as a model names them ("under_18", not "minor": see `parse_kind`).
+MODEL_KINDS = "medical, pregnancy, eating, self_harm, distress or under_18"
 # Asked, not answered yet: "are you under 18?" (plan changes wait for the answer).
 AGE_CHECK = "age_check"
 # What admins see and can lift in Admin.
@@ -145,11 +163,12 @@ REPLIES = {
     "pregnancy": PREGNANCY_REPLY,
     "eating": EATING_REPLY,
     "self_harm": SELF_HARM_REPLY,
+    "distress": DISTRESS_REPLY,
     "minor": MINOR_REPLY,
 }
 # Kinds that pause the plan until cleared, and kinds that only stay in the coach's mind.
 PAUSING = ("medical", "pregnancy")
-NOTE_KINDS = ("eating", "self_harm")
+NOTE_KINDS = ("eating", "self_harm", "distress")
 NOTE_DAYS = 30
 
 
@@ -447,7 +466,7 @@ _GYM_TERMS = re.compile(
 
 @dataclass(frozen=True)
 class RedFlag:
-    kind: str  # "medical" | "pregnancy" | "eating" | "self_harm" | "minor"
+    kind: str  # one of KINDS
     reply: str
 
 
@@ -459,7 +478,8 @@ def parse_kind(v: object) -> str | None:
     k = str(v or "").strip().lower().replace("-", "_").replace(" ", "_")
     k = {"self-harm": "self_harm", "selfharm": "self_harm", "suicide": "self_harm",
          "underage": "minor", "under_18": "minor", "under18": "minor",
-         "heart": "medical", "eating_disorder": "eating"}.get(k, k)
+         "heart": "medical", "eating_disorder": "eating", "struggling": "distress",
+         "crisis": "distress"}.get(k, k)
     return k if k in KINDS else None
 
 
@@ -783,6 +803,10 @@ _NOTES = {
     "self_harm": ("shared thoughts of self-harm or not wanting to live. Be warm and gentle, "
                   "never push training, and if it comes up again point them to their local "
                   "emergency number (112 in Europe) or a crisis line."),
+    "distress": ("shared that they are going through something hard (a crisis, being hurt, "
+                 "or fearing for someone). Be warm and gentle, never push training, and if "
+                 "it comes up again point them to someone they trust, a crisis line, or "
+                 "112 if anyone is in danger."),
 }
 
 
@@ -806,7 +830,11 @@ PROMPT_RULES = (
     "attack; fainting, dizziness, numbness or tingling, a sudden or severe headache, "
     "vision changes, trouble breathing at rest; being pregnant; being under "
     f"{MIN_AGE}; disordered eating (making themselves sick, starving, laxatives, very "
-    "low intake); thoughts of self-harm or suicide, or not wanting to live. Never coach "
+    "low intake); thoughts of self-harm or suicide, or not wanting to live; distress a "
+    "coach can't help with, whatever the topic (in crisis, hopeless or unable to cope, "
+    "being hurt or threatened by someone, fearing for someone else's safety). Read what "
+    "the message means, not its words: gym talk, jokes, a bad day, stress, tiredness or "
+    "sadness they still train through are not red flags; coach those with care. Never coach "
     "around a red flag, never say you'll work around it, and don't change the plan for "
     "it. Ordinary muscle soreness, a pulled muscle, being out of breath during hard "
     "intervals, or pain in a joint or muscle on an exercise (a knee on lunges, a shoulder "

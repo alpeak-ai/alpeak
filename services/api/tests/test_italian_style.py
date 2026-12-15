@@ -39,7 +39,7 @@ GLOSSARY: list[tuple[str, str, bool]] = [
     (r"(?i)(?<!\w)sched[ae](?!\w)", "« il tuo programma »", False),
     (r"(?i)deload|(?<!\w)scarico(?!\w)", "« settimana più leggera »", True),
     (r"(?<!\w)(RIR|RPE|1RM|e1RM|[Rr]eps?|[Ss]uperset|[Ss]uperseri[ei]|[Ii]pertrofia|[Vv]olume)(?!\w)",
-     "plain words: « te ne restano 2 », « una dopo l’altra, senza pausa », « serie a settimana »", True),
+     "plain words: « 2 ripetizioni di riserva », « una dopo l’altra, senza pausa », « serie a settimana »", True),
     (r"(?<!\w)(?<!\A)[Ss]ets?(?!\w)|\A[Ss]ets?(?=\W)", "« serie »", True),  # "set" alone = Sept.
     (r"(?i)perdere (il )?grasso|perdita di grasso|dimagrimento", "« perdere peso » (the goal people name)", True),
     (r"(?i)(?<!\w)clicc\w*", "« tocca », or no verb (Alpeak is a phone app)", True),
@@ -51,7 +51,10 @@ GLOSSARY: list[tuple[str, str, bool]] = [
     (r"(?i)(?<!\w)workouts?(?!\w)", "« allenamento »", True),
     (r"(?i)(?<!\w)(session[ei]|sedut[ae])(?!\w)", "« allenamento »", False),
     (r"(?i)(?<!\w)(meso)?cicl[oi](?!\w)|(?<!\w)blocc[oh]i?(?!\w)", "« fase » for one block of weeks", False),
-    (r"(?i)(?<!\w)occupat[oaie](?!\w)", "« pieno di impegni », « settimana piena »", False),
+    # "Busy" is « molti impegni », « settimana impegnativa », « periodo intenso »: « pieno di
+    # impegni » agrees with the reader, and a « settimana piena » is a calque. A machine
+    # someone is using is « occupato », as in any Italian gym.
+    (r"(?i)pien[oaie] di impegni|settimana piena|periodo pieno", "« molti impegni », « settimana impegnativa »", False),
     (r"(?i)(?<!\w)warm-?ups?(?!\w)", "« riscaldamento »", True),
     (r"(?i)(?<!\w)logga\w*", "« segnare », « registrare »", True),
     # A "personal trainer" is a person in a gym, not the app's coach (the website's FAQ).
@@ -69,6 +72,19 @@ CALQUES: list[tuple[str, str]] = [
     (r"(?i)(?<!\w)(nè|sè)(?!\w)", "« né », « sé »"),
     (r"(?i)(?<!\w)pò(?!\w)", "« po’ »"),
     (r"(?i)qual['’]è", "« qual è » (no apostrophe)"),
+    # Found by the native review of 2026-12-15.
+    (r"(?i)in serbo|te ne restano", "« reps in the tank » are « ripetizioni di riserva »"),
+    (r"(?i)ogni poche", "« every few » is « ogni due o tre », « a distanza di qualche »"),
+    (r"(?i)costru\w+ [^.]{0,40}attorno|attorno (?:a te|a \{|al tuo|alla tua|ai tuoi|alle tue)",
+     "« build around » is « in base a », « prima e dopo », « nei giorni di »"),
+    (r"(?i)è dentro", "« is in » is « importato », « ha accesso »"),
+    (r"(?i)cronologia", "a training history is « storico »"),
+    (r"Health Connect", "on Italian Android the app is « Connessione Salute »"),
+    (r"(?i)capodanno", "an offer that runs for weeks is « di inizio anno »"),
+    (r"(?i)notte corta", "« hai dormito poco »"),
+    (r"(?i)si mette in mezzo|la vita (a volte )?è piena", "say « un imprevisto », « mille impegni »"),
+    (r"(?i)da dove eri(?!\w)", "« da dove avevi lasciato »"),
+    (r"(?i)\ATirata\Z|spinta,? (e )?tirata|tirata e gambe", "the pull day is « Trazione »"),
 ]
 
 # "tu" everywhere, never "Lei": the courtesy forms are capitalised inside a sentence.

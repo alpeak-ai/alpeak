@@ -279,7 +279,7 @@
     "mistake": "Usare un box così alto che il bacino si sposta e la schiena si incurva."
   },
   "farmers_carry": {
-    "name": "Camminata del contadino",
+    "name": "Farmer walk",
     "steps": [
       "Prendi un peso pesante per mano e alzati con il busto eretto.",
       "Cammina con passi corti e regolari per il tempo o la distanza indicati.",
@@ -702,7 +702,7 @@
     "mistake": "Tenersi ai corrimano e inclinarsi indietro."
   },
   "easy_swim": {
-    "name": "Nuoto facile",
+    "name": "Nuoto a ritmo blando",
     "steps": [
       "Nuota a ritmo facile, fermandoti a bordo vasca quando vuoi."
     ],
@@ -854,7 +854,7 @@
     "mistake": "Sporgere il petto in avanti invece di restare con il busto eretto."
   },
   "lying_figure_four_stretch": {
-    "name": "Allungamento a quattro da sdraiati",
+    "name": "Allungamento del piriforme da sdraiati",
     "steps": [
       "Sdraiati sulla schiena, ginocchia piegate, e incrocia una caviglia sopra l’altro ginocchio.",
       "Afferra dietro la coscia sotto e tirala delicatamente verso il petto.",
@@ -863,7 +863,7 @@
     "mistake": "Staccare testa e spalle da terra per tirare di più."
   },
   "seated_figure_four_stretch": {
-    "name": "Allungamento a quattro da seduti",
+    "name": "Allungamento del piriforme da seduti",
     "steps": [
       "Siediti con il busto eretto verso il bordo di una sedia e appoggia una caviglia sull’altro ginocchio.",
       "Con la schiena lunga, inclinati in avanti dalle anche finché non senti allungarsi l’esterno di quell’anca.",
@@ -944,7 +944,7 @@
     "mistake": "Trattenere il respiro invece di respirare lentamente nella schiena."
   },
   "thread_the_needle": {
-    "name": "Ago nella cruna",
+    "name": "Infila l’ago",
     "steps": [
       "A quattro zampe, alza un braccio verso il soffitto seguendolo con lo sguardo.",
       "Poi fallo scivolare sotto il petto verso l’altro lato, appoggiando quella spalla e il lato della testa.",
@@ -1217,7 +1217,7 @@
     "mistake": "Lasciare che i gomiti si aprano completamente ai lati."
   },
   "alternating_hang_clean": {
-    "name": "Girata alternata dall’alto con kettlebell",
+    "name": "Girata alternata dalla sospensione con kettlebell",
     "steps": [
       "In piedi con un kettlebell per mano tra le gambe, ginocchia leggermente piegate.",
       "Spingi le anche avanti per far salire un kettlebell, lasciandolo ruotare sul dorso dell’avambraccio all’altezza della spalla.",
@@ -1374,7 +1374,7 @@
       "Scendi piano fino a braccia tese."
     ],
     "cue": "Usa un elastico più leggero man mano che diventi più forte.",
-    "mistake": "Scendere di colpo dall’alto e farsi rimbalzare dall’elastico."
+    "mistake": "Scendere di colpo dalla sospensione e farsi rimbalzare dall’elastico."
   },
   "band_good_morning": {
     "name": "Good morning con elastico",
@@ -1947,7 +1947,7 @@
     "mistake": "Tirare il cavo con le braccia invece di piegarti in vita."
   },
   "bottoms_up_clean_from_the_hang_position": {
-    "name": "Girata bottoms-up dall’alto",
+    "name": "Girata bottoms-up dalla sospensione",
     "steps": [
       "Tieni un kettlebell per la maniglia tra le gambe.",
       "Spingi le anche avanti e tiralo su in modo che finisca capovolto all’altezza della spalla, con il fondo in alto.",
@@ -2927,7 +2927,7 @@
     "mistake": "Rimbalzare in basso invece di fermarti nell’allungamento."
   },
   "double_kettlebell_alternating_hang_clean": {
-    "name": "Girata alternata dall’alto con due kettlebell",
+    "name": "Girata alternata dalla sospensione con due kettlebell",
     "steps": [
       "Tieni un kettlebell per mano tra le gambe.",
       "Spingi le anche avanti e porta un kettlebell alla spalla con una girata.",
@@ -3407,7 +3407,7 @@
     "mistake": "Ruotare il busto per tirare fuori la maniglia."
   },
   "farmer_s_walk": {
-    "name": "Camminata del contadino con manubri",
+    "name": "Farmer walk con manubri",
     "steps": [
       "Prendi un manubrio pesante per mano.",
       "Cammina con passi corti e regolari.",
@@ -3777,7 +3777,7 @@
     "mistake": "Lasciare che i gomiti si aprano e la zona lombare si inarchi."
   },
   "hang_clean": {
-    "name": "Girata dall’alto",
+    "name": "Girata dalla sospensione",
     "steps": [
       "In piedi con il bilanciere davanti alle cosce.",
       "Piegati appena, poi spingi verso l’alto e scendi sotto per ricevere il bilanciere sulle spalle.",
@@ -3787,7 +3787,7 @@
     "mistake": "Piegare le braccia presto invece di saltare con le anche."
   },
   "hang_clean_below_the_knees": {
-    "name": "Girata dall’alto sotto le ginocchia",
+    "name": "Girata dalla sospensione sotto le ginocchia",
     "steps": [
       "Parti con il bilanciere appena sotto le ginocchia.",
       "Spingi verso l’alto e ricevilo sulle spalle.",
@@ -3797,7 +3797,7 @@
     "mistake": "Tirare presto con le braccia prima che le anche si distendano."
   },
   "hang_snatch": {
-    "name": "Strappo dall’alto",
+    "name": "Strappo dalla sospensione",
     "steps": [
       "In piedi con il bilanciere davanti alle cosce e una presa larga.",
       "Piegati appena, poi spingi verso l’alto e tirati sotto il bilanciere, ricevendolo sopra la testa a braccia tese.",
@@ -3807,7 +3807,7 @@
     "mistake": "Lasciare che il bilanciere si allontani dal corpo in alto."
   },
   "hang_snatch_below_knees": {
-    "name": "Strappo dall’alto sotto le ginocchia",
+    "name": "Strappo dalla sospensione sotto le ginocchia",
     "steps": [
       "Parti con una presa larga e il bilanciere appena sotto le ginocchia.",
       "Spingi verso l’alto e ricevi il bilanciere sopra la testa a braccia tese in squat.",
@@ -4287,7 +4287,7 @@
     "mistake": "Aprire i gomiti durante l’estensione sopra la testa."
   },
   "kettlebell_hang_clean": {
-    "name": "Girata dall’alto con kettlebell",
+    "name": "Girata dalla sospensione con kettlebell",
     "steps": [
       "Tieni un kettlebell tra le gambe.",
       "Spingi le anche avanti e tiralo alla spalla.",
@@ -4739,7 +4739,7 @@
   "london_bridges": {
     "name": "London bridges",
     "steps": [
-      "Afferra una corda spessa appesa dall’alto.",
+      "Afferra una corda spessa appesa dalla sospensione.",
       "Porta avanti i piedi finché il corpo non è inclinato indietro, poi sali una mano dopo l’altra.",
       "Scendi di nuovo."
     ],
@@ -6907,7 +6907,7 @@
     "mistake": "Far rimbalzare il bilanciere sul petto."
   },
   "smith_machine_hang_power_clean": {
-    "name": "Power clean dall’alto al multipower",
+    "name": "Power clean dalla sospensione al multipower",
     "steps": [
       "Tieni il bilanciere del multipower davanti alle cosce.",
       "Spingi verso l’alto e tiralo alle spalle.",
@@ -7497,7 +7497,7 @@
     "mistake": "Spingere il bilanciere in avanti attorno al viso invece che dritto in alto."
   },
   "standing_olympic_plate_hand_squeeze": {
-    "name": "Presa a pizzico sul disco",
+    "name": "Presa a pinza sul disco in piedi",
     "steps": [
       "Tieni un disco per il bordo con le dita.",
       "Stringi e tienilo lungo il fianco.",
@@ -7957,7 +7957,7 @@
     "mistake": "Lasciar sbattere il kettlebell sugli avambracci o sul petto."
   },
   "two_arm_kettlebell_jerk": {
-    "name": "Slancio con due kettlebell",
+    "name": "Jerk con due kettlebell (spinta simultanea)",
     "steps": [
       "Tieni due kettlebell all’altezza delle spalle.",
       "Piega leggermente le gambe e spingili sopra la testa.",
@@ -8057,7 +8057,7 @@
     "mistake": "Sollevare il manubrio con uno squat invece di uno scatto del bacino."
   },
   "weighted_ball_hyperextension": {
-    "name": "Hyperextension con peso su fitball",
+    "name": "Iperestensioni con peso su fitball",
     "steps": [
       "A pancia in giù su una fitball o sulla panca per lombari, con un peso al petto.",
       "Abbassa il busto.",

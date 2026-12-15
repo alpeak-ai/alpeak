@@ -31,6 +31,10 @@ const GENERATED = [
   /^ios\/App\/(Pods|output|build)(\/|$)/, /^ios\/App\/App\/public(\/|$)/,
   /^ios\/App\/App\/(capacitor\.config\.json|config\.xml)$/,
   /^ios\/App\/CapApp-SPM\/symlinks(\/|$)/,
+  // Firebase configs: gitignored, dropped in by a hosted build (alpeak-ops) but absent
+  // from the release's source download, so they'd split one shell into two. They hold
+  // project ids, not code a bundle can call.
+  /^android\/app\/google-services\.json$/, /(^|\/)GoogleService-Info\.plist$/,
   /(^|\/)DerivedData(\/|$)/, /(^|\/)xcuserdata(\/|$)/, /(^|\/)capacitor-cordova-ios-plugins(\/|$)/,
 ]
 

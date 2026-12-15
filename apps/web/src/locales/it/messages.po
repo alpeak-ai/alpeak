@@ -62,7 +62,7 @@ msgstr "{0, plural, one {# allungamento} other {# allungamenti}}"
 #. placeholder {0}: m.done
 #: src/components/ClimbMoment.tsx
 msgid "{0, plural, one {# workout behind you, and every one of them counts.} other {# workouts behind you, and every one of them counts.}}"
-msgstr "{0, plural, one {# allenamento alle spalle, e conta.} other {# allenamenti alle spalle, e ognuno conta.}}"
+msgstr "{0, plural, one {# allenamento alle spalle: conta anche questo.} other {# allenamenti alle spalle, e ognuno conta.}}"
 
 #. placeholder {0}: open.length
 #: src/components/SummitSheet.tsx
@@ -72,7 +72,7 @@ msgstr "{0, plural, one {Ancora # allenamento questa settimana} other {Ancora # 
 #. placeholder {0}: top.left
 #: src/components/SummitSheet.tsx
 msgid "{0, plural, one {# workout to the top} other {# workouts to the top}}"
-msgstr "{0, plural, one {# allenamento alla vetta} other {# allenamenti alla vetta}}"
+msgstr "{0, plural, one {Manca # allenamento alla vetta} other {Mancano # allenamenti alla vetta}}"
 
 #. placeholder {0}: done.length
 #. placeholder {1}: minutes(done)
@@ -235,7 +235,7 @@ msgstr "{0} di {days} scelti"
 #. placeholder {1}: fmtDay(session.date)
 #: src/components/SessionSheets.tsx
 msgid "{0} on {1} leaves your plan and profile."
-msgstr "{0} del {1} esce dal tuo programma e dal profilo."
+msgstr "L’allenamento {0} di {1} viene tolto dal programma e dal profilo."
 
 #. placeholder {0}: f.rating
 #: src/components/AdminInsights.tsx
@@ -290,7 +290,7 @@ msgstr "{a} prima del prossimo esercizio"
 
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
-msgstr "{answered} di {total} risposte"
+msgstr "{answered} risposte su {total}"
 
 #: src/components/Integrations.tsx
 msgid "{d}d ago"
@@ -310,7 +310,7 @@ msgstr "{done, plural, one {# allenamento fatto questa settimana.} other {# alle
 
 #: src/components/Today.tsx
 msgid "{done} of {planned} done"
-msgstr "{done} di {planned} fatti"
+msgstr "{done} su {planned} fatti"
 
 #: src/components/Membership.tsx
 msgid "{each} a month. Pay once, never renews."
@@ -354,7 +354,7 @@ msgstr "{kg} kg × {reps}"
 
 #: src/lib/traits.ts
 msgid "{lift}: heaviest single rep (estimate)"
-msgstr "{lift}: il massimo che sollevi una volta (stima)"
+msgstr "{lift}: massimale stimato"
 
 #: src/lib/traits.ts
 msgid "{lift}: your usual weight"
@@ -449,7 +449,7 @@ msgstr "{n} min"
 
 #: src/lib/plan.ts
 msgid "{n} to {m} reps in the tank"
-msgstr "te ne restano da {n} a {m}"
+msgstr "da {n} a {m} ripetizioni di riserva"
 
 #: src/components/Admin.tsx
 msgid "{name} can be coached again"
@@ -466,11 +466,11 @@ msgstr "{name} mi fa male quando lo faccio."
 
 #: src/components/Admin.tsx
 msgid "{name} is in. Email isn't set up, so tell them yourself."
-msgstr "{name} è dentro. L’email non è configurata: avvisa tu."
+msgstr "{name} ora ha accesso. L’email non è configurata: diglielo tu."
 
 #: src/components/Admin.tsx
 msgid "{name} is in. We emailed them."
-msgstr "{name} è dentro. Email di benvenuto inviata."
+msgstr "{name} ora ha accesso. Email di benvenuto inviata."
 
 #: src/components/Admin.tsx
 msgid "{name} is no longer an admin"
@@ -486,7 +486,7 @@ msgstr "{name} ora ha Coach"
 
 #: src/components/Admin.tsx
 msgid "{name} is now Free"
-msgstr "{name} ora ha Gratis"
+msgstr "{name} ora ha l’abbonamento Gratis"
 
 #: src/components/Admin.tsx
 msgid "{name} is paused"
@@ -506,7 +506,7 @@ msgstr "{newer} è pronta: riapri Alpeak per averla"
 
 #: src/components/SessionSheets.tsx
 msgid "{otherLabel} instead"
-msgstr "Invece: {otherLabel}"
+msgstr "In alternativa: {otherLabel}"
 
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
@@ -526,7 +526,7 @@ msgstr "{reps} rip."
 
 #: src/components/Today.tsx
 msgid "{sessions, plural, one {Your history is in: # strength workout. The weights on your next workouts now come from your own lifts.} other {Your history is in: # strength workouts. The weights on your next workouts now come from your own lifts.}}"
-msgstr "{sessions, plural, one {Il tuo storico è dentro: # allenamento con i pesi. Ora i pesi dei prossimi allenamenti partono da quello che sollevi tu.} other {Il tuo storico è dentro: # allenamenti con i pesi. Ora i pesi dei prossimi allenamenti partono da quello che sollevi tu.}}"
+msgstr "{sessions, plural, one {Storico importato: # allenamento con i pesi. D’ora in poi i pesi dei prossimi allenamenti si basano su quello che sollevi tu.} other {Storico importato: # allenamenti con i pesi. D’ora in poi i pesi dei prossimi allenamenti si basano su quello che sollevi tu.}}"
 
 #: src/components/ProfileCards.tsx
 msgid "{set} of {total} movements set"
@@ -555,7 +555,7 @@ msgstr "{title}: il massimo che riesci a fare"
 
 #: src/components/Admin.tsx
 msgid "{total} people let in"
-msgstr "{total} persone fatte entrare"
+msgstr "{total} persone ammesse"
 
 #: src/components/Today.tsx
 msgid "{totD} / {totP} sets"
@@ -563,7 +563,7 @@ msgstr "{totD} / {totP} serie"
 
 #: src/lib/plan.ts
 msgid "{v}% of your best single"
-msgstr "{v}% del tuo massimo"
+msgstr "{v}% del tuo massimale"
 
 #. placeholder {0}: week.sessions.filter((x) => x.status !== 'skipped').length
 #: src/components/Plan.tsx
@@ -593,7 +593,7 @@ msgstr "<0>Mai venduti, mai usati per la pubblicità.</0> Servono solo ad allena
 
 #: src/components/Consent.tsx
 msgid "<0>Stop, download or delete your data</0> any time in Settings → Your data."
-msgstr "<0>Ferma, scarica o elimina i tuoi dati</0> quando vuoi, in Impostazioni → I tuoi dati."
+msgstr "<0>Blocca l’uso dei tuoi dati, scaricali o eliminali</0> quando vuoi, in Impostazioni → I tuoi dati."
 
 #: src/components/Consent.tsx
 msgid "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
@@ -622,7 +622,7 @@ msgstr "1 email di invito non è partita. Riprova tra poco."
 
 #: src/components/Admin.tsx
 msgid "1 person let in"
-msgstr "1 persona fatta entrare"
+msgstr "1 persona ammessa"
 
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds less"
@@ -642,15 +642,15 @@ msgstr "7 giorni"
 
 #: src/components/Today.tsx
 msgid "7-day baseline"
-msgstr "Media 7 giorni"
+msgstr "Media su 7 giorni"
 
 #: src/components/EventCards.tsx
 msgid "A busy week at work, guests…"
-msgstr "Settimana piena al lavoro, ospiti…"
+msgstr "Settimana impegnativa al lavoro, ospiti…"
 
 #: src/components/GiftPage.tsx
 msgid "A coach that builds your workouts around your goal, your days and your equipment, and changes them when your week does."
-msgstr "Un coach che costruisce gli allenamenti attorno al tuo obiettivo, ai tuoi giorni e alla tua attrezzatura, e li cambia quando cambia la tua settimana."
+msgstr "Un coach che prepara gli allenamenti in base al tuo obiettivo, ai tuoi giorni e alla tua attrezzatura, e li cambia quando cambia la tua settimana."
 
 #: src/components/Coach.tsx
 msgid "A few quick questions first."
@@ -731,7 +731,7 @@ msgstr "Attività praticate"
 
 #: src/lib/traits.ts
 msgid "Acute:chronic load"
-msgstr "Carico acuto:cronico"
+msgstr "Rapporto tra lavoro recente e abituale"
 
 #: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
@@ -762,15 +762,15 @@ msgstr "Aggiungi qualcosa o fai una domanda"
 
 #: src/components/ProfileCards.tsx
 msgid "Add to disliked"
-msgstr "Tra quelli che non piacciono"
+msgstr "Aggiungi a “Non mi piace”"
 
 #: src/components/ProfileCards.tsx
 msgid "Add to liked"
-msgstr "Tra quelli che piacciono"
+msgstr "Aggiungi a “Mi piace”"
 
 #: src/components/ProfileCards.tsx
 msgid "Add to never"
-msgstr "Tra quelli da evitare"
+msgstr "Aggiungi a “Mai”"
 
 #: src/components/ValueEditor.tsx
 msgid "Add…"
@@ -808,7 +808,7 @@ msgstr "Admin e membri di prova non sono contati."
 
 #: src/components/Consent.tsx
 msgid "Adults, 18 and over. The coach plans training; it isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor."
-msgstr "Solo per maggiorenni. Il coach pianifica l’allenamento, non dà consigli medici. Se qualcosa non va, come dolore al petto, svenimenti o formicolii, fermati e vai da un medico."
+msgstr "Solo per maggiorenni. Il coach pianifica l’allenamento, non dà consigli medici. Se qualcosa non va, come dolore al petto, svenimenti o intorpidimento, fermati e vai da un medico."
 
 #: src/components/ProfileCards.tsx
 msgid "Advanced"
@@ -839,7 +839,7 @@ msgstr "In anticipo"
 
 #: src/components/Today.tsx
 msgid "All answered. Check it and build your plan."
-msgstr "Tutto risposto. Controlla e crea il tuo programma."
+msgstr "Hai risposto a tutto. Controlla e crea il tuo programma."
 
 #: src/components/SetupFlow.tsx
 msgid "All good"
@@ -859,7 +859,7 @@ msgstr "Tetto per tutti i membri"
 
 #: src/components/Admin.tsx
 msgid "all members this month, you excluded"
-msgstr "tutti i membri questo mese, tu escluso"
+msgstr "tutti i membri questo mese, esclusi i tuoi dati"
 
 #: src/components/You.tsx
 msgid "All your data is deleted: your plan, logged workouts, profile and chat with the coach. Connected apps are disconnected."
@@ -867,7 +867,7 @@ msgstr "Tutti i tuoi dati sono stati eliminati: il programma, gli allenamenti se
 
 #: src/components/UpdatingNotice.tsx
 msgid "Alpeak is updating. Back in a moment."
-msgstr "Alpeak si sta aggiornando. Torna tra un attimo."
+msgstr "Alpeak si sta aggiornando. Sarà di nuovo disponibile tra un attimo."
 
 #: src/lib/updating.ts
 msgid "Alpeak is updating. Try again in a few seconds."
@@ -879,7 +879,7 @@ msgstr "Hai già un abbonamento? Ripristinalo"
 
 #: src/components/KnownWeights.tsx
 msgid "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
-msgstr "Conosci già un peso con cui fai qualche ripetizione pulita? Aggiungilo, con quante ripetizioni. Lascia stare quello che non sai: parti leggero e i prossimi allenamenti si adattano a come è andata."
+msgstr "Conosci già un peso con cui fai qualche ripetizione pulita? Aggiungilo, con quante ripetizioni. Salta quello che non sai: si parte con pesi leggeri e i prossimi allenamenti si adattano a come è andata."
 
 #: src/components/Consent.tsx
 msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
@@ -911,7 +911,7 @@ msgstr "Rispondi"
 
 #: src/components/Coach.tsx
 msgid "Answer with taps instead"
-msgstr "Rispondi con i tocchi"
+msgstr "Rispondi scegliendo un’opzione"
 
 #: src/components/SetupFlow.tsx
 msgid "Any days work"
@@ -935,7 +935,7 @@ msgstr "Chiunque, {perDay} al giorno"
 
 #: src/components/You.tsx
 msgid "Anything else the coach picks up shows here."
-msgstr "Qui compare tutto il resto che il coach capisce di te."
+msgstr "Qui trovi anche tutto il resto che il coach scopre di te."
 
 #: src/components/Feedback.tsx
 msgid "Anything to tell us?"
@@ -947,7 +947,7 @@ msgstr "C’è qualcosa di cui tenere conto?"
 
 #: src/components/MakeItYours.tsx
 msgid "Anything you tell the coach shapes your plan, now and every week after."
-msgstr "Tutto quello che dici al coach dà forma al tuo programma, ora e ogni settimana."
+msgstr "Tutto quello che dici al coach entra nel tuo programma, da subito e in ogni settimana successiva."
 
 #: src/components/AppearanceSheet.tsx
 #: src/components/You.tsx
@@ -981,7 +981,7 @@ msgstr "Appena posso"
 
 #: src/components/Tour.tsx
 msgid "Ask anything, or say how you feel: sore, short on time, away for a few days. The coach changes your plan to fit."
-msgstr "Chiedi quello che vuoi, o di’ come ti senti: indolenzimento, poco tempo, via per qualche giorno. Il coach adatta il programma."
+msgstr "Chiedi quello che vuoi o di’ al coach come va: muscoli indolenziti, poco tempo, qualche giorno fuori casa. Il coach adatta il programma."
 
 #: src/components/Activities.tsx
 #: src/components/SwapSheet.tsx
@@ -1011,17 +1011,17 @@ msgstr "Eviti {0}"
 
 #: src/components/EventCards.tsx
 msgid "Away"
-msgstr "Via"
+msgstr "Fuori casa"
 
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
 msgid "Away or busy"
-msgstr "Via o pieno di impegni"
+msgstr "Fuori casa o molti impegni"
 
 #. placeholder {0}: ev.activity
 #: src/components/EventCards.tsx
 msgid "Away: {0}"
-msgstr "Via: {0}"
+msgstr "Fuori casa: {0}"
 
 #: src/components/Admin.tsx
 #: src/components/Coach.tsx
@@ -1050,7 +1050,7 @@ msgstr "Torna ad Alpeak"
 #. placeholder {0}: partner.display_name
 #: src/components/LiveWorkout.tsx
 msgid "back to back with {0}"
-msgstr "una dopo l’altra con {0}"
+msgstr "subito dopo {0}, senza pausa"
 
 #: src/components/You.tsx
 msgid "Back to Profile"
@@ -1135,7 +1135,7 @@ msgstr "record {0} rip."
 #. placeholder {0}: num(info.best_e1rm_kg)
 #: src/components/ProfileCards.tsx
 msgid "best about {0} kg"
-msgstr "record circa {0} kg"
+msgstr "record: circa {0} kg"
 
 #. placeholder {0}: st.actual_set
 #: src/components/Forecast.tsx
@@ -1174,20 +1174,20 @@ msgstr "bpm"
 
 #: src/components/Integrations.tsx
 msgid "Bring in the workouts and sleep your phone already has, from your watch, ring or other apps. The coach plans around how you train and recover."
-msgstr "Porta qui gli allenamenti e il sonno che il telefono ha già, dall’orologio, dall’anello o da altre app. Il coach pianifica in base a come ti alleni e recuperi."
+msgstr "Importa gli allenamenti e il sonno che il telefono ha già registrato da orologio, anello o altre app. Il coach pianifica in base a come ti alleni e recuperi."
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Bring the workout back"
-msgstr "Rimetti l’allenamento"
+msgstr "Ripristina l’allenamento"
 
 #: src/components/Integrations.tsx
 msgid "Brings in"
-msgstr "Porta qui"
+msgstr "Importa"
 
 #: src/components/ProfileCards.tsx
 msgid "Build muscle"
-msgstr "Mettere su muscoli"
+msgstr "Aumentare la massa muscolare"
 
 #: src/components/Plan.tsx
 msgid "Build one with the coach"
@@ -1195,7 +1195,7 @@ msgstr "Creane uno con il coach"
 
 #: src/components/setupCoach.ts
 msgid "Building muscle: moderate weights, and the last reps of each set feel hard."
-msgstr "Mettere su muscoli: pesi medi, e le ultime ripetizioni di ogni serie sono dure."
+msgstr "Aumentare la massa muscolare: pesi medi, e le ultime ripetizioni di ogni serie sono dure."
 
 #: src/components/Coach.tsx
 msgid "Building your plan"
@@ -1211,7 +1211,7 @@ msgstr "burpee"
 
 #: src/components/EventCards.tsx
 msgid "Busy"
-msgstr "Pieno di impegni"
+msgstr "Molti impegni"
 
 #: src/components/Membership.tsx
 msgid "Buy"
@@ -1239,7 +1239,7 @@ msgstr "Puoi aggiungere un allenamento oggi?"
 
 #: src/components/HowToSheet.tsx
 msgid "Can't load this right now. Try again when you're online."
-msgstr "Non si riesce a caricare ora. Riprova quando sei online."
+msgstr "Impossibile caricare il contenuto. Riprova quando sei online."
 
 #: src/components/GuestSetup.tsx
 msgid "Can't reach Alpeak"
@@ -1295,7 +1295,7 @@ msgstr "Cambiato dal"
 
 #: src/components/ProfileCards.tsx
 msgid "Changes the extra exercises often, up to three new ones every few weeks."
-msgstr "Cambia spesso gli esercizi extra, fino a tre nuovi ogni poche settimane."
+msgstr "Cambia spesso gli esercizi extra: fino a tre nuovi a distanza di qualche settimana."
 
 #: src/components/You.tsx
 msgid "Changes to your week"
@@ -1335,7 +1335,7 @@ msgstr "Check-in"
 
 #: src/components/LoginPage.tsx
 msgid "Checking…"
-msgstr "Verifica…"
+msgstr "Verifica in corso…"
 
 #: src/lib/muscles.ts
 msgid "chest"
@@ -1355,7 +1355,7 @@ msgstr "Cancella"
 
 #: src/components/ProfileCards.tsx
 msgid "Clears after 4 days, or as soon as you say it's fine."
-msgstr "Sparisce dopo 4 giorni, o appena dici che va bene."
+msgstr "Si toglie da solo dopo 4 giorni, o appena mi dici che è passato."
 
 #: src/components/EventCards.tsx
 #: src/components/LiveWorkout.tsx
@@ -1409,7 +1409,7 @@ msgstr "Coach, incluso"
 
 #: src/components/WhySheet.tsx
 msgid "Coaching practice"
-msgstr "Pratica di allenamento"
+msgstr "Prassi consolidata"
 
 #: src/components/ProfileCards.tsx
 msgid "Coaching style"
@@ -1449,7 +1449,7 @@ msgstr "Confermato"
 
 #: src/components/Membership.tsx
 msgid "Confirming your payment…"
-msgstr "Conferma del pagamento…"
+msgstr "Conferma del pagamento in corso…"
 
 #. placeholder {0}: provider.name
 #: src/components/Integrations.tsx
@@ -1629,11 +1629,11 @@ msgstr "Giorno libero"
 
 #: src/components/Progress.tsx
 msgid "Day one vs now"
-msgstr "Il primo giorno e oggi"
+msgstr "Dal primo giorno a oggi"
 
 #: src/components/SetupFlow.tsx
 msgid "Day to day"
-msgstr "Ogni giorno"
+msgstr "Vita di tutti i giorni"
 
 #: src/components/Admin.tsx
 msgid "days"
@@ -1671,11 +1671,11 @@ msgstr "Elimina tutto"
 
 #: src/components/SessionSheets.tsx
 msgid "Delete log"
-msgstr "Elimina registrazione"
+msgstr "Elimina i dati segnati"
 
 #: src/components/SessionSheets.tsx
 msgid "Delete log?"
-msgstr "Eliminare la registrazione?"
+msgstr "Eliminare i dati segnati?"
 
 #: src/components/You.tsx
 msgid "Delete my account"
@@ -1725,7 +1725,7 @@ msgstr "Sviluppatore"
 
 #: src/components/LikeAsk.tsx
 msgid "Did you like {name}?"
-msgstr "Ti è piaciuto {name}?"
+msgstr "{name}: ti è piaciuto questo esercizio?"
 
 #: src/components/LikeAsk.tsx
 msgid "Did you like it?"
@@ -1785,7 +1785,7 @@ msgstr "Fatto"
 
 #: src/components/SetupFlow.tsx
 msgid "Done any strength training before?"
-msgstr "Hai già fatto pesi?"
+msgstr "Hai mai fatto allenamento con i pesi?"
 
 #: src/components/SessionSheets.tsx
 msgid "Done as prescribed"
@@ -1794,7 +1794,7 @@ msgstr "Fatto come previsto"
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Done back to back"
-msgstr "Una dopo l’altra"
+msgstr "Uno dopo l’altro"
 
 #. placeholder {0}: p.planned_display_name
 #: src/components/SessionSheets.tsx
@@ -1852,7 +1852,7 @@ msgstr "leggero"
 
 #: src/components/SessionSheets.tsx
 msgid "Easy {r} between efforts, keep moving"
-msgstr "{r} tranquilli tra uno sforzo e l’altro, senza fermarti"
+msgstr "Tra uno sforzo e l’altro, {r} a ritmo blando senza fermarti"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
@@ -1862,7 +1862,7 @@ msgstr "Ritmo tranquillo"
 
 #: src/components/LiveWorkout.tsx
 msgid "Easy to finish"
-msgstr "Facile da finire"
+msgstr "Defaticamento"
 
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -1876,11 +1876,11 @@ msgstr "Modifica"
 
 #: src/components/WhySheet.tsx
 msgid "Effort"
-msgstr "Fatica"
+msgstr "Sforzo"
 
 #: src/lib/plan.ts
 msgid "effort {v} out of 10"
-msgstr "fatica {v} su 10"
+msgstr "sforzo {v} su 10"
 
 #: src/components/SetupFlow.tsx
 msgid "Elbow"
@@ -1927,7 +1927,7 @@ msgstr "Attrezzatura"
 
 #: src/lib/skips.ts
 msgid "Equipment taken"
-msgstr "Attrezzo non libero"
+msgstr "Attrezzo occupato"
 
 #: src/components/ProfileCards.tsx
 msgid "Evening"
@@ -2016,11 +2016,11 @@ msgstr "Feedback"
 #. placeholder {0}: tip.feel
 #: src/components/LiveWorkout.tsx
 msgid "Feel it in {0}."
-msgstr "Lo senti in: {0}."
+msgstr "Dove lo senti: {0}."
 
 #: src/components/HowToSheet.tsx
 msgid "Feel it in:"
-msgstr "Lo senti in:"
+msgstr "Dove lo senti:"
 
 #: src/components/Coach.tsx
 msgid "Feeling good"
@@ -2028,7 +2028,7 @@ msgstr "Sto bene"
 
 #: src/components/setupCoach.ts
 msgid "Feeling healthier: steady work that keeps you strong without wearing you out."
-msgstr "Stare meglio: un lavoro costante che ti tiene in forza senza sfinirti."
+msgstr "Stare meglio: un lavoro costante che ti mantiene forte senza sfinirti."
 
 #: src/components/ProfileCards.tsx
 msgid "Female"
@@ -2056,16 +2056,16 @@ msgstr "Cerca"
 
 #: src/components/ProfileCards.tsx
 msgid "Fine-tune"
-msgstr "Rifinisci"
+msgstr "Regola"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/SetupFlow.tsx
 msgid "Finish"
-msgstr "Fine"
+msgstr "Termina"
 
 #: src/components/Today.tsx
 msgid "Finish setting up"
-msgstr "Finisci di impostare"
+msgstr "Completa la configurazione"
 
 #: src/components/SyncBar.tsx
 msgid "Finished after {elapsed}"
@@ -2110,7 +2110,7 @@ msgstr "Prova gratuita"
 
 #: src/components/Membership.tsx
 msgid "Free trial until {until}. No card needed until then."
-msgstr "Prova gratuita fino al {until}. Nessuna carta fino ad allora."
+msgstr "Prova gratuita fino al {until}. Fino ad allora non serve la carta."
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "French"
@@ -2181,7 +2181,7 @@ msgstr "Garmin collegato"
 
 #: src/components/ProfileCards.tsx
 msgid "General fitness"
-msgstr "Forma generale"
+msgstr "Migliorare la forma fisica"
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "German"
@@ -2206,7 +2206,7 @@ msgstr "Diventare più forte"
 
 #: src/components/setupCoach.ts
 msgid "Getting back in shape: we start easier than you'd think and build up each week."
-msgstr "Rimettersi in forma: partiamo più leggeri di quanto pensi e aumentiamo ogni settimana."
+msgstr "Rimettersi in forma: partiamo con più calma di quanto pensi e aumentiamo ogni settimana."
 
 #: src/components/ProfileCards.tsx
 msgid "getting better"
@@ -2214,7 +2214,7 @@ msgstr "in miglioramento"
 
 #: src/components/setupCoach.ts
 msgid "Getting fitter: strength and some cardio, so everyday things feel easier."
-msgstr "Essere più in forma: forza e un po’ di cardio, così le cose di tutti i giorni pesano meno."
+msgstr "Migliorare la forma fisica: forza e un po’ di cardio, così le cose di tutti i giorni pesano meno."
 
 #: src/components/setupCoach.ts
 msgid "Getting stronger: a few big lifts, a little heavier as the weeks go by."
@@ -2238,7 +2238,7 @@ msgstr "I regali non sono ancora in vendita."
 
 #: src/components/GiftPage.tsx
 msgid "Give 3 months of training that fits their life."
-msgstr "Regala 3 mesi di allenamento che segue la sua vita."
+msgstr "Regala 3 mesi di allenamento su misura per la sua vita."
 
 #: src/components/GiftPage.tsx
 msgid "Give Alpeak"
@@ -2258,7 +2258,7 @@ msgstr "Vai"
 
 #: src/components/ProfileCards.tsx
 msgid "Go by my workouts"
-msgstr "Segui i miei allenamenti"
+msgstr "Basati sui miei allenamenti"
 
 #: src/components/WhySheet.tsx
 #: src/lib/traits.ts
@@ -2336,11 +2336,11 @@ msgstr "Salute"
 
 #: src/components/Integrations.tsx
 msgid "Health Connect isn't set up on this phone yet. Open it to install it, then try again."
-msgstr "Health Connect non è ancora configurato su questo telefono. Aprilo per installarlo, poi riprova."
+msgstr "Connessione Salute non è ancora configurata su questo telefono. Aprila per installarla, poi riprova."
 
 #: src/components/Integrations.tsx
 msgid "Health isn't available on this device."
-msgstr "Salute non è disponibile su questo dispositivo."
+msgstr "L’app Salute non è disponibile su questo dispositivo."
 
 #: src/components/SetupFlow.tsx
 msgid "Heavier"
@@ -2458,7 +2458,7 @@ msgstr "Come fanno di solito i coach. Nessuno studio verifica direttamente quest
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 msgid "How did {0} feel?"
-msgstr "Com’è andato {0}?"
+msgstr "{0}: com’è andata?"
 
 #: src/components/LogReview.tsx
 msgid "How did it feel?"
@@ -2491,7 +2491,7 @@ msgstr "Quanto spingere"
 
 #: src/components/MakeItYours.tsx
 msgid "How I like to be coached"
-msgstr "Come mi piace allenarmi"
+msgstr "Come voglio che il coach mi segua"
 
 #: src/components/Admin.tsx
 msgid "How it's going"
@@ -2624,7 +2624,7 @@ msgstr "Sceglierò solo esercizi che puoi fare con quello che hai."
 
 #: src/components/setupCoach.ts
 msgid "I'll start a little gentler and end each workout with some balance work."
-msgstr "All’inizio un po’ più di calma, e ogni allenamento si chiude con un po’ di equilibrio."
+msgstr "All’inizio andiamo con più calma, e ogni allenamento si chiude con qualche esercizio di equilibrio."
 
 #: src/components/GuestSetup.tsx
 msgid "I'm 18 or older, and I agree that AI uses my training and health data to coach me."
@@ -2636,16 +2636,16 @@ msgstr "Ho almeno 18 anni."
 
 #: src/components/Today.tsx
 msgid "I'm not away after all"
-msgstr "Alla fine non sono via"
+msgstr "Alla fine non parto"
 
 #: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
 msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
-msgstr "Sono il tuo coach. Raccontami qualcosa di te e costruirò l’allenamento attorno alla tua settimana, poi lo adatterò strada facendo."
+msgstr "Sono il tuo coach. Raccontami qualcosa di te: preparo un allenamento su misura per la tua settimana e lo adatto strada facendo."
 
 #: src/components/Consent.tsx
 msgid "If you joined through a link with a short code in it, like an ad or a post, we keep that code to see which links bring people, only as totals."
-msgstr "Se arrivi da un link con un codice breve, come una pubblicità o un post, teniamo quel codice per capire quali link portano persone, solo come totali."
+msgstr "Se arrivi da un link con un codice breve, come una pubblicità o un post, conserviamo quel codice per capire quali link portano nuovi iscritti, solo in forma aggregata."
 
 #: src/components/SetupFlow.tsx
 msgid "If you know it"
@@ -2653,7 +2653,7 @@ msgstr "Se lo sai"
 
 #: src/components/You.tsx
 msgid "If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app."
-msgstr "Se impedisci all’app di usare i tuoi dati, smette di sincronizzare, di allenarti e di usarli con l’AI. I dati restano: puoi ancora scaricarli, o riprendere da dove eri accettando di nuovo la prossima volta che apri l’app."
+msgstr "Se impedisci all’app di usare i tuoi dati, smette di sincronizzare, di allenarti e di usarli con l’AI. I dati restano: puoi ancora scaricarli, o riprendere da dove avevi lasciato accettando di nuovo la prossima volta che apri l’app."
 
 #: src/components/Admin.tsx
 msgid "In Garmin's developer portal, use this as the app's redirect address:"
@@ -2698,7 +2698,7 @@ msgstr "Al posto di {name}"
 
 #: src/components/TakenSheet.tsx
 msgid "Instead, for now"
-msgstr "Invece, per ora"
+msgstr "Per ora, al suo posto"
 
 #: src/components/ProfileCards.tsx
 msgid "Intermediate"
@@ -2724,7 +2724,7 @@ msgstr "Invito inviato a {0}, iscrizione in attesa"
 
 #: src/components/Admin.tsx
 msgid "Invited. Email isn't set up, so tell them yourself."
-msgstr "Invito fatto. L’email non è configurata: avvisa tu."
+msgstr "Invito inviato. L’email non è configurata: diglielo tu."
 
 #: src/components/AdminInsights.tsx
 msgid "iPhone app"
@@ -2770,7 +2770,7 @@ msgstr "Tieni"
 
 #: src/components/ProfileCards.tsx
 msgid "Keep at least one kind of equipment"
-msgstr "Tieni almeno un tipo di attrezzatura"
+msgstr "Seleziona almeno un tipo di attrezzatura"
 
 #: src/components/ProfileCards.tsx
 msgid "Keep in mind"
@@ -2795,7 +2795,7 @@ msgstr "kg"
 
 #: src/components/LiveWorkout.tsx
 msgid "kg each"
-msgstr "kg l’uno"
+msgstr "kg ciascuno"
 
 #: src/components/KnownWeights.tsx
 #: src/components/LogReview.tsx
@@ -2862,7 +2862,7 @@ msgstr "ginocchio sinistro"
 
 #: src/components/You.tsx
 msgid "left knee (commas make a list)"
-msgstr "ginocchio sinistro (le virgole fanno un elenco)"
+msgstr "ginocchio sinistro (separa le voci con una virgola)"
 
 #: src/components/ProfileCards.tsx
 msgid "Left out unless you ask for them."
@@ -2981,7 +2981,7 @@ msgstr "probabilmente {0}-{1}"
 #. placeholder {0}: liked.join(', ')
 #: src/components/ProfileCards.tsx
 msgid "Likes {0}"
-msgstr "Ti piace {0}"
+msgstr "Ti piacciono: {0}"
 
 #: src/components/ProfileCards.tsx
 msgid "Limitations"
@@ -3023,7 +3023,7 @@ msgstr "Segna un allenamento che ho fatto"
 
 #: src/components/SessionSheets.tsx
 msgid "Log deleted"
-msgstr "Registrazione eliminata"
+msgstr "Dati segnati eliminati"
 
 #: src/components/SessionSheets.tsx
 msgid "Log workout"
@@ -3044,7 +3044,7 @@ msgstr "Allenamento segnato"
 
 #: src/components/AdminInsights.tsx
 msgid "Logs deleted"
-msgstr "Registrazioni eliminate"
+msgstr "Dati segnati eliminati"
 
 #: src/lib/traits.ts
 msgid "Longest recent run"
@@ -3060,7 +3060,7 @@ msgstr "Perdere peso"
 
 #: src/components/setupCoach.ts
 msgid "Losing weight: lifting keeps your muscle, so what you lose is fat. Plus a little cardio."
-msgstr "Perdere peso: allenarsi con i pesi conserva i muscoli, così quello che perdi è grasso. Più un po’ di cardio."
+msgstr "Perdere peso: allenarsi con i pesi conserva i muscoli, così quello che perdi è grasso. E in più un po’ di cardio."
 
 #: src/components/ProfileCards.tsx
 msgid "Lots of variety"
@@ -3108,7 +3108,7 @@ msgstr "Rendi admin"
 
 #: src/components/MakeItYours.tsx
 msgid "Make the coach yours"
-msgstr "Fai tuo il coach"
+msgstr "Personalizza il coach"
 
 #: src/components/Coach.tsx
 msgid "Making sure it all fits together"
@@ -3309,7 +3309,7 @@ msgstr "Collo"
 
 #: src/components/Today.tsx
 msgid "Needs attention"
-msgstr "Da guardare"
+msgstr "Da controllare"
 
 #: src/components/Admin.tsx
 msgid "never"
@@ -3360,7 +3360,7 @@ msgstr "Novità"
 
 #: src/components/SignIn.tsx
 msgid "New here? Start with a few questions"
-msgstr "Prima volta qui? Parti da qualche domanda"
+msgstr "Prima volta qui? Inizia con qualche domanda"
 
 #: src/components/WhatsNew.tsx
 msgid "New in Alpeak"
@@ -3385,11 +3385,11 @@ msgstr "I nuovi accessi aspettano finché non li fai entrare. La prova parte da 
 
 #: src/components/setupCoach.ts
 msgid "New to it: simple moves first, and each one shows you how it's done."
-msgstr "Alle prime armi: prima movimenti semplici, e ognuno ti mostra come si fa."
+msgstr "Alle prime armi: prima movimenti semplici, ognuno con la spiegazione di come si fa."
 
 #: src/components/Membership.tsx
 msgid "New Year price. Then {monthly} a month, cancel any time."
-msgstr "Prezzo di Capodanno. Poi {monthly} al mese, disdici quando vuoi."
+msgstr "Prezzo di inizio anno. Poi {monthly} al mese, disdici quando vuoi."
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
@@ -3412,7 +3412,7 @@ msgstr "Prossima serie"
 #. placeholder {0}: focusLabel(next.focus)
 #: src/components/Coach.tsx
 msgid "Next up: **{0}**, {when}. How are you feeling?"
-msgstr "Il prossimo: **{0}**, {when}. Come ti senti?"
+msgstr "Prossimo allenamento: **{0}**, {when}. Come ti senti?"
 
 #: src/components/Today.tsx
 #: src/lib/plan.ts
@@ -3429,7 +3429,7 @@ msgstr "Poi {target} ti chiede di accedere e scegliere cosa condividere."
 
 #: src/components/Integrations.tsx
 msgid "Next, Health Connect asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
-msgstr "Poi Health Connect ti chiede cosa condividere. Allenamenti e sonno contano di più; i dati sul battito aiutano il coach a valutare il tuo recupero."
+msgstr "Poi Connessione Salute ti chiede cosa condividere. Allenamenti e sonno contano di più; i dati sul battito aiutano il coach a valutare il tuo recupero."
 
 #: src/components/Integrations.tsx
 msgid "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
@@ -3438,7 +3438,7 @@ msgstr "Poi l’iPhone ti chiede cosa condividere. Allenamenti e sonno contano d
 #. placeholder {0}: p.display_name
 #: src/components/LiveWorkout.tsx
 msgid "Next: how to do {0}"
-msgstr "Il prossimo: come si fa {0}"
+msgstr "Prossimo esercizio: {0}, come si fa"
 
 #: src/components/ProfileCards.tsx
 #: src/components/ValueEditor.tsx
@@ -3470,7 +3470,7 @@ msgstr "Niente attrezzatura"
 
 #: src/components/setupCoach.ts
 msgid "No equipment is fine: bodyweight moves that get harder as you do."
-msgstr "Senza attrezzatura va benissimo: esercizi a corpo libero che diventano più difficili man mano."
+msgstr "Senza attrezzatura va benissimo: esercizi a corpo libero che diventano più difficili man mano che migliori."
 
 #: src/components/DoneInsteadSheet.tsx
 msgid "No exercise by that name."
@@ -3526,11 +3526,11 @@ msgstr "Per questo non è stato registrato nessun motivo. È stato aggiunto o ca
 
 #: src/lib/skips.ts
 msgid "No time"
-msgstr "Niente tempo"
+msgstr "Non ho tempo"
 
 #: src/components/Today.tsx
 msgid "No training this day."
-msgstr "Niente allenamento questo giorno."
+msgstr "Nessun allenamento in questo giorno."
 
 #: src/components/Today.tsx
 msgid "No workout logged."
@@ -3578,7 +3578,7 @@ msgstr "Non fa per me"
 
 #: src/components/ProfileCards.tsx
 msgid "Not known yet"
-msgstr "Non si sa ancora"
+msgstr "Ancora da scoprire"
 
 #: src/components/Consent.tsx
 #: src/components/ProfileCards.tsx
@@ -3612,15 +3612,15 @@ msgstr "Nota salvata"
 
 #: src/components/LiveWorkout.tsx
 msgid "Noted: {e} felt easy, {h} felt hard. Your next workouts take that into account."
-msgstr "Segnato: {e} facile, {h} duro. I prossimi allenamenti ne tengono conto."
+msgstr "Preso nota: facile {e}, difficile {h}. I prossimi allenamenti ne tengono conto."
 
 #: src/components/LiveWorkout.tsx
 msgid "Noted: {e} felt easy. Your next workouts take that into account."
-msgstr "Segnato: {e} facile. I prossimi allenamenti ne tengono conto."
+msgstr "Preso nota: facile {e}. I prossimi allenamenti ne tengono conto."
 
 #: src/components/LiveWorkout.tsx
 msgid "Noted: {h} felt hard. Your next workouts take that into account."
-msgstr "Segnato: {h} duro. I prossimi allenamenti ne tengono conto."
+msgstr "Preso nota: difficile {h}. I prossimi allenamenti ne tengono conto."
 
 #: src/components/Today.tsx
 msgid "Nothing scheduled"
@@ -3640,7 +3640,7 @@ msgstr "Niente da ripristinare su questo account Google."
 
 #: src/components/Integrations.tsx
 msgid "Nothing was shared. To connect, allow at least workouts or sleep in Health Connect, then try again."
-msgstr "Non è stato condiviso niente. Per collegarti, consenti almeno allenamenti o sonno in Health Connect, poi riprova."
+msgstr "Non è stato condiviso niente. Per collegarti, consenti almeno allenamenti o sonno in Connessione Salute, poi riprova."
 
 #: src/components/Integrations.tsx
 msgid "Nothing was shared. To connect, allow at least workouts or sleep, then try again."
@@ -3691,7 +3691,7 @@ msgstr "Offline. Coach non disponibile."
 
 #: src/components/Plan.tsx
 msgid "Offline. Showing the saved plan; logs are queued."
-msgstr "Offline. Vedi il programma salvato; gli allenamenti segnati partiranno dopo."
+msgstr "Offline. Vedi il programma salvato; gli allenamenti segnati si sincronizzeranno appena torni online."
 
 #: src/components/Today.tsx
 msgid "OK"
@@ -3709,11 +3709,11 @@ msgstr "Ci penso io: il programma si aggiorna tra un attimo."
 
 #: src/components/Forecast.tsx
 msgid "On track"
-msgstr "In linea"
+msgstr "Nei tempi"
 
 #: src/components/ProfileCards.tsx
 msgid "One or two new exercises every few weeks, each with a reason."
-msgstr "Uno o due esercizi nuovi ogni poche settimane, ognuno con un motivo."
+msgstr "Uno o due esercizi nuovi a distanza di qualche settimana, ognuno con il suo perché."
 
 #: src/components/ProfileCards.tsx
 msgid "One plain line of why, only when it matters."
@@ -3729,7 +3729,7 @@ msgstr "Solo quello che serve per allenarti: obiettivi, profilo e programma di a
 
 #: src/components/Integrations.tsx
 msgid "Open Health Connect"
-msgstr "Apri Health Connect"
+msgstr "Apri Connessione Salute"
 
 #: src/components/GiftPage.tsx
 msgid "Open my gift"
@@ -3741,19 +3741,19 @@ msgstr "Apertura di {target}…"
 
 #: src/components/LoginPage.tsx
 msgid "Opening Apple…"
-msgstr "Apertura di Apple…"
+msgstr "Apro Apple…"
 
 #: src/components/LoginPage.tsx
 msgid "Opening Google…"
-msgstr "Apertura di Google…"
+msgstr "Apro Google…"
 
 #: src/components/GiftPage.tsx
 msgid "Opening payment…"
-msgstr "Apertura del pagamento…"
+msgstr "Apro il pagamento…"
 
 #: src/components/SignIn.tsx
 msgid "Opening sign-in…"
-msgstr "Apertura dell’accesso…"
+msgstr "Apro la pagina di accesso…"
 
 #: src/components/Membership.tsx
 msgid "Opening…"
@@ -3811,20 +3811,20 @@ msgstr "Altri sport che faccio"
 #. placeholder {0}: weekday(eased.date)
 #: src/components/Activities.tsx
 msgid "Outside your plan, so {0}'s {name} workout is lighter for the muscles it worked."
-msgstr "Fuori dal programma, quindi l’allenamento {name} di {0} è più leggero per i muscoli che ha fatto lavorare."
+msgstr "Fuori dal programma: l’allenamento {name} di {0} è alleggerito per i muscoli che questa attività ha già fatto lavorare."
 
 #: src/components/Activities.tsx
 msgid "Outside your plan, so today's {name} workout is lighter for the muscles it worked."
-msgstr "Fuori dal programma, quindi l’allenamento {name} di oggi è più leggero per i muscoli che ha fatto lavorare."
+msgstr "Fuori dal programma: l’allenamento {name} di oggi è alleggerito per i muscoli che questa attività ha già fatto lavorare."
 
 #. placeholder {0}: weekday(next.date)
 #: src/components/Activities.tsx
 msgid "Outside your plan. It worked your {muscles}, which {0}'s {name} workout trains too."
-msgstr "Fuori dal programma. Ha fatto lavorare {muscles}, che allena anche l’allenamento {name} di {0}."
+msgstr "Fuori dal programma. Ha fatto lavorare {muscles}, gli stessi muscoli dell’allenamento {name} di {0}."
 
 #: src/components/Activities.tsx
 msgid "Outside your plan. It worked your {muscles}, which today's {name} workout trains too."
-msgstr "Fuori dal programma. Ha fatto lavorare {muscles}, che allena anche l’allenamento {name} di oggi."
+msgstr "Fuori dal programma. Ha fatto lavorare {muscles}, gli stessi muscoli dell’allenamento {name} di oggi."
 
 #: src/components/Activities.tsx
 msgid "Outside your plan. Nothing to change."
@@ -3881,7 +3881,7 @@ msgstr "Persone"
 
 #: src/components/Admin.tsx
 msgid "People I let in"
-msgstr "Persone che ho fatto entrare"
+msgstr "Persone che ho ammesso"
 
 #: src/components/ProfileCards.tsx
 msgid "Pick"
@@ -3889,7 +3889,7 @@ msgstr "Scegli"
 
 #: src/components/SetupFlow.tsx
 msgid "Pick {days} days, or Any days work."
-msgstr "Scegli {days} giorni, o Va bene qualsiasi giorno."
+msgstr "Scegli {days} giorni, oppure “Va bene qualsiasi giorno”."
 
 #: src/lib/plan.ts
 msgid "Pick a weight that makes the last reps hard"
@@ -3913,7 +3913,7 @@ msgstr "Scegli quello che conta di più adesso."
 
 #: src/components/ProfileCards.tsx
 msgid "Pick where you train first, then fine-tune each kind below."
-msgstr "Scegli prima dove ti alleni, poi rifinisci ogni tipo qui sotto."
+msgstr "Scegli prima dove ti alleni, poi regola i dettagli qui sotto."
 
 #: src/components/ProfileCards.tsx
 msgid "Picked first when they fit."
@@ -4000,7 +4000,7 @@ msgstr "Preferisco non dirlo"
 
 #: src/components/ProfileCards.tsx
 msgid "Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear."
-msgstr "Preferisco viene scelto per primo. Ce l’ho è quello che il coach può usare. Mai vuol dire mai, anche se lo chiedi per nome. Il corpo libero è sempre disponibile. Tocca di nuovo per togliere."
+msgstr "Con “Preferisco” l’attrezzo viene scelto per primo. Con “Ce l’ho” il coach può usarlo. “Mai” vuol dire mai, anche se lo chiedi per nome. Il corpo libero è sempre disponibile. Tocca di nuovo per togliere la scelta."
 
 #: src/components/You.tsx
 #: src/lib/traits.ts
@@ -4046,7 +4046,7 @@ msgstr "Progressione"
 
 #: src/lib/plan.ts
 msgid "Pull"
-msgstr "Tirata"
+msgstr "Trazione"
 
 #: src/components/ProfileCards.tsx
 msgid "Pull-up bar"
@@ -4091,7 +4091,7 @@ msgstr "Leggi l’informativa sulla privacy"
 
 #: src/components/ProfileCards.tsx
 msgid "Readiness"
-msgstr "Prontezza"
+msgstr "Prontezza all’allenamento"
 
 #: src/components/Coach.tsx
 msgid "Reading your message"
@@ -4244,7 +4244,7 @@ msgstr "Riprendi l’allenamento"
 
 #: src/components/ProfileCards.tsx
 msgid "Returning"
-msgstr "Di ritorno"
+msgstr "In ripresa"
 
 #: src/components/Plan.tsx
 msgid "Review my progress"
@@ -4252,15 +4252,15 @@ msgstr "Come sto andando?"
 
 #: src/components/You.tsx
 msgid "Rework"
-msgstr "Rifai"
+msgstr "Adatta"
 
 #: src/components/Coach.tsx
 msgid "Reworking your weeks"
-msgstr "Rifaccio le tue settimane"
+msgstr "Riorganizzo le prossime settimane"
 
 #: src/components/LiveWorkout.tsx
 msgid "Right"
-msgstr "Destro"
+msgstr "Giusto"
 
 #: src/components/Admin.tsx
 msgid "Role"
@@ -4307,7 +4307,7 @@ msgstr "Salva e adatta la settimana"
 
 #: src/components/ProfileCards.tsx
 msgid "Save and next"
-msgstr "Salva e avanti"
+msgstr "Salva e continua"
 
 #: src/components/Admin.tsx
 msgid "Save caps"
@@ -4495,7 +4495,7 @@ msgstr "Serie {n}: {what}"
 
 #: src/components/WhySheet.tsx
 msgid "Set from what you told the coach."
-msgstr "Impostato da quello che hai detto al coach."
+msgstr "In base a quello che hai detto al coach."
 
 #: src/components/KnownWeights.tsx
 msgid "Set my starting weights"
@@ -4538,7 +4538,7 @@ msgstr "Preparo la tua prima settimana"
 
 #: src/components/You.tsx
 msgid "Setting up your plan and chats use your monthly coaching."
-msgstr "Creare il programma e chattare usano la quota mensile del coach."
+msgstr "La creazione del programma e la chat consumano la quota mensile del coach."
 
 #: src/App.tsx
 #: src/components/SetupFlow.tsx
@@ -4596,7 +4596,7 @@ msgstr "Accedi di nuovo"
 
 #: src/components/GuestSetup.tsx
 msgid "Sign in and your coach builds it right away, ready on any device. No credit card needed."
-msgstr "Accedi e il coach lo crea subito, pronto su ogni dispositivo. Nessuna carta di credito."
+msgstr "Accedi e il coach lo crea subito, pronto su ogni dispositivo. Non serve la carta di credito."
 
 #: src/components/LoginPage.tsx
 msgid "Sign in or create your account"
@@ -4604,7 +4604,7 @@ msgstr "Accedi o crea il tuo account"
 
 #: src/components/SignIn.tsx
 msgid "Sign in to pick up where you left off."
-msgstr "Accedi per riprendere da dove eri."
+msgstr "Accedi per riprendere da dove avevi lasciato."
 
 #: src/components/SignIn.tsx
 msgid "Sign in with email"
@@ -4621,7 +4621,7 @@ msgstr "Esci"
 
 #: src/components/LoginPage.tsx
 msgid "Sign-in is down for a moment"
-msgstr "L’accesso è fermo per un momento"
+msgstr "Accesso temporaneamente non disponibile"
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Signed"
@@ -4648,7 +4648,7 @@ msgstr "Salta"
 
 #: src/components/ProfileCards.tsx
 msgid "Skip and finish"
-msgstr "Salta e finisci"
+msgstr "Salta e concludi"
 
 #: src/components/LiveWorkout.tsx
 msgid "Skip exercise"
@@ -4731,7 +4731,7 @@ msgstr "{form, select, female {Indolenzita} other {Indolenzito}}"
 
 #: src/components/ProfileCards.tsx
 msgid "Sore right now"
-msgstr "Indolenzimento in corso"
+msgstr "Muscoli indolenziti ora"
 
 #: src/components/WhySheet.tsx
 msgid "Soreness"
@@ -4828,11 +4828,11 @@ msgstr "Pesi di partenza impostati per i prossimi allenamenti"
 
 #: src/components/SyncBar.tsx
 msgid "Starting…"
-msgstr "Avvio…"
+msgstr "Avvio in corso…"
 
 #: src/components/Forecast.tsx
 msgid "Starts soon"
-msgstr "Inizia presto"
+msgstr "Inizia a breve"
 
 #: src/components/Membership.tsx
 msgid "Starts when yours ends. Pay once, never renews."
@@ -4840,7 +4840,7 @@ msgstr "Parte quando finisce il tuo. Paghi una volta, non si rinnova."
 
 #: src/components/ProfileCards.tsx
 msgid "Stays well inside what you can do."
-msgstr "Resta ben dentro quello che riesci a fare."
+msgstr "Resta ben entro i tuoi limiti."
 
 #. placeholder {0}: info.rung + 1
 #. placeholder {1}: ladder.rung_names.length
@@ -4876,7 +4876,7 @@ msgstr "Non usare più i miei dati"
 
 #: src/components/CalendarLink.tsx
 msgid "Stopped"
-msgstr "Fermato"
+msgstr "Condivisione interrotta"
 
 #: src/components/SyncBar.tsx
 msgid "Stopped after {elapsed}"
@@ -4991,7 +4991,7 @@ msgstr "Sincronizzazione…"
 #: src/components/LiveWorkout.tsx
 #: src/components/TakenSheet.tsx
 msgid "Taken?"
-msgstr "Attrezzo non libero?"
+msgstr "Occupato?"
 
 #: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"
@@ -5041,7 +5041,7 @@ msgstr "Di’ al coach come sta andando"
 
 #: src/components/Membership.tsx
 msgid "Tell your coach what you want next"
-msgstr "Di’ al coach cosa vuoi dopo"
+msgstr "Di’ al coach come vuoi proseguire"
 
 #. placeholder {0}: p.tempo
 #: src/components/SessionSheets.tsx
@@ -5095,7 +5095,7 @@ msgstr "Non sembra un indirizzo email."
 #: src/components/Coach.tsx
 #: src/components/SetupFlow.tsx
 msgid "That height looks off."
-msgstr "Quest’altezza sembra strana."
+msgstr "Controlla l’altezza: il valore non sembra corretto."
 
 #: src/components/SummitSheet.tsx
 msgid "That took you {pct}% of the way up."
@@ -5104,7 +5104,7 @@ msgstr "Ti ha portato al {pct}% della salita."
 #: src/components/Coach.tsx
 #: src/components/SetupFlow.tsx
 msgid "That weight looks off."
-msgstr "Questo peso sembra strano."
+msgstr "Controlla il peso: il valore non sembra corretto."
 
 #: src/components/Consent.tsx
 msgid "The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it."
@@ -5163,11 +5163,11 @@ msgstr "La vetta"
 
 #: src/components/GiftPage.tsx
 msgid "Their email"
-msgstr "La sua email"
+msgstr "Email del destinatario"
 
 #: src/components/GiftPage.tsx
 msgid "Their name"
-msgstr "Il suo nome"
+msgstr "Nome del destinatario"
 
 #: src/components/GiftPage.tsx
 msgid "They get an email with a code on that day. Their months start when they open it, after their free trial."
@@ -5330,7 +5330,7 @@ msgstr "Storico di allenamento"
 #: src/components/SignIn.tsx
 #: src/components/Welcome.tsx
 msgid "Training that fits <0>you</0>"
-msgstr "L’allenamento che segue <0>te</0>"
+msgstr "L’allenamento su misura per <0>te</0>"
 
 #: src/components/EventCards.tsx
 msgid "Training with dumbbells"
@@ -5453,7 +5453,7 @@ msgstr "Finché non elimini l’account, cosa che puoi fare quando vuoi. I messa
 
 #: src/components/Today.tsx
 msgid "Up next"
-msgstr "Il prossimo"
+msgstr "Prossimo allenamento"
 
 #: src/components/UpdateRequired.tsx
 msgid "Update"
@@ -5578,11 +5578,11 @@ msgstr "Abbiamo mandato un codice di 6 cifre a {0}."
 
 #: src/components/SetupFlow.tsx
 msgid "We'll build the week around you."
-msgstr "Costruiamo la settimana attorno a te."
+msgstr "Organizziamo la settimana in base ai tuoi impegni."
 
 #: src/components/setupCoach.ts
 msgid "We'll start gently and build from there."
-msgstr "Partiamo con calma e cresciamo da lì."
+msgstr "Partiamo con calma e aumentiamo poco a poco."
 
 #: src/components/AdminInsights.tsx
 msgid "website"
@@ -5670,7 +5670,7 @@ msgstr "Cosa"
 
 #: src/components/SyncBar.tsx
 msgid "What came in"
-msgstr "Cosa è arrivato"
+msgstr "Dati importati"
 
 #: src/components/SwapSheet.tsx
 msgid "What can I do instead of {name}?"
@@ -5735,7 +5735,7 @@ msgstr "Cosa vuoi ottenere dall’allenamento"
 
 #: src/components/EventCards.tsx
 msgid "What you'll have there"
-msgstr "Cosa avrai lì"
+msgstr "Cosa avrai a disposizione"
 
 #: src/components/SetupFlow.tsx
 msgid "When can you train?"
@@ -5780,7 +5780,7 @@ msgstr "Dove ti alleni"
 
 #: src/components/Forecast.tsx
 msgid "Where you're heading"
-msgstr "Dove stai andando"
+msgstr "Dove puoi arrivare"
 
 #: src/components/SetupFlow.tsx
 msgid "Where?"
@@ -5824,7 +5824,7 @@ msgstr "Perché (facoltativo)"
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 msgid "Why skip {0}?"
-msgstr "Perché saltare {0}?"
+msgstr "Perché salti {0}?"
 
 #: src/components/WhySheet.tsx
 msgid "Why this exercise"
@@ -5865,7 +5865,7 @@ msgstr "Cancella tutti i dati"
 #. placeholder {0}: f.rir
 #: src/components/Forecast.tsx
 msgid "with {0} in the tank"
-msgstr "con {0} ancora in serbo"
+msgstr "con {0} di riserva"
 
 #: src/lib/traits.ts
 msgid "Worked out from the rest of your profile."
@@ -5884,7 +5884,7 @@ msgstr "Azioni sull’allenamento"
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Workout back on {0}"
-msgstr "Allenamento rimesso il {0}"
+msgstr "Allenamento ripristinato: {0}"
 
 #: src/components/SessionSheets.tsx
 msgid "Workout deleted"
@@ -6031,7 +6031,7 @@ msgstr "Al momento non puoi usare l’app con questo account. Se pensi che sia u
 
 #: src/components/setupCoach.ts
 msgid "You have a base: we start just below what you can do and build from there."
-msgstr "Hai una base: partiamo appena sotto quello che riesci a fare e cresciamo da lì."
+msgstr "Hai una base: partiamo appena sotto quello che riesci a fare e aumentiamo poco a poco."
 
 #: src/components/setupCoach.ts
 msgid "You know your way around: real weights from the first week."
@@ -6053,7 +6053,7 @@ msgstr "L’abbonamento è attivo."
 #: src/components/Welcome.tsx
 #: src/components/You.tsx
 msgid "You're offline. Try again when connected."
-msgstr "Sei offline. Riprova quando sei connesso."
+msgstr "Sei offline. Riprova quando torni online."
 
 #: src/components/Consent.tsx
 msgid "You're on the list"
@@ -6067,7 +6067,7 @@ msgstr "Hai passato la metà. Il panorama si fa bello."
 #. placeholder {1}: fmtDay(s.date, { weekday: 'long', day: 'numeric', month: 'long' })
 #: src/components/Today.tsx
 msgid "Your {0} moved to {1}."
-msgstr "{0} spostato a {1}."
+msgstr "Allenamento {0} spostato a {1}."
 
 #: src/components/You.tsx
 msgid "Your account and membership stay. This can't be undone."
@@ -6103,7 +6103,7 @@ msgstr "I tuoi dati"
 
 #: src/components/ProfileCards.tsx
 msgid "Your estimated bests"
-msgstr "I tuoi massimi stimati"
+msgstr "I tuoi massimali stimati"
 
 #: src/components/GuestSetup.tsx
 msgid "Your first week"
@@ -6131,7 +6131,7 @@ msgstr "La prova gratuita è finita. Programma, allenamenti segnati e sincronizz
 
 #: src/components/GiftPage.tsx
 msgid "Your gift is paid. We've emailed you a copy of the code, and it goes to them on the day you picked."
-msgstr "Il regalo è pagato. Ti abbiamo mandato per email una copia del codice, e arriverà alla persona il giorno che hai scelto."
+msgstr "Il regalo è pagato. Ti abbiamo mandato per email una copia del codice; chi lo riceve lo avrà il giorno che hai scelto."
 
 #: src/components/SetupFlow.tsx
 msgid "Your goal"
@@ -6147,11 +6147,11 @@ msgstr "I tuoi obiettivi, gli orari, l’attrezzatura e quello a cui fare attenz
 
 #: src/components/Today.tsx
 msgid "Your history is in. The weights on your next workouts now come from your own lifts."
-msgstr "Il tuo storico è dentro. Ora i pesi dei prossimi allenamenti partono da quello che sollevi tu."
+msgstr "Storico importato: d’ora in poi i pesi dei prossimi allenamenti si basano su quello che sollevi tu."
 
 #: src/components/Membership.tsx
 msgid "Your last payment didn't go through. Update it in {store} to keep your membership."
-msgstr "L’ultimo pagamento non è andato a buon fine. Aggiornalo su {store} per mantenere l’abbonamento."
+msgstr "L’ultimo pagamento non è andato a buon fine. Aggiorna il metodo di pagamento su {store} per mantenere l’abbonamento."
 
 #: src/components/Membership.tsx
 msgid "Your last payment didn't go through. Update your card to keep your membership."
@@ -6188,7 +6188,7 @@ msgstr "Il tuo abbonamento dura fino al {until}. Non si rinnova."
 
 #: src/components/ClimbMoment.tsx
 msgid "Your next climb starts higher, because you do."
-msgstr "La prossima salita parte più in alto, perché anche tu sei più in alto."
+msgstr "La prossima salita parte più in alto: ora sei più forte."
 
 #: src/components/Tour.tsx
 msgid "Your next workout and your week at a glance. When you finish a workout, log it here and the next ones adjust."
@@ -6214,7 +6214,7 @@ msgstr "Il programma e il coach li usano. Togli quello che non è più vero."
 #. placeholder {1}: weeks.length
 #: src/components/Ridge.tsx
 msgid "Your plan as a climb: week {0} of {1}"
-msgstr "Il tuo programma come una salita: settimana {0} di {1}"
+msgstr "Il tuo programma è una salita: settimana {0} di {1}"
 
 #: src/api.ts
 msgid "Your plan changed in the meantime. Try again."
@@ -6254,12 +6254,12 @@ msgstr "I tuoi allenamenti"
 
 #: src/components/Welcome.tsx
 msgid "Your workouts and recovery come in on their own. The coach uses them to set up your training."
-msgstr "Allenamenti e recupero arrivano da soli. Il coach li usa per impostare il tuo allenamento."
+msgstr "Allenamenti e dati sul recupero vengono importati in automatico. Il coach li usa per impostare il tuo allenamento."
 
 #. placeholder {0}: eventName(e)
 #: src/components/Today.tsx
 msgid "Your workouts around {0} ({when})"
-msgstr "I tuoi allenamenti intorno a {0} ({when})"
+msgstr "I tuoi allenamenti nei giorni di {0} ({when})"
 
 #. placeholder {0}: ladder.rung_names[measured.rung] ?? measured.rung_name
 #: src/components/ProfileCards.tsx
@@ -6268,11 +6268,11 @@ msgstr "I tuoi allenamenti mostrano {0}"
 
 #: src/components/CalendarLink.tsx
 msgid "Your workouts show up in your calendar, and follow when the coach moves them."
-msgstr "Gli allenamenti compaiono nel tuo calendario e seguono quando il coach li sposta."
+msgstr "Gli allenamenti compaiono nel tuo calendario e si aggiornano quando il coach li sposta."
 
 #: src/components/Integrations.tsx
 msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."
-msgstr "Allenamenti, sonno e battito da Garmin arrivano da soli, così il coach pianifica in base a come ti alleni e recuperi davvero."
+msgstr "Allenamenti, sonno e battito vengono importati in automatico da Garmin, così il coach pianifica in base a come ti alleni e recuperi davvero."
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts

@@ -343,7 +343,7 @@ def test_an_italian_sign_up_gets_the_italian_welcome_and_picture(app_client, iss
     issuer.email = "giulia@example.com"
     app_client.get("/auth/me", headers={**_h(issuer, "giulia"), "Accept-Language": "it"})
     (msg,) = _wait_for(smtp, 1)
-    assert msg["Subject"] == "Ti diamo il benvenuto in Alpeak"
+    assert msg["Subject"] == "Ti diamo il benvenuto su Alpeak"
     assert NOTE["it"] in _text(msg)
     page = _html(msg)
     assert 'lang="it"' in page and "hero-it.jpg" in page

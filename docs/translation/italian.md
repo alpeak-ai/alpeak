@@ -32,7 +32,7 @@ Languages being translated. It ships when it moves to "shipped".
 - **No hand-holding, no reassurance, no captions that explain the obvious**, no question
   headline answered with "Sì". Open source is just "Open source", never "il codice".
 - **Plain words** (AGENTS.md rule 9): no "RIR", "1RM", "volume", "scarico", "superserie".
-  Write "te ne restano 2", "il massimo che sollevi una volta", "serie a settimana",
+  Write "2 ripetizioni di riserva", "il massimo che sollevi una volta", "serie a settimana",
   "settimana più leggera", "una dopo l’altra, senza pausa".
 
 ## One word per idea
@@ -52,11 +52,18 @@ Coach and others, used as evidence for terms only; no text is copied).
 | lighter week | settimana più leggera | scarico, deload |
 | full body | tutto il corpo ("allenamento per tutto il corpo") | full body, total body, corpo intero |
 | lose weight (the goal) | Perdere peso | perdere grasso, dimagrimento |
-| goals | Perdere peso, Diventare più forte, Mettere su muscoli, Rimettersi in forma | |
+| goals | Perdere peso, Diventare più forte, Aumentare la massa muscolare, Rimettersi in forma | |
 | swap / skip | cambiare ("Cambia esercizio") / saltare | rimpiazzare, skippare |
 | tap | no verb where possible ("Come si fa"), else "tocca" | clicca |
 | log a workout | segnare, registrare | loggare |
-| busy | pieno di impegni, settimana piena | occupato |
+| busy | molti impegni, settimana impegnativa, periodo intenso | pieno di impegni (agrees with the reader), settimana piena |
+| reps in the tank | ripetizioni di riserva ("con 2 di riserva") | in serbo, te ne restano |
+| away (planned days) | fuori casa | via |
+| a machine someone is using | occupato ("Occupato?") | non libero |
+| training history | storico | cronologia |
+| Health Connect / Apple Health | Connessione Salute / l’app Salute | Health Connect |
+| push / pull / legs days | Spinta / Trazione / Gambe | Tirata |
+| "build around" | in base a, su misura per, prima e dopo, nei giorni di | costruire attorno a |
 | equipment | attrezzatura; "macchine" for gym machines | equipment, kit |
 | at the gym | in palestra | in gym |
 | sore muscles | dolori muscolari, indolenzimento | DOMS |

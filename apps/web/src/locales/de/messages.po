@@ -3102,6 +3102,10 @@ msgstr "Zum Admin machen"
 msgid "Make the coach yours"
 msgstr "Erzähl dem Coach von dir"
 
+#: src/components/Coach.tsx
+msgid "Making sure it all fits together"
+msgstr "Ich prüfe, ob alles zusammenpasst"
+
 #: src/components/ProfileCards.tsx
 msgid "Male"
 msgstr "Männlich"
@@ -3691,6 +3695,10 @@ msgstr "OK"
 msgid "On"
 msgstr "An"
 
+#: src/components/Plan.tsx
+msgid "On it: your plan updates in a moment."
+msgstr "Mach ich: dein Training ist gleich aktualisiert."
+
 #: src/components/Forecast.tsx
 msgid "On track"
 msgstr "Im Plan"
@@ -3957,6 +3965,7 @@ msgstr "Tab „Training“"
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
+#: src/store.tsx
 msgid "Plan updated"
 msgstr "Training aktualisiert"
 
@@ -4237,6 +4246,10 @@ msgstr "Meinen Fortschritt ansehen"
 msgid "Rework"
 msgstr "Umbauen"
 
+#: src/components/Coach.tsx
+msgid "Reworking your weeks"
+msgstr "Ich plane deine Wochen um"
+
 #: src/components/LiveWorkout.tsx
 msgid "Right"
 msgstr "Rechts"
@@ -4351,6 +4364,10 @@ msgstr "Übungen suchen"
 #: src/components/LogReview.tsx
 msgid "seconds"
 msgstr "Sekunden"
+
+#: src/store.tsx
+msgid "See"
+msgstr "Ansehen"
 
 #: src/components/Coach.tsx
 msgid "See each workout"
@@ -4832,6 +4849,10 @@ msgstr "Bleibt bei Übungen, die du kennst, und wechselt sie nur, wenn nötig."
 #: src/components/AdminInsights.tsx
 msgid "Still training after 4 weeks"
 msgstr "Trainieren nach 4 Wochen noch"
+
+#: src/components/Coach.tsx
+msgid "Still working on it"
+msgstr "Bin noch dran"
 
 #: src/components/CalendarLink.tsx
 msgid "Stop sharing"

@@ -2452,6 +2452,7 @@ msgid "I've put it on each of the {weeks} weeks left in this plan."
 msgstr "Ich habe es in jede der {weeks} verbleibenden Wochen dieser Phase eingebaut."
 
 #: app/coach/orchestrator.py
+#: app/coach/week_jobs.py
 msgid "Your week works as it is."
 msgstr "Deine Woche passt so, wie sie ist."
 
@@ -2460,6 +2461,7 @@ msgid "The rest stays as it was: {kept}."
 msgstr "Der Rest bleibt, wie er war: {kept}."
 
 #: app/coach/orchestrator.py
+#: app/coach/week_jobs.py
 msgid "What will you have there?"
 msgstr "Was hast du dort zur Verfügung?"
 
@@ -3689,6 +3691,14 @@ msgstr "Aktualisiere dein Training"
 msgid "You've skipped the warm-up {count} times in a row, so the next ones are shorter: {minutes} min, moves only."
 msgstr "Du hast das Aufwärmen {count}-mal hintereinander übersprungen, deshalb wird es ab jetzt kürzer: {minutes} Min., nur Bewegung."
 
+#: app/coach/week_jobs.py
+msgid "On it: I'm reworking your weeks around that. I'll post here when it's done."
+msgstr "Mach ich: Ich plane deine Wochen entsprechend um und melde mich hier, sobald es fertig ist."
+
+#: app/coach/week_jobs.py
+msgid "I couldn't rework your week around that, so nothing has changed. Tell me again whenever you like."
+msgstr "Ich konnte deine Woche dafür nicht umplanen, also hat sich nichts geändert. Sag es mir einfach noch mal, wann du willst."
+
 #: app/coach/week_writer.py
 msgid "Fitted around your days."
 msgstr "Um deine Tage herum geplant."
@@ -3738,8 +3748,8 @@ msgid "Weeks written around their days"
 msgstr "Wochen rund um die eigenen Tage"
 
 #: app/features.py
-msgid "Days off, trips and short days said in chat: a strong model writes the weeks again from the programme and everything they said."
-msgstr "Freie Tage, Reisen und kurze Tage aus dem Chat: Ein starkes Modell schreibt die Wochen aus dem Trainingsplan und allem Gesagten neu."
+msgid "Days off, trips and short days, in chat, on the Plan screen or on Today: a strong model writes the weeks again from the programme and everything they said."
+msgstr "Freie Tage, Reisen und kurze Tage, im Chat, im Tab „Training“ oder in „Heute“: Ein starkes Modell schreibt die Wochen neu, aus dem Trainingsplan und allem, was die Person gesagt hat."
 
 #: app/features.py
 msgid "Hard efforts in workouts"
@@ -4479,6 +4489,14 @@ msgstr "Sorry, das konnte ich gerade nicht lesen. Deine Nachricht ist gespeicher
 #: app/routers/chat.py
 msgid "Write a message first."
 msgstr "Schreib zuerst eine Nachricht."
+
+#: app/routers/events.py
+msgid "On it: your plan updates in a moment."
+msgstr "Mach ich: dein Training ist gleich aktualisiert."
+
+#: app/routers/events.py
+msgid "Your week couldn't be reworked around that just now, so nothing has changed. Try again in a moment."
+msgstr "Deine Woche ließ sich gerade nicht umplanen, also hat sich nichts geändert. Versuch es gleich noch mal."
 
 #: app/routers/gifts.py
 msgid "We couldn't find that gift code. Check it and try again."

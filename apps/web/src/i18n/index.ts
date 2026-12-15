@@ -35,6 +35,7 @@ const STORED = 'alpeak.locale'
 const loaders: Record<Locale, () => Promise<{ messages: Record<string, unknown> }>> = {
   fr: () => import('../locales/fr/messages'),
   de: () => import('../locales/de/messages'),
+  it: () => import('../locales/it/messages'),
 }
 
 /** A language the app can show: a tag like "fr-CH" -> "fr", or null. */

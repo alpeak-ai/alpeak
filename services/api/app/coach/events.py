@@ -121,22 +121,22 @@ def label(event: PlannedEvent) -> str:
     return event.activity.lower()
 
 
-#: Common sports in the app's languages (English, then French and German, accents folded,
+#: Common sports in the app's languages (English, then French, German and Italian, accents folded,
 #: ß as "ss"): an activity the athlete typed in one reads in the reader's language ("escalade"
 #: in an English app reads "climbing"). The first name per language is the one shown.
 #: Anything else keeps the athlete's own words.
-_SPORT_NAMES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
-    "climbing": (("escalade",), ("klettern",)),
-    "bouldering": (("bloc",), ("bouldern",)),
-    "running": (("course à pied", "course"), ("laufen", "joggen", "jogging")),
-    "cycling": (("vélo",), ("radfahren", "rennrad", "radeln")),
-    "swimming": (("natation",), ("schwimmen",)),
-    "hiking": (("randonnée", "rando"), ("wandern",)),
-    "skiing": (("ski",), ("skifahren",)),
-    "dance": (("danse",), ("tanzen",)),
-    "football": (("foot",), ("fußball",)),
-    "walking": (("marche",), ("spazieren", "spaziergang")),
-    "mountain biking": (("vtt",), ("mountainbiken", "mountainbike")),
+_SPORT_NAMES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = {
+    "climbing": (("escalade",), ("klettern",), ("arrampicata",)),
+    "bouldering": (("bloc",), ("bouldern",), ("boulder",)),
+    "running": (("course à pied", "course"), ("laufen", "joggen", "jogging"), ("corsa", "correre")),
+    "cycling": (("vélo",), ("radfahren", "rennrad", "radeln"), ("bici", "ciclismo", "bicicletta")),
+    "swimming": (("natation",), ("schwimmen",), ("nuoto", "piscina")),
+    "hiking": (("randonnée", "rando"), ("wandern",), ("escursione", "trekking", "camminata in montagna")),
+    "skiing": (("ski",), ("skifahren",), ("sci",)),
+    "dance": (("danse",), ("tanzen",), ("danza", "ballo")),
+    "football": (("foot",), ("fußball",), ("calcio", "calcetto")),
+    "walking": (("marche",), ("spazieren", "spaziergang"), ("camminata", "passeggiata")),
+    "mountain biking": (("vtt",), ("mountainbiken", "mountainbike"), ("mountain bike", "mtb")),
 }
 
 
@@ -149,13 +149,15 @@ def _reader_name(activity: str) -> str:
     """The athlete's activity word in the reader's language when it's a common sport."""
     key = _folded(activity)
     lang = i18n.current()
-    for en, (fr_names, de_names) in _SPORT_NAMES.items():
-        if key != en and key not in {_folded(n) for n in (*fr_names, *de_names)}:
+    for en, (fr_names, de_names, it_names) in _SPORT_NAMES.items():
+        if key != en and key not in {_folded(n) for n in (*fr_names, *de_names, *it_names)}:
             continue
         if lang.startswith("fr"):
             return fr_names[0]
         if lang.startswith("de"):
             return de_names[0].capitalize()  # a German noun
+        if lang.startswith("it"):
+            return it_names[0]
         return en
     return activity
 
@@ -309,22 +311,26 @@ def make_event(
 
 _NUMBER_WORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "couple": 2, "three": 3, "four": 4,
                  "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4,
-                 "ein": 1, "eine": 1, "einen": 1, "zwei": 2, "drei": 3, "vier": 4}
+                 "ein": 1, "eine": 1, "einen": 1, "zwei": 2, "drei": 3, "vier": 4,
+                 "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4}
 _FOLLOWING = re.compile(
     r"\b(?:the\s+)?(?:week|weekend)\s+after\b|\bfollowing\s+week\b"
     r"|\bsemaine\s+(?:d['’]?\s*apres|suivante|d['’]?\s*ensuite)\b"
     r"|\bla\s+semaine\s+qui\s+suit\b"
-    r"|\b(?:die\s+)?woche\s+danach\b|\bubernachste\s+woche\b")
+    r"|\b(?:die\s+)?woche\s+danach\b|\bubernachste\s+woche\b"
+    r"|\bsettimana\s+(?:dopo|successiva)\b")
 #: "This weekend" / « ce week-end »: Saturday and Sunday.
 _WEEKEND = re.compile(r"\bweek-?ends?\b")
 _DAY_NAMES = {*WEEKDAYS, "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi",
               "dimanche", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag",
-              "sonntag"}
+              "sonntag", "lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato",
+              "domenica"}
 #: "All next week" is that one week, Monday to Sunday (not the week after it too).
 _NEXT_WEEK = re.compile(r"\bnext\s+week\b|\bsemaine\s+prochaine\b|\bprochaine\s+semaine\b"
-                        r"|\bnachste(?:n)?\s+woche\b|\bkommende(?:n)?\s+woche\b")
-_SPAN = re.compile(r"\b(\d+|[a-z]+)\s+(?:of\s+)?(days?|weeks?|jours?|semaines?|tage?n?|wochen?)\b")
-_WEEK_WORDS = ("week", "semaine", "woche")
+                        r"|\bnachste(?:n)?\s+woche\b|\bkommende(?:n)?\s+woche\b"
+                        r"|\bsettimana\s+prossima\b|\bprossima\s+settimana\b")
+_SPAN = re.compile(r"\b(\d+|[a-z]+)\s+(?:of\s+)?(days?|weeks?|jours?|semaines?|tage?n?|wochen?|giorni|giorno|settimane|settimana)\b")
+_WEEK_WORDS = ("week", "semaine", "woche", "settiman")
 
 
 def _end_day(text: str, start: date) -> date:
@@ -366,7 +372,7 @@ def end_of(text: str, start: date) -> date | None:
 
 
 _UNTIL = re.compile(r"\b(?:until|till|til|through|back on|back the|jusqu['’]?\s*(?:au|a|le)?|retour le"
-                    r"|bis(?:\s+zum|\s+am)?|zuruck am)\b(.*)")
+                    r"|bis(?:\s+zum|\s+am)?|zuruck am|fino\s+al|fino\s+a|torno\s+il|rientro\s+il)\b(.*)")
 
 
 def stretch_end_in(text: str, start: date) -> date | None:

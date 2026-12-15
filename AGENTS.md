@@ -53,6 +53,8 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
    gender, length); `tests/test_french_style.py` and `e2e/french-layout.spec.ts` check it.
    German (a preview language) follows [`docs/translation/german.md`](docs/translation/german.md),
    checked by `tests/test_german_style.py`.
+   Italian (a preview language) follows [`docs/translation/italian.md`](docs/translation/italian.md),
+   checked by `tests/test_italian_style.py`.
    Work after the response writes in the person's language (`with use(locale)`).
 9. **Plain words in everything the athlete reads:** app screens,
    coach replies written in code, rule-book titles and `why` lines (Why sheets), card and

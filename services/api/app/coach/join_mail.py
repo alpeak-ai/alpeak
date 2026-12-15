@@ -42,7 +42,7 @@ MUTED = "#5b6b75"
 PAGE = "#f2f6f8"
 SOFT = "#e4f1f3"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-HERO_LANGS = ("en", "fr")  # apps/web/public/email/hero-<lang>.jpg
+HERO_LANGS = ("en", "fr", "de")  # apps/web/public/email/hero-<lang>.jpg
 
 
 def _base(settings: Settings) -> str:

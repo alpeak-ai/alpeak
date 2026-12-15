@@ -3,7 +3,7 @@
 # without the Firebase config, so notifications are not covered here.
 # Standard runners (macOS included) are free on a public repository, so these run here
 # rather than in a private one. Weekly from main, or by hand for any branch:
-# Actions -> Phone tests -> Run workflow.
+# Actions -> Phone tests -> Run workflow. A PR that changes this file runs them too.
 name: Phone tests
 
 on:
@@ -18,9 +18,11 @@ on:
         default: true
   schedule:
     - cron: '17 5 * * 1'  # Mondays, alpeak main
+  pull_request:
+    paths: [.github/workflows/phone-tests.yml]  # only a change to this file
 
 concurrency:
-  group: phone-tests-${{ inputs.ref || 'main' }}
+  group: phone-tests-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -48,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref || 'main' }}
+          ref: ${{ inputs.ref }}  # empty = the event's own (main, or the PR)
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
@@ -140,13 +142,13 @@ jobs:
 
   ios-e2e:
     name: Phone tests (iOS simulator)
-    if: github.event_name == 'schedule' || inputs.ios
+    if: github.event_name != 'workflow_dispatch' || inputs.ios
     runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref || 'main' }}
+          ref: ${{ inputs.ref }}  # empty = the event's own (main, or the PR)
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:

@@ -76,7 +76,8 @@ SAME_IN_GERMAN = {
         "Pilates", "Yoga", "Burpees", "Dips", "Plank", "Kettlebell", "Kettlebells", "Hip Thrust",
         "Face Pull", "Push Press", "Pistol Squat", "Nordic Curl", "Bizeps", "Trizeps", "bpm",
         "min", "Version {running}", "tempo {0}", "Tempo {0}", "Training", "Sources", "Stretching",
-        "Qi Gong", "Mobility", "Alpeak", "OK", "E-Mail",
+        "Qi Gong", "Mobility", "Alpeak", "OK", "E-Mail", "Check-ins", "Coach offline", "Details",
+        "Extra", "HRV", "Level", "Optional", "Server",
     )
 }
 

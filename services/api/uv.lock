@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
@@ -66,6 +66,7 @@ evals = [
     { name = "pytest-xdist" },
 ]
 evidence = [
+    { name = "litellm", version = "1.100.4", source = { registry = "https://pypi.org/simple" } },
     { name = "paper-qa" },
 ]
 llm = [
@@ -90,6 +91,7 @@ requires-dist = [
     { name = "google-genai", marker = "extra == 'llm'", specifier = ">=0.3" },
     { name = "httpx", extras = ["http2"], specifier = ">=0.27" },
     { name = "langwatch-scenario", marker = "extra == 'evals'", specifier = "==2.0.0" },
+    { name = "litellm", marker = "extra == 'evidence'", specifier = "==1.100.4" },
     { name = "mistralai", marker = "extra == 'llm'", specifier = ">=1.1" },
     { name = "numpy", marker = "extra == 'analysis'", specifier = ">=2.5" },
     { name = "pandas", marker = "extra == 'analysis'", specifier = ">=3.0" },
@@ -336,7 +338,7 @@ version = "4.15.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "idna" },
-    { name = "typing-extensions", marker = "python_full_version < '3.15'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.15' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a9/d2/f4d173e22df740bc37b1db102b386ba719b66e95b0f0d751f556b387e6d2/anyio-4.15.1.tar.gz", hash = "sha256:9f28306018cbd6d329e64a36d58256edff76dd996fe423bc957326e578b82a94", size = 276966, upload-time = "2026-09-05T10:42:39.44Z" }
 wheels = [
@@ -489,7 +491,7 @@ name = "cffi"
 version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pycparser", marker = "implementation_name != 'PyPy'" },
+    { name = "pycparser", marker = "implementation_name != 'PyPy' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be", size = 530807, upload-time = "2026-08-03T21:21:18.939Z" }
 wheels = [
@@ -774,7 +776,7 @@ name = "cryptography"
 version = "50.0.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cffi", marker = "platform_python_implementation != 'PyPy'" },
+    { name = "cffi", marker = "platform_python_implementation != 'PyPy' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9d/af/182eb91b0df3fe75c4d9f26fe70684569566745f6ba7e5c9c73a862c5252/cryptography-50.0.2.tar.gz", hash = "sha256:7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5", size = 880623, upload-time = "2026-09-30T15:30:04.884Z" }
 wheels = [
@@ -984,8 +986,7 @@ wheels = [
 [package.optional-dependencies]
 llm = [
     { name = "fhlmi" },
-    { name = "litellm", version = "1.100.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version == '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
-    { name = "litellm", version = "1.113.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
+    { name = "litellm", version = "1.100.4", source = { registry = "https://pypi.org/simple" } },
     { name = "packaging", version = "25.0", source = { registry = "https://pypi.org/simple" } },
 ]
 
@@ -997,8 +998,7 @@ dependencies = [
     { name = "coredis" },
     { name = "fhaviary" },
     { name = "limits", extra = ["async-redis"], marker = "extra == 'extra-16-ai-gym-coach-api-evidence'" },
-    { name = "litellm", version = "1.100.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version == '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
-    { name = "litellm", version = "1.113.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
+    { name = "litellm", version = "1.100.4", source = { registry = "https://pypi.org/simple" } },
     { name = "pydantic" },
     { name = "tiktoken" },
 ]
@@ -1256,8 +1256,8 @@ name = "httpcore2"
 version = "2.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "h11" },
-    { name = "truststore" },
+    { name = "h11", marker = "sys_platform != 'emscripten' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
+    { name = "truststore", marker = "sys_platform != 'emscripten' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c0/61/afa9d6b7452f9eca73f73d45324eb0bb52f098fd5e6049bf6b8263be9b4e/httpcore2-2.16.0.tar.gz", hash = "sha256:c72cd0413563b17e1cd8354677dff887466f8ec2551679759e93126534428643", size = 69886, upload-time = "2026-10-21T07:09:45.31Z" }
 wheels = [
@@ -1388,12 +1388,12 @@ name = "httpx2"
 version = "2.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "anyio", marker = "sys_platform != 'emscripten'" },
-    { name = "httpcore2", marker = "sys_platform != 'emscripten'" },
-    { name = "httpx2-jsfetch", marker = "sys_platform == 'emscripten'" },
+    { name = "anyio", marker = "sys_platform != 'emscripten' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
+    { name = "httpcore2", marker = "sys_platform != 'emscripten' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
+    { name = "httpx2-jsfetch", marker = "sys_platform == 'emscripten' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
     { name = "idna" },
-    { name = "truststore", marker = "sys_platform != 'emscripten'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
+    { name = "truststore", marker = "sys_platform != 'emscripten' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/43/73/5ca2cedf5e4e50423d1c258877865a6b62793633b561c58499f8aeb33b7e/httpx2-2.16.0.tar.gz", hash = "sha256:0d54c98128e8f2ff7fbbde0fca8c359e5f032edeaaaac443cdb7f31f685bcd7f", size = 103116, upload-time = "2026-10-21T07:09:46.348Z" }
 wheels = [
@@ -1771,25 +1771,31 @@ name = "litellm"
 version = "1.100.4"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
+    "python_full_version >= '3.15' and sys_platform == 'win32'",
     "python_full_version == '3.14.*' and sys_platform == 'win32'",
+    "python_full_version >= '3.15' and sys_platform == 'emscripten'",
     "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.15' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "python_full_version == '3.14.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.14' and sys_platform == 'win32'",
+    "python_full_version < '3.14' and sys_platform == 'emscripten'",
+    "python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "aiohttp", marker = "python_full_version == '3.14.*'" },
-    { name = "boto3", marker = "python_full_version == '3.14.*'" },
-    { name = "click", marker = "python_full_version == '3.14.*'" },
-    { name = "fastuuid", marker = "python_full_version == '3.14.*'" },
-    { name = "httpx", marker = "python_full_version == '3.14.*'" },
-    { name = "importlib-metadata", marker = "python_full_version == '3.14.*'" },
-    { name = "jinja2", marker = "python_full_version == '3.14.*'" },
-    { name = "jsonschema", marker = "python_full_version == '3.14.*'" },
-    { name = "openai", marker = "python_full_version == '3.14.*'" },
-    { name = "pydantic", marker = "python_full_version == '3.14.*'" },
-    { name = "pydantic-settings", marker = "python_full_version == '3.14.*'" },
-    { name = "python-dotenv", marker = "python_full_version == '3.14.*'" },
-    { name = "tiktoken", marker = "python_full_version == '3.14.*'" },
-    { name = "tokenizers", marker = "python_full_version == '3.14.*'" },
+    { name = "aiohttp" },
+    { name = "boto3" },
+    { name = "click" },
+    { name = "fastuuid" },
+    { name = "httpx" },
+    { name = "importlib-metadata" },
+    { name = "jinja2" },
+    { name = "jsonschema" },
+    { name = "openai" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "python-dotenv" },
+    { name = "tiktoken" },
+    { name = "tokenizers" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/71/63/28fb5696e52f40f4bafd096a3d0ed2c8679a24311ed89c200a280ee3b68a/litellm-1.100.4.tar.gz", hash = "sha256:c031cbc63848be16403725594f6060fe002dc2e65f0866878285d72923ac27ab", size = 17338625, upload-time = "2026-09-29T23:04:57.065Z" }
 wheels = [
@@ -1807,48 +1813,41 @@ name = "litellm"
 version = "1.113.4"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version >= '3.15' and sys_platform == 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version >= '3.15' and sys_platform == 'emscripten' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version >= '3.15' and sys_platform != 'emscripten' and sys_platform != 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version >= '3.15' and sys_platform == 'win32' and extra != 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version >= '3.15' and sys_platform == 'emscripten' and extra != 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version >= '3.15' and sys_platform != 'emscripten' and sys_platform != 'win32' and extra != 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version == '3.14.*' and sys_platform == 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version == '3.14.*' and sys_platform == 'emscripten' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version == '3.14.*' and sys_platform != 'emscripten' and sys_platform != 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version == '3.13.*' and sys_platform == 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version == '3.13.*' and sys_platform == 'emscripten' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version == '3.13.*' and sys_platform != 'emscripten' and sys_platform != 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version < '3.14' and sys_platform == 'win32' and extra != 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version < '3.14' and sys_platform == 'emscripten' and extra != 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32' and extra != 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version < '3.13' and sys_platform == 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version < '3.13' and sys_platform == 'emscripten' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
-    "python_full_version < '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra != 'extra-16-ai-gym-coach-api-evidence'",
+    "python_full_version >= '3.15' and sys_platform == 'win32'",
+    "python_full_version >= '3.15' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.15' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.14.*' and sys_platform == 'win32'",
+    "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.14.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.13.*' and sys_platform == 'win32'",
+    "python_full_version == '3.13.*' and sys_platform == 'emscripten'",
+    "python_full_version == '3.13.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.13' and sys_platform == 'win32'",
+    "python_full_version < '3.13' and sys_platform == 'emscripten'",
+    "python_full_version < '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "aiohttp", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "anyio", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "boto3", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "certifi", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "click", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "fastuuid", marker = "(python_full_version < '3.14' and extra == 'extra-16-ai-gym-coach-api-evals') or (python_full_version < '3.14' and extra == 'extra-16-ai-gym-coach-api-evidence') or (python_full_version == '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evals') or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
-    { name = "filelock", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "httpx", extra = ["http2"], marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "huggingface-hub", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "importlib-metadata", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "jinja2", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "jsonschema", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "openai", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "packaging", version = "25.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
-    { name = "packaging", version = "26.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "pydantic", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "pydantic-settings", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "python-dotenv", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "pyyaml", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "tiktoken", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "tokenizers", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
-    { name = "typing-extensions", marker = "(python_full_version != '3.14.*' and extra == 'extra-16-ai-gym-coach-api-evidence') or extra == 'extra-16-ai-gym-coach-api-evals'" },
+    { name = "aiohttp" },
+    { name = "anyio" },
+    { name = "boto3" },
+    { name = "certifi" },
+    { name = "click" },
+    { name = "fastuuid", marker = "python_full_version < '3.15'" },
+    { name = "filelock" },
+    { name = "httpx", extra = ["http2"], marker = "extra == 'extra-16-ai-gym-coach-api-evals'" },
+    { name = "huggingface-hub" },
+    { name = "importlib-metadata" },
+    { name = "jinja2" },
+    { name = "jsonschema" },
+    { name = "openai" },
+    { name = "packaging", version = "26.3", source = { registry = "https://pypi.org/simple" } },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "python-dotenv" },
+    { name = "pyyaml" },
+    { name = "tiktoken" },
+    { name = "tokenizers" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/cf/d8/bcb020128dd30e5378731c7d346ec40b1f0c02a831b03e7970560f0b9a82/litellm-1.113.4.tar.gz", hash = "sha256:b42a36b29200038b14c187f56e82dbeb0e1af6ea7a2b6affcf37d0aee7467ec8", size = 32357221, upload-time = "2026-12-13T04:22:26.607Z" }
 wheels = [
@@ -2558,7 +2557,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "python-dateutil" },
-    { name = "tzdata", marker = "sys_platform == 'emscripten' or sys_platform == 'win32'" },
+    { name = "tzdata", marker = "sys_platform == 'emscripten' or sys_platform == 'win32' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8e/1c/c72c50f6da0283a55096f004c67ecf8f4523eae4dc97fe2b124332ba58f6/pandas-3.1.2.tar.gz", hash = "sha256:66c6613dbc2b5e47c1e716d8b74e78849e19ec8ef61b60d4752e725bf61e758b", size = 5939817, upload-time = "2026-11-30T17:15:19.293Z" }
 wheels = [
@@ -2814,8 +2813,8 @@ name = "psycopg"
 version = "3.3.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
-    { name = "tzdata", marker = "sys_platform == 'win32'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
+    { name = "tzdata", marker = "sys_platform == 'win32' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/76/26/3ea4ca5eaea1c0debcdf7ee7c1613fbe721dc27a03c461c0817ffd8a0601/psycopg-3.3.6.tar.gz", hash = "sha256:c081f2250df751a943036e42db6df4571c66cd0aabe8291a7a506512b12007d2", size = 168171, upload-time = "2026-09-18T13:22:55.152Z" }
 wheels = [
@@ -2824,7 +2823,7 @@ wheels = [
 
 [package.optional-dependencies]
 binary = [
-    { name = "psycopg-binary", marker = "implementation_name != 'pypy'" },
+    { name = "psycopg-binary", marker = "implementation_name != 'pypy' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
 ]
 
 [[package]]
@@ -3127,7 +3126,7 @@ name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
     { name = "iniconfig" },
     { name = "packaging", version = "25.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-16-ai-gym-coach-api-evidence'" },
     { name = "packaging", version = "26.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-16-ai-gym-coach-api-evals' or extra != 'extra-16-ai-gym-coach-api-evidence'" },
@@ -3838,7 +3837,7 @@ version = "1.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13' or (extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ad/eb/4e197bf26b023abafc5e9043ec8710d7de0fcb032d0969045236d72aa0b1/starlette-1.9.0.tar.gz", hash = "sha256:3d931de246ed870e35ce605974440816ef895e592f255d1396cfdf191d4c4318", size = 2732466, upload-time = "2026-10-18T15:50:33.189Z" }
 wheels = [
@@ -4059,7 +4058,7 @@ standard = [
     { name = "httptools" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
-    { name = "uvloop", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'" },
+    { name = "uvloop", marker = "(platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32') or (platform_python_implementation == 'PyPy' and extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence') or (sys_platform == 'cygwin' and extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence') or (sys_platform == 'win32' and extra == 'extra-16-ai-gym-coach-api-evals' and extra == 'extra-16-ai-gym-coach-api-evidence')" },
     { name = "watchfiles" },
     { name = "websockets" },
 ]

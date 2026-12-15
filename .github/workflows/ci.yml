@@ -52,7 +52,7 @@ jobs:
         run: uv run --extra llm basedpyright
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - name: tsc --noEmit (apps/web)
@@ -85,7 +85,7 @@ jobs:
           uvx pip-audit@2.10.1 --disable-pip --no-deps -r "$RUNNER_TEMP/prod-requirements.txt"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       # high+ only for now; tighten to moderate once the lockfile is clean
@@ -192,7 +192,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - name: npm ci

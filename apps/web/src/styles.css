@@ -510,6 +510,8 @@ h1, h2, h3 { text-wrap: balance; }
 .settings-group-title { padding: 0 4px; font-size: 0.875rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .settings-card:empty, .settings-group:has(> .settings-card:empty) { display: none; }
 .setting svg { color: var(--dim); }
+/* The signed-in email (Account): a very long one is cut, never pushes the row wider. */
+.setting-email { min-width: 0; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge { font-size: 0.875rem; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
 .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
 .badge.ok::before { background: var(--ok); }

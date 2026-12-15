@@ -4626,6 +4626,10 @@ msgstr "Sign-in is down for a moment"
 msgid "Signed"
 msgstr "Signed"
 
+#: src/components/You.tsx
+msgid "Signed in as"
+msgstr "Signed in as"
+
 #. placeholder {0}: daysAgo(w.since)
 #: src/components/Admin.tsx
 msgid "Signed up {0}"

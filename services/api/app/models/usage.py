@@ -18,6 +18,7 @@ class Feature(str, Enum):
     profile_suggestion = "profile_suggestion"
     plan_generation = "plan_generation"
     adaptation = "adaptation"
+    week_writing = "week_writing"
     crystallization = "crystallization"
     summarization = "summarization"
     embedding = "embedding"

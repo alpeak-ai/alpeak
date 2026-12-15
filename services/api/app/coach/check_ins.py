@@ -703,16 +703,8 @@ def _busy_spell(plan: Plan, catalog: ExerciseCatalog, today: date,
         if kept and not same:
             # For the weekly checks the shorter workout still stands for the full one, so
             # the full workouts coming back aren't a jump.
-            by_id = {p.id: p for p in s.prescriptions}
-            for k in kept:
-                orig = by_id.get(k.id)
-                k.stands_for = dict(orig.stands_for) if orig is not None and orig.stands_for \
-                    else {k.exercise_id: orig.sets if orig is not None else k.sets}
-            kept_ids = {k.id for k in kept}
-            for p in s.prescriptions:
-                if p.id not in kept_ids:
-                    for ex_id, n in (p.stands_for or {p.exercise_id: p.sets}).items():
-                        kept[0].stands_for[ex_id] = kept[0].stands_for.get(ex_id, 0) + n
+            from app.coach.days import stand_for
+            kept = stand_for(s.prescriptions, kept)
             ops.append(DiffOp(op=DiffOpType.set_exercises, session_id=s.id,
                               new_prescriptions=kept))
     if not ops:

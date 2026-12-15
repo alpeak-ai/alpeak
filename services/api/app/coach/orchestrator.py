@@ -92,6 +92,13 @@ _CONFIRM = (
     # French (the athlete may write in the language they read the app in).
     "oui", "ouais", "d'accord", "parfait", "ça me va", "ca me va", "c'est bon", "allez-y",
     "allons-y", "vas-y", "c'est parti", "on y va", "construisez-le", "construis-le", "créez-le",
+    # German (a leading space keeps "ja" out of "Jahre", "klar" out of "unklar").
+    " ja ", " ja,", " ja!", " ja.", " jap", " klar", " passt", " perfekt", "alles klar",
+    "einverstanden", "los geht", "leg los", "mach das", "mach es", "mach's", "machen wir",
+    "erstell es", "bau es",
+    # Italian ("si" alone is also a pronoun, so only as a whole reply word).
+    " si ", " si,", " si!", " si.", "sì", "va bene", "perfetto", "d'accordo", "certo",
+    "procedi", "andiamo", "fallo", "crealo", "vai pure",
 )
 # "Build it" at the recap card, said in a few words (typed instead of the button).
 _BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan", "make the plan",
@@ -101,7 +108,12 @@ _BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan",
               "créer mon programme", "créez mon programme", "crée mon programme",
               "construire le programme", "construire mon entraînement", "construis mon entraînement",
               "créer mon entraînement", "crée mon entraînement", "construire l'entraînement",
-              "construire l’entraînement")
+              "construire l’entraînement",
+              "mein training erstellen", "erstell mein training", "erstelle mein training",
+              "mein training bauen", "bau mein training", "trainingsplan erstellen",
+              "erstell meinen trainingsplan", "erstelle meinen trainingsplan",
+              "crea il mio programma", "crea il programma", "creami il programma",
+              "crea il mio piano", "crea il piano")
 _SHORT_GO_AHEAD_WORDS = 6
 #: Room for one chat model turn. A plan change that reshapes whole sessions is a long tool
 #: call: at 2048 the "more arms and shoulders" request was cut off four times running and
@@ -112,7 +124,9 @@ CHAT_TURN_MAX_TOKENS = 4096
 _LONGEST_TYPED_TAP_WORDS = 16
 # "Looks right" at the history confirm, typed instead of tapped.
 _LOOKS_RIGHT = ("looks right", "right", "correct", "that's right", "thats right", "spot on",
-                "exactly", "accurate", "c'est juste", "c'est ça", "exact", "c'est correct")
+                "exactly", "accurate", "c'est juste", "c'est ça", "exact", "c'est correct",
+                "stimmt", "richtig", "genau", "passt", "korrekt", "das stimmt", "stimmt so",
+                "giusto", "esatto", "corretto", "è giusto", "proprio così")
 # The always-on science-based system prompt (non-negotiable coaching principles that
 # constrain every plan).
 SCIENCE_CORE = (
@@ -940,7 +954,8 @@ class Orchestrator:
             return None
         if not (_matches(text, _CONFIRM) or _matches(text, _LOOKS_RIGHT)):
             return None
-        if _matches(text, (" no", "not ", "change", "wrong", "off")):
+        if _matches(text, (" no", "not ", "change", "wrong", "off", " nein", "nicht", "falsch",
+                           "ändern", "non ", "sbagliato", "cambia")):
             return None
         return onboarding.Answer(kind="answer", step=onboarding.HISTORY, values=["yes"])
 
@@ -956,6 +971,8 @@ class Orchestrator:
         if user.pending_stage != "proposed":
             return False
         if not (_matches(message, _CONFIRM) or _matches(message, _BUILD_NOW)):
+            return False
+        if _matches(message, (" nein", "nicht", "noch nicht", "non ", "non ancora")):  # "passt nicht", "ja, aber nicht …"
             return False
         return onboarding.complete(user, onboarding.prepare(self.repo, user))
 
@@ -1337,6 +1354,7 @@ class Orchestrator:
             user_id=user_id,
             conversation_id=conversation_id,
             plan_provider=lambda: _latest_plan(self.repo, user_id),
+            gateway=self.gateway,
         )
         with timing.step("context"):
             bundle = self.memory.assemble_context(conversation_id, user_id, plan)
@@ -2063,6 +2081,18 @@ def _event_reply(out: dict, model_reply: str) -> str:
     does, so the reply can't promise more than the card, contradict it, ask again for
     what was said, or talk in plan-rule terms. `model_reply` is kept for the signature."""
     del model_reply
+    if out.get("queued"):
+        # The week writer works in the background (app/coach/week_jobs.py): the week it
+        # wrote is posted when it's done.
+        from app.coach import week_jobs
+        return i18n._(week_jobs.ON_IT)
+    if out.get("writer"):
+        # The week writer's own words about the week it wrote (the card lists each change).
+        parts = [str(out.get("writer_summary") or i18n._("Nothing in the plan needs to change."))]
+        if out.get("kit_unknown"):
+            parts.append(i18n._("What will you have there?"))
+            _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))
+        return "\n\n".join(parts)
     what = str(out.get("shown") or out.get("described") or i18n._("it"))
     head = (i18n._("Updated: **{what}**.", what=what) if out.get("updated")
             else i18n._("Noted: **{what}**.", what=what))

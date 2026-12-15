@@ -1610,9 +1610,10 @@
       "used_by": [
         "planner.superset_trailing",
         "planner._pair_by_region",
+        "planner._swap_for_partners",
         "ad_hoc"
       ],
-      "note": "Coaching practice, not a study in the rule book: in a gym, cable and machine stations seldom have floor space or a bench next to them, so a cable exercise followed by a plank means crossing the gym between every set. Exercises done back to back stay in one spot: a cable or machine exercise with another one, floor, bench, barbell and bodyweight work with each other. Dumbbell and kettlebell moves done standing or sitting go with either, as the weights go where the athlete goes. When none of the last few exercises share a spot, they are done one after the other. At home or with little equipment everything is in one spot, so nothing changes."
+      "note": "Coaching practice, not a study in the rule book: in a gym, cable and machine stations seldom have floor space or a bench next to them, so a cable exercise followed by a plank means crossing the gym between every set. Exercises done back to back stay in one spot: a cable or machine exercise with another one, floor, bench, barbell and bodyweight work with each other. Dumbbell and kettlebell moves done standing or sitting go with either, as the weights go where the athlete goes. When none of the last few exercises share a spot, they are done one after the other; on a fat-loss workout, where every exercise is paired, one left without a partner is swapped for one doing the same job that pairs. At home or with little equipment everything is in one spot, so nothing changes."
     },
     {
       "id": "time.paired_sets.v1",

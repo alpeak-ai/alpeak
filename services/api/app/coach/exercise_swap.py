@@ -9,8 +9,8 @@ The athlete taps an exercise, picks why, then what instead:
   keeps it after.
 
 "It hurts" is not a swap here: the app hands it to the coach, whose pain path asks and
-adapts (safety.pain.v1). The choices are the planner's (`planner.alternatives_for`): same
-movement and kind, inside the athlete's equipment, level, injuries and dislikes, not already
+adapts (safety.pain.v1). The choices are the planner's (`planner.alternatives_for`): the same
+job (same main muscle, push for push), inside the athlete's equipment, level, injuries and dislikes, not already
 in the workout, one per kind of equipment first (a dumbbell row offers a cable, machine or
 bodyweight row, not three more dumbbell rows). The swap goes through the plan's diff path like any change.
 """

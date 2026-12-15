@@ -30,6 +30,7 @@ const GENERATED = [
   /^android\/capacitor-cordova-android-plugins(\/|$)/,
   /^ios\/App\/(Pods|output|build)(\/|$)/, /^ios\/App\/App\/public(\/|$)/,
   /^ios\/App\/App\/(capacitor\.config\.json|config\.xml)$/,
+  /^ios\/App\/CapApp-SPM\/symlinks(\/|$)/,
   /(^|\/)DerivedData(\/|$)/, /(^|\/)xcuserdata(\/|$)/, /(^|\/)capacitor-cordova-ios-plugins(\/|$)/,
 ]
 

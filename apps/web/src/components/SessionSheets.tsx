@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MoveWarning, undoChange } from '../api'
+import { MoveWarning, setSessionStatus, undoChange } from '../api'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
 import {
@@ -470,6 +470,19 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
 
   const done = session.status === 'done'
   const manual = hasManualLog(session)
+  if (session.status === 'skipped' && session.date >= isoDay()) {
+    // A rest day now: the only thing to do is change their mind.
+    return (
+      <ActionSheet
+        title={fmtDay(session.date, { weekday: 'long', day: 'numeric', month: 'long' })}
+        onClose={onClose}
+        actions={offline ? [] : [{ label: t`Bring the workout back`, onClick: () => {
+          replacePlan(patchSession(plan, session.id, { status: 'planned' }))
+          void run(() => setSessionStatus(planId, session.id, 'planned'), t`Workout back on ${fmtDay(session.date, { weekday: 'long' })}`)
+        } }]}
+      />
+    )
+  }
   return (
     <ActionSheet
       title={`${focusLabel(session.focus)} · ${fmtDay(session.date)}`}

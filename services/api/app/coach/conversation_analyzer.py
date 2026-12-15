@@ -201,7 +201,9 @@ Read meaning, not keywords:
 - "my knee is killing me", "my Achilles feels off", "shoulder's a bit cranky" -> pain
 - "torn ACL last year", "herniated disc" -> injury; "legs are sore from Sunday" -> soreness
 - "I can't stand lunges", "no more burpees please", "never give me barbells" -> never
-  (with the exercise or equipment); "not a big fan of dips" -> dislike
+  (with the exercise or equipment); "not a big fan of dips" -> dislike. Taking an
+  exercise out of this workout or this plan is a change_request, not never: never only
+  when they say they don't want it again or won't do it at all
 - "the deadlift matters most" -> priority (exercise "deadlift")
 - "Fridays I'm always wiped", "by Friday I'm dead from the work week" -> schedule_note
   (weekday "Friday", effort "lighter"): anything tied to one weekday is a schedule_note,

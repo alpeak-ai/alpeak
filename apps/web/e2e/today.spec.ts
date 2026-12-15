@@ -134,3 +134,42 @@ test('the first workout says "tomorrow" the day before, not the weekday', async 
   await page.reload()
   await expect(page.getByText(/^Your first workout: tomorrow$/)).toBeVisible()
 })
+
+test('a day they can\'t train never keeps a workout: it is fitted at once, said plainly, with Undo', async ({ page, request }) => {
+  // Thib, 2026-12-14: a "can't train" Saturday kept its workout, and the sheet asked him to
+  // fix it ("This workout is still on it."). The app handles it; the user hears the result.
+  const plans = await (await request.get(`${API_URL}/plans`)).json()
+  const plan = plans[plans.length - 1]
+  const day = sessionDates(plan)[0]
+  // The plan's first workout day on this week's strip (the clock), then marked off without
+  // fitting the week, as an older card could leave it.
+  await page.clock.setFixedTime(new Date(`${day}T08:00:00+01:00`))
+  await request.post(`${API_URL}/plans/${plan.id}/events`, { data: { activity: 'travel', date: day, unavailable: true } })
+  await page.reload()
+  // Fitted on sight: a "Plan updated" card lists each workout and where it went, with Undo.
+  const card = page.getByTestId('days-off-fitted')
+  await expect(card).toContainText('Plan updated')
+  await expect(card).toContainText('Travel')
+  await expect(card.getByTestId('change-list').locator('li')).not.toHaveCount(0)
+  await expect(card.getByRole('button', { name: 'Undo these changes' })).toBeVisible()
+  await expect(page.getByText(/^Travel · .* · no training$/)).toBeVisible()
+  const long = new Date(`${day}T12:00:00+01:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Europe/Paris' })
+  const strip = page.getByRole('button', { name: new RegExp(`^${long}: can't train`) })
+  await expect(strip).toBeVisible()
+  await strip.click()
+  const sheet = page.getByRole('dialog')
+  const record = sheet.getByTestId('day-record')
+  await expect(record).toContainText('Travel')
+  await expect(record).toContainText('No training this day.')
+  await expect(record).not.toContainText('still on it')
+  await expect(sheet.getByRole('button', { name: 'Move it' })).toHaveCount(0)
+  await expect(sheet.getByRole('button', { name: 'Away or busy' })).toHaveCount(0)
+  await expect(record.getByRole('button', { name: 'I can train after all' })).toBeVisible()
+  // No workout left open on that day.
+  const after = await (await request.get(`${API_URL}/plans/${plan.id}`)).json()
+  type S = { date: string; status: string }
+  const left = (after.blocks as { weeks: { sessions: S[] }[] }[])
+    .flatMap((b) => b.weeks.flatMap((w) => w.sessions))
+    .filter((x) => x.date === day && (x.status === 'planned' || x.status === 'synced'))
+  expect(left).toHaveLength(0)
+})

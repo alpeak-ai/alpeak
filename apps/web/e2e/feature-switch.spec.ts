@@ -8,7 +8,7 @@ import { expect, onboard, tab, test, type Page } from './fixtures'
 import { API_URL } from './env'
 
 async function setForEveryone(request: APIRequestContext, feature: string, mode: 'on' | 'off' | null) {
-  const r = await request.put(`${API_URL}/admin/features/${feature}`, { data: { mode } })
+  const r = await request.put(`${API_URL}/debug/features/${feature}`, { data: { mode } })
   expect(r.ok()).toBeTruthy()
 }
 

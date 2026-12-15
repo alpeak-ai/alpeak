@@ -257,13 +257,17 @@ def test_scheduler_first_pull_analyzes_and_builds_profile(client):  # noqa: F811
     assert ProfileService(cont.repo).build_profile(SINGLE_USER_ID).traits
 
 
-def test_scheduler_pull_never_blocks_the_event_loop(client):  # noqa: F811
+def test_scheduler_pull_never_blocks_the_event_loop(client, monkeypatch):  # noqa: F811
     """Regression: the first pull at startup can be slow (reading months of history, a
     slow database). It must run in a worker thread, or uvicorn hangs at 'Waiting for
     application startup' with the loop blocked."""
+    from app import scheduler
     from app.container import get_container
     from app.integrations.phone_health import PhoneHealthProvider
     from app.scheduler import BackgroundScheduler
+
+    # The daily pull waits for 6am UTC; this test is about threads, not the hour.
+    monkeypatch.setattr(scheduler, "_PULL_HOUR", 0)
 
     cont = get_container()
     upload(client, workouts=[workout(date.today() - timedelta(days=1), "w-1")])

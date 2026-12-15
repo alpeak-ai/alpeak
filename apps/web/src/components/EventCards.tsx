@@ -43,6 +43,30 @@ const KITS: AwayKit[] = ['nothing', 'dumbbells', 'hotel_gym', 'bands']
 
 /** Days to open the Away sheet with (the holiday check-in's tap). */
 export interface AwayRequest { from?: string; until?: string }
+/** Whether `e` is on `day` (a stretch covers every day from its first to its last). */
+export function eventCovers(e: PlannedEvent, day: string): boolean {
+  return e.date <= day && (e.end_date ?? e.date) >= day
+}
+
+/** A day record (can't train, other equipment, less time), as opposed to a sport. */
+export function isDayRecord(e: PlannedEvent): boolean {
+  return e.unavailable || e.equipment != null || !!e.max_minutes
+}
+
+const CARD_KEY = 'alpeak.openEventCard'
+/** Open the Plan on an event's "Fit the week around it" card (from Today's day sheet). */
+export function openEventCard(eventId: string) {
+  try { sessionStorage.setItem(CARD_KEY, eventId) } catch { /* private mode */ }
+}
+
+export function takeEventCardRequest(): string | null {
+  try {
+    const id = sessionStorage.getItem(CARD_KEY)
+    sessionStorage.removeItem(CARD_KEY)
+    return id
+  } catch { return null }
+}
+
 const AWAY_KEY = 'alpeak.openAway'
 export function openAwaySheet(from?: string, until?: string) {
   try { sessionStorage.setItem(AWAY_KEY, JSON.stringify({ from, until })) } catch { /* private mode */ }
@@ -113,7 +137,8 @@ export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, o
             <button className="btn ghost small diff-undo" disabled={busy} onClick={onUndo}><Trans>Undo</Trans></button>
           )}
         </div>
-        <p className="diff-why"><strong>{o.label}</strong>{ev ? ` · ${eventName(ev)}, ${eventWhen(ev)}` : ''}</p>
+        {/* A label that only repeats the reply above (a week written as a whole) is left out. */}
+        <p className="diff-why">{o.label !== preview.rationale && <strong>{o.label}</strong>}{ev ? `${o.label !== preview.rationale ? ' · ' : ''}${eventName(ev)}, ${eventWhen(ev)}` : ''}</p>
         {kept && o.changes?.length ? <ChangeList changes={o.changes} /> : null}
         {onClose && (
           <div className="row-end">
@@ -299,7 +324,7 @@ export function EventRow({ e, onOpen }: { e: PlannedEvent; onOpen: () => void })
           <span className="srow-title">{eventName(e)}{e.series && <span className="pill"><Trans>Weekly</Trans></span>}</span>
           <span className="srow-sub">{e.end_date && e.end_date > e.date ? `${eventWhen(e)} · ` : ''}{eventMeta(e)}{/* A long list (a sport counted as whole-body) says nothing: left off. */}{!e.unavailable && e.muscles.length && e.muscles.length <= 3 ? ` · ${e.muscles.map(muscleName).join(', ')}` : ''}</span>
         </span>
-        <span className="status event"><Trans>Event</Trans></span>
+        <span className="status event">{e.unavailable ? t`Day off` : e.equipment != null ? t`Away` : e.max_minutes ? t`Less time` : t`Sport`}</span>
       </button>
     </div>
   )

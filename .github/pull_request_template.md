@@ -1,5 +1,14 @@
 ## What changes and why
 
+## User review
+
+<!-- Changes to screens, styles or text people read: run a blind user review
+     (docs/user-review.md) and fill in. Otherwise write "Not needed: <why>". -->
+Situation:
+Screens:
+Found:
+Verdict:
+
 ## How it was checked
 
 - [ ] Keyless CI is green

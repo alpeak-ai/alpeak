@@ -2182,6 +2182,10 @@ msgstr ""
 msgid "General fitness"
 msgstr ""
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "German"
+msgstr ""
+
 #: src/components/PushAsk.tsx
 msgid "Get a note when your coach changes your week, or when there's something new?"
 msgstr ""

@@ -2183,6 +2183,10 @@ msgstr "Garmin verbunden"
 msgid "General fitness"
 msgstr "Allgemeine Fitness"
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "German"
+msgstr "Deutsch"
+
 #: src/components/PushAsk.tsx
 msgid "Get a note when your coach changes your week, or when there's something new?"
 msgstr "Möchtest du eine Mitteilung, wenn dein Coach deine Woche ändert oder wenn es etwas Neues gibt?"

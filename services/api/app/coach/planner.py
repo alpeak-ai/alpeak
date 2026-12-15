@@ -1085,6 +1085,11 @@ def _build_session(
         if ex.mechanic == "isolation" or n >= fill_from:
             trained.update(ex.primary_muscles)
     prescriptions = _in_lift_order(prescriptions, catalog)
+    if pairs:
+        prescriptions = _in_lift_order(
+            _swap_for_partners(prescriptions, catalog, equipment, constraints, used,
+                               params, is_deload=is_deload),
+            catalog)
 
     for focus_id in constraints.focus_ids:
         # A focus area the athlete asked for ("fix my posture"): one exercise for it at
@@ -1139,11 +1144,22 @@ def _fit_warm_up(session: Session, constraints: _Constraints,
     if not window or style is None or session.estimated_minutes <= window:
         return session
     lifts = [p for p in session.prescriptions if not _is_finisher(catalog.get(p.exercise_id))]
-    for update in _warm_up_cuts(style, at_floor=len(lifts) <= MIN_EXERCISES_PER_SESSION):
+    at_floor = len([p for p in lifts if p.exercise_id not in constraints.focus_ids]) \
+        <= MIN_EXERCISES_PER_SESSION
+    for update in _warm_up_cuts(style, at_floor=at_floor):
         style = style.model_copy(update=update)
         session.warm_up_style = style
         if session.estimated_minutes <= window:
+            return session
+    # Still over with the fewest lifts and a focus area's exercise on top (selection.
+    # focus_area.v1): the exercises after the main lift give a set each, from the last,
+    # never below two, so nothing they asked for is dropped (time.session_window.v1).
+    while at_floor and session.estimated_minutes > window:
+        tail = [p for p in reversed(session.prescriptions[1:]) if p.sets > 2
+                and (p in lifts or p.exercise_id in constraints.focus_ids)]
+        if not tail:
             break
+        tail[0].sets -= 1
     return session
 
 
@@ -1453,6 +1469,62 @@ def superset_trailing(prescriptions: list[Prescription],
     out.insert(out.index(partner), first)
     first.superset_group = partner.superset_group = "A"
     return out
+
+
+def _alone(prescriptions: list[Prescription], catalog: ExerciseCatalog) -> list[int]:
+    """Where in `prescriptions` the lifts are that `_pair_by_region` leaves on their own."""
+    lifts = [(i, p.model_copy(update={"superset_group": None}))
+             for i, p in enumerate(prescriptions)
+             if not _is_finisher(catalog.get(p.exercise_id)) and not hard_efforts.in_circuit(p)]
+    at = {id(c): i for i, c in lifts}
+    return [at[id(p)] for p in _pair_by_region([c for _, c in lifts], catalog)
+            if not p.superset_group]
+
+
+def _swap_for_partners(prescriptions: list[Prescription], catalog: ExerciseCatalog,
+                       equipment: list[str], constraints: _Constraints, used: set[str],
+                       params: PlanParams, *, is_deload: bool) -> list[Prescription]:
+    """Losing fat, every lift is paired (time.paired_sets.v1), and a pair is done in one
+    spot (time.same_spot_pairs.v1). When two or more lifts would be left on their own
+    (a cable crunch and a glute bridge on the floor; two lifts for the same muscles), one
+    of them is swapped for a lift doing the same job that pairs, as long as that leaves
+    fewer on their own. A barbell squat or hinge leading the day stays: it is done on its
+    own on purpose."""
+    alone = _alone(prescriptions, catalog)
+    for _ in range(len(alone)):
+        if len(alone) <= 1:
+            break
+        best: tuple[int, int, Prescription] | None = None
+        for i in reversed(alone):
+            old = catalog.get(prescriptions[i].exercise_id)
+            if old is None or (i == 0 and old.equipment in _EASY_PAIR["later"]
+                               and old.movement_pattern in _HEAVY_MAIN):
+                continue
+            for c in same_job_pool(old, catalog, equipment):
+                if c.id in used or not constraints.allows(c) or constraints.below_level(c) \
+                        or c.category != old.category or _region(c) != _region(old):
+                    continue
+                new = _prescribe(c, params, is_deload=is_deload, power=False,
+                                 guessed=constraints.guessed(c))
+                new.sets = prescriptions[i].sets
+                new.easier, new.harder = ladder_options(c, catalog, equipment,
+                                                        constraints.option_ok)
+                new.why = [_PAIRED.trace(kind="selection"),
+                           *(w for w in new.why if w.kind != "selection")]
+                trial = [*prescriptions[:i], new, *prescriptions[i + 1:]]
+                left = len(_alone(trial, catalog))
+                if left < len(alone) and (best is None or left < best[0]):
+                    best = (left, i, new)
+            if best is not None and best[0] <= 1:
+                break
+        if best is None:
+            break
+        _, i, new = best
+        used.discard(prescriptions[i].exercise_id)
+        used.add(new.exercise_id)
+        prescriptions = [*prescriptions[:i], new, *prescriptions[i + 1:]]
+        alone = _alone(prescriptions, catalog)
+    return prescriptions
 
 
 def pairs_every_lift(goal: str | None) -> bool:
@@ -2586,14 +2658,19 @@ def _assemble(
             extra = (estimate_session_seconds(with_it.prescriptions)
                      - estimate_session_seconds(probe.prescriptions))
             window = max(1, minutes - -(-extra // 60))
-        fits = fit_count(probe, catalog, goal_text, window)
+        # The cap counts the lifts; a focus area's exercise (selection.focus_area.v1) is
+        # added after them, so the lifts make room for it rather than run over the window.
+        focus_n = sum(p.exercise_id in constraints.focus_ids for p in probe.prescriptions)
+        lifts_n = len(probe.prescriptions) - focus_n
+        fits = max(MIN_EXERCISES_PER_SESSION,
+                   fit_count(probe, catalog, goal_text, window) - focus_n)
         per_slot[slot] = (
             replace(params, max_exercises=fits)
-            if fits < len(probe.prescriptions) else params
+            if fits < lifts_n else params
         )
         # A shorter cap can reorder the day (the lower-body main lift moves up to stay in),
         # so the capped day is checked against the window itself.
-        while window and fits > MIN_EXERCISES_PER_SESSION and fits < len(probe.prescriptions):
+        while window and fits > MIN_EXERCISES_PER_SESSION and fits < lifts_n:
             capped = _build_session(
                 block_start + timedelta(days=wd),
                 slot,

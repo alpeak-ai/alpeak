@@ -18,7 +18,7 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
   waits for an admin) or "anyone" (up to `daily_new_members` a day and `max_members` in
   total). GET also says how many are in, let in today and waiting, and whether email is
   set up (so Admin can say when nobody gets told).
-* GET/PUT /admin/welcome-note — a short personal note (English, French, the name it is
+* GET/PUT /admin/welcome-note — a short personal note (English, French, German, Italian, the name it is
   signed with) at the end of the joining emails (app.coach.join_mail). Empty = none.
 * GET /admin/feedback — what people answered to "How do you like Alpeak?" (app.coach.feedback),
   newest first, with who said it.
@@ -329,7 +329,7 @@ def put_join(body: JoinConfigIn, admin: str = Depends(require_admin)) -> JoinCon
     return _join_out(c)
 
 
-NOTE_LANGS = ("en", "fr")
+NOTE_LANGS = ("en", "fr", "de", "it")
 
 
 class WelcomeNote(BaseModel):
@@ -338,6 +338,8 @@ class WelcomeNote(BaseModel):
 
     en: str = Field(default="", max_length=1000)
     fr: str = Field(default="", max_length=1000)
+    de: str = Field(default="", max_length=1000)
+    it: str = Field(default="", max_length=1000)
     by: str = Field(default="", max_length=80)
 
 
@@ -345,6 +347,7 @@ class WelcomeNote(BaseModel):
 def get_welcome_note(_: str = Depends(require_admin)) -> WelcomeNote:
     cfg = access.join_config(get_container().repo)
     return WelcomeNote(en=cfg.welcome_note.get("en", ""), fr=cfg.welcome_note.get("fr", ""),
+                       de=cfg.welcome_note.get("de", ""), it=cfg.welcome_note.get("it", ""),
                        by=cfg.welcome_note_by)
 
 
@@ -352,7 +355,8 @@ def get_welcome_note(_: str = Depends(require_admin)) -> WelcomeNote:
 def put_welcome_note(body: WelcomeNote, admin: str = Depends(require_admin)) -> WelcomeNote:
     c = get_container()
     cfg = access.join_config(c.repo)
-    words = {"en": body.en.strip(), "fr": body.fr.strip()}
+    words = {"en": body.en.strip(), "fr": body.fr.strip(), "de": body.de.strip(),
+             "it": body.it.strip()}
     cfg.welcome_note = {k: v for k, v in words.items() if v}
     cfg.welcome_note_by = body.by.strip()
     c.repo.save_join_config(cfg)

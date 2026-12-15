@@ -33,7 +33,7 @@ GLOSSARY: list[tuple[str, str, bool]] = [
     (r"(?i)deload|(?<!\w)scarico(?!\w)", "« settimana più leggera »", True),
     (r"(?<!\w)(RIR|RPE|1RM|e1RM|[Rr]eps?|[Ss]uperset|[Ss]uperseri[ei]|[Ii]pertrofia|[Vv]olume)(?!\w)",
      "plain words: « te ne restano 2 », « una dopo l’altra, senza pausa », « serie a settimana »", True),
-    (r"(?<!\w)[Ss]ets?(?!\w)", "« serie »", True),
+    (r"(?<!\w)(?<!\A)[Ss]ets?(?!\w)|\A[Ss]ets?(?=\W)", "« serie »", True),  # "set" alone = Sept.
     (r"(?i)perdere (il )?grasso|perdita di grasso|dimagrimento", "« perdere peso » (the goal people name)", True),
     (r"(?i)(?<!\w)clicc\w*", "« tocca », or no verb (Alpeak is a phone app)", True),
     (r"(?<!\w)(Equipment|equipment|Kit|kit|Gear)(?!\w)", "« attrezzatura »", True),
@@ -74,6 +74,9 @@ SAME_IN_ITALIAN = {
         "Push press", "Pistol squat", "Nordic curl", "bpm", "min", "Version {running}",
         "tempo {0}", "Tempo {0}", "Stretching", "Qi Gong", "Alpeak", "OK", "Open source",
         "Trekking", "Boulder", "Mountain bike", "Padel", "Tennis", "Golf", "Hyrox", "CrossFit",
+        "Account", "Coach offline", "Extra", "goblet squat", "Google Calendar", "HRV", "Server",
+        "kg per kettlebell", "{n} kg per kettlebell",
+        "Alpeak: {workout}", "overhead squat", "tai chi",
     )
 }
 
@@ -114,7 +117,8 @@ def test_the_glossary_is_followed() -> None:
             # How-tos may say "scendi piano" (slowly) or "blocca i gomiti" (lock).
             if where.startswith("exercise") and not in_how_tos:
                 continue
-            if m := re.search(pattern, it):
+            # Placeholder names ({reps}, {sets}) are code, not words.
+            if m := re.search(pattern, re.sub(r"\{\w+", "{", it)):
                 problems.append(f"[{where}] “{m.group(0)}” -> {instead}: {it!r} (English: {en!r})")
     _report(problems)
 

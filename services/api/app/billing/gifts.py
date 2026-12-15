@@ -230,6 +230,18 @@ def buyer_email_words(settings: Settings, gift: Gift) -> tuple[str, str]:
         return i18n._("Your Alpeak gift"), body
 
 
+def _quoted(words: str, locale: str | None) -> str:
+    """The giver's words in the quotation marks of the reader's language."""
+    lang = (locale or "")[:2]
+    if lang == "fr":
+        return f"« {words} »"
+    if lang == "it":
+        return f"«{words}»"
+    if lang == "de":
+        return f"„{words}“"
+    return f"“{words}”"
+
+
 def recipient_email_words(settings: Settings, gift: Gift) -> tuple[str, str]:
     """(subject, body) for the person it's for."""
     with i18n.use(gift.locale):
@@ -238,8 +250,7 @@ def recipient_email_words(settings: Settings, gift: Gift) -> tuple[str, str]:
                    else i18n._("A gift for you: {months}", months=months_words(gift.months)))
         parts = [f"{i18n._('Hi {name},', name=gift.to_name)}" if gift.to_name else "",
                  subject + ".",
-                 f"« {gift.message} »" if gift.message and (gift.locale or "").startswith("fr")
-                 else f"“{gift.message}”" if gift.message else "",
+                 _quoted(gift.message, gift.locale) if gift.message else "",
                  i18n._("Alpeak is a coach in your pocket: it builds your workouts around "
                         "your goal, your days and your equipment, and changes them when "
                         "your week does."),

@@ -2182,6 +2182,10 @@ msgstr "Garmin connecté"
 msgid "General fitness"
 msgstr "Forme générale"
 
+#: src/components/AdminWelcomeNote.tsx
+msgid "German"
+msgstr "Allemand"
+
 #: src/components/PushAsk.tsx
 msgid "Get a note when your coach changes your week, or when there's something new?"
 msgstr "Tu veux une notification quand ton coach change ta semaine, ou quand il y a du nouveau ?"
@@ -2733,6 +2737,10 @@ msgstr "Problèmes"
 #: src/lib/skips.ts
 msgid "It hurts"
 msgstr "Ça me fait mal"
+
+#: src/components/AdminWelcomeNote.tsx
+msgid "Italian"
+msgstr "Italien"
 
 #: src/components/Admin.tsx
 #: src/components/AdminInsights.tsx

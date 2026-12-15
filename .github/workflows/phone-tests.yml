@@ -1,0 +1,229 @@
+# Phone smoke tests (apps/web/e2e-native, Maestro) on an Android emulator and an iOS
+# simulator, against a fresh keyless API on the runner. No secrets: the app is built
+# without the Firebase config, so notifications are not covered here.
+# Standard runners (macOS included) are free on a public repository, so these run here
+# rather than in a private one. Weekly from main, or by hand for any branch:
+# Actions -> Phone tests -> Run workflow.
+name: Phone tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or tag to test"
+        default: main
+      ios:
+        description: Also run the iOS simulator tests
+        type: boolean
+        default: true
+  schedule:
+    - cron: '17 5 * * 1'  # Mondays, alpeak main
+
+concurrency:
+  group: phone-tests-${{ inputs.ref || 'main' }}
+  cancel-in-progress: true
+
+env:
+  # The test API: fresh SQLite, no model key (chat offline), no Garmin, shared-token mode
+  # without a token, so it answers only this machine (the emulator's host and the
+  # simulator are both "this machine"). Same setup as the browser tests.
+  E2E_API_ENV: >-
+    LLM_PROVIDER=offline APP_TOKEN= OIDC_ISSUER= APP_ENV=e2e
+    TZ=Europe/Paris
+
+permissions:
+  contents: read
+
+jobs:
+  android-e2e:
+    # The oldest Android whose stock WebView runs the bundle (Chrome 87+, Vite's default
+    # target; phones get WebView updates from the Play Store) and the newest.
+    name: Phone tests (Android ${{ matrix.api-level }} emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [31, 36]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false  # its post-job prune fails while the test API still runs
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Start the test API
+        run: |
+          cd services/api
+          env DATABASE_URL="sqlite:///$RUNNER_TEMP/coach.db" $E2E_API_ENV \
+            nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8080 > "$RUNNER_TEMP/api.log" 2>&1 &
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/healthz && exit 0; sleep 2; done
+          cat "$RUNNER_TEMP/api.log"; exit 1
+      # 10.0.2.2 is the emulator's address for this machine.
+      - name: App bundle for the test API + APK
+        working-directory: apps/web
+        env:
+          VITE_API_URL: http://10.0.2.2:8080
+          CAP_E2E: '1'
+        run: npm ci && npm run cap:sync -- android && (cd android && ./gradlew --no-daemon assembleDebug)
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      # The stock runner has ~7 GB free; the emulator's data partition alone wants more.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost "$AGENT_TOOLSDIRECTORY/CodeQL" /usr/local/share/powershell && df -h /
+      - name: Enable KVM (hardware-accelerated emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Phone tests on the emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          disk-size: 3G
+          ram-size: 3072M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install -r apps/web/android/app/build/outputs/apk/debug/app-debug.apk
+            mkdir -p "$RUNNER_TEMP/maestro"
+            maestro test apps/web/e2e-native -e API_URL=http://localhost:8080 --format junit --output "$RUNNER_TEMP/maestro/report.xml" --test-output-dir "$RUNNER_TEMP/maestro"
+      - name: Maestro log (on failure)
+        if: failure()
+        run: |
+          for f in $(find "$HOME/.maestro/tests" -name maestro.log 2>/dev/null); do
+            grep -vE "DriverStatusCheck|Driver status" "$f" | grep -E "ERROR|WARN|Exception|Error|runScript|Caused" | head -80 || true; done
+          find "$RUNNER_TEMP/maestro" -name 'commands*.json' -exec grep -ho '"message" *: *"[^"]*"' {} + | sort | uniq -c | head -40 || true
+          # What was on screen when a step failed (the screenshots can't be read from a cloud
+          # session): every text and accessibility name in the failed step's view tree.
+          find "$RUNNER_TEMP/maestro" -name 'commands*.json' -exec python3 -c '
+          import json, sys
+          def walk(n, out):
+              a = n.get("attributes") or dict()
+              b = a.get("bounds", "")
+              for k in ("text", "accessibilityText", "hintText"):
+                  if a.get(k): out.append(f"{k}={a[k]!r} bounds={b}")
+              for c in n.get("children") or []: walk(c, out)
+          for f in sys.argv[1:]:
+              for e in json.load(open(f)):
+                  m = e.get("metadata") or dict()
+                  if m.get("error") and m.get("hierarchy"):
+                      out = []; walk(m["hierarchy"], out)
+                      print(f"== {f}: on screen when it failed"); print("\n".join(out[:150]))
+          ' {} + || true
+          tail -n 40 "$RUNNER_TEMP/api.log" || true
+      - name: Upload screenshots + logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phone-tests-android-${{ matrix.api-level }}
+          path: |
+            ${{ runner.temp }}/maestro/
+            ${{ runner.temp }}/api.log
+            ~/.maestro/tests/
+          retention-days: 7
+
+  ios-e2e:
+    name: Phone tests (iOS simulator)
+    if: github.event_name == 'schedule' || inputs.ios
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false  # its post-job prune fails while the test API still runs
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Start the test API
+        run: |
+          cd services/api
+          env DATABASE_URL="sqlite:///$RUNNER_TEMP/coach.db" $E2E_API_ENV \
+            nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8080 > "$RUNNER_TEMP/api.log" 2>&1 &
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/healthz && exit 0; sleep 2; done
+          cat "$RUNNER_TEMP/api.log"; exit 1
+      # The simulator shares this machine's network: localhost is the test API.
+      - name: App bundle for the test API + simulator build (unsigned)
+        working-directory: apps/web
+        env:
+          VITE_API_URL: http://localhost:8080
+          CAP_E2E: '1'
+        run: |
+          npm ci && npm run cap:sync -- ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-build" CODE_SIGNING_ALLOWED=NO build -quiet
+      - name: Boot a simulator and install the app
+        run: |
+          UDID=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devs = [d for rt, ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds]
+          print(next(d["udid"] for d in devs if d["name"].startswith("iPhone")))')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app"
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Phone tests on the simulator
+        run: >-
+          mkdir -p "$RUNNER_TEMP/maestro" &&
+          maestro --device "$UDID" test apps/web/e2e-native -e API_URL=http://localhost:8080
+          --format junit --output "$RUNNER_TEMP/maestro/report.xml" --test-output-dir "$RUNNER_TEMP/maestro"
+      - name: Maestro log (on failure)
+        if: failure()
+        run: |
+          for f in $(find "$HOME/.maestro/tests" -name maestro.log 2>/dev/null); do
+            grep -vE "DriverStatusCheck|Driver status" "$f" | grep -E "ERROR|WARN|Exception|Error|runScript|Caused" | head -80 || true; done
+          find "$RUNNER_TEMP/maestro" -name 'commands*.json' -exec grep -ho '"message" *: *"[^"]*"' {} + | sort | uniq -c | head -40 || true
+          # What was on screen when a step failed (the screenshots can't be read from a cloud
+          # session): every text and accessibility name in the failed step's view tree.
+          find "$RUNNER_TEMP/maestro" -name 'commands*.json' -exec python3 -c '
+          import json, sys
+          def walk(n, out):
+              a = n.get("attributes") or dict()
+              b = a.get("bounds", "")
+              for k in ("text", "accessibilityText", "hintText"):
+                  if a.get(k): out.append(f"{k}={a[k]!r} bounds={b}")
+              for c in n.get("children") or []: walk(c, out)
+          for f in sys.argv[1:]:
+              for e in json.load(open(f)):
+                  m = e.get("metadata") or dict()
+                  if m.get("error") and m.get("hierarchy"):
+                      out = []; walk(m["hierarchy"], out)
+                      print(f"== {f}: on screen when it failed"); print("\n".join(out[:150]))
+          ' {} + || true
+          tail -n 40 "$RUNNER_TEMP/api.log" || true
+      - name: Upload screenshots + logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phone-tests-ios
+          path: |
+            ${{ runner.temp }}/maestro/
+            ${{ runner.temp }}/api.log
+            ~/.maestro/tests/
+          retention-days: 7

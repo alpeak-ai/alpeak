@@ -215,3 +215,21 @@ def test_in_chat_the_reply_is_on_it_and_the_week_comes_after(client, writer):  #
     said = _posted(plan.user_id)
     assert said.content == "Your week is set around your trip." and said.card is not None
     assert f"I can't train on {s.date:%A}" in m.asked[-1]
+
+
+def test_the_equipment_question_goes_with_its_card(client, writer):  # noqa: F811
+    """Away with no equipment said: the post asks what they'll have, and its answers are
+    about the trip on the card, so they go once the trip is undone."""
+    plan = _api_plan(4)
+    s = _target(plan)
+    pool = _pool(plan)
+    writer(lambda: WriterOut(
+        days=[WriterDay(date=s.date.isoformat(), kind="equipment", equipment=["nothing"])],
+        workouts=[WriterWorkout(id=x.id, date=x.date.isoformat()) for x in pool.values()],
+        ask_equipment=True, summary="You train where you are that day."))
+    r = client.post(f"/plans/{plan.id}/events", json={
+        "activity": "Trip", "date": s.date.isoformat(), "equipment": ["nothing"]})
+    assert r.status_code == 200, r.text
+    said = _posted(plan.user_id)
+    assert said.card is not None
+    assert said.quick_replies and all(q["card"] is True for q in said.quick_replies)

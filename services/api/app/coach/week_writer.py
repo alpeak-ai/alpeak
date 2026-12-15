@@ -349,8 +349,10 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "days around each week's edges too. Go through these before you answer.\n"
         "- If they'll train away and never said what equipment they'll have, use "
         "equipment [\"nothing\"] for those days and set ask_equipment.\n"
-        "- summary: what their week now looks like, warm and plain, no rules, no numbers "
-        "they don't need, never 'can't'. Don't ask a question in it.")
+        "- summary: what changed, warm and plain: name each day they told you about and "
+        "what it holds now, and each workout that moved with the day it moved to. Say only "
+        "what your days show; leave out what didn't change. No rules, no numbers they don't "
+        "need, never 'can't'. Don't ask a question in it.")
     user = (
         f"Today: {today.isoformat()} ({today:%A}).\n"
         f"Weeks you write: {'; '.join(weeks)}.\n"

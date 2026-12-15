@@ -128,7 +128,9 @@ def _write(c, job: Job) -> None:
             text += "\n\n" + i18n._(ASK_KIT)
             from app.coach import away
             from app.coach.orchestrator import _kit_label
-            replies = [{"label": _kit_label(k), "action": "send"} for k in away.KIT_CHOICES]
+            # About the trip on the card: gone with it if they undo it.
+            replies = [{"label": _kit_label(k), "action": "send", "card": saved is not None}
+                       for k in away.KIT_CHOICES]
         card = saved.model_dump(mode="json") if saved is not None else None
         _post(c, job.user_id, text, card=card, quick_replies=replies)
         return
@@ -136,7 +138,7 @@ def _write(c, job: Job) -> None:
 
 
 def _post(c, user_id: str, text: str, *, card: dict | None = None,
-          quick_replies: list[dict[str, str]] | None = None) -> None:
+          quick_replies: list[dict[str, object]] | None = None) -> None:
     c.repo.append_message(ChatMessage(
         conversation_id=conversation_key(user_id, MAIN_CONVERSATION_ID),
         role=ChatRole.assistant, content=text, card=card, quick_replies=quick_replies))

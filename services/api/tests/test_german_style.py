@@ -2,7 +2,8 @@
 "du", no gym jargon, no word that genders the reader, German typography.
 
 It reads every German sentence the app shows: the server catalog, the web catalog and the
-exercise names and how-tos. A failure names the sentence and the rule, so the fix is a
+exercise names and how-tos, the German refund page, and the website's German pages when
+the website's CI points GERMAN_LANDING_DIR at them. A failure names the sentence and the rule, so the fix is a
 one-line change in a catalog. Add a rule here whenever a German reader finds a new kind of
 slip, so it can't come back. The French lessons came first (test_french_style.py): the same
 ideas, in German.
@@ -11,7 +12,9 @@ ideas, in German.
 from __future__ import annotations
 
 import json
+import os
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -22,12 +25,15 @@ REPO = Path(__file__).resolve().parents[3]
 WEB_PO = REPO / "apps" / "web" / "src" / "locales" / "de" / "messages.po"
 SERVER_PO = LOCALES_DIR / "de" / "messages.po"
 EXERCISES = LOCALES_DIR / "de" / "exercises.json"
+PUBLIC_DE = REPO / "apps" / "web" / "public" / "de"
+# The website lives in another repository; its CI runs these checks on site/pages/de.
+LANDING_DE = Path(os.environ["GERMAN_LANDING_DIR"]) if os.environ.get("GERMAN_LANDING_DIR") else None
 
 # One word per idea, taken from the wording German fitness apps show. (pattern, instead)
 GLOSSARY: list[tuple[str, str]] = [
     (r"(?<!\w)(?<!akute )(?<!chronische )(?<!Akute )(?<!Chronische )(Last|Lasten|Belastung|Belastungen)(?!\w)",
      "« Gewicht » (« Last » is gym jargon; only the acute/chronic load stats say « Belastung »)"),
-    (r"(?<![\w-])Pläne?(?!\w)", "« dein Training »; « Trainingsplan » when the full name is needed"),
+    (r"(?<![\w-])(?:Plan|Pläne)(?!\w)", "« dein Training »; « Trainingsplan » when the full name is needed"),
     (r"(?i)(?<!\w)programm\w*", "« dein Training » / « Trainingsplan »"),
     (r"(?i)deload|entlastungswoche|reduktionswoche", "« leichtere Woche »"),
     (r"(?<!\w)(RIR|RPE|1RM|e1RM|Reps?|Superset|Supersatz|Supersätze|Hypertrophie|Volumen)(?!\w)",
@@ -103,7 +109,57 @@ def _sentences() -> list[tuple[str, str, str]]:
     return out
 
 
-SENTENCES = _sentences()
+class _PageText(HTMLParser):
+    """The words a page shows: text and the attributes people read or hear. Text inside an
+    element in another language (the language menu's English, Français) is left out."""
+
+    SHOWN = ("content", "aria-label", "placeholder", "title", "alt")
+    VOID = ("meta", "link", "img", "input", "br", "hr", "source")
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.texts: list[str] = []
+        self._hidden = 0
+        self._stack: list[bool] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr = dict(attrs)
+        other = tag != "html" and attr.get("lang") not in (None, "de")
+        if tag not in self.VOID:
+            self._stack.append(other or tag in ("script", "style", "svg"))
+            self._hidden += self._stack[-1]
+        if other or self._hidden:
+            return
+        for name, value in attrs:
+            if name in self.SHOWN and value and "width=" not in value and value not in ("light dark",):
+                self.texts.append(value)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag not in self.VOID and self._stack:
+            self._hidden -= self._stack.pop()
+
+    def handle_data(self, data: str) -> None:
+        if not self._hidden and re.search(r"[^\W\d_]{2}", data):
+            self.texts.append(re.sub(r"[ \t\r\n]+", " ", data.strip(" \t\r\n")))
+
+
+def _page_sentences() -> list[tuple[str, str, str]]:
+    """(where, '', German) for the German public pages (and the website's, when given)."""
+    out: list[tuple[str, str, str]] = []
+    landing = sorted(LANDING_DE.glob("*.html")) if LANDING_DE else []
+    for page in [*landing, *sorted(PUBLIC_DE.glob("*.html"))]:
+        parser = _PageText()
+        parser.feed(page.read_text(encoding="utf-8"))
+        out += [(f"page de/{page.name}", "", t) for t in parser.texts]
+    if LANDING_DE is not None:
+        # text.js quotes every string in '…' (German apostrophes are ’, so none inside).
+        code = "\n".join(l for l in (LANDING_DE / "text.js").read_text(encoding="utf-8").splitlines()
+                         if not l.lstrip().startswith("//"))
+        out += [("page de/text.js", "", t) for t in re.findall(r"'([^'\n]*[^\W\d_][^'\n]*)'", code)]
+    return out
+
+
+SENTENCES = _sentences() + _page_sentences()
 
 
 def _report(problems: list[str]) -> None:
@@ -151,7 +207,7 @@ def test_german_typography() -> None:
 def test_placeholders_match_the_english() -> None:
     problems = []
     for where, en, de in SENTENCES:
-        if where.startswith("exercise"):
+        if where.startswith(("exercise", "page")):
             continue
         plain = FORM_SELECT.sub(r"\1", de)
         theirs = set(PLACEHOLDER.findall(en)) | {"n", "count"}

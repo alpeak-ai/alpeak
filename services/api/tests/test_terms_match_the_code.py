@@ -17,6 +17,7 @@ TERMS = (ROOT / "apps/web/public/terms.html").read_text()
 PRIVACY = (ROOT / "apps/web/public/privacypolicy.html").read_text()
 REFUNDS = (ROOT / "apps/web/public/refunds.html").read_text()
 REFUNDS_FR = (ROOT / "apps/web/public/fr/refunds.html").read_text()
+REFUNDS_DE = (ROOT / "apps/web/public/de/refunds.html").read_text()
 
 
 def test_the_trial_length_is_the_default_one():
@@ -46,7 +47,7 @@ def test_the_terms_and_the_privacy_policy_link_each_other():
 def test_the_seller_is_named_where_people_pay():
     assert "Link, Stripe's payment service, sells Alpeak memberships on our behalf" in TERMS
     assert "Link, Stripe's payment service, sells the membership on our behalf" in PRIVACY
-    assert "Paddle" not in TERMS + PRIVACY + REFUNDS + REFUNDS_FR
+    assert "Paddle" not in TERMS + PRIVACY + REFUNDS + REFUNDS_FR + REFUNDS_DE
     membership = (ROOT / "apps/web/src/components/Membership.tsx").read_text()
     assert 'href="/terms.html"' in membership
 
@@ -67,7 +68,9 @@ def test_the_refund_policy_says_what_the_terms_say():
     assert "within 14 days of any payment" in TERMS and "no questions asked" in TERMS
     assert "within 14 days of any payment" in REFUNDS and "No questions asked" in REFUNDS
     assert "14 jours" in REFUNDS_FR and "Sans justification" in REFUNDS_FR
-    for page in (TERMS, REFUNDS, REFUNDS_FR):
+    assert "14 Tagen" in REFUNDS_DE and "Ohne Begründung" in REFUNDS_DE
+    for page in (TERMS, REFUNDS, REFUNDS_FR, REFUNDS_DE):
         assert "don't refund" not in page and "non-refundable" not in page
     assert 'href="/refunds.html"' in TERMS and 'href="/terms.html"' in REFUNDS
     assert "info@alpeak.ai" in REFUNDS and "info@alpeak.ai" in REFUNDS_FR
+    assert "info@alpeak.ai" in REFUNDS_DE

@@ -970,27 +970,6 @@ export interface WaitlistInviteResult {
 }
 
 /** A row of GET /admin/members (the owner is not listed). */
-export type FeatureMode = 'on' | 'off' | 'admins'
-
-export interface AdminFeature {
-  id: string
-  name: string
-  description: string
-  server_default: FeatureMode
-  everyone: FeatureMode | null // set in Admin; null = the server default
-  everyone_gets: FeatureMode
-  members: { user_id: string; on: boolean }[]
-}
-
-export interface MemberFeature {
-  id: string
-  name: string
-  description: string
-  own: boolean | null
-  everyone_gets: boolean
-  on: boolean
-}
-
 export interface AdminMember {
   user_id: string
   email?: string | null
@@ -1136,19 +1115,4 @@ export interface NewsItem {
   route: string
   /** A message left in the coach's box for them to send (route "/coach"). */
   starter: string
-}
-
-export interface AdminNews {
-  id: string
-  title: string
-  body: string
-  action: string
-  note: string
-  /** The feature switch it announces, if any (services/api/app/news.py). */
-  feature?: string | null
-  sent_at: string | null
-  push: boolean
-  withdrawn: boolean
-  reaches: number
-  seen: number
 }

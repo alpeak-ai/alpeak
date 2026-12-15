@@ -9,7 +9,7 @@ import { expect, onboard, skipLighter, startWorkout, tab, test } from './fixture
 type PlanShape = { blocks: { weeks: { sessions: { id: string; date: string }[] }[] }[] }
 
 async function gymMoment(request: APIRequestContext, mode: 'on' | null) {
-  const r = await request.put(`${API_URL}/admin/features/gym_moment`, { data: { mode } })
+  const r = await request.put(`${API_URL}/debug/features/gym_moment`, { data: { mode } })
   expect(r.ok()).toBeTruthy()
 }
 

@@ -47,6 +47,8 @@ analysis = [
 # behind app/evidence/audit.py, so a version bump is a deliberate, reviewed change.
 evidence = [
     "paper-qa==2026.8.12",
+    # PaperQA subclasses litellm.Router, which litellm 1.113 forbids.
+    "litellm==1.100.4",
 ]
 
 # PEP 735 dev group — installed by default on `uv sync`.

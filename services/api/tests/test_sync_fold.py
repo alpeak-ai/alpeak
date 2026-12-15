@@ -266,7 +266,7 @@ def test_scheduler_pull_never_blocks_the_event_loop(client, monkeypatch):  # noq
     from app.integrations.phone_health import PhoneHealthProvider
     from app.scheduler import BackgroundScheduler
 
-    # The daily pull is due from its hour on: at any time of day the test runs.
+    # The daily pull waits for 6am UTC; this test is about threads, not the hour.
     monkeypatch.setattr(scheduler, "_PULL_HOUR", 0)
 
     cont = get_container()

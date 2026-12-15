@@ -1632,19 +1632,6 @@ h1, h2, h3 { text-wrap: balance; }
 .plain-list li:first-child { border-top: 0; }
 .plain-list .dim { font-size: 0.875rem; white-space: nowrap; }
 
-/* Admin feature switches (components/AdminFeatures.tsx): the name over its switch, so
-   long names aren't cut on a phone. */
-.admin-feature-what { margin: -4px 0 12px; }
-.tag.feature-step-admins { background: var(--warn-bg, #fdf1dc); color: var(--warn, #8a5a00); }
-.tag.feature-step-on { background: var(--accent-bg, #e2f0f3); color: var(--accent, #10606f); }
-.feature-people { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 0.9375rem; }
-.feature-people .tag-chip .link-btn { padding: 0; font-weight: inherit; }
-.feature-add { height: 32px; border-radius: 16px; padding: 0 10px; border: 1px dashed var(--line); background: transparent; color: var(--dim); font: inherit; font-size: 0.9375rem; }
-.feature-release { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
-.feature-release .admin-member-meta { margin: 0; font-weight: 650; }
-.feature-news-preview { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
-.feature-release > .link-btn { align-self: flex-end; }
-.admin-news-actions { flex-wrap: wrap; gap: 8px; }
 .admin-member-actions { margin-top: 0; }
 .hint.credit { font-size: 0.8125rem; margin: 8px 0 0; }
 .app-tile { border-radius: 22%; flex: none; margin-right: 10px; }
@@ -1655,11 +1642,9 @@ h1, h2, h3 { text-wrap: balance; }
 .upnext.stretch .upnext-actions .btn { flex: 0 0 auto; }
 .srow.stretch .srow-title { font-weight: 560; }
 
-/* A new feature, announced once (WhatsNew.tsx), and its Admin screen (AdminNews.tsx). */
+/* A new feature, announced once (WhatsNew.tsx). */
 .news-sheet h3 { font-size: 1.125rem; font-weight: 700; margin: 0 0 6px; }
 .news-sheet p { margin: 0; }
-.admin-news-body { margin: 0 0 6px; }
-.admin-news-actions { margin-top: 10px; gap: 8px; }
 
 /* Workouts in your calendar (CalendarLink.tsx): one way to add it per row. */
 .calendar-actions { display: grid; gap: 8px; margin: 14px 0 10px; }

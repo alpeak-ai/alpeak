@@ -92,11 +92,6 @@ msgstr "{0, plural, one {# workout.} other {# workouts.}}"
 msgid "{0, plural, one {# workout} other {# workouts}}"
 msgstr "{0, plural, one {# workout} other {# workouts}}"
 
-#. placeholder {0}: row.reaches
-#: src/components/AdminFeatures.tsx
-msgid "{0, plural, one {Announced to # member} other {Announced to # members}}"
-msgstr "{0, plural, one {Announced to # member} other {Announced to # members}}"
-
 #. placeholder {0}: r.months
 #: src/App.tsx
 #: src/components/Membership.tsx
@@ -468,10 +463,6 @@ msgstr "{name} can use the app again"
 msgid "{name} hurts when I do it."
 msgstr "{name} hurts when I do it."
 
-#: src/components/AdminFeatures.tsx
-msgid "{name} is back to testing"
-msgstr "{name} is back to testing"
-
 #: src/components/Admin.tsx
 msgid "{name} is in. Email isn't set up, so tell them yourself."
 msgstr "{name} is in. Email isn't set up, so tell them yourself."
@@ -496,29 +487,9 @@ msgstr "{name} is now Coach"
 msgid "{name} is now Free"
 msgstr "{name} is now Free"
 
-#: src/components/AdminFeatures.tsx
-msgid "{name} is off for {who}"
-msgstr "{name} is off for {who}"
-
-#: src/components/AdminFeatures.tsx
-msgid "{name} is on for {who}"
-msgstr "{name} is on for {who}"
-
 #: src/components/Admin.tsx
 msgid "{name} is paused"
 msgstr "{name} is paused"
-
-#: src/components/AdminFeatures.tsx
-msgid "{name} is released"
-msgstr "{name} is released"
-
-#: src/components/AdminFeatures.tsx
-msgid "{name}: {off}"
-msgstr "{name}: {off}"
-
-#: src/components/AdminFeatures.tsx
-msgid "{name}: testing"
-msgstr "{name}: testing"
 
 #: src/components/Admin.tsx
 msgid "{name}'s account is deleted"
@@ -602,21 +573,9 @@ msgstr "{wDone}/{0} done"
 msgid "{weekday}'s workout"
 msgstr "{weekday}'s workout"
 
-#: src/components/AdminFeatures.tsx
-msgid "{who}: back to everyone's setting"
-msgstr "{who}: back to everyone's setting"
-
 #: src/lib/plan.ts
 msgid "/side"
 msgstr "/side"
-
-#: src/components/AdminFeatures.tsx
-msgid "+ Add a tester"
-msgstr "+ Add a tester"
-
-#: src/components/AdminFeatures.tsx
-msgid "+ Leave someone out"
-msgstr "+ Leave someone out"
 
 #. placeholder {0}: kg(gain)
 #: src/components/Progress.tsx
@@ -784,10 +743,6 @@ msgstr "Add"
 msgid "Add “{typed}”"
 msgstr "Add “{typed}”"
 
-#: src/components/AdminFeatures.tsx
-msgid "Add a tester"
-msgstr "Add a tester"
-
 #: src/components/EventCards.tsx
 msgid "Add an event"
 msgstr "Add an event"
@@ -845,10 +800,6 @@ msgstr "Adherence"
 #: src/components/You.tsx
 msgid "Admin"
 msgstr "Admin"
-
-#: src/components/AdminFeatures.tsx
-msgid "Admins"
-msgstr "Admins"
 
 #: src/components/AdminInsights.tsx
 msgid "Admins and test members aren't counted."
@@ -948,14 +899,6 @@ msgstr "Android app"
 #: src/components/SetupFlow.tsx
 msgid "Ankle"
 msgstr "Ankle"
-
-#: src/components/AdminFeatures.tsx
-msgid "Announced {day} · Seen by {seen} of {reaches}"
-msgstr "Announced {day} · Seen by {seen} of {reaches}"
-
-#: src/components/AdminFeatures.tsx
-msgid "Announced {day} · Seen by {seen} of {reaches} · No longer shown"
-msgstr "Announced {day} · Seen by {seen} of {reaches} · No longer shown"
 
 #: src/components/SetupFlow.tsx
 msgid "Another day"
@@ -1115,10 +1058,6 @@ msgstr "Back to Profile"
 #: src/components/Admin.tsx
 msgid "Back to Settings"
 msgstr "Back to Settings"
-
-#: src/components/AdminFeatures.tsx
-msgid "Back to testing"
-msgstr "Back to testing"
 
 #: src/components/GuestSetup.tsx
 msgid "Back to the start"
@@ -1313,7 +1252,6 @@ msgstr "can't train"
 msgid "Can't train"
 msgstr "Can't train"
 
-#: src/components/AdminFeatures.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/You.tsx
@@ -1323,10 +1261,6 @@ msgstr "Cancel"
 #: src/components/Admin.tsx
 msgid "Caps saved"
 msgstr "Caps saved"
-
-#: src/components/AdminFeatures.tsx
-msgid "Card and notification"
-msgstr "Card and notification"
 
 #: src/lib/plan.ts
 msgid "Cardio"
@@ -1628,10 +1562,6 @@ msgstr "Couldn't load admin data: {error}"
 #: src/components/WhySheet.tsx
 msgid "Couldn't load the evidence."
 msgstr "Couldn't load the evidence."
-
-#: src/components/AdminFeatures.tsx
-msgid "Couldn't load the features: {failed}"
-msgstr "Couldn't load the features: {failed}"
 
 #: src/components/GiftPage.tsx
 msgid "Couldn't load this page. Check your connection and try again."
@@ -2076,10 +2006,6 @@ msgstr "Familiar exercises"
 #: src/components/EventCards.tsx
 msgid "Family, a work trip, a holiday…"
 msgstr "Family, a work trip, a holiday…"
-
-#: src/components/Admin.tsx
-msgid "Features"
-msgstr "Features"
 
 #: src/components/Admin.tsx
 #: src/components/AdminInsights.tsx
@@ -2921,10 +2847,6 @@ msgstr "Latest workouts"
 msgid "lats"
 msgstr "lats"
 
-#: src/components/AdminFeatures.tsx
-msgid "Leave someone out"
-msgstr "Leave someone out"
-
 #: src/components/ProfileCards.tsx
 msgid "left knee"
 msgstr "left knee"
@@ -2936,10 +2858,6 @@ msgstr "left knee (commas make a list)"
 #: src/components/ProfileCards.tsx
 msgid "Left out unless you ask for them."
 msgstr "Left out unless you ask for them."
-
-#: src/components/AdminFeatures.tsx
-msgid "Left out:"
-msgstr "Left out:"
 
 #: src/lib/plan.ts
 msgid "Legs"
@@ -3200,7 +3118,6 @@ msgid "Many years in: harder versions and more work from the start."
 msgstr "Many years in: harder versions and more work from the start."
 
 #: src/components/Admin.tsx
-#: src/components/AdminFeatures.tsx
 #: src/components/Membership.tsx
 msgid "Member"
 msgstr "Member"
@@ -3521,10 +3438,6 @@ msgstr "Next: how to do {0}"
 msgid "No"
 msgstr "No"
 
-#: src/components/AdminFeatures.tsx
-msgid "No “New in Alpeak” card for this one: it works behind the scenes or needs the phone app."
-msgstr "No “New in Alpeak” card for this one: it works behind the scenes or needs the phone app."
-
 #: src/components/Admin.tsx
 msgid "no cap"
 msgstr "no cap"
@@ -3577,10 +3490,6 @@ msgstr "No link code"
 #: src/components/Forecast.tsx
 msgid "No logs yet"
 msgstr "No logs yet"
-
-#: src/components/AdminFeatures.tsx
-msgid "No longer shown"
-msgstr "No longer shown"
 
 #: src/components/Admin.tsx
 msgid "No member matches."
@@ -3760,11 +3669,6 @@ msgstr "of"
 
 #: src/components/SoundsRow.tsx
 #: src/components/You.tsx
-msgid "Off"
-msgstr "Off"
-
-#: src/components/AdminFeatures.tsx
-msgctxt "feature switch"
 msgid "Off"
 msgstr "Off"
 
@@ -4189,26 +4093,6 @@ msgstr "Reading your message"
 msgid "Recovery"
 msgstr "Recovery"
 
-#: src/components/AdminFeatures.tsx
-msgid "Release quietly"
-msgstr "Release quietly"
-
-#: src/components/AdminFeatures.tsx
-msgid "Release to everyone"
-msgstr "Release to everyone"
-
-#: src/components/AdminFeatures.tsx
-msgid "Release with a card"
-msgstr "Release with a card"
-
-#: src/components/AdminFeatures.tsx
-msgid "Release with a card and a notification"
-msgstr "Release with a card and a notification"
-
-#: src/components/AdminFeatures.tsx
-msgid "Released"
-msgstr "Released"
-
 #: src/components/Admin.tsx
 #: src/components/Plan.tsx
 #: src/components/ProfileCards.tsx
@@ -4223,10 +4107,6 @@ msgstr "Remove {0}"
 #: src/components/ProfileCards.tsx
 msgid "Remove {n}"
 msgstr "Remove {n}"
-
-#: src/components/AdminFeatures.tsx
-msgid "Remove {who}"
-msgstr "Remove {who}"
 
 #: src/components/Admin.tsx
 msgid "Remove admin"
@@ -4687,10 +4567,6 @@ msgstr "Shoulder"
 msgid "shoulders"
 msgstr "shoulders"
 
-#: src/components/AdminFeatures.tsx
-msgid "Show a card"
-msgstr "Show a card"
-
 #. placeholder {0}: items.length
 #: src/components/AdminInsights.tsx
 msgid "Show all {0}"
@@ -4899,10 +4775,6 @@ msgstr "Start over"
 msgid "Start over?"
 msgstr "Start over?"
 
-#: src/components/AdminFeatures.tsx
-msgid "Start testing"
-msgstr "Start testing"
-
 #: src/components/Today.tsx
 msgid "Start with the coach"
 msgstr "Start with the coach"
@@ -4984,10 +4856,6 @@ msgstr "Still working on it"
 #: src/components/CalendarLink.tsx
 msgid "Stop sharing"
 msgstr "Stop sharing"
-
-#: src/components/AdminFeatures.tsx
-msgid "Stop showing it"
-msgstr "Stop showing it"
 
 #: src/components/You.tsx
 msgid "Stop using my data"
@@ -5154,10 +5022,6 @@ msgstr "Tell me more"
 msgid "Tell me what you want from training"
 msgstr "Tell me what you want from training"
 
-#: src/components/AdminFeatures.tsx
-msgid "Tell members with a “New in Alpeak” card?"
-msgstr "Tell members with a “New in Alpeak” card?"
-
 #: src/components/LiveWorkout.tsx
 msgid "Tell your coach how it's going"
 msgstr "Tell your coach how it's going"
@@ -5174,14 +5038,6 @@ msgstr "tempo {0}"
 #: src/components/Admin.tsx
 msgid "Test payment"
 msgstr "Test payment"
-
-#: src/components/AdminFeatures.tsx
-msgid "Testers:"
-msgstr "Testers:"
-
-#: src/components/AdminFeatures.tsx
-msgid "Testing"
-msgstr "Testing"
 
 #: src/components/GiftPage.tsx
 msgid "Thank you"
@@ -5244,10 +5100,6 @@ msgstr "The AI never gets your name, email or account details. Your data isn't u
 #: src/components/Membership.tsx
 msgid "the App Store"
 msgstr "the App Store"
-
-#: src/components/AdminFeatures.tsx
-msgid "The card shows once, the next time a member opens the app. A notification follows their settings: at most 2 a week, never at night, and none if they opened the app since."
-msgstr "The card shows once, the next time a member opens the app. A notification follows their settings: at most 2 a week, never at night, and none if they opened the app since."
 
 #: src/api.ts
 msgid "The coach is offline right now."
@@ -5544,10 +5396,6 @@ msgstr "Try again later."
 #: src/components/Coach.tsx
 msgid "Try something else"
 msgstr "Try something else"
-
-#: src/components/AdminFeatures.tsx
-msgid "Turn off"
-msgstr "Turn off"
 
 #: src/components/Activities.tsx
 #: src/components/Coach.tsx

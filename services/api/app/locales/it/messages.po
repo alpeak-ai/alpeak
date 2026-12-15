@@ -1671,7 +1671,7 @@ msgstr "Un anno. Solo circa 1 persona su 5 che si iscrive in palestra ci va anco
 
 #: app/coach/missed_week.py
 msgid "You missed {day}'s workout. No worries, life happens: I moved it to today."
-msgstr "Hai saltato l’allenamento di {day}. Nessun problema, capita: l’ho spostato a oggi."
+msgstr "Hai saltato l’allenamento di {day}: l’ho spostato a oggi."
 
 #: app/coach/missed_week.py
 msgid "The rest of your week stays as it was."
@@ -1679,11 +1679,11 @@ msgstr "Il resto della settimana resta com’era."
 
 #: app/coach/missed_week.py
 msgid "You missed {day}'s workout. No worries, life happens: I moved it to tomorrow."
-msgstr "Hai saltato l’allenamento di {day}. Nessun problema, capita: l’ho spostato a domani."
+msgstr "Hai saltato l’allenamento di {day}: l’ho spostato a domani."
 
 #: app/coach/missed_week.py
 msgid "You missed {day}'s workout. No worries, life happens: I moved it to {new_day}."
-msgstr "Hai saltato l’allenamento di {day}. Nessun problema, capita: l’ho spostato a {new_day}."
+msgstr "Hai saltato l’allenamento di {day}: l’ho spostato a {new_day}."
 
 #: app/coach/missed_week.py
 #: app/coach/warm_up_skips.py

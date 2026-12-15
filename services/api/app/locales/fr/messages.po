@@ -3585,6 +3585,10 @@ msgid_plural "{n} suggestions to confirm"
 msgstr[0] "{n} suggestion à confirmer"
 msgstr[1] "{n} suggestions à confirmer"
 
+#: app/coach/tailoring.py
+msgid " (in place of {exercise}, so the workout keeps its length)"
+msgstr " (à la place de {exercise}, pour ne pas rallonger ta séance)"
+
 #: app/coach/taste_rework.py
 msgid "{names} and {n} more in your workouts from now on."
 msgid_plural "{names} and {n} more in your workouts from now on."

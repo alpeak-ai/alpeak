@@ -29,6 +29,7 @@ from datetime import date
 
 from pydantic import BaseModel, Field
 
+from app import i18n
 from app.coach import adaptation, coach_notes, output_guard, pending_proposal, reply_language
 from app.coach import tools as chat_tools
 from app.coach.chat_traits import safe_text
@@ -68,8 +69,9 @@ SYSTEM = (
     "prescription ids in the plan, catalog names for new exercises, work_seconds/"
     "rest_seconds and one superset letter for a timed circuit). For something that should "
     "hold every week, set apply_to='rest_of_block' and address the first session it "
-    "applies to. Don't undo what the plan does for safety, injuries, equipment or the "
-    "session length, don't add things the athlete didn't ask for, and don't restate the "
+    "applies to. Keep each workout within the athlete's length: to add work, swap or "
+    "replace something rather than only adding. Don't undo what the plan does for safety, "
+    "injuries, equipment or the session length, don't add things the athlete didn't ask for, and don't restate the "
     "plan's own choices. If the plan already fits what they said, return no changes: "
     "that is the usual answer."
 )
@@ -171,32 +173,74 @@ def apply_changes(ctx, repo: Repository, catalog: ExerciseCatalog, user: UserMod
     if reply is None:
         return out
     for change in reply.changes[:MAX_CHANGES]:
-        applied = _apply_one(ctx, repo, catalog, user, change)
-        if applied is None:
+        done = _apply_one(ctx, repo, catalog, user, change)
+        if done is None:
             continue
+        applied, made_room = done
         out.plan = applied
         # Shown to the athlete: the same health check as any model-written line (fourth
         # audit L2).
         why = output_guard.clean(safe_text(change.why, MAX_WHY))
         if not why:
             continue
+        why = why.rstrip(".")
+        if made_room:
+            why += i18n._(" (in place of {exercise}, so the workout keeps its length)",
+                          exercise=made_room)
         day = _day(applied, change.op.session_id)
         when = (f"from **{day}** on" if _every_week(change.op) else f"**{day}**") if day else ""
-        out.lines.append(f"{when}: {why.rstrip('.')}" if when else why.rstrip("."))
+        out.lines.append(f"{when}: {why}" if when else why)
     return out
 
 
+def _propose(ctx, ops: list[dict], rationale: str) -> dict:
+    return chat_tools.execute_tool("propose_plan_change",
+                                   {"ops": ops, "rationale": rationale}, ctx)
+
+
+def _making_room(proposed: dict, op: adaptation.ShortLoopOp) -> tuple[dict, str] | None:
+    """A change that makes a workout run past the athlete's length
+    (time.session_window.v1): the remove op for the accessory that brings it back in
+    (`session_length` drop options; never the main lift or what the change adds), and that
+    exercise's name. None when nothing does."""
+    over = proposed.get("over_time") or []
+    first = over[0] if over else None
+    option = next((o for o in (first or {}).get("drop_options") or []
+                   if o.get("minutes_after", 10**6) <= first.get("window_minutes", 0)), None) \
+        if first else None
+    if option is None:
+        return None
+    remove = {"action": "remove", "session_id": first["session_id"],
+              "prescription_id": option["prescription_id"]}
+    if _every_week(op):
+        remove["apply_to"] = "rest_of_block"
+    return remove, str(option["exercise"])
+
+
 def _apply_one(ctx, repo: Repository, catalog: ExerciseCatalog, user: UserModel,
-               change: TailorChange) -> Plan | None:
+               change: TailorChange) -> tuple[Plan, str | None] | None:
+    """The plan with `change` applied, and the exercise taken out to make room for it."""
     from app.coach import plan_service
 
-    proposed = chat_tools.execute_tool(
-        "propose_plan_change",
-        {"ops": [change.op.model_dump(exclude_none=True)], "rationale": change.why}, ctx)
+    ops = [change.op.model_dump(exclude_none=True)]
+    proposed = _propose(ctx, ops, change.why)
     if not (proposed.get("ok") and proposed.get("ops") and proposed.get("applicable")):
         logger.info("tailoring change dropped: %s", proposed.get("rejected_reason")
                     or proposed.get("dropped") or proposed.get("detail"))
         return None
+    made_room = None
+    if proposed.get("over_time"):
+        # Nobody asked for a longer workout: the change makes room for itself, or it is
+        # dropped (time.session_window.v1; the athlete can still ask for it in chat, where
+        # a longer workout is said and theirs to keep).
+        room = _making_room(proposed, change.op)
+        if room is not None:
+            proposed = _propose(ctx, [*ops, room[0]], change.why)
+            made_room = room[1]
+        if room is None or not (proposed.get("ok") and proposed.get("applicable")) \
+                or proposed.get("over_time"):
+            logger.info("tailoring change dropped: the workout would run past its length")
+            return None
     diff = PlanDiff.model_validate({"ops": proposed["ops"], "scope": proposed.get("scope",
                                     "session"), "rationale": proposed.get("rationale", "")})
     result = plan_service.apply_diff_versioned(
@@ -208,4 +252,4 @@ def _apply_one(ctx, repo: Repository, catalog: ExerciseCatalog, user: UserModel,
     if not result.applied:
         logger.info("tailoring change not applied: %s", result.rejected_reason)
         return None
-    return result.plan
+    return result.plan, made_room

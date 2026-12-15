@@ -25,7 +25,7 @@ EXERCISES = LOCALES_DIR / "de" / "exercises.json"
 
 # One word per idea, taken from the wording German fitness apps show. (pattern, instead)
 GLOSSARY: list[tuple[str, str]] = [
-    (r"(?<!\w)(?<!akute )(?<!chronische )(?<!Akute )(?<!Chronische )(Last|Lasten|Belastung)(?!\w)",
+    (r"(?<!\w)(?<!akute )(?<!chronische )(?<!Akute )(?<!Chronische )(Last|Lasten|Belastung|Belastungen)(?!\w)",
      "« Gewicht » (« Last » is gym jargon; only the acute/chronic load stats say « Belastung »)"),
     (r"(?<![\w-])Pläne?(?!\w)", "« dein Training »; « Trainingsplan » when the full name is needed"),
     (r"(?i)(?<!\w)programm\w*", "« dein Training » / « Trainingsplan »"),
@@ -76,7 +76,9 @@ SAME_IN_GERMAN = {
         "Pilates", "Yoga", "Burpees", "Dips", "Plank", "Kettlebell", "Kettlebells", "Hip Thrust",
         "Face Pull", "Push Press", "Pistol Squat", "Nordic Curl", "Bizeps", "Trizeps", "bpm",
         "min", "Version {running}", "tempo {0}", "Tempo {0}", "Training", "Sources", "Stretching",
-        "Qi Gong", "Mobility", "Alpeak", "OK", "E-Mail",
+        "Qi Gong", "Mobility", "Alpeak", "OK", "E-Mail", "Check-ins", "Coach offline", "Details",
+        "Extra", "HRV", "Level", "Optional", "Server", "April", "August", "September", "November",
+        "Workouts {kit}", "Alpeak: {workout}",
     )
 }
 

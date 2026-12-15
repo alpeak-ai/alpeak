@@ -200,3 +200,32 @@ def test_what_they_will_have_on_their_days_goes_to_the_writer_unasked():
         assert not _is_about_days(said, plan)
     assert not _is_about_days("Swap squats for something with my dumbbells", plan,
                               writer=True)
+
+
+def test_short_days_all_week_never_make_the_next_week_a_jump(client):  # noqa: F811
+    """Every workout of a week cut to 20 minutes: the full workouts the week after are
+    the programme coming back, not more work (nightly short_on_time gave up on
+    "middle back jumps 4→9 sets")."""
+    from app.coach import adaptation, safety
+    from app.container import get_container
+    from app.models.diff import PlanDiff
+
+    c = get_container()
+    plan = _api_plan(4)
+    today, first, last, pool = _window(plan)
+    ahead = sorted((x for x in pool.values() if x.date > today), key=lambda x: x.date)
+    monday = ahead[0].date - timedelta(days=ahead[0].date.weekday())
+    week = [x for x in ahead if x.date < monday + timedelta(days=7)]
+    out = WriterOut(days=[WriterDay(date=x.date.isoformat(), kind="short", max_minutes=20)
+                          for x in week],
+                    workouts=[WriterWorkout(id=x.id, date=x.date.isoformat())
+                              for x in pool.values()], summary="x")
+    placed, _ = week_writer._placed(out, pool, first, last, today)
+    written = week_writer._events(out, first, last)
+    ops = week_writer._ops(plan, pool, placed, written, c.catalog,
+                           days._context(c.repo, c.catalog, plan))
+    probe = plan.model_copy(deep=True)
+    probe.events = written
+    after = adaptation.apply_diff(probe, PlanDiff(ops=ops), c.catalog)
+    assert not [i for i in safety.validate_plan(after, c.catalog, today=today)
+                if i.kind == "jump"]

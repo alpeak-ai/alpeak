@@ -52,9 +52,11 @@ export type ClimbMoment = { kind: 'top' | 'last_stretch' | 'halfway' | 'first_we
 export function climbMoment(plan: Plan, sessionId: string): ClimbMoment | null {
   const weeks = planWeeks(plan)
   const all = weeks.flatMap(({ week }) => week.sessions)
-  const me = all.find((s) => s.id === sessionId)
+  // Every workout they did counts, those of a lead-in week before the plan's first week too.
+  const every = allSessions(plan)
+  const me = every.find((s) => s.id === sessionId)
   if (!me || !open(me)) return null
-  const counted = all.filter((s) => s.status !== 'skipped')
+  const counted = every.filter((s) => s.status !== 'skipped')
   const before = counted.filter(done).length
   const after = before + 1
   const left = counted.length - after

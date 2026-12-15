@@ -5,7 +5,7 @@ import { API_URL } from './env'
 import { expect, onboard, startWorkout, tab, test } from './fixtures'
 
 type Day = { id: string; date: string }
-type PlanShape = { id: string; blocks: { weeks: { sessions: Day[] }[] }[] }
+type PlanShape = { id: string; blocks: { weeks: { index: number; sessions: Day[] }[] }[] }
 
 async function climb(request: APIRequestContext, mode: 'on' | 'off' | null) {
   const r = await request.put(`${API_URL}/admin/features/climb`, { data: { mode } })
@@ -76,7 +76,8 @@ test('each week has a marker on the climb that shows how that week went', async 
   await climb(page.request, 'on')
   const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
   const plan = plans[plans.length - 1]
-  const first = plan.blocks[0].weeks[0].sessions
+  // The plan's first week (a plan made mid-week starts with a lead-in week before it).
+  const first = plan.blocks.flatMap((b) => b.weeks).find((w) => w.index >= 1)!.sessions
   for (const d of first) await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${d.id}/status`, { data: { status: 'done' } })
   await page.reload()
   await tab(page, 'Plan').click()

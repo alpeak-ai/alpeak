@@ -142,10 +142,10 @@ def test_mistral_mid_tier_is_large_with_low_reasoning():
     assert model_for(Feature.profile_suggestion, "mistral") == "deepseek-v4-1-flash-1017"
     assert _mistral_reasoning("mistral-large-latest") == {"reasoning_effort": "low"}
     assert _mistral_reasoning("mistral-small-latest") == {}
-    # The week writer plans whole weeks in one answer: it thinks hard.
+    # The week writer plans whole weeks in one answer: it thinks more.
     from app.models import Feature
     assert _mistral_reasoning("mistral-large-latest", Feature.week_writing) == {
-        "reasoning_effort": "high"}
+        "reasoning_effort": "medium"}
     large, small = PRICING["mistral-large-latest"], PRICING["mistral-small-latest"]
     # Global list prices plus 10% for the EU endpoint the app calls (MISTRAL_SERVER_URL).
     assert (small.input, small.output) == (0.165, 0.66)

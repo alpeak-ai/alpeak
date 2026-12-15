@@ -944,7 +944,8 @@ def _openai_chunk(data: dict, thinking: list[int]) -> streaming.Chunk:
 
 
 #: Work that has to be right the first time thinks more: the week writer plans whole weeks
-#: in one answer (its token budget leaves room for the thinking).
+#: in one answer (its token budget leaves room for the thinking). Medium: at high it spent
+#: its whole 16k budget thinking and answered nothing (live run, 2026-12-15).
 THINK_HARD = frozenset({Feature.week_writing})
 
 
@@ -953,7 +954,7 @@ def _mistral_reasoning(model: str, feature: Feature | None = None) -> dict:
     default effort it spent its whole token budget thinking (evidence engine live run,
     2026-11-27). Large accepts only low/medium/high ("none" is a 400, live eval run
     2026-11-27). Coaching replies and extraction need little; Small stays as it was.
-    `THINK_HARD` work gets high."""
+    `THINK_HARD` work gets medium."""
     if not model.startswith("mistral-large"):
         return {}
-    return {"reasoning_effort": "high" if feature in THINK_HARD else "low"}
+    return {"reasoning_effort": "medium" if feature in THINK_HARD else "low"}

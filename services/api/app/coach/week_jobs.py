@@ -1,5 +1,5 @@
 """The week writer in the background: the athlete is answered at once ("On it") and the
-weeks are written after (app/coach/week_writer.py, high reasoning: up to half a minute).
+weeks are written after (app/coach/week_writer.py, more reasoning: up to half a minute).
 
 When the weeks are saved, the coach posts in their chat what their week now looks like,
 with the change card (Undo on it); the app shows a "Plan updated" notice when they come

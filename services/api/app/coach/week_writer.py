@@ -13,7 +13,7 @@ The code then:
 * builds each workout from its programme version, for the day it lands on (the existing
   stand-ins for other equipment, `away.adapt_session`, and the trim for less time,
   `days.fit_minutes`: the model never sees the 800-exercise library);
-* runs the plan checks on the whole: one answer, thought through (high reasoning), no
+* runs the plan checks on the whole: one answer, thought through (more reasoning), no
   retry; an answer that breaks a rule is not saved and the week stays as it was (the reply
   says so);
 * returns the change as one card option (ops against the plan as it is), so the card, the
@@ -194,7 +194,7 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
     notes = _notes(plan, said, today, _legacy(plan, first, last, today))
     pool = _pool(plan, first, last, today)
     ctx = days._context(repo, catalog, plan)
-    # One answer, thought through (high reasoning, app/llm/gateway.THINK_HARD): no retry.
+    # One answer, thought through (more reasoning, app/llm/gateway.THINK_HARD): no retry.
     out = _ask(gateway, plan, notes, pool, first, last, today, dialogue)
     if out is None:
         raise WriterGaveUp("its answer was unusable")
@@ -323,6 +323,11 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "between workouts where possible and each workout in its own week. Skip a workout "
         "only when no day of its week works. Never put two workouts on one day. Workouts on equipment or short days stay there: the app builds their "
         "version for that day.\n"
+        "- The app checks your answer and saves nothing if: a workout listed is missing, or "
+        "on a day they can't train, or before today, or outside the weeks; two workouts "
+        "share a day; or two workouts that work the same muscles fall on consecutive days. "
+        "Consecutive includes Sunday and the next Monday: the weeks run on, so look at the "
+        "days around each week's edges too. Go through these before you answer.\n"
         "- If they'll train away and never said what equipment they'll have, use "
         "equipment [\"nothing\"] for those days and set ask_equipment.\n"
         "- summary: what their week now looks like, warm and plain, no rules, no numbers "

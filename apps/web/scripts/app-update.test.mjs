@@ -1,7 +1,7 @@
 // node --test scripts/*.test.mjs   (CI: the web job)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
@@ -65,4 +65,16 @@ test('a web build is refused: it would talk to an /api the phone has not got', (
 test('the native shell has a stable fingerprint', () => {
   assert.match(nativeShell(), /^[0-9a-f]{16}$/)
   assert.equal(nativeShell(), nativeShell())
+})
+
+test("a hosted build's Firebase config doesn't change the shell", () => {
+  const file = new URL('../android/app/google-services.json', import.meta.url)
+  assert.ok(!existsSync(file), 'google-services.json is not kept in the repository')
+  const before = nativeShell()
+  writeFileSync(file, '{"project_info":{}}')
+  try {
+    assert.equal(nativeShell(), before)
+  } finally {
+    rmSync(file)
+  }
 })

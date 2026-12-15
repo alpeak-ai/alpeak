@@ -3709,7 +3709,7 @@ msgstr "Mach ich: dein Training ist gleich aktualisiert."
 
 #: src/components/Forecast.tsx
 msgid "On track"
-msgstr "Im Plan"
+msgstr "Auf Kurs"
 
 #: src/components/ProfileCards.tsx
 msgid "One or two new exercises every few weeks, each with a reason."

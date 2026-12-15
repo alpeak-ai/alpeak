@@ -13,9 +13,9 @@ The code then:
 * builds each workout from its programme version, for the day it lands on (the existing
   stand-ins for other equipment, `away.adapt_session`, and the trim for less time,
   `days.fit_minutes`: the model never sees the 800-exercise library);
-* runs the plan checks on the whole: one answer, thought through (more reasoning), no
-  retry; an answer that breaks a rule is not saved and the week stays as it was (the reply
-  says so);
+* runs the plan checks on the whole; a problem goes back to the model with the check's
+  words (up to three answers, in the background); weeks that still break a rule are not
+  saved and the week stays as it was (the coach says so);
 * returns the change as one card option (ops against the plan as it is), so the card, the
   "Plan updated" list and Undo (plan versions) work as for any change.
 """
@@ -100,6 +100,11 @@ class Written:
     reschedule: rescheduler.Reschedule
     summary: str
     ask_equipment: bool
+
+
+#: Answers it gets: the first, then retries with the checks' words (live runs 2026-12-15:
+#: this beat one answer at medium or high reasoning on quality and cost).
+ATTEMPTS = 3
 
 
 class WriterGaveUp(Exception):
@@ -194,23 +199,36 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
     notes = _notes(plan, said, today, _legacy(plan, first, last, today))
     pool = _pool(plan, first, last, today)
     ctx = days._context(repo, catalog, plan)
-    # One answer, thought through (more reasoning, app/llm/gateway.THINK_HARD): no retry.
-    out = _ask(gateway, plan, notes, pool, first, last, today, dialogue)
-    if out is None:
-        raise WriterGaveUp("its answer was unusable")
-    placed, wrong = _placed(out, pool, first, last, today)
-    written = _events(out, first, last, plan)
-    ops = _ops(plan, pool, placed, written, catalog, ctx)
-    # Checked against the weeks as written: its own days and sports, not the old ones.
-    probe = plan.model_copy(deep=True)
-    probe.events = [e for e in probe.events
-                    if e.series or not _inside(e, first, last)] + written
-    result = adaptation.validate_and_apply(probe, PlanDiff(ops=ops), catalog, today=today)
-    if wrong or not result.applied:
+    # Up to ATTEMPTS answers: a retry gets the checks' own words. It runs in the background
+    # (app/coach/week_jobs.py), so nobody waits on a retry.
+    problems = ""
+    out: WriterOut | None = None
+    ops: list[DiffOp] = []
+    written: list[PlannedEvent] = []
+    for _attempt in range(ATTEMPTS):
+        out = _ask(gateway, plan, notes, pool, first, last, today, dialogue, problems)
+        if out is None:
+            problems = "your answer couldn't be read as the JSON asked for"
+            continue
+        placed, wrong = _placed(out, pool, first, last, today)
+        written = _events(out, first, last, plan)
+        ops = _ops(plan, pool, placed, written, catalog, ctx)
+        # Checked against the weeks as written: its own days and sports, not the old ones.
+        probe = plan.model_copy(deep=True)
+        probe.events = [e for e in probe.events
+                        if e.series or not _inside(e, first, last)] + written
+        result = adaptation.validate_and_apply(probe, PlanDiff(ops=ops), catalog, today=today)
+        if not wrong and result.applied:
+            break
+        problems = "; ".join([*wrong, *((result.new_issues or [
+            result.rejected_reason or ""]) if not result.applied else [])])
+        logger.info("week writer retry: %s", problems)
+    else:
         # Its own picks must follow the rules (AGENTS.md rule 12): nothing is saved, and
         # the week stays as it was.
-        raise WriterGaveUp("; ".join([*wrong, *((result.new_issues or [
-            result.rejected_reason or ""]) if not result.applied else [])]))
+        raise WriterGaveUp(problems)
+    assert out is not None
+
     def _mut(p: Plan) -> None:
         p.day_notes = notes
         p.events = [e for e in p.events if e.id not in drop] + [
@@ -278,7 +296,8 @@ def _base(s: Session) -> tuple[date, list]:
 
 
 def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], first: date,
-         last: date, today: date, dialogue: list[dict] | None) -> WriterOut | None:
+         last: date, today: date, dialogue: list[dict] | None, problems: str = ""
+         ) -> WriterOut | None:
     workouts = []
     for s in sorted(pool.values(), key=lambda x: _base(x)[0]):
         day, prescriptions = _base(s)
@@ -339,10 +358,11 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         f"Sports already planned around (leave them): {sports or 'none'}\n"
         f"Their days as you wrote them last time: {days_now or 'none'}\n"
         "What they told you about their days, oldest first:\n"
-        + "\n".join(f"- ({n.on.isoformat()}) {n.said}" for n in notes))
+        + "\n".join(f"- ({n.on.isoformat()}) {n.said}" for n in notes)
+        + (f"\n\nYour last answer didn't work: {problems}. Fix that." if problems else ""))
     out, res = gateway.complete_json(
         schema=WriterOut, messages=[*(dialogue or [])[-6:], {"role": "user", "content": user}],
-        feature=Feature.week_writing, system=reply_language.add(system), max_tokens=16000,
+        feature=Feature.week_writing, system=reply_language.add(system), max_tokens=8000,
         retry_unusable=False)
     if out is None:
         text = getattr(res, "text", "") or ""

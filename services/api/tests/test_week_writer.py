@@ -151,8 +151,9 @@ def test_weeks_that_break_a_rule_are_never_saved(client):  # noqa: F811
 
     with pytest.raises(week_writer.WriterGaveUp):
         week_writer.write(c.repo, c.catalog, Stubborn(), plan, "Friday is off", today=today)
-    # One answer, thought through: no retry.
-    assert len(asked) == 1
+    # Each retry got the checks' words; then nothing was saved.
+    assert len(asked) == week_writer.ATTEMPTS
+    assert "can't train" in asked[-1]["messages"][-1]["content"]
     saved = c.repo.get_plan(plan.id)
     assert saved is not None and not saved.day_notes and saved.version == plan.version
 

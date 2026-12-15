@@ -25,6 +25,21 @@ _LANGUAGES = {
         '"programme d\u2019entraînement"), "cycle" for one multi-week block ("ton prochain cycle"), '
         '"poids" for the weight lifted (not "charge").'
     )),
+    "de": ("German", (
+        'Address the athlete as "du" (lowercase), as the app does (never "Sie"). Write natural, '
+        "spoken German, as a German-speaking coach would say it to a friend, never a "
+        "word-for-word translation of English and never slogan-speak: short sentences, "
+        'everyday words ("hab", "geht\u2019s" are fine). Words the app uses: "Workout" for one '
+        'session, "dein Training" for the training plan ("Trainingsplan" only when the full name '
+        'is needed), "Phase" for one multi-week block ("deine nächste Phase"), "Satz/Sätze", '
+        '"Wiederholungen", "Gewicht" for the weight lifted (not "Last" or "Belastung"), '
+        '"Pause", "Aufwärmen", "leichtere Woche" (not "Deload" or "Entlastungswoche"), '
+        '"noch 2 Wiederholungen übrig" (not "RIR"), "direkt hintereinander" (not "Superset"), '
+        '"Ganzkörper", "abnehmen" for losing weight (not "Fett verlieren"), "stärker werden", '
+        '"Muskeln aufbauen", "Muskelkater", "Ausrüstung". Keep it gender-free: never call the '
+        'athlete "Anfänger", "Sportler" or similar; say "neu im Training". Decimal comma '
+        '(62,5 kg).'
+    )),
 }
 
 

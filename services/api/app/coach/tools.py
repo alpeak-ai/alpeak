@@ -676,7 +676,7 @@ def take_open_questions(repo: Repository, user_id: str) -> frozenset[str]:
     return keys
 
 
-# Words a bare "change my plan" is made of, in English and French. A message made only of
+# Words a bare "change my plan" is made of, in English, French and German. A message made only of
 # these asks for a change without saying which one; any other word (a day, an exercise,
 # "shorter", "more arms", "variety") says what they want.
 _BARE_WORDS = """
@@ -690,11 +690,16 @@ mes le la les plan programme entraînement entraînements entrainement entrainem
 séances seance seances peux pouvez pourrais pourriez tu vous s'il te plaît plait stp svp
 je j'aimerais j'voudrais voudrais veux aimerais un une peu quelque chose autre différent
 différente nouveau nouvelle bonjour salut coach
+ändern ändere änderst anpassen pass passe an umbauen bau baue um mach mache neu
+kannst du könntest bitte ich möchte würde will gern gerne mein meine meinen den die das dem
+ein eine einen plan trainingsplan training workout workouts etwas was anderes andere
+anders neues neuer hallo hi hey servus mal ein bisschen bisschen
 """
 _BARE_CHANGE = frozenset(_BARE_WORDS.split())
 _CHANGE_LIST = """
 change changes changed modify update adjust switch tweak redo rework rethink
 different changer modifie modifier modifiez ajuste ajuster refais revois différent différente
+ändern ändere änderst anpassen umbauen anders anderes andere
 """
 _CHANGE_WORDS = frozenset(_CHANGE_LIST.split())
 

@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 SOURCE = "en"
 # Languages the server can write in. A language listed here with an unfinished catalog
 # falls back to English sentence by sentence.
-SUPPORTED: tuple[str, ...] = ("en", "fr")
+SUPPORTED: tuple[str, ...] = ("en", "fr", "de")
 
 LOCALES_DIR = Path(__file__).parent / "locales"
 
@@ -143,6 +143,7 @@ def _unquote(s: str) -> str:
 PLURAL_FORM = {
     "en": lambda n: 0 if n == 1 else 1,
     "fr": lambda n: 0 if n in (0, 1) else 1,  # "0 séance", "1 séance", "2 séances"
+    "de": lambda n: 0 if n == 1 else 1,  # "1 Workout", "0 Workouts", "2 Workouts"
 }
 
 type Catalog = dict[tuple[str | None, str], str | list[str]]

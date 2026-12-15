@@ -158,13 +158,13 @@ def session_on(plan: Plan, day: date, *, exclude: str | None = None) -> Session 
 
 # --------------------------------------------------------------------- dates
 _WEEKDAYS = {
-    "monday": 0, "mon": 0, "lundi": 0,
-    "tuesday": 1, "tue": 1, "tues": 1, "mardi": 1,
-    "wednesday": 2, "wed": 2, "mercredi": 2,
-    "thursday": 3, "thu": 3, "thur": 3, "thurs": 3, "jeudi": 3,
-    "friday": 4, "fri": 4, "vendredi": 4,
-    "saturday": 5, "sat": 5, "samedi": 5,
-    "sunday": 6, "sun": 6, "dimanche": 6,
+    "monday": 0, "mon": 0, "lundi": 0, "montag": 0,
+    "tuesday": 1, "tue": 1, "tues": 1, "mardi": 1, "dienstag": 1,
+    "wednesday": 2, "wed": 2, "mercredi": 2, "mittwoch": 2,
+    "thursday": 3, "thu": 3, "thur": 3, "thurs": 3, "jeudi": 3, "donnerstag": 3,
+    "friday": 4, "fri": 4, "vendredi": 4, "freitag": 4,
+    "saturday": 5, "sat": 5, "samedi": 5, "samstag": 5, "sonnabend": 5,
+    "sunday": 6, "sun": 6, "dimanche": 6, "sonntag": 6,
 }
 
 
@@ -179,12 +179,16 @@ _MONTHS = {
         "janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout",
         "septembre", "octobre", "novembre", "decembre"))},
     "janv": 1, "fevr": 2, "fev": 2, "avr": 4, "juil": 7, "oct": 10, "nov": 11, "dec": 12,
+    **{m: i + 1 for i, m in enumerate((
+        "januar", "februar", "marz", "april", "mai", "juni", "juli", "august",
+        "september", "oktober", "november", "dezember"))},
+    "janner": 1, "okt": 10, "dez": 12,
 }
 
 
 def _on_calendar(raw: str, today: date, past: bool) -> date | None:
     """A calendar date as people write it: "27/12", "27.12.2026", "27 Dec", "December 27th",
-    "27 décembre" (accents already folded). Numbers read day first (as written in Europe)
+    "27 décembre", "27. Dezember" (accents already folded). Numbers read day first (as written in Europe)
     unless that can't be a date. With no year: the next such day from today (the last one
     with `past`)."""
     day = month = year = None
@@ -193,7 +197,7 @@ def _on_calendar(raw: str, today: date, past: bool) -> date | None:
         day, month = (a, b) if b <= 12 else (b, a)
         year = int(m.group(3)) if m.group(3) else None
     else:
-        for m in re.finditer(r"\b(\d{1,2})(?:st|nd|rd|th|er)?\s+(?:of\s+)?([a-z]+)\b", raw):
+        for m in re.finditer(r"\b(\d{1,2})(?:st|nd|rd|th|er|\.)?\s+(?:of\s+)?([a-z]+)\b", raw):
             if m.group(2) in _MONTHS:
                 day, month = int(m.group(1)), _MONTHS[m.group(2)]
                 break
@@ -234,15 +238,16 @@ def resolve_day(text: str | None, today: date, *, past: bool = False) -> date:
     # Accents folded, so "après-demain" reads as one phrase, not "apr", "s", "demain".
     raw = "".join(ch for ch in unicodedata.normalize("NFKD", raw) if not unicodedata.combining(ch))
     words = re.findall(r"[a-z]+", raw)
-    if re.search(r"\bapres[- ]demain\b|\bday after tomorrow\b", raw):
+    if re.search(r"\bapres[- ]demain\b|\bday after tomorrow\b|\bubermorgen\b", raw):
         return today + timedelta(days=2)
-    if re.search(r"\bavant[- ]hier\b|\bday before yesterday\b", raw):
+    if re.search(r"\bavant[- ]hier\b|\bday before yesterday\b|\bvorgestern\b", raw):
         return today - timedelta(days=2)
-    if "today" in words or "aujourd" in raw:
+    # German "heute Morgen" is this morning (today), "morgen" alone is tomorrow.
+    if "today" in words or "aujourd" in raw or "heute" in words:
         return today
-    if "tomorrow" in words or "demain" in words:
+    if "tomorrow" in words or "demain" in words or "morgen" in words:
         return today + timedelta(days=1)
-    if "yesterday" in words or "hier" in words:
+    if "yesterday" in words or "hier" in words or "gestern" in words:
         return today - timedelta(days=1)
     if (on := _on_calendar(raw, today, past)) is not None:
         return on
@@ -250,9 +255,9 @@ def resolve_day(text: str | None, today: date, *, past: bool = False) -> date:
     if wd is None:
         raise AdHocError(f"can't tell which day {text!r} is")
     this_week = monday(today) + timedelta(days=wd)
-    if "next" in words or "prochain" in words:
+    if "next" in words or "prochain" in words or any(w.startswith("nachste") for w in words):
         return this_week + timedelta(weeks=1)
-    if "last" in words or "dernier" in words:
+    if "last" in words or "dernier" in words or any(w.startswith("letzte") for w in words):
         return this_week - timedelta(weeks=1)
     if past:
         return this_week if this_week <= today else this_week - timedelta(weeks=1)

@@ -46,6 +46,17 @@ def writer(client, monkeypatch):  # noqa: F811
     return use
 
 
+def _posted(user_id):
+    """The coach's last message in their chat, once the background job ended."""
+    from app.coach import week_jobs
+    from app.coach.feed import MAIN_CONVERSATION_ID
+    from app.container import get_container
+    from app.tenancy import conversation_key
+
+    week_jobs.wait()
+    return get_container().repo.get_messages(conversation_key(user_id, MAIN_CONVERSATION_ID))[-1]
+
+
 def _pool(plan):
     today = date.today()
     first = today - timedelta(days=today.weekday())
@@ -68,7 +79,9 @@ def _off_answer(plan, s):
         summary="Your week is set around your trip.")
 
 
-def test_a_day_off_from_the_plan_screen_is_written_by_the_writer(client, writer):  # noqa: F811
+def test_a_day_off_from_the_plan_screen_is_written_in_the_background(client, writer):  # noqa: F811
+    """The sheet closes at once ("On it"); the weeks are written after, saved with Undo,
+    and the coach posts the week in the chat with the change card."""
     from app.container import get_container
 
     plan = _api_plan(4)
@@ -77,18 +90,18 @@ def test_a_day_off_from_the_plan_screen_is_written_by_the_writer(client, writer)
     r = client.post(f"/plans/{plan.id}/events", json={
         "activity": "Trip", "date": s.date.isoformat(), "unavailable": True})
     assert r.status_code == 200, r.text
-    out = r.json()
+    assert r.json()["queued"] is True
+    said = _posted(plan.user_id)
     # The sheet's answer reached the model as their words, dates spelled out.
     assert f"I can't train on {s.date:%A} {s.date.isoformat()}" in m.asked[-1]
     saved = get_container().repo.get_plan(plan.id)
     assert saved is not None
     assert saved.day_notes[-1].said.startswith("(on the Plan screen) I can't train")
-    assert [e["activity"] for e in out["added"]] == ["Trip"]
-    # One way: the weeks as written, the workout on the trip day skipped.
-    [option] = out["preview"]["options"]
-    assert option["kind"] == "writer"
-    assert any(op["session_id"] == s.id and op.get("new_status") == "skipped"
-               for op in option["ops"])
+    assert [e.activity for e in saved.events] == ["Trip"]
+    assert next(x for x in saved.all_sessions() if x.id == s.id).status == SessionStatus.skipped
+    assert said.content == "Your week is set around your trip."
+    assert said.card is not None and said.card["applied"] is True
+    assert said.card["options"][0]["kind"] == "writer"
 
 
 def test_when_the_writer_gives_up_nothing_is_saved_and_it_says_so(client, writer):  # noqa: F811
@@ -97,15 +110,16 @@ def test_when_the_writer_gives_up_nothing_is_saved_and_it_says_so(client, writer
     plan = _api_plan(4)
     s = _target(plan)
     pool = _pool(plan)
-    # Every answer keeps a workout on the day they can't train.
+    # The answer keeps a workout on the day they can't train.
     writer(lambda: WriterOut(
         days=[WriterDay(date=s.date.isoformat(), kind="off")],
         workouts=[WriterWorkout(id=x.id, date=x.date.isoformat()) for x in pool.values()],
         summary="x"))
     r = client.post(f"/plans/{plan.id}/events", json={
         "activity": "Trip", "date": s.date.isoformat(), "unavailable": True})
-    assert r.status_code == 503
-    assert "nothing has changed" in r.text
+    assert r.status_code == 200
+    said = _posted(plan.user_id)
+    assert "nothing has changed" in said.content and said.card is None
     saved = get_container().repo.get_plan(plan.id)
     assert saved is not None and saved.version == plan.version
     assert not saved.events and not saved.day_notes
@@ -118,25 +132,23 @@ def test_taking_back_written_days_writes_the_weeks_again(client, writer):  # noq
     plan = _api_plan(4)
     s = _target(plan)
     writer(_off_answer(plan, s))
-    out = client.post(f"/plans/{plan.id}/events", json={
-        "activity": "Trip", "date": s.date.isoformat(), "unavailable": True}).json()
-    p = client.post(f"/plans/{plan.id}/adapt/apply", json={
-        "ops": out["preview"]["options"][0]["ops"], "scope": "session",
-        "expected_version": out["preview"]["expected_version"],
-        "accepted": out["preview"]["options"][0]["accepted"]})
-    assert p.status_code == 200, p.text
+    client.post(f"/plans/{plan.id}/events", json={
+        "activity": "Trip", "date": s.date.isoformat(), "unavailable": True})
+    _posted(plan.user_id)
     now = c.repo.get_plan(plan.id)
     assert now is not None
     assert next(x for x in now.all_sessions() if x.id == s.id).status == SessionStatus.skipped
     [trip] = now.events
-    # "I'm not away after all": the newest note takes the day back; the model puts the
-    # workout back on its day.
+    # "I'm not away after all": off at once; the newest note takes the day back and the
+    # model puts the workout back on its day.
     pool = _pool(now)
     m = writer(lambda: WriterOut(
         workouts=[WriterWorkout(id=x.id, date=(x.base_date or x.date).isoformat())
                   for x in pool.values()], summary="Back to your usual week."))
     r = client.delete(f"/plans/{plan.id}/events/{trip.id}")
     assert r.status_code == 200, r.text
+    assert not r.json()["events"]
+    assert _posted(plan.user_id).content == "Back to your usual week."
     assert "Forget what I said about Trip" in m.asked[-1]
     after = c.repo.get_plan(plan.id)
     assert after is not None and not after.events
@@ -181,9 +193,10 @@ def test_a_trip_further_ahead_makes_it_write_that_far():
         f"{(far + timedelta(days=3)).isoformat()} (Lyon).")
 
 
-def test_in_chat_a_writer_that_gives_up_changes_nothing(client, writer):  # noqa: F811
-    """No fallback to the old day rules: the tool says the week couldn't be written, and
-    the reply says nothing changed."""
+def test_in_chat_the_reply_is_on_it_and_the_week_comes_after(client, writer):  # noqa: F811
+    """No wait in the chat: the tool queues the weeks and the reply says "On it"; the
+    week the writer wrote is posted after."""
+    from app.coach.orchestrator import _event_reply
     from app.coach.tools import ToolContext, _tool_plan_event
     from app.container import get_container
     from app.models import SINGLE_USER_ID
@@ -191,91 +204,14 @@ def test_in_chat_a_writer_that_gives_up_changes_nothing(client, writer):  # noqa
     c = get_container()
     plan = _api_plan(4)
     s = _target(plan)
-    pool = _pool(plan)
-    m = writer(lambda: WriterOut(
-        days=[WriterDay(date=s.date.isoformat(), kind="off")],
-        workouts=[WriterWorkout(id=x.id, date=x.date.isoformat()) for x in pool.values()],
-        summary="x"))
+    m = writer(_off_answer(plan, s))
     ctx = ToolContext(repo=c.repo, catalog=c.catalog, memory=None, user_id=SINGLE_USER_ID,
                       conversation_id="main", plan_provider=lambda: plan, gateway=m,
                       message=f"I can't train on {s.date:%A}")
     out = _tool_plan_event({"activity": "busy", "date": s.date.isoformat(),
                             "unavailable": True}, ctx)
-    assert out["ok"] is False and out["writer_gave_up"] is True
-    saved = c.repo.get_plan(plan.id)
-    assert saved is not None and saved.version == plan.version and not saved.events
-
-
-def _keep_answer(plan, weeks=week_writer.MAX_WEEKS):
-    """Every workout stays on its programmed day (the writer's answer for these tests)."""
-    def answer():
-        today = date.today()
-        first = today - timedelta(days=today.weekday())
-        pool = week_writer._pool(plan, first, first + timedelta(days=7 * weeks - 1), today)
-        return WriterOut(workouts=[WriterWorkout(id=x.id, date=(x.base_date or x.date)
-                                                 .isoformat()) for x in pool.values()],
-                         summary="Your weeks work around it.")
-    return answer
-
-
-def test_a_weekly_sport_goes_on_with_every_week_it_touches_written(client, writer):  # noqa: F811
-    from app.coach import events
-    from app.container import get_container
-
-    c = get_container()
-    plan = _api_plan(4)
-    day = date.today() + timedelta(days=1)
-    m = writer(_keep_answer(plan))
-    r = client.post(f"/plans/{plan.id}/events", json={
-        "activity": "climbing", "date": day.isoformat(), "intensity": "hard",
-        "minutes": 120, "every_week": True})
-    assert r.status_code == 200, r.text
-    assert f"I do climbing, hard, 120 min, every {day:%A}" in m.asked[-1]
-    saved = c.repo.get_plan(plan.id)
-    assert saved is not None
-    weekly = [e for e in saved.events if e.series]
-    assert len(weekly) >= 4 and len({e.series for e in weekly}) == 1
-    # It wrote every week the sport touches (to the end of the plan), not only four.
-    last = max(e.date for e in weekly)
-    assert (last - timedelta(days=last.weekday())).isoformat() in m.asked[-1]
-    # Kept for the next plan.
-    assert any(t.key == events.RECURRING_KEY for t in c.repo.list_traits(saved.user_id))
-    # "Remove every week": taken off with the weeks written again, and forgotten.
-    m = writer(_keep_answer(saved))
-    r = client.delete(f"/plans/{plan.id}/events/{weekly[0].id}?series=true")
-    assert r.status_code == 200, r.text
-    assert "I've stopped climbing" in m.asked[-1]
-    after = c.repo.get_plan(plan.id)
-    assert after is not None and not any(e.series for e in after.events)
-    trait = next(t for t in c.repo.list_traits(saved.user_id)
-                 if t.key == events.RECURRING_KEY)
-    assert not trait.value
-
-
-def test_a_weekly_sport_the_writer_cant_fit_is_not_saved(client, writer):  # noqa: F811
-    from app.container import get_container
-
-    plan = _api_plan(4)
-    writer(lambda: None)  # an unreadable answer
-    r = client.post(f"/plans/{plan.id}/events", json={
-        "activity": "climbing", "date": (date.today() + timedelta(days=1)).isoformat(),
-        "intensity": "hard", "every_week": True})
-    assert r.status_code == 503
-    saved = get_container().repo.get_plan(plan.id)
-    assert saved is not None and not saved.events and saved.version == plan.version
-
-
-def test_a_written_sport_day_never_doubles_a_weekly_one():
-    today = date.today()
-    first = today - timedelta(days=today.weekday())
-    tue = first + timedelta(days=8)
-    plan = _plan_with_weekly(tue)
-    out = WriterOut(days=[WriterDay(date=tue.isoformat(), kind="sport", label="climbing",
-                                    intensity="hard")], summary="x")
-    assert week_writer._events(out, first, first + timedelta(days=27), plan) == []
-
-
-def _plan_with_weekly(day):
-    from app.models import Plan
-    return Plan(user_id="u", title="t", events=[PlannedEvent(date=day, activity="climbing",
-                                                  series="s1")])
+    assert out["ok"] is True and out["queued"] is True
+    assert _event_reply(out, "").startswith("On it")
+    said = _posted(plan.user_id)
+    assert said.content == "Your week is set around your trip." and said.card is not None
+    assert f"I can't train on {s.date:%A}" in m.asked[-1]

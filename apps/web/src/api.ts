@@ -239,7 +239,7 @@ export async function getChatStatus(): Promise<ChatStatus> {
  * your plan"), or null between turns. */
 /** What the coach is doing on the message being answered, and its reply as far as it is
  *  written (both null between turns; `draft` is absent from an older server). */
-export interface ChatProgress { status: string | null; draft?: string | null }
+export interface ChatProgress { status: string | null; draft?: string | null; writing_week?: boolean }
 
 export async function getChatProgress(): Promise<ChatProgress> {
   return json<ChatProgress>(await apiFetch(`${API_URL}/chat/progress`))

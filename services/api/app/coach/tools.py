@@ -41,6 +41,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from pydantic import BaseModel, Field, ValidationError
 
+from app import i18n
 from app.coach import (
     adaptation,
     athlete_state,
@@ -2086,29 +2087,19 @@ def _writer_on(ctx: ToolContext) -> bool:
 def _write_weeks(ctx: ToolContext, plan: Plan, today: date, through: date | None = None, *,
                  add: list | None = None, drop: set[str] | None = None) -> dict:
     """The weeks written again from the programme and every note about their days, with
-    this message as the newest (switch week_writer, app/coach/week_writer.py). When the
-    model's weeks kept breaking a plan rule nothing is saved: the week stays as it was and
-    the reply says so (`writer_gave_up`)."""
-    from app.coach import event_service, week_writer
+    this message as the newest (switch week_writer, app/coach/week_writer.py), in the
+    background (app/coach/week_jobs.py): the reply says "On it" at once, and the coach
+    posts the week it wrote (or that nothing changed) when it's done."""
+    from app.coach import week_jobs
+    from app.container import get_container
 
-    try:
-        w = week_writer.write(ctx.repo, ctx.catalog, ctx.gateway, plan, ctx.message,
-                              today=today, through=through, add=add, drop=drop)
-    except week_writer.WriterGaveUp as exc:
-        logger.warning("week writer gave up, week left as it was: %s", exc)
-        ctx.days_fitted = True
-        return {"ok": False, "writer_gave_up": True,
-                "detail": "the week couldn't be written around that: nothing changed"}
-    except PlanVersionConflict:
-        return {"ok": False, "conflict": True,
-                "detail": "plan changed concurrently — try again"}
-    event_service.keep_weekly(ctx.repo, ctx.user_id, plan, w.plan, add, drop)
-    preview = event_service.preview_out(w.plan, w.reschedule)
+    del today
+    week_jobs.start(get_container(), week_jobs.Job(
+        user_id=ctx.user_id, plan_id=plan.id, said=ctx.message, locale=i18n.current(),
+        through=through, add=list(add or []), drop=set(drop or ())))
     ctx.days_fitted = True
-    return {"ok": True, **preview.model_dump(mode="json"),
-            "accepted": list(preview.accepted), "writer": True, "writer_summary": w.summary,
-            "shown": w.summary, "kit_unknown": w.ask_equipment, "kept": [],
-            "updated": False, "weeks": 1, "fits": w.reschedule.fits}
+    return {"ok": True, "queued": True, "writer": True,
+            "detail": "the weeks are being written in the background; the reply says so"}
 
 
 def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:

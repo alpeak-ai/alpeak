@@ -2428,10 +2428,6 @@ msgid "Never mind"
 msgstr "Laisser tomber"
 
 #: app/coach/orchestrator.py
-msgid "I couldn't rework your week around that just now, so nothing has changed. Try telling me again in a moment."
-msgstr "Je n’ai pas réussi à réorganiser ta semaine pour ça, donc rien n’a changé. Redis-le-moi dans un instant."
-
-#: app/coach/orchestrator.py
 msgid "today"
 msgstr "aujourd’hui"
 
@@ -2456,6 +2452,7 @@ msgid "I've put it on each of the {weeks} weeks left in this plan."
 msgstr "Je l’ai ajouté à chacune des {weeks} semaines restantes de ce cycle."
 
 #: app/coach/orchestrator.py
+#: app/coach/week_jobs.py
 msgid "Your week works as it is."
 msgstr "Ta semaine peut rester telle quelle."
 
@@ -2464,6 +2461,7 @@ msgid "The rest stays as it was: {kept}."
 msgstr "Le reste ne change pas : {kept}."
 
 #: app/coach/orchestrator.py
+#: app/coach/week_jobs.py
 msgid "What will you have there?"
 msgstr "Tu auras quoi comme matériel là-bas ?"
 
@@ -3693,6 +3691,14 @@ msgstr "Mise à jour de ton entraînement"
 msgid "You've skipped the warm-up {count} times in a row, so the next ones are shorter: {minutes} min, moves only."
 msgstr "Tu as sauté l’échauffement {count} fois de suite, alors les prochains seront plus courts : {minutes} min, mouvements seuls."
 
+#: app/coach/week_jobs.py
+msgid "On it: I'm reworking your weeks around that. I'll post here when it's done."
+msgstr "C’est parti : je réorganise tes semaines en fonction de ça. Je te le dis ici dès que c’est fait."
+
+#: app/coach/week_jobs.py
+msgid "I couldn't rework your week around that, so nothing has changed. Tell me again whenever you like."
+msgstr "Je n’ai pas réussi à réorganiser ta semaine pour ça, donc rien n’a changé. Redis-le-moi quand tu veux."
+
 #: app/coach/week_writer.py
 msgid "Fitted around your days."
 msgstr "Adapté à tes journées."
@@ -4483,6 +4489,10 @@ msgstr "Désolé, je n’ai pas pu lire ça tout de suite. Ton message est enreg
 #: app/routers/chat.py
 msgid "Write a message first."
 msgstr "Écris d’abord un message."
+
+#: app/routers/events.py
+msgid "On it: your plan updates in a moment."
+msgstr "C’est parti : ton entraînement se met à jour dans un instant."
 
 #: app/routers/events.py
 msgid "Your week couldn't be reworked around that just now, so nothing has changed. Try again in a moment."

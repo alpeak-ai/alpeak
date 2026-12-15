@@ -112,7 +112,7 @@ const NEAR_BOTTOM = 120
 export function Coach({ active = true }: { active?: boolean }) {
   const {
     messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, plan, chatStatus, offline,
-    coachDraft, setCoachDraft, coachStarter, setCoachStarter, reloadPlan, reloadStatus, reloadProfile, replacePlan, toast, setTab, openSection, startSync,
+    coachDraft, setCoachDraft, coachStarter, setCoachStarter, reloadPlan, reloadStatus, reloadProfile, replacePlan, toast, setTab, openSection, startSync, watchWeek, weekWriting,
     onboarding: ob, setOnboarding: setOb, reloadOnboarding, skipTour, coachOverWorkout, setCoachOverWorkout, integrations,
   } = useStore()
   // Onboarding (no plan yet): the question the coach asks now with its own tap answers, or
@@ -137,7 +137,9 @@ export function Coach({ active = true }: { active?: boolean }) {
   const [busy, setBusy] = useState(false)
   // What the wait is for: a typed message (the coach model works on it), a tap, a build.
   const [waiting, setWaiting] = useState<Waiting>(null)
-  const { line: status, draft } = useCoachStatus(waiting)
+  // Their weeks being written in the background ("On it"): the dots stay, with a line.
+  const weekOnly = !busy && weekWriting
+  const { line: status, draft } = useCoachStatus(waiting ?? (weekOnly ? 'week' : null))
   const [budgetHit, setBudgetHit] = useState(false)
   const [budgetMsg, setBudgetMsg] = useState('')
   const [ruleOpen, setRuleOpen] = useState<ChatReason | null>(null)
@@ -278,6 +280,8 @@ export function Coach({ active = true }: { active?: boolean }) {
       const res = await chat(text, convo)
       landed(res, text)
       void reloadStatus()
+      // "On it": the coach may be writing their weeks in the background now.
+      watchWeek()
       return res
     } catch (e) {
       if (e instanceof CoachOfflineError && onboarding) {
@@ -715,7 +719,7 @@ export function Coach({ active = true }: { active?: boolean }) {
             <Markdown text={draft} />
           </div>
         )}
-        {busy && !draft && (
+        {(busy || weekOnly) && !draft && (
           <div className="msg assistant typing" aria-label={t`Coach is writing`} data-testid="coach-typing">
             <span className="dots" aria-hidden="true"><span /><span /><span /></span>
             {status && <span className="typing-status" role="status" key={status}>{status}…</span>}
@@ -951,7 +955,7 @@ function RecapCard({ recap, busy, onItem, onEdit, onBuild }: {
   )
 }
 
-type Waiting = 'message' | 'tap' | 'build' | null
+type Waiting = 'message' | 'tap' | 'build' | 'week' | null
 
 /** Staged lines for a wait the server says nothing about yet (and for taps, which never
  *  call the model): each holds until the next one's time, in ms from the start. */
@@ -959,6 +963,7 @@ const STAGED: Record<Exclude<Waiting, null>, [number, MessageDescriptor][]> = {
   message: [[0, msg`Reading your message`], [2500, msg`Thinking it over`], [7000, msg`Putting your answer together`]],
   tap: [[1200, msg`Noting that`]],
   build: [[0, msg`Building your plan`], [3000, msg`Picking exercises that fit you`], [7000, msg`Setting up your first week`]],
+  week: [[0, msg`Reworking your weeks`]],
 }
 /** A line that has held this long starts taking turns with these, for as long as the wait
  *  runs (a plan change written around their days can take half a minute): the screen never

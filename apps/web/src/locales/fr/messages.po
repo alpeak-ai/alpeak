@@ -3790,6 +3790,10 @@ msgstr "OK"
 msgid "On"
 msgstr "Activés"
 
+#: src/components/Plan.tsx
+msgid "On it: your plan updates in a moment."
+msgstr "C’est parti : ton entraînement se met à jour dans un instant."
+
 #: src/components/Forecast.tsx
 msgid "On track"
 msgstr "Dans les temps"
@@ -4056,6 +4060,7 @@ msgstr "Onglet Entraînement"
 #: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
+#: src/store.tsx
 msgid "Plan updated"
 msgstr "Entraînement mis à jour"
 
@@ -4360,6 +4365,10 @@ msgstr "Faire le bilan de mes progrès"
 msgid "Rework"
 msgstr "Retravailler"
 
+#: src/components/Coach.tsx
+msgid "Reworking your weeks"
+msgstr "Je réorganise tes semaines"
+
 #: src/components/LiveWorkout.tsx
 msgid "Right"
 msgstr "Bonne"
@@ -4474,6 +4483,10 @@ msgstr "Chercher un exercice"
 #: src/components/LogReview.tsx
 msgid "seconds"
 msgstr "secondes"
+
+#: src/store.tsx
+msgid "See"
+msgstr "Voir"
 
 #: src/components/Coach.tsx
 msgid "See each workout"

@@ -289,6 +289,8 @@ export interface PlannedEventOut {
   plan: Plan
   added: PlannedEvent[]
   preview: AdaptPreview
+  /** The coach writes the weeks in the background: the result comes in the chat. */
+  queued?: boolean
 }
 
 export interface Usage {

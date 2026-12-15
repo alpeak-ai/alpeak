@@ -1573,13 +1573,7 @@ class Orchestrator:
             reply = ((self._way_out(msgs, system, total, spent_usd)
                       if preview is None or not preview.ops else None)
                      or _out_of_rounds_reply(preview, failures))
-        if event_out is None and any(f.get("writer_gave_up") for f in failures):
-            # The week writer couldn't write the weeks: nothing was saved, and the reply
-            # says so instead of whatever the model made of the failure.
-            reply = i18n._("I couldn't rework your week around that just now, so nothing "
-                           "has changed. Try telling me again in a moment.")
-            preview = None
-        elif event_out is not None and preview_out is None:
+        if event_out is not None and preview_out is None:
             # A planned event: the reply's dates and options come from the tool result
             # (the card lists the options), so the wording always matches the card.
             reply = _event_reply(event_out, reply)
@@ -2070,6 +2064,11 @@ def _event_reply(out: dict, model_reply: str) -> str:
     does, so the reply can't promise more than the card, contradict it, ask again for
     what was said, or talk in plan-rule terms. `model_reply` is kept for the signature."""
     del model_reply
+    if out.get("queued"):
+        # The week writer works in the background (app/coach/week_jobs.py): the week it
+        # wrote is posted when it's done.
+        from app.coach import week_jobs
+        return i18n._(week_jobs.ON_IT)
     if out.get("writer"):
         # The week writer's own words about the week it wrote (the card lists each change).
         parts = [str(out.get("writer_summary") or i18n._("Nothing in the plan needs to change."))]

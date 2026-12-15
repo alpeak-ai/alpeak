@@ -235,6 +235,8 @@ def _quoted(words: str, locale: str | None) -> str:
     lang = (locale or "")[:2]
     if lang == "fr":
         return f"« {words} »"
+    if lang == "it":
+        return f"«{words}»"
     if lang == "de":
         return f"„{words}“"
     return f"“{words}”"

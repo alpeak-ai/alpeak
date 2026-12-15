@@ -218,3 +218,12 @@ def test_in_german_the_email_reads_in_german(app_client, smtp):
     to = {m["To"]: m for m in smtp.messages}
     assert to["lena@example.test"]["Subject"] == "Alex schenkt dir 6 Monate Alpeak"
     assert "„Frohes neues Jahr“" in _body(to["lena@example.test"])
+
+
+def test_in_italian_the_gift_words_are_quoted_the_italian_way(app_client, smtp):
+    _gifts_on()
+    order = gifts.Order(kind="months_6", to_email="sara@example.test", send_on=date.today(),
+                        from_name="Alex", message="Buon anno", locale="it")
+    _post(app_client, _event("evt_g6", "checkout.session.completed", _paid(order, pi="pi_g6")))
+    to = {m["To"]: m for m in smtp.messages}
+    assert "«Buon anno»" in _body(to["sara@example.test"])

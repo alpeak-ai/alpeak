@@ -137,6 +137,8 @@ class SettingsOut(BaseModel):
     push_questions: bool = True
     push_news: bool = True
     sends_push: bool = False
+    # The email they signed in with (Settings shows it by Sign out); None without sign-in.
+    email: str | None = None
 
 
 class SettingsIn(BaseModel):
@@ -157,8 +159,10 @@ def _sends_email() -> bool:
 
 def _settings_out(user) -> SettingsOut:
     from app import push
+    from app.coach.join_mail import _email_of
 
-    return SettingsOut(locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED),
+    return SettingsOut(email=_email_of(get_container().repo, user.user_id),
+                       locale=i18n.normalize(user.locale), supported=list(i18n.SUPPORTED),
                        coach_emails=user.coach_emails, sends_email=_sends_email(),
                        push_week=user.push_week, push_questions=user.push_questions,
                        push_news=user.push_news, sends_push=push.enabled(get_container().settings))

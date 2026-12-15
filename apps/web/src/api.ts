@@ -998,6 +998,8 @@ export type AccountSettings = {
   /** A note when an admin announces a new feature (services/api/app/news.py). */
   push_news?: boolean
   sends_push?: boolean
+  /** The email they signed in with (null without sign-in; missing from older servers). */
+  email?: string | null
 }
 
 /** GET /me/settings. */

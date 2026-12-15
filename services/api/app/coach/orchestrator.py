@@ -2075,6 +2075,11 @@ def _event_reply(out: dict, model_reply: str) -> str:
     does, so the reply can't promise more than the card, contradict it, ask again for
     what was said, or talk in plan-rule terms. `model_reply` is kept for the signature."""
     del model_reply
+    if out.get("queued"):
+        # The week writer works in the background (app/coach/week_jobs.py): the week it
+        # wrote is posted when it's done.
+        from app.coach import week_jobs
+        return i18n._(week_jobs.ON_IT)
     if out.get("writer"):
         # The week writer's own words about the week it wrote (the card lists each change).
         parts = [str(out.get("writer_summary") or i18n._("Nothing in the plan needs to change."))]

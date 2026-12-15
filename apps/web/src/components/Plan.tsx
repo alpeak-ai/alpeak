@@ -22,7 +22,7 @@ import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 export function Plan() {
-  const { plan, planLoaded, offline, replacePlan, toast, setTab, setCoachDraft, syncJob, startSync, integrations } = useStore()
+  const { plan, planLoaded, offline, replacePlan, toast, setTab, setCoachDraft, syncJob, startSync, integrations, watchWeek } = useStore()
   const syncing = syncJob?.state === 'running'
   const today = isoDay()
   const cw = plan ? currentWeek(plan, today) : null
@@ -185,7 +185,7 @@ export function Plan() {
       <header className="screen-head row">
         <div className="grow">
           <h1><Trans>Plan</Trans></h1>
-          <p className="sub">{plan.title} · <span className="num">{done}/{sessions.length}</span> <Trans>workouts</Trans></p>
+          <p className="sub">{plan.title} · <span className="num">{done}/{sessions.filter((s) => s.status !== 'skipped').length}</span> <Trans>workouts</Trans></p>
           {blockWhy.length > 0 && <button className="why-link" onClick={() => setPlanWhy(true)}><Trans>Why this plan?</Trans></button>}
         </div>
         {!offline && (
@@ -323,6 +323,11 @@ export function Plan() {
             const out = await addEvent(planId, body)
             replacePlan(out.plan)
             setEventSheet(false)
+            if (out.queued) {
+              // The coach writes the weeks in the background; a notice comes when it's done.
+              watchWeek()
+              return t`On it: your plan updates in a moment.`
+            }
             await showCard(out.preview)
           })}
         />
@@ -335,10 +340,12 @@ export function Plan() {
             { label: t`Fit the week around it`, onClick: () => void run('event-options', async () => { await showCard(await eventOptions(planId, eventMenu.id)) }) },
             { label: eventMenu.series ? t`Remove this week only` : t`Remove`, danger: !eventMenu.series, onClick: () => void run('event-remove', async () => {
               replacePlan(await deleteEvent(planId, eventMenu.id))
+              watchWeek()
               return t`Event removed`
             }) },
             ...(eventMenu.series ? [{ label: t`Remove every week`, danger: true, onClick: () => void run('event-remove', async () => {
               replacePlan(await deleteEvent(planId, eventMenu.id, true))
+              watchWeek()
               return t`Weekly event removed`
             }) }] : []),
           ]}

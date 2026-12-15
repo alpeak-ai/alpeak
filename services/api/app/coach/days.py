@@ -152,7 +152,24 @@ def fit_minutes(session: Session, minutes: int, catalog: ExerciseCatalog | None 
 
     while session_seconds(session, work) > budget and cut():
         pass
-    return work
+    return stand_for(session.prescriptions, work)
+
+
+def stand_for(full: list[Prescription], kept: list[Prescription]) -> list[Prescription]:
+    """A shorter version of a workout (`kept`, from `full`) that still stands for the full
+    one in the weekly checks (`Prescription.stands_for`), so the full workouts coming back
+    aren't a jump."""
+    by_id = {p.id: p for p in full}
+    for k in kept:
+        orig = by_id.get(k.id)
+        k.stands_for = dict(orig.stands_for) if orig is not None and orig.stands_for \
+            else {k.exercise_id: orig.sets if orig is not None else k.sets}
+    kept_ids = {k.id for k in kept}
+    for p in full:
+        if p.id not in kept_ids and kept:
+            for ex_id, n in (p.stands_for or {p.exercise_id: p.sets}).items():
+                kept[0].stands_for[ex_id] = kept[0].stands_for.get(ex_id, 0) + n
+    return kept
 
 
 def _spare(work: list[Prescription], i: int, catalog: ExerciseCatalog | None) -> bool:

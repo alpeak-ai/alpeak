@@ -399,7 +399,7 @@ function DaySheet({ day, today, sessions: all, events, activities = [], onActivi
   /** Away or busy from this day: the Plan's sheet, on Away, starting that day. */
   onAway?: (day: string) => void
 }) {
-  const { plan, replacePlan, reloadPlan, toast } = useStore()
+  const { plan, replacePlan, reloadPlan, toast, watchWeek } = useStore()
   const long = fmtDay(day, { weekday: 'long', day: 'numeric', month: 'long' })
   const past = day < today
   const isToday = day === today
@@ -434,6 +434,7 @@ function DaySheet({ day, today, sessions: all, events, activities = [], onActivi
     setBusy(true)
     try {
       replacePlan(await deleteEvent(plan.id, record.id))
+      watchWeek()
       toast(t`Back to a normal day`)
       onClose()
     } catch (e) {

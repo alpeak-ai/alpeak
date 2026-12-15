@@ -263,6 +263,9 @@ class ChatProgressOut(BaseModel):
 
     status: str | None = None
     draft: str | None = None
+    #: Their weeks are being written in the background (app/coach/week_jobs.py): the coach
+    #: posts the week in the chat when it's done.
+    writing_week: bool = False
 
 
 class AdaptPreviewOut(BaseModel):
@@ -550,6 +553,9 @@ class PlannedEventOut(BaseModel):
     plan: Plan
     added: list[PlannedEvent] = Field(default_factory=list)
     preview: AdaptPreviewOut
+    #: The week writer took it, in the background: the coach posts the week it wrote in
+    #: the chat when it's done (app/coach/week_jobs.py).
+    queued: bool = False
 
 
 class RescheduleRequest(BaseModel):

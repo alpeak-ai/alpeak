@@ -28,8 +28,9 @@ class ChatMessage(Base):
     tokens_in: int | None = None
     tokens_out: int | None = None
     # Answers to tap under a message the coach posted on its own (a check-in): each
-    # {"label": ..., "action": "send"}. The client shows them while it is the last message.
-    quick_replies: list[dict[str, str]] | None = None
+    # {"label": ..., "action": "send"} (and "card": true when it is about the message's card).
+    # The client shows them while it is the last message.
+    quick_replies: list[dict[str, Any]] | None = None
     # The change card of a coach reply (the saved plan change, AdaptPreviewOut as JSON),
     # so the card and its Undo are still under the reply after a reload. Never sent to
     # the model: the context is built from `content` only.

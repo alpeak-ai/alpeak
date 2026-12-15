@@ -74,6 +74,8 @@ SAME_IN_ITALIAN = {
         "Push press", "Pistol squat", "Nordic curl", "bpm", "min", "Version {running}",
         "tempo {0}", "Tempo {0}", "Stretching", "Qi Gong", "Alpeak", "OK", "Open source",
         "Trekking", "Boulder", "Mountain bike", "Padel", "Tennis", "Golf", "Hyrox", "CrossFit",
+        "Account", "Coach offline", "Extra", "goblet squat", "Google Calendar", "HRV", "Server",
+        "kg per kettlebell", "{n} kg per kettlebell",
     )
 }
 
@@ -114,7 +116,8 @@ def test_the_glossary_is_followed() -> None:
             # How-tos may say "scendi piano" (slowly) or "blocca i gomiti" (lock).
             if where.startswith("exercise") and not in_how_tos:
                 continue
-            if m := re.search(pattern, it):
+            # Placeholder names ({reps}, {sets}) are code, not words.
+            if m := re.search(pattern, re.sub(r"\{\w+", "{", it)):
                 problems.append(f"[{where}] “{m.group(0)}” -> {instead}: {it!r} (English: {en!r})")
     _report(problems)
 

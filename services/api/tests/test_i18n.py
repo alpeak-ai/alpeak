@@ -32,14 +32,15 @@ def test_tags_pick_a_supported_language():
     assert i18n.normalize("fr-CH") == "fr"
     assert i18n.normalize("FR_fr") == "fr"
     assert i18n.normalize("en") == "en"
-    assert i18n.normalize("de-CH") is None
+    assert i18n.normalize("de-CH") == "de"
+    assert i18n.normalize("it-CH") is None
     assert i18n.normalize("") is None
 
 
 def test_accept_language_by_quality():
-    assert i18n.from_accept_language("de-CH, fr;q=0.8, en;q=0.9") == "en"
+    assert i18n.from_accept_language("it-CH, fr;q=0.8, en;q=0.9") == "en"
     assert i18n.from_accept_language("fr-CH,fr;q=0.9,en;q=0.8") == "fr"
-    assert i18n.from_accept_language("de, it") is None
+    assert i18n.from_accept_language("it, es") is None
     assert i18n.from_accept_language(None) is None
 
 
@@ -109,7 +110,7 @@ def client() -> Iterator[TestClient]:
 
 
 def test_the_saved_language(client):
-    assert client.get("/me/settings", headers=OWNER).json() == {"locale": None, "supported": ["en", "fr"],
+    assert client.get("/me/settings", headers=OWNER).json() == {"locale": None, "supported": ["en", "fr", "de"],
                                                                   "coach_emails": True, "sends_email": False,
                                                                   "push_week": True, "push_questions": True, "push_news": True,
                                                                   "sends_push": False}

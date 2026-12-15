@@ -19,20 +19,22 @@ export type Locale = string
 export const SOURCE: Locale = locales.source
 /** Offered to everyone. */
 export const SHIPPED: Locale[] = locales.shipped
-/** Offered only to the owner while the translation is finished. */
+/** Offered only to admins (Admin > Languages being translated) while the translation is finished. */
 export const PREVIEW: Locale[] = locales.preview
 
 /** Each language's name in itself, as the picker shows it. */
 export const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', fr: 'Français', de: 'Deutsch', it: 'Italiano' }
 
-/** Regional formats for dates and numbers: Swiss for the languages of Switzerland;
- *  English keeps the device's own (as before translations). */
-const INTL: Record<Locale, string | undefined> = { en: undefined, fr: 'fr-CH', de: 'de-CH', it: 'it-CH' }
+/** Regional formats for dates and numbers: Swiss French and Italian; German as in Germany
+ *  (decimal comma, "62,5 kg", the format most German speakers read); English keeps the
+ *  device's own (as before translations). */
+const INTL: Record<Locale, string | undefined> = { en: undefined, fr: 'fr-CH', de: 'de-DE', it: 'it-CH' }
 
 const STORED = 'alpeak.locale'
 
 const loaders: Record<Locale, () => Promise<{ messages: Record<string, unknown> }>> = {
   fr: () => import('../locales/fr/messages'),
+  de: () => import('../locales/de/messages'),
 }
 
 /** A language the app can show: a tag like "fr-CH" -> "fr", or null. */

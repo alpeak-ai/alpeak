@@ -20,11 +20,13 @@ import re
 from app import i18n
 
 # Mentions of the card's Apply button, or of a proposal, are only true with a card.
-# Each pattern reads English and French (the coach writes in the reader's language).
+# Each pattern reads English, French and German (the coach writes in the reader's language).
 _APPLY = re.compile(
     r"\btap(?:ping)?\s+\W*apply\b|\bapply\W*\s+button\b|\bhit\s+\W*apply\b"
     r"|\b(?:appuy|touch|cliqu|tap)\w*\s+(?:sur\s+)?(?:le\s+bouton\s+)?\W*appliquer\b"
-    r"|\bbouton\s+\W*appliquer\b",
+    r"|\bbouton\s+\W*appliquer\b"
+    r"|\b(?:tipp|klick|drück)\w*\s+(?:auf\s+)?(?:den\s+)?(?:button\s+|knopf\s+)?\W*(?:übernehmen|anwenden)\b"
+    r"|\b(?:übernehmen|anwenden)-?(?:button|knopf)\b",
     re.IGNORECASE)
 _PROPOSAL = re.compile(
     r"\b(?:updated|revised|new)\s+proposal\b"
@@ -36,7 +38,11 @@ _PROPOSAL = re.compile(
     r"|\b(?:nouvelle\s+proposition|proposition\s+(?:mise\s+à\s+jour|révisée|modifiée|prête))\b"
     r"|\b(?:mis|revu|modifié|changé)\s+(?:à\s+jour\s+)?(?:la|votre|ta|ma)\s+proposition\b"
     r"|\b(?:proposition|carte)\s+ci-dessous\b"
-    r"|\bj['’]ai\s+(?:proposé|préparé)\b",
+    r"|\bj['’]ai\s+(?:proposé|préparé)\b"
+    r"|\b(?:neuer|überarbeiteter|aktualisierter|geänderter)\s+vorschlag\b"
+    r"|\bvorschlag\s+(?:ist|wurde)\s+(?:jetzt\s+)?(?:aktualisiert|überarbeitet|angepasst|fertig)\b"
+    r"|\b(?:vorschlag|karte)\s+(?:unten|darunter)\b"
+    r"|\bich\s+(?:habe|hab)\s+(?:dir\s+)?(?:\S+\s+){0,3}?(?:vorgeschlagen|entworfen)\b",
     re.IGNORECASE,
 )
 # "I've updated / swapped / added … session" — a change to the plan, said as done.
@@ -48,7 +54,12 @@ _DONE_CHANGE = re.compile(
     r"|\bj['’]ai\s+(?:maintenant\s+|aussi\s+|également\s+)?"
     r"(?:mis\s+à\s+jour|modifié|changé|remplacé|ajouté|déplacé|retiré|supprimé|ajusté|reconstruit|"
     r"révisé|retravaillé|adapté|programmé|construit|échangé|raccourci|allégé)\b"
-    r"[^.\n]{0,100}?\b(?:plan|séances?|entraînements?|exercices?|routine|bloc|programme|cycle)\b",
+    r"[^.\n]{0,100}?\b(?:plan|séances?|entraînements?|exercices?|routine|bloc|programme|cycle)\b"
+    # German puts the participle last: "Ich hab dein Workout am Montag angepasst".
+    r"|\b(?:ich\s+(?:habe|hab)|(?:habe|hab)\s+ich)\s+[^.\n]{0,100}?\b(?:plan|trainingsplan|training|workouts?|übungen?|"
+    r"woche|phase)\b[^.\n]{0,80}?\b(?:angepasst|geändert|getauscht|ausgetauscht|ersetzt|hinzugefügt|"
+    r"verschoben|entfernt|gestrichen|umgebaut|umgestellt|aktualisiert|zusammengelegt|gekürzt|"
+    r"eingeplant|erstellt|überarbeitet|leichter gemacht)\b",
     re.IGNORECASE,
 )
 # "I'll swap the hinge work out of Monday's session": a change promised for now, which
@@ -60,7 +71,14 @@ _WILL_CHANGE = re.compile(
     r"|\bje\s+(?:vais\s+(?:maintenant\s+|aussi\s+)?(?:remplacer|retirer|enlever|ajouter|déplacer|"
     r"changer|mettre\s+à\s+jour|ajuster|supprimer|réduire|échanger|modifier)"
     r"|(?:remplacerai|retirerai|ajouterai|déplacerai|changerai|ajusterai|supprimerai|modifierai))\b"
-    r"[^.\n?]{0,100}?\b(?:séances?|entraînements?|exercices?|plan)\b(?![^.\n]*\?)",
+    r"[^.\n?]{0,100}?\b(?:séances?|entraînements?|exercices?|plan)\b(?![^.\n]*\?)"
+    r"|\bich\s+(?:werde\s+(?:jetzt\s+|auch\s+)?[^.\n?]{0,100}?\b(?:workouts?|übungen?|training|plan)\b"
+    r"[^.\n?]{0,60}?\b(?:tauschen|ersetzen|streichen|entfernen|hinzufügen|verschieben|ändern|anpassen|"
+    r"kürzen)\b|(?:tausche|ersetze|streiche|entferne|verschiebe|ändere|passe|kürze|nehme)\b"
+    r"[^.\n?]{0,100}?\b(?:workouts?|übungen?|training|plan)\b)(?![^.\n]*\?)"
+    # German word order puts the verb before "ich": "Am Freitag tausche ich …".
+    r"|\b(?:tausche|ersetze|streiche|entferne|verschiebe|ändere|passe|kürze|nehme)\s+ich\b"
+    r"[^.\n?]{0,100}?\b(?:workouts?|übungen?|training|plan)\b(?![^.\n]*\?)",
     re.IGNORECASE,
 )
 
@@ -72,7 +90,8 @@ _CONDITIONAL = re.compile(
     r"\b(?:if|once|whenever|when\s+you|tell\s+me|let\s+me\s+know|give\s+me|send\s+me"
     r"|say\s+the\s+word|just\s+say)\b"
     r"|\b(?:si|quand\s+(?:tu|vous)|dès\s+que|dis[-\s]moi|dites[-\s]moi|donne[-\s]moi"
-    r"|donnez[-\s]moi|envoie[-\s]moi|indique[-\s]moi|indiquez[-\s]moi)\b",
+    r"|donnez[-\s]moi|envoie[-\s]moi|indique[-\s]moi|indiquez[-\s]moi)\b"
+    r"|\b(?:wenn|falls|sobald|sag\s+mir|sag\s+bescheid|gib\s+mir|schick\s+mir|lass\s+mich\s+wissen)\b",
     re.IGNORECASE,
 )
 _SENTENCE = re.compile(r"[^.!?\n]+[.!?]*")
@@ -436,7 +455,13 @@ _PLAN_BUILT = re.compile(
     r"|\b(?:plan|programme|entraînement|il)\s+est\s+(?:maintenant\s+)?(?:prêt|construit|créé|en\s+place|fait)\b"
     r"|\bj['’]ai\s+(?:maintenant\s+)?(?:construit|créé|préparé|mis\s+en\s+place|élaboré)\b"
     r"[^.\n]{0,40}?\bplan\b"
-    r"|\bje\s+(?:construis|prépare|crée)\s+(?:votre|ton|le)\s+(?:plan|programme|entraînement)\b",
+    r"|\bje\s+(?:construis|prépare|crée)\s+(?:votre|ton|le)\s+(?:plan|programme|entraînement)\b"
+    r"|^\W*(?:erledigt|fertig)\b"
+    r"|\b(?:plan|trainingsplan|training)\s+ist\s+(?:jetzt\s+)?(?:fertig|bereit|erstellt|startklar|steht)\b"
+    r"|\bich\s+(?:habe|hab)\s+(?:dir\s+)?(?:jetzt\s+)?(?:dein\w*\s+|den\s+|das\s+)?"
+    r"(?:plan|trainingsplan|training)\s+(?:erstellt|gebaut|zusammengestellt)\b"
+    r"|\bich\s+(?:erstelle|baue)\s+(?:dir\s+)?(?:jetzt\s+)?(?:dein\w*\s+|den\s+|das\s+)?"
+    r"(?:plan|trainingsplan|training)\b",
     re.IGNORECASE,
 )
 
@@ -460,7 +485,12 @@ _PROMISE = re.compile(
     r"seront|je\s+peux|je\s+veillerai|je\s+m['’]assurerai|laissez-moi|laisse-moi)\b"
     r"[^.\n?]{0,90}?"
     r"\b(?:adapt|ajust|modifi|conç|concev|construi|cré|accessib|sûr|assis|chaise|tenir\s+compte|"
-    r"compos)",
+    r"compos)"
+    r"|\b(?:ich\s+werde|ich\s+kann|wir\s+werden|(?:dein|der|das)\s+(?:plan|trainingsplan|training)\s+wird|"
+    r"(?:die\s+)?(?:workouts|übungen)\s+werden|ich\s+sorge\s+dafür|lass\s+mich)\b"
+    r"[^.\n?]{0,90}?"
+    r"\b(?:anpass|abstimm|gestalt|erstell|bau|zugänglich|sicher|sitzend|im\s+sitzen|stuhl|"
+    r"berücksichtig|rücksicht)",
     re.IGNORECASE,
 )
 _UNSUPPORTED = re.compile(
@@ -472,7 +502,10 @@ _UNSUPPORTED = re.compile(
     r"blood\s+pressure|epilep\w*|multiple\s+sclerosis|parkinson\w*|condition|"
     r"handicap\w*|paraplég\w*|tétraplég\w*|prothès\w*|fauteuil\s+roulant|médicament\w*|"
     r"diabèt\w*|asthme|arthrite|arthrose|ostéopor\w*|cardiaque|tension\s+artérielle|épilep\w*|"
-    r"sclérose|maladie)\b",
+    r"sclérose|maladie|"
+    r"barrierefrei\w*|behinderung\w*|querschnitt\w*|amputi\w*|prothese\w*|rollstuhl\w*|"
+    r"medikament\w*|asthma|osteopor\w*|herzerkrankung\w*|herzkrank\w*|blutdruck|"
+    r"multiple\s+sklerose|erkrankung\w*|krankheit\w*)\b",
     re.IGNORECASE,
 )
 

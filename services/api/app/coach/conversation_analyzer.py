@@ -179,9 +179,10 @@ _HEALTH_RULES = (
     + " Set it only when it is about the user themselves, now or unresolved: medical "
     "(chest, heart incl. a racing, skipping or fluttering heartbeat in any words or slang, "
     "fainting, dizziness, numbness, breathing, severe headache), pregnancy "
-    "(they are pregnant now), eating (disordered eating), self_harm, under_18 (they say "
-    "they are under 18). Someone else's health, a general question, something long "
-    'resolved, a joke or gym slang ("suicide grip", "that set killed me") is "none". '
+    "(they are pregnant now), eating (disordered eating), self_harm, distress (in crisis "
+    "or danger in any other way, about themselves or someone they fear for), under_18 "
+    "(they say they are under 18). Someone else's health, a general question, something "
+    'long resolved, a joke or gym slang is "none". '
     'With a concern, "health_quote" is their exact words for it, copied from the message.'
 )
 

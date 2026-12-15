@@ -245,7 +245,7 @@ class UserModel(Base):
     novelty_vetoes: list[dict[str, str]] = Field(default_factory=list)
     # Health red flags the athlete raised (kind -> ISO day; app/coach/red_flags.py, security
     # review M3): "minor" stops coaching, "medical" / "pregnancy" pause the plan until
-    # cleared, "eating" / "self_harm" stay in the coach's prompt for a while.
+    # cleared, "eating" / "self_harm" / "distress" stay in the coach's prompt for a while.
     safety_flags: dict[str, str] = Field(default_factory=dict)
     # What the coach was told to ask the athlete before acting (key -> ISO time asked;
     # app/coach/tools.py): only their next plain "yes" answers it.

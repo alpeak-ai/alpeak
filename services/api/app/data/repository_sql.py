@@ -55,6 +55,7 @@ from app.models import (
     SchedulerState,
     Subscription,
     SyncCursor,
+    ThrowawayAccounts,
     UsageEvent,
     UseCount,
     UserModel,
@@ -958,6 +959,25 @@ class _DocumentRepository:
             )
             self._commit()
         return switches
+
+    def get_throwaway_accounts(self) -> ThrowawayAccounts | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM app_config WHERE pk = ?"), ("throwaway_accounts",)
+            ).fetchone()
+        return ThrowawayAccounts.model_validate_json(_text(row[0])) if row else None
+
+    def save_throwaway_accounts(self, accounts: ThrowawayAccounts) -> ThrowawayAccounts:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO app_config (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                ("throwaway_accounts", _dump(accounts)),
+            )
+            self._commit()
+        return accounts
 
     def get_news_state(self) -> NewsState | None:
         with self._lock:

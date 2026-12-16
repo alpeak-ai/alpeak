@@ -43,6 +43,7 @@ import type {
   SyncJob,
   UsageSummary,
   WelcomeNote,
+  TestAccount,
 } from './types'
 
 import type { HealthUpload } from './lib/healthUpload'
@@ -868,6 +869,24 @@ export async function setMemberBlocked(userId: string, blocked: boolean): Promis
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ blocked }),
   }))
+}
+
+/** Throwaway test accounts (store reviewers, testers), newest first. */
+export async function getTestAccounts(): Promise<TestAccount[]> {
+  return json(await apiFetch(`${API_URL}/admin/test-accounts`))
+}
+
+export async function makeTestAccount(label: string): Promise<TestAccount> {
+  return json(await apiFetch(`${API_URL}/admin/test-accounts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ label }),
+  }))
+}
+
+/** Stop it signing in, and delete its account and data if it signed in. */
+export async function deleteTestAccount(email: string): Promise<void> {
+  await json(await apiFetch(`${API_URL}/admin/test-accounts/${encodeURIComponent(email)}`, { method: 'DELETE' }))
 }
 
 /** Delete a member's account and all their data (as they would in Settings). */

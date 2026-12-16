@@ -380,7 +380,12 @@ class OidcAuthProvider:
         # email: the same user, so no new trial; the old record stops matching.
         old = self._returning_user(email)
         now = utcnow()
+        from app.coach import throwaway
+
+        test_account = throwaway.is_throwaway(self.repo, email)
         state = access.initial_access(self.repo, now, email)
+        if test_account:  # an admin made it: in at once, whatever the join mode
+            state = access.Access.active
         if self._paused_before(email):
             # Paused by an admin under another sign-in with the same address: this one
             # waits for an admin too, whatever the join mode.
@@ -409,7 +414,13 @@ class OidcAuthProvider:
                 self.repo.save_account(account)
                 self._keep_adults_only(account)
         if account.access is access.Access.active:
-            access.start_membership(self.repo, get_settings(), account.user_id, now)
+            m = access.start_membership(self.repo, get_settings(), account.user_id, now)
+            if test_account and old is None:
+                from app.models import Tier
+
+                m.tier = Tier.included
+                m.updated_at = now
+                self.repo.save_membership(m)
         # The app's language at sign-up (its Accept-Language): someone told to wait can't
         # reach Settings, so without this their "you're in" email could only be English.
         user = self.repo.get_user_model(account.user_id)
@@ -423,7 +434,8 @@ class OidcAuthProvider:
         logger.info("%s account signed in (%s)", "returning" if old else "new", account.access.value)
         # Open sign-ups: in straight away, so the welcome comes now (someone let in
         # later gets "you're in"; someone invited already got their invitation).
-        if old is None and not was_invited and account.access is access.Access.active:
+        if old is None and not was_invited and not test_account \
+                and account.access is access.Access.active:
             from app.coach import join_mail
 
             join_mail.send_open_welcome_soon(get_settings(), self.repo, account.user_id)

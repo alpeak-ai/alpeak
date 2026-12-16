@@ -298,7 +298,7 @@ def describe(settings: Settings, request_id: str) -> dict[str, Any]:
 
 
 def send_code(settings: Settings, request_id: str, email: str, client_key: str,
-              now: float | None = None) -> tuple[str, str | None]:
+              now: float | None = None, repo: Any = None) -> tuple[str, str | None]:
     """(sealed state, the code). The code goes out by email (app.login_mail) unless the
     limits say no, in which case LoginError("too_many")."""
     now = now or time.time()
@@ -307,6 +307,10 @@ def send_code(settings: Settings, request_id: str, email: str, client_key: str,
             not _within(f"e|{email}", CODES_PER_ADDRESS_HOUR, now):
         raise LoginError("too_many")
     fixed = review_code(settings, email)
+    if not fixed and repo is not None:  # a test account an admin made (app.coach.throwaway)
+        from app.coach import throwaway
+
+        fixed = throwaway.code_for(repo, settings, email)
     code = fixed or f"{secrets.randbelow(10 ** CODE_DIGITS):0{CODE_DIGITS}d}"
     nonce = secrets.token_urlsafe(16)
     st = CodeState(nonce=nonce, email=email, request=request_id,

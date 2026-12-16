@@ -96,11 +96,13 @@ def login_code(request_id: str, body: CodeIn, request: Request):
     if not mail.enabled(s):
         return _err(own_login.LoginError("unavailable"))
     try:
+        from app.container import get_container
+
         state, code = own_login.send_code(s, _request_id(request_id), email,
-                                          client_address(request))
+                                          client_address(request), repo=get_container().repo)
         from app import login_mail
 
-        if code is not None:  # None: the store-review address, which has a fixed code
+        if code is not None:  # None: a review or test account, which has a fixed code
             login_mail.send(s, email, code)
     except own_login.LoginError as exc:
         return _err(exc)

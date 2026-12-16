@@ -1516,6 +1516,7 @@ msgid "Continue with Google"
 msgstr "Continue with Google"
 
 #: src/components/Admin.tsx
+#: src/components/AdminTestAccounts.tsx
 msgid "Copied"
 msgstr "Copied"
 
@@ -1528,6 +1529,7 @@ msgid "Copied 1 address"
 msgstr "Copied 1 address"
 
 #: src/components/Admin.tsx
+#: src/components/AdminTestAccounts.tsx
 msgid "Copy"
 msgstr "Copy"
 
@@ -1683,6 +1685,14 @@ msgstr "Delete my account"
 #: src/components/Consent.tsx
 msgid "Delete my sign-in"
 msgstr "Delete my sign-in"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Delete test account"
+msgstr "Delete test account"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Delete test account and its data"
+msgstr "Delete test account and its data"
 
 #: src/components/SessionSheets.tsx
 msgid "Delete workout"
@@ -1886,6 +1896,7 @@ msgid "Elbow"
 msgstr "Elbow"
 
 #: src/components/Admin.tsx
+#: src/components/AdminTestAccounts.tsx
 #: src/components/LoginPage.tsx
 msgid "Email"
 msgstr "Email"
@@ -2085,6 +2096,10 @@ msgstr "Fit the week around it"
 #: src/components/WhySheet.tsx
 msgid "Fitting your time"
 msgstr "Fitting your time"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "For example: Google review"
+msgstr "For example: Google review"
 
 #: src/lib/muscles.ts
 msgid "forearms"
@@ -3101,6 +3116,10 @@ msgstr "Machines"
 msgid "Main goal"
 msgstr "Main goal"
 
+#: src/components/AdminTestAccounts.tsx
+msgid "Make a test account"
+msgstr "Make a test account"
+
 #: src/components/Admin.tsx
 msgid "Make admin"
 msgstr "Make admin"
@@ -3293,6 +3312,10 @@ msgstr "ms"
 #: src/components/Today.tsx
 msgid "Muscles feel fresh"
 msgstr "Muscles feel fresh"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Name (optional)"
+msgstr "Name (optional)"
 
 #: src/components/Admin.tsx
 msgid "Name or address"
@@ -3542,6 +3565,10 @@ msgstr "No workouts planned"
 #: src/components/Admin.tsx
 msgid "Nobody"
 msgstr "Nobody"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Nobody has used this account yet."
+msgstr "Nobody has used this account yet."
 
 #: src/components/Admin.tsx
 msgid "Nobody is waiting."
@@ -3836,6 +3863,10 @@ msgstr "Over the next few weeks, I'd like to "
 #: src/components/WhySheet.tsx
 msgid "Pain"
 msgstr "Pain"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Password (the sign-in code)"
+msgstr "Password (the sign-in code)"
 
 #: src/figure/Figure.tsx
 msgid "Pause"
@@ -4713,6 +4744,10 @@ msgstr "So the first weeks feel right, not too easy or too hard."
 msgid "Someone gave you <0>Alpeak</0>"
 msgstr "Someone gave you <0>Alpeak</0>"
 
+#: src/components/AdminTestAccounts.tsx
+msgid "Someone has used this account."
+msgstr "Someone has used this account."
+
 #: src/components/SetupFlow.tsx
 msgid "Something to work around: {named}."
 msgstr "Something to work around: {named}."
@@ -5046,6 +5081,22 @@ msgstr "Tell your coach what you want next"
 #: src/components/SessionSheets.tsx
 msgid "tempo {0}"
 msgstr "tempo {0}"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Test account deleted"
+msgstr "Test account deleted"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Test account made"
+msgstr "Test account made"
+
+#: src/components/Admin.tsx
+msgid "Test accounts"
+msgstr "Test accounts"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Test accounts can't be loaded on this server."
+msgstr "Test accounts can't be loaded on this server."
 
 #: src/components/Admin.tsx
 msgid "Test payment"
@@ -6027,6 +6078,10 @@ msgstr "You answer the setup questions again and get a new plan. Your logged wor
 #: src/components/Consent.tsx
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
 msgstr "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
+
+#: src/components/AdminTestAccounts.tsx
+msgid "You get an email address and a code to give a store reviewer or a tester: the email as the username, the code as the password. No mailbox needed. The code works until you delete the account. The account has every paid feature, free."
+msgstr "You get an email address and a code to give a store reviewer or a tester: the email as the username, the code as the password. No mailbox needed. The code works until you delete the account. The account has every paid feature, free."
 
 #: src/components/setupCoach.ts
 msgid "You have a base: we start just below what you can do and build from there."

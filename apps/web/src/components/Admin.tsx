@@ -12,6 +12,7 @@ import { LanguageSheet } from './LanguageSheet'
 import { useMembership } from './Membership'
 import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthDetails } from './ServerSheets'
 import { AdminFeedbackCard, AdminUseCard } from './AdminInsights'
+import { AdminTestAccountsCard } from './AdminTestAccounts'
 import { AdminWelcomeNoteCard } from './AdminWelcomeNote'
 import { adminScreens } from '../hosted'
 
@@ -778,6 +779,9 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   if (route.screen === 'welcome') {
     return <div className="screen admin-page">{subHeader(t`Welcome note`)}<AdminWelcomeNoteCard mail={!!join.mail} /></div>
   }
+  if (route.screen === 'tests') {
+    return <div className="screen admin-page">{subHeader(t`Test accounts`)}<AdminTestAccountsCard /></div>
+  }
   if (route.screen === 'use') {
     return <div className="screen admin-page">{subHeader(t`How it's used`)}<AdminUseCard /></div>
   }
@@ -858,6 +862,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
         {row('members', t`Members`,
           <span className="muted num">{join.mode === 'anyone' && join.max_members > 0 ? `${memberCount} / ${join.max_members}` : memberCount}</span>,
           'admin-row-members')}
+        {row('tests', t`Test accounts`, undefined, 'admin-row-tests')}
       </AdminGroup>
 
       <AdminGroup title={t`Joining`}>
@@ -892,8 +897,8 @@ function AdminGroup({ title, children }: { title: string; children: ReactNode })
 }
 
 // 'hosted': one of the hosted service's screens (src/hosted), its id in the route.
-type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'garmin' | 'hosted'
-const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'join', 'welcome', 'use', 'feedback', 'spending', 'garmin']
+type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'tests' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'garmin' | 'hosted'
+const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'tests', 'join', 'welcome', 'use', 'feedback', 'spending', 'garmin']
 const BASE = '/settings/admin'
 
 /** /settings/admin/<screen>[/<id>]: each Admin screen has its own address, so the phone's

@@ -23,6 +23,9 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
 * GET /admin/feedback — what people answered to "How do you like Alpeak?" (app.coach.feedback),
   newest first, with who said it.
 * GET /admin/use — how the app is used, as totals only (app.coach.app_use).
+* GET/POST /admin/test-accounts, DELETE /admin/test-accounts/{email} — throwaway test
+  accounts (store reviewers, testers): an address that signs in with a fixed code, no
+  email, on Included (app.coach.throwaway). DELETE also deletes the account if it signed in.
 * POST /admin/test-member — previews (never production): a throwaway new member the
   preview opens as; DELETE /admin/test-member/{user_id} erases it ("Wipe all data",
   app.coach.test_member).
@@ -484,3 +487,63 @@ def use(_: str = Depends(require_admin)) -> UseOut:
                                with_plan=t.with_plan, paying=t.paying)
                    for t in came_from.totals(repo)],
     )
+
+
+class TestAccountIn(BaseModel):
+    label: str = Field(default="", max_length=40)
+
+
+class TestAccountOut(BaseModel):
+    email: str
+    code: str  # "" when the server's sign-in key changed and it can't be read any more
+    label: str = ""
+    created_at: datetime
+    signed_in: bool = False
+
+
+def _test_account_out(c, a, code: str) -> TestAccountOut:
+    signed_in = any((x.email or "").lower() == a.email and x.deleted_at is None for x in c.repo.list_accounts())
+    return TestAccountOut(email=a.email, code=code, label=a.label, created_at=a.created_at,
+                          signed_in=signed_in)
+
+
+@router.get("/admin/test-accounts", response_model=list[TestAccountOut])
+def test_accounts(_: str = Depends(require_admin)) -> list[TestAccountOut]:
+    from app.coach import throwaway
+    from app.config import get_settings
+
+    c = get_container()
+    return [_test_account_out(c, a, code) for a, code in throwaway.listed(c.repo, get_settings())]
+
+
+@router.post("/admin/test-accounts", response_model=TestAccountOut)
+def make_test_account(body: TestAccountIn, admin: str = Depends(require_admin)) -> TestAccountOut:
+    from app.coach import throwaway
+    from app.config import get_settings
+
+    c = get_container()
+    try:
+        a, code = throwaway.make(c.repo, get_settings(), body.label)
+    except ValueError:
+        raise HTTPException(status_code=409, detail="too many test accounts") from None
+    record(c, admin, "test_account_made")
+    return _test_account_out(c, a, code)
+
+
+@router.delete("/admin/test-accounts/{email}")
+def delete_test_account(email: str, admin: str = Depends(require_admin)) -> dict[str, str]:
+    """Stop the address signing in, and delete its account and data if it signed in."""
+    from app.coach import my_data, throwaway
+
+    c = get_container()
+    email = email.strip().lower()
+    if not throwaway.is_throwaway(c.repo, email):
+        raise HTTPException(status_code=404, detail="no such test account")
+    for user_id in {a.user_id for a in c.repo.list_accounts()
+                    if (a.email or "").lower() == email and a.deleted_at is None}:
+        if user_id != admin:
+            my_data.delete_account(c, user_id)
+    throwaway.remove(c.repo, email)
+    allowance.CEILING.clear()
+    record(c, admin, "test_account_deleted")
+    return {"status": "deleted"}

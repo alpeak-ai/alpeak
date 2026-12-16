@@ -9,8 +9,11 @@ Current tasks:
   from the ingested history (DESIGN.md §7 Phase A); later pulls cover the last 3 days,
   fold them into the plan, trigger crystallization, run medium-loop adaptation
 - Crystallization (after each pull)
-- Auto-send (every wake): plan changes go to the connected workout target (the Garmin
-  calendar) within minutes, for connections whose "Sync automatically" switch is on
+- Auto-send (every minute): plan changes go to the connected workout target (the Garmin
+  calendar) within a minute or two of the last edit, for connections whose "Sync
+  automatically" switch is on. A burst of edits (or an edit, then Undo) goes out once,
+  when the plan has been still for a minute; a refused or failed send waits longer
+  each time before it tries again, so a busy or broken connection is never hammered
 - Periodic knowledge synthesis (checked daily after the pull, runs on its weekly cadence):
   bounded synthesis over new observations, queued in the curation gate for manual review
   (DESIGN.md §9 long loop; `app/knowledge/periodic.py`)
@@ -27,7 +30,9 @@ never runs the day's work twice.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
+import time
 from datetime import UTC, date, datetime, timedelta
 
 from app import i18n_content, roles
@@ -41,9 +46,17 @@ from app.tenancy import acting_as, runs_own_server
 
 logger = logging.getLogger("alpeak.scheduler")
 
-# How often the loop wakes (seconds): the daily jobs run once a day whatever this is; the
-# auto-send runs every wake, so plan changes reach the watch within a few minutes.
-_CHECK_INTERVAL = 300  # every 5 minutes
+# How often the loop wakes (seconds): the auto-send runs every wake, so plan changes reach
+# the watch within a minute or two; the rest runs every _FULL_INTERVAL and the daily jobs
+# once a day whatever these are.
+_CHECK_INTERVAL = 60
+_FULL_INTERVAL = 300  # every 5 minutes
+
+# Auto-send: a plan is sent once it has been unchanged this long (seconds), so a burst of
+# edits goes out as one send; a failed send waits _RETRY_FIRST, doubling up to _RETRY_MAX.
+_QUIET = 60
+_RETRY_FIRST = 120
+_RETRY_MAX = 3600
 
 # The hour of day (0-23) to trigger the daily pull
 _PULL_HOUR = 6  # 6am
@@ -64,6 +77,12 @@ class BackgroundScheduler:
     def __init__(self, container: Container) -> None:
         self.container = container
         self._task: asyncio.Task | None = None
+        self._next_full = 0.0  # monotonic time the 5-minute work is due again
+        # Auto-send, per user, in memory (a restart forgets it: the target only sends what
+        # differs from what it holds, so the first look after one costs nothing):
+        self._sent: dict[str, str] = {}  # the plan as last sent in full
+        self._seen: dict[str, tuple[str, float]] = {}  # the plan as last seen, and since when
+        self._retry: dict[str, tuple[float, int]] = {}  # next try, failures in a row
 
     def start(self) -> None:
         """Start the background loop (called from lifespan startup)."""
@@ -117,14 +136,16 @@ class BackgroundScheduler:
         calls block, and the first sync's backfill can take minutes."""
         if not self.container.repo.hold_scheduler_lease():
             return True
-        self._run_due(datetime.now(UTC))
+        self._run_auto_send()
+        if time.monotonic() >= self._next_full:
+            self._next_full = time.monotonic() + _FULL_INTERVAL
+            self._run_due(datetime.now(UTC))
         return False
 
     def _run_due(self, now: datetime) -> None:
         today = now.date()
         state = self._state()
         self._run_test_member_sweep(now)
-        self._run_auto_send()
         self._run_push_outbox(now)
         # Pull once per day at the configured hour — or shortly after startup when this
         # deployment has never synced, so a fresh deployment shows Garmin data
@@ -510,41 +531,84 @@ class BackgroundScheduler:
         else:
             logger.info("%s push top-up: %d session(s) in the window", target.name, len(results))
 
-    def _run_auto_send(self, user_id: str | None = None) -> None:
-        self._for_each_user(self._auto_send_for, user_id)
+    def _run_auto_send(self, user_id: str | None = None, now: float | None = None) -> None:
+        at = time.monotonic() if now is None else now
+        self._for_each_user(lambda uid: self._auto_send_for(uid, at), user_id)
 
-    def _auto_send_for(self, user_id: str) -> None:
+    def _auto_send_for(self, user_id: str, now: float) -> None:
         """Bring the workout target in line with the current plan when it changed (a coach
         edit, a move, an Undo, a new plan) or the window rolled to a new day, so the watch
         follows the plan without a tap on Sync. The target compares each workout with what
-        it last sent and only calls out for the ones that differ. Skipped while a sync runs
-        (it sends too), while the person is away a month, and while the plan is on hold."""
+        it last sent and only calls out for the ones that differ.
+
+        Sent once the plan has been still for _QUIET seconds, so a burst of edits goes out
+        once. A failed send (the provider busy, a sign-in gone) is retried after a wait
+        that doubles each time, up to an hour; only the first failure in a row is logged
+        as a warning. Skipped while a sync runs (it sends too), while the person is away a
+        month, and while the plan is on hold."""
         c = self.container
         target = integrations_of(c).auto_target(user_id)
         if target is None:
+            self._forget_auto_send(user_id)
             return
         latest = c.sync_jobs.latest(user_id)
         if latest is not None and latest.running:
             return
-        if self._away(user_id):
-            return
-        from app.coach import red_flags
+        from app.coach import red_flags, use_clock
 
+        if use_clock.is_idle(c.repo, user_id):
+            return
         if red_flags.plan_pause(c.repo.get_user_model(user_id)) is not None:
             return
         plans = c.repo.list_plans(user_id)
         if not plans:
             return
-        try:
-            results = target.push_plan(plans[-1], dry_run=False)
-        except Exception:
-            logger.exception("%s auto-send failed", target.name)
+        plan = plans[-1]
+        shape = hashlib.sha256(
+            (target.name + date.today().isoformat() + plan.model_dump_json()).encode()).hexdigest()
+        if self._sent.get(user_id) == shape:
             return
-        changed = [r for r in results if r.changed and r.status in ("scheduled", "uploaded")]
+        seen = self._seen.get(user_id)
+        if seen is None or seen[0] != shape:
+            self._seen[user_id] = (shape, now)
+            if seen is not None:
+                return  # just changed: wait until it has been still for _QUIET
+        elif now - seen[1] < _QUIET:
+            return
+        retry_at, failures = self._retry.get(user_id, (0.0, 0))
+        if now < retry_at:
+            return
+        try:
+            results = target.push_plan(plan, dry_run=False)
+        except Exception:  # noqa: BLE001 - logged with its trace on the first failure in a row
+            self._auto_send_failed(user_id, now, failures, target.name, "", trace=True)
+            return
         failed = [r for r in results if r.status == "error"]
-        if changed or failed:
-            logger.info("%s auto-send: %d changed, %d failed%s", target.name, len(changed),
-                        len(failed), f" ({failed[0].detail})" if failed else "")
+        if failed:
+            self._auto_send_failed(user_id, now, failures, target.name,
+                                   f"{len(failed)} of {len(results)}: {failed[0].detail}")
+            return
+        self._sent[user_id] = shape
+        self._retry.pop(user_id, None)
+        changed = [r for r in results if r.changed and r.status in ("scheduled", "uploaded")]
+        if changed or failures:
+            logger.info("%s auto-send: %d changed%s", target.name, len(changed),
+                        f" (after {failures} failed tries)" if failures else "")
+
+    def _auto_send_failed(self, user_id: str, now: float, failures: int, target: str,
+                          detail: str, *, trace: bool = False) -> None:
+        wait = min(_RETRY_FIRST * 2 ** failures, _RETRY_MAX)
+        self._retry[user_id] = (now + wait, failures + 1)
+        # The first failure in a row is a warning (with the error when one was raised);
+        # the retries after it only say they're still failing.
+        log = logger.warning if failures == 0 else logger.info
+        log("%s auto-send failed%s; next try in %d min", target,
+            f" ({detail})" if detail else "", wait // 60, exc_info=trace and failures == 0)
+
+    def _forget_auto_send(self, user_id: str) -> None:
+        self._sent.pop(user_id, None)
+        self._seen.pop(user_id, None)
+        self._retry.pop(user_id, None)
 
     def _run_identity_deletions(self) -> None:
         """Retry deleting sign-ins at the provider that an account delete couldn't reach."""

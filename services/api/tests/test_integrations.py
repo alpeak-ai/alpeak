@@ -8,6 +8,7 @@ is a private add-on of the hosted service.
 from __future__ import annotations
 
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 
@@ -116,6 +117,8 @@ class WatchStore(PhoneHealthProvider):
         super().__init__(*args, **kwargs)
         self.held: dict[str, str] = {}
         self.sends = 0
+        self.calls = 0
+        self.refusing = ""  # set: every send fails with this, the way a busy Garmin does
 
     def can_send_workouts(self, user_id: str) -> bool:
         return self.is_connected(user_id)
@@ -123,6 +126,10 @@ class WatchStore(PhoneHealthProvider):
     def push_plan(self, plan, *, dry_run: bool = False, progress=None):
         from app.integrations.base import PushResult
 
+        self.calls += 1
+        if self.refusing:
+            return [PushResult(s.id, s.date, status="error", detail=self.refusing)
+                    for s in plan.all_sessions()]
         out = []
         for s in plan.all_sessions():
             key = repr([(p.exercise_id, p.sets) for p in s.prescriptions]) + s.date.isoformat()
@@ -152,8 +159,14 @@ def test_every_connection_syncs_on_its_own_until_switched_off(client):  # noqa: 
     assert client.put("/integrations/nope/auto-sync", json={"on": False}).status_code == 404
 
 
+def _add_a_set(cont, plan) -> None:
+    session = next(s for s in plan.all_sessions() if s.prescriptions)
+    session.prescriptions[0].sets += 1
+    cont.repo.save_plan(plan)
+
+
 def test_plan_changes_reach_the_watch_without_a_tap_unless_switched_off(client):  # noqa: F811
-    from app.scheduler import BackgroundScheduler
+    from app.scheduler import _QUIET, BackgroundScheduler
 
     from .test_tenancy import _seed_plan
 
@@ -161,25 +174,104 @@ def test_plan_changes_reach_the_watch_without_a_tap_unless_switched_off(client):
     watch = _watch(cont)
     plan = _seed_plan(SINGLE_USER_ID)
     scheduler = BackgroundScheduler(cont)
-    scheduler._run_auto_send()
+    scheduler._run_auto_send(now=0)
     first = watch.sends
-    assert first > 0  # the plan went out on its own
-    scheduler._run_auto_send()
-    assert watch.sends == first  # nothing changed, nothing sent
+    assert first > 0  # the plan went out on its own, at the first look
+    scheduler._run_auto_send(now=60)
+    assert watch.sends == first and watch.calls == 1  # nothing changed, not even a call
 
-    # The coach adds a set: the next wake sends just that workout.
-    session = next(s for s in plan.all_sessions() if s.prescriptions)
-    session.prescriptions[0].sets += 1
-    cont.repo.save_plan(plan)
-    scheduler._run_auto_send()
-    assert watch.sends == first + 1
+    # The coach adds a set: it goes out once the plan has been still for a minute.
+    _add_a_set(cont, plan)
+    scheduler._run_auto_send(now=120)
+    assert watch.sends == first
+    scheduler._run_auto_send(now=120 + _QUIET)
+    assert watch.sends == first + 1  # just that workout
 
     # Switched off: changes wait for a tap on Sync, and the daily pull leaves it alone.
     client.put("/integrations/watch/auto-sync", json={"on": False})
-    session.prescriptions[0].sets += 1
-    cont.repo.save_plan(plan)
-    scheduler._run_auto_send()
+    _add_a_set(cont, plan)
+    scheduler._run_auto_send(now=1000)
+    scheduler._run_auto_send(now=2000)
     scheduler._run_push_top_up()
     assert watch.sends == first + 1
     assert integrations_of(cont).auto_sources(SINGLE_USER_ID) == [
         p for p in integrations_of(cont).sources(SINGLE_USER_ID) if p.name != "watch"]
+
+
+def test_a_burst_of_edits_goes_out_once(client):  # noqa: F811
+    """Edits a few seconds apart go out once, as the plan ends up; edits then Undo send
+    nothing at all."""
+    from app.scheduler import _QUIET, BackgroundScheduler
+
+    from .test_tenancy import _seed_plan
+
+    cont = get_container()
+    watch = _watch(cont)
+    plan = _seed_plan(SINGLE_USER_ID)
+    scheduler = BackgroundScheduler(cont)
+    scheduler._run_auto_send(now=0)
+    calls = watch.calls
+
+    session = next(s for s in plan.all_sessions() if s.prescriptions)
+    before = session.prescriptions[0].sets
+    for t in (100, 120, 140):  # each wake sees a different plan: nothing goes out yet
+        session.prescriptions[0].sets += 1
+        cont.repo.save_plan(plan)
+        scheduler._run_auto_send(now=t)
+    assert watch.calls == calls
+    scheduler._run_auto_send(now=140 + _QUIET)
+    assert watch.calls == calls + 1  # still for a minute: the three edits go out as one
+    calls = watch.calls
+    session.prescriptions[0].sets += 1
+    cont.repo.save_plan(plan)
+    scheduler._run_auto_send(now=300)
+    session.prescriptions[0].sets = before + 3  # ...then Undo, back where it was
+    cont.repo.save_plan(plan)
+    scheduler._run_auto_send(now=160)
+    scheduler._run_auto_send(now=160 + _QUIET)
+    assert watch.calls == calls  # back to what the watch holds: nothing to send at all
+
+
+@pytest.mark.logged_errors_expected
+def test_a_refused_send_backs_off_quietly_then_catches_up(client, caplog):  # noqa: F811
+    from app.scheduler import _RETRY_FIRST, _RETRY_MAX, BackgroundScheduler
+
+    from .test_tenancy import _seed_plan
+
+    cont = get_container()
+    watch = _watch(cont)
+    _seed_plan(SINGLE_USER_ID)
+    scheduler = BackgroundScheduler(cont)
+    watch.refusing = "Garmin is busy. Try again in a few minutes."
+
+    t, tries = 0.0, []
+    while t < 6 * 3600:  # a minute-by-minute loop for six hours
+        before = watch.calls
+        scheduler._run_auto_send(now=t)
+        if watch.calls > before:
+            tries.append(t)
+        t += 60
+    gaps = [b - a for a, b in pairwise(tries)]
+    assert gaps[0] >= _RETRY_FIRST and gaps == sorted(gaps) and max(gaps) <= _RETRY_MAX + 60
+    assert len(tries) < 15  # not 360
+    warnings = [r for r in caplog.records if r.name == "alpeak.scheduler" and r.levelname == "WARNING"]
+    assert len(warnings) == 1  # said once, not on every try
+
+    # Garmin answers again: the next try sends it all, and then it's quiet.
+    watch.refusing = ""
+    scheduler._run_auto_send(now=t + _RETRY_MAX)
+    assert watch.sends > 0
+    calls = watch.calls
+    scheduler._run_auto_send(now=t + _RETRY_MAX + 60)
+    assert watch.calls == calls
+
+
+def test_sync_is_offered_after_a_new_plan_only_when_it_waits_for_it(client):  # noqa: F811
+    cont = get_container()
+    upload(client, days=nights(1))
+    assert integrations_of(cont).waits_for_sync(SINGLE_USER_ID) is False  # receives no workouts
+    _watch(cont)
+    assert integrations_of(cont).waits_for_sync(SINGLE_USER_ID) is False  # sends on its own
+    client.put("/integrations/watch/auto-sync", json={"on": False})
+    assert integrations_of(cont).waits_for_sync(SINGLE_USER_ID) is True
+    assert cont.orchestrator._can_sync(SINGLE_USER_ID) is True

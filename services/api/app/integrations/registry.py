@@ -165,6 +165,11 @@ class IntegrationRegistry:
         target = self.workout_target(user_id)
         return target if target is not None and self.auto_sync(user_id, target.name) else None
 
+    def waits_for_sync(self, user_id: str) -> bool:
+        """Does the plan reach the workout target only on a tap on Sync (its switch off)?"""
+        target = self.workout_target(user_id)
+        return target is not None and not self.auto_sync(user_id, target.name)
+
     def register(self, provider: Provider) -> None:
         self.providers[provider.name] = provider
 

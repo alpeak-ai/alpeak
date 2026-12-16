@@ -462,7 +462,8 @@ class Orchestrator:
         self.gateway = gateway
         self.memory = memory
         self.catalog = catalog
-        # Does the athlete have an app connected to sync with (any provider)?
+        # Does the plan wait for a tap on Sync to reach the athlete's connected app (one
+        # that receives workouts, with "Sync automatically" off)? Otherwise it goes on its own.
         self.connected = connected
 
         # Phase 1-3: Conversation analysis and profile refinement
@@ -1918,8 +1919,9 @@ def plan_ready_message(plan: Plan, *, can_sync: bool,
 
 def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...] = ()) -> str:
     """The plan-built message, from the plan itself: when the first workout is and what it
-    holds, and the changes the tailoring pass applied. Sync is mentioned only when an app
-    is connected to sync with."""
+    holds, and the changes the tailoring pass applied. Sync is mentioned only when the plan
+    waits for it: an app that receives workouts is connected with "Sync automatically" off
+    (with it on, the plan is already on its way)."""
     sessions = sorted(plan.all_sessions(), key=lambda s: s.date)
     # The block's weeks; a short lead-in week (index 0) isn't one of them.
     block = [w for w in plan.blocks[0].weeks if w.index > 0] if plan.blocks else []

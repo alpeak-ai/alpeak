@@ -336,3 +336,14 @@ def test_a_half_set_review_code_stays_off():
     s = Settings(review_login_email="r@alpeak.test", review_login_code="482913")
     assert own_login.review_code(s, "r@alpeak.test") == "482913"
     assert own_login.review_code(s, "x@alpeak.test") == ""
+
+
+def test_each_store_can_have_its_own_review_address():
+    from app.config import Settings
+
+    s = Settings(review_login_email=" Apple@alpeak.test, google@alpeak.test ,",
+                 review_login_code="482913")
+    assert own_login.review_code(s, "apple@alpeak.test") == "482913"
+    assert own_login.review_code(s, "google@alpeak.test") == "482913"
+    assert own_login.review_code(s, "x@alpeak.test") == ""
+    assert own_login.review_code(s, "") == ""

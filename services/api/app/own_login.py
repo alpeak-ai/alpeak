@@ -315,11 +315,13 @@ def send_code(settings: Settings, request_id: str, email: str, client_key: str,
 
 
 def review_code(settings: Settings, email: str) -> str:
-    """The fixed code of the store-review address, or "" (no such address set, or this
-    isn't it). Only a full 6-digit code turns it on, so a half-filled setting stays off."""
-    address = settings.review_login_email.strip().lower()
+    """The fixed code of a store-review address, or "" (no such address set, or this
+    isn't one). REVIEW_LOGIN_EMAIL may list several addresses, comma-separated (one per
+    store, so one store's reviewer deleting its account can't empty the other's). Only a
+    full 6-digit code turns it on, so a half-filled setting stays off."""
+    addresses = {a.strip().lower() for a in settings.review_login_email.split(",") if a.strip()}
     code = settings.review_login_code.strip()
-    if address and email == address and len(code) == CODE_DIGITS and code.isdigit():
+    if email in addresses and len(code) == CODE_DIGITS and code.isdigit():
         return code
     return ""
 

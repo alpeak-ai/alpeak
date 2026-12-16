@@ -98,6 +98,21 @@ class FeatureSwitches(Base):
     updated_at: datetime = Field(default_factory=utcnow)
 
 
+class ThrowawayAccount(Base):
+    """A test account an admin made in Admin (app.coach.throwaway): this address signs in
+    with its fixed code, gets no email, and starts on Included."""
+
+    email: str
+    code: str  # the 6-digit code, encrypted (app.own_login._fernet)
+    label: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class ThrowawayAccounts(Base):
+    accounts: list[ThrowawayAccount] = Field(default_factory=list)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
 class NewsSent(Base):
     """One announcement an admin sent (app.news)."""
 

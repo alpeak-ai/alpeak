@@ -1016,6 +1016,16 @@ export interface WelcomeNote {
   by: string
 }
 
+/** A throwaway test account made in Admin: signs in with its fixed code, gets no email. */
+export interface TestAccount {
+  email: string
+  /** Empty when the server can't read it any more. */
+  code: string
+  label: string
+  created_at: string
+  signed_in: boolean
+}
+
 export interface AdminJoin extends JoinSettings {
   waiting: number
   max_members: number

@@ -154,9 +154,10 @@ sign-in state live only in the browser (encrypted with a key derived from
 
 ### App store review
 
-Store reviewers need to sign in but can't read a mailbox. Set `REVIEW_LOGIN_EMAIL` (an
-address that holds no real data) and `REVIEW_LOGIN_CODE` (6 random digits) on the API: that
-one address then signs in with that code and gets no email. Give both to the store in its
+Store reviewers need to sign in but can't read a mailbox. Set `REVIEW_LOGIN_EMAIL` (addresses
+that hold no real data, comma-separated) and `REVIEW_LOGIN_CODE` (6 random digits) on the API:
+those addresses then sign in with that code and get no email. Give each store its own
+address, so one store's reviewer deleting the account doesn't leave the other an empty one. Give both to the store in its
 review form. Leave them empty when you don't publish to a store.
 
 ## Turning it on

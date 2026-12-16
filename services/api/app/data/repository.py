@@ -36,6 +36,7 @@ from app.models import (
     SchedulerState,
     Subscription,
     SyncCursor,
+    ThrowawayAccounts,
     UsageEvent,
     UseCount,
     UserModel,
@@ -223,6 +224,10 @@ class Repository(Protocol):
 
     def save_feature_switches(self, switches: FeatureSwitches) -> FeatureSwitches: ...
 
+    def get_throwaway_accounts(self) -> ThrowawayAccounts | None: ...
+
+    def save_throwaway_accounts(self, accounts: ThrowawayAccounts) -> ThrowawayAccounts: ...
+
     def get_news_state(self) -> NewsState | None: ...
 
     def save_news_state(self, state: NewsState) -> NewsState: ...
@@ -341,6 +346,7 @@ class InMemoryRepository:
         self._allowance_config: AllowanceConfig | None = None
         self._join_config: JoinConfig | None = None
         self._feature_switches: FeatureSwitches | None = None
+        self._throwaway_accounts: ThrowawayAccounts | None = None
         self._news_state: NewsState | None = None
         self._scheduler_state: SchedulerState | None = None
         self._consents: dict[str, Consent] = {}
@@ -691,6 +697,13 @@ class InMemoryRepository:
     def save_feature_switches(self, switches: FeatureSwitches) -> FeatureSwitches:
         self._feature_switches = switches
         return switches
+
+    def get_throwaway_accounts(self) -> ThrowawayAccounts | None:
+        return self._throwaway_accounts
+
+    def save_throwaway_accounts(self, accounts: ThrowawayAccounts) -> ThrowawayAccounts:
+        self._throwaway_accounts = accounts
+        return accounts
 
     def get_news_state(self) -> NewsState | None:
         return self._news_state

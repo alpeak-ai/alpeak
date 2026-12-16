@@ -11,7 +11,8 @@ Pinned:
 5. Google: a linked account signs in; an unlinked one with a verified email is linked to
    the user with that email, or makes one; an unverified email is refused;
 6. store review: one set address signs in with its fixed code and gets no email; anyone
-   else, or a half-set code, still gets the emailed one;
+   else, or a half-set code, still gets the emailed one; so does a test account an admin
+   made (app.coach.throwaway);
 7. the screen learns the address and the provider the app asked for; an unknown sign-in is
    "expired"; ZITADEL down is "unavailable".
 """
@@ -319,6 +320,21 @@ def test_the_review_address_signs_in_with_its_fixed_code(review_client, zitadel,
     assert zitadel.finished[rid] == uid
 
 
+def test_a_test_account_signs_in_with_its_own_code_and_no_email(client, zitadel, smtp):
+    from app.coach import throwaway
+    from app.config import get_settings
+    from app.container import get_container
+
+    acct, code = throwaway.make(get_container().repo, get_settings(), "store")
+    rid = zitadel.new_request()
+    state = _send(client, rid, acct.email).json()["state"]
+    assert smtp.messages == []
+    out = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": code})
+    assert out.status_code == 200, out.text
+    uid, _ = zitadel.user_by_email(acct.email)
+    assert zitadel.finished[rid] == uid
+
+
 def test_other_addresses_still_get_an_emailed_code(review_client, zitadel, smtp):
     rid = zitadel.new_request()
     state = _send(review_client, rid, "someone@example.com").json()["state"]
@@ -336,3 +352,14 @@ def test_a_half_set_review_code_stays_off():
     s = Settings(review_login_email="r@alpeak.test", review_login_code="482913")
     assert own_login.review_code(s, "r@alpeak.test") == "482913"
     assert own_login.review_code(s, "x@alpeak.test") == ""
+
+
+def test_each_store_can_have_its_own_review_address():
+    from app.config import Settings
+
+    s = Settings(review_login_email=" Apple@alpeak.test, google@alpeak.test ,",
+                 review_login_code="482913")
+    assert own_login.review_code(s, "apple@alpeak.test") == "482913"
+    assert own_login.review_code(s, "google@alpeak.test") == "482913"
+    assert own_login.review_code(s, "x@alpeak.test") == ""
+    assert own_login.review_code(s, "") == ""

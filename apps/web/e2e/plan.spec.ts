@@ -129,14 +129,13 @@ test('an event fits the week straight away; Apply says what changed, on the card
   // No bare "Changed" label, and none for a sport (Thib: "Around Escalade" said nothing);
   // the workout's sheet says what changed.
   await expect(page.getByTestId('changed-pill')).toHaveCount(0)
-  // The moved workout can land in a later week, which starts folded (by the weekday the
-  // tests run on): open the weeks one by one until its row shows.
-  const changedRow = page.locator('.srow[data-changed="true"]').first()
-  for (const week of await page.locator('.week-head[aria-expanded="false"]').all()) {
-    if (await changedRow.count()) break
-    await week.click()
+  // The changed workout can sit in a later week (from midweek on, the second workout is
+  // next week), which starts folded: open weeks until it shows.
+  const changedRow = page.locator('.srow[data-changed="true"]')
+  for (let i = 0; i < 4 && await changedRow.count() === 0; i++) {
+    await page.locator('.week-head[aria-expanded="false"]').first().click()
   }
-  await changedRow.getByRole('button').first().click()
+  await changedRow.first().getByRole('button').first().click()
   await page.getByRole('button', { name: 'Workout details' }).first().click()
   await expect(page.getByTestId('workout-changed')).toBeVisible()
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()

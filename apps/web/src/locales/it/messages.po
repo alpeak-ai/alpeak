@@ -1517,6 +1517,7 @@ msgid "Continue with Google"
 msgstr "Continua con Google"
 
 #: src/components/Admin.tsx
+#: src/components/AdminTestAccounts.tsx
 msgid "Copied"
 msgstr "Copiato"
 
@@ -1529,6 +1530,7 @@ msgid "Copied 1 address"
 msgstr "1 indirizzo copiato"
 
 #: src/components/Admin.tsx
+#: src/components/AdminTestAccounts.tsx
 msgid "Copy"
 msgstr "Copia"
 
@@ -1684,6 +1686,14 @@ msgstr "Elimina il mio account"
 #: src/components/Consent.tsx
 msgid "Delete my sign-in"
 msgstr "Elimina il mio accesso"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Delete test account"
+msgstr "Elimina account di prova"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Delete test account and its data"
+msgstr "Elimina account di prova e i suoi dati"
 
 #: src/components/SessionSheets.tsx
 msgid "Delete workout"
@@ -1887,6 +1897,7 @@ msgid "Elbow"
 msgstr "Gomito"
 
 #: src/components/Admin.tsx
+#: src/components/AdminTestAccounts.tsx
 #: src/components/LoginPage.tsx
 msgid "Email"
 msgstr "Email"
@@ -2086,6 +2097,10 @@ msgstr "Adatta la settimana"
 #: src/components/WhySheet.tsx
 msgid "Fitting your time"
 msgstr "Su misura per il tuo tempo"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "For example: Google review"
+msgstr "Per esempio: revisione Google"
 
 #: src/lib/muscles.ts
 msgid "forearms"
@@ -3102,6 +3117,10 @@ msgstr "Macchine"
 msgid "Main goal"
 msgstr "Obiettivo principale"
 
+#: src/components/AdminTestAccounts.tsx
+msgid "Make a test account"
+msgstr "Crea un account di prova"
+
 #: src/components/Admin.tsx
 msgid "Make admin"
 msgstr "Rendi admin"
@@ -3294,6 +3313,10 @@ msgstr "ms"
 #: src/components/Today.tsx
 msgid "Muscles feel fresh"
 msgstr "Muscoli freschi"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Name (optional)"
+msgstr "Nome (facoltativo)"
 
 #: src/components/Admin.tsx
 msgid "Name or address"
@@ -3543,6 +3566,10 @@ msgstr "Nessun allenamento in programma"
 #: src/components/Admin.tsx
 msgid "Nobody"
 msgstr "Nessuno"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Nobody has used this account yet."
+msgstr "Nessuno ha ancora usato questo account."
 
 #: src/components/Admin.tsx
 msgid "Nobody is waiting."
@@ -3837,6 +3864,10 @@ msgstr "Nelle prossime settimane vorrei "
 #: src/components/WhySheet.tsx
 msgid "Pain"
 msgstr "Dolore"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Password (the sign-in code)"
+msgstr "Password (il codice di accesso)"
 
 #: src/figure/Figure.tsx
 msgid "Pause"
@@ -4714,6 +4745,10 @@ msgstr "Così le prime settimane sono giuste: né troppo facili né troppo dure.
 msgid "Someone gave you <0>Alpeak</0>"
 msgstr "Qualcuno ti ha regalato <0>Alpeak</0>"
 
+#: src/components/AdminTestAccounts.tsx
+msgid "Someone has used this account."
+msgstr "Qualcuno ha già usato questo account."
+
 #: src/components/SetupFlow.tsx
 msgid "Something to work around: {named}."
 msgstr "Da tenere presente: {named}."
@@ -5047,6 +5082,22 @@ msgstr "Di’ al coach come vuoi proseguire"
 #: src/components/SessionSheets.tsx
 msgid "tempo {0}"
 msgstr "tempo {0}"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Test account deleted"
+msgstr "Account di prova eliminato"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Test account made"
+msgstr "Account di prova creato"
+
+#: src/components/Admin.tsx
+msgid "Test accounts"
+msgstr "Account di prova"
+
+#: src/components/AdminTestAccounts.tsx
+msgid "Test accounts can't be loaded on this server."
+msgstr "Impossibile caricare gli account di prova su questo server."
 
 #: src/components/Admin.tsx
 msgid "Test payment"
@@ -6028,6 +6079,10 @@ msgstr "Rispondi di nuovo alle domande iniziali e ottieni un nuovo programma. Al
 #: src/components/Consent.tsx
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
 msgstr "Al momento non puoi usare l’app con questo account. Se pensi che sia un errore, scrivi a {0}."
+
+#: src/components/AdminTestAccounts.tsx
+msgid "You get an email address and a code to give a store reviewer or a tester: the email as the username, the code as the password. No mailbox needed. The code works until you delete the account. The account has every paid feature, free."
+msgstr "Ricevi un indirizzo email e un codice da dare a chi revisiona o prova l’app: l’email come nome utente, il codice come password. Non serve una casella di posta. Il codice funziona finché non elimini l’account. L’account ha tutte le funzioni a pagamento, gratis."
 
 #: src/components/setupCoach.ts
 msgid "You have a base: we start just below what you can do and build from there."

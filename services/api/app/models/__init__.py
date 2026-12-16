@@ -39,6 +39,8 @@ from .membership import (
     NewsSent,
     NewsState,
     SchedulerState,
+    ThrowawayAccount,
+    ThrowawayAccounts,
     Tier,
 )
 from .observation import (
@@ -209,6 +211,8 @@ __all__ = [
     "SynthesisInsight",
     "SynthesisResult",
     "SynthesisStatus",
+    "ThrowawayAccount",
+    "ThrowawayAccounts",
     "Tier",
     "TraitSource",
     "TraitStatus",

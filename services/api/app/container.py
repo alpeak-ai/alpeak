@@ -44,6 +44,13 @@ class Container:
         self.other_providers: list[Provider] = extensions.providers(self)
         # Live sync jobs (stage / progress / outcome the UI polls).
         self.sync_jobs = SyncJobRegistry()
+        # Every saved plan goes to the connected workout app right away (app.coach.auto_send);
+        # the tests send in the request itself, so a change has arrived when it returns.
+        from app.coach.auto_send import AutoSender
+
+        self.auto_sender = AutoSender(
+            self, submit=(lambda work, uid: work(uid)) if self.settings.env == "test" else None)
+        self.repo.on_plan_saved = self.auto_sender.plan_changed  # pyright: ignore[reportAttributeAccessIssue]
         # One knowledge repository: the bundled packs + the synthesized packs the curation
         # gate restores from KNOWLEDGE_STATE_PATH. Chat only ever sees approved packs.
         self.knowledge_repo = InMemoryKnowledgeRepository()

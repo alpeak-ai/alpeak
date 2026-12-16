@@ -9,8 +9,9 @@ Current tasks:
   from the ingested history (DESIGN.md §7 Phase A); later pulls cover the last 3 days,
   fold them into the plan, trigger crystallization, run medium-loop adaptation
 - Crystallization (after each pull)
-- Auto-send (every wake): plan changes go to the connected workout target (the Garmin
-  calendar) within minutes, for connections whose "Sync automatically" switch is on
+- Auto-send check (every minute): plan changes go to the connected workout target (the
+  Garmin calendar) the moment they're saved (app.coach.auto_send); this check retries a
+  refused or failed send once its wait is over and rolls the window to a new day
 - Periodic knowledge synthesis (checked daily after the pull, runs on its weekly cadence):
   bounded synthesis over new observations, queued in the curation gate for manual review
   (DESIGN.md §9 long loop; `app/knowledge/periodic.py`)
@@ -28,6 +29,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from datetime import UTC, date, datetime, timedelta
 
 from app import i18n_content, roles
@@ -41,9 +43,11 @@ from app.tenancy import acting_as, runs_own_server
 
 logger = logging.getLogger("alpeak.scheduler")
 
-# How often the loop wakes (seconds): the daily jobs run once a day whatever this is; the
-# auto-send runs every wake, so plan changes reach the watch within a few minutes.
-_CHECK_INTERVAL = 300  # every 5 minutes
+# How often the loop wakes (seconds): the auto-send check runs every wake (plan changes
+# themselves go out the moment they're saved, app.coach.auto_send); the rest runs every
+# _FULL_INTERVAL and the daily jobs once a day whatever these are.
+_CHECK_INTERVAL = 60
+_FULL_INTERVAL = 300  # every 5 minutes
 
 # The hour of day (0-23) to trigger the daily pull
 _PULL_HOUR = 6  # 6am
@@ -64,6 +68,7 @@ class BackgroundScheduler:
     def __init__(self, container: Container) -> None:
         self.container = container
         self._task: asyncio.Task | None = None
+        self._next_full = 0.0  # monotonic time the 5-minute work is due again
 
     def start(self) -> None:
         """Start the background loop (called from lifespan startup)."""
@@ -82,6 +87,7 @@ class BackgroundScheduler:
         except asyncio.CancelledError:
             pass
         self._task = None
+        self.container.auto_sender.shutdown()
         # Hand the jobs to the copy that replaces this one right away.
         try:
             self.container.repo.release_scheduler_lease()
@@ -117,14 +123,16 @@ class BackgroundScheduler:
         calls block, and the first sync's backfill can take minutes."""
         if not self.container.repo.hold_scheduler_lease():
             return True
-        self._run_due(datetime.now(UTC))
+        self._run_auto_send()
+        if time.monotonic() >= self._next_full:
+            self._next_full = time.monotonic() + _FULL_INTERVAL
+            self._run_due(datetime.now(UTC))
         return False
 
     def _run_due(self, now: datetime) -> None:
         today = now.date()
         state = self._state()
         self._run_test_member_sweep(now)
-        self._run_auto_send()
         self._run_push_outbox(now)
         # Pull once per day at the configured hour — or shortly after startup when this
         # deployment has never synced, so a fresh deployment shows Garmin data
@@ -510,41 +518,11 @@ class BackgroundScheduler:
         else:
             logger.info("%s push top-up: %d session(s) in the window", target.name, len(results))
 
-    def _run_auto_send(self, user_id: str | None = None) -> None:
-        self._for_each_user(self._auto_send_for, user_id)
-
-    def _auto_send_for(self, user_id: str) -> None:
-        """Bring the workout target in line with the current plan when it changed (a coach
-        edit, a move, an Undo, a new plan) or the window rolled to a new day, so the watch
-        follows the plan without a tap on Sync. The target compares each workout with what
-        it last sent and only calls out for the ones that differ. Skipped while a sync runs
-        (it sends too), while the person is away a month, and while the plan is on hold."""
-        c = self.container
-        target = integrations_of(c).auto_target(user_id)
-        if target is None:
-            return
-        latest = c.sync_jobs.latest(user_id)
-        if latest is not None and latest.running:
-            return
-        if self._away(user_id):
-            return
-        from app.coach import red_flags
-
-        if red_flags.plan_pause(c.repo.get_user_model(user_id)) is not None:
-            return
-        plans = c.repo.list_plans(user_id)
-        if not plans:
-            return
-        try:
-            results = target.push_plan(plans[-1], dry_run=False)
-        except Exception:
-            logger.exception("%s auto-send failed", target.name)
-            return
-        changed = [r for r in results if r.changed and r.status in ("scheduled", "uploaded")]
-        failed = [r for r in results if r.status == "error"]
-        if changed or failed:
-            logger.info("%s auto-send: %d changed, %d failed%s", target.name, len(changed),
-                        len(failed), f" ({failed[0].detail})" if failed else "")
+    def _run_auto_send(self, user_id: str | None = None, now: float | None = None) -> None:
+        """The minute check behind the send on save (app.coach.auto_send): retries a failed
+        send once its wait is over, and rolls the window to a new day."""
+        at = time.monotonic() if now is None else now
+        self._for_each_user(lambda uid: self.container.auto_sender.send(uid, at), user_id)
 
     def _run_identity_deletions(self) -> None:
         """Retry deleting sign-ins at the provider that an account delete couldn't reach."""

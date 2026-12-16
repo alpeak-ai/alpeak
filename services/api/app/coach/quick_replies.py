@@ -138,7 +138,8 @@ def build(
     if plan_diff is not None and plan_diff.ops:
         base = _diff_replies(plan_diff)
     elif created_plan:
-        # Sync only when an app is connected to sync with; nothing else names a provider.
+        # Sync only when the plan waits for it (an app that receives workouts, switched to
+        # manual); with "Sync automatically" on it is already on its way.
         # Then the ways to make it theirs (the message ends by inviting it): more variety
         # is one tap; what they like they say in their own words, so it starts a sentence.
         base = [QuickReply(label=i18n._("See my first workout"), action="open_today")] + (

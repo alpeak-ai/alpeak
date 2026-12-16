@@ -7,6 +7,7 @@ pgvector implementation lands next behind the *same* interface — see DESIGN.md
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 from typing import Protocol
 
@@ -46,6 +47,18 @@ from app.models import (
 from app.models.billing import store_key
 from app.models.readiness import ReadinessEntry
 from app.tenancy import conversation_belongs_to
+
+
+def plan_saved(repo: object, plan: Plan) -> None:
+    """Tell whoever listens (`on_plan_saved`, set by the container: the auto-send to the
+    connected workout app) that a plan was just stored. Never fails the write."""
+    listener = getattr(repo, "on_plan_saved", None)
+    if listener is None:
+        return
+    try:
+        listener(plan.user_id)
+    except Exception:
+        logging.getLogger(__name__).exception("plan saved listener failed")
 
 
 class PlanNotFoundError(Exception):
@@ -403,6 +416,7 @@ class InMemoryRepository:
 
     def save_plan(self, plan: Plan) -> Plan:
         self._plans[plan.id] = with_guesses(self, plan)
+        plan_saved(self, plan)
         return plan
 
     def save_plan_versioned(self, plan_id: str, expected_version: int, plan: Plan) -> Plan:
@@ -413,6 +427,7 @@ class InMemoryRepository:
         if current.version != expected_version:
             raise PlanVersionConflict(plan_id, expected_version, current.version)
         self._plans[plan_id] = plan
+        plan_saved(self, plan)
         return plan
 
     def delete_plans(self, user_id: str) -> int:

@@ -85,6 +85,12 @@ def _dump(model: Any) -> str:
     return model.model_dump_json(context=STORE)
 
 
+def _plan_saved(repo: Any, plan: Plan) -> None:
+    from app.data.repository import plan_saved
+
+    plan_saved(repo, plan)
+
+
 class _DocumentRepository:
     """Shared document-store CRUD. Subclasses supply a DB-API connection and dialect bits.
 
@@ -328,6 +334,7 @@ class _DocumentRepository:
                 (plan.id, plan.user_id, _dump(plan)),
             )
             self._commit()
+        _plan_saved(self, plan)
         return plan
 
     def save_plan_versioned(self, plan_id: str, expected_version: int, plan: Plan) -> Plan:
@@ -353,6 +360,7 @@ class _DocumentRepository:
                 current = Plan.model_validate_json(_text(row[0])).version
                 raise PlanVersionConflict(plan_id, expected_version, current)
             self._commit()
+        _plan_saved(self, plan)
         return plan
 
     def delete_plans(self, user_id: str) -> int:

@@ -169,7 +169,7 @@ def _replacement(presc: Prescription, catalog: ExerciseCatalog, equipment: list[
     at the athlete's level and inside their limits: the same movement first, then the
     same kind (a big lift for a big lift), the step closest to their level, one they
     know, and never a second lift for a main movement the workout already has (`present`)
-    when another fits (rule change.balanced_patterns.v1). None when nothing fits."""
+    (rule change.balanced_patterns.v1). None when nothing fits."""
     ex = catalog.get(presc.exercise_id)
     if ex is None or fits(ex, equipment):
         return ex, False
@@ -194,6 +194,12 @@ def _replacement(presc: Prescription, catalog: ExerciseCatalog, equipment: list[
                 planner._selection_rank(c), c.name)
 
     pool.sort(key=key)
+    if pool and key(pool[0])[0]:
+        # Only a second lift for a main movement the workout already has fits: none, so
+        # its sets go to an exercise already there (adapt_session) rather than the
+        # workout ending with two of one movement and none of another
+        # (change.balanced_patterns.v1).
+        return None, True
     return (pool[0] if pool else None), True
 
 

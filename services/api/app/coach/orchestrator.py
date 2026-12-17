@@ -519,7 +519,7 @@ class Orchestrator:
             return self._setup_turn(user, conversation_id, message)
 
         # Once a plan exists, the model reads the message: what the athlete said about
-        # themselves (app/coach/heard.py), a red flag in words no keyword knows, and
+        # themselves (app/coach/heard.py), a health red flag (app/coach/red_flags.py), and
         # whether they want their plan changed or a new one. Code routes each statement.
         # The reading runs beside the coach's answer, not before it (2026-11-30: on
         # Mistral Large it took 5-50 s, the larger part of every chat turn). The answer
@@ -588,7 +588,7 @@ class Orchestrator:
         return the body flags as read, and whether a whole new plan is asked for."""
         if analysis.read_ok and (kind := red_flags.parse_kind(analysis.health_concern)) \
                 and red_flags.quoted(message, analysis.health_quote, kind):
-            # A red flag in words no keyword knows (another language, a typo, slang), as
+            # A health red flag, in any wording or language, as
             # the reading of the message found it.
             return self._red_flag_reply(user_id, conversation_id, message,
                                         red_flags.for_kind(kind), stored=True)
@@ -718,7 +718,7 @@ class Orchestrator:
         with timing.step("intake"):
             turn = self._llm_intake(user, conversation_id, message, asking)
         if (kind := _intake_read().health) is not None:
-            # The model read a red flag the keywords missed (another wording or language).
+            # The model read a health red flag in the message.
             return self._red_flag_reply(user_id, conversation_id, message,
                                         red_flags.for_kind(kind), stored=True)
         if turn is None:
@@ -896,6 +896,23 @@ class Orchestrator:
         self.repo.save_user_model(user)
         return self._fixed_reply(conversation_id, message, said.reply, kind=red.kind,
                                  stored=stored, chips=said.chips)
+
+    def health_answer(self, user_id: str, message: str,
+                      conversation_id: str | None) -> ChatResponse | None:
+        """The red-flag reply when the reading of this message finds one, else None. For a
+        message the coach can't answer (allowance used up, Free): someone in danger still
+        gets help, never "your allowance is used up". Nothing else of the reading is kept."""
+        conversation_id = conversation_key(user_id, conversation_id or MAIN_CONVERSATION_ID)
+        try:
+            a = self.conversation_analyzer.analyze(message, user_id, conversation_id)
+        except Exception:
+            logger.warning("reading a message for health failed", exc_info=True)
+            return None
+        kind = red_flags.parse_kind(a.health_concern) if a.read_ok else None
+        if kind is None or not red_flags.quoted(message, a.health_quote, kind):
+            return None
+        return self._red_flag_reply(user_id, conversation_id, message,
+                                    red_flags.for_kind(kind))
 
     def _fixed_reply(
         self, conversation_id: str, message: str, reply: str, *, kind: str,

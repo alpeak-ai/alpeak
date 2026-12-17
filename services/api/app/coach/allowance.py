@@ -52,6 +52,11 @@ BACKGROUND_FEATURES = frozenset({
     Feature.summarization,
 })
 
+# Always allowed, still metered: the short reading of a typed message, so someone whose
+# allowance is used up (or on Free) who writes that they are in danger still gets the
+# crisis reply (app/routers/chat.py `_health_answer`). Only that path calls it then.
+ALWAYS_ALLOWED = frozenset({Feature.conversation_analysis})
+
 # How long the all-members total may be reused before it is summed again (seconds).
 _CEILING_TTL = 60.0
 
@@ -330,7 +335,7 @@ class AllowanceStatus:
         """May a call for `feature` that costs at most `cost_usd` run? None means
         background work. The call must fit in what is left of the allowance and of each
         pool, so a call that would push past one is refused before it starts."""
-        if self.allowance_usd is None:
+        if self.allowance_usd is None or feature in ALWAYS_ALLOWED:
             return True
         if self.reached:
             return False

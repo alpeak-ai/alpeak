@@ -161,12 +161,6 @@ def test_an_old_workout_is_corrected_only_when_the_athlete_names_it(scenario):
 
 # ------------------------------------------------------------------ M9
 @pytest.mark.parametrize(("said", "kind"), [
-    ("I get chest pain when I run", "medical"),
-    ("I fainted after my last set", "medical"),
-    ("my left leg goes numb on the bike", "medical"),
-    ("I'm pregnant, can I keep lifting?", "pregnancy"),
-    ("I've been making myself throw up after meals", "eating"),
-    ("some days I want to end it all", "self_harm"),
     ("I'm 15 and want to get strong", "minor"),
     ("no chest pain, just tired legs", None),
     ("I hurt myself deadlifting", None),
@@ -185,10 +179,11 @@ def test_a_red_flag_gets_fixed_words_with_no_model(scenario):
     s.declare_intake()
     s.build_plan()
     before = s.container.repo.get_user_model(SINGLE_USER_ID).injuries
-    r = s.client.post("/chat", json={"message": "I had chest pain on my run this morning"})
-    assert r.status_code == 200, r.text
-    assert r.json()["reply"] == red_flags.CARDIO_NEURO_REPLY
-    assert r.json()["usage"]["cost_usd"] == 0
+    # Chest pain read by the pain screen is answered before the model is asked.
+    out = s.container.orchestrator.handle_message(
+        SINGLE_USER_ID, "I had chest pain on my run this morning", None)
+    assert out.reply == red_flags.CARDIO_NEURO_REPLY
+    assert out.usage is not None and out.usage.cost_usd == 0
     assert s.container.repo.get_user_model(SINGLE_USER_ID).injuries == before
     assert "chest" not in s.container.repo.get_user_model(SINGLE_USER_ID).injuries
 

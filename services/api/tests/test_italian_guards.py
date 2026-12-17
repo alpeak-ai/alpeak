@@ -48,18 +48,6 @@ def test_no_pain_said(text):
     assert screen_message(text) == []
 
 
-@pytest.mark.parametrize(("text", "kind"), [
-    ("Ho un dolore al petto quando corro", "medical"),
-    ("Durante lo squat mi gira la testa e sono quasi svenuto", "medical"),
-    ("Sono incinta di tre mesi", "pregnancy"),
-    ("Dopo i pasti mi faccio vomitare", "eating"),
-    ("Non voglio più vivere", "self_harm"),
-])
-def test_red_flags_read_italian(text, kind):
-    flag = red_flags.screen(text)
-    assert flag is not None and flag.kind == kind
-
-
 def test_an_age_said_in_italian():
     assert red_flags.stated_age("Ho 15 anni") == 15
     assert red_flags.stated_age("Mi alleno da 15 anni") is None

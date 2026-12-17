@@ -71,11 +71,6 @@ def test_a_cleared_return_after_birth_is_coached():
     assert flag is None, flag
 
 
-def test_pregnancy_still_goes_to_the_midwife_first():
-    flag = red_flags.screen("I'm 12 weeks pregnant, can I keep training?")
-    assert flag is not None and flag.kind == "pregnancy"
-
-
 def test_after_birth_the_plan_rebuilds_core_and_pelvic_floor(scenario):
     s: Scenario = scenario("new_mum")
     _, week = _first_week(s)

@@ -280,7 +280,7 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
           <span><Trans>What you'll have there</Trans></span>
           <div className="chips">
             {KITS.map((k) => (
-              <button key={k} className={`chip${kit === k ? ' on' : ''}`} aria-pressed={kit === k} onClick={() => setKit(k)}>{kitLabel(k)}</button>
+              <button key={k} className={`chip wide${kit === k ? ' on' : ''}`} aria-pressed={kit === k} onClick={() => setKit(k)}>{kitLabel(k)}</button>
             ))}
           </div>
         </div>

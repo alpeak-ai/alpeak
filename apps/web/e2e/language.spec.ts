@@ -96,7 +96,7 @@ test('before the tabs (welcome, setup), the language switches right there and is
     && r.postDataJSON()?.locale === 'fr')
   await welcome.getByRole('button', { name: 'Français' }).click()
   await saved
-  await expect(welcome.getByRole('heading', { level: 1 })).toContainText('Un entraînement')
+  await expect(welcome.getByRole('heading', { level: 1 })).toContainText('Le sport qui')
   await expect.poll(async () => (await (await request.get(`${API_URL}/me/settings`)).json()).locale).toBe('fr')
 
   // The setup has it too, and back to English from there.

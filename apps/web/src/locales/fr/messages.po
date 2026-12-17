@@ -2660,7 +2660,7 @@ msgstr "Finalement, je ne pars pas"
 #: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
 msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
-msgstr "Je suis ton coach. Parle-moi un peu de toi : je construis tes séances autour de ta semaine, puis je les ajuste au fil de l’eau."
+msgstr "Je suis ton coach. Parle-moi un peu de toi : je construis tes séances autour de ta semaine, puis je les ajuste au fur et à mesure."
 
 #: src/components/Consent.tsx
 msgid "If you joined through a link with a short code in it, like an ad or a post, we keep that code to see which links bring people, only as totals."
@@ -5385,7 +5385,7 @@ msgstr "Historique d’entraînement"
 #: src/components/SignIn.tsx
 #: src/components/Welcome.tsx
 msgid "Training that fits <0>you</0>"
-msgstr "Un entraînement fait pour <0>toi</0>"
+msgstr "Le sport qui prend <0>ta forme</0>"
 
 #: src/components/EventCards.tsx
 msgid "Training with dumbbells"

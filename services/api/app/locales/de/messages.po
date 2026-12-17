@@ -1530,8 +1530,8 @@ msgid "Welcome to Alpeak"
 msgstr "Willkommen bei Alpeak"
 
 #: app/coach/join_mail.py
-msgid "A plan that fits your week"
-msgstr "Ein Training, das in deine Woche passt"
+msgid "A plan that fits you"
+msgstr "Ein Training, das zu dir passt"
 
 #: app/coach/join_mail.py
 msgid "Tell your coach your goal, the days you have and your equipment. Your first plan is ready in a few minutes."

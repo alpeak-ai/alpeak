@@ -93,7 +93,7 @@ def with_note(c: Content, repo) -> Content:
 
 def _points() -> list[tuple[str, str]]:
     return [
-        (_("A plan that fits your week"),
+        (_("A plan that fits you"),
          _("Tell your coach your goal, the days you have and your equipment. Your first "
            "plan is ready in a few minutes.")),
         (_("It changes when life does"),

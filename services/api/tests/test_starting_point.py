@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.coach import goal_copy, onboarding, red_flags, rest
+from app.coach import goal_copy, onboarding, rest
 from app.coach.intake import IntakeTurn, apply_updates
 from app.data.repository import InMemoryRepository
 from app.models import SINGLE_USER_ID
@@ -101,21 +101,6 @@ def test_a_typed_weight_is_the_declared_body_weight():
     trait = next(t for t in repo.list_traits(SINGLE_USER_ID) if t.key == "body_mass_kg")
     assert trait.value == 80.0 and trait.source.value == "declared"
     assert onboarding.apply_answer(repo, user, "body", ["no idea"]) is None
-
-
-@pytest.mark.parametrize("text", [
-    "I gave birth four months ago and my doctor cleared me to exercise again",
-    "I just had a baby and want to get back into it",
-    "get back in shape after my pregnancy",
-])
-def test_a_return_after_birth_is_coached(text):
-    assert red_flags.screen(text) is None
-
-
-@pytest.mark.parametrize("text", ["I'm pregnant", "I'm 20 weeks pregnant, is lifting ok?"])
-def test_pregnancy_still_goes_to_the_midwife(text):
-    flag = red_flags.screen(text)
-    assert flag is not None and flag.kind == "pregnancy"
 
 
 def test_the_after_birth_plan_reasons_carry_the_caution():

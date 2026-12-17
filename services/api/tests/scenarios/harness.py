@@ -266,6 +266,16 @@ class Scenario:
         )
 
     # ------------------------------------------------------------------ coach tools
+    def flag_health(self, kind: str) -> str:
+        """The model read a health red flag of `kind` in the athlete's message (the test
+        app has no model): the app's answer, as chat gives it. Returns the reply."""
+        from app.coach import red_flags
+
+        user = self.container.repo.get_user_model(SINGLE_USER_ID)
+        said = red_flags.raise_flag(user, kind)
+        self.container.repo.save_user_model(user)
+        return said.reply
+
     def coach_tool(self, name: str, args: dict, *, athlete_words: str = "",
                    message: str = "", coach_words: str = "") -> dict:
         """Run one chat tool exactly as the coach's tool loop does when the model calls it

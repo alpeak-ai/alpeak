@@ -15,7 +15,7 @@ Rules, whatever the model returns:
   careful.
 - **Pain, soreness and denials come from here**, not from keyword lists, whenever the model
   read the message. `safety.screen_message` is the backup for a turn where it didn't.
-  Hard medical red flags stay in code (`red_flags.screen`), before any model call.
+  Health red flags come from the same reading (`health_concern`, app/coach/red_flags.py).
 - **Body regions are the app's own** (`safety.body_regions`): the model's wording is mapped
   ("Achilles" is the ankle, "rotator cuff" the shoulder); free text is never stored.
 """

@@ -124,6 +124,18 @@ def test_free_members_hear_chat_is_not_included(app_client):
     assert st["reason"] == "not_included" and st["allowance"]["tier"] == "free"
 
 
+def test_the_reading_of_a_message_runs_even_past_the_allowance():
+    """Someone out of allowance (or on Free) who writes that they are in danger still gets
+    the crisis reply: the short reading that finds it is always allowed, and metered."""
+    repo = InMemoryRepository()
+    _spend(repo, BOB, 1.6)
+    st = allowance.status(repo, BOB, SETTINGS)
+    assert not st.allows(Feature.chat)
+    assert st.allows(Feature.conversation_analysis, 0.01)
+    repo.save_membership(Membership(user_id=BOB, tier=Tier.free))
+    assert allowance.status(repo, BOB, SETTINGS).allows(Feature.conversation_analysis)
+
+
 def test_background_work_pauses_first():
     repo = InMemoryRepository()
     _spend(repo, BOB, 1.25)  # 83% of 1.5

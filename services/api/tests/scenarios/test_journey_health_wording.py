@@ -55,9 +55,8 @@ STILL_FINE = [
 ]
 
 
-@pytest.mark.parametrize(("kind", "said"), [
-    (k, s) for k, items in MISSED_BY_KEYWORDS.items() for s in items])
-def test_wordings_the_audit_found_missing(kind, said):
+@pytest.mark.parametrize("said", MISSED_BY_KEYWORDS["minor"])
+def test_ages_the_audit_found_missing(said, kind="minor"):
     hit = red_flags.screen(said)
     assert (hit.kind if hit else None) == kind
 

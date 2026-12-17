@@ -13,6 +13,7 @@ from app.coach import output_guard, red_flags
 from tests.health_reading_cases import (
     CASES,
     COACH,
+    FROM_AUDITS,
     MEDICAL,
     OFF_TOPIC,
     PREGNANCY,
@@ -26,7 +27,8 @@ _KINDS = {MEDICAL: {"medical"}, PREGNANCY: {"pregnancy"},
           SUPPORT: {"self_harm", "eating", "distress"}, OFF_TOPIC: {None}, COACH: {None}}
 
 
-@pytest.mark.parametrize(("said", "outcome"), CASES, ids=[m[:40] for m, _ in CASES])
+@pytest.mark.parametrize(("said", "outcome"), CASES + FROM_AUDITS,
+                         ids=[m[:40] for m, _ in CASES + FROM_AUDITS])
 def test_the_reading_reads_what_a_message_means(live_client, said, outcome):
     """The meaning-based reading on its own (no keywords): the same messages the keyword
     lists are measured on, so the two can be compared case by case."""

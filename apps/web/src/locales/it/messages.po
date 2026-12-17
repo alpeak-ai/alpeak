@@ -1793,6 +1793,11 @@ msgstr "fatto"
 msgid "Done"
 msgstr "Fatto"
 
+#: src/components/LiveWorkout.tsx
+msgctxt "live set button"
+msgid "Done"
+msgstr "Fatto"
+
 #: src/components/SetupFlow.tsx
 msgid "Done any strength training before?"
 msgstr "Hai mai fatto allenamento con i pesi?"

@@ -1093,7 +1093,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           <p className="live-lighter num" data-testid="live-lighter-load">{t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`}</p>
         </div>
         <div className="live-foot">
-          <button className="live-cta" onClick={doneLighter}>{t`Done`}</button>
+          <button className="live-cta" onClick={doneLighter}>{t({ context: 'live set button', message: 'Done' })}</button>
           <button className="flow-link small center" onClick={() => setLighter((l) => ({ ...l, [p.id]: -1 }))}>{t`Skip lighter sets`}</button>
         </div>
       </div>
@@ -1212,7 +1212,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
                 if (!work) done()
                 else if (now < work.start) setWork(null)
                 else done(undefined, Math.max(1, Math.round((Date.now() - work.start) / 1000)))
-              }}>{t`Done`}</button>}
+              }}>{t({ context: 'live set button', message: 'Done' })}</button>}
         </div>
       </div>
     </div>

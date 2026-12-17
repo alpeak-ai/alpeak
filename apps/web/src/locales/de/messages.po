@@ -1793,6 +1793,11 @@ msgstr "erledigt"
 msgid "Done"
 msgstr "Fertig"
 
+#: src/components/LiveWorkout.tsx
+msgctxt "live set button"
+msgid "Done"
+msgstr "Fertig"
+
 #: src/components/SetupFlow.tsx
 msgid "Done any strength training before?"
 msgstr "Schon mal Krafttraining gemacht?"

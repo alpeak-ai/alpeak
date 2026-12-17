@@ -990,6 +990,7 @@ msgid "Your next workout is {focus}, on {day}. If your days have changed, or you
 msgstr "Il prossimo allenamento è {day}: {focus}. Se i tuoi giorni sono cambiati o preferisci ripartire con calma, scrivimelo in una frase e risistemo la settimana."
 
 #: app/coach/comeback_mail.py
+#: app/coach/first_days_mail.py
 #: app/coach/start_day.py
 msgid "You're getting this email because you train with Alpeak. To stop these emails, turn off Emails from your coach in Settings."
 msgstr "Ricevi questa email perché ti alleni con Alpeak. Per non riceverle più, disattiva “Email dal tuo coach” nelle Impostazioni."
@@ -1399,6 +1400,55 @@ msgid_plural "{n} strength sessions"
 msgstr[0] "{n} allenamento di forza"
 msgstr[1] "{n} allenamenti di forza"
 
+#: app/coach/first_days_mail.py
+msgid "Something unclear or not working in the app? Just reply to this email: a real person reads every reply."
+msgstr "Qualcosa non è chiaro o non funziona nell’app? Rispondi a questa email: ogni risposta la legge una persona vera."
+
+#: app/coach/first_days_mail.py
+msgid "How are your first workouts going?"
+msgstr "Come vanno i primi allenamenti?"
+
+#: app/coach/first_days_mail.py
+msgid "How did your first workouts feel? Too easy, too hard, too long, an exercise you didn't enjoy?"
+msgstr "Come ti sono sembrati i primi allenamenti? Troppo facili, troppo duri, troppo lunghi, un esercizio che non ti è piaciuto?"
+
+#: app/coach/first_days_mail.py
+msgid "Tell me in one sentence and I'll adjust the workouts ahead. The more you tell me, the better your training fits you."
+msgstr "Dimmelo in una frase e adatto i prossimi allenamenti. Più mi racconti, più il programma è su misura per te."
+
+#: app/coach/first_days_mail.py
+msgid "How's your first week going?"
+msgstr "Come va la prima settimana?"
+
+#: app/coach/first_days_mail.py
+msgid "Anything missing?"
+msgstr "Ti è mancato qualcosa?"
+
+#: app/coach/first_days_mail.py
+msgid "Your training is ready, but no workout is logged yet. Days that don't suit you, workouts too long, not sure where to start?"
+msgstr "Il tuo programma ti aspetta, ma non hai ancora segnato nessun allenamento. I giorni non vanno bene, gli allenamenti sono troppo lunghi, non sai da dove iniziare?"
+
+#: app/coach/first_days_mail.py
+msgid "Tell me what's in the way in one sentence and I'll rework your week."
+msgstr "Dimmi in una frase cosa non va e riorganizzo la tua settimana."
+
+#: app/coach/first_days_mail.py
+msgid "Your training isn't set up yet. Was something unclear, or missing?"
+msgstr "Il tuo programma non è ancora pronto. Qualcosa non era chiaro, o mancava qualcosa?"
+
+#: app/coach/first_days_mail.py
+msgid "Reply to this email and tell us: a real person reads every reply."
+msgstr "Rispondi a questa email e diccelo: ogni risposta la legge una persona vera."
+
+#: app/coach/first_days_mail.py
+msgid "Talk to your coach"
+msgstr "Scrivi al tuo coach"
+
+#: app/coach/first_days_mail.py
+#: app/coach/join_mail.py
+msgid "Build my first plan"
+msgstr "Crea il mio primo programma"
+
 #: app/coach/forecast.py
 msgid "you missed {missed} of {due} workouts in those weeks"
 msgstr "in quelle settimane hai saltato {missed} allenamenti su {due}"
@@ -1572,10 +1622,6 @@ msgstr "Il tuo coach è pronto: per il primo programma bastano pochi minuti."
 #: app/coach/join_mail.py
 msgid "You're in. Let's build your plan."
 msgstr "Tutto pronto. Creiamo il tuo programma."
-
-#: app/coach/join_mail.py
-msgid "Build my first plan"
-msgstr "Crea il mio primo programma"
 
 #: app/coach/join_mail.py
 msgid "What's waiting for you"
@@ -3734,6 +3780,14 @@ msgstr "Email dopo un periodo di assenza"
 #: app/features.py
 msgid "The coach's email after 10 days without opening the app (if they kept emails on)."
 msgstr "L’email del coach dopo 10 giorni senza aprire l’app (se le email sono attive)."
+
+#: app/features.py
+msgid "Email a few days after joining"
+msgstr "Email pochi giorni dopo l’iscrizione"
+
+#: app/features.py
+msgid "The coach asks how the first days went and what to change, once, 2 days after they join or start (if they kept emails on)."
+msgstr "Il coach chiede una volta, 2 giorni dopo l’iscrizione o l’inizio, come sono andati i primi giorni e cosa cambiare (se le email sono attive)."
 
 #: app/features.py
 msgid "Phone notifications"

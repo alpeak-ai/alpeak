@@ -196,13 +196,23 @@ class BackgroundScheduler:
         """A plan that ended: the next one (app/coach/next_plan.py). Else the coach's
         check-in that's due for `user_id`'s current plan, if any."""
         from app import i18n, push
-        from app.coach import check_ins, comeback_mail, missed_week, next_plan, push_news
+        from app.coach import (
+            check_ins,
+            comeback_mail,
+            first_days_mail,
+            missed_week,
+            next_plan,
+            push_news,
+        )
 
         c = self.container
         plans = c.repo.list_plans(user_id)
+        user = c.repo.get_user_model(user_id)
+        # A few days after joining: how is it going, what should change
+        # (app/coach/first_days_mail.py). Also to those with no training plan yet.
+        first_days_mail.send_if_due(c.settings, c.repo, user, plans[-1] if plans else None)
         if not plans:
             return
-        user = c.repo.get_user_model(user_id)
         # Ten days away: one email from the coach, the next workout is ready
         # (app/coach/comeback_mail.py).
         comeback_mail.send_if_due(c.settings, c.repo, user, plans[-1])

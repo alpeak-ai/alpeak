@@ -184,6 +184,9 @@ class UserModel(Base):
     coach_emails: bool = True
     # When the "your next workout is ready" email last went out: once per time away.
     comeback_mail_at: datetime | None = None
+    # When the "how is it going?" email a few days after joining went out: once
+    # (app/coach/first_days_mail.py).
+    first_days_mail_at: datetime | None = None
     # Phone notifications (app/push.py): the phones that may get them, the two switches
     # in Settings, the ones waiting for their hour, and when the last ones went out (the
     # weekly cap).

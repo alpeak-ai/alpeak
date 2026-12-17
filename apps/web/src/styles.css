@@ -1364,6 +1364,12 @@ h1, h2, h3 { text-wrap: balance; }
 .live-stepper button { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); font-size: 1.4375rem; font-weight: 600; flex: none; }
 .live-stepper input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; text-align: center; font-family: var(--font-display); font-size: 2.25rem; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; padding: 0; }
 .live-stepper input:focus { outline: 2px solid var(--accent-strong); border-radius: 8px; }
+/* A narrow phone has no room for − number + on one line ("14" showed as "1"): the number
+   takes its own line and the buttons sit under it, still full size. */
+@media (max-width: 380px) {
+  .live-stepper > div { flex-wrap: wrap; justify-content: center; column-gap: 16px; row-gap: 6px; }
+  .live-stepper input { order: -1; flex: 1 0 100%; }
+}
 .live-done-sets { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin: 14px 0 0; color: var(--ok); font-size: 0.9375rem; font-weight: 600; }
 .live-done-sets span { display: inline-flex; align-items: center; gap: 4px; }
 .live-foot { padding: 12px 22px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; }

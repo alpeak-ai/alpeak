@@ -37,4 +37,13 @@ test('the workout name on the live screen shows whole, and a long one keeps its 
   expect(left).toBeGreaterThanOrEqual(box - 0.5)
   // "Tout le corps" fits whole on a 360 px phone.
   expect(cut).toBe(false)
+  // Ending the workout and finishing a set never read alike ("Terminer" / "Terminé").
+  const live = page.getByTestId('live-workout')
+  await expect(live.getByRole('button', { name: 'Terminer', exact: true })).toBeVisible()
+  await expect(live.getByRole('button', { name: 'Série faite', exact: true })).toBeVisible()
+  await expect(live.getByRole('button', { name: 'Terminé', exact: true })).toHaveCount(0)
+  // The weight and reps show whole between their buttons.
+  const clipped = await live.locator('.live-stepper input').evaluateAll((els) =>
+    els.filter((el) => (el as HTMLInputElement).scrollWidth > (el as HTMLInputElement).clientWidth + 1).map((el) => (el as HTMLInputElement).value))
+  expect(clipped).toEqual([])
 })

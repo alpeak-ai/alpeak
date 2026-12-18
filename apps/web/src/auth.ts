@@ -11,6 +11,7 @@
 import { UserManager, WebStorageStateStore, type User } from 'oidc-client-ts'
 
 import { API_URL } from './apiUrl'
+import { currentLocale } from './i18n'
 import { forgetLocalData, forgetOnForcedSignOut, forgetOtherAccounts } from './localData'
 import { isNative, NATIVE_POST_LOGOUT_URI, NATIVE_REDIRECT_URI } from './native'
 import { launchCallbackUrl, SystemBrowserNavigator } from './nativeAuth'
@@ -215,13 +216,13 @@ export async function signIn(idpId?: string): Promise<void> {
   if (isNative) {
     // Resolves once the provider has sent the browser back to the app (or rejects when
     // the sheet is closed), then the app shows the signed-in screens.
-    current = await manager.signinPopup(scope ? { scope } : undefined)
+    current = await manager.signinPopup({ ui_locales: currentLocale(), ...(scope ? { scope } : {}) })
     await forgetOtherAccounts()
     onSignedIn?.()
     return
   }
   const here = window.location.pathname + window.location.search
-  await manager.signinRedirect({ state: here === CALLBACK_PATH ? '/' : here, ...(scope ? { scope } : {}) })
+  await manager.signinRedirect({ state: here === CALLBACK_PATH ? '/' : here, ui_locales: currentLocale(), ...(scope ? { scope } : {}) })
 }
 
 /** Start a fresh sign-in from the sign-in screen (/auth/login) when the one it was
@@ -235,7 +236,7 @@ export async function restartSignIn(idpId?: string): Promise<void> {
     return
   }
   const scope = idpId ? `${BASE_SCOPE} urn:zitadel:iam:org:idp:id:${idpId}` : undefined
-  await manager.signinRedirect({ state: '/', ...(scope ? { scope } : {}) })
+  await manager.signinRedirect({ state: '/', ui_locales: currentLocale(), ...(scope ? { scope } : {}) })
 }
 
 const RENEW_RETRY_MS = 30_000

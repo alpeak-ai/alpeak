@@ -262,7 +262,12 @@ def test_starting_a_purchase_creates_a_managed_checkout_for_this_person(app_clie
         "subscription_data[metadata][user_id]": uid,
         "subscription_data[metadata][kind]": "monthly",
         "success_url": f"{PUBLIC}/settings?paid=1", "cancel_url": f"{PUBLIC}/settings",
+        "locale": "en",
     }
+    # Stripe's page in the app's language, not the browser's.
+    app_client.post("/billing/checkout", json={"kind": "monthly"},
+                    headers={**h, "Accept-Language": "fr"})
+    assert stripe.calls[-1][2]["locale"] == "fr"
     for kind, price in (("months_3", "price_3"), ("months_6", "price_6"),
                         ("months_12", "price_12")):
         app_client.post("/billing/checkout", json={"kind": kind}, headers=h)
@@ -602,7 +607,8 @@ def test_the_manage_link_comes_from_stripes_customer_portal(app_client, issuer, 
     res = app_client.get("/billing/manage", headers=h)
     assert res.json()["url"] == "https://billing.stripe.com/p/session/test_1"
     assert stripe.calls[-1][0] == "POST /v1/billing_portal/sessions"
-    assert stripe.calls[-1][2] == {"customer": "cus_1", "return_url": f"{PUBLIC}/settings"}
+    assert stripe.calls[-1][2] == {"customer": "cus_1", "return_url": f"{PUBLIC}/settings",
+                                   "locale": "en"}
 
 
 def test_a_test_purchase_is_not_manageable_once_the_sandbox_is_gone(app_client, issuer, stripe):

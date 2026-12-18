@@ -72,10 +72,11 @@ class FakeZitadel:
         self.server.shutdown()
 
     # --- set-up helpers for tests
-    def new_request(self, scope: list[str] | None = None, login_hint: str = "") -> str:
+    def new_request(self, scope: list[str] | None = None, login_hint: str = "",
+                    ui_locales: list[str] | None = None) -> str:
         rid = "V2_" + secrets.token_hex(6)
         self.requests[rid] = {"id": rid, "scope": scope or ["openid", "email"],
-                              "loginHint": login_hint}
+                              "loginHint": login_hint, "uiLocales": ui_locales or []}
         return rid
 
     def add_user(self, email: str, verified: bool = True, otp: bool = False,

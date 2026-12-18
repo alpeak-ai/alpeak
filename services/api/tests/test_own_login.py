@@ -281,9 +281,18 @@ def test_the_screen_learns_the_address_and_the_provider_asked_for(client, zitade
                               login_hint="z@example.com")
     out = client.get(f"/auth/login/{rid}").json()
     assert out == {"login_hint": "z@example.com", "idp_id": GOOGLE, "google_idp_id": GOOGLE,
-                   "apple_idp_id": ""}
+                   "apple_idp_id": "", "ui_locale": ""}
     res = client.get("/auth/login/V2_unknown")
     assert res.status_code == 410 and res.json()["detail"] == "expired"
+
+
+def test_the_screen_learns_the_apps_language(client, zitadel):
+    # The phone app's sign-in sheet is a browser that never saw the app: the app sends its
+    # language (ui_locales) so the screen isn't in the phone's language instead.
+    rid = zitadel.new_request(ui_locales=["en"])
+    assert client.get(f"/auth/login/{rid}").json()["ui_locale"] == "en"
+    odd = zitadel.new_request(ui_locales=["<script>", "fr-CH"])
+    assert client.get(f"/auth/login/{odd}").json()["ui_locale"] == "fr-CH"
 
 
 def test_zitadel_down_is_unavailable(client, zitadel, smtp):

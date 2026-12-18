@@ -41,6 +41,7 @@ class LoginInfo(BaseModel):
     idp_id: str = ""  # the provider the app asked for: start it straight away
     google_idp_id: str = ""  # a "Continue with Google" button on the screen
     apple_idp_id: str = ""
+    ui_locale: str = ""  # the app's language (ui_locales), "" when it sent none
 
 
 class CodeIn(BaseModel):
@@ -84,7 +85,7 @@ def login_info(request_id: str):
         return _err(exc)
     return LoginInfo(login_hint=d["login_hint"], idp_id=d["idp_id"],
                      google_idp_id=s.oidc_google_idp_id.strip(),
-                     apple_idp_id=s.oidc_apple_idp_id.strip())
+                     apple_idp_id=s.oidc_apple_idp_id.strip(), ui_locale=d["ui_locale"])
 
 
 @router.post("/auth/login/{request_id}/code", response_model=CodeOut)

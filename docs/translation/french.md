@@ -32,8 +32,8 @@ English fits). When a reader finds a new kind of slip, add a rule there so it ca
 - **Short and warm.** Translate what the sentence means, not word for word. "Good, you have
   a base to build on" is "Bien, tu as déjà une base", not "une base sur laquelle construire".
 - **Plain words** (AGENTS.md rule 9) apply in French too: no "RIR", "1RM", "volume", "deload",
-  "superset", "répétitions en réserve". Effort is when to stop: "arrête-toi quand tu pourrais
-  en faire encore 2", "arrête-toi une répétition plus tôt". Write "max sur une répétition", "séries par semaine",
+  "superset". Sets, reps and effort read like the usual fitness apps: « 3 séries · 6–12
+  répétitions · 2–3 répétitions en réserve », « une répétition de plus en réserve ». Write "max sur une répétition", "séries par semaine",
   "semaine allégée", "enchaîné sans pause".
 
 ## The landing page

@@ -48,8 +48,10 @@ msgstr "{0, plural, one {# problema} other {# problemi}}"
 msgid "{0, plural, one {# rep} other {# reps}}"
 msgstr "{0, plural, one {# ripetizione} other {# ripetizioni}}"
 
+#. placeholder {0}: p.sets
 #. placeholder {0}: sumSets(s)
 #: src/components/Today.tsx
+#: src/lib/plan.ts
 msgid "{0, plural, one {# set} other {# sets}}"
 msgstr "{0, plural, one {# serie} other {# serie}}"
 
@@ -447,6 +449,10 @@ msgstr "{n} kg per kettlebell"
 msgid "{n} min"
 msgstr "{n} min"
 
+#: src/lib/plan.ts
+msgid "{n}–{m} reps in reserve"
+msgstr "{n}–{m} ripetizioni in riserva"
+
 #: src/components/Admin.tsx
 msgid "{name} can be coached again"
 msgstr "{name} può di nuovo usare il coach"
@@ -512,6 +518,10 @@ msgstr "{pendingLogs, plural, one {# allenamento da sincronizzare} other {# alle
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr "{planned, plural, one {# allenamento} other {# allenamenti}}"
 
+#: src/lib/plan.ts
+msgid "{range} reps"
+msgstr "{range} ripetizioni"
+
 #: src/components/Progress.tsx
 msgid "{reps, plural, one {# rep} other {# reps}}"
 msgstr "{reps, plural, one {# ripetizione} other {# ripetizioni}}"
@@ -570,10 +580,6 @@ msgstr "{wDone}/{0} fatti"
 msgid "{weekday}'s workout"
 msgstr "Allenamento di {weekday}"
 
-#: src/lib/plan.ts
-msgid "/side"
-msgstr "/lato"
-
 #. placeholder {0}: kg(gain)
 #: src/components/Progress.tsx
 msgid "+{0} kg"
@@ -612,6 +618,10 @@ msgstr "~{minutes} min"
 msgid "$/mo"
 msgstr "$/mese"
 
+#: src/lib/plan.ts
+msgid "0 reps in reserve"
+msgstr "0 ripetizioni in riserva"
+
 #: src/components/Admin.tsx
 msgid "1 invitation email didn't go out. Try again in a moment."
 msgstr "1 email di invito non è partita. Riprova tra poco."
@@ -619,6 +629,10 @@ msgstr "1 email di invito non è partita. Riprova tra poco."
 #: src/components/Admin.tsx
 msgid "1 person let in"
 msgstr "1 persona ammessa"
+
+#: src/lib/plan.ts
+msgid "1 rep"
+msgstr "1 ripetizione"
 
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds less"
@@ -1861,6 +1875,10 @@ msgstr "Manubri"
 msgid "Dumbbells only"
 msgstr "Solo manubri"
 
+#: src/lib/plan.ts
+msgid "each side"
+msgstr "per lato"
+
 #: src/components/SetupFlow.tsx
 msgid "Each workout"
 msgstr "Ogni allenamento"
@@ -1972,10 +1990,6 @@ msgstr "Impegno tolto"
 #: src/components/SetupFlow.tsx
 msgid "Every muscle about twice a week."
 msgstr "Ogni muscolo circa due volte a settimana."
-
-#: src/components/SessionSheets.tsx
-msgid "Every set: {shared}"
-msgstr "A ogni serie: {shared}"
 
 #: src/components/EventCards.tsx
 msgid "every week"
@@ -4933,10 +4947,6 @@ msgstr "Smetti di condividere"
 msgid "Stop using my data"
 msgstr "Non usare più i miei dati"
 
-#: src/lib/plan.ts
-msgid "stop when you could do {n} to {m} more"
-msgstr "fermati quando potresti farne ancora {n}-{m}"
-
 #: src/components/CalendarLink.tsx
 msgid "Stopped"
 msgstr "Condivisione interrotta"
@@ -4944,11 +4954,6 @@ msgstr "Condivisione interrotta"
 #: src/components/SyncBar.tsx
 msgid "Stopped after {elapsed}"
 msgstr "Fermato dopo {elapsed}"
-
-#. placeholder {0}: f.rir
-#: src/components/Forecast.tsx
-msgid "stopping when you could do {0} more"
-msgstr "fermandoti quando potresti farne ancora {0}"
 
 #: src/components/You.tsx
 msgid "Stopping…"
@@ -5319,10 +5324,6 @@ msgstr "{form, select, female {Stanca} other {Stanco}}"
 #: src/components/LiveWorkout.tsx
 msgid "To finish"
 msgstr "Per finire"
-
-#: src/lib/plan.ts
-msgid "to your last clean rep"
-msgstr "fino all’ultima ripetizione pulita"
 
 #: src/components/Admin.tsx
 msgid "today"
@@ -5950,6 +5951,11 @@ msgstr "Perché?"
 #: src/components/You.tsx
 msgid "Wipe all data"
 msgstr "Cancella tutti i dati"
+
+#. placeholder {0}: f.rir
+#: src/components/Forecast.tsx
+msgid "with {0} reps in reserve"
+msgstr "con {0} ripetizioni in riserva"
 
 #: src/lib/traits.ts
 msgid "Worked out from the rest of your profile."

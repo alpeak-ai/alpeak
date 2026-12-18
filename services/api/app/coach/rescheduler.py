@@ -346,7 +346,7 @@ def _ops(cands: Iterable[_Candidate], ev: PlannedEvent) -> list[DiffOp]:
                         ops.append(DiffOp(
                             op=DiffOpType.adjust_intensity, session_id=s.id,
                             prescription_id=p.id, intensity_delta=1.0,
-                            rationale=i18n._("{exercise}: stop a rep earlier",
+                            rationale=i18n._("{exercise}: one more rep in reserve",
                                              exercise=i18n_content.exercise_name(p.exercise_id, p.display_name)),
                         ))
     return ops

@@ -34,7 +34,7 @@ Languages being translated. It ships when it moves to "shipped".
 - **No hand-holding, no reassurance, no captions that explain the obvious**, no question
   headline answered with "Ja". Open source is just "Open Source", never "der Code".
 - **Plain words** (AGENTS.md rule 9): no "RIR", "1RM", "Volumen", "Deload", "Superset". Write
-  effort as when to stop ("hör auf, wenn du noch 2 schaffen würdest", "hör eine Wiederholung früher auf"), "dein Maximum für eine Wiederholung", "Sätze pro Woche",
+  effort as "2–3 Wiederholungen in Reserve", "eine Wiederholung mehr in Reserve", "dein Maximum für eine Wiederholung", "Sätze pro Woche",
   "leichtere Woche", "im Wechsel".
 
 ## One word per idea
@@ -49,7 +49,7 @@ used as evidence for terms only; no text is copied).
 | one session | Workout (das) | Session, Einheit alone |
 | set / rep | Satz, Sätze / Wiederholungen ("Wdh." where space is tight) | Set, Reps |
 | rep range | Wiederholungsbereich | Rep-Range |
-| reps in reserve (effort) | when to stop ("hör auf, wenn du noch 2–3 schaffen würdest", "hör eine Wiederholung früher auf") | in Reserve, übrig, RIR |
+| reps in reserve (effort) | "2–3 Wiederholungen in Reserve", "eine Wiederholung mehr in Reserve" | übrig, RIR |
 | two exercises back to back | im Wechsel ("im Wechsel mit …") | direkt hintereinander, Superset, Supersatz |
 | away (travel) | unterwegs | weg (as a label) |
 | muscles | Bauchmuskeln, Gesäß, Quadrizeps, Trapezmuskel, Beinbeuger, Latissimus ("Po" only in "your glutes" phrases) | Bauch, Oberschenkel vorn(e), Trapez |

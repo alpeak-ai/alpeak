@@ -628,7 +628,7 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
     if answer.get("feeling") == "worn_out":
         ops = fewer_sets(soon) + effort(soon, 1)
         return ops, i18n._("A lighter week to recover: for the next 7 days, one set fewer on "
-                           "each exercise, and stop a rep earlier.") if ops else ""
+                           "each exercise, and one more rep in reserve.") if ops else ""
     if answer.get("feeling") == "run_down" or answer.get("cause") in ("sleep", "stress",
                                                                        "illness"):
         ops = [op for s in soon for op in fewer_sets([s])[:1]]
@@ -641,7 +641,7 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
     if answer.get("difficulty") == "too_easy":
         ops = effort(rest, -1)
         if ops:
-            return ops, i18n._("Since it felt too easy, go one rep further on each exercise for "
+            return ops, i18n._("Since it felt too easy, one rep fewer in reserve on each exercise for "
                                "the rest of this plan.")
         ops = [DiffOp(op=DiffOpType.adjust_sets, session_id=s.id,
                       prescription_id=s.prescriptions[0].id, sets_delta=1)

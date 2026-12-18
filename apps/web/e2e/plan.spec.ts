@@ -16,7 +16,7 @@ test('weeks are named by date and a session opens to its exercises', async ({ pa
   const session = page.getByRole('button', { name: /\d+ exercises · \d+ sets/ }).first()
   await session.click()
   await expect(session).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.getByRole('button', { name: 'Workout details' }).getByRole('listitem').first()).toContainText(/\d+ × \d+/)
+  await expect(page.getByRole('button', { name: 'Workout details' }).getByRole('listitem').first()).toContainText(/\d+ sets? · \d+(–\d+)? reps?/)
 })
 
 test('a later week expands to show its sessions', async ({ page }) => {

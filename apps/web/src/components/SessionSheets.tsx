@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { MoveWarning, setSessionStatus, undoChange } from '../api'
 import { useStore } from '../store'
 import type { Prescription, Session } from '../types'
@@ -161,7 +161,6 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const blocks = exerciseBlocks(session, main)
   const sets = main.reduce((n, p) => n + p.sets, 0)
   const hasWhy = (session.why?.length ?? 0) > 0 || session.prescriptions.some((p) => (p.why?.length ?? 0) > 0)
-  const shared = sharedCue(main)
   // A stretch stays as the coach picked it (one per body area): no swap.
   const swappable = !offline && !isMobility(session) && (session.status === 'planned' || session.status === 'synced')
   // A sheet opened from this one: Back returns here, Close closes both (one tap gets out).
@@ -245,7 +244,6 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
           {session.change.lines.map((l) => <p key={l} className="change-line">{l}</p>)}
         </div>
       )}
-      {shared && <p className="wo-cue wo-shared" data-testid="shared-cue">{sharedLine(shared, main)}</p>}
       {(hasWhy || askWeights) && (
         <div className="link-row">
           {hasWhy && <button className="why-link" onClick={whyWorkout}><Trans>Why this workout?</Trans></button>}
@@ -274,7 +272,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                 : superset && <p className="wo-meta"><Trans>Back to back</Trans></p>}
               {block.map((p) => {
                 const prev = plan ? lastLoadFor(plan, p.display_name, session.date) : null
-                const cue = ownCue(p, shared)
+                const cue = ownCue(p)
                 const lighter = session.status !== 'done' ? session.lighter_sets?.[p.id] : undefined
                 const lighterSets = lighter?.length ? lighterLine(lighter) : null
                 const meta = [
@@ -295,8 +293,10 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                           <span className="ex-name">
                             <span className="ex-title">{p.display_name}</span>
                           </span>
-                          <span className="ex-scheme num">{scheme(p)}</span>
                         </span>
+                        {/* "3 sets · 6–12 reps · 2–3 reps in reserve", then the weight: the
+                            way fitness apps lay it out. */}
+                        <span className="wo-scheme num" data-testid="wo-scheme">{[...scheme(p).split(' · '), effortOf(p)].filter(Boolean).map((part, i) => <Fragment key={i}>{i > 0 && ' · '}<span className="nowrap">{part}</span></Fragment>)}</span>
                         {cue && <span className="wo-cue">{cue}</span>}
                         {meta.length > 0 && <span className="wo-meta num">{meta.join(' · ')}</span>}
                         {p.notes && <span className="wo-meta">{p.notes}</span>}
@@ -347,40 +347,20 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   )
 }
 
-/** What most exercises share, said once above the list instead of on every row: the effort
- *  ("stop when you could do 2 to 3 more"), or a whole cue that names no weight ("Pick a
- *  weight you could lift 2 to 3 more times than the reps shown"). A weight is never shared:
- *  it belongs to its exercise, so every row keeps its own ("Try 14 kg per dumbbell first").
- *  Null when nothing is shared by two or more exercises. */
-export function sharedCue(ps: Prescription[]): string | null {
-  const counts = new Map<string, number>()
-  for (const p of ps) {
-    const c = liftCue(p)
-    const part = p.effort && c.endsWith(` · ${p.effort}`) ? p.effort
-      : p.start_kg == null && p.guess_kg == null ? c : null
-    if (part) counts.set(part, (counts.get(part) ?? 0) + 1)
-  }
-  let best: string | null = null
-  let n = 1
-  for (const [c, k] of counts) if (k > n) { best = c; n = k }
-  return best
-}
-
-/** A row's own cue once the shared one is said above the list: nothing when it is the same,
- *  the weight alone when the shared part is its effort ("Try 14 kg per dumbbell first"). */
-export function ownCue(p: Prescription, shared: string | null): string | null {
+/** The effort on the row's sets line, when it isn't already part of a sentence of its own
+ *  ("Pick a weight that leaves 2–3 reps in reserve" says it). */
+function effortOf(p: Prescription): string | null {
   const c = liftCue(p)
-  if (!shared) return c
-  if (c === shared) return null
-  return c.endsWith(` · ${shared}`) ? c.slice(0, -(shared.length + 3)) : c
+  return p.effort && (c === p.effort || c.endsWith(` · ${p.effort}`)) ? p.effort : null
 }
 
-/** The shared line as a sentence of its own. The effort says it is for every set ("Every
- *  set: stop when you could do 2 to 3 more"): alone, "Stop when…" read as ending the
- *  workout. A whole cue ("Pick a weight…") stands as it is. */
-function sharedLine(shared: string, ps: Prescription[]): string {
-  if (ps.some((p) => p.effort === shared)) return t`Every set: ${shared}`
-  return shared.charAt(0).toLocaleUpperCase() + shared.slice(1)
+/** A row's weight line: the cue without the effort, which the sets line carries ("Try a
+ *  14 kg dumbbell", "Bodyweight"); nothing when the cue was only the effort. */
+export function ownCue(p: Prescription): string | null {
+  const c = liftCue(p)
+  const e = effortOf(p)
+  if (!e) return c
+  return c === e ? null : c.slice(0, -(e.length + 3))
 }
 
 /** The rest for one block, in one line: "Rest 2:30" when the rest before the next exercise

@@ -39,7 +39,7 @@ GLOSSARY: list[tuple[str, str, bool]] = [
     (r"(?i)(?<!\w)sched[ae](?!\w)", "« il tuo programma »", False),
     (r"(?i)deload|(?<!\w)scarico(?!\w)", "« settimana più leggera »", True),
     (r"(?<!\w)(RIR|RPE|1RM|e1RM|[Rr]eps?|[Ss]uperset|[Ss]uperseri[ei]|[Ii]pertrofia|[Vv]olume)(?!\w)",
-     "plain words: « 2 ripetizioni di riserva », « una dopo l’altra, senza pausa », « serie a settimana »", True),
+     "plain words: « 2–3 ripetizioni in riserva », « una dopo l’altra, senza pausa », « serie a settimana »", True),
     (r"(?<!\w)(?<!\A)[Ss]ets?(?!\w)|\A[Ss]ets?(?=\W)", "« serie »", True),  # "set" alone = Sept.
     (r"(?i)perdere (il )?grasso|perdita di grasso|dimagrimento", "« perdere peso » (the goal people name)", True),
     (r"(?i)(?<!\w)clicc\w*", "« tocca », or no verb (Alpeak is a phone app)", True),
@@ -73,7 +73,7 @@ CALQUES: list[tuple[str, str]] = [
     (r"(?i)(?<!\w)pò(?!\w)", "« po’ »"),
     (r"(?i)qual['’]è", "« qual è » (no apostrophe)"),
     # Found by the native review of 2026-12-15.
-    (r"(?i)in serbo|te ne restano|di riserva", "effort is when to stop: « fermati quando potresti farne ancora 2 »"),
+    (r"(?i)in serbo|te ne restano|di riserva", "effort like fitness apps: « 2–3 ripetizioni in riserva »"),
     (r"(?i)ogni poche", "« every few » is « ogni due o tre », « a distanza di qualche »"),
     (r"(?i)costru\w+ [^.]{0,40}attorno|attorno (?:a te|a \{|al tuo|alla tua|ai tuoi|alle tue)",
      "« build around » is « in base a », « prima e dopo », « nei giorni di »"),

@@ -537,19 +537,21 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
         const prev = plan && !a ? lastLoadFor(plan, p.display_name, session.date) : null
         return (
           <li key={p.id} className={p.superset_group ? 'paired' : undefined} title={p.superset_group ? t`Done back to back` : undefined}>
-            <span className="ex-name">
-              {p.display_name}
-              {isNew(plan, p.exercise_id) && <span className="pill new"><Trans>New</Trans></span>}
-            </span>
-            <span className="ex-scheme num">
-              {a ? (
-                <span className="ok">{actualScheme(a)}</span>
-              ) : (
-                <>
-                  {scheme(p)}
-                  {prev != null && <span className="dim"> · {prev} kg</span>}
-                </>
-              )}
+            <span className="ex-stack">
+              <span className="ex-name">
+                {p.display_name}
+                {isNew(plan, p.exercise_id) && <span className="pill new"><Trans>New</Trans></span>}
+              </span>
+              <span className="ex-sub num">
+                {a ? (
+                  <span className="ok">{actualScheme(a)}</span>
+                ) : (
+                  <>
+                    {scheme(p)}
+                    {prev != null && <> · {prev} kg</>}
+                  </>
+                )}
+              </span>
             </span>
           </li>
         )

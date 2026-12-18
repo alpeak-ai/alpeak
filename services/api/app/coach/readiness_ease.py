@@ -69,7 +69,7 @@ def ease_ops(session: Session, catalog: ExerciseCatalog, signs: int) -> list[Dif
         if p.intensity_type == IntensityType.rir and p.intensity_value is not None:
             ops.append(DiffOp(op=DiffOpType.adjust_intensity, session_id=session.id,
                               prescription_id=p.id, intensity_delta=extra,
-                              rationale=f"{p.display_name}: stop a rep earlier"))
+                              rationale=f"{p.display_name}: one more rep in reserve"))
         if signs >= fewer_from and p.sets > min_sets:
             ops.append(DiffOp(op=DiffOpType.adjust_sets, session_id=session.id,
                               prescription_id=p.id, sets_delta=-1,
@@ -92,9 +92,9 @@ def _note(entry: ReadinessEntry, signs: int, fewer: bool, warm_up: int = 0) -> s
     else:
         lead = i18n._("Rough day, so today's workout is a little lighter")
     if fewer:
-        rest = i18n._("one set fewer on each exercise, and stop a rep earlier.")
+        rest = i18n._("one set fewer on each exercise, and one more rep in reserve.")
     else:
-        rest = i18n._("stop a rep earlier on each exercise.")
+        rest = i18n._("one more rep in reserve on each exercise.")
     note = i18n._("{lead}: {rest}", lead=lead, rest=rest)
     if warm_up:
         note += " " + i18n._("And {minutes} more minutes of warm-up.", minutes=warm_up)

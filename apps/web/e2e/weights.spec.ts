@@ -14,22 +14,20 @@ test('the first workout gives every exercise a weight or a cue, never "RIR"', as
   const exercises = sheet.locator('.wo-ex')
   const n = await exercises.count()
   expect(n).toBeGreaterThan(0)
-  // What most exercises share (the effort) is said once above the list; a weight never is:
-  // every weighted row says its own, so none is left with no weight to go on.
-  const shared = sheet.getByTestId('shared-cue')
-  if (await shared.count()) await expect(shared).toHaveText(/^(Every set: stop when you could do \d to \d more|Pick a weight)/)
+  // Each row: "3 sets · 6–12 reps · 2–3 reps in reserve" (spelled out, the way fitness
+  // apps say it), then its own weight.
+  await expect(sheet.getByTestId('wo-scheme').first()).toHaveText(/^\d+ sets? · \d+(–\d+)? reps?( · \d–\d reps in reserve)?$/)
+  await expect(sheet.getByTestId('wo-scheme').filter({ hasText: /reps in reserve$/ }).first()).toBeVisible()
   const cue = /^(Try (a )?\d+(\.\d+)? kg|Start with a|Pick a weight|Start at|Bodyweight|Hold steady|Easy pace|Hard for)/
   for (let i = 0; i < n; i++) {
     const own = exercises.nth(i).locator('.wo-cue')
     if (await own.count()) await expect(own).toHaveText(cue)
-    else await expect(shared).toHaveText(/^Pick a weight/)
   }
   // Nothing measured yet: weighted lifts get a light first guess to try, on their own row.
   await expect(sheet.locator('.wo-ex .wo-cue').getByText(/^Try (\d+(\.\d+)? kg( per (dumbbell|kettlebell)|, bar included)?|a \d+(\.\d+)? kg (dumbbell|kettlebell))$/).first()).toBeVisible()
   // One dumbbell held (the goblet squat) says so; never "per dumbbell".
   const goblet = sheet.locator('.wo-ex').filter({ hasText: 'Goblet Squat' })
   if (await goblet.count()) await expect(goblet.locator('.wo-cue')).toHaveText(/^Try a \d+(\.\d+)? kg dumbbell$/)
-  await expect(shared).toHaveText(/^Every set: stop when you could do \d to \d more$/)
   await expect(sheet).not.toContainText(/\bRIR\b|\bRPE\b|e1RM/)
   // Logged from here when it's today's; otherwise it can move to today (the first workout
   // is on the next training day, so which one shows depends on the weekday the test runs).

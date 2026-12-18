@@ -59,18 +59,49 @@ export function onUpdateReady(listener: (version: string | null) => void): () =>
 
 let lastCheck = 0
 let checking = false
-/** Downloaded during a workout, switched to once it's over. */
+/** Downloaded during a workout or a sign-in, switched to once it's over. */
 let waiting: string | null = null
+/** The bundle handed to the updater for the next trip to the background. */
+let queued: string | null = null
+/** Sign-ins in progress (holdSwitch): the app goes to the background for the browser sheet,
+ *  and switching then would reload the page that is waiting for the sign-in to come back. */
+let holds = 0
 
 function inWorkout(): boolean {
   try { return !!localStorage.getItem(LIVE_WORKOUT_KEY) } catch { return false }
 }
 
-/** Switch to `id` the next time the app goes to the background, unless a workout is on. */
+/** Switch to `id` the next time the app goes to the background, unless a workout or a
+ *  sign-in is on. */
 async function switchLater(id: string): Promise<void> {
-  if (inWorkout()) { waiting = id; return }
+  if (inWorkout() || holds > 0) { waiting = id; return }
   waiting = null
   await CapacitorUpdater.next({ id })
+  queued = id
+}
+
+/** Keep the bundle in use while the app is away for a sign-in; call the returned function
+ *  once the sign-in is over (done or given up). A switch already lined up is put off until
+ *  then. */
+export async function holdSwitch(): Promise<() => void> {
+  if (!isNative) return () => {}
+  holds++
+  if (queued) {
+    const id = queued
+    try {
+      const { bundle } = await CapacitorUpdater.current()
+      await CapacitorUpdater.next({ id: bundle.id })
+      queued = null
+      waiting = id
+    } catch { /* the updater isn't in this app build */ }
+  }
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    holds--
+    if (holds === 0 && waiting) void switchLater(waiting).catch(() => {})
+  }
 }
 
 async function check(): Promise<void> {

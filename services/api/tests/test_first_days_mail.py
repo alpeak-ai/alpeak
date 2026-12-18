@@ -73,7 +73,7 @@ def test_two_days_after_joining_one_email_asking_how_the_workouts_felt(smtp):
     assert msg["Subject"] == "How are your first workouts going?"
     body = _body(msg)
     assert body.startswith("How did your first workouts feel? Too easy, too hard, too long")
-    assert "Talk to your coach\nhttps://app.alpeak.test/coach" in body
+    assert "Open Alpeak\nhttps://app.alpeak.test/coach" in body
     assert "Just reply to this email: a real person reads every reply." in body
     assert "turn off Emails from your coach in Settings" in body
     # Once.
@@ -88,7 +88,10 @@ def test_nothing_logged_asks_what_is_in_the_way(smtp):
                                        now=JOINED + timedelta(days=3))
     (msg,) = smtp.messages
     assert msg["Subject"] == "How's your first week going?"
-    assert "Tell me what's in the way in one sentence and I'll rework your week." in _body(msg)
+    body = _body(msg)
+    assert "One sentence in the app is enough to rework your week." in body
+    # No "tell me": the email doesn't speak as someone.
+    assert " me " not in body and "I'll" not in body
 
 
 def test_no_training_yet_asks_what_was_missing(smtp):

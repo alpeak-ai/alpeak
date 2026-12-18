@@ -5,8 +5,8 @@ too long or an exercise felt wrong; they just stop. So `AFTER_DAYS` days after s
 joins (or after their chosen start day, app/coach/start_day.py), the coach writes once and
 asks, in their language. Three cases, each with its own question:
 
-* **Trained**: how did the first workouts feel? One sentence back and the coach adjusts
-  what's ahead.
+* **Trained**: how did the first workouts feel? One sentence in the app adjusts what's
+  ahead.
 * **Training plan, nothing logged**: what's in the way? The coach reworks the week.
 * **No training plan yet**: was something unclear or missing?
 
@@ -113,9 +113,8 @@ def content(case: Case, url: str) -> tuple[str, str]:
         lines = [
             _("How did your first workouts feel? Too easy, too hard, too long, an exercise "
               "you didn't enjoy?"),
-            _("Tell me in one sentence and I'll adjust the workouts ahead. The more you tell "
-              "me, the better your training fits you."),
-            _("Talk to your coach") + "\n" + url + "coach",
+            _("One sentence in the app is enough to adjust the workouts ahead."),
+            _("Open Alpeak") + "\n" + url + "coach",
             reply,
         ]
     elif case is Case.nothing_logged:
@@ -123,15 +122,15 @@ def content(case: Case, url: str) -> tuple[str, str]:
         lines = [
             _("Your training is ready, but no workout is logged yet. Days that don't suit "
               "you, workouts too long, not sure where to start?"),
-            _("Tell me what's in the way in one sentence and I'll rework your week."),
-            _("Talk to your coach") + "\n" + url + "coach",
+            _("One sentence in the app is enough to rework your week."),
+            _("Open Alpeak") + "\n" + url + "coach",
             reply,
         ]
     else:
         subject = _("Anything missing?")
         lines = [
             _("Your training isn't set up yet. Was something unclear, or missing?"),
-            _("Reply to this email and tell us: a real person reads every reply."),
+            _("Just reply to this email: a real person reads every reply."),
             _("Build my first plan") + "\n" + url,
         ]
     return subject, "\n\n".join([*lines, footer])

@@ -12,7 +12,8 @@ import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
 import { ForecastCard } from './Forecast'
 import { ExerciseList } from './Today'
-import { LogSheet, SessionMenu, WorkoutSheet } from './SessionSheets'
+import { alreadyDone, LogSheet, SessionMenu, WorkoutSheet } from './SessionSheets'
+import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { ActionSheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
@@ -31,6 +32,7 @@ export function Plan() {
   const [logFor, setLogFor] = useState<Session | null>(null)
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
+  const [liveFor, setLiveFor] = useState<Session | null>(null)
   const [planMenu, setPlanMenu] = useState(false)
   // Undefined until known: the mountain is drawn once, in its real shape.
   const climb = useFeatureState('climb')
@@ -293,6 +295,7 @@ export function Plan() {
                     expanded={expanded === s.id}
                     onToggle={() => setExpanded((x) => (x === s.id ? null : s.id))}
                     onLog={() => setLogFor(s)}
+                    onStart={() => setLiveFor(s)}
                     onMenu={() => setMenuFor(s)}
                     onOpen={() => setDetailFor(s)}
                   />
@@ -366,8 +369,14 @@ export function Plan() {
         />
       )}
       {detailFor && (
-        <WorkoutSheet session={detailFor} onClose={() => setDetailFor(null)} onLog={() => { const s = detailFor; setDetailFor(null); setLogFor(s) }} />
+        <WorkoutSheet
+          session={detailFor}
+          onClose={() => setDetailFor(null)}
+          onLog={() => { const s = detailFor; setDetailFor(null); setLogFor(s) }}
+          onStart={(s) => { setDetailFor(null); setLiveFor(s) }}
+        />
       )}
+      {liveFor && <LiveWorkout session={(plan && findSession(plan, liveFor.id)) || liveFor} onClose={() => setLiveFor(null)} />}
     </div>
   )
 }
@@ -384,13 +393,15 @@ function lifeReason(s: Session, events: PlannedEvent[]): string | null {
   return hit ? eventName(hit) : null
 }
 
-function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, onMenu, onOpen }: {
-  s: Session; from?: Activity; events?: PlannedEvent[]; today: string; expanded: boolean; onToggle: () => void; onLog: () => void; onMenu: () => void; onOpen: () => void
+function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, onStart, onMenu, onOpen }: {
+  s: Session; from?: Activity; events?: PlannedEvent[]; today: string; expanded: boolean; onToggle: () => void; onLog: () => void; onStart: () => void; onMenu: () => void; onOpen: () => void
 }) {
   const stretch = isMobility(s)
   // A stretching workout left undone is no miss: it just passes.
   const missed = s.date < today && isOpen(s) && !stretch
   const state = s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : missed ? 'missed' : s.date === today ? 'today' : 'planned'
+  // Today's workout, not done yet: started from here, as on Today (one Start, log after the fact under it).
+  const startable = state === 'today'
   const label = { done: t`Done`, skipped: t`Skipped`, missed: t`Missed`, today: t`Today`, planned: s.status === 'synced' ? t`Sent` : '' }[state]
   const main = afterWorkout(s).main
   const setCount = main.reduce((n, p) => n + p.sets, 0)
@@ -431,14 +442,20 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
       {expanded && (
         <div className="srow-detail">
           <ExerciseList session={s} onOpen={onOpen} />
-          <div className="row-end">
+          <div className={startable ? 'row-end upnext-actions' : 'row-end'}>
             <button className="icon-btn bordered" onClick={onMenu} aria-label={t`Session actions`}><Icon name="more" /></button>
-            {s.status !== 'skipped' && (
+            {startable && (
+              <button className="btn primary" onClick={onStart}>{savedWorkout(s.id)
+                ? t({ context: 'workout card button', message: 'Resume workout' })
+                : t({ context: 'workout card button', message: 'Start workout' })}</button>
+            )}
+            {!startable && s.status !== 'skipped' && (
               <button className={`btn ${s.status === 'done' ? 'secondary' : 'primary'}`} onClick={onLog}>
                 {s.status === 'done' ? t`Edit log` : t`Log`}
               </button>
             )}
           </div>
+          {startable && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
         </div>
       )}
     </div>

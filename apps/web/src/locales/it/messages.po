@@ -4306,6 +4306,7 @@ msgctxt "workout card button"
 msgid "Resume"
 msgstr "Riprendi"
 
+#: src/components/Plan.tsx
 #: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "Resume workout"
@@ -4869,6 +4870,7 @@ msgstr "Inizia con il coach"
 msgid "Start workout"
 msgstr "Inizia l’allenamento"
 
+#: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgctxt "workout card button"

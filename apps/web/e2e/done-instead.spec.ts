@@ -18,7 +18,7 @@ test('on the log screen: tap the name, find the exercise done, saved under it', 
   await onboard(page)
   await tab(page, 'Plan').click()
   await page.getByRole('button', { name: /\d+ exercises · \d+ sets/ }).first().click()
-  await page.getByRole('button', { name: 'Log', exact: true }).first().click()
+  await page.getByRole('button', { name: /^(Log|Already did it\? Log it)$/ }).first().click()
   const review = page.getByTestId('log-review')
   const heading = review.getByRole('heading', { level: 1 })
   const planned = (await heading.textContent())!

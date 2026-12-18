@@ -5422,7 +5422,7 @@ msgstr "Storico di allenamento"
 #: src/components/SignIn.tsx
 #: src/components/Welcome.tsx
 msgid "Training that fits <0>you</0>"
-msgstr "Lo sport che prende <0>la tua forma</0>"
+msgstr "L’allenamento che si adatta <0>a te</0>"
 
 #: src/components/EventCards.tsx
 msgid "Training with dumbbells"

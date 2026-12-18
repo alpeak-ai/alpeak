@@ -447,10 +447,6 @@ msgstr "{n} kg pro Kettlebell"
 msgid "{n} min"
 msgstr "{n} Min."
 
-#: src/lib/plan.ts
-msgid "{n} to {m} reps in the tank"
-msgstr "{n}–{m} Wiederholungen in Reserve"
-
 #: src/components/Admin.tsx
 msgid "{name} can be coached again"
 msgstr "{name} kann wieder gecoacht werden"
@@ -4914,6 +4910,10 @@ msgstr "Nicht mehr teilen"
 msgid "Stop using my data"
 msgstr "Meine Daten nicht mehr nutzen"
 
+#: src/lib/plan.ts
+msgid "stop when you could do {n} to {m} more"
+msgstr "hör auf, wenn du noch {n}–{m} schaffen würdest"
+
 #: src/components/CalendarLink.tsx
 msgid "Stopped"
 msgstr "Beendet"
@@ -4921,6 +4921,11 @@ msgstr "Beendet"
 #: src/components/SyncBar.tsx
 msgid "Stopped after {elapsed}"
 msgstr "Beendet nach {elapsed}"
+
+#. placeholder {0}: f.rir
+#: src/components/Forecast.tsx
+msgid "stopping when you could do {0} more"
+msgstr "und aufhören, wenn du noch {0} schaffen würdest"
 
 #: src/components/You.tsx
 msgid "Stopping…"
@@ -5917,11 +5922,6 @@ msgstr "Warum?"
 #: src/components/You.tsx
 msgid "Wipe all data"
 msgstr "Alle Daten löschen"
-
-#. placeholder {0}: f.rir
-#: src/components/Forecast.tsx
-msgid "with {0} in the tank"
-msgstr "mit {0} in Reserve"
 
 #: src/lib/traits.ts
 msgid "Worked out from the rest of your profile."

@@ -235,7 +235,7 @@ def test_too_easy_pushes_harder_without_going_to_failure(setup, catalog):
         for p in s.prescriptions:
             p.intensity_value = 3.0
     ops, why = check_ins.adapt(plan, catalog, {"difficulty": "too_easy"}, today)
-    assert ops and all(op.intensity_delta == -1 for op in ops) and "in the tank" in why
+    assert ops and all(op.intensity_delta == -1 for op in ops) and "one rep further" in why
 
 
 def test_worn_out_lightens_only_the_next_seven_days(setup, catalog):

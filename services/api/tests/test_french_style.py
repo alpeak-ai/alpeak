@@ -32,6 +32,7 @@ PUBLIC_FR = REPO / "apps" / "web" / "public" / "fr"
 
 # One word per idea. (pattern in the French, what to write instead)
 GLOSSARY: list[tuple[str, str]] = [
+    (r"(?i)en réserve|(?<!\w)RIR(?!\w)", "effort is when to stop: « arrête-toi quand tu pourrais en faire encore 2 »"),
     (r"semaines? plus légères?", "semaine allégée"),
     (r"(?i)(?<!\w)plans?(?!\w)", "entraînement (« ton entraînement »)"),
     (r"(?i)(?<!\w)programmes?(?!\w)(?! d[’']entraînement| alimentaire)",

@@ -82,8 +82,8 @@ def test_an_effort_only_change_names_just_the_effort():
                        intensity_value=1)
     new = old.model_copy(update={"intensity_value": 2.0})
     assert change_rows([old], [new]) == [{"kind": "dose", "name": "Pull-Up",
-                                          "from_dose": "1 to 2",
-                                          "to_dose": "2 to 3 reps in the tank"}]
+                                          "from_dose": "1 to 2 more",
+                                          "to_dose": "stop when you could do 2 to 3 more"}]
     assert change_rows([old], [old.model_copy()]) == []
 
 

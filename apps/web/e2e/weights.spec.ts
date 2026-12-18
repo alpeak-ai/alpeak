@@ -24,7 +24,7 @@ test('the first workout gives every exercise a weight or a cue, never "RIR"', as
     else await expect(shared).toBeVisible()
   }
   // Nothing measured yet: weighted lifts get a light first guess to try, with the effort.
-  await expect(sheet.getByText(/^Try \d+(\.\d+)? kg( per (dumbbell|kettlebell))? first · \d to \d reps in the tank$/).first()).toBeVisible()
+  await expect(sheet.getByText(/^Try \d+(\.\d+)? kg( per (dumbbell|kettlebell))? first · stop when you could do \d to \d more$/).first()).toBeVisible()
   await expect(sheet).not.toContainText(/\bRIR\b|\bRPE\b|e1RM/)
   // Logged from here when it's today's; otherwise it can move to today (the first workout
   // is on the next training day, so which one shows depends on the weekday the test runs).

@@ -61,8 +61,9 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
    check text. Athletes care about their workouts and goals, not how the app works or
    training-science shorthand. Never show internals (traits, presets, confidence, data
    points, ids, "rung") or jargon: say "equipment" not "kit", "plan" not "block",
-   "lighter week" not "deload", "weekly sets" not "volume", "reps left in the tank" not
-   "RIR"/"RPE", "heaviest single rep" not "1RM"/"e1RM", "smaller exercises" not
+   "lighter week" not "deload", "weekly sets" not "volume", "stop when you could do 2 to
+   3 more" / "stop a rep earlier" not "RIR"/"RPE"/"reps in reserve"/"reps in the tank"/"to
+   failure" (gym slang is jargon too: say it the way the website does), "heaviest single rep" not "1RM"/"e1RM", "smaller exercises" not
    "accessories"/"isolation", "done back to back" not "superset", "harder version" not
    "progression/regression". Code names can stay; only the words shown change. No
    approval or reassurance lines either ("nothing moves without your OK", "you're in

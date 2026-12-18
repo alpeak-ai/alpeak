@@ -3,7 +3,8 @@ onboarding plan's copy rules).
 
 Effort is stored as reps in reserve (RIR) and stays that way inside the app: the planner,
 the validator, the progression loop and the coach's tools all reason in it. The athlete
-never reads "RIR". They read "2 to 3 reps in the tank", and on an exercise with no known
+never reads "RIR" or gym slang like "reps in the tank". They read "stop when you could
+do 2 to 3 more", the way the website says it, and on an exercise with no known
 starting weight a cue for choosing one: "Pick a weight you could lift 2 to 3 more times
 than the reps shown". Every prescription gets one line, so no exercise is ever shown with
 nothing to go on: a weight, a way to pick one, "Bodyweight", or a hold.
@@ -32,11 +33,11 @@ def tank(rir: float) -> tuple[int, int] | None:
 
 
 def in_the_tank(rir: float | None) -> str | None:
-    """'2 to 3 reps in the tank'; 'to your last clean rep' at 0; None with no target."""
+    """'stop when you could do 2 to 3 more'; 'to your last clean rep' at 0; None with no target."""
     if rir is None:
         return None
     r = tank(rir)
-    return _("to your last clean rep") if r is None else _("{low} to {high} reps in the tank", low=r[0], high=r[1])
+    return _("to your last clean rep") if r is None else _("stop when you could do {low} to {high} more", low=r[0], high=r[1])
 
 
 def effort_words(p: Prescription) -> str | None:
@@ -118,10 +119,10 @@ def pick_a_weight(p: Prescription) -> str:
 
 
 def cue(p: Prescription) -> str:
-    """What to lift, one line per exercise: 'Start at 42.5 kg · 2 to 3 reps in the tank',
-    'Try 10 kg per dumbbell first · 2 to 3 reps in the tank' (a first guess), 'Pick a
+    """What to lift, one line per exercise: 'Start at 42.5 kg · stop when you could do 2 to 3 more',
+    'Try 10 kg per dumbbell first · stop when you could do 2 to 3 more' (a first guess), 'Pick a
     weight you could lift 2 to 3 more times than the reps shown', 'Bodyweight ·
-    2 to 3 reps in the tank', 'Hold steady for 30 s'."""
+    stop when you could do 2 to 3 more', 'Hold steady for 30 s'."""
     from app.models.plan import HOLD_SECONDS, is_timed
 
     effort = effort_words(p)

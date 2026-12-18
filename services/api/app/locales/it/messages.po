@@ -946,8 +946,8 @@ msgid "You've rated your energy or sleep low a few days running. How are you fee
 msgstr "Da qualche giorno dai voti bassi a energia o sonno. Come ti senti?"
 
 #: app/coach/check_ins.py
-msgid "A lighter week to recover: one set fewer and an extra rep in the tank on each exercise for the next 7 days."
-msgstr "Una settimana più leggera per recuperare: per i prossimi 7 giorni, una serie in meno e una ripetizione di riserva in più in ogni esercizio."
+msgid "A lighter week to recover: for the next 7 days, one set fewer on each exercise, and stop a rep earlier."
+msgstr "Una settimana più leggera per recuperare: per i prossimi 7 giorni, una serie in meno per ogni esercizio, e fermati una ripetizione prima."
 
 #: app/coach/check_ins.py
 msgid "Easing off while you recover: one set fewer on the first exercise of each workout for the next 7 days."
@@ -958,8 +958,8 @@ msgid "One set fewer on each exercise for the rest of this plan, since it felt t
 msgstr "Una serie in meno in ogni esercizio per il resto di questa fase, visto che era troppo dura."
 
 #: app/coach/check_ins.py
-msgid "One rep fewer left in the tank on each exercise for the rest of this plan, since it felt too easy."
-msgstr "Una ripetizione di riserva in meno in ogni esercizio per il resto di questa fase, visto che era troppo facile."
+msgid "Since it felt too easy, go one rep further on each exercise for the rest of this plan."
+msgstr "Visto che era troppo facile, fino alla fine di questa fase fai una ripetizione in più per ogni esercizio prima di fermarti."
 
 #: app/coach/check_ins.py
 msgid "One more set on the first exercise of each workout for the rest of this plan, since it felt too easy."
@@ -2687,12 +2687,12 @@ msgid "{goal}: {weeks} weeks, {shape}"
 msgstr "{goal}: {weeks} settimane, {shape}"
 
 #: app/coach/planner.py
-msgid "Ramp-up week: lighter main lifts and an extra rep in the tank after your break"
-msgstr "Settimana di ripresa: esercizi principali più leggeri e una ripetizione di riserva in più dopo la pausa"
+msgid "Ramp-up week after your break: lighter main lifts, and stop a rep earlier"
+msgstr "Settimana di ripresa dopo la pausa: esercizi principali più leggeri, e fermati una ripetizione prima"
 
 #: app/coach/planner.py
-msgid "Easy start: an extra rep in the tank while you settle in"
-msgstr "Partenza facile: una ripetizione di riserva in più mentre prendi il ritmo"
+msgid "Easy start: stop a rep earlier while you settle in"
+msgstr "Inizio tranquillo: fermati una ripetizione prima, mentre prendi il ritmo"
 
 #: app/coach/push_news.py
 msgid "{day}'s workout is now on {new_day}."
@@ -2771,12 +2771,12 @@ msgid "Rough day, so today's workout is a little lighter"
 msgstr "Giornata pesante, quindi l’allenamento di oggi è un po’ più leggero"
 
 #: app/coach/readiness_ease.py
-msgid "one set fewer and an extra rep in the tank on each exercise."
-msgstr "una serie in meno e una ripetizione di riserva in più in ogni esercizio."
+msgid "one set fewer on each exercise, and stop a rep earlier."
+msgstr ""
 
 #: app/coach/readiness_ease.py
-msgid "an extra rep in the tank on each exercise."
-msgstr "una ripetizione di riserva in più in ogni esercizio."
+msgid "stop a rep earlier on each exercise."
+msgstr "fermati una ripetizione prima in ogni esercizio."
 
 #: app/coach/readiness_ease.py
 msgid "And {minutes} more minutes of warm-up."
@@ -3110,8 +3110,8 @@ msgid "{exercise}: one set fewer ({event} close by)"
 msgstr "{exercise}: una serie in meno (evento vicino: {event})"
 
 #: app/coach/rescheduler.py
-msgid "{exercise}: one more rep in reserve"
-msgstr "{exercise}: una ripetizione di riserva in più"
+msgid "{exercise}: stop a rep earlier"
+msgstr "{exercise}: fermati una ripetizione prima"
 
 #: app/coach/safety.py
 msgid "Go only as deep as feels fine for your knee, and skip it if it hurts."
@@ -4230,8 +4230,8 @@ msgid "to your last clean rep"
 msgstr "fino all’ultima ripetizione pulita"
 
 #: app/models/effort.py
-msgid "{low} to {high} reps in the tank"
-msgstr "da {low} a {high} ripetizioni di riserva"
+msgid "stop when you could do {low} to {high} more"
+msgstr "fermati quando potresti farne ancora {low}-{high}"
 
 #: app/models/effort.py
 msgid "effort {value} out of 10"
@@ -4627,8 +4627,8 @@ msgstr "Pensato per la forza: gli esercizi principali sono pesanti, con meno rip
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Built for muscle: moderate reps with sets ending close to failure."
-msgstr "Pensato per la massa muscolare: ripetizioni moderate, con serie che finiscono vicino al cedimento."
+msgid "Built for muscle: moderate reps, with the last ones of each set hard."
+msgstr "Pensato per i muscoli: ripetizioni moderate, con le ultime di ogni serie dure."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4652,8 +4652,8 @@ msgstr "Pensato per tornare in forma dopo una gravidanza: prima core e pavimento
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} heavy reps with {in_reserve} in the tank: heavy loads build the most strength, and strength doesn't need sets taken to failure."
-msgstr "{rep_low}-{rep_high} ripetizioni pesanti con {in_reserve} di riserva: i pesi elevati sviluppano più forza, e per la forza non serve arrivare al cedimento."
+msgid "{rep_low}-{rep_high} heavy reps, stopping when you could still do {in_reserve} more: heavy weights build the most strength, and you don't need to go all out for it."
+msgstr "{rep_low}-{rep_high} ripetizioni pesanti, fermandoti quando potresti farne ancora {in_reserve}: i pesi pesanti sviluppano più forza, e non serve arrivare allo stremo."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4662,23 +4662,23 @@ msgstr "{rep_low}-{rep_high} ripetizioni su questo esercizio più piccolo: pesi 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} reps, {in_reserve} short of failure: muscle grows across a wide rep range as long as sets end close to failure."
-msgstr "{rep_low}-{rep_high} ripetizioni, a {in_reserve} dal cedimento: i muscoli crescono con un’ampia gamma di ripetizioni, purché le serie finiscano vicino al cedimento."
+msgid "{rep_low}-{rep_high} reps, stopping when you could still do {in_reserve} more: muscle grows with few or many reps, as long as the last ones are hard."
+msgstr "{rep_low}-{rep_high} ripetizioni, fermandoti quando potresti farne ancora {in_reserve}: il muscolo cresce con poche o tante ripetizioni, purché le ultime siano dure."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} reps on this smaller exercise: lighter loads grow muscle just as well when sets end close to failure."
-msgstr "{rep_low}-{rep_high} ripetizioni su questo esercizio più piccolo: anche pesi più leggeri fanno crescere i muscoli, se le serie finiscono vicino al cedimento."
+msgid "{rep_low}-{rep_high} reps on this smaller exercise: lighter weights grow muscle just as well when the last reps are hard."
+msgstr "{rep_low}-{rep_high} ripetizioni su questo esercizio più piccolo: anche pesi più leggeri fanno crescere i muscoli, se le ultime ripetizioni sono dure."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} reps with {in_reserve} in the tank: lighter, higher-rep sets build fitness and still grow muscle."
-msgstr "{rep_low}-{rep_high} ripetizioni con {in_reserve} di riserva: serie più leggere e con più ripetizioni migliorano la forma e fanno comunque crescere i muscoli."
+msgid "{rep_low}-{rep_high} reps, stopping when you could still do {in_reserve} more: lighter sets with more reps build fitness and still grow muscle."
+msgstr "{rep_low}-{rep_high} ripetizioni, fermandoti quando potresti farne ancora {in_reserve}: serie più leggere con più ripetizioni migliorano la forma e fanno comunque crescere i muscoli."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} reps with {in_reserve} in the tank: light work on smaller muscles for endurance."
-msgstr "{rep_low}-{rep_high} ripetizioni con {in_reserve} di riserva: lavoro leggero sui muscoli più piccoli per la resistenza."
+msgid "{rep_low}-{rep_high} reps, stopping when you could still do {in_reserve} more: light work on smaller muscles for endurance."
+msgstr "{rep_low}-{rep_high} ripetizioni, fermandoti quando potresti farne ancora {in_reserve}: lavoro leggero sui muscoli più piccoli, per la resistenza."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4712,18 +4712,18 @@ msgstr "L’ultima volta {old} non ti ha dato problemi: questo è il passo succe
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Effort is set as reps left in the tank: how many more clean reps you could have done."
-msgstr "Lo sforzo si misura in ripetizioni di riserva: quante altre ripetizioni pulite avresti potuto fare."
+msgid "Effort is set by how many more clean reps you could still do when you stop."
+msgstr "Lo sforzo si regola su quante ripetizioni pulite potresti ancora fare quando ti fermi."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You're new to this: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank while you learn the movements."
-msgstr "Sei alle prime armi: nelle prime {easy_weeks} settimane tieni {extra_rir} ripetizione di riserva in più mentre impari i movimenti."
+msgid "You're new to this: for the first {easy_weeks} weeks, you stop a rep earlier while you learn the movements."
+msgstr "Sei agli inizi: per le prime {easy_weeks} settimane ti fermi una ripetizione prima, mentre impari i movimenti."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "First weeks: {in_reserve} in the tank while you learn the movement."
-msgstr "Prime settimane: {in_reserve} di riserva mentre impari il movimento."
+msgid "First weeks: stop when you could still do {in_reserve} more, while you learn the movement."
+msgstr "Prime settimane: fermati quando potresti farne ancora {in_reserve}, mentre impari il movimento."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4822,13 +4822,13 @@ msgstr "Tiene il lavoro per {muscles} ad almeno 48 h dall’attività ({activity
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Lighter after {activity}: one more rep in the tank for the muscles it worked."
-msgstr "Più leggero dopo l’attività ({activity}): una ripetizione di riserva in più per i muscoli che ha fatto lavorare."
+msgid "Lighter after {activity}: stop a rep earlier on exercises for the muscles it worked."
+msgstr "Più leggero dopo {activity}: fermati una ripetizione prima negli esercizi per i muscoli già impegnati."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Lighter after {activity}: one set fewer and one more rep in the tank for the muscles it worked."
-msgstr "Più leggero dopo l’attività ({activity}): una serie in meno e una ripetizione di riserva in più per i muscoli che ha fatto lavorare."
+msgid "Lighter after {activity}: on exercises for the muscles it worked, one set fewer, and stop a rep earlier."
+msgstr "Più leggero dopo {activity}: negli esercizi per i muscoli già impegnati, una serie in meno, e fermati una ripetizione prima."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5062,23 +5062,23 @@ msgstr "Settimana più leggera: {sets} serie invece di {base_sets}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Ramp-up first week after your break: one set fewer on each main lift and an extra rep in the tank."
-msgstr "Prima settimana di ripresa dopo la pausa: una serie in meno su ogni esercizio principale e una ripetizione di riserva in più."
+msgid "Ramp-up first week after your break: one set fewer on each main lift, and stop a rep earlier."
+msgstr "Prima settimana di ripresa dopo la pausa: una serie in meno per ogni esercizio principale, e fermati una ripetizione prima."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Ramp-up week: {in_reserve} in the tank while you get back into it."
-msgstr "Settimana di ripresa: {in_reserve} di riserva mentre riprendi il ritmo."
+msgid "Ramp-up week: stop when you could still do {in_reserve} more, while you get back into it."
+msgstr "Settimana di ripresa: fermati quando potresti farne ancora {in_reserve}, mentre riprendi il ritmo."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You're {age_band}: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank, picks stay joint-friendly (no jumps or expert-level lifts), and each workout ends with a short balance finisher. Warm up a few minutes longer than you think you need."
-msgstr "Per la tua età ({age_band}): nelle prime {easy_weeks} settimane tieni {extra_rir} ripetizione di riserva in più, gli esercizi scelti rispettano le articolazioni (niente salti né esercizi da esperti) e ogni allenamento finisce con un breve lavoro di equilibrio. Scaldati qualche minuto in più di quanto pensi che serva."
+msgid "You're {age_band}: for the first {easy_weeks} weeks you stop a rep earlier, picks stay joint-friendly (no jumps or expert-level lifts), and each workout ends with a short balance finisher. Warm up a few minutes longer than you think you need."
+msgstr "Per la tua età ({age_band}): nelle prime {easy_weeks} settimane ti fermi una ripetizione prima, gli esercizi scelti rispettano le articolazioni (niente salti né esercizi da esperti) e ogni allenamento finisce con un breve lavoro di equilibrio. Scaldati qualche minuto in più di quanto pensi che serva."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "First weeks at {age_band}: {in_reserve} in the tank while your joints and tendons catch up with your muscles."
-msgstr "Prime settimane per la tua età ({age_band}): {in_reserve} di riserva mentre articolazioni e tendini si mettono al passo con i muscoli."
+msgid "First weeks at {age_band}: stop when you could still do {in_reserve} more, while your joints and tendons catch up with your muscles."
+msgstr "Prime settimane per la tua età ({age_band}): fermati quando potresti farne ancora {in_reserve}, mentre articolazioni e tendini si mettono al passo con i muscoli."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5087,13 +5087,13 @@ msgstr "Un breve lavoro di equilibrio per finire: dai 60 anni, l’equilibrio 3 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You're {age_band}: the first week keeps {extra_rir} extra rep in the tank while you settle in."
-msgstr "Per la tua età ({age_band}): nella prima settimana tieni {extra_rir} ripetizione di riserva in più mentre prendi il ritmo."
+msgid "You're {age_band}: the first week, you stop a rep earlier while you settle in."
+msgstr "Per la tua età ({age_band}): nella prima settimana ti fermi una ripetizione prima, mentre prendi il ritmo."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "First week: {in_reserve} in the tank while you settle in."
-msgstr "Prima settimana: {in_reserve} di riserva mentre prendi il ritmo."
+msgid "First week: stop when you could still do {in_reserve} more, while you settle in."
+msgstr "Prima settimana: fermati quando potresti farne ancora {in_reserve}, mentre prendi il ritmo."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5102,18 +5102,18 @@ msgstr "Il sesso non cambia gli esercizi che fai né quanto ti alleni duramente:
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Start around {kg} kg: worked out from your recent best sets for {reps} reps with {in_reserve} in the tank."
-msgstr "Inizia con circa {kg} kg: calcolato dalle tue migliori serie recenti, per {reps} ripetizioni con {in_reserve} di riserva."
+msgid "Start around {kg} kg: worked out from your recent best sets, for {reps} reps when you could still do {in_reserve} more."
+msgstr "Parti da circa {kg} kg: calcolato dalle tue migliori serie recenti, per {reps} ripetizioni quando potresti farne ancora {in_reserve}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Start around {kg} kg: worked out from the weight you told me you usually lift, for {reps} reps with {in_reserve} in the tank."
-msgstr "Inizia con circa {kg} kg: calcolato dal peso che mi hai detto di usare di solito, per {reps} ripetizioni con {in_reserve} di riserva."
+msgid "Start around {kg} kg: worked out from the weight you told me you usually lift, for {reps} reps when you could still do {in_reserve} more."
+msgstr "Parti da circa {kg} kg: calcolato dal peso che mi hai detto di usare di solito, per {reps} ripetizioni quando potresti farne ancora {in_reserve}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps with {in_reserve} in the tank."
-msgstr "Inizia con circa {kg} kg: calcolato da quello che hai sollevato nell’ultimo allenamento, per {reps} ripetizioni con {in_reserve} di riserva."
+msgid "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps when you could still do {in_reserve} more."
+msgstr "Parti da circa {kg} kg: calcolato dall’ultimo allenamento, per {reps} ripetizioni quando potresti farne ancora {in_reserve}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5202,13 +5202,13 @@ msgstr "Preferisci il cardio costante, quindi i tuoi allenamenti finiscono con c
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Back after having a baby: the first {easy_weeks} weeks keep {extra_rir} extra rep in the tank, there's no jumping, and every workout ends with a few minutes of breathing and pelvic floor work. If anything feels like pain, heaviness or leaking, stop and check with your doctor or a pelvic health physio."
-msgstr "Ripresa dopo la gravidanza: nelle prime {easy_weeks} settimane tieni {extra_rir} ripetizione di riserva in più, niente salti, e ogni allenamento finisce con qualche minuto di respirazione e lavoro sul pavimento pelvico. Se senti dolore, pesantezza o perdite, fermati e parlane con il tuo medico o un fisioterapista del pavimento pelvico."
+msgid "Back after having a baby: for the first {easy_weeks} weeks you stop a rep earlier, there's no jumping, and every workout ends with a few minutes of breathing and pelvic floor work. If anything feels like pain, heaviness or leaking, stop and check with your doctor or a pelvic health physio."
+msgstr "Ripresa dopo la gravidanza: nelle prime {easy_weeks} settimane ti fermi una ripetizione prima, niente salti, e ogni allenamento finisce con qualche minuto di respirazione e lavoro sul pavimento pelvico. Se senti dolore, pesantezza o perdite, fermati e parlane con il tuo medico o un fisioterapista del pavimento pelvico."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "First weeks back after the birth: {in_reserve} in the tank while your body rebuilds."
-msgstr "Prime settimane dopo il parto: {in_reserve} di riserva mentre il corpo si riprende."
+msgid "First weeks back after the birth: stop when you could still do {in_reserve} more, while your body rebuilds."
+msgstr "Prime settimane dopo il parto: fermati quando potresti farne ancora {in_reserve}, mentre il corpo si riprende."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5392,33 +5392,33 @@ msgstr "Una notte agitata o una giornata fiacca costano qualche punto percentual
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Short night ({slept}), so today's workout is a little lighter: one more rep in the tank on each exercise."
-msgstr "Hai dormito poco ({slept}), quindi l’allenamento di oggi è un po’ più leggero: una ripetizione di riserva in più in ogni esercizio."
+msgid "Short night ({slept}), so today's workout is a little lighter: stop a rep earlier on each exercise."
+msgstr "Hai dormito poco ({slept}), quindi l’allenamento di oggi è un po’ più leggero: fermati una ripetizione prima in ogni esercizio."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Short night, so today's workout is a little lighter: one more rep in the tank on each exercise."
-msgstr "Hai dormito poco, quindi l’allenamento di oggi è un po’ più leggero: una ripetizione di riserva in più in ogni esercizio."
+msgid "Short night, so today's workout is a little lighter: stop a rep earlier on each exercise."
+msgstr "Hai dormito poco, quindi l’allenamento di oggi è un po’ più leggero: fermati una ripetizione prima in ogni esercizio."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You haven't fully recovered yet, so today's workout is a little lighter: one more rep in the tank on each exercise."
-msgstr "Non hai ancora recuperato del tutto, quindi l’allenamento di oggi è un po’ più leggero: una ripetizione di riserva in più in ogni esercizio."
+msgid "You haven't fully recovered yet, so today's workout is a little lighter: stop a rep earlier on each exercise."
+msgstr "Non hai ancora recuperato del tutto, quindi l’allenamento di oggi è un po’ più leggero: fermati una ripetizione prima in ogni esercizio."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You haven't fully recovered yet, so today's workout is lighter: one set fewer and one more rep in the tank on each exercise."
-msgstr "Non hai ancora recuperato del tutto, quindi l’allenamento di oggi è più leggero: una serie in meno e una ripetizione di riserva in più in ogni esercizio."
+msgid "You haven't fully recovered yet, so today's workout is lighter: one set fewer on each exercise, and stop a rep earlier."
+msgstr "Non hai ancora recuperato del tutto, quindi l’allenamento di oggi è più leggero: una serie in meno per ogni esercizio, e fermati una ripetizione prima."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Short night ({slept}) and you haven't fully recovered, so today's workout is lighter: one set fewer and one more rep in the tank on each exercise."
-msgstr "Hai dormito poco ({slept}) e non hai recuperato del tutto, quindi l’allenamento di oggi è più leggero: una serie in meno e una ripetizione di riserva in più in ogni esercizio."
+msgid "Short night ({slept}) and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and stop a rep earlier."
+msgstr "Hai dormito poco ({slept}) e non hai recuperato del tutto, quindi l’allenamento di oggi è più leggero: una serie in meno per ogni esercizio, e fermati una ripetizione prima."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer and one more rep in the tank on each exercise."
-msgstr "Hai dormito poco e non hai recuperato del tutto, quindi l’allenamento di oggi è più leggero: una serie in meno e una ripetizione di riserva in più in ogni esercizio."
+msgid "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and stop a rep earlier."
+msgstr "Hai dormito poco e non hai recuperato del tutto, quindi l’allenamento di oggi è più leggero: una serie in meno per ogni esercizio, e fermati una ripetizione prima."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

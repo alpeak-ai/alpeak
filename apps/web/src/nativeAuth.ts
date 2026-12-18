@@ -11,6 +11,7 @@ import { Browser } from '@capacitor/browser'
 import type { INavigator, IWindow, NavigateParams, NavigateResponse } from 'oidc-client-ts'
 
 import { t } from '@lingui/core/macro'
+import { holdSwitch } from './liveUpdate'
 import { NATIVE_POST_LOGOUT_URI, NATIVE_REDIRECT_URI } from './native'
 
 // Android reports the sheet closed when the app comes back to the front, which can be a
@@ -28,6 +29,9 @@ class SystemBrowserWindow implements IWindow {
   private cleanup: (() => void) | null = null
 
   async navigate({ url }: NavigateParams): Promise<NavigateResponse> {
+    // Opening the sheet sends the app to the background, where a downloaded update would
+    // otherwise switch in and reload the page waiting for the sign-in.
+    const release = await holdSwitch()
     return new Promise<NavigateResponse>((resolve, reject) => {
       let done = false
       let closedTimer: ReturnType<typeof setTimeout> | undefined
@@ -45,6 +49,7 @@ class SystemBrowserWindow implements IWindow {
         closedTimer = setTimeout(() => finish(() => reject(new Error('Sign-in closed'))), CLOSED_GRACE_MS)
       })
       this.cleanup = () => {
+        release()
         void urlListener.then((l) => l.remove())
         void closedListener.then((l) => l.remove())
         void Browser.close().catch(() => { /* already closed (Android) */ })

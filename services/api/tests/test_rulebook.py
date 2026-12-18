@@ -158,7 +158,7 @@ class TestTrace:
         main = _plan("strength").all_sessions()[0].prescriptions[0]
         dose = next(w for w in main.why if w.kind == "dose")
         assert dose.rule == "dose.strength.compound.v1"
-        assert dose.text.startswith("4-6 heavy reps with 2 reps in the tank")
+        assert dose.text.startswith("4-6 heavy reps, stopping when you could still do 2 more")
         assert dose.facts["rep_low"] == 4
         assert any(w.rule == "volume.strength.main_lift.v1" for w in main.why)
         assert any(w.rule == "selection.main_lift_first.v1" for w in main.why)

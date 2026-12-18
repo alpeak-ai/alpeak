@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import string
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -136,7 +137,7 @@ class Rule(BaseModel):
             template = template.get(variant or "default") or template.get("default")
         if not template:
             raise KeyError(f"rule {self.id} has no why text for variant {variant!r}")
-        return template.format(**{k: _show(v) for k, v in facts.items()})
+        return template.format(**shown(facts))
 
     def said(self, variant: str | None = None, **facts: FactValue) -> str:
         """`text`, in the reader's language (the template's translation, context
@@ -148,7 +149,7 @@ class Rule(BaseModel):
             template = template.get(variant or "default") or template.get("default")
         if not template:
             raise KeyError(f"rule {self.id} has no why text for variant {variant!r}")
-        return i18n.pgettext("rulebook", template).format(**{k: _show(v) for k, v in facts.items()})
+        return i18n.pgettext("rulebook", template).format(**shown(facts))
 
     def trace(self, variant: str | None = None, *, kind: str | None = None,
               text: str | None = None, **facts: FactValue) -> Why:
@@ -168,6 +169,21 @@ class Rule(BaseModel):
             elif have != want:
                 return False
         return True
+
+
+def shown(facts: Mapping[str, object]) -> dict[str, str]:
+    """Every fact as it reads in its sentence. `in_reserve` is a bare number ("2", slotted
+    into "stopping when you could still do {in_reserve} more"); traces stored before
+    2026-12-18 carry it as "2 reps", read the same way."""
+    return {k: _show(v) for k, v in bare_reserve(facts).items()}  # type: ignore[arg-type]
+
+
+def bare_reserve(facts: Mapping[str, object]) -> dict[str, object]:
+    """`facts` with `in_reserve` as a bare number: "2 reps" (stored before 2026-12-18) -> "2"."""
+    v = facts.get("in_reserve")
+    if isinstance(v, str):
+        return {**facts, "in_reserve": v.removesuffix(" reps").removesuffix(" rep")}
+    return dict(facts)
 
 
 def _show(value: FactValue) -> str:

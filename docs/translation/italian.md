@@ -32,7 +32,7 @@ Languages being translated. It ships when it moves to "shipped".
 - **No hand-holding, no reassurance, no captions that explain the obvious**, no question
   headline answered with "Sì". Open source is just "Open source", never "il codice".
 - **Plain words** (AGENTS.md rule 9): no "RIR", "1RM", "volume", "scarico", "superserie".
-  Write "2 ripetizioni di riserva", "il massimo che sollevi una volta", "serie a settimana",
+  Effort is when to stop ("fermati quando potresti farne ancora 2", "fermati una ripetizione prima"). Write "il massimo che sollevi una volta", "serie a settimana",
   "settimana più leggera", "una dopo l’altra, senza pausa".
 
 ## One word per idea
@@ -57,7 +57,7 @@ Coach and others, used as evidence for terms only; no text is copied).
 | tap | no verb where possible ("Come si fa"), else "tocca" | clicca |
 | log a workout | segnare, registrare | loggare |
 | busy | molti impegni, settimana impegnativa, periodo intenso | pieno di impegni (agrees with the reader), settimana piena |
-| reps in the tank | ripetizioni di riserva ("con 2 di riserva") | in serbo, te ne restano |
+| reps in the tank (effort) | when to stop ("fermati quando potresti farne ancora 2", "fermati una ripetizione prima") | di riserva, in serbo, te ne restano |
 | away (planned days) | fuori casa | via |
 | a machine someone is using | occupato ("Occupato?") | non libero |
 | training history | storico | cronologia |

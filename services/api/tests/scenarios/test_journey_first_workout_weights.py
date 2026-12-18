@@ -104,11 +104,11 @@ def test_a_new_athletes_first_workout_says_what_to_lift_on_every_exercise(scenar
             n = int(p["intensity_value"])
             assert p["guess_kg"], p["display_name"]
             assert re.fullmatch(rf"Try {p['guess_kg']:g} kg( per (dumbbell|kettlebell))? first · "
-                                rf"{n} to {n + 1} reps in the tank", p["cue"]), p["cue"]
+                                rf"stop when you could do {n} to {n + 1} more", p["cue"]), p["cue"]
             assert p["needs_weight"]
         if p["intensity_type"] == "rir" and p["intensity_value"]:
             n = int(p["intensity_value"])
-            assert p["effort"] == f"{n} to {n + 1} reps in the tank"
+            assert p["effort"] == f"stop when you could do {n} to {n + 1} more"
 
     _assert_plain(_athlete_reads(first) + [built["reply"]]
                   + [q["label"] for q in built["quick_replies"]])

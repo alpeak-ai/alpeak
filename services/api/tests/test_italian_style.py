@@ -73,7 +73,7 @@ CALQUES: list[tuple[str, str]] = [
     (r"(?i)(?<!\w)pò(?!\w)", "« po’ »"),
     (r"(?i)qual['’]è", "« qual è » (no apostrophe)"),
     # Found by the native review of 2026-12-15.
-    (r"(?i)in serbo|te ne restano", "« reps in the tank » are « ripetizioni di riserva »"),
+    (r"(?i)in serbo|te ne restano|di riserva", "effort is when to stop: « fermati quando potresti farne ancora 2 »"),
     (r"(?i)ogni poche", "« every few » is « ogni due o tre », « a distanza di qualche »"),
     (r"(?i)costru\w+ [^.]{0,40}attorno|attorno (?:a te|a \{|al tuo|alla tua|ai tuoi|alle tue)",
      "« build around » is « in base a », « prima e dopo », « nei giorni di »"),

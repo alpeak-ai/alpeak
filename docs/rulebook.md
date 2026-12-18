@@ -29,7 +29,7 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 
 | Rule | What it does | Basis | Evidence |
 |---|---|---|---|
-| `effort.rir.v1` | **Effort: reps left in the tank.** — | evidence | Reps in reserve (RIR) and RPE (low) |
+| `effort.rir.v1` | **Effort: stop before your last rep.** — | evidence | Reps in reserve (RIR) and RPE (low) |
 | `effort.beginner_start.v1` | **New to training: easier first weeks.** extra_rir 1 (range 0-2); easy_weeks 2 (range 1-3). Coaching practice, not a study: new lifters misjudge how close they are to failure, and form comes first. | convention | — |
 
 ## Volume

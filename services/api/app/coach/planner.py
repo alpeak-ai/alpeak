@@ -395,9 +395,10 @@ _AGE_LABEL = {"under_30": "under 30", "30_44": "30 to 44", "45_59": "45 to 59",
 
 
 def in_reserve(rir: float | None) -> str:
+    """The reps still possible when the athlete stops, as the rule texts slot it in:
+    "stopping when you could still do {in_reserve} more"."""
     n = rir or 0
-    shown = int(n) if float(n).is_integer() else n
-    return f"{shown} rep" if n == 1 else f"{shown} reps"
+    return str(int(n) if float(n).is_integer() else n)
 
 
 _BEGINNER = "effort.beginner_start.v1"
@@ -466,7 +467,7 @@ def _ramp_reserve(presc: Prescription, params: PlanParams, ex: Exercise) -> floa
     """Reps in the tank the ramp-up week asks for on `presc`: its effort target (already
     raised by the ramp), or for a body-weight set the dose's reps in the tank plus the
     ramp's extra one. None for a timed hold, which has no reps to keep in the tank. Never
-    0: a body-weight set has no effort target of its own, and "0 reps in the tank" told
+    0: a body-weight set has no effort target of its own, and "could still do 0 more" told
     someone easing back in to train to failure (first-user feedback 2026-11-29)."""
     if presc.intensity_type == IntensityType.rir and presc.intensity_value is not None:
         return presc.intensity_value
@@ -2801,9 +2802,9 @@ def _assemble(
         if is_deload:
             note = i18n._("Lighter week: fewer sets, keep your technique sharp")
         elif is_ramp:
-            note = i18n._("Ramp-up week: lighter main lifts and an extra rep in the tank after your break")
+            note = i18n._("Ramp-up week after your break: lighter main lifts, and stop a rep earlier")
         elif age_easy:
-            note = i18n._("Easy start: an extra rep in the tank while you settle in")
+            note = i18n._("Easy start: stop a rep earlier while you settle in")
         built_weeks.append(Week(index=w + 1, is_deload=is_deload, sessions=sessions, note=note))
 
     mobility_why = _add_mobility(built_weeks, block_start, schedule, constraints, catalog, user,

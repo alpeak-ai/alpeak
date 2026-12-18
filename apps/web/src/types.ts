@@ -94,11 +94,11 @@ export interface Prescription {
   /** Easy steady cardio (a brisk walk, the bike at an easy pace): after lifting, offered
    * once the workout is done, never a set in the live workout (see afterWorkout). */
   steady_cardio?: boolean
-  /** What to lift, in plain words: "Start at 40 kg · 2 to 3 reps in the tank", "Pick a
+  /** What to lift, in plain words: "Start at 40 kg · stop when you could do 2 to 3 more", "Pick a
    * weight you could lift 2 to 3 more times than the reps shown", "Bodyweight", "Hold steady
    * for 30 s". */
   cue?: string | null
-  /** The effort on its own: "2 to 3 reps in the tank" (null when there's no target). */
+  /** The effort on its own: "stop when you could do 2 to 3 more" (null when there's no target). */
   effort?: string | null
   /** A weighted exercise with no starting weight yet (the cue says how to pick one). */
   needs_weight?: boolean

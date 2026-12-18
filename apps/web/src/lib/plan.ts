@@ -226,7 +226,7 @@ export function actualRestBetweenSets(p: Prescription): number | null {
   return between.reduce((a, b) => a + b, 0) / between.length
 }
 
-/** The effort target in plain words: "2 to 3 reps in the tank" (never "RIR 2"). The API
+/** The effort target in plain words: "stop when you could do 2 to 3 more" (never "RIR 2"). The API
  * sends it as `effort`; this covers a plan cached before it did. */
 export function intensityLabel(p: Prescription): string | null {
   if (p.effort !== undefined) return p.effort ?? null
@@ -241,7 +241,7 @@ export function intensityLabel(p: Prescription): string | null {
 export function inTheTank(rir: number): string {
   const n = Math.floor(rir)
   const m = n + 1
-  return n <= 0 ? t`to your last clean rep` : t`${n} to ${m} reps in the tank`
+  return n <= 0 ? t`to your last clean rep` : t`stop when you could do ${n} to ${m} more`
 }
 
 /** What to lift, in plain words, for every exercise: the starting weight when one is known,

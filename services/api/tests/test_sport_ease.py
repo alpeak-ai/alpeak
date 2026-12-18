@@ -66,7 +66,7 @@ def test_a_run_eases_the_next_legs_workout_once_and_undo_puts_it_back(client):  
             assert (p.sets, p.intensity_value) == others[p.id]  # other muscles untouched
     trace = next(w for w in after.why if w.rule == RULE)
     assert trace.facts["activity_id"] == "run-1" and trace.facts["activity"] == "Morning run"
-    assert "Morning run" in trace.text and "rep in the tank" in trace.text and trace.text.startswith("Lighter")
+    assert "Morning run" in trace.text and "stop a rep earlier" in trace.text and trace.text.startswith("Lighter")
 
     # The feed says which workout it made lighter, and how to undo it.
     cont.repo.add_observations(activity_to_observations(_run(eve, 40), U))

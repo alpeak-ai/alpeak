@@ -815,6 +815,7 @@ h1, h2, h3 { text-wrap: balance; }
   text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line);
   align-self: flex-start;
 }
+.why-link.log-after { display: block; margin: 12px auto 0; }
 .why-link.small { font-size: 0.875rem; margin: 0; color: var(--muted); }
 .wo-sum + .why-link { margin: -2px 0 10px; }
 .link-row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: -2px 0 10px; }

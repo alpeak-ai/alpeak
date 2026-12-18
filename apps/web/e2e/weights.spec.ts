@@ -14,21 +14,23 @@ test('the first workout gives every exercise a weight or a cue, never "RIR"', as
   const exercises = sheet.locator('.wo-ex')
   const n = await exercises.count()
   expect(n).toBeGreaterThan(0)
-  // The cue most exercises share is said once above the list; a row shows only its own.
-  const cue = /^(Try \d+(\.\d+)? kg|Pick a weight|Start at|Bodyweight|Hold steady)/
+  // What most exercises share (the effort) is said once above the list; a weight never is:
+  // every weighted row says its own, so none is left with no weight to go on.
   const shared = sheet.getByTestId('shared-cue')
-  if (await shared.count()) await expect(shared).toHaveText(cue)
+  if (await shared.count()) await expect(shared).toHaveText(/^(Every set: stop when you could do \d to \d more|Pick a weight)/)
+  const cue = /^(Try \d+(\.\d+)? kg|Pick a weight|Start at|Bodyweight|Hold steady|Easy pace|Hard for)/
   for (let i = 0; i < n; i++) {
     const own = exercises.nth(i).locator('.wo-cue')
     if (await own.count()) await expect(own).toHaveText(cue)
-    else await expect(shared).toBeVisible()
+    else await expect(shared).toHaveText(/^Pick a weight/)
   }
-  // Nothing measured yet: weighted lifts get a light first guess to try, with the effort.
-  await expect(sheet.getByText(/^Try \d+(\.\d+)? kg( per (dumbbell|kettlebell))? first · stop when you could do \d to \d more$/).first()).toBeVisible()
+  // Nothing measured yet: weighted lifts get a light first guess to try, on their own row.
+  await expect(sheet.locator('.wo-ex .wo-cue').getByText(/^Try \d+(\.\d+)? kg( per (dumbbell|kettlebell))? first/).first()).toBeVisible()
+  await expect(shared).toHaveText(/^Every set: stop when you could do \d to \d more$/)
   await expect(sheet).not.toContainText(/\bRIR\b|\bRPE\b|e1RM/)
   // Logged from here when it's today's; otherwise it can move to today (the first workout
   // is on the next training day, so which one shows depends on the weekday the test runs).
-  await expect(sheet.getByRole('button', { name: /^(Log workout|Do it today)$/ })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: /^(Already did it\? Log it|Log workout|Do it today)$/ })).toBeVisible()
 })
 
 test('"Set starting weights" sets the starting weight on the first workout', async ({ page }) => {

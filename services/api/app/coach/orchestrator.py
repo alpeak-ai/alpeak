@@ -143,7 +143,9 @@ SCIENCE_CORE = (
     "out ('3 sets of 6-12 reps'), effort as reps in reserve ('2-3 reps in reserve', 'one "
     "more rep in reserve'), never the abbreviations 'RIR', 'RPE', 'RM', '1RM', 'e1RM', nor "
     "'reps in the tank', 'hypertrophy' or 'volume landmarks'; 'workout', not 'session' or "
-    "'block'; 'lighter week', not 'deload'. "
+    "'block'; 'lighter week', not 'deload'; 'exercise' and 'weight', not 'lift', 'load' or "
+    "'lifting'; 'strength training', not 'lifting'; no gym slang ('leg day', 'finisher', "
+    "'intensity', 'rep range', 'volume'). "
     "Never quote the app's notes, labels or field names to the athlete (for example a "
     "recovery verdict or a tool's keys): say what they mean, the way a coach would. "
     + red_flags.PROMPT_RULES
@@ -2057,8 +2059,8 @@ def _schedule_reply(out: dict, logged: list[dict]) -> str:
         elif op.get("rationale"):
             others.append(_lower_first(str(op["rationale"])))
     parts = [
-        (i18n._("an extra {focus} session on {day}", focus=focus, day=days[0]) if len(days) == 1 else
-         i18n._("{count} extra {focus} sessions, on {days}", count=_count(len(days)), focus=focus,
+        (i18n._("an extra {focus} workout on {day}", focus=focus, day=days[0]) if len(days) == 1 else
+         i18n._("{count} extra {focus} workouts, on {days}", count=_count(len(days)), focus=focus,
                 days=i18n.join_and(days)))
         for focus, days in days_by_focus.items()
     ] + others

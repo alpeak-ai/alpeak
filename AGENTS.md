@@ -64,7 +64,9 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
    "lighter week" not "deload", "weekly sets" not "volume". Sets, reps and effort read the
    way mainstream fitness apps say them, spelled out, never invented phrasing: "3 sets · 6–12
    reps · 2–3 reps in reserve", "one more rep in reserve", not "RIR"/"RPE"/"3 × 6–12"/"reps
-   in the tank"/"to failure"; "heaviest single rep" not "1RM"/"e1RM", "smaller exercises" not
+   in the tank"/"to failure"; "exercise" and "weight" not "lift"/"load" (nor "the weights you
+   lift", "lifting": say "use", "strength training"), "workout" not "session", no "leg day",
+   "finisher", "intensity", "rep range"; "heaviest single rep" not "1RM"/"e1RM", "smaller exercises" not
    "accessories"/"isolation", "done back to back" not "superset", "harder version" not
    "progression/regression". Code names can stay; only the words shown change. No
    approval or reassurance lines either ("nothing moves without your OK", "you're in

@@ -112,7 +112,7 @@ def pick_a_weight(p: Prescription) -> str:
     if p.intensity_type == IntensityType.rir and p.intensity_value is not None:
         r = tank(p.intensity_value)
         if r is None:
-            return _("Pick a weight you can lift for the reps shown, and no more")
+            return _("Pick a weight you can manage for the reps shown, and no more")
         return _("Pick a weight that leaves {low}–{high} reps in reserve", low=r[0], high=r[1])
     return _("Pick a weight that makes the last reps hard but clean")
 
@@ -154,7 +154,7 @@ def cue(p: Prescription) -> str:
         # Short hard efforts (cardio.intervals_fat_loss.v1): the rest between them is easy
         # moving, not stopping.
         return _(
-            "{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}",
+            "{rounds} times: hard for {work}, so you can only say a few words, then easy for {easy}",
             rounds=p.sets,
             work=_secs(p.work_seconds or HOLD_SECONDS),
             easy=_secs(p.rest_seconds or 0),

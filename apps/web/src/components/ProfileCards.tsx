@@ -723,7 +723,7 @@ const RECOVERY_LABEL = (): Record<string, string> => ({
 })
 const RECOVERY_UNIT = (): Record<string, string> => ({ hrv_baseline_ms: t`ms`, rhr_baseline_bpm: t`bpm`, sleep_baseline_hours: t`h` })
 const HISTORY_LABEL = (): Record<string, string> => ({
-  sessions_per_week: t`Sessions per week`,
+  sessions_per_week: t`Workouts per week`,
   weekly_sets_by_pattern: t`Weekly sets by movement`,
   undertrained_patterns: t`Barely trained`,
   consistency: t`Consistency`,

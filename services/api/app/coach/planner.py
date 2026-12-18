@@ -1045,9 +1045,9 @@ def _build_session(
             presc.why.append(fresh)
         if stretch:
             v = constraints.verdict(ex)
-            presc.notes = i18n._("Stretch: one rung up from your {rung}. Stop the set when "
-                                 "form slips; drop back a rung if you can't get the bottom "
-                                 "of the rep range", rung=i18n._(v.current_name))
+            presc.notes = i18n._("A step harder than your {rung}. Stop the set when "
+                                 "your form slips; go back to the easier version if you can't "
+                                 "reach the lowest number of reps", rung=i18n._(v.current_name))
         if not prescriptions and params.main_sets and not is_deload:
             presc.sets = params.main_sets
             presc.why.append(BOOK.pick("volume", goal_band=params.band).trace(
@@ -2863,7 +2863,7 @@ def _assemble(
         if is_deload:
             note = i18n._("Lighter week: fewer sets, keep your technique sharp")
         elif is_ramp:
-            note = i18n._("Ramp-up week after your break: lighter main lifts, and one more rep in reserve")
+            note = i18n._("Ramp-up week after your break: lighter main exercises, and one more rep in reserve")
         elif age_easy:
             note = i18n._("Easy start: one more rep in reserve while you settle in")
         built_weeks.append(Week(index=w + 1, is_deload=is_deload, sessions=sessions, note=note))

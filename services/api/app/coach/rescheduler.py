@@ -538,7 +538,7 @@ def options(plan: Plan, event: PlannedEvent, catalog: ExerciseCatalog, *,
         return _always(out, work, event, catalog, today)
     picked[0].recommended = True
     out.options = picked
-    out.rationale = i18n._("{event}. Ranked on the week's volume kept, recovery around it and how "
+    out.rationale = i18n._("{event}. Ranked on how much of the week's training it keeps, recovery around it and how "
                            "little the week changes.", event=events.shown(event))
     out.note = out.rationale
     return out

@@ -530,8 +530,8 @@ msgid "{reps} reps"
 msgstr "{reps} reps"
 
 #: src/components/Today.tsx
-msgid "{sessions, plural, one {Your history is in: # strength workout. The weights on your next workouts now come from your own lifts.} other {Your history is in: # strength workouts. The weights on your next workouts now come from your own lifts.}}"
-msgstr "{sessions, plural, one {Your history is in: # strength workout. The weights on your next workouts now come from your own lifts.} other {Your history is in: # strength workouts. The weights on your next workouts now come from your own lifts.}}"
+msgid "{sessions, plural, one {Your history is in: # strength workout. The weights on your next workouts now come from your own sets.} other {Your history is in: # strength workouts. The weights on your next workouts now come from your own sets.}}"
+msgstr "{sessions, plural, one {Your history is in: # strength workout. The weights on your next workouts now come from your own sets.} other {Your history is in: # strength workouts. The weights on your next workouts now come from your own sets.}}"
 
 #: src/components/ProfileCards.tsx
 msgid "{set} of {total} movements set"
@@ -778,8 +778,8 @@ msgid "Add something or ask a question"
 msgstr "Add something or ask a question"
 
 #: src/components/SessionSheets.tsx
-msgid "Add the weights you usually lift"
-msgstr "Add the weights you usually lift"
+msgid "Add the weights you usually use"
+msgstr "Add the weights you usually use"
 
 #: src/components/ProfileCards.tsx
 msgid "Add to disliked"
@@ -2269,9 +2269,13 @@ msgstr "getting better"
 msgid "Getting fitter: strength and some cardio, so everyday things feel easier."
 msgstr "Getting fitter: strength and some cardio, so everyday things feel easier."
 
+#: src/components/WhySheet.tsx
+msgid "Getting harder"
+msgstr "Getting harder"
+
 #: src/components/setupCoach.ts
-msgid "Getting stronger: a few big lifts, a little heavier as the weeks go by."
-msgstr "Getting stronger: a few big lifts, a little heavier as the weeks go by."
+msgid "Getting stronger: a few main exercises, a little heavier as the weeks go by."
+msgstr "Getting stronger: a few main exercises, a little heavier as the weeks go by."
 
 #: src/components/Membership.tsx
 msgid "Gift code"
@@ -3014,8 +3018,8 @@ msgid "Lighter week"
 msgstr "Lighter week"
 
 #: src/components/Today.tsx
-msgid "Lighter week: easier loads, fresher by next week."
-msgstr "Lighter week: easier loads, fresher by next week."
+msgid "Lighter week: lighter weights, fresher by next week."
+msgstr "Lighter week: lighter weights, fresher by next week."
 
 #: src/components/ProfileCards.tsx
 msgid "Liked"
@@ -3107,8 +3111,8 @@ msgid "Lose weight"
 msgstr "Lose weight"
 
 #: src/components/setupCoach.ts
-msgid "Losing weight: lifting keeps your muscle, so what you lose is fat. Plus a little cardio."
-msgstr "Losing weight: lifting keeps your muscle, so what you lose is fat. Plus a little cardio."
+msgid "Losing weight: strength training keeps your muscle, so what you lose is fat. Plus a little cardio."
+msgstr "Losing weight: strength training keeps your muscle, so what you lose is fat. Plus a little cardio."
 
 #: src/components/ProfileCards.tsx
 msgid "Lots of variety"
@@ -3784,16 +3788,16 @@ msgid "One set of each with {p} between, then rest {r}"
 msgstr "One set of each with {p} between, then rest {r}"
 
 #: src/components/SessionSheets.tsx
-msgid "One set of each with {p} between. Rest {r} between rounds, {a} before the next exercise"
-msgstr "One set of each with {p} between. Rest {r} between rounds, {a} before the next exercise"
+msgid "One set of each with {p} between, then rest {r}. After the last set, rest {a}"
+msgstr "One set of each with {p} between, then rest {r}. After the last set, rest {a}"
 
 #: src/components/SessionSheets.tsx
 msgid "One set of each, then rest {r}"
 msgstr "One set of each, then rest {r}"
 
 #: src/components/SessionSheets.tsx
-msgid "One set of each. Rest {r} between rounds, {a} before the next exercise"
-msgstr "One set of each. Rest {r} between rounds, {a} before the next exercise"
+msgid "One set of each, then rest {r}. After the last set, rest {a}"
+msgstr "One set of each, then rest {r}. After the last set, rest {a}"
 
 #: src/components/Admin.tsx
 msgid "Only people you let in can join"
@@ -4119,10 +4123,6 @@ msgstr "Progress opened"
 #: src/components/Plan.tsx
 msgid "Progress review"
 msgstr "Progress review"
-
-#: src/components/WhySheet.tsx
-msgid "Progression"
-msgstr "Progression"
 
 #: src/lib/plan.ts
 msgid "Pull"
@@ -4539,15 +4539,6 @@ msgstr "Sent, with issues"
 msgid "Server"
 msgstr "Server"
 
-#: src/components/Plan.tsx
-msgid "Session actions"
-msgstr "Session actions"
-
-#: src/components/ProfileCards.tsx
-#: src/lib/traits.ts
-msgid "Sessions per week"
-msgstr "Sessions per week"
-
 #. placeholder {0}: cur.set + 1
 #. placeholder {1}: rows.length
 #: src/components/LiveWorkout.tsx
@@ -4594,8 +4585,8 @@ msgid "Sets next week"
 msgstr "Sets next week"
 
 #: src/lib/traits.ts
-msgid "Sets per session"
-msgstr "Sets per session"
+msgid "Sets per workout"
+msgstr "Sets per workout"
 
 #: src/components/Today.tsx
 msgid "Sets this week"
@@ -4764,8 +4755,8 @@ msgid "Sleep & recovery"
 msgstr "Sleep & recovery"
 
 #: src/components/Integrations.tsx
-msgid "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg day."
-msgstr "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg day."
+msgid "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout."
+msgstr "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout."
 
 #: src/components/ProfileCards.tsx
 msgid "slipping lately"
@@ -5599,8 +5590,8 @@ msgid "User {short}"
 msgstr "User {short}"
 
 #: src/lib/traits.ts
-msgid "Usual lifts"
-msgstr "Usual lifts"
+msgid "Usual exercises"
+msgstr "Usual exercises"
 
 #: src/components/ProfileCards.tsx
 msgid "Usual time"
@@ -5966,6 +5957,7 @@ msgstr "Worked out from the rest of your profile."
 msgid "Workout"
 msgstr "Workout"
 
+#: src/components/Plan.tsx
 #: src/components/Today.tsx
 msgid "Workout actions"
 msgstr "Workout actions"
@@ -6054,7 +6046,9 @@ msgstr "Workouts logged"
 msgid "Workouts moved"
 msgstr "Workouts moved"
 
+#: src/components/ProfileCards.tsx
 #: src/components/Progress.tsx
+#: src/lib/traits.ts
 msgid "Workouts per week"
 msgstr "Workouts per week"
 
@@ -6200,6 +6194,10 @@ msgstr "Your data"
 msgid "Your estimated bests"
 msgstr "Your estimated bests"
 
+#: src/components/Progress.tsx
+msgid "Your exercises"
+msgstr "Your exercises"
+
 #: src/components/GuestSetup.tsx
 msgid "Your first week"
 msgstr "Your first week"
@@ -6241,8 +6239,8 @@ msgid "Your goals, schedule, equipment and anything to look after. Under Level, 
 msgstr "Your goals, schedule, equipment and anything to look after. Under Level, pick what you can already do, like push-ups or pull-ups, so your workouts start at the right step."
 
 #: src/components/Today.tsx
-msgid "Your history is in. The weights on your next workouts now come from your own lifts."
-msgstr "Your history is in. The weights on your next workouts now come from your own lifts."
+msgid "Your history is in. The weights on your next workouts now come from your own sets."
+msgstr "Your history is in. The weights on your next workouts now come from your own sets."
 
 #: src/components/Membership.tsx
 msgid "Your last payment didn't go through. Update it in {store} to keep your membership."
@@ -6260,10 +6258,6 @@ msgstr "Your last workout of this programme, {0}."
 #: src/components/SummitSheet.tsx
 msgid "Your last workout of this programme."
 msgstr "Your last workout of this programme."
-
-#: src/components/Progress.tsx
-msgid "Your lifts"
-msgstr "Your lifts"
 
 #: src/components/Membership.tsx
 msgid "Your membership is back."

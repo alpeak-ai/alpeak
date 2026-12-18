@@ -903,7 +903,7 @@ def _resolve_short_loop(
                         new_session=new,
                         new_display_name=names,
                         # Always the server's words: the model's own dates can be wrong.
-                        rationale=i18n._("Add a {focus} session on {day}",
+                        rationale=i18n._("Add a {focus} workout on {day}",
                                          focus=i18n_content.focus_name(new.focus),
                                          day=session_edit.day_label(day)),
                     )
@@ -1026,7 +1026,7 @@ def _resolve_short_loop(
                         op=DiffOpType.set_session_status,
                         session_id=sid,
                         new_status=SessionStatus.skipped.value,
-                        rationale=op.rationale or i18n._("Resting this session to recover."),
+                        rationale=op.rationale or i18n._("Skipping this workout to recover."),
                     )
                 )
             else:
@@ -1196,8 +1196,8 @@ def _resolve_short_loop(
                     op=DiffOpType.adjust_intensity, session_id=sid,
                     prescription_id=op.prescription_id, intensity_delta=delta,
                     rationale=op.rationale or (
-                        i18n._("Backed off the intensity a touch.") if action == "ease"
-                        else i18n._("Pushed the intensity up a touch.")
+                        i18n._("Made it a little easier.") if action == "ease"
+                        else i18n._("Made it a little harder.")
                     ),
                 )
             )
@@ -1360,7 +1360,7 @@ def propose_short_loop(
         plan, catalog, equipment=equipment, injuries=list(injuries), on=on
     )
     if context is None:
-        return PlanDiff(scope="session", rationale=i18n._("There's no upcoming session to adjust."), loop_type=LoopType.short)
+        return PlanDiff(scope="session", rationale=i18n._("There's no upcoming workout to adjust."), loop_type=LoopType.short)
 
     system = (
         "You are an experienced strength coach adjusting a client's EXISTING training plan in "
@@ -1513,8 +1513,8 @@ def propose_medium_loop(
                     session_id=_session_of(plan, target_presc.id),
                     prescription_id=target_presc.id,
                     sets_delta=MAX_SETS_CHANGE_PER_PASS,
-                    rationale=i18n._("You've reached the top of the rep range on {exercise} {times} "
-                                     "times with reps to spare, so I'm adding a set to keep you "
+                    rationale=i18n._("You've done the most reps on {exercise} {times} "
+                                     "times with reps in reserve, so I'm adding a set to keep you "
                                      "progressing.", exercise=target_presc.display_name, times=beat_top),
                 )
             )

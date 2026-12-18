@@ -85,7 +85,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         "hard_efforts",
         i18n.N_("Hard efforts in workouts"),
-        i18n.N_("Short intervals or a body-weight circuit after the lifting, on some workouts."),
+        i18n.N_("Short intervals or a body-weight circuit after the strength exercises, on some workouts."),
         default="admins",
     ),
     Feature(

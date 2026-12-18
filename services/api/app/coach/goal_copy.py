@@ -16,7 +16,7 @@ _SPLIT_FROM = int(rulebook.get().rule("split.upper_lower.v1")["from_days"])
 
 #: Why ~2 sessions per muscle per week suits this goal (the frequency both shapes give).
 _TWICE_A_WEEK: dict[str, str] = {
-    rest.STRENGTH: i18n.N_("you practise every main lift about twice a week, plenty to keep "
+    rest.STRENGTH: i18n.N_("you practise every main exercise about twice a week, plenty to keep "
                    "getting stronger on limited time"),
     rest.HYPERTROPHY: i18n.N_("each muscle gets trained about twice a week, the sweet spot for "
                       "building muscle on limited time"),
@@ -45,7 +45,7 @@ def frequency_reason(goal: str | None, days: int | None) -> str:
     focus = rest.goal_focus(goal)
     lead = (
         i18n._("an upper/lower split means") if is_split(days)
-        else i18n._("with {days} days a week, full-body sessions mean", days=days or 3)
+        else i18n._("with {days} days a week, full-body workouts mean", days=days or 3)
     )
     return f"{lead} {i18n._(_TWICE_A_WEEK[focus])}"
 

@@ -250,7 +250,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
           {askWeights && (
             <button className="why-link" onClick={() => setWeights(true)}>
               {/* Every row already shows a first guess: the link changes it, it isn't a step to do first. */}
-              {main.some((p) => p.guess_kg != null) ? t`Add the weights you usually lift` : t`Set starting weights`}
+              {main.some((p) => p.guess_kg != null) ? t`Add the weights you usually use` : t`Set starting weights`}
             </button>
           )}
         </div>
@@ -387,8 +387,8 @@ function restLine(block: Prescription[], after: number | null): string | null {
       const a = after && after !== between ? fmtRest(after) : null
       if (a) {
         line = pause
-          ? t`One set of each with ${p} between. Rest ${r} between rounds, ${a} before the next exercise`
-          : t`One set of each. Rest ${r} between rounds, ${a} before the next exercise`
+          ? t`One set of each with ${p} between, then rest ${r}. After the last set, rest ${a}`
+          : t`One set of each, then rest ${r}. After the last set, rest ${a}`
       } else line = pause ? t`One set of each with ${p} between, then rest ${r}` : t`One set of each, then rest ${r}`
     }
   }

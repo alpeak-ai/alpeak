@@ -75,7 +75,7 @@ def test_thin_history_borrows_a_prior_and_widens_the_band(scenario):
     assert f["basis"] in ("blend", "prior")
     half = (f["weeks"][0]["high"] - f["weeks"][0]["mid"]) / f["weeks"][0]["mid"]
     assert half > 0.025
-    assert any("beginner" in w["text"] for w in f["why"])
+    assert any("your experience" in w["text"] for w in f["why"])
 
 
 def test_after_a_layoff_the_forecast_starts_under_the_old_level(scenario):

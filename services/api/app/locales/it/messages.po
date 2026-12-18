@@ -73,7 +73,7 @@ msgid "Hi {name},"
 msgstr "Ciao {name},"
 
 #: app/coach/ad_hoc.py
-msgid "Extra sessions before the plan starts"
+msgid "Extra workouts before the plan starts"
 msgstr "Allenamenti extra prima dell’inizio del programma"
 
 #: app/coach/ad_hoc.py
@@ -101,7 +101,7 @@ msgid "You missed {skipped} of {elapsed} workouts so far, so I'm easing back in 
 msgstr "Finora hai saltato {skipped} allenamenti su {elapsed}, quindi questa settimana si riparte con calma invece di aggiungere lavoro."
 
 #: app/coach/adaptation.py
-msgid "There's no upcoming session to adjust."
+msgid "There's no upcoming workout to adjust."
 msgstr "Non c’è nessun allenamento in arrivo da modificare."
 
 #: app/coach/adaptation.py
@@ -137,7 +137,7 @@ msgid "Same change on {day}"
 msgstr "Stessa modifica {day}"
 
 #: app/coach/adaptation.py
-msgid "You've reached the top of the rep range on {exercise} {times} times with reps to spare, so I'm adding a set to keep you progressing."
+msgid "You've done the most reps on {exercise} {times} times with reps in reserve, so I'm adding a set to keep you progressing."
 msgstr "Su {exercise} hai raggiunto il massimo delle ripetizioni previste {times} volte, e te ne restavano ancora, quindi aggiungo una serie per farti continuare a migliorare."
 
 #: app/coach/adaptation.py
@@ -150,7 +150,7 @@ msgstr "{exercise}: sotto il previsto, tolgo una serie"
 
 #: app/coach/adaptation.py
 #: app/coach/pending_proposal.py
-msgid "Add a {focus} session on {day}"
+msgid "Add a {focus} workout on {day}"
 msgstr "Aggiungi un allenamento {day}: {focus}"
 
 #: app/coach/adaptation.py
@@ -176,7 +176,7 @@ msgid "{exercise} behind forecast"
 msgstr "{exercise}: sotto il previsto"
 
 #: app/coach/adaptation.py
-msgid "Resting this session to recover."
+msgid "Skipping this workout to recover."
 msgstr "Questo allenamento lo saltiamo per recuperare."
 
 #: app/coach/adaptation.py
@@ -184,12 +184,12 @@ msgid "Easing a set on the next workout."
 msgstr "Una serie in meno nel prossimo allenamento."
 
 #: app/coach/adaptation.py
-msgid "Backed off the intensity a touch."
-msgstr "Intensità un po’ più bassa."
+msgid "Made it a little easier."
+msgstr "Un po’ più facile."
 
 #: app/coach/adaptation.py
-msgid "Pushed the intensity up a touch."
-msgstr "Intensità un po’ più alta."
+msgid "Made it a little harder."
+msgstr "Un po’ più impegnativo."
 
 #: app/coach/allowance.py
 msgid "You've used this month's coaching. Your coach is back on {resets}. Your plan, workout logging and sync keep working."
@@ -824,8 +824,8 @@ msgid "Two weeks in. Outside your workouts, how are the walking and eating going
 msgstr "Due settimane fatte. Fuori dagli allenamenti, come vanno camminate e alimentazione? È lì che si perde la maggior parte del peso."
 
 #: app/coach/check_ins.py
-msgid "Busy spell: for the next week, just the main lifts, {sets} sets each at your usual weights. That's enough to keep your strength, then your full workouts pick up again."
-msgid_plural "Busy spell: for the next {n} weeks, just the main lifts, {sets} sets each at your usual weights. That's enough to keep your strength, then your full workouts pick up again."
+msgid "Busy spell: for the next week, just the main exercises, {sets} sets each at your usual weights. That's enough to keep your strength, then your full workouts pick up again."
+msgid_plural "Busy spell: for the next {n} weeks, just the main exercises, {sets} sets each at your usual weights. That's enough to keep your strength, then your full workouts pick up again."
 msgstr[0] "Periodo intenso: per la prossima settimana solo gli esercizi principali, {sets} serie ciascuno con i pesi soliti. Basta per mantenere la forza, poi riprendono gli allenamenti completi."
 msgstr[1] "Periodo intenso: per le prossime {n} settimane solo gli esercizi principali, {sets} serie ciascuno con i pesi soliti. Basta per mantenere la forza, poi riprendono gli allenamenti completi."
 
@@ -966,7 +966,7 @@ msgid "One more set on the first exercise of each workout for the rest of this p
 msgstr "Una serie in più nel primo esercizio di ogni allenamento per il resto di questa fase, visto che era troppo facile."
 
 #: app/coach/check_ins.py
-msgid "Less time over the holidays: just the main lifts, a couple of sets each at your usual weights, until 3 January. Your full workouts pick up again after."
+msgid "Less time over the holidays: just the main exercises, a couple of sets each at your usual weights, until 3 January. Your full workouts pick up again after."
 msgstr "Meno tempo durante le feste: solo gli esercizi principali, un paio di serie ciascuno con i pesi soliti, fino al 3 gennaio. Poi riprendono gli allenamenti completi."
 
 #: app/coach/check_ins.py
@@ -1075,7 +1075,7 @@ msgid "Would you say you've got a solid base of training behind you?"
 msgstr "Diresti di avere una buona base di allenamento alle spalle?"
 
 #: app/coach/confirm_questions.py
-msgid "Would you call yourself an experienced lifter?"
+msgid "Have you been strength training for a few years?"
 msgstr "Ti alleni con i pesi da tanti anni?"
 
 #: app/coach/confirm_questions.py
@@ -1362,7 +1362,7 @@ msgid ", and your recovery readings are well below your usual lately, so recover
 msgstr ", e ultimamente i tuoi valori di recupero sono molto sotto il solito, quindi il recupero sembra al limite"
 
 #: app/coach/feed.py
-msgid "a returning lifter"
+msgid "someone coming back to training"
 msgstr "una persona che riprende con i pesi"
 
 #: app/coach/feed.py
@@ -1370,11 +1370,11 @@ msgid "a beginner"
 msgstr "alle prime armi"
 
 #: app/coach/feed.py
-msgid "an intermediate lifter"
+msgid "intermediate"
 msgstr "di livello intermedio"
 
 #: app/coach/feed.py
-msgid "an advanced lifter"
+msgid "advanced"
 msgstr "di livello avanzato"
 
 #: app/coach/feed.py
@@ -1386,11 +1386,11 @@ msgid "workouts around {minutes} min"
 msgstr "allenamenti di circa {minutes} min"
 
 #: app/coach/feed.py
-msgid "Your staple lifts: {lifts}."
+msgid "Your regular exercises: {lifts}."
 msgstr "I tuoi esercizi fissi: {lifts}."
 
 #: app/coach/feed.py
-msgid "Estimated best single lift: {lifts}."
+msgid "Estimated heaviest single rep: {lifts}."
 msgstr "Massimale stimato: {lifts}."
 
 #: app/coach/feed.py
@@ -1410,8 +1410,8 @@ msgid "From your history I'd call you {level}. Sound right?"
 msgstr "Dal tuo storico direi che sei {level}. Ti ritrovi?"
 
 #: app/coach/feed.py
-msgid "{n} strength session"
-msgid_plural "{n} strength sessions"
+msgid "{n} strength workout"
+msgid_plural "{n} strength workouts"
 msgstr[0] "{n} allenamento di forza"
 msgstr[1] "{n} allenamenti di forza"
 
@@ -1420,7 +1420,7 @@ msgid "you missed {missed} of {due} workouts in those weeks"
 msgstr "in quelle settimane hai saltato {missed} allenamenti su {due}"
 
 #: app/coach/forecast.py
-msgid "about {hours} h a week of {sports} outside the plan, loading your {muscles}"
+msgid "about {hours} h a week of {sports} outside the plan, working your {muscles}"
 msgstr "circa {hours} h a settimana di {sports} fuori dal programma, che affaticano {muscles}"
 
 #: app/coach/forecast.py
@@ -1428,7 +1428,7 @@ msgid "Your next plan starts from there and climbs a bit faster."
 msgstr "Il tuo prossimo programma parte da lì e sale un po’ più in fretta."
 
 #: app/coach/forecast.py
-msgid "**How your last plan went: what we expected and what you lifted**"
+msgid "**How your last plan went: what we expected and what you did**"
 msgstr "**Com’è andato il tuo ultimo programma: le previsioni e i pesi che hai fatto davvero**"
 
 #: app/coach/forecast.py
@@ -1468,7 +1468,7 @@ msgid "Below forecast, likely because {causes}. Your next plan starts from where
 msgstr "Sotto la previsione, probabilmente perché {causes}. Il prossimo programma riparte dal tuo livello attuale: è su questa causa che conviene intervenire."
 
 #: app/coach/forecast.py
-msgid "Below forecast with no visible cause: your next plan starts from where you are, with one less set on it while the load settles."
+msgid "Below forecast with no visible cause: your next plan starts from where you are, with one less set on it while your body catches up."
 msgstr "Sotto la previsione senza una causa evidente: il prossimo programma riparte dal tuo livello attuale, con una serie in meno finché il corpo non si adatta."
 
 #: app/coach/forecast.py
@@ -1480,7 +1480,7 @@ msgid "{lift}: the plan hasn't started yet."
 msgstr "{lift}: il programma non è ancora iniziato."
 
 #: app/coach/goal_copy.py
-msgid "you practise every main lift about twice a week, plenty to keep getting stronger on limited time"
+msgid "you practise every main exercise about twice a week, plenty to keep getting stronger on limited time"
 msgstr "fai ogni esercizio principale circa due volte a settimana, abbastanza per continuare a diventare più forte con poco tempo"
 
 #: app/coach/goal_copy.py
@@ -1508,7 +1508,7 @@ msgid "an upper/lower split means"
 msgstr "alternare parte alta e parte bassa vuol dire che"
 
 #: app/coach/goal_copy.py
-msgid "with {days} days a week, full-body sessions mean"
+msgid "with {days} days a week, full-body workouts mean"
 msgstr "con {days} giorni a settimana, allenamenti per tutto il corpo vogliono dire che"
 
 #: app/coach/hard_edit.py
@@ -1654,7 +1654,7 @@ msgid "After a long break, we ease back in"
 msgstr "Dopo una lunga pausa, si riparte con calma"
 
 #: app/coach/long_loop.py
-msgid "Your lifts are going down: a lighter week or a new plan may help"
+msgid "Your weights are going down: a lighter week or a new plan may help"
 msgstr "I tuoi pesi stanno calando: una settimana più leggera o un nuovo programma possono aiutare"
 
 #: app/coach/long_loop.py
@@ -2520,11 +2520,11 @@ msgid "Tell me which other day suits you and I'll fit it in."
 msgstr "Dimmi quale altro giorno ti va bene e lo inserisco."
 
 #: app/coach/orchestrator.py
-msgid "an extra {focus} session on {day}"
+msgid "an extra {focus} workout on {day}"
 msgstr "un allenamento in più {day} ({focus})"
 
 #: app/coach/orchestrator.py
-msgid "{count} extra {focus} sessions, on {days}"
+msgid "{count} extra {focus} workouts, on {days}"
 msgstr "{count} allenamenti in più ({focus}), {days}"
 
 #: app/coach/orchestrator.py
@@ -2679,8 +2679,8 @@ msgid "push, pull and legs"
 msgstr "spinta, trazione e gambe"
 
 #: app/coach/planner.py
-msgid "Stretch: one rung up from your {rung}. Stop the set when form slips; drop back a rung if you can't get the bottom of the rep range"
-msgstr "Un passo avanti rispetto a quello che fai ora ({rung}). Interrompi la serie quando la tecnica peggiora; torna indietro di un gradino se non arrivi al minimo delle ripetizioni"
+msgid "A step harder than your {rung}. Stop the set when your form slips; go back to the easier version if you can't reach the lowest number of reps"
+msgstr "Un po’ più difficile di {rung}. Interrompi la serie quando la tecnica peggiora; torna alla versione più facile se non arrivi al numero minimo di ripetizioni"
 
 #: app/coach/planner.py
 msgid "Short first week: your first full week starts Monday"
@@ -2703,7 +2703,7 @@ msgid "{goal}: {weeks} weeks, {shape}"
 msgstr "{goal}: {weeks} settimane, {shape}"
 
 #: app/coach/planner.py
-msgid "Ramp-up week after your break: lighter main lifts, and one more rep in reserve"
+msgid "Ramp-up week after your break: lighter main exercises, and one more rep in reserve"
 msgstr "Settimana di ripresa dopo la pausa: esercizi principali più leggeri, e una ripetizione in più in riserva"
 
 #: app/coach/planner.py
@@ -2955,7 +2955,7 @@ msgid "needs {equipment}, which you haven't said you have"
 msgstr "richiede {equipment}, che non hai detto di avere"
 
 #: app/coach/reply_guard.py
-msgid "loads the {regions} you need to protect"
+msgid "puts strain on the {regions} you need to protect"
 msgstr "sollecita {regions} che devi proteggere"
 
 #: app/coach/reply_guard.py
@@ -2967,7 +2967,7 @@ msgid "isn't done seated, and you train seated"
 msgstr "non si fa da seduti, e i tuoi allenamenti sono da seduti"
 
 #: app/coach/reply_guard.py
-msgid "an expert-level skill (only for advanced lifters)"
+msgid "an expert-level skill (only for very experienced people)"
 msgstr "un esercizio da esperti (solo per livelli avanzati)"
 
 #: app/coach/reply_guard.py
@@ -2999,7 +2999,7 @@ msgid "these fit instead: {exercises}"
 msgstr "al loro posto vanno bene: {exercises}"
 
 #: app/coach/rescheduler.py
-msgid "{event}. Ranked on the week's volume kept, recovery around it and how little the week changes."
+msgid "{event}. Ranked on how much of the week's training it keeps, recovery around it and how little the week changes."
 msgstr "{event}. Opzioni ordinate in base alle serie della settimana che restano, al recupero prima e dopo l’evento e a quanto poco cambia la settimana."
 
 #: app/coach/rescheduler.py
@@ -3134,8 +3134,8 @@ msgid "Go only as deep as feels fine for your knee, and skip it if it hurts."
 msgstr "Scendi solo finché il ginocchio non dà fastidio, e salta l’esercizio se fa male."
 
 #: app/coach/safety.py
-msgid "That sounds like a possible injury. I'll keep things conservative and avoid loading it — but if it's sharp, persistent, or worsening, please see a professional."
-msgstr "Sembra un possibile infortunio. Andrò con cautela ed eviterò di caricare quella zona, ma se il dolore è acuto, persistente o peggiora, fatti vedere da un professionista."
+msgid "That sounds like a possible injury. I'll keep things conservative and avoid straining it — but if it's sharp, persistent, or worsening, please see a professional."
+msgstr "Sembra un possibile infortunio. Andrò con cautela ed eviterò di sforzare quella zona, ma se il dolore è acuto, persistente o peggiora, fatti vedere da un professionista."
 
 #: app/coach/safety.py
 msgid "Noted some discomfort — I'll work around it and swap aggravating movements for gentler options today."
@@ -3331,7 +3331,7 @@ msgid "{weekday}'s workout is a little lighter after {activity}."
 msgstr "L’allenamento di {weekday} è un po’ più leggero dopo l’attività ({activity})."
 
 #: app/coach/sport_ease.py
-msgid "your session"
+msgid "your workout"
 msgstr "la tua attività"
 
 #: app/coach/start_day.py
@@ -3676,7 +3676,7 @@ msgid "Looking at your recent training"
 msgstr "Guardo i tuoi ultimi allenamenti"
 
 #: app/coach/turn_status.py
-msgid "Checking how your lifts are going"
+msgid "Checking how your exercises are going"
 msgstr "Controllo come vanno i tuoi esercizi"
 
 #: app/coach/turn_status.py
@@ -3780,8 +3780,8 @@ msgid "Hard efforts in workouts"
 msgstr "Sforzi intensi negli allenamenti"
 
 #: app/features.py
-msgid "Short intervals or a body-weight circuit after the lifting, on some workouts."
-msgstr "Brevi intervalli o un circuito a corpo libero dopo i pesi, in alcuni allenamenti."
+msgid "Short intervals or a body-weight circuit after the strength exercises, on some workouts."
+msgstr "Brevi intervalli o un circuito a corpo libero dopo gli esercizi di forza, in alcuni allenamenti."
 
 #: app/features.py
 msgid "“Did you like it?” on exercises"
@@ -4278,8 +4278,8 @@ msgid "Try {kg} kg, bar included"
 msgstr "Prova {kg} kg, bilanciere compreso"
 
 #: app/models/effort.py
-msgid "{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}"
-msgstr "{rounds} giri: intenso per {work}, tanto da riuscire a dire solo poche parole, poi facile per {easy}"
+msgid "{rounds} times: hard for {work}, so you can only say a few words, then easy for {easy}"
+msgstr "{rounds} volte: intenso per {work}, tanto da riuscire a dire solo poche parole, poi facile per {easy}"
 
 #: app/models/effort.py
 msgid "Hard for {time}: you can only say a few words"
@@ -4290,8 +4290,8 @@ msgid "Easy pace for {time}: you can still talk"
 msgstr "Ritmo facile per {time}: riesci ancora a parlare"
 
 #: app/models/effort.py
-msgid "Pick a weight you can lift for the reps shown, and no more"
-msgstr "Scegli un peso che riesci a sollevare per le ripetizioni indicate, e non di più"
+msgid "Pick a weight you can manage for the reps shown, and no more"
+msgstr "Scegli un peso con cui riesci a fare le ripetizioni indicate, e non di più"
 
 #: app/models/effort.py
 msgid "Start at {kg} kg, bar included"
@@ -4662,7 +4662,7 @@ msgstr "Sincronizzazione giornaliera fatta"
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Built for strength: main lifts go heavy for fewer reps, with long rests."
+msgid "Built for strength: main exercises go heavy for fewer reps, with long rests."
 msgstr "Pensato per la forza: gli esercizi principali sono pesanti, con meno ripetizioni e recuperi lunghi."
 
 #: app/rulebook/rules.json
@@ -4672,7 +4672,7 @@ msgstr "Pensato per i muscoli: ripetizioni moderate, con le ultime di ogni serie
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Built for general fitness: lighter loads, more reps and shorter rests."
+msgid "Built for general fitness: lighter weights, more reps and shorter rests."
 msgstr "Pensato per migliorare la forma fisica: pesi più leggeri, più ripetizioni e recuperi più brevi."
 
 #: app/rulebook/rules.json
@@ -4697,7 +4697,7 @@ msgstr "{rep_low}-{rep_high} ripetizioni pesanti, con {in_reserve} ripetizioni i
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rep_low}-{rep_high} reps on this smaller exercise: moderate loads grow muscle just as well, which saves the heavy work for the main lifts."
+msgid "{rep_low}-{rep_high} reps on this smaller exercise: moderate weights grow muscle just as well, which saves the heavy work for the main exercises."
 msgstr "{rep_low}-{rep_high} ripetizioni su questo esercizio più piccolo: pesi moderati fanno crescere i muscoli altrettanto bene, e il lavoro pesante resta per gli esercizi principali."
 
 #: app/rulebook/rules.json
@@ -4727,8 +4727,8 @@ msgstr "Una tenuta di {work_seconds} s: le tenute si dosano a tempo, non a ripet
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Bodyweight: no load to pick, so add reps across the range, then move to a harder version."
-msgstr "Corpo libero: nessun peso da scegliere, quindi aggiungi ripetizioni nell’intervallo, poi passa a una versione più difficile."
+msgid "Bodyweight: no weight to pick, so add reps up to the top number, then move to a harder version."
+msgstr "Corpo libero: nessun peso da scegliere, quindi aggiungi ripetizioni fino al massimo indicato, poi passa a una versione più difficile."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4767,7 +4767,7 @@ msgstr "Prime settimane: tieni {in_reserve} ripetizioni in riserva, mentre impar
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{sets} sets on the workout's main lift: a few more weekly sets on a lift add a little more strength."
+msgid "{sets} sets on the workout's main exercise: a few more weekly sets on an exercise add a little more strength."
 msgstr "{sets} serie sull’esercizio principale dell’allenamento: qualche serie in più a settimana su un esercizio aggiunge un po’ di forza."
 
 #: app/rulebook/rules.json
@@ -4857,7 +4857,7 @@ msgstr "Allenamenti {weekdays}, i giorni in cui ti alleni."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Keeps {muscles} work at least 48 h away from {activity}, which loads them too."
+msgid "Keeps {muscles} work at least 48 h away from {activity}, which works them too."
 msgstr "Tiene il lavoro per {muscles} ad almeno 48 h dall’attività ({activity}), che li affatica a sua volta."
 
 #: app/rulebook/rules.json
@@ -4902,12 +4902,12 @@ msgstr "Ogni allenamento per tutto il corpo tiene un esercizio per il core, cos�
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "First in the workout, while you're fresh: the lift you do first gains the most strength."
+msgid "First in the workout, while you're fresh: the exercise you do first gains the most strength."
 msgstr "Primo nell’allenamento, quando hai ancora tutte le energie: è sull’esercizio che fai per primo che guadagni più forza."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a deadlift-style lift, alternating, so the week covers both."
+msgid "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a deadlift-style exercise, alternating, so the week covers both."
 msgstr "{pattern} garantisce il lavoro per le gambe in questo allenamento per tutto il corpo: ogni giorno per tutto il corpo alterna uno squat e uno stacco, così la settimana li copre entrambi."
 
 #: app/rulebook/rules.json
@@ -4922,7 +4922,7 @@ msgstr "{pattern} apre questo allenamento: è quello che hai allenato meno ultim
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "A lift you already do, so it stays: when two lifts fit, the familiar one wins."
+msgid "An exercise you already do, so it stays: when two exercises fit, the familiar one wins."
 msgstr "Un esercizio che fai già, quindi resta: quando due esercizi vanno bene, vince quello che conosci."
 
 #: app/rulebook/rules.json
@@ -4932,13 +4932,13 @@ msgstr "Usa {equipment}, che preferisci."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "A step up from your {current}: stop the set when form slips, and go back to the easier version if you can't reach the bottom of the range."
-msgstr "Un passo avanti rispetto al tuo esercizio attuale ({current}): interrompi la serie quando la tecnica peggiora, e torna alla versione più facile se non arrivi al minimo dell’intervallo."
+msgid "A step up from your {current}: stop the set when your form slips, and go back to the easier version if you can't reach the lowest number of reps."
+msgstr "Un passo avanti rispetto al tuo esercizio attuale ({current}): interrompi la serie quando la tecnica peggiora, e torna alla versione più facile se non arrivi al numero minimo di ripetizioni."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "New to training: beginner-level exercises first; jumps, Olympic lifts and harder variations can come later."
-msgstr "Alle prime armi: prima esercizi di livello base; salti, sollevamenti olimpici e varianti più difficili possono arrivare dopo."
+msgid "New to training: beginner-level exercises first; jumps, Olympic weightlifting moves and harder variations can come later."
+msgstr "Alle prime armi: prima esercizi di livello base; salti, movimenti di sollevamento olimpico e varianti più difficili possono arrivare dopo."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -4967,12 +4967,12 @@ msgstr "{rest} tra le serie: il lavoro di forza pesante richiede recuperi lunghi
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rest} between sets: enough to keep the load up on the big lifts."
+msgid "{rest} between sets: enough to keep the weights up on the main exercises."
 msgstr "{rest} tra le serie: abbastanza per tenere alto il peso sugli esercizi principali."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rest} between sets: smaller exercises recover faster than the main lifts."
+msgid "{rest} between sets: smaller exercises recover faster than the main exercises."
 msgstr "{rest} tra le serie: negli esercizi complementari si recupera prima che in quelli principali."
 
 #: app/rulebook/rules.json
@@ -4997,8 +4997,8 @@ msgstr "{rest} tra le serie: i muscoli piccoli recuperano in fretta."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rest} between sets: a bit shorter for general fitness, still enough to lift well."
-msgstr "{rest} tra le serie: un po’ meno per migliorare la forma fisica, ma abbastanza per sollevare bene."
+msgid "{rest} between sets: a bit shorter for general fitness, still enough to do every set well."
+msgstr "{rest} tra le serie: un po’ meno per migliorare la forma fisica, ma abbastanza per fare bene ogni serie."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5012,8 +5012,8 @@ msgstr "{rest} tra le serie: recuperi brevi per la resistenza muscolare."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{rest} after each round, nothing between the exercises of a round."
-msgstr "{rest} dopo ogni giro, niente tra gli esercizi di un giro."
+msgid "{rest} after one set of each, no rest between them."
+msgstr "{rest} dopo una serie di ciascuno, senza recupero tra l’uno e l’altro."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5022,8 +5022,8 @@ msgstr "{rest} di recupero, come previsto per questo esercizio."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Add reps until every set reaches the top of the range, then add a little weight and start again at the bottom."
-msgstr "Aggiungi ripetizioni finché ogni serie non arriva al massimo dell’intervallo, poi aggiungi un po’ di peso e riparti dal minimo."
+msgid "Add reps until every set reaches the top number of reps, then add a little weight and start again at the lowest number."
+msgstr "Aggiungi ripetizioni finché ogni serie non arriva al massimo di ripetizioni, poi aggiungi un po’ di peso e riparti dal minimo."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5042,7 +5042,7 @@ msgstr "Di nuovo {weeks} settimane, come il tuo ultimo programma."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{weeks} weeks this time: some lifts slipped last plan, so the lighter week comes sooner."
+msgid "{weeks} weeks this time: some exercises slipped last plan, so the lighter week comes sooner."
 msgstr "{weeks} settimane questa volta: nell’ultimo programma alcuni esercizi sono calati, quindi la settimana più leggera arriva prima."
 
 #: app/rulebook/rules.json
@@ -5102,7 +5102,7 @@ msgstr "Settimana più leggera: {sets} serie invece di {base_sets}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Ramp-up first week after your break: one set fewer on each main lift, and one more rep in reserve."
+msgid "Ramp-up first week after your break: one set fewer on each main exercise, and one more rep in reserve."
 msgstr "Prima settimana di ripresa dopo la pausa: una serie in meno per ogni esercizio principale, e una ripetizione in più in riserva."
 
 #: app/rulebook/rules.json
@@ -5112,7 +5112,7 @@ msgstr "Settimana di ripresa: tieni {in_reserve} ripetizioni in riserva, mentre 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You're {age_band}: for the first {easy_weeks} weeks you keep one more rep in reserve, picks stay joint-friendly (no jumps or expert-level lifts), and each workout ends with a short balance finisher. Warm up a few minutes longer than you think you need."
+msgid "You're {age_band}: for the first {easy_weeks} weeks you keep one more rep in reserve, picks stay joint-friendly (no jumps or expert-level exercises), and each workout ends with a few minutes of balance work. Warm up a few minutes longer than you think you need."
 msgstr "Per la tua età ({age_band}): nelle prime {easy_weeks} settimane tieni una ripetizione in più in riserva, gli esercizi scelti rispettano le articolazioni (niente salti né esercizi da esperti) e ogni allenamento finisce con un breve lavoro di equilibrio. Scaldati qualche minuto in più di quanto pensi che serva."
 
 #: app/rulebook/rules.json
@@ -5122,7 +5122,7 @@ msgstr "Prime settimane per la tua età ({age_band}): tieni {in_reserve} ripetiz
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "A short balance finisher: balance work on 3 or more days a week is part of strength training from 60."
+msgid "A few minutes of balance work at the end: balance work on 3 or more days a week is part of strength training from 60."
 msgstr "Un breve lavoro di equilibrio per finire: dai 60 anni, l’equilibrio 3 o più giorni a settimana fa parte dell’allenamento di forza."
 
 #: app/rulebook/rules.json
@@ -5137,8 +5137,8 @@ msgstr "Prima settimana: tieni {in_reserve} ripetizioni in riserva, mentre prend
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Your sex doesn't change which exercises you do or how hard you train: the same principles apply. Starting weights come from what you lift."
-msgstr "Il sesso non cambia gli esercizi che fai né quanto ti alleni duramente: valgono gli stessi principi. I pesi di partenza vengono da quello che sollevi."
+msgid "Your sex doesn't change which exercises you do or how hard you train: the same principles apply. Starting weights come from the weights you use."
+msgstr "Il sesso non cambia gli esercizi che fai né quanto ti alleni duramente: valgono gli stessi principi. I pesi di partenza vengono dai pesi che usi."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5147,18 +5147,18 @@ msgstr "Parti da circa {kg} kg: calcolato dalle tue migliori serie recenti, per 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Start around {kg} kg: worked out from the weight you told me you usually lift, for {reps} reps with {in_reserve} in reserve."
+msgid "Start around {kg} kg: worked out from the weight you told me you usually use, for {reps} reps with {in_reserve} in reserve."
 msgstr "Parti da circa {kg} kg: calcolato dal peso che mi hai detto di usare di solito, per {reps} ripetizioni con {in_reserve} in riserva."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps with {in_reserve} in reserve."
+msgid "Start around {kg} kg: worked out from the weights you used last workout, for {reps} reps with {in_reserve} in reserve."
 msgstr "Parti da circa {kg} kg: calcolato dall’ultimo allenamento, per {reps} ripetizioni con {in_reserve} in riserva."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "First guess: {kg} kg. If your first set feels too light or too heavy, change it; your next workouts start from what you lift."
-msgstr "Prima stima: {kg} kg. Se la prima serie ti sembra troppo leggera o troppo pesante, cambia peso; i prossimi allenamenti partono da quello che sollevi."
+msgid "First guess: {kg} kg. If your first set feels too light or too heavy, change it; your next workouts start from the weights you use."
+msgstr "Prima stima: {kg} kg. Se la prima serie ti sembra troppo leggera o troppo pesante, cambia peso; i prossimi allenamenti partono dai pesi che usi."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5172,7 +5172,7 @@ msgstr "Tiene un esercizio per ogni movimento allenato in questo allenamento."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Running or riding alongside lifting doesn't cost muscle or strength; keep hard endurance work away from workouts that need power."
+msgid "Running or riding alongside strength training doesn't cost muscle or strength; keep hard endurance work away from workouts that need power."
 msgstr "Correre o pedalare oltre ai pesi non fa perdere muscoli né forza; tieni il lavoro di resistenza intenso lontano dagli allenamenti che richiedono esplosività."
 
 #: app/rulebook/rules.json
@@ -5187,12 +5187,12 @@ msgstr "Gli allenamenti mantengono i muscoli mentre perdi grasso. Il grasso si p
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts."
+msgid "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts."
 msgstr "Muoversi di più fa parte del programma, non solo i pesi: ogni allenamento finisce con qualche minuto di cardio. Nell’arco della settimana, punta a circa {weekly_minutes} minuti di attività in cui respiri più forte ma riesci ancora a parlare. Le camminate veloci contano, quindi la maggior parte può avvenire fuori dagli allenamenti."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Moving more is part of the plan, not only lifting: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}."
+msgid "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}."
 msgstr "Muoversi di più fa parte del programma, non solo i pesi: ogni allenamento finisce con qualche minuto di cardio. Nell’arco della settimana, punta a circa {weekly_minutes} minuti di attività in cui respiri più forte ma riesci ancora a parlare. Quello che fai già conta: {activities}."
 
 #: app/rulebook/rules.json
@@ -5217,23 +5217,23 @@ msgstr "Sforzi brevi e intensi per finire, visto che ti piacciono. Intenso vuol 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "A short circuit to finish: {work} seconds hard on each move, {rest} seconds rest, then the next. Hard means you can only say a few words. It comes after the lifting, so it takes nothing from your strength."
+msgid "A short circuit to finish: {work} seconds hard on each move, {rest} seconds rest, then the next. Hard means you can only say a few words. It comes after the strength exercises, so it takes nothing from your strength."
 msgstr "Un breve circuito per finire: {work} secondi intensi su ogni movimento, {rest} secondi di recupero, poi il successivo. Intenso vuol dire che riesci a dire solo poche parole. Viene dopo i pesi, quindi non toglie niente alla tua forza."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Some workouts end with a few minutes of short hard efforts instead of steady cardio. They come after the lifting and never the day before a leg workout, so your legs recover in time."
+msgid "Some workouts end with a few minutes of short hard efforts instead of steady cardio. They come after the strength exercises and never the day before a leg workout, so your legs recover in time."
 msgstr "Alcuni allenamenti finiscono con qualche minuto di sforzi brevi e intensi invece del cardio costante. Vengono dopo i pesi e mai il giorno prima di un allenamento per le gambe, così le gambe recuperano in tempo."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You like hard efforts, so some workouts end with a few minutes of them. They come after the lifting and never the day before a leg workout, so your legs recover in time."
+msgid "You like hard efforts, so some workouts end with a few minutes of them. They come after the strength exercises and never the day before a leg workout, so your legs recover in time."
 msgstr "Ti piacciono gli sforzi intensi, quindi alcuni allenamenti finiscono con qualche minuto di sforzi. Vengono dopo i pesi e mai il giorno prima di un allenamento per le gambe, così le gambe recuperano in tempo."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "The hard training you already do on your own counts, so your workouts have fewer rounds of hard efforts."
-msgstr "L’allenamento intenso che fai già per conto tuo conta, quindi i tuoi allenamenti hanno meno giri di sforzi intensi."
+msgid "The hard training you already do on your own counts, so your workouts have fewer hard efforts."
+msgstr "L’allenamento intenso che fai già per conto tuo conta, quindi i tuoi allenamenti hanno meno sforzi intensi."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5257,7 +5257,7 @@ msgstr "Qualche minuto di respirazione e lavoro sul pavimento pelvico per riatti
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "To start, nothing in your plan asks you to lift your whole body weight (no pull-ups, dips or hanging rows) and nothing jumps: machines, cables and dumbbells do the pulling, so you can train hard without straining your joints."
+msgid "To start, nothing in your plan asks you to pull or push your whole body weight (no pull-ups, dips or hanging rows) and nothing jumps: machines, cables and dumbbells do the pulling, so you can train hard without straining your joints."
 msgstr "All’inizio niente nel tuo programma ti chiede di sollevare tutto il peso del corpo (niente trazioni, dip o rematore inverso) e niente salti: macchine, cavi e manubri fanno il lavoro di trazione, così puoi allenarti duramente senza sforzare le articolazioni."
 
 #: app/rulebook/rules.json
@@ -5267,7 +5267,7 @@ msgstr "Ogni allenamento si fa da seduti: parte alta e core dalla sedia, e cardi
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "New to lifting: the dumbbell or machine version first, to learn the movement; the barbell version comes once you've practised it."
+msgid "New to strength training: the dumbbell or machine version first, to learn the movement; the barbell version comes once you've practised it."
 msgstr "Alle prime armi con i pesi: prima la versione con manubri o alla macchina, per imparare il movimento; la versione con bilanciere arriva dopo un po’ di pratica."
 
 #: app/rulebook/rules.json
@@ -5282,7 +5282,7 @@ msgstr "L’allenamento di forza progressivo con lavoro di equilibrio contrasta 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "About 1.6 g of protein per kg a day covers most of what lifting needs; up to 2.2 g/kg covers almost everyone."
+msgid "About 1.6 g of protein per kg a day covers most of what strength training needs; up to 2.2 g/kg covers almost everyone."
 msgstr "Circa 1,6 g di proteine per kg al giorno coprono quasi tutto quello che serve per allenarsi con i pesi; fino a 2,2 g/kg coprono quasi tutti."
 
 #: app/rulebook/rules.json
@@ -5297,17 +5297,17 @@ msgstr "La variabilità della frequenza cardiaca si legge come tendenza su più 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Up to {budget} new exercises by choice this plan (novelty: {appetite}); the rest stays as you know it, so your progress shows."
-msgstr "Fino a {budget} esercizi nuovi a scelta in questo programma (novità: {appetite}); tutto il resto non cambia, così i progressi si vedono."
+msgid "Up to {budget} new exercises this plan; the rest stays as you know it, so your progress shows."
+msgstr "Fino a {budget} esercizi nuovi in questo programma; tutto il resto non cambia, così i progressi si vedono."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "No new exercises by choice this plan (novelty: low): you keep the ones you know, and only a slot nothing you know can fill gets a new one."
-msgstr "Nessun esercizio nuovo a scelta in questo programma (novità: bassa): tieni quelli che conosci, e un esercizio nuovo entra solo dove nessuno di questi va bene."
+msgid "No new exercises this plan: you keep the ones you know, and only a place none of them can fill gets a new one."
+msgstr "Nessun esercizio nuovo in questo programma: tieni quelli che conosci, e un esercizio nuovo entra solo dove nessuno di questi va bene."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "You did this last plan, so it stays: keeping a lift for a plan is what lets progress be measured."
+msgid "You did this last plan, so it stays: keeping an exercise for a plan is what lets progress be measured."
 msgstr "L’hai fatto nell’ultimo programma, quindi resta: tenere un esercizio per tutto un programma è ciò che permette di misurare i progressi."
 
 #: app/rulebook/rules.json
@@ -5317,18 +5317,18 @@ msgstr "Nuovo: sostituisce {old}, su cui non hai migliorato il tuo record negli 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "New: replaces {old} after {blocks} plans on it. Same kind of movement, a fresh angle; main lifts stay put."
+msgid "New: replaces {old} after {blocks} plans on it. Same kind of movement, a fresh angle; main exercises stay put."
 msgstr "Nuovo: sostituisce {old} dopo {blocks} programmi. Stesso tipo di movimento, un’angolazione nuova; gli esercizi principali restano."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "New: replaces {old} after a plan on it. Same kind of movement, a fresh angle; main lifts stay put."
+msgid "New: replaces {old} after a plan on it. Same kind of movement, a fresh angle; main exercises stay put."
 msgstr "Nuovo: sostituisce {old} dopo un programma. Stesso tipo di movimento, un’angolazione nuova; gli esercizi principali restano."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "New to you: nothing you've done fits this slot, so it's a fresh pick."
-msgstr "Nuovo per te: niente di quello che hai fatto va bene per questo posto, quindi è una scelta nuova."
+msgid "New to you: nothing you've done fits here, so it's a fresh pick."
+msgstr "Nuovo per te: niente di quello che hai fatto va bene qui, quindi è una scelta nuova."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5357,7 +5357,7 @@ msgstr "Hai rifiutato {count} esercizi nuovi {family}, quindi lì non ne vengono
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{lift} is one of this plan's main lifts and you have logged weights on it, so the plan forecasts it."
+msgid "{lift} is one of this plan's main exercises and you have logged weights on it, so the plan forecasts it."
 msgstr "{lift} è uno degli esercizi principali di questo programma e hai dei pesi segnati, quindi il programma fa una previsione."
 
 #: app/rulebook/rules.json
@@ -5367,13 +5367,13 @@ msgstr "Il tuo ritmo su {lift}: circa {rate}% a settimana, da {points} settimane
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Your {points} weeks of logs on {lift} mixed with a typical rate for a {level} lifter: about {rate}% a week."
-msgstr "Le tue {points} settimane di dati su {lift} combinate con un ritmo tipico per il tuo livello ({level}): circa {rate}% a settimana."
+msgid "Your {points} weeks of logs on {lift} mixed with a typical rate for your experience: about {rate}% a week."
+msgstr "Le tue {points} settimane di dati su {lift} combinate con un ritmo tipico per la tua esperienza: circa {rate}% a settimana."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Not enough history on {lift} for your own rate yet, so a typical rate for a {level} lifter: about {rate}% a week."
-msgstr "Non c’è ancora abbastanza storico su {lift} per un ritmo tuo, quindi uso un ritmo tipico per il tuo livello ({level}): circa {rate}% a settimana."
+msgid "Not enough history on {lift} for your own rate yet, so a typical rate for your experience: about {rate}% a week."
+msgstr "Non c’è ancora abbastanza storico su {lift} per un ritmo tuo, quindi uso un ritmo tipico per la tua esperienza: circa {rate}% a settimana."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5462,13 +5462,13 @@ msgstr "Hai dormito poco e non hai recuperato del tutto, quindi l’allenamento 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{minutes} minutes of easy cardio, then moves for today's lifts, just before you start: warm muscles lift better."
-msgstr "{minutes} minuti di cardio facile, poi movimenti per gli esercizi di oggi, subito prima di iniziare: con i muscoli caldi si solleva meglio."
+msgid "{minutes} minutes of easy cardio, then moves for today's exercises, just before you start: warm muscles work better."
+msgstr "{minutes} minuti di cardio facile, poi movimenti per gli esercizi di oggi, subito prima di iniziare: i muscoli caldi lavorano meglio."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "{minutes} minutes of moves for today's lifts, just before you start: warm muscles lift better."
-msgstr "{minutes} minuti di movimenti per gli esercizi di oggi, subito prima di iniziare: con i muscoli caldi si solleva meglio."
+msgid "{minutes} minutes of moves for today's exercises, just before you start: warm muscles work better."
+msgstr "{minutes} minuti di movimenti per gli esercizi di oggi, subito prima di iniziare: i muscoli caldi lavorano meglio."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
@@ -5482,7 +5482,7 @@ msgstr "Prima una serie più leggera ({sets}) per prendere confidenza con il pes
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Moves rather than long stretches before lifting: long holds cost a little strength."
+msgid "Moves rather than long stretches before your workout: long holds cost a little strength."
 msgstr "Movimenti invece di lunghi allungamenti prima dei pesi: le tenute lunghe tolgono un po’ di forza."
 
 #: app/rulebook/rules.json

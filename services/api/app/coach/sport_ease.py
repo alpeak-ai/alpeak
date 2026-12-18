@@ -118,7 +118,7 @@ def ease_after(c: Container, user_id: str, activities: list[ActivitySummary], *,
         with i18n.use(user.locale):
             note = i18n._("{weekday}'s workout is a little lighter after {activity}.",
                           weekday=i18n.day_name(session.date),
-                          activity=name or i18n._("your session"))
+                          activity=name or i18n._("your workout"))
         pending_proposal.applied(user, plan.id, [note], before=before, after_version=after.version)
         c.repo.save_user_model(user)
         plans[-1] = after

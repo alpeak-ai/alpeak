@@ -140,7 +140,7 @@ def analysis_done_message(
     summary = _summary_lines(by_key, sessions)
     if sessions:
         lines = [i18n._(_SAID[3], sessions=i18n.ngettext(
-            "{n} strength session", "{n} strength sessions", sessions))]
+            "{n} strength workout", "{n} strength workouts", sessions))]
     else:
         lines = [i18n._(_SAID[4])]
     lines.extend(summary)
@@ -193,7 +193,7 @@ def _summary_lines(by_key: dict, sessions: int = PATTERN_SESSIONS) -> list[str]:
         out.append(line + ".")
     top = _val(by_key, "preferred_exercises")
     if isinstance(top, list) and top:
-        out.append("- " + i18n._("Your staple lifts: {lifts}.", lifts=", ".join(top[:3])))
+        out.append("- " + i18n._("Your regular exercises: {lifts}.", lifts=", ".join(top[:3])))
     maxes = sorted(
         ((t.metadata.get("exercise") or k.split(":", 1)[1].replace("_", " ").title(), t.value)
          for k, t in by_key.items()
@@ -202,7 +202,7 @@ def _summary_lines(by_key: dict, sessions: int = PATTERN_SESSIONS) -> list[str]:
         key=lambda kv: -kv[1],
     )[:3]
     if maxes:
-        out.append("- " + i18n._("Estimated best single lift: {lifts}.", lifts=", ".join(
+        out.append("- " + i18n._("Estimated heaviest single rep: {lifts}.", lifts=", ".join(
             f"{n} ~{v:.0f} kg" for n, v in maxes)))
     hrv, rhr, z = (_val(by_key, k) for k in ("hrv_baseline_ms", "rhr_baseline_bpm", "hrv_readiness"))
     if hrv or rhr:
@@ -222,9 +222,9 @@ def _summary_lines(by_key: dict, sessions: int = PATTERN_SESSIONS) -> list[str]:
                                  "back in.", days=idle))
     exp = _val(by_key, "experience_level")
     if exp:
-        label = {"returning": i18n.N_("a returning lifter"), "beginner": i18n.N_("a beginner"),
-                 "intermediate": i18n.N_("an intermediate lifter"),
-                 "advanced": i18n.N_("an advanced lifter")}
+        label = {"returning": i18n.N_("someone coming back to training"), "beginner": i18n.N_("a beginner"),
+                 "intermediate": i18n.N_("intermediate"),
+                 "advanced": i18n.N_("advanced")}
         shown = i18n._(label[str(exp)]) if str(exp) in label else str(exp)
         out.append("- " + i18n._("From your history I'd call you {level}. Sound right?", level=shown))
     return out

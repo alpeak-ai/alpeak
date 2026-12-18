@@ -305,7 +305,7 @@ _FLAG_LEVEL = {"injury": "caution", "pain": "caution", "soreness": "info"}
 _FLAG_MESSAGE = {  # shown with _()
     "injury": i18n.N_(
         "That sounds like a possible injury. I'll keep things conservative and "
-        "avoid loading it — but if it's sharp, persistent, or worsening, please "
+        "avoid straining it — but if it's sharp, persistent, or worsening, please "
         "see a professional."
     ),
     "pain": i18n.N_(

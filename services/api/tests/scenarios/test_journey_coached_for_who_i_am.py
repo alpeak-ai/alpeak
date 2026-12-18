@@ -160,7 +160,7 @@ def test_cardio_reads_as_an_easy_pace(scenario, name):
             if s.exercise(p["exercise_id"]).category == "cardio"]
     # A pace, never a weight: steady, or a fat-loss plan's short hard efforts
     # (cardio.intervals_fat_loss.v1).
-    assert cues and all(c.startswith("Easy pace for ") or re.match(r"\d+ rounds: hard for ", c)
+    assert cues and all(c.startswith("Easy pace for ") or re.match(r"\d+ times: hard for ", c)
                         for c in cues), cues
 
 

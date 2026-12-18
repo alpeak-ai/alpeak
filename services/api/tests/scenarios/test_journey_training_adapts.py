@@ -38,7 +38,7 @@ def test_watch_workout_on_a_planned_day_marks_the_session_done(scenario):
     after = {ses["id"]: ses for ses in s.sessions(s.plan(plan["id"]))}
     folded = after[recent[-1]["id"]]
     assert folded["status"] == "done", folded["status"]
-    assert any(m["role"] == "assistant" and "session" in m["content"].lower()
+    assert any(m["role"] == "assistant" and "marked done" in m["content"].lower()
                for m in s.coach_messages()), "post-pull review should reach the coach thread"
 
 

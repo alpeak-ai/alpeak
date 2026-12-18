@@ -17,7 +17,7 @@ from .harness import Scenario
 
 def _stretches(s: Scenario, plan: dict) -> set[str]:
     return {p["display_name"] for sess in s.sessions(plan) for p in sess["prescriptions"]
-            if (p.get("notes") or "").startswith("Stretch")}
+            if (p.get("notes") or "").startswith("A step harder than")}
 
 
 def _gaps(s: Scenario, plan: dict) -> dict[str, int]:

@@ -1085,8 +1085,14 @@ const swapPath = (planId: string, sessionId: string, prescriptionId: string) =>
 
 /** GET …/prescriptions/{id}/swap — what an exercise can be swapped for, best first. */
 export async function swapOptions(planId: string, sessionId: string, prescriptionId: string): Promise<DoneOption[]> {
-  return (await json<{ options: DoneOption[] }>(
-    await apiFetch(swapPath(planId, sessionId, prescriptionId)))).options
+  return (await swapChoices(planId, sessionId, prescriptionId)).options
+}
+
+/** The swap list, and with none, why when something of theirs empties it (an injury,
+ *  exercises they'd rather not do, their equipment). */
+export async function swapChoices(planId: string, sessionId: string, prescriptionId: string): Promise<{ options: DoneOption[]; none_reason?: string | null }> {
+  return json<{ options: DoneOption[]; none_reason?: string | null }>(
+    await apiFetch(swapPath(planId, sessionId, prescriptionId)))
 }
 
 /** An exercise that can be done in a slot: how a weight on it is logged (per dumbbell or

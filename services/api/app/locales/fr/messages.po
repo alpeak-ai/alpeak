@@ -1271,6 +1271,22 @@ msgid "busy"
 msgstr "occupé"
 
 #: app/coach/exercise_swap.py
+msgid "The other options don't suit your injury."
+msgstr "Les autres exercices ne vont pas avec ta blessure."
+
+#: app/coach/exercise_swap.py
+msgid "The other options are ones you'd rather not do."
+msgstr "Les autres exercices sont ceux que tu préfères éviter."
+
+#: app/coach/exercise_swap.py
+msgid "Nothing else works this muscle with your equipment."
+msgstr "Avec ton équipement, rien d’autre ne fait travailler ce muscle."
+
+#: app/coach/exercise_swap.py
+msgid "The other options are already in this workout."
+msgstr "Les autres exercices possibles sont déjà dans cette séance."
+
+#: app/coach/exercise_swap.py
 msgid "{new} from now on. {old} won't come back."
 msgstr "{new} à partir de maintenant. {old} ne reviendra pas."
 

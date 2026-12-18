@@ -160,6 +160,9 @@ class SwapOption(BaseModel):
 
 class SwapOptionsOut(BaseModel):
     options: list[SwapOption]
+    # With no options: why, when something of the athlete's empties the list (an injury,
+    # exercises they don't want, their equipment); None when nothing else fits at all.
+    none_reason: str | None = None
 
 
 class SwapRequest(BaseModel):
@@ -230,7 +233,9 @@ def swap_options(plan_id: str, session_id: str, prescription_id: str,
     slot = next((p for s in plan.all_sessions() if s.id == session_id
                  for p in s.prescriptions if p.id == prescription_id), None)
     user = c.repo.get_user_model(user_id)
-    return SwapOptionsOut(options=[_option(e, slot, user) for e in found])
+    reason = exercise_swap.why_none(c.repo, c.catalog, plan, session_id, prescription_id) \
+        if not found and not done else None
+    return SwapOptionsOut(options=[_option(e, slot, user) for e in found], none_reason=reason)
 
 
 @router.post(_SWAP_PATH, response_model=SwapOut)

@@ -22,6 +22,7 @@ import { nativePlatform } from './native'
 import { errMsg } from './lib/sessionOps'
 import { readCachedPlan, writeCachedPlan } from './localData'
 import { getPendingCount, syncQueue } from './offlineQueue'
+import { prefetchMembership } from './lib/membership'
 import { i18n, setGrammaticalForm } from './i18n'
 import type { ChatMessageOut, ChatStatus, Health, Integrations, OnboardingState, Plan, PlanReport, ProfileOut, SyncJob, UsageSummary } from './types'
 import type { Msg } from './components/Coach'
@@ -416,6 +417,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void reloadProfile()
     void reloadStatus()
     void refreshPending()
+    // Settings' Membership row: read now so it's there when Settings opens, not after.
+    prefetchMembership()
     getChatMessages(CHAT_PAGE)
       .then((history) => {
         setMessages(toMsgs(history))

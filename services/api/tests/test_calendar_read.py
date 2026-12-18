@@ -92,6 +92,7 @@ def test_a_busy_evening_on_a_workout_day_moves_the_week_with_undo(client):
     assert r.status_code == 200, r.text
     out = r.json()
     assert "Your calendar is full on" in out["note"] and out["undo_version"]
+    assert out["plan_id"] == plan.id
 
     after = cont.repo.get_plan(plan.id)
     moved = next(s for s in after.all_sessions() if s.id == first.id)

@@ -51,6 +51,10 @@ class Job:
     add: list[PlannedEvent] = field(default_factory=list)
     drop: set[str] = field(default_factory=set)
     dialogue: list[dict] | None = None
+    # Written because their phone calendar changed (app/coach/calendar_read.py), not because
+    # they said something: the answer is reviewed once more, a week that stays as it was
+    # says nothing, and a saved change also comes as a notification.
+    calendar: bool = False
 
 
 def start(container, job: Job) -> threading.Thread:
@@ -109,10 +113,11 @@ def _write(c, job: Job) -> None:
         try:
             w = week_writer.write(c.repo, c.catalog, c.gateway, plan, job.said,
                                   through=job.through, add=job.add, drop=job.drop,
-                                  dialogue=job.dialogue)
+                                  dialogue=job.dialogue, review=job.calendar)
         except (week_writer.WriterGaveUp, LLMUnusableError, LLMNotConfiguredError) as exc:
             logger.warning("week writer gave up, week left as it was: %s", exc)
-            _post(c, job.user_id, i18n._(GAVE_UP))
+            if not job.calendar:  # nobody asked: a calendar change that fails says nothing
+                _post(c, job.user_id, i18n._(GAVE_UP))
             return
         except PlanVersionConflict:
             continue
@@ -122,6 +127,8 @@ def _write(c, job: Job) -> None:
             if preview.ops else None
         if preview.ops and saved is None:
             continue  # it no longer saves on the plan as it is now: written again
+        if job.calendar and saved is None:
+            return  # the calendar changed nothing in their weeks: nothing to say
         text = w.summary or i18n._("Your week works as it is.")
         replies = None
         if w.ask_equipment:
@@ -133,8 +140,25 @@ def _write(c, job: Job) -> None:
                        for k in away.KIT_CHOICES]
         card = saved.model_dump(mode="json") if saved is not None else None
         _post(c, job.user_id, text, card=card, quick_replies=replies)
+        if job.calendar:
+            _notify(c, job.user_id)
         return
-    _post(c, job.user_id, i18n._(GAVE_UP))
+    if not job.calendar:
+        _post(c, job.user_id, i18n._(GAVE_UP))
+
+
+#: The notification when the weeks were written around their calendar.
+CALENDAR_DONE = i18n.N_("Your coach adjusted your week around your calendar.")
+
+
+def _notify(c, user_id: str) -> None:
+    from app import push
+
+    try:
+        push.queue(c.settings, c.repo, user_id, push.WEEK, i18n._(CALENDAR_DONE),
+                   route="/coach")
+    except Exception:  # the chat already has it
+        logger.exception("couldn't queue the calendar notification")
 
 
 def _post(c, user_id: str, text: str, *, card: dict | None = None,

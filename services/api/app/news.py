@@ -50,6 +50,18 @@ class Announcement:
     note: str = ""  # N_: one line for admins (who it reaches, what to know)
 
 
+def _uses_the_phone_app(repo: Repository, user_id: str) -> bool:
+    """Has the phone app (a phone that gets notifications, or joined from the app) and
+    hasn't let it read the calendar yet (app/coach/calendar_read.py)."""
+    user = repo.get_user_model(user_id)
+    if user.calendar_blocks:
+        return False
+    if user.push_devices:
+        return True
+    came = repo.get_came_from(user_id)
+    return came is not None and came.platform in ("ios", "android")
+
+
 ANNOUNCEMENTS: tuple[Announcement, ...] = (
     Announcement(
         "stretching",
@@ -71,12 +83,14 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         note=i18n.N_("Already in programmes to get fitter or lose fat. Asking adds them to the workouts left."),
     ),
     Announcement(
-        "calendar_feed",
-        i18n.N_("Your workouts in your calendar"),
-        i18n.N_("A private link puts your workouts in Google, Apple or Outlook Calendar, and keeps them up to date."),
+        "calendar",
+        i18n.N_("Workouts that fit your calendar"),
+        i18n.N_("Your coach can now move workouts around busy evenings and trips in your phone's calendar. The app only sees when you're busy."),
         i18n.N_("Open Settings"),
         route="/settings",
         switch="calendar_feed",
+        applies=lambda repo, user_id: _uses_the_phone_app(repo, user_id),
+        note=i18n.N_("Reaches members who use the phone app and haven't allowed calendar access yet. Send it once the app version that reads the calendar is in the stores."),
     ),
     Announcement(
         "garmin",

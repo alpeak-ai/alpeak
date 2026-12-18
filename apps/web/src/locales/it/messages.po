@@ -887,6 +887,10 @@ msgstr "tutti i membri questo mese, esclusi i tuoi dati"
 msgid "All your data is deleted: your plan, logged workouts, profile and chat with the coach. Connected apps are disconnected."
 msgstr "Tutti i tuoi dati sono stati eliminati: il programma, gli allenamenti segnati, il profilo e la chat con il coach. Le app collegate sono state scollegate."
 
+#: src/components/CalendarAsk.tsx
+msgid "Allow"
+msgstr "Consenti"
+
 #: src/components/UpdatingNotice.tsx
 msgid "Alpeak is updating. Back in a moment."
 msgstr "Alpeak si sta aggiornando. Sarà di nuovo disponibile tra un attimo."
@@ -1363,6 +1367,10 @@ msgstr "Salvato"
 #: src/components/AdminInsights.tsx
 msgid "Check-ins"
 msgstr "Check-in"
+
+#: src/store.tsx
+msgid "Checking your week against your calendar…"
+msgstr "Il tuo coach sta controllando la settimana in base al tuo calendario…"
 
 #: src/components/LoginPage.tsx
 msgid "Checking…"
@@ -2709,6 +2717,10 @@ msgstr "Se arrivi da un link con un codice breve, come una pubblicità o un post
 msgid "If you know it"
 msgstr "Se lo sai"
 
+#: src/components/Consent.tsx
+msgid "If you let the phone app read your calendar, it looks at the next three weeks on your phone and sends only when you're busy, travelling or doing sport, never the names, places, notes or guests of your events. Your coach moves workouts around them. Only the next three weeks are kept. Turn calendar access off in your phone's settings and what was sent is deleted the next time you open the app."
+msgstr "Se permetti all’app di leggere il tuo calendario, guarda le prossime tre settimane sul telefono e invia solo quando hai impegni, sei in viaggio o fai sport, mai i nomi, i luoghi, le note o gli invitati dei tuoi eventi. Il tuo coach sposta gli allenamenti di conseguenza. Vengono conservate solo le prossime tre settimane. Se togli l’accesso al calendario nelle impostazioni del telefono, quello che è stato inviato viene cancellato la prossima volta che apri l’app."
+
 #: src/components/You.tsx
 msgid "If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app."
 msgstr "Se impedisci all’app di usare i tuoi dati, smette di sincronizzare, di allenarti e di usarli con l’AI. I dati restano: puoi ancora scaricarli, o riprendere da dove avevi lasciato accettando di nuovo la prossima volta che apri l’app."
@@ -3645,6 +3657,7 @@ msgstr "Non fa per me"
 msgid "Not known yet"
 msgstr "Ancora da scoprire"
 
+#: src/components/CalendarAsk.tsx
 #: src/components/Consent.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/PushAsk.tsx
@@ -3746,9 +3759,19 @@ msgstr "di"
 msgid "Off"
 msgstr "No"
 
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar planning"
+msgid "Off"
+msgstr "Disattivato"
+
 #: src/components/You.tsx
 msgid "Off in your phone's settings"
 msgstr "Disattivate nelle impostazioni del telefono"
+
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar planning"
+msgid "Off in your phone's settings"
+msgstr "Disattivato nelle impostazioni del telefono"
 
 #: src/components/Coach.tsx
 msgid "Offline. Coach unavailable."
@@ -3767,6 +3790,11 @@ msgstr "OK"
 #: src/components/You.tsx
 msgid "On"
 msgstr "Sì"
+
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar planning"
+msgid "On"
+msgstr "Attivo"
 
 #: src/components/Plan.tsx
 msgid "On it: your plan updates in a moment."
@@ -4022,6 +4050,10 @@ msgstr "Pianifica un allenamento con il coach"
 msgid "Plan actions"
 msgstr "Azioni sul programma"
 
+#: src/components/CalendarAsk.tsx
+msgid "Plan around my calendar"
+msgstr "Adatta al mio calendario"
+
 #: src/components/SetupFlow.tsx
 msgid "Plan for"
 msgstr "Programma per"
@@ -4061,6 +4093,10 @@ msgstr "Pagina Programma"
 #: src/store.tsx
 msgid "Plan updated"
 msgstr "Programma aggiornato"
+
+#: src/components/CalendarAsk.tsx
+msgid "Plan your workouts around your calendar?"
+msgstr "Adattare i tuoi allenamenti al calendario?"
 
 #: src/components/Today.tsx
 msgid "planned"
@@ -5501,6 +5537,7 @@ msgstr "Prova qualcos’altro"
 #: src/components/Today.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
+#: src/store.tsx
 msgid "Undo"
 msgstr "Annulla"
 
@@ -5515,6 +5552,7 @@ msgstr "Annulla queste modifiche"
 #: src/components/Today.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
+#: src/store.tsx
 msgid "Undone"
 msgstr "Annullato"
 
@@ -6182,6 +6220,10 @@ msgstr "Il tuo coach"
 #: src/components/Membership.tsx
 msgid "Your coach is ready for you."
 msgstr "Il tuo coach ti aspetta."
+
+#: src/components/CalendarAsk.tsx
+msgid "Your coach will move workouts around busy evenings and trips. The app only sees when you're busy, never what your events are."
+msgstr "Il tuo coach sposterà gli allenamenti in base alle serate con molti impegni e ai viaggi. L’app vede solo quando hai impegni, mai di cosa si tratta."
 
 #: src/components/Consent.tsx
 msgid "Your coach works from your workouts, health data like heart rate and sleep, and what you tell it. That's sensitive, so we ask first."

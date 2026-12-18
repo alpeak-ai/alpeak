@@ -328,6 +328,12 @@ msgstr "{day} sei in viaggio, quindi ho riorganizzato la settimana."
 msgid "You have sport on {day}, so I made room for it in your week."
 msgstr "{day} hai un’attività sportiva, quindi le ho fatto spazio nella settimana."
 
+#: app/coach/calendar_read.py
+msgid "I moved your week around {n} day in your calendar."
+msgid_plural "I moved your week around {n} days in your calendar."
+msgstr[0] "Ho riorganizzato la settimana in base a {n} giorno del tuo calendario."
+msgstr[1] "Ho riorganizzato la settimana in base a {n} giorni del tuo calendario."
+
 #: app/coach/capability.py
 msgid "Pull-ups"
 msgstr "Trazioni"
@@ -3766,6 +3772,10 @@ msgstr "Ci sto lavorando: risistemo le tue settimane. Ti scrivo qui quando ho fi
 msgid "I couldn't rework your week around that, so nothing has changed. Tell me again whenever you like."
 msgstr "Non sono riuscito a risistemare la tua settimana, quindi non è cambiato niente. Ridimmelo quando vuoi."
 
+#: app/coach/week_jobs.py
+msgid "Your coach adjusted your week around your calendar."
+msgstr "Il tuo coach ha adattato la settimana al tuo calendario."
+
 #: app/coach/week_writer.py
 msgid "Fitted around your days."
 msgstr "Adattato ai tuoi giorni."
@@ -4493,12 +4503,12 @@ msgid "Add hard efforts"
 msgstr "Aggiungi sforzi intensi"
 
 #: app/news.py
-msgid "Your workouts in your calendar"
-msgstr "I tuoi allenamenti nel calendario"
+msgid "Workouts that fit your calendar"
+msgstr "Allenamenti che seguono il tuo calendario"
 
 #: app/news.py
-msgid "A private link puts your workouts in Google, Apple or Outlook Calendar, and keeps them up to date."
-msgstr "Un link privato mette i tuoi allenamenti in Google Calendar, Calendario di Apple o Outlook, e li tiene aggiornati."
+msgid "Your coach can now move workouts around busy evenings and trips in your phone's calendar. The app only sees when you're busy."
+msgstr "Il tuo coach ora può spostare gli allenamenti in base alle serate con molti impegni e ai viaggi nel calendario del telefono. L’app vede solo quando hai impegni."
 
 #: app/news.py
 msgid "Open Settings"
@@ -4527,6 +4537,10 @@ msgstr "Vorrei qualche sforzo breve e intenso alla fine dei miei allenamenti."
 #: app/news.py
 msgid "Already in programmes to get fitter or lose fat. Asking adds them to the workouts left."
 msgstr "Già presente nei programmi per migliorare la forma o perdere peso. Chiederlo li aggiunge agli allenamenti che restano."
+
+#: app/news.py
+msgid "Reaches members who use the phone app and haven't allowed calendar access yet. Send it once the app version that reads the calendar is in the stores."
+msgstr "Raggiunge i membri che usano l’app sul telefono e non hanno ancora consentito l’accesso al calendario. Da inviare quando la versione dell’app che legge il calendario è negli store."
 
 #: app/push.py
 msgid "Your new week is ready."

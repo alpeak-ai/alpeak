@@ -174,13 +174,17 @@ def _legacy(plan: Plan, first: date, last: date, today: date) -> list[DayNote]:
 def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said: str, *,
           today: date | None = None, dialogue: list[dict] | None = None,
           through: date | None = None, add: list[PlannedEvent] | None = None,
-          drop: set[str] | None = None) -> Written:
+          drop: set[str] | None = None, review: bool = False) -> Written:
     """Add `said` to the athlete's notes about their days and have the weeks written again
     from the programme. Saves the notes, the unusual days (as plan events, which the Plan
     screen and the coach read) and each workout's programme version; returns the card for
     the workouts. `through`: a day the weeks must reach (a trip further ahead than the
     usual four weeks). `add` / `drop`: weekly sports put on or taken off with this note,
     saved only with the weeks written around them (it writes every week they touch).
+    The phone's calendar (app/coach/calendar_read.py), when they share it, is always part
+    of what it writes around. `review`: once the answer passes the code checks, a second
+    call reads it against everything it was given and may send it back once with what to
+    change (calendar changes, which nobody asked for in words).
     Raises WriterGaveUp / LLMNotConfiguredError / PlanVersionConflict."""
     from app.coach import plan_service
 
@@ -200,6 +204,8 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
     notes = _notes(plan, said, today, _legacy(plan, first, last, today))
     pool = _pool(plan, first, last, today)
     ctx = days._context(repo, catalog, plan)
+    calendar = calendar_lines(repo, plan, first, last, today)
+    reviewed = not review
     # Up to ATTEMPTS answers: a retry gets the checks' own words. It runs in the background
     # (app/coach/week_jobs.py), so nobody waits on a retry.
     problems = ""
@@ -207,7 +213,8 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
     ops: list[DiffOp] = []
     written: list[PlannedEvent] = []
     for _attempt in range(ATTEMPTS):
-        out = _ask(gateway, plan, notes, pool, first, last, today, dialogue, problems)
+        out = _ask(gateway, plan, notes, pool, first, last, today, dialogue, problems,
+                   calendar)
         if out is None:
             problems = "your answer couldn't be read as the JSON asked for"
             continue
@@ -221,7 +228,14 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
                         if e.series or not _inside(e, first, last)] + written
         result = adaptation.validate_and_apply(probe, PlanDiff(ops=ops), catalog, today=today)
         if not wrong and result.applied:
-            break
+            if reviewed:
+                break
+            reviewed = True  # one review: its second answer is checked by code only
+            problems = _review(gateway, out, notes, pool, first, last, today, calendar)
+            if not problems:
+                break
+            logger.info("week writer review sent it back: %s", problems)
+            continue
         problems = "; ".join([*wrong, *((result.new_issues or [
             result.rejected_reason or ""]) if not result.applied else [])])
         logger.info("week writer retry: %s", problems)
@@ -297,9 +311,89 @@ def _base(s: Session) -> tuple[date, list]:
                                    else s.prescriptions)
 
 
+def _hm(minutes: int) -> str:
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def calendar_lines(repo: Repository, plan: Plan, first: date, last: date, today: date
+                   ) -> list[str]:
+    """Their phone calendar for the weeks written, as plain lines (app/coach/calendar_read.py:
+    when and what kind, never a title), and their usual training time. Trips are left out:
+    the coach asks whether they'll train there (check_ins "trip"), and their answer comes
+    in as a note."""
+    from app.coach import calendar_read, training_time
+
+    user = repo.get_user_model(plan.user_id)
+    blocks = [b for b in user.calendar_blocks
+              if b.end.date() >= max(first, today) and b.start.date() <= last]
+    if not blocks:
+        return []
+    on_trip = {d for t in calendar_read.trips(blocks) for d in calendar_read.span(t)}
+    out: list[str] = []
+    for b in blocks:
+        days_of = [d for d in calendar_read.block_days(b) if d not in on_trip]
+        if not days_of:
+            continue
+        if b.all_day or len(days_of) > 1:
+            when = _day(days_of[0]) + (f" to {_day(days_of[-1])}" if len(days_of) > 1 else "")
+            out.append(f"{b.kind}, all day, {when}")
+        else:
+            out.append(f"{b.kind}, {_day(days_of[0])} {b.start:%H:%M}-{b.end:%H:%M}")
+    if not out:
+        return []
+    window = calendar_read.usual_window(repo, plan.user_id)
+    parts = training_time.parse(window) if window is not None else {}
+    usual = "; ".join(f"{k} {_hm(lo)}-{_hm(hi)}" for k, (lo, hi) in parts.items())
+    out.append(f"their usual training time: {usual or 'not known yet'}")
+    return out
+
+
+class ReviewOut(BaseModel):
+    ok: bool = Field(description="true when these weeks are what a good coach would do with "
+                     "everything given")
+    problems: str = Field(default="", description="when not ok: what to change, plainly, "
+                          "naming days and workouts")
+
+
+def _review(gateway, out: WriterOut, notes: list[DayNote], pool: dict[str, Session],
+            first: date, last: date, today: date, calendar: list[str]) -> str:
+    """A second read of an answer that passed the code checks: does it make sense with
+    everything known (calendar, notes, programme)? Returns what to change, or "" when it
+    does (or the review can't be read: the code checks already passed)."""
+    programme = [{"id": s.id, "focus": s.focus,
+                  "programmed_day": f"{_base(s)[0].isoformat()} ({_base(s)[0]:%A})"}
+                 for s in sorted(pool.values(), key=lambda x: _base(x)[0])]
+    system = (
+        "You check a training week plan another coach just wrote around an athlete's real "
+        "life. Say ok when it's what a good coach would do with everything given; otherwise "
+        "say plainly what to change. Look for: a workout left on a day the calendar or "
+        "their notes leave no time for; a workout moved when nothing was in the way; a busy "
+        "block treated as a day off though it leaves their usual time free; workouts "
+        "bunched on consecutive days when a better spread existed in the same week; a "
+        "workout skipped when a free day in its week was left; a sport day with a workout "
+        "on it; a summary that says something the days don't show. Small taste "
+        "differences are ok.")
+    user = (
+        f"Today: {today.isoformat()} ({today:%A}). Weeks: {first.isoformat()} to "
+        f"{last.isoformat()}.\n"
+        f"Programme:\n{json.dumps(programme, ensure_ascii=False, indent=1)}\n"
+        + (("Their phone calendar:\n" + "\n".join(f"- {x}" for x in calendar) + "\n")
+           if calendar else "")
+        + "What they told you about their days:\n"
+        + ("\n".join(f"- ({n.on.isoformat()}) {n.said}" for n in notes) or "- nothing")
+        + f"\n\nThe weeks as written:\n{out.model_dump_json(indent=1)}")
+    verdict, _res = gateway.complete_json(
+        schema=ReviewOut, messages=[{"role": "user", "content": user}],
+        feature=Feature.week_writing, system=system, max_tokens=2000, retry_unusable=False)
+    if verdict is None or verdict.ok:
+        return ""
+    return ("a review of your answer found: " + verdict.problems.strip())[:800] \
+        if verdict.problems.strip() else ""
+
+
 def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], first: date,
-         last: date, today: date, dialogue: list[dict] | None, problems: str = ""
-         ) -> WriterOut | None:
+         last: date, today: date, dialogue: list[dict] | None, problems: str = "",
+         calendar: list[str] | None = None) -> WriterOut | None:
     workouts = []
     for s in sorted(pool.values(), key=lambda x: _base(x)[0]):
         day, prescriptions = _base(s)
@@ -353,6 +447,15 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "share a day; or two workouts that work the same muscles fall on consecutive days. "
         "Consecutive includes Sunday and the next Monday: the weeks run on, so look at the "
         "days around each week's edges too. Go through these before you answer.\n"
+        "- Their phone calendar, when given, is what it shows now for these weeks (no "
+        "names, only when and what kind). It's a fact about their days, not something they "
+        "said: what they told you wins for the days it names. A busy block gets in the way "
+        "only when it covers their usual training time that day, or leaves no real time to "
+        "train when that time isn't known; a short one that leaves room elsewhere in the day "
+        "changes nothing. A travel day is a day off unless they said they'll train there. A "
+        "sport block counts as training, moderate unless it runs long. Put the calendar's "
+        "days in days like any other (label: a plain word such as 'Busy' or 'Travel', in "
+        "their language) only when they change something; leave the rest out.\n"
         "- If they'll train away and never said what equipment they'll have, use "
         "equipment [\"nothing\"] for those days and set ask_equipment.\n"
         "- summary: what changed, warm and plain: name each day they told you about and "
@@ -365,8 +468,10 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         f"Workouts:\n{json.dumps(workouts, ensure_ascii=False, indent=1)}\n"
         f"Sports already planned around (leave them): {sports or 'none'}\n"
         f"Their days as you wrote them last time: {days_now or 'none'}\n"
-        "What they told you about their days, oldest first:\n"
-        + "\n".join(f"- ({n.on.isoformat()}) {n.said}" for n in notes)
+        + (("Their phone calendar now:\n" + "\n".join(f"- {line}" for line in calendar) + "\n")
+           if calendar else "")
+        + "What they told you about their days, oldest first:\n"
+        + ("\n".join(f"- ({n.on.isoformat()}) {n.said}" for n in notes) or "- nothing")
         + (f"\n\nYour last answer didn't work: {problems}. Fix that." if problems else ""))
     out, res = gateway.complete_json(
         schema=WriterOut, messages=[*(dialogue or [])[-6:], {"role": "user", "content": user}],

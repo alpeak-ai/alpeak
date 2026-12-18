@@ -50,6 +50,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Notifications from the coach (src/push.ts): asked for in the app, Android 13+. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The coach reads the calendar to plan around it (src/calendar.ts); it never writes. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" tools:node="remove" />
 
     <!-- Health Connect (src/health.ts): read only, and only what the coach uses: workouts,
          sleep, resting heart rate, HRV, plus history older than 30 days. The health plugin

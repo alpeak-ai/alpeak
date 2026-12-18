@@ -15,7 +15,9 @@ import {
   getTodayReadiness,
   getUsage,
   startSyncJob,
+  undoChange,
 } from './api'
+import { syncCalendar } from './calendar'
 import { FIRST_SYNC_DAYS, LATER_SYNC_DAYS, phoneStore, readAndUpload } from './health'
 import { forThisDevice } from './lib/devices'
 import { nativePlatform } from './native'
@@ -538,6 +540,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const t = setTimeout(() => setSyncJob((j) => (j?.id === syncJob.id ? null : j)), 6000)
     return () => clearTimeout(t)
   }, [syncJob])
+
+  // ---- The phone's calendar (src/calendar.ts): read when the app opens or comes back on
+  // screen, once a plan exists. A change that matters is written in the background (a
+  // short notice now, the week in the chat after); without the week writer, what the
+  // coach changed comes as one line with Undo; a trip it asks about shows up in the chat.
+  const planId = plan?.id
+  useEffect(() => {
+    if (!planId || offline) return
+    void syncCalendar().then((r) => {
+      if (!r) return
+      if (r.working) {
+        // Written in the background: followed like any week the coach writes, so the
+        // plan reloads and "Plan updated" shows when it's done.
+        toast(t`Checking your week against your calendar…`, 'info')
+        watchWeek()
+      }
+      if (r.note && r.plan_id && r.undo_version != null) {
+        const changed = r.plan_id
+        const version = r.undo_version
+        void reloadPlan()
+        toast(r.note, 'ok', {
+          label: t`Undo`,
+          run: () => {
+            undoChange(changed, version)
+              .then((p) => { replacePlan(p); toast(t`Undone`) })
+              .catch((e) => toast(errMsg(e), 'error'))
+          },
+        })
+      }
+      if (r.trips.length) {
+        getChatMessages(CHAT_PAGE)
+          .then((history) => setMessages((cur) => mergeLatest(cur, toMsgs(history))))
+          .catch(() => {})
+      }
+    })
+  }, [planId, offline, backOnScreen, reloadPlan, replacePlan, toast, watchWeek])
 
   const loadOlder = useCallback(async () => {
     const oldest = messages.find((m) => m.id)?.id

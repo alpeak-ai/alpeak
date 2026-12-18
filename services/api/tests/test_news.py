@@ -126,7 +126,7 @@ def test_every_switch_an_announcement_names_exists_or_it_is_hidden():
 
     for a in news.ANNOUNCEMENTS:
         assert news.available(a) is (not a.switch or features.get(a.switch) is not None)
-    assert news.available(news.get("calendar_feed"))  # type: ignore[arg-type]
+    assert news.available(news.get("calendar"))  # type: ignore[arg-type]
 
 
 # ------------------------------------------------------------------ phone notifications
@@ -197,3 +197,33 @@ def test_what_was_sent_is_kept_in_the_database(tmp_path):
     news.send(repo, STRETCHING, push=False, now=datetime(2026, 12, 10, tzinfo=UTC))
     stored = repo.get_news_state()
     assert stored is not None and "stretching" in stored.sent
+
+
+def test_the_calendar_news_reaches_phone_app_members_who_havent_allowed_it_yet():
+    """Calendar reading is phone-only: the card goes to members with the phone app (a phone
+    that gets notifications, or who joined from the app), not to web-only members, and not
+    to those whose phone already sends their calendar."""
+    from app import features
+    from app.models import CalendarBlock, CameFrom
+
+    repo = InMemoryRepository()
+    features.set_everyone(repo, "calendar_feed", "on")
+    a = news.get("calendar")
+    assert a is not None and a.switch == "calendar_feed"
+    joined = datetime.now(UTC) - timedelta(days=30)
+    for uid in ("web", "notified", "from_app", "allowed"):
+        _member(repo, uid, joined)
+    notified = UserModel(user_id="notified")
+    push.add_device(notified, "phone-n", "ios", "Europe/Zurich")
+    repo.save_user_model(notified)
+    repo.save_came_from(CameFrom(user_id="from_app", ref=None, platform="android", at=joined))
+    allowed = UserModel(user_id="allowed")
+    push.add_device(allowed, "phone-a", "android", "Europe/Zurich")
+    allowed.calendar_blocks = [CalendarBlock(start=joined, end=joined + timedelta(hours=1), kind="busy")]
+    repo.save_user_model(allowed)
+
+    news.send(repo, a, push=False)
+    got = {uid for uid in ("web", "notified", "from_app", "allowed") if news.pending(repo, uid)}
+    assert got == {"notified", "from_app"}
+    features.set_everyone(repo, "calendar_feed", "off")
+    assert news.pending(repo, "notified") == []

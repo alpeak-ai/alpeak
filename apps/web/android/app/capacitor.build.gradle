@@ -11,6 +11,7 @@ dependencies {
     implementation project(':capacitor-community-in-app-review')
     implementation project(':capacitor-app')
     implementation project(':capacitor-browser')
+    implementation project(':capacitor-calendar')
     implementation project(':capacitor-push-notifications')
     implementation project(':capgo-capacitor-health')
     implementation project(':capgo-capacitor-updater')

@@ -119,3 +119,55 @@ def test_the_new_exercise_does_not_keep_the_old_weight(scenario):
     assert new.get("start_kg") is None and new.get("start_from") is None, new
     assert new.get("guess_kg") == pick["guess_kg"]
     assert not any(w.get("rule") == "load.e1rm_start.v1" for w in new.get("why", []))
+
+
+def _with_leg_curl(s: Scenario) -> tuple[dict, dict, dict]:
+    """A plan whose next workout to do holds a Seated Leg Curl."""
+    from app.auth import SINGLE_USER_ID
+
+    repo = s.container.repo
+    built = s.build_plan()
+    plan = repo.get_plan(built["id"])
+    session = next(x for x in plan.all_sessions() if x.status.value == "planned")
+    presc = session.prescriptions[-1]
+    presc.exercise_id, presc.display_name = "seated_leg_curl", "Seated Leg Curl"
+    repo.save_plan(plan)
+    user = repo.get_user_model(SINGLE_USER_ID)
+    user.equipment = sorted({e.equipment for e in s.container.catalog.all() if e.equipment})
+    repo.save_user_model(user)
+    return {"id": plan.id}, {"id": session.id}, {"id": presc.id}
+
+
+def test_an_empty_swap_list_says_which_of_their_limits_empties_it(scenario):
+    """2026-12-18: Seated Leg Curl said "No close swap for this one." When something of the
+    athlete's own empties the list, the sheet says what, in plain words: here an injury
+    that keeps every hamstring exercise out, then exercises they said they'd rather not
+    do. With options, there is no reason."""
+    from app.auth import SINGLE_USER_ID
+
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    path = _path(*_with_leg_curl(s))
+    out = s.client.get(path).json()
+    assert out["options"] and out["none_reason"] is None
+
+    repo = s.container.repo
+    user = repo.get_user_model(SINGLE_USER_ID)
+    user.injuries = ["sore hip"]
+    repo.save_user_model(user)
+    out = s.client.get(path).json()
+    assert out["options"] == [] and out["none_reason"] == \
+        "The other options don't suit your injury."
+
+    user.injuries = []
+    for _ in range(40):  # say no to each option in turn until none is left
+        options = s.client.get(path).json()["options"]
+        if not options:
+            break
+        user.dislikes += [o["display_name"] for o in options]
+        repo.save_user_model(user)
+    out = s.client.get(path).json()
+    assert out["options"] == [] and out["none_reason"] == \
+        "The other options are ones you'd rather not do."
+    fr = s.client.get(path, headers={"Accept-Language": "fr"}).json()
+    assert fr["none_reason"] == "Les autres exercices sont ceux que tu préfères éviter."

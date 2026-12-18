@@ -121,7 +121,7 @@ def place_session(plan: Plan, session: Session) -> None:
     index = 1 - (monday(start) - target).days // 7
     block = plan.blocks[0]
     block.weeks.append(
-        Week(index=index, note=i18n._("Extra sessions before the plan starts"), sessions=[session])
+        Week(index=index, note=i18n._("Extra workouts before the plan starts"), sessions=[session])
     )
     block.weeks.sort(key=lambda w: w.index)
 

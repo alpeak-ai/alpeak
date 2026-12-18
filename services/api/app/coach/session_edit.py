@@ -197,7 +197,7 @@ class Screen:
         v = self.constraints.verdict(ex)
         if not v.placed:
             if not self.constraints.allow_expert and planner.is_expert_level(ex):
-                return "an expert-level skill (only for advanced lifters)"
+                return "an expert-level skill (only for very experienced people)"
             return None
         if v.gap <= 0 or ex.id in self.constraints.stretch_ids:
             return None

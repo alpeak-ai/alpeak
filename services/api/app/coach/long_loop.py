@@ -336,7 +336,7 @@ class LongLoopEngine:
         
         # Check for significant trend changes
         if trends.get("e1rm_progression", {}).get("trend") == "declining":
-            rationale_parts.append(i18n._("Your lifts are going down: a lighter week or a new plan may help"))
+            rationale_parts.append(i18n._("Your weights are going down: a lighter week or a new plan may help"))
             evidence.append("trend:e1rm_declining")
         
         if trends.get("volume_tolerance", {}).get("trend") == "declining":

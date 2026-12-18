@@ -537,7 +537,7 @@ def is_confirmable_key(key: str) -> bool:
 # Concrete steerable values — a confirmation must be about something actionable
 # ---------------------------------------------------------------------------
 #
-# A Yes/No on "Sessions per week: Multiple times per week" tells the planner nothing.
+# A Yes/No on "Workouts per week: Multiple times per week" tells the planner nothing.
 # Every inferred steerable value is reduced to its concrete, plannable form ("3", "45",
 # ["Monday", "Wednesday", "Friday"], "intermediate") or dropped when it has none. Declared
 # values are the athlete's own words and are never touched.

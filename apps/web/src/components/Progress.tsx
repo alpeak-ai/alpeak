@@ -237,7 +237,7 @@ export function ProgressSheet({ p, thisWeek, onClose, children }: { p: Progress;
           </>
         )}
 
-        <h3 className="pg-h"><Trans>Your lifts</Trans></h3>
+        <h3 className="pg-h"><Trans>Your exercises</Trans></h3>
         <ul className="pg-lifts">
           {p.lifts.map((l) => {
             const up = l.weighted && l.sessions > 1 && l.best.weight_kg && l.first.weight_kg ? l.best.weight_kg - l.first.weight_kg : 0

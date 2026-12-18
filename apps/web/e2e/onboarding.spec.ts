@@ -59,7 +59,7 @@ test('one screen at a time: a single question moves on by itself, Back keeps the
   await expect(flow.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
   // The coach answers the goal in a line, plain words, nothing about eating.
   const said = flow.getByTestId('setup-coach-line')
-  await expect(said).toContainText('lifting keeps your muscle')
+  await expect(said).toContainText('strength training keeps your muscle')
   await expect(said).not.toContainText(/eat|diet|calorie|food/i)
   await flow.getByRole('button', { name: 'Back' }).click()
   await expect(flow).toHaveAttribute('data-screen', 'goal')

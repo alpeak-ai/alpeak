@@ -192,7 +192,7 @@ def test_planner_stretch_follows_push_and_readiness():
     assert not c.stretch_ids
     plan = planner.generate_plan(user, CATALOG, inputs=PlanningInputs(capabilities=PULL_UP))
     stretched = [p for s in plan.all_sessions() for p in s.prescriptions
-                 if p.notes and p.notes.startswith("Stretch")]
+                 if p.notes and p.notes.startswith("A step harder than")]
     assert stretched and {p.exercise_id for p in stretched} == {"weighted_pull_ups"}
     levels = capability.levels_for(PULL_UP, "intermediate")
     for s in plan.all_sessions():

@@ -637,7 +637,7 @@ def causes(plan: Plan, observations: list[Observation], muscles: set[str], start
         sports = ", ".join(sorted(minutes, key=lambda k: -minutes[k])[:2])
         from app.i18n_content import muscle_name
 
-        found.append(i18n._("about {hours} h a week of {sports} outside the plan, loading your "
+        found.append(i18n._("about {hours} h a week of {sports} outside the plan, working your "
                             "{muscles}", hours=f"{per_week / 60:.1f}", sports=sports,
                             muscles=i18n.join_and([muscle_name(m) for m in sorted(loaded)])))
     return found
@@ -690,7 +690,7 @@ def review(plan: Plan, forecasts: list[LiftForecast], observations: list[Observa
                          "you are, and that is the thing to fix.", causes="; ".join(st.causes))
         else:
             nxt = i18n._("Below forecast with no visible cause: your next plan starts from where you "
-                         "are, with one less set on it while the load settles.")
+                         "are, with one less set on it while your body catches up.")
         item |= {
             "verdict": verdict, "actual": round(value, 1), "actual_set": top_set,
             "text": _CHECK.said("review", week=last.index, mid=f"{last.weight_mid:g}",
@@ -705,7 +705,7 @@ def review_message(items: list[dict[str, Any]]) -> str | None:
     lines = [i["text"] for i in items if i.get("verdict") != "no_data"]
     if not lines:
         return None
-    return i18n._("**How your last plan went: what we expected and what you lifted**") + "\n\n" + "\n".join(
+    return i18n._("**How your last plan went: what we expected and what you did**") + "\n\n" + "\n".join(
         f"- {ln}" for ln in lines)
 
 

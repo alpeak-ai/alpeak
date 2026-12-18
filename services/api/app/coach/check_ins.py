@@ -652,7 +652,7 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
         return _busy_spell(plan, catalog, today)
     if answer.get("holidays") == "fewer":
         ops, _ = _busy_spell(plan, catalog, today, sessions=_holiday_sessions(plan, today))
-        return ops, i18n._("Less time over the holidays: just the main lifts, a couple of sets "
+        return ops, i18n._("Less time over the holidays: just the main exercises, a couple of sets "
                            "each at your usual weights, until 3 January. Your full workouts "
                            "pick up again after.") if ops else ""
     if answer.get("holidays") == "more":
@@ -710,9 +710,9 @@ def _busy_spell(plan: Plan, catalog: ExerciseCatalog, today: date,
     if not ops:
         return [], ""
     return ops, i18n.ngettext(
-        "Busy spell: for the next week, just the main lifts, {sets} sets each at your usual "
+        "Busy spell: for the next week, just the main exercises, {sets} sets each at your usual "
         "weights. That's enough to keep your strength, then your full workouts pick up again.",
-        "Busy spell: for the next {n} weeks, just the main lifts, {sets} sets each at your usual "
+        "Busy spell: for the next {n} weeks, just the main exercises, {sets} sets each at your usual "
         "weights. That's enough to keep your strength, then your full workouts pick up again.",
         max(1, days // 7), sets=keep_sets)
 

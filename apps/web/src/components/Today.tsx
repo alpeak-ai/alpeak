@@ -147,7 +147,7 @@ export function Today() {
       <header className="screen-head">
         <p className="eyebrow">{dateLine}</p>
         <h1><Trans>Today</Trans></h1>
-        {cw?.week.is_deload && <p className="sub"><Trans>Lighter week: easier loads, fresher by next week.</Trans></p>}
+        {cw?.week.is_deload && <p className="sub"><Trans>Lighter week: lighter weights, fresher by next week.</Trans></p>}
       </header>
 
       <Attention />
@@ -703,10 +703,10 @@ function HistoryNote() {
       <div className="readiness-done">
         <span className="grow">{sessions > 0
           ? plural(sessions, {
-            one: 'Your history is in: # strength workout. The weights on your next workouts now come from your own lifts.',
-            other: 'Your history is in: # strength workouts. The weights on your next workouts now come from your own lifts.',
+            one: 'Your history is in: # strength workout. The weights on your next workouts now come from your own sets.',
+            other: 'Your history is in: # strength workouts. The weights on your next workouts now come from your own sets.',
           })
-          : t`Your history is in. The weights on your next workouts now come from your own lifts.`}</span>
+          : t`Your history is in. The weights on your next workouts now come from your own sets.`}</span>
         <button className="icon-btn" onClick={close} aria-label={t`Close`}><Icon name="close" /></button>
       </div>
     </section>

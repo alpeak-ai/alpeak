@@ -34,12 +34,12 @@ test('the first workout gives every exercise a weight or a cue, never "RIR"', as
   await expect(sheet.getByRole('button', { name: /^(Already did it\? Log it|Log workout|Do it today)$/ })).toBeVisible()
 })
 
-test('"Add the weights you usually lift" sets the starting weight on the first workout', async ({ page }) => {
+test('"Add the weights you usually use" sets the starting weight on the first workout', async ({ page }) => {
   // Every row already has a first guess to try, so Today's card doesn't ask: the link is
   // in the workout's details.
   await expect(page.getByRole('button', { name: 'Set starting weights' })).toHaveCount(0)
   await page.getByRole('button', { name: /details$/ }).first().click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Add the weights you usually lift' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Add the weights you usually use' }).click()
   const sheet = page.getByRole('dialog', { name: 'Starting weights' })
   await expect(sheet).toBeVisible()
   const save = sheet.getByRole('button', { name: 'Set my starting weights' })

@@ -270,7 +270,7 @@ def test_a_busy_spell_keeps_the_main_lifts_heavy_and_short_for_two_weeks(setup, 
             assert p.intensity_value == before[p.id].intensity_value  # same effort
     later = [s for s in plan.all_sessions() if (s.date - today).days >= 14]
     assert later and not {s.id for s in later} & {op.session_id for op in ops}
-    assert "next 2 weeks" in why and "main lifts" in why
+    assert "next 2 weeks" in why and "main exercises" in why
     applied = plan_service.apply_diff_versioned(
         repo, catalog, plan.id, PlanDiff(ops=ops), expected_version=plan.version)
     assert applied.applied, applied

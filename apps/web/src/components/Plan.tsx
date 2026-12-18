@@ -443,7 +443,7 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
         <div className="srow-detail">
           <ExerciseList session={s} onOpen={onOpen} />
           <div className={startable ? 'row-end upnext-actions' : 'row-end'}>
-            <button className="icon-btn bordered" onClick={onMenu} aria-label={t`Session actions`}><Icon name="more" /></button>
+            <button className="icon-btn bordered" onClick={onMenu} aria-label={t`Workout actions`}><Icon name="more" /></button>
             {startable && (
               <button className="btn primary" onClick={onStart}>{savedWorkout(s.id)
                 ? t({ context: 'workout card button', message: 'Resume workout' })

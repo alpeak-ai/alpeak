@@ -146,8 +146,8 @@ def test_add_session_proposal_uses_the_named_day(plan, catalog, user):
     diff = _resolve_short_loop(plan, catalog, proposal, {"sessions": []}, user=user, today=TODAY)
     assert [op.new_date for op in diff.ops] == [date(2026, 11, 26), date(2026, 11, 28)]
     assert [op.rationale for op in diff.ops] == [
-        "Add a full body session on Thursday 26 Nov",
-        "Add a full body session on Saturday 28 Nov",
+        "Add a full body workout on Thursday 26 Nov",
+        "Add a full body workout on Saturday 28 Nov",
     ]
 
 

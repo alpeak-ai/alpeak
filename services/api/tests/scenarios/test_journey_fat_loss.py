@@ -235,7 +235,7 @@ def test_every_other_fat_loss_workout_ends_with_short_hard_efforts(scenario):
                 assert [w["rule"] for w in f["why"]] == ["cardio.intervals_fat_loss.v1"], f["why"]
                 from app.models import Prescription
                 line = cue(Prescription.model_validate(f))
-                assert line.startswith(f"{f['sets']} rounds: hard for 30 s") and "easy for 1 min" in line
+                assert line.startswith(f"{f['sets']} times: hard for 30 s") and "easy for 1 min" in line
         if week["is_deload"]:
             assert set(kinds) == {"steady"}, "a lighter week stays easy"
         elif len(kinds) == 3:

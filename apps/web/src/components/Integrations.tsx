@@ -56,7 +56,7 @@ export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
     <Sheet title={t`Connected apps`} onClose={onClose}>
       {/* What connecting gets them, in two everyday moments (once the data eases workouts on its own). */}
       <p className="hint integrations-lead">{recoveryData
-        ? t`Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg day.`
+        ? t`Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout.`
         : t`Connect where your workouts and recovery come from. The coach uses all of them.`}</p>
       <div className="integration-list">
         {(integrations?.providers ?? []).map((p) => {

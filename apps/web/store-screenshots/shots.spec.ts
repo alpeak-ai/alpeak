@@ -15,20 +15,20 @@ type Plan = { blocks: { weeks: { sessions: { date: string }[] }[] }[] }
 /** The caption over each picture. Short: the store shows them small. */
 const CAPTIONS: Record<Lang, Record<string, string>> = {
   en: {
-    '1-today': 'Training that survives a busy week',
+    '1-today': 'Training that fits you',
     '2-lighter': 'Rough night? Today gets lighter',
     '3-workout': 'Every workout fits your goal and your time',
     '4-how-to': 'See how each move is done',
-    '5-live': 'Weights filled in, one set at a time',
+    '5-live': 'Weights that adjust, set after set',
     '6-plan': 'Weeks that adapt as you go',
   },
   fr: {
-    '1-today': 'Ta semaine bouge, ton entraînement suit',
+    '1-today': 'Le sport qui suit ta forme',
     '2-lighter': 'Mal dormi\u00a0? La séance s’allège',
     '3-workout': 'Chaque séance colle à ton objectif et à ton temps',
     '4-how-to': 'Vois comment faire chaque mouvement',
-    '5-live': 'Les poids déjà remplis, série après série',
-    '6-plan': 'Des semaines qui s’adaptent à toi',
+    '5-live': 'Les poids s’ajustent, série après série',
+    '6-plan': 'Des semaines qui s’adaptent',
   },
 }
 
@@ -65,7 +65,7 @@ async function shoot(page: Page, lang: Lang) {
 
   await page.getByRole('button', { name: w.details }).first().click()
   const workout = page.getByRole('dialog')
-  await expect(workout.getByText(/\d+ × \d+/).first()).toBeVisible()
+  await expect(workout.getByRole('button', { name: w.howTo }).first()).toBeVisible()
   await shot(page, lang, '3-workout')
   await workout.getByRole('button', { name: w.howTo }).first().click()
   await expect(page.getByTestId('how-to')).toBeVisible()
@@ -105,7 +105,7 @@ async function frame(page: Page, lang: Lang) {
       @font-face { font-family: B; src: url(data:font/woff2;base64,${font}); font-weight: 200 800; }
       html,body { margin:0; width:440px; height:956px; overflow:hidden; background:#e3edf1; }
       h1 { font-family: B, sans-serif; font-weight: 700; color:#0b4f62; font-size: 33px; line-height: 1.12;
-           letter-spacing: -0.01em; text-align:center; margin: 0; padding: 62px 34px 0; height: 150px;
+           letter-spacing: -0.01em; text-align:center; text-wrap: balance; margin: 0; padding: 62px 34px 0; height: 150px;
            display:flex; align-items:center; justify-content:center; box-sizing: content-box; }
       .phone { position:absolute; left:50%; top:236px; width:356px; transform:translateX(-50%);
                border-radius: 34px; overflow:hidden; box-shadow: 0 18px 50px rgba(11,79,98,.22); border: 6px solid #0f161b; }
@@ -113,6 +113,24 @@ async function frame(page: Page, lang: Lang) {
     </style></head><body><h1>${caption}</h1><div class="phone"><img src="data:image/png;base64,${img}"></div></body></html>`)
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: `store-screenshots/out/${lang}/${name}.png` })
+  }
+  // Google Play: 9:16 at 1080 × 1920 (360 × 640 at 3×), the phone running off the bottom.
+  mkdirSync(`store-screenshots/out/${lang}/play`, { recursive: true })
+  await page.setViewportSize({ width: 360, height: 640 })
+  for (const [name, caption] of Object.entries(CAPTIONS[lang])) {
+    const img = readFileSync(`store-screenshots/out/${lang}/raw/${name}.png`).toString('base64')
+    await page.setContent(`<!doctype html><html><head><style>
+      @font-face { font-family: B; src: url(data:font/woff2;base64,${font}); font-weight: 200 800; }
+      html,body { margin:0; width:360px; height:640px; overflow:hidden; background:#e3edf1; }
+      h1 { font-family: B, sans-serif; font-weight: 700; color:#0b4f62; font-size: 26px; line-height: 0.95;
+           letter-spacing: -0.01em; text-align:center; text-wrap: balance; margin: 0; padding: 44px 26px 0; height: 98px;
+           display:flex; align-items:center; justify-content:center; box-sizing: content-box; }
+      .phone { position:absolute; left:50%; top:158px; width:246px; transform:translateX(-50%);
+               border-radius: 26px; overflow:hidden; box-shadow: 0 14px 40px rgba(11,79,98,.22); border: 4px solid #0f161b; }
+      .phone img { display:block; width:100%; }
+    </style></head><body><h1>${caption}</h1><div class="phone"><img src="data:image/png;base64,${img}"></div></body></html>`)
+    await page.evaluate(() => document.fonts.ready)
+    await page.screenshot({ path: `store-screenshots/out/${lang}/play/${name}.png` })
   }
 }
 

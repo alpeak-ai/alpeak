@@ -5413,7 +5413,7 @@ msgstr "Trainingsverlauf"
 #: src/components/SignIn.tsx
 #: src/components/Welcome.tsx
 msgid "Training that fits <0>you</0>"
-msgstr "Training nach <0>deiner Form</0>"
+msgstr "Training, das zu <0>dir</0> passt"
 
 #: src/components/EventCards.tsx
 msgid "Training with dumbbells"

@@ -4493,12 +4493,12 @@ msgid "Add hard efforts"
 msgstr "Ajouter des efforts intenses"
 
 #: app/news.py
-msgid "Your workouts in your calendar"
-msgstr "Tes séances dans ton agenda"
+msgid "Workouts that fit your calendar"
+msgstr "Des séances qui suivent ton agenda"
 
 #: app/news.py
-msgid "A private link puts your workouts in Google, Apple or Outlook Calendar, and keeps them up to date."
-msgstr "Un lien privé ajoute tes séances à Google, Apple ou Outlook Agenda, et les tient à jour."
+msgid "Your coach can now move workouts around busy evenings and trips in your phone's calendar. The app only sees when you're busy."
+msgstr "Ton coach peut maintenant déplacer tes séances selon tes soirées chargées et tes voyages notés dans l’agenda de ton téléphone. L’application voit seulement quand ton agenda est occupé."
 
 #: app/news.py
 msgid "Open Settings"
@@ -4527,6 +4527,10 @@ msgstr "J’aimerais quelques efforts courts et intenses à la fin de mes séanc
 #: app/news.py
 msgid "Already in programmes to get fitter or lose fat. Asking adds them to the workouts left."
 msgstr "Déjà en place pour se remettre en forme ou perdre du poids. Pour les autres, ça s’ajoute aux séances restantes s’ils le demandent."
+
+#: app/news.py
+msgid "Reaches members who use the phone app and haven't allowed calendar access yet. Send it once the app version that reads the calendar is in the stores."
+msgstr "Concerne les membres qui utilisent l’application sur téléphone et n’ont pas encore autorisé l’accès à l’agenda. À envoyer quand la version de l’application qui lit l’agenda est dans les stores."
 
 #: app/push.py
 msgid "Your new week is ready."

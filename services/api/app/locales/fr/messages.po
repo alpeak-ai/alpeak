@@ -1429,8 +1429,8 @@ msgid "How did your first workouts feel? Too easy, too hard, too long, an exerci
 msgstr "Comment se sont passées tes premières séances ? Trop faciles, trop dures, trop longues, un exercice qui ne t’a pas plu ?"
 
 #: app/coach/first_days_mail.py
-msgid "Tell me in one sentence and I'll adjust the workouts ahead. The more you tell me, the better your training fits you."
-msgstr "Dis-le-moi en une phrase et j’ajuste les prochaines séances. Plus tu m’en dis, plus ton entraînement te ressemble."
+msgid "One sentence in the app is enough to adjust the workouts ahead."
+msgstr "Une phrase dans l’application suffit pour ajuster les prochaines séances."
 
 #: app/coach/first_days_mail.py
 msgid "How's your first week going?"
@@ -1445,20 +1445,21 @@ msgid "Your training is ready, but no workout is logged yet. Days that don't sui
 msgstr "Ton entraînement t’attend, mais aucune séance n’est encore notée. Les jours ne collent pas, les séances sont trop longues, tu ne sais pas par où commencer ?"
 
 #: app/coach/first_days_mail.py
-msgid "Tell me what's in the way in one sentence and I'll rework your week."
-msgstr "Dis-moi en une phrase ce qui coince et je réorganise ta semaine."
+msgid "One sentence in the app is enough to rework your week."
+msgstr "Une phrase dans l’application suffit pour réorganiser ta semaine."
 
 #: app/coach/first_days_mail.py
 msgid "Your training isn't set up yet. Was something unclear, or missing?"
 msgstr "Ton entraînement n’est pas encore créé. Quelque chose n’était pas clair, ou il manquait quelque chose ?"
 
 #: app/coach/first_days_mail.py
-msgid "Reply to this email and tell us: a real person reads every reply."
-msgstr "Réponds à cet e-mail pour nous le dire : chaque réponse est lue par une vraie personne."
+msgid "Just reply to this email: a real person reads every reply."
+msgstr "Il suffit de répondre à cet e-mail : chaque réponse est lue par une vraie personne."
 
 #: app/coach/first_days_mail.py
-msgid "Talk to your coach"
-msgstr "Écrire à ton coach"
+#: app/coach/join_mail.py
+msgid "Open Alpeak"
+msgstr "Ouvrir Alpeak"
 
 #: app/coach/first_days_mail.py
 #: app/coach/join_mail.py
@@ -1658,10 +1659,6 @@ msgstr "Ton coach est prêt, dès que tu l’es."
 #: app/coach/join_mail.py
 msgid "Welcome to Alpeak!"
 msgstr "Bienvenue sur Alpeak !"
-
-#: app/coach/join_mail.py
-msgid "Open Alpeak"
-msgstr "Ouvrir Alpeak"
 
 #: app/coach/join_mail.py
 msgid "Alpeak is open. Your spot is saved for this email address."

@@ -84,8 +84,9 @@ class Settings(BaseSettings):
     # still lists every option it has.
     oidc_apple_idp_id: str = ""
     oidc_google_idp_id: str = ""
-    # App store review: one address that signs in with a fixed 6-digit code instead of an
-    # emailed one, because the store's reviewers can't read a mailbox. Both empty = off.
+    # App store review: addresses (comma-separated, one per store) that sign in with a fixed
+    # 6-digit code instead of an emailed one, because the store's reviewers can't read a
+    # mailbox. Both empty = off.
     # Use an address that holds no real data, and a code nobody can guess; the usual
     # limits (5 tries a code, 5 codes an hour) still apply.
     review_login_email: str = ""

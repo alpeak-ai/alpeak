@@ -77,7 +77,7 @@ class JoinConfig(Base):
     max_members: int = Field(default=100, ge=0, le=100_000)
     # Gifts (app/billing/gifts.py) on sale: off until an admin turns them on.
     gifts: bool = False
-    # A short personal note at the end of the joining emails, per language ("en", "fr"),
+    # A short personal note at the end of the joining emails, per language ("en", "fr", "de", "it"),
     # and the name it is signed with. Empty = no note. Set on the Admin page, so a
     # self-hosted server never sends someone else's words.
     welcome_note: dict[str, str] = Field(default_factory=dict)
@@ -95,6 +95,21 @@ class FeatureSwitches(Base):
 
     everyone: dict[str, str] = Field(default_factory=dict)
     members: dict[str, dict[str, bool]] = Field(default_factory=dict)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class ThrowawayAccount(Base):
+    """A test account an admin made in Admin (app.coach.throwaway): this address signs in
+    with its fixed code, gets no email, and starts on Included."""
+
+    email: str
+    code: str  # the 6-digit code, encrypted (app.own_login._fernet)
+    label: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class ThrowawayAccounts(Base):
+    accounts: list[ThrowawayAccount] = Field(default_factory=list)
     updated_at: datetime = Field(default_factory=utcnow)
 
 

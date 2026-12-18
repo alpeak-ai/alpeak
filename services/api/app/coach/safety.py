@@ -78,10 +78,66 @@ _BODY_PARTS_FR = (
     (r"mollets?", "calf"), (r"jambes?", "legs"),
 )
 
+# German, read the same way (accents folded, ß as "ss": "Rücken" -> "rucken"). German
+# glues words together ("Knieschmerzen", "Rückenschmerzen"), so "schmerz" is matched
+# inside a word and a body word may carry "schmerzen".
+_PAIN_DE = re.compile(
+    r"(?:schmerz\w*|\b(?:tut|tun)\s+(?:\S+\s+){0,3}?weh\b|\bwehtu\w*|\bsticht\b|\bstechen\w*|"
+    r"\bzieht\s+(?:\S+\s+){0,2}?(?:im|in der|in den)\b|\bzwick\w*|\bbeschwerden\b)")
+_SORENESS_DE = re.compile(r"\b(?:muskelkater|steif\w*|verspann\w*|verhartet\w*)\b")
+_INJURY_DE = re.compile(
+    r"\b(?:verletz\w*|zerrung\w*|gezerrt|verstauch\w*|(?:muskel|faser|band|sehnen|meniskus)?riss|"
+    r"gerissen|(?:knochen|ermudungs)?bruch|gebrochen|"
+    r"bandscheibenvorfall|verrenk\w*|ausgekugelt)\b")
+_NEGATED_DE = re.compile(
+    r"\b(?:kein\w*|nicht|nie|ohne|nichts|nirgends)\b(?:\s+\S+){0,3}?\s+"
+    r"(?:\w*schmerz\w*|weh|wehtu\w*|muskelkater|steif\w*|beschwerden)\b")
+_NEGATED_INJURY_DE = re.compile(
+    r"\b(?:kein\w*|nie|ohne|nicht)\b(?:\s+\S+){0,3}?\s+"
+    r"(?:verletz\w*|zerrung\w*|gezerrt|verstauch\w*|(?:muskel|faser|band|sehnen|meniskus)?riss|"
+    r"gerissen|(?:knochen|ermudungs)?bruch|gebrochen)\b")
+# German body words -> the region keys above; each may be followed by "schmerzen".
+_BODY_PARTS_DE = (
+    (r"unterer rucken|unteren rucken|lendenwirbel\w*|kreuz", "lower back"), (r"rucken", "back"),
+    (r"schultern?", "shoulder"), (r"knien?|knies", "knee"), (r"huften?", "hip"),
+    (r"ellbogen|ellenbogen", "elbow"), (r"handgelenke?n?", "wrist"),
+    (r"knochel|sprunggelenke?n?", "ankle"), (r"nacken", "neck"),
+    (r"beinbeuger|oberschenkelruckseite", "hamstring"), (r"oberschenkel|quadrizeps", "quad"),
+    (r"gesass|po", "glute"), (r"brust", "chest"), (r"bizeps", "bicep"), (r"trizeps", "tricep"),
+    (r"waden?", "calf"), (r"beine?n?", "legs"),
+)
+
+# Italian, read the same way (accents folded: "spalla", "ginocchio"). "Dolori muscolari"
+# after training is soreness, not pain.
+_PAIN_IT = re.compile(
+    r"\b(?:dolor[ei](?! muscolari)|dolorant\w*|doloros\w*|(?:mi )?fa male|(?:mi )?fanno male|"
+    r"male (?:al|alla|alle|ai|agli|allo|all')|fastidi[oi]|fitt[ae])\b")
+_SORENESS_IT = re.compile(
+    r"\b(?:indolenzit\w*|indolenzimento|dolori muscolari|rigid[oaie]|contratt[oaie]|acido lattico)\b")
+_INJURY_IT = re.compile(
+    r"\b(?:infortun\w*|lesion[ei]|strapp\w*|stiramento|distorsion[ei]|slogat\w*|frattur\w*|"
+    r"ernia|lussazion[ei]|lacerazion[ei]|rottura)\b")
+_NEGATED_IT = re.compile(
+    r"\b(?:non|nessun\w*|mai|senza|niente|piu)\b(?:\s+\S+){0,3}?\s+"
+    r"(?:dolor\w*|male|fastidi[oi]|indolenzit\w*|rigid[oaie])\b")
+_NEGATED_INJURY_IT = re.compile(
+    r"\b(?:non|nessun\w*|mai|senza)\b(?:\s+\S+){0,3}?\s+"
+    r"(?:infortun\w*|lesion[ei]|strapp\w*|distorsion[ei]|frattur\w*|ernia|rottura)\b")
+# Italian body words -> the region keys above (whole words; never "anche", which is "also").
+_BODY_PARTS_IT = (
+    (r"parte bassa della schiena|bassa schiena|zona lombare|lombar\w*|lombalgia", "lower back"),
+    (r"schiena", "back"), (r"spall[ae]", "shoulder"), (r"ginocchi[oa]?", "knee"),
+    (r"anca|fianc[oh]i?", "hip"), (r"gomit[oi]", "elbow"), (r"pols[oi]", "wrist"),
+    (r"cavigli[ae]", "ankle"), (r"collo|cervical\w*", "neck"),
+    (r"femorali|bicipiti femorali|bicipite femorale", "hamstring"), (r"quadricipit[ei]", "quad"),
+    (r"glute[oi]", "glute"), (r"petto|pettorali", "chest"), (r"tricipit[ei]", "tricep"),
+    (r"bicipit[ei](?! femoral)", "bicep"), (r"polpacc(?:io|i)", "calf"), (r"gamb[ae]", "legs"),
+)
+
 
 def fold(text: str) -> str:
     """Lower case, accents dropped, curly apostrophes straight ("Épaule" -> "epaule")."""
-    t = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
+    t = unicodedata.normalize("NFKD", text.lower().replace("’", "'").replace("ß", "ss"))
     return "".join(ch for ch in t if not unicodedata.combining(ch))
 
 # --- volume landmarks (DESIGN §6.3), tunable. "hard sets per muscle per week". ---
@@ -203,6 +259,16 @@ def _body_parts_in(text: str) -> tuple[str, ...]:
             if part == "back" and "lower back" in found:
                 continue
             found.append(part)
+    for words, part in _BODY_PARTS_DE:
+        if part not in found and re.search(rf"\b(?:{words})(?:schmerz\w*)?\b", text):
+            if part == "back" and "lower back" in found:
+                continue
+            found.append(part)
+    for words, part in _BODY_PARTS_IT:
+        if part not in found and re.search(rf"\b(?:{words})\b", text):
+            if part == "back" and "lower back" in found:
+                continue
+            found.append(part)
     for part in _BODY_PARTS:
         if part in text and part not in found:
             # "lower back" subsumes "back": if we matched the specific one, skip the generic.
@@ -239,7 +305,7 @@ _FLAG_LEVEL = {"injury": "caution", "pain": "caution", "soreness": "info"}
 _FLAG_MESSAGE = {  # shown with _()
     "injury": i18n.N_(
         "That sounds like a possible injury. I'll keep things conservative and "
-        "avoid loading it — but if it's sharp, persistent, or worsening, please "
+        "avoid straining it — but if it's sharp, persistent, or worsening, please "
         "see a professional."
     ),
     "pain": i18n.N_(
@@ -269,14 +335,19 @@ def screen_message(text: str) -> list[Flag]:
     parts = _body_parts_in(t)
     # "No injuries, never torn anything": checked before the injury words, so a denial
     # isn't stored as an injury.
-    denied = _NEGATED_INJURY_FR.sub(" ", _NEGATED_INJURY.sub(" ", t))
-    if any(_has_word(denied, w) for w in _INJURY_WORDS) or _INJURY_FR.search(denied):
+    denied = _NEGATED_INJURY_IT.sub(" ", _NEGATED_INJURY_DE.sub(
+        " ", _NEGATED_INJURY_FR.sub(" ", _NEGATED_INJURY.sub(" ", t))))
+    if (any(_has_word(denied, w) for w in _INJURY_WORDS) or _INJURY_FR.search(denied)
+            or _INJURY_DE.search(denied) or _INJURY_IT.search(denied)):
         return [flag_for("injury", parts)]
-    if _NEGATED.search(t) or _NEGATED_FR.search(t):
+    if (_NEGATED.search(t) or _NEGATED_FR.search(t) or _NEGATED_DE.search(t)
+            or _NEGATED_IT.search(t)):
         return []
-    if any(_has_word(t, w) for w in _PAIN_WORDS) or _PAIN_FR.search(t):
+    if (any(_has_word(t, w) for w in _PAIN_WORDS) or _PAIN_FR.search(t) or _PAIN_DE.search(t)
+            or _PAIN_IT.search(t)):
         return [flag_for("pain", parts)]
-    if parts and (any(_has_word(t, w) for w in _SORENESS_WORDS) or _SORENESS_FR.search(t)):
+    if parts and (any(_has_word(t, w) for w in _SORENESS_WORDS) or _SORENESS_FR.search(t)
+                  or _SORENESS_DE.search(t) or _SORENESS_IT.search(t)):
         return [flag_for("soreness", parts)]
     return []
 

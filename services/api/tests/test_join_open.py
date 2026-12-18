@@ -292,6 +292,8 @@ def test_the_joining_emails_tell_the_new_year_offer_until_31_january():
 
 NOTE = {"en": "I made Alpeak for weeks that never go to plan.\n\nTell me how it goes: just reply.",
         "fr": "J’ai créé Alpeak pour les semaines qui ne se passent jamais comme prévu.",
+        "de": "Ich habe Alpeak für Wochen gebaut, die nie nach Plan laufen.",
+        "it": "Ho creato Alpeak per le settimane che non vanno mai come previsto.",
         "by": "Thib"}
 
 
@@ -315,6 +317,36 @@ def test_an_open_sign_up_gets_a_welcome_in_its_language_with_the_note(app_client
     app_client.get("/auth/me", headers=_h(issuer, "ana"))
     time.sleep(0.3)
     assert len(smtp.messages) == 1
+
+
+def test_a_german_sign_up_gets_the_german_welcome_and_picture(app_client, issuer, smtp):
+    owner = _h(issuer, OWNER_SUB)
+    app_client.put("/admin/welcome-note", json=NOTE, headers=owner)
+    _repo().save_join_config(JoinConfig(mode=JoinMode.anyone, daily_new_members=100,
+                                        max_members=0, welcome_note=_repo().get_join_config()
+                                        .welcome_note, welcome_note_by="Thib"))
+    issuer.email = "jonas@example.com"
+    app_client.get("/auth/me", headers={**_h(issuer, "jonas"), "Accept-Language": "de"})
+    (msg,) = _wait_for(smtp, 1)
+    assert msg["Subject"] == "Willkommen bei Alpeak"
+    assert NOTE["de"] in _text(msg)
+    page = _html(msg)
+    assert 'lang="de"' in page and "hero-de.jpg" in page
+
+
+def test_an_italian_sign_up_gets_the_italian_welcome_and_picture(app_client, issuer, smtp):
+    owner = _h(issuer, OWNER_SUB)
+    app_client.put("/admin/welcome-note", json=NOTE, headers=owner)
+    _repo().save_join_config(JoinConfig(mode=JoinMode.anyone, daily_new_members=100,
+                                        max_members=0, welcome_note=_repo().get_join_config()
+                                        .welcome_note, welcome_note_by="Thib"))
+    issuer.email = "giulia@example.com"
+    app_client.get("/auth/me", headers={**_h(issuer, "giulia"), "Accept-Language": "it"})
+    (msg,) = _wait_for(smtp, 1)
+    assert msg["Subject"] == "Ti diamo il benvenuto su Alpeak"
+    assert NOTE["it"] in _text(msg)
+    page = _html(msg)
+    assert 'lang="it"' in page and "hero-it.jpg" in page
 
 
 def test_no_welcome_for_the_invited_or_the_waiting(app_client, issuer, smtp):
@@ -345,7 +377,7 @@ def test_the_note_ends_the_you_re_in_and_invitation_emails_too(app_client, issue
 
 def test_no_note_until_one_is_set_and_join_settings_keep_it(app_client, issuer, smtp):
     owner = _h(issuer, OWNER_SUB)
-    assert app_client.get("/admin/welcome-note", headers=owner).json() == {"en": "", "fr": "", "by": ""}
+    assert app_client.get("/admin/welcome-note", headers=owner).json() == {"en": "", "fr": "", "de": "", "it": "", "by": ""}
     uid = _sign_in(app_client, issuer, "pia", "pia@example.com")
     app_client.post(f"/admin/members/{uid}/let-in", headers=owner)
     (msg,) = _wait_for(smtp, 1)
@@ -356,7 +388,7 @@ def test_no_note_until_one_is_set_and_join_settings_keep_it(app_client, issuer, 
     # Blank words clear it.
     out = app_client.put("/admin/welcome-note", json={"en": "  ", "fr": "", "by": ""},
                          headers=owner).json()
-    assert out == {"en": "", "fr": "", "by": ""}
+    assert out == {"en": "", "fr": "", "de": "", "it": "", "by": ""}
 
 
 def test_only_admins_set_the_note(app_client, issuer):

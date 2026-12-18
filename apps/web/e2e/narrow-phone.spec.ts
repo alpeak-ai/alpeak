@@ -1,0 +1,49 @@
+/** A narrow phone (360 px): words never spill out of their buttons, and a long workout name
+ *  on the live screen is shortened at its end, never cut off at its start. Both were seen
+ *  while recording the store video (French "Tout le corps" lost its first letter; "No
+ *  equipment" spilled out of its button). */
+import { expect, onboard, pickLanguage, test } from './fixtures'
+
+test.use({ viewport: { width: 360, height: 740 } })
+
+test('the Away sheet\'s equipment buttons hold their words', async ({ page }) => {
+  await onboard(page)
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Plan', exact: true }).click()
+  await page.getByRole('button', { name: 'Plan actions' }).click()
+  await page.getByRole('button', { name: 'Away or busy' }).click()
+  const group = page.getByRole('dialog').getByRole('group', { name: 'What you\'ll have there' })
+  await expect(group.getByRole('button', { name: 'No equipment' })).toBeVisible()
+  const spills = await group.getByRole('button').evaluateAll((els) =>
+    els.filter((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map((el) => el.textContent))
+  expect(spills).toEqual([])
+})
+
+test('the workout name on the live screen shows whole, and a long one keeps its start', async ({ page }) => {
+  await onboard(page)
+  await pickLanguage(page, 'Français')
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Aujourd’hui', exact: true }).click()
+  await page.getByRole('button', { name: 'Commencer', exact: true }).click()
+  const warm = page.getByTestId('live-warm-up')
+  const lighter = page.getByTestId('live-lighter')
+  await expect(warm.or(page.getByTestId('live-workout')).or(lighter)).toBeVisible()
+  if (await warm.isVisible()) await warm.getByRole('button', { name: 'Passer l’échauffement' }).click()
+  if (await lighter.isVisible()) await lighter.getByRole('button', { name: 'Passer les séries légères' }).click()
+  const title = page.getByTestId('live-overview-open')
+  await expect(title).toBeVisible()
+  const { left, box, cut } = await title.evaluate((el) => {
+    const name = el.querySelector('.live-name') as HTMLElement
+    return { left: name.getBoundingClientRect().left, box: el.getBoundingClientRect().left, cut: name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1 }
+  })
+  expect(left).toBeGreaterThanOrEqual(box - 0.5)
+  // "Tout le corps" fits whole on a 360 px phone.
+  expect(cut).toBe(false)
+  // Ending the workout and finishing a set never read alike ("Terminer" / "Terminé").
+  const live = page.getByTestId('live-workout')
+  await expect(live.getByRole('button', { name: 'Terminer', exact: true })).toBeVisible()
+  await expect(live.getByRole('button', { name: 'Série faite', exact: true })).toBeVisible()
+  await expect(live.getByRole('button', { name: 'Terminé', exact: true })).toHaveCount(0)
+  // The weight and reps show whole between their buttons.
+  const clipped = await live.locator('.live-stepper input').evaluateAll((els) =>
+    els.filter((el) => (el as HTMLInputElement).scrollWidth > (el as HTMLInputElement).clientWidth + 1).map((el) => (el as HTMLInputElement).value))
+  expect(clipped).toEqual([])
+})

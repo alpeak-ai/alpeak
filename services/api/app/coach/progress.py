@@ -24,8 +24,9 @@ from typing import Any
 from app.data.dedupe import effective_observations
 from app.data.observation import ObservationQuery
 from app.data.repository import Repository
-from app.models import Observation
+from app.models import Observation, SessionStatus
 
+from .athlete_state import session_day
 from .extractors import E1RMExtractor, ExtractedSet, ExtractionContext
 
 #: Weeks of workouts shown.
@@ -54,20 +55,24 @@ def _set(s: ExtractedSet) -> dict[str, Any]:
     return {"date": s.day.isoformat(), "weight_kg": s.weight_kg, "reps": s.reps}
 
 
-def progress(observations: list[Observation], *, as_of: date, user_id: str = "") -> dict[str, Any]:
+def progress(observations: list[Observation], *, as_of: date, user_id: str = "",
+             done_days: set[date] | None = None) -> dict[str, Any]:
+    """`done_days`: days a plan workout was marked done (a synced watch workout counted
+    as the planned one may bring no named sets), so the weeks agree with the plan."""
     start = as_of - timedelta(days=HISTORY_DAYS)
     recent = [o for o in observations if start < o.day <= as_of]
     sets = [s for s in ExtractionContext(user_id=user_id, observations=recent).extracted_sets
             if s.exercise_name]
+    trained = {s.day for s in sets} | {d for d in (done_days or set()) if start < d <= as_of}
 
     # ---- workouts per week (Monday weeks)
     monday = as_of - timedelta(days=as_of.weekday())
     first_week = monday - timedelta(weeks=WEEKS - 1)
     days_by_week: dict[date, set[date]] = defaultdict(set)
-    for s in sets:
-        wk = s.day - timedelta(days=s.day.weekday())
+    for d in trained:
+        wk = d - timedelta(days=d.weekday())
         if wk >= first_week:
-            days_by_week[wk].add(s.day)
+            days_by_week[wk].add(d)
     weeks = [{"start": (first_week + timedelta(weeks=i)).isoformat(),
               "workouts": len(days_by_week[first_week + timedelta(weeks=i)])}
              for i in range(WEEKS)]
@@ -114,8 +119,8 @@ def progress(observations: list[Observation], *, as_of: date, user_id: str = "")
     lifts.sort(key=lambda x: (x["last_done"], x["sessions"]), reverse=True)
     records.sort(key=lambda r: r["date"], reverse=True)
     return {"as_of": as_of.isoformat(), "weeks": weeks, "lifts": lifts[:MAX_LIFTS],
-            "records": records, "workouts": len({s.day for s in sets}),
-            "weeks_in_a_row": weeks_in_a_row({s.day for s in sets}, as_of)}
+            "records": records, "workouts": len(trained),
+            "weeks_in_a_row": weeks_in_a_row(trained, as_of)}
 
 
 def weeks_in_a_row(days: set[date], as_of: date) -> int:
@@ -208,8 +213,11 @@ def bests_and_firsts_for(repo: Repository, user_id: str,
 
 
 def progress_for(repo: Repository, user_id: str, *, as_of: date) -> dict[str, Any]:
-    """`progress` over the athlete's stored observations."""
+    """`progress` over the athlete's stored observations and the days their plans' workouts
+    were done."""
     observations = effective_observations(repo, ObservationQuery(
         user_id=user_id, start_day=as_of - timedelta(days=HISTORY_DAYS), end_day=as_of,
     ))
-    return progress(observations, as_of=as_of, user_id=user_id)
+    done_days = {session_day(s) for plan in repo.list_plans(user_id)
+                 for s in plan.all_sessions() if s.status == SessionStatus.done}
+    return progress(observations, as_of=as_of, user_id=user_id, done_days=done_days)

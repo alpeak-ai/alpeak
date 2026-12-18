@@ -263,6 +263,9 @@ class ChatProgressOut(BaseModel):
 
     status: str | None = None
     draft: str | None = None
+    #: Their weeks are being written in the background (app/coach/week_jobs.py): the coach
+    #: posts the week in the chat when it's done.
+    writing_week: bool = False
 
 
 class AdaptPreviewOut(BaseModel):
@@ -323,6 +326,12 @@ class RescheduleOptionOut(BaseModel):
     ops: list[dict] = Field(default_factory=list)
     recommended: bool = False
     score: dict = Field(default_factory=dict)
+    # What it does to each workout ({session_id, date, focus, lines, tag}), for the card
+    # shown after Apply.
+    changes: list[dict] = Field(default_factory=list)
+    # Plan-check warnings this way goes past because it follows what the athlete said:
+    # sent back with the apply (AdaptApplyRequest.accepted).
+    accepted: list[str] = Field(default_factory=list)
 
 
 MAX_APPLY_OPS = 80
@@ -340,6 +349,10 @@ class AdaptApplyRequest(BaseModel):
     rationale: str = Field(default="", max_length=2000)
     ops: list[dict] = Field(default_factory=list, max_length=MAX_APPLY_OPS)
     expected_version: int | None = None
+    # Plan-check warnings the card's way goes past (RescheduleOptionOut.accepted): the
+    # athlete's own plan, their call (AGENTS.md rule 12).
+    accepted: list[Annotated[str, Field(max_length=400)]] = Field(
+        default_factory=list, max_length=40)
 
 
 class LearningOut(BaseModel):
@@ -530,6 +543,8 @@ class PlannedEventIn(BaseModel):
     # (nothing | dumbbells | bands | hotel_gym | kettlebell | full_gym). The workouts in
     # those days change to fit it.
     kit: str | None = Field(default=None, max_length=40)
+    # Short on time those days (app/coach/days.py): the longest a workout may take.
+    max_minutes: int | None = Field(default=None, ge=10, le=240)
 
 
 class PlannedEventOut(BaseModel):
@@ -538,6 +553,9 @@ class PlannedEventOut(BaseModel):
     plan: Plan
     added: list[PlannedEvent] = Field(default_factory=list)
     preview: AdaptPreviewOut
+    #: The week writer took it, in the background: the coach posts the week it wrote in
+    #: the chat when it's done (app/coach/week_jobs.py).
+    queued: bool = False
 
 
 class RescheduleRequest(BaseModel):

@@ -51,14 +51,22 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
    French (`msgstr`) for new sentences when you can; a missing one falls back to English.
    French follows [`docs/translation/french.md`](docs/translation/french.md) (voice, glossary,
    gender, length); `tests/test_french_style.py` and `e2e/french-layout.spec.ts` check it.
+   German (a preview language) follows [`docs/translation/german.md`](docs/translation/german.md),
+   checked by `tests/test_german_style.py`.
+   Italian (a preview language) follows [`docs/translation/italian.md`](docs/translation/italian.md),
+   checked by `tests/test_italian_style.py`.
    Work after the response writes in the person's language (`with use(locale)`).
 9. **Plain words in everything the athlete reads:** app screens,
    coach replies written in code, rule-book titles and `why` lines (Why sheets), card and
    check text. Athletes care about their workouts and goals, not how the app works or
    training-science shorthand. Never show internals (traits, presets, confidence, data
    points, ids, "rung") or jargon: say "equipment" not "kit", "plan" not "block",
-   "lighter week" not "deload", "weekly sets" not "volume", "reps left in the tank" not
-   "RIR"/"RPE", "heaviest single rep" not "1RM"/"e1RM", "smaller exercises" not
+   "lighter week" not "deload", "weekly sets" not "volume". Sets, reps and effort read the
+   way mainstream fitness apps say them, spelled out, never invented phrasing: "3 sets · 6–12
+   reps · 2–3 reps in reserve", "one more rep in reserve", not "RIR"/"RPE"/"3 × 6–12"/"reps
+   in the tank"/"to failure"; "exercise" and "weight" not "lift"/"load" (nor "the weights you
+   lift", "lifting": say "use", "strength training"), "workout" not "session", no "leg day",
+   "finisher", "intensity", "rep range"; "heaviest single rep" not "1RM"/"e1RM", "smaller exercises" not
    "accessories"/"isolation", "done back to back" not "superset", "harder version" not
    "progression/regression". Code names can stay; only the words shown change. No
    approval or reassurance lines either ("nothing moves without your OK", "you're in
@@ -97,3 +105,21 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
     is refused by a plan check; the app makes the change and says in one plain sentence what
     it sees (a problem, a risk). Changes the app or the coach make on their own (reschedules,
     reworks, eases, the coach's own exercise picks) follow every rule. A tool, not a dictator.
+13. **Built for users: basic UX always.** Every screen follows basic UX principles unless
+    the owner has agreed otherwise: an action shows that it happened and what it did (a
+    plan change says "Plan updated", lists what changed and offers Undo; the changed
+    workouts say so too), the result is clear, buttons say what they do, and the copy is
+    plain, with no internals or numbers the user doesn't need. Before asking to merge a
+    change that touches the UI, go through the real flow as a user (an e2e test, plus
+    screenshots of each step: before, the tap, after) and check it against this rule. Show
+    the walkthrough with the pull request.
+14. **Blind user review before any screen change is handed over:** the author of a screen
+    reads it through the code and can't judge it (a day sheet shipped saying "This workout
+    is still on it."). Give the phone screenshots of the flow and one line of the person's
+    real-life situation, nothing else (no code, no PR text, no feature or file names), to a
+    fresh reviewer: `scripts/user_review.py prompt` makes the brief; a coding agent runs it
+    in a new subagent, never in its own context. Fix every BLOCKS/CONFUSES it finds, or
+    raise it with the owner; re-review a fix with a new reviewer. Put the result in the PR
+    description's `## User review` section and the verdict in the merge request to the
+    owner. CI's `User review` check fails a UI pull request without it. How:
+    [`docs/user-review.md`](docs/user-review.md).

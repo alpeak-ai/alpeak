@@ -36,6 +36,24 @@ test('a typed message shows what the coach is doing until the answer lands', asy
   await expect(page.getByText('Tap an answer instead').last()).toBeVisible()
 })
 
+test('a long wait never looks stuck: the line keeps taking turns until the answer lands', async ({ page }) => {
+  test.setTimeout(45_000)
+  await page.goto('/coach')
+  await skipWelcome(page)
+  await page.getByTestId('setup-flow').getByRole('button', { name: 'Or tell the coach in your own words' }).click()
+  await slowChat(page, 24_000)
+  await page.getByLabel('Message').fill('I train at home with a pair of dumbbells')
+  await page.getByRole('button', { name: 'Send' }).click()
+  const line = page.getByTestId('coach-typing').getByRole('status')
+  await expect(line).toHaveText('Putting your answer together…', { timeout: 9_000 })
+  // A line held a while takes turns with others, again and again.
+  await expect(line).toHaveText('Still working on it…', { timeout: 7_000 })
+  await expect(line).toHaveText('Making sure it all fits together…', { timeout: 5_000 })
+  await expect(line).toHaveText('Putting your answer together…', { timeout: 5_000 })
+  await expect(line).toHaveText('Still working on it…', { timeout: 5_000 })
+  await expect(page.getByTestId('coach-typing')).toHaveCount(0, { timeout: 15_000 })
+})
+
 test('the build line shows while the plan is made', async ({ page }) => {
   await page.goto('/coach')
   await skipWelcome(page)

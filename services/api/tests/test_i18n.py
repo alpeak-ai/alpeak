@@ -32,14 +32,16 @@ def test_tags_pick_a_supported_language():
     assert i18n.normalize("fr-CH") == "fr"
     assert i18n.normalize("FR_fr") == "fr"
     assert i18n.normalize("en") == "en"
-    assert i18n.normalize("de-CH") is None
+    assert i18n.normalize("de-CH") == "de"
+    assert i18n.normalize("it-CH") == "it"
+    assert i18n.normalize("es-ES") is None
     assert i18n.normalize("") is None
 
 
 def test_accept_language_by_quality():
-    assert i18n.from_accept_language("de-CH, fr;q=0.8, en;q=0.9") == "en"
+    assert i18n.from_accept_language("es-ES, fr;q=0.8, en;q=0.9") == "en"
     assert i18n.from_accept_language("fr-CH,fr;q=0.9,en;q=0.8") == "fr"
-    assert i18n.from_accept_language("de, it") is None
+    assert i18n.from_accept_language("es, pt") is None
     assert i18n.from_accept_language(None) is None
 
 
@@ -109,10 +111,10 @@ def client() -> Iterator[TestClient]:
 
 
 def test_the_saved_language(client):
-    assert client.get("/me/settings", headers=OWNER).json() == {"locale": None, "supported": ["en", "fr"],
+    assert client.get("/me/settings", headers=OWNER).json() == {"locale": None, "supported": ["en", "fr", "de", "it"],
                                                                   "coach_emails": True, "sends_email": False,
                                                                   "push_week": True, "push_questions": True, "push_news": True,
-                                                                  "sends_push": False}
+                                                                  "sends_push": False, "email": None}
     r = client.put("/me/settings", json={"locale": "fr-CH"}, headers=OWNER)
     assert r.status_code == 200 and r.json()["locale"] == "fr"
     assert client.get("/me/settings", headers=OWNER).json()["locale"] == "fr"
@@ -122,6 +124,19 @@ def test_the_saved_language(client):
 
     assert get_container().repo.get_user_model(BOB).locale is None
     assert client.put("/me/settings", json={"locale": None}, headers=OWNER).json()["locale"] is None
+
+
+def test_settings_show_the_email_they_signed_in_with(client):
+    """Settings names the account they are signed in as: their own email, never another's."""
+    from app.container import get_container
+    from app.models.account import Account
+    from tests.test_tenancy import AS_BOB, BOB, SINGLE_USER_ID
+
+    repo = get_container().repo
+    repo.save_account(Account(subject="iss|owner", user_id=SINGLE_USER_ID, email="owner@example.test"))
+    repo.save_account(Account(subject="iss|bob", user_id=BOB, email="bob@example.test"))
+    assert client.get("/me/settings", headers=OWNER).json()["email"] == "owner@example.test"
+    assert client.get("/me/settings", headers=AS_BOB).json()["email"] == "bob@example.test"
 
 
 def test_server_text_follows_the_request_language(client):
@@ -186,3 +201,21 @@ def test_the_coachs_progress_line_follows_the_reader(client):
     with i18n.use("fr"):
         assert turn_status.current("owner-line") == "Lecture de ton entraînement"
     turn_status.clear("owner-line")
+
+
+def test_a_date_reads_the_way_each_language_writes_it() -> None:
+    """The first of the month is "1er" in French, "1°" in Italian; German days take a
+    full stop ("1. Februar")."""
+    from datetime import date
+
+    from app.coach.allowance import day_month
+
+    first, eighth = date(2027, 2, 1), date(2027, 2, 8)
+    with i18n.use("en"):
+        assert day_month(first) == "1 February"
+    with i18n.use("fr"):
+        assert day_month(first).startswith("1er ") and day_month(eighth).startswith("8 ")
+    with i18n.use("it"):
+        assert day_month(first) == "1° febbraio" and day_month(eighth) == "8 febbraio"
+    with i18n.use("de"):
+        assert day_month(first) == "1. Februar" and day_month(eighth) == "8. Februar"

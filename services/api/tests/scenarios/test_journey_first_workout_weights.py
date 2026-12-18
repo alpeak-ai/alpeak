@@ -103,12 +103,18 @@ def test_a_new_athletes_first_workout_says_what_to_lift_on_every_exercise(scenar
             # still no starting weight, so "Set starting weights" stays on offer.
             n = int(p["intensity_value"])
             assert p["guess_kg"], p["display_name"]
-            assert re.fullmatch(rf"Try {p['guess_kg']:g} kg( per (dumbbell|kettlebell))? first · "
-                                rf"{n} to {n + 1} reps in the tank", p["cue"]), p["cue"]
+            # Said the way it's picked up: one dumbbell or kettlebell, a pair, or a barbell
+            # with the bar counted.
+            kg = f"{p['guess_kg']:g}"
+            weight = (rf"a {kg} kg {p['load_per']}" if p["one_implement"]
+                      else rf"{kg} kg per {p['load_per']}" if p["load_per"]
+                      else rf"{kg} kg(, bar included)?")
+            assert re.fullmatch(rf"Try {weight} · {n}–{n + 1} reps in reserve",
+                                p["cue"]), p["cue"]
             assert p["needs_weight"]
         if p["intensity_type"] == "rir" and p["intensity_value"]:
             n = int(p["intensity_value"])
-            assert p["effort"] == f"{n} to {n + 1} reps in the tank"
+            assert p["effort"] == f"{n}–{n + 1} reps in reserve"
 
     _assert_plain(_athlete_reads(first) + [built["reply"]]
                   + [q["label"] for q in built["quick_replies"]])

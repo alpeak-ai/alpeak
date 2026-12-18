@@ -42,7 +42,7 @@ MUTED = "#5b6b75"
 PAGE = "#f2f6f8"
 SOFT = "#e4f1f3"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-HERO_LANGS = ("en", "fr")  # apps/web/public/email/hero-<lang>.jpg
+HERO_LANGS = ("en", "fr", "de", "it")  # apps/web/public/email/hero-<lang>.jpg
 
 
 def _base(settings: Settings) -> str:
@@ -93,7 +93,7 @@ def with_note(c: Content, repo) -> Content:
 
 def _points() -> list[tuple[str, str]]:
     return [
-        (_("A plan that fits your week"),
+        (_("A plan that fits you"),
          _("Tell your coach your goal, the days you have and your equipment. Your first "
            "plan is ready in a few minutes.")),
         (_("It changes when life does"),

@@ -45,7 +45,7 @@ _GOAL_WORDS = {
 _EXPERIENCE = {
     "beginner": N_("Are you fairly new to strength training?"),
     "intermediate": N_("Would you say you've got a solid base of training behind you?"),
-    "advanced": N_("Would you call yourself an experienced lifter?"),
+    "advanced": N_("Have you been strength training for a few years?"),
     "returning": N_("Are you getting back into training after a break?"),
 }
 

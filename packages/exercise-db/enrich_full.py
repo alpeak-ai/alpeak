@@ -109,6 +109,12 @@ EQUIPMENT_FIX = {
     # A barbell bench press with bands added, not a band exercise.
     "bench_press_with_bands": "barbell",
 }
+#: Push/pull labels that disagree with every other lift for the same muscle. Swaps keep a
+#: push for a push, so a lone odd label leaves a lift with nothing to swap for.
+FORCE_FIX = {
+    # Every other hip abduction lift is filed as a pull.
+    "thigh_abductor": "pull",
+}
 #: Resistance-band moves free-exercise-db files under "bands" (mapped to "cable" for the
 #: gym). A band is home kit (2026-11-28: a home athlete with a band couldn't get one), so
 #: band-only moves are body weight plus the "bands" kit, and a gym still has them all.
@@ -127,6 +133,7 @@ def with_kit(rec: dict) -> dict:
     """`rec` with its equipment fixed and its `needs` filled in (curated entries too)."""
     rec = dict(rec)
     rec["equipment"] = EQUIPMENT_FIX.get(rec["id"], rec["equipment"])
+    rec["force"] = FORCE_FIX.get(rec["id"], rec.get("force"))
     if rec["equipment"] == "cable" and _BAND.search(rec["name"].lower()):
         rec["equipment"] = "body only"
     rec["needs"] = kit_needs(rec) if rec["equipment"] == "body only" else \
@@ -370,6 +377,30 @@ def is_seated(rec: dict) -> bool:
         and rec.get("category") != "cardio"
 
 
+#: Dumbbell / kettlebell exercises done with one implement whose how-to doesn't say "one"
+#: or "a dumbbell" (or says it but uses two). Their weight is the weight of that one
+#: implement: "a 14 kg dumbbell", never "14 kg per dumbbell" (blind user review
+#: 2026-12-18: a goblet squat "per dumbbell" read as holding two).
+ONE_IMPLEMENT_YES = {"kettlebell_swing"}
+ONE_IMPLEMENT_NO = {"alternating_kettlebell_press", "double_kettlebell_windmill"}
+_PAIR = re.compile(r"each hand|\btwo\b|dumbbells|kettlebells|in each|weight in each")
+_ONE = re.compile(r"\b(one|a|single|the) (light |heavy )?(dumbbell|kettlebell)\b")
+
+
+def one_implement(rec: dict) -> bool:
+    """Done with a single dumbbell or kettlebell (goblet squat, one-arm row, swing), read
+    from our own how-to: its first step doesn't hold one in each hand, and a step names
+    one implement."""
+    if rec.get("equipment") not in ("dumbbell", "kettlebell"):
+        return False
+    if rec["id"] in ONE_IMPLEMENT_YES or rec["id"] in ONE_IMPLEMENT_NO:
+        return rec["id"] in ONE_IMPLEMENT_YES
+    steps = [s.lower() for s in rec.get("instructions") or []]
+    if not steps or _PAIR.search(steps[0]):
+        return False
+    return bool(_ONE.search(" ".join(steps)))
+
+
 def finish(rec: dict) -> dict:
     """`rec` with its plain name and how-to (curated_how_to.py, then how_to_more.py) and its
     most common mistake (how_to_mistakes.py)."""
@@ -380,6 +411,7 @@ def finish(rec: dict) -> dict:
     rec.setdefault("cue", None)
     rec["mistake"] = MISTAKES.get(rec["id"])
     rec["seated"] = is_seated(rec)
+    rec["one_implement"] = one_implement(rec)
     rec["name"] = RENAMES.get(rec["id"]) or plain_name(rec["name"])
     return rec
 
@@ -427,7 +459,19 @@ def kit_only() -> None:
     print(f"Wrote {OUT.name}: kit on {sum(1 for r in out if r['needs'])} of {len(out)}")
 
 
+def one_implement_only() -> None:
+    seed = json.loads(OUT.read_text())
+    out = [{**r, "one_implement": one_implement(r)} for r in seed]
+    OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
+    print(f"Wrote {OUT.name}: one implement on {sum(1 for r in out if r['one_implement'])} of {len(out)}")
+
+
 if __name__ == "__main__":
     import sys
 
-    kit_only() if "--kit" in sys.argv else main()
+    if "--kit" in sys.argv:
+        kit_only()
+    elif "--one-implement" in sys.argv:
+        one_implement_only()
+    else:
+        main()

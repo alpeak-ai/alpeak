@@ -74,7 +74,7 @@ test('the log screen opens the same how-to', async ({ page }) => {
     await expect(page.getByText('Moved to today')).toBeVisible()
   }
   await page.getByRole('button', { name: /details$/ }).first().click()
-  await page.getByRole('dialog').getByRole('button', { name: /^Log workout$/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^Already did it\? Log it$/ }).click()
   const log = page.getByRole('dialog')
   await log.getByRole('button', { name: /^How to do / }).first().click()
   await expect(page.getByTestId('how-to').locator('ol li').first()).toBeVisible()

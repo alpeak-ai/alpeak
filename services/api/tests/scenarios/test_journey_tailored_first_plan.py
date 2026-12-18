@@ -58,7 +58,8 @@ def test_a_change_that_passes_is_applied_and_listed(scenario):
                                       "action": "add_exercise", "session_id": session["id"],
                                       "exercises": FINISHER, "apply_to": "rest_of_block"})))
     day = date.fromisoformat(session["date"]).strftime("%A")
-    assert out.lines == [f"from **{day}** on: Added a 3-round core finisher"]
+    assert len(out.lines) == 1
+    assert out.lines[0].startswith(f"from **{day}** on: Added a 3-round core finisher")
     after = s.plan(plan["id"])
     mine = next(x for x in s.sessions(after) if x["id"] == session["id"])
     assert [p["display_name"] for p in mine["prescriptions"][-3:]] == [
@@ -71,6 +72,37 @@ def test_a_change_that_passes_is_applied_and_listed(scenario):
     ready = _plan_ready(out.plan, False, out.lines)
     assert "I also shaped it to what you asked for:" in ready
     assert f"- from **{day}** on: Added a 3-round core finisher" in ready
+
+
+def test_a_change_makes_room_for_itself_and_says_what_it_replaced(scenario):
+    """Nobody asked for a longer workout (time.session_window.v1): a change that would run
+    past the athlete's length takes out an accessory to stay within it, never the main
+    lift or what it adds, and the line says what it replaced (arm work added on every day
+    of a 30-minute plan made each workout 36-40 minutes)."""
+    from app.coach import session_length
+
+    s: Scenario = scenario("steady_intermediate")
+    s.declare_intake()
+    plan = s.build_plan()
+    session = _first(s, plan)
+    user, ctx = _ctx(s, plan, "I'd love a short core finisher at the end of my workouts")
+    stored = s.container.repo.get_plan(plan["id"])
+    assert stored is not None
+    window = user.session_minutes
+    assert session["estimated_minutes"] + 8 > window  # the finisher can't just fit
+    out = tailoring.apply_changes(ctx, s.container.repo, s.container.catalog, user, stored,
+                                  _reply(("Added a 3-round core finisher.", {
+                                      "action": "add_exercise", "session_id": session["id"],
+                                      "exercises": FINISHER, "apply_to": "rest_of_block"})))
+    assert len(out.lines) == 1 and "(in place of " in out.lines[0], out.lines
+    replaced = out.lines[0].split("(in place of ")[1].split(",")[0]
+    after = s.plan(plan["id"])
+    mine = next(x for x in s.sessions(after) if x["id"] == session["id"])
+    names = [p["display_name"] for p in mine["prescriptions"]]
+    assert replaced not in names
+    assert names[0] == session["prescriptions"][0]["display_name"]  # the main lift stays
+    assert names[-3:] == ["Lying Leg Raise", "Russian Twist", "Plank"]
+    assert not session_length.is_over(mine["estimated_minutes"], window)
 
 
 def test_a_change_that_fails_a_check_is_dropped_and_the_plan_is_untouched(scenario):

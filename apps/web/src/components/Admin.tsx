@@ -12,8 +12,9 @@ import { LanguageSheet } from './LanguageSheet'
 import { useMembership } from './Membership'
 import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthDetails } from './ServerSheets'
 import { AdminFeedbackCard, AdminUseCard } from './AdminInsights'
+import { AdminTestAccountsCard } from './AdminTestAccounts'
 import { AdminWelcomeNoteCard } from './AdminWelcomeNote'
-import { AdminFeaturesScreen } from './AdminFeatures'
+import { adminScreens } from '../hosted'
 
 /** The server's own tools, which used to sit in Settings: an admin's Settings looks
  *  exactly like a member's, so everything only an admin can see or do lives here. Rows
@@ -778,18 +779,22 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   if (route.screen === 'welcome') {
     return <div className="screen admin-page">{subHeader(t`Welcome note`)}<AdminWelcomeNoteCard mail={!!join.mail} /></div>
   }
+  if (route.screen === 'tests') {
+    return <div className="screen admin-page">{subHeader(t`Test accounts`)}<AdminTestAccountsCard /></div>
+  }
   if (route.screen === 'use') {
     return <div className="screen admin-page">{subHeader(t`How it's used`)}<AdminUseCard /></div>
   }
   if (route.screen === 'feedback') {
     return <div className="screen admin-page">{subHeader(t`Feedback`)}<AdminFeedbackCard /></div>
   }
-  // "news": the old New features screen, now part of Features.
-  if (route.screen === 'features' || route.screen === 'news') {
+  // The hosted service's own screens (src/hosted): none on a self-hosted server.
+  const hosted = route.screen === 'hosted' ? adminScreens.find((s) => s.id === route.id) : undefined
+  if (hosted) {
     return (
-      <div className="screen admin-page" data-testid="admin-features">
-        {subHeader(t`Features`)}
-        <AdminFeaturesScreen members={active} onMember={(id) => go('member', id)} />
+      <div className="screen admin-page" data-testid={`admin-${hosted.id}`}>
+        {subHeader(hosted.title())}
+        {hosted.render({ members: active, openMember: (id) => go('member', id) })}
       </div>
     )
   }
@@ -839,8 +844,8 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   }
 
   // The overview: one row per screen, in groups, most acted on first.
-  const row = (screen: AdminScreen, label: string, right?: ReactNode, testId?: string) => (
-    <button className="setting" onClick={() => go(screen)} data-testid={testId}>
+  const row = (screen: AdminScreen, label: string, right?: ReactNode, testId?: string, id?: string) => (
+    <button className="setting" key={id ?? screen} onClick={() => go(screen, id)} data-testid={testId}>
       <span className="grow">{label}</span>
       {right}
       <Icon name="chevron" size={16} />
@@ -857,6 +862,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
         {row('members', t`Members`,
           <span className="muted num">{join.mode === 'anyone' && join.max_members > 0 ? `${memberCount} / ${join.max_members}` : memberCount}</span>,
           'admin-row-members')}
+        {row('tests', t`Test accounts`, undefined, 'admin-row-tests')}
       </AdminGroup>
 
       <AdminGroup title={t`Joining`}>
@@ -873,7 +879,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
       </AdminGroup>
 
       <AdminGroup title={t`Server`}>
-        {row('features', t`Features`, undefined, 'admin-row-features')}
+        {adminScreens.map((s) => row('hosted', s.title(), undefined, `admin-row-${s.id}`, s.id))}
         <ServerRows />
         {garmin?.configured && row('garmin', t`Garmin addresses`)}
       </AdminGroup>
@@ -890,8 +896,9 @@ function AdminGroup({ title, children }: { title: string; children: ReactNode })
   )
 }
 
-type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'features' | 'news' | 'garmin'
-const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'join', 'welcome', 'use', 'feedback', 'spending', 'features', 'news', 'garmin']
+// 'hosted': one of the hosted service's screens (src/hosted), its id in the route.
+type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'tests' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'garmin' | 'hosted'
+const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'tests', 'join', 'welcome', 'use', 'feedback', 'spending', 'garmin']
 const BASE = '/settings/admin'
 
 /** /settings/admin/<screen>[/<id>]: each Admin screen has its own address, so the phone's
@@ -900,6 +907,8 @@ function parseAdminPath(path: string): { screen: AdminScreen; id?: string } {
   const rest = path.startsWith(BASE) ? path.slice(BASE.length).split('/').filter(Boolean) : []
   const [seg, id] = rest
   if (seg === 'members' && id) return { screen: 'member', id: decodeURIComponent(id) }
+  const hosted = adminScreens.find((s) => s.id === seg || s.aliases?.includes(seg))
+  if (hosted) return { screen: 'hosted', id: hosted.id }
   const screen = SCREENS.find((s) => s === seg && s !== 'member')
   return { screen: screen ?? 'home' }
 }
@@ -907,6 +916,7 @@ function parseAdminPath(path: string): { screen: AdminScreen; id?: string } {
 function adminPath(screen: AdminScreen, id?: string): string {
   if (screen === 'home') return BASE
   if (screen === 'member') return `${BASE}/members/${encodeURIComponent(id ?? '')}`
+  if (screen === 'hosted') return `${BASE}/${id ?? ''}`
   return `${BASE}/${screen}`
 }
 

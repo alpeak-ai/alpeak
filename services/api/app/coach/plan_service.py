@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection
 from datetime import date
 
-from app.coach import adaptation, safety
+from app.coach import adaptation, change_log, safety
 from app.coach.adaptation import DiffResult
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
@@ -91,6 +91,9 @@ def update_plan(
         plan = stored.model_copy(deep=True)
         expected = plan.version
         mutator(plan)
+        # Whatever changed a workout (an automatic ease, a swap ahead, a level step), the
+        # workout says what changed (app/coach/change_log.py).
+        change_log.mark(stored, plan, {s.id for s in plan.all_sessions()})
         try:
             repo.save_plan_versioned(plan.id, expected, plan)
             return plan

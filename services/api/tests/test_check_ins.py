@@ -235,7 +235,7 @@ def test_too_easy_pushes_harder_without_going_to_failure(setup, catalog):
         for p in s.prescriptions:
             p.intensity_value = 3.0
     ops, why = check_ins.adapt(plan, catalog, {"difficulty": "too_easy"}, today)
-    assert ops and all(op.intensity_delta == -1 for op in ops) and "in the tank" in why
+    assert ops and all(op.intensity_delta == -1 for op in ops) and "one rep fewer in reserve" in why
 
 
 def test_worn_out_lightens_only_the_next_seven_days(setup, catalog):
@@ -270,7 +270,7 @@ def test_a_busy_spell_keeps_the_main_lifts_heavy_and_short_for_two_weeks(setup, 
             assert p.intensity_value == before[p.id].intensity_value  # same effort
     later = [s for s in plan.all_sessions() if (s.date - today).days >= 14]
     assert later and not {s.id for s in later} & {op.session_id for op in ops}
-    assert "next 2 weeks" in why and "main lifts" in why
+    assert "next 2 weeks" in why and "main exercises" in why
     applied = plan_service.apply_diff_versioned(
         repo, catalog, plan.id, PlanDiff(ops=ops), expected_version=plan.version)
     assert applied.applied, applied

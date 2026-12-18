@@ -217,8 +217,10 @@ def chat_progress(user_id: str = Depends(get_user_id)) -> ChatProgressOut:
     """What the coach is doing on this person's message right now ("Reading your plan"),
     for the line under the typing dots, and its reply as far as it is written; null
     between turns. No model, nothing metered."""
+    from app.coach import week_jobs
     return ChatProgressOut(status=turn_status.current(user_id),
-                           draft=turn_status.current_draft(user_id))
+                           draft=turn_status.current_draft(user_id),
+                           writing_week=week_jobs.busy(user_id))
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -295,6 +297,12 @@ def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
 def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
     """One typed message answered by the model (one at a time per user, see `turns`)."""
     a = allowance.status(c.repo, user_id, c.settings)
+    b = budget.budget_status(c.repo, user_id, c.settings)
+    if (not a.allows(Feature.chat) or b.reached) and not c.settings.llm_offline and (
+            said := c.orchestrator.health_answer(user_id, req.message, req.conversation_id)):
+        # The coach can't answer, but someone in danger still gets help (app/coach/red_flags.py).
+        said.conversation_id = public_conversation_id(user_id, said.conversation_id)
+        return for_client(said, roles.is_admin(user_id, c.repo))
     if not a.allows(Feature.chat):
         # The coaching allowance (app.coach.allowance): used up, or Free. Plain words for
         # the athlete; plan, logging and sync keep working.
@@ -303,7 +311,6 @@ def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
             detail={"reason": "not_included" if a.state == "not_included" else "budget_reached",
                     "message": a.message(), "month": a.month},
         )
-    b = budget.budget_status(c.repo, user_id, c.settings)
     if b.reached:
         # Hard monthly cap (DESIGN.md §2.10/§8): chat pauses with an explicit
         # budget-reached state; every non-chat endpoint keeps working. Dollars only for

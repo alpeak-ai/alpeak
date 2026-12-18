@@ -50,7 +50,9 @@ def _show(value: Any) -> str:
 
 def _fill(template: str, facts: dict[str, Any]) -> str | None:
     try:
-        return template.format(**{k: _show(v) for k, v in facts.items()})
+        from app.rulebook import shown
+
+        return template.format(**shown(facts))
     except (KeyError, IndexError, ValueError):
         return None
 
@@ -100,7 +102,7 @@ def why_text(w: Why) -> str:
     if not names:
         return w.text
     template = templates[names[0]]
-    shown = _fill(i18n.pgettext("rulebook", template), {k: _fact(v) for k, v in w.facts.items()})
+    shown = _fill(i18n.pgettext("rulebook", template), {k: _fact(v) for k, v in rulebook.bare_reserve(w.facts).items()})
     return shown if shown is not None else w.text
 
 

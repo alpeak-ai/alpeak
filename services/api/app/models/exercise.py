@@ -51,6 +51,9 @@ class Exercise(Base):
     # Done sitting in a chair or wheelchair: no standing, no getting onto a bench or the
     # floor (population.trains_seated.v1).
     seated: bool = False
+    # Done with a single dumbbell or kettlebell (goblet squat, one-arm row, swing): its
+    # weight is that one implement's ("a 14 kg dumbbell", not "14 kg per dumbbell").
+    one_implement: bool = False
 
     # ---- Garmin enum mapping (two-level); None → degrade to <category>_unknown on push ----
     garmin_category: str | None = None

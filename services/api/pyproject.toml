@@ -1,6 +1,6 @@
 [project]
 name = "ai-gym-coach-api"
-version = "1.81.3"
+version = "2.2.1"
 description = "AI Gym Coach — backend API, AI engine, and integrations"
 requires-python = ">=3.12"
 dependencies = [
@@ -31,7 +31,7 @@ db = [
 # real POST /chat with a simulated athlete and an LLM judge. Pinned: it sits behind our own
 # interface (tests/evals/engine.py), so a version bump is a deliberate, reviewed change.
 evals = [
-    "langwatch-scenario==1.7.1",
+    "langwatch-scenario==2.0.0",
     # Cases run in parallel processes: the app under test keeps process-wide singletons
     # (settings, container), so cases can't share one process (-n EVAL_WORKERS in CI).
     "pytest-xdist>=3.6",
@@ -47,6 +47,8 @@ analysis = [
 # behind app/evidence/audit.py, so a version bump is a deliberate, reviewed change.
 evidence = [
     "paper-qa==2026.8.12",
+    # PaperQA subclasses litellm.Router, which litellm 1.113 forbids.
+    "litellm==1.100.4",
 ]
 
 # PEP 735 dev group — installed by default on `uv sync`.

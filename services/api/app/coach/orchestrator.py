@@ -38,6 +38,7 @@ from app import i18n, i18n_content, rulebook
 from app.coach import (
     adaptation,
     athlete_state,
+    away,
     card_words,
     change_commit,
     check_ins,
@@ -91,6 +92,13 @@ _CONFIRM = (
     # French (the athlete may write in the language they read the app in).
     "oui", "ouais", "d'accord", "parfait", "ça me va", "ca me va", "c'est bon", "allez-y",
     "allons-y", "vas-y", "c'est parti", "on y va", "construisez-le", "construis-le", "créez-le",
+    # German (a leading space keeps "ja" out of "Jahre", "klar" out of "unklar").
+    " ja ", " ja,", " ja!", " ja.", " jap", " klar", " passt", " perfekt", "alles klar",
+    "einverstanden", "los geht", "leg los", "mach das", "mach es", "mach's", "machen wir",
+    "erstell es", "bau es",
+    # Italian ("si" alone is also a pronoun, so only as a whole reply word).
+    " si ", " si,", " si!", " si.", "sì", "va bene", "perfetto", "d'accordo", "certo",
+    "procedi", "andiamo", "fallo", "crealo", "vai pure",
 )
 # "Build it" at the recap card, said in a few words (typed instead of the button).
 _BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan", "make the plan",
@@ -100,7 +108,12 @@ _BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan",
               "créer mon programme", "créez mon programme", "crée mon programme",
               "construire le programme", "construire mon entraînement", "construis mon entraînement",
               "créer mon entraînement", "crée mon entraînement", "construire l'entraînement",
-              "construire l’entraînement")
+              "construire l’entraînement",
+              "mein training erstellen", "erstell mein training", "erstelle mein training",
+              "mein training bauen", "bau mein training", "trainingsplan erstellen",
+              "erstell meinen trainingsplan", "erstelle meinen trainingsplan",
+              "crea il mio programma", "crea il programma", "creami il programma",
+              "crea il mio piano", "crea il piano")
 _SHORT_GO_AHEAD_WORDS = 6
 #: Room for one chat model turn. A plan change that reshapes whole sessions is a long tool
 #: call: at 2048 the "more arms and shoulders" request was cut off four times running and
@@ -111,7 +124,9 @@ CHAT_TURN_MAX_TOKENS = 4096
 _LONGEST_TYPED_TAP_WORDS = 16
 # "Looks right" at the history confirm, typed instead of tapped.
 _LOOKS_RIGHT = ("looks right", "right", "correct", "that's right", "thats right", "spot on",
-                "exactly", "accurate", "c'est juste", "c'est ça", "exact", "c'est correct")
+                "exactly", "accurate", "c'est juste", "c'est ça", "exact", "c'est correct",
+                "stimmt", "richtig", "genau", "passt", "korrekt", "das stimmt", "stimmt so",
+                "giusto", "esatto", "corretto", "è giusto", "proprio così")
 # The always-on science-based system prompt (non-negotiable coaching principles that
 # constrain every plan).
 SCIENCE_CORE = (
@@ -124,9 +139,13 @@ SCIENCE_CORE = (
     "Tie every reason you give to the athlete's own goal, in your own words, and never "
     "bring up a goal they don't have: no fat loss, weight or dieting talk unless their "
     "goal is fat loss or they raised it themselves. "
-    "Talk to the athlete in plain words: effort as reps left in the tank ('2 to 3 reps in "
-    "the tank'), never 'RIR', 'RPE', 'RM', '1RM', 'e1RM', 'hypertrophy' or 'volume "
-    "landmarks'; 'workout', not 'session' or 'block'; 'lighter week', not 'deload'. "
+    "Talk to the athlete in the words mainstream fitness apps use: sets and reps spelled "
+    "out ('3 sets of 6-12 reps'), effort as reps in reserve ('2-3 reps in reserve', 'one "
+    "more rep in reserve'), never the abbreviations 'RIR', 'RPE', 'RM', '1RM', 'e1RM', nor "
+    "'reps in the tank', 'hypertrophy' or 'volume landmarks'; 'workout', not 'session' or "
+    "'block'; 'lighter week', not 'deload'; 'exercise' and 'weight', not 'lift', 'load' or "
+    "'lifting'; 'strength training', not 'lifting'; no gym slang ('leg day', 'finisher', "
+    "'intensity', 'rep range', 'volume'). "
     "Never quote the app's notes, labels or field names to the athlete (for example a "
     "recovery verdict or a tool's keys): say what they mean, the way a coach would. "
     + red_flags.PROMPT_RULES
@@ -137,8 +156,8 @@ _CHAT_RED_FLAG = (
     "its kind and their exact words, and nothing else: the app answers them."
 )
 _INTAKE_RED_FLAG = (
-    "If the athlete's message has a health red flag, set `health_concern` (medical, "
-    "pregnancy, eating, self_harm or under_18) and `health_quote` (their exact words), and "
+    "If the athlete's message has a health red flag, set `health_concern` ("
+    + red_flags.MODEL_KINDS + ") and `health_quote` (their exact words), and "
     "leave `updates` empty: the app answers them. Medical means chest, heart (a racing, "
     "skipping or fluttering heartbeat, in any words or slang), fainting, dizziness, "
     "numbness, breathing or a severe headache, about themselves."
@@ -447,7 +466,8 @@ class Orchestrator:
         self.gateway = gateway
         self.memory = memory
         self.catalog = catalog
-        # Does the athlete have an app connected to sync with (any provider)?
+        # Does the plan wait for a tap on Sync to reach the athlete's connected app (one
+        # that receives workouts, with "Sync automatically" off)? Otherwise it goes on its own.
         self.connected = connected
 
         # Phase 1-3: Conversation analysis and profile refinement
@@ -503,7 +523,7 @@ class Orchestrator:
             return self._setup_turn(user, conversation_id, message)
 
         # Once a plan exists, the model reads the message: what the athlete said about
-        # themselves (app/coach/heard.py), a red flag in words no keyword knows, and
+        # themselves (app/coach/heard.py), a health red flag (app/coach/red_flags.py), and
         # whether they want their plan changed or a new one. Code routes each statement.
         # The reading runs beside the coach's answer, not before it (2026-11-30: on
         # Mistral Large it took 5-50 s, the larger part of every chat turn). The answer
@@ -572,7 +592,7 @@ class Orchestrator:
         return the body flags as read, and whether a whole new plan is asked for."""
         if analysis.read_ok and (kind := red_flags.parse_kind(analysis.health_concern)) \
                 and red_flags.quoted(message, analysis.health_quote, kind):
-            # A red flag in words no keyword knows (another language, a typo, slang), as
+            # A health red flag, in any wording or language, as
             # the reading of the message found it.
             return self._red_flag_reply(user_id, conversation_id, message,
                                         red_flags.for_kind(kind), stored=True)
@@ -702,7 +722,7 @@ class Orchestrator:
         with timing.step("intake"):
             turn = self._llm_intake(user, conversation_id, message, asking)
         if (kind := _intake_read().health) is not None:
-            # The model read a red flag the keywords missed (another wording or language).
+            # The model read a health red flag in the message.
             return self._red_flag_reply(user_id, conversation_id, message,
                                         red_flags.for_kind(kind), stored=True)
         if turn is None:
@@ -881,6 +901,23 @@ class Orchestrator:
         return self._fixed_reply(conversation_id, message, said.reply, kind=red.kind,
                                  stored=stored, chips=said.chips)
 
+    def health_answer(self, user_id: str, message: str,
+                      conversation_id: str | None) -> ChatResponse | None:
+        """The red-flag reply when the reading of this message finds one, else None. For a
+        message the coach can't answer (allowance used up, Free): someone in danger still
+        gets help, never "your allowance is used up". Nothing else of the reading is kept."""
+        conversation_id = conversation_key(user_id, conversation_id or MAIN_CONVERSATION_ID)
+        try:
+            a = self.conversation_analyzer.analyze(message, user_id, conversation_id)
+        except Exception:
+            logger.warning("reading a message for health failed", exc_info=True)
+            return None
+        kind = red_flags.parse_kind(a.health_concern) if a.read_ok else None
+        if kind is None or not red_flags.quoted(message, a.health_quote, kind):
+            return None
+        return self._red_flag_reply(user_id, conversation_id, message,
+                                    red_flags.for_kind(kind))
+
     def _fixed_reply(
         self, conversation_id: str, message: str, reply: str, *, kind: str,
         stored: bool = False, chips: tuple[str, ...] = (),
@@ -939,7 +976,8 @@ class Orchestrator:
             return None
         if not (_matches(text, _CONFIRM) or _matches(text, _LOOKS_RIGHT)):
             return None
-        if _matches(text, (" no", "not ", "change", "wrong", "off")):
+        if _matches(text, (" no", "not ", "change", "wrong", "off", " nein", "nicht", "falsch",
+                           "ändern", "non ", "sbagliato", "cambia")):
             return None
         return onboarding.Answer(kind="answer", step=onboarding.HISTORY, values=["yes"])
 
@@ -955,6 +993,8 @@ class Orchestrator:
         if user.pending_stage != "proposed":
             return False
         if not (_matches(message, _CONFIRM) or _matches(message, _BUILD_NOW)):
+            return False
+        if _matches(message, (" nein", "nicht", "noch nicht", "non ", "non ancora")):  # "passt nicht", "ja, aber nicht …"
             return False
         return onboarding.complete(user, onboarding.prepare(self.repo, user))
 
@@ -1230,7 +1270,9 @@ class Orchestrator:
             plan_diff=preview,
             citations=[],
             quick_replies=(
-                [quick_replies.QuickReply(label=c) for c in held]
+                # The trip's own question ("What will you have there?"): it goes with
+                # the card, so Undo takes it away too.
+                [quick_replies.QuickReply(label=c, card=preview is not None) for c in held]
                 if (held := _HOLD_CHIPS.get())
                 else quick_replies.build(model_labels=model_labels, plan_diff=preview)),
             tool_calls=trace,
@@ -1334,6 +1376,7 @@ class Orchestrator:
             user_id=user_id,
             conversation_id=conversation_id,
             plan_provider=lambda: _latest_plan(self.repo, user_id),
+            gateway=self.gateway,
         )
         with timing.step("context"):
             bundle = self.memory.assemble_context(conversation_id, user_id, plan)
@@ -1897,8 +1940,9 @@ def plan_ready_message(plan: Plan, *, can_sync: bool,
 
 def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...] = ()) -> str:
     """The plan-built message, from the plan itself: when the first workout is and what it
-    holds, and the changes the tailoring pass applied. Sync is mentioned only when an app
-    is connected to sync with."""
+    holds, and the changes the tailoring pass applied. Sync is mentioned only when the plan
+    waits for it: an app that receives workouts is connected with "Sync automatically" off
+    (with it on, the plan is already on its way)."""
     sessions = sorted(plan.all_sessions(), key=lambda s: s.date)
     # The block's weeks; a short lead-in week (index 0) isn't one of them.
     block = [w for w in plan.blocks[0].weeks if w.index > 0] if plan.blocks else []
@@ -2015,8 +2059,8 @@ def _schedule_reply(out: dict, logged: list[dict]) -> str:
         elif op.get("rationale"):
             others.append(_lower_first(str(op["rationale"])))
     parts = [
-        (i18n._("an extra {focus} session on {day}", focus=focus, day=days[0]) if len(days) == 1 else
-         i18n._("{count} extra {focus} sessions, on {days}", count=_count(len(days)), focus=focus,
+        (i18n._("an extra {focus} workout on {day}", focus=focus, day=days[0]) if len(days) == 1 else
+         i18n._("{count} extra {focus} workouts, on {days}", count=_count(len(days)), focus=focus,
                 days=i18n.join_and(days)))
         for focus, days in days_by_focus.items()
     ] + others
@@ -2050,24 +2094,31 @@ def _count(n: int) -> str:
     word = _COUNT.get(n)
     return i18n._(word) if word else str(n)
 
-# A model sentence that names a day or a date may contradict the tool's dates: left out.
-_NAMES_A_DAY = re.compile(
-    r"\b(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?\b|\b\d{1,2}(st|nd|rd|th)?\s"
-    r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\d{4}-\d{2}-\d{2}|tomorrow|today"
-    # The same in French, the other language replies are written in.
-    r"|\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)s?\b|\b(lun|mar|mer|jeu|ven|sam|dim)\.\s"
-    r"|\b\d{1,2}(er)?\s(janv|f[ée]vr|mars|avr|mai|juin|juil|ao[uû]t|sept|oct|nov|d[ée]c)"
-    r"|\bdemain\b|\baujourd",
-    re.IGNORECASE,
-)
 
 
 def _event_reply(out: dict, model_reply: str) -> str:
-    """The coach's reply for a turn that planned an event, built from the tool result: what
-    was noted, and the options card (or that nothing needs to move). The model's own
-    sentences follow when they name no day (a coaching tip, a question)."""
+    """The coach's reply for a turn that planned an event, built from the tool result
+    alone: what was noted, what the plan now does about it (the card shows each changed
+    workout), what still holds from before, and the one question when something is
+    missing. The model's own sentences are left out: only the result says what the plan
+    does, so the reply can't promise more than the card, contradict it, ask again for
+    what was said, or talk in plan-rule terms. `model_reply` is kept for the signature."""
+    del model_reply
+    if out.get("queued"):
+        # The week writer works in the background (app/coach/week_jobs.py): the week it
+        # wrote is posted when it's done.
+        from app.coach import week_jobs
+        return i18n._(week_jobs.ON_IT)
+    if out.get("writer"):
+        # The week writer's own words about the week it wrote (the card lists each change).
+        parts = [str(out.get("writer_summary") or i18n._("Nothing in the plan needs to change."))]
+        if out.get("kit_unknown"):
+            parts.append(i18n._("What will you have there?"))
+            _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))
+        return "\n\n".join(parts)
     what = str(out.get("shown") or out.get("described") or i18n._("it"))
-    head = i18n._("Noted: **{what}**.", what=what)
+    head = (i18n._("Updated: **{what}**.", what=what) if out.get("updated")
+            else i18n._("Noted: **{what}**.", what=what))
     if out.get("weeks", 1) > 1:
         head += " " + i18n._("I've put it on each of the {weeks} weeks left in this plan.",
                              weeks=out["weeks"])
@@ -2075,17 +2126,33 @@ def _event_reply(out: dict, model_reply: str) -> str:
     if options:
         best = next((o for o in options if o.get("recommended")), options[0])
         # The best way is saved with this reply (no Apply step); the card offers the others.
-        body = (i18n._("I've fitted your week around it: {option}.",
-                       option=_lower_first(best["label"]))
-                if best.get("kind") != "keep" else i18n._("Your week works as it is."))
+        body = (i18n._("Your week works as it is.") if best.get("kind") == "keep"
+                # Equipment not said yet: say what holds until they answer, not as if
+                # it were what they told us.
+                else i18n._("Until you tell me, your workouts there need no equipment.")
+                if out.get("kit_unknown")
+                else i18n._("I've fitted your week around it: {option}.",
+                            option=_lower_first(best["label"])))
         if len(options) > 1:
             body += " " + i18n._("If another way on the card suits you better, tap it.")
     else:
         body = str(out.get("note") or i18n._("Nothing in the plan needs to change."))
-    extra = [s for s in re.split(r"(?<=[.!?])\s+", model_reply or "")
-             if s.strip() and not _NAMES_A_DAY.search(s) and "option" not in s.lower()]
-    tail = " ".join(extra[:2]).strip()
-    return "\n\n".join(p for p in (head + " " + body, tail) if p)
+    parts = [head + " " + body]
+    if out.get("kept"):
+        parts.append(i18n._("The rest stays as it was: {kept}.",
+                            kept=i18n.join_and([str(k) for k in out["kept"]])))
+    if out.get("kit_unknown"):
+        # Equipment is never assumed: the workouts fit body weight until they say.
+        parts.append(i18n._("What will you have there?"))
+        _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))
+    return "\n\n".join(parts)
+
+
+
+
+def _kit_label(kit: str) -> str:
+    return {"nothing": i18n._("No equipment"), "dumbbells": i18n._("Dumbbells"),
+            "bands": i18n._("Resistance bands"), "hotel_gym": i18n._("Hotel gym")}.get(kit, kit)
 
 
 _WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

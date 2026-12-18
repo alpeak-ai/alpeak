@@ -9,8 +9,8 @@ The athlete taps an exercise, picks why, then what instead:
   keeps it after.
 
 "It hurts" is not a swap here: the app hands it to the coach, whose pain path asks and
-adapts (safety.pain.v1). The choices are the planner's (`planner.alternatives_for`): same
-movement and kind, inside the athlete's equipment, level, injuries and dislikes, not already
+adapts (safety.pain.v1). The choices are the planner's (`planner.alternatives_for`): the same
+job (same main muscle, push for push), inside the athlete's equipment, level, injuries and dislikes, not already
 in the workout, one per kind of equipment first (a dumbbell row offers a cable, machine or
 bodyweight row, not three more dumbbell rows). The swap goes through the plan's diff path like any change.
 """
@@ -65,13 +65,29 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: 
     `done`: what the athlete may have done in its place, for the log ("did the barbell
     version instead"): the exercise as planned first, then the same list for it, on any
     workout, done ones too, leaving out only the other exercises of the workout."""
-    from app.coach import novelty, planner
+    from app.coach import planner
+
+    ctx = _context(repo, catalog, plan, session_id, prescription_id, done=done)
+    if ctx is None:
+        return []
+    ex, user, inputs, history, taken, focus = ctx
+    found = planner.alternatives_for(ex, catalog, user, inputs, history, taken=taken,
+                                     focuses={focus}, limit=limit)
+    # For the log, the exercise as planned comes first: what to go back to.
+    return [ex, *found] if done else found
+
+
+def _context(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str,
+             prescription_id: str, *, done: bool = False):
+    """What the swap list is worked out from: the exercise, the athlete, their profile,
+    their history, the exercises already in the workout and its focus."""
+    from app.coach import novelty
     from app.coach.profile import ProfileService
 
     session, presc = _target(plan, session_id, prescription_id, done=done)
     ex = catalog.get(presc.planned_exercise_id or presc.exercise_id if done else presc.exercise_id)
     if ex is None:
-        return []
+        return None
     user = repo.get_user_model(plan.user_id)
     others = [p for p in repo.list_plans(plan.user_id) if p.id != plan.id]
     history = novelty.history_for(others, user, catalog)
@@ -79,10 +95,44 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: 
     taken = {p.exercise_id for p in session.prescriptions if not (done and p.id == presc.id)}
     if done:
         taken.add(ex.id)
-    found = planner.alternatives_for(ex, catalog, user, inputs, history, taken=taken,
-                                     focuses={session.focus}, limit=limit)
-    # For the log, the exercise as planned comes first: what to go back to.
-    return [ex, *found] if done else found
+    return ex, user, inputs, history, taken, session.focus
+
+
+def why_none(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str,
+             prescription_id: str) -> str | None:
+    """Why the swap list is empty, in the athlete's words, when something of theirs is the
+    reason (None: the catalog has nothing else for this muscle and kind of exercise).
+    Each of their limits is lifted in turn, and the first one whose lifting brings a swap
+    back is named: an injury, the exercises they'd rather not do, their equipment, the
+    other options already being in the workout. A bare "no close swap" when their own
+    profile empties the list reads as a broken app (2026-12-18)."""
+    from dataclasses import replace
+
+    from app.coach import planner
+
+    ctx = _context(repo, catalog, plan, session_id, prescription_id)
+    if ctx is None:
+        return None
+    ex, user, inputs, history, taken, focus = ctx
+
+    def any_with(u=user, i=inputs, h=history, t=taken) -> bool:
+        return bool(planner.alternatives_for(ex, catalog, u, i, h, taken=t, focuses={focus},
+                                             limit=1))
+
+    if user.injuries and any_with(u=user.model_copy(update={"injuries": []})):
+        return i18n._("The other options don't suit your injury.")
+    unwanted_user = user.model_copy(update={"dislikes": [], "novelty_vetoes": []})
+    unwanted_inputs = inputs.model_copy(update={"avoid": [], "never_exercises": [],
+                                                "never_equipment": []}) if inputs else None
+    if any_with(u=unwanted_user, i=unwanted_inputs,
+                h=replace(history, vetoed=frozenset(), disliked_families=frozenset())):
+        return i18n._("The other options are ones you'd rather not do.")
+    gym = sorted({e.equipment for e in catalog.all() if e.equipment})
+    if user.equipment and any_with(u=user.model_copy(update={"equipment": gym})):
+        return i18n._("Nothing else works this muscle with your equipment.")
+    if any_with(t=set()):
+        return i18n._("The other options are already in this workout.")
+    return None
 
 
 def swap(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str,

@@ -298,7 +298,7 @@ def describe(settings: Settings, request_id: str) -> dict[str, Any]:
 
 
 def send_code(settings: Settings, request_id: str, email: str, client_key: str,
-              now: float | None = None) -> tuple[str, str | None]:
+              now: float | None = None, repo: Any = None) -> tuple[str, str | None]:
     """(sealed state, the code). The code goes out by email (app.login_mail) unless the
     limits say no, in which case LoginError("too_many")."""
     now = now or time.time()
@@ -307,6 +307,10 @@ def send_code(settings: Settings, request_id: str, email: str, client_key: str,
             not _within(f"e|{email}", CODES_PER_ADDRESS_HOUR, now):
         raise LoginError("too_many")
     fixed = review_code(settings, email)
+    if not fixed and repo is not None:  # a test account an admin made (app.coach.throwaway)
+        from app.coach import throwaway
+
+        fixed = throwaway.code_for(repo, settings, email)
     code = fixed or f"{secrets.randbelow(10 ** CODE_DIGITS):0{CODE_DIGITS}d}"
     nonce = secrets.token_urlsafe(16)
     st = CodeState(nonce=nonce, email=email, request=request_id,
@@ -315,11 +319,13 @@ def send_code(settings: Settings, request_id: str, email: str, client_key: str,
 
 
 def review_code(settings: Settings, email: str) -> str:
-    """The fixed code of the store-review address, or "" (no such address set, or this
-    isn't it). Only a full 6-digit code turns it on, so a half-filled setting stays off."""
-    address = settings.review_login_email.strip().lower()
+    """The fixed code of a store-review address, or "" (no such address set, or this
+    isn't one). REVIEW_LOGIN_EMAIL may list several addresses, comma-separated (one per
+    store, so one store's reviewer deleting its account can't empty the other's). Only a
+    full 6-digit code turns it on, so a half-filled setting stays off."""
+    addresses = {a.strip().lower() for a in settings.review_login_email.split(",") if a.strip()}
     code = settings.review_login_code.strip()
-    if address and email == address and len(code) == CODE_DIGITS and code.isdigit():
+    if email in addresses and len(code) == CODE_DIGITS and code.isdigit():
         return code
     return ""
 

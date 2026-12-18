@@ -3,7 +3,7 @@
 # Same Postgres image as the db service (pinned by digest), so pg_dump matches the server
 # and the monthly restore check can load the dump, pgvector included, into a throwaway
 # Postgres inside this container. restic is a pinned release, verified by checksum.
-FROM pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+FROM pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
 
 # curl for the heartbeat ping, CA roots for restic's TLS to the storage endpoint (Debian
 # packages, signed by the archive).

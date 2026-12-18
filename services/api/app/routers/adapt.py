@@ -100,7 +100,7 @@ def adapt_preview(
     user = c.repo.get_user_model(user_id)
     red = red_flags.screen(req.message) if req.message else None
     if red is not None:
-        # The same red-flag screen as chat, before any model call.
+        # An age under 18 in so many words: asked about, before any model call.
         said = red_flags.raise_flag(user, red.kind)
         c.repo.save_user_model(user)
         return _held(plan_id, plan.version, said.reply)
@@ -109,6 +109,12 @@ def adapt_preview(
 
     if req.message:
         loop = "short"
+        # Pain in the chest is never worked around: in code, before any model.
+        flags = safety.screen_message(req.message)
+        if (red := red_flags.from_body_flags(flags)) is not None:
+            said = red_flags.raise_flag(user, red.kind)
+            c.repo.save_user_model(user)
+            return _held(plan_id, plan.version, said.reply)
         if c.settings.llm_offline:
             # Message-driven short loop is LLM-only — no key ⇒ no proposal (503).
             raise HTTPException(
@@ -119,11 +125,6 @@ def adapt_preview(
                     "(LLM_PROVIDER + its API key)",
                 },
             )
-        flags = safety.screen_message(req.message)
-        if (red := red_flags.from_body_flags(flags)) is not None:
-            said = red_flags.raise_flag(user, red.kind)
-            c.repo.save_user_model(user)
-            return _held(plan_id, plan.version, said.reply)
         # Injuries are stored as the athlete said them: read for the regions they name,
         # like the planner and the other screens.
         injuries = known_injury_regions(user.injuries)
@@ -234,7 +235,7 @@ def adapt_apply(
     try:
         result = plan_service.apply_diff_versioned(
             c.repo, c.catalog, plan_id, diff, expected_version=req.expected_version,
-            today=date.today(),
+            today=date.today(), accepted=req.accepted,
         )
     except PlanNotFoundError as exc:
         raise HTTPException(404, "plan not found") from exc

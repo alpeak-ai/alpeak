@@ -184,6 +184,8 @@ h1, h2, h3 { text-wrap: balance; }
 .ex-list li:first-child { border-top: 0; }
 .ex-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ex-scheme { color: var(--muted); white-space: nowrap; font-size: 0.9688rem; }
+.ex-stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ex-sub { color: var(--muted); font-size: 0.9062rem; }
 .ss {
   display: inline-grid; place-items: center;
   width: 18px; height: 18px; border-radius: 5px;
@@ -374,8 +376,8 @@ h1, h2, h3 { text-wrap: balance; }
 .op-title { font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .op-tag { font-size: 0.7812rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: var(--accent-fg); }
 .op-exercises { list-style: none; margin: 6px 0 0; padding: 0; }
-.op-exercises li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
-.op-scheme { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.op-exercises li { display: flex; justify-content: space-between; gap: 2px 12px; flex-wrap: wrap; padding: 5px 0; border-top: 1px solid var(--line); }
+.op-scheme { color: var(--muted); white-space: nowrap; margin-left: auto; font-variant-numeric: tabular-nums; }
 /* A reshaped day on a change card: one row per exercise, old → new, dose only if it changes. */
 .op-rows { list-style: none; margin: 4px 0 0; padding: 0; }
 .op-row { display: flex; flex-direction: column; gap: 1px; padding: 7px 0; border-top: 1px solid var(--line); line-height: 1.35; }
@@ -510,6 +512,8 @@ h1, h2, h3 { text-wrap: balance; }
 .settings-group-title { padding: 0 4px; font-size: 0.875rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .settings-card:empty, .settings-group:has(> .settings-card:empty) { display: none; }
 .setting svg { color: var(--dim); }
+/* The signed-in email (Account): a very long one is cut, never pushes the row wider. */
+.setting-email { min-width: 0; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge { font-size: 0.875rem; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
 .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
 .badge.ok::before { background: var(--ok); }
@@ -601,6 +605,7 @@ h1, h2, h3 { text-wrap: balance; }
 .load-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 0.9375rem; font-weight: 600; }
 .small-note { margin: 4px 0 0; font-size: 0.9062rem; font-weight: 600; }
 .wo-cue { margin: 0; font-size: 0.9062rem; color: var(--fg); }
+.wo-scheme { font-size: 0.9062rem; color: var(--muted); }
 
 /* ---------- Toasts ---------- */
 .toasts {
@@ -642,11 +647,13 @@ h1, h2, h3 { text-wrap: balance; }
 .wo-ex:has(> .wo-swap) { flex-direction: row; align-items: center; }
 /* Swap, at the end of a row of a workout still to do: a full-size tap target. */
 .wo-swap {
-  flex: none; width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center;
+  flex: none; min-width: 44px; min-height: 44px; margin-right: -6px; padding: 2px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   background: none; border: 0; border-radius: 10px; color: var(--muted); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .wo-swap:active { background: var(--surface-2); }
+.wo-swap-label { font-size: 0.6875rem; font-weight: 600; line-height: 1; }
 /* One exercise row: the whole row opens the how-to (still of the movement, chevron). */
 .wo-row {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px 0; margin: 0;
@@ -738,6 +745,8 @@ h1, h2, h3 { text-wrap: balance; }
 .seg button.on.neg { background: var(--danger-bg); color: var(--danger); box-shadow: none; }
 .seg button:disabled { opacity: 1; }
 .seg.small { flex: none; }
+/* Four kinds of day: two rows of two on a phone, so no label is cut. */
+.seg.grid2 { display: grid; grid-template-columns: 1fr 1fr; }
 .seg.small button { flex: none; height: 30px; padding: 0 10px; font-size: 0.9062rem; }
 .gear-rows { display: flex; flex-direction: column; }
 .gear-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
@@ -789,6 +798,13 @@ h1, h2, h3 { text-wrap: balance; }
 .option-title { font-weight: 600; font-size: 1rem; }
 .option-title .pill { margin-left: 8px; vertical-align: 1px; }
 .option-sub { font-size: 0.9062rem; color: var(--muted); }
+/* What a change did, workout by workout (after Apply, and in the workout's sheet). */
+.change-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.change-list li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.change-day { font-weight: 600; }
+.change-line { font-size: 0.9375rem; color: var(--muted); margin: 0; }
+.wo-changed { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
+.wo-changed-head { margin: 0 0 2px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .srow.event .srow-title { font-weight: 560; }
 .srow.event .srow-date .dow, .srow.event .srow-date .dnum { color: var(--muted); }
 .srow.event { background: var(--surface-2); }
@@ -804,6 +820,7 @@ h1, h2, h3 { text-wrap: balance; }
   text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line);
   align-self: flex-start;
 }
+.why-link.log-after { display: block; margin: 12px auto 0; }
 .why-link.small { font-size: 0.875rem; margin: 0; color: var(--muted); }
 .wo-sum + .why-link { margin: -2px 0 10px; }
 .link-row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: -2px 0 10px; }
@@ -1293,12 +1310,17 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* ---------- Live workout: one set at a time, then the rest full screen ---------- */
 .live-screen { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; }
-.live-top { display: flex; align-items: center; gap: 12px; padding: calc(env(safe-area-inset-top) + 12px) 16px 0; }
+.live-top { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 12px) 16px 0; }
 .live-round { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); flex: none; }
 .live-round.placeholder { background: none; }
 .live-pill { height: 36px; padding: 0 14px; border-radius: 18px; background: var(--surface-2); font-weight: 600; font-size: 0.9688rem; flex: none; }
-.live-title { flex: 1; text-align: center; font-weight: 600; font-size: 0.9688rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; font-family: inherit; }
+.live-title { flex: 1; text-align: center; font-weight: 600; font-size: 0.9688rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; justify-content: safe center; min-width: 0; gap: 4px; min-height: 44px; font-family: inherit; }
 .live-title svg { transform: rotate(90deg); flex: none; opacity: 0.8; }
+/* Name on top, clock below: the name gets the whole width, wraps to a second line if it must,
+   and never spills off the left. */
+.live-title { flex-direction: column; gap: 0; line-height: 1.2; white-space: normal; }
+.live-title .live-name { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.live-title .live-sub { display: inline-flex; align-items: center; gap: 2px; font-size: 0.8125rem; font-weight: 500; }
 .live-chat-wrap { position: relative; flex: none; margin-right: 8px; }
 /* The chat button's first-workouts bubble: small, under the button, gone after a few seconds */
 .live-chat-hint { position: absolute; top: calc(100% + 8px); right: -6px; z-index: 2; width: max-content; max-width: 200px; padding: 8px 12px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 0.9062rem; font-weight: 600; line-height: 1.3; text-align: left; box-shadow: 0 6px 18px rgb(0 0 0 / 0.18); animation: fade 0.25s ease-out both; }
@@ -1348,6 +1370,12 @@ h1, h2, h3 { text-wrap: balance; }
 .live-stepper button { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); font-size: 1.4375rem; font-weight: 600; flex: none; }
 .live-stepper input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; text-align: center; font-family: var(--font-display); font-size: 2.25rem; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; padding: 0; }
 .live-stepper input:focus { outline: 2px solid var(--accent-strong); border-radius: 8px; }
+/* A narrow phone has no room for − number + on one line ("14" showed as "1"): the number
+   takes its own line and the buttons sit under it, still full size. */
+@media (max-width: 380px) {
+  .live-stepper > div { flex-wrap: wrap; justify-content: center; column-gap: 16px; row-gap: 6px; }
+  .live-stepper input { order: -1; flex: 1 0 100%; }
+}
 .live-done-sets { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin: 14px 0 0; color: var(--ok); font-size: 0.9375rem; font-weight: 600; }
 .live-done-sets span { display: inline-flex; align-items: center; gap: 4px; }
 .live-foot { padding: 12px 22px calc(env(safe-area-inset-bottom) + 18px); display: flex; flex-direction: column; }
@@ -1610,6 +1638,11 @@ h1, h2, h3 { text-wrap: balance; }
 .activity-when { margin-top: 0; }
 .activity-effect { margin: 12px 0 4px; }
 .week-strip .day { position: relative; }
+.week-strip .day.off .dot { background: transparent; color: var(--dim); text-decoration: line-through; }
+.day-record { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); margin-bottom: 12px; }
+.day-record-title { font-weight: 620; }
+.day-record-moved { display: block; margin-top: 6px; text-align: left; }
+.day-record .row-end { margin-top: 10px; gap: 8px; }
 .week-strip .day .mark { position: absolute; bottom: -4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--muted); }
 .recent-activities { margin-top: 16px; }
 .recent-activities h3 { font-size: 0.9375rem; margin: 0 0 6px; }
@@ -1618,19 +1651,6 @@ h1, h2, h3 { text-wrap: balance; }
 .plain-list li:first-child { border-top: 0; }
 .plain-list .dim { font-size: 0.875rem; white-space: nowrap; }
 
-/* Admin feature switches (components/AdminFeatures.tsx): the name over its switch, so
-   long names aren't cut on a phone. */
-.admin-feature-what { margin: -4px 0 12px; }
-.tag.feature-step-admins { background: var(--warn-bg, #fdf1dc); color: var(--warn, #8a5a00); }
-.tag.feature-step-on { background: var(--accent-bg, #e2f0f3); color: var(--accent, #10606f); }
-.feature-people { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 0.9375rem; }
-.feature-people .tag-chip .link-btn { padding: 0; font-weight: inherit; }
-.feature-add { height: 32px; border-radius: 16px; padding: 0 10px; border: 1px dashed var(--line); background: transparent; color: var(--dim); font: inherit; font-size: 0.9375rem; }
-.feature-release { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
-.feature-release .admin-member-meta { margin: 0; font-weight: 650; }
-.feature-news-preview { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
-.feature-release > .link-btn { align-self: flex-end; }
-.admin-news-actions { flex-wrap: wrap; gap: 8px; }
 .admin-member-actions { margin-top: 0; }
 .hint.credit { font-size: 0.8125rem; margin: 8px 0 0; }
 .app-tile { border-radius: 22%; flex: none; margin-right: 10px; }
@@ -1641,11 +1661,9 @@ h1, h2, h3 { text-wrap: balance; }
 .upnext.stretch .upnext-actions .btn { flex: 0 0 auto; }
 .srow.stretch .srow-title { font-weight: 560; }
 
-/* A new feature, announced once (WhatsNew.tsx), and its Admin screen (AdminNews.tsx). */
+/* A new feature, announced once (WhatsNew.tsx). */
 .news-sheet h3 { font-size: 1.125rem; font-weight: 700; margin: 0 0 6px; }
 .news-sheet p { margin: 0; }
-.admin-news-body { margin: 0 0 6px; }
-.admin-news-actions { margin-top: 10px; gap: 8px; }
 
 /* Workouts in your calendar (CalendarLink.tsx): one way to add it per row. */
 .calendar-actions { display: grid; gap: 8px; margin: 14px 0 10px; }
@@ -1686,3 +1704,6 @@ h1, h2, h3 { text-wrap: balance; }
 .ridge-mark::after { content: ''; position: absolute; left: 11px; top: 11px; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; background: var(--bg); border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .ridge-mark.passed::after { background: var(--accent-strong, var(--accent)); border-color: var(--bg); box-shadow: 0 0 0 1px var(--accent-strong, var(--accent)); }
 .ridge-mark:focus-visible { outline: 2px solid var(--accent); border-radius: 50%; }
+.week-off { margin-top: 10px; font-size: 0.9rem; }
+.srow.rest .srow-title { color: var(--muted); font-weight: 500; }
+.nowrap { white-space: nowrap; }

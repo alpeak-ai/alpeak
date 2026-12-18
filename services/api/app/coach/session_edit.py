@@ -21,6 +21,7 @@ silently overruled.
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -196,7 +197,7 @@ class Screen:
         v = self.constraints.verdict(ex)
         if not v.placed:
             if not self.constraints.allow_expert and planner.is_expert_level(ex):
-                return "an expert-level skill (only for advanced lifters)"
+                return "an expert-level skill (only for very experienced people)"
             return None
         if v.gap <= 0 or ex.id in self.constraints.stretch_ids:
             return None
@@ -478,7 +479,7 @@ def short_dose(p: Prescription) -> str:
 
 def _dose_change(old: Prescription, new: Prescription) -> tuple[str, str] | None:
     """(old, new) as the card shows them when the dose changed, else None. The effort is
-    named only when it is what changed, so '1 to 2 reps in the tank' isn't repeated on
+    named only when it is what changed, so the effort isn't repeated on
     every line."""
     from app.models.effort import effort_words
 
@@ -488,10 +489,12 @@ def _dose_change(old: Prescription, new: Prescription) -> tuple[str, str] | None
         return None
     if ea != eb:
         if a == b:
-            # Only the effort moved: "1 to 2 reps in the tank" → "2 to 3 reps in the tank".
-            tail = " reps in the tank"
-            if ea and eb and ea.endswith(tail) and eb.endswith(tail):
-                return ea.removesuffix(tail), eb  # "1 to 2" → "2 to 3 reps in the tank"
+            # Only the effort moved: the words both share are said once, on the new one
+            # ("1–2 reps in reserve" → "2–3 reps in reserve"), in any language.
+            if ea and eb:
+                cut = ea.rfind(" ", 0, len(os.path.commonprefix([ea, eb])) + 1) + 1
+                if 0 < cut < len(ea):
+                    return ea[cut:], eb
             return ea or i18n._("no effort target"), eb or i18n._("no effort target")
         a = ", ".join(x for x in (a, ea) if x)
         b = ", ".join(x for x in (b, eb) if x)

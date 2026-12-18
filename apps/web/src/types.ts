@@ -65,6 +65,8 @@ export interface Prescription {
   per_side: boolean
   /** "dumbbell" / "kettlebell": weights on it are for ONE implement, not the pair; null = whole load. */
   load_per?: 'dumbbell' | 'kettlebell' | null
+  /** Done with ONE dumbbell or kettlebell (goblet squat, one-arm row): "a 14 kg dumbbell". */
+  one_implement?: boolean
   /** Done at a spot others may be using (machine, cable, barbell rack or bench). */
   needs_station?: boolean
   superset_group: string | null
@@ -94,11 +96,11 @@ export interface Prescription {
   /** Easy steady cardio (a brisk walk, the bike at an easy pace): after lifting, offered
    * once the workout is done, never a set in the live workout (see afterWorkout). */
   steady_cardio?: boolean
-  /** What to lift, in plain words: "Start at 40 kg · 2 to 3 reps in the tank", "Pick a
+  /** What to lift, in plain words: "Start at 40 kg · 2–3 reps in reserve", "Pick a
    * weight you could lift 2 to 3 more times than the reps shown", "Bodyweight", "Hold steady
    * for 30 s". */
   cue?: string | null
-  /** The effort on its own: "2 to 3 reps in the tank" (null when there's no target). */
+  /** The effort on its own: "2–3 reps in reserve" (null when there's no target). */
   effort?: string | null
   /** A weighted exercise with no starting weight yet (the cue says how to pick one). */
   needs_weight?: boolean
@@ -110,6 +112,7 @@ export interface KnownWeight {
   exercise_id: string
   display_name: string
   load_per?: 'dumbbell' | 'kettlebell' | null
+  one_implement?: boolean
   weight_kg: number | null
   reps: number | null
   /** declared (you gave it) | measured (from your workouts) | null (not known yet) */
@@ -141,6 +144,8 @@ export interface Session {
   lighter_sets?: Record<string, LighterSet[]>
   /** The live workout's warm-up: done (true) or skipped (false); null when not known. */
   warm_up_done?: boolean | null
+  /** What the last plan change did to it; null when it is as built. */
+  change?: SessionChange | null
   /** Why the session looks the way it does (decision trace). */
   why?: Why[]
   /** Said once, on the next workout: "Weights set from your last workout". */
@@ -228,6 +233,8 @@ export interface PlannedEvent {
   note: string | null
   /** Away, still training: the equipment they'll have there ("body only" = none). */
   equipment?: string[] | null
+  /** Short on time: each workout fits in this many minutes. */
+  max_minutes?: number | null
 }
 
 export interface PlannedEventIn {
@@ -240,6 +247,8 @@ export interface PlannedEventIn {
   every_week?: boolean
   /** Away, still training: what they'll have there. */
   kit?: AwayKit | null
+  /** Short on time: each workout fits in this many minutes. */
+  max_minutes?: number | null
 }
 
 export type AwayKit = 'nothing' | 'dumbbells' | 'hotel_gym' | 'bands'
@@ -253,12 +262,38 @@ export interface RescheduleOption {
   ops: Record<string, unknown>[]
   recommended: boolean
   score: Record<string, number>
+  /** What it does to each workout (its day after the change, its focus, plain lines). */
+  changes?: ChangedWorkout[]
+  /** Plan checks this option knowingly passes (the days leave no other way); sent back on apply. */
+  accepted?: string[]
+}
+
+/** One workout a change touches, as a card lists it. */
+export interface ChangedWorkout {
+  session_id: string
+  date: string
+  focus: string
+  lines: string[]
+  tag: ChangeTag
+}
+
+export type ChangeTag = 'lighter' | 'harder' | 'moved' | 'skipped' | 'changed'
+
+/** What the last plan change did to a workout. */
+export interface SessionChange {
+  lines: string[]
+  /** The facts behind the lines (a move keeps the day it came from). */
+  items?: { kind: string; day_from?: string | null }[]
+  tag: ChangeTag
+  at: string
 }
 
 export interface PlannedEventOut {
   plan: Plan
   added: PlannedEvent[]
   preview: AdaptPreview
+  /** The coach writes the weeks in the background: the result comes in the chat. */
+  queued?: boolean
 }
 
 export interface Usage {
@@ -513,6 +548,8 @@ export interface AdaptPreview {
    *  (`ops` above are the recommended option's). */
   event?: PlannedEvent | null
   options?: RescheduleOption[]
+  /** The picked option's knowingly passed checks, sent back on apply. */
+  accepted?: string[]
   note?: string | null
   /** Sessions the change makes run past the athlete's usual workout length. */
   over_time?: OverTime[]
@@ -936,27 +973,6 @@ export interface WaitlistInviteResult {
 }
 
 /** A row of GET /admin/members (the owner is not listed). */
-export type FeatureMode = 'on' | 'off' | 'admins'
-
-export interface AdminFeature {
-  id: string
-  name: string
-  description: string
-  server_default: FeatureMode
-  everyone: FeatureMode | null // set in Admin; null = the server default
-  everyone_gets: FeatureMode
-  members: { user_id: string; on: boolean }[]
-}
-
-export interface MemberFeature {
-  id: string
-  name: string
-  description: string
-  own: boolean | null
-  everyone_gets: boolean
-  on: boolean
-}
-
 export interface AdminMember {
   user_id: string
   email?: string | null
@@ -997,7 +1013,20 @@ export interface JoinSettings {
 export interface WelcomeNote {
   en: string
   fr: string
+  /** Older servers leave it out. */
+  de?: string
+  it?: string
   by: string
+}
+
+/** A throwaway test account made in Admin: signs in with its fixed code, gets no email. */
+export interface TestAccount {
+  email: string
+  /** Empty when the server can't read it any more. */
+  code: string
+  label: string
+  created_at: string
+  signed_in: boolean
 }
 
 export interface AdminJoin extends JoinSettings {
@@ -1102,19 +1131,4 @@ export interface NewsItem {
   route: string
   /** A message left in the coach's box for them to send (route "/coach"). */
   starter: string
-}
-
-export interface AdminNews {
-  id: string
-  title: string
-  body: string
-  action: string
-  note: string
-  /** The feature switch it announces, if any (services/api/app/news.py). */
-  feature?: string | null
-  sent_at: string | null
-  push: boolean
-  withdrawn: boolean
-  reaches: number
-  seen: number
 }

@@ -685,7 +685,7 @@ def test_detraining_ramps_week_one_and_e1rm_sets_starting_loads():
     # Strength goal: 4-6 reps @RIR2. Epley inverted at 4 reps + 2 RIR:
     # 140 / (1 + 6/30) ≈ 116.7 → 117.5 kg
     assert squat.start_kg == 117.5 and squat.start_from == "measured"
-    assert squat.cue == "Start at 117.5 kg · 2 to 3 reps in the tank"
+    assert squat.cue == "Start at 117.5 kg, bar included · 2–3 reps in reserve"
 
 
 # --- the goal, session length and profile shape the plan (DESIGN.md §9) ---------------

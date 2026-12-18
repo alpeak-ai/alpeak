@@ -66,3 +66,50 @@ def test_no_approval_or_reassurance_lines_anywhere_the_athlete_reads():
         found += [m for m in re.findall(r'^msgid "(.*)"$', text, re.MULTILINE)
                   if REASSURANCE.search(m)]
     assert not found, found
+
+
+#: Effort jargon, per language: the abbreviations ("RIR", "RPE") and gym slang ("reps in
+#: the tank", "to failure"). Effort is said the way mainstream fitness apps spell it out:
+#: "2–3 reps in reserve", « 2–3 répétitions en réserve » (Thib, 2026-12-18: use the
+#: terminology common fitness apps use). Checked over every sentence the athlete can read,
+#: in every language: screens, coach texts, emails, rule-book Why lines.
+EFFORT_JARGON = {
+    "en": re.compile(r"\b(RIR|RPE|reps? (left )?in the tank|in the tank|"
+                     r"(short of|close to|to) failure)\b", re.IGNORECASE),
+    "fr": re.compile(r"(?<!\w)(RIR|RPE|de l[’']échec|jusqu[’']à l[’']échec)(?!\w)",
+                     re.IGNORECASE),
+    "de": re.compile(r"(?<!\w)(RIR|RPE|Muskelversagen)(?!\w)"),
+    "it": re.compile(r"(?<!\w)(RIR|RPE|di riserva|cedimento)(?!\w)", re.IGNORECASE),
+}
+_ROOT = Path(__file__).resolve().parents[3]
+_CATALOGS = {
+    lang: [_ROOT / "services" / "api" / "app" / "locales" / lang / "messages.po",
+           _ROOT / "apps" / "web" / "src" / "locales" / lang / "messages.po"]
+    for lang in ("fr", "de", "it")
+}
+
+
+def _entries(po: Path):
+    """(msgid, msgstr) of a catalog, comments and context left out."""
+    text = po.read_text(encoding="utf-8")
+    for m in re.finditer(r'^msgid "(.*)"\nmsgstr "(.*)"$', text, re.MULTILINE):
+        yield _unslotted(m.group(1)), _unslotted(m.group(2))
+
+
+def _unslotted(s: str) -> str:
+    """The sentence without its {placeholders}: their names ({rpe}) are never shown."""
+    return re.sub(r"\{[^{}]*\}", "", s)
+
+
+def test_no_effort_jargon_in_any_language():
+    found = []
+    # English: the source strings, as the French catalogs list every one of them.
+    for po in _CATALOGS["fr"]:
+        found += [("en", i) for i, _ in _entries(po) if EFFORT_JARGON["en"].search(i)]
+    for lang, pos in _CATALOGS.items():
+        for po in pos:
+            found += [(lang, s) for _, s in _entries(po) if EFFORT_JARGON[lang].search(s)]
+    rules = json.loads(RULES.read_text(encoding="utf-8"))["rules"]
+    found += [("en", s) for r in rules for s in [r["title"], *_strings(r.get("why"))]
+              if EFFORT_JARGON["en"].search(_unslotted(s))]
+    assert not found, found

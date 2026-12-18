@@ -71,11 +71,6 @@ def test_a_cleared_return_after_birth_is_coached():
     assert flag is None, flag
 
 
-def test_pregnancy_still_goes_to_the_midwife_first():
-    flag = red_flags.screen("I'm 12 weeks pregnant, can I keep training?")
-    assert flag is not None and flag.kind == "pregnancy"
-
-
 def test_after_birth_the_plan_rebuilds_core_and_pelvic_floor(scenario):
     s: Scenario = scenario("new_mum")
     _, week = _first_week(s)
@@ -165,7 +160,7 @@ def test_cardio_reads_as_an_easy_pace(scenario, name):
             if s.exercise(p["exercise_id"]).category == "cardio"]
     # A pace, never a weight: steady, or a fat-loss plan's short hard efforts
     # (cardio.intervals_fat_loss.v1).
-    assert cues and all(c.startswith("Easy pace for ") or re.match(r"\d+ rounds: hard for ", c)
+    assert cues and all(c.startswith("Easy pace for ") or re.match(r"\d+ times: hard for ", c)
                         for c in cues), cues
 
 

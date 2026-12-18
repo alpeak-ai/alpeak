@@ -80,19 +80,31 @@ def _without(session: Session, i: int, catalog: ExerciseCatalog, goal: str | Non
     return with_rests(session, left, catalog, goal)
 
 
+def _cardio_is_the_goal(goal: str | None) -> bool:
+    """Whether this goal's cardio finisher keeps its full length (losing fat): trimming a
+    long workout takes lift sets, never those minutes."""
+    from app.coach import planner, rest
+
+    return rest.goal_kind(goal).value in planner._CARDIO.then.get("full_finisher_goals", [])
+
+
 def _drop_options(session: Session, window: int, keep: set[str],
                   catalog: ExerciseCatalog, goal: str | None = None) -> list[dict]:
     """Exercises whose removal saves the most toward the window, accessories first; the
-    first exercise of the session (its main lift) and the ones just added stay."""
+    first exercise of the session (its main lift), the ones just added and, when losing fat,
+    the cardio at the end (part of the goal: cardio.weekly_minutes.v1) stay."""
     full = session_seconds(session)
+    cardio_stays = _cardio_is_the_goal(goal)
     options: list[tuple[tuple, dict]] = []
     for i, p in enumerate(session.prescriptions):
         if i == 0 or p.exercise_id in keep:
             continue
+        ex = catalog.get(p.exercise_id)
+        if cardio_stays and ex is not None and ex.category == "cardio":
+            continue
         left = session_seconds(_without(session, i, catalog, goal))
         after = -(-left // 60)
         saves = max(1, round((full - left) / 60))
-        ex = catalog.get(p.exercise_id)
         accessory = ex is not None and (
             ex.mechanic != "compound"
             or ex.movement_pattern in (MovementPattern.isolation, MovementPattern.core)
@@ -137,6 +149,7 @@ def check(before: Plan, after: Plan, diff: PlanDiff, window: int | None,
             over.append({
                 **entry, "over_by": minutes - window,
                 "drop_options": _drop_options(session, window, keep, catalog, goals.get(sid)),
+                **({"cardio_stays": True} if _cardio_is_the_goal(goals.get(sid)) else {}),
             })
     lengths.sort(key=lambda e: e["date"])
     over.sort(key=lambda e: e["date"])
@@ -164,6 +177,9 @@ def for_model(lengths: list[dict], over: list[dict]) -> dict:
             + " and propose that only once they say so."
             if drops else " If not, offer to trim sets."
         )
+        if first.get("cardio_stays"):
+            offer += (" The cardio at the end keeps its full minutes (part of their fat-loss "
+                      "goal): never shorten or drop it to make room.")
         more = f" ({len(over) - 1} more session(s) run over the same way.)" if len(over) > 1 else ""
         out["over_time"] = (
             f"RUNS OVER TIME: {first['day']} would take about {first['minutes']} min, "

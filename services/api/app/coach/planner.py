@@ -395,9 +395,10 @@ _AGE_LABEL = {"under_30": "under 30", "30_44": "30 to 44", "45_59": "45 to 59",
 
 
 def in_reserve(rir: float | None) -> str:
+    """The reps still possible when the athlete stops, as the rule texts slot it in:
+    "with {in_reserve} reps in reserve"."""
     n = rir or 0
-    shown = int(n) if float(n).is_integer() else n
-    return f"{shown} rep" if n == 1 else f"{shown} reps"
+    return str(int(n) if float(n).is_integer() else n)
 
 
 _BEGINNER = "effort.beginner_start.v1"
@@ -466,7 +467,7 @@ def _ramp_reserve(presc: Prescription, params: PlanParams, ex: Exercise) -> floa
     """Reps in the tank the ramp-up week asks for on `presc`: its effort target (already
     raised by the ramp), or for a body-weight set the dose's reps in the tank plus the
     ramp's extra one. None for a timed hold, which has no reps to keep in the tank. Never
-    0: a body-weight set has no effort target of its own, and "0 reps in the tank" told
+    0: a body-weight set has no effort target of its own, and "0 reps in reserve" told
     someone easing back in to train to failure (first-user feedback 2026-11-29)."""
     if presc.intensity_type == IntensityType.rir and presc.intensity_value is not None:
         return presc.intensity_value
@@ -1044,9 +1045,9 @@ def _build_session(
             presc.why.append(fresh)
         if stretch:
             v = constraints.verdict(ex)
-            presc.notes = i18n._("Stretch: one rung up from your {rung}. Stop the set when "
-                                 "form slips; drop back a rung if you can't get the bottom "
-                                 "of the rep range", rung=i18n._(v.current_name))
+            presc.notes = i18n._("A step harder than your {rung}. Stop the set when "
+                                 "your form slips; go back to the easier version if you can't "
+                                 "reach the lowest number of reps", rung=i18n._(v.current_name))
         if not prescriptions and params.main_sets and not is_deload:
             presc.sets = params.main_sets
             presc.why.append(BOOK.pick("volume", goal_band=params.band).trace(
@@ -1085,6 +1086,11 @@ def _build_session(
         if ex.mechanic == "isolation" or n >= fill_from:
             trained.update(ex.primary_muscles)
     prescriptions = _in_lift_order(prescriptions, catalog)
+    if pairs:
+        prescriptions = _in_lift_order(
+            _swap_for_partners(prescriptions, catalog, equipment, constraints, used,
+                               params, is_deload=is_deload),
+            catalog)
 
     for focus_id in constraints.focus_ids:
         # A focus area the athlete asked for ("fix my posture"): one exercise for it at
@@ -1139,11 +1145,22 @@ def _fit_warm_up(session: Session, constraints: _Constraints,
     if not window or style is None or session.estimated_minutes <= window:
         return session
     lifts = [p for p in session.prescriptions if not _is_finisher(catalog.get(p.exercise_id))]
-    for update in _warm_up_cuts(style, at_floor=len(lifts) <= MIN_EXERCISES_PER_SESSION):
+    at_floor = len([p for p in lifts if p.exercise_id not in constraints.focus_ids]) \
+        <= MIN_EXERCISES_PER_SESSION
+    for update in _warm_up_cuts(style, at_floor=at_floor):
         style = style.model_copy(update=update)
         session.warm_up_style = style
         if session.estimated_minutes <= window:
+            return session
+    # Still over with the fewest lifts and a focus area's exercise on top (selection.
+    # focus_area.v1): the exercises after the main lift give a set each, from the last,
+    # never below two, so nothing they asked for is dropped (time.session_window.v1).
+    while at_floor and session.estimated_minutes > window:
+        tail = [p for p in reversed(session.prescriptions[1:]) if p.sets > 2
+                and (p in lifts or p.exercise_id in constraints.focus_ids)]
+        if not tail:
             break
+        tail[0].sets -= 1
     return session
 
 
@@ -1455,6 +1472,62 @@ def superset_trailing(prescriptions: list[Prescription],
     return out
 
 
+def _alone(prescriptions: list[Prescription], catalog: ExerciseCatalog) -> list[int]:
+    """Where in `prescriptions` the lifts are that `_pair_by_region` leaves on their own."""
+    lifts = [(i, p.model_copy(update={"superset_group": None}))
+             for i, p in enumerate(prescriptions)
+             if not _is_finisher(catalog.get(p.exercise_id)) and not hard_efforts.in_circuit(p)]
+    at = {id(c): i for i, c in lifts}
+    return [at[id(p)] for p in _pair_by_region([c for _, c in lifts], catalog)
+            if not p.superset_group]
+
+
+def _swap_for_partners(prescriptions: list[Prescription], catalog: ExerciseCatalog,
+                       equipment: list[str], constraints: _Constraints, used: set[str],
+                       params: PlanParams, *, is_deload: bool) -> list[Prescription]:
+    """Losing fat, every lift is paired (time.paired_sets.v1), and a pair is done in one
+    spot (time.same_spot_pairs.v1). When two or more lifts would be left on their own
+    (a cable crunch and a glute bridge on the floor; two lifts for the same muscles), one
+    of them is swapped for a lift doing the same job that pairs, as long as that leaves
+    fewer on their own. A barbell squat or hinge leading the day stays: it is done on its
+    own on purpose."""
+    alone = _alone(prescriptions, catalog)
+    for _ in range(len(alone)):
+        if len(alone) <= 1:
+            break
+        best: tuple[int, int, Prescription] | None = None
+        for i in reversed(alone):
+            old = catalog.get(prescriptions[i].exercise_id)
+            if old is None or (i == 0 and old.equipment in _EASY_PAIR["later"]
+                               and old.movement_pattern in _HEAVY_MAIN):
+                continue
+            for c in same_job_pool(old, catalog, equipment):
+                if c.id in used or not constraints.allows(c) or constraints.below_level(c) \
+                        or c.category != old.category or _region(c) != _region(old):
+                    continue
+                new = _prescribe(c, params, is_deload=is_deload, power=False,
+                                 guessed=constraints.guessed(c))
+                new.sets = prescriptions[i].sets
+                new.easier, new.harder = ladder_options(c, catalog, equipment,
+                                                        constraints.option_ok)
+                new.why = [_PAIRED.trace(kind="selection"),
+                           *(w for w in new.why if w.kind != "selection")]
+                trial = [*prescriptions[:i], new, *prescriptions[i + 1:]]
+                left = len(_alone(trial, catalog))
+                if left < len(alone) and (best is None or left < best[0]):
+                    best = (left, i, new)
+            if best is not None and best[0] <= 1:
+                break
+        if best is None:
+            break
+        _, i, new = best
+        used.discard(prescriptions[i].exercise_id)
+        used.add(new.exercise_id)
+        prescriptions = [*prescriptions[:i], new, *prescriptions[i + 1:]]
+        alone = _alone(prescriptions, catalog)
+    return prescriptions
+
+
 def pairs_every_lift(goal: str | None) -> bool:
     """A goal whose workouts pair every lift with one for another body part
     (time.paired_sets.v1): fat loss."""
@@ -1723,7 +1796,7 @@ def _novelty_swaps(probes: list[tuple[str, list[Prescription]]], catalog: Exerci
             return all(day not in DAY_MUSCLES or set(c.primary_muscles) <= DAY_MUSCLES[day]
                        for day in days[ex_id])
 
-        pool = [c for c in catalog.by_pattern(old.movement_pattern, equipment) if fits(c)]
+        pool = [c for c in same_job_pool(old, catalog, equipment) if fits(c)]
         if not pool:
             continue
         shared = set(old.primary_muscles)
@@ -1744,6 +1817,100 @@ def _novelty_swaps(probes: list[tuple[str, list[Prescription]]], catalog: Exerci
 
 _FOCUS_MUSCLES = {"upper_body": _UPPER_MUSCLES, "lower_body": _LOWER_MUSCLES,
                   "push": _PUSH_MUSCLES, "pull": _PULL_MUSCLES, "legs": _LOWER_MUSCLES}
+
+
+def _named_by_muscle(ex: Exercise) -> bool:
+    """`ex` is a lift for one muscle: an isolation lift, or one the catalog files under
+    pattern `isolation`, a label that says nothing about how it moves."""
+    return ex.mechanic == "isolation" or ex.movement_pattern == MovementPattern.isolation
+
+
+def same_force(c: Exercise, ex: Exercise) -> bool:
+    """`c` pushes where `ex` pushes and pulls where it pulls (unlabelled counts as either)."""
+    return not (ex.force and c.force and c.force != ex.force)
+
+
+def does_the_same_job(c: Exercise, ex: Exercise) -> bool:
+    """`c` can stand in for `ex`: it works `ex`'s main muscle and never turns a push into a
+    pull. Every swap anywhere (the swap list, a vetoed or stale lift's replacement) passes
+    this, however short the list ends up: a short list beats a wrong one.
+    A lift for one muscle is named by that muscle, so `c` must have it as a main muscle of
+    its own. A compound lift is named by its movement (see `same_job_pool`) and `c` must
+    still work its main muscle (a glute-led kneeling squat: a back squat, which works the
+    glutes too)."""
+    worked = set(c.primary_muscles)
+    if not _named_by_muscle(ex):
+        worked |= set(c.secondary_muscles)
+    return bool(set(ex.primary_muscles) & worked) and keeps_direction(c, ex)
+
+
+#: Leg muscles: the catalog's push and pull labels say nothing about their lifts (a glute
+#: bridge is a "push", a pull-through a "pull", both drive the hips forward).
+_LEG_MUSCLES = frozenset({"quadriceps", "hamstrings", "glutes", "calves", "abductors",
+                          "adductors"})
+
+
+def keeps_direction(c: Exercise, ex: Exercise) -> bool:
+    """`c` never turns `ex`'s push into a pull (a rear-delt fly is no overhead press), or
+    either is held. For a leg lift the muscle alone decides."""
+    return (same_force(c, ex) or "static" in (ex.force, c.force)
+            or set(ex.primary_muscles) <= _LEG_MUSCLES)
+
+
+def same_job_pool(ex: Exercise, catalog: ExerciseCatalog,
+                  equipment: list[str] | None) -> list[Exercise]:
+    """Every lift inside `equipment` that does `ex`'s job (`does_the_same_job`). A lift for
+    one muscle draws on every lift for that muscle, whatever their pattern label (a leg
+    extension: other quad isolation lifts, then squats and lunges for the quads); a compound
+    lift draws on its own movement pattern (a squat: other squats)."""
+    if ex.movement_pattern is None:
+        return []
+    source = (catalog.available(equipment) if _named_by_muscle(ex)
+              else catalog.by_pattern(ex.movement_pattern, equipment))
+    return [c for c in source if c.id != ex.id and does_the_same_job(c, ex)]
+
+
+def same_muscle_pool(ex: Exercise, catalog: ExerciseCatalog,
+                     equipment: list[str] | None) -> list[Exercise]:
+    """Every lift inside `equipment` with `ex`'s main muscle as a main muscle of its own,
+    pushing where `ex` pushes (`keeps_direction`), whatever its pattern label. What a lift for one muscle draws
+    on already (`same_job_pool`); for a compound lift, the swaps past its own pattern, so a
+    lift whose pattern holds few lifts (a Russian twist, a wall sit, a bodyweight squat at
+    home) still gets a choice: crunches and side bends, squats, lunges."""
+    main = set(ex.primary_muscles)
+    return [c for c in catalog.available(equipment)
+            if c.id != ex.id and main & set(c.primary_muscles)
+            and keeps_direction(c, ex)]
+
+
+#: Lifting categories: a lift of any kind can be swapped for one of these.
+_LIFTING = frozenset({"strength", "powerlifting"})
+#: Not lifts: a stretch swaps for a stretch, a warm-up for a warm-up, cardio for cardio.
+_NOT_LIFTS = frozenset({"mobility", "warm_up", "cardio"})
+
+
+def same_kind(c: Exercise, ex: Exercise) -> bool:
+    """`c` is the same kind of exercise as `ex`: a plain lift stands in for any lift (a
+    Romanian deadlift for a power clean), but a snatch, a jump, a leg swing or a stretch
+    only for one of its own kind (no hang snatch in place of a leg curl)."""
+    kind, c_kind = _kind(ex), _kind(c)
+    if c_kind == kind:
+        return True
+    return c_kind in _LIFTING and kind not in _NOT_LIFTS
+
+
+def _kind(ex: Exercise) -> str:
+    """`ex`'s category, with a swing, clean or snatch the catalog files as a plain lift
+    counted as the Olympic lift it is."""
+    if ex.category in _LIFTING:
+        placed = capability.place(ex)
+        if (placed is not None and placed.family.key == "olympic") \
+                or _OLYMPIC_WORDS & _words(ex.name):
+            return "olympic weightlifting"
+    return ex.category
+
+
+_OLYMPIC_WORDS = frozenset({"clean", "snatch", "jerk"})
 
 
 def alternative_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
@@ -1775,31 +1942,25 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
     def allowed(c: Exercise) -> bool:
         return (c.id != ex.id and c.id not in taken
                 # A stretch swaps for a stretch, a lift for a lift (both can be pattern "other").
-                and (c.category == "mobility") == (ex.category == "mobility")
+                and same_kind(c, ex)
                 and constraints.allows(c) and bool(c.primary_muscles)
                 and not constraints.below_level(c)
                 and (constraints.familiar(c) or history.offerable(c))
                 and all(set(c.primary_muscles) <= _FOCUS_MUSCLES[f] for f in focuses
                         if f in _FOCUS_MUSCLES))
 
-    same_pattern = [c for c in catalog.by_pattern(ex.movement_pattern, user.equipment)
-                    if allowed(c)]
-    # Closest first: the same pattern and mechanic. An isolation lift is named by the muscle
-    # it trains more than by its pattern label, so other isolation lifts for that muscle
-    # count too (a leg extension: the single-leg extension).
-    def same_force(c: Exercise) -> bool:
-        return not (ex.force and c.force and c.force != ex.force)
-
-    close = [c for c in same_pattern if (c.mechanic == "isolation") == isolation and same_force(c)]
-    if isolation:
-        close += [c for c in catalog.by_pattern(MovementPattern.isolation, user.equipment)
-                  if c.mechanic == "isolation" and same_force(c)
-                  and shared & set(c.primary_muscles) and c not in close and allowed(c)]
-    # Then, so a full gym never comes up empty, the same pattern for the same muscles with the
-    # other mechanic, or held instead of moved (a leg extension: a split squat or sissy squat;
-    # a Pallof press: a woodchop). A push never stands in for a pull.
-    wider = [c for c in same_pattern if c not in close and shared & set(c.primary_muscles)
-             and (same_force(c) or "static" in (ex.force, c.force))]
+    candidates = [c for c in same_job_pool(ex, catalog, user.equipment) if allowed(c)]
+    # Closest first: the same mechanic and force. Then, so a full gym never comes up empty,
+    # the other mechanic or held instead of moved (a Pallof press: a woodchop). Last, for a
+    # compound lift, other lifts for its main muscle past its own pattern label: the
+    # catalog's patterns are uneven (a Russian twist's "rotation" holds shoulder rotations),
+    # and an exercise with a real swap never says "no close swap".
+    close = [c for c in candidates
+             if (c.mechanic == "isolation") == isolation and same_force(c, ex)]
+    wider = [c for c in candidates if c not in close]
+    seen = {c.id for c in candidates}
+    beyond = [c for c in same_muscle_pool(ex, catalog, user.equipment)
+              if c.id not in seen and allowed(c)]
 
     def rank(pool: list[Exercise]) -> list[Exercise]:
         return sorted(pool, key=lambda c: (same_lift and _a_variation(c, ex),
@@ -1819,7 +1980,7 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
     # dumbbell row offers a cable, machine or bodyweight row, not three more dumbbell rows;
     # then the rest in rank order. The best pick stays first, and the wider pool only fills
     # what the close one leaves.
-    for pool in (rank(close), rank(wider)):
+    for pool in (rank(close), rank(wider), rank(beyond)):
         for c in pool:
             if len(out) < limit and c.equipment not in {o.equipment for o in out} and fits(c):
                 out.append(c)
@@ -2559,14 +2720,19 @@ def _assemble(
             extra = (estimate_session_seconds(with_it.prescriptions)
                      - estimate_session_seconds(probe.prescriptions))
             window = max(1, minutes - -(-extra // 60))
-        fits = fit_count(probe, catalog, goal_text, window)
+        # The cap counts the lifts; a focus area's exercise (selection.focus_area.v1) is
+        # added after them, so the lifts make room for it rather than run over the window.
+        focus_n = sum(p.exercise_id in constraints.focus_ids for p in probe.prescriptions)
+        lifts_n = len(probe.prescriptions) - focus_n
+        fits = max(MIN_EXERCISES_PER_SESSION,
+                   fit_count(probe, catalog, goal_text, window) - focus_n)
         per_slot[slot] = (
             replace(params, max_exercises=fits)
-            if fits < len(probe.prescriptions) else params
+            if fits < lifts_n else params
         )
         # A shorter cap can reorder the day (the lower-body main lift moves up to stay in),
         # so the capped day is checked against the window itself.
-        while window and fits > MIN_EXERCISES_PER_SESSION and fits < len(probe.prescriptions):
+        while window and fits > MIN_EXERCISES_PER_SESSION and fits < lifts_n:
             capped = _build_session(
                 block_start + timedelta(days=wd),
                 slot,
@@ -2697,9 +2863,9 @@ def _assemble(
         if is_deload:
             note = i18n._("Lighter week: fewer sets, keep your technique sharp")
         elif is_ramp:
-            note = i18n._("Ramp-up week: lighter main lifts and an extra rep in the tank after your break")
+            note = i18n._("Ramp-up week after your break: lighter main exercises, and one more rep in reserve")
         elif age_easy:
-            note = i18n._("Easy start: an extra rep in the tank while you settle in")
+            note = i18n._("Easy start: one more rep in reserve while you settle in")
         built_weeks.append(Week(index=w + 1, is_deload=is_deload, sessions=sessions, note=note))
 
     mobility_why = _add_mobility(built_weeks, block_start, schedule, constraints, catalog, user,

@@ -6,10 +6,10 @@ import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
 import type { WelcomeNote } from '../types'
 
-const EMPTY: WelcomeNote = { en: '', fr: '', by: '' }
+const EMPTY: WelcomeNote = { en: '', fr: '', de: '', it: '', by: '' }
 
 /** A short personal note at the end of the joining emails (welcome, "you're in",
- *  invitation), in English and French, and the name it is signed with. Empty = none. */
+ *  invitation), in English, French, German and Italian, and the name it is signed with. Empty = none. */
 export function AdminWelcomeNoteCard({ mail }: { mail: boolean }) {
   const { toast, offline } = useStore()
   const [saved, setSaved] = useState<WelcomeNote | null>(null)
@@ -27,7 +27,7 @@ export function AdminWelcomeNoteCard({ mail }: { mail: boolean }) {
 
   if (failed) return null
   if (!saved) return <div className="card skeleton" style={{ height: 120 }} />
-  const dirty = draft.en !== saved.en || draft.fr !== saved.fr || draft.by !== saved.by
+  const dirty = draft.en !== saved.en || draft.fr !== saved.fr || (draft.de ?? '') !== (saved.de ?? '') || (draft.it ?? '') !== (saved.it ?? '') || draft.by !== saved.by
 
   async function save() {
     setSaving(true)
@@ -35,7 +35,7 @@ export function AdminWelcomeNoteCard({ mail }: { mail: boolean }) {
       const n = await saveWelcomeNote(draft)
       setSaved(n)
       setDraft(n)
-      toast(n.en || n.fr ? t`Note saved` : t`Note removed`)
+      toast(n.en || n.fr || n.de || n.it ? t`Note saved` : t`Note removed`)
     } catch (e) {
       toast(errMsg(e), 'error')
     } finally {
@@ -55,6 +55,16 @@ export function AdminWelcomeNoteCard({ mail }: { mail: boolean }) {
         <span><Trans>French</Trans></span>
         <textarea rows={4} maxLength={1000} value={draft.fr} lang="fr"
           onChange={(e) => setDraft({ ...draft, fr: e.target.value })} />
+      </label>
+      <label className="field">
+        <span><Trans>German</Trans></span>
+        <textarea rows={4} maxLength={1000} value={draft.de ?? ''} lang="de"
+          onChange={(e) => setDraft({ ...draft, de: e.target.value })} />
+      </label>
+      <label className="field">
+        <span><Trans>Italian</Trans></span>
+        <textarea rows={4} maxLength={1000} value={draft.it ?? ''} lang="it"
+          onChange={(e) => setDraft({ ...draft, it: e.target.value })} />
       </label>
       <label className="field">
         <span><Trans>Signed</Trans></span>

@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import BaseModel, Field, field_validator
 
 from app import i18n, i18n_content
-from app.coach import capability, red_flags, reply_language, rest, safety, session_edit
+from app.coach import capability, change_log, red_flags, reply_language, rest, safety, session_edit
 from app.coach.long_loop import LongLoopEngine
 from app.coach.planner import is_expert_level
 from app.coach.profile import AthleteProfile
@@ -303,6 +303,8 @@ def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, *,
             rejected_reason="would introduce a safety/coherence issue",
             new_issues=new_issues,
         )
+    # Every changed workout says what changed (app/coach/change_log.py).
+    change_log.mark(plan, candidate, {op.session_id for op in diff.ops if op.session_id})
     return DiffResult(plan=candidate, diff=diff, applied=True)
 
 
@@ -583,8 +585,8 @@ class ShortLoopProposal(BaseModel):
     reply: str = Field(default="", description="a short, warm coach reply to the user")
     health_concern: str | None = Field(
         default=None,
-        description="a health red flag in the message: medical, pregnancy, eating, "
-        "self_harm or under_18; null when there is none",
+        description=f"a health red flag in the message: {red_flags.MODEL_KINDS}; null "
+        "when there is none",
     )
     health_quote: str = Field(default="", description="the athlete's words that say it")
 
@@ -901,7 +903,7 @@ def _resolve_short_loop(
                         new_session=new,
                         new_display_name=names,
                         # Always the server's words: the model's own dates can be wrong.
-                        rationale=i18n._("Add a {focus} session on {day}",
+                        rationale=i18n._("Add a {focus} workout on {day}",
                                          focus=i18n_content.focus_name(new.focus),
                                          day=session_edit.day_label(day)),
                     )
@@ -1024,7 +1026,7 @@ def _resolve_short_loop(
                         op=DiffOpType.set_session_status,
                         session_id=sid,
                         new_status=SessionStatus.skipped.value,
-                        rationale=op.rationale or i18n._("Resting this session to recover."),
+                        rationale=op.rationale or i18n._("Skipping this workout to recover."),
                     )
                 )
             else:
@@ -1194,8 +1196,8 @@ def _resolve_short_loop(
                     op=DiffOpType.adjust_intensity, session_id=sid,
                     prescription_id=op.prescription_id, intensity_delta=delta,
                     rationale=op.rationale or (
-                        i18n._("Backed off the intensity a touch.") if action == "ease"
-                        else i18n._("Pushed the intensity up a touch.")
+                        i18n._("Made it a little easier.") if action == "ease"
+                        else i18n._("Made it a little harder.")
                     ),
                 )
             )
@@ -1358,7 +1360,7 @@ def propose_short_loop(
         plan, catalog, equipment=equipment, injuries=list(injuries), on=on
     )
     if context is None:
-        return PlanDiff(scope="session", rationale=i18n._("There's no upcoming session to adjust."), loop_type=LoopType.short)
+        return PlanDiff(scope="session", rationale=i18n._("There's no upcoming workout to adjust."), loop_type=LoopType.short)
 
     system = (
         "You are an experienced strength coach adjusting a client's EXISTING training plan in "
@@ -1384,8 +1386,8 @@ def propose_short_loop(
         "ids. Keep a "
         "short, warm reply explaining what you changed (or why nothing changed). "
         + red_flags.PROMPT_RULES
-        + " If the message has a red flag, set health_concern (medical, pregnancy, eating, "
-        "self_harm or under_18) and health_quote (their exact words), with ops=[]."
+        + f" If the message has a red flag, set health_concern ({red_flags.MODEL_KINDS}) "
+        "and health_quote (their exact words), with ops=[]."
     )
     history = list(recent_dialogue or [])
     user_msg = (
@@ -1511,8 +1513,8 @@ def propose_medium_loop(
                     session_id=_session_of(plan, target_presc.id),
                     prescription_id=target_presc.id,
                     sets_delta=MAX_SETS_CHANGE_PER_PASS,
-                    rationale=i18n._("You've reached the top of the rep range on {exercise} {times} "
-                                     "times with reps to spare, so I'm adding a set to keep you "
+                    rationale=i18n._("You've done the most reps on {exercise} {times} "
+                                     "times with reps in reserve, so I'm adding a set to keep you "
                                      "progressing.", exercise=target_presc.display_name, times=beat_top),
                 )
             )

@@ -34,12 +34,14 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
 from pydantic import BaseModel, Field, ValidationError
 
+from app import i18n
 from app.coach import (
     adaptation,
     athlete_state,
@@ -291,12 +293,19 @@ class PlanEventArgs(BaseModel):
         "competition, a fitness test, a big hike. Their next plan then ends on that day "
         "with a lighter last week. Not for an ordinary game or session.",
     )
+    max_minutes: int | None = Field(
+        default=None,
+        description="only when they'll have less time than usual those days and still "
+        "want to train ('only 30 minutes a day next week'): the longest a workout may take. "
+        "The workouts in those days get shorter to fit, the usual ones come back after.",
+    )
     away_equipment: str = Field(
         default="",
         description="only when they'll be away for some days and still want to train there: "
         "what they'll have, one of nothing | dumbbells | bands | hotel_gym | kettlebell | "
-        "full_gym. The workouts in those days change to fit it, and the usual ones come "
-        "back after. Empty otherwise.",
+        "full_gym, or unknown when they didn't name it (\"limited equipment\", \"not "
+        "much\"): the server then asks them. The workouts in those days change to fit it, "
+        "and the usual ones come back after. Empty otherwise.",
     )
 
 
@@ -307,7 +316,7 @@ class CancelEventArgs(BaseModel):
 
 
 class HealthConcernArgs(BaseModel):
-    kind: str = Field(description="medical, pregnancy, eating, self_harm or under_18")
+    kind: str = Field(description=red_flags.MODEL_KINDS)
     quote: str = Field(description="the athlete's exact words in this message that say it")
 
 
@@ -461,7 +470,14 @@ TOOLS: list[ToolSpec] = [
         "differently (time, place) is no event: change it with propose_plan_change. Give the day as they said it; the server works out the dates, "
         "saves the event, and returns 2-3 scored ways to fit the week around it (sets kept, "
         "48 h recovery for the muscles it loads, how much moves), best first; the best one is "
-        "saved when you reply and the card offers the others. Don't move sessions yourself for an event; don't restate the options.",
+        "saved when you reply and the card offers the others. Don't move sessions yourself for an event; don't restate the options. "
+        "Each call covers only the days the athlete names now: a day off inside a trip already "
+        "saved (\"I can't train on the 19th\") is a call for that day alone, and the trip's "
+        "other days stay as they were. Call it even when no workout falls on those days (the "
+        "app keeps the day for later changes), and when they correct what they'll have on "
+        "days already saved. Call it straight away with what they said: never ask "
+        "them for dates or equipment first (the server asks when it needs to). Your reply "
+        "text is replaced by the server's when this tool succeeds.",
         PlanEventArgs,
     ),
     ToolSpec(
@@ -519,6 +535,10 @@ class ToolContext:
     day_checked: bool = False
     extra_day_asked: bool = False
     dislikes_checked: bool = False
+    # plan_event saved days this turn: the week is already fitted around them in one pass.
+    days_fitted: bool = False
+    # The model gateway, for tools that ask a model themselves (the week writer).
+    gateway: object | None = None
 
 
 # Tools that write at once, during the turn (a plan change is saved when the turn ends). One turn
@@ -659,7 +679,7 @@ def take_open_questions(repo: Repository, user_id: str) -> frozenset[str]:
     return keys
 
 
-# Words a bare "change my plan" is made of, in English and French. A message made only of
+# Words a bare "change my plan" is made of, in English, French, German and Italian. A message made only of
 # these asks for a change without saying which one; any other word (a day, an exercise,
 # "shorter", "more arms", "variety") says what they want.
 _BARE_WORDS = """
@@ -673,13 +693,49 @@ mes le la les plan programme entraînement entraînements entrainement entrainem
 séances seance seances peux pouvez pourrais pourriez tu vous s'il te plaît plait stp svp
 je j'aimerais j'voudrais voudrais veux aimerais un une peu quelque chose autre différent
 différente nouveau nouvelle bonjour salut coach
+ändern ändere änderst anpassen pass passe an umbauen bau baue um mach mache neu
+kannst du könntest bitte ich möchte würde will gern gerne mein meine meinen den die das dem
+ein eine einen plan trainingsplan training workout workouts etwas was anderes andere
+anders neues neuer hallo hi hey servus mal ein bisschen bisschen
+cambia cambiare cambiami modifica modificare modificami aggiorna rifai rivedi sistema
+il lo la i gli le mio mia miei mie programma piano allenamento allenamenti scheda
+puoi potresti per favore perfavore vorrei voglio mi ti qualcosa altro diverso diversa
+nuovo nuova un una po' po ciao ehi coach
 """
 _BARE_CHANGE = frozenset(_BARE_WORDS.split())
 _CHANGE_LIST = """
 change changes changed modify update adjust switch tweak redo rework rethink
 different changer modifie modifier modifiez ajuste ajuster refais revois différent différente
+ändern ändere änderst anpassen umbauen anders anderes andere
+cambia cambiare cambiami modifica modificare modificami rifai rivedi diverso diversa
 """
 _CHANGE_WORDS = frozenset(_CHANGE_LIST.split())
+
+
+#: The athlete asking for a particular change themselves ("move it to Friday instead").
+_ASKS_AN_EDIT = re.compile(
+    r"\b(?:move|shift|put|swap|replace|instead|push|pull|drop|add)\b"
+    r"|\b(?:deplace|decale|mets|remplace|echange|a la place|enleve|ajoute)"
+    r"|\b(?:sposta|metti|sostituisci|scambia|invece|togli|aggiungi|anticipa|posticipa)\b", re.IGNORECASE)
+
+
+def _is_about_days(message: str | None, plan: Plan, *, writer: bool = False) -> bool:
+    """Whether the message tells about days rather than asks for an edit: they can't train,
+    or what they'll have while away (after being asked; with the week writer, whenever they
+    say it: the writer reads it with what they said before, so "I'll have dumbbells there"
+    or "I can train Friday, with bands only" redoes those days). Their own named edit still
+    goes through: the user decides (AGENTS.md rule 12)."""
+    from app.coach import away, days
+
+    text = "".join(c for c in unicodedata.normalize("NFKD", (message or "").lower())
+                   if not unicodedata.combining(c))
+    if not text or _ASKS_AN_EDIT.search(text):
+        return False
+    if away.says_no_training(text):
+        return True
+    asked = writer or any(days.is_day_record(e) and (e.note or "") == events.KIT_ASKED
+                          for e in plan.events)
+    return asked and away.trains_there(text)
 
 
 def says_nothing_to_change(message: str | None) -> bool:
@@ -865,7 +921,7 @@ def _tool_get_forecast(args: dict, ctx: ToolContext) -> dict:
     out = forecast.report(plan, ctx.repo, ctx.catalog)
     if not out["forecasts"]:
         return {"ok": True, "forecasts": [], "detail": (
-            "No forecast on this plan: none of its main lifts has logged weights yet. "
+            "No forecast on this plan: none of its main exercises has logged weights yet. "
             "Logging the weights makes one next plan.")}
     # The model reads the band for this week and the block's last week, not every week.
     lifts = []
@@ -1146,6 +1202,21 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             "say. Don't guess and don't list a new plan.")}
     if (note := _extra_without_a_day(args, ctx)) is not None:
         return {"ok": False, "needs_detail": True, "detail": note}
+    if ctx.days_fitted and not _ASKS_AN_EDIT.search(ctx.message or ""):
+        # The days were saved and the week fitted around them this turn: an edit on top,
+        # that they didn't ask for, would undo that fit (live run: a hotel-gym trip came
+        # back as two workout moves nobody asked for).
+        return {"ok": False, "detail": (
+            "not proposed: the week is already fitted around the days plan_event saved "
+            "this turn. Reply to the athlete now; change nothing else they didn't ask for.")}
+    if _is_about_days(ctx.message, plan, writer=_writer_on(ctx)):
+        # Days they can't train, or the equipment for days away they were asked about:
+        # those are day records, and the week is fitted around them in one pass (an edit
+        # made here moved a workout onto the very day they couldn't train).
+        return {"ok": False, "detail": (
+            "not proposed: the athlete is telling you about their days (days they can't "
+            "train, or what they'll have while away). Call plan_event with only the days "
+            "they named instead; it fits the week around them.")}
     parsed = ProposePlanChangeArgs.model_validate(args)
     user = ctx.repo.get_user_model(ctx.user_id)
     injuries = tuple(_protected(user))
@@ -1905,14 +1976,42 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
     today = date.today()
+    if _writer_on(ctx):
+        copies: list = []
+        if parsed.every_week and not parsed.unavailable and not parsed.away_equipment \
+                and not parsed.max_minutes:
+            # A weekly sport goes on with every week it touches written around it.
+            try:
+                copies = events.weekly_copies(plan, events.make_event(
+                    activity=parsed.activity, day=parsed.day, iso=parsed.date,
+                    minutes=parsed.minutes, intensity=parsed.intensity,
+                    muscles=parsed.muscles, peak=parsed.peak, today=today))
+            except events.EventError as exc:
+                return {"ok": False, "detail": str(exc)}
+        return _write_weeks(ctx, plan, today, _iso_day(parsed.end_day) or _iso_day(parsed.date),
+                            add=copies)
+    # Equipment is never assumed: a kit the athlete didn't name is asked for, with the
+    # workouts fitted to body weight meanwhile.
+    said = f"{ctx.athlete_words} {ctx.message}"
+    inherited = False
+    if not parsed.every_week:
+        parsed, inherited = _stretch_as_said(parsed, ctx, plan, today)
+    kit = parsed.away_equipment.strip()
+    kit_unknown = bool(kit) and not parsed.unavailable and not inherited and (
+        kit.lower() == "unknown"
+        or not away.kit_named(kit, said))
     try:
         event = events.make_event(
             activity=parsed.activity, day=parsed.day, iso=parsed.date,
             end_day=parsed.end_day, minutes=parsed.minutes, intensity=parsed.intensity,
             unavailable=parsed.unavailable, muscles=parsed.muscles, peak=parsed.peak,
-            equipment=(away.equipment_for(parsed.away_equipment)
+            equipment=(away.equipment_for(parsed.away_equipment.split(",")) if inherited
+                       else away.equipment_for("nothing" if kit_unknown else parsed.away_equipment)
                        if parsed.away_equipment and not parsed.unavailable else None),
-            today=today,
+            note=events.KIT_ASKED if kit_unknown and not parsed.unavailable else None,
+            max_minutes=(parsed.max_minutes if not parsed.unavailable
+                         and not parsed.away_equipment else None),
+            said=ctx.message, today=today,
         )
     except events.EventError as exc:
         return {"ok": False, "detail": str(exc)}
@@ -1923,14 +2022,99 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "conflict": True,
                 "detail": "plan changed concurrently — try again"}
     preview = event_service.preview_out(rec.plan, rec.reschedule)
+    ctx.days_fitted = True
     return {
         "ok": True,
         **preview.model_dump(mode="json"),
+        "accepted": list(preview.accepted),
         "described": events.describe(rec.added[0] if rec.added else event),
         "shown": events.shown(rec.added[0] if rec.added else event),
         "weeks": len(rec.added),
         "fits": rec.reschedule.fits,
+        "updated": bool(rec.replaced) and not rec.kept,
+        "kept": [events.shown(k) for k in rec.kept],
+        "kit_unknown": kit_unknown and away.is_away(rec.added[0] if rec.added else event),
     }
+
+
+def _stretch_as_said(parsed: PlanEventArgs, ctx: ToolContext, plan: Plan,
+                     today: date) -> tuple[PlanEventArgs, bool]:
+    """The athlete's own words decide what kind of days these are, not the model's
+    reading: "can't train" is days off; talk of the equipment they'll have is days away
+    still training. A follow-up that names neither (the trip's end date, what they'll
+    have there) keeps what they said before about the trip starting that day, and its
+    end when it gives none. Also returns whether the equipment came from before."""
+    from app.coach import ad_hoc, away, days, events
+
+    if away.says_no_training(ctx.message):
+        parsed = parsed.model_copy(update={"unavailable": True, "away_equipment": ""})
+    elif away.trains_there(ctx.message):
+        parsed = parsed.model_copy(update={
+            "unavailable": False, "away_equipment": parsed.away_equipment or "unknown"})
+    try:
+        start, _ = ad_hoc.resolve_op_day(parsed.day or None, parsed.date or None, today)
+    except ad_hoc.AdHocError:
+        return parsed, False
+    before = next((e for e in plan.events if days.is_day_record(e) and e.date == start), None)
+    if before is None:
+        return parsed, False
+    inherited = False
+    names_kind = bool(away.says_no_training(ctx.message) or away.trains_there(ctx.message)
+                      or parsed.away_equipment.strip() or parsed.max_minutes)
+    if not names_kind:
+        parsed = parsed.model_copy(update={
+            "unavailable": before.unavailable,
+            "away_equipment": ",".join(before.equipment) if before.equipment is not None
+            and not before.unavailable else "",
+            "max_minutes": before.max_minutes})
+        inherited = not before.unavailable and (before.note or "") != events.KIT_ASKED
+    said_end = events.stretch_end_in(ctx.message, start)
+    same_kind = (bool(parsed.unavailable) == before.unavailable
+                 and bool(parsed.max_minutes) == bool(before.max_minutes))
+    if same_kind:
+        # More about the same stretch (what they'll have, why): it keeps its end. The
+        # answer to "What will you have there?" is about the whole trip, whatever end the
+        # model read into it (live run: "a pair of light dumbbells" split the trip).
+        answers_kit = (before.note or "") == events.KIT_ASKED
+        if (before.end_date and said_end is None
+                and (not parsed.end_day or answers_kit)):
+            parsed = parsed.model_copy(update={"end_day": before.end_date.isoformat()})
+    elif (said_end is None and before.end_date and parsed.end_day
+          and events.end_of(parsed.end_day, start) == before.end_date):
+        # Other days inside it ("I can't train on the Saturday, I fly"): only the days
+        # named, not the whole stretch the model copied the end from.
+        parsed = parsed.model_copy(update={"end_day": ""})
+    return parsed, inherited
+
+
+def _iso_day(text: str) -> date | None:
+    try:
+        return date.fromisoformat((text or "")[:10])
+    except ValueError:
+        return None
+
+
+def _writer_on(ctx: ToolContext) -> bool:
+    from app.coach import week_writer
+    return week_writer.available(ctx.repo, ctx.gateway, ctx.user_id)
+
+
+def _write_weeks(ctx: ToolContext, plan: Plan, today: date, through: date | None = None, *,
+                 add: list | None = None, drop: set[str] | None = None) -> dict:
+    """The weeks written again from the programme and every note about their days, with
+    this message as the newest (switch week_writer, app/coach/week_writer.py), in the
+    background (app/coach/week_jobs.py): the reply says "On it" at once, and the coach
+    posts the week it wrote (or that nothing changed) when it's done."""
+    from app.coach import week_jobs
+    from app.container import get_container
+
+    del today
+    week_jobs.start(get_container(), week_jobs.Job(
+        user_id=ctx.user_id, plan_id=plan.id, said=ctx.message, locale=i18n.current(),
+        through=through, add=list(add or []), drop=set(drop or ())))
+    ctx.days_fitted = True
+    return {"ok": True, "queued": True, "writer": True,
+            "detail": "the weeks are being written in the background; the reply says so"}
 
 
 def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
@@ -1947,6 +2131,15 @@ def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
         except ad_hoc.AdHocError as exc:
             return {"ok": False, "detail": str(exc)}
     hit = events.find_event(plan, activity=parsed.activity, day=day)
+    if _writer_on(ctx) and (hit is None or not hit.series) and any(
+            not e.series for e in plan.events):
+        return _write_weeks(ctx, plan, date.today())
+    if _writer_on(ctx) and hit is not None and hit.series:
+        # A weekly sport (every week, or the one week named) comes off with the weeks
+        # written again.
+        gone = ({e.id for e in plan.events if e.series == hit.series} if parsed.every_week
+                else {hit.id})
+        return _write_weeks(ctx, plan, date.today(), hit.date, drop=gone)
     if hit is None:
         listed = "; ".join(events.describe(e) for e in events.upcoming(plan, date.today(), 60))
         return {"ok": False, "detail": "no such planned event"
@@ -2108,8 +2301,7 @@ def _tool_report_health_concern(args: dict, ctx: ToolContext) -> dict:
     parsed = HealthConcernArgs.model_validate(args)
     kind = red_flags.parse_kind(parsed.kind)
     if kind is None:
-        return {"ok": False, "detail": "kind must be one of medical, pregnancy, eating, "
-                "self_harm, under_18"}
+        return {"ok": False, "detail": f"kind must be one of {red_flags.MODEL_KINDS}"}
     if not red_flags.quoted(ctx.message, parsed.quote):
         return {"ok": False, "detail": "quote must be the athlete's own words from this message"}
     if not red_flags.quoted(ctx.message, parsed.quote, kind):

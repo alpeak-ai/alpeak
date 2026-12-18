@@ -34,7 +34,7 @@ LOG = {"date": "2026-12-01", "logged": [{"exercise": "Squat"}], "unrecognised": 
 def test_the_extra_session_reply_is_in_french():
     english = _schedule_reply(PREVIEW, [LOG])
     assert english.startswith("Logged your workout from **Tuesday 1 Dec**: Squat.")
-    assert "Done: two extra upper body sessions, on **Thursday 3 Dec** and " \
+    assert "Done: two extra upper body workouts, on **Thursday 3 Dec** and " \
            "**Saturday 5 Dec**." in english
     with i18n.use("fr"):
         reply = _schedule_reply(PREVIEW, [LOG])

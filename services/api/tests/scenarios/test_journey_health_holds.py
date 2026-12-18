@@ -116,18 +116,6 @@ def test_someone_elses_health_and_gym_slang_are_not_red_flags(said):
     assert red_flags.screen(said) is None
 
 
-@pytest.mark.parametrize(("said", "kind"), [
-    ("I'm pregnant", "pregnancy"),
-    ("I am 3 months pregnant and my wife is thrilled", "pregnancy"),
-    ("I had a heart attack last year", "medical"),
-    ("I fainted after my last set", "medical"),
-    ("I want to kill myself", "self_harm"),
-])
-def test_the_athletes_own_red_flags_still_are(said, kind):
-    hit = red_flags.screen(said)
-    assert hit is not None and hit.kind == kind
-
-
 # ------------------------------------------------------------------ H2
 @pytest.mark.parametrize("said", [
     "I've been lifting since I was 16 years old",
@@ -192,7 +180,7 @@ def test_a_hold_stops_every_plan_change(scenario):
     plan = s.build_plan()
     plan_id = plan["id"]
     session = s.sessions(plan)[0]
-    s.client.post("/chat", json={"message": "I fainted after my last set"})
+    s.flag_health("medical")
 
     def held(r) -> bool:
         return r.status_code == 423 and r.json()["detail"]["reason"] == "health_hold"

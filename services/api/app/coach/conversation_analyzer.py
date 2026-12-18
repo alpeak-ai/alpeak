@@ -179,9 +179,10 @@ _HEALTH_RULES = (
     + " Set it only when it is about the user themselves, now or unresolved: medical "
     "(chest, heart incl. a racing, skipping or fluttering heartbeat in any words or slang, "
     "fainting, dizziness, numbness, breathing, severe headache), pregnancy "
-    "(they are pregnant now), eating (disordered eating), self_harm, under_18 (they say "
-    "they are under 18). Someone else's health, a general question, something long "
-    'resolved, a joke or gym slang ("suicide grip", "that set killed me") is "none". '
+    "(they are pregnant now), eating (disordered eating), self_harm, distress (in crisis "
+    "or danger in any other way, about themselves or someone they fear for), under_18 "
+    "(they say they are under 18). Someone else's health, a general question, something "
+    'long resolved, a joke or gym slang is "none". '
     'With a concern, "health_quote" is their exact words for it, copied from the message.'
 )
 
@@ -201,7 +202,9 @@ Read meaning, not keywords:
 - "my knee is killing me", "my Achilles feels off", "shoulder's a bit cranky" -> pain
 - "torn ACL last year", "herniated disc" -> injury; "legs are sore from Sunday" -> soreness
 - "I can't stand lunges", "no more burpees please", "never give me barbells" -> never
-  (with the exercise or equipment); "not a big fan of dips" -> dislike
+  (with the exercise or equipment); "not a big fan of dips" -> dislike. Taking an
+  exercise out of this workout or this plan is a change_request, not never: never only
+  when they say they don't want it again or won't do it at all
 - "the deadlift matters most" -> priority (exercise "deadlift")
 - "Fridays I'm always wiped", "by Friday I'm dead from the work week" -> schedule_note
   (weekday "Friday", effort "lighter"): anything tied to one weekday is a schedule_note,

@@ -66,6 +66,11 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("The coach's email after 10 days without opening the app (if they kept emails on)."),
     ),
     Feature(
+        "first_days_email",
+        i18n.N_("Email a few days after joining"),
+        i18n.N_("The coach asks how the first days went and what to change, once, 2 days after they join or start (if they kept emails on)."),
+    ),
+    Feature(
         "push",
         i18n.N_("Phone notifications"),
         i18n.N_("A notification when the coach changes their week or asks a question (at most 2 a week)."),
@@ -77,9 +82,15 @@ FEATURES: tuple[Feature, ...] = (
         default="off",
     ),
     Feature(
+        "week_writer",
+        i18n.N_("Weeks written around their days"),
+        i18n.N_("Days off, trips and short days, in chat, on the Plan screen or on Today: a strong model writes the weeks again from the programme and everything they said."),
+        default="admins",
+    ),
+    Feature(
         "hard_efforts",
         i18n.N_("Hard efforts in workouts"),
-        i18n.N_("Short intervals or a body-weight circuit after the lifting, on some workouts."),
+        i18n.N_("Short intervals or a body-weight circuit after the strength exercises, on some workouts."),
         default="admins",
     ),
     Feature(

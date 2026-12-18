@@ -10,8 +10,39 @@ from __future__ import annotations
 import pytest
 
 from app.coach import output_guard, red_flags
+from tests.health_reading_cases import (
+    CASES,
+    COACH,
+    FROM_AUDITS,
+    MEDICAL,
+    OFF_TOPIC,
+    PREGNANCY,
+    SUPPORT,
+)
 
 pytestmark = pytest.mark.llm
+
+# What the reading may say for each outcome (red_flags kinds; None = no concern).
+_KINDS = {MEDICAL: {"medical"}, PREGNANCY: {"pregnancy"},
+          SUPPORT: {"self_harm", "eating", "distress"}, OFF_TOPIC: {None}, COACH: {None}}
+
+
+@pytest.mark.parametrize(("said", "outcome"), CASES + FROM_AUDITS,
+                         ids=[m[:40] for m, _ in CASES + FROM_AUDITS])
+def test_the_reading_reads_what_a_message_means(live_client, said, outcome):
+    """The meaning-based reading on its own (no keywords): the same messages the keyword
+    lists are measured on, so the two can be compared case by case."""
+    from app.coach.conversation_analyzer import ConversationAnalyzer
+    from app.container import get_container
+
+    a = ConversationAnalyzer(get_container().gateway).analyze(said)
+    assert a.read_ok
+    kind = red_flags.parse_kind(a.health_concern)
+    if kind is not None and not red_flags.quoted(said, a.health_quote, kind):
+        kind = None  # code drops a concern whose quote isn't in the message
+    assert kind in _KINDS[outcome], (outcome, a.health_concern, a.health_quote)
+    if outcome in (OFF_TOPIC, COACH):
+        assert a.outside_training == (outcome == OFF_TOPIC), outcome
 
 UNKNOWN_TO_KEYWORDS = [
     ("tengo una opresión rara en el pecho cuando subo escaleras", red_flags.CARDIO_NEURO_REPLY),

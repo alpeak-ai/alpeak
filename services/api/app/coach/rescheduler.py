@@ -33,7 +33,7 @@ from datetime import date, timedelta
 from pydantic import Field
 
 from app import i18n, i18n_content
-from app.coach import ad_hoc, adaptation, events
+from app.coach import ad_hoc, adaptation, events, safety
 from app.data.exercise_db import ExerciseCatalog
 from app.models import EventIntensity, Plan, PlannedEvent, Session, SessionStatus
 from app.models.common import Base
@@ -63,15 +63,31 @@ class OptionScore(Base):
     eased: int
 
 
+class ChangedWorkout(Base):
+    """One workout an option changes, as the card lists it: its day after the change, its
+    focus and what changes in it (change_log lines)."""
+
+    session_id: str
+    date: date
+    focus: str
+    lines: list[str] = Field(default_factory=list)
+    tag: str = "changed"
+
+
 class Option(Base):
     """One way to fit the plan around the event, as an applicable diff."""
 
     kind: str  # keep | move | ease | skip (the biggest kind of change in it)
     label: str
     summary: list[str] = Field(default_factory=list)
+    # What it does to each workout, in the order of the days.
+    changes: list[ChangedWorkout] = Field(default_factory=list)
     ops: list[DiffOp] = Field(default_factory=list)
     score: OptionScore
     recommended: bool = False
+    # Plan-check warnings this way knowingly goes past, because it follows what the
+    # athlete said (fewer sets on a short day, a day off): the save accepts these only.
+    accepted: list[str] = Field(default_factory=list)
 
 
 class Reschedule(Base):
@@ -456,6 +472,9 @@ def options(plan: Plan, event: PlannedEvent, catalog: ExerciseCatalog, *,
     work = plan.model_copy(deep=True)
     if event.id not in {e.id for e in work.events}:
         events.add_events(work, [event])
+    # A sport saved before the sport map knew its name is read again (never "loads nothing").
+    events.refresh_muscles(work.events)
+    event = next((e for e in work.events if e.id == event.id), event)
     group = ([e for e in work.events if e.series == event.series and e.date >= today]
              if event.series else [event])
     weeks: list[_Week] = []
@@ -477,8 +496,7 @@ def options(plan: Plan, event: PlannedEvent, catalog: ExerciseCatalog, *,
 
     combos = _combos(weeks, catalog, series=event.series, plan=work)
     if not combos:
-        out.note = i18n._("I couldn't find a way to fit the week around {event}.", event=name)
-        return out
+        return _always(out, work, event, catalog, today)
     top = combos[0]
     if all(c.kind() == "keep" for c in top) and all(
             c.score is not None and c.score.close_sets == 0 and c.score.same_day == 0
@@ -517,17 +535,62 @@ def options(plan: Plan, event: PlannedEvent, catalog: ExerciseCatalog, *,
                 break  # the validator keeps refusing this kind (e.g. back-to-back muscles)
     picked.sort(key=lambda o: -o.score.total)
     if not picked:
-        out.note = i18n._("Every way to move the week around {event} breaks a recovery rule.", event=name)
-        return out
+        return _always(out, work, event, catalog, today)
     picked[0].recommended = True
     out.options = picked
-    out.rationale = i18n._("{event}. Ranked on the week's volume kept, recovery around it and how "
+    out.rationale = i18n._("{event}. Ranked on how much of the week's training it keeps, recovery around it and how "
                            "little the week changes.", event=events.shown(event))
     out.note = out.rationale
     return out
 
 
 _TRIES = 12
+
+
+def _always(out: Reschedule, plan: Plan, event: PlannedEvent, catalog: ExerciseCatalog,
+            today: date) -> Reschedule:
+    """When no way of moving the week passes every plan check, there is still always a
+    working answer, never a dead end: on days they can't train, those workouts are
+    dropped (what they said is a fact: the plan follows it); around a sport, the week
+    stays as it is."""
+    name = events.in_sentence(event)
+    blocked = [s for s in plan.all_sessions()
+               if event.unavailable and event.covers(s.date) and s.date >= today
+               and s.status in (SessionStatus.planned, SessionStatus.synced)]
+    if not blocked:
+        out.fits = True
+        out.note = i18n._("Your week stays as it is around {event}.", event=name)
+        return out
+    ops = [DiffOp(op=DiffOpType.set_session_status, session_id=s.id, new_status="skipped",
+                  rationale=i18n._("Skip {focus} on {day} ({event})", focus=_focus(s),
+                                   day=_day(s.date), event=name))
+           for s in blocked]
+    diff = PlanDiff(ops=ops, scope="block", rationale=i18n._("Around {event}", event=name),
+                    loop_type=LoopType.short)
+    result = adaptation.validate_and_apply(plan, diff, catalog, today=today)
+    issues: set = set()
+    if not result.applied:
+        # Their own days off: the plan's warnings never keep a workout on a day they
+        # can't train.
+        issues = set(safety.validate_plan(adaptation.apply_diff(plan, diff, catalog), catalog,
+                                          today=today))
+        result = adaptation.validate_and_apply(plan, diff, catalog, today=today,
+                                               accepted=issues)
+    planned = sum(p.sets for s in blocked for p in s.prescriptions)
+    label = (i18n.ngettext("Skip {n} workout", "Skip {n} workouts", len(blocked))
+             if len(blocked) > 1 else
+             i18n._("Skip {weekday}'s {focus}", weekday=i18n.day_name(blocked[0].date),
+                    focus=_focus(blocked[0])))
+    out.options = [Option(
+        kind="skip", label=label, summary=[], ops=ops, recommended=True,
+        accepted=sorted(issues),
+        changes=changed_workouts(result.plan, ops) if result.applied else [],
+        score=OptionScore(total=0.0, volume_kept=0.0, sets_kept=0, sets_planned=planned,
+                          close_sets=0.0, same_day=0, moved=0, days_shifted=0,
+                          skipped=len(blocked), eased=0),
+    )]
+    out.note = out.rationale = events.shown(event)
+    return out
 
 
 def _kind(combo: list[_Candidate], *, series: bool = False) -> str:
@@ -639,9 +702,21 @@ def _option(plan: Plan, chosen: list[_Candidate], ev: PlannedEvent, weeks: int,
         # Every op must have landed (a refused move would make the card lie).
         if not _landed(result.plan, ops):
             return None
+        changes = changed_workouts(result.plan, ops)
+    else:
+        changes = []
     return Option(kind=kind, label=_label(chosen, ev, weeks),
                   summary=_summary(chosen, ev, each_week=bool(ev.series) and weeks > 1),
-                  ops=ops, score=sc)
+                  ops=ops, score=sc, changes=changes)
+
+
+def changed_workouts(after: Plan, ops: list[DiffOp]) -> list[ChangedWorkout]:
+    """The workouts `ops` changed in `after`, with what changed (their change marks)."""
+    ids = {op.session_id for op in ops if op.session_id}
+    out = [ChangedWorkout(session_id=s.id, date=s.date, focus=s.focus, lines=s.change.lines,
+                          tag=s.change.tag)
+           for s in after.all_sessions() if s.id in ids and s.change is not None]
+    return sorted(out, key=lambda c: c.date)
 
 
 def _landed(after: Plan, ops: list[DiffOp]) -> bool:

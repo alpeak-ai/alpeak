@@ -18,7 +18,7 @@ test('on the log screen: tap the name, find the exercise done, saved under it', 
   await onboard(page)
   await tab(page, 'Plan').click()
   await page.getByRole('button', { name: /\d+ exercises · \d+ sets/ }).first().click()
-  await page.getByRole('button', { name: 'Log', exact: true }).first().click()
+  await page.getByRole('button', { name: /^(Log|Already did it\? Log it)$/ }).first().click()
   const review = page.getByTestId('log-review')
   const heading = review.getByRole('heading', { level: 1 })
   const planned = (await heading.textContent())!
@@ -44,7 +44,7 @@ test('on the log screen: tap the name, find the exercise done, saved under it', 
   expect(slot?.actuals).toEqual([expect.objectContaining({ weight_kg: 60 })])
 
   // Reopened, it says what was done; going back to the plan's exercise is in the same list.
-  await page.getByRole('button', { name: 'Session actions' }).first().click()
+  await page.getByRole('button', { name: 'Workout actions' }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Edit log' }).click()
   await expect(heading).toHaveText('Decline Barbell Bench Press')
   await review.getByTestId('log-exercise-name').click()

@@ -5,11 +5,7 @@ import type {
   GiftConfig,
   GiftOrder,
   AdminMember,
-  AdminFeature,
-  AdminNews,
   NewsItem,
-  FeatureMode,
-  MemberFeature,
   JoinSettings,
   WaitlistEntry,
   WaitlistInviteResult,
@@ -47,6 +43,7 @@ import type {
   SyncJob,
   UsageSummary,
   WelcomeNote,
+  TestAccount,
 } from './types'
 
 import type { HealthUpload } from './lib/healthUpload'
@@ -134,6 +131,12 @@ export function plainDetail(text: string): string {
   const message = (detail as { message?: unknown } | null | undefined)?.message
   if (typeof message === 'string' && message) return message
   return ''
+}
+
+/** A call to the API for screens the hosted service adds (src/hosted): the same sign-in,
+ *  offline handling and errors as every call here. `path` starts with "/". */
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  return json<T>(await apiFetch(`${API_URL}${path}`, init))
 }
 
 async function json<T>(res: Response): Promise<T> {
@@ -240,7 +243,7 @@ export async function getChatStatus(): Promise<ChatStatus> {
  * your plan"), or null between turns. */
 /** What the coach is doing on the message being answered, and its reply as far as it is
  *  written (both null between turns; `draft` is absent from an older server). */
-export interface ChatProgress { status: string | null; draft?: string | null }
+export interface ChatProgress { status: string | null; draft?: string | null; writing_week?: boolean }
 
 export async function getChatProgress(): Promise<ChatProgress> {
   return json<ChatProgress>(await apiFetch(`${API_URL}/chat/progress`))
@@ -422,6 +425,7 @@ export async function adaptApply(
       scope: preview.scope,
       rationale: preview.rationale,
       ops: preview.ops,
+      accepted: preview.accepted ?? [],
       expected_version: expectedVersion ?? preview.expected_version ?? null,
     }),
   })
@@ -593,6 +597,13 @@ export async function addEvent(planId: string, body: PlannedEventIn): Promise<Pl
 /** The ways to fit the plan around an event already on it (recomputed now). */
 export async function eventOptions(planId: string, eventId: string): Promise<AdaptPreview> {
   const res = await apiFetch(`${API_URL}/plans/${planId}/events/${eventId}/options`)
+  return json<AdaptPreview>(res)
+}
+
+/** Fit the plan around an event already on it, the best way saved at once (Undo on the
+ *  answer's `expected_version`): a day off is never left with a workout on it. */
+export async function fitEvent(planId: string, eventId: string): Promise<AdaptPreview> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/events/${eventId}/fit`, { method: 'POST' })
   return json<AdaptPreview>(res)
 }
 
@@ -861,6 +872,24 @@ export async function setMemberBlocked(userId: string, blocked: boolean): Promis
   }))
 }
 
+/** Throwaway test accounts (store reviewers, testers), newest first. */
+export async function getTestAccounts(): Promise<TestAccount[]> {
+  return json(await apiFetch(`${API_URL}/admin/test-accounts`))
+}
+
+export async function makeTestAccount(label: string): Promise<TestAccount> {
+  return json(await apiFetch(`${API_URL}/admin/test-accounts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ label }),
+  }))
+}
+
+/** Stop it signing in, and delete its account and data if it signed in. */
+export async function deleteTestAccount(email: string): Promise<void> {
+  await json(await apiFetch(`${API_URL}/admin/test-accounts/${encodeURIComponent(email)}`, { method: 'DELETE' }))
+}
+
 /** Delete a member's account and all their data (as they would in Settings). */
 export async function deleteMember(userId: string): Promise<void> {
   await json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}`, { method: 'DELETE' }))
@@ -872,34 +901,6 @@ export async function setMemberRole(userId: string, role: 'member' | 'admin'): P
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ role }),
-  }))
-}
-
-/** Feature switches (Admin): the server default, what's set for everyone, and members
- *  with a setting of their own. */
-export async function getFeatures(): Promise<AdminFeature[]> {
-  return json(await apiFetch(`${API_URL}/admin/features`))
-}
-
-/** For everyone: on / off / admins only, or null for the server default. */
-export async function setFeatureForEveryone(id: string, mode: FeatureMode | null): Promise<AdminFeature> {
-  return json(await apiFetch(`${API_URL}/admin/features/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode }),
-  }))
-}
-
-export async function getMemberFeatures(userId: string): Promise<MemberFeature[]> {
-  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/features`))
-}
-
-/** One member: on, off, or null for what everyone gets. */
-export async function setMemberFeature(userId: string, id: string, on: boolean | null): Promise<MemberFeature[]> {
-  return json(await apiFetch(`${API_URL}/admin/members/${encodeURIComponent(userId)}/features/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ on }),
   }))
 }
 
@@ -1017,6 +1018,8 @@ export type AccountSettings = {
   /** A note when an admin announces a new feature (services/api/app/news.py). */
   push_news?: boolean
   sends_push?: boolean
+  /** The email they signed in with (null without sign-in; missing from older servers). */
+  email?: string | null
 }
 
 /** GET /me/settings. */
@@ -1083,13 +1086,19 @@ const swapPath = (planId: string, sessionId: string, prescriptionId: string) =>
 
 /** GET …/prescriptions/{id}/swap — what an exercise can be swapped for, best first. */
 export async function swapOptions(planId: string, sessionId: string, prescriptionId: string): Promise<DoneOption[]> {
-  return (await json<{ options: DoneOption[] }>(
-    await apiFetch(swapPath(planId, sessionId, prescriptionId)))).options
+  return (await swapChoices(planId, sessionId, prescriptionId)).options
+}
+
+/** The swap list, and with none, why when something of theirs empties it (an injury,
+ *  exercises they'd rather not do, their equipment). */
+export async function swapChoices(planId: string, sessionId: string, prescriptionId: string): Promise<{ options: DoneOption[]; none_reason?: string | null }> {
+  return json<{ options: DoneOption[]; none_reason?: string | null }>(
+    await apiFetch(swapPath(planId, sessionId, prescriptionId)))
 }
 
 /** An exercise that can be done in a slot: how a weight on it is logged (per dumbbell or
  *  the whole load) and whether it takes one. */
-export interface DoneOption { exercise_id: string; display_name: string; load_per?: 'dumbbell' | 'kettlebell' | null; weighted?: boolean; guess_kg?: number | null; needs_station?: boolean }
+export interface DoneOption { exercise_id: string; display_name: string; load_per?: 'dumbbell' | 'kettlebell' | null; one_implement?: boolean; weighted?: boolean; guess_kg?: number | null; needs_station?: boolean }
 
 /** GET …/prescriptions/{id}/swap?done=true — what may have been done in its place, best
  *  first; with `q`, any exercise found by name. Empty when it can't ask. */
@@ -1226,23 +1235,6 @@ export async function getNews(): Promise<NewsItem | null> {
 /** POST /me/news/seen: closed or tried; it never shows again. */
 export async function markNewsSeen(): Promise<void> {
   await apiFetch(`${API_URL}/me/news/seen`, { method: 'POST' })
-}
-
-/** GET /admin/news: every announcement, sent or not. */
-export async function getAdminNews(): Promise<AdminNews[]> {
-  return json<AdminNews[]>(await apiFetch(`${API_URL}/admin/news`))
-}
-
-/** POST /admin/news/{id}: send it to the members already here (and to their phones). */
-export async function sendNews(id: string, push: boolean): Promise<AdminNews> {
-  return json<AdminNews>(await apiFetch(`${API_URL}/admin/news/${encodeURIComponent(id)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ push }),
-  }))
-}
-
-/** POST /admin/news/{id}/withdraw: stop showing it. */
-export async function withdrawNews(id: string): Promise<AdminNews> {
-  return json<AdminNews>(await apiFetch(`${API_URL}/admin/news/${encodeURIComponent(id)}/withdraw`, { method: 'POST' }))
 }
 
 /** Workouts in their own calendar: the private link's secret, when they made one. */

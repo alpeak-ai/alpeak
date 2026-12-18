@@ -32,6 +32,7 @@ PUBLIC_FR = REPO / "apps" / "web" / "public" / "fr"
 
 # One word per idea. (pattern in the French, what to write instead)
 GLOSSARY: list[tuple[str, str]] = [
+    (r"(?<!\w)RIR(?!\w)", "effort spelled out like fitness apps: « 2–3 répétitions en réserve » (Thib, 2026-12-18)"),
     (r"semaines? plus légères?", "semaine allégée"),
     (r"(?i)(?<!\w)plans?(?!\w)", "entraînement (« ton entraînement »)"),
     (r"(?i)(?<!\w)programmes?(?!\w)(?! d[’']entraînement| alimentaire)",
@@ -75,7 +76,6 @@ LANDING_JARGON: list[tuple[str, str]] = [
     (r"(?i)(lire|voir|consulter) le code", "open source: just say « open source », never « the code »"),
     (r"(?i)(?<!\w)soulev(é|ée|és|er|ait|ons)(?!\w)", "« ce que tu as fait »"),
     (r"(?i)(?<!\w)rowing(?!\w)", "« tirage », or name the body part"),
-    (r"(?i)en réserve", "« quand tu pourrais encore en faire deux »"),
     (r"(?i)(séances?|jours?|rowing|tirages?) lourds?|(?<!\w)lourds?(?!\w)(?= au| à la)", "« intense », or what it means for the reader"),
     (r"(?i)(?<!\w)goblet(?!\w)", "« squat avec haltère »"),
     (r"(?i)bulgares?|hip thrust|soulevé de terre|deadlift|développés?(?! (de|du|des|par))|élévations?",
@@ -95,7 +95,7 @@ UNAGREEABLE = re.compile(r"\{(exercise|lift|old|kept|names)\} (\w+ )?(rendu|éca
 # Same text in French is fine for these (names, units, words French uses as they are).
 SAME_IN_FRENCH = {
     w.lower() for w in (
-        "Admin", "Cardio", "Chat", "Notifications", "Code", "Coach", "Message", "Minutes", "Motivation", "Stress",
+        "Admin", "Cardio", "Sport", "Chat", "Notifications", "Code", "Coach", "Message", "Minutes", "Motivation", "Stress",
         "Sources", "Machines", "machine", "Kettlebells", "kettlebell", "Burpees", "Dips",
         "yoga", "Pilates", "stretching", "qi gong",
         "Squats", "push press", "pistol squat", "goblet squat", "glute-ham raise (machine)",

@@ -264,7 +264,7 @@ def fold(
         from app import i18n_content
         from app.coach.session_edit import day_label
 
-        pending.rationale = i18n._("Add a {focus} session on {day}",
+        pending.rationale = i18n._("Add a {focus} workout on {day}",
                                    focus=i18n_content.focus_name(session.focus),
                                    day=day_label(session.date))
         revised.append(pending)

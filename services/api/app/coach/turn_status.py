@@ -29,7 +29,7 @@ TOOL_STEPS: dict[str, str] = {
     "find_exercises": N_("Looking for exercises that fit"),
     "get_profile": N_("Checking your equipment and preferences"),
     "get_training_history": N_("Looking at your recent training"),
-    "get_forecast": N_("Checking how your lifts are going"),
+    "get_forecast": N_("Checking how your exercises are going"),
     "propose_plan_change": N_("Drafting the change"),
     "explain": N_("Looking up why your plan is set up this way"),
     "log_session": N_("Logging your workout"),

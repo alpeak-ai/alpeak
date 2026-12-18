@@ -1,6 +1,7 @@
 """Plain words for effort and weights (DESIGN.md §7; onboarding plan PR D copy rules).
 
-RIR stays inside the app; what the athlete reads says "reps in the tank", gives a weight or
+RIR stays inside the app; what the athlete reads says when to stop ("stop when you could do
+2 to 3 more", as the website says it), gives a weight or
 a way to choose one, and never names app internals.
 """
 
@@ -27,9 +28,9 @@ def _p(**kw) -> Prescription:
 
 
 @pytest.mark.parametrize(("rir", "words"), [
-    (0, "to your last clean rep"), (1, "1 to 2 reps in the tank"),
-    (2, "2 to 3 reps in the tank"), (2.5, "2 to 3 reps in the tank"),
-    (3, "3 to 4 reps in the tank"), (None, None),
+    (0, "0 reps in reserve"), (1, "1–2 reps in reserve"),
+    (2, "2–3 reps in reserve"), (2.5, "2–3 reps in reserve"),
+    (3, "3–4 reps in reserve"), (None, None),
 ])
 def test_reps_in_the_tank(rir, words):
     assert in_the_tank(rir) == words
@@ -38,26 +39,41 @@ def test_reps_in_the_tank(rir, words):
 def test_every_kind_of_exercise_gets_a_cue():
     # Weighted, nothing known: a first guess to try (load.first_guess.v2, nobody's answers
     # yet: the rule's defaults), with the effort to aim for.
-    assert re.fullmatch(r"Try \d+(\.5)? kg first · 2 to 3 reps in the tank", _p().cue), _p().cue
-    assert _p().needs_weight and _p().effort == "2 to 3 reps in the tank"
+    assert re.fullmatch(r"Try \d+(\.5)? kg, bar included · 2–3 reps in reserve", _p().cue), _p().cue
+    assert _p().needs_weight and _p().effort == "2–3 reps in reserve"
     assert _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue.startswith("Try ")
-    assert "kg per dumbbell first" in _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue
+    assert "kg per dumbbell ·" in _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue
 
     # A known weight: start there.
     known = _p(start_kg=42.5, start_from="declared")
-    assert known.cue == "Start at 42.5 kg · 2 to 3 reps in the tank" and not known.needs_weight
+    assert known.cue == "Start at 42.5 kg, bar included · 2–3 reps in reserve" and not known.needs_weight
     dumbbell = _p(exercise_id="dumbbell_bench_press", display_name="Dumbbell Bench Press",
                   start_kg=20.0)
-    assert dumbbell.cue == "Start at 20 kg per dumbbell · 2 to 3 reps in the tank"
+    assert dumbbell.cue == "Start at 20 kg per dumbbell · 2–3 reps in reserve"
     # Bodyweight and holds.
     push_up = _p(exercise_id="pushups", display_name="Push-Up")
-    assert push_up.cue == "Bodyweight · 2 to 3 reps in the tank" and not push_up.needs_weight
+    assert push_up.cue == "Bodyweight · 2–3 reps in reserve" and not push_up.needs_weight
     plank = _p(exercise_id="plank", display_name="Plank", rep_low=None, rep_high=None,
                work_seconds=30)
     assert plank.cue == "Hold steady for 30 s"
     assert _p(intensity_type=IntensityType.rpe, intensity_value=8.0).effort == "effort 8 out of 10"
     for p in (_p(), known, dumbbell, push_up, plank):
         assert JARGON.search(p.cue) is None, p.cue
+
+
+def test_a_weight_is_said_the_way_it_is_picked_up():
+    # One dumbbell or kettlebell held (goblet squat, one-arm row, swing): "a 14 kg
+    # dumbbell"; "per dumbbell" read as holding two (blind user review 2026-12-18).
+    goblet = _p(exercise_id="goblet_squat", display_name="Goblet Squat")
+    assert goblet.one_implement and re.match(r"Try a \d+(\.5)? kg dumbbell ·", goblet.cue), goblet.cue
+    row = _p(exercise_id="one_arm_dumbbell_row", display_name="One-Arm Dumbbell Row", start_kg=22.0)
+    assert row.cue.startswith("Start with a 22 kg dumbbell")
+    swing = _p(exercise_id="kettlebell_swing", display_name="Kettlebell Swing", start_kg=16.0)
+    assert swing.cue.startswith("Start with a 16 kg kettlebell")
+    # A pair: per dumbbell. A barbell: the bar counts. A machine: just the weight.
+    assert not _p(exercise_id="dumbbell_bench_press", display_name="Dumbbell Bench Press").one_implement
+    assert _p(start_kg=60.0).cue.startswith("Start at 60 kg, bar included")
+    assert _p(exercise_id="leg_press", display_name="Leg Press", start_kg=80.0).cue.startswith("Start at 80 kg ·")
 
 
 def test_a_plan_stored_with_the_old_start_note_reads_into_the_field():
@@ -73,8 +89,8 @@ def test_change_cards_say_effort_in_plain_words():
     before = [_p(id="a")]
     after = [_p(id="a", intensity_value=3.0)]
     text = summarize_change(before, after)
-    assert text == "Barbell Bench Press 3×8-12, 2 to 3 reps in the tank → 3×8-12, 3 to 4 reps in the tank"
-    assert plain_numbers(_p(rest_override_seconds=90)) == "3×8-12, 2 to 3 reps in the tank, rest 1.5 min"
+    assert text == "Barbell Bench Press 3×8-12, 2–3 reps in reserve → 3×8-12, 3–4 reps in reserve"
+    assert plain_numbers(_p(rest_override_seconds=90)) == "3×8-12, 2–3 reps in reserve, rest 1.5 min"
     assert JARGON.search(text) is None
 
 

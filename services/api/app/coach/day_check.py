@@ -24,37 +24,48 @@ from app.models import DiffOpType, Plan, PlanDiff
 
 # Longest first, so "day after tomorrow" isn't read as "tomorrow".
 _DAY = re.compile(
-    r"\b(?:(?:this|next|ce)\s+)?"
-    r"(day after tomorrow|apres[- ]demain|today|tonight|tomorrow|aujourd'hui|ce soir|demain|"
+    r"\b(?:(?:this|next|ce|diesen|kommenden|nachsten|questo|questa|prossimo|prossima)\s+)?"
+    r"(day after tomorrow|apres[- ]demain|ubermorgen|today|tonight|tomorrow|aujourd'hui|ce soir|"
+    r"demain|heute abend|heute|morgen|"
     r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
-    r"lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b(?:\s+prochain\b)?"
+    r"lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|"
+    r"montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|"
+    r"dopodomani|oggi|stasera|domani|"
+    r"lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica)\b(?:\s+(?:prochain|prossim[oa])\b)?"
 )
 # Words that ask for a change to hold beyond the day named ("every Sunday", "from now on").
 _EVERY = re.compile(
     r"\b(?:every|each|all|always|from now on|going forward|weekly|each week|"
-    r"chaque|tous les|toutes les|toujours|desormais|dorenavant|a partir de maintenant)\b"
+    r"chaque|tous les|toutes les|toujours|desormais|dorenavant|a partir de maintenant|"
+    r"jeden|jede|jedes|immer|ab jetzt|von jetzt an|ab sofort|kunftig|wochentlich|"
+    r"montags|dienstags|mittwochs|donnerstags|freitags|samstags|sonntags|"
+    r"ogni|tutti i|tutte le|sempre|d'ora in poi|da ora in poi|da adesso in poi|settimanalmente)\b"
 )
 # A sentence about what already happened ("Monday was rough", "j'ai raté mardi") names a
 # day it doesn't ask to change.
 _PAST = re.compile(
-    r"\b(?:did|was|were|had|went|felt|skipped|missed|ago|last|yesterday|j'ai|etait|hier)\b"
+    r"\b(?:did|was|were|had|went|felt|skipped|missed|ago|last|yesterday|j'ai|etait|hier|"
+    r"war|waren|hatte|hatten|habe|hab|bin|gestern|letzten|letzte|verpasst|ausgelassen|"
+    r"ho saltato|ho perso|ho fatto|ho mancato|era|ero|e stato|e stata|ieri|scorso|scorsa|"
+    r"giorni fa|settimana fa)\b"
 )
 
 
 # Words right before a day that take it back ("not tomorrow", "instead of Friday").
-_NOT_THIS = re.compile(r"(?:\bnot|\binstead of|\brather than|\bpas|\bau lieu de|\bplutot que)"
-                       r"(?:\s+(?:the|on|for|le|la|de|du))?\s*$")
+_NOT_THIS = re.compile(r"(?:\bnot|\binstead of|\brather than|\bpas|\bau lieu de|\bplutot que"
+                       r"|\bnicht|\bstatt|\banstatt|\bnon|\binvece di|\bpiuttosto che)"
+                       r"(?:\s+(?:the|on|for|le|la|de|du|am|an|il|di|del))?\s*$")
 
 
 def _fold(text: str) -> str:
-    text = (text or "").lower().replace("’", "'")
+    text = (text or "").lower().replace("’", "'").replace("ß", "ss")
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
 
 
 def named_days(message: str | None, today: date) -> set[date]:
     """The days from today on that the athlete's message points at for a change:
     today / tonight / tomorrow / a weekday ("this friday", "next monday"), English or
-    French. Days in a sentence about the past don't count."""
+    French, German or Italian. Days in a sentence about the past don't count."""
     out: set[date] = set()
     for sentence in re.split(r"(?<=[.!?\n])\s*", _fold(message or "")):
         if _PAST.search(sentence):
@@ -63,7 +74,8 @@ def named_days(message: str | None, today: date) -> set[date]:
             phrase = m.group(0)
             if _NOT_THIS.search(sentence[:m.start()]):
                 continue  # "Sunday, not tomorrow": the day they take back isn't asked
-            if "tonight" in phrase or "ce soir" in phrase:
+            if ("tonight" in phrase or "ce soir" in phrase or "heute" in phrase
+                    or "stasera" in phrase):
                 out.add(today)
                 continue
             try:

@@ -627,8 +627,8 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
     soon = _ahead(plan, today, days=EASE_DAYS)
     if answer.get("feeling") == "worn_out":
         ops = fewer_sets(soon) + effort(soon, 1)
-        return ops, i18n._("A lighter week to recover: one set fewer and an extra rep in the "
-                           "tank on each exercise for the next 7 days.") if ops else ""
+        return ops, i18n._("A lighter week to recover: for the next 7 days, one set fewer on "
+                           "each exercise, and one more rep in reserve.") if ops else ""
     if answer.get("feeling") == "run_down" or answer.get("cause") in ("sleep", "stress",
                                                                        "illness"):
         ops = [op for s in soon for op in fewer_sets([s])[:1]]
@@ -641,8 +641,8 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
     if answer.get("difficulty") == "too_easy":
         ops = effort(rest, -1)
         if ops:
-            return ops, i18n._("One rep fewer left in the tank on each exercise for the rest "
-                               "of this plan, since it felt too easy.")
+            return ops, i18n._("Since it felt too easy, one rep fewer in reserve on each exercise for "
+                               "the rest of this plan.")
         ops = [DiffOp(op=DiffOpType.adjust_sets, session_id=s.id,
                       prescription_id=s.prescriptions[0].id, sets_delta=1)
                for s in rest if s.prescriptions and s.prescriptions[0].sets < 5]
@@ -652,7 +652,7 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
         return _busy_spell(plan, catalog, today)
     if answer.get("holidays") == "fewer":
         ops, _ = _busy_spell(plan, catalog, today, sessions=_holiday_sessions(plan, today))
-        return ops, i18n._("Less time over the holidays: just the main lifts, a couple of sets "
+        return ops, i18n._("Less time over the holidays: just the main exercises, a couple of sets "
                            "each at your usual weights, until 3 January. Your full workouts "
                            "pick up again after.") if ops else ""
     if answer.get("holidays") == "more":
@@ -703,24 +703,16 @@ def _busy_spell(plan: Plan, catalog: ExerciseCatalog, today: date,
         if kept and not same:
             # For the weekly checks the shorter workout still stands for the full one, so
             # the full workouts coming back aren't a jump.
-            by_id = {p.id: p for p in s.prescriptions}
-            for k in kept:
-                orig = by_id.get(k.id)
-                k.stands_for = dict(orig.stands_for) if orig is not None and orig.stands_for \
-                    else {k.exercise_id: orig.sets if orig is not None else k.sets}
-            kept_ids = {k.id for k in kept}
-            for p in s.prescriptions:
-                if p.id not in kept_ids:
-                    for ex_id, n in (p.stands_for or {p.exercise_id: p.sets}).items():
-                        kept[0].stands_for[ex_id] = kept[0].stands_for.get(ex_id, 0) + n
+            from app.coach.days import stand_for
+            kept = stand_for(s.prescriptions, kept)
             ops.append(DiffOp(op=DiffOpType.set_exercises, session_id=s.id,
                               new_prescriptions=kept))
     if not ops:
         return [], ""
     return ops, i18n.ngettext(
-        "Busy spell: for the next week, just the main lifts, {sets} sets each at your usual "
+        "Busy spell: for the next week, just the main exercises, {sets} sets each at your usual "
         "weights. That's enough to keep your strength, then your full workouts pick up again.",
-        "Busy spell: for the next {n} weeks, just the main lifts, {sets} sets each at your usual "
+        "Busy spell: for the next {n} weeks, just the main exercises, {sets} sets each at your usual "
         "weights. That's enough to keep your strength, then your full workouts pick up again.",
         max(1, days // 7), sets=keep_sets)
 

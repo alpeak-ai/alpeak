@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { swapExercise, swapOptions, type DoneOption } from '../api'
+import { swapChoices, swapExercise, type DoneOption } from '../api'
 import { guessLabel } from '../lib/weights'
 import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
@@ -18,14 +18,15 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
   const [reason, setReason] = useState<Reason | null>(null)
   const [options, setOptions] = useState<DoneOption[] | null>(null)
   const [failed, setFailed] = useState(false)
+  const [noneReason, setNoneReason] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const name = presc.display_name
 
   useEffect(() => {
     if (!reason || !plan) return
     let live = true
-    swapOptions(plan.id, session.id, presc.id)
-      .then((o) => live && setOptions(o))
+    swapChoices(plan.id, session.id, presc.id)
+      .then((o) => { if (live) { setNoneReason(o.none_reason ?? null); setOptions(o.options) } })
       .catch(() => { if (live) { setFailed(true); setOptions([]) } })
     return () => { live = false }
   }, [reason, plan, session.id, presc.id])
@@ -76,7 +77,7 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
       ) : options.length === 0 ? (
         <>
         <p className="muted" data-testid="swap-none">
-          {failed ? t`Something went wrong. Try again.` : t`No close swap for this one.`}
+          {failed ? t`Something went wrong. Try again.` : noneReason ?? t`No close swap for this one.`}
         </p>
         <div className="action-list">
           <button className="action-row accent" onClick={askCoach}>{t`Ask the coach`}</button>
@@ -98,7 +99,7 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
               {busy === o.exercise_id ? <span className="spinner" /> : <>
                 {o.display_name}
                 {/* Where it would start for them, so the choice is concrete. */}
-                {o.guess_kg != null && <span className="muted num"> · {guessLabel(o.guess_kg, o.load_per)}</span>}
+                {o.guess_kg != null && <span className="muted num"> · {guessLabel(o.guess_kg, o.load_per, o.one_implement)}</span>}
               </>}
             </button>
           ))}

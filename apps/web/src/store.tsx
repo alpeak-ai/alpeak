@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react'
 import {
   getChatMessages,
+  getChatProgress,
   getChatStatus,
   getIntegrations,
   getOnboarding,
@@ -147,6 +148,12 @@ interface Store {
   skipTour: () => void
   /** Fetch the latest page of the conversation and append what's new. */
   reloadMessages: () => Promise<void>
+  /** Follow weeks the coach writes in the background ("On it"): while it works the chat
+   *  says so; when it's done the plan and the chat reload, and a notice says the plan was
+   *  updated (when the chat isn't on screen). */
+  watchWeek: () => void
+  /** The coach is writing their weeks in the background now. */
+  weekWriting: boolean
   reloadStatus: () => Promise<void>
   /** Goes up each time the app comes back to the screen. What an admin can switch per
    *  member (feature switches) is read from the server, so screens that fetch their own
@@ -300,6 +307,57 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch { /* keep last */ }
   }, [])
 
+  // Weeks the coach writes in the background: followed until done, then the plan and the
+  // chat reload and, away from the chat, a notice says what happened (with a way there).
+  const [weekWatch, setWeekWatch] = useState(0)
+  const [weekWriting, setWeekWriting] = useState(false)
+  const watchWeek = useCallback(() => setWeekWatch((n) => n + 1), [])
+  const tabNow = useRef<Tab>('today')
+  const lastCoachPost = useRef<string | null>(null)
+  useEffect(() => {
+    const coach = [...messages].reverse().find((m) => m.role === 'assistant' && m.id)
+    if (coach?.id && !lastCoachPost.current) lastCoachPost.current = coach.id
+  }, [messages])
+  /** The chat and the plan as the server has them now; a notice for a coach post with a
+   *  plan change that came in meanwhile (unless the chat is on screen, where it shows). */
+  const catchUp = useCallback(async () => {
+    const before = lastCoachPost.current
+    let history: ChatMessageOut[] = []
+    try { history = await getChatMessages(CHAT_PAGE) } catch { return }
+    const list = toMsgs(history)
+    setMessages((cur) => mergeLatest(cur, list))
+    const newest = [...list].reverse().find((m) => m.role === 'assistant' && m.id)
+    if (!newest?.id || newest.id === before) return
+    lastCoachPost.current = newest.id
+    if (!before) return
+    await reloadPlan()
+    if (tabNow.current === 'coach') return
+    const see = { label: t`See`, run: () => setTab('coach') }
+    if (newest.planDiff) toast(t`Plan updated`, 'ok', see)
+    else toast(newest.text, 'info', see)
+  }, [reloadPlan, toast, setTab])
+  useEffect(() => { tabNow.current = tab }, [tab])
+  useEffect(() => {
+    if (!weekWatch) return
+    let stop = false
+    void (async () => {
+      const until = Date.now() + 3 * 60_000
+      while (!stop && Date.now() < until) {
+        try {
+          const p = await getChatProgress()
+          if (stop) return
+          setWeekWriting(Boolean(p.writing_week))
+          if (!p.writing_week) break
+        } catch { /* asked again */ }
+        await new Promise((r) => window.setTimeout(r, 2500))
+      }
+      if (stop) return
+      setWeekWriting(false)
+      await catchUp()
+    })()
+    return () => { stop = true }
+  }, [weekWatch, catchUp])
+
   // Words that agree with the reader follow the sex given in the profile (i18n).
   useEffect(() => { setGrammaticalForm(profile?.structured?.body?.sex?.value) }, [profile])
 
@@ -390,17 +448,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Back on the screen (the phone app or a browser tab left open for days): what the server
   // decides per person can have changed meanwhile, such as a feature an admin switched on
-  // for them (Admin > Features). Ask again rather than keep what the app read when it opened.
+  // for them (the hosted Admin, or FEATURE_<ID>). Ask again rather than keep what the app read when it opened.
   const [backOnScreen, setBackOnScreen] = useState(0)
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
       setBackOnScreen((n) => n + 1)
       void reloadStatus()
+      // A plan change the coach finished while they were away: the notice says so.
+      watchWeek()
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [reloadStatus])
+  }, [reloadStatus, watchWeek])
 
   // Connectivity: flush queued logs when back online, refresh everything.
   useEffect(() => {
@@ -548,9 +608,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     tab, setTab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, setReadiness, chatStatus, integrations, setIntegrations, health,
     usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft, coachStarter, setCoachStarter, coachOverWorkout, setCoachOverWorkout,
     reloadPlan, reloadProfile, reloadStatus, backOnScreen, refreshPending, replacePlan, toast, toasts, dismissToast,
-    syncJob, startSync, dismissSync, onboarding, setOnboarding, reloadOnboarding, reloadMessages,
+    syncJob, startSync, dismissSync, onboarding, setOnboarding, reloadOnboarding, reloadMessages, watchWeek, weekWriting,
     tourOpen, startTour, endTour, skipTour,
-  }), [tourOpen, startTour, endTour, skipTour, onboarding, reloadOnboarding, reloadMessages, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
+  }), [tourOpen, startTour, endTour, skipTour, onboarding, reloadOnboarding, reloadMessages, watchWeek, weekWriting, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
     messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, coachStarter, coachOverWorkout, setTab, reloadPlan, reloadProfile, reloadStatus, backOnScreen, refreshPending,
     replacePlan, toast, toasts, dismissToast])
 

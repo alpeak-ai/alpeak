@@ -766,8 +766,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   /** The title opens the whole workout. */
   const title = (
     <button className="live-title" onClick={() => setOverview(true)} aria-label={t`Whole workout`} data-testid="live-overview-open">
-      {focusLabel(session.focus)} · <span className="live-clock">{elapsed}</span>
-      <Icon name="chevron" size={14} />
+      <span className="live-name">{focusLabel(session.focus)}</span>
+      <span className="live-sub"><span className="live-clock">{elapsed}</span><Icon name="chevron" size={14} /></span>
     </button>
   )
 
@@ -810,7 +810,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       <div className="live-screen warm" role="dialog" aria-modal="true" aria-label={t`Warm-up`} data-testid="live-warm-up">
         <div className="live-top">
           <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
-          <span className="live-title">{t`Warm-up`} · <span className="live-clock">{elapsed}</span></span>
+          <span className="live-title"><span className="live-name">{t`Warm-up`}</span><span className="live-sub"><span className="live-clock">{elapsed}</span></span></span>
           <span className="live-round placeholder" />
         </div>
         <div className="live-body" key={`warm-${warm}`}>
@@ -863,7 +863,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       <div className="live-screen" role="dialog" aria-modal="true" aria-label={t`Workout done`} data-testid="live-summary">
         <div className="live-top">
           <button className="live-round" aria-label={t`Back`} onClick={resume}><Icon name="back" /></button>
-          <span className="live-title">{focusLabel(session.focus)}</span>
+          <span className="live-title"><span className="live-name">{focusLabel(session.focus)}</span></span>
           <span className="live-round placeholder" />
         </div>
         <div className="live-body">
@@ -1093,7 +1093,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           <p className="live-lighter num" data-testid="live-lighter-load">{t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`}</p>
         </div>
         <div className="live-foot">
-          <button className="live-cta" onClick={doneLighter}>{t`Done`}</button>
+          <button className="live-cta" onClick={doneLighter}>{t({ context: 'live set button', message: 'Done' })}</button>
           <button className="flow-link small center" onClick={() => setLighter((l) => ({ ...l, [p.id]: -1 }))}>{t`Skip lighter sets`}</button>
         </div>
       </div>
@@ -1149,7 +1149,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         <div className={`live-steppers${showKg ? '' : ' one'}`}>
           {showKg && (
             <div className="live-stepper">
-              <label htmlFor="live-kg">{p.load_per ? t`kg each` : t`kg`}</label>
+              <label htmlFor="live-kg">{p.load_per && !p.one_implement ? t`kg each` : t`kg`}</label>
               <div>
                 <button onClick={() => bump('kg', -weightStep(p, num(row.kg) ?? 0))} aria-label={t`Less weight`}>−</button>
                 <input id="live-kg" inputMode="decimal" value={row.kg} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />
@@ -1212,7 +1212,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
                 if (!work) done()
                 else if (now < work.start) setWork(null)
                 else done(undefined, Math.max(1, Math.round((Date.now() - work.start) / 1000)))
-              }}>{t`Done`}</button>}
+              }}>{t({ context: 'live set button', message: 'Done' })}</button>}
         </div>
       </div>
     </div>

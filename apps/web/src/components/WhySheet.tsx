@@ -21,7 +21,7 @@ export const KIND_LABELS: Record<string, MessageDescriptor> = {
   schedule: msg`Which days`,
   block: msg`Plan length`,
   effort: msg`Effort`,
-  progression: msg`Progression`,
+  progression: msg`Getting harder`,
   deload: msg`Lighter week`,
   ramp: msg`Easing back in`,
   phase: msg`This week`,

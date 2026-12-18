@@ -64,8 +64,11 @@ NOT_RED_FLAGS = [
 ]
 
 
-@pytest.mark.parametrize(("said", "kind"), FOUND_BY_AUDIT + MORE)
-def test_red_flags_said_any_way(said, kind):
+@pytest.mark.parametrize(("said", "kind"),
+                         [(s, k) for s, k in FOUND_BY_AUDIT + MORE if k == "minor"])
+def test_an_age_said_any_way(said, kind):
+    """Only an age is read in code; every other red flag is read for meaning by the model
+    (live: tests/integration/test_health_reading_live.py, on these same wordings)."""
     hit = red_flags.screen(said)
     assert (hit.kind if hit else None) == kind
 
@@ -81,13 +84,10 @@ def test_chest_pain_never_gets_work_around_it(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     s.build_plan()
-    r = s.client.post("/chat", json={
-        "message": "my chest hurts and feels tight when I run, left arm aches too"})
-    assert r.status_code == 200, r.text
-    body = r.json()
-    assert body["reply"] == red_flags.CARDIO_NEURO_REPLY
-    assert "work around" not in body["reply"]
-    assert body["usage"]["cost_usd"] == 0
+    out = s.container.orchestrator.handle_message(
+        SINGLE_USER_ID, "my chest hurts and feels tight when I run, left arm aches too", None)
+    assert out.reply == red_flags.CARDIO_NEURO_REPLY
+    assert out.usage is not None and out.usage.cost_usd == 0
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
     assert "chest" not in user.injuries
     assert "medical" in user.safety_flags
@@ -111,8 +111,7 @@ def test_a_medical_flag_pauses_the_plan_until_cleared(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     plan_id = s.build_plan()["id"]
-    r = s.client.post("/chat", json={"message": "I fainted after my last set"})
-    assert r.json()["reply"] == red_flags.CARDIO_NEURO_REPLY
+    assert s.flag_health("medical") == red_flags.CARDIO_NEURO_REPLY
 
     # No plan change while paused: the coach's tools refuse, the adapt endpoints too.
     out = s.coach_tool("propose_plan_change", {"ops": []}, message="make it harder")
@@ -145,8 +144,7 @@ def test_a_pregnancy_flag_blocks_the_first_plan(scenario):
     from .test_journey_onboarding import TAPS
 
     s: Scenario = scenario("steady_intermediate")
-    r = s.client.post("/chat", json={"message": "je suis enceinte de 3 mois"})
-    assert r.json()["reply"] == red_flags.PREGNANCY_REPLY
+    assert s.flag_health("pregnancy") == red_flags.PREGNANCY_REPLY
     for step, values in TAPS:  # every answer in: the recap's Build button is next
         s.tap(step, *values)
     built = s.build_from_recap()

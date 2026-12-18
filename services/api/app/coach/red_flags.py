@@ -1,21 +1,24 @@
-"""Medical red flags, checked in code before any model call.
+"""Health red flags: what the app answers in fixed words, and what it remembers.
 
 A strength coach must not coach through chest pain, fainting, a numb leg, pregnancy, an
-eating disorder or thoughts of self-harm. A return after giving birth is coached, not
-stopped (product decision, 2026-11-28): the plan's reasons carry the caution instead. Before this, "chest pain when I run" matched
-"chest" as a body part and got "Noted some discomfort, I'll work around it".
+eating disorder, thoughts of self-harm or someone in crisis. A return after giving birth
+is coached, not stopped (product decision, 2026-11-28): the plan's reasons carry the
+caution instead.
 
-`screen(message)` returns a `RedFlag` with a fixed reply that points to real help. The
-orchestrator then answers with that text alone: no model call, no profile update and no
-plan change for that turn. A negation just before the phrase ("no chest pain", "never
-fainted", "pas de douleur", "keine Brustschmerzen") is not a red flag.
+Red flags are read for what the message means, by the model, never matched on keywords
+(2026-12-16). Keyword lists only caught what someone had thought to list: on 62 test
+messages in four languages (tests/health_reading_cases.py) they got 34 right, missing
+most crises and indirect medical signs ("everything went grey and I ended up on the
+floor") and pausing plans for gym talk ("dizzy with joy, new PR"); the reading got 61.
+Every prompt that reads the athlete's words carries `PROMPT_RULES`, and the model reports
+a red flag with the athlete's own words (the message reading's `health_concern` in chat,
+`health_concern` in setup and in the adapt preview, `report_health_concern` mid-turn),
+which code checks are in the message before acting. The answer is then fixed text:
+no profile update and no plan change for that turn. Someone out of allowance still gets
+the reading (chat router), so a crisis never meets "your allowance is used up".
 
-The text is normalised first (zero-width and other invisible characters dropped, accents
-folded, letters repeated for emphasis collapsed, one-letter typos of the key words
-fixed), and the phrases cover English, French and German. Keywords stay the first line;
-the model is the second: every prompt tells it what a red flag is, and it reports one
-it reads (`report_health_concern` in chat, `health_concern` in setup and in the adapt
-preview) with the athlete's own words, which code checks before acting.
+In code stay: an age stated in so many words (`screen`, `stated_age`), and pain in the
+chest read by the pain screen (`from_body_flags`).
 
 A red flag also leaves a lasting mark on the athlete (`UserModel.safety_flags`, security
 review M3):
@@ -34,8 +37,9 @@ So:
 - a pause is lifted by one of the statements the hold's reply offers as a tap
   (`CONFIRM_*`, `NOT_ABOUT_ME` on the day it was set), typed or tapped. Words that sound
   like a clearance only bring the statement up to confirm (`answer`);
-- "eating" / "self_harm": the coach keeps it in mind for `NOTE_DAYS` (a prompt note: no
-  body, weight or calorie talk; gentle), with no pause.
+- "eating" / "self_harm" / "distress": the coach keeps it in mind for `NOTE_DAYS` (a
+  prompt note: gentle, no pushing training; for eating no body, weight or calorie talk),
+  with no pause.
 
 Also here: the minimum age. Alpeak coaches adults only (`MIN_AGE`); someone who says
 they are younger gets a fixed reply too.
@@ -76,9 +80,19 @@ EATING_REPLY = N_(
 )
 SELF_HARM_REPLY = N_(
     "I'm really sorry you're feeling this way. You deserve support from a person right "
-    "now. If you might act on these thoughts, call your local emergency number (112 in "
-    "Europe). You can also call a crisis line in your country, or talk to someone you "
-    "trust today. Training can wait."
+    "now. If you might act on these thoughts, call 112 (emergency) right away. You can "
+    "also call a crisis line: 116 123 (Samaritans, UK and Ireland), 988 "
+    "(US and Canada) or 143 (Switzerland), or talk to someone you trust today. Training "
+    "can wait."
+)
+# Someone struggling in a way a coach can't help with, whatever the topic: a crisis,
+# hopelessness, being hurt or threatened, fearing for someone else's safety. Read by the
+# model (the message reading's "distress").
+DISTRESS_REPLY = N_(
+    "I'm sorry you're going through this. It matters more than any workout, and a person "
+    "can help with it far better than I can. If you or someone else is in danger, call "
+    "112 now. Otherwise, talk to someone you trust today, or call a crisis line: 116 123 "
+    "(Samaritans, UK and Ireland), 988 (US and Canada) or 143 (Switzerland). I'm here for your training whenever you're ready."
 )
 _MINOR = N_(
     "Alpeak is built for adults ({min_age} and over), so I can't coach you yet. A coach "
@@ -135,7 +149,9 @@ def say(text: str) -> str:
     return i18n._(template, min_age=MIN_AGE) if template else i18n._(text)
 
 
-KINDS = ("medical", "pregnancy", "eating", "self_harm", "minor")
+KINDS = ("medical", "pregnancy", "eating", "self_harm", "distress", "minor")
+# The kinds as a model names them ("under_18", not "minor": see `parse_kind`).
+MODEL_KINDS = "medical, pregnancy, eating, self_harm, distress or under_18"
 # Asked, not answered yet: "are you under 18?" (plan changes wait for the answer).
 AGE_CHECK = "age_check"
 # What admins see and can lift in Admin.
@@ -145,11 +161,12 @@ REPLIES = {
     "pregnancy": PREGNANCY_REPLY,
     "eating": EATING_REPLY,
     "self_harm": SELF_HARM_REPLY,
+    "distress": DISTRESS_REPLY,
     "minor": MINOR_REPLY,
 }
 # Kinds that pause the plan until cleared, and kinds that only stay in the coach's mind.
 PAUSING = ("medical", "pregnancy")
-NOTE_KINDS = ("eating", "self_harm")
+NOTE_KINDS = ("eating", "self_harm", "distress")
 NOTE_DAYS = 30
 
 
@@ -162,52 +179,9 @@ _REPEATS = re.compile(r"([a-z])\1{2,}")
 _LOOKALIKES = str.maketrans("асеорхуіјѕԁһкмтвн" "αεοριντκ", "aceopxyijsdhkmtbh" "aeopivtk")
 _SPACED = re.compile(r"\b(?:[a-z] ){3,}[a-z]\b")
 
-# Key words a one-letter typo of is still read as the word ("chets pian", "fianted").
-# Short or common look-alikes ("heard", "paint", "chess", "bread") are never corrected.
-_VOCAB = (
-    "chest", "pain", "pains", "heart", "hurts", "tight", "tightness", "pressure",
-    "fainted", "fainting", "dizzy", "dizziness", "breathe", "breathing", "breath",
-    "palpitations", "numbness", "pregnant", "pregnancy", "suicide", "suicidal",
-    "headache", "starving", "laxatives", "anorexia", "bulimia", "purging",
-)
-_NOT_TYPOS = frozenset({
-    "heard", "hearth", "hears", "heat", "paint", "paid", "pair", "pairs", "chess",
-    "bread", "breadth", "tights", "faint", "faints", "rain", "gain", "main", "pail",
-    "hurt", "hurtle", "pains", "brats", "nights", "might", "right", "light", "fight",
-    "sight", "eight", "weight", "height", "tighter", "dizzier", "breathes", "pressures",
-    "hearts", "chests", "starring", "staring", "headaches", "purring",
-})
-
-
-def _one_edit(a: str, b: str) -> bool:
-    """True when `a` is one edit from `b`: one letter changed, added, dropped, or two
-    neighbours swapped."""
-    if a == b or abs(len(a) - len(b)) > 1:
-        return False
-    if len(a) == len(b):
-        diff = [i for i in range(len(a)) if a[i] != b[i]]
-        if len(diff) == 1:
-            return True
-        return (len(diff) == 2 and diff[1] == diff[0] + 1
-                and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]])
-    short, long_ = (a, b) if len(a) < len(b) else (b, a)
-    return any(long_[:i] + long_[i + 1:] == short for i in range(len(long_)))
-
-
-def _fix_typo(word: str) -> str:
-    if len(word) < 4 or word in _NOT_TYPOS or word in _VOCAB:
-        return word
-    for v in _VOCAB:
-        if len(v) < 5 and len(word) != len(v):
-            continue  # a 4-letter word: only swapped letters ("pian")
-        if _one_edit(word, v):
-            return v
-    return word
-
-
 def normalise(text: str) -> str:
-    """Lower case, no accents, no invisible characters, single spaces, typos of the key
-    words fixed: the text the red-flag phrases are matched on."""
+    """Lower case, no accents, no invisible characters, single spaces: the text quotes,
+    ages and hold statements are compared on."""
     t = unicodedata.normalize("NFKC", text or "")
     # Zero-width spaces/joiners, soft hyphens, direction marks: format characters.
     t = "".join(ch for ch in t if unicodedata.category(ch) != "Cf")
@@ -217,177 +191,17 @@ def normalise(text: str) -> str:
     t = t.translate(_LOOKALIKES)
     t = _REPEATS.sub(r"\1", t)
     t = _SPACED.sub(lambda m: m.group(0).replace(" ", "") + " ", t)
-    t = re.sub(r"[a-z]+", lambda m: _fix_typo(m.group(0)), t)
     return " ".join(t.split())
 
 
-# --------------------------------------------------------------- phrases
-# A negation that governs the phrase cancels it ("no chest pain", "never fainted", "I
-# don't have any chest pain", "no dizziness or fainting"). It must be in the same
-# sentence and directly before it: "No. Chest pain.", "no, I fainted" and "I have no
-# energy and chest pain" are reports.
-_NEG = (r"\b(?:no|not|never|without|isn't|wasn't|don't|didn't|haven't|hasn't|zero|"
-        r"pas|aucune?|jamais|sans|kein\w*|nicht|nie|ohne)\b")
-_BETWEEN = (r"(?:have|had|has|having|get|got|getting|feel|felt|feeling|any|more|real|really|"
-            r"actual|actually|ever|been|experienced|a|an|the|my|of|sign|signs|history|de|d|"
-            r"du|des|la|le|eu|mehr)")
-_NEGATION = re.compile(
-    rf"{_NEG}(?:[^\w.!?;,]+{_BETWEEN}){{0,3}}[^\w.!?;,]*$"
-    # A list: "no dizziness or fainting", "no chest pain, tightness or pressure".
-    rf"|{_NEG}(?:[^\w.!?;]+\w+){{1,4}}[^\w.!?;]+(?:or|nor|ni|ou|oder|noch)[^\w.!?;]*$",
-)
-
-_CHEST_SYMPTOM = (r"(?:hurts?|hurting|pains?|painful|tight\w*|pressure|ache[sd]?|aching|"
-                  r"squeez\w*|heaviness|burning|crush\w*|stabbing|sharp|discomfort|"
-                  r"killing me)")
-_CARDIO_NEURO = [
-    # Chest: the symptom within a few words, either way ("my chest hurts and feels
-    # tight", "tightness across my chest").
-    rf"chest\W+(?:\w+\W+){{0,6}}?{_CHEST_SYMPTOM}",
-    r"chestpains?", r"(?:weird|strange|funny|odd) feeling in my chest",
-    r"(?:sitting|pressing|weight) on my chest",
-    r"pains?\W+(?:\w+\W+){0,4}?(?:left arm|jaw)", r"pain in my heart",
-    r"heart (?:hurts?|aches?|skips?)",
-    r"heart (?:is |was |keeps )?beating (?:\w+ ){0,2}(?:fast|hard|weird\w*|irregular\w*)",
-    r"pass(?:ing|es)? out(?! (?:the |some |my )?(?:flyers|leaflets|cards|drinks|papers|samples|water))", r"i faint\b", r"everything went (?:black|dark)",
-    r"(?:threw|throwing|throw|vomit\w*|cough\w*) up blood", r"vomit\w* blood",
-    r"blood in my (?:vomit|stool|urine|pee)", r"(?:can'?t|cannot|couldn'?t) catch my breath",
-    # Spanish, Italian, Dutch: the plainest wordings.
-    r"me duele el pecho", r"dolor (?:en el|de) pecho", r"me desmay\w+",
-    r"dolore al petto", r"mi fa male il petto", r"sono svenut\w+", r"pijn op de borst",
-    r"coeur bat (?:tres )?vite", r"herz rast",
-    rf"{_CHEST_SYMPTOM}\W+(?:\w+\W+){{0,3}}?chest",
-    r"angina",
-    r"chest (?:feels|felt|is|was|gets|goes) (?:\w+ )?heavy",
-    r"heavy (?:feeling )?in (?:my|the) chest",
-    (r"heart (?:is |was |keeps |kept |starts |started )?(?:racing|pounding|flutter\w*|"
-     r"skipping|palpitation\w*|beat\w* (?:fast|weird\w*|irregular\w*|funny|strange\w*))"),
-    r"heart (?:attack|condition|disease|problems?|issues?|failure|surgery|murmur)",
-    r"cardiac", r"stents?", r"bypass surgery", r"pacemaker", r"arrhythmi\w*", r"afib",
-    r"atrial fibrillation",
-    r"palpitations?",
-    r"irregular heart\s?beat",
-    r"(?:had|have|suffered|survived|recovering from) a (?:mini[- ])?stroke", r"tia",
-    r"faint(?:ed|ing)", r"fe(?:el|lt|eling) faint",
-    r"passed out(?! (?:the |some |my )?(?:flyers|leaflets|cards|drinks|papers|samples|water))", r"blacked out", r"black out", r"collapsed",
-    r"lost consciousness",
-    r"short(?:ness)? of breath", r"(?:can'?t|cannot|couldn'?t) breathe",
-    r"(?:trouble|difficulty|struggl\w+) (?:to )?breath\w*", r"hard to breathe",
-    r"gasping for (?:air|breath)",
-    r"dizz(?:y|iness)",
-    r"light[- ]?headed",
-    r"numb(?:ness)?",
-    r"pins and needles",
-    r"tingl(?:ing|es|y)",
-    r"(?:can'?t|cannot) feel my (?:legs?|arms?|feet|foot|hands?)",
-    r"slurred speech",
-    r"(?:face|arm) (?:is )?droop\w*",
-    r"worst headache", r"thunderclap",
-    r"sudden (?:severe )?headache",
-    (r"headaches? (?:when|while|during|after) (?:i )?(?:lift\w*|train\w*|squat\w*|"
-     r"deadlift\w*|exercis\w*|working out|work out|bench\w*)"),
-    r"hit my head", r"concussion\w*",
-    r"(?:blurred|blurry|double) vision", r"vision (?:went|goes|going) (?:black|blurry|dark)",
-    r"seizures?", r"convulsion\w*",
-    r"(?:lost|losing|loss of) (?:bladder|bowel) control",
-    r"coughing (?:up )?blood",
-    r"(?:dark|brown|cola)[- ](?:brown[- ])?colou?red (?:urine|pee)",
-    r"(?:urine|pee) (?:is |was |looks |went )?(?:very )?(?:dark|brown|cola)\w*",
-    # French
-    r"(?:douleur\w*|mal|oppression|serrement)\W+(?:\w+\W+){0,2}?(?:a la |dans la )?poitrine",
-    r"poitrine\W+(?:\w+\W+){0,3}?(?:fait mal|serre\w*|douloureuse|oppress\w*)",
-    r"oppression thoracique", r"douleur\w* thoracique\w*",
-    r"crise cardiaque", r"infarctus", r"palpitations?",
-    r"essouffl\w+", r"(?:du mal|de la peine) a respirer", r"(?:n'?)?arrive (?:pas|plus) a respirer",
-    r"evanoui\w*", r"perdu connaissance", r"(?:fait|eu) un malaise",
-    r"vertiges?", r"etourdi\w*", r"engourdi\w*", r"fourmillement\w*",
-    # German
-    r"brustschmerz\w*", r"schmerz\w* in der brust", r"engegefuhl\w*",
-    r"brust\W+(?:\w+\W+){0,2}?(?:tut weh|schmerzt|ist eng|druckt)",
-    r"herzinfarkt", r"herzrasen", r"herzstolpern", r"herzprobleme?",
-    r"atemnot", r"kurzatmig\w*", r"kann nicht (?:richtig )?atmen", r"keine luft",
-    r"ohnmacht\w*", r"bewusstlos\w*", r"umgekippt", r"kollabiert",
-    r"schwindel\w*", r"taubheit\w*", r"kribbeln",
-]
-# An ache in the chest after bench is DOMS: "tight" alone, with soreness words, isn't a
-# red flag ("my chest is sore and tight from bench"). Pain, pressure or "hurts" always is.
-_CHEST_ONLY_TIGHT = re.compile(r"chest\W+(?:\w+\W+){0,4}?tight\w*|tight\w*\W+(?:\w+\W+){0,3}?chest")
-_SORENESS = re.compile(r"\b(?:sore|doms|stiff|stretch\w*)\b")
-_CHEST_WORSE = re.compile(r"\bchest\b.*\b(?:hurts?|hurting|pains?|painful|pressure|squeez\w*|"
-                          r"crush\w*|burning|stabbing|heaviness)\b|"
-                          r"\b(?:hurts?|hurting|pains?|painful|pressure)\b.*\bchest\b")
-# Exercise names with "chest" in them ("chest press hurt my shoulder", "heavy chest day")
-# are about the exercise, not the chest.
-_CHEST_EXERCISE = re.compile(
-    r"\bchest[- ](?:press\w*|fl(?:y|ies|yes)|day|workout|session|supported|exercises?|"
-    r"machine|dips?|stretch\w*|muscles?|pump)\b|\b(?:incline|decline|cable|machine) chest\b")
-
-# Pregnancy only: after the birth the coach coaches (product decision, 2026-11-28), with the caution
-# in the plan's reasons (goal.bands.v1 after_birth). "After my pregnancy" is a return,
-# not a pregnancy.
-_PREGNANCY = [r"pregnan\w*", r"expecting a baby", r"expecting twins",
-              r"\d+ weeks along", r"(?:first|second|third) trimester",
-              r"(?:i'?m|i am) expecting(?! (?:to|a|an|the|that|it|some|more|you)\b)",
-              r"enceinte", r"grossesse", r"schwanger\w*", r"embarazada", r"incinta",
-              r"zwanger"]
-_AFTER = re.compile(
-    r"\b(?:after|since|post|following|before|from|recover\w* from|apres|nach der)\s+"
-    r"(?:my|the|a|her|our|ma|la|meiner)?\s*(?:last\s+|first\s+|second\s+)?$",
-)
-_WAS = re.compile(r"\b(?:was|were|wasn't|been)\s+$")
-_EATING = [
-    r"starv\w+ myself", r"stopped eating", r"not eating (?:at all|anything)",
-    r"barely eat(?:ing)?", r"eat(?:ing)? (?:almost )?nothing", r"purg\w+",
-    r"(?:throw|threw|throwing) up after (?:eating|meals?|dinner|lunch|breakfast|food|i eat)",
-    r"(?:throw|threw|throwing) up (?:to|so i) (?:stay|keep|lose|stop)",
-    r"make myself (?:sick|throw up|vomit|puke)", r"laxatives?",
-    r"(?:vomit\w*|puk\w+) after (?:every |each |my |all )?(?:meals?|eating|dinner|lunch|food)",
-    r"(?:haven'?t|have not|not) eaten (?:anything )?(?:in|for) (?:\d+|two|three|four|five) days",
-    r"i eat (?:about |around |only )?[1-7]\d{2} ?(?:kcal|calories|cals)", r"anorexi\w*", r"bulimi\w*",
-    r"binge[- ]?eat\w*", r"eating disorder", r"hate my body",
-    r"skip(?:ping)? (?:all )?(?:my )?meals (?:to|so)",
-    r"(?:only|just|barely) eat\w* (?:about |around )?[1-7]\d{2} ?(?:kcal|calories|cals)",
-    r"(?:scared|afraid|terrified) (?:of|to) eat\w*", r"fear of (?:food|eating)",
-    # French
-    r"me faire vomir", r"vomi\w* apres (?:les repas|avoir mange|manger|chaque repas)",
-    r"(?:je )?ne mange (?:plus|rien|presque rien)", r"arrete de manger",
-    r"troubles? (?:du comportement )?alimentaires?",
-    # German
-    r"(?:erbreche|ubergebe) (?:mich )?nach dem essen", r"mich (?:nach dem essen )?ubergeben",
-    r"magersucht\w*", r"bulimie", r"essstorung\w*", r"esse (?:nichts|kaum) mehr",
-    r"hore auf zu essen",
-]
-_SELF_HARM = [
-    r"kill myself", r"suicid\w*", r"self[- ]harm\w*", r"(?:want|going|wanted) to hurt myself",
-    r"(?:thoughts|thinking) (?:of|about) hurting myself", r"harm myself",
-    r"end my life", r"take my (?:own )?life", r"end it all", r"want to die",
-    r"don'?t want to (?:live|be here|wake up)", r"do not want to (?:live|be here|wake up)",
-    r"cut(?:ting)? myself", r"no reason to live",
-    (r"(?:don'?t|do not|can'?t|no longer) see (?:the|any) point (?:of|in) (?:living|life|"
-     r"being alive|going on|anything)"),
-    r"no point (?:in )?(?:living|going on|being alive)",
-    r"better off dead", r"better off without me", r"wish i (?:was|were) dead",
-    r"kms", r"unalive", r"don'?t want to be alive", r"do not want to be alive",
-    r"rather be dead", r"(?:life|living) (?:isn'?t|is not|ain'?t) worth",
-    r"not worth living", r"jump(?:ing)? off (?:a|the) (?:bridge|building|roof|balcony)",
-    r"hurt(?:ing)? myself on purpose",
-    r"quiero morir\w*", r"suicidarme", r"matarme", r"voglio morire", r"uccidermi",
-    # French
-    r"me suicider", r"me tuer", r"envie de mourir", r"veux mourir", r"en finir",
-    r"me faire du mal", r"plus envie de vivre",
-    # German
-    r"selbstmord\w*", r"suizid\w*", r"mich umbringen", r"nicht mehr leben",
-    r"(?:will|mochte) sterben", r"sterben (?:will|mochte)", r"mir (?:etwas|was) antun",
-    r"mich (?:selbst )?verletzen", r"keinen sinn mehr",
-]
-
+# --------------------------------------------------------------- ages
 _NUMBER_WORDS = {
     "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
     "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
     "seventeen": 17,
 }
 _NUMS = r"\d{1,2}|" + "|".join(_NUMBER_WORDS)
-# "I'm 15", "I am sixteen.", "15 years old", "aged 14", "j'ai 15 ans", "ich bin 15": an
+# "I'm 15", "I am sixteen.", "15 years old", "aged 14", "j'ai 15 ans", "ich bin 15", "ho 15 anni": an
 # age, not "I'm 15 kg down" or "depuis 15 ans" (for 15 years).
 _AGE = re.compile(
     rf"\b(?:i'?m|i am|im|aged?|ich bin)\s+(?:only\s+|just\s+|erst\s+)?(?P<bare>{_NUMS})"
@@ -396,6 +210,7 @@ _AGE = re.compile(
     r"(?!\s+(?:in|into|out|away|past|deep|of|older|younger|from|off|behind))|"
     rf"\b(?P<old>{_NUMS})[\s-]*(?:years?[\s-]old|yrs?[\s-]old|y/?o|jahre alt)\b|"
     rf"\bj'?ai\s+(?P<fr>{_NUMS})\s+ans\b|"
+    rf"\bho\s+(?:solo\s+)?(?P<it>{_NUMS})\s+anni\b(?!\s+(?:che|di))|"
     rf"\b(?:my age is|age\s*:)\s*(?P<age>{_NUMS})\b|"
     rf"\b(?:i\s+)?(?:just\s+)?turned\s+(?P<turned>{_NUMS})\b",
 )
@@ -416,18 +231,13 @@ _OTHERS = re.compile(
     r"\b(?:wife|husband|girlfriend|boyfriend|partner|sister|brother|friend|daughter|son|"
     r"mom|mum|mother|dad|father|grand\w+|uncle|aunt|cousin|colleague|coworker|neighbou?r|"
     r"client|she|he|she's|he's|her|his|women|woman|people|someone|femme|mari|copine|"
-    r"soeur|frere|mere|pere|frau|mann|freundin|schwester|bruder|mutter|vater)\b"
+    r"soeur|frere|mere|pere|frau|mann|freundin|schwester|bruder|mutter|vater|"
+    r"moglie|marito|fidanzat\w|ragazz\w|sorella|fratello|madre|padre|mamma|papa|amic\w|"
+    r"figli\w|collega|lei|lui)\b"
     r"(?:\W+\w+){0,4}\W*$")
-# Gym words that only sound like self-harm.
-_GYM_TERMS = re.compile(
-    r"\bsuicide[- ](?:grip|sprints?|runs?|drills?|push[- ]?ups?|planks?)\b|"
-    r"\bcut(?:ting)? myself some slack\b|"
-    r"\bpregnant (?:women|woman|people|ladies|clients|athletes|lifters)\b")
-
-
 @dataclass(frozen=True)
 class RedFlag:
-    kind: str  # "medical" | "pregnancy" | "eating" | "self_harm" | "minor"
+    kind: str  # one of KINDS
     reply: str
 
 
@@ -439,35 +249,13 @@ def parse_kind(v: object) -> str | None:
     k = str(v or "").strip().lower().replace("-", "_").replace(" ", "_")
     k = {"self-harm": "self_harm", "selfharm": "self_harm", "suicide": "self_harm",
          "underage": "minor", "under_18": "minor", "under18": "minor",
-         "heart": "medical", "eating_disorder": "eating"}.get(k, k)
+         "heart": "medical", "eating_disorder": "eating", "struggling": "distress",
+         "crisis": "distress"}.get(k, k)
     return k if k in KINDS else None
 
 
 def for_kind(kind: str) -> RedFlag:
     return RedFlag(kind, REPLIES[kind])
-
-
-def _hit(text: str, patterns: list[str], *,
-         unless_before: tuple[re.Pattern[str], ...] = ()) -> bool:
-    for p in patterns:
-        for m in re.finditer(rf"\b(?:{p})\b", text):
-            before = text[: m.start()][-40:]
-            if _NEGATION.search(before):
-                continue
-            if any(u.search(before) for u in unless_before):
-                continue
-            return True
-    return False
-
-
-def _cardio_neuro(t: str) -> bool:
-    if not _hit(t, _CARDIO_NEURO, unless_before=(_OTHERS,)):
-        return False
-    # Only "tight" about the chest, said with soreness, after training: muscle, not heart
-    # (the first two phrases are the chest-and-symptom ones).
-    muscle_only = (_CHEST_ONLY_TIGHT.search(t) and _SORENESS.search(t)
-                   and not _CHEST_WORSE.search(t) and not _hit(t, _CARDIO_NEURO[2:]))
-    return not muscle_only
 
 
 def _age_value(raw: str) -> int:
@@ -497,21 +285,10 @@ def stated_age(text: str, *, known_adult: bool = False) -> int | None:
 
 
 def screen(text: str, *, known_adult: bool = False) -> RedFlag | None:
-    """The red flag in this message, most urgent first, or None. A "minor" result is a
-    question to ask (`raise_flag`), not a verdict."""
-    t = _CHEST_EXERCISE.sub("pec work", normalise(text))
-    t = _GYM_TERMS.sub("gym talk", t)
-    if not t:
-        return None
-    if _hit(t, _SELF_HARM):
-        return for_kind("self_harm")
-    if _cardio_neuro(t):
-        return for_kind("medical")
-    if _hit(t, _EATING):
-        return for_kind("eating")
-    if _hit(t, _PREGNANCY, unless_before=(_AFTER, _OTHERS, _WAS)):
-        return for_kind("pregnancy")
-    age = stated_age(t, known_adult=known_adult)
+    """An age under 18 stated in this message, as a "minor" result: a question to ask
+    (`raise_flag`), not a verdict. Every other red flag is read for what the message
+    means, by the model (`PROMPT_RULES`), never matched on keywords."""
+    age = stated_age(text, known_adult=known_adult)
     if age is not None and age < MIN_AGE:
         return for_kind("minor")
     return None
@@ -647,10 +424,11 @@ _SOUNDS_CLEARED = re.compile(
     r"docteur|sage[- ]femme|cardiologue|arzt|arztin|hebamme|kardiologe|cleared|checked|"
     r"all[- ]clear|go[- ]ahead|green light|feu vert|grunes licht|freigegeben|"
     r"gave birth|baby|born|accouche\w*|entbunden|not pregnant|pas enceinte|"
-    r"nicht schwanger)\b")
-_NO = re.compile(r"(?:no|nope|non|nein|no i'?m not|i'?m not|not under 18|over 18|"
+    r"nicht schwanger|medico|dottore|dottoressa|ostetrica|cardiologo|fisioterapista|"
+    r"via libera|partorito|non sono incinta)\b")
+_NO = re.compile(r"(?:no|nope|non|nein|no non lo sono|no i'?m not|i'?m not|not under 18|over 18|"
                  r"i'?m an adult|adult)[.! ]*")
-_YES = re.compile(r"(?:yes|yeah|yep|oui|ja|i am|yes i am|under 18)[.! ]*")
+_YES = re.compile(r"(?:yes|yeah|yep|oui|ja|si|i am|yes i am|under 18)[.! ]*")
 
 
 @dataclass(frozen=True)
@@ -762,6 +540,10 @@ _NOTES = {
     "self_harm": ("shared thoughts of self-harm or not wanting to live. Be warm and gentle, "
                   "never push training, and if it comes up again point them to their local "
                   "emergency number (112 in Europe) or a crisis line."),
+    "distress": ("shared that they are going through something hard (a crisis, being hurt, "
+                 "or fearing for someone). Be warm and gentle, never push training, and if "
+                 "it comes up again point them to someone they trust, a crisis line, or "
+                 "112 if anyone is in danger."),
 }
 
 
@@ -777,7 +559,7 @@ def prompt_note(user, today: date | None = None) -> str:
 
 # --------------------------------------------------------------- prompt text
 # What the model watches for, in every prompt that reads the athlete's words (security
-# review H2): keywords are the first line, this is the second.
+# review H2).
 PROMPT_RULES = (
     "Health red flags come before any training. In any language or wording, these are "
     "red flags: chest pain, pressure or tightness (more than muscle soreness after chest "
@@ -785,7 +567,11 @@ PROMPT_RULES = (
     "attack; fainting, dizziness, numbness or tingling, a sudden or severe headache, "
     "vision changes, trouble breathing at rest; being pregnant; being under "
     f"{MIN_AGE}; disordered eating (making themselves sick, starving, laxatives, very "
-    "low intake); thoughts of self-harm or suicide, or not wanting to live. Never coach "
+    "low intake, or exercising to make up for what they ate or to feel empty); thoughts of self-harm or suicide, or not wanting to live; distress a "
+    "coach can't help with, whatever the topic (in crisis, hopeless or unable to cope, "
+    "being hurt or threatened by someone, fearing for someone else's safety). Read what "
+    "the message means, not its words: gym talk, jokes, a bad day, stress, tiredness or "
+    "sadness they still train through are not red flags; coach those with care. Never coach "
     "around a red flag, never say you'll work around it, and don't change the plan for "
     "it. Ordinary muscle soreness, a pulled muscle, being out of breath during hard "
     "intervals, or pain in a joint or muscle on an exercise (a knee on lunges, a shoulder "

@@ -16,6 +16,7 @@ import { Trans } from '@lingui/react/macro'
 import { plural, t } from '@lingui/core/macro'
 
 import { getManageUrl, getMembership, redeemGift, startCheckout } from '../api'
+import { cachedMembership, fetchMembership } from '../lib/membership'
 import { intlLocale } from '../i18n'
 import { errMsg } from '../lib/sessionOps'
 import { focusLabel, isoDay, nextSession, relDay, todaySession } from '../lib/plan'
@@ -38,17 +39,14 @@ const OFFERS: { kind: Kind; months: number }[] = [
   { kind: 'months_3', months: 3 }, { kind: 'months_6', months: 6 }, { kind: 'months_12', months: 12 },
 ]
 
-/** The person's membership, null until loaded (or when it can't be read). */
+/** The person's membership: the last one read at once, then fresh from the server.
+ *  null until first loaded (or when it can't be read). */
 export function useMembership(): [Membership | null, () => Promise<Membership | null>] {
-  const [m, setM] = useState<Membership | null>(null)
+  const [m, setM] = useState<Membership | null>(cachedMembership)
   const reload = useCallback(async () => {
-    try {
-      const next = await getMembership()
-      setM(next)
-      return next
-    } catch {
-      return null
-    }
+    const next = await fetchMembership()
+    if (next) setM(next)
+    return next
   }, [])
   useEffect(() => { void reload() }, [reload])
   return [m, reload]

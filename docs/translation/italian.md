@@ -57,7 +57,7 @@ Coach and others, used as evidence for terms only; no text is copied).
 | tap | no verb where possible ("Come si fa"), else "tocca" | clicca |
 | log a workout | segnare, registrare | loggare |
 | busy | molti impegni, settimana impegnativa, periodo intenso | pieno di impegni (agrees with the reader), settimana piena |
-| reps in the tank (effort) | when to stop ("fermati quando potresti farne ancora 2", "fermati una ripetizione prima") | di riserva, in serbo, te ne restano |
+| reps in reserve (effort) | "2–3 ripetizioni in riserva", "una ripetizione in più in riserva" | di riserva, in serbo, te ne restano, RIR |
 | away (planned days) | fuori casa | via |
 | a machine someone is using | occupato ("Occupato?") | non libero |
 | training history | storico | cronologia |

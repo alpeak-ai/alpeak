@@ -134,7 +134,7 @@
           5
         ]
       },
-      "why": "{rep_low}-{rep_high} heavy reps, stopping when you could still do {in_reserve} more: heavy weights build the most strength, and you don't need to go all out for it.",
+      "why": "{rep_low}-{rep_high} heavy reps, with {in_reserve} reps in reserve: heavy weights build the most strength, and you don't need to go all out for it.",
       "claims": [
         "load_strength_heavy",
         "proximity_strength_flat"
@@ -223,7 +223,7 @@
           5
         ]
       },
-      "why": "{rep_low}-{rep_high} reps, stopping when you could still do {in_reserve} more: muscle grows with few or many reps, as long as the last ones are hard.",
+      "why": "{rep_low}-{rep_high} reps, with {in_reserve} reps in reserve: muscle grows with few or many reps, as long as the last ones are hard.",
       "claims": [
         "load_hypertrophy_flat",
         "proximity_hypertrophy"
@@ -313,7 +313,7 @@
           4
         ]
       },
-      "why": "{rep_low}-{rep_high} reps, stopping when you could still do {in_reserve} more: lighter sets with more reps build fitness and still grow muscle.",
+      "why": "{rep_low}-{rep_high} reps, with {in_reserve} reps in reserve: lighter sets with more reps build fitness and still grow muscle.",
       "claims": [
         "load_hypertrophy_flat",
         "health_minimum_twice_weekly"
@@ -358,7 +358,7 @@
           4
         ]
       },
-      "why": "{rep_low}-{rep_high} reps, stopping when you could still do {in_reserve} more: light work on smaller muscles for endurance.",
+      "why": "{rep_low}-{rep_high} reps, with {in_reserve} reps in reserve: light work on smaller muscles for endurance.",
       "claims": [
         "load_hypertrophy_flat",
         "rest_endurance_short"
@@ -458,7 +458,7 @@
       "basis": "evidence",
       "status": "active",
       "then": {},
-      "why": "Effort is set by how many more clean reps you could still do when you stop.",
+      "why": "Effort is set as reps in reserve: how many more clean reps you could still do when you stop.",
       "claims": [
         "rir_scale_practical"
       ],
@@ -487,8 +487,8 @@
         ]
       },
       "why": {
-        "block": "You're new to this: for the first {easy_weeks} weeks, you stop a rep earlier while you learn the movements.",
-        "exercise": "First weeks: stop when you could still do {in_reserve} more, while you learn the movement."
+        "block": "You're new to this: for the first {easy_weeks} weeks, you keep one more rep in reserve while you learn the movements.",
+        "exercise": "First weeks: keep {in_reserve} reps in reserve, while you learn the movement."
       },
       "note": "Coaching practice, not a study: new lifters misjudge how close they are to failure, and form comes first.",
       "claims": [],
@@ -923,8 +923,8 @@
         ]
       },
       "why": {
-        "default": "Lighter after {activity}: stop a rep earlier on exercises for the muscles it worked.",
-        "fewer": "Lighter after {activity}: on exercises for the muscles it worked, one set fewer, and stop a rep earlier."
+        "default": "Lighter after {activity}: one more rep in reserve on exercises for the muscles it worked.",
+        "fewer": "Lighter after {activity}: on exercises for the muscles it worked, one set fewer, and one more rep in reserve."
       },
       "claims": [
         "recovery_48h_same_muscle",
@@ -2136,8 +2136,8 @@
         "min_sets": 2
       },
       "why": {
-        "block": "Ramp-up first week after your break: one set fewer on each main lift, and stop a rep earlier.",
-        "exercise": "Ramp-up week: stop when you could still do {in_reserve} more, while you get back into it."
+        "block": "Ramp-up first week after your break: one set fewer on each main lift, and one more rep in reserve.",
+        "exercise": "Ramp-up week: keep {in_reserve} reps in reserve, while you get back into it."
       },
       "claims": [
         "detraining_strength_loss"
@@ -2171,8 +2171,8 @@
         ]
       },
       "why": {
-        "block": "You're {age_band}: for the first {easy_weeks} weeks you stop a rep earlier, picks stay joint-friendly (no jumps or expert-level lifts), and each workout ends with a short balance finisher. Warm up a few minutes longer than you think you need.",
-        "exercise": "First weeks at {age_band}: stop when you could still do {in_reserve} more, while your joints and tendons catch up with your muscles.",
+        "block": "You're {age_band}: for the first {easy_weeks} weeks you keep one more rep in reserve, picks stay joint-friendly (no jumps or expert-level lifts), and each workout ends with a short balance finisher. Warm up a few minutes longer than you think you need.",
+        "exercise": "First weeks at {age_band}: keep {in_reserve} reps in reserve, while your joints and tendons catch up with your muscles.",
         "balance": "A short balance finisher: balance work on 3 or more days a week is part of strength training from 60."
       },
       "claims": [
@@ -2206,8 +2206,8 @@
         ]
       },
       "why": {
-        "block": "You're {age_band}: the first week, you stop a rep earlier while you settle in.",
-        "exercise": "First week: stop when you could still do {in_reserve} more, while you settle in."
+        "block": "You're {age_band}: the first week, you keep one more rep in reserve while you settle in.",
+        "exercise": "First week: keep {in_reserve} reps in reserve, while you settle in."
       },
       "note": "Coaching practice, not a study: an easier first week costs little at any age.",
       "claims": [],
@@ -2257,9 +2257,9 @@
         "round_kg": 2.5
       },
       "why": {
-        "default": "Start around {kg} kg: worked out from your recent best sets, for {reps} reps when you could still do {in_reserve} more.",
-        "declared": "Start around {kg} kg: worked out from the weight you told me you usually lift, for {reps} reps when you could still do {in_reserve} more.",
-        "logged": "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps when you could still do {in_reserve} more."
+        "default": "Start around {kg} kg: worked out from your recent best sets, for {reps} reps with {in_reserve} in reserve.",
+        "declared": "Start around {kg} kg: worked out from the weight you told me you usually lift, for {reps} reps with {in_reserve} in reserve.",
+        "logged": "Start around {kg} kg: worked out from what you lifted last workout, for {reps} reps with {in_reserve} in reserve."
       },
       "claims": [],
       "used_by": [
@@ -2738,8 +2738,8 @@
         ]
       },
       "why": {
-        "block": "Back after having a baby: for the first {easy_weeks} weeks you stop a rep earlier, there's no jumping, and every workout ends with a few minutes of breathing and pelvic floor work. If anything feels like pain, heaviness or leaking, stop and check with your doctor or a pelvic health physio.",
-        "exercise": "First weeks back after the birth: stop when you could still do {in_reserve} more, while your body rebuilds.",
+        "block": "Back after having a baby: for the first {easy_weeks} weeks you keep one more rep in reserve, there's no jumping, and every workout ends with a few minutes of breathing and pelvic floor work. If anything feels like pain, heaviness or leaking, stop and check with your doctor or a pelvic health physio.",
+        "exercise": "First weeks back after the birth: keep {in_reserve} reps in reserve, while your body rebuilds.",
         "finisher": "A few minutes of breathing and pelvic floor work to reconnect your core after the birth."
       },
       "note": "A gradual return after an uncomplicated birth (ACOG 804). The pelvic floor finisher is a low-risk gentle start: offered to everyone after birth it did not clearly prevent leaking (Woodley 2020), so it never replaces a pelvic health physio. Pregnancy itself is not coached (red_flags).",
@@ -3298,12 +3298,12 @@
         "min_sets": 2
       },
       "why": {
-        "sleep": "Short night ({slept}), so today's workout is a little lighter: stop a rep earlier on each exercise.",
-        "sleep_unknown": "Short night, so today's workout is a little lighter: stop a rep earlier on each exercise.",
-        "recovery": "You haven't fully recovered yet, so today's workout is a little lighter: stop a rep earlier on each exercise.",
-        "recovery_fewer": "You haven't fully recovered yet, so today's workout is lighter: one set fewer on each exercise, and stop a rep earlier.",
-        "both": "Short night ({slept}) and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and stop a rep earlier.",
-        "both_unknown": "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and stop a rep earlier."
+        "sleep": "Short night ({slept}), so today's workout is a little lighter: one more rep in reserve on each exercise.",
+        "sleep_unknown": "Short night, so today's workout is a little lighter: one more rep in reserve on each exercise.",
+        "recovery": "You haven't fully recovered yet, so today's workout is a little lighter: one more rep in reserve on each exercise.",
+        "recovery_fewer": "You haven't fully recovered yet, so today's workout is lighter: one set fewer on each exercise, and one more rep in reserve.",
+        "both": "Short night ({slept}) and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and one more rep in reserve.",
+        "both_unknown": "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and one more rep in reserve."
       },
       "claims": [
         "sleep_loss_performance",

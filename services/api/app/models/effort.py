@@ -33,11 +33,11 @@ def tank(rir: float) -> tuple[int, int] | None:
 
 
 def in_the_tank(rir: float | None) -> str | None:
-    """'stop when you could do 2 to 3 more'; 'to your last clean rep' at 0; None with no target."""
+    """'2–3 reps in reserve' (as Fitbod and most apps say it); '0 reps in reserve' at 0; None with no target."""
     if rir is None:
         return None
     r = tank(rir)
-    return _("to your last clean rep") if r is None else _("stop when you could do {low} to {high} more", low=r[0], high=r[1])
+    return _("0 reps in reserve") if r is None else _("{low}–{high} reps in reserve", low=r[0], high=r[1])
 
 
 def effort_words(p: Prescription) -> str | None:
@@ -113,8 +113,7 @@ def pick_a_weight(p: Prescription) -> str:
         r = tank(p.intensity_value)
         if r is None:
             return _("Pick a weight you can lift for the reps shown, and no more")
-        return _("Pick a weight you could lift {low} to {high} more times than the reps shown",
-                 low=r[0], high=r[1])
+        return _("Pick a weight that leaves {low}–{high} reps in reserve", low=r[0], high=r[1])
     return _("Pick a weight that makes the last reps hard but clean")
 
 
@@ -144,10 +143,10 @@ def _weight(p: Prescription, kg: str, *, known: bool) -> str:
 
 
 def cue(p: Prescription) -> str:
-    """What to lift, one line per exercise: 'Start at 42.5 kg · stop when you could do 2 to 3 more',
-    'Try 10 kg per dumbbell · stop when you could do 2 to 3 more' (a first guess), 'Pick a
+    """What to lift, one line per exercise: 'Start at 42.5 kg · 2–3 reps in reserve',
+    'Try 10 kg per dumbbell · 2–3 reps in reserve' (a first guess), 'Pick a
     weight you could lift 2 to 3 more times than the reps shown', 'Bodyweight ·
-    stop when you could do 2 to 3 more', 'Hold steady for 30 s'."""
+    2–3 reps in reserve', 'Hold steady for 30 s'."""
     from app.models.plan import HOLD_SECONDS, is_timed
 
     effort = effort_words(p)

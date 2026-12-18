@@ -184,6 +184,8 @@ h1, h2, h3 { text-wrap: balance; }
 .ex-list li:first-child { border-top: 0; }
 .ex-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ex-scheme { color: var(--muted); white-space: nowrap; font-size: 0.9688rem; }
+.ex-stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ex-sub { color: var(--muted); font-size: 0.9062rem; }
 .ss {
   display: inline-grid; place-items: center;
   width: 18px; height: 18px; border-radius: 5px;
@@ -374,8 +376,8 @@ h1, h2, h3 { text-wrap: balance; }
 .op-title { font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .op-tag { font-size: 0.7812rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: var(--accent-fg); }
 .op-exercises { list-style: none; margin: 6px 0 0; padding: 0; }
-.op-exercises li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
-.op-scheme { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.op-exercises li { display: flex; justify-content: space-between; gap: 2px 12px; flex-wrap: wrap; padding: 5px 0; border-top: 1px solid var(--line); }
+.op-scheme { color: var(--muted); white-space: nowrap; margin-left: auto; font-variant-numeric: tabular-nums; }
 /* A reshaped day on a change card: one row per exercise, old → new, dose only if it changes. */
 .op-rows { list-style: none; margin: 4px 0 0; padding: 0; }
 .op-row { display: flex; flex-direction: column; gap: 1px; padding: 7px 0; border-top: 1px solid var(--line); line-height: 1.35; }
@@ -603,6 +605,7 @@ h1, h2, h3 { text-wrap: balance; }
 .load-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 0.9375rem; font-weight: 600; }
 .small-note { margin: 4px 0 0; font-size: 0.9062rem; font-weight: 600; }
 .wo-cue { margin: 0; font-size: 0.9062rem; color: var(--fg); }
+.wo-scheme { font-size: 0.9062rem; color: var(--muted); }
 
 /* ---------- Toasts ---------- */
 .toasts {
@@ -1703,3 +1706,4 @@ h1, h2, h3 { text-wrap: balance; }
 .ridge-mark:focus-visible { outline: 2px solid var(--accent); border-radius: 50%; }
 .week-off { margin-top: 10px; font-size: 0.9rem; }
 .srow.rest .srow-title { color: var(--muted); font-weight: 500; }
+.nowrap { white-space: nowrap; }

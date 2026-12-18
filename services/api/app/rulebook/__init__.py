@@ -173,7 +173,7 @@ class Rule(BaseModel):
 
 def shown(facts: Mapping[str, object]) -> dict[str, str]:
     """Every fact as it reads in its sentence. `in_reserve` is a bare number ("2", slotted
-    into "stopping when you could still do {in_reserve} more"); traces stored before
+    into "with {in_reserve} reps in reserve"); traces stored before
     2026-12-18 carry it as "2 reps", read the same way."""
     return {k: _show(v) for k, v in bare_reserve(facts).items()}  # type: ignore[arg-type]
 

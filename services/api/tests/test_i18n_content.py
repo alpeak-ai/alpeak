@@ -31,10 +31,10 @@ from tests.test_tenancy import OWNER, two_user_client
 def test_a_why_is_written_in_the_readers_language():
     w = rulebook.get().rule("dose.hypertrophy.compound.v1").trace(rep_low=8, rep_high=12, in_reserve="2 reps")
     english = w.text
-    assert english.startswith("8-12 reps, stopping when you could still do 2 more")
+    assert english.startswith("8-12 reps, with 2 reps in reserve")
     with i18n.use("fr"):
         shown = w.model_dump()["text"]
-        assert shown.startswith("8 à 12 répétitions, en t’arrêtant quand tu pourrais encore en faire 2\u00a0:")
+        assert shown.startswith("8 à 12 répétitions, avec 2 répétitions en réserve\u00a0:")
         assert json.loads(w.model_dump_json(context=STORE))["text"] == english
     assert w.model_dump()["text"] == english
 
@@ -59,11 +59,11 @@ def test_exercise_names_and_cues_follow_the_reader():
     p = Prescription(exercise_id="push_up", display_name="Push-Up", sets=3, rep_low=8, rep_high=12,
                      intensity_value=2.0)
     assert p.model_dump()["display_name"] == "Push-Up"
-    assert p.model_dump()["cue"] == "Bodyweight · stop when you could do 2 to 3 more"
+    assert p.model_dump()["cue"] == "Bodyweight · 2–3 reps in reserve"
     with i18n.use("fr"):
         out = p.model_dump()
         assert out["display_name"] == "Pompes"
-        assert out["cue"] == "Poids du corps · arrête-toi quand tu pourrais en faire encore 2\u00a0ou\u00a03"
+        assert out["cue"] == "Poids du corps · 2–3 répétitions en réserve"
         assert json.loads(_dump(p))["display_name"] == "Push-Up"
     unknown = Prescription(exercise_id="no_such_thing", display_name="Sled push")
     with i18n.use("fr"):

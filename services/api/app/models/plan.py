@@ -248,7 +248,7 @@ class Prescription(Base):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def effort(self) -> str | None:
-        """The effort target in plain words: "stop when you could do 2 to 3 more" (never "RIR 2")."""
+        """The effort target in plain words: "2–3 reps in reserve" (never "RIR 2")."""
         from app.models.effort import effort_words
 
         return effort_words(self)

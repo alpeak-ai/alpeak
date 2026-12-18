@@ -68,17 +68,17 @@ def test_no_approval_or_reassurance_lines_anywhere_the_athlete_reads():
     assert not found, found
 
 
-#: Effort jargon, per language: the shorthand ("RIR", "RPE") and the gym slang that stood
-#: in for it ("reps in the tank", « répétitions en réserve »). Effort is said as when to
-#: stop, the way the website says it: "stop when you could do 2 to 3 more" (Thib,
-#: 2026-12-18). Checked over every sentence the athlete can read, in every language:
-#: screens, coach texts, emails, rule-book Why lines.
+#: Effort jargon, per language: the abbreviations ("RIR", "RPE") and gym slang ("reps in
+#: the tank", "to failure"). Effort is said the way mainstream fitness apps spell it out:
+#: "2–3 reps in reserve", « 2–3 répétitions en réserve » (Thib, 2026-12-18: use the
+#: terminology common fitness apps use). Checked over every sentence the athlete can read,
+#: in every language: screens, coach texts, emails, rule-book Why lines.
 EFFORT_JARGON = {
-    "en": re.compile(r"\b(RIR|RPE|reps? (left )?in (the tank|reserve)|in the tank|"
+    "en": re.compile(r"\b(RIR|RPE|reps? (left )?in the tank|in the tank|"
                      r"(short of|close to|to) failure)\b", re.IGNORECASE),
-    "fr": re.compile(r"(?<!\w)(RIR|RPE|en réserve|de l[’']échec|jusqu[’']à l[’']échec)(?!\w)",
+    "fr": re.compile(r"(?<!\w)(RIR|RPE|de l[’']échec|jusqu[’']à l[’']échec)(?!\w)",
                      re.IGNORECASE),
-    "de": re.compile(r"(?<!\w)(RIR|RPE|in Reserve|Muskelversagen)(?!\w)"),
+    "de": re.compile(r"(?<!\w)(RIR|RPE|Muskelversagen)(?!\w)"),
     "it": re.compile(r"(?<!\w)(RIR|RPE|di riserva|cedimento)(?!\w)", re.IGNORECASE),
 }
 _ROOT = Path(__file__).resolve().parents[3]

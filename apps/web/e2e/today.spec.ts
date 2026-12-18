@@ -52,8 +52,8 @@ test('the next workout opens its details with every exercise', async ({ page }) 
   await page.getByRole('button', { name: /details$/ }).first().click()
   const sheet = page.getByRole('dialog')
   await expect(sheet).toBeVisible()
-  // Each exercise carries a dose (sets × reps).
-  await expect(sheet.getByText(/\d+ × \d+/).first()).toBeVisible()
+  // Each exercise carries a dose, spelled out: "3 sets · 6–12 reps".
+  await expect(sheet.getByText(/\d+ sets? · \d+(–\d+)? reps?/).first()).toBeVisible()
 })
 
 test('a check-in is stars where more is better, saved on the stored scales', async ({ page, request }) => {

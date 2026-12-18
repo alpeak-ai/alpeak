@@ -490,7 +490,7 @@ def _dose_change(old: Prescription, new: Prescription) -> tuple[str, str] | None
     if ea != eb:
         if a == b:
             # Only the effort moved: the words both share are said once, on the new one
-            # ("1 to 2 more" → "stop when you could do 2 to 3 more"), in any language.
+            # ("1–2 reps in reserve" → "2–3 reps in reserve"), in any language.
             if ea and eb:
                 cut = ea.rfind(" ", 0, len(os.path.commonprefix([ea, eb])) + 1) + 1
                 if 0 < cut < len(ea):

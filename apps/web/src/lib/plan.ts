@@ -1,7 +1,7 @@
 import { i18n, intlLocale } from '../i18n'
 import type { Actual, Plan, Prescription, Session, Week } from '../types'
 import type { MessageDescriptor } from '@lingui/core'
-import { msg, t } from '@lingui/core/macro'
+import { msg, plural, t } from '@lingui/core/macro'
 
 /** Local-date ISO (YYYY-MM-DD) — avoids the UTC shift of toISOString(). */
 export function isoDay(d = new Date()): string {
@@ -181,10 +181,13 @@ export function fmtWork(seconds: number): string {
 }
 
 export function scheme(p: Prescription): string {
-  const side = p.per_side ? ' ' + t`/side` : ''
-  if (p.work_seconds != null) return `${p.sets} × ${fmtWork(p.work_seconds)}${side}`
-  const reps = p.rep_low ? (p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`) : t`hold`
-  return `${p.sets} × ${reps}${side}`
+  // Spelled out, the way fitness apps say it: "3 sets · 6–12 reps", "3 sets · 30 s each side".
+  const sets = plural(p.sets, { one: '# set', other: '# sets' })
+  const side = p.per_side ? ' ' + t`each side` : ''
+  if (p.work_seconds != null) return `${sets} · ${fmtWork(p.work_seconds)}${side}`
+  if (!p.rep_low) return `${sets} · ${t`hold`}${side}`
+  const range = p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`
+  return `${sets} · ${range === '1' ? t`1 rep` : t`${range} reps`}${side}`
 }
 
 /** What was done in one logged record: "3 × 10 @ 40 kg", "3 × 1 min". */
@@ -226,7 +229,7 @@ export function actualRestBetweenSets(p: Prescription): number | null {
   return between.reduce((a, b) => a + b, 0) / between.length
 }
 
-/** The effort target in plain words: "stop when you could do 2 to 3 more" (never "RIR 2"). The API
+/** The effort target in plain words: "2–3 reps in reserve" (never "RIR 2"). The API
  * sends it as `effort`; this covers a plan cached before it did. */
 export function intensityLabel(p: Prescription): string | null {
   if (p.effort !== undefined) return p.effort ?? null
@@ -241,7 +244,7 @@ export function intensityLabel(p: Prescription): string | null {
 export function inTheTank(rir: number): string {
   const n = Math.floor(rir)
   const m = n + 1
-  return n <= 0 ? t`to your last clean rep` : t`stop when you could do ${n} to ${m} more`
+  return n <= 0 ? t`0 reps in reserve` : t`${n}–${m} reps in reserve`
 }
 
 /** What to lift, in plain words, for every exercise: the starting weight when one is known,

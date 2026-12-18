@@ -11,7 +11,7 @@ test('no card before the first workout, then progress from what was logged', asy
   // Log the first workout from the plan with a weight on its first exercise.
   await tab(page, 'Plan').click()
   await page.getByRole('button', { name: /\d+ exercises · \d+ sets/ }).first().click()
-  await page.getByRole('button', { name: 'Log', exact: true }).first().click()
+  await page.getByRole('button', { name: /^(Log|Already did it\? Log it)$/ }).first().click()
   const sheet = page.getByTestId('log-review')
   const kg = sheet.getByRole('textbox', { name: / kg$/ }).first()
   const exercise = (await kg.getAttribute('aria-label'))!.replace(/ kg$/, '')

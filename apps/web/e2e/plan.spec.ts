@@ -259,3 +259,12 @@ test('a skipped workout ahead is a rest day, and it can come back', async ({ pag
     return after.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)?.status
   }).toBe('planned')
 })
+
+test("today's workout starts from the plan, as on Today: one Start, the log under it", async ({ page }) => {
+  const session = page.getByRole('button', { name: /\d+ exercises · \d+ sets/ }).first()
+  await session.click()
+  await expect(page.getByRole('button', { name: 'Log', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Already did it? Log it' })).toBeVisible()
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  await expect(page.getByTestId('live-warm-up')).toBeVisible()
+})

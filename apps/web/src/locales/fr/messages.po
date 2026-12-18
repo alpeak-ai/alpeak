@@ -284,8 +284,8 @@ msgid "{0}% used"
 msgstr "{0} % utilisé"
 
 #: src/components/SessionSheets.tsx
-msgid "{a} before next exercise"
-msgstr "{a} avant l’exercice suivant"
+msgid "{a} after the last set"
+msgstr "{a} après la dernière série"
 
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
@@ -872,6 +872,11 @@ msgstr "Alpeak se met à jour. Réessaie dans quelques secondes."
 msgid "Already a member? Restore your membership"
 msgstr "Déjà membre ? Récupérer mon abonnement"
 
+#: src/components/SessionSheets.tsx
+msgctxt "log a workout already done, next to Start"
+msgid "Already did it? Log it"
+msgstr "Déjà faite ? Enregistre-la"
+
 #: src/components/KnownWeights.tsx
 msgid "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
 msgstr "Tu connais déjà un poids que tu gères pour quelques répétitions propres ? Ajoute-le avec le nombre de répétitions. Laisse vide ce que tu ne sais pas : tu commenceras léger et les séances suivantes s’ajusteront selon tes sensations."
@@ -1041,6 +1046,10 @@ msgstr "Revenir à une journée normale"
 #: src/components/LoginPage.tsx
 msgid "Back to Alpeak"
 msgstr "Retour à Alpeak"
+
+#: src/components/SessionSheets.tsx
+msgid "Back to back"
+msgstr "À enchaîner"
 
 #. placeholder {0}: partner.display_name
 #: src/components/LiveWorkout.tsx
@@ -1801,7 +1810,6 @@ msgstr "Déjà fait de la musculation ?"
 msgid "Done as prescribed"
 msgstr "Fait comme prévu"
 
-#: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Done back to back"
 msgstr "À enchaîner"
@@ -1951,6 +1959,10 @@ msgstr "Événement supprimé"
 #: src/components/SetupFlow.tsx
 msgid "Every muscle about twice a week."
 msgstr "Chaque muscle environ deux fois par semaine."
+
+#: src/components/SessionSheets.tsx
+msgid "Every set: {shared}"
+msgstr "À chaque série : {shared}"
 
 #: src/components/EventCards.tsx
 msgid "every week"
@@ -3044,11 +3056,6 @@ msgstr "Enregistrement supprimé"
 msgid "Log workout"
 msgstr "Enregistrer la séance"
 
-#: src/components/Today.tsx
-msgctxt "workout card button"
-msgid "Log workout"
-msgstr "Enregistrer"
-
 #: src/components/SessionSheets.tsx
 msgid "Logged as prescribed"
 msgstr "Enregistré comme prévu"
@@ -3746,6 +3753,22 @@ msgstr "Un ou deux nouveaux exercices toutes les deux ou trois semaines, chacun 
 msgid "One plain line of why, only when it matters."
 msgstr "Une ligne d’explication simple, seulement quand c’est utile."
 
+#: src/components/SessionSheets.tsx
+msgid "One set of each with {p} between, then rest {r}"
+msgstr "Une série de chaque avec {p} de pause entre, puis repos {r}"
+
+#: src/components/SessionSheets.tsx
+msgid "One set of each with {p} between. Rest {r} between rounds, {a} before the next exercise"
+msgstr "Une série de chaque avec {p} de pause entre. Repos {r} entre les tours, {a} avant l’exercice suivant"
+
+#: src/components/SessionSheets.tsx
+msgid "One set of each, then rest {r}"
+msgstr "Une série de chaque, puis repos {r}"
+
+#: src/components/SessionSheets.tsx
+msgid "One set of each. Rest {r} between rounds, {a} before the next exercise"
+msgstr "Une série de chaque. Repos {r} entre les tours, {a} avant l’exercice suivant"
+
 #: src/components/Admin.tsx
 msgid "Only people you let in can join"
 msgstr "Seules les personnes que tu fais entrer peuvent s’inscrire"
@@ -4232,18 +4255,6 @@ msgstr "Repos {a} avant l’exercice suivant"
 #: src/components/SessionSheets.tsx
 msgid "Rest {r}"
 msgstr "Repos {r}"
-
-#: src/components/SessionSheets.tsx
-msgid "Rest {r} per round"
-msgstr "Repos {r} par tour"
-
-#: src/components/SessionSheets.tsx
-msgid "Rest {r} per round · {p} between exercises"
-msgstr "Repos {r} par tour · {p} entre les exercices"
-
-#: src/components/SessionSheets.tsx
-msgid "Rest {r} per round, none between"
-msgstr "Repos {r} par tour, sans pause entre"
 
 #: src/components/Today.tsx
 msgid "rest day"
@@ -4828,10 +4839,10 @@ msgid "Start with the coach"
 msgstr "Commencer avec le coach"
 
 #: src/components/LiveWorkout.tsx
-#: src/components/SessionSheets.tsx
 msgid "Start workout"
 msgstr "Commencer la séance"
 
+#: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "Start workout"

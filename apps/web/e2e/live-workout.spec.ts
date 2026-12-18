@@ -188,7 +188,7 @@ test('the weight moves in small steps, even on a heavy bar, machine or cable', a
 })
 
 test('a workout can be logged afterwards instead, and a started one discarded', async ({ page }) => {
-  await expect(page.getByRole('button', { name: 'Log workout' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Already did it? Log it' })).toBeVisible()
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
   await live.getByRole('button', { name: 'Done', exact: true }).click()

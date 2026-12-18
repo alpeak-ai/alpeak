@@ -118,6 +118,13 @@ export function canDoToday(s: Session, offline: boolean): boolean {
 
 /** A loaded exercise with no starting weight yet: "Pick a weight …" (so "I know my
  *  weights" can help). */
+/** The log button next to Start: logging is for a workout already done, so it says that
+ *  ("Log workout" beside "Start workout" read as two ways to do the same thing;
+ *  "Already done" left people asking done where, "Log what I did" whether to log as they go). */
+export function alreadyDone(): string {
+  return t({ context: 'log a workout already done, next to Start', message: 'Already did it? Log it' })
+}
+
 export function needsWeight(p: Prescription): boolean {
   return p.needs_weight ?? false
 }
@@ -199,18 +206,19 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
       title={`${focusLabel(session.focus)} · ${fmtDay(session.date)}`}
       onClose={onClose}
       footer={session.status !== 'skipped' ? (
-        <div className="row-end" style={{ marginTop: 0 }}>
-          {!doToday && (
-            <button className={`btn block ${session.status === 'done' || startable ? 'secondary' : 'primary'}`} onClick={onLog}>
+        <>
+        <div className="row-end upnext-actions" style={{ marginTop: 0 }}>
+          {!doToday && !startable && (
+            <button className={`btn ${session.status === 'done' ? 'secondary' : 'primary'}`} onClick={onLog}>
               {session.status === 'done' ? t`Edit log` : t`Log workout`}
             </button>
           )}
           {startable && (
-            <button className="btn block primary" onClick={() => onStart?.(session)}>{t`Start workout`}</button>
+            <button className="btn primary" onClick={() => onStart?.(session)}>{t({ context: 'workout card button', message: 'Start workout' })}</button>
           )}
           {doToday && (
             <button
-              className="btn block primary"
+              className="btn primary"
               disabled={moving}
               onClick={() => { setMoving(true); void move(session, isoDay()).finally(() => setMoving(false)) }}
             >
@@ -218,6 +226,10 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
             </button>
           )}
         </div>
+        {/* Today's, not done: one main action (Start); logging a workout done without the
+            app is a link under it. */}
+        {startable && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
+        </>
       ) : undefined}
     >
       <p className="wo-sum num">
@@ -233,7 +245,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
           {session.change.lines.map((l) => <p key={l} className="change-line">{l}</p>)}
         </div>
       )}
-      {shared && <p className="wo-cue wo-shared" data-testid="shared-cue">{shared}</p>}
+      {shared && <p className="wo-cue wo-shared" data-testid="shared-cue">{sharedLine(shared, main)}</p>}
       {(hasWhy || askWeights) && (
         <div className="link-row">
           {hasWhy && <button className="why-link" onClick={whyWorkout}><Trans>Why this workout?</Trans></button>}
@@ -254,10 +266,10 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
             <li key={last.id} className={superset ? 'wo-block paired' : 'wo-block'}>
               {block.length > 2
                 ? <p className="wo-meta num"><Trans>Circuit · {rounds} rounds</Trans></p>
-                : superset && <p className="wo-meta"><Trans>Done back to back</Trans></p>}
+                : superset && <p className="wo-meta"><Trans>Back to back</Trans></p>}
               {block.map((p) => {
                 const prev = plan ? lastLoadFor(plan, p.display_name, session.date) : null
-                const cue = liftCue(p)
+                const cue = ownCue(p, shared)
                 const lighter = session.status !== 'done' ? session.lighter_sets?.[p.id] : undefined
                 const lighterSets = lighter?.length ? lighterLine(lighter) : null
                 const meta = [
@@ -280,7 +292,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                           </span>
                           <span className="ex-scheme num">{scheme(p)}</span>
                         </span>
-                        {cue !== shared && <span className="wo-cue">{cue}</span>}
+                        {cue && <span className="wo-cue">{cue}</span>}
                         {meta.length > 0 && <span className="wo-meta num">{meta.join(' · ')}</span>}
                         {p.notes && <span className="wo-meta">{p.notes}</span>}
                       </span>
@@ -328,21 +340,45 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   )
 }
 
-/** The lift cue most exercises share ("Pick a weight you could lift 2 to 3 more times than
- *  the reps shown"), said once above the list instead of on every row; null when no cue is
- *  shared by two or more exercises. */
+/** What most exercises share, said once above the list instead of on every row: the effort
+ *  ("stop when you could do 2 to 3 more"), or a whole cue that names no weight ("Pick a
+ *  weight you could lift 2 to 3 more times than the reps shown"). A weight is never shared:
+ *  it belongs to its exercise, so every row keeps its own ("Try 14 kg per dumbbell first").
+ *  Null when nothing is shared by two or more exercises. */
 export function sharedCue(ps: Prescription[]): string | null {
   const counts = new Map<string, number>()
-  for (const p of ps) { const c = liftCue(p); counts.set(c, (counts.get(c) ?? 0) + 1) }
+  for (const p of ps) {
+    const c = liftCue(p)
+    const part = p.effort && c.endsWith(` · ${p.effort}`) ? p.effort
+      : p.start_kg == null && p.guess_kg == null ? c : null
+    if (part) counts.set(part, (counts.get(part) ?? 0) + 1)
+  }
   let best: string | null = null
   let n = 1
   for (const [c, k] of counts) if (k > n) { best = c; n = k }
   return best
 }
 
+/** A row's own cue once the shared one is said above the list: nothing when it is the same,
+ *  the weight alone when the shared part is its effort ("Try 14 kg per dumbbell first"). */
+export function ownCue(p: Prescription, shared: string | null): string | null {
+  const c = liftCue(p)
+  if (!shared) return c
+  if (c === shared) return null
+  return c.endsWith(` · ${shared}`) ? c.slice(0, -(shared.length + 3)) : c
+}
+
+/** The shared line as a sentence of its own. The effort says it is for every set ("Every
+ *  set: stop when you could do 2 to 3 more"): alone, "Stop when…" read as ending the
+ *  workout. A whole cue ("Pick a weight…") stands as it is. */
+function sharedLine(shared: string, ps: Prescription[]): string {
+  if (ps.some((p) => p.effort === shared)) return t`Every set: ${shared}`
+  return shared.charAt(0).toLocaleUpperCase() + shared.slice(1)
+}
+
 /** The rest for one block, in one line: "Rest 2:30" when the rest before the next exercise
  *  is the same as between sets (the usual case), else "Rest 1:30 · 3:00 before next exercise";
- *  supersets and circuits say it per round. Adds the rest the watch recorded. */
+ *  a pair or circuit says it as one set of each, then the rest. Adds the rest the watch recorded. */
 function restLine(block: Prescription[], after: number | null): string | null {
   const last = block[block.length - 1]
   const between = last.rest_seconds
@@ -354,16 +390,25 @@ function restLine(block: Prescription[], after: number | null): string | null {
     if (last.keep_moving) line = t`Easy ${r} between efforts, keep moving`
     else if (!superset) line = t`Rest ${r}`
     else {
+      // Said as what to do: a set of each, then the rest. The pause inside the round is
+      // named only when there is one (back to back is the block's heading).
       const pauses = block.slice(0, -1).map((p) => p.rest_after_seconds ?? 0)
       const pause = pauses.length && pauses.every((x) => x === pauses[0]) ? pauses[0] : null
       const p = pause ? fmtRest(pause) : ''
-      line = pause ? t`Rest ${r} per round · ${p} between exercises` : pause === 0 ? t`Rest ${r} per round, none between` : t`Rest ${r} per round`
+      // A different rest before the next exercise is said in the same sentence, so it's
+      // clear which rest is when ("1:30 · 2:00 before next exercise" wasn't).
+      const a = after && after !== between ? fmtRest(after) : null
+      if (a) {
+        line = pause
+          ? t`One set of each with ${p} between. Rest ${r} between rounds, ${a} before the next exercise`
+          : t`One set of each. Rest ${r} between rounds, ${a} before the next exercise`
+      } else line = pause ? t`One set of each with ${p} between, then rest ${r}` : t`One set of each, then rest ${r}`
     }
   }
   const parts = [line]
-  if (after && after !== between) {
+  if (after && after !== between && !(superset && line)) {
     const a = fmtRest(after)
-    parts.push(line ? t`${a} before next exercise` : t`Rest ${a} before next exercise`)
+    parts.push(line ? t`${a} after the last set` : t`Rest ${a} before next exercise`)
   }
   if (took != null) { const tk = fmtRest(took); parts.push(t`took ${tk}`) }
   const out = parts.filter(Boolean).join(' · ')

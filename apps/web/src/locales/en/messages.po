@@ -284,8 +284,8 @@ msgid "{0}% used"
 msgstr "{0}% used"
 
 #: src/components/SessionSheets.tsx
-msgid "{a} before next exercise"
-msgstr "{a} before next exercise"
+msgid "{a} after the last set"
+msgstr "{a} after the last set"
 
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
@@ -872,6 +872,11 @@ msgstr "Alpeak is updating. Try again in a few seconds."
 msgid "Already a member? Restore your membership"
 msgstr "Already a member? Restore your membership"
 
+#: src/components/SessionSheets.tsx
+msgctxt "log a workout already done, next to Start"
+msgid "Already did it? Log it"
+msgstr "Already did it? Log it"
+
 #: src/components/KnownWeights.tsx
 msgid "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
 msgstr "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
@@ -1041,6 +1046,10 @@ msgstr "Back to a normal day"
 #: src/components/LoginPage.tsx
 msgid "Back to Alpeak"
 msgstr "Back to Alpeak"
+
+#: src/components/SessionSheets.tsx
+msgid "Back to back"
+msgstr "Back to back"
 
 #. placeholder {0}: partner.display_name
 #: src/components/LiveWorkout.tsx
@@ -1801,7 +1810,6 @@ msgstr "Done any strength training before?"
 msgid "Done as prescribed"
 msgstr "Done as prescribed"
 
-#: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Done back to back"
 msgstr "Done back to back"
@@ -1951,6 +1959,10 @@ msgstr "Event removed"
 #: src/components/SetupFlow.tsx
 msgid "Every muscle about twice a week."
 msgstr "Every muscle about twice a week."
+
+#: src/components/SessionSheets.tsx
+msgid "Every set: {shared}"
+msgstr "Every set: {shared}"
 
 #: src/components/EventCards.tsx
 msgid "every week"
@@ -3044,11 +3056,6 @@ msgstr "Log deleted"
 msgid "Log workout"
 msgstr "Log workout"
 
-#: src/components/Today.tsx
-msgctxt "workout card button"
-msgid "Log workout"
-msgstr "Log workout"
-
 #: src/components/SessionSheets.tsx
 msgid "Logged as prescribed"
 msgstr "Logged as prescribed"
@@ -3746,6 +3753,22 @@ msgstr "One or two new exercises every few weeks, each with a reason."
 msgid "One plain line of why, only when it matters."
 msgstr "One plain line of why, only when it matters."
 
+#: src/components/SessionSheets.tsx
+msgid "One set of each with {p} between, then rest {r}"
+msgstr "One set of each with {p} between, then rest {r}"
+
+#: src/components/SessionSheets.tsx
+msgid "One set of each with {p} between. Rest {r} between rounds, {a} before the next exercise"
+msgstr "One set of each with {p} between. Rest {r} between rounds, {a} before the next exercise"
+
+#: src/components/SessionSheets.tsx
+msgid "One set of each, then rest {r}"
+msgstr "One set of each, then rest {r}"
+
+#: src/components/SessionSheets.tsx
+msgid "One set of each. Rest {r} between rounds, {a} before the next exercise"
+msgstr "One set of each. Rest {r} between rounds, {a} before the next exercise"
+
 #: src/components/Admin.tsx
 msgid "Only people you let in can join"
 msgstr "Only people you let in can join"
@@ -4232,18 +4255,6 @@ msgstr "Rest {a} before next exercise"
 #: src/components/SessionSheets.tsx
 msgid "Rest {r}"
 msgstr "Rest {r}"
-
-#: src/components/SessionSheets.tsx
-msgid "Rest {r} per round"
-msgstr "Rest {r} per round"
-
-#: src/components/SessionSheets.tsx
-msgid "Rest {r} per round · {p} between exercises"
-msgstr "Rest {r} per round · {p} between exercises"
-
-#: src/components/SessionSheets.tsx
-msgid "Rest {r} per round, none between"
-msgstr "Rest {r} per round, none between"
 
 #: src/components/Today.tsx
 msgid "rest day"
@@ -4828,10 +4839,10 @@ msgid "Start with the coach"
 msgstr "Start with the coach"
 
 #: src/components/LiveWorkout.tsx
-#: src/components/SessionSheets.tsx
 msgid "Start workout"
 msgstr "Start workout"
 
+#: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "Start workout"

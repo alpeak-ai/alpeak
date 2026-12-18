@@ -17,7 +17,7 @@ import { numericValue } from '../lib/traits'
 import { muscleName } from '../lib/muscles'
 import { errMsg } from '../lib/sessionOps'
 import { creditLine, syncFailureReason } from '../lib/integrations'
-import { LogSheet, SessionMenu, WorkoutSheet, canDoToday, needsWeight, useMoveWorkout } from './SessionSheets'
+import { LogSheet, SessionMenu, alreadyDone, WorkoutSheet, canDoToday, needsWeight, useMoveWorkout } from './SessionSheets'
 import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
@@ -333,10 +333,6 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
       <div className="row-end upnext-actions">
         {isToday && !done ? (
           <>
-            {/* Trained already: log it after the fact. Otherwise the workout runs live. */}
-            {/* Side by side on a phone: short words in every language (French "Commencer",
-                not "Commencer la séance" on two lines). */}
-            <button className="btn secondary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'Log workout' })}</button>
             <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id)
               ? t({ context: 'workout card button', message: 'Resume workout' })
               : t({ context: 'workout card button', message: 'Start workout' })}</button>
@@ -357,6 +353,9 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
           </>
         )}
       </div>
+      {/* Trained already (without the app): log it after the fact. One main action on the
+          card; this one is a link under it, so it never reads as a second way to start. */}
+      {isToday && !done && <button className="why-link log-after" onClick={() => onLog(s)}>{alreadyDone()}</button>}
     </section>
   )
 }

@@ -23,7 +23,7 @@ const CAPTIONS: Record<Lang, Record<string, string>> = {
     '6-plan': 'Weeks that adapt as you go',
   },
   fr: {
-    '1-today': 'Le sport qui prend ta forme',
+    '1-today': 'Le sport qui suit ta forme',
     '2-lighter': 'Mal dormi\u00a0? La séance s’allège',
     '3-workout': 'Chaque séance colle à ton objectif et à ton temps',
     '4-how-to': 'Vois comment faire chaque mouvement',

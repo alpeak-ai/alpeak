@@ -1841,8 +1841,20 @@ def does_the_same_job(c: Exercise, ex: Exercise) -> bool:
     worked = set(c.primary_muscles)
     if not _named_by_muscle(ex):
         worked |= set(c.secondary_muscles)
-    return bool(set(ex.primary_muscles) & worked) \
-        and (same_force(c, ex) or "static" in (ex.force, c.force))
+    return bool(set(ex.primary_muscles) & worked) and keeps_direction(c, ex)
+
+
+#: Leg muscles: the catalog's push and pull labels say nothing about their lifts (a glute
+#: bridge is a "push", a pull-through a "pull", both drive the hips forward).
+_LEG_MUSCLES = frozenset({"quadriceps", "hamstrings", "glutes", "calves", "abductors",
+                          "adductors"})
+
+
+def keeps_direction(c: Exercise, ex: Exercise) -> bool:
+    """`c` never turns `ex`'s push into a pull (a rear-delt fly is no overhead press), or
+    either is held. For a leg lift the muscle alone decides."""
+    return (same_force(c, ex) or "static" in (ex.force, c.force)
+            or set(ex.primary_muscles) <= _LEG_MUSCLES)
 
 
 def same_job_pool(ex: Exercise, catalog: ExerciseCatalog,
@@ -1856,6 +1868,49 @@ def same_job_pool(ex: Exercise, catalog: ExerciseCatalog,
     source = (catalog.available(equipment) if _named_by_muscle(ex)
               else catalog.by_pattern(ex.movement_pattern, equipment))
     return [c for c in source if c.id != ex.id and does_the_same_job(c, ex)]
+
+
+def same_muscle_pool(ex: Exercise, catalog: ExerciseCatalog,
+                     equipment: list[str] | None) -> list[Exercise]:
+    """Every lift inside `equipment` with `ex`'s main muscle as a main muscle of its own,
+    pushing where `ex` pushes (`keeps_direction`), whatever its pattern label. What a lift for one muscle draws
+    on already (`same_job_pool`); for a compound lift, the swaps past its own pattern, so a
+    lift whose pattern holds few lifts (a Russian twist, a wall sit, a bodyweight squat at
+    home) still gets a choice: crunches and side bends, squats, lunges."""
+    main = set(ex.primary_muscles)
+    return [c for c in catalog.available(equipment)
+            if c.id != ex.id and main & set(c.primary_muscles)
+            and keeps_direction(c, ex)]
+
+
+#: Lifting categories: a lift of any kind can be swapped for one of these.
+_LIFTING = frozenset({"strength", "powerlifting"})
+#: Not lifts: a stretch swaps for a stretch, a warm-up for a warm-up, cardio for cardio.
+_NOT_LIFTS = frozenset({"mobility", "warm_up", "cardio"})
+
+
+def same_kind(c: Exercise, ex: Exercise) -> bool:
+    """`c` is the same kind of exercise as `ex`: a plain lift stands in for any lift (a
+    Romanian deadlift for a power clean), but a snatch, a jump, a leg swing or a stretch
+    only for one of its own kind (no hang snatch in place of a leg curl)."""
+    kind, c_kind = _kind(ex), _kind(c)
+    if c_kind == kind:
+        return True
+    return c_kind in _LIFTING and kind not in _NOT_LIFTS
+
+
+def _kind(ex: Exercise) -> str:
+    """`ex`'s category, with a swing, clean or snatch the catalog files as a plain lift
+    counted as the Olympic lift it is."""
+    if ex.category in _LIFTING:
+        placed = capability.place(ex)
+        if (placed is not None and placed.family.key == "olympic") \
+                or _OLYMPIC_WORDS & _words(ex.name):
+            return "olympic weightlifting"
+    return ex.category
+
+
+_OLYMPIC_WORDS = frozenset({"clean", "snatch", "jerk"})
 
 
 def alternative_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
@@ -1887,7 +1942,7 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
     def allowed(c: Exercise) -> bool:
         return (c.id != ex.id and c.id not in taken
                 # A stretch swaps for a stretch, a lift for a lift (both can be pattern "other").
-                and (c.category == "mobility") == (ex.category == "mobility")
+                and same_kind(c, ex)
                 and constraints.allows(c) and bool(c.primary_muscles)
                 and not constraints.below_level(c)
                 and (constraints.familiar(c) or history.offerable(c))
@@ -1896,10 +1951,16 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
 
     candidates = [c for c in same_job_pool(ex, catalog, user.equipment) if allowed(c)]
     # Closest first: the same mechanic and force. Then, so a full gym never comes up empty,
-    # the other mechanic or held instead of moved (a Pallof press: a woodchop).
+    # the other mechanic or held instead of moved (a Pallof press: a woodchop). Last, for a
+    # compound lift, other lifts for its main muscle past its own pattern label: the
+    # catalog's patterns are uneven (a Russian twist's "rotation" holds shoulder rotations),
+    # and an exercise with a real swap never says "no close swap".
     close = [c for c in candidates
              if (c.mechanic == "isolation") == isolation and same_force(c, ex)]
     wider = [c for c in candidates if c not in close]
+    seen = {c.id for c in candidates}
+    beyond = [c for c in same_muscle_pool(ex, catalog, user.equipment)
+              if c.id not in seen and allowed(c)]
 
     def rank(pool: list[Exercise]) -> list[Exercise]:
         return sorted(pool, key=lambda c: (same_lift and _a_variation(c, ex),
@@ -1919,7 +1980,7 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
     # dumbbell row offers a cable, machine or bodyweight row, not three more dumbbell rows;
     # then the rest in rank order. The best pick stays first, and the wider pool only fills
     # what the close one leaves.
-    for pool in (rank(close), rank(wider)):
+    for pool in (rank(close), rank(wider), rank(beyond)):
         for c in pool:
             if len(out) < limit and c.equipment not in {o.equipment for o in out} and fits(c):
                 out.append(c)

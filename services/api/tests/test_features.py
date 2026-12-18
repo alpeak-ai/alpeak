@@ -55,16 +55,16 @@ def _own(fid: str, user: str, on) -> None:
 
 
 def test_everything_registered_is_on_by_default_and_admins_see_it(client):
-    built_in = ["phone_health", "feedback_ask", "comeback_email", "push"]
+    built_in = ["phone_health", "feedback_ask", "comeback_email", "first_days_email", "push"]
     # (The hosted service's add-ons may add their own after these.)
     mine = _mine(client, AS_BOB)
     assert all(mine[f] is True for f in built_in)
     # Still being built: off until an admin turns it on.
     assert mine["calendar_feed"] is False
     listed = features.all_features()
-    assert [f.id for f in listed][:5] == [*built_in, "calendar_feed"]
-    assert all(features.server_default(f) == "on" for f in listed[:4])
-    assert features.server_default(listed[4]) == "off"
+    assert [f.id for f in listed][:6] == [*built_in, "calendar_feed"]
+    assert all(features.server_default(f) == "on" for f in listed[:5])
+    assert features.server_default(listed[5]) == "off"
 
 
 @pytest.fixture

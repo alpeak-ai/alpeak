@@ -1250,7 +1250,7 @@ msgstr "Molti impegni"
 
 #: src/components/CalendarAsk.tsx
 msgid "Busy evenings and trips move your workouts. Event names stay on your phone."
-msgstr "Le serate piene di impegni e i viaggi spostano i tuoi allenamenti. I nomi degli eventi restano sul telefono."
+msgstr "Le serate con molti impegni e i viaggi spostano i tuoi allenamenti. I nomi degli eventi restano sul telefono."
 
 #: src/components/Membership.tsx
 msgid "Buy"

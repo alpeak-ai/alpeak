@@ -2719,7 +2719,7 @@ msgstr "Wenn du es weißt"
 
 #: src/components/Consent.tsx
 msgid "If you let the phone app read your calendar, it looks at the next three weeks on your phone and sends only when you're busy, travelling or doing sport, never the names, places, notes or guests of your events. Your coach moves workouts around them. Only the next three weeks are kept. Turn calendar access off in your phone's settings and what was sent is deleted the next time you open the app."
-msgstr "Wenn du der App erlaubst, deinen Kalender zu lesen, schaut sie sich auf deinem Handy die nächsten drei Wochen an und schickt nur, wann du beschäftigt, unterwegs oder beim Sport bist, nie Namen, Orte, Notizen oder Gäste deiner Termine. Dein Coach verschiebt deine Workouts entsprechend. Gespeichert werden nur die nächsten drei Wochen. Schaltest du den Kalenderzugriff in den Einstellungen deines Handys aus, wird das Gesendete gelöscht, sobald du die App das nächste Mal öffnest."
+msgstr "Wenn du der App erlaubst, deinen Kalender zu lesen, schaut sie sich auf deinem Handy die nächsten drei Wochen an und schickt nur, wann du keine Zeit hast, unterwegs oder beim Sport bist, nie Namen, Orte, Notizen oder Gäste deiner Termine. Dein Coach verschiebt deine Workouts entsprechend. Gespeichert werden nur die nächsten drei Wochen. Schaltest du den Kalenderzugriff in den Einstellungen deines Handys aus, wird das Gesendete gelöscht, sobald du die App das nächste Mal öffnest."
 
 #: src/components/You.tsx
 msgid "If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app."

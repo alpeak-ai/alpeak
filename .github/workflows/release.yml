@@ -193,12 +193,32 @@ jobs:
           fi
           git push --atomic origin HEAD:main "v$v" $app
           echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
           echo "### Released $v" >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$app" ]; then
             echo "Phone apps: native parts changed since ${last:-the first store build}, store build tagged $app" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Phone apps: no native change since $last, installed apps get this release as a live update" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      # The Android store build lives in alpeak-ops (it holds the signing key). Xcode Cloud
+      # sees a new app-v tag by itself; alpeak-ops is asked here to build it right away
+      # (its own twice-daily check catches a tag this step missed). Same token as the
+      # preview trigger: it can only start workflows in alpeak-ops.
+      - name: Start the Android store build
+        if: steps.bump.outputs.app != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_DISPATCH_TOKEN }}
+          APP_TAG: ${{ steps.bump.outputs.app }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::PREVIEW_DISPATCH_TOKEN is not set: the Android build starts at alpeak-ops' next scheduled check"
+            exit 0
+          fi
+          gh api -X POST repos/alpeak-ai/alpeak-ops/actions/workflows/native.yml/dispatches \
+            -f ref=main -f "inputs[ref]=$APP_TAG"
+          echo "Android store build of $APP_TAG started in alpeak-ops" >> "$GITHUB_STEP_SUMMARY"
 
       # Old releases go: only the 10 newest release tags (and their GitHub Releases) stay,
       # plus the one production runs, so a rollback can still build it. If the live version

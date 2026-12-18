@@ -3,8 +3,8 @@
 Each one is an address that signs in with its own fixed 6-digit code and gets no email,
 because whoever uses it (an app store's reviewer, a tester, ourselves on a phone) can't
 read that mailbox. Its first sign-in is let in at once, whatever the join mode, and starts
-on Included, so the coach never locks for it and its spend stays out of the members' pool.
-No welcome email goes to it.
+on the free trial like anyone new, so the membership screen shows and a store's reviewer
+can buy. No welcome email goes to it.
 
 Made with `make` (Admin > Test accounts), removed with `remove`, which also deletes the
 account and its data when it has signed in. Stored in app_config "throwaway_accounts", the

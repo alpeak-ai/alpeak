@@ -414,13 +414,9 @@ class OidcAuthProvider:
                 self.repo.save_account(account)
                 self._keep_adults_only(account)
         if account.access is access.Access.active:
-            m = access.start_membership(self.repo, get_settings(), account.user_id, now)
-            if test_account and old is None:
-                from app.models import Tier
-
-                m.tier = Tier.included
-                m.updated_at = now
-                self.repo.save_membership(m)
+            # A test account starts on the free trial like anyone new, so a store's
+            # reviewer or a tester sees the membership screen and can buy.
+            access.start_membership(self.repo, get_settings(), account.user_id, now)
         # The app's language at sign-up (its Accept-Language): someone told to wait can't
         # reach Settings, so without this their "you're in" email could only be English.
         user = self.repo.get_user_model(account.user_id)

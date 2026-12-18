@@ -2,7 +2,7 @@
 
 Pinned: an admin makes one (address on the server's domain, a 6-digit code they can read
 again); members can't; its first sign-in gets in at once even when everyone else waits,
-starts on Included and gets no welcome email; deleting it stops the address and deletes
+starts on the free trial and gets no welcome email; deleting it stops the address and deletes
 the account. Signing in with its fixed code: tests/test_own_login.py.
 """
 
@@ -59,7 +59,7 @@ def _sign_in(client: TestClient, issuer: Issuer, sub: str, email: str) -> str:
     return acct.user_id
 
 
-def test_an_admin_makes_a_test_account_that_gets_straight_in_on_included(app_client, issuer, smtp):
+def test_an_admin_makes_a_test_account_that_gets_straight_in_on_the_free_trial(app_client, issuer, smtp):
     owner = _h(issuer, OWNER_SUB)
     issuer.email = "owner@example.com"
     app_client.get("/auth/me", headers=owner)
@@ -77,7 +77,8 @@ def test_an_admin_makes_a_test_account_that_gets_straight_in_on_included(app_cli
     states = {a.user_id: a.access for a in _repo().list_accounts()}
     assert states[other] is Access.waiting and states[tester] is Access.active
     m = _repo().get_membership(tester)
-    assert m is not None and m.tier is Tier.included
+    # Like anyone new: the membership screen shows, so a store's reviewer can buy.
+    assert m is not None and m.tier is Tier.trial and m.trial_ends_at is not None
     time.sleep(0.3)  # a welcome would go out off the request
     assert all(acct["email"] not in str(msg["To"]) for msg in smtp.messages)
     assert app_client.get("/admin/test-accounts", headers=owner).json()[0]["signed_in"]

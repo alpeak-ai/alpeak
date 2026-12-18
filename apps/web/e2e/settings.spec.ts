@@ -72,10 +72,13 @@ test('workouts go in their own calendar through a private link they can stop', a
   }
 })
 
-test('membership is read when the app opens, so Settings has it ready', async ({ page }) => {
+test('membership is read when the app opens and kept, so Settings has it ready', async ({ page }) => {
   // Read only once Settings opened, the Membership row popped in a moment after the screen.
   const read = page.waitForRequest((r) => r.method() === 'GET' && new URL(r.url()).pathname.endsWith('/me/plan'))
   await onboard(page)
   await read
   await expect(page).not.toHaveURL(/\/settings/)
+  // Kept on the device for this account, so even a reload on Settings draws it at once.
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('alpeak.membership') ?? 'null')?.membership?.tier))
+    .toBeTruthy()
 })

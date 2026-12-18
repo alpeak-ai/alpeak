@@ -6,6 +6,7 @@
  *  sent under another. Signing out removes both (auth.ts). */
 import { accountId } from './auth'
 import { forgetFeatures } from './lib/features'
+import { forgetMembership } from './lib/membership'
 import { clearQueue, dropOtherAccountsLogs } from './offlineQueue'
 import { clearPendingAgreement, clearPendingSetup } from './pendingSetup'
 import type { Plan } from './types'
@@ -39,6 +40,7 @@ export function writeCachedPlan(plan: Plan | null): void {
 export async function forgetLocalData(): Promise<void> {
   writeCachedPlan(null)
   forgetFeatures()
+  forgetMembership()
   clearPendingSetup()
   clearPendingAgreement()
   await clearQueue().catch(() => { /* no IndexedDB (private mode): nothing stored */ })
@@ -64,6 +66,7 @@ export async function forgetTrainingOnDevice(): Promise<void> {
  *  soon as anyone else signs in on this device (forgetOtherAccounts). */
 export function forgetOnForcedSignOut(): void {
   writeCachedPlan(null)
+  forgetMembership()
 }
 
 /** Someone signed in: nothing another account left on this device stays. */

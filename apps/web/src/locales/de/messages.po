@@ -6154,8 +6154,8 @@ msgid "You can't use the app with this account right now. If you think that's a 
 msgstr "Mit diesem Konto kannst du die App gerade nicht nutzen. Wenn du das für einen Fehler hältst, schreib an {0}."
 
 #: src/components/AdminTestAccounts.tsx
-msgid "You get an email address and a code to give a store reviewer or a tester: the email as the username, the code as the password. No mailbox needed. The code works until you delete the account. The account has every paid feature, free."
-msgstr "Du bekommst eine E-Mail-Adresse und einen Code für jemanden, der die App prüft oder testet: die E-Mail als Benutzername, den Code als Passwort. Ein Postfach braucht es nicht. Der Code gilt, bis du das Konto löschst. Das Konto hat alle bezahlten Funktionen gratis."
+msgid "You get an email address and a code to give a store reviewer or a tester: the email as the username, the code as the password. No mailbox needed. The code works until you delete the account. It starts on the free trial, like anyone new."
+msgstr "Du bekommst eine E-Mail-Adresse und einen Code für jemanden, der die App prüft oder testet: die E-Mail als Benutzername, den Code als Passwort. Ein Postfach braucht es nicht. Der Code gilt, bis du das Konto löschst. Es startet mit dem kostenlosen Test, wie jedes neue Konto."
 
 #: src/components/setupCoach.ts
 msgid "You have a base: we start just below what you can do and build from there."

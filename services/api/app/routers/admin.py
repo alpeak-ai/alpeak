@@ -25,7 +25,7 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
 * GET /admin/use — how the app is used, as totals only (app.coach.app_use).
 * GET/POST /admin/test-accounts, DELETE /admin/test-accounts/{email} — throwaway test
   accounts (store reviewers, testers): an address that signs in with a fixed code, no
-  email, on Included (app.coach.throwaway). DELETE also deletes the account if it signed in.
+  email, on the free trial (app.coach.throwaway). DELETE also deletes the account if it signed in.
 * POST /admin/test-member — previews (never production): a throwaway new member the
   preview opens as; DELETE /admin/test-member/{user_id} erases it ("Wipe all data",
   app.coach.test_member).

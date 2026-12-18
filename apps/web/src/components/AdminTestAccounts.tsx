@@ -7,7 +7,7 @@ import { useStore } from '../store'
 import type { TestAccount } from '../types'
 
 /** Throwaway test accounts: an address and a code to sign in with, no mailbox needed
- *  (for app store reviewers, testers). They get in at once, on Included. */
+ *  (for app store reviewers, testers). They get in at once, on the free trial like anyone new. */
 export function AdminTestAccountsCard() {
   const { toast, offline } = useStore()
   const [accounts, setAccounts] = useState<TestAccount[] | null>(null)
@@ -66,7 +66,7 @@ export function AdminTestAccountsCard() {
             onChange={(e) => setLabel(e.target.value)} />
         </label>
         <p className="hint">
-          <Trans>You get an email address and a code to give a store reviewer or a tester: the email as the username, the code as the password. No mailbox needed. The code works until you delete the account. The account has every paid feature, free.</Trans>
+          <Trans>You get an email address and a code to give a store reviewer or a tester: the email as the username, the code as the password. No mailbox needed. The code works until you delete the account. It starts on the free trial, like anyone new.</Trans>
         </p>
         <button className="btn primary block" disabled={busy || offline} onClick={() => void make()}>
           <Trans>Make a test account</Trans>

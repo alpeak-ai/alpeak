@@ -1367,6 +1367,10 @@ msgstr "Check-in saved"
 msgid "Check-ins"
 msgstr "Check-ins"
 
+#: src/store.tsx
+msgid "Checking your week against your calendar…"
+msgstr "Checking your week against your calendar…"
+
 #: src/components/LoginPage.tsx
 msgid "Checking…"
 msgstr "Checking…"

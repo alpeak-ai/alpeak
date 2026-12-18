@@ -1260,9 +1260,11 @@ export async function stopCalendarLink(): Promise<CalendarLink> {
   return json<CalendarLink>(await apiFetch(`${API_URL}/me/calendar`, { method: 'DELETE' }))
 }
 
-/** What the coach did with the phone's calendar (app/coach/calendar_read.py): one line
- *  and the Undo for the change it saved, if any. */
+/** What the coach did with the phone's calendar (app/coach/calendar_read.py): `working`
+ *  when it's rewriting the weeks around it in the background (the result comes in the
+ *  chat, with a notification); otherwise one line and the Undo for the change it saved. */
 export interface CalendarReacted {
+  working?: boolean
   note: string
   plan_id: string | null
   undo_version: number | null

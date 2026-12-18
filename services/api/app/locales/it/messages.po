@@ -328,6 +328,12 @@ msgstr "{day} sei in viaggio, quindi ho riorganizzato la settimana."
 msgid "You have sport on {day}, so I made room for it in your week."
 msgstr "{day} hai un’attività sportiva, quindi le ho fatto spazio nella settimana."
 
+#: app/coach/calendar_read.py
+msgid "I moved your week around {n} day in your calendar."
+msgid_plural "I moved your week around {n} days in your calendar."
+msgstr[0] "Ho riorganizzato la settimana in base a {n} giorno del tuo calendario."
+msgstr[1] "Ho riorganizzato la settimana in base a {n} giorni del tuo calendario."
+
 #: app/coach/capability.py
 msgid "Pull-ups"
 msgstr "Trazioni"
@@ -3765,6 +3771,10 @@ msgstr "Ci sto lavorando: risistemo le tue settimane. Ti scrivo qui quando ho fi
 #: app/coach/week_jobs.py
 msgid "I couldn't rework your week around that, so nothing has changed. Tell me again whenever you like."
 msgstr "Non sono riuscito a risistemare la tua settimana, quindi non è cambiato niente. Ridimmelo quando vuoi."
+
+#: app/coach/week_jobs.py
+msgid "Your coach adjusted your week around your calendar."
+msgstr "Il tuo coach ha adattato la settimana al tuo calendario."
 
 #: app/coach/week_writer.py
 msgid "Fitted around your days."

@@ -81,7 +81,7 @@ def calendar_blocks(body: CalendarBlocksIn, user_id: str = Depends(get_user_id)
     if not features.is_on(calendar_feed.FEATURE, user_id, c.repo):
         raise HTTPException(404, "not available")
     user = c.repo.get_user_model(user_id)
-    return calendar_read.react(c.repo, c.catalog, user, body.blocks, date.today())
+    return calendar_read.react(c.repo, c.catalog, user, body.blocks, date.today(), container=c)
 
 
 @router.delete("/me/calendar/blocks", status_code=204)

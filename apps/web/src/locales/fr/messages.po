@@ -1367,6 +1367,10 @@ msgstr "Point enregistré"
 msgid "Check-ins"
 msgstr "Points de forme"
 
+#: src/store.tsx
+msgid "Checking your week against your calendar…"
+msgstr "Ton coach vérifie ta semaine par rapport à ton agenda…"
+
 #: src/components/LoginPage.tsx
 msgid "Checking…"
 msgstr "Vérification…"

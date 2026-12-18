@@ -539,13 +539,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [syncJob])
 
   // ---- The phone's calendar (src/calendar.ts): read when the app opens or comes back on
-  // screen, once a plan exists. What the coach changed comes as one line with Undo; a
-  // trip it asks about shows up in the chat.
+  // screen, once a plan exists. A change that matters is written in the background (a
+  // short notice now, the week in the chat after); without the week writer, what the
+  // coach changed comes as one line with Undo; a trip it asks about shows up in the chat.
   const planId = plan?.id
   useEffect(() => {
     if (!planId || offline) return
     void syncCalendar().then((r) => {
       if (!r) return
+      if (r.working) {
+        // Written in the background: followed like any week the coach writes, so the
+        // plan reloads and "Plan updated" shows when it's done.
+        toast(t`Checking your week against your calendar…`, 'info')
+        watchWeek()
+      }
       if (r.note && r.plan_id && r.undo_version != null) {
         const changed = r.plan_id
         const version = r.undo_version
@@ -565,7 +572,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .catch(() => {})
       }
     })
-  }, [planId, offline, backOnScreen, reloadPlan, replacePlan, toast])
+  }, [planId, offline, backOnScreen, reloadPlan, replacePlan, toast, watchWeek])
 
   const loadOlder = useCallback(async () => {
     const oldest = messages.find((m) => m.id)?.id

@@ -86,7 +86,7 @@ export function KnownWeightsSheet({ onClose, onBack }: { onClose: () => void; on
             <div className="kw-row" key={l.exercise_id}>
               <div className="kw-name">
                 <span>{l.display_name}</span>
-                {l.load_per && <small>{l.load_per === 'dumbbell' ? t`kg per dumbbell` : t`kg per kettlebell`}</small>}
+                {l.load_per && !l.one_implement && <small>{l.load_per === 'dumbbell' ? t`kg per dumbbell` : t`kg per kettlebell`}</small>}
                 {l.source === 'measured' && l.start_kg != null && <small><Trans>From your workouts: start at {l.start_kg} kg</Trans></small>}
               </div>
               <input

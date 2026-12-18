@@ -54,7 +54,7 @@ export function DoneInsteadSheet({ planId, session, presc, shown, onPick, onClos
       {back && !hits && (
         <div className="action-list">
           {row(options?.find((o) => o.exercise_id === planned.exercise_id)
-            ?? { exercise_id: planned.exercise_id, display_name: planned.display_name, load_per: presc.load_per, weighted: true },
+            ?? { exercise_id: planned.exercise_id, display_name: planned.display_name, load_per: presc.load_per, one_implement: presc.one_implement, weighted: true },
             t`As planned: ${planned.display_name}`)}
         </div>
       )}

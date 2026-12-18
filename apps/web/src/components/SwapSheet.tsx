@@ -98,7 +98,7 @@ export function SwapSheet({ session, presc, onClose, onBack, onDone }: {
               {busy === o.exercise_id ? <span className="spinner" /> : <>
                 {o.display_name}
                 {/* Where it would start for them, so the choice is concrete. */}
-                {o.guess_kg != null && <span className="muted num"> · {guessLabel(o.guess_kg, o.load_per)}</span>}
+                {o.guess_kg != null && <span className="muted num"> · {guessLabel(o.guess_kg, o.load_per, o.one_implement)}</span>}
               </>}
             </button>
           ))}

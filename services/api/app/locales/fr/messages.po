@@ -4226,6 +4226,10 @@ msgid "Pick a weight that makes the last reps hard but clean"
 msgstr "Choisis un poids qui rend les dernières répétitions dures mais propres"
 
 #: app/models/effort.py
+msgid "Try {kg} kg"
+msgstr "Essaie {kg} kg"
+
+#: app/models/effort.py
 msgid "to your last clean rep"
 msgstr "jusqu’à ta dernière répétition propre"
 
@@ -4250,6 +4254,14 @@ msgid "Pick a weight you could lift {low} to {high} more times than the reps sho
 msgstr "Choisis un poids que tu pourrais soulever {low} à {high} fois de plus que les répétitions indiquées"
 
 #: app/models/effort.py
+msgid "Start at {kg} kg"
+msgstr "Commence à {kg} kg"
+
+#: app/models/effort.py
+msgid "Try {kg} kg, bar included"
+msgstr "Essaie {kg} kg, barre comprise"
+
+#: app/models/effort.py
 msgid "{rounds} rounds: hard for {work}, so you can only say a few words, then easy for {easy}"
 msgstr "{rounds} tours : intense pendant {work}, au point de ne pouvoir dire que quelques mots, puis facile pendant {easy}"
 
@@ -4266,6 +4278,26 @@ msgid "Pick a weight you can lift for the reps shown, and no more"
 msgstr "Choisis un poids que tu peux soulever pour les répétitions indiquées, pas plus"
 
 #: app/models/effort.py
+msgid "Start at {kg} kg, bar included"
+msgstr "Commence à {kg} kg, barre comprise"
+
+#: app/models/effort.py
+msgid "Try a {kg} kg dumbbell"
+msgstr "Essaie un haltère de {kg} kg"
+
+#: app/models/effort.py
+msgid "Try {kg} kg per dumbbell"
+msgstr "Essaie {kg} kg par haltère"
+
+#: app/models/effort.py
+msgid "Try a {kg} kg kettlebell"
+msgstr "Essaie un kettlebell de {kg} kg"
+
+#: app/models/effort.py
+msgid "Try {kg} kg per kettlebell"
+msgstr "Essaie {kg} kg par kettlebell"
+
+#: app/models/effort.py
 msgid "Start at {kg} kg for {time} each side"
 msgstr "Commence à {kg} kg pendant {time} de chaque côté"
 
@@ -4274,12 +4306,20 @@ msgid "Start at {kg} kg for {time}"
 msgstr "Commence à {kg} kg pendant {time}"
 
 #: app/models/effort.py
+msgid "Start with a {kg} kg dumbbell"
+msgstr "Commence avec un haltère de {kg} kg"
+
+#: app/models/effort.py
 msgid "Start at {kg} kg per dumbbell"
 msgstr "Commence à {kg} kg par haltère"
 
 #: app/models/effort.py
-msgid "Try {kg} kg per dumbbell first"
-msgstr "Essaie d’abord {kg} kg par haltère"
+msgid "Start with a {kg} kg kettlebell"
+msgstr "Commence avec un kettlebell de {kg} kg"
+
+#: app/models/effort.py
+msgid "Start at {kg} kg per kettlebell"
+msgstr "Commence à {kg} kg par kettlebell"
 
 #: app/models/effort.py
 msgid "Pick a weight you can keep moving for {time} each side"
@@ -4288,22 +4328,6 @@ msgstr "Choisis un poids que tu peux porter pendant {time} de chaque côté"
 #: app/models/effort.py
 msgid "Pick a weight you can keep moving for {time}"
 msgstr "Choisis un poids que tu peux porter pendant {time}"
-
-#: app/models/effort.py
-msgid "Start at {kg} kg per kettlebell"
-msgstr "Commence à {kg} kg par kettlebell"
-
-#: app/models/effort.py
-msgid "Start at {kg} kg"
-msgstr "Commence à {kg} kg"
-
-#: app/models/effort.py
-msgid "Try {kg} kg per kettlebell first"
-msgstr "Essaie d’abord {kg} kg par kettlebell"
-
-#: app/models/effort.py
-msgid "Try {kg} kg first"
-msgstr "Essaie d’abord {kg} kg"
 
 #: app/models/effort.py
 msgid "Hold steady for {time} each side"

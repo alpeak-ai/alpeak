@@ -2,10 +2,12 @@ import { t } from '@lingui/core/macro'
 import { formatNumber } from '../i18n'
 import type { Prescription } from '../types'
 
-/** Where a swap option would start ("14 kg per dumbbell", "67.5 kg"): its first guess,
- *  said the way the weight is picked up. */
-export function guessLabel(kg: number, per?: 'dumbbell' | 'kettlebell' | null): string {
+/** Where a swap option would start ("14 kg per dumbbell", "a 14 kg dumbbell", "67.5 kg"):
+ *  its first guess, said the way the weight is picked up (`one`: a single implement). */
+export function guessLabel(kg: number, per?: 'dumbbell' | 'kettlebell' | null, one?: boolean): string {
   const n = formatNumber(kg)
+  if (one && per === 'dumbbell') return t`a ${n} kg dumbbell`
+  if (one && per === 'kettlebell') return t`a ${n} kg kettlebell`
   if (per === 'dumbbell') return t`${n} kg per dumbbell`
   if (per === 'kettlebell') return t`${n} kg per kettlebell`
   return t`${n} kg`

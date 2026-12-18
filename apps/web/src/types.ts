@@ -65,6 +65,8 @@ export interface Prescription {
   per_side: boolean
   /** "dumbbell" / "kettlebell": weights on it are for ONE implement, not the pair; null = whole load. */
   load_per?: 'dumbbell' | 'kettlebell' | null
+  /** Done with ONE dumbbell or kettlebell (goblet squat, one-arm row): "a 14 kg dumbbell". */
+  one_implement?: boolean
   /** Done at a spot others may be using (machine, cable, barbell rack or bench). */
   needs_station?: boolean
   superset_group: string | null
@@ -110,6 +112,7 @@ export interface KnownWeight {
   exercise_id: string
   display_name: string
   load_per?: 'dumbbell' | 'kettlebell' | null
+  one_implement?: boolean
   weight_kg: number | null
   reps: number | null
   /** declared (you gave it) | measured (from your workouts) | null (not known yet) */

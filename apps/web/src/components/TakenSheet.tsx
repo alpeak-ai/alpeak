@@ -45,7 +45,7 @@ export function TakenSheet({ planId, session, presc, shown, cached, canLater, on
           <button className="action-row" data-testid="taken-later" onClick={() => { onLater(); onClose() }}>{t`Do it later`}</button>
         )}
         {back && (
-          <button className="action-row" onClick={() => pick({ exercise_id: planned.exercise_id, display_name: planned.display_name, load_per: presc.load_per, weighted: true })}>
+          <button className="action-row" onClick={() => pick({ exercise_id: planned.exercise_id, display_name: planned.display_name, load_per: presc.load_per, one_implement: presc.one_implement, weighted: true })}>
             {t`Back to ${planned.display_name}`}
           </button>
         )}
@@ -58,7 +58,7 @@ export function TakenSheet({ planId, session, presc, shown, cached, canLater, on
           {list.map((o) => (
             <button key={o.exercise_id} className="action-row" onClick={() => pick(o)}>
               {o.display_name}
-              {o.guess_kg != null && <span className="muted num"> · {guessLabel(o.guess_kg, o.load_per)}</span>}
+              {o.guess_kg != null && <span className="muted num"> · {guessLabel(o.guess_kg, o.load_per, o.one_implement)}</span>}
             </button>
           ))}
         </div>

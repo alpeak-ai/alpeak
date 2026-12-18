@@ -118,9 +118,34 @@ def pick_a_weight(p: Prescription) -> str:
     return _("Pick a weight that makes the last reps hard but clean")
 
 
+def _weight(p: Prescription, kg: str, *, known: bool) -> str:
+    """The weight in words, said the way it's picked up (blind user review 2026-12-18):
+    one dumbbell or kettlebell is "a 14 kg dumbbell" (a goblet squat "per dumbbell" read
+    as holding two), a pair is "14 kg per dumbbell", a barbell says the bar counts.
+    `known`: a weight the athlete gave or lifted ("Start at"), else a first guess ("Try")."""
+    from app.models.plan import equipment_of
+
+    per, one = p.load_per, p.one_implement
+    if known:
+        if per == "dumbbell":
+            return _("Start with a {kg} kg dumbbell", kg=kg) if one else _("Start at {kg} kg per dumbbell", kg=kg)
+        if per == "kettlebell":
+            return _("Start with a {kg} kg kettlebell", kg=kg) if one else _("Start at {kg} kg per kettlebell", kg=kg)
+        if equipment_of(p.exercise_id) == "barbell":
+            return _("Start at {kg} kg, bar included", kg=kg)
+        return _("Start at {kg} kg", kg=kg)
+    if per == "dumbbell":
+        return _("Try a {kg} kg dumbbell", kg=kg) if one else _("Try {kg} kg per dumbbell", kg=kg)
+    if per == "kettlebell":
+        return _("Try a {kg} kg kettlebell", kg=kg) if one else _("Try {kg} kg per kettlebell", kg=kg)
+    if equipment_of(p.exercise_id) == "barbell":
+        return _("Try {kg} kg, bar included", kg=kg)
+    return _("Try {kg} kg", kg=kg)
+
+
 def cue(p: Prescription) -> str:
     """What to lift, one line per exercise: 'Start at 42.5 kg · stop when you could do 2 to 3 more',
-    'Try 10 kg per dumbbell first · stop when you could do 2 to 3 more' (a first guess), 'Pick a
+    'Try 10 kg per dumbbell · stop when you could do 2 to 3 more' (a first guess), 'Pick a
     weight you could lift 2 to 3 more times than the reps shown', 'Bodyweight ·
     stop when you could do 2 to 3 more', 'Hold steady for 30 s'."""
     from app.models.plan import HOLD_SECONDS, is_timed
@@ -156,19 +181,13 @@ def cue(p: Prescription) -> str:
         return (_("Start at {kg} kg for {time} each side", kg=kg, time=time) if p.per_side
                 else _("Start at {kg} kg for {time}", kg=kg, time=time))
     if p.start_kg is not None:
-        kg = f"{p.start_kg:g}"
-        start = (_("Start at {kg} kg per dumbbell", kg=kg) if p.load_per == "dumbbell"
-                 else _("Start at {kg} kg per kettlebell", kg=kg) if p.load_per == "kettlebell"
-                 else _("Start at {kg} kg", kg=kg))
+        start = _weight(p, f"{p.start_kg:g}", known=True)
         return " · ".join(x for x in (start, effort) if x)
     if is_bodyweight(p):
         return " · ".join(x for x in (_("Bodyweight"), effort) if x)
     guess = p.guess_kg
     if guess is not None:
         # Nothing known yet: a first guess to try, never "Start at" (load.first_guess.v2).
-        kg = f"{guess:g}"
-        start = (_("Try {kg} kg per dumbbell first", kg=kg) if p.load_per == "dumbbell"
-                 else _("Try {kg} kg per kettlebell first", kg=kg) if p.load_per == "kettlebell"
-                 else _("Try {kg} kg first", kg=kg))
+        start = _weight(p, f"{guess:g}", known=False)
         return " · ".join(x for x in (start, effort) if x)
     return pick_a_weight(p)

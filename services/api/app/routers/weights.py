@@ -41,6 +41,7 @@ class KnownWeightOut(BaseModel):
     exercise_id: str
     display_name: str
     load_per: str | None = None
+    one_implement: bool = False
     weight_kg: float | None = None
     reps: int | None = None
     source: str | None = None  # declared | measured | None
@@ -72,7 +73,7 @@ def _lifts(c, user_id: str) -> list[KnownWeightOut]:
         known = traits.get(start_loads.KNOWN_PREFIX + key)
         given = start_loads.known_value(known.value) if known is not None else None
         out.append(KnownWeightOut(
-            exercise_id=p.exercise_id, display_name=p.display_name, load_per=p.load_per,
+            exercise_id=p.exercise_id, display_name=p.display_name, load_per=p.load_per, one_implement=p.one_implement,
             weight_kg=given[0] if given else None, reps=given[1] if given else None,
             source=sources.get(key) if given or key in sources else None,
             start_kg=p.start_kg,

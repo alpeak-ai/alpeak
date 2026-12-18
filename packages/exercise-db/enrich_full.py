@@ -377,6 +377,30 @@ def is_seated(rec: dict) -> bool:
         and rec.get("category") != "cardio"
 
 
+#: Dumbbell / kettlebell exercises done with one implement whose how-to doesn't say "one"
+#: or "a dumbbell" (or says it but uses two). Their weight is the weight of that one
+#: implement: "a 14 kg dumbbell", never "14 kg per dumbbell" (blind user review
+#: 2026-12-18: a goblet squat "per dumbbell" read as holding two).
+ONE_IMPLEMENT_YES = {"kettlebell_swing"}
+ONE_IMPLEMENT_NO = {"alternating_kettlebell_press", "double_kettlebell_windmill"}
+_PAIR = re.compile(r"each hand|\btwo\b|dumbbells|kettlebells|in each|weight in each")
+_ONE = re.compile(r"\b(one|a|single|the) (light |heavy )?(dumbbell|kettlebell)\b")
+
+
+def one_implement(rec: dict) -> bool:
+    """Done with a single dumbbell or kettlebell (goblet squat, one-arm row, swing), read
+    from our own how-to: its first step doesn't hold one in each hand, and a step names
+    one implement."""
+    if rec.get("equipment") not in ("dumbbell", "kettlebell"):
+        return False
+    if rec["id"] in ONE_IMPLEMENT_YES or rec["id"] in ONE_IMPLEMENT_NO:
+        return rec["id"] in ONE_IMPLEMENT_YES
+    steps = [s.lower() for s in rec.get("instructions") or []]
+    if not steps or _PAIR.search(steps[0]):
+        return False
+    return bool(_ONE.search(" ".join(steps)))
+
+
 def finish(rec: dict) -> dict:
     """`rec` with its plain name and how-to (curated_how_to.py, then how_to_more.py) and its
     most common mistake (how_to_mistakes.py)."""
@@ -387,6 +411,7 @@ def finish(rec: dict) -> dict:
     rec.setdefault("cue", None)
     rec["mistake"] = MISTAKES.get(rec["id"])
     rec["seated"] = is_seated(rec)
+    rec["one_implement"] = one_implement(rec)
     rec["name"] = RENAMES.get(rec["id"]) or plain_name(rec["name"])
     return rec
 
@@ -434,7 +459,19 @@ def kit_only() -> None:
     print(f"Wrote {OUT.name}: kit on {sum(1 for r in out if r['needs'])} of {len(out)}")
 
 
+def one_implement_only() -> None:
+    seed = json.loads(OUT.read_text())
+    out = [{**r, "one_implement": one_implement(r)} for r in seed]
+    OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
+    print(f"Wrote {OUT.name}: one implement on {sum(1 for r in out if r['one_implement'])} of {len(out)}")
+
+
 if __name__ == "__main__":
     import sys
 
-    kit_only() if "--kit" in sys.argv else main()
+    if "--kit" in sys.argv:
+        kit_only()
+    elif "--one-implement" in sys.argv:
+        one_implement_only()
+    else:
+        main()

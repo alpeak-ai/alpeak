@@ -39,14 +39,14 @@ def test_reps_in_the_tank(rir, words):
 def test_every_kind_of_exercise_gets_a_cue():
     # Weighted, nothing known: a first guess to try (load.first_guess.v2, nobody's answers
     # yet: the rule's defaults), with the effort to aim for.
-    assert re.fullmatch(r"Try \d+(\.5)? kg first · stop when you could do 2 to 3 more", _p().cue), _p().cue
+    assert re.fullmatch(r"Try \d+(\.5)? kg, bar included · stop when you could do 2 to 3 more", _p().cue), _p().cue
     assert _p().needs_weight and _p().effort == "stop when you could do 2 to 3 more"
     assert _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue.startswith("Try ")
-    assert "kg per dumbbell first" in _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue
+    assert "kg per dumbbell ·" in _p(exercise_id="dumbbell_bicep_curl", display_name="Dumbbell Bicep Curl").cue
 
     # A known weight: start there.
     known = _p(start_kg=42.5, start_from="declared")
-    assert known.cue == "Start at 42.5 kg · stop when you could do 2 to 3 more" and not known.needs_weight
+    assert known.cue == "Start at 42.5 kg, bar included · stop when you could do 2 to 3 more" and not known.needs_weight
     dumbbell = _p(exercise_id="dumbbell_bench_press", display_name="Dumbbell Bench Press",
                   start_kg=20.0)
     assert dumbbell.cue == "Start at 20 kg per dumbbell · stop when you could do 2 to 3 more"
@@ -59,6 +59,21 @@ def test_every_kind_of_exercise_gets_a_cue():
     assert _p(intensity_type=IntensityType.rpe, intensity_value=8.0).effort == "effort 8 out of 10"
     for p in (_p(), known, dumbbell, push_up, plank):
         assert JARGON.search(p.cue) is None, p.cue
+
+
+def test_a_weight_is_said_the_way_it_is_picked_up():
+    # One dumbbell or kettlebell held (goblet squat, one-arm row, swing): "a 14 kg
+    # dumbbell"; "per dumbbell" read as holding two (blind user review 2026-12-18).
+    goblet = _p(exercise_id="goblet_squat", display_name="Goblet Squat")
+    assert goblet.one_implement and re.match(r"Try a \d+(\.5)? kg dumbbell ·", goblet.cue), goblet.cue
+    row = _p(exercise_id="one_arm_dumbbell_row", display_name="One-Arm Dumbbell Row", start_kg=22.0)
+    assert row.cue.startswith("Start with a 22 kg dumbbell")
+    swing = _p(exercise_id="kettlebell_swing", display_name="Kettlebell Swing", start_kg=16.0)
+    assert swing.cue.startswith("Start with a 16 kg kettlebell")
+    # A pair: per dumbbell. A barbell: the bar counts. A machine: just the weight.
+    assert not _p(exercise_id="dumbbell_bench_press", display_name="Dumbbell Bench Press").one_implement
+    assert _p(start_kg=60.0).cue.startswith("Start at 60 kg, bar included")
+    assert _p(exercise_id="leg_press", display_name="Leg Press", start_kg=80.0).cue.startswith("Start at 80 kg ·")
 
 
 def test_a_plan_stored_with_the_old_start_note_reads_into_the_field():

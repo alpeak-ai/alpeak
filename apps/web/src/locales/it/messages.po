@@ -1248,10 +1248,6 @@ msgstr "burpee"
 msgid "Busy"
 msgstr "Molti impegni"
 
-#: src/components/CalendarAsk.tsx
-msgid "Busy evenings and trips move your workouts. Event names stay on your phone."
-msgstr "Le serate con molti impegni e i viaggi spostano i tuoi allenamenti. I nomi degli eventi restano sul telefono."
-
 #: src/components/Membership.tsx
 msgid "Buy"
 msgstr "Acquista"
@@ -6220,6 +6216,10 @@ msgstr "Il tuo coach"
 #: src/components/Membership.tsx
 msgid "Your coach is ready for you."
 msgstr "Il tuo coach ti aspetta."
+
+#: src/components/CalendarAsk.tsx
+msgid "Your coach will move workouts around busy evenings and trips. The app only sees when you're busy, never what your events are."
+msgstr "Il tuo coach sposterà gli allenamenti in base alle serate con molti impegni e ai viaggi. L’app vede solo quando hai impegni, mai di cosa si tratta."
 
 #: src/components/Consent.tsx
 msgid "Your coach works from your workouts, health data like heart rate and sleep, and what you tell it. That's sensitive, so we ask first."

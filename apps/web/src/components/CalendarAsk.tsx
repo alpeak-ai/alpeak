@@ -27,7 +27,7 @@ export function CalendarAsk({ onSettled }: { onSettled?: () => void }) {
   return (
     <section className="card compact" data-testid="calendar-ask">
       <p><strong>{t`Plan your workouts around your calendar?`}</strong></p>
-      <p className="detail">{t`Busy evenings and trips move your workouts. Event names stay on your phone.`}</p>
+      <p className="detail">{t`Your coach will move workouts around busy evenings and trips. The app only sees when you're busy, never what your events are.`}</p>
       <div className="row-end">
         <button className="btn secondary" onClick={() => { markCalendarAsked('later'); done() }}>{t`Not now`}</button>
         <button className="btn primary" onClick={async () => {

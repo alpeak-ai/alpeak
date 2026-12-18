@@ -148,6 +148,8 @@ class SwapOption(BaseModel):
     # How a weight on it is logged ("dumbbell": per implement; None: the whole load) and
     # whether it takes one at all, so a log screen that switches to it shows the right box.
     load_per: str | None = None
+    # Done with one dumbbell or kettlebell: its weight reads "a 14 kg dumbbell".
+    one_implement: bool = False
     weighted: bool = True
     # A first guess at its weight for this athlete at the slot's reps (load.first_guess.v2),
     # so a swap made mid-workout opens with a number; None when it takes no chosen load.
@@ -197,7 +199,7 @@ def _option(e, slot=None, user=None) -> SwapOption:
                              intensity_value=slot.intensity_value)
         guess = start_loads.first_guess(sized, user)
     return SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name),
-                      load_per=as_slot.load_per, weighted=not is_bodyweight(as_slot),
+                      load_per=as_slot.load_per, one_implement=as_slot.one_implement, weighted=not is_bodyweight(as_slot),
                       guess_kg=guess, needs_station=as_slot.needs_station)
 
 

@@ -639,6 +639,14 @@ msgstr "7 jours"
 msgid "7-day baseline"
 msgstr "Moy. sur 7 jours"
 
+#: src/lib/weights.ts
+msgid "a {n} kg dumbbell"
+msgstr "un haltère de {n} kg"
+
+#: src/lib/weights.ts
+msgid "a {n} kg kettlebell"
+msgstr "un kettlebell de {n} kg"
+
 #: src/components/EventCards.tsx
 msgid "A busy week at work, guests…"
 msgstr "Une grosse semaine au boulot, des invités…"
@@ -754,6 +762,10 @@ msgstr "Ajouter quelque chose"
 #: src/components/Coach.tsx
 msgid "Add something or ask a question"
 msgstr "Ajoute quelque chose ou pose une question"
+
+#: src/components/SessionSheets.tsx
+msgid "Add the weights you usually lift"
+msgstr "Indique les poids que tu soulèves d’habitude"
 
 #: src/components/ProfileCards.tsx
 msgid "Add to disliked"
@@ -4960,6 +4972,11 @@ msgstr "Étirements"
 #: src/components/Membership.tsx
 msgid "Subscribe"
 msgstr "M’abonner"
+
+#: src/components/SessionSheets.tsx
+msgctxt "swap an exercise, word under the icon"
+msgid "Swap"
+msgstr "Remplacer"
 
 #. placeholder {0}: p.display_name
 #: src/components/SessionSheets.tsx

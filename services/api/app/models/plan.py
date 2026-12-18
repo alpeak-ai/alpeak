@@ -101,6 +101,24 @@ def needs_station(exercise_id: str) -> bool:
     return ex is not None and ex.equipment in SHARED_STATION
 
 
+def equipment_of(exercise_id: str) -> str | None:
+    """The catalog's equipment kind for `exercise_id` ("barbell", "dumbbell", …); None for
+    an unknown id."""
+    from app.data.exercise_db import get_catalog  # lazy: the catalog imports these models
+
+    ex = get_catalog().get(exercise_id)
+    return ex.equipment if ex is not None else None
+
+
+def one_implement(exercise_id: str) -> bool:
+    """Whether `exercise_id` is done with a single dumbbell or kettlebell (goblet squat,
+    one-arm row): its weight reads "a 14 kg dumbbell". Unknown ids: no."""
+    from app.data.exercise_db import get_catalog  # lazy: the catalog imports these models
+
+    ex = get_catalog().get(exercise_id)
+    return ex is not None and ex.one_implement and ex.equipment in PER_IMPLEMENT
+
+
 def load_per(exercise_id: str) -> str | None:
     """The implement a weight on `exercise_id` is per ("dumbbell" / "kettlebell"), or None
     when it is the whole load. Unknown ids (free-text ad hoc names) count as whole loads."""
@@ -283,6 +301,13 @@ class Prescription(Base):
         weight in the app is compared only within its own exercise, so the convention just
         has to be the same each time; Garmin keeps whatever number is typed on the watch."""
         return load_per(self.exercise_id)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def one_implement(self) -> bool:
+        """Done with ONE dumbbell or kettlebell (goblet squat, one-arm row): the weight is
+        said as "a 14 kg dumbbell", since "per dumbbell" reads as holding two."""
+        return one_implement(self.exercise_id)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

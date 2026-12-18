@@ -1149,7 +1149,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         <div className={`live-steppers${showKg ? '' : ' one'}`}>
           {showKg && (
             <div className="live-stepper">
-              <label htmlFor="live-kg">{p.load_per ? t`kg each` : t`kg`}</label>
+              <label htmlFor="live-kg">{p.load_per && !p.one_implement ? t`kg each` : t`kg`}</label>
               <div>
                 <button onClick={() => bump('kg', -weightStep(p, num(row.kg) ?? 0))} aria-label={t`Less weight`}>−</button>
                 <input id="live-kg" inputMode="decimal" value={row.kg} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />

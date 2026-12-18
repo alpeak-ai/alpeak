@@ -187,7 +187,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
             <div className={`live-steppers log${showKg ? '' : ' two'}`}>
               {stepper('sets', t`sets`, 1)}
               {stepper('reps', timed ? t`seconds` : t`reps`, timed ? 5 : 1)}
-              {showKg && stepper('kg', p.load_per === 'dumbbell' ? t`kg per dumbbell` : p.load_per === 'kettlebell' ? t`kg per kettlebell` : t`kg`, weightStep(p, num(row.kg) ?? 0))}
+              {showKg && stepper('kg', p.one_implement ? t`kg` : p.load_per === 'dumbbell' ? t`kg per dumbbell` : p.load_per === 'kettlebell' ? t`kg per kettlebell` : t`kg`, weightStep(p, num(row.kg) ?? 0))}
             </div>
             <section className="live-ask log" aria-label={t`How did ${p.display_name} feel?`} data-testid="log-feel">
               <h2 aria-hidden="true">{t`How did it feel?`}</h2>

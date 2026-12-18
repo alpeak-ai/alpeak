@@ -249,7 +249,12 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
       {(hasWhy || askWeights) && (
         <div className="link-row">
           {hasWhy && <button className="why-link" onClick={whyWorkout}><Trans>Why this workout?</Trans></button>}
-          {askWeights && <button className="why-link" onClick={() => setWeights(true)}><Trans>Set starting weights</Trans></button>}
+          {askWeights && (
+            <button className="why-link" onClick={() => setWeights(true)}>
+              {/* Every row already shows a first guess: the link changes it, it isn't a step to do first. */}
+              {main.some((p) => p.guess_kg != null) ? t`Add the weights you usually lift` : t`Set starting weights`}
+            </button>
+          )}
         </div>
       )}
       <ol className="wo">
@@ -302,6 +307,8 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                     {swappable && (
                       <button className="wo-swap" aria-label={t`Swap ${p.display_name}`} data-testid="row-swap" onClick={() => setSwapFor(p)}>
                         <Icon name="swap" size={18} />
+                        {/* Named under the icon: alone, the arrows left people guessing. */}
+                        <span className="wo-swap-label" aria-hidden>{t({ context: 'swap an exercise, word under the icon', message: 'Swap' })}</span>
                       </button>
                     )}
                   </div>

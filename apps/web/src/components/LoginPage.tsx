@@ -4,7 +4,7 @@ import { Trans } from '@lingui/react/macro'
 
 import { API_URL } from '../apiUrl'
 import { restartSignIn } from '../auth'
-import { currentLocale } from '../i18n'
+import { activate, currentLocale, supported } from '../i18n'
 import { LanguageSwitch } from './GuestSetup'
 import { ProviderMark } from './SignIn'
 import { BrandMark } from './ui/BrandMark'
@@ -21,7 +21,7 @@ type Step =
   | { kind: 'going'; to: Provider | 'app' | 'restart' }
   | { kind: 'ended'; why: 'expired' | 'unavailable' | 'no-request' }
 
-type Info = { login_hint: string; idp_id: string; google_idp_id: string; apple_idp_id: string }
+type Info = { login_hint: string; idp_id: string; google_idp_id: string; apple_idp_id: string; ui_locale?: string }
 type Provider = 'apple' | 'google'
 
 class LoginFailed extends Error {
@@ -153,6 +153,10 @@ export function LoginPage() {
   async function load(followProvider: boolean) {
     try {
       const i = await call<Info>(base)
+      // The app's language: the phone app's sign-in sheet is a browser that never saw the
+      // app, and would otherwise open in the phone's language.
+      const lang = supported(i.ui_locale)
+      if (lang && lang !== currentLocale()) await activate(lang)
       setInfo(i)
       setEmail((e) => e || i.login_hint)
       if (followProvider && i.idp_id) return void goProvider(i.idp_id, i.idp_id === i.apple_idp_id ? 'apple' : 'google')

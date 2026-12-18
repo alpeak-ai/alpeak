@@ -7,7 +7,7 @@ import { expect, test, type Page } from './fixtures'
 
 const RID = 'V2_123'
 
-async function fakeLogin(page: Page, opts: { google?: string; apple?: string; idp?: string; expired?: boolean; done?: 'failed' } = {}) {
+async function fakeLogin(page: Page, opts: { google?: string; apple?: string; idp?: string; expired?: boolean; done?: 'failed'; locale?: string } = {}) {
   const seen: { path: string; body: unknown }[] = []
   await page.route(`**/auth/login/${RID}**`, async (route) => {
     const url = new URL(route.request().url())
@@ -18,7 +18,7 @@ async function fakeLogin(page: Page, opts: { google?: string; apple?: string; id
     if (opts.expired) return route.fulfill({ status: 410, json: { detail: 'expired' } })
     if (path === '/idp/done' && opts.done) return route.fulfill({ status: 502, json: { detail: opts.done } })
     if (path === '') {
-      return route.fulfill({ json: { login_hint: '', idp_id: opts.idp ?? '', google_idp_id: opts.google ?? '', apple_idp_id: opts.apple ?? '' } })
+      return route.fulfill({ json: { login_hint: '', idp_id: opts.idp ?? '', google_idp_id: opts.google ?? '', apple_idp_id: opts.apple ?? '', ui_locale: opts.locale ?? '' } })
     }
     if (path === '/code') return route.fulfill({ json: { state: 'sealed' } })
     if (path === '/verify') {
@@ -105,4 +105,27 @@ test('the sign-in screen can switch language', async ({ page }) => {
   await page.goto(`/auth/login?authRequest=${RID}`)
   await page.getByRole('button', { name: 'Français' }).click()
   await expect(page.getByRole('heading', { name: 'Connecte-toi ou crée ton compte' })).toBeVisible()
+})
+
+test.describe('on a phone set to French', () => {
+  test.use({ locale: 'fr-CH' })
+  test('the sign-in screen opens in the language the app is in', async ({ page }) => {
+    // The phone app's sign-in sheet is a browser that never saw the app: setup in
+    // English, then a French sign-in screen. The app's language comes with the sign-in.
+    const seen = await fakeLogin(page, { locale: 'en' })
+    await page.goto(`/auth/login?authRequest=${RID}`)
+    await expect(page.getByRole('heading', { name: 'Sign in or create your account' })).toBeVisible()
+    await page.getByLabel('Email').fill('sam@example.com')
+    const code = page.waitForRequest((r) => r.url().endsWith('/code'))
+    await page.getByRole('button', { name: 'Send me a code' }).click()
+    // The code email follows it too.
+    expect((await code).headers()['accept-language']).toBe('en')
+    expect(seen.map((s) => s.path)).toContain('/code')
+  })
+
+  test('without a language from the app, it follows the phone', async ({ page }) => {
+    await fakeLogin(page)
+    await page.goto(`/auth/login?authRequest=${RID}`)
+    await expect(page.getByRole('heading', { name: 'Connecte-toi ou crée ton compte' })).toBeVisible()
+  })
 })

@@ -54,6 +54,19 @@ test.describe('a phone set to French', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
     await expect(page.getByRole('button', { name: /^(Plus tard|C’est parti|Commencer)/ }).or(page.getByRole('navigation', { name: 'Main' })).first()).toBeVisible()
   })
+
+  test('but in English, dates are written in English', async ({ page }) => {
+    // An English screen on a French phone said "Free trial until 11 janvier".
+    await page.addInitScript(() => {
+      localStorage.setItem('alpeak.locale', 'en')
+      localStorage.setItem('alpeak.locale.picked', 'en')
+    })
+    await onboard(page)
+    await tab(page, 'Plan').click()
+    const week = page.getByRole('button', { name: /^Week of / }).first()
+    await expect(week).toBeVisible()
+    await expect(week).toHaveAccessibleName(/^Week of (\d+ )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/)
+  })
 })
 
 test('a language picked before signing in wins over the account’s older one', async ({ page, request }) => {

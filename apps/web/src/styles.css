@@ -929,7 +929,8 @@ h1, h2, h3 { text-wrap: balance; }
 .yours-starter:disabled { opacity: 0.5; cursor: default; }
 /* Membership: admins' test payment switch. */
 /* Membership, just paid: thanks, what they bought, what next. */
-.membership-waiting { display: flex; align-items: center; gap: 10px; }
+.membership-waiting { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px 0 32px; text-align: center; font-size: 1rem; }
+.membership-waiting .spinner { width: 28px; height: 28px; border-width: 3px; }
 .paid-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 4px 0 2px; }
 .paid-cheer { margin: -12px 0 -6px; }
 .paid-title { margin: 6px 0 0; font-size: 1.3438rem; }

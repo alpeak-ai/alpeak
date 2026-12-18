@@ -298,9 +298,15 @@ export function MembershipSheet({ initial, paid, onClose }: {
   async function buyHere() {
     if (!picked) return
     setBusy(true)
+    // From the tap on: the store's sheet covers this, and once it closes the store can
+    // take several more seconds to finish. The options stay hidden so it never looks
+    // like nothing happened.
+    setWaiting(true)
     try {
       if (await buyInStore(picked)) await waitForCoach()
+      else setWaiting(false)
     } catch (e) {
+      setWaiting(false)
       toast(errMsg(e), 'error')
     } finally {
       setBusy(false)

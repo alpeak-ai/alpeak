@@ -33,6 +33,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import secrets
 import threading
 import time
@@ -279,6 +280,9 @@ def client(settings: Settings) -> Zitadel:
     return Zitadel(settings.oidc_issuer, settings.oidc_admin_token)
 
 
+_LOCALE_TAG = re.compile(r"[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?")
+
+
 def describe(settings: Settings, request_id: str) -> dict[str, Any]:
     """What the screen needs about the sign-in it is finishing: the address the app
     suggested, and a provider the app asked for (a "Continue with Google" tap)."""
@@ -294,7 +298,11 @@ def describe(settings: Settings, request_id: str) -> dict[str, Any]:
     for s in req.get("scope", []) or []:
         if str(s).startswith(IDP_SCOPE):
             wanted = str(s).removeprefix(IDP_SCOPE)
-    return {"login_hint": req.get("loginHint") or "", "idp_id": wanted}
+    # The app's language, sent as ui_locales: the screen opens in it, also in a browser
+    # that has never seen the app (the phone app's sign-in sheet).
+    tags = [str(t) for t in req.get("uiLocales", []) or [] if _LOCALE_TAG.fullmatch(str(t))]
+    return {"login_hint": req.get("loginHint") or "", "idp_id": wanted,
+            "ui_locale": tags[0] if tags else ""}
 
 
 def send_code(settings: Settings, request_id: str, email: str, client_key: str,

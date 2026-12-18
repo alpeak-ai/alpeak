@@ -96,10 +96,18 @@ export function currentLocale(): Locale {
   return i18n.locale || SOURCE
 }
 
-/** The BCP 47 tag for `Intl` (dates, numbers) in the current language; undefined = the
- *  device's own format. */
+/** The BCP 47 tag for `Intl` (dates, numbers) in the current language. English follows
+ *  the device's own English (US or UK dates), but never another language's: an English
+ *  screen on a French phone must not say "until 11 janvier" or "6,33 $US". */
 export function intlLocale(): string | undefined {
-  return INTL[currentLocale()]
+  const locale = currentLocale()
+  if (locale !== 'en') return INTL[locale]
+  return englishFormat(typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language])
+}
+
+/** The device's first English variant, else British English. */
+export function englishFormat(deviceLanguages: readonly string[]): string {
+  return deviceLanguages.find((l) => /^en(-|$)/i.test(l)) ?? 'en-GB'
 }
 
 /** A number typed by the person: "62,5" and "62.5" both read as 62.5 (French writes a

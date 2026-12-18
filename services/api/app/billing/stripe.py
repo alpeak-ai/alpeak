@@ -54,6 +54,7 @@ from typing import Any
 
 import httpx
 
+from app import i18n
 from app.billing import KINDS, OFFERS, BillingUpdate, Price, UpdateKind
 from app.billing.gifts import Order, order_from
 from app.config import Settings
@@ -207,6 +208,7 @@ class StripeProvider:
             "metadata": mine,
             "success_url": f"{self.public_url}/settings?paid=1",
             "cancel_url": f"{self.public_url}/settings",
+            "locale": _stripe_locale(),
         }
         if kind == "monthly":
             params["subscription_data"] = {"metadata": mine}
@@ -239,6 +241,7 @@ class StripeProvider:
             "payment_intent_data": {"metadata": mine},
             "success_url": f"{self.public_url}/gift?bought=1",
             "cancel_url": f"{self.public_url}/gift",
+            "locale": _stripe_locale(),
         }
         url = str(self._call("POST", "/v1/checkout/sessions", params).get("url") or "")
         if not url.startswith("https://"):
@@ -265,7 +268,8 @@ class StripeProvider:
 
     def manage_url(self, sub: Subscription) -> str:
         data = self._call("POST", "/v1/billing_portal/sessions", {
-            "customer": sub.customer_id, "return_url": f"{self.public_url}/settings"})
+            "customer": sub.customer_id, "return_url": f"{self.public_url}/settings",
+            "locale": _stripe_locale()})
         url = str(data.get("url") or "")
         if not url:
             raise StripeError("Stripe returned no customer page link")
@@ -397,3 +401,9 @@ def _when(value: Any) -> datetime | None:
     if isinstance(value, bool) or not isinstance(value, int):
         return None
     return datetime.fromtimestamp(value, UTC)
+
+
+def _stripe_locale() -> str:
+    """Stripe's pages in the language the app is in (its `locale`: "en", "fr", "de",
+    "it"), not the browser's, which can differ from the one picked in the app."""
+    return i18n.current() or "auto"

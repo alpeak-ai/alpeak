@@ -9,6 +9,9 @@ import { useFeature } from '../lib/features'
 import { trialNudge } from '../lib/membership'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
+import { Browser } from '@capacitor/browser'
+import { onStoreUpdate } from '../liveUpdate'
+import { isNative, nativePlatform } from '../native'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, Plan, PlannedEvent, Session } from '../types'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
@@ -852,6 +855,8 @@ function Attention() {
   const allow = chatStatus?.allowance
   // Read when the app opened: Today doesn't ask again right after.
   const [membership] = useMembership(60_000)
+  const [storeUrl, setStoreUrl] = useState<string | null>(null)
+  useEffect(() => (isNative ? onStoreUpdate(setStoreUrl) : undefined), [])
   const items: ReactElement[] = []
 
   if (pendingLogs > 0) {
@@ -906,6 +911,16 @@ function Attention() {
             : t`Your plan and logging stay. With a membership, your training keeps adapting to you.`}</span>
         </span>
         <button className="btn small" onClick={() => openSettings('membership')}><Trans>See options</Trans></button>
+      </div>,
+    )
+  }
+  // A newer store app (other native parts): this one keeps working, the store has the update.
+  if (storeUrl) {
+    items.push(
+      <div className="need" key="store-update" data-testid="store-update">
+        <Icon name="sync" />
+        <span className="grow"><span className="need-title">{nativePlatform === 'ios' ? t`A new version of Alpeak is on the App Store` : t`A new version of Alpeak is on Google Play`}</span></span>
+        <button className="btn small" onClick={() => { void Browser.open({ url: storeUrl }) }}><Trans>Update</Trans></button>
       </div>,
     )
   }

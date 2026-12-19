@@ -11,8 +11,9 @@ Two kinds of numbers, neither of which says who did what:
   is already kept to coach people (sign-up day, plan, workouts done, last use), and shown
   only as totals.
 
-Admins and throwaway test members are left out of both, so the people running the
-server don't skew what members do. So is anyone who hasn't agreed to the privacy notice.
+Admins, test members and test sign-ins (store reviewers, Admin > Test accounts) are
+left out of both, so the people running and reviewing the server don't skew what
+members do. So is anyone who hasn't agreed to the privacy notice.
 """
 
 from __future__ import annotations
@@ -64,11 +65,12 @@ CLIENT_NAMES = frozenset({
 def counted(repo: Repository, user_id: str) -> bool:
     """Does this person's use go into the totals?"""
     from app import roles
-    from app.coach import consent, test_member
+    from app.coach import consent, test_member, throwaway
 
     return (consent.has_consented(repo, user_id)
             and not roles.is_admin(user_id, repo)
-            and not test_member.is_test_member(repo, user_id))
+            and not test_member.is_test_member(repo, user_id)
+            and not throwaway.is_review_account(repo, user_id))
 
 
 def today(now: datetime | None = None) -> str:

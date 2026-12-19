@@ -147,8 +147,8 @@ function emailName(kind: string): string {
     case 'youre_in': return t`You're in`
     case 'invite': return t`Invitation`
     case 'sign_in_code': return t`Sign-in code`
-    case 'first_days': return t`First days`
-    case 'first_workout': return t`Before first workout`
+    case 'first_days': return t`First week check-in`
+    case 'first_workout': return t`First workout reminder`
     case 'comeback': return t`Next workout ready`
     case 'gift_receipt': return t`Gift receipt`
     case 'gift': return t`Gift`
@@ -980,7 +980,7 @@ function MemberEmails({ emails }: { emails: SentEmail[] }) {
             {shown.map((e, i) => (
               <div key={`${e.at}-${i}`}>
                 <dt>{emailName(e.kind)}</dt>
-                <dd className={e.sent ? 'nowrap' : 'nowrap danger'}>{e.sent ? when(e.at) : t`Not delivered · ${when(e.at)}`}</dd>
+                <dd className={e.sent ? 'nowrap' : 'nowrap danger'}>{e.sent ? t`Sent · ${when(e.at)}` : t`Failed · ${when(e.at)}`}</dd>
               </div>
             ))}
           </dl>

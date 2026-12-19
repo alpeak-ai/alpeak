@@ -1136,10 +1136,6 @@ msgstr "Barely trained"
 msgid "Based in part on data from {list}."
 msgstr "Based in part on data from {list}."
 
-#: src/components/Admin.tsx
-msgid "Before first workout"
-msgstr "Before first workout"
-
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Before we start"
@@ -2065,6 +2061,11 @@ msgstr "Expert consensus"
 msgid "Extra"
 msgstr "Extra"
 
+#. placeholder {0}: when(e.at)
+#: src/components/Admin.tsx
+msgid "Failed · {0}"
+msgstr "Failed · {0}"
+
 #: src/components/ProfileCards.tsx
 msgid "Familiar exercises"
 msgstr "Familiar exercises"
@@ -2137,12 +2138,16 @@ msgid "Finished after {elapsed}"
 msgstr "Finished after {elapsed}"
 
 #: src/components/Admin.tsx
-msgid "First days"
-msgstr "First days"
+msgid "First week check-in"
+msgstr "First week check-in"
 
 #: src/components/ClimbMoment.tsx
 msgid "First week done!"
 msgstr "First week done!"
+
+#: src/components/Admin.tsx
+msgid "First workout reminder"
+msgstr "First workout reminder"
 
 #: src/components/EventCards.tsx
 msgid "Fit the week"
@@ -3674,11 +3679,6 @@ msgstr "None sent yet."
 msgid "Not connected"
 msgstr "Not connected"
 
-#. placeholder {0}: when(e.at)
-#: src/components/Admin.tsx
-msgid "Not delivered · {0}"
-msgstr "Not delivered · {0}"
-
 #: src/components/ProfileCards.tsx
 msgid "not done lately"
 msgstr "not done lately"
@@ -4603,6 +4603,11 @@ msgstr "Sends your plan"
 #: src/components/Today.tsx
 msgid "Sent"
 msgstr "Sent"
+
+#. placeholder {0}: when(e.at)
+#: src/components/Admin.tsx
+msgid "Sent · {0}"
+msgstr "Sent · {0}"
 
 #: src/components/SyncBar.tsx
 msgid "Sent, with issues"

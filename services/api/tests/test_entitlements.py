@@ -13,7 +13,6 @@ from fastapi.testclient import TestClient
 
 from app import entitlements
 from app.entitlements import PLAN, Entitlement, Plan
-
 from app.models import JoinMode
 from tests.test_auth_oidc import Issuer, signed_in_client
 from tests.test_billing import _member

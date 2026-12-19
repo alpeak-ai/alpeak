@@ -40,7 +40,7 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app import clock, roles, versions
+from app import clock, mail, roles, versions
 from app.auth import require_admin
 from app.coach import access, allowance, app_use, came_from, red_flags, test_member, use_clock
 from app.config import get_settings
@@ -53,6 +53,7 @@ from app.models import (
     AllowanceConfig,
     JoinConfig,
     JoinMode,
+    MailKind,
     Role,
     Tier,
     utcnow,
@@ -128,6 +129,12 @@ def _config_out(c) -> AllowanceConfigOut:
     )
 
 
+class SentMailOut(BaseModel):
+    kind: MailKind
+    at: datetime
+    sent: bool = True  # False: the mail server refused it
+
+
 class MemberOut(BaseModel):
     user_id: str
     email: str | None = None
@@ -148,6 +155,8 @@ class MemberOut(BaseModel):
     access: Access = Access.active  # waiting = signed in, not let in yet
     role: Role = Role.member
     is_you: bool = False  # the admin looking (Delete account is in their own Settings)
+    # Every email the app sent them, newest first (app.mail): kind and when, no words.
+    emails: list[SentMailOut] = []
 
 
 @router.get("/admin/members", response_model=list[MemberOut])
@@ -164,6 +173,7 @@ def _members(c, me: str | None = None) -> list[MemberOut]:
                 or test_member.is_test_account(acct)):
             continue
         m = allowance.membership_for(c.repo, acct.user_id, c.settings, now)
+        user = c.repo.get_user_model(acct.user_id)
         st = allowance.status(c.repo, acct.user_id, c.settings, now)
         seen[acct.user_id] = MemberOut(
             user_id=acct.user_id, email=acct.email, display_name=acct.display_name,
@@ -173,11 +183,12 @@ def _members(c, me: str | None = None) -> list[MemberOut]:
             created_at=acct.created_at, last_seen_at=acct.last_seen_at,
             last_used_at=use_clock.last_used(c.repo, acct.user_id),
             blocked=acct.blocked_at is not None,
-            safety_flags=sorted(k for k in c.repo.get_user_model(acct.user_id).safety_flags
-                                if k in red_flags.HOLDS),
+            safety_flags=sorted(k for k in user.safety_flags if k in red_flags.HOLDS),
             access=Access.active if access.is_active(c.repo, acct.user_id) else Access.waiting,
             role=roles.role_of(acct.user_id, c.repo),
             is_you=acct.user_id == me,
+            emails=[SentMailOut(kind=e.kind, at=e.at, sent=e.sent) for e in
+                    mail.history(user, c.repo.get_sent_mails(acct.user_id))],
         )
     return list(seen.values())
 

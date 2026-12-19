@@ -4,7 +4,7 @@ import { intlLocale } from '../i18n'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { deleteMember, getAdminMembers, getAllowance, getGarminSetup, getJoinSettings, getWaitlist, inviteFromWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberTier } from '../api'
 import { useStore } from '../store'
-import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, GarminSetup, JoinSettings, MemberTier, WaitlistEntry } from '../types'
+import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, GarminSetup, JoinSettings, MemberTier, SentEmail, WaitlistEntry } from '../types'
 import { errMsg } from '../lib/sessionOps'
 import { Icon } from './ui/Icon'
 import { PREVIEW, SHIPPED } from '../i18n'
@@ -157,6 +157,24 @@ function daysAgo(iso: string | null): string {
   if (days < 30) return t`${days} days ago`
   return new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
+
+/** Which email it was, for the admin (app.models.MailKind on the server). */
+function emailName(kind: string): string {
+  switch (kind) {
+    case 'welcome': return t`Welcome`
+    case 'youre_in': return t`You're in`
+    case 'invite': return t`Invitation`
+    case 'sign_in_code': return t`Sign-in code`
+    case 'first_days': return t`First week check-in`
+    case 'first_workout': return t`First workout reminder`
+    case 'comeback': return t`Next workout ready`
+    case 'gift_receipt': return t`Gift receipt`
+    case 'gift': return t`Gift`
+    default: return t`Email`
+  }
+}
+
+const EMAILS_SHOWN = 10
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
 
@@ -714,6 +732,8 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
+        {m.emails && <MemberEmails emails={m.emails} />}
+
         <section className="settings-group">
           <h2 className="settings-group-title"><Trans>Account</Trans></h2>
           <div className="card admin-card">
@@ -964,4 +984,33 @@ function useAdminRoute() {
     window.scrollTo({ top: 0 })
   }, [])
   return { ...route, go, back }
+}
+
+/** The emails the app sent one member, newest first. */
+function MemberEmails({ emails }: { emails: SentEmail[] }) {
+  const [all, setAll] = useState(false)
+  const shown = all ? emails : emails.slice(0, EMAILS_SHOWN)
+  const when = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  return (
+    <section className="settings-group" data-testid="admin-member-emails">
+      <h2 className="settings-group-title"><Trans>Emails</Trans></h2>
+      <div className="card admin-card">
+        {emails.length === 0 ? (
+          <p className="hint"><Trans>None sent yet.</Trans></p>
+        ) : (
+          <dl className="admin-kv">
+            {shown.map((e, i) => (
+              <div key={`${e.at}-${i}`}>
+                <dt>{emailName(e.kind)}</dt>
+                <dd className={e.sent ? 'nowrap' : 'nowrap danger'}>{e.sent ? t`Sent · ${when(e.at)}` : t`Failed · ${when(e.at)}`}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {!all && emails.length > EMAILS_SHOWN && (
+          <button className="link-btn" onClick={() => setAll(true)}><Trans>Show all {emails.length}</Trans></button>
+        )}
+      </div>
+    </section>
+  )
 }

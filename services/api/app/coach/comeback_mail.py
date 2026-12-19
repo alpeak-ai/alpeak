@@ -20,7 +20,7 @@ from datetime import UTC, date, datetime, timedelta
 from app import clock, i18n, i18n_content, mail
 from app.config import Settings
 from app.data.repository import Repository
-from app.models import Plan, SessionStatus, UserModel
+from app.models import MailKind, Plan, SessionStatus, UserModel
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +92,7 @@ def send_if_due(settings: Settings, repo: Repository, user: UserModel, plan: Pla
     if written is None:
         return False
     try:
-        mail.send(settings, to, *written)
+        mail.send(settings, to, *written, kind=MailKind.comeback, repo=repo)
     except mail.MailError as exc:
         logger.warning("the next-workout email could not be sent: %s", exc)
         return False

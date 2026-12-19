@@ -9,6 +9,7 @@ from app import mail
 from app.coach.join_mail import ACCENT, FONT, INK, MUTED, PAGE, SOFT
 from app.config import Settings
 from app.i18n import _, current
+from app.models import MailKind
 
 
 def content(code: str) -> tuple[str, str, str]:
@@ -45,7 +46,8 @@ def render(settings: Settings, code: str) -> tuple[str, str, str]:
     return subject, text, page
 
 
-def send(settings: Settings, to: str, code: str) -> None:
-    """Raises mail.MailError when it can't go out."""
+def send(settings: Settings, to: str, code: str, repo) -> None:
+    """Raises mail.MailError when it can't go out. Recorded on the account the address
+    belongs to, when there is one already (app.mail)."""
     subject, text, page = render(settings, code)
-    mail.send(settings, to, subject, text, page)
+    mail.send(settings, to, subject, text, page, kind=MailKind.sign_in_code, repo=repo)

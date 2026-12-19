@@ -55,6 +55,7 @@ from app.models import (
     ProfileTrait,
     ReadinessEntry,
     SchedulerState,
+    SentMails,
     Subscription,
     SyncCursor,
     ThrowawayAccounts,
@@ -196,6 +197,7 @@ class _DocumentRepository:
             ),
             f"CREATE TABLE IF NOT EXISTS feedback_asks (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS came_from (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS sent_mails (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             # Totals only: a day, a name and a count, never who.
             (
                 "CREATE TABLE IF NOT EXISTS use_counts "
@@ -1147,6 +1149,25 @@ class _DocumentRepository:
             self._commit()
         return asks
 
+    def get_sent_mails(self, user_id: str) -> SentMails | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM sent_mails WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        return SentMails.model_validate_json(_text(row[0])) if row else None
+
+    def save_sent_mails(self, mails: SentMails) -> SentMails:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO sent_mails (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (mails.user_id, _dump(mails)),
+            )
+            self._commit()
+        return mails
+
     def get_came_from(self, user_id: str) -> CameFrom | None:
         with self._lock:
             row = self._execute(
@@ -1263,6 +1284,7 @@ class _DocumentRepository:
                 self._execute(self._sql("DELETE FROM feedback WHERE user_id = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM feedback_asks WHERE pk = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM came_from WHERE pk = ?"), (user_id,))
+                self._execute(self._sql("DELETE FROM sent_mails WHERE pk = ?"), (user_id,))
             # Usage rows stay: this month's spend counts against the allowance, and starting
             # over must not reset it.
             self._execute(self._sql("DELETE FROM observations WHERE user_id = ?"), (user_id,))

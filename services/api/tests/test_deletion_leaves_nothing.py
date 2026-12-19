@@ -33,10 +33,13 @@ from app.models import (
     Feedback,
     FeedbackAsks,
     Learning,
+    MailKind,
     Membership,
     Observation,
     ObservationKind,
     ProfileTrait,
+    SentMail,
+    SentMails,
     SyncCursor,
     Tier,
     TraitSource,
@@ -88,6 +91,8 @@ def _seed(repo, user_id: str, mark: str) -> None:
     repo.add_feedback(Feedback(user_id=user_id, rating=4, text=f"more rowing {mark}"))
     repo.save_feedback_asks(FeedbackAsks(user_id=user_id, shown_at=[clock.now()]))
     repo.save_came_from(CameFrom(user_id=user_id, ref=f"ad-{mark}"))
+    repo.save_sent_mails(SentMails(user_id=user_id, mails=[
+        SentMail(kind=MailKind.welcome, at=clock.now())]))
 
 
 def _tables(repo) -> dict[str, list[str]]:

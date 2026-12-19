@@ -62,7 +62,8 @@ if docker run --rm --network "$net" --cap-drop ALL --security-opt no-new-privile
     -v "$repo:/repo" -v "$data:/apidata:ro" "$tag" once >/dev/null 2>&1; then
   echo "a backup with the wrong password reported success"; exit 1
 fi
-run "$db" snapshots | grep -q /apidata || { echo "the repository was replaced after a wrong password"; exit 1; }
+out=$(run "$db" snapshots)
+grep -q /apidata <<<"$out" || { echo "the repository was replaced after a wrong password"; exit 1; }
 # A failed backup leaves no plain dump behind.
 left=$(docker run --rm --network "$net" --cap-drop ALL --entrypoint sh \
     -e PGHOST=nohost -e PGPASSWORD=pw -e RESTIC_REPOSITORY=/repo -e RESTIC_PASSWORD=test \
@@ -77,7 +78,8 @@ copyrun() {
     -v "$repo:/repo" -v "$copy:/copy" -v "$data:/apidata:ro" "$tag" "${@:2}"
 }
 copyrun "$db" once
-copyrun "$db" snapshots copy | grep -q /apidata || { echo "the second copy has no snapshot"; exit 1; }
+out=$(copyrun "$db" snapshots copy)
+grep -q /apidata <<<"$out" || { echo "the second copy has no snapshot"; exit 1; }
 out=$(copyrun "$db" restore-check copy 2>&1) || { echo "$out"; exit 1; }
 echo "$out" | grep -q "restore check ok: 1 tables, 321 rows" || { echo "$out"; echo "second copy lost rows"; exit 1; }
 # Not due today: only the first store gets the night's snapshot.
